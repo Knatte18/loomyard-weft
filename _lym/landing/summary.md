@@ -1,53 +1,49 @@
 # Keep seven-day headroom on the orchs' Claude account for the orchs
 
-Every orch session runs on the account `beam.account` gives the prime or its beam.
-Task sessions on `auto` pick by the pacing score, and admission lets a seven-day window run to its limit.
-So when the orchs' account ranks first, for instance because its weekly window resets soonest,
-task sessions can spend it to the limit while another account still has room, and the orchs then stop.
+Every orch runs on the account the hub's rows of the prime and the beams name, and task sessions on `auto` pick by the pacing score.
+Admission lets an account's seven-day window reach its limit, so task sessions could use up the orchs' account while another account still had room.
+The orchs then stopped, and work halted until someone moved every orch to another account by hand.
+
+Now a task session passes over an account the hub's orchs run on once its seven-day window is used past a reserve,
+while another logged-in account admits the session.
+With no such account the session takes the orchs' account, as before.
+An orch's own session is never held by the reserve.
 
 ## What changes
 
-- **New setting `claude.pacing.orch_reserve`**, a machine key, 85 by default, refused outside 0 to 100.
-  With pacing on, an account the hub's orchs run on whose seven-day window is used past it is refused to a task session,
-  as long as another logged-in account admits that session.
-  When no other account admits, the hold lifts and the task session takes the orchs' account as before.
-  A held account ranks first of the refusing ones, and the pick record names the refusal.
-- **Where the hold applies:** a task worktree's launch pick, the run-start reservation, the launch-room wait,
-  and the usage-limit switch.
-  An orch's own session (prime or beam worktree) is never held.
-  A pick with no worktree is not held either.
-- **Which accounts are the orchs':** each account row now carries an `orch` mark.
-  The row of the prime or a beam gets it when that worktree settles its row at a fresh launch.
-  The accounts those marked rows run on are the reserved ones.
-  A beam's row is removed with the beam, so its account stops being reserved.
-- **`lym claude account show`** adds an `orch reserve:` line under each account the orchs run on.
-  In a task worktree, its "a fresh auto session gets" line applies the hold.
-- Docs: `docs/reference/claude-accounts.md`, `docs/overview.md` and the package doc describe the reserve and the key.
+- New key `claude.pacing.orch_reserve`, default 85, the seven-day percentage past which the reserve holds.
+  `resolvePacing` refuses a value outside 0 to 100, like `five_hour_target`.
+  The key is documented in `template.yaml`, `doc.go`, `docs/reference/claude-accounts.md` and `docs/overview.md`.
+- The account file's row of the prime or a beam now carries `orch: true`, written when the row is settled.
+  The reserve covers the accounts those rows run on; a task's own row never marks one.
+- `holdOrchReserve` in `pickorder.go` turns an admitting, reserved account past the threshold into a refusing one,
+  ranked first among the refusing, and only when another logged-in account admits.
+  `pickCandidate` gains `weekUsed` to carry the seven-day use.
+- The reserve applies to a task worktree's `auto` pick (`pickRow`), to its reservation (`admitAndReserve`),
+  to the usage-limit switch (`SwitchAccount`), and to the order `AccountOrder` returns.
+  The switch ignores the excluded account when it looks for another that admits.
+- `lym claude account show` adds an `orch reserve:` line under each account the hub's orchs run on, while pacing is on.
+  Its closing "next pick" fact also holds the reserve in a task worktree.
 
 ## Design decisions
 
-- The orchs' accounts are read from the account rows, not from active session-ledger entries.
-  A row outlasts an idle or briefly stopped orch, so the reserve holds while the orch has no recent activity.
-  A row written before this change has no mark until that worktree's next fresh launch.
-  Until then the reserve does not cover that account.
-- The hold lifts only when no other candidate that holds a login admits.
-  Otherwise a reservation could refuse a task while the only admitting account has no login.
-- The hold runs after the expected-session-time fit check, so "another account admits" means it admits with that check included.
-- The reserve applies only with pacing on, the same as every other pacing refusal.
+- The reserve is a soft hold, a ranking rule and not a refusal: a task session still lands on the orchs' account when nothing else admits,
+  so work is never stopped by the reserve alone.
+- With `claude.pacing.enabled` false the reserve is off with the rest of pacing.
+- The orchs are identified by the `orch` mark on account rows, not by a letter list, so a hub that moves its orchs to another account moves the reserve with them.
+- Only the seven-day window counts; the five-hour window is left to the existing forecast.
 
 ## Tests
 
-- `TestPrepare_SettlesTheRowAtLaunch` gets two new rows.
-  In the first, account A is the orchs' (94 % weekly, resetting in an hour, so it ranks first) and B is at 90 %.
-  A task session on `auto` takes B.
-  In the second, the prime launches on `auto` under the same usage, takes A, and its row is marked as the orch's.
-  The existing prime and beam rows now expect the mark.
-- `TestClaude_ReserveAccount` checks that the run-start reservation goes to B while B admits,
-  and falls back to A when B's five-hour forecast refuses.
-- `TestClaude_ShowAccounts` checks that the reserve line appears once, under A, and that the next pick is B.
-- The config test covers the new template value and the refusal of an out-of-range reserve.
+- A task session on `auto` takes account B when A, the orchs' account, is past the threshold and ranks first (`accountrow_test.go`).
+- Further cases cover the reservation (`accountreserve_test.go`), the verb output (`accountverbs_test.go`) and the config default (`config_test.go`).
+
+## To check by hand
+
+- Not run against live accounts: on a hub whose orchs share an account, set `claude.pacing.orch_reserve` low and confirm `lym claude account show` in a task worktree names the reserve and picks the other account.
+- `AccountOrder` and `admitAndReserve` now read the account file on each call, which adds one file read to each.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** shuttle
+**Blast radius:** claudeengine
