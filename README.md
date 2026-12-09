@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-09 09:19 UTC; every age below is as of then.
+Rendered 2026-12-09 09:20 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -46,7 +46,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Heddle: an operator layer, conditions on entries, and the placement rules**<br>• Add an operator heddle layer and per-entry render conditions, and document where each kind of instruction lives | [`heddle-operator-layer`](design-heddle-operator-layer.md) | darn · solid | Drift-Recheck | neve | `B [2]` | 56m<br>33m | heddle, docs |
+| T1 | **Heddle: an operator layer, conditions on entries, and the placement rules**<br>• Add an operator heddle layer and per-entry render conditions, and document where each kind of instruction lives | [`heddle-operator-layer`](design-heddle-operator-layer.md) | darn · solid | Describe | neve | `B [2]` | 56m<br>33m | heddle, docs |
 | T5 | **Push on milestones, and back off per host across the machine**<br>• Fewer GitHub connections: event-driven pushes with a max-age fallback, and one machine-wide backoff per host on network failures | [`push-fewer-connections`](design-push-fewer-connections.md) | darn · solid | Darn-Write | neve | `B [2]` | 1h<br>32m | fabric |
 | T6 | **Bench lean arras against darn on cost and blind-judged quality**<br>• Two landed tasks re-run as darn (Opus writer) and lean arras (one-shot Opus plan, Sonnet Weaver), perch off, quality judged blind | [`lean-arras-vs-darn-bench`](design-lean-arras-vs-darn-bench.md) | darn · research | Darn-Write | neve | `B [2]` | 1h<br>1h | weaver, loom |
 
