@@ -68,6 +68,15 @@ propose a motif only when the work is expected to split into three or more tasks
 otherwise darn, with profile `solid` when it needs more review.
 It replaces "tapestry-sized" in the shipped board policy, and the three repository copies are removed.
 
+## Who reads the board policy
+
+The board policy is the skill `board-policy`, rendered into every worktree.
+Only the orch loads it, by its skill list in `internal/agentconfig/template.yaml`, and so does a board session the prime's `board` button opens.
+The triage agent, which bundles notes and makes motif tasks under full autonomy, loads only `scribe:prose` and `ly:board`;
+board-tidy loads `ly:board` alone.
+`contracts/orchrole/role-triage.md` still names the policy by its retired name `ly:board-policy`.
+Every role that picks a recipe or profile for an entry loads `board-policy`, so one place reaches them all.
+
 ## Entries that fit only some repositories
 
 The shipped `lym-notebooks` speaks only to a repository with Jupyter notebooks, yet it renders into every hub, a Go or C# hub included,
