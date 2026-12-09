@@ -1,0 +1,2327 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index 989f1cbf5..b9ec96ae2 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -29,7 +29,7 @@
+ - `PATTERN-fabric-core` — Deciding a fabric verb: rules only in `fabriccore`, snapshot to action list, no git or I/O, tested at tier0; `fabricengine` reads a field once a phase unless reread, one runner per action kind, under the verb's locks, broad flow tests only; seams speak fabric's vocabulary. — [background](pattern/PATTERN-fabric-core.md)
+ - `PATTERN-single-repo-hub` — Running a hub as one repository: a code store and a records store of one origin, records and the board under origin's `refs/lym/`, mapped by the records store's refspecs; only fabric reads the layout. — [background](pattern/PATTERN-single-repo-hub.md)
+ - `PATTERN-gitrepo-client-boundary` — Running git or writing remote-tracking refs: through `gitexec` and `gitrepo`, raw only at pinned sites; fabric parses no git output, `gitrepo` and `dotgit` do; fetch, pull and push under the remote-refs lock. (test) — [background](pattern/PATTERN-gitrepo-client-boundary.md)
+-- `PATTERN-pair-remote` — Pushing run records, tearing down pairs, deleting archive tags: hub-round background push per repository, records then code, yields only to Bolt holds, rescues refused branches; teardown only via `pairteardown`, remote steps under its lock; only housekeeping expires local ones. (test) — [background](pattern/PATTERN-pair-remote.md)
++- `PATTERN-pair-remote` — Pushing run records, tearing down pairs, deleting archive tags: hub-round background push per repository on milestones or a max age, records then code, network failures waited out per host machine-wide, yields only to Bolt holds, rescues refused branches; teardown only via `pairteardown`, remote steps under its lock; only housekeeping expires local ones. (test) — [background](pattern/PATTERN-pair-remote.md)
+ - `PATTERN-owner-machine` — Starting, resuming, pushing or landing a run, a Finalize past its merge included, or picking a pair's parent: only on the entry's owner machine, read via hubgeom's `ParentOf` and Bolt's machine registry; a loom pusher reconciles first; after absence, a catch-up from origin first. — [background](pattern/PATTERN-owner-machine.md)
+ - `PATTERN-landing` — Landing on a local parent branch or deciding on a pull request: only in a run's Finalize under `internal/parentlock`'s lock, alone or in a queue batch; landingshed's one resolver decides it; a pull request's review ends only on the operator's word, whatever the run's autonomy. — [background](pattern/PATTERN-landing.md)
+ - `PATTERN-github-auth` — Calling GitHub: auth and gh only via internal/githubclient; only lym selfreport create files an issue; only PR-Review, Finalize, `lym beam pr`, `lym beam ready` and pair teardown import `internal/pullrequest`, reads too, or open, reopen, merge or close a PR; no beam verb merges. (test) — [background](pattern/PATTERN-github-auth.md)
+diff --git a/cmd/lym/daemonwakeups_test.go b/cmd/lym/daemonwakeups_test.go
+index e4ab4dd06..b82889e8e 100644
+--- a/cmd/lym/daemonwakeups_test.go
++++ b/cmd/lym/daemonwakeups_test.go
+@@ -52,6 +52,7 @@ var unboundedWaitFiles = []string{
+ 	"internal/verifytree/verify.go",
+ 	"internal/websterengine/poll.go",
+ 	"internal/runpusher/run.go",
++	"internal/hostwait/hostwait.go",
+ 	"internal/shedverbs/status.go",
+ 	"internal/shedverbs/loopwait.go",
+ 	"internal/shedverbs/loop.go",
+diff --git a/cmd/lym/main.go b/cmd/lym/main.go
+index f258c873a..6c7659569 100644
+--- a/cmd/lym/main.go
++++ b/cmd/lym/main.go
+@@ -10,11 +10,14 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
++	"sync"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/spf13/cobra"
+ 
+ 	"github.com/Knatte18/loomyard/internal/adoptcli"
++	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/areacli"
+ 	"github.com/Knatte18/loomyard/internal/areaengine"
+ 	"github.com/Knatte18/loomyard/internal/battencli"
+@@ -27,6 +30,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/cliwire"
+ 	"github.com/Knatte18/loomyard/internal/configcli"
++	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/creelcli"
+ 	"github.com/Knatte18/loomyard/internal/driftcli"
+ 	"github.com/Knatte18/loomyard/internal/fabriccli"
+@@ -61,6 +65,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shortcutcli"
+ 	"github.com/Knatte18/loomyard/internal/shuttlecli"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengines"
+ 	"github.com/Knatte18/loomyard/internal/slackcli"
+ 	"github.com/Knatte18/loomyard/internal/standalonestate"
+ 	"github.com/Knatte18/loomyard/internal/stencilcli"
+@@ -138,6 +143,42 @@ func installPauseGate(cmd *cobra.Command) {
+ 	tendercli.InstallNetworkGate(cmd.Context(), pauseSlugOverride(cmd), detachedChild(cmd), runCommand(cmd))
+ }
+ 
++// installHostWaitLimit bounds how long this process waits out the machine's wait on a host by its role's keep-warm cap.
++// The calling agent blocks on the verb, so a wait past the cap is refused and the work stays owed.
++// A process with no strand installs none, and neither does an internal command or a detached child.
++// A daemon and a detached pusher are such commands, and they wait the host out in full.
++// The cap is resolved once, and only when a wait stands.
++// A worktree that does not resolve leaves the config layers out, so the cap is the resolver's fallback.
++func installHostWaitLimit(cmd *cobra.Command) {
++	strand := os.Getenv(agentname.StrandNameEnv)
++	if strand == "" || cmd.Annotations[clihelp.AudienceAnnotation] == clihelp.AudienceInternal || detachedChild(cmd) != (tendercli.DetachedChild{}) {
++		return
++	}
++	gitexec.SetHostWaitLimit(sync.OnceValue(func() time.Duration {
++		var dirs configengine.Dirs
++		location, err := resolveLocation(cmd)
++		if err != nil {
++			logger.Debug("lym: the host wait's cap is resolved without config layers, since the worktree does not resolve", "cause", err)
++		} else {
++			dirs = fabricengine.ConfigDirs(location)
++		}
++		answer := shuttleengines.KeepWarm(dirs, strand)
++		if answer.Fallback != nil {
++			logger.Debug("lym: the host wait takes the fallback keep-warm cap", "cap", answer.Cap, "cause", answer.Fallback)
++		}
++		return answer.Cap
++	}))
++}
++
++// resolveLocation resolves the worktree location of the executing command's working directory.
++func resolveLocation(cmd *cobra.Command) (*lymcwd.Location, error) {
++	cwd, err := lymcwd.CwdFrom(cmd.Context())
++	if err != nil {
++		return nil, err
++	}
++	return lymcwd.Resolve(cwd)
++}
++
+ // runCommand reports whether the executing command is marked as a run's own process, which a pause holds.
+ func runCommand(cmd *cobra.Command) bool {
+ 	return cmd.Annotations[clihelp.RunProcessAnnotation] == clihelp.AnnotationEnabled
+@@ -283,6 +324,7 @@ Shortcuts, declared in internal/shortcutcli's embedded file, are listed under th
+ 					logger.MintOrAdoptAndExport()
+ 					logger.Arm()
+ 					installPauseGate(cmd)
++					installHostWaitLimit(cmd)
+ 					// A push that the origin refuses reaches the prime orch as creel mail from FABRIC, whichever process pushed.
+ 					orchcli.InstallPushNotifier(cmd.Context())
+ 					// A reconcile that rewrites or flags a reinterpreted hub config value reaches the prime orch as creel mail from RECONCILE.
+diff --git a/internal/battencli/commitstatus.go b/internal/battencli/commitstatus.go
+index 5f3c8e978..3d546cda6 100644
+--- a/internal/battencli/commitstatus.go
++++ b/internal/battencli/commitstatus.go
+@@ -150,7 +150,8 @@ func commitRunRecords(deps commitStatusDeps, slug string) error {
+ 
+ // battenCommitStatusDeps builds the commitStatusDeps that drive the fabric pair for location and runID.
+ // Commit marks every records commit with the run's transition trailer and the code tip it was made at.
+-// StartPush starts the pusher of location, the prime, and logs a failed start at warn.
++// StartPush marks a milestone of the hub for location, the prime, since a transition ends a row or stops the run.
++// It then starts the prime's pusher and logs a failed start at warn.
+ // Push runs from the prime, so it covers only the prime's records side,
+ // and a hand-over it triggers removes the local pair.
+ // SetBoardStatus writes the hub board's entry runID names, a batten run's id being its task's slug.
+@@ -171,7 +172,7 @@ func battenCommitStatusDeps(location *lymcwd.Location, runID string) commitStatu
+ 				logger.Warn("battencli: the pusher did not start; the next commit, tick or resume starts one", "slug", slug, "error", err)
+ 				return false
+ 			}
+-			started, err := runpusher.Start(target)
++			started, err := runpusher.StartMilestone(target)
+ 			if err != nil {
+ 				logger.Warn("battencli: the pusher did not start; the next commit, tick or resume starts one", "slug", slug, "error", err)
+ 				return false
+diff --git a/internal/configreg/configreg_test.go b/internal/configreg/configreg_test.go
+index 28f37173f..5ec5b2282 100644
+--- a/internal/configreg/configreg_test.go
++++ b/internal/configreg/configreg_test.go
+@@ -307,7 +307,7 @@ func TestModules_EveryTemplateKeyClassified(t *testing.T) {
+ 				wantMachineKeys = []string{"account_numbers", "pacing"}
+ 			}
+ 			if m.Name == "fabric" {
+-				wantMachineKeys = []string{"archive_tag_retention_days", "branch_prefix", "push_ceiling_s", "push_interval_s", "push_notice_after_min"}
++				wantMachineKeys = []string{"archive_tag_retention_days", "branch_prefix", "push_ceiling_s", "push_interval_s", "push_max_age_min", "push_notice_after_min"}
+ 			}
+ 			if got := configengine.MachineKeys(spec); !slices.Equal(got, wantMachineKeys) {
+ 				t.Errorf("%s MachineKeys = %v; want %v, so no stray machine file is read by a registered loader; %s", m.Name, got, wantMachineKeys, keyListWayForward(fmt.Sprintf("the wantMachineKeys of %s", m.Name), got, wantMachineKeys))
+diff --git a/internal/fabricengine/config.go b/internal/fabricengine/config.go
+index 6d7307a52..176057790 100644
+--- a/internal/fabricengine/config.go
++++ b/internal/fabricengine/config.go
+@@ -21,12 +21,16 @@ const SecretPathsKey = "secret_paths"
+ // PushIntervalKey is fabric.yaml's key holding the seconds between two pushes of one branch.
+ const PushIntervalKey = "push_interval_s"
+ 
+-// PushCeilingKey is fabric.yaml's key holding the most seconds a retry of a failed push or network call waits.
++// PushCeilingKey is fabric.yaml's key holding the most seconds the interval of a refused or otherwise owed push grows to.
++// It is also the longest a driven run waits before it re-steps a network failure.
+ const PushCeilingKey = "push_ceiling_s"
+ 
+ // PushNoticeAfterKey is fabric.yaml's key holding the minutes a push stays owed before a notice reports it.
+ const PushNoticeAfterKey = "push_notice_after_min"
+ 
++// PushMaxAgeKey is fabric.yaml's key holding the minutes owed work waits for a milestone before it is pushed anyway.
++const PushMaxAgeKey = "push_max_age_min"
++
+ // ArchiveTagRetentionKey is fabric.yaml's key holding the days a local archive tag is kept.
+ const ArchiveTagRetentionKey = "archive_tag_retention_days"
+ 
+@@ -39,6 +43,7 @@ type Config struct {
+ 	PushIntervalS           int    `yaml:"push_interval_s"`
+ 	PushCeilingS            int    `yaml:"push_ceiling_s"`
+ 	PushNoticeAfterMin      int    `yaml:"push_notice_after_min"`
++	PushMaxAgeMin           int    `yaml:"push_max_age_min"`
+ 	ArchiveTagRetentionDays int    `yaml:"archive_tag_retention_days"`
+ }
+ 
+@@ -54,12 +59,15 @@ func (c Config) ArchiveTagRetention() time.Duration {
+ 
+ // PushTiming is how often lym pushes and retries.
+ type PushTiming struct {
+-	// Interval is the time between two pushes of one branch while pushing works.
++	// Interval is the least time between two pushes of one branch.
+ 	Interval time.Duration
+-	// Ceiling is the longest wait before a retry, never shorter than Interval.
++	// Ceiling is the most the interval of a refused or otherwise owed push grows to, never shorter than Interval.
++	// It is also the longest a driven run waits before it re-steps a network failure.
+ 	Ceiling time.Duration
+ 	// NoticeAfter is how long a push stays owed before a notice reports it.
+ 	NoticeAfter time.Duration
++	// MaxAge is how long owed work waits for a milestone of its hub before it is pushed anyway.
++	MaxAge time.Duration
+ }
+ 
+ // PushTiming returns the configured push timing, with no value below one second and Ceiling at least Interval.
+@@ -78,6 +86,7 @@ func (c Config) PushTiming() (PushTiming, []string) {
+ 		Interval:    floored(PushIntervalKey, c.PushIntervalS, time.Second),
+ 		Ceiling:     floored(PushCeilingKey, c.PushCeilingS, time.Second),
+ 		NoticeAfter: floored(PushNoticeAfterKey, c.PushNoticeAfterMin, time.Minute),
++		MaxAge:      floored(PushMaxAgeKey, c.PushMaxAgeMin, time.Minute),
+ 	}
+ 	if timing.Ceiling < timing.Interval {
+ 		warnings = append(warnings, fmt.Sprintf("%s is %s, below %s; using %s",
+@@ -136,6 +145,7 @@ func ConfigSpec() configengine.Spec {
+ 			PushIntervalKey:        configengine.CategoryMachine,
+ 			PushCeilingKey:         configengine.CategoryMachine,
+ 			PushNoticeAfterKey:     configengine.CategoryMachine,
++			PushMaxAgeKey:          configengine.CategoryMachine,
+ 			ArchiveTagRetentionKey: configengine.CategoryMachine,
+ 		},
+ 	}
+diff --git a/internal/fabricengine/pushanchored.go b/internal/fabricengine/pushanchored.go
+index a27a6692a..dd8f604b0 100644
+--- a/internal/fabricengine/pushanchored.go
++++ b/internal/fabricengine/pushanchored.go
+@@ -51,6 +51,13 @@ func IsPushOwed(err error) bool {
+ 	return fabriccore.IsPushOwed(errors.Is(err, ErrPushLockBusy), errors.Is(err, ErrTakeoverPassOwed), classes)
+ }
+ 
++// IsPushNetworkFailure reports whether err is a push that never reached origin, as one to an unreachable host.
++func IsPushNetworkFailure(err error) bool {
++	return slices.ContainsFunc(pushFailuresOf(err), func(failed *PushFailedError) bool {
++		return failed.Record.Class == fabriclayout.PushFailureTransport
++	})
++}
++
+ func pushFailuresOf(err error) []*PushFailedError {
+ 	if err == nil {
+ 		return nil
+diff --git a/internal/fabricengine/template.yaml b/internal/fabricengine/template.yaml
+index b3ee01d9e..846976387 100644
+--- a/internal/fabricengine/template.yaml
++++ b/internal/fabricengine/template.yaml
+@@ -2,7 +2,8 @@ branch_prefix: ${env:LYM_BRANCH_PREFIX:-}  # prefix prepended to the slug of eac
+ pathspec: ""  # OPTIONAL per-repo directory path(s) relative to worktree root, whitespace-separated; _lym and .lym are structural and injected in code by internal/fabricengine, never read from here
+ warp_exclude: CLAUDE.local.md AGENTS.override.md .heddle .claude/settings.local.json .claude/skills/board-policy/SKILL.md  # OPTIONAL paths relative to a warp worktree's anchor, whitespace-separated, excluded through the warp repository's info/exclude; separate from fabric.pathspec and never wired as a junction
+ secret_paths: ""  # OPTIONAL secret-file patterns, whitespace-separated, that fabric's commits and webster's record-batch refuse to add, on top of the patterns lym ships; a pattern holding a slash matches the whole repository-relative path, any other the file's base name
+-push_interval_s: 60  # seconds between two pushes of one branch lym owns while pushing works; a value below 1 is floored to 1; a machine key
+-push_ceiling_s: 300  # the most seconds a retry of a failed push or network call waits; a value below fabric.push_interval_s is raised to it; a machine key
++push_interval_s: 60  # the least seconds between two pushes of one branch lym owns; a value below 1 is floored to 1; a machine key
++push_ceiling_s: 300  # the most seconds the interval of a refused or otherwise owed push grows to, and the longest a driven run waits before it re-steps a network failure; a value below fabric.push_interval_s is raised to it; a machine key
++push_max_age_min: 10  # minutes a run's owed records and code wait for a milestone (a row's end, a landing, a stop, a takeover or a board change) before they are pushed anyway; a value below 1 is floored to one second; a machine key
+ push_notice_after_min: 30  # minutes a push stays owed before one summary notice reports it; a value below 1 is floored to one second; a machine key
+ archive_tag_retention_days: 30  # days a local archive/ tag is kept, dated by the commit it names, before the daily store compaction deletes it; a tag origin does not hold at the same commit is never deleted; a value below 1 is floored to 1 and one above 36500 lowered to it; a machine key
+diff --git a/internal/gitexec/doc.go b/internal/gitexec/doc.go
+index 63f58e021..dc9b2c8c7 100644
+--- a/internal/gitexec/doc.go
++++ b/internal/gitexec/doc.go
+@@ -24,7 +24,7 @@
+ // A removed origin directory, or one below an unmounted mount point, then reads as a refused connection does.
+ // Bound: a mount point left as an empty directory reads as a refusal.
+ // A local subcommand runs unbounded.
+-// A remote subcommand first waits through the process's network gate while a pause is on.
++// A remote subcommand waits through the process's network gate while a pause is on, after any host wait.
+ // That wait counts against no deadline.
+ // The bounds are not configuration.
+ //
+@@ -37,6 +37,21 @@
+ // Bound: a connection that stalls after the first answer is held by the low-speed limit and the deadline alone.
+ // An operator's own GIT_TRACE_PACKET is overridden for a remote subcommand.
+ //
++// # Host wait
++//
++// A remote subcommand to a network host waits out the machine's wait on that host before it passes a pause's gate.
++// A call asleep in the wait is therefore not marked in flight.
++// A call that a pause held drops its mark and reads the wait again once the pause lifts, before it is marked again.
++// Every wait of one call counts against the one limit.
++// SetHostWaitLimit bounds that wait for a process an agent blocks on:
++// a call whose wait would end past the bound runs no git and returns a *GitError that IsTransportFailure reads as owed.
++// A process that installs no limit waits the host out in full.
++// A failure to reach the host, as IsTransportFailure reads it, starts or lengthens that wait for the whole machine.
++// A success clears the wait, and a refusal from a host that answered leaves it as it stands.
++// The host is the one the command's repository argument names; a remote name is read as its configured URL.
++// A command that names no repository reaches origin's host.
++// A local path and a loopback host cross no network and never wait.
++//
+ // # Environment
+ //
+ // Every git child drops GIT_DIR and GIT_WORK_TREE so it follows the directory it is run in.
+diff --git a/internal/gitexec/export_test.go b/internal/gitexec/export_test.go
+index 0938339ab..0d788dc13 100644
+--- a/internal/gitexec/export_test.go
++++ b/internal/gitexec/export_test.go
+@@ -1,6 +1,7 @@
+ // export_test.go lets package gitexec_test shorten the remote deadline and the stall bound.
+ // It runs the stall check and the remote deadline on their own signal and starts the production stall timer and deadline.
+ // It injects a git version line and makes a git start fail.
++// It also reads the host a command reaches, notes an outcome of a command on a host and swaps the machine's host gate.
+ 
+ package gitexec
+ 
+@@ -10,8 +11,30 @@ import (
+ 	"sync"
+ 	"testing"
+ 	"time"
++
++	"github.com/Knatte18/loomyard/internal/hostwait"
+ )
+ 
++// RemoteHostForTest returns the host the remote command args reaches when run in cwd.
++func RemoteHostForTest(args []string, cwd string) string {
++	return remoteHost(args, cwd)
++}
++
++// NoteHostOutcomeForTest records on gate the outcome of the remote command args: its exit code and its stderr.
++func NoteHostOutcomeForTest(gate hostwait.Gate, host string, started time.Time, args []string, stderr string, exitCode int) {
++	noteHostOutcome(gate, host, started, args, "", stderr, exitCode, nil)
++}
++
++// SetHostGateForTest makes every remote call of the process use gate for its host waits until the test ends.
++// It changes process-global state, so the calling test must not be parallel.
++func SetHostGateForTest(t *testing.T, gate hostwait.Gate) {
++	t.Helper()
++
++	previous := machineHostGate
++	machineHostGate = func() (hostwait.Gate, error) { return gate, nil }
++	t.Cleanup(func() { machineHostGate = previous })
++}
++
+ // defaultStallTimer keeps the production stall timer reachable while a test replaces it.
+ var defaultStallTimer = startStallTimer
+ 
+diff --git a/internal/gitexec/gitexec.go b/internal/gitexec/gitexec.go
+index 4f59a5a80..bc2bebc22 100644
+--- a/internal/gitexec/gitexec.go
++++ b/internal/gitexec/gitexec.go
+@@ -30,6 +30,7 @@ import (
+ 	"sync/atomic"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/hostwait"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymtemp"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+@@ -124,11 +125,17 @@ type GitError struct {
+ 
+ 	// Stalled reports that the remote sent no answer within the stall bound on both attempts; Timeout is that bound.
+ 	Stalled bool
++
++	// HostWait reports that no git ran, since the machine's wait on the remote's host outlasts the caller's limit.
++	// Timeout is the wait still to run.
++	HostWait bool
+ }
+ 
+ // Error renders "git <args>: exit <code>" by default.
+ // It renders "git <args>: timed out after <deadline>" when the deadline killed git.
+ // For a stall it renders "git <args>: no answer from the remote within <stall bound>, twice".
++// A call refused for a host wait past the caller's limit ran no git.
++// It renders "git <args>: not run, the wait on its host runs another <wait>".
+ // It appends ": <trimmed stderr>" only when the trimmed stderr is non-empty.
+ // Each arg is rendered bare, except an empty arg or one containing a space, tab, or newline.
+ // Those are %q-quoted, so the boundary between adjacent args stays legible.
+@@ -141,6 +148,8 @@ func (e *GitError) Error() string {
+ 	command := strings.Join(rendered, " ")
+ 	msg := fmt.Sprintf("git %s: exit %d", command, e.ExitCode)
+ 	switch {
++	case e.HostWait:
++		msg = fmt.Sprintf("git %s: not run, the wait on its host runs another %s", command, e.Timeout)
+ 	case e.Stalled:
+ 		msg = fmt.Sprintf("git %s: no answer from the remote within %s, twice", command, e.Timeout)
+ 	case e.Timeout != 0:
+@@ -245,7 +254,17 @@ func runCore(args []string, cwd, stdin string, extraEnv []string) (stdout, stder
+ // a local one runs unbounded.
+ // A remote subcommand killed for a stall runs once more, since it received nothing from the remote and so changed nothing there.
+ // A git the host could not start for EAGAIN is started again as runSpawning says, before any of this judges the result.
+-// A remote subcommand first waits while a pause covers the process, through the installed network gate, if any, and its bounds start only once it runs.
++// A remote subcommand to a network host first waits out the machine's wait on that host.
++// The wait ends at the limit SetHostWaitLimit installed.
++// A wait that would outlast the limit runs no git and returns a *GitError with exit code -1.
++// Its Timeout is the wait still to run.
++// The command's outcome starts, lengthens or clears the wait; a refusal to wait changes it not.
++// The command then waits while a pause covers the process, through the installed network gate, if any.
++// Its bounds start only once it runs.
++// The host wait comes first, so a call asleep in it is not yet marked in flight by the gate.
++// A call that a pause held drops its in-flight mark and reads the host wait again once the pause lifts.
++// It is marked again only after that read.
++// Every host wait of one call counts against the one limit.
+ // Every child gets the process environment less GIT_DIR, GIT_WORK_TREE and GIT_OPTIONAL_LOCKS, with GIT_OPTIONAL_LOCKS=0 set, and extraEnv after all of it.
+ func runCoreWithin(args []string, cwd, stdin string, extraEnv []string, deadline time.Duration) (stdout, stderr string, exitCode int, err error) {
+ 	if floorErr := CheckFloor(); floorErr != nil {
+@@ -256,9 +275,40 @@ func runCoreWithin(args []string, cwd, stdin string, extraEnv []string, deadline
+ 		return stdout, stderr, exitCode, err
+ 	}
+ 
++	host := remoteHost(args, cwd)
++	var (
++		gate    hostwait.Gate
++		started time.Time
++		gated   bool
++		done    func()
++	)
+ 	// The hold comes before the bounds' timers, so a command held by a pause starts its bounds only when it runs.
+-	_, done := pauserecord.Network(subcommand(args))
++	// A wait another process started while a pause held the call is read again, with the call's mark dropped,
++	// so no call sleeps in a host wait under the in-flight mark.
++	for waited := time.Duration(0); ; {
++		var outlasts *hostwait.OutlastsLimitError
++		gate, started, gated, waited, outlasts = awaitHost(host, waited)
++		if outlasts != nil {
++			return "", "", -1, hostWaitRefusal(args, cwd, outlasts)
++		}
++		var held time.Duration
++		held, done = pauserecord.Network(subcommand(args))
++		if held == 0 {
++			break
++		}
++		done()
++	}
+ 	defer done()
++	stdout, stderr, exitCode, err = runRemote(args, cwd, stdin, extraEnv, deadline)
++	if gated {
++		noteHostOutcome(gate, host, started, args, cwd, stderr, exitCode, err)
++	}
++	return stdout, stderr, exitCode, err
++}
++
++// runRemote runs the remote command args under deadline and the stall bound, once more after a first stall.
++// A second stall returns a *GitError whose Stalled is set.
++func runRemote(args []string, cwd, stdin string, extraEnv []string, deadline time.Duration) (stdout, stderr string, exitCode int, err error) {
+ 	stdout, stderr, exitCode, stalled, err := runSpawning(args, cwd, stdin, extraEnv, true, deadline)
+ 	if !stalled {
+ 		return stdout, stderr, exitCode, err
+diff --git a/internal/gitexec/hostgate.go b/internal/gitexec/hostgate.go
+new file mode 100644
+index 000000000..2b22cad9d
+--- /dev/null
++++ b/internal/gitexec/hostgate.go
+@@ -0,0 +1,169 @@
++// hostgate.go holds the machine's wait on the host of a remote git command:
++// it finds the host a command reaches, waits out a wait standing on it and notes the command's outcome.
++
++package gitexec
++
++import (
++	"errors"
++	"os/exec"
++	"strings"
++	"sync"
++	"sync/atomic"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/hostwait"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/proc"
++)
++
++// machineHostGate is the process's gate over the machine-wide host waits, built once.
++var machineHostGate = sync.OnceValues(hostwait.Machine)
++
++// hostWaitLimit answers the longest this process waits out a wait on a host; nil leaves the wait unbounded.
++var hostWaitLimit atomic.Pointer[func() time.Duration]
++
++// SetHostWaitLimit installs the function that answers the longest this process waits out the machine's wait on a host.
++// A process an agent blocks on installs one, so a wait it would sit out past that bound is refused instead.
++// A remote call whose host wait would end past the bound runs no git.
++// It returns a *GitError with exit code -1, whose Timeout is the wait still to run.
++// IsTransportFailure reads that error as owed.
++// The refusal leaves the host's wait as it stands.
++// limit runs only when a wait stands on the call's host, and again for each later read of that wait by the same call.
++// A limit that costs much to answer should remember its answer.
++// A process that installs none, such as a detached pusher or a daemon, waits the host out in full.
++// A nil limit removes the bound.
++func SetHostWaitLimit(limit func() time.Duration) {
++	if limit == nil {
++		hostWaitLimit.Store(nil)
++		return
++	}
++	hostWaitLimit.Store(&limit)
++}
++
++// defaultRemote is the remote a fetch, pull or push that names no repository reaches.
++const defaultRemote = "origin"
++
++// valueOptions are the options of a remote subcommand whose value is the next argument rather than its repository.
++// Clone's -u takes a value too, and repositoryArg reads it as one.
++var valueOptions = map[string]bool{
++	"--depth": true, "-b": true, "--branch": true, "-o": true, "--origin": true, "--reference": true,
++	"--upload-pack": true, "--receive-pack": true, "--exec": true, "-j": true, "--jobs": true,
++	"--separate-git-dir": true,
++}
++
++// remoteHost returns the network host the remote command args reaches when run in cwd, empty when it reaches none.
++// The repository is the first argument after the subcommand and its options;
++// a command that names none reaches origin.
++// A remote name is read as the URL configured for it, the push URL for a push, and a name with no URL reaches no host.
++func remoteHost(args []string, cwd string) string {
++	repository := repositoryArg(args)
++	if repository == "" {
++		repository = defaultRemote
++	}
++	if !strings.ContainsAny(repository, `/\:`) {
++		repository = configuredURL(repository, cwd, subcommand(args) == "push")
++	}
++	return hostwait.HostOf(repository)
++}
++
++// repositoryArg returns the repository argument of the remote command args, empty when it names none.
++func repositoryArg(args []string) string {
++	at := subcommandAt(args)
++	if at < 0 {
++		return ""
++	}
++	clone := args[at] == "clone"
++	rest := args[at+1:]
++	for i := 0; i < len(rest); i++ {
++		switch arg := rest[i]; {
++		case arg == "--":
++			if i+1 < len(rest) {
++				return rest[i+1]
++			}
++			return ""
++		case valueOptions[arg], clone && arg == "-u":
++			i++
++		case strings.HasPrefix(arg, "-"):
++		default:
++			return arg
++		}
++	}
++	return ""
++}
++
++// configuredURL returns the URL the remote name reaches in the repository at cwd, empty when it has none.
++// It is the push URL when push is set, and git applies the remote's pushurl and its insteadOf rewrites.
++// It spawns git directly: the read is local, and the exec core it would go through is the one that called it.
++func configuredURL(name, cwd string, push bool) string {
++	logger.Debug("gitexec: spawn", "subcommand", "remote", "dir", cwd)
++	getURL := []string{"remote", "get-url"}
++	if push {
++		getURL = append(getURL, "--push")
++	}
++	cmd := exec.Command("git", append(getURL, name)...)
++	cmd.Dir = cwd
++	cmd.Env = childEnv(nil)
++	proc.HideWindow(cmd)
++	out, err := cmd.Output()
++	if err != nil {
++		return ""
++	}
++	return strings.TrimSpace(string(out))
++}
++
++// awaitHost waits out the machine's wait on host, as far as the installed limit allows.
++// spent is the time earlier calls of awaitHost for the same remote call already waited, and it counts against the limit.
++// It returns the gate to note the call's outcome with.
++// It also returns the time of its last read of the wait, which counts as the call's start:
++// a failure another process notes after that time counts this call as already in flight.
++// total is spent plus the time this call waited.
++// It reports gated false for an empty host or a gate that cannot be built, and the call then goes ahead unrecorded.
++// A wait that cannot be read is logged, and the call goes ahead.
++// A wait that ends past the limit is returned as outlasts and the call must not run.
++func awaitHost(host string, spent time.Duration) (gate hostwait.Gate, started time.Time, gated bool, total time.Duration, outlasts *hostwait.OutlastsLimitError) {
++	if host == "" {
++		return hostwait.Gate{}, time.Time{}, false, spent, nil
++	}
++	gate, err := machineHostGate()
++	if err != nil {
++		logger.Warn("gitexec: the machine's host waits cannot be located, so no call waits on them", "error", err)
++		return hostwait.Gate{}, time.Time{}, false, spent, nil
++	}
++	var limit func() time.Duration
++	if installed := hostWaitLimit.Load(); installed != nil {
++		limit = func() time.Duration { return max(0, (*installed)()-spent) }
++	}
++	waited, started, err := gate.Wait(host, limit)
++	total = spent + waited
++	switch {
++	case errors.As(err, &outlasts):
++		return gate, started, true, total, outlasts
++	case err != nil:
++		logger.Warn("gitexec: the machine's wait on a host is unreadable, so the call goes ahead", "host", host, "error", err)
++	}
++	return gate, started, true, total, nil
++}
++
++// hostWaitRefusal returns the error of a remote command that ran no git, since the wait on its host outlasts the limit.
++// Its Timeout is the wait still to run, so IsTransportFailure reads it as owed.
++func hostWaitRefusal(args []string, cwd string, outlasts *hostwait.OutlastsLimitError) *GitError {
++	return &GitError{Args: args, Dir: cwd, ExitCode: -1, Stderr: outlasts.Error(), Timeout: outlasts.Remaining, HostWait: true}
++}
++
++// noteHostOutcome records the outcome of a remote command to host that started at started.
++// A failure to reach the remote starts or lengthens the host's wait, and a success clears it.
++// A refusal from a remote that answered leaves the wait as it stands, and so does a git that never ran.
++// A note that cannot be written is logged.
++func noteHostOutcome(gate hostwait.Gate, host string, started time.Time, args []string, cwd, stderr string, exitCode int, runErr error) {
++	var noteErr error
++	switch {
++	case runErr == nil && exitCode == 0:
++		noteErr = gate.NoteSuccess(host)
++	case IsTransportFailure(runErr),
++		runErr == nil && IsTransportFailure(&GitError{Args: args, Dir: cwd, ExitCode: exitCode, Stderr: stderr}):
++		noteErr = gate.NoteNetworkFailure(host, started)
++	}
++	if noteErr != nil {
++		logger.Warn("gitexec: the machine's wait on a host is not recorded", "host", host, "error", noteErr)
++	}
++}
+diff --git a/internal/gitexec/hostgate_integration_test.go b/internal/gitexec/hostgate_integration_test.go
+new file mode 100644
+index 000000000..87f98e668
+--- /dev/null
++++ b/internal/gitexec/hostgate_integration_test.go
+@@ -0,0 +1,94 @@
++// hostgate_integration_test.go covers the host a remote git command reaches over a real repository's remotes,
++// and the refusal of a remote call whose host wait outlasts the limit the process installed.
++
++package gitexec_test
++
++import (
++	"errors"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/gitexec"
++	"github.com/Knatte18/loomyard/internal/hostwait"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++//testtiming:keep reads the remote URLs git itself applies, push URL and rewrites included, which no stand-in reproduces
++func TestRemoteHost(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	repo := t.TempDir()
++	for _, args := range [][]string{
++		{"init", "-q"},
++		{"remote", "add", "origin", "https://github.com/o/r.git"},
++		{"remote", "add", "mirror", "https://gitlab.com/o/r.git"},
++		{"remote", "set-url", "--push", "mirror", "https://push.example.org/o/r.git"},
++	} {
++		if _, err := gitexec.Run(args, repo); err != nil {
++			t.Fatalf("Run(%v) = %v; want nil", args, err)
++		}
++	}
++	tests := []struct {
++		name string
++		args []string
++		want string
++	}{
++		{"PushToANamedRemote", []string{"push", "origin", "main"}, "github.com"},
++		{"ABareFetchReachesOrigin", []string{"fetch"}, "github.com"},
++		{"APushReadsThePushURL", []string{"push", "mirror", "main"}, "push.example.org"},
++		{"AFetchReadsTheFetchURL", []string{"fetch", "mirror"}, "gitlab.com"},
++		{"PushWithSetUpstreamTakesNoValue", []string{"push", "-u", "origin", "b"}, "github.com"},
++		{"CloneSkipsItsValueOptionsAndTheSeparator", []string{"clone", "--depth", "1", "--", "https://example.org/x/y", "dest"}, "example.org"},
++		{"CloneTakesAValueAfterU", []string{"clone", "-u", "git-upload-pack", "https://example.net/x", "dest"}, "example.net"},
++		{"LsRemoteSkipsItsFlags", []string{"ls-remote", "--heads", "https://example.com/a"}, "example.com"},
++		{"ALocalPathReachesNoHost", []string{"fetch", "/srv/repo.git"}, ""},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := gitexec.RemoteHostForTest(tt.args, repo); got != tt.want {
++				t.Errorf("remoteHost(%v) = %q; want %q", tt.args, got, tt.want)
++			}
++		})
++	}
++}
++
++// TestRunGit_ACallWhoseHostWaitOutlastsTheLimitRunsNoGit sets process-global state, so it is not parallel.
++//
++//testtiming:keep drives the real remote exec core to its refusal before any git runs, which no unit of the gate reaches
++func TestRunGit_ACallWhoseHostWaitOutlastsTheLimitRunsNoGit(t *testing.T) {
++	tiergate.Require(t, 1)
++	now := hostEpoch
++	gate := hostwait.Gate{
++		Dir: t.TempDir(),
++		Now: func() time.Time { return now },
++		Sleep: func(d time.Duration) {
++			t.Error("the call slept out a wait past its limit")
++			now = now.Add(d)
++		},
++	}
++	if err := gate.NoteNetworkFailure(testHost, hostEpoch); err != nil {
++		t.Fatalf("NoteNetworkFailure() = %v; want nil", err)
++	}
++	gitexec.SetHostGateForTest(t, gate)
++	gitexec.SetHostWaitLimit(func() time.Duration { return time.Minute })
++	t.Cleanup(func() { gitexec.SetHostWaitLimit(nil) })
++
++	_, _, exitCode, err := gitexec.RunGit([]string{"ls-remote", "https://github.com/o/r.git"}, t.TempDir())
++
++	var gitErr *gitexec.GitError
++	if !errors.As(err, &gitErr) || gitErr.Timeout != 2*time.Minute || exitCode != -1 {
++		t.Fatalf("RunGit() = exit %d, %v; want exit -1 and a *GitError whose Timeout is the wait still to run, 2m", exitCode, err)
++	}
++	if !gitexec.IsTransportFailure(err) {
++		t.Errorf("IsTransportFailure(%v) = false; want true, so a caller keeps the work owed", err)
++	}
++	checker := hostwait.Gate{
++		Dir:   gate.Dir,
++		Now:   func() time.Time { return now },
++		Sleep: func(d time.Duration) { now = now.Add(d) },
++	}
++	if waited, _, err := checker.Wait(testHost, nil); err != nil || waited != 2*time.Minute {
++		t.Errorf("Wait() after the refusal = %v, %v; want 2m, nil, since a refusal to wait lengthens nothing", waited, err)
++	}
++}
+diff --git a/internal/gitexec/hostgate_test.go b/internal/gitexec/hostgate_test.go
+new file mode 100644
+index 000000000..d94e141bb
+--- /dev/null
++++ b/internal/gitexec/hostgate_test.go
+@@ -0,0 +1,66 @@
++// hostgate_test.go covers how a remote command's outcome starts, leaves or clears the machine's wait on its host.
++
++package gitexec_test
++
++import (
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/gitexec"
++	"github.com/Knatte18/loomyard/internal/hostwait"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++var hostEpoch = time.Date(2026, 12, 1, 13, 15, 0, 0, time.UTC)
++
++const testHost = "github.com"
++
++func TestNoteHostOutcome(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	type outcome struct {
++		stderr string
++		exit   int
++	}
++	push := []string{"push", "origin", "main"}
++	tests := []struct {
++		name     string
++		outcomes []outcome
++		want     time.Duration
++	}{
++		{
++			name:     "ARefusalFromARemoteThatAnsweredLeavesTheWait",
++			outcomes: []outcome{{" ! [rejected] main -> main (fetch first)\nerror: failed to push some refs", 1}},
++			want:     0,
++		},
++		{
++			name:     "AResetConnectionStartsTheWait",
++			outcomes: []outcome{{"fatal: read error: Connection reset by peer", 128}},
++			want:     2 * time.Minute,
++		},
++		{
++			name:     "ASuccessClearsTheWait",
++			outcomes: []outcome{{"fatal: read error: Connection reset by peer", 128}, {"", 0}},
++			want:     0,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			now := hostEpoch
++			gate := hostwait.Gate{
++				Dir:   t.TempDir(),
++				Now:   func() time.Time { return now },
++				Sleep: func(d time.Duration) { now = now.Add(d) },
++			}
++
++			for _, o := range tt.outcomes {
++				gitexec.NoteHostOutcomeForTest(gate, testHost, hostEpoch, push, o.stderr, o.exit)
++			}
++
++			if waited, _, err := gate.Wait(testHost, nil); err != nil || waited != tt.want {
++				t.Errorf("Wait() = %v, %v; want %v, nil", waited, err, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/gitexec/transport.go b/internal/gitexec/transport.go
+index a65381483..cb4a102f6 100644
+--- a/internal/gitexec/transport.go
++++ b/internal/gitexec/transport.go
+@@ -134,17 +134,25 @@ func IsTransportFailure(err error) bool {
+ 	return namesMissingLocalPath(gitErr.Stderr, gitErr.Dir)
+ }
+ 
+-// subcommand returns the first argument after git's global options.
+-// -c and -C each consume the argument that follows them, and any other argument starting with "-" is skipped.
++// subcommand returns the first argument after git's global options, empty when args holds none.
+ func subcommand(args []string) string {
++	if at := subcommandAt(args); at >= 0 {
++		return args[at]
++	}
++	return ""
++}
++
++// subcommandAt returns the index of the first argument after git's global options, -1 when args holds none.
++// -c and -C each consume the argument that follows them, and any other argument starting with "-" is skipped.
++func subcommandAt(args []string) int {
+ 	for i := 0; i < len(args); i++ {
+ 		switch a := args[i]; {
+ 		case a == "-c" || a == "-C":
+ 			i++
+ 		case strings.HasPrefix(a, "-"):
+ 		default:
+-			return a
++			return i
+ 		}
+ 	}
+-	return ""
++	return -1
+ }
+diff --git a/internal/hostwait/doc.go b/internal/hostwait/doc.go
+new file mode 100644
+index 000000000..22e9755f5
+--- /dev/null
++++ b/internal/hostwait/doc.go
+@@ -0,0 +1,12 @@
++// Package hostwait holds the machine-wide wait on a remote host that a network failure starts.
++//
++// A git network call can fail to reach its host, as on a reset connection, a timeout or an unreachable host.
++// Such a failure makes every git network call on the machine to that host wait, in every hub.
++// The wait starts at FirstWait and doubles on each further network failure up to LongestWait;
++// a call that succeeds clears it.
++// A refusal from a host that answered leaves the wait as it stands.
++// A caller that must not block for long passes Wait a limit, and a wait that would outlast it is refused unslept.
++// The records sit under the per-user lym state directory, one per host with its lock beside it,
++// so every lym process of the machine shares them.
++// A local path and a loopback host cross no network and never wait.
++package hostwait
+diff --git a/internal/hostwait/hostwait.go b/internal/hostwait/hostwait.go
+new file mode 100644
+index 000000000..b44a46541
+--- /dev/null
++++ b/internal/hostwait/hostwait.go
+@@ -0,0 +1,205 @@
++// hostwait.go holds the record of the machine's wait on a host, the gate that waits it out and notes outcomes,
++// and the host a git remote URL reaches.
++
++package hostwait
++
++import (
++	"errors"
++	"fmt"
++	"net"
++	"net/url"
++	"path/filepath"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/standalonestate"
++	"github.com/Knatte18/loomyard/internal/state"
++)
++
++const (
++	// FirstWait is the wait on a host after a network failure when no earlier failure is still counted.
++	FirstWait = 2 * time.Minute
++	// LongestWait is the longest the wait on a host grows while its network failures go on.
++	LongestWait = 30 * time.Minute
++
++	recordSuffix = ".json"
++	lockSuffix   = ".lock"
++)
++
++// Record is the machine's wait on one host.
++type Record struct {
++	// Until is when the wait ends, zero while no wait stands.
++	Until time.Time `json:"until,omitzero"`
++	// WaitS is the length of the last wait in seconds, which the next network failure doubles; zero once a call succeeds.
++	WaitS int `json:"wait_s,omitempty"`
++	// Since is when the last wait started; the failure of a call that started before it is already counted.
++	Since time.Time `json:"since,omitzero"`
++}
++
++// Gate waits out the waits on hosts kept in one directory and notes the outcome of each network call.
++// Every Gate over the same directory shares its waits, as every process of the machine shares the machine's.
++type Gate struct {
++	// Dir holds one record per host.
++	Dir string
++	// Now reads the clock.
++	Now func() time.Time
++	// Sleep waits d.
++	Sleep func(d time.Duration)
++}
++
++// Machine returns the gate over the machine-wide records under the per-user lym state directory.
++func Machine() (Gate, error) {
++	stateDir, err := standalonestate.UserStateDir()
++	if err != nil {
++		return Gate{}, fmt.Errorf("hostwait: locate the per-user state directory: %w", err)
++	}
++	return Gate{Dir: filepath.Join(stateDir, lymdirs.HostWaitDirName), Now: time.Now, Sleep: time.Sleep}, nil
++}
++
++func (g Gate) recordPath(host string) string {
++	return filepath.Join(g.Dir, url.PathEscape(host)+recordSuffix)
++}
++
++// OutlastsLimitError reports that the wait standing on Host ends past the limit a caller passed to Wait.
++type OutlastsLimitError struct {
++	Host string
++	// Remaining is how long the standing wait still runs.
++	Remaining time.Duration
++}
++
++// Error renders the host and the wait still to run.
++func (e *OutlastsLimitError) Error() string {
++	return fmt.Sprintf("hostwait: the machine's wait on %s runs another %s, past the longest this caller waits", e.Host, e.Remaining)
++}
++
++// Wait waits until no wait on host stands, and returns how long it waited and when it last read the record.
++// It reads the record again after each sleep, since another process's failure may have lengthened the wait.
++// A call that starts after the returned time may fail into a wait this call did not see, which counts it as in flight.
++// A non-nil limit answers the longest the caller waits in all, asked once and only when a wait stands.
++// A wait that would take the total past it is not slept: Wait returns an *OutlastsLimitError with the wait still to run.
++// A nil limit waits however long the wait runs.
++// An empty host never waits.
++func (g Gate) Wait(host string, limit func() time.Duration) (waited time.Duration, readAt time.Time, err error) {
++	if host == "" {
++		return 0, g.Now(), nil
++	}
++	path := g.recordPath(host)
++	var longest time.Duration
++	limitKnown := false
++	for {
++		// The time is taken before the read, so a failure noted after the read never carries an earlier Since.
++		readAt = g.Now()
++		record, _, readErr := state.ReadJSON[Record](path, path+lockSuffix)
++		if readErr != nil {
++			return waited, readAt, fmt.Errorf("hostwait: read the wait on %s: %w", host, readErr)
++		}
++		remaining := record.Until.Sub(readAt)
++		if remaining <= 0 {
++			return waited, readAt, nil
++		}
++		if limit != nil {
++			if !limitKnown {
++				longest, limitKnown = limit(), true
++			}
++			if waited+remaining > longest {
++				return waited, readAt, &OutlastsLimitError{Host: host, Remaining: remaining}
++			}
++		}
++		logger.Info("hostwait: waiting out the machine's wait on a host after a network failure", "host", host, "until", record.Until)
++		g.Sleep(remaining)
++		waited += remaining
++	}
++}
++
++// NoteNetworkFailure starts or lengthens the wait on host after a call that started at started failed to reach it.
++// The first failure waits FirstWait, and each further one doubles the wait up to LongestWait.
++// The failure of a call that started before the wait now standing is already counted and changes nothing.
++// A record that cannot be decoded is replaced by the wait this failure starts.
++// An empty host notes nothing.
++func (g Gate) NoteNetworkFailure(host string, started time.Time) error {
++	if host == "" {
++		return nil
++	}
++	path := g.recordPath(host)
++	err := state.UpdateJSON(path, path+lockSuffix, func(record Record, _ bool) (Record, error) {
++		return afterNetworkFailure(record, started, g.Now()), nil
++	})
++	if errors.Is(err, state.ErrDecode) {
++		logger.Warn("hostwait: the wait record of a host is unreadable, so a new one replaces it", "host", host, "error", err)
++		err = state.WriteJSON(path, path+lockSuffix, afterNetworkFailure(Record{}, started, g.Now()))
++	}
++	if err != nil {
++		return fmt.Errorf("hostwait: record the wait on %s: %w", host, err)
++	}
++	return nil
++}
++
++// afterNetworkFailure returns record once a call that started at started failed at now to reach its host.
++func afterNetworkFailure(record Record, started, now time.Time) Record {
++	if started.Before(record.Since) {
++		return record
++	}
++	wait := FirstWait
++	if record.WaitS > 0 {
++		wait = min(2*time.Duration(record.WaitS)*time.Second, LongestWait)
++	}
++	return Record{Until: now.Add(wait), WaitS: int(wait / time.Second), Since: now}
++}
++
++// NoteSuccess clears the wait on host once a call reached it and succeeded, so its next failure waits FirstWait.
++// A host with no wait to clear writes nothing, and an empty host notes nothing.
++// A record that cannot be decoded is replaced by an empty one.
++func (g Gate) NoteSuccess(host string) error {
++	if host == "" {
++		return nil
++	}
++	path := g.recordPath(host)
++	record, _, err := state.ReadJSON[Record](path, path+lockSuffix)
++	if errors.Is(err, state.ErrDecode) {
++		logger.Warn("hostwait: the wait record of a host is unreadable, so an empty one replaces it", "host", host, "error", err)
++		if err := state.WriteJSON(path, path+lockSuffix, Record{}); err != nil {
++			return fmt.Errorf("hostwait: replace the wait on %s: %w", host, err)
++		}
++		return nil
++	}
++	if err != nil {
++		return fmt.Errorf("hostwait: read the wait on %s: %w", host, err)
++	}
++	if record.WaitS == 0 && record.Until.IsZero() {
++		return nil
++	}
++	if err := state.UpdateJSON(path, path+lockSuffix, func(Record, bool) (Record, error) { return Record{}, nil }); err != nil {
++		return fmt.Errorf("hostwait: clear the wait on %s: %w", host, err)
++	}
++	return nil
++}
++
++// HostOf returns the network host a git remote URL reaches, lower-cased and without its port.
++// It reads a URL with a scheme and the scp-like form "[user@]host:path".
++// A local path, a file URL, a loopback host and a remote-helper address "<helper>::<address>" return empty:
++// no network lies between this machine and the first three, and a helper's address names no host git can read.
++func HostOf(remoteURL string) string {
++	var host string
++	if strings.Contains(remoteURL, "://") {
++		parsed, err := url.Parse(remoteURL)
++		if err != nil || parsed.Scheme == "file" {
++			return ""
++		}
++		host = parsed.Hostname()
++	} else {
++		before, after, found := strings.Cut(remoteURL, ":")
++		// A single letter before the colon is a Windows drive, and a separator before it makes a local path.
++		// A second colon straight after the first marks a remote helper.
++		if !found || len(before) < 2 || strings.ContainsAny(before, `/\`) || strings.HasPrefix(after, ":") {
++			return ""
++		}
++		host = before[strings.LastIndex(before, "@")+1:]
++	}
++	host = strings.ToLower(host)
++	if ip := net.ParseIP(host); host == "localhost" || (ip != nil && ip.IsLoopback()) {
++		return ""
++	}
++	return host
++}
+diff --git a/internal/hostwait/hostwait_test.go b/internal/hostwait/hostwait_test.go
+new file mode 100644
+index 000000000..ca8c98e69
+--- /dev/null
++++ b/internal/hostwait/hostwait_test.go
+@@ -0,0 +1,209 @@
++// hostwait_test.go pins the machine's wait on a host over a temp state directory and a fake clock,
++// and the host a remote URL reaches.
++
++package hostwait_test
++
++import (
++	"errors"
++	"os"
++	"path/filepath"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/hostwait"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++var epoch = time.Date(2026, 12, 1, 13, 15, 0, 0, time.UTC)
++
++const host = "github.com"
++
++// fakeClock is the machine's clock, shared by every gate over it; a sleep advances it.
++type fakeClock struct {
++	now time.Time
++}
++
++// gate returns a gate over dir on the fake clock, as one hub's process on the machine holds it.
++func (c *fakeClock) gate(dir string) hostwait.Gate {
++	return hostwait.Gate{
++		Dir:   dir,
++		Now:   func() time.Time { return c.now },
++		Sleep: func(d time.Duration) { c.now = c.now.Add(d) },
++	}
++}
++
++// failOnce waits out the wait on host, then notes a call to it that started then failing a second later.
++func failOnce(t *testing.T, g hostwait.Gate, c *fakeClock) {
++	t.Helper()
++	if _, _, err := g.Wait(host, nil); err != nil {
++		t.Fatalf("Wait() = %v; want nil", err)
++	}
++	started := c.now
++	c.now = c.now.Add(time.Second)
++	if err := g.NoteNetworkFailure(host, started); err != nil {
++		t.Fatalf("NoteNetworkFailure() = %v; want nil", err)
++	}
++}
++
++// corruptRecord writes a record of the host that no JSON decoder reads.
++func corruptRecord(t *testing.T, g hostwait.Gate) {
++	t.Helper()
++	if err := os.MkdirAll(g.Dir, 0o755); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(filepath.Join(g.Dir, host+".json"), []byte("{not json"), 0o644); err != nil {
++		t.Fatal(err)
++	}
++}
++
++func TestGate_ANetworkFailureHoldsAnotherHubsCallToTheHostUntilTheWaitEnds(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	clock := &fakeClock{now: epoch}
++	dir := t.TempDir()
++	firstHub, secondHub := clock.gate(dir), clock.gate(dir)
++
++	failOnce(t, firstHub, clock)
++
++	if waited, _, err := secondHub.Wait("gitlab.com", nil); err != nil || waited != 0 {
++		t.Errorf("Wait(gitlab.com) = %v, %v; want 0, nil, since the failure was against another host", waited, err)
++	}
++	if waited, _, err := secondHub.Wait(host, nil); err != nil || waited != 2*time.Minute {
++		t.Errorf("Wait(%s) = %v, %v; want %v, nil", host, waited, err, 2*time.Minute)
++	}
++	if waited, _, err := secondHub.Wait(host, nil); err != nil || waited != 0 {
++		t.Errorf("Wait(%s) once the wait ended = %v, %v; want 0, nil", host, waited, err)
++	}
++}
++
++func TestGate_TheWaitGrowsOnFurtherFailuresAndASuccessClearsIt(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name string
++		act  func(t *testing.T, g hostwait.Gate, c *fakeClock)
++		want time.Duration
++	}{
++		{name: "AFurtherFailureDoublesTheWait", want: 4 * time.Minute, act: func(t *testing.T, g hostwait.Gate, c *fakeClock) {
++			failOnce(t, g, c)
++			failOnce(t, g, c)
++		}},
++		{name: "TheWaitStopsGrowingAtTheLongest", want: 30 * time.Minute, act: func(t *testing.T, g hostwait.Gate, c *fakeClock) {
++			for range 6 {
++				failOnce(t, g, c)
++			}
++		}},
++		{name: "AFailureOfACallStartedBeforeTheWaitIsAlreadyCounted", want: 2 * time.Minute, act: func(t *testing.T, g hostwait.Gate, c *fakeClock) {
++			started := c.now
++			failOnce(t, g, c)
++			if err := g.NoteNetworkFailure(host, started); err != nil {
++				t.Fatalf("NoteNetworkFailure() = %v; want nil", err)
++			}
++		}},
++		{name: "ASuccessClearsTheWait", want: 2 * time.Minute, act: func(t *testing.T, g hostwait.Gate, c *fakeClock) {
++			failOnce(t, g, c)
++			failOnce(t, g, c)
++			if err := g.NoteSuccess(host); err != nil {
++				t.Fatalf("NoteSuccess() = %v; want nil", err)
++			}
++			if waited, _, err := g.Wait(host, nil); err != nil || waited != 0 {
++				t.Errorf("Wait() after the success = %v, %v; want 0, nil", waited, err)
++			}
++			failOnce(t, g, c)
++		}},
++		{name: "ACorruptRecordIsReplacedByTheNextFailure", want: 2 * time.Minute, act: func(t *testing.T, g hostwait.Gate, c *fakeClock) {
++			corruptRecord(t, g)
++			if err := g.NoteNetworkFailure(host, c.now); err != nil {
++				t.Fatalf("NoteNetworkFailure() = %v; want nil", err)
++			}
++		}},
++		{name: "ACorruptRecordIsClearedByASuccess", want: 2 * time.Minute, act: func(t *testing.T, g hostwait.Gate, c *fakeClock) {
++			corruptRecord(t, g)
++			if err := g.NoteSuccess(host); err != nil {
++				t.Fatalf("NoteSuccess() = %v; want nil", err)
++			}
++			failOnce(t, g, c)
++		}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			clock := &fakeClock{now: epoch}
++			g := clock.gate(t.TempDir())
++
++			tt.act(t, g, clock)
++
++			if waited, _, err := g.Wait(host, nil); err != nil || waited != tt.want {
++				t.Errorf("Wait() = %v, %v; want %v, nil", waited, err, tt.want)
++			}
++		})
++	}
++}
++
++func TestGate_AWaitThatOutlastsTheLimitIsRefusedWithoutSleeping(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name        string
++		limit       time.Duration
++		wantRefused bool
++	}{
++		{name: "ALimitBelowTheWaitRefuses", limit: time.Minute, wantRefused: true},
++		{name: "ALimitAtTheWaitLetsItEnd", limit: 2 * time.Minute},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			clock := &fakeClock{now: epoch}
++			g := clock.gate(t.TempDir())
++			failOnce(t, g, clock)
++			before := clock.now
++
++			waited, readAt, err := g.Wait(host, func() time.Duration { return tt.limit })
++
++			var outlasts *hostwait.OutlastsLimitError
++			if refused := errors.As(err, &outlasts); refused != tt.wantRefused {
++				t.Fatalf("Wait() error = %v; want refused %v", err, tt.wantRefused)
++			}
++			if tt.wantRefused {
++				if waited != 0 || !clock.now.Equal(before) || outlasts.Remaining != 2*time.Minute {
++					t.Errorf("Wait() = %v, remaining %v, clock moved %v; want 0, 2m, 0", waited, outlasts.Remaining, clock.now.Sub(before))
++				}
++				return
++			}
++			if err != nil || waited != 2*time.Minute || !readAt.Equal(clock.now) {
++				t.Errorf("Wait() = %v, %v, %v; want 2m, the clock's now %v, nil", waited, readAt, err, clock.now)
++			}
++		})
++	}
++}
++
++func TestHostOf(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name string
++		url  string
++		want string
++	}{
++		{"HTTPS", "https://github.com/org/repo.git", "github.com"},
++		{"HTTPSWithUserAndPort", "https://user@GitHub.com:443/org/repo", "github.com"},
++		{"SSHURL", "ssh://git@github.com/org/repo.git", "github.com"},
++		{"SCPLike", "git@github.com:org/repo.git", "github.com"},
++		{"AbsolutePath", "/srv/git/repo.git", ""},
++		{"RelativePath", "../origin.git", ""},
++		{"WindowsPath", `C:\repos\repo.git`, ""},
++		{"FileURL", "file:///srv/git/repo.git", ""},
++		{"LoopbackAddress", "http://127.0.0.1:1/x.git", ""},
++		{"RemoteHelper", "ext::/tmp/remote.sh", ""},
++		{"Localhost", "http://localhost:8080/x.git", ""},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := hostwait.HostOf(tt.url); got != tt.want {
++				t.Errorf("HostOf(%q) = %q; want %q", tt.url, got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/hostwait/testmain_test.go b/internal/hostwait/testmain_test.go
+new file mode 100644
+index 000000000..c01c95e45
+--- /dev/null
++++ b/internal/hostwait/testmain_test.go
+@@ -0,0 +1,15 @@
++// testmain_test.go runs the package's tests under tmuxkit.Main,
++// so their temp files live in the process run directory and go with it.
++
++package hostwait_test
++
++import (
++	"os"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
++)
++
++func TestMain(m *testing.M) {
++	os.Exit(tmuxkit.Main(m))
++}
+diff --git a/internal/loomcli/pusher.go b/internal/loomcli/pusher.go
+index 12667fe4c..310460c8e 100644
+--- a/internal/loomcli/pusher.go
++++ b/internal/loomcli/pusher.go
+@@ -50,9 +50,11 @@ A pair's pusher runs the pre-push check before each push, under a pause of its r
+ Where origin cannot take a pair's branch, as one that diverged or that origin ended, the check pushes the tips
+ of both the pair's branches to rescue branches on origin instead, pauses nothing and alarms the orch once per rescue branch.
+ A rescue that fails alarms the orch once per divergence; one deferred by an unreachable origin or a held lock does not.
+-It retries an owed push, a rescued one too, once per interval in force, quietly.
+-Its pushes fall on the hub's push rounds, the multiples of the interval on the clock.
+-With --round-window, which every start of a detached pusher passes, they wait a few seconds there
++A records target pushes at the hub's milestones, a row's end, a landing, a stop, a takeover or a board change,
++or once its owed work reaches its max age; the board and the landing target push at once.
++It retries an owed push, a rescued one too, once per interval in force, quietly;
++a network failure waits out the machine's wait on the host instead of a longer interval.
++With --round-window, which every start of a detached pusher passes, each push waits a few seconds at its repository's push round
+ for the round's other pushes: one git push per repository carries every branch queued for it.
+ It stops on a refused push, a hand-over, a Bolt hold of its run or another machine's ownership of it.
+ A pause of the hub or of its run stops it not; only the board's pusher yields to a pause of the hub.
+diff --git a/internal/loomcli/pusher_test.go b/internal/loomcli/pusher_test.go
+index ec71ae59f..90ece9830 100644
+--- a/internal/loomcli/pusher_test.go
++++ b/internal/loomcli/pusher_test.go
+@@ -121,7 +121,8 @@ func TestPusherDeps(t *testing.T) {
+ 		if err := os.MkdirAll(configengine.ConfigDir(boltDir), 0o755); err != nil {
+ 			t.Fatalf("MkdirAll() = %v; want nil", err)
+ 		}
+-		config := strings.NewReplacer("push_interval_s: 60", "push_interval_s: 7", "push_ceiling_s: 300", "push_ceiling_s: 70").
++		config := strings.NewReplacer("push_interval_s: 60", "push_interval_s: 7", "push_ceiling_s: 300", "push_ceiling_s: 70",
++			"push_max_age_min: 10", "push_max_age_min: 4").
+ 			Replace(fabricengine.ConfigTemplate())
+ 		if err := os.WriteFile(configengine.ConfigFile(boltDir, "fabric"), []byte(config), 0o644); err != nil {
+ 			t.Fatalf("WriteFile() = %v; want nil", err)
+@@ -130,8 +131,8 @@ func TestPusherDeps(t *testing.T) {
+ 
+ 		timing := pusherDeps(location, runpusher.Target{Location: location}, stoppingPrePushCheck(), nil).Timing
+ 
+-		if timing.Interval != 7*time.Second || timing.Ceiling != 70*time.Second {
+-			t.Errorf("Timing = %+v; want the configured 7s interval and 70s ceiling", timing)
++		if timing.Interval != 7*time.Second || timing.Ceiling != 70*time.Second || timing.MaxAge != 4*time.Minute {
++			t.Errorf("Timing = %+v; want the configured 7s interval, 70s ceiling and 4m max age", timing)
+ 		}
+ 	})
+ 
+diff --git a/internal/loomcli/wiring.go b/internal/loomcli/wiring.go
+index d23f364b3..493f387d4 100644
+--- a/internal/loomcli/wiring.go
++++ b/internal/loomcli/wiring.go
+@@ -208,7 +208,7 @@ func removeSettledAmendment(amendmentPath, planRunDir string) error {
+ // loomCommitStatusDeps builds a commitStatusDeps over location and runID, filling each field from fabric.
+ // MergeActive reports the merge state, and Commit commits the run's status pathspec.
+ // Every records commit carries the run's transition trailer and the code tip it was made at.
+-// Commit is unguarded, and StartPush starts the pair's pusher, which runs the pre-push check before each push.
++// Commit is unguarded; StartPush marks a milestone for the pair, then starts its pusher, which checks before each push.
+ func loomCommitStatusDeps(location *lymcwd.Location, runID string) commitStatusDeps {
+ 	return commitStatusDeps{
+ 		MergeActive: func() (bool, error) {
+@@ -228,7 +228,7 @@ func loomCommitStatusDeps(location *lymcwd.Location, runID string) commitStatusD
+ 				logger.Warn("loomcli: the pusher did not start; the next commit, tick or resume starts one", "slug", slug, "error", err)
+ 				return false
+ 			}
+-			started, err := runpusher.Start(target)
++			started, err := runpusher.StartMilestone(target)
+ 			if err != nil {
+ 				logger.Warn("loomcli: the pusher did not start; the next commit, tick or resume starts one", "slug", slug, "error", err)
+ 				return false
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index d02f6a38f..26b5612c5 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -194,6 +194,12 @@ const ClaudeSamplesDirName = "samples"
+ // It sits under the machine-wide Claude account directory.
+ const ClaudeStatusLineDirName = "statusline"
+ 
++// HostWaitDirName is the machine-wide directory of host waits under the per-user lym state directory.
++// It holds one wait record per remote host, which a network failure against the host starts.
++// Every git network call of the machine to that host waits it out.
++// It holds the records' locks too.
++const HostWaitDirName = "host-wait"
++
+ // ParentReviewDirName is the directory under a worktree's `.lym` that holds a run's parent-review asks.
+ // It holds the ask record and the parent orch's report for each answered ask.
+ const ParentReviewDirName = "parent-review"
+diff --git a/internal/pushledger/doc.go b/internal/pushledger/doc.go
+index fb855d8cb..c5aa05030 100644
+--- a/internal/pushledger/doc.go
++++ b/internal/pushledger/doc.go
+@@ -12,6 +12,9 @@
+ //
+ // Beside the entries the ledger keeps the time the hub last had no owed target,
+ // so an owed period counts from its first owed entry.
++// It also keeps the hub's last milestone.
++// A milestone is a point other machines need the hub's work at, such as a row's end, a stop, a landing or a board change.
++// Every target owed at a milestone pushes then.
+ // A missing ledger directory reads as an empty ledger.
+ //
+ // The package is a leaf: it imports the state, lock and geometry-name packages and the standard library.
+diff --git a/internal/pushledger/ledger.go b/internal/pushledger/ledger.go
+index 23df262a9..8e88836e1 100644
+--- a/internal/pushledger/ledger.go
++++ b/internal/pushledger/ledger.go
+@@ -1,4 +1,4 @@
+-// ledger.go reads and writes the ledger's entries and the hub's clear time.
++// ledger.go reads and writes the ledger's entries, the hub's clear time and its last milestone.
+ 
+ package pushledger
+ 
+@@ -19,10 +19,11 @@ import (
+ )
+ 
+ const (
+-	ledgerLockName = "ledger.lock"
+-	clearFileName  = "clear.json"
+-	entrySuffix    = ".json"
+-	lockSuffix     = ".lock"
++	ledgerLockName    = "ledger.lock"
++	clearFileName     = "clear.json"
++	milestoneFileName = "milestone.json"
++	entrySuffix       = ".json"
++	lockSuffix        = ".lock"
+ )
+ 
+ // Key names one push target of a hub.
+@@ -95,8 +96,8 @@ type Landing struct {
+ 	At time.Time `json:"at"`
+ }
+ 
+-// clearRecord is the hub file holding the time the hub last had no owed target.
+-type clearRecord struct {
++// timeRecord is a hub file holding one time: when the hub last had no owed target, or its last milestone.
++type timeRecord struct {
+ 	At time.Time `json:"at"`
+ }
+ 
+@@ -163,7 +164,7 @@ func Update(hubPath string, key Key, now time.Time, mutate func(cur Entry, found
+ 		return nil
+ 	}
+ 	clearPath := filepath.Join(dir, clearFileName)
+-	if err := state.WriteJSON(clearPath, clearPath+lockSuffix, clearRecord{At: now}); err != nil {
++	if err := state.WriteJSON(clearPath, clearPath+lockSuffix, timeRecord{At: now}); err != nil {
+ 		return fmt.Errorf("write the push ledger's clear time: %w", err)
+ 	}
+ 	return nil
+@@ -202,7 +203,7 @@ func readEntries(hubPath string) (map[Key]Entry, error) {
+ 	entries := map[Key]Entry{}
+ 	for _, file := range files {
+ 		name, isEntry := strings.CutSuffix(file.Name(), entrySuffix)
+-		if !isEntry || file.Name() == clearFileName {
++		if !isEntry || file.Name() == clearFileName || file.Name() == milestoneFileName {
+ 			continue
+ 		}
+ 		unescaped, err := url.PathUnescape(name)
+@@ -223,13 +224,52 @@ func readEntries(hubPath string) (map[Key]Entry, error) {
+ // LastClear returns when the hub last had no owed target, zero when no time was written.
+ func LastClear(hubPath string) (time.Time, error) {
+ 	path := filepath.Join(ledgerDir(hubPath), clearFileName)
+-	record, _, err := state.ReadJSON[clearRecord](path, path+lockSuffix)
++	record, _, err := state.ReadJSON[timeRecord](path, path+lockSuffix)
+ 	if err != nil {
+ 		return time.Time{}, fmt.Errorf("read the push ledger's clear time: %w", err)
+ 	}
+ 	return record.At, nil
+ }
+ 
++// MilestonePath returns the file holding the hub's last milestone, which a waiting pusher watches.
++func MilestonePath(hubPath string) string {
++	return filepath.Join(ledgerDir(hubPath), milestoneFileName)
++}
++
++// MarkMilestone records at as the hub's last milestone, a point at which every owed target of the hub pushes.
++// A time at or before the recorded one leaves the record as it is, so the milestone only moves forward.
++func MarkMilestone(hubPath string, at time.Time) error {
++	dir := ledgerDir(hubPath)
++	if err := os.MkdirAll(dir, 0o755); err != nil {
++		return fmt.Errorf("create the push ledger: %w", err)
++	}
++	held, err := lock.AcquireWriteLock(filepath.Join(dir, ledgerLockName))
++	if err != nil {
++		return fmt.Errorf("lock the push ledger: %w", err)
++	}
++	defer held.Release()
++
++	last, err := LastMilestone(hubPath)
++	if err != nil || !at.After(last) {
++		return err
++	}
++	path := MilestonePath(hubPath)
++	if err := state.WriteJSON(path, path+lockSuffix, timeRecord{At: at}); err != nil {
++		return fmt.Errorf("write the push ledger's milestone: %w", err)
++	}
++	return nil
++}
++
++// LastMilestone returns the hub's last milestone, zero when none was marked.
++func LastMilestone(hubPath string) (time.Time, error) {
++	path := MilestonePath(hubPath)
++	record, _, err := state.ReadJSON[timeRecord](path, path+lockSuffix)
++	if err != nil {
++		return time.Time{}, fmt.Errorf("read the push ledger's milestone: %w", err)
++	}
++	return record.At, nil
++}
++
+ // OwedTips returns the parent tip of each landing standing on key, in landing order.
+ func OwedTips(hubPath string, key Key) ([]string, error) {
+ 	entry, _, err := Read(hubPath, key)
+diff --git a/internal/pushledger/ledger_test.go b/internal/pushledger/ledger_test.go
+index 11d789204..f04a46d8c 100644
+--- a/internal/pushledger/ledger_test.go
++++ b/internal/pushledger/ledger_test.go
+@@ -1,4 +1,4 @@
+-// ledger_test.go pins the ledger over a temp hub: its writes, the clear time and the reads over landings.
++// ledger_test.go pins the ledger over a temp hub: its writes, the clear time, the milestone and the reads over landings.
+ 
+ package pushledger_test
+ 
+@@ -57,6 +57,14 @@ func TestUpdate_WritesAndRemovesTheEntry(t *testing.T) {
+ 	if err != nil || !found || got.Slug != "task" || got.IntervalS != 60 || !got.FirstOwed.Equal(epoch) {
+ 		t.Errorf("Read() = %+v, %t, %v; want the written entry", got, found, err)
+ 	}
++	for _, at := range []time.Time{epoch.Add(2 * time.Minute), epoch.Add(time.Minute)} {
++		if err := pushledger.MarkMilestone(hub, at); err != nil {
++			t.Fatalf("MarkMilestone(%v) = %v; want nil", at, err)
++		}
++	}
++	if milestone, err := pushledger.LastMilestone(hub); err != nil || !milestone.Equal(epoch.Add(2*time.Minute)) {
++		t.Errorf("LastMilestone() = %v, %v; want the later mark, %v", milestone, err, epoch.Add(2*time.Minute))
++	}
+ 	listed, err := pushledger.List(hub)
+ 	if err != nil || len(listed) != 1 || listed["task-records"].Slug != "task" {
+ 		t.Errorf("List() = %+v, %v; want the one entry under task-records", listed, err)
+@@ -197,4 +205,7 @@ func TestEmptyHub_ReadsAsAnEmptyLedger(t *testing.T) {
+ 		t.Errorf("HeldRecordsCommit() held %t, error %v; want nothing", held, err)
+ 	}
+ 	requireClear(t, hub, time.Time{})
++	if milestone, err := pushledger.LastMilestone(hub); err != nil || !milestone.IsZero() {
++		t.Errorf("LastMilestone() = %v, %v; want none", milestone, err)
++	}
+ }
+diff --git a/internal/runpusher/doc.go b/internal/runpusher/doc.go
+index 0b7e95d88..de725b23b 100644
+--- a/internal/runpusher/doc.go
++++ b/internal/runpusher/doc.go
+@@ -35,14 +35,21 @@
+ // The spawn is detached and runs in the hub's Bolt directory.
+ // It is registered under the hub's owner with the push role, so a run's teardown, cancel or hand-over never ends it.
+ // RestartPusher is the one start a dobby tick and a resume share: a failed start is logged and never fails its caller.
++// StartMilestone marks a milestone of the hub for its target and asks that target to push at once.
++// It then starts the target's pusher as Start does.
++// A transition's commit calls it, so a row's end, a run's stop and a takeover are milestones.
+ //
+ // # Running
+ //
+ // Run is the pusher's body.
+ // It takes the lock, then pushes until the target is level with origin, and releases the lock.
+ // It pushes the target at most once per interval in force, one push attempt with no transport retry of its own.
+-// Its attempts fall on the hub's push rounds, the wall clock's multiples of the base interval, a first attempt too,
+-// so every due pusher of the hub pushes in the same round.
++// A records target pushes at the hub's milestones, not on a timer: one owed when a milestone is marked pushes then.
++// StartMilestone marks one.
++// So do the push-now attempts of the board, of the landing target and of a target holding a landing.
++// A records target that sees no milestone pushes once its work reaches the max age.
++// The age counts from when the target became owed or from its last attempt, and that attempt marks a milestone too.
++// Every owed pusher of the hub so wakes at the same milestone.
+ // Each push joins its repository's push round, which sends every branch queued for one remote in one git push.
+ // A detached pusher's start passes the verb's round-window flag,
+ // and the verb then sets RoundWindow as the time a round waits for the other pushes to queue.
+@@ -55,6 +62,7 @@
+ // A parent target's landings are settled on such an attempt too, with no push of its branch.
+ // The board's pause read is the pause gate's, so its pusher yields to a pause that covers the hub.
+ // An owed push doubles the interval up to the ceiling, and a push that lands returns it to the base.
++// A network failure keeps the base: the machine's wait on the host, which gitexec keeps, paces the retry.
+ // No owed push posts a notice.
+ // Owed attempts that fail in a row with one cause are logged at Warn with it once they repeat, so a stuck retry shows.
+ // A refused push, a hand-over, a holding pause and a guard stop end the pusher.
+@@ -67,8 +75,9 @@
+ // The push ledger holds each target's entry: when the push became owed, the last attempt and the interval in force.
+ // It also holds the last failure of an attempt or of the pusher, and why no pusher pushes the target.
+ // A pusher that serves the target clears that reason, a stop of the check only once an attempt passes the check.
+-// A pusher started within the interval waits for the first round past it, so the timing holds across pusher processes.
+-// The entry's push-now mark skips one wait, and a change to the ledger carrying it ends a wait early.
++// A pusher started within the interval waits it out, so the timing holds across pusher processes.
++// The entry's push-now mark skips one wait.
++// A ledger change carrying it ends a wait early, and so does a new milestone of the hub.
+ // A level target's entry is removed unless it holds landings, held records, dropped landings or owed hand-overs.
+ // A parent target is also ahead while it owes a hand-over or the reset past a dropped commit.
+ // A landing target whose push left every landing standing waits on the push-now mark alone.
+diff --git a/internal/runpusher/newdeps_integration_test.go b/internal/runpusher/newdeps_integration_test.go
+index 82ddea1f6..f9f935c33 100644
+--- a/internal/runpusher/newdeps_integration_test.go
++++ b/internal/runpusher/newdeps_integration_test.go
+@@ -12,12 +12,11 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-func TestNewDeps_WaitWakesOnAPushNowMark(t *testing.T) {
++func TestNewDeps_WaitWakesOnAPushNowMarkOrAMilestone(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	deps := NewDeps(pairTargetIn(t), fabricengine.PushTiming{})
+-	write := func(entry pushledger.Entry) {
++	write := func(t *testing.T, deps Deps, entry pushledger.Entry) {
+ 		t.Helper()
+ 		err := pushledger.Update(deps.HubPath, deps.Key, time.Now(), func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
+ 			return entry, true, nil
+@@ -26,28 +25,47 @@ func TestNewDeps_WaitWakesOnAPushNowMark(t *testing.T) {
+ 			t.Fatalf("write the ledger entry: %v", err)
+ 		}
+ 	}
+-	write(pushledger.Entry{FirstOwed: time.Now()})
+-
+-	ctx, cancel := context.WithCancel(context.Background())
+-	defer cancel()
+-	done := make(chan error, 1)
+-	go func() { done <- deps.Wait(ctx, time.Hour, nil) }()
+-
+-	write(pushledger.Entry{FirstOwed: time.Now(), IntervalS: 120})
+-	// Longer than the wake floor, so a wake on the unmarked write would have ended the wait by now.
+-	select {
+-	case err := <-done:
+-		t.Fatalf("Wait() = %v after a write with no mark; want it still waiting", err)
+-	case <-time.After(markWakeFloor + markWakeFloor/2):
++	tests := []struct {
++		name string
++		wake func(t *testing.T, deps Deps)
++	}{
++		{name: "APushNowMark", wake: func(t *testing.T, deps Deps) {
++			write(t, deps, pushledger.Entry{FirstOwed: time.Now(), PushNow: true})
++		}},
++		{name: "AMilestoneOfTheHub", wake: func(t *testing.T, deps Deps) {
++			if err := pushledger.MarkMilestone(deps.HubPath, time.Now()); err != nil {
++				t.Fatalf("MarkMilestone() = %v; want nil", err)
++			}
++		}},
+ 	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			deps := NewDeps(pairTargetIn(t), fabricengine.PushTiming{})
++			write(t, deps, pushledger.Entry{FirstOwed: time.Now()})
+ 
+-	write(pushledger.Entry{FirstOwed: time.Now(), PushNow: true})
+-	select {
+-	case err := <-done:
+-		if err != nil {
+-			t.Errorf("Wait() = %v after the push-now mark; want nil", err)
+-		}
+-	case <-time.After(time.Minute):
+-		t.Fatal("Wait() did not return after the push-now mark")
++			ctx, cancel := context.WithCancel(context.Background())
++			defer cancel()
++			done := make(chan error, 1)
++			go func() { done <- deps.Wait(ctx, time.Hour, nil) }()
++
++			write(t, deps, pushledger.Entry{FirstOwed: time.Now(), IntervalS: 120})
++			// Longer than the wake floor, so a wake on the unmarked write would have ended the wait by now.
++			select {
++			case err := <-done:
++				t.Fatalf("Wait() = %v after a write with no mark; want it still waiting", err)
++			case <-time.After(markWakeFloor + markWakeFloor/2):
++			}
++
++			tt.wake(t, deps)
++			select {
++			case err := <-done:
++				if err != nil {
++					t.Errorf("Wait() = %v after the wake; want nil", err)
++				}
++			case <-time.After(time.Minute):
++				t.Fatal("Wait() did not return after the wake")
++			}
++		})
+ 	}
+ }
+diff --git a/internal/runpusher/run.go b/internal/runpusher/run.go
+index 0418d2f5f..c6ae31a55 100644
+--- a/internal/runpusher/run.go
++++ b/internal/runpusher/run.go
+@@ -1,5 +1,5 @@
+ // run.go is the pusher's body: it takes the worktree's pusher lock and pushes until the worktree is level with origin.
+-// It pushes on the hub's push rounds, at most once per interval in force.
++// It pushes at the hub's milestones, or once owed work reaches its max age, at most once per interval in force.
+ // It keeps that timing, and why a push stays owed, in the push ledger.
+ 
+ package runpusher
+@@ -23,6 +23,8 @@ const (
+ 	defaultInterval = time.Minute
+ 	// defaultCeiling is the longest wait before a retry when the timing names none.
+ 	defaultCeiling = 5 * time.Minute
++	// defaultMaxAge is how long owed work waits for a milestone when the timing names no max age.
++	defaultMaxAge = 10 * time.Minute
+ 	// markWakeFloor is the least time from a wait's start to an early wake.
+ 	markWakeFloor = time.Second
+ 	// owedRepeatsLogged is the count of owed attempts in a row failing with one cause from which each is logged.
+@@ -30,7 +32,7 @@ const (
+ )
+ 
+ // RoundWindow is how long a pusher that opens a repository's push round waits for the round's other pushes to queue.
+-// Every due pusher of the hub wakes at the same round, but each runs its reads and its pre-push check first,
++// Every owed pusher of the hub wakes at the same milestone, but each runs its reads and its pre-push check first,
+ // so their pushes arrive spread over a few seconds.
+ const RoundWindow = 5 * time.Second
+ 
+@@ -120,7 +122,10 @@ type Deps struct {
+ 	WorktreeGone func() (bool, error)
+ 	// Owed reports whether a failed push is owed, so the pusher retries it.
+ 	Owed func(err error) bool
+-	// Timing is the push interval and its ceiling; a zero value reads as one minute and five minutes.
++	// NetworkFailure reports whether a failed push never reached origin, so the machine's wait on its host paces the retry.
++	// Nil reads no failure as one.
++	NetworkFailure func(err error) bool
++	// Timing is the push interval, its ceiling and the max age; a zero value reads as one, five and ten minutes.
+ 	Timing fabricengine.PushTiming
+ 	// HubPath is the hub whose push ledger holds the target's entry.
+ 	HubPath string
+@@ -128,7 +133,7 @@ type Deps struct {
+ 	Key pushledger.Key
+ 	// Now reads the clock the intervals are measured on.
+ 	Now func() time.Time
+-	// Wait waits d, returning early with nil when wake delivers or the target's entry asks for a push now.
++	// Wait waits d and returns early with nil when wake delivers, the entry asks for a push now or the hub marks a milestone.
+ 	// It returns ctx's error once ctx ends.
+ 	Wait func(ctx context.Context, d time.Duration, wake <-chan struct{}) error
+ 	// Parent holds the seams of the parent step, filled for a target runs land on.
+@@ -163,13 +168,14 @@ func NewDeps(t Target, timing fabricengine.PushTiming) Deps {
+ 			}
+ 			return reasonHandedOver, nil
+ 		},
+-		WorktreeGone: func() (bool, error) { return worktreeGone(t.Location.WorktreePath()) },
+-		Owed:         func(err error) bool { return errors.Is(err, errParentOwed) || fabricengine.IsPushOwed(err) },
+-		Timing:       timing,
+-		HubPath:      hubPath,
+-		Key:          key,
+-		Now:          time.Now,
+-		Wait:         waitForPushNow(hubPath, key),
++		WorktreeGone:   func() (bool, error) { return worktreeGone(t.Location.WorktreePath()) },
++		Owed:           func(err error) bool { return errors.Is(err, errParentOwed) || fabricengine.IsPushOwed(err) },
++		NetworkFailure: fabricengine.IsPushNetworkFailure,
++		Timing:         timing,
++		HubPath:        hubPath,
++		Key:            key,
++		Now:            time.Now,
++		Wait:           waitForWake(hubPath, key),
+ 	}
+ 	switch {
+ 	case t.Pair:
+@@ -186,18 +192,20 @@ func NewDeps(t Target, timing fabricengine.PushTiming) Deps {
+ 	return deps
+ }
+ 
+-// waitForPushNow returns a wait that ends after d, or early once the entry of key carries the push-now mark.
++// waitForWake returns a wait that ends after d.
++// It ends early once the entry of key carries the push-now mark or the hub marks a milestone.
+ // An early wake never comes within a second of the wait's start.
+ // A ledger directory that cannot be watched leaves the wait on its timer.
+-func waitForPushNow(hubPath string, key pushledger.Key) func(context.Context, time.Duration, <-chan struct{}) error {
++func waitForWake(hubPath string, key pushledger.Key) func(context.Context, time.Duration, <-chan struct{}) error {
+ 	return func(ctx context.Context, d time.Duration, wake <-chan struct{}) error {
+ 		started := time.Now()
+ 		timer := time.NewTimer(d)
+ 		defer timer.Stop()
+ 
+ 		entryPath := pushledger.EntryPath(hubPath, key)
++		milestoneName := filepath.Base(pushledger.MilestonePath(hubPath))
+ 		var changes <-chan fswatch.Event
+-		watcher, err := fswatch.Watch(filepath.Dir(entryPath), filepath.Base(entryPath))
++		watcher, err := fswatch.Watch(filepath.Dir(entryPath), filepath.Base(entryPath), milestoneName)
+ 		if err != nil {
+ 			logger.Warn("runpusher: could not watch the push ledger, waiting on the timer only", "target", key, "error", err)
+ 		} else {
+@@ -221,12 +229,12 @@ func waitForPushNow(hubPath string, key pushledger.Key) func(context.Context, ti
+ 				return nil
+ 			case <-wake:
+ 				woken = true
+-			case _, open := <-changes:
++			case event, open := <-changes:
+ 				if !open {
+ 					changes = nil
+ 					continue
+ 				}
+-				woken = marked()
++				woken = event.Name == milestoneName || marked()
+ 			}
+ 		}
+ 
+@@ -243,8 +251,8 @@ func waitForPushNow(hubPath string, key pushledger.Key) func(context.Context, ti
+ 
+ // Run is the pusher of t: it pushes the worktree's commits to origin in order, and returns once it is level or must stop.
+ // It takes the pusher lock and returns at once when another pusher holds it.
+-// It pushes at most once per interval in force, measured from the last attempt the ledger holds,
+-// and each attempt waits for the next push round of the hub, a first attempt too.
++// It pushes at most once per interval in force, measured from the last attempt the ledger holds.
++// A records target's attempt waits for a milestone of the hub, or for its work to reach the max age.
+ // A target's entry that asks for a push now skips that wait.
+ // Each push attempt reads the pause first, then runs the guard, reads the pause again and pushes.
+ // A pause holding the push ends the pusher with nothing pushed.
+@@ -252,6 +260,7 @@ func waitForPushNow(hubPath string, key pushledger.Key) func(context.Context, ti
+ // A guard error wrapping ErrRescueOwed pushes nothing and is an owed attempt.
+ // A failure deps.Owed does not read as owed returns, a refused push and a hand-over among them.
+ // An owed push is retried quietly after an interval that doubles up to the ceiling.
++// A network failure is retried after the base interval.
+ // Once a few attempts in a row fail with one cause, each further such attempt is logged at Warn with it.
+ // Once level it releases the lock and reads again.
+ // A commit made while it exits is pushed by it or by that commit's pusher.
+@@ -389,7 +398,7 @@ func pushUntilLevel(ctx context.Context, t Target, deps Deps) (stopped bool, why
+ 				return true, decline{reason: reason}, err
+ 			}
+ 		}
+-		round, err := awaitInterval(ctx, t, deps)
++		attemptedAt, err := awaitDue(ctx, t, deps)
+ 		if err != nil {
+ 			return true, decline{}, err
+ 		}
+@@ -410,7 +419,7 @@ func pushUntilLevel(ctx context.Context, t Target, deps Deps) (stopped bool, why
+ 		case errors.As(pushErr, &stop):
+ 			return true, decline{}, stop.cause
+ 		}
+-		if err := recordAttempt(t, deps, pushErr, round); err != nil {
++		if err := recordAttempt(t, deps, pushErr, attemptedAt); err != nil {
+ 			return false, decline{}, err
+ 		}
+ 		if pushErr != nil && !isOwed(deps, pushErr) {
+@@ -483,47 +492,61 @@ func awaitMark(ctx context.Context, deps Deps) (reason string, err error) {
+ 	}
+ }
+ 
+-// awaitInterval waits for the push round of the target's next attempt.
+-// That is the first round once the interval in force since the last attempt has passed.
+-// A first attempt waits for the next round.
+-// Rounds fall on the wall clock's multiples of the base interval,
+-// so every pusher of the hub that is due pushes in the same round and its pushes share one push per repository.
+-// An entry asking for a push now is cleared of the mark and waits no more.
+-// It returns the round it waited for, and the zero time when a push-now mark ended the wait.
+-// The round is fixed before the first wait and moves only when the entry's last attempt or interval changes,
+-// so a wait that ends a moment past its round still ends the interval.
+-func awaitInterval(ctx context.Context, t Target, deps Deps) (round time.Time, err error) {
+-	entry, _, err := pushledger.Read(deps.HubPath, deps.Key)
+-	if err != nil {
+-		return time.Time{}, err
+-	}
+-	basis := entry
+-	round = nextRound(entry, deps)
++// awaitDue waits until the target's next attempt falls due, and returns the time it fell due at.
++// An entry asking for a push now is cleared of the mark and is due at once.
++// Such an attempt of the board, of the landing target or of a target holding a landing marks a milestone.
++// A landing is a milestone other machines need at once.
++// Otherwise nextDue decides, read again after each wait, since a wake means the entry or the hub's milestone changed.
++// An attempt nextDue marks a milestone for marks one at the time it falls due,
++// so every records target of the hub owed by then pushes with it.
++// The due time comes from the ledger alone, never from when a wait ended,
++// so a wait that ends a moment past it still ends the wait.
++func awaitDue(ctx context.Context, t Target, deps Deps) (time.Time, error) {
+ 	for {
+-		if entry.PushNow {
+-			return time.Time{}, updateEntry(t, deps, func(entry *pushledger.Entry) { entry.PushNow = false })
+-		}
+-		if !deps.Now().Before(round) {
+-			return round, nil
+-		}
+-		if err := deps.Wait(ctx, round.Sub(deps.Now()), nil); err != nil {
++		entry, _, err := pushledger.Read(deps.HubPath, deps.Key)
++		if err != nil {
+ 			return time.Time{}, err
+ 		}
+-		entry, _, err = pushledger.Read(deps.HubPath, deps.Key)
++		now := deps.Now()
++		if entry.PushNow {
++			if err := updateEntry(t, deps, func(entry *pushledger.Entry) { entry.PushNow = false }); err != nil {
++				return time.Time{}, err
++			}
++			if deps.Key == pushledger.BoardKey || deps.Key == pushledger.LandingKey || len(entry.Landings) > 0 {
++				if err := pushledger.MarkMilestone(deps.HubPath, now); err != nil {
++					return time.Time{}, err
++				}
++			}
++			return now, nil
++		}
++		milestone, err := pushledger.LastMilestone(deps.HubPath)
+ 		if err != nil {
+ 			return time.Time{}, err
+ 		}
+-		if !entry.LastAttempt.Equal(basis.LastAttempt) || entry.IntervalS != basis.IntervalS {
+-			basis = entry
+-			round = nextRound(entry, deps)
++		due, marks := nextDue(entry, milestone, deps)
++		if now.Before(due) {
++			if err := deps.Wait(ctx, due.Sub(now), nil); err != nil {
++				return time.Time{}, err
++			}
++			continue
++		}
++		if marks {
++			if err := pushledger.MarkMilestone(deps.HubPath, now); err != nil {
++				return time.Time{}, err
++			}
+ 		}
++		return now, nil
+ 	}
+ }
+ 
+-// nextRound returns the push round of the entry's next attempt.
+-// That is the first round at or after the clock, and at or after the last attempt plus the interval in force.
+-func nextRound(entry pushledger.Entry, deps Deps) time.Time {
+-	due := deps.Now()
++// nextDue returns when the entry's next attempt falls due, and whether that attempt marks a milestone of the hub.
++// No attempt falls due before the last one plus the interval in force, and a retry of a failed attempt falls due then.
++// So does an attempt of the board or the landing target, which other machines need at once, and it marks a milestone.
++// A records target's attempt falls due at a milestone marked since it became owed and since its last attempt.
++// With none, it falls due once its work reaches the max age, counted from when it became owed or from its last attempt,
++// and it marks a milestone.
++func nextDue(entry pushledger.Entry, milestone time.Time, deps Deps) (due time.Time, marks bool) {
++	due = deps.Now()
+ 	if !entry.LastAttempt.IsZero() {
+ 		interval := baseInterval(deps)
+ 		if entry.IntervalS > 0 {
+@@ -531,16 +554,15 @@ func nextRound(entry pushledger.Entry, deps Deps) time.Time {
+ 		}
+ 		due = later(due, entry.LastAttempt.Add(interval))
+ 	}
+-	return roundAt(due, baseInterval(deps))
+-}
+-
+-// roundAt returns the first push round at or after due: the first multiple of base on the wall clock.
+-func roundAt(due time.Time, base time.Duration) time.Time {
+-	round := due.Truncate(base)
+-	if round.Before(due) {
+-		round = round.Add(base)
++	switch {
++	case entry.LastFailure != "":
++		return due, false
++	case deps.Key == pushledger.BoardKey || deps.Key == pushledger.LandingKey:
++		return due, true
++	case !milestone.Before(entry.FirstOwed) && milestone.After(entry.LastAttempt):
++		return due, false
+ 	}
+-	return round
++	return later(due, later(entry.FirstOwed, entry.LastAttempt).Add(maxAge(deps))), true
+ }
+ 
+ // later returns the later of a and b.
+@@ -552,16 +574,12 @@ func later(a, b time.Time) time.Time {
+ }
+ 
+ // recordAttempt writes the time and failure of a push attempt into the target's entry, with the interval its result sets.
+-// The attempt's time is the push round it waited for, so the interval counts from that round and not from the push's end;
+-// with no round, a push-now mark having ended the wait, it is the clock's time.
++// The attempt's time is when it fell due, so the interval counts from then and not from the push's end.
+ // A landed push returns the interval to the base, clears the failure and forgets the rescue branches,
+ // so a later divergence opens new ones.
+-// An owed failure doubles the interval up to the ceiling.
+-func recordAttempt(t Target, deps Deps, pushErr error, round time.Time) error {
+-	attemptedAt := round
+-	if attemptedAt.IsZero() {
+-		attemptedAt = deps.Now()
+-	}
++// A network failure keeps the base interval, since the machine's wait on the host paces the retry.
++// Any other owed failure doubles the interval up to the ceiling.
++func recordAttempt(t Target, deps Deps, pushErr error, attemptedAt time.Time) error {
+ 	return updateEntry(t, deps, func(entry *pushledger.Entry) {
+ 		entry.LastAttempt = attemptedAt
+ 		entry.LastFailure = ""
+@@ -569,6 +587,9 @@ func recordAttempt(t Target, deps Deps, pushErr error, round time.Time) error {
+ 		case pushErr == nil:
+ 			entry.IntervalS = int(baseInterval(deps) / time.Second)
+ 			entry.Rescues = nil
++		case isOwed(deps, pushErr) && deps.NetworkFailure != nil && deps.NetworkFailure(pushErr):
++			entry.IntervalS = int(baseInterval(deps) / time.Second)
++			entry.LastFailure = pushErr.Error()
+ 		case isOwed(deps, pushErr):
+ 			current := max(time.Duration(entry.IntervalS)*time.Second, baseInterval(deps))
+ 			entry.IntervalS = int(min(current*2, ceilingInterval(deps)) / time.Second)
+@@ -641,6 +662,13 @@ func ceilingInterval(deps Deps) time.Duration {
+ 	return defaultCeiling
+ }
+ 
++func maxAge(deps Deps) time.Duration {
++	if deps.Timing.MaxAge > 0 {
++		return deps.Timing.MaxAge
++	}
++	return defaultMaxAge
++}
++
+ // workRemains reports whether the worktree still has a push to make.
+ // reason is why the pusher may not make it, and more is false when it is set.
+ // A gone worktree gives its reason unread, since what it holds ahead cannot be told.
+diff --git a/internal/runpusher/run_test.go b/internal/runpusher/run_test.go
+index 8594962bb..7a2bfe2da 100644
+--- a/internal/runpusher/run_test.go
++++ b/internal/runpusher/run_test.go
+@@ -24,6 +24,8 @@ var (
+ 	errHandedOver = errors.New("run handed over")
+ 	errGuardStop  = errors.New("guard stop")
+ 	errReadFailed = errors.New("read failed")
++	// errNetwork is an owed push that never reached origin.
++	errNetwork = fmt.Errorf("%w: connection reset", errOwed)
+ )
+ 
+ // fakeStart is the time the fake clock starts at.
+@@ -61,6 +63,8 @@ type runFake struct {
+ 	onWait func()
+ 	// waitOvershoot is how far past its duration each wait ends, as a real timer's does.
+ 	waitOvershoot time.Duration
++	// wokenEarly ends the current wait a second in, as a wake does; a row's onWait sets it.
++	wokenEarly bool
+ 	// pushTakes is how long each push advances the clock.
+ 	pushTakes time.Duration
+ 
+@@ -134,16 +138,22 @@ func (f *runFake) deps(pair bool) runpusher.Deps {
+ 			f.pushErrs = f.pushErrs[1:]
+ 			return err
+ 		},
+-		Parent:  f.parent,
+-		Owed:    func(err error) bool { return errors.Is(err, errOwed) },
+-		HubPath: f.hub,
+-		Key:     f.targetKey(),
+-		Now:     func() time.Time { return f.now },
++		Parent:         f.parent,
++		Owed:           func(err error) bool { return errors.Is(err, errOwed) },
++		NetworkFailure: func(err error) bool { return errors.Is(err, errNetwork) },
++		HubPath:        f.hub,
++		Key:            f.targetKey(),
++		Now:            func() time.Time { return f.now },
+ 		Wait: func(ctx context.Context, d time.Duration, _ <-chan struct{}) error {
+ 			f.waits = append(f.waits, d)
+ 			if f.onWait != nil {
+ 				f.onWait()
+ 			}
++			if f.wokenEarly {
++				f.wokenEarly = false
++				f.now = f.now.Add(time.Second)
++				return ctx.Err()
++			}
+ 			f.now = f.now.Add(d + f.waitOvershoot)
+ 			return ctx.Err()
+ 		},
+@@ -167,7 +177,8 @@ func aheadTimes(n int) []bool {
+ 	return queue
+ }
+ 
+-// TestRun covers the pusher's pass: its lock, its stops, its pushes, the interval between them and the ledger entry.
++// TestRun covers the pusher's pass: its lock, its stops, its pushes, the timing of its attempts and the ledger entry.
++// Each row starts with a milestone of the hub at the fake clock's start, as a row's end marks one.
+ func TestRun(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -213,9 +224,43 @@ func TestRun(t *testing.T) {
+ 			},
+ 		},
+ 		{
+-			name: "ATipMovedDuringThePushWaitsTheDefaultInterval", wantPushes: 2, wantLocks: 1, wantWaits: seconds(60),
++			name: "ATipMovedDuringThePushWaitsForTheNextMilestoneOrTheMaxAge", wantPushes: 2, wantLocks: 1, wantWaits: seconds(600),
+ 			setup: func(_ *testing.T, f *runFake, _ context.CancelFunc) { f.ahead = aheadTimes(2) },
+ 		},
++		{
++			name: "AMilestoneMarkedForAnotherTargetEndsTheWait", wantPushes: 1, wantLocks: 1, wantWaits: seconds(600),
++			setup: func(t *testing.T, f *runFake, _ context.CancelFunc) {
++				f.ahead = aheadTimes(1)
++				f.now = f.now.Add(13 * time.Second)
++				other := runpusher.Target{Location: &lymcwd.Location{HubPath: f.hub, WorktreeName: "other"}, Slug: "other", Pair: true}
++				f.onWait = func() {
++					if err := runpusher.MarkMilestone(other, f.now); err != nil {
++						t.Errorf("MarkMilestone() = %v; want nil", err)
++					}
++					f.wokenEarly = true
++				}
++			},
++		},
++		{
++			name: "AnAttemptWithNoMilestoneSinceItsWorkBecameOwedWaitsTheMaxAgeAndMarksOne", wantPushes: 1, wantLocks: 1, wantWaits: seconds(600),
++			setup: func(_ *testing.T, f *runFake, _ context.CancelFunc) {
++				f.ahead = aheadTimes(1)
++				f.now = f.now.Add(13 * time.Second)
++			},
++			check: func(t *testing.T, f *runFake) {
++				want := fakeStart.Add(613 * time.Second)
++				if got, err := pushledger.LastMilestone(f.hub); err != nil || !got.Equal(want) {
++					t.Errorf("LastMilestone() = %v, %v; want the max age's mark at %v", got, err, want)
++				}
++			},
++		},
++		{
++			name: "ANetworkFailureRetriesAtTheBaseInterval", wantPushes: 2, wantLocks: 1, wantWaits: seconds(60),
++			setup: func(_ *testing.T, f *runFake, _ context.CancelFunc) {
++				f.ahead = aheadTimes(2)
++				f.pushErrs = []error{errNetwork}
++			},
++		},
+ 		{
+ 			name: "ACommitWhileExitingWithTheLockFreeAgain", wantPushes: 2, wantLocks: 2,
+ 			setup: func(_ *testing.T, f *runFake, _ context.CancelFunc) { f.ahead = []bool{true, false, true, true} },
+@@ -273,7 +318,7 @@ func TestRun(t *testing.T) {
+ 		},
+ 		{
+ 			name: "AHoldingPauseAfterALandedPushWhileStillAhead", pair: true, wantPushes: 1, wantGuardCalls: 1, wantLocks: 1,
+-			wantWaits: seconds(60), wantDeclined: pauseHoldsReason,
++			wantWaits: seconds(600), wantDeclined: pauseHoldsReason,
+ 			setup: func(_ *testing.T, f *runFake, _ context.CancelFunc) {
+ 				f.ahead = aheadTimes(2)
+ 				f.paused = []bool{false, false, true}
+@@ -323,36 +368,30 @@ func TestRun(t *testing.T) {
+ 			check: entryKeptWith("", false, "read failed"),
+ 		},
+ 		{
+-			name: "OwedFailuresDoubleTheIntervalUpToTheCeiling", wantPushes: 5, wantLocks: 1, wantWaits: seconds(60, 120, 240, 300),
++			name: "OwedFailuresDoubleTheIntervalUpToTheCeiling", wantPushes: 5, wantLocks: 1, wantWaits: seconds(600, 120, 240, 300),
+ 			setup: func(_ *testing.T, f *runFake, _ context.CancelFunc) {
+ 				f.ahead = aheadTimes(5)
+ 				f.pushErrs = []error{nil, errOwed, errOwed, errOwed}
+ 			},
+ 		},
+ 		{
+-			name: "ALandedPushReturnsTheIntervalToTheBase", wantPushes: 3, wantLocks: 1, wantWaits: seconds(120, 60),
++			name: "ALandedPushReturnsTheIntervalToTheBase", wantPushes: 4, wantLocks: 1, wantWaits: seconds(120, 600, 120),
+ 			setup: func(_ *testing.T, f *runFake, _ context.CancelFunc) {
+-				f.ahead = aheadTimes(3)
+-				f.pushErrs = []error{errOwed}
++				f.ahead = aheadTimes(4)
++				f.pushErrs = []error{errOwed, nil, errOwed}
+ 			},
+ 		},
+ 		{
+-			name: "ASecondPusherWaitsForTheFirstRoundPastTheInterval", wantPushes: 1, wantLocks: 1, wantWaits: seconds(60),
++			name: "ASecondPusherWaitsOutTheIntervalSinceTheLastAttempt", wantPushes: 1, wantLocks: 1, wantWaits: seconds(40),
+ 			setup: func(t *testing.T, f *runFake, _ context.CancelFunc) {
+ 				f.ahead = aheadTimes(1)
+ 				f.seed(t, pushledger.Entry{FirstOwed: f.now.Add(-time.Minute), LastAttempt: f.now.Add(-20 * time.Second), IntervalS: 60})
+ 			},
+ 		},
+ 		{
+-			name: "AFirstAttemptWaitsForTheNextRound", wantPushes: 1, wantLocks: 1, wantWaits: seconds(47),
+-			setup: func(_ *testing.T, f *runFake, _ context.CancelFunc) {
+-				f.ahead = aheadTimes(1)
+-				f.now = f.now.Add(13 * time.Second)
+-			},
+-		},
+-		{
+-			// The wait ends a millisecond past the round, as a real timer's does; a defect that re-rounds from the clock waits on.
+-			name: "AWaitEndingPastItsRoundStillEndsTheInterval", wantPushes: 1, wantLocks: 1, wantWaits: seconds(47),
++			// The wait ends a millisecond past its due time, as a real timer's does;
++			// a defect that recomputes it from the clock waits on.
++			name: "AWaitEndingPastItsDueTimeStillEndsIt", wantPushes: 1, wantLocks: 1, wantWaits: seconds(600),
+ 			setup: func(_ *testing.T, f *runFake, cancel context.CancelFunc) {
+ 				f.ahead = aheadTimes(1)
+ 				f.now = f.now.Add(13 * time.Second)
+@@ -365,14 +404,14 @@ func TestRun(t *testing.T) {
+ 			},
+ 		},
+ 		{
+-			name: "TheIntervalCountsFromTheRoundTheAttemptWaitedFor", wantPushes: 2, wantLocks: 1, wantWaits: seconds(55),
++			name: "TheMaxAgeCountsFromWhenTheAttemptFellDueNotFromThePushEnd", wantPushes: 2, wantLocks: 1, wantWaits: seconds(595),
+ 			setup: func(_ *testing.T, f *runFake, _ context.CancelFunc) {
+ 				f.ahead = aheadTimes(2)
+ 				f.pushTakes = 5 * time.Second
+ 			},
+ 		},
+ 		{
+-			name: "APushNowMarkSkipsOneWait", wantPushes: 2, wantLocks: 1, wantWaits: seconds(60),
++			name: "APushNowMarkSkipsOneWait", wantPushes: 2, wantLocks: 1, wantWaits: seconds(600),
+ 			setup: func(t *testing.T, f *runFake, _ context.CancelFunc) {
+ 				f.ahead = aheadTimes(2)
+ 				f.seed(t, pushledger.Entry{FirstOwed: f.now, LastAttempt: f.now, IntervalS: 60, PushNow: true})
+@@ -468,6 +507,9 @@ func TestRun(t *testing.T) {
+ 			ctx, cancel := context.WithCancel(context.Background())
+ 			defer cancel()
+ 			f := &runFake{hub: t.TempDir(), now: fakeStart}
++			if err := pushledger.MarkMilestone(f.hub, fakeStart); err != nil {
++				t.Fatalf("MarkMilestone() = %v; want nil", err)
++			}
+ 			tt.setup(t, f, cancel)
+ 			target := runpusher.Target{Location: &lymcwd.Location{HubPath: f.hub, WorktreeName: "wt"}, Pair: tt.pair}
+ 
+diff --git a/internal/runpusher/start.go b/internal/runpusher/start.go
+index 70b28404a..a145037ac 100644
+--- a/internal/runpusher/start.go
++++ b/internal/runpusher/start.go
+@@ -3,6 +3,7 @@
+ package runpusher
+ 
+ import (
++	"errors"
+ 	"fmt"
+ 	"os"
+ 	"os/exec"
+@@ -86,6 +87,44 @@ func StartIfAhead(t Target) (bool, error) {
+ 	return newStarter().start(t, true)
+ }
+ 
++// MarkMilestone records a milestone of the hub of t at now and asks the pusher of t to push at once.
++// A milestone is a point other machines need the hub's work at, as a row's end, a run's stop or a takeover:
++// every records target of the hub owed by then pushes with t, the pushes of one repository in one round.
++func MarkMilestone(t Target, now time.Time) error {
++	key := ledgerKey(t)
++	err := pushledger.Update(t.Location.HubPath, key, now, func(entry pushledger.Entry, _ bool) (pushledger.Entry, bool, error) {
++		nameTarget(&entry, t, key)
++		entry.PushNow = true
++		return entry, true, nil
++	})
++	if err != nil {
++		return fmt.Errorf("runpusher: ask the pusher of %s to push now: %w", key, err)
++	}
++	if err := pushledger.MarkMilestone(t.Location.HubPath, now); err != nil {
++		return fmt.Errorf("runpusher: mark a milestone of the hub: %w", err)
++	}
++	return nil
++}
++
++// StartMilestone marks a milestone for t, as MarkMilestone does, and then starts its pusher, as Start does.
++// A process with FABRIC_SKIP_GIT or FABRIC_SKIP_PUSH set marks nothing and starts none.
++// A failed mark is logged and the pusher is started all the same; a failed start's error carries the mark's error too.
++func StartMilestone(t Target) (bool, error) {
++	s := newStarter()
++	if s.skipped() {
++		return false, nil
++	}
++	markErr := MarkMilestone(t, time.Now())
++	if markErr != nil {
++		logger.Warn("runpusher: the milestone is not marked, so the pusher starts without one", "target", ledgerKey(t), "error", markErr)
++	}
++	started, startErr := s.start(t, false)
++	if startErr != nil {
++		return started, errors.Join(markErr, startErr)
++	}
++	return started, nil
++}
++
+ // RestartPusher runs start once, as the dobby's tick and a resume do.
+ // A failed start logs one warning per episode under key, and a later successful start logs the recovery.
+ // It never fails or drops anything of its caller's.
+diff --git a/internal/runpusher/start_test.go b/internal/runpusher/start_test.go
+index 76bcb79a5..1a1e90946 100644
+--- a/internal/runpusher/start_test.go
++++ b/internal/runpusher/start_test.go
+@@ -264,6 +264,48 @@ func TestStart(t *testing.T) {
+ 	}
+ }
+ 
++// TestStartMilestone covers that a start through the milestone seam marks a milestone and asks the target to push now,
++// and that a process with pushes off marks nothing.
++// It sets the environment, so it is not parallel.
++func TestStartMilestone(t *testing.T) {
++	tiergate.Require(t, 0)
++	tests := []struct {
++		name       string
++		skipPush   string
++		wantMarked bool
++	}{
++		{name: "MarksAMilestoneAndAsksTheTargetToPush", wantMarked: true},
++		{name: "MarksNothingWithPushesOff", skipPush: "1"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Setenv("FABRIC_SKIP_GIT", "")
++			t.Setenv("FABRIC_SKIP_PUSH", tt.skipPush)
++			hub := t.TempDir()
++			target := BoardTarget(&lymcwd.Location{HubPath: hub, WorktreeName: "prime"})
++			before := time.Now()
++
++			// The pusher never spawns under go test, so the start's own result is no part of the check.
++			_, _ = StartMilestone(target)
++
++			milestone, err := pushledger.LastMilestone(hub)
++			if err != nil {
++				t.Fatalf("LastMilestone() = %v; want nil", err)
++			}
++			if marked := !milestone.IsZero() && !milestone.Before(before); marked != tt.wantMarked {
++				t.Errorf("LastMilestone() = %v, marked %v; want marked %v", milestone, marked, tt.wantMarked)
++			}
++			entry, found, err := pushledger.Read(hub, pushledger.BoardKey)
++			if err != nil {
++				t.Fatalf("Read() = %v; want nil", err)
++			}
++			if found != tt.wantMarked || entry.PushNow != tt.wantMarked {
++				t.Errorf("entry = %+v, found %v; want PushNow %v", entry, found, tt.wantMarked)
++			}
++		})
++	}
++}
++
+ // seedEntry writes entry as the ledger's entry of key.
+ func seedEntry(t *testing.T, hub string, key pushledger.Key, entry pushledger.Entry) {
+ 	t.Helper()
+diff --git a/pattern/PATTERN-daemon-wakeups.md b/pattern/PATTERN-daemon-wakeups.md
+index f9cbe7bc5..39aff7214 100644
+--- a/pattern/PATTERN-daemon-wakeups.md
++++ b/pattern/PATTERN-daemon-wakeups.md
+@@ -123,10 +123,16 @@ An unbounded wait is a loop that lives as long as a run or a session and has no
+   `post --wait-reply`, `inject --wait`, `read --wait` and `hook-wait` wait on their connection;
+   they reconnect from one second;
+   the client's connect wait after a spawn also ends when the daemon it started exits, except a lost start race,
+-- the pusher's interval wait in `internal/runpusher/run.go`:
+-  it waits from `fabric.push_interval_s`, doubling to `fabric.push_ceiling_s` while the push stays owed,
+-  each wait ends on the next push round, a multiple of `fabric.push_interval_s` on the wall clock, a first attempt's wait included,
+-  and an `internal/fswatch` event on a push-now mark wakes it, never within a second of the wait's start,
++- the pusher's wait in `internal/runpusher/run.go`:
++  a records target waits for the hub's next milestone,
++  at most `fabric.push_max_age_min` from when its work became owed or from its last attempt, whichever is later,
++  and between attempts it waits from `fabric.push_interval_s`, doubling to `fabric.push_ceiling_s` while the push stays owed;
++  an `internal/fswatch` event on a push-now mark or on the hub's milestone wakes it, never within a second of the wait's start,
++- the machine's host wait in `internal/hostwait/hostwait.go`, run inside every remote git call of `internal/gitexec`:
++  it sleeps until the wait standing on the call's host ends and reads the record again after each sleep;
++  a process an agent blocks on ends it at the keep-warm cap of the caller's role,
++  and refuses the call at once when the standing wait would outlast that cap, so the work stays owed;
++  a detached pusher, the dobby and any other daemon install no cap and wait the host out in full,
+ - the Go driver's network wait in `internal/sheddriver/drive.go`:
+   it waits from 15 seconds, doubling to `fabric.push_ceiling_s` while the stop stays a network failure,
+ - the Slack relay's loops:
+diff --git a/pattern/PATTERN-lym-files.md b/pattern/PATTERN-lym-files.md
+index 454bd35fa..d0538b837 100644
+--- a/pattern/PATTERN-lym-files.md
++++ b/pattern/PATTERN-lym-files.md
+@@ -71,6 +71,8 @@ A fact every hub on the machine shares lives once, outside every hub, so no hub
+   and the cached status lines, one per launch under `lymdirs.ClaudeStatusLineDirName`.
+   An account's usage, its window readings and its usage-limit block, is the machine's:
+   every hub's status line and usage-limit switch write the one record, and every hub's pick reads it.
++- The host wait directory `lymdirs.HostWaitDirName` holds one wait record per remote host.
++  A network failure against the host starts its wait, which every hub's git network calls to that host wait out.
+ - What lives there is still a cache a fresh machine starts without, and an absent file reads as empty.
+   Each record there is Go-written JSON read and rewritten through `internal/state`, so an unknown key survives a rewrite.
+ - Each record's lock sits beside it, since the directory belongs to no checkout and holds no tracked file.
+diff --git a/pattern/PATTERN-pair-remote.md b/pattern/PATTERN-pair-remote.md
+index cea618099..c57340053 100644
+--- a/pattern/PATTERN-pair-remote.md
++++ b/pattern/PATTERN-pair-remote.md
+@@ -1,6 +1,7 @@
+ # PATTERN-pair-remote
+ 
+-Detached pushes of lym's branches: one background pusher per target, records before code, owed pushes retried quietly;
++Detached pushes of lym's branches: one background pusher per target, pushing on the hub's milestones, records before code,
++owed pushes retried quietly;
+ a push whose result its caller reads stays synchronous;
+ a pair's remote steps hold the slug's teardown lock;
+ teardown only via `internal/pairteardown`.
+@@ -23,12 +24,22 @@ Go pushes a run's records side, and in a task pair the code branch goes after it
+ - Every detached push spawn starts the pusher of its target, or leaves the commit to the one running.
+   No spawn pushes in its own process.
+   A start from an area session narrowed to one pair starts only that pair's pusher and the board's, and leaves every other target to the dobby's next tick.
++- The prime's and a pair's records push at the hub's milestones, not on a timer.
++  A transition's commit marks one, so a row's end, a run's stop and a takeover are milestones;
++  the pusher's attempts for the board and for the landing target, and for a target holding a landing, go out at once and mark one too.
++  Every records target owed when a milestone is marked pushes then.
++  Owed work that sees no milestone for `fabric.push_max_age_min` is pushed anyway, and that push marks a milestone.
+ - A pusher pushes its target at most once per interval in force.
+-  The interval starts at `fabric.push_interval_s`, doubles on a failed push up to `fabric.push_ceiling_s`,
++  The interval starts at `fabric.push_interval_s`, doubles on an owed push the remote answered up to `fabric.push_ceiling_s`,
+   and returns to the start once a push lands.
+-  The hub's push ledger (`internal/pushledger`) keeps it, so the timing holds across pusher processes.
++  A network failure keeps the start, since the machine's wait on the host paces the retry.
++  The hub's push ledger (`internal/pushledger`) keeps the timing and the last milestone, so they hold across pusher processes.
++- A git network call that fails to reach its host, as a reset connection, a timeout or an unreachable host,
++  makes every git network call on the machine to that host wait, in every hub.
++  `internal/gitexec` waits it out and records it through `internal/hostwait`, under the per-user state directory.
++  The wait starts at two minutes, doubles on each further network failure up to thirty, and a success clears it.
++  A loopback host and a local path cross no network and never wait.
+ - Pushes are gathered per hub and per repository, so a busy hub opens few connections to origin.
+-  A pusher's attempts, a first one too, fall on the hub's push rounds, the clock's multiples of `fabric.push_interval_s`.
+   Every plain push joins its repository's push round in `internal/gitrepo`:
+   one git push per remote carries every branch queued for it, and each push gets its own ref's outcome.
+   A ref the remote refused in a push of several is pushed again alone, so it holds back no other.
