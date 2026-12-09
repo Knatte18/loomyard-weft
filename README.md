@@ -38,15 +38,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **lym side of tenter network confinement: policy, alerts and the channels tenter cannot see**<br>• lym writes the network and env policy for each tenter start, watches tenter alerts, and closes exfil channels outside the network. | [`area-network-policy`](design-area-network-policy.md) |  | 21h<br>3m | shuttle, claude |
 
-## [P0 Root: entries under no project](project-root.md) (3)
+## [P0 Root: entries under no project](project-root.md) (2)
 
 Owner `neve`
-
-### Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Read run reports from origin's archive tags** | [`git-repo-compact-followup-6c90cf`](design-git-repo-compact-followup-6c90cf.md) | darn · light | Friction-Reflect | neve | `B [2]` | 17h<br>17h | report, fabric |
 
 ### Research (1)
 
@@ -59,3 +53,9 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  | 1d<br>1d | gate |
+
+### Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T1 | **Read run reports from origin's archive tags** | [`git-repo-compact-followup-6c90cf`](design-git-repo-compact-followup-6c90cf.md) |  | 17h<br>17h | report, fabric |

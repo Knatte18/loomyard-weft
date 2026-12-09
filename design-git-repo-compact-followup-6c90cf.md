@@ -1,6 +1,6 @@
 # Read run reports from origin's archive tags
 
-`git-repo-compact-followup-6c90cf` · Task · enhancement, report, fabric · running · Friction-Reflect
+`git-repo-compact-followup-6c90cf` · Task · enhancement, report, fabric · done
 
 Housekeeping now drops local archive tags past fabric.archive_tag_retention_days once origin holds them,
 and reportengine and gatecli's readSlugFixers read local archive tags only, so a run older than the
