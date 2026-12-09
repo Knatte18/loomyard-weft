@@ -31,7 +31,9 @@ This note moves lym to the tenter version that carries `netconfine`, in a change
 - lym's supervisor, outside the area, watches tenter's events file and sends a budget alert to the hub's orch over creel and to Slack.
 - lym closes the channels outside the network: what the Slack relay forwards, creel to a less confined hub,
   `lym selfreport`, and host-side git that would run hooks or repo-local config an agent wrote.
-- Claude runs on the operator's subscription login inside the area, never an API key (tenter operator, 2026-12-08),
+- Operator decision (2026-12-09): every Claude run in LoomYard uses one of the operator's several subscription logins,
+  never an API key.
+  The area keeps it so,
   so the api.anthropic.com route forwards the program's own Authorization, pinned by tenter's `tenter-route-auth-pin`:
   lym names, per start, the credentials file of the agent's own account and the JSON field holding its token,
   and the route refuses any other token.

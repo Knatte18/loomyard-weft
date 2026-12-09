@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-09 06:54 UTC; every age below is as of then.
+Rendered 2026-12-09 06:55 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -46,7 +46,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Read run reports from origin's archive tags** | [`git-repo-compact-followup-6c90cf`](design-git-repo-compact-followup-6c90cf.md) | darn · light | landing · Finalize | neve | `A [1]` | 17h<br>17h | report, fabric |
+| T1 | **Read run reports from origin's archive tags** | [`git-repo-compact-followup-6c90cf`](design-git-repo-compact-followup-6c90cf.md) | darn · light | landing · Finalize | neve | `B [2]` | 17h<br>17h | report, fabric |
 
 ### Research (1)
 
