@@ -1,17 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T07:54:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T07:54:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 setup-context-cut-study
+
+- 12-09 07:54 board-write by ly:orch: changed T3 setup-context-cut-study: released, status draft → none
+- 12-09 07:54 board-write by ly:orch: created T3 setup-context-cut-study (task)
 
 ## fork-cache-miss-cause
 
 - 12-09 07:54 run-start by ly:DOBBY: started the run's first pass
 - 12-09 07:54 board-write by ly:orch: changed T2 fork-cache-miss-cause: released, status draft → none
 - 12-09 07:54 board-write by ly:orch: created T2 fork-cache-miss-cause (task)
-
-## T3 setup-context-cut-study
-
-- 12-09 07:54 board-write by ly:orch: created T3 setup-context-cut-study (task)
 
 ## E2 merge-parent-fas-followup-df6e54
 
