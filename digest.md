@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T09:39:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T09:46:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## board-rules-loading
+
+- 12-09 09:46 run-start by ly:DOBBY: started the run's first pass
+- 12-09 08:47 board-write by ly:orch: changed T3 board-rules-loading: released, status draft → none
+- 12-09 08:46 board-write by ly:orch: changed T3 board-rules-loading: depends_on
+- 12-09 08:46 board-write by ly:orch: created T3 board-rules-loading (task)
 
 ## heddle-rules-placement
 
@@ -67,12 +74,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 09:10 run-start by ly:DOBBY: started the run's first pass
 - 12-09 08:47 board-write by ly:orch: changed T5 push-fewer-connections: released, status draft → none
 - 12-09 08:47 board-write by ly:orch: created T5 push-fewer-connections (task); merged E3 push-on-milestones into push-fewer-connections; merged E4 push-host-backoff into push-fewer-connections
-
-## T3 board-rules-loading
-
-- 12-09 08:47 board-write by ly:orch: changed T3 board-rules-loading: released, status draft → none
-- 12-09 08:46 board-write by ly:orch: changed T3 board-rules-loading: depends_on
-- 12-09 08:46 board-write by ly:orch: created T3 board-rules-loading (task)
 
 ## E2 heddle-layer-split
 
