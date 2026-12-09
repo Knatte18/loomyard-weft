@@ -1,6 +1,6 @@
 # LOOM notice on a beam's own per-worktree config keys is noise
 
-`loom-notice-beam-own-config-keys` · Task · enhancement, loom, config, pawl · landing · Finalize
+`loom-notice-beam-own-config-keys` · Task · enhancement, loom, config, pawl · running · Friction-Reflect
 
 Imported from [issue #427](https://github.com/Knatte18/loomyard/issues/427).
 
