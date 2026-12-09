@@ -1,0 +1,24 @@
+status: OK
+head_sha: ddef110f6b834a82c9716042624cedab13ac426b
+journal: |
+  Both cards committed; each card gate and the batch gate passed.
+  The gate's cold fixer reworded comments for lint-comments in both cards (one sentence per line, short lines), so write comments that way from the start.
+  depends-landed and depends-missing return nothing while BoardContext.Filing is true.
+  raddleBoardContext fills Packages always and InFlight only outside filing.
+  The store's entries are not exported: filedPartPackages walks tasks and asks RaddleStore.Holds.
+reads:
+  - path: internal/raddleparser/check.go
+    lines: 78-130
+    holds: "BoardEntry, InFlightRun and BoardContext, the model the checks read"
+  - path: internal/raddleparser/check.go
+    lines: 430-540
+    holds: "checker.dependencies with depends-landed, and checker.missingEdges"
+  - path: internal/raddleparser/check_test.go
+    lines: 16-230
+    holds: "TestCheck rows and TestCheck_DetailNamesTheWayForward"
+  - path: internal/loomcli/raddlecontext.go
+    lines: 27-190
+    holds: "raddleBoardContext, filedPartPackages and inFlightRuns"
+  - path: internal/loomcli/raddlecontext_integration_test.go
+    lines: 23-150
+    holds: "TestRaddleBoardContext over a forged hub with a peer pair"

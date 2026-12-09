@@ -1,8 +1,8 @@
 # Card 4 — raddle-context-work
 
 **Create:**
-- `plan:internal/loomcli#filedPartPackages` -> `func filedPartPackages(boardDir string, store boardengine.RaddleStore, sketch string, tasks []boardengine.Task) (map[string][]string, error)`
-- `plan:internal/loomcli#inFlightRuns` -> `func inFlightRuns(location *lymcwd.Location, tasks []boardengine.Task, sketch string) []raddleparser.InFlightRun`
+- `internal/loomcli#filedPartPackages`
+- `internal/loomcli#inFlightRuns`
 
 **Edit:**
 - `internal/loomcli#raddleBoardContext`

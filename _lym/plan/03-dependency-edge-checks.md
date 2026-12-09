@@ -1,11 +1,11 @@
 # Card 3 — dependency-edge-checks
 
 **Create:**
-- `plan:internal/raddleparser#EdgeLeftOut` -> `type EdgeLeftOut struct`
-- `plan:internal/raddleparser#InFlightRun` -> `type InFlightRun struct`
-- `plan:internal/raddleparser#CheckDependsLanded` -> `const CheckDependsLanded = "depends-landed"`
-- `plan:internal/raddleparser#CheckDependsMissing` -> `const CheckDependsMissing = "depends-missing"`
-- `plan:internal/raddleparser#checker.missingEdges` -> `func (c *checker) missingEdges() []Finding`
+- `internal/raddleparser#EdgeLeftOut`
+- `internal/raddleparser#InFlightRun`
+- `internal/raddleparser#CheckDependsLanded`
+- `internal/raddleparser#CheckDependsMissing`
+- `internal/raddleparser#checker.missingEdges`
 
 **Edit:**
 - `internal/raddleparser#Part`
