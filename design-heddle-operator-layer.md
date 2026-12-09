@@ -1,6 +1,6 @@
 # Heddle: an operator layer, conditions on entries, and the placement rules
 
-`heddle-operator-layer` · Task · feature, heddle, docs · running · Friction-Reflect
+`heddle-operator-layer` · Task · feature, heddle, docs · done
 
 ## Aim
 
