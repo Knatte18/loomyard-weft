@@ -1,6 +1,6 @@
 # Load the board policy in every role that picks a recipe or profile
 
-`board-rules-loading` · Task · enhancement, config, stencil, board · draft
+`board-rules-loading` · Task · enhancement, config, stencil, board
 
 Depends on: [`heddle-rules-placement`](design-heddle-rules-placement.md)
 
