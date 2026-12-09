@@ -43,3 +43,13 @@ lym's side, this note:
   tenter refuses to start on a config whose hash the operator has not approved from outside tenter,
   and lym reports that refusal as a stop that waits for the operator.
   This approval is the lock that matters, since an agent that can write Bolt's git could commit a change to `_tenter/` without touching its files.
+
+## A kernel that cannot enforce the config (operator, 2026-12-09)
+
+The user of the tool is responsible for working safely; lym offers what is needed and never decides for them.
+
+- tenter reports what it can enforce on the running kernel, such as a missing Landlock, too low an ABI or no mount namespace.
+- By default the start goes on unconfined where enforcement is missing:
+  lym starts and warns once per start, on its status bar and by mail to the orch, naming what is not enforced.
+- `required: true` in `_tenter/` makes tenter refuse to start instead, and lym reports the refusal as a stop that waits for the operator.
+  The flag exists for those who want it; the operator does not expect to turn it on.
