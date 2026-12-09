@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T08:08:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T08:11:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## lens-fan-overlap
+
+- 12-09 08:11 run-start by ly:DOBBY: started the run's first pass
+- 12-09 07:58 board-write by ly:orch: changed T5 lens-fan-overlap: body, title
+- 12-09 07:57 board-write by ly:orch: changed T5 lens-fan-overlap: released, status draft → none
+- 12-09 07:57 board-write by ly:orch: created T5 lens-fan-overlap (task)
 
 ## T6 lean-arras-vs-darn-bench
 
@@ -25,12 +32,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 07:54 run-start by ly:DOBBY: started the run's first pass
 - 12-09 07:54 board-write by ly:orch: changed T2 fork-cache-miss-cause: released, status draft → none
 - 12-09 07:54 board-write by ly:orch: created T2 fork-cache-miss-cause (task)
-
-## T5 lens-fan-overlap
-
-- 12-09 07:58 board-write by ly:orch: changed T5 lens-fan-overlap: body, title
-- 12-09 07:57 board-write by ly:orch: changed T5 lens-fan-overlap: released, status draft → none
-- 12-09 07:57 board-write by ly:orch: created T5 lens-fan-overlap (task)
 
 ## E2 merge-parent-fas-followup-df6e54
 
@@ -456,11 +457,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 08:11 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-08 08:11 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-08 08:11 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-08 08:11 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: the rescaled factors change what a hub-set claude.pacing.weights value does, so PATTERN-config-layers' reinterpretation rule binds the hub base file; the fixer adds a flag-only Reinterpretation on the claude module's row (internal/shuttleengines/shuttleengines.go) that flags a hub base claude.yaml setting pacing.weights with a way forward naming the new scales. No machine-file load warning: the PATTERN touches no machine file and an unmarked warning would fire on every later deliberate setting. F2's one-way door stands.
-
-## B1 area-grants-inside-writable
-
-- 12-08 08:08 board-write by ly:orch: created B1 area-grants-inside-writable (note)
 
 ## Events with no entry
 
