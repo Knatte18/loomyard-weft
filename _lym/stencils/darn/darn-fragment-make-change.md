@@ -5,7 +5,7 @@
      internal/darnengine's DarnTable reads it for the writer's engine,
      fills the {{.subagent_model}} marker its Claude engine block declares from loom.subagent_model,
      then fills the result whole into darn-template-write's make_change marker.
-lym-stencil: sha256=2d2e3fe49e40e74521484a6809074828382fc4b08b1500117ae7fb8ba9c25ce9 build=ae0bf43bfcbcf65c94caa2b83dec48f359c3b77c time=2026-12-09T09:09:51Z -->
+lym-stencil: sha256=2d34473e99b648c3ac703cb09852c829b9d6823481613078a12c1e15c6393020 build=a69241cab9148fc33026e40fe00e428db0b16fb1 time=2026-12-09T09:46:37Z -->
 
 1. Edit the repository to make the change.
    Follow the existing patterns, and the PATTERN entries in this prompt.
@@ -29,9 +29,7 @@ lym-stencil: sha256=2d2e3fe49e40e74521484a6809074828382fc4b08b1500117ae7fb8ba9c2
    When the change alters the code of the verb it measures, such as `lym gate test` itself,
    plan no after figures in the run: the installed `lym` still runs the old code,
    and a branch build run against the live hub would become the hub's config writer.
-   Plan the before figures alone, say so in your post to your parent,
-   file the after measurement as a note that depends on this task, to run once the landed `lym` is installed,
-   and name that note in the change description's design decisions.
+   Plan the before figures alone, and say so in your post to your parent.
    Before any measurement call, ask your parent with `lym creel post --parent --expect-reply "<text>"`,
    naming every call you plan and their count, then end your turn to wait.
    A measurement of an older commit never detaches HEAD in your worktree: ask your parent for a checkout of that commit outside it.

@@ -8,7 +8,7 @@
      fills the {{.measure_call}} marker with the measuring call the hub's gate config can run,
      or blank on a hub that declares no test tier, where item 3 says no run exists,
      then fills the result whole into darn-template-write's make_change marker.
-lym-stencil: sha256=2a55392299b7052e642c3f8f8ca0a51b85ee4af8bd374c032ba7550afe50ffc7 build=a35c0681caa8ac6dd610bb1434646834e2ff80ef time=2026-12-06T18:58:44Z -->
+lym-stencil: sha256=4d0a4c2bb8de769be94d10aa9189858e977748cd34633236bc6f61679adbd976 build=a69241cab9148fc33026e40fe00e428db0b16fb1 time=2026-12-09T09:46:37Z -->
 
 1. When the task starts from a reported test failure, run that test once on your base yourself,
    before you diagnose it or make any edit:
@@ -63,9 +63,7 @@ lym-stencil: sha256=2a55392299b7052e642c3f8f8ca0a51b85ee4af8bd374c032ba7550afe50
    When the change alters the code of the verb it measures, such as `lym gate test` itself,
    plan no after figures in the run: the installed `lym` still runs the old code,
    and a branch build run against the live hub would become the hub's config writer.
-   Plan the before figures alone, say so in your post to your parent,
-   file the after measurement as a note that depends on this task, to run once the landed `lym` is installed,
-   and name that note in the change description's design decisions.
+   Plan the before figures alone, and say so in your post to your parent.
    Before any measurement call, ask your parent with `lym creel post --parent --expect-reply "<text>"`,
    naming every call you plan and their count, then end your turn to wait.
    A measurement of an older commit never detaches HEAD in your worktree: ask your parent for a checkout of that commit outside it.
