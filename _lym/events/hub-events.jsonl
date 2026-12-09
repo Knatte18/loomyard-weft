@@ -3621,3 +3621,4 @@
 {"time":"2026-12-09T07:48:45.819157445Z","id":"aae395da1f2a2df1","machine":"neve","actor":"ly:orch","handle":"T1","slug":"orch-account-reserve","kind":"board-write","what":"changed T1 orch-account-reserve: released, status draft → none","why":""}
 {"time":"2026-12-09T07:48:46.007624607Z","id":"74c53289b936ce49","machine":"neve","actor":"ly:DOBBY","slug":"orch-account-reserve","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-09T07:52:11.239141684Z","id":"1957a57722925f62","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-09T07:52:11.326339093Z","id":"3bf5e5d27b80d9b2","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 5 batched events to the orch: d2f1ba73a41ba264, 5d88f615089dd1ef, 684b462eb383cb8f, c7ef7576ba8cdfd8, 7bfecaa583dedafc","why":""}
