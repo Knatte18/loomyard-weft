@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-09 07:07 UTC; every age below is as of then.
+Rendered 2026-12-09 07:08 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -38,7 +38,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **lym side of tenter network confinement: policy, alerts and the channels tenter cannot see**<br>• lym writes the network and env policy for each tenter start, watches tenter alerts, and closes exfil channels outside the network. | [`area-network-policy`](design-area-network-policy.md) |  | 21h<br>12m | shuttle, claude |
 
-## [P0 Root: entries under no project](project-root.md) (4)
+## [P0 Root: entries under no project](project-root.md) (5)
 
 Owner `neve`
 
@@ -47,7 +47,13 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **LOOM notice on a beam's own per-worktree config keys is noise** | [`loom-notice-beam-own-config-keys`](design-loom-notice-beam-own-config-keys.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 5m<br>5m | loom, config, pawl |
-| T3 | **beam merge-parent: a beam only behind its parent gets a full darn task where a fast-forward would do** | [`merge-parent-fast-forward`](design-merge-parent-fast-forward.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 5m<br>5m | pawl, landing |
+| T3 | **beam merge-parent: a beam only behind its parent gets a full darn task where a fast-forward would do** | [`merge-parent-fast-forward`](design-merge-parent-fast-forward.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 6m<br>6m | pawl, landing |
+
+### Ready (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | **Study where the Claude spend goes, per hub, role, row, model and cache** | [`cost-where-spend-goes`](design-cost-where-spend-goes.md) | darn · research |  | 1 |  | 0m<br>0m | report |
 
 ### Research (1)
 
