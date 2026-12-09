@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-09 07:16 UTC; every age below is as of then.
+Rendered 2026-12-09 07:19 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -36,7 +36,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **lym side of tenter network confinement: policy, alerts and the channels tenter cannot see**<br>• lym writes the network and env policy for each tenter start, watches tenter alerts, and closes exfil channels outside the network. | [`area-network-policy`](design-area-network-policy.md) |  | 22h<br>20m | shuttle, claude |
+| E1 |  | **lym side of tenter network confinement: policy, alerts and the channels tenter cannot see**<br>• lym writes the network and env policy for each tenter start, watches tenter alerts, and closes exfil channels outside the network. | [`area-network-policy`](design-area-network-policy.md) |  | 22h<br>23m | shuttle, claude |
 
 ## [P0 Root: entries under no project](project-root.md) (6)
 
@@ -46,9 +46,9 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Study where the Claude spend goes, per hub, role, row, model and cache** | [`cost-where-spend-goes`](design-cost-where-spend-goes.md) | darn · research | Darn-Write | neve | `A [1]` | 8m<br>8m | report |
-| T3 | **beam merge-parent: a beam only behind its parent gets a full darn task where a fast-forward would do** | [`merge-parent-fast-forward`](design-merge-parent-fast-forward.md) | darn · light | landing · Finalize | neve | `A [1]` | 14m<br>14m | pawl, landing |
-| T4 | **Push per hub per interval: one git push per remote carrying every owed branch** | [`push-per-hub`](design-push-per-hub.md) | darn · solid | Darn-Write | neve | `A [1]` | 4m<br>4m | fabric |
+| T1 | **Study where the Claude spend goes, per hub, role, row, model and cache** | [`cost-where-spend-goes`](design-cost-where-spend-goes.md) | darn · research | Darn-Write | neve | `A [1]` | 10m<br>10m | report |
+| T3 | **beam merge-parent: a beam only behind its parent gets a full darn task where a fast-forward would do** | [`merge-parent-fast-forward`](design-merge-parent-fast-forward.md) | darn · light | Friction-Reflect | neve | `A [1]` | 16m<br>16m | pawl, landing |
+| T4 | **Push per hub per interval: one git push per remote carrying every owed branch** | [`push-per-hub`](design-push-per-hub.md) | darn · solid | Darn-Write | neve | `A [1]` | 6m<br>6m | fabric |
 
 ### Research (1)
 
@@ -60,5 +60,5 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Fast-forward a beam only behind its parent at landing** | [`merge-parent-fas-followup-df6e54`](design-merge-parent-fas-followup-df6e54.md) |  | 3m<br>3m | landing, pawl |
+| E2 |  | **Fast-forward a beam only behind its parent at landing** | [`merge-parent-fas-followup-df6e54`](design-merge-parent-fas-followup-df6e54.md) |  | 6m<br>6m | landing, pawl |
 | E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  | 1d<br>1d | gate |
