@@ -236,7 +236,7 @@
       "isolated": false,
       "brief": "Set the subagent cache TTL to the role's own lifetime instead of a constant 1h; about $678 a week",
       "body": "## Aim\n\nStop the first fork of every fan from writing its parent's whole context again, about $678 a week (12 % of spend),\nas `docs/research/tokens/fork-cache-miss-2026-12-09/report.md` section 4 finds.\n\n## The change\n\n- Set `CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL` on the launch, resume and open lines to the role's own main-conversation lifetime,\n  the one `CLAUDE_CODE_PROMPT_CACHE_TTL` gets (`claude.prompt_cache_ttl_roles`, else `claude.prompt_cache_ttl`),\n  instead of the constant `subagentPromptCacheTTL` in `internal/shuttleengine/claudeengine/command.go`.\n- Roles on one hour, such as `webster` and `orch`, keep one-hour forks.\n- The one-hour lifetime exists so a fork's foreground `lym gate test` is not moved to the background after 180 seconds.\n  The report names the five-minute roles whose forks ran gates: `weaver`, `code-burler-review`, `code-burler-fix` and `darn`'s subagents.\n  For each, keep the gate call out of its forks, the narrower choice; move a role's main conversation to one hour only where its forks must run gates.\n- Check `claude.keep_warm_cap` against each role's lifetime.\n- Change the docs the report lists: the comments on `subagentPromptCacheTTLEnvKey` and `subagentPromptCacheTTL`,\n  the claude engine's `doc.go` passage on the variable and the `keep_warm_cap` comment in `template.yaml`.\n- Update the study's preamble and research index entry to `acted-on`.\n",
-      "status": "running · Friction-Reflect",
+      "status": "done",
       "created": "2026-12-09T08:47:45Z",
       "revised": "2026-12-09T08:47:45Z",
       "released": "2026-12-09T08:47:46Z",
