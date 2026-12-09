@@ -1,0 +1,17 @@
+{
+  "current_producer": "",
+  "state": "running",
+  "error": "",
+  "pause_requested": false,
+  "activity": {
+    "now": "",
+    "last": "",
+    "wait": ""
+  },
+  "history": [],
+  "product": {
+    "slug": "lean-arras-vs-darn-bench-b2",
+    "parent": "lean-arras-vs-darn-bench",
+    "start_sha": null
+  }
+}
