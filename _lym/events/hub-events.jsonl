@@ -3602,3 +3602,4 @@
 {"time":"2026-12-09T07:12:24.064510181Z","id":"a1d32b84de8f03f3","machine":"neve","actor":"arbiter","slug":"merge-parent-fast-forward","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
 {"time":"2026-12-09T07:12:24.238657498Z","id":"04e2b3cbd4d10ef0","machine":"neve","actor":"operator","handle":"E2","slug":"merge-parent-fas-followup-df6e54","kind":"board-write","what":"created E2 merge-parent-fas-followup-df6e54 (note)","why":""}
 {"time":"2026-12-09T07:12:24.369204737Z","id":"12eb4d2b0aa963c4","machine":"neve","actor":"arbiter","slug":"merge-parent-fast-forward","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
+{"time":"2026-12-09T07:13:34.410674777Z","id":"4b1238e4826492a5","machine":"neve","actor":"ly:DOBBY","slug":"push-per-hub","kind":"run-start","what":"started the run's first pass","why":""}
