@@ -31,6 +31,13 @@ This note moves lym to the tenter version that carries `netconfine`, in a change
 - lym's supervisor, outside the area, watches tenter's events file and sends a budget alert to the hub's orch over creel and to Slack.
 - lym closes the channels outside the network: what the Slack relay forwards, creel to a less confined hub,
   `lym selfreport`, and host-side git that would run hooks or repo-local config an agent wrote.
+- Claude runs on the operator's subscription login inside the area, never an API key (tenter operator, 2026-12-08),
+  so the api.anthropic.com route forwards the program's own Authorization, pinned by tenter's `tenter-route-auth-pin`:
+  lym names, per start, the credentials file of the agent's own account and the JSON field holding its token,
+  and the route refuses any other token.
+  That file lies outside every write grant; settle how Claude Code's token refresh writes it from outside the area.
+- GitHub's route strips the program's credentials, injects the hub's token from a file outside the area,
+  and allows pushes only to the hub's own repositories by path.
 - When the tag also exports an access name for making a socket and removing a file (asked of ten:orch, creel #6884),
   narrow the rule on the hub's creel directory (`internal/areaengine/ruleset.go`) from tenter's write access to that name,
   and turn the area test's file write there back into an expected denial.
