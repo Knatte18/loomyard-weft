@@ -1,6 +1,6 @@
 # Give forks their parent's cache lifetime, so the first fork stops missing
 
-`fork-cache-ttl-fix` · Task · enhancement, claude, shuttle · running · Code-Bouncer
+`fork-cache-ttl-fix` · Task · enhancement, claude, shuttle · running · Describe
 
 ## Aim
 
