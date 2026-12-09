@@ -240,6 +240,25 @@
       "revised": "2026-12-09T08:47:58Z",
       "released": "2026-12-09T08:47:59Z",
       "profile": "solid"
+    },
+    {
+      "id": 2552,
+      "handle": "E2",
+      "slug": "tenter-config-dir-in-bolt",
+      "title": "Point TENTER_CONFIG_DIR at a shared _tenter directory in Bolt",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "shuttle",
+        "config"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "lym sets TENTER_CONFIG_DIR per tenter start, by default to one _tenter/ directory in the hub Bolt checkout, so a hub confinement config follows the hub across machines.",
+      "body": "## What was seen\n\nlym builds tenter's area ruleset at each start from the hub's geometry plus `area-\u003chub key\u003e.grants.yaml` in the user's lym config dir (`internal/areaengine/doc.go`).\nThe grants file is machine-local, so a hub's confinement does not follow it to another machine.\n\n## The idea (operator, 2026-12-09)\n\n- tenter reads its config from the directory `TENTER_CONFIG_DIR` names, set per tenter instance.\n  lym's config module stays lym's own; tenter never loads it.\n- lym sets `TENTER_CONFIG_DIR` at every tenter start it makes.\n  By default it points at one `_tenter/` directory in the hub's Bolt checkout, shared by every worktree of the hub and tracked in Bolt's git.\n- A worktree that needs its own config gets a directory of its own, and lym points `TENTER_CONFIG_DIR` there instead.\n- What is machine-specific, such as worktree, Bolt and git common dir paths, lym still computes at each start.\n  What is the same for the hub moves from the local grants file into `_tenter/`.\n- Agents see `_tenter/` read-only, so no agent widens its own confinement.\n\ntenter's side, the variable and the config it reads from that directory, belongs to the tenter hub.\n",
+      "created": "2026-12-09T09:18:44Z",
+      "revised": "2026-12-09T09:18:44Z"
     }
   ],
   "prime_owner": "neve",
