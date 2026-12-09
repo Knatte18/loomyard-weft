@@ -141,7 +141,7 @@
       "isolated": false,
       "brief": "Snapshot.hasDesktop in internal/kwinplace/snapshot.go:78 is reached by no main; remove it or give it a first caller.",
       "body": "The upkeep test `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (cmd/lym/testonlycode_linux_test.go) names `internal/kwinplace.Snapshot.hasDesktop` (internal/kwinplace/snapshot.go:78:19) as reached by no main package of the module.\n\nRemove the function together with the tests that test only it, or move it into a _test.go file, or give it its first production caller.\n",
-      "status": "landing · Finalize",
+      "status": "running · Friction-Reflect",
       "created": "2026-12-09T07:01:37Z",
       "revised": "2026-12-09T07:01:37Z",
       "released": "2026-12-09T07:02:15Z",

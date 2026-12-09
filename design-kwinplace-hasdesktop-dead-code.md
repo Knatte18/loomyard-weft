@@ -1,6 +1,6 @@
 # Remove or call kwinplace Snapshot.hasDesktop
 
-`kwinplace-hasdesktop-dead-code` · Task · enhancement, termwindow · landing · Finalize
+`kwinplace-hasdesktop-dead-code` · Task · enhancement, termwindow · running · Friction-Reflect
 
 The upkeep test `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (cmd/lym/testonlycode_linux_test.go) names `internal/kwinplace.Snapshot.hasDesktop` (internal/kwinplace/snapshot.go:78:19) as reached by no main package of the module.
 
