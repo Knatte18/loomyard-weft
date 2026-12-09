@@ -1,6 +1,6 @@
 # Load the board policy in every role that picks a recipe or profile
 
-`board-rules-loading` · Task · enhancement, config, stencil, board · landing · Finalize
+`board-rules-loading` · Task · enhancement, config, stencil, board · done
 
 ## Aim
 
