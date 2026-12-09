@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T06:54:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T06:55:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E1 area-network-policy
 
+- 12-09 06:55 board-write by ly:orch: changed E1 area-network-policy: body, because operator decision 2026-12-09: Claude only on subscriptions, never an API key
 - 12-09 06:54 board-write by ly:orch: changed E1 area-network-policy: body, because tenter auth pin for the Anthropic route and GitHub credential injection (ten:orch #6898)
 - 12-08 12:40 board-write by ly:orch: changed E1 area-network-policy: body
 - 12-08 11:28 board-write by ly:orch: changed E1 area-network-policy: body
