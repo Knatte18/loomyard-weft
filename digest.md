@@ -1,7 +1,26 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T09:18:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T09:21:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## lean-arras-vs-darn-bench
+
+- 12-09 09:21 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-09 08:40 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-09 08:32 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6936 to ly:lean-arras-vs-darn-bench:darn, because the orch answered the forward of the question
+- 12-09 08:32 settle by ly:orch: decision add: Arras arms start from a hand-written status, because lym board upsert --record-file refuses an entry with no stored record, and board entries for throwaway pairs widen the run's scope; the 2026-11 plan-split bench seeded its pairs the same way.
+- 12-09 08:31 settle by ly:AUTONOMY: handed question #6936 on to ly:orch, because the answerer escalated: The record leaves this open and both options go beyond it. Its "Added after Discussion (parent, 2026-12-09): Who runs the bench arms" entry says the task's agent makes the pairs with lym fabric add and starts each arm with lym loom start paused after its implementer row. It says nothing on filing board entries (option a) or hand-writing a status.json to pass the start gate (option b). Option a adds board entries and stored records outside the run, which widens its scope. Option b works around a start gate by hand, which is a design choice the record does not make. Both are cases for the orch: a design choice the record leaves open, and a scope widening.
+- 12-09 08:31 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-09 08:31 settle by ly:AUTONOMY: started an answerer for question #6936 from ly:lean-arras-vs-darn-bench:darn, because the answerer-start row gives lym the start at the run's level
+- 12-09 08:25 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6927 to ly:lean-arras-vs-darn-bench:darn, because the orch answered the forward of the question
+- 12-09 08:25 settle by ly:orch: decision add: Who runs the bench arms, because The hub rule gives bench worktrees to the task's agent, and an arm paused after its implementer row measures only the writer and implementer the bench compares.
+- 12-09 08:25 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-09 08:25 settle by ly:AUTONOMY: handed question #6927 on to ly:orch, because the answerer escalated: The record names no runner for the trial programs, and the questions need a view across runs and the start queue. Only these points are stated. Line 21 of the decision record: each arm runs in a bench worktree made from this task's worktree with `lym fabric add`, and is never landed. Line 26: the gate results are tier0 to tier2 of the changed packages, through `lym gate test`. Lines 27-31: two `opus[high]` judge sessions, one per task, see the record, diffs X and Y in random order, and the landed change as a reference. Lines 17-19 leave the choice of the two tasks to the run, within the stated bounds. The record does not say who starts the four arm runs, from which directory, or whether the judges are Agent-tool subagents or separate sessions. It also does not say who runs the gates inside the bench worktrees. Starting runs and judge sessions touches the start queue and other runs' state, and the judge placement is a design choice the record leaves open. This is the design-choice and across-runs case, so the orch decides.
+- 12-09 08:25 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-09 08:24 settle by ly:AUTONOMY: started an answerer for question #6927 from ly:lean-arras-vs-darn-bench:darn, because the answerer-start row gives lym the start at the run's level
+- 12-09 08:23 run-start by ly:DOBBY: started the run's first pass
+- 12-09 08:08 board-write by ly:orch: changed T6 lean-arras-vs-darn-bench: released, status draft → none
+- 12-09 08:08 board-write by ly:orch: created T6 lean-arras-vs-darn-bench (task)
 
 ## E2 tenter-config-dir-in-bolt
 
@@ -50,24 +69,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 08:32 board-write by ly:orch: changed E2 heddle-layer-split: body
 - 12-09 08:31 board-write by ly:orch: changed E2 heddle-layer-split: body
 - 12-09 08:23 board-write by ly:orch: created E2 heddle-layer-split (note)
-
-## lean-arras-vs-darn-bench
-
-- 12-09 08:40 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-09 08:32 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6936 to ly:lean-arras-vs-darn-bench:darn, because the orch answered the forward of the question
-- 12-09 08:32 settle by ly:orch: decision add: Arras arms start from a hand-written status, because lym board upsert --record-file refuses an entry with no stored record, and board entries for throwaway pairs widen the run's scope; the 2026-11 plan-split bench seeded its pairs the same way.
-- 12-09 08:31 settle by ly:AUTONOMY: handed question #6936 on to ly:orch, because the answerer escalated: The record leaves this open and both options go beyond it. Its "Added after Discussion (parent, 2026-12-09): Who runs the bench arms" entry says the task's agent makes the pairs with lym fabric add and starts each arm with lym loom start paused after its implementer row. It says nothing on filing board entries (option a) or hand-writing a status.json to pass the start gate (option b). Option a adds board entries and stored records outside the run, which widens its scope. Option b works around a start gate by hand, which is a design choice the record does not make. Both are cases for the orch: a design choice the record leaves open, and a scope widening.
-- 12-09 08:31 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-09 08:31 settle by ly:AUTONOMY: started an answerer for question #6936 from ly:lean-arras-vs-darn-bench:darn, because the answerer-start row gives lym the start at the run's level
-- 12-09 08:25 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6927 to ly:lean-arras-vs-darn-bench:darn, because the orch answered the forward of the question
-- 12-09 08:25 settle by ly:orch: decision add: Who runs the bench arms, because The hub rule gives bench worktrees to the task's agent, and an arm paused after its implementer row measures only the writer and implementer the bench compares.
-- 12-09 08:25 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-09 08:25 settle by ly:AUTONOMY: handed question #6927 on to ly:orch, because the answerer escalated: The record names no runner for the trial programs, and the questions need a view across runs and the start queue. Only these points are stated. Line 21 of the decision record: each arm runs in a bench worktree made from this task's worktree with `lym fabric add`, and is never landed. Line 26: the gate results are tier0 to tier2 of the changed packages, through `lym gate test`. Lines 27-31: two `opus[high]` judge sessions, one per task, see the record, diffs X and Y in random order, and the landed change as a reference. Lines 17-19 leave the choice of the two tasks to the run, within the stated bounds. The record does not say who starts the four arm runs, from which directory, or whether the judges are Agent-tool subagents or separate sessions. It also does not say who runs the gates inside the bench worktrees. Starting runs and judge sessions touches the start queue and other runs' state, and the judge placement is a design choice the record leaves open. This is the design-choice and across-runs case, so the orch decides.
-- 12-09 08:25 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-09 08:24 settle by ly:AUTONOMY: started an answerer for question #6927 from ly:lean-arras-vs-darn-bench:darn, because the answerer-start row gives lym the start at the run's level
-- 12-09 08:23 run-start by ly:DOBBY: started the run's first pass
-- 12-09 08:08 board-write by ly:orch: changed T6 lean-arras-vs-darn-bench: released, status draft → none
-- 12-09 08:08 board-write by ly:orch: created T6 lean-arras-vs-darn-bench (task)
 
 ## lean-arras-vs-darn-bench-b1
 
