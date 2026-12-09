@@ -1,6 +1,6 @@
 # Bench lean arras against darn on cost and blind-judged quality
 
-`lean-arras-vs-darn-bench` · Task · research, weaver, loom · running · Darn-Write
+`lean-arras-vs-darn-bench` · Task · research, weaver, loom · landing · Finalize
 
 ## What was decided (operator, 2026-12-09)
 
