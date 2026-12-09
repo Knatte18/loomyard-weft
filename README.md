@@ -46,7 +46,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Study where the Claude spend goes, per hub, role, row, model and cache** | [`cost-where-spend-goes`](design-cost-where-spend-goes.md) | darn · research | starting · Worktree-Create | neve |  | 0m<br>0m | report |
+| T1 | **Study where the Claude spend goes, per hub, role, row, model and cache** | [`cost-where-spend-goes`](design-cost-where-spend-goes.md) | darn · research | starting · Seed-Child | neve |  | 0m<br>0m | report |
 | T2 | **LOOM notice on a beam's own per-worktree config keys is noise** | [`loom-notice-beam-own-config-keys`](design-loom-notice-beam-own-config-keys.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 6m<br>6m | loom, config, pawl |
 | T3 | **beam merge-parent: a beam only behind its parent gets a full darn task where a fast-forward would do** | [`merge-parent-fast-forward`](design-merge-parent-fast-forward.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 6m<br>6m | pawl, landing |
 
