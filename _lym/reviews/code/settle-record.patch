@@ -1,0 +1,122 @@
+diff --git a/contracts/orchrole/role-triage.md b/contracts/orchrole/role-triage.md
+index e44ad0779..1b171ba83 100644
+--- a/contracts/orchrole/role-triage.md
++++ b/contracts/orchrole/role-triage.md
+@@ -41,7 +41,7 @@ Every draft task, the agent's and yours, comes back to you as the autonomy modul
+ - After the merges and before the promote, read the kept entry again.
+   When it now carries `outsider_text`, leave the bundle a note.
+ - The task's recipe is `darn`, or `motif` for a note that needs a Discussion,
+-  and its profile `light` for one note and `solid` for a bundle, as `ly:board-policy` picks profiles.
++  and its profile `light` for one note and `solid` for a bundle, as `board-policy` picks profiles.
+ - It stays in the project of the kept note, or the project `board.bundled_fixes_project` names for bundled fixes.
+ - Set no `depends_on` and release nothing here: you do both when the task's draft offer reaches you.
+ - Every one of these writes carries a `why` naming the notes bundled and the rule that made the task.
+@@ -55,7 +55,7 @@ Every draft task, the agent's and yours, comes back to you as the autonomy modul
+ 
+ - Make, merge and release nothing.
+ - Propose each bundle to the operator: the notes in it, the task they become and its profile.
+-- Release a bundle only on the operator's explicit go-ahead naming it, as `ly:board-policy` says.
++- Release a bundle only on the operator's explicit go-ahead naming it, as `board-policy` says.
+ 
+ ## What stays a note
+ 
+diff --git a/contracts/stencils/darn/darn-template-write.md b/contracts/stencils/darn/darn-template-write.md
+index ce8de1f7b..33df42430 100644
+--- a/contracts/stencils/darn/darn-template-write.md
++++ b/contracts/stencils/darn/darn-template-write.md
+@@ -105,6 +105,7 @@ your parent records it as a ruling with `lym loom decision rule`, and the omissi
+ With no parent to ask, stop and report the step,
+ unless a parent's ruling in the record's `## Rulings` section says the scope is closed and files the drop: then leave the step out and name it.
+ The route admits a drop of an own-entry step only: no other step is left out through it.
++A note that waits on another entry, this task included, names that wait in its `depends_on`, set with `lym board set-deps`, never in its body.
+ 
+ ## The sealed expectation
+ 
+diff --git a/contracts/stencils/loom/loom-template-plan.md b/contracts/stencils/loom/loom-template-plan.md
+index d1debb707..5f36e1b19 100644
+--- a/contracts/stencils/loom/loom-template-plan.md
++++ b/contracts/stencils/loom/loom-template-plan.md
+@@ -65,6 +65,7 @@ plan on the changed goal once the record carries it.
+ No card changes this task's own board entry's body or scope, because the run's board lock refuses such a change.
+ The landing's status write, a `run_settings` write, a card that writes another board entry and a card that changes the board module's code stay allowed.
+ A follow-up a card files goes on the board as a note, never as a task, and no card promotes a note: only the operator decides what becomes a task, and the board refuses a run's agent that creates or promotes one.
++A note a card files that waits on another entry, this task included, names that wait in its `depends_on`, set with `lym board set-deps`, never in its body.
+ 
+ ## Step 2 — Explore the codebase
+ 
+diff --git a/docs/overview.md b/docs/overview.md
+index b0599226a..e5542919e 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -562,7 +562,7 @@ User-facing modules each get one `lym <module>` namespace:
+   and `lym board profiles` prints the hub's profiles with their settings and each recipe's default profile.
+   Agents use the board through the `ly:board` skill.
+   A session keeping it for the operator follows the `board-policy` skill:
+-  the orch, and the board agent the prime's `board` status-bar button opens for a short talk about one or a few entries.
++  every role that works on the board's entries, the orch among them, and the board agent the prime's `board` status-bar button opens for a short talk about one or a few entries.
+   Heddle renders that skill into every worktree from lym's own policy and the rules the hub adds with `lym heddle set`.
+   ✅ Implemented.
+ - **config** — bare `lym config` lists modules and verbs.
+diff --git a/internal/agentconfig/template.yaml b/internal/agentconfig/template.yaml
+index 8b5cea1ba..37b244685 100644
+--- a/internal/agentconfig/template.yaml
++++ b/internal/agentconfig/template.yaml
+@@ -6,7 +6,7 @@ skills:  # the skills each role lym starts loads in its first turn, in order, ke
+   ahead-check: [scribe:prose]
+   answerer: [scribe:prose]
+   arbiter: []
+-  board-tidy: [ly:board]
++  board-tidy: [ly:board, board-policy]
+   bouncer-judge: [scribe:prose]
+   bouncer-seed: [scribe:prose]
+   burler: [scribe:prose, scribe:code-quality, scribe:testing]
+@@ -27,8 +27,8 @@ skills:  # the skills each role lym starts loads in its first turn, in order, ke
+   piecer: []
+   plan: [scribe:prose, scribe:testing]
+   pr-reviewer: [scribe:prose, scribe:conversation, scribe:code-quality, scribe:testing]
+-  raddle: [scribe:prose, scribe:conversation]
++  raddle: [scribe:prose, scribe:conversation, board-policy]
+   sampler: [scribe:prose, scribe:conversation, scribe:code-quality, scribe:testing]
+   tackler: []
+-  triage: [scribe:prose, ly:board]
++  triage: [scribe:prose, ly:board, board-policy]
+   webster: [scribe:prose, scribe:code-quality, scribe:testing]
+diff --git a/internal/shuttleparity/seats_test.go b/internal/shuttleparity/seats_test.go
+index 5841de0a2..a2b91f10f 100644
+--- a/internal/shuttleparity/seats_test.go
++++ b/internal/shuttleparity/seats_test.go
+@@ -11,6 +11,7 @@ import (
+ 	"strings"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/agentconfig"
+ 	"github.com/Knatte18/loomyard/internal/burlerengine"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/darnengine"
+@@ -209,16 +210,22 @@ func (fx parityFixture) addPlugin(t *testing.T, name, hooksJSON string) {
+ 	writeFixtureFile(t, filepath.Join(fx.claudeDir, "plugins", "installed_plugins.json"), string(data))
+ }
+ 
+-// addSkills makes each skill of names, written `<plugin>:<name>`, resolve for both engines.
++// addSkills makes each skill of names resolve for both engines.
++// A skill written `<plugin>:<name>` is a plugin skill:
+ // Codex finds it at `<skill root>/<marketplace>/<plugin>/<version>/skills/<name>/SKILL.md`.
+ // Claude finds it in the skills directory of the installed plugin, which it lists as `<plugin>:<name>`.
+-// A name with no colon is a fixture error, since Codex lists no skill-load item for it whatever file exists.
++// A name with no colon is a project skill, which both engines find in the worktree's project skills folder.
+ func (fx parityFixture) addSkills(t *testing.T, names []string) {
+ 	t.Helper()
+ 	for _, skill := range names {
+ 		plugin, name, ok := strings.Cut(skill, ":")
+-		if !ok || plugin == "" || name == "" {
+-			t.Fatalf("skill %q is not written <plugin>:<name>; way forward: name the skill that way in the fixture or the seat", skill)
++		if !ok {
++			body := "---\nname: " + skill + "\ndescription: The " + skill + " skill.\n---\nbody\n"
++			writeFixtureFile(t, filepath.Join(fx.env.Dirs.Anchor, filepath.FromSlash(agentconfig.ProjectSkillsDir), skill, "SKILL.md"), body)
++			continue
++		}
++		if plugin == "" || name == "" {
++			t.Fatalf("skill %q is not written <plugin>:<name> or as a bare project skill name; way forward: name the skill that way in the fixture or the seat", skill)
+ 		}
+ 		body := "---\nname: " + name + "\ndescription: The " + name + " skill.\n---\nbody\n"
+ 		writeFixtureFile(t, filepath.Join(fx.skillRoot, fixtureMarketplace, plugin, "1.0.0", "skills", name, "SKILL.md"), body)
