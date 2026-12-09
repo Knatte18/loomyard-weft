@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T09:25:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T09:25:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## heddle-operator-layer
+
+- 12-09 09:25 landing by ly:DOBBY: heddle-operator-layer: landed as 5d440f3bd044
+- 12-09 08:47 run-start by ly:DOBBY: started the run's first pass
+- 12-09 08:47 board-write by ly:orch: changed T1 heddle-operator-layer: released, status draft → none
+- 12-09 08:46 board-write by ly:orch: created T1 heddle-operator-layer (task); merged E2 heddle-layer-split into heddle-operator-layer
 
 ## lean-arras-vs-darn-bench
 
@@ -54,12 +61,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 08:47 board-write by ly:orch: changed T3 board-rules-loading: released, status draft → none
 - 12-09 08:46 board-write by ly:orch: changed T3 board-rules-loading: depends_on
 - 12-09 08:46 board-write by ly:orch: created T3 board-rules-loading (task)
-
-## heddle-operator-layer
-
-- 12-09 08:47 run-start by ly:DOBBY: started the run's first pass
-- 12-09 08:47 board-write by ly:orch: changed T1 heddle-operator-layer: released, status draft → none
-- 12-09 08:46 board-write by ly:orch: created T1 heddle-operator-layer (task); merged E2 heddle-layer-split into heddle-operator-layer
 
 ## E2 heddle-layer-split
 
