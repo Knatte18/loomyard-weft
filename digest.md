@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T08:24:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T08:24:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## lean-arras-vs-darn-bench
+
+- 12-09 08:24 settle by ly:AUTONOMY: started an answerer for question #6927 from ly:lean-arras-vs-darn-bench:darn, because the answerer-start row gives lym the start at the run's level
+- 12-09 08:23 run-start by ly:DOBBY: started the run's first pass
+- 12-09 08:08 board-write by ly:orch: changed T6 lean-arras-vs-darn-bench: released, status draft → none
+- 12-09 08:08 board-write by ly:orch: created T6 lean-arras-vs-darn-bench (task)
 
 ## push-per-hub
 
@@ -13,12 +20,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E2 heddle-layer-split
 
 - 12-09 08:23 board-write by ly:orch: created E2 heddle-layer-split (note)
-
-## lean-arras-vs-darn-bench
-
-- 12-09 08:23 run-start by ly:DOBBY: started the run's first pass
-- 12-09 08:08 board-write by ly:orch: changed T6 lean-arras-vs-darn-bench: released, status draft → none
-- 12-09 08:08 board-write by ly:orch: created T6 lean-arras-vs-darn-bench (task)
 
 ## orch-account-reserve
 
