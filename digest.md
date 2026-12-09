@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T07:12:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T07:12:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## merge-parent-fast-forward
 
+- 12-09 07:12 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-09 07:12 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: take option (a). The record's decision (perch off for a behind or clean beam) is built; its 'pure fast-forward when the beam is behind' clause described the landing, not a requirement, and building it would reach past internal/beamcli into every landing path. The fixer drops the false fast-forward claims in doc.go, mergeparent.go, cli.go and the change description, saying the landing brings the parent in by a true merge commit.
 - 12-09 07:05 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6901 to ly:merge-parent-fast-forward:darn, because the orch answered the forward of the question
 - 12-09 07:05 settle by ly:orch: decision add: Keep PATTERN-landing: no verb-side fast-forward, because Narrower reading: keeps the binding PATTERN-landing rule that a local parent branch moves only in a run's Finalize under parentlock, and needs no new gate setting; the cost the issue names is mostly the review perch, which this removes.
