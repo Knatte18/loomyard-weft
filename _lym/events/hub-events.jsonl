@@ -3758,3 +3758,4 @@
 {"time":"2026-12-09T10:45:28.566131567Z","id":"d36ac42a33de5bd6","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"dropped ly:setup-context-cuts:darn's reply #6995","why":"its forward has no entry in the relay record","class":"lym-settle"}
 {"time":"2026-12-09T10:52:48.007370422Z","id":"7b2915fabec4af99","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-09T10:52:48.103705234Z","id":"19a5f267e3236cd9","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 5 batched events to the orch: e8d87a0a2f7428ea, 42efa091690b724a, 8bad32dade34b715, 8adbf94588fd195d, c50d3fdce790f0cc","why":""}
+{"time":"2026-12-09T10:52:52.745562102Z","id":"3f90f0123b3540dc","machine":"neve","actor":"ly:DOBBY","kind":"intake-start","what":"started the intake agent ly:intake over #428","why":""}
