@@ -255,7 +255,7 @@
       "id": 2545,
       "handle": "T5",
       "slug": "lens-fan-overlap",
-      "title": "Measure lens overlap per fan and propose smaller fans",
+      "title": "Measure lens overlap per fan and whether fans can shrink",
       "kind": "task",
       "labels": [
         "research",
@@ -266,9 +266,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "Find which lenses in each review and fix fan raise the same findings, and rewrite lens texts so fewer forks cover them",
-      "body": "## What was seen (operator, 2026-12-09)\n\nReview and fix rows fork one session per lens (`lym config lenses`, the `fans` map):\n`review-discussion`, `review-plan`, `review-code`, `fix-discussion`, `fix-plan`, `fix-code`, `twill-discussion`, `twill-plan`.\n`docs/research/tokens/spend-2026-12-02/report.md` puts the Code-Review reviewers at 26 % and fixers at 14 % of a week's spend,\nmostly in forks. Several lenses may find much the same, so a fan of seven could do with five.\n\n## What was decided (operator, 2026-12-09)\n\nShorten the fans by rewriting the lens texts, so fewer lenses cover what the fan finds today.\n\n## Study\n\n- Over the landed runs of 2026-12-02 to 2026-12-08, read the review rounds' findings with the lens that raised each,\n  for every fan above. Cap: at most 40 runs, chosen to cover each fan at least five times.\n- Per fan, measure which lenses raise findings another lens of the same fan also raised,\n  which lenses raise findings that survive the bouncer or arbiter, and which raise none that do.\n- Propose, per fan, a smaller set of lenses with their rewritten texts, merging lenses whose findings overlap\n  and dropping a lens whose surviving findings another covers; state each fan's fork count before and after\n  and the surviving findings the smaller set would have lost.\n- Also say whether the darn writer's subagent fan could be cut the same way.\n- Report in `docs/research/`; no lens or code change in this run: the rewrite goes to a task of its own.\n",
+      "body": "## What was seen (operator, 2026-12-09)\n\nReview and fix rows fork one session per lens (`lym config lenses`, the `fans` map):\n`review-discussion`, `review-plan`, `review-code`, `fix-discussion`, `fix-plan`, `fix-code`, `twill-discussion`, `twill-plan`.\n`docs/research/tokens/spend-2026-12-02/report.md` puts the Code-Review reviewers at 26 % and fixers at 14 % of a week's spend,\nmostly in forks. Several lenses may find much the same, so a fan of seven could do with five.\n\n## What was decided (operator, 2026-12-09)\n\nFind out whether the fans can be shortened by rewriting the lens texts, so fewer lenses cover what the fan finds today.\nIt is not given that they can: the study answers whether, and proposes a smaller fan only where its findings support one.\n\n## Study\n\n- Over the landed runs of 2026-12-02 to 2026-12-08, read the review rounds' findings with the lens that raised each,\n  for every fan above. Cap: at most 40 runs, chosen to cover each fan at least five times.\n- Per fan, measure which lenses raise findings another lens of the same fan also raised,\n  which lenses raise findings that survive the bouncer or arbiter, and which raise none that do.\n- Per fan, judge whether a smaller set of lenses would find what the fan finds today.\n  Only where the findings show it, propose that set with its rewritten texts, its fork count before and after,\n  and the surviving findings it would have lost; where they do not, say the fan should stay as it is, and why.\n- Also say whether the darn writer's subagent fan could be cut the same way.\n- Report in `docs/research/`; no lens or code change in this run: the rewrite goes to a task of its own.\n",
       "created": "2026-12-09T07:57:07Z",
-      "revised": "2026-12-09T07:57:07Z",
+      "revised": "2026-12-09T07:58:20Z",
       "released": "2026-12-09T07:57:08Z",
       "profile": "research"
     }
