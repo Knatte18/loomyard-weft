@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T08:11:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T08:14:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## orch-account-reserve
+
+- 12-09 08:14 landing by ly:DOBBY: orch-account-reserve: landed as 5c087b4b69ae
+- 12-09 07:48 run-start by ly:DOBBY: started the run's first pass
+- 12-09 07:48 board-write by ly:orch: changed T1 orch-account-reserve: released, status draft → none
+- 12-09 07:48 board-write by ly:orch: created T1 orch-account-reserve (task)
 
 ## fork-cache-miss-cause
 
@@ -38,12 +45,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-09 07:52 board-write by ly:orch: removed E2 merge-parent-fas-followup-df6e54
 - 12-09 07:12 board-write by operator: created E2 merge-parent-fas-followup-df6e54 (note)
-
-## orch-account-reserve
-
-- 12-09 07:48 run-start by ly:DOBBY: started the run's first pass
-- 12-09 07:48 board-write by ly:orch: changed T1 orch-account-reserve: released, status draft → none
-- 12-09 07:48 board-write by ly:orch: created T1 orch-account-reserve (task)
 
 ## cost-where-spend-goes
 
