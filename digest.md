@@ -3,12 +3,9 @@
 The important events of the 24 hours up to 2026-12-09T07:12:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E2 merge-parent-fas-followup-df6e54
-
-- 12-09 07:12 board-write by operator: created E2 merge-parent-fas-followup-df6e54 (note)
-
 ## merge-parent-fast-forward
 
+- 12-09 07:12 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-09 07:12 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-09 07:12 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: take option (a). The record's decision (perch off for a behind or clean beam) is built; its 'pure fast-forward when the beam is behind' clause described the landing, not a requirement, and building it would reach past internal/beamcli into every landing path. The fixer drops the false fast-forward claims in doc.go, mergeparent.go, cli.go and the change description, saying the landing brings the parent in by a true merge commit.
 - 12-09 07:05 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6901 to ly:merge-parent-fast-forward:darn, because the orch answered the forward of the question
@@ -21,6 +18,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 07:02 board-write by ly:orch: changed T3 merge-parent-fast-forward: released, status draft → none, because full autonomy release of an intake note
 - 12-09 07:02 board-write by ly:orch: changed T3 merge-parent-fast-forward: profile none → light, because small, one module
 - 12-09 07:02 board-write by ly:orch: changed T3 merge-parent-fast-forward: handle E3 → T3, kind note → task, status none → draft, because full autonomy: intake note with a clear fix
+
+## E2 merge-parent-fas-followup-df6e54
+
+- 12-09 07:12 board-write by operator: created E2 merge-parent-fas-followup-df6e54 (note)
 
 ## T4 push-per-hub
 
