@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-09 07:05 UTC; every age below is as of then.
+Rendered 2026-12-09 07:06 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -47,7 +47,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **LOOM notice on a beam's own per-worktree config keys is noise** | [`loom-notice-beam-own-config-keys`](design-loom-notice-beam-own-config-keys.md) | darn · light | Code-Bouncer | neve | `A [1]` | 3m<br>3m | loom, config, pawl |
-| T3 | **beam merge-parent: a beam only behind its parent gets a full darn task where a fast-forward would do** | [`merge-parent-fast-forward`](design-merge-parent-fast-forward.md) | darn · light | Darn-Write | neve | `A [1]` | 3m<br>3m | pawl, landing |
+| T3 | **beam merge-parent: a beam only behind its parent gets a full darn task where a fast-forward would do** | [`merge-parent-fast-forward`](design-merge-parent-fast-forward.md) | darn · light | Darn-Write | neve | `A [1]` | 4m<br>4m | pawl, landing |
 
 ### Research (1)
 
@@ -60,9 +60,3 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  | 1d<br>1d | gate |
-
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T1 | **Remove or call kwinplace Snapshot.hasDesktop**<br>• Snapshot.hasDesktop in internal/kwinplace/snapshot.go:78 is reached by no main; remove it or give it a first caller. | [`kwinplace-hasdesktop-dead-code`](design-kwinplace-hasdesktop-dead-code.md) |  | 4m<br>4m | termwindow |
