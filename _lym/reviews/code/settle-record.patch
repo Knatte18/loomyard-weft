@@ -1,0 +1,1212 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index d078a6e33..b3d809ce3 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -29,7 +29,7 @@
+ - `PATTERN-fabric-core` — Deciding a fabric verb: rules only in `fabriccore`, snapshot to action list, no git or I/O, tested at tier0; `fabricengine` reads a field once a phase unless reread, one runner per action kind, under the verb's locks, broad flow tests only; seams speak fabric's vocabulary. — [background](pattern/PATTERN-fabric-core.md)
+ - `PATTERN-single-repo-hub` — Running a hub as one repository: a code store and a records store of one origin, records and the board under origin's `refs/lym/`, mapped by the records store's refspecs; only fabric reads the layout. — [background](pattern/PATTERN-single-repo-hub.md)
+ - `PATTERN-gitrepo-client-boundary` — Running git or writing remote-tracking refs: through `gitexec` and `gitrepo`, raw only at pinned sites; fabric parses no git output, `gitrepo` and `dotgit` do; fetch, pull and push under the remote-refs lock. (test) — [background](pattern/PATTERN-gitrepo-client-boundary.md)
+-- `PATTERN-pair-remote` — Pushing run records, tearing down a pair, deleting an archive tag: background push, records then code, yields only to Bolt holds, rescues refused branches; remote steps take teardown lock; only `internal/pairteardown` tears down; only housekeeping expires local archive tags. (test) — [background](pattern/PATTERN-pair-remote.md)
++- `PATTERN-pair-remote` — Pushing run records, tearing down a pair, deleting an archive tag: background push on hub rounds, one git push per repository, records then code, yields only to Bolt holds, rescues refused branches; remote steps take teardown lock; only `internal/pairteardown` tears down; only housekeeping expires local archive tags. (test) — [background](pattern/PATTERN-pair-remote.md)
+ - `PATTERN-owner-machine` — Starting, resuming, pushing or landing a run, a Finalize past its merge included, or picking a pair's parent: only on the entry's owner machine, read via hubgeom's `ParentOf` and Bolt's machine registry; a loom pusher reconciles first; after absence, a catch-up from origin first. — [background](pattern/PATTERN-owner-machine.md)
+ - `PATTERN-landing` — Landing on a local parent branch or deciding on a pull request: only in a run's Finalize under `internal/parentlock`'s lock, alone or in a queue batch; landingshed's one resolver decides it; a pull request's review ends only on the operator's word, whatever the run's autonomy. — [background](pattern/PATTERN-landing.md)
+ - `PATTERN-github-auth` — Calling GitHub: auth and gh only via internal/githubclient; only lym selfreport create files an issue; only PR-Review, Finalize, `lym beam pr`, `lym beam ready` and pair teardown import `internal/pullrequest`, reads too, or open, reopen, merge or close a PR; no beam verb merges. (test) — [background](pattern/PATTERN-github-auth.md)
+diff --git a/cmd/lym/gitrepoboundary_test.go b/cmd/lym/gitrepoboundary_test.go
+index 1ffa8e8de..6ef9574f9 100644
+--- a/cmd/lym/gitrepoboundary_test.go
++++ b/cmd/lym/gitrepoboundary_test.go
+@@ -39,15 +39,13 @@ var gitrepoPinnedRunBoundMethods = []string{
+ 	"CherryPick",
+ 	"CherryPickAbort",
+ 	"pushWithRebaseRetry",
+-	"pushPlainWithRetry",
++	"pushRequests",
+ 	"resolvePushDestination",
+ 	"recordPush",
+ 	"moveTrackingRef",
+ 	"HasUnpushed",
+ 	"HasUnpulled",
+ 	"DeleteRemoteBranch",
+-	"DeleteRemoteBranchLeased",
+-	"UpdateRemoteBranchLeased",
+ 	"DropRemoteTracking",
+ 	"CommitsNotIn",
+ 	"BlameLines",
+@@ -143,7 +141,6 @@ var gitrepoPinnedRunBoundMethods = []string{
+ 	"WriteCommitTreeAs",
+ 	"CommitPaths",
+ 	"MovePath",
+-	"PushTag",
+ }
+ 
+ // gitrepoBoundaryMinScannedFiles is the vacuous-scan floor for this guard's single-directory walk of internal/gitrepo.
+diff --git a/internal/boardengine/spawn.go b/internal/boardengine/spawn.go
+index a79ed5ceb..4d459133d 100644
+--- a/internal/boardengine/spawn.go
++++ b/internal/boardengine/spawn.go
+@@ -48,7 +48,7 @@ func spawnSync(boardPath string) error {
+ 	if err != nil {
+ 		return err
+ 	}
+-	cmd := exec.Command(exe, fabriclayout.PusherCommand(fabriclayout.PusherFlags{Worktree: abs, Board: true})...)
++	cmd := exec.Command(exe, fabriclayout.PusherCommand(fabriclayout.PusherFlags{Worktree: abs, Board: true, RoundWindow: true})...)
+ 	cmd.Dir = abs
+ 	proc.Detach(cmd)
+ 	// Leave stdin/stdout/stderr nil so no handles are inherited from the parent.
+diff --git a/internal/boardengine/spawn_linux_test.go b/internal/boardengine/spawn_linux_test.go
+index c7117a1cd..0e40bef7c 100644
+--- a/internal/boardengine/spawn_linux_test.go
++++ b/internal/boardengine/spawn_linux_test.go
+@@ -96,7 +96,7 @@ func TestSpawnSync_RegistersUnderTheHubOwner(t *testing.T) {
+ 			if rec.Role != runproc.RoleSync || rec.PID <= 0 {
+ 				t.Errorf("record = %+v; want role %q and a pid", rec, runproc.RoleSync)
+ 			}
+-			wantArgs := []string{"loom", "pusher", "--worktree", board, "--board"}
++			wantArgs := []string{"loom", "pusher", "--worktree", board, "--board", "--round-window"}
+ 			if len(rec.Argv) == 0 || !slices.Equal(rec.Argv[1:], wantArgs) {
+ 				t.Errorf("record argv = %q; want %q after the binary", rec.Argv, wantArgs)
+ 			}
+diff --git a/internal/fabricengine/spawn.go b/internal/fabricengine/spawn.go
+index 3dcc74009..f5c98b73b 100644
+--- a/internal/fabricengine/spawn.go
++++ b/internal/fabricengine/spawn.go
+@@ -67,7 +67,7 @@ func startDetachedPush(exe string, req fabriclayout.PushSpawn) error {
+ // A request without a code path is the prime's, and names no slug.
+ // The owner is the hub, so no run's teardown, cancel or hand-over ends a pusher.
+ func pushSpawnCommand(req fabriclayout.PushSpawn) (args []string, dir, owner string) {
+-	flags := fabriclayout.PusherFlags{Worktree: req.WarpPath}
++	flags := fabriclayout.PusherFlags{Worktree: req.WarpPath, RoundWindow: true}
+ 	if req.WarpPath != "" {
+ 		flags.Slug = filepath.Base(req.WarpPath)
+ 	} else {
+diff --git a/internal/fabriclayout/refnames.go b/internal/fabriclayout/refnames.go
+index 7e63a4b4f..cd5b13e7d 100644
+--- a/internal/fabriclayout/refnames.go
++++ b/internal/fabriclayout/refnames.go
+@@ -156,6 +156,8 @@ const (
+ 	PusherLandingFlag = "landing"
+ 	// PusherPushNowFlag asks the target's pusher to push without waiting out the interval.
+ 	PusherPushNowFlag = "push-now"
++	// PusherRoundWindowFlag makes the pusher's process wait in each push round for the round's other pushes to queue.
++	PusherRoundWindowFlag = "round-window"
+ )
+ 
+ // PusherFlags are the values of the pusher verb's flags; a zero field leaves its flag out.
+@@ -165,6 +167,8 @@ type PusherFlags struct {
+ 	Board    bool
+ 	Landing  bool
+ 	PushNow  bool
++	// RoundWindow is set by every detached pusher's start, whose pushes share the hub's push rounds.
++	RoundWindow bool
+ }
+ 
+ // PusherCommand returns the command line of the pusher verb for flags, without the binary.
+@@ -185,6 +189,9 @@ func PusherCommand(flags PusherFlags) []string {
+ 	if flags.PushNow {
+ 		args = append(args, "--"+PusherPushNowFlag)
+ 	}
++	if flags.RoundWindow {
++		args = append(args, "--"+PusherRoundWindowFlag)
++	}
+ 	return args
+ }
+ 
+diff --git a/internal/gitrepo/doc.go b/internal/gitrepo/doc.go
+index 0d8090ee7..2b92fb10a 100644
+--- a/internal/gitrepo/doc.go
++++ b/internal/gitrepo/doc.go
+@@ -63,6 +63,14 @@
+ //     Push methods transfer outside the lock and take it only to write the tracking ref or upstream afterwards.
+ //     A caller that reads origin and then judges the tracking refs holds the lock across both.
+ //     It passes the process's pause gate before taking the lock, so a pause never holds a lock others wait on.
++//   - A push goes out in the repository's push round.
++//     That covers a plain push, as Push, PushBranch, PushCommit and PushRebaseFree make,
++//     a tag push, a remote-branch delete, and a leased update or delete, whose lease its request carries.
++//     It queues its refspec in the common git dir and takes the round lock, passing the pause gate first.
++//     The lock's holder sends every refspec queued for one URL in one git push and answers each push its own outcome,
++//     so the pushes of every worktree and process of a repository share one connection per round.
++//     A ref the remote refused in a push of several is pushed again alone, so it fails no other ref.
++//     SetPushRoundWindow sets how long a process holding the lock waits for more pushes to queue; at zero it pushes at once.
+ //   - UpdateRemoteBranchLeased and DeleteRemoteBranchLeased act only while the remote branch sits at the expected SHA;
+ //     a moved branch is ErrLeaseRejected, distinct from any other push failure,
+ //     and an update refused for want of authentication or permission matches ErrPushAuthRefused.
+diff --git a/internal/gitrepo/export_test.go b/internal/gitrepo/export_test.go
+new file mode 100644
+index 000000000..c4e25eab4
+--- /dev/null
++++ b/internal/gitrepo/export_test.go
+@@ -0,0 +1,12 @@
++// export_test.go exposes the push round's file names to the package's external tests.
++
++package gitrepo
++
++// PushRoundLockFileName is the round lock's file name in a repository's common git dir.
++const PushRoundLockFileName = pushRoundLockFileName
++
++// PushRoundDirName is the name of the directory in a repository's common git dir that holds queued pushes.
++const PushRoundDirName = pushRoundDirName
++
++// RoundRequestSuffix ends the file name of a queued push.
++const RoundRequestSuffix = roundRequestSuffix
+diff --git a/internal/gitrepo/push.go b/internal/gitrepo/push.go
+index 50ebccd92..57d294ef9 100644
+--- a/internal/gitrepo/push.go
++++ b/internal/gitrepo/push.go
+@@ -1,5 +1,7 @@
+ // push.go implements the push surface: pushes, remote-branch moves and deletions, and tracking-ref removal.
+ // Each push sends to the remote's push URL outside the remote-refs lock.
++// Every push goes out in the repository's push round, with the other pushes queued for the same URL.
++// That covers a tag push, a remote-branch delete and a leased update.
+ // Git writes no remote-tracking ref while the transfer runs.
+ // Once the transfer succeeded, the push records the result in the tracking ref under the lock.
+ // The tracking-ref drop runs wholly under the lock.
+@@ -135,6 +137,7 @@ func (r *Repo) pushWithRebaseRetry(ns RefNamespace) error {
+ }
+ 
+ // pushPlainWithRetry runs the plain push through PushWithRetry.
++// Each attempt goes out in the repository's push round.
+ // Every attempt and backoff runs outside the remote-refs lock.
+ // Once an attempt succeeds, the pushed commit is recorded in the branch's tracking ref under the lock.
+ // With both remote and branch empty, it pushes the checked-out branch to the default push remote.
+@@ -162,8 +165,7 @@ func (r *Repo) pushPlainWithRetry(remote, source, branch string, ns RefNamespace
+ 		return err
+ 	}
+ 	err = PushWithRetry(func() error {
+-		_, err := r.runChecked("push", dest.url, source+":"+ns.Branch(branch))
+-		return err
++		return r.pushInRound(dest.url, source+":"+ns.Branch(branch), "")
+ 	}, branch, ns, PushBackoffDelays(), r.pushSleep)
+ 	if err != nil {
+ 		return err
+@@ -204,9 +206,14 @@ func (r *Repo) PushCommit(remote, sha, branch string, ns RefNamespace) error {
+ }
+ 
+ // PushTag pushes the local tag to the named remote, under the origin ref name ns maps the tag to, in one attempt.
+-// It never forces, takes no lock and writes no local ref.
++// The push goes out in the repository's push round.
++// It never forces, takes no remote-refs lock and writes no local ref.
+ func (r *Repo) PushTag(remote, tag string, ns RefNamespace) error {
+-	if _, err := r.runChecked("push", remote, "refs/tags/"+tag+":"+ns.Tag(tag)); err != nil {
++	dest, err := r.resolvePushDestination(remote, tag, ns)
++	if err != nil {
++		return fmt.Errorf("gitrepo: push tag %s to %s: %w", tag, remote, err)
++	}
++	if err := r.pushInRound(dest.url, "refs/tags/"+tag+":"+ns.Tag(tag), ""); err != nil {
+ 		return fmt.Errorf("gitrepo: push tag %s to %s: %w", tag, remote, err)
+ 	}
+ 	return nil
+@@ -347,7 +354,7 @@ func (r *Repo) DeleteRemoteBranch(remote, branch string, ns RefNamespace) (delet
+ 	if !listsRef(listing, remoteRef) {
+ 		return false, nil
+ 	}
+-	if _, err = r.runChecked("push", dest.url, "--delete", remoteRef); err != nil {
++	if err = r.pushInRound(dest.url, ":"+remoteRef, ""); err != nil {
+ 		return false, fmt.Errorf("gitrepo: git push --delete: %w", err)
+ 	}
+ 	r.recordLandedPush(dest, "", false)
+@@ -385,7 +392,7 @@ func (r *Repo) DeleteRemoteBranchLeased(remote, branch, expectSHA string, ns Ref
+ 	}
+ 	remoteRef := ns.Branch(branch)
+ 	lease := "--force-with-lease=" + remoteRef + ":" + expectSHA
+-	_, err = r.runChecked("push", lease, dest.url, "--delete", remoteRef)
++	err = r.pushInRound(dest.url, ":"+remoteRef, lease)
+ 	if err == nil {
+ 		r.recordLandedPush(dest, "", false)
+ 		return nil
+@@ -419,7 +426,7 @@ func (r *Repo) UpdateRemoteBranchLeased(remote, branch, sha, expectSHA string, n
+ 	}
+ 	remoteRef := ns.Branch(branch)
+ 	lease := "--force-with-lease=" + remoteRef + ":" + expectSHA
+-	_, err = r.runChecked("push", lease, dest.url, sha+":"+remoteRef)
++	err = r.pushInRound(dest.url, sha+":"+remoteRef, lease)
+ 	if err == nil {
+ 		r.recordLandedPush(dest, sha, false)
+ 		return nil
+diff --git a/internal/gitrepo/pushround.go b/internal/gitrepo/pushround.go
+new file mode 100644
+index 000000000..f8d73f642
+--- /dev/null
++++ b/internal/gitrepo/pushround.go
+@@ -0,0 +1,402 @@
++// pushround.go gathers the pushes of one repository into push rounds.
++// A round carries plain pushes, tag pushes, remote-branch deletes and leased updates.
++// A push queues its refspec in the repository's common git dir and takes the round lock;
++// the holder pushes every refspec queued for one URL in one git push and answers each queued push its own outcome.
++
++package gitrepo
++
++import (
++	"encoding/json"
++	"errors"
++	"fmt"
++	"os"
++	"path/filepath"
++	"strings"
++	"sync/atomic"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/gitexec"
++	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/pauserecord"
++)
++
++const (
++	// pushRoundLockFileName names the lock file, in a repository's common git dir, whose holder runs the push round.
++	pushRoundLockFileName = "lym-push-round.lock"
++	// pushRoundDirName names the directory, in a repository's common git dir, that holds queued pushes and their outcomes.
++	pushRoundDirName = "lym-push-round"
++	// roundRequestSuffix ends the name of a queued push's file.
++	roundRequestSuffix = ".push"
++	// roundOutcomeSuffix ends the name of the file a round answers a queued push with.
++	roundOutcomeSuffix = ".outcome"
++	// roundTempSuffix ends the name of a round file while it is written, before its rename.
++	roundTempSuffix = ".tmp"
++	// staleRoundFileAge is the age past which a round drops an outcome or a temp file whose process never came back for it.
++	staleRoundFileAge = time.Hour
++	// pushRoundGateOp names the pause-gate operation a process marks while it waits for or runs a push round.
++	pushRoundGateOp = "push-round"
++)
++
++// shownRefPrefixes are the ref prefixes git leaves out when it shows a pushed ref in its per-ref lines.
++var shownRefPrefixes = []string{localHeadsPrefix, localTagsPrefix, "refs/remotes/"}
++
++// pushRoundWindow holds, in nanoseconds, how long this process waits for more pushes to queue once it holds a round lock.
++var pushRoundWindow atomic.Int64
++
++// roundSequence numbers the pushes this process queues, so two queued in one clock tick get distinct names.
++var roundSequence atomic.Uint64
++
++// SetPushRoundWindow sets how long this process, once it holds a repository's round lock, waits before it pushes.
++// Pushes other processes queue in that time go out in the same git push.
++// A process that pushes on a schedule other processes share sets it, so their pushes on that schedule join one round.
++// At the zero value, which every other process keeps, a round pushes at once, carrying the pushes already queued.
++func SetPushRoundWindow(window time.Duration) {
++	pushRoundWindow.Store(int64(window))
++}
++
++// roundRequest is one queued push: the refspec it sends and the URL or remote name it sends it to.
++type roundRequest struct {
++	URL     string `json:"url"`
++	Refspec string `json:"refspec"`
++	// Lease is the `--force-with-lease=<ref>:<sha>` argument the push carries, empty for a push with no lease.
++	Lease string `json:"lease,omitempty"`
++}
++
++// roundOutcome is how a round answers one queued push; neither field set means the push landed or was up to date.
++type roundOutcome struct {
++	// Failure is the message of a failure that carries no git error.
++	Failure string `json:"failure,omitempty"`
++	// Git is the git error the push failed with.
++	Git *roundGitError `json:"git,omitempty"`
++}
++
++// roundGitError carries a *gitexec.GitError across processes.
++type roundGitError struct {
++	Args     []string      `json:"args"`
++	Dir      string        `json:"dir"`
++	ExitCode int           `json:"exit_code"`
++	Stderr   string        `json:"stderr"`
++	Timeout  time.Duration `json:"timeout,omitempty"`
++	Stalled  bool          `json:"stalled,omitempty"`
++}
++
++// queuedPush is a queued push a round reads, with the file that holds it.
++type queuedPush struct {
++	path    string
++	request roundRequest
++}
++
++// pushInRound pushes refspec to url in this repository's push round and returns the push's own outcome.
++// A non-empty lease is the `--force-with-lease=<ref>:<sha>` argument the push carries.
++// It passes the pause gate, queues the push and takes the round lock, waiting while another process holds it.
++// An outcome a round wrote while it waited is its answer.
++// Otherwise it runs rounds itself, the first after this process's round window, until one answers it.
++// It fails when a round dropped its queued push without answering it.
++// A relative url naming a local path is queued as an absolute path, since another checkout may make the push.
++func (r *Repo) pushInRound(url, refspec, lease string) error {
++	commonDir, err := r.CommonDir()
++	if err != nil {
++		return err
++	}
++	leaveGate := pauserecord.Admit(pushRoundGateOp)
++	defer leaveGate()
++
++	dir := filepath.Join(commonDir, pushRoundDirName)
++	if err := os.MkdirAll(dir, 0o755); err != nil {
++		return fmt.Errorf("gitrepo: create the push round directory of %s: %w", r.path, err)
++	}
++	id := fmt.Sprintf("%d-%d-%d", time.Now().UnixNano(), os.Getpid(), roundSequence.Add(1))
++	requestPath := filepath.Join(dir, id+roundRequestSuffix)
++	if err := writeRoundFile(requestPath, roundRequest{URL: absoluteLocalURL(r.path, url), Refspec: refspec, Lease: lease}); err != nil {
++		return err
++	}
++
++	held, err := lock.AcquireWriteLock(filepath.Join(commonDir, pushRoundLockFileName))
++	if err != nil {
++		_ = os.Remove(requestPath)
++		return fmt.Errorf("gitrepo: take the push round lock of %s: %w", r.path, err)
++	}
++	defer func() { _ = held.Release() }()
++	// Removed before the lock is released, so no later round makes a push whose caller has gone.
++	defer func() { _ = os.Remove(requestPath) }()
++
++	outcomePath := filepath.Join(dir, id+roundOutcomeSuffix)
++	window := time.Duration(pushRoundWindow.Load())
++	for {
++		// A round writes an outcome before it removes its request, so a request gone before the outcome is read was dropped.
++		_, requestErr := os.Stat(requestPath)
++		pushErr, answered, err := takeRoundOutcome(outcomePath)
++		if err != nil {
++			return err
++		}
++		if answered {
++			return pushErr
++		}
++		if errors.Is(requestErr, os.ErrNotExist) {
++			return fmt.Errorf("gitrepo: the queued push %s was dropped unanswered", requestPath)
++		}
++		if window > 0 {
++			time.Sleep(window)
++			window = 0
++		}
++		if err := r.runPushRound(dir); err != nil {
++			return err
++		}
++	}
++}
++
++// absoluteLocalURL returns url as an absolute path when it is a relative path that names an entry under dir.
++// Any other url, a remote URL or an absolute path, is returned as it is.
++func absoluteLocalURL(dir, url string) string {
++	if filepath.IsAbs(url) || strings.Contains(url, "://") {
++		return url
++	}
++	candidate := filepath.Join(dir, url)
++	if _, err := os.Stat(candidate); err != nil {
++		return url
++	}
++	return candidate
++}
++
++// runPushRound makes one round over the pushes queued in dir: one git push per URL, and each push answered its outcome.
++// A push to a remote ref another push of the round already sends waits for a later round.
++// Git takes one update per ref in a push.
++// A queued push whose file cannot be read is dropped and logged, since no round could make it.
++// A queued push whose source no longer resolves is answered that failure and left out of the batch.
++// It holds back no other ref.
++// It also drops the outcomes and temp files older than staleRoundFileAge.
++// A failed outcome write returns its error, and the pushes left queued go out in a later round.
++func (r *Repo) runPushRound(dir string) error {
++	entries, err := os.ReadDir(dir)
++	if err != nil {
++		return fmt.Errorf("gitrepo: read the push round directory %s: %w", dir, err)
++	}
++	var urls []string
++	batches := map[string][]queuedPush{}
++	sending := map[string]map[string]bool{}
++	for _, entry := range entries {
++		path := filepath.Join(dir, entry.Name())
++		if !strings.HasSuffix(entry.Name(), roundRequestSuffix) {
++			dropStaleRoundFile(path, entry)
++			continue
++		}
++		var request roundRequest
++		if err := readRoundFile(path, &request); err != nil {
++			logger.Warn("gitrepo: a queued push cannot be read and is dropped", "path", path, "error", err)
++			_ = os.Remove(path)
++			continue
++		}
++		ref := shownRef(refspecDestination(request.Refspec))
++		if sending[request.URL][ref] {
++			continue
++		}
++		if source, _, _ := strings.Cut(request.Refspec, ":"); source != "" {
++			if _, err := r.ResolveSHA(source); err != nil {
++				if err := answerQueuedPush(path, err); err != nil {
++					return err
++				}
++				continue
++			}
++		}
++		if sending[request.URL] == nil {
++			sending[request.URL] = map[string]bool{}
++			urls = append(urls, request.URL)
++		}
++		sending[request.URL][ref] = true
++		batches[request.URL] = append(batches[request.URL], queuedPush{path: path, request: request})
++	}
++
++	for _, url := range urls {
++		batch := batches[url]
++		requests := make([]roundRequest, len(batch))
++		for i, push := range batch {
++			requests[i] = push.request
++		}
++		if len(batch) > 1 {
++			logger.Info("gitrepo: a push round sends several refs in one push", "repo", r.path, "url", url, "refs", len(batch))
++		}
++		for i, pushErr := range r.pushBatch(url, requests) {
++			if err := answerQueuedPush(batch[i].path, pushErr); err != nil {
++				return err
++			}
++		}
++	}
++	return nil
++}
++
++// answerQueuedPush writes pushErr as the outcome of the queued push at requestPath, then removes the request.
++func answerQueuedPush(requestPath string, pushErr error) error {
++	outcomePath := strings.TrimSuffix(requestPath, roundRequestSuffix) + roundOutcomeSuffix
++	if err := writeRoundFile(outcomePath, roundOutcomeOf(pushErr)); err != nil {
++		return err
++	}
++	_ = os.Remove(requestPath)
++	return nil
++}
++
++// pushBatch pushes requests to url in one git push and returns each request's own outcome, in order.
++// A push of one request returns git's error unchanged.
++// In a push of several, a failure git shows no per-ref line for fails every refspec.
++// A push that never reached the remote is such a failure.
++// A request git shows no line for was already up to date.
++// A request the remote refused is pushed again alone, and that push is its outcome:
++// a remote hook that declines one ref declines every ref of its push.
++// Any other refused request, a failed lease among them, fails with git's line for it and the push's `remote:` lines.
++func (r *Repo) pushBatch(url string, requests []roundRequest) []error {
++	outcomes := make([]error, len(requests))
++	err := r.pushRequests(url, requests)
++	var gitErr *gitexec.GitError
++	switch {
++	case err == nil:
++		return outcomes
++	case len(requests) == 1:
++		outcomes[0] = err
++		return outcomes
++	case errors.As(err, &gitErr):
++	default:
++		for i := range outcomes {
++			outcomes[i] = err
++		}
++		return outcomes
++	}
++
++	lines := pushedRefLines(gitErr.Stderr)
++	for i, request := range requests {
++		line, shown := lines[shownRef(refspecDestination(request.Refspec))]
++		switch {
++		case len(lines) == 0:
++			outcomes[i] = err
++		case !shown || !strings.HasPrefix(line, "!"):
++		case strings.HasPrefix(line, remoteRejectedPrefix):
++			outcomes[i] = r.pushRequests(url, requests[i:i+1])
++		default:
++			stderr := append(remoteLines(gitErr.Stderr), "To "+url, line, "error: failed to push some refs to '"+url+"'")
++			outcomes[i] = &gitexec.GitError{Args: gitErr.Args, Dir: gitErr.Dir, ExitCode: gitErr.ExitCode, Stderr: strings.Join(stderr, "\n")}
++		}
++	}
++	return outcomes
++}
++
++// pushRequests runs one git push of the requests' refspecs to url, with each request's lease.
++func (r *Repo) pushRequests(url string, requests []roundRequest) error {
++	args := []string{"push"}
++	for _, request := range requests {
++		if request.Lease != "" {
++			args = append(args, request.Lease)
++		}
++	}
++	args = append(args, url)
++	for _, request := range requests {
++		args = append(args, request.Refspec)
++	}
++	_, err := r.runChecked(args...)
++	return err
++}
++
++// pushedRefLines returns git's per-ref lines of a push's stderr, trimmed, keyed by the remote ref each shows.
++// A line opening with "!" is a refused ref; any other is a ref the push moved.
++func pushedRefLines(stderr string) map[string]string {
++	lines := map[string]string{}
++	for _, line := range strings.Split(stderr, "\n") {
++		line = strings.TrimSpace(line)
++		if strings.HasPrefix(line, "remote:") || strings.HasPrefix(line, "hint:") {
++			continue
++		}
++		_, shown, found := strings.Cut(line, " -> ")
++		if !found {
++			continue
++		}
++		ref, _, _ := strings.Cut(shown, " (")
++		lines[strings.TrimSpace(ref)] = line
++	}
++	return lines
++}
++
++// refspecDestination returns the remote ref of a refspec "<source>:<destination>".
++func refspecDestination(refspec string) string {
++	_, destination, _ := strings.Cut(refspec, ":")
++	return destination
++}
++
++// shownRef returns ref as git shows it in a push's per-ref line, with a branch, tag or remote-tracking prefix left out.
++func shownRef(ref string) string {
++	for _, prefix := range shownRefPrefixes {
++		if short, found := strings.CutPrefix(ref, prefix); found {
++			return short
++		}
++	}
++	return ref
++}
++
++// roundOutcomeOf returns the outcome a round writes for a push that ended with pushErr.
++func roundOutcomeOf(pushErr error) roundOutcome {
++	var gitErr *gitexec.GitError
++	switch {
++	case pushErr == nil:
++		return roundOutcome{}
++	case errors.As(pushErr, &gitErr):
++		return roundOutcome{Git: &roundGitError{
++			Args: gitErr.Args, Dir: gitErr.Dir, ExitCode: gitErr.ExitCode, Stderr: gitErr.Stderr, Timeout: gitErr.Timeout, Stalled: gitErr.Stalled,
++		}}
++	default:
++		return roundOutcome{Failure: pushErr.Error()}
++	}
++}
++
++// takeRoundOutcome reads and removes the outcome at path.
++// It reports answered false when no round has written it yet, and returns the push's failure as pushErr.
++func takeRoundOutcome(path string) (pushErr error, answered bool, err error) {
++	var outcome roundOutcome
++	if err := readRoundFile(path, &outcome); errors.Is(err, os.ErrNotExist) {
++		return nil, false, nil
++	} else if err != nil {
++		return nil, false, err
++	}
++	_ = os.Remove(path)
++	switch {
++	case outcome.Git != nil:
++		g := outcome.Git
++		return &gitexec.GitError{Args: g.Args, Dir: g.Dir, ExitCode: g.ExitCode, Stderr: g.Stderr, Timeout: g.Timeout, Stalled: g.Stalled}, true, nil
++	case outcome.Failure != "":
++		return fmt.Errorf("gitrepo: push round: %s", outcome.Failure), true, nil
++	}
++	return nil, true, nil
++}
++
++// writeRoundFile writes value as JSON to path through a temp file and a rename, so a round never reads it half written.
++func writeRoundFile(path string, value any) error {
++	data, err := json.Marshal(value)
++	if err != nil {
++		return fmt.Errorf("gitrepo: encode the push round file %s: %w", path, err)
++	}
++	temp := path + roundTempSuffix
++	if err := os.WriteFile(temp, data, 0o644); err != nil {
++		return fmt.Errorf("gitrepo: write the push round file %s: %w", path, err)
++	}
++	if err := os.Rename(temp, path); err != nil {
++		_ = os.Remove(temp)
++		return fmt.Errorf("gitrepo: write the push round file %s: %w", path, err)
++	}
++	return nil
++}
++
++// readRoundFile decodes the JSON at path into value; an absent file returns an error matching os.ErrNotExist.
++func readRoundFile(path string, value any) error {
++	data, err := os.ReadFile(path)
++	if err != nil {
++		return err
++	}
++	if err := json.Unmarshal(data, value); err != nil {
++		return fmt.Errorf("gitrepo: decode the push round file %s: %w", path, err)
++	}
++	return nil
++}
++
++// dropStaleRoundFile removes the round file at path when it is older than staleRoundFileAge.
++func dropStaleRoundFile(path string, entry os.DirEntry) {
++	info, err := entry.Info()
++	if err == nil && time.Since(info.ModTime()) > staleRoundFileAge {
++		_ = os.Remove(path)
++	}
++}
+diff --git a/internal/gitrepo/pushround_integration_test.go b/internal/gitrepo/pushround_integration_test.go
+new file mode 100644
+index 000000000..e9a537be8
+--- /dev/null
++++ b/internal/gitrepo/pushround_integration_test.go
+@@ -0,0 +1,167 @@
++// pushround_integration_test.go covers the push round: plain pushes of one repository queued together share one git push.
++// It runs them against a real bare remote whose pre-receive hook counts the pushes it receives.
++
++package gitrepo_test
++
++import (
++	"errors"
++	"os"
++	"path/filepath"
++	"strings"
++	"sync"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/gitrepo"
++	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// queuedPushDeadline bounds the wait for the test's pushes to queue behind the held round lock.
++const queuedPushDeadline = 30 * time.Second
++
++// awaitQueuedPushes waits until dir holds want queued pushes, failing the test once queuedPushDeadline passes.
++func awaitQueuedPushes(t *testing.T, dir string, want int) {
++	t.Helper()
++
++	deadline := time.Now().Add(queuedPushDeadline)
++	for {
++		entries, _ := os.ReadDir(dir)
++		queued := 0
++		for _, entry := range entries {
++			if strings.HasSuffix(entry.Name(), gitrepo.RoundRequestSuffix) {
++				queued++
++			}
++		}
++		if queued == want {
++			return
++		}
++		if time.Now().After(deadline) {
++			t.Fatalf("queued pushes in %s = %d; want %d", dir, queued, want)
++		}
++		time.Sleep(10 * time.Millisecond)
++	}
++}
++
++// TestPushRound_SendsTheQueuedBranchesOfARepositoryInOnePush queues several branch pushes behind a held round lock.
++// Once the lock is released, one round pushes them all, and a ref that fails holds back no other.
++func TestPushRound_SendsTheQueuedBranchesOfARepositoryInOnePush(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	tests := []struct {
++		name     string
++		branches []string
++		// declined is the branch the remote's hook declines, empty for none.
++		declined string
++		// prepare runs before the pushes start.
++		prepare func(t *testing.T, container, clonePath string)
++		// whileQueued runs once every push is queued, while the round lock is held.
++		whileQueued func(t *testing.T, clonePath string)
++		// wantFailure holds the branches whose push fails, each with the error it matches; nil matches any error.
++		wantFailure map[string]error
++		// wantPushes is the count of pushes the remote receives.
++		wantPushes int
++	}{
++		{name: "SeveralBranchesGoOutInOnePush", branches: []string{"one", "two", "three"}, wantPushes: 1},
++		// The hook declines the whole push, so each ref is pushed again alone: one push and three.
++		{
++			name: "ADeclinedRefHoldsBackNoOther", branches: []string{"one", "declined", "two"}, declined: "declined", wantPushes: 4,
++			wantFailure: map[string]error{"declined": gitrepo.ErrPushRejected},
++		},
++		{
++			name: "ANonFastForwardRefHoldsBackNoOther", branches: []string{"one", "diverged", "two"}, wantPushes: 1,
++			prepare: func(t *testing.T, _, clonePath string) {
++				sibling := commitOnUncheckedBranch(t, clonePath, "sibling")
++				gitkit.Git(t, clonePath, "push", "origin", sibling+":refs/heads/diverged")
++			},
++			wantFailure: map[string]error{"diverged": gitrepo.ErrPushRejected},
++		},
++		{
++			name: "ABranchDeletedWhileQueuedHoldsBackNoOther", branches: []string{"one", "gone", "two"}, wantPushes: 1,
++			whileQueued: func(t *testing.T, clonePath string) { gitkit.Git(t, clonePath, "branch", "-D", "gone") },
++			wantFailure: map[string]error{"gone": nil},
++		},
++		{
++			name: "AnUnreachableRemoteFailsEveryRef", branches: []string{"one", "two", "three"},
++			prepare: func(t *testing.T, container, clonePath string) {
++				gitkit.Git(t, clonePath, "remote", "set-url", "origin", filepath.Join(container, "missing.git"))
++			},
++			wantFailure: map[string]error{"one": nil, "two": nil, "three": nil},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			container, bareRemote, clonePath, _ := newPushedMainClone(t)
++			tips := make([]string, len(tt.branches))
++			for i, branch := range tt.branches {
++				tips[i] = commitOnUncheckedBranch(t, clonePath, branch)
++			}
++			if tt.prepare != nil {
++				tt.prepare(t, container, clonePath)
++			}
++			hookRuns := filepath.Join(container, "hook-runs")
++			hook := "#!/bin/sh\n" +
++				"echo ran >> '" + filepath.ToSlash(hookRuns) + "'\n" +
++				"while read old new ref; do\n" +
++				"  if [ \"$ref\" = 'refs/heads/" + tt.declined + "' ]; then echo declined >&2; exit 1; fi\n" +
++				"done\n"
++			if err := os.WriteFile(filepath.Join(bareRemote, "hooks", "pre-receive"), []byte(hook), 0o755); err != nil {
++				t.Fatalf("write pre-receive hook: %v", err)
++			}
++			commonDir := filepath.Join(clonePath, ".git")
++			held, err := lock.AcquireWriteLock(filepath.Join(commonDir, gitrepo.PushRoundLockFileName))
++			if err != nil {
++				t.Fatalf("take the round lock: %v", err)
++			}
++
++			errs := make([]error, len(tt.branches))
++			var pushes sync.WaitGroup
++			for i, branch := range tt.branches {
++				pushes.Go(func() { errs[i] = gitrepo.New(clonePath).PushBranch("origin", branch, gitrepo.RefNamespace{}) })
++			}
++			awaitQueuedPushes(t, filepath.Join(commonDir, gitrepo.PushRoundDirName), len(tt.branches))
++			if tt.whileQueued != nil {
++				tt.whileQueued(t, clonePath)
++			}
++			if err := held.Release(); err != nil {
++				t.Fatalf("release the round lock: %v", err)
++			}
++			pushes.Wait()
++
++			for i, branch := range tt.branches {
++				if wantErr, failing := tt.wantFailure[branch]; failing {
++					if errs[i] == nil || (wantErr != nil && !errors.Is(errs[i], wantErr)) {
++						t.Errorf("PushBranch(%s) = %v; want a failure matching %v", branch, errs[i], wantErr)
++					}
++					for _, ref := range []string{"refs/heads/" + branch, "refs/remotes/origin/" + branch} {
++						location := bareRemote
++						if strings.HasPrefix(ref, "refs/remotes/") {
++							location = clonePath
++						}
++						if got, _, code, _ := runGit(t, location, "rev-parse", "--verify", "--quiet", ref); code == 0 && strings.TrimSpace(got) == tips[i] {
++							t.Errorf("%s holds %s; want the failed push's tip absent", ref, tips[i])
++						}
++					}
++					continue
++				}
++				if errs[i] != nil {
++					t.Errorf("PushBranch(%s) = %v; want nil", branch, errs[i])
++				}
++				if got := remoteBranchSHA(t, bareRemote, branch); got != tips[i] {
++					t.Errorf("origin %s = %s; want %s", branch, got, tips[i])
++				}
++			}
++			runs, err := os.ReadFile(hookRuns)
++			if err != nil && !errors.Is(err, os.ErrNotExist) {
++				t.Fatalf("read the hook's run log: %v", err)
++			}
++			if got := strings.Count(string(runs), "ran"); got != tt.wantPushes {
++				t.Errorf("pushes origin received = %d; want %d", got, tt.wantPushes)
++			}
++		})
++	}
++}
+diff --git a/internal/loomcli/pusher.go b/internal/loomcli/pusher.go
+index 412dc8d03..12667fe4c 100644
+--- a/internal/loomcli/pusher.go
++++ b/internal/loomcli/pusher.go
+@@ -12,6 +12,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gitrepo"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/output"
+@@ -50,6 +51,9 @@ Where origin cannot take a pair's branch, as one that diverged or that origin en
+ of both the pair's branches to rescue branches on origin instead, pauses nothing and alarms the orch once per rescue branch.
+ A rescue that fails alarms the orch once per divergence; one deferred by an unreachable origin or a held lock does not.
+ It retries an owed push, a rescued one too, once per interval in force, quietly.
++Its pushes fall on the hub's push rounds, the multiples of the interval on the clock.
++With --round-window, which every start of a detached pusher passes, they wait a few seconds there
++for the round's other pushes: one git push per repository carries every branch queued for it.
+ It stops on a refused push, a hand-over, a Bolt hold of its run or another machine's ownership of it.
+ A pause of the hub or of its run stops it not; only the board's pusher yields to a pause of the hub.
+ When it leaves a push unpushed it prints why, and logs it.`,
+@@ -65,6 +69,7 @@ When it leaves a push unpushed it prints why, and logs it.`,
+ 			board, _ := cmd.Flags().GetBool(fabriclayout.PusherBoardFlag)
+ 			landing, _ := cmd.Flags().GetBool(fabriclayout.PusherLandingFlag)
+ 			pushNow, _ := cmd.Flags().GetBool(fabriclayout.PusherPushNowFlag)
++			roundWindow, _ := cmd.Flags().GetBool(fabriclayout.PusherRoundWindowFlag)
+ 
+ 			var target runpusher.Target
+ 			var prime *lymcwd.Location
+@@ -109,6 +114,10 @@ When it leaves a push unpushed it prints why, and logs it.`,
+ 				}
+ 			}
+ 			defer exemptPusherFromPauseGate(target.Kind)()
++			// The window is process-wide, so only a process that serves this pusher alone sets it.
++			if roundWindow {
++				gitrepo.SetPushRoundWindow(runpusher.RoundWindow)
++			}
+ 			declined, err := runpusher.Run(ctx, target, deps)
+ 			switch {
+ 			case err != nil:
+@@ -124,6 +133,7 @@ When it leaves a push unpushed it prints why, and logs it.`,
+ 	cmd.Flags().Bool(fabriclayout.PusherBoardFlag, false, "push the board's branch")
+ 	cmd.Flags().Bool(fabriclayout.PusherLandingFlag, false, "serve the landing target of the prime's code branch")
+ 	cmd.Flags().Bool(fabriclayout.PusherPushNowFlag, false, "push without waiting out the interval")
++	cmd.Flags().Bool(fabriclayout.PusherRoundWindowFlag, false, "wait in each push round for the round's other pushes to queue")
+ 	_ = cmd.MarkFlagRequired(runpusher.WorktreeFlag)
+ 	return cmd
+ }
+diff --git a/internal/runpusher/doc.go b/internal/runpusher/doc.go
+index 2022c1d77..0b7e95d88 100644
+--- a/internal/runpusher/doc.go
++++ b/internal/runpusher/doc.go
+@@ -41,6 +41,11 @@
+ // Run is the pusher's body.
+ // It takes the lock, then pushes until the target is level with origin, and releases the lock.
+ // It pushes the target at most once per interval in force, one push attempt with no transport retry of its own.
++// Its attempts fall on the hub's push rounds, the wall clock's multiples of the base interval, a first attempt too,
++// so every due pusher of the hub pushes in the same round.
++// Each push joins its repository's push round, which sends every branch queued for one remote in one git push.
++// A detached pusher's start passes the verb's round-window flag,
++// and the verb then sets RoundWindow as the time a round waits for the other pushes to queue.
+ // Each attempt reads the pause first, then runs the guard, reads the pause again and pushes.
+ // A pair's pusher yields to a Bolt hold of its run alone, whose hand-over pushes the run's tips to origin.
+ // It never yields to a pause of the hub or of its run.
+@@ -62,7 +67,7 @@
+ // The push ledger holds each target's entry: when the push became owed, the last attempt and the interval in force.
+ // It also holds the last failure of an attempt or of the pusher, and why no pusher pushes the target.
+ // A pusher that serves the target clears that reason, a stop of the check only once an attempt passes the check.
+-// A pusher started within the interval waits out its rest, so the timing holds across pusher processes.
++// A pusher started within the interval waits for the first round past it, so the timing holds across pusher processes.
+ // The entry's push-now mark skips one wait, and a change to the ledger carrying it ends a wait early.
+ // A level target's entry is removed unless it holds landings, held records, dropped landings or owed hand-overs.
+ // A parent target is also ahead while it owes a hand-over or the reset past a dropped commit.
+diff --git a/internal/runpusher/run.go b/internal/runpusher/run.go
+index 2a15becbb..0418d2f5f 100644
+--- a/internal/runpusher/run.go
++++ b/internal/runpusher/run.go
+@@ -1,5 +1,6 @@
+ // run.go is the pusher's body: it takes the worktree's pusher lock and pushes until the worktree is level with origin.
+-// It pushes at most once per interval in force and keeps that timing, and why a push stays owed, in the push ledger.
++// It pushes on the hub's push rounds, at most once per interval in force.
++// It keeps that timing, and why a push stays owed, in the push ledger.
+ 
+ package runpusher
+ 
+@@ -28,6 +29,11 @@ const (
+ 	owedRepeatsLogged = 3
+ )
+ 
++// RoundWindow is how long a pusher that opens a repository's push round waits for the round's other pushes to queue.
++// Every due pusher of the hub wakes at the same round, but each runs its reads and its pre-push check first,
++// so their pushes arrive spread over a few seconds.
++const RoundWindow = 5 * time.Second
++
+ // The reasons a pusher or its start gives for leaving an owed push unpushed.
+ const (
+ 	reasonLockHeld      = "another pusher holds the target's lock and pushes it"
+@@ -237,7 +243,8 @@ func waitForPushNow(hubPath string, key pushledger.Key) func(context.Context, ti
+ 
+ // Run is the pusher of t: it pushes the worktree's commits to origin in order, and returns once it is level or must stop.
+ // It takes the pusher lock and returns at once when another pusher holds it.
+-// It pushes at most once per interval in force, measured from the last attempt the ledger holds.
++// It pushes at most once per interval in force, measured from the last attempt the ledger holds,
++// and each attempt waits for the next push round of the hub, a first attempt too.
+ // A target's entry that asks for a push now skips that wait.
+ // Each push attempt reads the pause first, then runs the guard, reads the pause again and pushes.
+ // A pause holding the push ends the pusher with nothing pushed.
+@@ -382,7 +389,8 @@ func pushUntilLevel(ctx context.Context, t Target, deps Deps) (stopped bool, why
+ 				return true, decline{reason: reason}, err
+ 			}
+ 		}
+-		if err := awaitInterval(ctx, t, deps); err != nil {
++		round, err := awaitInterval(ctx, t, deps)
++		if err != nil {
+ 			return true, decline{}, err
+ 		}
+ 		before, _, err := pushledger.Read(deps.HubPath, deps.Key)
+@@ -402,7 +410,7 @@ func pushUntilLevel(ctx context.Context, t Target, deps Deps) (stopped bool, why
+ 		case errors.As(pushErr, &stop):
+ 			return true, decline{}, stop.cause
+ 		}
+-		if err := recordAttempt(t, deps, pushErr); err != nil {
++		if err := recordAttempt(t, deps, pushErr, round); err != nil {
+ 			return false, decline{}, err
+ 		}
+ 		if pushErr != nil && !isOwed(deps, pushErr) {
+@@ -475,41 +483,87 @@ func awaitMark(ctx context.Context, deps Deps) (reason string, err error) {
+ 	}
+ }
+ 
+-// awaitInterval waits out what is left of the interval in force since the target's last attempt.
++// awaitInterval waits for the push round of the target's next attempt.
++// That is the first round once the interval in force since the last attempt has passed.
++// A first attempt waits for the next round.
++// Rounds fall on the wall clock's multiples of the base interval,
++// so every pusher of the hub that is due pushes in the same round and its pushes share one push per repository.
+ // An entry asking for a push now is cleared of the mark and waits no more.
+-func awaitInterval(ctx context.Context, t Target, deps Deps) error {
++// It returns the round it waited for, and the zero time when a push-now mark ended the wait.
++// The round is fixed before the first wait and moves only when the entry's last attempt or interval changes,
++// so a wait that ends a moment past its round still ends the interval.
++func awaitInterval(ctx context.Context, t Target, deps Deps) (round time.Time, err error) {
++	entry, _, err := pushledger.Read(deps.HubPath, deps.Key)
++	if err != nil {
++		return time.Time{}, err
++	}
++	basis := entry
++	round = nextRound(entry, deps)
+ 	for {
+-		entry, _, err := pushledger.Read(deps.HubPath, deps.Key)
+-		if err != nil {
+-			return err
+-		}
+ 		if entry.PushNow {
+-			return updateEntry(t, deps, func(entry *pushledger.Entry) { entry.PushNow = false })
++			return time.Time{}, updateEntry(t, deps, func(entry *pushledger.Entry) { entry.PushNow = false })
+ 		}
+-		if entry.LastAttempt.IsZero() {
+-			return nil
++		if !deps.Now().Before(round) {
++			return round, nil
++		}
++		if err := deps.Wait(ctx, round.Sub(deps.Now()), nil); err != nil {
++			return time.Time{}, err
++		}
++		entry, _, err = pushledger.Read(deps.HubPath, deps.Key)
++		if err != nil {
++			return time.Time{}, err
++		}
++		if !entry.LastAttempt.Equal(basis.LastAttempt) || entry.IntervalS != basis.IntervalS {
++			basis = entry
++			round = nextRound(entry, deps)
+ 		}
++	}
++}
++
++// nextRound returns the push round of the entry's next attempt.
++// That is the first round at or after the clock, and at or after the last attempt plus the interval in force.
++func nextRound(entry pushledger.Entry, deps Deps) time.Time {
++	due := deps.Now()
++	if !entry.LastAttempt.IsZero() {
+ 		interval := baseInterval(deps)
+ 		if entry.IntervalS > 0 {
+ 			interval = time.Duration(entry.IntervalS) * time.Second
+ 		}
+-		remaining := entry.LastAttempt.Add(interval).Sub(deps.Now())
+-		if remaining <= 0 {
+-			return nil
+-		}
+-		if err := deps.Wait(ctx, remaining, nil); err != nil {
+-			return err
+-		}
++		due = later(due, entry.LastAttempt.Add(interval))
+ 	}
++	return roundAt(due, baseInterval(deps))
++}
++
++// roundAt returns the first push round at or after due: the first multiple of base on the wall clock.
++func roundAt(due time.Time, base time.Duration) time.Time {
++	round := due.Truncate(base)
++	if round.Before(due) {
++		round = round.Add(base)
++	}
++	return round
++}
++
++// later returns the later of a and b.
++func later(a, b time.Time) time.Time {
++	if b.After(a) {
++		return b
++	}
++	return a
+ }
+ 
+ // recordAttempt writes the time and failure of a push attempt into the target's entry, with the interval its result sets.
++// The attempt's time is the push round it waited for, so the interval counts from that round and not from the push's end;
++// with no round, a push-now mark having ended the wait, it is the clock's time.
+ // A landed push returns the interval to the base, clears the failure and forgets the rescue branches,
+ // so a later divergence opens new ones.
+ // An owed failure doubles the interval up to the ceiling.
+-func recordAttempt(t Target, deps Deps, pushErr error) error {
++func recordAttempt(t Target, deps Deps, pushErr error, round time.Time) error {
++	attemptedAt := round
++	if attemptedAt.IsZero() {
++		attemptedAt = deps.Now()
++	}
+ 	return updateEntry(t, deps, func(entry *pushledger.Entry) {
+-		entry.LastAttempt = deps.Now()
++		entry.LastAttempt = attemptedAt
+ 		entry.LastFailure = ""
+ 		switch {
+ 		case pushErr == nil:
+diff --git a/internal/runpusher/run_test.go b/internal/runpusher/run_test.go
+index 11935623c..8594962bb 100644
+--- a/internal/runpusher/run_test.go
++++ b/internal/runpusher/run_test.go
+@@ -59,6 +59,10 @@ type runFake struct {
+ 	key pushledger.Key
+ 	// onWait runs at every wait before the clock advances, and lets a row cancel the context or mark the entry.
+ 	onWait func()
++	// waitOvershoot is how far past its duration each wait ends, as a real timer's does.
++	waitOvershoot time.Duration
++	// pushTakes is how long each push advances the clock.
++	pushTakes time.Duration
+ 
+ 	hub        string
+ 	now        time.Time
+@@ -122,6 +126,7 @@ func (f *runFake) deps(pair bool) runpusher.Deps {
+ 		WorktreeGone: func() (bool, error) { return pop(&f.gone, false), nil },
+ 		Push: func() error {
+ 			f.pushes++
++			f.now = f.now.Add(f.pushTakes)
+ 			if len(f.pushErrs) == 0 {
+ 				return nil
+ 			}
+@@ -139,7 +144,7 @@ func (f *runFake) deps(pair bool) runpusher.Deps {
+ 			if f.onWait != nil {
+ 				f.onWait()
+ 			}
+-			f.now = f.now.Add(d)
++			f.now = f.now.Add(d + f.waitOvershoot)
+ 			return ctx.Err()
+ 		},
+ 	}
+@@ -332,12 +337,40 @@ func TestRun(t *testing.T) {
+ 			},
+ 		},
+ 		{
+-			name: "ASecondPusherWaitsOutTheRestOfTheInterval", wantPushes: 1, wantLocks: 1, wantWaits: seconds(40),
++			name: "ASecondPusherWaitsForTheFirstRoundPastTheInterval", wantPushes: 1, wantLocks: 1, wantWaits: seconds(60),
+ 			setup: func(t *testing.T, f *runFake, _ context.CancelFunc) {
+ 				f.ahead = aheadTimes(1)
+ 				f.seed(t, pushledger.Entry{FirstOwed: f.now.Add(-time.Minute), LastAttempt: f.now.Add(-20 * time.Second), IntervalS: 60})
+ 			},
+ 		},
++		{
++			name: "AFirstAttemptWaitsForTheNextRound", wantPushes: 1, wantLocks: 1, wantWaits: seconds(47),
++			setup: func(_ *testing.T, f *runFake, _ context.CancelFunc) {
++				f.ahead = aheadTimes(1)
++				f.now = f.now.Add(13 * time.Second)
++			},
++		},
++		{
++			// The wait ends a millisecond past the round, as a real timer's does; a defect that re-rounds from the clock waits on.
++			name: "AWaitEndingPastItsRoundStillEndsTheInterval", wantPushes: 1, wantLocks: 1, wantWaits: seconds(47),
++			setup: func(_ *testing.T, f *runFake, cancel context.CancelFunc) {
++				f.ahead = aheadTimes(1)
++				f.now = f.now.Add(13 * time.Second)
++				f.waitOvershoot = time.Millisecond
++				f.onWait = func() {
++					if len(f.waits) > 3 {
++						cancel()
++					}
++				}
++			},
++		},
++		{
++			name: "TheIntervalCountsFromTheRoundTheAttemptWaitedFor", wantPushes: 2, wantLocks: 1, wantWaits: seconds(55),
++			setup: func(_ *testing.T, f *runFake, _ context.CancelFunc) {
++				f.ahead = aheadTimes(2)
++				f.pushTakes = 5 * time.Second
++			},
++		},
+ 		{
+ 			name: "APushNowMarkSkipsOneWait", wantPushes: 2, wantLocks: 1, wantWaits: seconds(60),
+ 			setup: func(t *testing.T, f *runFake, _ context.CancelFunc) {
+diff --git a/internal/runpusher/start.go b/internal/runpusher/start.go
+index 3a74b366c..70b28404a 100644
+--- a/internal/runpusher/start.go
++++ b/internal/runpusher/start.go
+@@ -223,10 +223,11 @@ func declineStart(ledger Deps, reason string) error {
+ // It is registered under the hub's owner, so no run's teardown, cancel or hand-over reaches it.
+ func pusherRequest(t Target) spawnRequest {
+ 	args := fabriclayout.PusherCommand(fabriclayout.PusherFlags{
+-		Worktree: t.Location.WorktreePath(),
+-		Slug:     t.Slug,
+-		Board:    t.Kind == KindBoard,
+-		Landing:  t.Kind == KindLanding,
++		Worktree:    t.Location.WorktreePath(),
++		Slug:        t.Slug,
++		Board:       t.Kind == KindBoard,
++		Landing:     t.Kind == KindLanding,
++		RoundWindow: true,
+ 	})
+ 	return spawnRequest{
+ 		Args:       args,
+diff --git a/internal/runpusher/start_test.go b/internal/runpusher/start_test.go
+index ee7f30378..76bcb79a5 100644
+--- a/internal/runpusher/start_test.go
++++ b/internal/runpusher/start_test.go
+@@ -105,10 +105,10 @@ func TestStart(t *testing.T) {
+ 	// request builds the spawn the named target of hub asks for.
+ 	request := func(hub, name string) spawnRequest {
+ 		args := map[string][]string{
+-			"pair":    {"loom", "pusher", "--worktree", filepath.Join(hub, "pair-slug"), "--slug", "pair-slug"},
+-			"prime":   {"loom", "pusher", "--worktree", filepath.Join(hub, "prime")},
+-			"board":   {"loom", "pusher", "--worktree", filepath.Join(hub, "prime"), "--board"},
+-			"landing": {"loom", "pusher", "--worktree", filepath.Join(hub, "prime"), "--landing"},
++			"pair":    {"loom", "pusher", "--worktree", filepath.Join(hub, "pair-slug"), "--slug", "pair-slug", "--round-window"},
++			"prime":   {"loom", "pusher", "--worktree", filepath.Join(hub, "prime"), "--round-window"},
++			"board":   {"loom", "pusher", "--worktree", filepath.Join(hub, "prime"), "--board", "--round-window"},
++			"landing": {"loom", "pusher", "--worktree", filepath.Join(hub, "prime"), "--landing", "--round-window"},
+ 		}[name]
+ 		return spawnRequest{
+ 			Args:       args,
+diff --git a/pattern/PATTERN-daemon-wakeups.md b/pattern/PATTERN-daemon-wakeups.md
+index 3fe8d8866..f9cbe7bc5 100644
+--- a/pattern/PATTERN-daemon-wakeups.md
++++ b/pattern/PATTERN-daemon-wakeups.md
+@@ -125,6 +125,7 @@ An unbounded wait is a loop that lives as long as a run or a session and has no
+   the client's connect wait after a spawn also ends when the daemon it started exits, except a lost start race,
+ - the pusher's interval wait in `internal/runpusher/run.go`:
+   it waits from `fabric.push_interval_s`, doubling to `fabric.push_ceiling_s` while the push stays owed,
++  each wait ends on the next push round, a multiple of `fabric.push_interval_s` on the wall clock, a first attempt's wait included,
+   and an `internal/fswatch` event on a push-now mark wakes it, never within a second of the wait's start,
+ - the Go driver's network wait in `internal/sheddriver/drive.go`:
+   it waits from 15 seconds, doubling to `fabric.push_ceiling_s` while the stop stays a network failure,
+diff --git a/pattern/PATTERN-lym-files.md b/pattern/PATTERN-lym-files.md
+index 0a1356ec6..454bd35fa 100644
+--- a/pattern/PATTERN-lym-files.md
++++ b/pattern/PATTERN-lym-files.md
+@@ -126,7 +126,8 @@ A lock file is machine-local, so it never sits beside a tracked file.
+   A `_lym` file's lock path comes from `lock.TrackedFileLockPath`, mirroring the file's path.
+   A Bolt file's lock path comes from `lock.TrackedLockPath`, by name.
+   Neither is ever `path + ".lock"` or `".swaplock"`.
+-- A push lock lives in the git dir.
++- A push lock lives in the git dir, and a push round's queued pushes and their outcomes live beside it
++  in the repository's common git dir, since every worktree and process of that repository shares the round.
+ - No `*.lock` or `*.swaplock` ignore in `.git/info/exclude` or a `.gitignore` hides a stray lock.
+   A stray lock therefore shows in `git status`.
+ - A test refuses a lock path built beside a file under `_lym` or in a Bolt checkout.
+diff --git a/pattern/PATTERN-pair-remote.md b/pattern/PATTERN-pair-remote.md
+index 91ad94bc2..cea618099 100644
+--- a/pattern/PATTERN-pair-remote.md
++++ b/pattern/PATTERN-pair-remote.md
+@@ -9,7 +9,7 @@ teardown only via `internal/pairteardown`.
+ 
+ Rule: Pushing run records from Go: the records side first and the code branch only once it landed;
+ a push refused after retry leaves a failed-push record and creel notice.
+-A teardown's push of a weft branch it archives and deletes goes alone and only logs a refusal. (test)
++A teardown's push of a weft branch it archives and deletes goes with no code branch and only logs a refusal. (test)
+ 
+ Go pushes a run's records side, and in a task pair the code branch goes after it.
+ 
+@@ -27,6 +27,12 @@ Go pushes a run's records side, and in a task pair the code branch goes after it
+   The interval starts at `fabric.push_interval_s`, doubles on a failed push up to `fabric.push_ceiling_s`,
+   and returns to the start once a push lands.
+   The hub's push ledger (`internal/pushledger`) keeps it, so the timing holds across pusher processes.
++- Pushes are gathered per hub and per repository, so a busy hub opens few connections to origin.
++  A pusher's attempts, a first one too, fall on the hub's push rounds, the clock's multiples of `fabric.push_interval_s`.
++  Every plain push joins its repository's push round in `internal/gitrepo`:
++  one git push per remote carries every branch queued for it, and each push gets its own ref's outcome.
++  A ref the remote refused in a push of several is pushed again alone, so it holds back no other.
++  A push made outside the pushers, as a landing's or a teardown's, joins the round open on its repository or starts one.
+ - An owed push, on an unreachable origin or a held teardown lock, is retried in the pusher with no record and no notice.
+   A refused push leaves its record and notice and stops the pusher until the record's way forward clears it.
+ - Nothing stops a run's commits from reaching origin.
+@@ -56,7 +62,7 @@ Go pushes a run's records side, and in a task pair the code branch goes after it
+   and its push of the pair's records, whose owed record holds the run;
+   the dobby's catch-up push, read before the run starts;
+   and PR-Review's task-branch push, which GitHub needs before it opens or merges the pull request.
+-- A teardown's archive step pushes the weft branch alone, with no code branch, before the archive tag naming its tip,
++- A teardown's archive step pushes the weft branch with no code branch, in its repository's push round, before the archive tag naming its tip,
+   and a refusal of that push is logged only, since the removal archives and deletes the branch anyway.
+ 
+ ### A refused push stays visible
