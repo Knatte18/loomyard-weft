@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-09 08:47 UTC; every age below is as of then.
+Rendered 2026-12-09 08:48 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -47,7 +47,7 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Heddle: an operator layer, conditions on entries, and the placement rules**<br>• Add an operator heddle layer and per-entry render conditions, and document where each kind of instruction lives | [`heddle-operator-layer`](design-heddle-operator-layer.md) | darn · solid | Darn-Write | neve | `B [2]` | 24m<br>1m | heddle, docs |
-| T4 | **Give forks their parent's cache lifetime, so the first fork stops missing**<br>• Set the subagent cache TTL to the role's own lifetime instead of a constant 1h; about $678 a week | [`fork-cache-ttl-fix`](design-fork-cache-ttl-fix.md) | darn · solid | starting · Worktree-Create | neve |  | 0m<br>0m | claude, shuttle |
+| T4 | **Give forks their parent's cache lifetime, so the first fork stops missing**<br>• Set the subagent cache TTL to the role's own lifetime instead of a constant 1h; about $678 a week | [`fork-cache-ttl-fix`](design-fork-cache-ttl-fix.md) | darn · solid | Darn-Write | neve |  | 0m<br>0m | claude, shuttle |
 | T6 | **Bench lean arras against darn on cost and blind-judged quality**<br>• Two landed tasks re-run as darn (Opus writer) and lean arras (one-shot Opus plan, Sonnet Weaver), perch off, quality judged blind | [`lean-arras-vs-darn-bench`](design-lean-arras-vs-darn-bench.md) | darn · research | Darn-Write | neve | `B [2]` | 39m<br>39m | weaver, loom |
 
 ### Ready (1)
