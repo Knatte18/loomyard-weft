@@ -377,6 +377,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-09 07:02 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-09 06:51 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-08 13:32 board-write by operator: removed T1 finalize-gate-sc-followup-6043ca; removed T3 hardener-any-repo
 - 12-08 13:27 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `git-repo-compact-followup-06e775`; notes waiting: `git-repo-compact-followup-6c90cf`; notes gone: none, because E3 waits on the installed build's first daily compaction and is a measurement rather than code, so it got triage_skip; E2 is a new note alone in its group (reportengine and gatecli reading origin's archive tags), so it waits for a later line.
