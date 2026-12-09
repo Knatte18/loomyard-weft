@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T07:52:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T07:54:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 fork-cache-miss-cause
+
+- 12-09 07:54 board-write by ly:orch: created T2 fork-cache-miss-cause (task)
 
 ## E2 merge-parent-fas-followup-df6e54
 
