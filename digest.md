@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T07:56:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T07:57:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 lens-fan-overlap
+
+- 12-09 07:57 board-write by ly:orch: created T5 lens-fan-overlap (task)
 
 ## T3 setup-context-cut-study
 
