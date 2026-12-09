@@ -58,6 +58,6 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Point TENTER_CONFIG_DIR at a shared _tenter directory in Bolt**<br>• lym sets TENTER_CONFIG_DIR at each tenter start to one shared _tenter/ directory in the hub Bolt checkout; standalone tenter falls back to _tenter/ at the git root of its start directory. | [`tenter-config-dir-in-bolt`](design-tenter-config-dir-in-bolt.md) |  | 1h<br>48m | shuttle, config |
+| E2 |  | **Point TENTER_CONFIG_DIR at a shared _tenter directory in Bolt**<br>• lym sets TENTER_CONFIG_DIR at each tenter start to one shared _tenter/ directory in the hub Bolt checkout; standalone tenter falls back to _tenter/ at the git root of its start directory. | [`tenter-config-dir-in-bolt`](design-tenter-config-dir-in-bolt.md) |  | 1h<br>0m | shuttle, config |
 | E3 |  | **Apply the heddle entry moves after the placement change lands** | [`heddle-rules-pla-followup-cade22`](design-heddle-rules-pla-followup-cade22.md) |  | 45m<br>45m | heddle, orch |
 | E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  | 1d<br>1d | gate |

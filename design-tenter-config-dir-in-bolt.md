@@ -6,6 +6,8 @@
 
 lym builds tenter's area ruleset at each start from the hub's geometry plus `area-<hub key>.grants.yaml` in the user's lym config dir (`internal/areaengine/doc.go`).
 The grants file is machine-local, so a hub's confinement does not follow it to another machine.
+lym calls tenter's library `Restrict` (`internal/areaengine/launcher_linux.go`), not `tenter run`,
+so tenter's mount, network namespace and config approval never apply on lym's path.
 
 ## The layout (operator, 2026-12-09)
 
@@ -30,7 +32,21 @@ lym's side, this note:
 - A worktree that needs its own config gets a directory of its own, and lym points `TENTER_CONFIG_DIR` there instead.
 - What is machine-specific, such as worktree, Bolt and git common dir paths, lym passes at each start, never through the directory.
   What is the same for the hub moves from the local grants file into `_tenter/`.
+  A value passed at a start only fills a placeholder `_tenter/` declares, and tenter validates it;
+  it never adds a grant of its own.
 - lym's config module stays lym's own; tenter never loads it.
+
+## How lym runs tenter (operator, 2026-12-09)
+
+- tenter keeps its binary, `cmd/tenter`, for standalone use as a wrapper around any binary,
+  and tenter uses it itself to test tenter in full.
+- tenter also offers a Go module that lym builds into its own binary, as lym does with quarry (`lym quarry`).
+  Every tenter verb is reachable through lym as `lym tenter <verb>`:
+  `lym tenter run claude` does what `tenter run claude` does.
+  `lym tenter run` with no binary named runs lym itself.
+- When tenter is on for lym in a repository, `lym` itself starts through `lym tenter run`,
+  so tenter's mount, network namespace and config approval apply on lym's path as on the standalone one.
+- How far the module's behaviour may differ from standalone use is still open; the operator leans to quarry's model as the simplest.
 
 ## Who changes `_tenter/` (operator, 2026-12-09)
 
@@ -38,18 +54,35 @@ lym's side, this note:
   An agent may help the operator work out what the config should hold, as a draft in `.scratch/` or in chat.
 - The operator makes every edit by hand, from their own terminal outside tenter, and commits it to Bolt.
   lym gets no verb that writes `_tenter/`, and no lym program, dobby included, writes it.
-- After an edit the operator restarts lym, so every new tenter start reads the changed config.
+- The order is: edit, commit, approve, restart lym, so every new tenter start reads the approved config.
 - A changed config is never approved unattended:
   tenter refuses to start on a config whose hash the operator has not approved from outside tenter,
   and lym reports that refusal as a stop that waits for the operator.
   This approval is the lock that matters, since an agent that can write Bolt's git could commit a change to `_tenter/` without touching its files.
+- The approval shows the diff against the last approved content and the commits that changed `_tenter/` since,
+  and stores the approved content, not only its hash.
+- The approval store is per machine and lies outside every write grant of every confinement.
+- A Bolt pull that brings in a change to `_tenter/` is detected, and lym stops cleanly with the approval as the way forward.
+
+## Bolt's git inside the confinement (operator, 2026-12-09)
+
+An agent that can write Bolt's `.git/hooks` or `.git/config` can plant code that runs unconfined
+when the operator commits `_tenter/` from a host shell.
+
+- Bolt's `.git/hooks` and `.git/config` are read-only inside every confinement lym starts.
+- The approval reads the files in `_tenter/` directly, never through git.
 
 ## A kernel that cannot enforce the config (operator, 2026-12-09)
 
 The user of the tool is responsible for working safely; lym offers what is needed and never decides for them.
 
 - tenter reports what it can enforce on the running kernel, such as a missing Landlock, too low an ABI or no mount namespace.
-- By default the start goes on unconfined where enforcement is missing:
-  lym starts and warns once per start, on its status bar and by mail to the orch, naming what is not enforced.
-- `required: true` in `_tenter/` makes tenter refuse to start instead, and lym reports the refusal as a stop that waits for the operator.
+  On stock Ubuntu, AppArmor blocks unprivileged user namespaces, so the network namespace can be missing.
+- The approval binds the config's hash together with tenter's enforcement report.
+  A start whose report matches the approved one goes on unconfined where enforcement is missing,
+  and lym warns once per start, on its status bar and by mail to the orch, naming what is not enforced.
+  A layer that was enforced at approval and is missing now needs a new approval before the start goes on.
+- The seccomp filter never drops: a start that cannot install it refuses.
+- `required: true` in `_tenter/` makes tenter refuse to start on any missing layer instead,
+  and lym reports the refusal as a stop that waits for the operator.
   The flag exists for those who want it; the operator does not expect to turn it on.
