@@ -1,6 +1,6 @@
 # Keep seven-day headroom on the orchs account for the orchs
 
-`orch-account-reserve` · Task · feature, shuttle · starting · Open-Window
+`orch-account-reserve` · Task · feature, shuttle · starting · Seed-IDE
 
 ## What was seen (operator, 2026-12-09)
 
