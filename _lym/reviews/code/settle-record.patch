@@ -1,0 +1,2367 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index 989f1cbf5..5fab0c322 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -52,7 +52,7 @@
+ ## Agents and prompts
+ 
+ - `PATTERN-stencil-ownership` — Reading or writing a prompt, spec or stencil: read at call time via `stencilstore`; one engine's wording only in its engine blocks, rendered for the launch's engine; a spawned role's stencil renders the parent and edit directives. (test) — [background](pattern/PATTERN-stencil-ownership.md)
+-- `PATTERN-heddle-instructions` — Rendering or writing agent instructions: heddle entries only via `heddleengine`; lym's own instructions in its code, stencils, specs or heddle's shipped layer. — [background](pattern/PATTERN-heddle-instructions.md)
++- `PATTERN-heddle-instructions` — Rendering or writing agent instructions: heddle entries only via `heddleengine`; lym's own instructions in its code, stencils, specs or heddle's shipped layer; each instruction placed by heddle's placement rules. — [background](pattern/PATTERN-heddle-instructions.md)
+ - `PATTERN-reed-panes` — Spawning an agent or touching its pane: an interactive tmux session through reed, never headless; text typed only via guarded paths; the wait mark is display only. (test) — [background](pattern/PATTERN-reed-panes.md)
+ - `PATTERN-agent-addressing` — Naming or messaging an agent: names only via `internal/agentname`; only through creel; across hubs with the sender confirmed, across machines orch to orch via the Slack relay; authority only for a trusted hub's or approved machine's orch. (test) — [background](pattern/PATTERN-agent-addressing.md)
+ - `PATTERN-shuttle-provider-seam` — Touching a provider or shuttle run: specifics only under `internal/shuttleengine/<engine>`, model-specs via `NewModelChoice`, a spec's prompt rendered for its launch's engine, a strand stopped via the stop verb, a negative finish after `allOutputFilesExist`. (test) — [background](pattern/PATTERN-shuttle-provider-seam.md)
+diff --git a/cmd/lym/main.go b/cmd/lym/main.go
+index f258c873a..5ebbc2938 100644
+--- a/cmd/lym/main.go
++++ b/cmd/lym/main.go
+@@ -307,8 +307,10 @@ Shortcuts, declared in internal/shortcutcli's embedded file, are listed under th
+ 				fabricengine.RegisterBoltReplayer(hubevents.Replayer{})
+ 				// Every board render shows each beam's and the root's autonomy and pull-request setting as the runs read them.
+ 				boardengine.InstallBeamModeReader(hubgeom.BeamModes)
++				// Heddle's renders and session passages read the operator layer from the per-user lym config directory.
++				heddleRenderer := heddleengine.NewRenderer()
+ 				// A worktree that fabric makes or moves reaches heddle through the worktree seam, to render its files.
+-				fabricengine.InstallWorktreeSeam(heddleengine.Seam{})
++				fabricengine.InstallWorktreeSeam(heddleengine.Seam{Renderer: heddleRenderer})
+ 				// The hub workspace file leads a pair's folder name with its project's handle, read from the board.
+ 				fabricengine.InstallPairFolderNamer(boardengine.WorkspaceFolderNames)
+ 				// Each workspace file is built by the IDE module, with one beam start task, which the alt+shift+0 key runs.
+@@ -317,7 +319,7 @@ Shortcuts, declared in internal/shortcutcli's embedded file, are listed under th
+ 				// That replayer also claims HEDDLE.md and renders it afresh after each replay.
+ 				fabricengine.RegisterBoltReplayer(heddleengine.Replayer{})
+ 				// Every Claude session launched in a hub appends the passages heddle stores for its engine and role, an orch session's orch-prompt ones included.
+-				shuttleengine.InstallPassageReader(readHeddleStanding)
++				shuttleengine.InstallPassageReader(heddlePassageReader(heddleRenderer))
+ 			}
+ 			// Seeding must never block a command from running, regardless of its outcome.
+ 			if !underAreaHub {
+diff --git a/cmd/lym/passagereader.go b/cmd/lym/passagereader.go
+index 1ade0620e..fdad9d97e 100644
+--- a/cmd/lym/passagereader.go
++++ b/cmd/lym/passagereader.go
+@@ -8,18 +8,19 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ )
+ 
+-// readHeddleStanding returns the standing text heddle stores for a session of engine in strand role role:
+-// the passages appended to its system prompt and the entries rendered into its engine's instruction file.
+-// Both keep heddle's render order.
++// heddlePassageReader returns the reader of a session's standing text, read through renderer.
++// The text is the passages appended to the session's system prompt and the entries in its engine's instruction file.
++// Both hold only the entries whose condition holds at the session's anchor, in heddle's render order.
+ // A failed read of the passages is an error; a failed read of the file entries keeps the passages and is logged.
+-func readHeddleStanding(boltDir, engine, role string) (shuttleengine.Standing, error) {
+-	renderer := heddleengine.Renderer{}
+-	passages, err := renderer.Passages(boltDir, engine, role)
+-	if err != nil {
+-		return shuttleengine.Standing{}, err
++func heddlePassageReader(renderer heddleengine.Renderer) shuttleengine.PassageReader {
++	return func(boltDir, anchor, engine, role string) (shuttleengine.Standing, error) {
++		passages, err := renderer.Passages(boltDir, anchor, engine, role)
++		if err != nil {
++			return shuttleengine.Standing{}, err
++		}
++		fileEntries, err := renderer.FileEntries(boltDir, anchor, engine)
++		return standingFromHeddle(passages, fileEntries, err), nil
+ 	}
+-	fileEntries, err := renderer.FileEntries(boltDir, engine)
+-	return standingFromHeddle(passages, fileEntries, err), nil
+ }
+ 
+ // standingFromHeddle converts heddle's passages and file entries into a session's standing text.
+diff --git a/cmd/lym/passagereader_test.go b/cmd/lym/passagereader_test.go
+index 61143b473..164605fac 100644
+--- a/cmd/lym/passagereader_test.go
++++ b/cmd/lym/passagereader_test.go
+@@ -30,9 +30,9 @@ func TestReadHeddleStanding(t *testing.T) {
+ 		t.Fatalf("write the heddle store: %v", err)
+ 	}
+ 
+-	got, err := readHeddleStanding(boltDir, "claude", "writer")
++	got, err := heddlePassageReader(heddleengine.Renderer{})(boltDir, t.TempDir(), "claude", "writer")
+ 	if err != nil {
+-		t.Fatalf("readHeddleStanding() error: %v", err)
++		t.Fatalf("heddlePassageReader() error: %v", err)
+ 	}
+ 
+ 	find := func(passages []shuttleengine.Passage, slug string) (shuttleengine.Passage, bool) {
+@@ -45,12 +45,12 @@ func TestReadHeddleStanding(t *testing.T) {
+ 	}
+ 	wantPrompt := shuttleengine.Passage{Slug: "reader-test-prompt", Text: "prompt text", Engine: "claude"}
+ 	if passage, ok := find(got.Passages, wantPrompt.Slug); !ok || passage != wantPrompt {
+-		t.Errorf("readHeddleStanding() passages = %+v; want one %+v", got.Passages, wantPrompt)
++		t.Errorf("heddlePassageReader() passages = %+v; want one %+v", got.Passages, wantPrompt)
+ 	}
+ 	// An agents-file entry reaches every engine, so its passage carries no engine key.
+ 	wantFile := shuttleengine.Passage{Slug: "reader-test-file", Text: "file text"}
+ 	if entry, ok := find(got.FileEntries, wantFile.Slug); !ok || entry != wantFile {
+-		t.Errorf("readHeddleStanding() file entries = %+v; want one %+v", got.FileEntries, wantFile)
++		t.Errorf("heddlePassageReader() file entries = %+v; want one %+v", got.FileEntries, wantFile)
+ 	}
+ }
+ 
+diff --git a/docs/overview.md b/docs/overview.md
+index 6303e169a..5499aec9b 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -375,7 +375,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/kwinplace/           the KWin and kscreen boundary, the plan that opens a terminal window straight on its KDE Plasma desktop, the flow that puts it into a free tile of the tiling the operator set there, and the retile that puts a hub's windows back in their places
+ ├── internal/desktoplauncher/     the desktop launchers that run `lym machine start`, one per hub and one for every hub, and one per registered Claude account that runs `lym claude login <n>`: a `.desktop` file on Linux, a `.cmd` file on the Windows desktop, through `wsl.exe` under WSL, and the sole namer of where they live
+ ├── internal/samplerengine/       the sampler recipe's hub-wide `sampler.yaml` config
+-├── internal/heddleengine/        heddle's instruction layers, the one lym ships in its binary and the repository's `heddle.json`, their rendering into a worktree's CLAUDE and AGENTS files, its `.claude/settings.local.json`, its `board-policy` skill and a session's system prompt, the Bolt checkout's `HEDDLE.md` overview of every entry, and the hub-wide `heddle.yaml` that turns the hub's overrides of shipped entries on
++├── internal/heddleengine/        heddle's instruction layers, the one lym ships in its binary, the operator's `heddle.json` in the per-user lym config directory and the repository's `heddle.json`, each entry's condition on the files the repository tracks, lym's rules for where an instruction lives, their rendering into a worktree's CLAUDE and AGENTS files, its `.claude/settings.local.json`, its `board-policy` skill and a session's system prompt, the Bolt checkout's `HEDDLE.md` overview of every entry, and the hub-wide `heddle.yaml` that turns the hub's overrides of shipped entries on
+ ├── internal/driftengine/         regression around a task: the hub-wide `drift.yaml` config, the drift paths and records, the capture and compare runs and the Drift rows' producers
+ ├── internal/driftcli/            the `lym drift` commands (`check`, `amend`, `capture`, `defer`, `status` and the hidden `capture-child`) and their worktree wiring over `internal/driftengine`
+ ├── internal/envconfig/           the hub-wide `env.yaml` config: the environment variables lym exports to gate tiers and the shared build, Drift capture and compare, and agent sessions, with a machine layer that wins name by name
+diff --git a/docs/reference/weaving-glossary.md b/docs/reference/weaving-glossary.md
+index fa6a106f3..8112d0b8e 100644
+--- a/docs/reference/weaving-glossary.md
++++ b/docs/reference/weaving-glossary.md
+@@ -46,7 +46,7 @@ It also gives the kind of lym thing the term would fit and whether lym already h
+ | shed | skille, trådskille | sv fack; da fag; fr pas; de Fach | the opening between raised and lowered warp threads | module | Taken: `shed`, the phase-machine layer (`lym shed`) that drives an addressed run through the generic run, step, status, pause and goto verbs. Its recipes live in `contracts/recipes`. |
+ | shuttle | skyttel | sv skyttel; da skyttel; fr navette; de Schützen, Webschiffchen | carries the weft through the shed | module | Taken: `shuttle`, the module (`lym shuttle`) that drives one LLM agent through a single run: a prompt goes in, and the agent's output files and a classified outcome come out. The provider behind it is swappable. |
+ | reed | vevskje | sv vävsked; da vevskje †; fr peigne, ros; de Webblatt, Riet | the comb that spaces the warp and beats the weft in | module | Taken: `reed`, the module (`lym reed`) that drives a per-hub tmux server with one strand per pane. It adds, removes, resumes and attaches strands and renders their layout. |
+-| heddle | hovel | sv solv; da solv; fr lisse; de Litze | the eye on a shaft that lifts one warp thread | module | Taken: `heddle`, the module (`lym heddle`) that delivers the instruction text agents get from two layers: the entries lym ships in its binary and the repository's own `heddle.json` in the Bolt checkout. |
++| heddle | hovel | sv solv; da solv; fr lisse; de Litze | the eye on a shaft that lifts one warp thread | module | Taken: `heddle`, the module (`lym heddle`) that delivers the instruction text agents get from three layers: the entries lym ships in its binary, the operator's own `heddle.json` in the per-user lym config directory, and the repository's own `heddle.json` in the Bolt checkout. |
+ | shaft, harness | skaft | sv skaft; da skaft; fr lame, cadre; de Schaft | a frame of heddles raised or lowered together | module, state | – |
+ | treadle | tre (pl. trøer) | sv trampa; da trin; fr marche; de Tritt | the foot pedal that moves the shafts on a hand loom | module | – |
+ | dobby | skaftmaskin, dobby | sv skaftmaskin; fr ratière; de Schaftmaschine | the machine that drives the shafts from a pattern | agent role, module | Taken: `dobby`, the daemon that drives the batten runs of one beam worktree, one process per beam on its owning machine. |
+diff --git a/internal/areaengine/grants.yaml b/internal/areaengine/grants.yaml
+index c2cab9b16..c6e3db2cd 100644
+--- a/internal/areaengine/grants.yaml
++++ b/internal/areaengine/grants.yaml
+@@ -30,6 +30,10 @@ grants:  # what the area reaches outside the hub beyond the grants lym derives f
+     kind: path
+     path: '{lym_config}/machine.json'
+     access: [read]
++  operator-instructions:
++    kind: path
++    path: '{lym_config}/heddle.json'
++    access: [read]
+   machine-id:
+     kind: machine_id
+   creel-approved-hubs:
+diff --git a/internal/fabricengine/trackedfiles.go b/internal/fabricengine/trackedfiles.go
+new file mode 100644
+index 000000000..048b53fef
+--- /dev/null
++++ b/internal/fabricengine/trackedfiles.go
+@@ -0,0 +1,34 @@
++// trackedfiles.go answers whether a repository tracks a file matching a glob.
++
++package fabricengine
++
++import (
++	"errors"
++	"fmt"
++	"path/filepath"
++
++	"github.com/Knatte18/loomyard/internal/dotgit"
++	"github.com/Knatte18/loomyard/internal/gitrepo"
++)
++
++// TracksMatching reports whether the repository holding dir tracks a file matching glob.
++// glob is a git pathspec read from the repository's top, where `*` also matches `/`,
++// so `*.ipynb` matches a notebook in any directory.
++// A dir that lies in no repository tracks nothing.
++func TracksMatching(dir, glob string) (bool, error) {
++	absolute, err := filepath.Abs(dir)
++	if err != nil {
++		return false, fmt.Errorf("resolve %s: %w", dir, err)
++	}
++	if _, _, err := dotgit.FindRoot(absolute); err != nil {
++		if errors.Is(err, dotgit.ErrNotRepository) {
++			return false, nil
++		}
++		return false, err
++	}
++	files, err := gitrepo.New(absolute).Files(gitrepo.FileQuery{Tracked: true, Pathspec: []string{":(top)" + glob}})
++	if err != nil {
++		return false, err
++	}
++	return len(files) > 0, nil
++}
+diff --git a/internal/heddlecli/cli.go b/internal/heddlecli/cli.go
+index 86a8fdc53..b940626ca 100644
+--- a/internal/heddlecli/cli.go
++++ b/internal/heddlecli/cli.go
+@@ -8,6 +8,7 @@ import (
+ 	"io"
+ 	"os"
+ 	"path/filepath"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+@@ -35,6 +36,22 @@ type heddleCLI struct {
+ 	save func(boltDir string, store heddleengine.Store) error
+ 	// spawnSync starts the board's detached Bolt sync of the checkout.
+ 	spawnSync func(boltDir string) error
++	// operatorDir is the directory of the operator layer's heddle.json.
++	// The pre-run resolves it to the per-user lym config directory unless a test has set it.
++	operatorDir string
++	// operatorErr is why the operator layer's directory did not resolve.
++	// It refuses a write to that layer and shows as a warning in list and get.
++	operatorErr error
++	// lockWait is how long a write waits for its lock; zero means heddleengine.DefaultBoltLockWait.
++	lockWait time.Duration
++}
++
++// writeLockWait returns how long a write waits for its lock.
++func (c *heddleCLI) writeLockWait() time.Duration {
++	if c.lockWait == 0 {
++		return heddleengine.DefaultBoltLockWait
++	}
++	return c.lockWait
+ }
+ 
+ // Command returns the cobra command for the heddle module.
+@@ -47,22 +64,26 @@ func commandOf(c *heddleCLI) *cobra.Command {
+ 	heddle := &cobra.Command{
+ 		Use:   groupName,
+ 		Short: "list, set, remove, show and render the instruction entries heddle stores for the hub, and print lym's glossary",
+-		Long: `heddle delivers the instruction text agents get from two layers: the entries
+-lym ships in its binary, read-only, and the repository's own in heddle.json in
+-the hub's Bolt checkout. It renders file targets into git-excluded files at a
+-worktree's anchor directory, the shipped entries first, and it appends prompt targets to
+-the system prompt of the Claude sessions launched in the hub: claude-prompt to
+-every one, orch-prompt to an orch session alone. A hub that sets
++		Long: `heddle delivers the instruction text agents get from three layers: the
++entries lym ships in its binary, read-only; the operator's own in heddle.json
++in the per-user lym config directory, which every hub on the machine reads; and
++the repository's own in heddle.json in the hub's Bolt checkout. It renders file
++targets into git-excluded files at a worktree's anchor directory, in that
++order, and it appends prompt targets to the system prompt of the Claude
++sessions launched in the hub: claude-prompt to every one, orch-prompt to an
++orch session alone. An entry with a condition renders only in a repository that
++tracks a file matching its glob. A hub that sets
+ ` + lymOverrideName() + ` may override a shipped entry's text with set --layer lym.
+ 
+-set and remove change the store under the Bolt write lock, render HEDDLE.md,
+-the overview of every entry, beside it, render every file target into every
+-live worktree of the hub unless given --no-render, and start the board's
+-detached Bolt sync, which commits and pushes the store and HEDDLE.md. A
+-worktree also takes a change when lym makes it, at a take-in render and at a
+-hand render; a Claude session takes it at its launch or adoption, or at its
+-next compaction after a file render. Every verb but glossary runs from a code
+-worktree of a hub.`,
++set and remove change the repository's store under the Bolt write lock, render
++HEDDLE.md, the overview of every entry, beside it, render every file target
++into every live worktree of the hub unless given --no-render, and start the
++board's detached Bolt sync, which commits and pushes the store and HEDDLE.md.
++With --layer operator they change the operator's file instead, which no sync
++commits. A worktree also takes a change when lym makes it, at a take-in render
++and at a hand render; a Claude session takes it at its launch or adoption, or
++at its next compaction after a file render. Every verb but glossary runs from a
++code worktree of a hub.`,
+ 		RunE:              clihelp.GroupRunE,
+ 		PersistentPreRunE: c.resolvePersistentPreRun,
+ 	}
+@@ -90,8 +111,10 @@ func (c *heddleCLI) resolvePersistentPreRun(cmd *cobra.Command, args []string) e
+ 	return nil
+ }
+ 
+-// wire resolves the hub of cwd into c's location and Bolt checkout.
++// wire resolves the hub of cwd into c's location and Bolt checkout, and the operator layer's directory.
+ // A cwd that does not resolve is refused with the way forward.
++// An operator directory that does not resolve refuses a write to that layer and leaves the layer unread.
++// The list and get verbs warn of it.
+ // A worktree fabric does not drive keeps fabric's own error text.
+ // A hub without a Bolt checkout is refused, and the error names `lym fabric clone`, which creates one.
+ func (c *heddleCLI) wire(cwd string) error {
+@@ -108,6 +131,10 @@ func (c *heddleCLI) wire(cwd string) error {
+ 	}
+ 	c.location = location
+ 	c.boltDir = boltDir
++	if c.operatorDir == "" && c.operatorErr == nil {
++		c.operatorDir, c.operatorErr = heddleengine.OperatorDir()
++	}
++	c.renderer.OperatorDir = c.operatorDir
+ 	return nil
+ }
+ 
+diff --git a/internal/heddlecli/cli_integration_test.go b/internal/heddlecli/cli_integration_test.go
+index 0a29aa58d..e60f2bd1f 100644
+--- a/internal/heddlecli/cli_integration_test.go
++++ b/internal/heddlecli/cli_integration_test.go
+@@ -19,6 +19,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
++	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/heddleengine"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+@@ -409,6 +410,74 @@ func TestHeddleCLI(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("OperatorEntryRendersOnlyWhereTheRepositoryTracksItsGlob", func(t *testing.T) {
++		t.Parallel()
++		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++		cwd := primeCwd(h)
++		seedStore(t, h, map[string][]string{"house": {"claude-file"}})
++		rec := &recorder{}
++		c := rec.cli()
++		c.operatorDir = filepath.Join(t.TempDir(), "lym")
++		claudeFile := func() string {
++			t.Helper()
++			data, err := os.ReadFile(filepath.Join(h.PrimeWorktree(), "CLAUDE.local.md"))
++			if err != nil {
++				t.Fatalf("read CLAUDE.local.md: %v", err)
++			}
++			return string(data)
++		}
++
++		env := requireOK(t, runVerb(c, cwd, "operator text", "set", "mine", "--layer", "operator", "--text-file", "-", "--order", "1", "--targets", "claude-file", "--when-tracks", "*.ipynb"))
++		if got, want := renderedNames(t, env), filepath.Base(h.PrimeWorktree()); got != want {
++			t.Errorf("rendered after set --layer operator = %q; want %q", got, want)
++		}
++		if _, err := os.Stat(filepath.Join(c.operatorDir, heddleengine.FileName)); err != nil {
++			t.Errorf("stat the operator's %s: %v; want it saved", heddleengine.FileName, err)
++		}
++		if rec.saves != 0 || len(rec.syncs) != 0 {
++			t.Errorf("repository saves = %d, syncs = %d; want neither for an operator write", rec.saves, len(rec.syncs))
++		}
++		listed := requireOK(t, runVerb(c, cwd, "", "list"))
++		if got, want := strings.Join(entrySlugs(t, listed), ","), listedWithShipped("mine", "house"); got != want {
++			t.Errorf("list slugs = %q; want %q, the operator's entry between lym's and the repository's", got, want)
++		}
++		if mine := listedEntry(t, listed, "mine"); mine["layer"] != heddleengine.LayerOperator || !reflect.DeepEqual(mine["when"], map[string]any{"tracks": "*.ipynb"}) {
++			t.Errorf("list entry %v; want layer %s and its condition", mine, heddleengine.LayerOperator)
++		}
++		if strings.Contains(claudeFile(), "operator text") {
++			t.Errorf("CLAUDE.local.md = %q; want the entry left out while the repository tracks no notebook", claudeFile())
++		}
++
++		gitkit.CommitFile(t, h.PrimeWorktree(), "notes/analysis.ipynb", "{}\n", "add a notebook")
++		requireOK(t, runVerb(c, cwd, "", "render"))
++		if want := "\n\n# The operator's instructions\n\noperator text\n\n# This repository's instructions\n\ntext of house\n"; !strings.HasSuffix(claudeFile(), want) {
++			t.Errorf("CLAUDE.local.md = %q; want it to end with %q", claudeFile(), want)
++		}
++
++		operatorPath := filepath.Join(c.operatorDir, heddleengine.FileName)
++		before, err := os.ReadFile(operatorPath)
++		if err != nil {
++			t.Fatalf("read the operator's %s: %v", heddleengine.FileName, err)
++		}
++		heldOperator, err := lock.AcquireWriteLock(heddleengine.OperatorLockPath(c.operatorDir))
++		if err != nil {
++			t.Fatalf("AcquireWriteLock: %v", err)
++		}
++		c.lockWait = 50 * time.Millisecond
++		requireRefusal(t, runVerb(c, cwd, "changed", "set", "mine", "--layer", "operator", "--text-file", "-"), "stayed locked")
++		if after, _ := os.ReadFile(operatorPath); string(after) != string(before) {
++			t.Errorf("the operator's %s = %q after a refused write; want it unchanged", heddleengine.FileName, after)
++		}
++		if err := heldOperator.Release(); err != nil {
++			t.Fatalf("Release: %v", err)
++		}
++
++		requireOK(t, runVerb(c, cwd, "", "remove", "mine", "--layer", "operator"))
++		if got, want := strings.Join(entrySlugs(t, requireOK(t, runVerb(c, cwd, "", "list"))), ","), listedWithShipped("house"); got != want {
++			t.Errorf("list slugs after remove = %q; want %q", got, want)
++		}
++	})
++
+ 	t.Run("RefusalsSaveAndSyncNothing", func(t *testing.T) {
+ 		t.Parallel()
+ 		h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+diff --git a/internal/heddlecli/doc.go b/internal/heddlecli/doc.go
+index 81da1bcf9..5b255148f 100644
+--- a/internal/heddlecli/doc.go
++++ b/internal/heddlecli/doc.go
+@@ -1,6 +1,7 @@
+ // Package heddlecli is the heddle module: `lym heddle list`, `get`, `set`, `remove`, `show`, `render` and `glossary`.
+ // They are the only way an operator writes or renders heddle's instruction entries.
+-// The entries live in `heddle.json` in the hub's Bolt checkout.
++// The repository's entries live in `heddle.json` in the hub's Bolt checkout.
++// The operator's own live in `heddle.json` in the per-user lym config directory, which every hub on the machine reads.
+ // Every verb but `glossary` runs from a code worktree of a hub and resolves the hub through lymcwd.
+ // Heddle has no standalone mode.
+ //
+@@ -9,24 +10,29 @@
+ //
+ // # The verbs
+ //
+-// `list` prints every entry in render order with its slug, layer, order and targets, without its text.
+-// The entries lym ships come first, then the repository's.
++// `list` prints every entry in render order with its slug, layer, order, targets and condition, without its text.
++// The entries lym ships come first, then the operator's, then the repository's.
+ // A shipped entry an override replaces is marked overridden.
+-// An override file that does not load is reported in warnings and ignored.
++// An operator or override file that does not load is reported in warnings and ignored.
+ // It prints in `file_targets` each file target and the files it renders into at a worktree's anchor.
+ // `get <slug>` prints one entry in full, a shipped entry with the text renders use.
+-// It lists in shadowed any repository entry that shares its slug.
++// It lists in shadowed any later entry that shares its slug.
+ //
+ // `set <slug>` and `remove <slug>` change the repository's store, and refuse a new entry under a slug lym ships;
+ // an entry the store already holds under one stays open to both.
++// With `--layer operator` they change the operator's file instead, under a lock beside it:
++// no overview lists it and no sync commits it, since the file is one machine's.
+ // With `--layer lym` they change the hub's override of a shipped entry instead, in its own file beside the store:
+ // `set` takes `--text-file` alone and is refused while the hub leaves heddle.lym_override off,
+ // and `remove` drops an override whatever the setting holds.
+-// `set` takes `--text-file <path>` (`-` reads stdin), `--order <n>` and `--targets <a,b>`.
+-// It changes only the fields given; a new entry needs all three.
++// `set` takes `--text-file <path>` (`-` reads stdin), `--order <n>`, `--targets <a,b>` and `--when-tracks <glob>`.
++// It changes only the fields given; a new entry needs the first three.
++// `--when-tracks` gives the entry its condition, so it renders only in a repository that tracks a file matching the glob;
++// an empty glob clears it.
+ // An entry aimed at `claude-settings` holds one JSON object and names no text target beside it.
+ // An entry aimed at `board-policy-skill` adds a hub rule to the `board-policy` skill, after lym's own policy.
+-// Both take the Bolt write lock, load the store, apply the change, save it, render `HEDDLE.md` and release the lock.
++// On the repository's store or the overrides, both take the Bolt write lock and load the file.
++// They apply the change, save it, render `HEDDLE.md` and release the lock.
+ // They then render every file target into every live worktree of the hub: the prime, beams and task pairs.
+ // So an agent in a running worktree takes the change at its next compaction instead of waiting for a hand render.
+ // A worktree git marks prunable, or one still being made in a worktree staging directory, is skipped.
+@@ -38,8 +44,8 @@
+ // and the failure to list the hub's worktrees, in which case no worktree is rendered.
+ // A failed worktree does not fail the verb, since the change is saved.
+ // `--no-render` skips the worktree renders, for all but the last of a run of edits.
+-// Last they start the board's detached Bolt sync, which commits what is dirty under the lock and pushes,
+-// so no render waits behind the sync's hold of the lock.
++// Last, after a write in the Bolt checkout, they start the board's detached Bolt sync.
++// It commits what is dirty under the lock and pushes; starting it last keeps renders from waiting behind its lock.
+ // A refused change saves nothing, renders nothing and starts no sync.
+ // A failure to start the sync after the save does not fail the verb:
+ // it is logged and printed beside the result, naming `lym board sync` as the way to commit and push the saved file.
+@@ -68,4 +74,5 @@
+ // # Wiring
+ //
+ // The pre-run refuses a cwd that is no drivable worktree of a hub, and a hub whose Bolt checkout is absent.
++// It resolves the operator layer's directory, and one that does not resolve refuses only a write to that layer.
+ package heddlecli
+diff --git a/internal/heddlecli/testmain_test.go b/internal/heddlecli/testmain_test.go
+index fa9812c53..a665f74a0 100644
+--- a/internal/heddlecli/testmain_test.go
++++ b/internal/heddlecli/testmain_test.go
+@@ -1,11 +1,13 @@
+ // testmain_test.go runs the package's tests under the hermetic git environment and tmuxkit.Main,
+-// so the hub-backed tests never reach the operator's gitconfig,
++// so the hub-backed tests never reach the operator's gitconfig or heddle.json,
+ // and every temp file lives in the process run directory.
+ 
+ package heddlecli
+ 
+ import (
++	"fmt"
+ 	"os"
++	"path/filepath"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+@@ -14,5 +16,18 @@ import (
+ 
+ func TestMain(m *testing.M) {
+ 	gitkit.HermeticGitEnv()
++	hermeticOperatorLayer()
+ 	os.Exit(tmuxkit.Main(m))
+ }
++
++// hermeticOperatorLayer points the per-user lym config directory at a path no test creates,
++// so a verb reads an empty operator layer instead of the operator's own heddle.json.
++// A test that writes the operator layer sets its receiver's operatorDir instead.
++func hermeticOperatorLayer() {
++	absent := filepath.Join(os.TempDir(), fmt.Sprintf("heddlecli-no-operator-layer-%d", os.Getpid()))
++	for _, name := range []string{"XDG_CONFIG_HOME", "LOCALAPPDATA"} {
++		if err := os.Setenv(name, absent); err != nil {
++			panic(fmt.Sprintf("set %s: %v", name, err))
++		}
++	}
++}
+diff --git a/internal/heddlecli/verbs.go b/internal/heddlecli/verbs.go
+index be98a0f53..762d1d626 100644
+--- a/internal/heddlecli/verbs.go
++++ b/internal/heddlecli/verbs.go
+@@ -4,12 +4,14 @@
+ package heddlecli
+ 
+ import (
++	"errors"
+ 	"fmt"
+ 	"io"
+ 	"os"
+ 	"path/filepath"
+ 	"runtime"
+ 	"strings"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+@@ -31,17 +33,33 @@ var operatorAnnotation = map[string]string{clihelp.AudienceAnnotation: clihelp.A
+ 
+ // entryView is the JSON form of an entry the verbs print.
+ type entryView struct {
+-	Slug       string   `json:"slug"`
+-	Layer      string   `json:"layer"`
+-	Overridden bool     `json:"overridden,omitempty"`
+-	Order      int      `json:"order"`
+-	Targets    []string `json:"targets"`
+-	Text       string   `json:"text,omitempty"`
++	Slug       string                  `json:"slug"`
++	Layer      string                  `json:"layer"`
++	Overridden bool                    `json:"overridden,omitempty"`
++	Order      int                     `json:"order"`
++	Targets    []string                `json:"targets"`
++	When       *heddleengine.Condition `json:"when,omitempty"`
++	Text       string                  `json:"text,omitempty"`
+ }
+ 
+ // viewOf returns the view of a layered entry, its text left out.
+ func viewOf(entry heddleengine.LayeredEntry) entryView {
+-	return entryView{Slug: entry.Slug, Layer: entry.Layer, Overridden: entry.Overridden, Order: entry.Order, Targets: entry.Targets}
++	return entryView{Slug: entry.Slug, Layer: entry.Layer, Overridden: entry.Overridden, Order: entry.Order, Targets: entry.Targets, When: entry.When}
++}
++
++// layerWarnings returns the warnings of the layers that did not load, or nil when every one loaded.
++// An operator directory that did not resolve counts as a layer that did not load.
++func (c *heddleCLI) layerWarnings(layers heddleengine.Layers) []string {
++	var warnings []string
++	if c.operatorErr != nil {
++		warnings = append(warnings, fmt.Sprintf("the operator's entries are left out: the per-user lym config directory does not resolve: %v; way forward: set HOME or XDG_CONFIG_HOME to an absolute path, or LOCALAPPDATA on Windows", c.operatorErr))
++	}
++	for _, warning := range []string{layers.OperatorWarning, layers.OverrideWarning} {
++		if warning != "" {
++			warnings = append(warnings, warning)
++		}
++	}
++	return warnings
+ }
+ 
+ // fileTargetView is the JSON form list prints of a file target and the anchor-relative files it renders into.
+@@ -72,7 +90,11 @@ func fileTargetHelp() string {
+ }
+ 
+ // layerFlagUsage is the help text of the --layer flag set and remove share.
+-const layerFlagUsage = "the layer to change: empty for the repository's entries, " + heddleengine.OverrideLayer + " for the hub's override of a shipped entry"
++const layerFlagUsage = "the layer to change: empty for the repository's entries, " + heddleengine.LayerOperator +
++	" for your own entries in every hub on this machine, written from a host shell, " + heddleengine.OverrideLayer + " for the hub's override of a shipped entry"
++
++// whenTracksFlag is the set flag that gives an entry its condition.
++const whenTracksFlag = "when-tracks"
+ 
+ // noRenderFlag is the flag set and remove share that skips the render into every live worktree of the hub.
+ const noRenderFlag = "no-render"
+@@ -86,16 +108,22 @@ type worktreeFailure struct {
+ 	Error    string `json:"error"`
+ }
+ 
+-// overrideLayer reports whether layer names the lym overrides.
+-// It refuses any value but the empty layer and heddleengine.OverrideLayer.
+-func overrideLayer(layer string) (bool, error) {
++// checkWriteLayer refuses a --layer value a write cannot change:
++// any but the empty layer for the repository's entries, heddleengine.LayerOperator and heddleengine.OverrideLayer.
++func checkWriteLayer(layer string) error {
+ 	switch layer {
+-	case "":
+-		return false, nil
+-	case heddleengine.OverrideLayer:
+-		return true, nil
++	case "", heddleengine.LayerOperator, heddleengine.OverrideLayer:
++		return nil
++	}
++	return fmt.Errorf("heddle: unknown layer %q; way forward: omit --layer for a repository entry, give --layer %s for your own entry in every hub on this machine, or --layer %s to override a shipped entry", layer, heddleengine.LayerOperator, heddleengine.OverrideLayer)
++}
++
++// entryFile returns the file a set or remove of an entry in layer changes: the operator's file or the repository's store.
++func (c *heddleCLI) entryFile(layer string) (storeFile, error) {
++	if layer == heddleengine.LayerOperator {
++		return c.operatorFile()
+ 	}
+-	return false, fmt.Errorf("heddle: unknown layer %q; way forward: omit --layer for a repository entry, or give --layer %s to override a shipped entry", layer, heddleengine.OverrideLayer)
++	return c.repositoryFile(), nil
+ }
+ 
+ // requireOverrideOn refuses a new override while the hub leaves heddle.lym_override off.
+@@ -123,12 +151,13 @@ func (c *heddleCLI) listCmd() *cobra.Command {
+ 		Use:         "list",
+ 		Short:       "list every entry in render order with its layer, order and targets",
+ 		Annotations: operatorAnnotation,
+-		Long: `Prints every entry in render order with its slug, layer, order and targets,
+-without its text: the entries lym ships first, layer shipped, then the
+-repository's, layer repository. A shipped entry whose text the hub's override
+-replaces is marked overridden. An override file that does not load is reported
+-in warnings and ignored. file_targets names each file target and the files it
+-renders into at a worktree's anchor.
++		Long: `Prints every entry in render order with its slug, layer, order, targets and
++condition, without its text: the entries lym ships first, layer shipped, then
++the operator's own, layer operator, then the repository's, layer repository. A
++shipped entry whose text the hub's override replaces is marked overridden. An
++operator or override file that does not load is reported in warnings and
++ignored. file_targets names each file target and the files it renders into at a
++worktree's anchor.
+ 
+ Example:
+   lym heddle list`,
+@@ -137,7 +166,7 @@ Example:
+ 			if clihelp.ShouldAbort(cmd.Context()) {
+ 				return nil
+ 			}
+-			layers, err := heddleengine.ReadLayers(c.boltDir)
++			layers, err := heddleengine.ReadLayers(c.boltDir, c.operatorDir)
+ 			if err != nil {
+ 				return c.fail(cmd, err)
+ 			}
+@@ -146,8 +175,8 @@ Example:
+ 				entries = append(entries, viewOf(entry))
+ 			}
+ 			fields := map[string]any{"entries": entries, "file_targets": fileTargets()}
+-			if layers.OverrideWarning != "" {
+-				fields["warnings"] = []string{layers.OverrideWarning}
++			if warnings := c.layerWarnings(layers); warnings != nil {
++				fields["warnings"] = warnings
+ 			}
+ 			clihelp.SetExit(cmd.Context(), output.Ok(c.out, fields))
+ 			return nil
+@@ -162,9 +191,9 @@ func (c *heddleCLI) getCmd() *cobra.Command {
+ 		Short:       "print one entry in full",
+ 		Annotations: operatorAnnotation,
+ 		Long: `Prints the entry with the given slug in full, its layer and text included,
+-a shipped entry with the text renders use now. A repository entry that
+-shares the slug of a shipped one is printed in shadowed, and an override file
+-that does not load is reported in warnings and ignored.
++a shipped entry with the text renders use now. An operator or repository entry
++that shares the slug of an earlier one is printed in shadowed, and an operator
++or override file that does not load is reported in warnings and ignored.
+ 
+ Example:
+   lym heddle get house-rules`,
+@@ -173,7 +202,7 @@ Example:
+ 			if clihelp.ShouldAbort(cmd.Context()) {
+ 				return nil
+ 			}
+-			layers, err := heddleengine.ReadLayers(c.boltDir)
++			layers, err := heddleengine.ReadLayers(c.boltDir, c.operatorDir)
+ 			if err != nil {
+ 				return c.fail(cmd, err)
+ 			}
+@@ -192,8 +221,8 @@ Example:
+ 			if len(views) > 1 {
+ 				fields["shadowed"] = views[1:]
+ 			}
+-			if layers.OverrideWarning != "" {
+-				fields["warnings"] = []string{layers.OverrideWarning}
++			if warnings := c.layerWarnings(layers); warnings != nil {
++				fields["warnings"] = warnings
+ 			}
+ 			clihelp.SetExit(cmd.Context(), output.Ok(c.out, fields))
+ 			return nil
+@@ -203,7 +232,7 @@ Example:
+ 
+ // setCmd returns the `heddle set` verb.
+ func (c *heddleCLI) setCmd() *cobra.Command {
+-	var textFile, targets, layer string
++	var textFile, targets, layer, whenTracks string
+ 	var order int
+ 	var noRender bool
+ 	cmd := &cobra.Command{
+@@ -211,47 +240,50 @@ func (c *heddleCLI) setCmd() *cobra.Command {
+ 		Short:       "create an entry or change the fields given",
+ 		Annotations: operatorAnnotation,
+ 		Long: `Creates the repository entry with the given slug, or changes the fields given
+-of an existing one. A new entry needs all three flags. A new entry under a
+-slug lym ships is refused: shipped entries change only with a lym release.
+-
+-  --text-file <path>   the entry's text from a file, or from stdin for -
+-  --order <n>          the entry's place in render order
+-  --targets <a,b>      the targets the entry is delivered to
+-  --layer lym          override the text of the shipped entry with the given
+-                       slug instead; it takes --text-file alone, and only a hub
+-                       that sets ` + lymOverrideName() + ` takes it
+-  --no-render          skip the render into the hub's worktrees
++of an existing one. A new entry needs --text-file, --order and --targets, and
++none may take a slug lym ships.
++
++  --text-file <path>     the entry's text from a file, or from stdin for -
++  --order <n>            the entry's place in render order
++  --targets <a,b>        the targets the entry is delivered to
++  --when-tracks <glob>   render the entry only in a repository that tracks a
++                         file matching glob, such as *.ipynb; an empty glob
++                         clears the condition
++  --layer operator       change your own entry instead, kept per user and read
++                         by every hub on this machine; no sync commits it
++  --layer lym            override the text of the shipped entry with the given
++                         slug instead; it takes --text-file alone, and only a
++                         hub that sets ` + lymOverrideName() + ` takes it
++  --no-render            skip the render into the hub's worktrees
+ 
+ ` + fileTargetHelp() + `
+ claude-file reaches Claude sessions alone, codex-file Codex sessions alone, and
+-agents-file both. agents-prompt is the prompt target both engines share. An
+-entry aimed at claude-settings holds one JSON object and no other target; every
+-render merges it into that file. board-policy-skill adds a hub rule to the
+-board-policy skill after lym's own policy, and wins where the two differ.
+-
+-The change is saved under the Bolt write lock with HEDDLE.md, the overview of
+-every entry, rendered beside it. Every file target is then rendered into every
+-live worktree of the hub, and the worktrees rendered and failed are printed with
+-render_warnings; a session there takes the change at its next compaction. The
+-board's detached Bolt sync then commits and pushes. A refused change saves and
+-renders nothing.
++agents-file both. An entry aimed at claude-settings holds one JSON object and no
++other target. board-policy-skill adds a hub rule to the board-policy skill.
++
++The change is saved, then rendered into every live worktree of the hub. A
++refused change saves and renders nothing.
+ 
+ Examples:
+   lym heddle set house-rules --text-file rules.md --order 10 --targets agents-file,claude-prompt
+-  lym heddle set lym-batching --layer lym --text-file tuned.md`,
++  lym heddle set my-habits --layer operator --text-file habits.md --order 10 --targets agents-file
++  lym heddle set notebook-rules --when-tracks '*.ipynb'`,
+ 		Args: cobra.ExactArgs(1),
+ 		RunE: func(cmd *cobra.Command, args []string) error {
+ 			if clihelp.ShouldAbort(cmd.Context()) {
+ 				return nil
+ 			}
+-			override, err := overrideLayer(layer)
+-			if err != nil {
++			if err := checkWriteLayer(layer); err != nil {
+ 				return c.fail(cmd, err)
+ 			}
+ 			slug := args[0]
+-			if override {
++			if layer == heddleengine.OverrideLayer {
+ 				return c.setOverride(cmd, slug, textFile, !noRender)
+ 			}
++			file, err := c.entryFile(layer)
++			if err != nil {
++				return c.fail(cmd, err)
++			}
+ 			var patch heddleengine.Patch
+ 			if cmd.Flags().Changed("text-file") {
+ 				text, err := readText(cmd.InOrStdin(), textFile)
+@@ -270,12 +302,16 @@ Examples:
+ 					patch.Targets = []string{}
+ 				}
+ 			}
+-			return c.finishWrite(cmd, slug, c.repositoryFile(), !noRender, func(store *heddleengine.Store) error { return store.Set(slug, patch) })
++			if cmd.Flags().Changed(whenTracksFlag) {
++				patch.Tracks = &whenTracks
++			}
++			return c.finishWrite(cmd, slug, file, !noRender, func(store *heddleengine.Store) error { return store.Set(slug, patch) })
+ 		},
+ 	}
+ 	cmd.Flags().StringVar(&textFile, "text-file", "", "read the entry's text from this file, or from stdin for -")
+ 	cmd.Flags().IntVar(&order, "order", 0, "the entry's place in render order")
+ 	cmd.Flags().StringVar(&targets, "targets", "", "comma-separated targets the entry is delivered to")
++	cmd.Flags().StringVar(&whenTracks, whenTracksFlag, "", "render the entry only in a repository that tracks a file matching this glob; empty clears it")
+ 	cmd.Flags().StringVar(&layer, "layer", "", layerFlagUsage)
+ 	cmd.Flags().BoolVar(&noRender, noRenderFlag, false, noRenderFlagUsage)
+ 	return cmd
+@@ -283,11 +319,11 @@ Examples:
+ 
+ // setOverride stores the text of textFile as the hub's override of the shipped entry slug.
+ // With render set it then renders the hub's worktrees as every write does.
+-// It refuses --order and --targets, a missing --text-file, and a hub that leaves heddle.lym_override off.
++// It refuses --order, --targets and --when-tracks, a missing --text-file, and a hub that leaves heddle.lym_override off.
+ // A refusal saves nothing.
+ func (c *heddleCLI) setOverride(cmd *cobra.Command, slug, textFile string, render bool) error {
+-	if cmd.Flags().Changed("order") || cmd.Flags().Changed("targets") {
+-		return c.fail(cmd, fmt.Errorf("heddle: --layer %s overrides a shipped entry's text alone, so it takes no --order or --targets; way forward: give --text-file only", heddleengine.OverrideLayer))
++	if cmd.Flags().Changed("order") || cmd.Flags().Changed("targets") || cmd.Flags().Changed(whenTracksFlag) {
++		return c.fail(cmd, fmt.Errorf("heddle: --layer %s overrides a shipped entry's text alone, so it takes no --order, --targets or --%s; way forward: give --text-file only", heddleengine.OverrideLayer, whenTracksFlag))
+ 	}
+ 	if !cmd.Flags().Changed("text-file") {
+ 		return c.fail(cmd, fmt.Errorf("heddle: --layer %s needs the override's text; way forward: give it with --text-file", heddleengine.OverrideLayer))
+@@ -316,26 +352,31 @@ into every live worktree of the hub and prints the worktrees rendered and
+ failed and render_warnings, and lets the board's detached Bolt sync commit and push the store and
+ HEDDLE.md. --no-render skips the render into the worktrees.
+ A slug lym ships is refused unless the repository holds an entry under it.
+-With --layer lym it removes the hub's override of
++With --layer operator it removes your own entry from the operator's file
++instead, which no sync commits. With --layer lym it removes the hub's override of
+ the shipped entry instead, whatever ` + lymOverrideName() + ` holds.
+ 
+ Examples:
+   lym heddle remove house-rules
++  lym heddle remove my-habits --layer operator
+   lym heddle remove lym-batching --layer lym`,
+ 		Args: cobra.ExactArgs(1),
+ 		RunE: func(cmd *cobra.Command, args []string) error {
+ 			if clihelp.ShouldAbort(cmd.Context()) {
+ 				return nil
+ 			}
+-			override, err := overrideLayer(layer)
+-			if err != nil {
++			if err := checkWriteLayer(layer); err != nil {
+ 				return c.fail(cmd, err)
+ 			}
+ 			slug := args[0]
+-			if override {
++			if layer == heddleengine.OverrideLayer {
+ 				return c.finishWrite(cmd, slug, c.overrideFile(), !noRender, func(overrides *heddleengine.Store) error { return overrides.RemoveOverride(slug) })
+ 			}
+-			return c.finishWrite(cmd, slug, c.repositoryFile(), !noRender, func(store *heddleengine.Store) error { return store.Remove(slug) })
++			file, err := c.entryFile(layer)
++			if err != nil {
++				return c.fail(cmd, err)
++			}
++			return c.finishWrite(cmd, slug, file, !noRender, func(store *heddleengine.Store) error { return store.Remove(slug) })
+ 		},
+ 	}
+ 	cmd.Flags().StringVar(&layer, "layer", "", layerFlagUsage)
+@@ -442,31 +483,63 @@ Example:
+ 	}
+ }
+ 
+-// storeFile is a Bolt file a write changes: how it is loaded and saved, and its name.
++// storeFile is a file a write changes: its name, how it is loaded and saved, and the lock it is written under.
++// A file in the Bolt checkout has no lockPath: it is written under the Bolt write lock with HEDDLE.md rendered beside it,
++// and the board's sync commits it after the write.
++// The operator layer's file lies outside every checkout and is written under the lock at lockPath alone.
+ type storeFile struct {
+-	name string
+-	load func(boltDir string) (heddleengine.Store, error)
+-	save func(store heddleengine.Store) error
++	name     string
++	load     func() (heddleengine.Store, error)
++	save     func(store heddleengine.Store) error
++	lockPath string
++}
++
++// inBolt reports whether the file lies in the Bolt checkout.
++func (f storeFile) inBolt() bool {
++	return f.lockPath == ""
+ }
+ 
+ // repositoryFile returns heddle.json, saved through c's save seam.
+ func (c *heddleCLI) repositoryFile() storeFile {
+-	return storeFile{name: heddleengine.FileName, load: heddleengine.Load, save: c.saveStore}
++	return storeFile{
++		name: heddleengine.FileName,
++		load: func() (heddleengine.Store, error) { return heddleengine.Load(c.boltDir) },
++		save: c.saveStore,
++	}
+ }
+ 
+ // overrideFile returns the file of the hub's lym overrides.
+ func (c *heddleCLI) overrideFile() storeFile {
+ 	return storeFile{
+ 		name: heddleengine.OverrideFileName,
+-		load: heddleengine.LoadOverrides,
++		load: func() (heddleengine.Store, error) { return heddleengine.LoadOverrides(c.boltDir) },
+ 		save: func(store heddleengine.Store) error { return heddleengine.SaveOverrides(c.boltDir, store) },
+ 	}
+ }
+ 
+-// finishWrite applies change to file under the Bolt write lock and prints the result for slug.
++// operatorFile returns the operator layer's heddle.json, refused when its directory did not resolve.
++func (c *heddleCLI) operatorFile() (storeFile, error) {
++	const wayForward = "way forward: set HOME or XDG_CONFIG_HOME to an absolute path, or LOCALAPPDATA on Windows"
++	if c.operatorErr != nil {
++		return storeFile{}, fmt.Errorf("heddle: the operator layer's directory does not resolve: %w; %s", c.operatorErr, wayForward)
++	}
++	if c.operatorDir == "" {
++		return storeFile{}, errors.New("heddle: the operator layer's directory does not resolve; " + wayForward)
++	}
++	dir := c.operatorDir
++	return storeFile{
++		name:     filepath.Join(dir, heddleengine.FileName),
++		load:     func() (heddleengine.Store, error) { return heddleengine.LoadOperator(dir) },
++		save:     func(store heddleengine.Store) error { return heddleengine.SaveOperator(dir, store) },
++		lockPath: heddleengine.OperatorLockPath(dir),
++	}, nil
++}
++
++// finishWrite applies change to file under its lock and prints the result for slug.
+ // With render set it then renders every file target into every live worktree of the hub.
+ // It prints the worktrees rendered and failed and the warnings of the rendered ones.
+-// It starts the board's detached Bolt sync last, so no render waits behind the sync's hold of the lock.
++// For a file in the Bolt checkout it starts the board's detached Bolt sync last,
++// so no render waits behind the sync's hold of the lock.
+ // A refusal prints as the verb's error and renders and syncs nothing.
+ // A sync that did not start prints beside the result.
+ // It pulls and commits nothing in the foreground.
+@@ -486,8 +559,10 @@ func (c *heddleCLI) finishWrite(cmd *cobra.Command, slug string, file storeFile,
+ 			fields["render_warnings"] = warnings
+ 		}
+ 	}
+-	if warning := c.syncAfterSave(file); warning != "" {
+-		fields["warning"] = warning
++	if file.inBolt() {
++		if warning := c.syncAfterSave(file); warning != "" {
++			fields["warning"] = warning
++		}
+ 	}
+ 	clihelp.SetExit(cmd.Context(), output.Ok(c.out, fields))
+ 	return nil
+@@ -586,29 +661,26 @@ func (c *heddleCLI) renderInto(location *lymcwd.Location) (heddleengine.Report,
+ 	})
+ }
+ 
+-// saveLocked loads file, applies change, saves it and renders the overview, all under the Bolt write lock.
++// saveLocked loads file, applies change and saves it under the file's lock.
++// A file in the Bolt checkout is written under the Bolt write lock, which also covers the overview it renders.
+ func (c *heddleCLI) saveLocked(file storeFile, change func(*heddleengine.Store) error) error {
++	if !file.inBolt() {
++		return saveOutsideBolt(file, c.writeLockWait(), change)
++	}
+ 	lockPath, err := fabricengine.BoltLockPath(c.boltDir, fabriclayout.BoardWriteLockFile)
+ 	if err != nil {
+ 		return fmt.Errorf("heddle: %w", err)
+ 	}
+-	boltLock, acquired, err := lock.AcquireWriteLockWithin(lockPath, heddleengine.DefaultBoltLockWait)
++	boltLock, acquired, err := lock.AcquireWriteLockWithin(lockPath, c.writeLockWait())
+ 	if err != nil {
+ 		return fmt.Errorf("heddle: %w", err)
+ 	}
+ 	if !acquired {
+-		return fmt.Errorf("heddle: the Bolt checkout stayed locked for %s, so nothing was saved; way forward: run the verb again", heddleengine.DefaultBoltLockWait)
++		return fmt.Errorf("heddle: the Bolt checkout stayed locked for %s, so nothing was saved; way forward: run the verb again", c.writeLockWait())
+ 	}
+ 	defer func() { _ = boltLock.Release() }()
+ 
+-	store, err := file.load(c.boltDir)
+-	if err != nil {
+-		return err
+-	}
+-	if err := change(&store); err != nil {
+-		return err
+-	}
+-	if err := file.save(store); err != nil {
++	if err := applyChange(file, change); err != nil {
+ 		return err
+ 	}
+ 	if _, err := heddleengine.RenderOverview(c.boltDir); err != nil {
+@@ -617,6 +689,36 @@ func (c *heddleCLI) saveLocked(file storeFile, change func(*heddleengine.Store)
+ 	return nil
+ }
+ 
++// saveOutsideBolt loads file, applies change and saves it under the lock at the file's lockPath.
++// It waits at most wait for the lock.
++// It creates the lock's directory when it is missing.
++func saveOutsideBolt(file storeFile, wait time.Duration, change func(*heddleengine.Store) error) error {
++	if err := os.MkdirAll(filepath.Dir(file.lockPath), 0o755); err != nil {
++		return fmt.Errorf("heddle: create %s: %w", filepath.Dir(file.lockPath), err)
++	}
++	held, acquired, err := lock.AcquireWriteLockWithin(file.lockPath, wait)
++	if err != nil {
++		return fmt.Errorf("heddle: %w", err)
++	}
++	if !acquired {
++		return fmt.Errorf("heddle: %s stayed locked for %s, so nothing was saved; way forward: run the verb again", file.name, wait)
++	}
++	defer func() { _ = held.Release() }()
++	return applyChange(file, change)
++}
++
++// applyChange loads file, applies change and saves it; a refused change saves nothing.
++func applyChange(file storeFile, change func(*heddleengine.Store) error) error {
++	store, err := file.load()
++	if err != nil {
++		return err
++	}
++	if err := change(&store); err != nil {
++		return err
++	}
++	return file.save(store)
++}
++
+ // readText returns the text of the file at path, or of stdin for the stdin marker.
+ func readText(stdin io.Reader, path string) (string, error) {
+ 	var data []byte
+diff --git a/internal/heddleengine/condition.go b/internal/heddleengine/condition.go
+new file mode 100644
+index 000000000..40d0e3ef7
+--- /dev/null
++++ b/internal/heddleengine/condition.go
+@@ -0,0 +1,132 @@
++// condition.go holds an entry's render condition, its tolerant JSON encoding, and its check at a render.
++
++package heddleengine
++
++import (
++	"encoding/json"
++	"fmt"
++	"path"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++)
++
++// Condition narrows the repositories an entry renders in.
++// Tracks is a glob: the entry renders only in a repository that tracks a file matching it.
++// The glob is a git pathspec read from the repository's top, where `*` also matches `/`,
++// so `*.ipynb` matches a notebook in any directory.
++// Unknown holds the condition keys this binary does not know, each with its raw JSON value.
++// They are written back after the known keys and ignored at a render.
++type Condition struct {
++	Tracks  string
++	Unknown map[string]json.RawMessage
++}
++
++// conditionKeys is the set of JSON keys Condition declares.
++var conditionKeys = map[string]bool{"tracks": true}
++
++// conditionWire is the known part of Condition's JSON form.
++type conditionWire struct {
++	Tracks string `json:"tracks,omitempty"`
++}
++
++// MarshalJSON encodes the known keys, then the Unknown ones in key order.
++func (c Condition) MarshalJSON() ([]byte, error) {
++	object, err := json.Marshal(conditionWire{Tracks: c.Tracks})
++	if err != nil {
++		return nil, err
++	}
++	return appendUnknown(object, c.Unknown)
++}
++
++// UnmarshalJSON decodes the known keys and keeps every other key raw.
++func (c *Condition) UnmarshalJSON(data []byte) error {
++	var known conditionWire
++	if err := json.Unmarshal(data, &known); err != nil {
++		return err
++	}
++	unknown, err := unknownKeys(data, conditionKeys)
++	if err != nil {
++		return err
++	}
++	*c = Condition{Tracks: known.Tracks, Unknown: unknown}
++	return nil
++}
++
++// conditionText returns the JSON form of c, and the empty string for no condition.
++// It is the value the Bolt replayer compares and reports for an entry's condition.
++func conditionText(c *Condition) string {
++	if c == nil {
++		return ""
++	}
++	data, err := json.Marshal(c)
++	if err != nil {
++		panic(fmt.Sprintf("heddleengine: a decoded condition did not encode: %v", err))
++	}
++	return string(data)
++}
++
++// validateCondition refuses a condition that names nothing, and a glob that is no plain pattern.
++// A condition holding only keys this binary does not know passes, since a newer binary wrote it.
++func validateCondition(slug string, c *Condition) error {
++	if c == nil {
++		return nil
++	}
++	if c.Tracks == "" {
++		if len(c.Unknown) > 0 {
++			return nil
++		}
++		return fmt.Errorf("entry %q has a condition that names nothing; way forward: give --when-tracks a glob, or clear the condition with --when-tracks ''", slug)
++	}
++	if strings.HasPrefix(c.Tracks, ":") {
++		return fmt.Errorf("entry %q has the condition glob %q, which opens with git's pathspec magic; way forward: give a plain glob such as *.ipynb", slug, c.Tracks)
++	}
++	if _, err := path.Match(c.Tracks, ""); err != nil {
++		return fmt.Errorf("entry %q has the condition glob %q, which does not parse: %v; way forward: give a glob such as *.ipynb", slug, c.Tracks, err)
++	}
++	return nil
++}
++
++// TrackQuery reports whether the repository a render serves tracks a file matching glob.
++type TrackQuery func(glob string) (bool, error)
++
++// trackQueryAt returns the query of the repository holding anchor, which asks git once per glob.
++// An empty anchor names no repository, which tracks nothing.
++func trackQueryAt(anchor string) TrackQuery {
++	asked := map[string]bool{}
++	return func(glob string) (bool, error) {
++		if anchor == "" {
++			return false, nil
++		}
++		if held, seen := asked[glob]; seen {
++			return held, nil
++		}
++		held, err := fabricengine.TracksMatching(anchor, glob)
++		if err != nil {
++			return false, err
++		}
++		asked[glob] = held
++		return held, nil
++	}
++}
++
++// applicable returns the entries whose condition holds for the repository tracks answers for, in their order.
++// An entry with no condition, or with only condition keys this binary does not know, always holds.
++// A condition the query cannot answer leaves its entry out with a warning naming the cause.
++func applicable(entries []LayeredEntry, tracks TrackQuery) (kept []LayeredEntry, warnings []string) {
++	for _, entry := range entries {
++		if entry.When == nil || entry.When.Tracks == "" {
++			kept = append(kept, entry)
++			continue
++		}
++		held, err := tracks(entry.When.Tracks)
++		if err != nil {
++			warnings = append(warnings, fmt.Sprintf("entry %q is left out, since whether the repository tracks a file matching %s did not read: %v; way forward: run `%s` once git answers", entry.Slug, entry.When.Tracks, err, renderVerb))
++			continue
++		}
++		if held {
++			kept = append(kept, entry)
++		}
++	}
++	return kept, warnings
++}
+diff --git a/internal/heddleengine/condition_test.go b/internal/heddleengine/condition_test.go
+new file mode 100644
+index 000000000..440e5a9a8
+--- /dev/null
++++ b/internal/heddleengine/condition_test.go
+@@ -0,0 +1,58 @@
++// condition_test.go drives the check of entries' conditions against a repository's answer to a glob.
++
++package heddleengine
++
++import (
++	"encoding/json"
++	"errors"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestApplicable pins which entries a render keeps for a repository's answers.
++// An entry with no condition, or with only a condition kind this binary does not know, is kept.
++// An entry whose glob the repository tracks is kept, and one whose glob it does not track is dropped.
++// An entry whose glob does not read is dropped with a warning naming it and the cause.
++// An empty anchor names no repository, so every entry with a glob is dropped.
++func TestApplicable(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	entries := []LayeredEntry{
++		{Entry: Entry{Slug: "always"}},
++		{Entry: Entry{Slug: "notebooks", When: &Condition{Tracks: "*.ipynb"}}},
++		{Entry: Entry{Slug: "go-files", When: &Condition{Tracks: "*.go"}}},
++		{Entry: Entry{Slug: "newer-kind", When: &Condition{Unknown: map[string]json.RawMessage{"branch": json.RawMessage(`"main"`)}}}},
++		{Entry: Entry{Slug: "unreadable", When: &Condition{Tracks: "*.cs"}}},
++	}
++	answers := func(glob string) (bool, error) {
++		switch glob {
++		case "*.ipynb":
++			return true, nil
++		case "*.cs":
++			return false, errors.New("git failed")
++		}
++		return false, nil
++	}
++	slugsOf := func(kept []LayeredEntry) string {
++		var slugs []string
++		for _, entry := range kept {
++			slugs = append(slugs, entry.Slug)
++		}
++		return strings.Join(slugs, ",")
++	}
++
++	kept, warnings := applicable(entries, answers)
++	if got, want := slugsOf(kept), "always,notebooks,newer-kind"; got != want {
++		t.Errorf("applicable() kept %q; want %q", got, want)
++	}
++	if len(warnings) != 1 || !strings.Contains(warnings[0], `"unreadable"`) || !strings.Contains(warnings[0], "git failed") {
++		t.Errorf("applicable() warnings = %v; want one naming the unreadable entry and its cause", warnings)
++	}
++
++	kept, warnings = applicable(entries, trackQueryAt(""))
++	if got, want := slugsOf(kept), "always,newer-kind"; got != want || len(warnings) != 0 {
++		t.Errorf("applicable() at no anchor kept %q, warnings %v; want %q and none", got, warnings, want)
++	}
++}
+diff --git a/internal/heddleengine/doc.go b/internal/heddleengine/doc.go
+index 5a99abec8..062f63b4c 100644
+--- a/internal/heddleengine/doc.go
++++ b/internal/heddleengine/doc.go
+@@ -1,13 +1,24 @@
+ // Package heddleengine holds heddle's instruction layers and renders them.
+-// Two layers hold entries of instruction text, each aimed at targets of a table that is this package's code.
++// Three layers hold entries of instruction text, each aimed at targets of a table that is this package's code.
++// They render in this order: shipped, operator, repository.
+ // The shipped layer is lym's own: shipped.json, embedded in the binary, read-only and changed only by a lym release.
+ // Two shipped entries come from markdown files instead, so their text is edited as markdown:
+ // `lym-glossary` from glossary-core.md, and `lym-board-policy` from board-policy.md.
+ // glossary-core.md holds the glossary's everyday terms, which every orch prompt carries;
+ // glossary.md holds the full glossary, which is read on demand and is no entry.
+-// The repository layer is heddle.json at the Bolt checkout's root, which the `lym heddle` verbs write.
++// The operator layer is the operator's own heddle.json in the per-user lym config directory, outside every repository,
++// so it reaches every hub on the machine; a missing file is an empty layer.
++// The repository layer is heddle.json at the Bolt checkout's root.
++// The `lym heddle` verbs write both.
+ // The file targets are the one place a per-worktree file lym seeds is declared, so a new such file is a new target.
+ // heddle.json carries a format version, which a save writes and a read keeps.
++// placement-rules.md beside this file holds lym's rules for which layer and target an instruction belongs in.
++//
++// An entry may carry a condition, so an entry that fits only some repositories reaches only those.
++// The one condition kind is a glob: the entry renders only where the repository tracks a file matching it.
++// A render, a show and a session's passages check it against the repository at the worktree's anchor.
++// The check runs git through fabric, since this package runs no git itself.
++// The shipped `lym-notebooks` entry carries the condition `*.ipynb`.
+ //
+ // A file target is rendered into a git-excluded file at a worktree's anchor.
+ // The file sits beside the repository's own CLAUDE and AGENTS files.
+@@ -40,6 +51,7 @@
+ //
+ // RenderOverview writes HEDDLE.md at the Bolt checkout's root, beside heddle.json.
+ // It shows each entry once: an entry that reaches several files or prompts has one row and one section naming them all.
++// It leaves the operator layer out, since the file is shared and that layer is one machine's.
+ // It holds no state of its own: every `lym heddle` write, Bolt replay and hub config reconcile renders it afresh.
+ //
+ // A prompt target is read as passages appended to a session's system prompt, the shipped ones first.
+@@ -57,6 +69,6 @@
+ // With the setting off every override is ignored.
+ // The override file is not claimed by heddle's Bolt replayer, so fabric replays a commit of it as a plain cherry-pick.
+ //
+-// The package runs no git and is handed every path it reads or writes.
++// The package runs no git and is handed every path it reads or writes, bar the per-user lym config directory.
+ // lym's appended deny notice and creel sentence stay in claudeengine; heddle adds only the passages its layers hold.
+ package heddleengine
+diff --git a/internal/heddleengine/operator.go b/internal/heddleengine/operator.go
+new file mode 100644
+index 000000000..e709e87fc
+--- /dev/null
++++ b/internal/heddleengine/operator.go
+@@ -0,0 +1,59 @@
++// operator.go holds the operator layer: the operator's own entries, read from the per-user lym config directory.
++// The directory lies outside every repository, so the entries reach every hub on the machine.
++
++package heddleengine
++
++import (
++	"errors"
++	"fmt"
++	"os"
++	"path/filepath"
++
++	"github.com/Knatte18/loomyard/internal/standalonestate"
++)
++
++// operatorLockName is the lock file a write of the operator layer's file holds, beside that file.
++const operatorLockName = "heddle.lock"
++
++// OperatorDir returns the per-user lym config directory, which holds the operator layer's heddle.json.
++// It is `$XDG_CONFIG_HOME/lym` or `~/.config/lym` off Windows, and `%LOCALAPPDATA%\lym` on Windows.
++// It returns the empty string and no error when no variable it reads is set, which leaves the operator layer empty.
++func OperatorDir() (string, error) {
++	dir, ok, err := standalonestate.AbsoluteUserConfigDir()
++	if err != nil || !ok {
++		return "", err
++	}
++	return dir, nil
++}
++
++// LoadOperator reads the operator layer's heddle.json from dir, an absent file holding no entry.
++// It takes no lock; the caller does.
++func LoadOperator(dir string) (Store, error) {
++	path := filepath.Join(dir, FileName)
++	data, err := os.ReadFile(path)
++	if errors.Is(err, os.ErrNotExist) {
++		return Store{}, nil
++	}
++	if err != nil {
++		return Store{}, fmt.Errorf("read the operator's %s: %w", path, err)
++	}
++	store, err := decodeBytes(data)
++	if err != nil {
++		return Store{}, fmt.Errorf("the operator's %s does not decode: %w; way forward: fix the file, or remove it to empty the operator layer", path, err)
++	}
++	return store, nil
++}
++
++// SaveOperator writes s as the operator layer's heddle.json in dir, atomically, creating dir when it is missing.
++// It takes no lock; the caller holds OperatorLockPath's.
++func SaveOperator(dir string, s Store) error {
++	if err := os.MkdirAll(dir, 0o755); err != nil {
++		return fmt.Errorf("create %s: %w", dir, err)
++	}
++	return saveFile(dir, FileName, s)
++}
++
++// OperatorLockPath returns the lock a write of the operator layer's file in dir holds, beside the file.
++func OperatorLockPath(dir string) string {
++	return filepath.Join(dir, operatorLockName)
++}
+diff --git a/internal/heddleengine/overview.go b/internal/heddleengine/overview.go
+index 2bc03c6fe..150b4c479 100644
+--- a/internal/heddleengine/overview.go
++++ b/internal/heddleengine/overview.go
+@@ -32,7 +32,10 @@ const overviewIntro = "What heddle delivers to every worktree and session in thi
+ 	"- **repo** — this hub's `heddle.json`; yours to change.\n" +
+ 	"- **lym** — shipped with lym; change it only through an override (`lym heddle set --layer " + OverrideLayer + "`).\n" +
+ 	"- **lym, overridden** — shipped with lym, its text replaced by this hub's override.\n" +
+-	"- **derived** — rendered from this hub's config, such as `agents.yaml`.\n"
++	"- **derived** — rendered from this hub's config, such as `agents.yaml`.\n" +
++	"\n" +
++	"Each operator's own entries, kept outside every repository, are left out here; `lym heddle list` shows them.\n" +
++	"An entry marked with a glob renders only where the repository tracks a file matching it.\n"
+ 
+ // minimumFence is the shortest code fence the overview opens.
+ const minimumFence = 3
+@@ -75,9 +78,11 @@ func (place overviewPlace) object() bool {
+ // It also shows the entries derived from the hub's agents.yaml and heddle.json's entries.
+ // The derived entries come from the agents.yaml in the Bolt checkout alone, so a machine-layer agents.yaml is not read.
+ // When agents.yaml does not load, the overview says the effort defaults are left out and why.
++// It leaves the operator layer out, since the file is shared through the Bolt checkout and that layer is one machine's.
++// It shows each entry whatever its condition, marked with the condition's glob.
+ // It takes no lock; the caller holds the Bolt write lock.
+ func RenderOverview(boltDir string) (bool, error) {
+-	layers, err := ReadLayers(boltDir)
++	layers, err := ReadLayers(boltDir, "")
+ 	if err != nil {
+ 		return false, err
+ 	}
+@@ -114,7 +119,7 @@ func overviewText(layers Layers) string {
+ 	out.WriteString("\n## At a glance\n\n| Lands in | Source | Entry | What it does |\n|---|---|---|---|\n")
+ 	for _, place := range places {
+ 		for _, entry := range place.entries {
+-			fmt.Fprintf(&out, "| %s | %s | `%s` | %s |\n", placeTitle(place.targets), entrySource(entry), entry.Slug, tableCell(entrySummary(place.object(), entry)))
++			fmt.Fprintf(&out, "| %s | %s | `%s` | %s |\n", placeTitle(place.targets), entrySource(entry), entry.Slug, tableCell(entrySummary(place.object(), entry)+conditionNote(entry)))
+ 		}
+ 	}
+ 	for _, place := range places {
+@@ -289,6 +294,14 @@ func entrySummary(object bool, entry LayeredEntry) string {
+ 	return first
+ }
+ 
++// conditionNote says where entry renders when its condition narrows that, and is empty otherwise.
++func conditionNote(entry LayeredEntry) string {
++	if entry.When == nil || entry.When.Tracks == "" {
++		return ""
++	}
++	return " (only where the repository tracks `" + entry.When.Tracks + "`)"
++}
++
+ // tableCell makes text safe inside a markdown table cell.
+ func tableCell(text string) string {
+ 	return strings.ReplaceAll(text, "|", `\|`)
+@@ -297,6 +310,7 @@ func tableCell(text string) string {
+ // textPlaceText renders the entries of a text or prompt place by source group.
+ // An entry of an open group shows its whole text under its slug;
+ // one of a collapsed group shows it folded under its slug and summary.
++// Either names its condition beside its slug.
+ func textPlaceText(place overviewPlace) string {
+ 	var out strings.Builder
+ 	for _, group := range overviewGroups {
+@@ -314,10 +328,10 @@ func textPlaceText(place overviewPlace) string {
+ 			block := fenced("markdown", strings.Trim(entry.Text, "\n"))
+ 			if group.collapsed {
+ 				fmt.Fprintf(&out, "\n<details>\n<summary><code>%s</code> — %s</summary>\n\n%s\n</details>\n",
+-					html.EscapeString(entry.Slug), html.EscapeString(entrySummary(place.object(), entry)), block)
++					html.EscapeString(entry.Slug), html.EscapeString(entrySummary(place.object(), entry)+conditionNote(entry)), block)
+ 				continue
+ 			}
+-			fmt.Fprintf(&out, "\n#### `%s`\n\n%s", entry.Slug, block)
++			fmt.Fprintf(&out, "\n#### `%s`%s\n\n%s", entry.Slug, conditionNote(entry), block)
+ 		}
+ 	}
+ 	return out.String()
+diff --git a/internal/heddleengine/placement-rules.md b/internal/heddleengine/placement-rules.md
+new file mode 100644
+index 000000000..f4766d150
+--- /dev/null
++++ b/internal/heddleengine/placement-rules.md
+@@ -0,0 +1,37 @@
++# Where an instruction lives
++
++These are lym's rules for placing an instruction to agents: which heddle layer holds it, and which carrier delivers it.
++Apply them when you add an instruction, and when you move one that sits in the wrong place.
++
++## 1. Who a rule holds for decides its layer
++
++- A rule for every hub that runs lym is **shipped**: lym's own code, stencils, specs or heddle's shipped layer.
++- A rule for this repository alone is in the **repository** layer, the hub's `heddle.json`.
++- A rule for the operator alone, in every repository, is in the **operator** layer,
++  the operator's `heddle.json` in the per-user lym config directory, written with `lym heddle set --layer operator`.
++
++## 2. Who needs it, and when, decides its carrier
++
++- Every agent of either engine, all the time: the `agents-file` target, which renders into `CLAUDE.local.md` and `AGENTS.override.md`.
++- Claude agents alone: `claude-file`, or `claude-prompt` for the system prompt.
++  Codex agents alone: `codex-file`.
++- Claude's tool permissions and settings: `claude-settings`.
++- The orch, all the time: the orch role text under `contracts/orchrole` when shipped,
++  and the `orch-prompt` target for the repository and operator layers.
++- The orch at one kind of mail: that kind's autonomy stencil under `contracts/stencils/autonomy/`.
++- One role at one row: that role's stencil.
++- Every role that picks an entry's recipe, profile or bundle: the `board-policy` skill, which each of those roles loads.
++- How a command is used: its skill, such as `ly:board`, or its `--help`.
++
++An entry that fits only some repositories carries a condition, so it reaches only those:
++`lym heddle set <slug> --when-tracks '<glob>'` renders it only where the repository tracks a file matching the glob.
++
++## 3. A rule stands in one place
++
++Choose the place where the rule is already loaded for every agent it concerns.
++When no carrier reaches exactly those agents, fix the loading; never copy the text.
++A short pointer, such as "written by the rule on X", is fine where it helps the reader.
++
++## 4. A rule names no count, model or bound
++
++A rule names the command that shows them instead, such as `lym board profiles`.
+diff --git a/internal/heddleengine/render.go b/internal/heddleengine/render.go
+index 01b01020e..ea448f9f5 100644
+--- a/internal/heddleengine/render.go
++++ b/internal/heddleengine/render.go
+@@ -16,6 +16,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ )
+ 
+@@ -64,12 +65,26 @@ type Report struct {
+ 
+ // Renderer renders and reads the store.
+ // BoltLockWait is how long a read waits for the Bolt write lock, zero meaning DefaultBoltLockWait.
++// OperatorDir is the directory the operator layer's heddle.json is read from, the empty string reading no operator layer.
+ type Renderer struct {
+ 	BoltLockWait time.Duration
++	OperatorDir  string
+ }
+ 
+-// Render writes the file targets of req into its anchor from the entries of the shipped layer and the store.
++// NewRenderer returns a Renderer that reads the operator layer from the per-user lym config directory.
++// A directory that does not resolve is logged and leaves the operator layer unread.
++func NewRenderer() Renderer {
++	dir, err := OperatorDir()
++	if err != nil {
++		logger.Warn("heddleengine: the operator layer is left unread (non-fatal)", "error", err)
++	}
++	return Renderer{OperatorDir: dir}
++}
++
++// Render writes the file targets of req into its anchor from the entries of the shipped, operator and repository layers.
+ // It also uses the entries derived from the agents.yaml the anchor and the Bolt checkout resolve.
++// An entry whose condition does not hold for the repository at the anchor is left out.
++// An entry whose condition does not read is left out with a warning.
+ // It holds the worktree's render lock for the whole read and write.
+ // Two renders of one worktree therefore serialize, and the last one's text stands whole.
+ // A target with no entry loses its marked file.
+@@ -94,12 +109,12 @@ func (r Renderer) Render(req RenderRequest) (Report, error) {
+ 		return report, err
+ 	}
+ 	layers.addDerived(configengine.Dirs{Anchor: req.Anchor, Board: req.BoltDir})
+-	for _, warning := range []string{layers.OverrideWarning, layers.DerivedWarning} {
++	entries, skipped := applicable(layers.Ordered(), trackQueryAt(req.Anchor))
++	for _, warning := range append([]string{layers.OverrideWarning, layers.OperatorWarning, layers.DerivedWarning}, skipped...) {
+ 		if warning != "" {
+ 			report.warn(warning)
+ 		}
+ 	}
+-	entries := layers.Ordered()
+ 
+ 	tempDir := filepath.Join(req.Anchor, tempDirName)
+ 	blocked, err := tempDirBlocked(tempDir)
+@@ -193,7 +208,17 @@ func (r Renderer) read(boltDir string) (Layers, error) {
+ 		return Layers{}, fmt.Errorf("the Bolt checkout stayed locked for %s, so %s was not read; way forward: run `%s` again", wait, FileName, renderVerb)
+ 	}
+ 	defer func() { _ = boltLock.Release() }()
+-	return ReadLayers(boltDir)
++	return ReadLayers(boltDir, r.OperatorDir)
++}
++
++// applicableAt returns the layers' entries in render order whose condition holds for the repository at anchor.
++// An entry whose condition does not read is left out and logged, since a session launch or a show has no report.
++func applicableAt(layers Layers, anchor string) []LayeredEntry {
++	entries, skipped := applicable(layers.Ordered(), trackQueryAt(anchor))
++	for _, warning := range skipped {
++		logger.Warn("heddleengine: an entry's condition did not read (non-fatal)", "anchor", anchor, "warning", warning)
++	}
++	return entries
+ }
+ 
+ // tempDirBlocked reports whether dir is a file, or a directory holding anything but files that end in tempSuffix.
+@@ -283,32 +308,42 @@ func skillFrontmatter(target Target) string {
+ // It reports false when none does.
+ // It opens with Marker, which a skill target's frontmatter precedes.
+ // The shipped layer's texts follow under their own heading.
+-// The repository's texts follow them, under a heading of their own only when shipped texts precede them.
++// The operator's texts follow them, then the repository's.
++// Each of those two sections opens with a heading of its own only when another section precedes it.
+ // The claude-file target imports the AGENTS.md files the anchor holds when the anchor holds no CLAUDE.md.
+ // The codex-file target opens with the anchor's AGENTS.md when it exists.
+ // It never carries the anchor's CLAUDE.md, which is written for Claude Code alone.
+ // An entry reaches the target when it names it, or names a shared target that renders into it.
+ func fileText(target Target, anchor string, entries []LayeredEntry) (text string, held bool, err error) {
+-	var shipped, repository []string
++	var shipped, operator, repository []string
+ 	for _, entry := range entries {
+ 		if !reachesFileTarget(target.Name, entry.Targets) {
+ 			continue
+ 		}
+ 		text := strings.Trim(entry.Text, "\n")
+-		if entry.Layer == LayerRepository {
++		switch entry.Layer {
++		case LayerRepository:
+ 			repository = append(repository, text)
+-		} else {
++		case LayerOperator:
++			operator = append(operator, text)
++		default:
+ 			shipped = append(shipped, text)
+ 		}
+ 	}
++	sections := []struct {
++		heading string
++		texts   []string
++	}{{shippedHeading, shipped}, {operatorHeading, operator}, {repositoryHeading, repository}}
+ 	var texts []string
+-	if len(shipped) > 0 {
+-		texts = append(append(texts, shippedHeading), shipped...)
+-		if len(repository) > 0 {
+-			texts = append(texts, repositoryHeading)
++	for i, section := range sections {
++		if len(section.texts) == 0 {
++			continue
++		}
++		if i == 0 || len(texts) > 0 {
++			texts = append(texts, section.heading)
+ 		}
++		texts = append(texts, section.texts...)
+ 	}
+-	texts = append(texts, repository...)
+ 	if len(texts) == 0 {
+ 		return "", false, nil
+ 	}
+@@ -347,11 +382,12 @@ func fileExists(path string) bool {
+ 	return err == nil
+ }
+ 
+-// Show returns the text the named target renders to for the worktree anchor, from the shipped layer and the store.
++// Show returns the text the named target renders to for the worktree anchor, from heddle's layers.
+ // It writes nothing.
+ // A prompt target gives its passages joined by blank lines, and a target with no entry gives no text.
+ // A JSON-object target gives the object its entries fold to, before any merge into the file.
+ // The entries derived from the agents.yaml the anchor and boltDir resolve are among them.
++// An entry whose condition does not hold for the repository at anchor is left out.
+ // A shared target is refused, since it renders into other targets and has no text of its own.
+ func (r Renderer) Show(boltDir, target, anchor string) (string, error) {
+ 	named, ok := LookupTarget(target)
+@@ -365,22 +401,25 @@ func (r Renderer) Show(boltDir, target, anchor string) (string, error) {
+ 	if err != nil {
+ 		return "", err
+ 	}
++	if named.JSONObject {
++		layers.addDerived(configengine.Dirs{Anchor: anchor, Board: boltDir})
++	}
++	entries := applicableAt(layers, anchor)
+ 	if named.Delivery == DeliveryPrompt {
+ 		var texts []string
+-		for _, passage := range passagesOf(layers, "", named.Name) {
++		for _, passage := range passagesOf(entries, "", named.Name) {
+ 			texts = append(texts, passage.Text)
+ 		}
+ 		return strings.Join(texts, "\n\n"), nil
+ 	}
+ 	if named.JSONObject {
+-		layers.addDerived(configengine.Dirs{Anchor: anchor, Board: boltDir})
+-		folded, held, _, _ := foldObjects(named, layers.Ordered())
++		folded, held, _, _ := foldObjects(named, entries)
+ 		if !held {
+ 			return "", nil
+ 		}
+ 		return encodeObject(folded)
+ 	}
+-	text, _, err := fileText(named, anchor, layers.Ordered())
++	text, _, err := fileText(named, anchor, entries)
+ 	return text, err
+ }
+ 
+@@ -395,9 +434,12 @@ type Passage struct {
+ }
+ 
+ // Passages returns the entries aimed at prompt targets that reach a session of engine in strand role role.
++// The session runs in the worktree whose anchor is anchor.
++// An entry whose condition does not hold for the repository there is left out.
++// An empty anchor names no repository, so it leaves out every entry with a condition.
+ // They come in render order, and an entry aimed at several of those targets gives its passage once.
+ // A session no prompt target reaches gets none.
+-func (r Renderer) Passages(boltDir, engine, role string) ([]Passage, error) {
++func (r Renderer) Passages(boltDir, anchor, engine, role string) ([]Passage, error) {
+ 	targets := promptTargetsFor(engine, role)
+ 	if len(targets) == 0 {
+ 		return nil, nil
+@@ -406,14 +448,14 @@ func (r Renderer) Passages(boltDir, engine, role string) ([]Passage, error) {
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	return passagesOf(layers, engine, targets...), nil
++	return passagesOf(applicableAt(layers, anchor), engine, targets...), nil
+ }
+ 
+-// FileEntries returns the entries that render into the file target aimed at engine.
+-// They come in render order, keyed as Passages keys them.
++// FileEntries returns the entries that render into the file target aimed at engine at the worktree anchor anchor.
++// They come in render order, keyed and narrowed by their conditions as Passages keys and narrows them.
+ // An engine no file target is aimed at gets none.
+ // It writes nothing.
+-func (r Renderer) FileEntries(boltDir, engine string) ([]Passage, error) {
++func (r Renderer) FileEntries(boltDir, anchor, engine string) ([]Passage, error) {
+ 	var targets []string
+ 	for _, target := range targetTable {
+ 		if engine != "" && target.Delivery == DeliveryFile && target.File != "" && target.Engine == engine {
+@@ -427,15 +469,15 @@ func (r Renderer) FileEntries(boltDir, engine string) ([]Passage, error) {
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	return passagesOf(layers, engine, targets...), nil
++	return passagesOf(applicableAt(layers, anchor), engine, targets...), nil
+ }
+ 
+-// passagesOf returns the layered entries that reach one of targets, in render order.
++// passagesOf returns the entries that reach one of targets, in the order of entries.
+ // An entry counts when it names one of targets or a shared target rendering into one.
+ // engine is the session's engine, which fills Passage.Engine for an entry whose reaching targets are all aimed at it.
+-func passagesOf(layers Layers, engine string, targets ...string) []Passage {
++func passagesOf(entries []LayeredEntry, engine string, targets ...string) []Passage {
+ 	var passages []Passage
+-	for _, entry := range layers.Ordered() {
++	for _, entry := range entries {
+ 		if slices.ContainsFunc(targets, func(name string) bool { return reachesFileTarget(name, entry.Targets) }) {
+ 			passages = append(passages, Passage{
+ 				Slug:   entry.Slug,
+diff --git a/internal/heddleengine/render_test.go b/internal/heddleengine/render_test.go
+index 84188839f..36cafb569 100644
+--- a/internal/heddleengine/render_test.go
++++ b/internal/heddleengine/render_test.go
+@@ -85,9 +85,10 @@ func codexFileWant(opening string, texts ...string) string {
+ 	return fileTargetWant("codex-file", opening, texts...)
+ }
+ 
+-// fileTargetWant returns the file a render writes for target.
+-// opening follows the marker when it is non-empty,
+-// and the shipped section holds every shipped entry aimed at target or at agents-file.
++// fileTargetWant returns the file a render writes for target at an anchor that lies in no repository.
++// opening follows the marker when it is non-empty.
++// The shipped section holds every shipped entry aimed at target or at agents-file that carries no condition.
++// Such an anchor tracks no file a condition asks for.
+ func fileTargetWant(target, opening string, texts ...string) string {
+ 	parts := []string{Marker}
+ 	if opening != "" {
+@@ -95,6 +96,9 @@ func fileTargetWant(target, opening string, texts ...string) string {
+ 	}
+ 	parts = append(parts, shippedHeading)
+ 	for _, entry := range shippedStore.Ordered() {
++		if entry.When != nil {
++			continue
++		}
+ 		if slices.Contains(entry.Targets, target) || slices.Contains(entry.Targets, "agents-file") {
+ 			parts = append(parts, entry.Text)
+ 		}
+@@ -226,7 +230,7 @@ func TestShowAndPassagesReadTheShippedLayerFirst(t *testing.T) {
+ 			if err != nil || shown != tt.wantPrompt {
+ 				t.Errorf("Show(claude-prompt) = %q, %v; want %q", shown, err, tt.wantPrompt)
+ 			}
+-			passages, err := r.Passages(f.bolt, "claude", "")
++			passages, err := r.Passages(f.bolt, f.anchor, "claude", "")
+ 			if want := strings.Split(tt.wantPrompt, "\n\n"); err != nil || !slices.Equal(passageTexts(passages), want) {
+ 				t.Errorf("Passages(claude) = %q, %v; want %q", passages, err, want)
+ 			}
+@@ -270,27 +274,27 @@ func TestRenderer_EntryKeys(t *testing.T) {
+ 		want []Passage
+ 	}{
+ 		{
+-			"PassagesClaude", func() ([]Passage, error) { return r.Passages(f.bolt, "claude", "") },
++			"PassagesClaude", func() ([]Passage, error) { return r.Passages(f.bolt, f.anchor, "claude", "") },
+ 			[]Passage{{"claude-only", "claude prompt", "claude"}, {"shared", "shared prompt", ""}, {"double", "double prompt", ""}},
+ 		},
+ 		{
+-			"PassagesCodex", func() ([]Passage, error) { return r.Passages(f.bolt, "codex", "") },
++			"PassagesCodex", func() ([]Passage, error) { return r.Passages(f.bolt, f.anchor, "codex", "") },
+ 			[]Passage{{"codex-only", "codex prompt", "codex"}, {"shared", "shared prompt", ""}, {"double", "double prompt", ""}},
+ 		},
+ 		{
+-			"PassagesClaudeOrch", func() ([]Passage, error) { return r.Passages(f.bolt, "claude", "orch") },
++			"PassagesClaudeOrch", func() ([]Passage, error) { return r.Passages(f.bolt, f.anchor, "claude", "orch") },
+ 			[]Passage{{"claude-only", "claude prompt", "claude"}, {"orch-only", "orch prompt", ""}, {"shared", "shared prompt", ""}, {"double", "double prompt", ""}},
+ 		},
+ 		{
+-			"FileEntriesClaude", func() ([]Passage, error) { return r.FileEntries(f.bolt, "claude") },
++			"FileEntriesClaude", func() ([]Passage, error) { return r.FileEntries(f.bolt, f.anchor, "claude") },
+ 			[]Passage{{"claude-file", "claude file", "claude"}, {"shared-file", "shared file", ""}},
+ 		},
+ 		{
+-			"FileEntriesCodex", func() ([]Passage, error) { return r.FileEntries(f.bolt, "codex") },
++			"FileEntriesCodex", func() ([]Passage, error) { return r.FileEntries(f.bolt, f.anchor, "codex") },
+ 			[]Passage{{"codex-file", "codex file", "codex"}, {"shared-file", "shared file", ""}},
+ 		},
+-		{"FileEntriesUnknownEngine", func() ([]Passage, error) { return r.FileEntries(f.bolt, "gemini") }, nil},
+-		{"FileEntriesNoEngine", func() ([]Passage, error) { return r.FileEntries(f.bolt, "") }, nil},
++		{"FileEntriesUnknownEngine", func() ([]Passage, error) { return r.FileEntries(f.bolt, f.anchor, "gemini") }, nil},
++		{"FileEntriesNoEngine", func() ([]Passage, error) { return r.FileEntries(f.bolt, f.anchor, "") }, nil},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -456,6 +460,9 @@ func TestRender(t *testing.T) {
+ 				t.Errorf("AGENTS.override.md lacks the shipped section %q", heading)
+ 			}
+ 		}
++		if notebooks := "## Edit a Jupyter notebook"; strings.Contains(override, notebooks) {
++			t.Errorf("AGENTS.override.md holds %q at an anchor that tracks no notebook", notebooks)
++		}
+ 		if want := []string{"CLAUDE.local.md", "AGENTS.override.md", ClaudeSettingsFile, BoardPolicySkillFile}; !slices.Equal(report.Written, want) {
+ 			t.Errorf("report = %+v; want %v written", report, want)
+ 		}
+@@ -470,6 +477,47 @@ func TestRender(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("OperatorEntriesRenderBetweenTheShippedAndTheRepositorysUnderTheirHeading", func(t *testing.T) {
++		t.Parallel()
++		f := newRenderFixture(t, Store{Entries: []Entry{
++			entryFor("repo-file", "repository text", 1, "claude-file"),
++			entryFor("repo-prompt", "repository prompt", 1, "claude-prompt"),
++		}})
++		operatorDir := filepath.Join(t.TempDir(), "lym")
++		if err := SaveOperator(operatorDir, Store{Entries: []Entry{
++			entryFor("mine-file", "operator text", 5, "claude-file"),
++			entryFor("mine-prompt", "operator prompt", 5, "claude-prompt"),
++		}}); err != nil {
++			t.Fatal(err)
++		}
++		r := Renderer{OperatorDir: operatorDir}
++		if _, err := r.Render(f.request()); err != nil {
++			t.Fatalf("Render() = %v", err)
++		}
++		want := strings.Replace(claudeFileWant("", "repository text"), repositoryHeading, operatorHeading+"\n\noperator text\n\n"+repositoryHeading, 1)
++		if got := f.readAnchor(t, "CLAUDE.local.md"); got != want {
++			t.Errorf("CLAUDE.local.md = %q; want %q", got, want)
++		}
++		passages, err := r.Passages(f.bolt, f.anchor, "claude", "")
++		if want := []string{"operator prompt", "repository prompt"}; err != nil || !slices.Equal(passageTexts(passages), want) {
++			t.Errorf("Passages(claude) = %v, %v; want %q", passages, err, want)
++		}
++
++		if err := os.WriteFile(filepath.Join(operatorDir, FileName), []byte(`{"entries": [`), 0o644); err != nil {
++			t.Fatal(err)
++		}
++		report, err := r.Render(f.request())
++		if err != nil {
++			t.Fatalf("Render() with a malformed operator file = %v", err)
++		}
++		if got, want := f.readAnchor(t, "CLAUDE.local.md"), claudeFileWant("", "repository text"); got != want {
++			t.Errorf("CLAUDE.local.md with a malformed operator file = %q; want %q", got, want)
++		}
++		if len(report.Warnings) != 1 || !strings.Contains(report.Warnings[0], "operator") {
++			t.Errorf("warnings = %v; want one naming the operator's file", report.Warnings)
++		}
++	})
++
+ 	t.Run("OverrideReplacesTheShippedTextOnlyWhileTheSettingIsOn", func(t *testing.T) {
+ 		t.Parallel()
+ 		shipped := shippedStore.Ordered()[0]
+@@ -777,16 +825,16 @@ func TestRender(t *testing.T) {
+ 		if _, err := r.Show(f.bolt, "agents-prompt", f.anchor); err == nil || !strings.Contains(err.Error(), "claude-prompt, codex-prompt") || !strings.Contains(err.Error(), "lym heddle show <target>") {
+ 			t.Errorf("Show(agents-prompt) = %v; want a refusal naming the targets it renders into and lym heddle show", err)
+ 		}
+-		claude, err := r.Passages(f.bolt, "claude", "")
++		claude, err := r.Passages(f.bolt, f.anchor, "claude", "")
+ 		if err != nil || !slices.Equal(passageTexts(claude), []string{"prompt one", "prompt two", "shared text", "shared and orch text"}) {
+ 			t.Errorf("Passages(claude) = %v, %v", claude, err)
+ 		}
+-		claudeOrch, err := r.Passages(f.bolt, "claude", "orch")
++		claudeOrch, err := r.Passages(f.bolt, f.anchor, "claude", "orch")
+ 		glossary := strings.TrimRight(glossaryCoreText, "\n")
+ 		if err != nil || !slices.Equal(passageTexts(claudeOrch), []string{glossary, "prompt one", "prompt two", "shared text", "shared and orch text"}) {
+ 			t.Errorf("Passages(claude, orch) = %v, %v; want each text once", claudeOrch, err)
+ 		}
+-		codex, err := r.Passages(f.bolt, "codex", "")
++		codex, err := r.Passages(f.bolt, f.anchor, "codex", "")
+ 		if err != nil || !slices.Equal(passageTexts(codex), []string{"shared text", "shared and orch text"}) {
+ 			t.Errorf("Passages(codex) = %v, %v; want the two agents-prompt texts", codex, err)
+ 		}
+@@ -818,7 +866,7 @@ func TestRender(t *testing.T) {
+ 			{"CodexWriter", "codex", "writer", nil},
+ 		}
+ 		for _, tt := range tests {
+-			got, err := r.Passages(f.bolt, tt.engine, tt.role)
++			got, err := r.Passages(f.bolt, f.anchor, tt.engine, tt.role)
+ 			if err != nil || !slices.Equal(passageTexts(got), tt.want) {
+ 				t.Errorf("%s: Passages(%q, %q) = %v, %v; want %v", tt.name, tt.engine, tt.role, got, err, tt.want)
+ 			}
+diff --git a/internal/heddleengine/replayer.go b/internal/heddleengine/replayer.go
+index 8c65b7ca6..e449279f1 100644
+--- a/internal/heddleengine/replayer.go
++++ b/internal/heddleengine/replayer.go
+@@ -39,6 +39,7 @@ var entryFields = entrymerge.Table[Entry]{
+ 			}
+ 			return e.Targets
+ 		}, Set: func(dst *Entry, src Entry) { dst.Targets = slices.Clone(src.Targets) }},
++		{Name: "when", Get: func(e Entry) any { return conditionText(e.When) }, Set: func(dst *Entry, src Entry) { dst.When = src.When }},
+ 	},
+ }
+ 
+diff --git a/internal/heddleengine/replayer_test.go b/internal/heddleengine/replayer_test.go
+index 25efe47cd..e075d7cac 100644
+--- a/internal/heddleengine/replayer_test.go
++++ b/internal/heddleengine/replayer_test.go
+@@ -85,13 +85,20 @@ func TestReplayer(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("TextOnlyTheCommitChangedIsApplied", func(t *testing.T) {
++	t.Run("FieldsOnlyTheCommitChangedAreApplied", func(t *testing.T) {
+ 		t.Parallel()
+ 		changed := replayEntry("a", "A local", 1)
+ 		result, store := applyReplay(t, Store{Entries: []Entry{a, b}}, storeBytes(t, a, b), storeBytes(t, a, b), storeBytes(t, changed, b))
+ 		if got, _ := store.Get("a"); got.Text != "A local" || result.Empty || len(result.Lost) != 0 {
+ 			t.Errorf("entry a = %+v, result = %+v; want the local text applied", got, result)
+ 		}
++
++		conditioned := replayEntry("a", "A", 1)
++		conditioned.When = &Condition{Tracks: "*.ipynb"}
++		result, store = applyReplay(t, Store{Entries: []Entry{a, b}}, storeBytes(t, a, b), storeBytes(t, a, b), storeBytes(t, conditioned, b))
++		if got, _ := store.Get("a"); got.When == nil || got.When.Tracks != "*.ipynb" || result.Empty || len(result.Lost) != 0 {
++			t.Errorf("entry a = %+v, result = %+v; want the local condition applied", got, result)
++		}
+ 	})
+ 
+ 	t.Run("OrderChangedOnBothSidesKeepsOriginsAndReportsLost", func(t *testing.T) {
+diff --git a/internal/heddleengine/shipped.go b/internal/heddleengine/shipped.go
+index 62d5f2b58..8144b9759 100644
+--- a/internal/heddleengine/shipped.go
++++ b/internal/heddleengine/shipped.go
+@@ -18,16 +18,21 @@ const (
+ 	LayerShipped = "shipped"
+ 	// LayerRepository is the repository's own layer, heddle.json in the Bolt checkout.
+ 	LayerRepository = "repository"
++	// LayerOperator is the operator's own layer, heddle.json in the per-user lym config directory.
++	// Every hub on the machine reads it.
++	LayerOperator = "operator"
+ 	// LayerDerived holds the entries lym builds from the hub's config at each render, such as its effort defaults.
+ 	LayerDerived = "derived"
+ )
+ 
+-// Headings open the two sections of a file target both layers write to,
+-// so the repository's text stays apart from lym's.
++// Headings open the sections of a file target several layers write to,
++// so the operator's and the repository's texts stay apart from lym's and from each other.
+ const (
+ 	// shippedHeading opens the shipped layer's section.
+ 	shippedHeading = "# LoomYard's own instructions"
+-	// repositoryHeading opens the repository layer's section when a shipped section precedes it.
++	// operatorHeading opens the operator layer's section when another section precedes it.
++	operatorHeading = "# The operator's instructions"
++	// repositoryHeading opens the repository layer's section when another section precedes it.
+ 	repositoryHeading = "# This repository's instructions"
+ )
+ 
+@@ -111,7 +116,8 @@ func decodeShipped(data []byte) Store {
+ }
+ 
+ // Layers is what a render reads besides the shipped layer.
+-// Repository is the repository's store.
++// Repository is the repository's store, and Operator the operator's.
++// OperatorWarning is set when the operator's file did not load, and Operator is then empty.
+ // Overrides holds the lym overrides in force, and is empty while the hub's heddle.lym_override setting is off.
+ // OverrideWarning is set when the setting is on but the override file did not load.
+ // In that case Overrides is empty and the shipped texts stand.
+@@ -119,6 +125,8 @@ func decodeShipped(data []byte) Store {
+ // DerivedWarning is set when one could not be built.
+ type Layers struct {
+ 	Repository      Store
++	Operator        Store
++	OperatorWarning string
+ 	Overrides       Store
+ 	OverrideWarning string
+ 	Derived         []Entry
+@@ -133,7 +141,8 @@ type LayeredEntry struct {
+ 	Overridden bool
+ }
+ 
+-// Ordered returns the shipped layer's entries in order, then the derived entries, then the repository's entries in order.
++// Ordered returns the entries in render order: the shipped layer's in order, then the derived ones.
++// The operator's follow in order, then the repository's in order.
+ // Each entry is marked with its layer.
+ // A shipped entry carries the text of its override when Overrides holds one that is not blank.
+ // This is the render order of every target.
+@@ -150,18 +159,23 @@ func (l Layers) Ordered() []LayeredEntry {
+ 	for _, entry := range l.Derived {
+ 		layered = append(layered, LayeredEntry{Entry: entry, Layer: LayerDerived})
+ 	}
++	for _, entry := range l.Operator.Ordered() {
++		layered = append(layered, LayeredEntry{Entry: entry, Layer: LayerOperator})
++	}
+ 	for _, entry := range l.Repository.Ordered() {
+ 		layered = append(layered, LayeredEntry{Entry: entry, Layer: LayerRepository})
+ 	}
+ 	return layered
+ }
+ 
+-// ReadLayers loads the repository's store from the Bolt checkout boltDir.
++// ReadLayers loads the repository's store from the Bolt checkout boltDir, and the operator's from operatorDir.
++// An empty operatorDir reads no operator layer.
+ // It also loads the lym overrides when the hub sets heddle.lym_override.
+-// An override file that does not load leaves the overrides empty and sets OverrideWarning.
+-// The setting only tunes lym's own text, so a bad override file must not stop the repository's entries from reading.
++// An operator or override file that does not load is left empty and sets its warning.
++// Neither may stop the repository's entries from reading:
++// the operator's file is one machine's, and the overrides only tune lym's own text.
+ // It takes no lock; the caller does.
+-func ReadLayers(boltDir string) (Layers, error) {
++func ReadLayers(boltDir, operatorDir string) (Layers, error) {
+ 	repository, err := Load(boltDir)
+ 	if err != nil {
+ 		return Layers{}, err
+@@ -171,6 +185,12 @@ func ReadLayers(boltDir string) (Layers, error) {
+ 		return Layers{}, err
+ 	}
+ 	layers := Layers{Repository: repository}
++	if operatorDir != "" {
++		if layers.Operator, err = LoadOperator(operatorDir); err != nil {
++			layers.Operator = Store{}
++			layers.OperatorWarning = fmt.Sprintf("the operator's entries are left out: %v", err)
++		}
++	}
+ 	if cfg.LymOverride {
+ 		if layers.Overrides, err = LoadOverrides(boltDir); err != nil {
+ 			layers.Overrides = Store{}
+@@ -180,12 +200,13 @@ func ReadLayers(boltDir string) (Layers, error) {
+ 	return layers, nil
+ }
+ 
+-// refuseShipped refuses a new repository entry under slug when the shipped layer holds it, naming the way forward.
+-// The caller asks it only for a slug the repository store holds no entry under.
+-// A repository entry that shares a shipped slug therefore stays open to change and removal.
++// refuseShipped refuses a new repository or operator entry under slug when the shipped layer holds it.
++// Its message names the way forward.
++// The caller asks it only for a slug its store holds no entry under.
++// An entry that shares a shipped slug therefore stays open to change and removal.
+ func refuseShipped(slug string) error {
+ 	if _, found := shippedStore.Get(slug); found {
+-		return fmt.Errorf("entry %q ships with lym and is read-only, so no repository entry can be created under it; way forward: give the new repository entry another slug, or tune the shipped text with `lym heddle set %s --layer %s` in a hub whose heddle.yaml sets %s", slug, slug, OverrideLayer, configengine.KeyName(configModule, LymOverrideKey))
++		return fmt.Errorf("entry %q ships with lym and is read-only, so no entry can be created under it; way forward: give the new entry another slug, or tune the shipped text with `lym heddle set %s --layer %s` in a hub whose heddle.yaml sets %s", slug, slug, OverrideLayer, configengine.KeyName(configModule, LymOverrideKey))
+ 	}
+ 	return nil
+ }
+diff --git a/internal/heddleengine/shipped.json b/internal/heddleengine/shipped.json
+index 9e0f420b8..669efb71c 100644
+--- a/internal/heddleengine/shipped.json
++++ b/internal/heddleengine/shipped.json
+@@ -30,7 +30,10 @@
+       "order": 40,
+       "targets": [
+         "agents-file"
+-      ]
++      ],
++      "when": {
++        "tracks": "*.ipynb"
++      }
+     },
+     {
+       "slug": "lym-no-attribution",
+diff --git a/internal/heddleengine/store.go b/internal/heddleengine/store.go
+index a925a7b2b..ad0a8f014 100644
+--- a/internal/heddleengine/store.go
++++ b/internal/heddleengine/store.go
+@@ -24,6 +24,7 @@ const FileName = "heddle.json"
+ var slugRule = regexp.MustCompile(`^[a-z0-9-]+$`)
+ 
+ // Entry is one instruction text and where it is delivered.
++// When, nil for none, narrows the repositories the entry renders in.
+ // Unknown holds the keys this binary does not know, each with its raw JSON value.
+ // They are written back after the known keys, in key order.
+ type Entry struct {
+@@ -31,23 +32,25 @@ type Entry struct {
+ 	Text    string
+ 	Order   int
+ 	Targets []string
++	When    *Condition
+ 	Unknown map[string]json.RawMessage
+ }
+ 
+ // entryKeys is the set of JSON keys Entry declares.
+-var entryKeys = map[string]bool{"slug": true, "text": true, "order": true, "targets": true}
++var entryKeys = map[string]bool{"slug": true, "text": true, "order": true, "targets": true, "when": true}
+ 
+ // entryWire is the known part of Entry's JSON form.
+ type entryWire struct {
+-	Slug    string   `json:"slug"`
+-	Text    string   `json:"text"`
+-	Order   int      `json:"order"`
+-	Targets []string `json:"targets"`
++	Slug    string     `json:"slug"`
++	Text    string     `json:"text"`
++	Order   int        `json:"order"`
++	Targets []string   `json:"targets"`
++	When    *Condition `json:"when,omitempty"`
+ }
+ 
+ // MarshalJSON encodes the known keys, then the Unknown ones in key order.
+ func (e Entry) MarshalJSON() ([]byte, error) {
+-	known := entryWire{Slug: e.Slug, Text: e.Text, Order: e.Order, Targets: e.Targets}
++	known := entryWire{Slug: e.Slug, Text: e.Text, Order: e.Order, Targets: e.Targets, When: e.When}
+ 	if known.Targets == nil {
+ 		known.Targets = []string{}
+ 	}
+@@ -68,7 +71,7 @@ func (e *Entry) UnmarshalJSON(data []byte) error {
+ 	if err != nil {
+ 		return err
+ 	}
+-	*e = Entry{Slug: known.Slug, Text: known.Text, Order: known.Order, Targets: known.Targets, Unknown: unknown}
++	*e = Entry{Slug: known.Slug, Text: known.Text, Order: known.Order, Targets: known.Targets, When: known.When, Unknown: unknown}
+ 	return nil
+ }
+ 
+@@ -156,7 +159,10 @@ func appendUnknown(object []byte, unknown map[string]json.RawMessage) ([]byte, e
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		out = append(out, ',')
++		// An object with no known member ends in its opening brace, which takes no comma before the first key.
++		if !bytes.HasSuffix(out, []byte("{")) {
++			out = append(out, ',')
++		}
+ 		out = append(out, encodedKey...)
+ 		out = append(out, ':')
+ 		out = append(out, unknown[key]...)
+@@ -246,13 +252,15 @@ func (s Store) Get(slug string) (Entry, bool) {
+ }
+ 
+ // Patch holds the fields of an entry to change; a nil field is left as it is.
++// Tracks sets the entry's condition to a repository that tracks a file matching it, and the empty string clears it.
+ type Patch struct {
+ 	Text    *string
+ 	Order   *int
+ 	Targets []string
++	Tracks  *string
+ }
+ 
+-// Set updates the entry with slug by the fields p gives, or creates it, which needs all three fields.
++// Set updates the entry with slug by the fields p gives, or creates it, which needs text, order and targets.
+ // The result must be a valid entry, or nothing changes.
+ // A new entry under a slug the shipped layer holds is refused.
+ func (s *Store) Set(slug string, p Patch) error {
+@@ -275,6 +283,15 @@ func (s *Store) Set(slug string, p Patch) error {
+ 	if p.Targets != nil {
+ 		candidate.Targets = slices.Clone(p.Targets)
+ 	}
++	if p.Tracks != nil {
++		candidate.When = nil
++		if *p.Tracks != "" {
++			candidate.When = &Condition{Tracks: *p.Tracks}
++			if index >= 0 && s.Entries[index].When != nil {
++				candidate.When.Unknown = s.Entries[index].When.Unknown
++			}
++		}
++	}
+ 	if err := ValidateEntry(candidate); err != nil {
+ 		return err
+ 	}
+@@ -319,7 +336,8 @@ func (s *Store) Remove(slug string) error {
+ 
+ // ValidateEntry refuses an entry that cannot be rendered.
+ // It refuses a slug off the slug rule, an empty text, no target, or a target the table does not hold.
+-// It also refuses an entry aimed at a JSON-object target beside a text target, or one whose text is no JSON object.
++// It also refuses an entry aimed at a JSON-object target beside a text target, or one whose text is no JSON object,
++// and a condition that names nothing or whose glob is no plain pattern.
+ // Each message names the way forward.
+ func ValidateEntry(e Entry) error {
+ 	if !slugRule.MatchString(e.Slug) {
+@@ -336,5 +354,8 @@ func ValidateEntry(e Entry) error {
+ 			return fmt.Errorf("entry %q names the unknown target %q; way forward: use one of %s", e.Slug, name, strings.Join(TargetNames(), ", "))
+ 		}
+ 	}
++	if err := validateCondition(e.Slug, e.When); err != nil {
++		return err
++	}
+ 	return validateObjectEntry(e.Slug, e.Targets, e.Text)
+ }
+diff --git a/internal/heddleengine/store_test.go b/internal/heddleengine/store_test.go
+index 86014beb2..de75b3cf6 100644
+--- a/internal/heddleengine/store_test.go
++++ b/internal/heddleengine/store_test.go
+@@ -3,6 +3,7 @@
+ package heddleengine
+ 
+ import (
++	"encoding/json"
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
+@@ -15,9 +16,10 @@ import (
+ // storeWithUnknownKeys is a heddle.json with an unknown top-level key and an unknown key on each entry.
+ const storeWithUnknownKeys = `{
+   "entries": [
+-    {"slug": "a", "text": "first", "order": 1, "targets": ["claude-file"], "extra_a": 1},
++    {"slug": "a", "text": "first", "order": 1, "targets": ["claude-file"], "when": {"tracks": "*.ipynb", "since": 2}, "extra_a": 1},
+     {"slug": "b", "text": "second", "order": 2, "targets": ["codex-file"], "extra_b": {"k": [1, 2]}},
+-    {"slug": "c", "text": "third", "order": 3, "targets": ["claude-prompt"], "extra_c": "x"}
++    {"slug": "c", "text": "third", "order": 3, "targets": ["claude-prompt"], "extra_c": "x"},
++    {"slug": "d0", "text": "fourth", "order": 9, "targets": ["claude-file"], "when": {"branch": "main"}}
+   ],
+   "top_extra": true
+ }`
+@@ -86,6 +88,12 @@ func TestStore(t *testing.T) {
+ 		if got, _ := store.Get("b"); got.Text != "second, edited" {
+ 			t.Errorf("b.Text = %q; want the edit", got.Text)
+ 		}
++		if got, _ := store.Get("a"); got.When == nil || got.When.Tracks != "*.ipynb" || len(got.When.Unknown) != 1 {
++			t.Errorf("a.When = %+v; want the glob and the unknown condition key kept", got.When)
++		}
++		if got, _ := store.Get("d0"); got.When == nil || got.When.Tracks != "" || compacted(t, got.When.Unknown["branch"]) != `"main"` {
++			t.Errorf("d0.When = %+v; want the condition holding only an unknown key kept", got.When)
++		}
+ 
+ 		if err := store.Set("d", Patch{Text: textOf("fourth"), Order: orderOf(4), Targets: []string{"claude-file"}}); err != nil {
+ 			t.Fatal(err)
+@@ -152,6 +160,8 @@ func TestStore(t *testing.T) {
+ 			{"SettingsTextIsNoObject", "x", Patch{Text: textOf("deny Workflow"), Order: orderOf(1), Targets: []string{"claude-settings"}}, "one JSON object"},
+ 			{"SettingsTextIsAList", "x", Patch{Text: textOf(`["Workflow"]`), Order: orderOf(1), Targets: []string{"claude-settings"}}, "one JSON object"},
+ 			{"SettingsBesideATextTarget", "x", Patch{Text: textOf(`{"a": 1}`), Order: orderOf(1), Targets: []string{"claude-settings", "claude-file"}}, "alone"},
++			{"ConditionGlobDoesNotParse", "x", Patch{Text: textOf("t"), Order: orderOf(1), Targets: []string{"claude-file"}, Tracks: textOf("[x")}, "does not parse"},
++			{"ConditionGlobWithPathspecMagic", "x", Patch{Text: textOf("t"), Order: orderOf(1), Targets: []string{"claude-file"}, Tracks: textOf(":(icase)*.ipynb")}, "plain glob"},
+ 		}
+ 		for _, tt := range tests {
+ 			t.Run(tt.name, func(t *testing.T) {
+@@ -263,9 +273,29 @@ func TestStore(t *testing.T) {
+ 			t.Fatal(err)
+ 		}
+ 		got, _ := store.Get("a")
+-		if got.Order != 9 || got.Text != "t" || len(got.Targets) != 1 || got.Targets[0] != "claude-file" {
++		if got.Order != 9 || got.Text != "t" || len(got.Targets) != 1 || got.Targets[0] != "claude-file" || got.When != nil {
+ 			t.Errorf("entry after partial Set = %+v", got)
+ 		}
++
++		if err := store.Set("a", Patch{Tracks: textOf("*.ipynb")}); err != nil {
++			t.Fatal(err)
++		}
++		if got, _ := store.Get("a"); got.When == nil || got.When.Tracks != "*.ipynb" || got.Order != 9 {
++			t.Errorf("entry after setting its condition = %+v; want the condition and the order kept", got)
++		}
++		store.Entries[0].When.Unknown = map[string]json.RawMessage{"branch": json.RawMessage(`"main"`)}
++		if err := store.Set("a", Patch{Tracks: textOf("*.go")}); err != nil {
++			t.Fatal(err)
++		}
++		if got, _ := store.Get("a"); got.When == nil || got.When.Tracks != "*.go" || len(got.When.Unknown) != 1 {
++			t.Errorf("entry after changing its glob = %+v; want the unknown condition key kept", got)
++		}
++		if err := store.Set("a", Patch{Tracks: textOf("")}); err != nil {
++			t.Fatal(err)
++		}
++		if got, _ := store.Get("a"); got.When != nil {
++			t.Errorf("entry after clearing its condition = %+v; want no condition", got)
++		}
+ 	})
+ 
+ 	t.Run("ClaudeFileIsReadAsWrittenWhateverTheStoreVersion", func(t *testing.T) {
+diff --git a/internal/shuttleengine/claudeengine/claudeengine.go b/internal/shuttleengine/claudeengine/claudeengine.go
+index 79515d7c5..fa25c0cdd 100644
+--- a/internal/shuttleengine/claudeengine/claudeengine.go
++++ b/internal/shuttleengine/claudeengine/claudeengine.go
+@@ -368,7 +368,7 @@ func (c *Claude) Prepare(runDir string, spec shuttleengine.Spec, cfg shuttleengi
+ 	}
+ 	notice := buildDenyNotice(spec.Interactive, cfg, claude, spec.ForkSubagents, spec.DenyPublish, spec.ReadOnly, spec.AllowRawTmux)
+ 	// The told Board dir is the hub's Bolt checkout, empty outside a hub.
+-	standing := shuttleengine.StandingPassages(c.dirs.Board, "claude", spec.Role)
++	standing := shuttleengine.StandingPassages(c.dirs.Board, c.dirs.Anchor, "claude", spec.Role)
+ 	var passages []string
+ 	for _, passage := range standing.Passages {
+ 		passages = append(passages, passage.Text)
+diff --git a/internal/shuttleengine/claudeengine/manifest_test.go b/internal/shuttleengine/claudeengine/manifest_test.go
+index 592164837..f178a8e4d 100644
+--- a/internal/shuttleengine/claudeengine/manifest_test.go
++++ b/internal/shuttleengine/claudeengine/manifest_test.go
+@@ -287,7 +287,7 @@ func TestPrepare_WritesTheManifest(t *testing.T) {
+ 			if tt.standing != nil {
+ 				f.engine.dirs.Board = t.TempDir()
+ 				standing := *tt.standing
+-				t.Cleanup(shuttleengine.InstallPassageReader(func(string, string, string) (shuttleengine.Standing, error) { return standing, nil }))
++				t.Cleanup(shuttleengine.InstallPassageReader(func(string, string, string, string) (shuttleengine.Standing, error) { return standing, nil }))
+ 			}
+ 			cfg := templateAgentsConfig(t)
+ 			cfg.DenyPython = tt.denyPython
+diff --git a/internal/shuttleengine/claudeengine/prepare_test.go b/internal/shuttleengine/claudeengine/prepare_test.go
+index 7796cd438..380e62fd0 100644
+--- a/internal/shuttleengine/claudeengine/prepare_test.go
++++ b/internal/shuttleengine/claudeengine/prepare_test.go
+@@ -634,7 +634,7 @@ func TestPrepare_AppendsStandingPassages(t *testing.T) {
+ 		{
+ 			name:  "two_passages",
+ 			board: "bolt",
+-			reader: func(string, string, string) (shuttleengine.Standing, error) {
++			reader: func(string, string, string, string) (shuttleengine.Standing, error) {
+ 				return shuttleengine.Standing{Passages: []shuttleengine.Passage{
+ 					{Slug: "first", Text: "first passage"},
+ 					{Slug: "second", Text: "second\nspans lines"},
+@@ -646,7 +646,7 @@ func TestPrepare_AppendsStandingPassages(t *testing.T) {
+ 			name:  "role_reaches_reader",
+ 			board: "bolt",
+ 			role:  "orch",
+-			reader: func(_, engine, role string) (shuttleengine.Standing, error) {
++			reader: func(_, _, engine, role string) (shuttleengine.Standing, error) {
+ 				return shuttleengine.Standing{Passages: []shuttleengine.Passage{{Slug: "asked", Text: engine + " " + role}}}, nil
+ 			},
+ 			want: sentences + "\n\nclaude orch",
+@@ -655,7 +655,7 @@ func TestPrepare_AppendsStandingPassages(t *testing.T) {
+ 		{
+ 			name:  "outside_hub",
+ 			board: "",
+-			reader: func(string, string, string) (shuttleengine.Standing, error) {
++			reader: func(string, string, string, string) (shuttleengine.Standing, error) {
+ 				return shuttleengine.Standing{Passages: []shuttleengine.Passage{{Slug: "never-read", Text: "never read"}}}, nil
+ 			},
+ 			want:        sentences,
+@@ -664,7 +664,7 @@ func TestPrepare_AppendsStandingPassages(t *testing.T) {
+ 		{
+ 			name:  "reader_error",
+ 			board: "bolt",
+-			reader: func(string, string, string) (shuttleengine.Standing, error) {
++			reader: func(string, string, string, string) (shuttleengine.Standing, error) {
+ 				return shuttleengine.Standing{}, errors.New("heddle.json does not decode")
+ 			},
+ 			want:       sentences,
+@@ -677,9 +677,9 @@ func TestPrepare_AppendsStandingPassages(t *testing.T) {
+ 			calls := 0
+ 			if tt.reader != nil {
+ 				reader := tt.reader
+-				t.Cleanup(shuttleengine.InstallPassageReader(func(boltDir, engine, role string) (shuttleengine.Standing, error) {
++				t.Cleanup(shuttleengine.InstallPassageReader(func(boltDir, anchor, engine, role string) (shuttleengine.Standing, error) {
+ 					calls++
+-					return reader(boltDir, engine, role)
++					return reader(boltDir, anchor, engine, role)
+ 				}))
+ 			}
+ 			engine := engineWith(t, templateConfig(t))
+diff --git a/internal/shuttleengine/codexengine/codexengine.go b/internal/shuttleengine/codexengine/codexengine.go
+index e064e75c6..d4d7ec5a2 100644
+--- a/internal/shuttleengine/codexengine/codexengine.go
++++ b/internal/shuttleengine/codexengine/codexengine.go
+@@ -200,7 +200,7 @@ func (c *Codex) Prepare(runDir string, spec shuttleengine.Spec, cfg shuttleengin
+ 		questionDeny: !spec.Interactive,
+ 	}
+ 	// The told Board dir is the hub's Bolt checkout, empty outside a hub.
+-	standing := shuttleengine.StandingPassages(c.dirs.Board, engineName, spec.Role)
++	standing := shuttleengine.StandingPassages(c.dirs.Board, c.dirs.Anchor, engineName, spec.Role)
+ 	notice := denyNotice(tools.questionDeny, tools.guards, guardIn)
+ 	items := []instructionItem{creelHeadItem(notice)}
+ 	subagentEffort := c.subagentEffort(cfg.Agents, spec.ConfigRole, codex)
+diff --git a/internal/shuttleengine/codexengine/manifest_test.go b/internal/shuttleengine/codexengine/manifest_test.go
+index 1f2d76c38..ff40ee454 100644
+--- a/internal/shuttleengine/codexengine/manifest_test.go
++++ b/internal/shuttleengine/codexengine/manifest_test.go
+@@ -217,7 +217,7 @@ func TestPrepare_WritesTheManifest(t *testing.T) {
+ 			rowSetup.Omitted = append(slices.Clone(setup.Omitted), tt.extraOmitted...)
+ 			engine.userSetup = &fakeUserSetupSource{setup: rowSetup}
+ 			engine.runHook = func(shuttleengine.HookRun) ([]byte, error) { return nil, nil }
+-			t.Cleanup(shuttleengine.InstallPassageReader(func(string, string, string) (shuttleengine.Standing, error) { return house, nil }))
++			t.Cleanup(shuttleengine.InstallPassageReader(func(string, string, string, string) (shuttleengine.Standing, error) { return house, nil }))
+ 
+ 			runDir := t.TempDir()
+ 			if tt.blockedManifest {
+diff --git a/internal/shuttleengine/codexengine/prepare_test.go b/internal/shuttleengine/codexengine/prepare_test.go
+index 4eb7fe6f5..dff2ae41b 100644
+--- a/internal/shuttleengine/codexengine/prepare_test.go
++++ b/internal/shuttleengine/codexengine/prepare_test.go
+@@ -434,7 +434,7 @@ func TestPrepare_AppendsStandingPassages(t *testing.T) {
+ 			repo.writeCodexConfig(t, configengine.ConfigFile(board, "codex"), "")
+ 			engine.dirs.Board = board
+ 			var asked []string
+-			restore := shuttleengine.InstallPassageReader(func(boltDir, engine, role string) (shuttleengine.Standing, error) {
++			restore := shuttleengine.InstallPassageReader(func(boltDir, anchor, engine, role string) (shuttleengine.Standing, error) {
+ 				asked = append(asked, engine, role)
+ 				passages := make([]shuttleengine.Passage, len(tt.passages))
+ 				for i, text := range tt.passages {
+diff --git a/internal/shuttleengine/passages.go b/internal/shuttleengine/passages.go
+index 4f4807fc1..54516ccdb 100644
+--- a/internal/shuttleengine/passages.go
++++ b/internal/shuttleengine/passages.go
+@@ -27,7 +27,8 @@ type Standing struct {
+ }
+ 
+ // PassageReader returns what heddle's layers hold for a session of an engine in a strand role.
+-type PassageReader func(boltDir, engine, role string) (Standing, error)
++// The session runs in the worktree whose anchor is anchor, which decides the entries whose condition holds there.
++type PassageReader func(boltDir, anchor, engine, role string) (Standing, error)
+ 
+ var installedPassageReader atomic.Pointer[PassageReader]
+ 
+@@ -38,10 +39,10 @@ func InstallPassageReader(r PassageReader) (restore func()) {
+ }
+ 
+ // StandingPassages returns what the installed reader finds for a session of engine in a strand role.
+-// The hub is the one whose Bolt checkout is boltDir.
++// The hub is the one whose Bolt checkout is boltDir, and the session runs in the worktree whose anchor is anchor.
+ // It returns the zero Standing for an empty boltDir (a session outside a hub) or with no reader installed.
+ // A reader error also returns the zero Standing and is logged at Warn, so an unreadable store never blocks a launch.
+-func StandingPassages(boltDir, engine, role string) Standing {
++func StandingPassages(boltDir, anchor, engine, role string) Standing {
+ 	if boltDir == "" {
+ 		return Standing{}
+ 	}
+@@ -49,7 +50,7 @@ func StandingPassages(boltDir, engine, role string) Standing {
+ 	if reader == nil {
+ 		return Standing{}
+ 	}
+-	standing, err := (*reader)(boltDir, engine, role)
++	standing, err := (*reader)(boltDir, anchor, engine, role)
+ 	if err != nil {
+ 		logger.Warn("shuttleengine: the standing passages are unreadable, so the launch carries lym's own sentences only; run `lym heddle list` to inspect the store", "engine", engine, "error", err)
+ 		return Standing{}
+diff --git a/internal/shuttleparity/seats_test.go b/internal/shuttleparity/seats_test.go
+index 0d0ebc42d..5841de0a2 100644
+--- a/internal/shuttleparity/seats_test.go
++++ b/internal/shuttleparity/seats_test.go
+@@ -142,7 +142,7 @@ func newParityFixture(t *testing.T) parityFixture {
+ 	t.Setenv("CLAUDE_CONFIG_DIR", fx.claudeDir)
+ 	t.Setenv("HOME", base)
+ 
+-	t.Cleanup(shuttleengine.InstallPassageReader(func(_, engine, _ string) (shuttleengine.Standing, error) {
++	t.Cleanup(shuttleengine.InstallPassageReader(func(_, _, engine, _ string) (shuttleengine.Standing, error) {
+ 		standing := shuttleengine.Standing{
+ 			Passages:    []shuttleengine.Passage{{Slug: "agents-prompt", Text: "shared passage"}},
+ 			FileEntries: []shuttleengine.Passage{{Slug: "agents-file", Text: fixtureFileEntryText}},
+diff --git a/pattern/PATTERN-heddle-instructions.md b/pattern/PATTERN-heddle-instructions.md
+index fa2cdd10f..7b90c6163 100644
+--- a/pattern/PATTERN-heddle-instructions.md
++++ b/pattern/PATTERN-heddle-instructions.md
+@@ -1,10 +1,11 @@
+ # PATTERN-heddle-instructions
+ 
+ Heddle entries are rendered only via `heddleengine`, and lym's own instructions live in its code, stencils, specs or heddle's shipped layer.
++Every instruction is placed by heddle's placement rules.
+ 
+ ## Heddle rendering
+ 
+-Rule: Rendering heddle entries into a file or prompt: only via `heddleengine`, from its shipped layer, Bolt's `heddle.json` and, under `heddle.lym_override`, lym overrides; `heddle.json` written only via `lym heddle` or its replayer; fabric names no heddle file.
++Rule: Rendering heddle entries into a file or prompt: only via `heddleengine`, from its shipped layer, the operator's `heddle.json`, Bolt's `heddle.json` and, under `heddle.lym_override`, lym overrides; each `heddle.json` written only via `lym heddle` or, for Bolt's, its replayer; fabric names no heddle file.
+ 
+ Heddle's instruction text is stored once per layer and rendered from those stores, never from a copy.
+ 
+@@ -12,8 +13,13 @@ Heddle's instruction text is stored once per layer and rendered from those store
+   It holds lym's own entries and changes only with a lym release.
+   Its glossary entry, `lym-glossary`, is embedded from `glossary-core.md` beside it, the glossary's everyday terms.
+   `glossary.md` beside it is the one copy of the full glossary, which `lym heddle glossary` prints on demand.
++- The operator layer is `heddle.json` in the per-user lym config directory, outside every repository.
++  Every hub on the machine reads it, and it renders after the shipped layer and before the repository layer.
++  The `lym heddle` verbs alone write it, under a lock beside it; `HEDDLE.md` leaves it out and no sync commits it.
+ - The repository layer is `heddle.json` at the Bolt checkout's root.
+-- A hub's lym overrides sit in `heddle-lym-override.json` beside it.
++- An entry of any layer may carry a condition: it renders only where the repository tracks a file matching a glob.
++  A render, a show and a session's passages check it at the worktree's anchor, through fabric's tracked-file query.
++- A hub's lym overrides sit in `heddle-lym-override.json` beside the Bolt checkout's `heddle.json`.
+   A render reads them only while the hub sets `heddle.lym_override`.
+ - The `lym heddle` verbs and heddle's Bolt replayer are the only writers of `heddle.json`.
+   Another module's verb, such as `lym orch rules`, writes it only through the write path the `lym heddle` verbs share.
+@@ -38,10 +44,21 @@ Heddle's instruction text is stored once per layer and rendered from those store
+ - A skill target renders a project skill's `SKILL.md` under the anchor's `.claude/skills`, its frontmatter first.
+   The `board-policy` skill is one: lym's board policy is its shipped entry, and a hub adds or tunes board rules there,
+   never in a plugin skill, which changes only with a release and holds for every hub.
+-- `HEDDLE.md` at the Bolt checkout's root shows every entry heddle holds.
++- `HEDDLE.md` at the Bolt checkout's root shows every entry the shipped and repository layers hold.
+   Only `heddleengine.RenderOverview` writes it: the `lym heddle` write path after each save, heddle's Bolt replayer after each replay,
+   and the hub config reconcile's board write once per lym build.
+ 
+ ## Lym instructions in code
+ 
+ Rule: Writing lym's own instructions to agents: in lym's code, its stencils and specs, or an entry of heddle's shipped layer in `internal/heddleengine`; never in a hub's `heddle.json`, which holds only a repository's own instructions.
++
++## Placing an instruction
++
++Rule: Adding or moving any instruction to agents: in the layer and carrier `internal/heddleengine/placement-rules.md` names, once, where it is already loaded for every agent it concerns.
++
++Held by review alone; no test enforces it.
++
++- Who a rule holds for decides its layer: shipped, repository or operator.
++- Who needs it, and when, decides its carrier: a heddle target, the orch role, an autonomy stencil, a role's stencil, the `board-policy` skill, or a command's skill or `--help`.
++- When no carrier reaches exactly the agents a rule concerns, the loading is fixed and the text is never copied.
++- A rule names no count, model or bound; it names the command that shows them.
