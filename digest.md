@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T10:26:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T10:30:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 tenter-config-dir-in-bolt
+
+- 12-09 10:30 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator 2026-12-09: lym tenter behaves exactly as standalone tenter; lym wraps itself once with a kernel-state check, no loop.
+- 12-09 10:25 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator 2026-12-09: keep cmd/tenter, embed tenter as lym tenter like quarry; lock Bolt git hooks/config; approval binds the enforcement report; review points 4-9.
+- 12-09 09:36 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator decision 2026-12-09: warn by default on a kernel that cannot enforce, required:true to refuse; the user carries the responsibility
+- 12-09 09:27 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator settled who reads and edits _tenter/ in chat 2026-12-09.
+- 12-09 09:25 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, brief, because Operator settled the _tenter layout in chat 2026-12-09, anchors included.
+- 12-09 09:18 board-write by ly:orch: created E2 tenter-config-dir-in-bolt (note), because Operator design in chat 2026-12-09 for the tenter config directory.
 
 ## E3 heddle-rules-pla-followup-cade22
 
@@ -19,14 +28,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 10:26 run-start by ly:DOBBY: started the run's first pass
 - 12-09 10:26 board-write by ly:orch: changed T1 fix-code-three-lenses: released, status draft → none, because Operator go-ahead 2026-12-09.
 - 12-09 10:26 board-write by ly:orch: created T1 fix-code-three-lenses (task), because Operator 2026-12-09: yes, cut to three if no noticeable quality loss.
-
-## E2 tenter-config-dir-in-bolt
-
-- 12-09 10:25 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator 2026-12-09: keep cmd/tenter, embed tenter as lym tenter like quarry; lock Bolt git hooks/config; approval binds the enforcement report; review points 4-9.
-- 12-09 09:36 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator decision 2026-12-09: warn by default on a kernel that cannot enforce, required:true to refuse; the user carries the responsibility
-- 12-09 09:27 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator settled who reads and edits _tenter/ in chat 2026-12-09.
-- 12-09 09:25 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, brief, because Operator settled the _tenter layout in chat 2026-12-09, anchors included.
-- 12-09 09:18 board-write by ly:orch: created E2 tenter-config-dir-in-bolt (note), because Operator design in chat 2026-12-09 for the tenter config directory.
 
 ## push-fewer-connections
 
@@ -347,7 +348,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 11:27 board-write by ly:triage: changed E2 lym-calls-tenter: triage_skip, because E2 waits on tenter version tag outside this machine's agents (rule: skip a note waiting on something outside).
 - 12-08 11:02 board-write by ly:orch: changed E2 lym-calls-tenter: body
 - 12-08 10:35 board-write by ly:orch: changed E2 lym-calls-tenter: body
-- 12-08 10:28 board-write by ly:orch: changed E2 lym-calls-tenter: body; merged E3 area-to-tenter-followup-373cde into lym-calls-tenter
 
 ## dotnet-workload-notify-off
 
@@ -394,7 +394,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E4 empty-diff-run-l-followup-a6354f
 
 - 12-08 11:28 board-write by ly:orch: removed E4 empty-diff-run-l-followup-a6354f
-- 12-08 10:27 board-write by operator: created E4 empty-diff-run-l-followup-a6354f (note)
 
 ## autonomy-draft-offer-calm
 
@@ -436,10 +435,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## area-to-tenter
 
 - 12-08 10:45 landing by ly:DOBBY: area-to-tenter: landed as 662f724f226f
-- 12-08 10:29 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-08 10:29 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-08 10:29 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-08 10:29 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter: F9 (carries F5) ruled — accept the integration-test gap TestArea's removal leaves, as ruling arbiter-r1-373cde already does with follow-up note area-to-tenter-followup-373cde; no fixer work. BLOCKING F10 is fixed in e49c1d305 with the review's exact replacement text, and the round-2 verification closed it; the ledger holds no open BLOCKING entry and the live gate is not red.
 
 ## drift-judge-guard-attribution
 
@@ -448,9 +443,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## empty-diff-run-loses-report
 
 - 12-08 10:39 landing by ly:DOBBY: empty-diff-run-loses-report: landed as 67cf8e0c0641
-- 12-08 10:27 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-08 10:27 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-08 10:27 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: accept the gap. This run does not make a study run's report land as a file. The empty landing is mailed to the parent, and the description is committed in the run's records, so no report is lost. Setting a report_dir for every docs-profile darn run is a design choice the board entry leaves open, so it is filed as a follow-up board note. The fixer's only F3 work is to correct the change description's Design decisions bullet on darn.report_dir: say the docs profile sets no report_dir, so that passage does not reach the reported case, and that landing a study report as a file is left to a follow-up. Continuing also gives the round-1 F1 redesign a fresh review, as the judge's CONTINUE verdict asks.
 
 ## Events with no entry
 
@@ -489,6 +481,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 11:01 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-08 10:45 board-write by operator: changed E2 lym-calls-tenter: depends_on; removed T10 area-to-tenter
 - 12-08 10:39 board-write by operator: removed T4 empty-diff-run-loses-report; removed T1 drift-judge-guard-attribution
-- 12-08 10:27 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-08 10:27 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
