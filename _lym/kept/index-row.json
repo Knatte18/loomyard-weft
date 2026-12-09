@@ -1,0 +1,16 @@
+{
+  "slug": "kwinplace-hasdesktop-dead-code",
+  "handle": "T1",
+  "title": "Remove or call kwinplace Snapshot.hasDesktop",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "39150dcdd8f29dec92edf25486bdb209af48afc1",
+  "landing_time": "2026-12-09T07:05:16Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
