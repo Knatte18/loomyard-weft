@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-09 07:11 UTC; every age below is as of then.
+Rendered 2026-12-09 07:12 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -17,6 +17,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | T1 | **Study where the Claude spend goes, per hub, role, row, model and cache** | [`cost-where-spend-goes`](design-cost-where-spend-goes.md) | darn · research | Darn-Write | neve | `A [1]` | 3m<br>3m | report |
 | T2 | **LOOM notice on a beam's own per-worktree config keys is noise** | [`loom-notice-beam-own-config-keys`](design-loom-notice-beam-own-config-keys.md) | darn · light | landing · Finalize | neve | `A [1]` | 9m<br>9m | loom, config, pawl |
 | T3 | **beam merge-parent: a beam only behind its parent gets a full darn task where a fast-forward would do** | [`merge-parent-fast-forward`](design-merge-parent-fast-forward.md) | darn · light | halted · Code-Bouncer | neve | `A [1]` | 9m<br>9m | pawl, landing |
+
+## Ready (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T4 | **Push per hub per interval: one git push per remote carrying every owed branch** | [`push-per-hub`](design-push-per-hub.md) | darn · solid |  | 1 |  | 0m<br>0m | fabric |
 
 ## Research (1)
 
