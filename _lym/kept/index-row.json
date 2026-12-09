@@ -1,0 +1,17 @@
+{
+  "slug": "push-per-hub",
+  "handle": "T4",
+  "title": "Push per hub per interval: one git push per remote carrying every owed branch",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "e493848910f7df254123abd4e5f6aab386230648",
+  "landing_time": "2026-12-09T08:23:27Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
