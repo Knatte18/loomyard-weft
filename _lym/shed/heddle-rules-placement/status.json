@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-09T09:26:22Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/heddle-rules-placement/_lym/landing/summary.md",
+      "at": "2026-12-09T09:31:19Z",
+      "started_at": "2026-12-09T09:26:22Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-09T09:30:53.187953403Z",
+          "end": "2026-12-09T09:30:53.201210372Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-09T09:30:53.248386668Z",
+          "end": "2026-12-09T09:31:18.964188924Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-09T09:31:19.004894319Z",
+          "end": "2026-12-09T09:31:19.008430902Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-09T09:31:19.047628698Z",
+          "end": "2026-12-09T09:31:19.14144689Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-09T09:31:19.176287298Z",
+          "end": "2026-12-09T09:31:19.176437299Z"
+        }
+      ]
     }
   ],
   "product": {
