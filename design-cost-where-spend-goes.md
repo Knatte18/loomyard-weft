@@ -1,6 +1,6 @@
 # Study where the Claude spend goes, per hub, role, row, model and cache
 
-`cost-where-spend-goes` · Task · research, report · running · Friction-Reflect
+`cost-where-spend-goes` · Task · research, report · done
 
 ## What was seen (operator, 2026-12-09)
 
