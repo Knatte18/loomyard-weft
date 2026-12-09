@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T08:05:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T08:08:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 lean-arras-vs-darn-bench
+
+- 12-09 08:08 board-write by ly:orch: created T6 lean-arras-vs-darn-bench (task)
 
 ## setup-context-cut-study
 
@@ -380,7 +384,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 08:45 board-write by ly:orch: changed E3 area-to-tenter: labels
 - 12-08 08:45 board-write by ly:orch: changed E3 area-to-tenter: body; merged B1 area-grants-inside-writable into area-to-tenter
 - 12-08 08:45 board-write by ly:orch: changed E3 area-to-tenter: body
-- 12-08 08:08 board-write by ly:orch: changed E3 area-to-tenter: body
 
 ## drift-judge-guard-attribution
 
