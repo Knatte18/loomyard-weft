@@ -205,6 +205,26 @@
       "body": "## What was seen (operator, via norce:orch on OSL-1046, 2026-12-09)\n\nAn owed push backs off per target today, 60 s doubling to 300 s, so every branch and hub retries on its own.\nOn OSL-1046, 2026-12-01 13:15 to 13:18 saw 8 failures in 3 minutes, `Connection reset by peer` against github.com,\nmost likely several branches each retrying on its own.\nNORCE's gateway flags that traffic as a brute-force attack, and every retry from any branch feeds it.\n\n## Idea\n\n- A network failure against a host (connection reset, timeout, host unreachable) makes every pusher and git network call\n  on the machine to that host wait, across every hub.\n- The machine-wide wait starts longer, about 2 minutes, and doubles on each further network failure; a success clears it.\n- A refused push, where the host answered, keeps its per-branch backoff.\n- A test shows one network failure holding back another hub's push to the same host until the wait ends.\n",
       "created": "2026-12-09T07:25:07Z",
       "revised": "2026-12-09T07:25:09Z"
+    },
+    {
+      "id": 2542,
+      "handle": "T1",
+      "slug": "orch-account-reserve",
+      "title": "Keep seven-day headroom on the orchs account for the orchs",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "shuttle"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Auto task sessions avoid the account the orchs run on once its seven-day window passes a reserve threshold",
+      "body": "## What was seen (operator, 2026-12-09)\n\nEvery orch runs on the hub's `beam.account` (A), and task sessions on `auto` pick by the pacing score.\nOn 2026-12-09 the score put task sessions on A at 94 % of its seven-day window, B at 90 %,\nbecause A reset three hours earlier.\nAdmission lets the seven-day window reach its limit, so task sessions can use A up while B still has room.\nThe orchs then stop, and work halts until someone moves every orch to another account by hand.\n\n## What was decided (operator, 2026-12-09)\n\nThe account the orchs run on keeps headroom for them: task sessions must not use it up.\n\n## Idea\n\n- An `auto` pick for a task session treats each account an orch of the hub runs on as refusing\n  once its seven-day window passes a reserve threshold, a `claude.pacing` key, default 85 %;\n  the session then takes another account, and falls back to the orch's account only when no other account admits.\n- Orch sessions themselves are never held by the reserve.\n- `lym claude account show` names the reserve on the account it applies to.\n- A test shows a task session on `auto` taking B when A, the orch's account, is past the threshold and ranks first.\n",
+      "created": "2026-12-09T07:48:44Z",
+      "revised": "2026-12-09T07:48:44Z",
+      "released": "2026-12-09T07:48:45Z",
+      "profile": "light"
     }
   ],
   "prime_owner": "neve",
