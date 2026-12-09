@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T07:36:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T07:36:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 cost-where-spend-goes
+## cost-where-spend-goes
 
+- 12-09 07:36 landing by ly:DOBBY: cost-where-spend-goes: landed as 65a5c6b0048b
 - 12-09 07:36 board-write by operator: removed T1 cost-where-spend-goes
 - 12-09 07:08 run-start by ly:DOBBY: started the run's first pass
 - 12-09 07:08 board-write by ly:orch: changed T1 cost-where-spend-goes: released, status draft → none, because operator go-ahead 2026-12-09
