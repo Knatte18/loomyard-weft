@@ -58,6 +58,16 @@ such as `autonomy-kind-draft-offer.md` for releasing an offered draft task,
 and each reaches the orch inside the forward file of its mail.
 The cut policy points there by that name.
 
+## The motif threshold
+
+The rule for when to propose a motif stands in four places:
+the repository entry `motif-threshold`, a section of `orch-operator-rules`, a line of `orch-rules`,
+and the shipped board policy's "Propose tapestry-sized work as a task with `recipe: motif`".
+The threshold holds for every hub, since a motif's Discussion costs about two darn runs whatever the repository:
+propose a motif only when the work is expected to split into three or more tasks, or its design needs a Discussion with the operator;
+otherwise darn, with profile `solid` when it needs more review.
+It replaces "tapestry-sized" in the shipped board policy, and the three repository copies are removed.
+
 ## Entries that fit only some repositories
 
 The shipped `lym-notebooks` speaks only to a repository with Jupyter notebooks, yet it renders into every hub, a Go or C# hub included,

@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-09 08:36 UTC; every age below is as of then.
+Rendered 2026-12-09 08:37 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -30,7 +30,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | `parked` **Trial the closed area on the sandbox hub lyt before any real hub**<br>• **Parked**: Operator 2026-12-07: waits a long time; tenter takes over the area<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 2d<br>19h | shed, creel, slack, farm |
+| R2 |  | `parked` **Trial the closed area on the sandbox hub lyt before any real hub**<br>• **Parked**: Operator 2026-12-07: waits a long time; tenter takes over the area<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) |  | 2d<br>20h | shed, creel, slack, farm |
 
 ### Enhancements (1)
 
@@ -58,7 +58,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Split heddle rules into shipped, repository and operator layers**<br>• Most orch rules sit in the repository layer though they hold for every hub; sort every heddle rule by where it holds and remove the repeats | [`heddle-layer-split`](design-heddle-layer-split.md) |  | 12m<br>0m | heddle, orch |
+| E2 |  | **Split heddle rules into shipped, repository and operator layers**<br>• Most orch rules sit in the repository layer though they hold for every hub; sort every heddle rule by where it holds and remove the repeats | [`heddle-layer-split`](design-heddle-layer-split.md) |  | 13m<br>0m | heddle, orch |
 | E3 |  | **Push on milestones with a max-age fallback**<br>• Push a hub round when a row ends, a run lands or stops, or the board changes, and at the latest every ~10 min, instead of on a timer | [`push-on-milestones`](design-push-on-milestones.md) |  | 1h<br>1h | fabric |
 | E4 |  | **Machine-wide backoff per host on network failures**<br>• A connection reset or timeout against a host makes every pusher and git call on the machine to that host wait, starting ~2 min and doubling | [`push-host-backoff`](design-push-host-backoff.md) |  | 1h<br>1h | fabric |
 | E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  | 1d<br>1d | gate |
