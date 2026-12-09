@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T08:41:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T08:46:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 heddle-operator-layer
+
+- 12-09 08:46 board-write by ly:orch: created T1 heddle-operator-layer (task); merged E2 heddle-layer-split into heddle-operator-layer
 
 ## E2 heddle-layer-split
 
@@ -421,9 +425,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 09:37 board-write by ly:orch: changed E3 area-to-tenter: body, brief, labels, project none → closed-area, title; merged T10 area-remove-landlock into area-to-tenter
 - 12-08 09:37 board-write by ly:orch: changed E3 area-to-tenter: depends_on
 - 12-08 09:37 board-write by ly:orch: changed E3 area-to-tenter: depends_on
-- 12-08 08:45 board-write by ly:orch: changed E3 area-to-tenter: labels
-- 12-08 08:45 board-write by ly:orch: changed E3 area-to-tenter: body; merged B1 area-grants-inside-writable into area-to-tenter
-- 12-08 08:45 board-write by ly:orch: changed E3 area-to-tenter: body
 
 ## drift-judge-guard-attribution
 
