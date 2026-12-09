@@ -1,30 +1,29 @@
-# Shrink the fix-code lens fan to three lenses
+# Shrink the fix-code lens fan from four lenses to three
 
-The `fix-code` fan, which the Code-Review fixer forks one session per lens from, drops from four lenses to three.
-The study `docs/research/lens-fan-overlap.md` found `fix-affected-set` raised only 4 surviving findings alone over 32 fixer rounds, all LOW and none gating.
-Three of those four were a twin left unchanged elsewhere, the check `fix-consistency` makes.
+The `fix-code` fan forked four lenses per Code-Review fix round: `fix-code-correctness`, `fix-consistency`, `fix-proposal` and `fix-affected-set`.
+The study `docs/research/lens-fan-overlap.md` found that `fix-affected-set` raised only 4 surviving findings alone over 32 fixer rounds, all LOW and none gating.
+Three of the four were a twin left unchanged elsewhere, which `fix-consistency` already asks for.
 
-## Changes
+The fan is now `fix-code-correctness`, `fix-code-consistency` and `fix-proposal`.
 
-- `internal/lenses/template.yaml`: a new lens `fix-code-consistency` merges the two.
-  It checks that every sibling caller, test, doc or cross-reference of the changed code still agrees with it and hunts for a twin left unchanged.
-  It also keeps every check of `fix-affected-set`, word for word where it can:
-  re-run each set finding's own search with one tool call per finding,
-  check the fix covers every member and not only those the review named,
-  and, over the tool-call cap, take the most severe findings first.
-  Its list is each finding whose set it left unchecked.
-  The `fix-code` fan becomes `fix-code-correctness`, `fix-code-consistency`, `fix-proposal`.
-  `fix-consistency` and `fix-affected-set` are unchanged and stay in the plan and discussion fixer fans.
-- `internal/lenses/config_test.go`: the template's lens count goes from 38 to 39 and the `fix-code` fan's expected order is the three lenses above.
-  The new lens's set re-run sentences are pinned, so a later edit cannot drop one to shorten the text.
-- `docs/research/lens-fan-overlap.md` and its index entry in `docs/research/README.md`: status `acted-on`, with the outcome stated.
+## What changes
+
+- `internal/lenses/template.yaml` gains the lens `fix-code-consistency`, used by the `fix-code` fan alone.
+  It joins the sibling-and-twin check of `fix-consistency` with the set re-run of `fix-affected-set`, worded for code: callers, tests, docs and cross-references.
+- `fix-code` drops `fix-consistency` and `fix-affected-set` in favour of it.
+- `fix-consistency` and `fix-affected-set` are unchanged: `fix-consistency` stays in the `fix-discussion` and `fix-plan` fans, and `fix-affected-set` in the `fix-plan` fan.
+- `internal/lenses/config_test.go` expects 39 seeded lenses and a three-entry `fix-code` fan in the new order.
+- `docs/research/lens-fan-overlap.md` moves to `status: acted-on` with the outcome that landed, and `docs/research/README.md` carries the same outcome.
 
 ## Design decisions
 
-- The study's proposed text for the merged lens dropped the `fix-affected-set` clause about exceeding the tool-call cap, folding it into "most severe findings first".
-  The new lens keeps that clause as `fix-affected-set` words it, and adds docs to the set kinds,
-  so it drops none of the checks `fix-affected-set` makes for Code-Review.
-- No other fan changes: the study's figures support no other cut.
+The merged lens keeps every check `fix-affected-set` makes: the per-finding re-run of the search, one tool call per finding, the coverage of every member rather than only those the review named, the most-severe-first fallback at the tool-call cap, and the closing list of unchecked findings.
+The set premise is widened from "a set, tests, callers or sites under one key" to "a set, tests, callers, docs or sites under one key", and the closing list names the findings whose set was left unchecked.
+No check was dropped to shorten the text, so the loss is bounded by the study's four LOW findings, about one every eight fixer rounds.
+
+## Check by hand
+
+Nothing beyond the unit test was run: the lens text is prompt content, and its effect shows only in later fixer rounds.
 
 ## Merge danger
 
