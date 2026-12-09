@@ -1,0 +1,16 @@
+{
+  "slug": "lean-arras-vs-darn-bench",
+  "handle": "T6",
+  "title": "Bench lean arras against darn on cost and blind-judged quality",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "18f45e926785680e1bffc1f6e805bab956e3ec30",
+  "landing_time": "2026-12-09T09:22:01Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
