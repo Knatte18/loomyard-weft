@@ -1,6 +1,6 @@
 # Heddle: an operator layer, conditions on entries, and the placement rules
 
-`heddle-operator-layer` · Task · feature, heddle, docs · running · Code-Burler-Review
+`heddle-operator-layer` · Task · feature, heddle, docs · running · Drift-Recheck
 
 ## Aim
 
