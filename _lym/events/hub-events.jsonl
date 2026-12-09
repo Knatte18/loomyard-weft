@@ -3728,3 +3728,4 @@
 {"time":"2026-12-09T09:39:26.482291266Z","id":"26f79aaf3c795b0f","machine":"neve","actor":"arbiter","slug":"heddle-rules-placement","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-09T09:46:49.657845506Z","id":"df44c053abc7dd4e","machine":"neve","actor":"ly:DOBBY","slug":"board-rules-loading","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-09T09:47:21.220120005Z","id":"719595b1c65b662a","machine":"neve","actor":"operator","kind":"board-write","what":"changed T3 board-rules-loading: depends_on; removed T2 heddle-rules-placement","why":""}
+{"time":"2026-12-09T09:47:21.809778639Z","id":"b3cc9b60cee3d299","machine":"neve","actor":"ly:DOBBY","slug":"heddle-rules-placement","kind":"landing","what":"heddle-rules-placement: landed as a69241cab914","why":"","class":"landing","beam":"loomyard","delivery":"batched"}

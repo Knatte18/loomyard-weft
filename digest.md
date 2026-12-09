@@ -3,15 +3,9 @@
 The important events of the 24 hours up to 2026-12-09T09:47:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## board-rules-loading
-
-- 12-09 09:46 run-start by ly:DOBBY: started the run's first pass
-- 12-09 08:47 board-write by ly:orch: changed T3 board-rules-loading: released, status draft → none
-- 12-09 08:46 board-write by ly:orch: changed T3 board-rules-loading: depends_on
-- 12-09 08:46 board-write by ly:orch: created T3 board-rules-loading (task)
-
 ## heddle-rules-placement
 
+- 12-09 09:47 landing by ly:DOBBY: heddle-rules-placement: landed as a69241cab914
 - 12-09 09:39 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-09 09:39 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-09 09:39 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: the post-landing deferral of the heddle store writes is accepted, since writing them before the landed lym is installed drops the shipped rules from the orch; the writes go to a follow-up board note. The fixer rewrites the change description's opening line in _lym/landing/summary.md to say each rule stands once in the shipped text, with the heddle entries applied after landing.
@@ -22,6 +16,13 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 08:47 board-write by ly:orch: changed T2 heddle-rules-placement: released, status draft → none
 - 12-09 08:46 board-write by ly:orch: changed T2 heddle-rules-placement: depends_on
 - 12-09 08:46 board-write by ly:orch: created T2 heddle-rules-placement (task)
+
+## board-rules-loading
+
+- 12-09 09:46 run-start by ly:DOBBY: started the run's first pass
+- 12-09 08:47 board-write by ly:orch: changed T3 board-rules-loading: released, status draft → none
+- 12-09 08:46 board-write by ly:orch: changed T3 board-rules-loading: depends_on
+- 12-09 08:46 board-write by ly:orch: created T3 board-rules-loading (task)
 
 ## E3 heddle-rules-pla-followup-cade22
 
