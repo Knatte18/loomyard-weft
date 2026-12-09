@@ -144,7 +144,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #426](https://github.com/Knatte18/loomyard/issues/426).\n\n## Seen\n\n`lym beam merge-parent hpc-models-comparison` filed `hpc-models-comparison-merge-in`, a full darn task:\nWorktree-Create, Darn-Write, a Code-Review perch (`max_bounces: 1`, `hard_max_bounces: 4`), Describe and Finalize.\nThe beam held no commits of its own: its tip was an ancestor of `main`, and `main` was three commits ahead.\nA fast-forward of the beam branch to `main` would have done the same, with nothing to merge, settle or review.\nThe operator's view: taking a simple change from the parent into a beam should not need a big task.\n\n## Workaround\n\nNone; the darn task runs.\n\n## Expected\n\n`lym beam merge-parent` checks the beam against its parent first:\n\n- When the beam's tip is an ancestor of the parent, it fast-forwards the beam branch, after the gate when the hub wants one, and files no task.\n- When the merge has no conflicts, it lands the merge as a light run without the Code-Review perch,\n  since the beam's own pull request reviews the merge again.\n- Only a merge with conflicts files the darn task it files today.\n",
-      "status": "halted · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-09T07:02:05Z",
       "revised": "2026-12-09T07:02:05Z",
       "released": "2026-12-09T07:02:29Z",
@@ -217,6 +217,25 @@
       "revised": "2026-12-09T07:12:02Z",
       "released": "2026-12-09T07:12:04Z",
       "profile": "solid"
+    },
+    {
+      "id": 2539,
+      "handle": "E2",
+      "slug": "merge-parent-fas-followup-df6e54",
+      "title": "Fast-forward a beam only behind its parent at landing",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "landing",
+        "pawl"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "The merge-in task of a beam whose tip is an ancestor of its parent lands by a true merge commit: the single landing merges with NoFastForward (internal/landingshed/finalize.go) and the queue landing always writes a new commit (internal/fabricengine/landingchain.go). The run merge-parent-fast-forward kept that and corrected its claims, since building a fast-forward reaches into every landing path. A later task could let Finalize fast-forward the beam branch for such a beam, under the parent lock, after checking whether the change description committed on the task branch allows a pure fast-forward at all.\n\nThe arbiter of run merge-parent-fast-forward left this work outside the run when it ruled finding F1 of round 1 at Code-Bouncer: Option (a): keep the merge commit a beam only behind its parent gets at landing; the fixer drops every fast-forward claim (internal/beamcli/doc.go:194, internal/beamcli/mergeparent.go:32, internal/beamcli/cli.go:283-284, the change description) and says the landing brings the parent in by a true merge commit, as for any merge; the record's 'a pure fast-forward when the beam is behind' clause is read as not built and not required.\n",
+      "created": "2026-12-09T07:12:24Z",
+      "revised": "2026-12-09T07:12:24Z"
     }
   ],
   "prime_owner": "neve",
