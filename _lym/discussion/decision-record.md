@@ -42,3 +42,10 @@ Rationale: Narrower reading: keeps the binding PATTERN-landing rule that a local
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-df6e54 -->
+- Ruled by arbiter on 2026-12-09, on finding F1, at round 1 at Code-Bouncer of run merge-parent-fast-forward: Option (a): keep the merge commit a beam only behind its parent gets at landing; the fixer drops every fast-forward claim (internal/beamcli/doc.go:194, internal/beamcli/mergeparent.go:32, internal/beamcli/cli.go:283-284, the change description) and says the landing brings the parent in by a true merge commit, as for any merge; the record's 'a pure fast-forward when the beam is behind' clause is read as not built and not required.
+  Follow-up work outside the run, filed as the board note merge-parent-fas-followup-df6e54 (Fast-forward a beam only behind its parent at landing).
+<!-- /lym:ruling arbiter-r1-df6e54 -->
