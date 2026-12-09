@@ -49,12 +49,12 @@ Owner `neve`
 | T1 | **Keep seven-day headroom on the orchs account for the orchs**<br>• Auto task sessions avoid the account the orchs run on once its seven-day window passes a reserve threshold | [`orch-account-reserve`](design-orch-account-reserve.md) | darn · light | Darn-Write | neve | `B [2]` | 5m<br>5m | shuttle |
 | T4 | **Push per hub per interval: one git push per remote carrying every owed branch** | [`push-per-hub`](design-push-per-hub.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 42m<br>42m | fabric |
 
-### Draft (2)
+### Ready (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | `draft` **Find why the first fork of a fan misses the parents cache**<br>• The first fork rewrites the parents whole context; 10% of a weeks spend. Find the cause and the fix | [`fork-cache-miss-cause`](design-fork-cache-miss-cause.md) | darn · research |  |  |  | 0m<br>0m | shuttle, burler |
-| T3 | `draft` **Rank cuts to run sessions setup context by source**<br>• Measure each run roles ~29k setup tokens by source and rank what can go | [`setup-context-cut-study`](design-setup-context-cut-study.md) | darn · research |  |  |  | 0m<br>0m | stencil, shuttle |
+| T2 | **Find why the first fork of a fan misses the parents cache**<br>• The first fork rewrites the parents whole context; 10% of a weeks spend. Find the cause and the fix | [`fork-cache-miss-cause`](design-fork-cache-miss-cause.md) | darn · research |  | 1 |  | 0m<br>0m | shuttle, burler |
+| T3 | **Rank cuts to run sessions setup context by source**<br>• Measure each run roles ~29k setup tokens by source and rank what can go | [`setup-context-cut-study`](design-setup-context-cut-study.md) | darn · research |  | 2 |  | 0m<br>0m | stencil, shuttle |
 
 ### Research (1)
 
