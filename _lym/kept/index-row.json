@@ -1,0 +1,16 @@
+{
+  "slug": "heddle-rules-placement",
+  "handle": "T2",
+  "title": "Move every heddle and orch rule to its place, and cut the board policy",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "a69241cab9148fc33026e40fe00e428db0b16fb1",
+  "landing_time": "2026-12-09T09:46:37Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
