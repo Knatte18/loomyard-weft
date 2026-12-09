@@ -3,6 +3,8 @@
   "state": "running",
   "error": "",
   "pause_requested": false,
+  "pause_after": "Darn-Write",
+  "pause_after_by": "lean-arras-vs-darn-bench",
   "activity": {
     "now": "",
     "last": "",
