@@ -1,32 +1,32 @@
 # Leave a beam's own new config keys out of the landing notice
 
-When a task branch changes its per-worktree config files, Finalize sends the orchestrator a one-line notice.
-The notice names each changed key and asks for every change meant for the parent to be re-applied on the parent's copy of the file.
-A beam's own branch triggered it for keys such as `beam.pull_request` and `beam.window_placement`.
-Those keys are absent at the fork point and on the parent, and are set only in the beam's worktree.
-They are never meant for the parent, so the notice asked for no action and only cost the orchestrator a turn.
+The landing's config-change notice named every per-worktree key a beam's branch changed since its fork point, including keys the beam's own worktree set that neither the fork point nor the parent holds.
+For a beam, `beam.pull_request` and `beam.window_placement` showed up as `base absent, tip …, parent absent`.
+Those values are never meant for the parent, so the notice asked for no action and only cost the orchestrator a turn.
 
-A beam's landing now leaves out every key that neither the fork point nor the parent holds, in any module's file.
-The existing exclusions stay: the beam's own scheduling and triage keys on every landing, and `beam.account` and `beam.task_account` on a beam's landing.
-A task's landing is unchanged: a key it adds that the fork point and the parent both lack is still named,
-since such a key on a task branch may be meant for the parent.
+`configChangeNotice` in `internal/landingshed/finalize.go` now skips, on a beam's landing, every key whose base value and parent value are both absent.
+The skip is keyed to the values, not to a list of key names, so it also covers per-worktree keys the beam adds later.
+Every other key is named as before, with its base, tip and parent values.
+A key that is absent on the base but that the parent holds, and a key whose tip differs from a base the parent also holds, still appear.
+
+Closes #427
 
 ## Design decisions
 
-- The rule is general rather than a list of `beam.pull_request` and `beam.window_placement`:
-  any key absent at both the fork point and the parent was set by the beam's own worktree,
-  so a later beam-only setting needs no new entry.
-- The rule applies only to a beam's landing.
-  A task branch has no pair-level settings of its own, so a new key on it is more likely a change meant for the parent.
-- `internal/landingshed/finalize.go` is on the file-length ratchet.
-  Its doc comment on `configChangeNotice` is tightened so the file shrinks, and its ratchet entry is lowered to match.
+- The new rule applies only when the landing is a beam's, the same condition that already leaves out `beam.account` and `beam.task_account`.
+  A non-beam task's landing still names a key it adds that the parent lacks, since there the change may be meant for the parent.
+- The rule is not limited to the `beam` module.
+  On a beam's landing, a key absent on both sides is treated as the beam's own, in any module's file.
+- The existing named-key exclusions (`beam.autonomy`, the triage, piecer and answerer keys, and so on) stay unchanged.
+  Each is the worktree's own setting, so a child's value is never meant for its parent.
+- The doc comment on `configChangeNotice` is shortened to carry the new rule.
+  The `finalize.go` entry in the file-length ratchet in `cmd/lym/filelength_test.go` drops by one line to match.
 
 ## Tests
 
-`TestFinalize_ConfigChangeNotice` gains a row for a beam's landing whose `beam.yaml` adds `pull_request` and `window_placement` and whose `shuttle.yaml` adds `model`, all three absent at the fork point and on the parent, beside a `loom.yaml` key changed away from both.
-The notice names only the `loom.yaml` key.
-The existing row for a task's landing still names `shuttle.model: base absent, tip x, parent absent`.
-
+`TestFinalize_ConfigChangeNotice` gains a beam case.
+`beam.yaml` adds `pull_request` and `window_placement`, and `shuttle.yaml` is a new file with `model`; none of the three is named.
+`loom.yaml` changes `code_max_bounces` from a base and parent of 2 to a tip of 1, and it is still named as `loom.code_max_bounces: base 2, tip 1, parent 2`.
 ## Merge danger
 
 **Door:** two-way
