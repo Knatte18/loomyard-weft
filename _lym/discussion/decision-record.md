@@ -42,6 +42,12 @@ No code or config change in this run.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-09): Who runs the bench arms
+
+Decision: The task's agent makes the 4 bench pairs with lym fabric add from its worktree, starts each arm with lym loom start paused after its implementer row (no review, drift or landing, at most two at a time), runs the two judges as opus[high] Agent-tool subagents, runs the 12 gate calls itself in the foreground, and picks the 2 tasks within the record's bounds.
+
+Rationale: The hub rule gives bench worktrees to the task's agent, and an arm paused after its implementer row measures only the writer and implementer the bench compares.
+
 ## Constraints
 
 ## Auto-mode assumptions
