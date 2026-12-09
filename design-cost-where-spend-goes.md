@@ -1,6 +1,6 @@
 # Study where the Claude spend goes, per hub, role, row, model and cache
 
-`cost-where-spend-goes` · Task · research, report
+`cost-where-spend-goes` · Task · research, report · starting · Worktree-Create
 
 ## What was seen (operator, 2026-12-09)
 
