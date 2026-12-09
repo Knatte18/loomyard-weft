@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T07:25:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T07:36:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 cost-where-spend-goes
+
+- 12-09 07:36 board-write by operator: removed T1 cost-where-spend-goes
+- 12-09 07:08 run-start by ly:DOBBY: started the run's first pass
+- 12-09 07:08 board-write by ly:orch: changed T1 cost-where-spend-goes: released, status draft → none, because operator go-ahead 2026-12-09
+- 12-09 07:08 board-write by ly:orch: created T1 cost-where-spend-goes (task), because operator asked for a deep cost analysis, 2026-12-09
 
 ## E4 push-host-backoff
 
@@ -49,12 +56,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E2 merge-parent-fas-followup-df6e54
 
 - 12-09 07:12 board-write by operator: created E2 merge-parent-fas-followup-df6e54 (note)
-
-## cost-where-spend-goes
-
-- 12-09 07:08 run-start by ly:DOBBY: started the run's first pass
-- 12-09 07:08 board-write by ly:orch: changed T1 cost-where-spend-goes: released, status draft → none, because operator go-ahead 2026-12-09
-- 12-09 07:08 board-write by ly:orch: created T1 cost-where-spend-goes (task), because operator asked for a deep cost analysis, 2026-12-09
 
 ## kwinplace-hasdesktop-dead-code
 
@@ -433,9 +434,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 07:59 landing by ly:DOBBY: gate-budget-host-load: landed as c4a339413bb3
 - 12-08 07:59 board-write by operator: removed T2 gate-budget-host-load
 - 12-08 07:40 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-08 07:29 settle by ly:AUTONOMY: relayed the answerer's answer to question #6770 to ly:gate-budget-host-load:darn, because the answerer answered within the run's records
-- 12-08 07:29 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-08 07:28 settle by ly:AUTONOMY: started an answerer for question #6770 from ly:gate-budget-host-load:darn, because the answerer-start row gives lym the start at the run's level
 
 ## Events with no entry
 
@@ -467,5 +465,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 09:27 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-08 08:27 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `area-grants-inside-writable`; notes gone: none, because B1 is the only note in the line, so it forms a group of one; it is marked new, not due, so it waits for a later line instead of becoming a task.
 - 12-08 08:26 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-08 07:27 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 

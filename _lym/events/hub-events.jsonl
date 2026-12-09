@@ -3613,3 +3613,4 @@
 {"time":"2026-12-09T07:25:09.570699532Z","id":"d069450beff597a9","machine":"neve","actor":"ly:orch","handle":"E4","slug":"push-host-backoff","kind":"board-write","what":"changed E4 push-host-backoff: depends_on","why":""}
 {"time":"2026-12-09T07:25:30.974312231Z","id":"f79560c2138ca635","machine":"neve","actor":"ly:orch","kind":"config-change","what":"profiles.research.darn.loom.code.hard_max_bounces 2 → 1 in the default layer","why":""}
 {"time":"2026-12-09T07:25:30.974312232Z","id":"68b0354860f71f46","machine":"neve","actor":"ly:orch","kind":"config-change","what":"profiles.research.darn.loom.code.max_bounces 1 → 0 in the default layer","why":""}
+{"time":"2026-12-09T07:36:39.319727389Z","id":"afa17e1d3a3fd503","machine":"neve","actor":"operator","handle":"T1","slug":"cost-where-spend-goes","kind":"board-write","what":"removed T1 cost-where-spend-goes","why":""}
