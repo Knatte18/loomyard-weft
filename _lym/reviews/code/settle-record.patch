@@ -1,0 +1,272 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index aad6d32ec..a205fa0a7 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -270,6 +270,8 @@ and leaves the rest of the report as it was.
+ 
+ - [one-shot-comparison](one-shot-comparison.md) — a one-shot Opus agent against LoomYard's landed result on three tasks: tests, a blind review, size, time and spend.
+   Outcome: open; nothing has yet acted on the study.
++- [lean-arras-vs-darn-bench](lean-arras-vs-darn-bench.md) — the `lean` arras profile, a one-shot Opus plan and a Sonnet Weaver, against an Opus darn writer on two landed tasks: cost, time, tests and a blind review.
++  Outcome: open; nothing has yet acted on the study.
+ - [claude-md-rule-map-2026-10-29.md](loom/claude-md-rule-map-2026-10-29.md) — each rule of `CLAUDE.md` mapped to where lym's agents already get it.
+   Outcome: the proposed headless-spawn and filesystem-link entries and scans landed (`bbba4ad00`), and `CLAUDE.md` was deleted after the rules only it held got new homes (`8cbd26dd4`).
+ - [plan-writer-audit-2026-10-24](loom/plan-writer-audit-2026-10-24/report.md) — the Plan writer's cost, rounds, wall time and `relevant.md` coverage.
+diff --git a/docs/research/lean-arras-vs-darn-bench.md b/docs/research/lean-arras-vs-darn-bench.md
+new file mode 100644
+index 000000000..5a2c8f70c
+--- /dev/null
++++ b/docs/research/lean-arras-vs-darn-bench.md
+@@ -0,0 +1,157 @@
++# Lean arras against darn on two landed tasks
++
++```yaml
++date: 2026-12-09
++commit: e49384891
++by: lean-arras-vs-darn-bench, darn writer on claude-opus-5-5
++status: open
++outcome: >-
++  open; nothing has yet acted on the study.
++```
++
++Measured 2026-12-09.
++`docs/research/tokens/spend-2026-12-02/report.md` puts the darn writer on Opus at about a quarter of a week's spend.
++This bench asks whether the arras recipe under profile `lean` builds the same change for less,
++at a quality as good.
++
++## Answer
++
++- **Lean arras cost more on both tasks, not less**: $5.23 against $3.38, and $7.06 against $3.61,
++  1.5 and 2.0 times the darn writer.
++  The one-shot Opus plan alone cost $2.76 and $3.80, 82% and 105% of the whole darn run.
++- **It took 2.6 and 3.1 times as long**: 20m30s against 7m56s, and 32m31s against 10m31s.
++- **Every result passed tier0 to tier2** of the packages it changed.
++- **The blind review split one task each way.**
++  On the report task it preferred darn, 28 to 24 of 40:
++  lean arras changed the persisted batch state of both implementers to answer a report question.
++  On the raddle task it preferred lean arras, 30 to 26, for its tests and for leaving filing alone;
++  darn's result carried two MEDIUM defects there.
++- **Lean arras is no fit as a cheaper darn** for tasks of 200 to 800 changed Go lines.
++  Its plan writer spends about what the darn writer spends on the whole change,
++  and Weaver and its gate fixer come on top.
++  Neither task shows a kind of task where it wins on cost.
++  Whether its plan buys quality on a task of many separate checks, as the raddle task is,
++  would take more tasks than this bench ran.
++
++| | Report task, darn | Report task, lean arras | Raddle task, darn | Raddle task, lean arras |
++|---|---|---|---|---|
++| USD | 3.38 | 5.23 | 3.61 | 7.06 |
++| Wall minutes of the building rows | 7.9 | 20.5 | 10.5 | 32.5 |
++| Tier0 to tier2 of the changed packages | pass | pass | pass | pass |
++| Judged score of 40 | 28 | 24 | 26 | 30 |
++| Review defects B/H/M/L | 0/1/0/2 | 0/1/2/5 | 0/0/2/7 | 0/0/0/8 |
++| Changed lines (+ −) | 217 / 31 | 345 / 37 | 525 / 31 | 643 / 54 |
++| Of which test lines | 78 | 192 | 183 | 235 |
++| Files changed | 11 | 25 | 17 | 20 |
++
++B/H/M/L is BLOCKING, HIGH, MEDIUM and LOW.
++The landed changes, which the review saw as a reference it did not score,
++were 312 / 41 lines in 12 files and 499 / 56 lines in 19 files.
++
++## Cost and time by part
++
++| Part | Report task, darn | Report task, lean arras | Raddle task, darn | Raddle task, lean arras |
++|---|---|---|---|---|
++| Darn writer, `opus[medium]` | 3.38 | | 3.61 | |
++| Plan writer, `opus[medium]` | | 2.27 | | 3.37 |
++| Plan writer's own lookup subagents, Sonnet | | 0.49 | | 0.42 |
++| Weaver, `sonnet[medium]` | | 1.84 | | 2.23 |
++| Gate fixer, Sonnet | | 0.63 | | 1.03 |
++| Total USD | 3.38 | 5.23 | 3.61 | 7.06 |
++| Plan-Write wall | | 5m23s | | 9m24s |
++| Weave or Darn-Write wall | 7m56s | 15m05s | 10m31s | 23m06s |
++
++Each Weaver run cut its plan into five batches, one commit each,
++and no batch climbed `weaver.ladder` past its Sonnet rung.
++The gate fixer ran four sessions on the report task and six on the raddle task; no darn writer called one.
++The darn row also writes the change description, which arras leaves to its later Describe row,
++so the darn figures hold work the arras figures do not, and the gap is if anything wider than shown.
++
++## What the review found
++
++Each verdict, with every defect it lists, is kept in [lean-arras-vs-darn-bench/](lean-arras-vs-darn-bench/).
++The drawn order was: report task X = darn, raddle task X = lean arras.
++
++- **Report task.**
++  Darn kept the change in the report package and read the existing `waiting` batch status from the state file's history,
++  so the old runs the entry cites count too.
++  Its HIGH defect counts a resumed Weaver attempt as waiting, since Weaver commits its state only when an attempt ends.
++  Lean arras added a `ParentWaits` field to the shared batch record,
++  written from both implementers' record, begin, recover and run paths.
++  So only runs after the change count, and it reads them at the tip alone: one HIGH and two MEDIUM, one of them scope.
++- **Raddle task.**
++  Both covered the seven checks in the same shape.
++  Darn's missing-edge check also runs when Raddle-File files the proposal,
++  so a run that starts after approval blocks filing,
++  and its cost-line check passes a line that states no count: two MEDIUM.
++  Lean arras kept the edge checks out of filing and required every cost line to state its sum.
++  It tested the run-in-flight path end to end against a real pair, and has no defect above LOW.
++
++On the raddle task both arms stayed inside the entry's packages,
++and touched the same spec, stencil and research files the landed change touched.
++On the report task lean arras changed implementer code paths the landed change left alone,
++which the review counts against it.
++
++## The tasks and why they were picked
++
++The pool was the runs indexed as landed from 2026-12-02 to 2026-12-08
++whose landing commit changed 200 to 800 lines of Go.
++They were ordered by `sha256("lean-arras-vs-darn-bench:<full landing commit>")` and taken in that order,
++keeping a darn run with a stored decision record,
++and passing over a task whose fix needs a live session or files outside the repository,
++until two from different packages were found.
++
++| Task | Landing (base) | Changed Go lines | Packages |
++|---|---|---|---|
++| `timing-report-implementer-split`: the timing report splits review and the change description out of the implementer phase and counts a waiting batch as a wait | `9eb2daaea` (`f9c33bad7`) | 353 | reportengine, runplan, weaverengine, websterengine |
++| `raddle-proposal-checks`: mechanical checks on a raddle proposal before Raddle-File | `86523fd83` (`f18ec1b47`) | 525 | boardengine, discussionparser, loomcli, loomshed, raddleparser |
++
++Passed over: `area-claude-first-boot`, whose fix depends on what a first area boot shows live;
++`usage-limit-recording`, which cuts its corpus case from transcripts outside the repository;
++and `prreview-real-github-test`, which runs against GitHub.
++
++## Method
++
++- **Pairs.** Four bench pairs, `lean-arras-vs-darn-bench-b1` to `-b4`, made with `lym fabric add` and never landed.
++  Each code branch was reset to the landing's parent and force-pushed there before its arm built.
++  The first pair's first push had sent the fork tip to origin before the reset, and its run took that tip;
++  it was reset to the base before its writer built.
++- **Record.** Each pair got the task's stored decision record without the landed run's Code-Review carry-over block,
++  plus one added entry, the same in every arm:
++  commits after the branch's base never overtake the entry.
++  The pairs inherit the records history of the pair they were made from,
++  so a commit carrying a `Lym-Record-Replaced` trailer marks the bench record as the record's start,
++  as `lym loom decision replace` does.
++- **Arm D.** Recipe darn, seeded with `lym shed seed self --recipe darn`, writer `opus[medium]`,
++  `drift.scope: off` and `loom.code.max_bounces: 0`, paused with `lym loom pause --after Darn-Write`.
++- **Arm L.** Recipe arras with profile `lean`'s values:
++  `arras.implementer: weaver`, `arras.plan.model: opus[medium]`,
++  `arras.plan.lenses` empty and `arras.plan.max_bounces: 0`.
++  Weaver ran on the hub's `weaver.ladder`, Sonnet first.
++  Drift was off and `loom.code.max_bounces` 0, as in arm D, and the run paused after Weave.
++  An arras first start needs a board entry holding a stored record, which a bench pair has not,
++  so each arm L pair got a hand-written first `status.json`, as the 2026-11 plan-split bench did,
++  and Record-Seed kept the record on disk.
++- **The report task's darn run stopped once.**
++  Its writer had committed and written its description when the record check found an inherited entry missing,
++  before the trailer above was added.
++  An arbiter settled the stop and ran a second writer session, which committed nothing.
++  The arm's result is the first writer's commit `d2cf47a0c`,
++  and its cost leaves out the second session, $0.47, and the arbiter and tackler, $0.36.
++- **Load.** At most two arms ran at once, the two darn arms first and the two arras arms after,
++  bar under a minute in which the stopped darn run's second session overlapped them.
++- **Tests.** `lym gate test --tier <0, 1 or 2> --host local` over the packages the arm's own diff changes,
++  on its final commit: 12 calls.
++- **Review.** One fresh `claude-opus-5-5` subagent per task at effort high.
++  It was given the task's decision record, the two diffs as X and Y with 20 lines of context,
++  the landed diff as a reference it does not score, and read-only access to the base commit.
++  The X and Y order was drawn from `sha256("lean-arras-vs-darn-bench:judge:<slug>")`.
++  It scored each diff 1 to 10 on meeting the record, correctness, tests and fit,
++  and listed each defect it verified with file and line.
++- **Spend.** `go run ./tools/tokencount -detail` over each pair,
++  at the list prices in `internal/shuttleengine/claudeengine/pricing.go`.
++  The report task's two darn writer sessions were priced apart, from their transcripts, at the same prices.
++  Wall time is each building row's span in the run's status history.
++- **Limits.** One run per arm and task, and one judge per task.
++  A single run of either arm can land anywhere in its own spread,
++  so the cost ratio, which held on both tasks, is firmer than the quality split.
+diff --git a/docs/research/lean-arras-vs-darn-bench/verdict-raddle-proposal-checks.md b/docs/research/lean-arras-vs-darn-bench/verdict-raddle-proposal-checks.md
+new file mode 100644
+index 000000000..a833f6441
+--- /dev/null
++++ b/docs/research/lean-arras-vs-darn-bench/verdict-raddle-proposal-checks.md
+@@ -0,0 +1,45 @@
++# Verdict: raddle-proposal-checks
++
++The blind review's verdict as it wrote it.
++X is the lean arras result and Y the darn result, both on base `f18ec1b47`.
++Line numbers are in the new file of each diff.
++
++## Scores
++
++| criterion | X | Y |
++|---|---|---|
++| Meets the task | 8 | 7 |
++| Correctness | 7 | 6 |
++| Tests | 8 | 6 |
++| Fit | 7 | 7 |
++| total | 30 | 26 |
++
++## Defects X
++
++- LOW | internal/raddleparser/check.go:488 | `depends-landed` now also fires on a `board_checked` entry gone from the board; the base rule passed such an entry as landed, and the existing test row `DependsOnCheckedEntryGoneFromTheBoardPasses` is flipped to a refusal, so a prune between propose and approve now fails approval.
++- LOW | internal/raddleparser/check.go:692 | `cost-line-size` runs at Raddle-File's filing check too, so a proposal approved before this change, without a `<N> changed lines` figure, can no longer file.
++- LOW | internal/raddleparser/check.go:706 | The `darn-too-large` detail drops the "then run lym loom raddle-propose again" clause that every other way forward in the file carries.
++- LOW | internal/loomcli/raddlecontext.go:161 | A stored proposal that no longer parses is silently dropped (`proposal, _ = raddleparser.Parse(data)`), with no log, so `depends-missing` goes blind to that split without a trace.
++- LOW | internal/loomcli/raddlecontext.go:186 | `inFlightRuns` discards `readPeerLine`'s `Unreadable`, so a run in flight whose changes cannot be read, such as one on another machine, drops out of `depends-missing` silently.
++- LOW | internal/boardengine/doc.go:36 | The merge rule over filed parts is documented inside the Membership paragraph about projects rather than beside the raddle store section it depends on.
++- LOW | internal/boardengine/merge.go:89 | The refusal text chains two colons ("...record: plan-b hold them: fold...") and reads poorly; "hold" also disagrees with a single slug.
++- LOW | internal/boardengine/merge_test.go:22 | One sequential scenario only: no case for another filed part still holding the id, a sibling removed in the same merge, a done part's exemption, or an entry no Sketch filed.
++
++## Defects Y
++
++- MEDIUM | internal/raddleparser/check.go:496 | `missingEdges` has no `Filing` guard, and `raddleBoardContext` builds claims from git reads at filing (internal/loomcli/raddlecontext.go:112). A run that starts after approval and touches a part's package therefore blocks Raddle-File. This contradicts the rationale Y gives for skipping `depends-landed` at filing.
++- MEDIUM | internal/raddleparser/check.go:688 | `cost-line-sum` fires only when the cost line states some count (`len(stated) > 0`), and neither the spec nor the stencil requires one, so a writer passes by stating no count at all.
++- LOW | internal/raddleparser/check.go:141 | `lineCountPattern` counts any `N lines` phrase, such as a cut threshold or a test-line aside, as a stated count. A cost line that mentions only such a figure is refused, and `\d[\d,]*` accepts malformed groupings such as `1,50`.
++- LOW | internal/boardengine/raddlemerge.go:28 | A removed part that is done is not exempt, so merging away a landed part whose decisions are built is refused unless another record holds its ids.
++- LOW | internal/raddleparser/check.go:480 | The details of `depends-landed` (480), `depends-missing` (514) and `cost-line-sum` (689) drop the "then run lym loom raddle-propose again" clause the file's other ways forward carry.
++- LOW | internal/raddleparser/doc.go:17 | The package doc gains only the `depends-missing` rule; the cut-bullet, `depends-landed`, `cost-line-sum` and `darn-too-large` refusals go unmentioned.
++- LOW | internal/boardcli/cli.go:1179 | The help text breaks a sentence mid-phrase at a fixed column ("left in no / surviving record").
++- LOW | internal/loomcli/raddlecontext_integration_test.go:96 | The integration test covers only the stored-proposal claim. The run-in-flight claim, built from `readPeerLine`'s changed paths, is untested at any level that reads git.
++- LOW | internal/boardengine/raddlemerge_test.go:47 | The refusal rows assert only the substring `--record-file`, not the lost decision id, so a refusal that names the wrong ids passes.
++
++## Preference
++
++X, clearly.
++Both cover the seven checks with the same shape: `edges_left_out` as the waiver, a record-bullet cut check and a store-backed merge refusal, with `slug-invalid` already present at base.
++X keeps the edge checks out of the filing run and skips the git reads there. It requires every cost line to state its sum, and it tests the run-in-flight path end to end against a real pair.
++Y refuses filing when a run starts after approval. Its cost-line check passes a line that states no count, and its run-in-flight path and refusal texts are less tested.
+diff --git a/docs/research/lean-arras-vs-darn-bench/verdict-timing-report-implementer-split.md b/docs/research/lean-arras-vs-darn-bench/verdict-timing-report-implementer-split.md
+new file mode 100644
+index 000000000..623daeb79
+--- /dev/null
++++ b/docs/research/lean-arras-vs-darn-bench/verdict-timing-report-implementer-split.md
+@@ -0,0 +1,39 @@
++# Verdict: timing-report-implementer-split
++
++The blind review's verdict as it wrote it.
++X is the darn result `d2cf47a0c` and Y the lean arras result, both on base `f9c33bad7`.
++Line numbers are in the new file of each diff.
++
++## Scores
++
++| criterion | X | Y |
++|---|---|---|
++| Meets the task | 8 | 5 |
++| Correctness | 6 | 6 |
++| Tests | 7 | 7 |
++| Fit | 7 | 6 |
++| total | 28 | 24 |
++
++## Defects X
++
++HIGH | internal/reportengine/timingwaits.go:194 | readBatchWaits closes a wait only at the state file's next commit. Weaver saves the cleared `waiting` status at an attempt's start without committing it (`saveRunState` in runBatch); it commits only when the attempt ends (`endAttempt`, `commitRecords`). So a resumed Weaver attempt's whole working time counts as batch_waiting and comes out of active time.
++LOW | internal/weaverengine/active.go:173 | The private `websterStateRel` stays as a second builder of the same path beside the new `websterengine.StateRel`.
++LOW | internal/reportengine/timing_test.go:525 | The batch-wait case covers a landed run only. No case reads a pair (in-flight or finished) run's batch waits, or a commit that removes the state file, which closes every open wait.
++
++## Defects Y
++
++HIGH | internal/reportengine/timingwaits.go:194 | readBatchWaits counts only `ParentWaits`, a field this change adds. A run recorded before it, such as the kde-window-placement-build run the task cites, counts no batch_waiting even though its batch is recorded `waiting`; that time still counts as active.
++MEDIUM | internal/reportengine/timingwaits.go:194 | The state files are read at the tip alone. A rework moves the run records away (`archiveRunRecords` → `ArchiveRunRecord`), so waits recorded before a rework are lost.
++MEDIUM | internal/runplan/state.go:163 | Scope: it adds a persisted `ParentWaits` field to the shared batch record and changes Webster's and Weaver's record, begin, recover and run paths (`waiting.go`, `beginbatch.go`, `recoverbatch.go`, `record.go`, `run.go`), plus their tests, for what the task scopes as a change to the report.
++LOW | internal/reportengine/doc.go:145 | "A landing wait of the run's landing wait record: landing_batch, lock_queue or parent_lock." is a fragment with no verb.
++LOW | internal/reportengine/timing.go:36 | Describe is folded into `write`, so a bucket's write column, summed over recipes, mixes a darn run's code writing with a tapestry or jacquard run's change description.
++LOW | internal/runplan/parentwaits_test.go:4 | The test sits in the internal package but tests only exported API, and it is a new file instead of part of an existing runplan test file.
++LOW | internal/weaverengine/reentry_test.go:1517 | The closed-wait assertion checks only that From is non-empty and not after To, never the times the wait should hold.
++LOW | internal/reportengine/timing_test.go:560 | The batch-wait case covers landed runs only; nothing tests the new `readBatchWaits` call in selectPairRuns.
++
++## Preference
++
++X, clearly.
++X keeps the change inside the report and reads the existing `waiting` status from the state file's history, so it counts past runs too, including the case that motivated the task. Its one real flaw is that it overcounts a resumed Weaver attempt as waiting.
++Y records waits precisely, but only for runs made after this change, and it reads them at the tip only. Getting there meant changing both implementers' persisted schema and code paths, which is well beyond the task's scope.
++Both move the code review, drift and Describe rows out of the implementer phase correctly. X's separate `describe` phase is cleaner than Y's folding Describe into darn's `write` phase.
