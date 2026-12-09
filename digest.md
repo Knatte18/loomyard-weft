@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T07:05:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T07:06:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 kwinplace-hasdesktop-dead-code
+
+- 12-09 07:06 board-write by operator: removed T1 kwinplace-hasdesktop-dead-code
+- 12-09 07:02 run-start by ly:DOBBY: started the run's first pass
+- 12-09 07:02 board-write by ly:orch: changed T1 kwinplace-hasdesktop-dead-code: released, status draft → none, because full autonomy release of a trivial upkeep fix
+- 12-09 07:02 board-write by ly:orch: changed T1 kwinplace-hasdesktop-dead-code: profile none → speed, because one dead function
+- 12-09 07:02 board-write by ly:orch: changed T1 kwinplace-hasdesktop-dead-code: handle E2 → T1, kind note → task, status none → draft, because full autonomy: trivial dead-code removal the upkeep gate names
 
 ## merge-parent-fast-forward
 
@@ -22,13 +30,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 07:02 board-write by ly:orch: changed T2 loom-notice-beam-own-config-keys: released, status draft → none, because full autonomy release of an intake note
 - 12-09 07:02 board-write by ly:orch: changed T2 loom-notice-beam-own-config-keys: profile none → light, because small, one module
 - 12-09 07:02 board-write by ly:orch: changed T2 loom-notice-beam-own-config-keys: handle E4 → T2, kind note → task, status none → draft, because full autonomy: intake note with a clear fix
-
-## kwinplace-hasdesktop-dead-code
-
-- 12-09 07:02 run-start by ly:DOBBY: started the run's first pass
-- 12-09 07:02 board-write by ly:orch: changed T1 kwinplace-hasdesktop-dead-code: released, status draft → none, because full autonomy release of a trivial upkeep fix
-- 12-09 07:02 board-write by ly:orch: changed T1 kwinplace-hasdesktop-dead-code: profile none → speed, because one dead function
-- 12-09 07:02 board-write by ly:orch: changed T1 kwinplace-hasdesktop-dead-code: handle E2 → T1, kind note → task, status none → draft, because full autonomy: trivial dead-code removal the upkeep gate names
 
 ## git-repo-compact-followup-6c90cf
 
