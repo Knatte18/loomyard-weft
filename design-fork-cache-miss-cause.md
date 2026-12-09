@@ -1,6 +1,6 @@
 # Find why the first fork of a fan misses the parents cache
 
-`fork-cache-miss-cause` · Task · research, shuttle, burler · landing · Finalize
+`fork-cache-miss-cause` · Task · research, shuttle, burler · running · Friction-Reflect
 
 ## What was seen (`docs/research/tokens/spend-2026-12-02/report.md`, section 5)
 
