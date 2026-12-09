@@ -1,0 +1,20 @@
+status: OK
+head_sha: 17a1a8db87fd3fbcc7d958fa08a72426c202ea9b
+journal: |
+  Both cards committed; each card gate and the batch gate passed.
+  The gate's cold fixer reworded comments for lint-comments (one sentence per line) in both cards, so write comments that way from the start.
+  CutShortBullets shares readSectionBullets with SectionBullets, which is unchanged in behaviour.
+  cost-line-size runs on every Check call, so any new proposal fixture needs a `<N> changed lines` figure in each part's cost_line.
+reads:
+  - path: internal/discussionparser/partsplice.go
+    lines: 34-77
+    holds: SectionBullets, now a wrapper over readSectionBullets, and CutShortBullets
+  - path: internal/raddleparser/check.go
+    lines: 118-140
+    holds: Check and the order the checks append their findings
+  - path: internal/raddleparser/check_test.go
+    lines: 16-166
+    holds: TestCheck rows, one rule broken per row
+  - path: internal/raddleparser/fixture_test.go
+    lines: 40-63
+    holds: validProposal, the fixture every check test starts from

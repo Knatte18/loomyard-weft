@@ -1,11 +1,11 @@
 # Card 2 — part-size-checks
 
 **Create:**
-- `plan:internal/raddleparser#CheckCostLineSize` -> `const CheckCostLineSize = "cost-line-size"`
-- `plan:internal/raddleparser#CheckDarnTooLarge` -> `const CheckDarnTooLarge = "darn-too-large"`
-- `plan:internal/raddleparser#darnSizeCut` -> `const darnSizeCut = 2000`
-- `plan:internal/raddleparser#changedLinesPattern` -> `var changedLinesPattern *regexp.Regexp`
-- `plan:internal/raddleparser#checker.partSizes` -> `func (c *checker) partSizes() []Finding`
+- `internal/raddleparser#CheckCostLineSize`
+- `internal/raddleparser#CheckDarnTooLarge`
+- `internal/raddleparser#darnSizeCut`
+- `internal/raddleparser#changedLinesPattern`
+- `internal/raddleparser#checker.partSizes`
 
 **Edit:**
 - `internal/raddleparser#Check`

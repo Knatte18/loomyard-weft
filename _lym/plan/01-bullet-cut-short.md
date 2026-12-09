@@ -1,10 +1,10 @@
 # Card 1 — bullet-cut-short
 
 **Create:**
-- `plan:internal/discussionparser#CutShortBullets` -> `func CutShortBullets(record []byte, heading string) []string`
-- `plan:internal/raddleparser#CheckBulletCutShort` -> `const CheckBulletCutShort = "bullet-cut-short"`
-- `plan:internal/raddleparser#checker.cutBullets` -> `func (c *checker) cutBullets() []Finding`
-- `plan:internal/raddleparser#TestCheck_BulletCutShort` -> `func TestCheck_BulletCutShort(t *testing.T)`
+- `internal/discussionparser#CutShortBullets`
+- `internal/raddleparser#CheckBulletCutShort`
+- `internal/raddleparser#checker.cutBullets`
+- `internal/raddleparser#TestCheck_BulletCutShort`
 
 **Edit:**
 - `internal/raddleparser#Check`

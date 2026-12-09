@@ -1,0 +1,227 @@
+{
+  "runGuid": "977855e6cd66e67bc91783461e3f0657",
+  "planRecordsCommit": "2c2ee74f3e6f6a2064007bc4f3481aeb79744979",
+  "planFingerprint": "53780486fcf1f0a817c44eba47e2bb2c277515d3b859b9c1c25cde15e63edd67",
+  "planFileHashes": {
+    "00-overview.md": "b776621a7f5532ad80c2ce2b65c7cc6addb960c26f033ed87b1eb792ab343a3c",
+    "01-bullet-cut-short.md": "24cce95cba47db3fd883e47e08af55af1ebe2a24db3cb063e64aacc9c3fac28e",
+    "02-part-size-checks.md": "f710ce7d083e5f5eb9383551aa7eaa62489c245083dd570053effc5acfb49d61",
+    "03-dependency-edge-checks.md": "fbf5b940dc4e93a7457ab38cb64e65f3039d023b34e282ece2938f65bcda75df",
+    "04-raddle-context-work.md": "7c5725912ec5fb26132d4efd395a2a317f246c2f3e311204efcc81acab2a8bfe",
+    "05-merge-keeps-filed-decisions.md": "8527ce6bc672cc1ec1cb2af913eb4d655ac4bda3674acb8707c7efd1721fb05d"
+  },
+  "planOverviewFrameHash": "ce5f8395a8d6ccfd2e5e1ac631d4539984d98701d16b658601e03188efc144d3",
+  "partition": [
+    {
+      "cards": [
+        "01-bullet-cut-short",
+        "02-part-size-checks"
+      ],
+      "profile": "dag",
+      "estimate": 192180,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 1,
+        "startup": 78600,
+        "read_union": 30180,
+        "cards": [
+          {
+            "card": 1,
+            "card_text": 708,
+            "reads": {
+              "file:contracts/specs/raddle-proposal-spec.md": 1980,
+              "file:internal/discussionparser/doc.go": 624,
+              "file:internal/raddleparser/doc.go": 252,
+              "package:contracts/specs": 2000,
+              "package:internal/discussionparser": 2000,
+              "package:internal/raddleparser": 2000,
+              "tests:contracts/specs": 2000,
+              "tests:internal/discussionparser": 2000,
+              "tests:internal/raddleparser": 2000
+            },
+            "messages": 4.86,
+            "written": 34242
+          },
+          {
+            "card": 2,
+            "card_text": 720,
+            "reads": {
+              "file:contracts/specs/raddle-proposal-spec.md": 1980,
+              "file:contracts/stencils/raddle/raddle-template-agent.md": 1896,
+              "file:internal/raddleparser/doc.go": 252,
+              "package:contracts/specs": 2000,
+              "package:contracts/stencils/raddle": 2000,
+              "package:internal/loomcli": 2000,
+              "package:internal/loomshed": 2000,
+              "package:internal/raddleparser": 2000,
+              "tests:contracts/specs": 2000,
+              "tests:contracts/stencils/raddle": 2000,
+              "tests:internal/loomcli": 2000,
+              "tests:internal/loomshed": 2000,
+              "tests:internal/raddleparser": 2000
+            },
+            "messages": 7.0200000000000005,
+            "written": 49158
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "03-dependency-edge-checks",
+        "04-raddle-context-work"
+      ],
+      "profile": "dag",
+      "estimate": 177466,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 2,
+        "startup": 78600,
+        "read_union": 26524,
+        "cards": [
+          {
+            "card": 3,
+            "card_text": 948,
+            "reads": {
+              "file:contracts/specs/raddle-proposal-spec.md": 1980,
+              "file:contracts/stencils/raddle/raddle-template-agent.md": 1896,
+              "file:internal/raddleparser/doc.go": 252,
+              "package:contracts/specs": 2000,
+              "package:contracts/stencils/raddle": 2000,
+              "package:internal/raddleparser": 2000,
+              "tests:contracts/specs": 2000,
+              "tests:contracts/stencils/raddle": 2000,
+              "tests:internal/raddleparser": 2000
+            },
+            "messages": 8.100000000000001,
+            "written": 56838.00000000001
+          },
+          {
+            "card": 4,
+            "card_text": 600,
+            "reads": {
+              "file:internal/loomcli/doc.go": 4848,
+              "package:internal/loomcli": 2000,
+              "tests:internal/loomcli": 2000
+            },
+            "messages": 2.16,
+            "written": 15504.000000000002
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "05-merge-keeps-filed-decisions"
+      ],
+      "profile": "dag",
+      "estimate": 132588,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 3,
+        "startup": 78600,
+        "read_union": 30768,
+        "cards": [
+          {
+            "card": 5,
+            "card_text": 864,
+            "reads": {
+              "file:docs/research/README.md": 6876,
+              "file:docs/research/raddle/raddle-stencil-tune.md": 4524,
+              "file:internal/boardengine/doc.go": 6504,
+              "package:docs/research": 2000,
+              "package:docs/research/raddle": 2000,
+              "package:internal/boardengine": 2000,
+              "tests:docs/research": 2000,
+              "tests:docs/research/raddle": 2000,
+              "tests:internal/boardengine": 2000
+            },
+            "messages": 3.24,
+            "written": 23220
+          }
+        ]
+      }
+    }
+  ],
+  "batches": {
+    "1": {
+      "slug": "bullet-cut-short",
+      "cards": [
+        "01-bullet-cut-short",
+        "02-part-size-checks"
+      ],
+      "cardHashes": {
+        "01-bullet-cut-short": "24cce95cba47db3fd883e47e08af55af1ebe2a24db3cb063e64aacc9c3fac28e",
+        "02-part-size-checks": "f710ce7d083e5f5eb9383551aa7eaa62489c245083dd570053effc5acfb49d61"
+      },
+      "startSha": "f18ec1b47e0539810514bd44645744c2923afa91",
+      "kind": "strand",
+      "spawnedAt": "2026-12-09T08:51:32Z",
+      "begunAt": "2026-12-09T08:51:32Z",
+      "endedAt": "2026-12-09T08:59:47Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "01-bullet-cut-short",
+        "status": "done",
+        "head_sha": "17a1a8db87fd3fbcc7d958fa08a72426c202ea9b",
+        "deviations": [
+          "internal/discussionparser/partsplice.go",
+          "internal/raddleparser/check.go"
+        ]
+      },
+      "cardShas": [
+        "17a1a8db87fd3fbcc7d958fa08a72426c202ea9b"
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "batch": 1,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lean-arras-vs-darn-bench-b4/_lym/weaver/reports/01-bullet-cut-short-a1.yaml",
+      "strandGuid": "c3c652fbba131eabb73c99a57dafd5f2",
+      "strandName": "ly:lean-arras-vs-darn-bench-b4:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-09T08:51:32Z"
+    }
+  ],
+  "batchEnds": {
+    "1": "17a1a8db87fd3fbcc7d958fa08a72426c202ea9b"
+  },
+  "lastEnd": "17a1a8db87fd3fbcc7d958fa08a72426c202ea9b"
+}
