@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T09:53:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T10:00:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 board-rules-loading
+
+- 12-09 10:00 board-write by operator: removed T3 board-rules-loading
+- 12-09 09:46 run-start by ly:DOBBY: started the run's first pass
+- 12-09 08:47 board-write by ly:orch: changed T3 board-rules-loading: released, status draft → none
+- 12-09 08:46 board-write by ly:orch: changed T3 board-rules-loading: depends_on
+- 12-09 08:46 board-write by ly:orch: created T3 board-rules-loading (task)
 
 ## heddle-rules-placement
 
@@ -16,13 +24,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 08:47 board-write by ly:orch: changed T2 heddle-rules-placement: released, status draft → none
 - 12-09 08:46 board-write by ly:orch: changed T2 heddle-rules-placement: depends_on
 - 12-09 08:46 board-write by ly:orch: created T2 heddle-rules-placement (task)
-
-## board-rules-loading
-
-- 12-09 09:46 run-start by ly:DOBBY: started the run's first pass
-- 12-09 08:47 board-write by ly:orch: changed T3 board-rules-loading: released, status draft → none
-- 12-09 08:46 board-write by ly:orch: changed T3 board-rules-loading: depends_on
-- 12-09 08:46 board-write by ly:orch: created T3 board-rules-loading (task)
 
 ## E3 heddle-rules-pla-followup-cade22
 
@@ -403,10 +404,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 11:07 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-08 11:07 settle by ly:AUTONOMY: started an answerer for question #6850 from ly:farm-dotnet-fixture-clr-crash:darn, because the answerer-start row gives lym the start at the run's level
 - 12-08 11:04 run-start by ly:DOBBY: started the run's first pass
-- 12-08 09:58 board-write by ly:orch: changed T3 farm-dotnet-fixture-clr-crash: released, status draft → none
-- 12-08 09:58 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:58 board-write by ly:orch: changed T3 farm-dotnet-fixture-clr-crash: profile none → light
-- 12-08 09:58 board-write by ly:orch: changed T3 farm-dotnet-fixture-clr-crash: handle B1 → T3, kind note → task, status none → draft
 
 ## parent-overrides-arbiter-hold
 
@@ -430,13 +427,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 10:23 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-08 10:23 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-08 10:23 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter: F5 ruled — accept the integration-test gap TestArea's removal leaves; the record removes the tests that need a Landlock domain and makes every area start refuse until lym calls tenter, so no started area can host them now; no fixer work. Continue so round 2 re-reviews the round-1 fixes of the open BLOCKING F1 and F2-F4, F6-F8.
-- 12-08 09:58 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6834 to ly:area-to-tenter:darn, because the orch answered the forward of the question
-- 12-08 09:57 settle by ly:orch: decision add: Keep the symlink-free open family; remove only Landlock and seccomp, because Narrower reading: the record's removal list is introduced as parts that build or apply a Landlock or seccomp restriction, which these opens do not; dropping them would weaken parts the record keeps (Slack relay, creel dial, reed attach, supervisor).
-- 12-08 09:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:57 settle by ly:AUTONOMY: handed question #6834 on to ly:orch, because the answerer escalated: The record contradicts itself here, so settling it is a design choice the record leaves open. Idea bullet 1 of the decision record names `OpenBeneath` and `OpenRegularBeneath` for removal, but it introduces that list as parts "that build or apply a Landlock or seccomp restriction", and per the asker these are openat2 RESOLVE_BENEATH|NO_SYMLINKS opens that apply neither. Idea bullet 2 keeps the Slack relay, the supervisor and reed's view of the area, and the asker reports that those, creel's dial and areaengine.HubConfig are built on these opens. The record does not say whether those kept callers should switch to plain opens, be rewritten, or keep the symlink-free open family, which is what the asker recommends. Keeping the family would go against the record's explicit list. Dropping it would weaken parts the record keeps. The record also leaves open the asker's other plans: turning PathGrant's Landlock access mask into access names, dropping tools/machinecost's -landlock probe, and keeping CheckLegacyTIOCSTI and the /proc Seccomp_filters reads. The orch should settle these and record the answer with lym loom decision add.
-- 12-08 09:57 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:57 settle by ly:AUTONOMY: started an answerer for question #6834 from ly:area-to-tenter:darn, because the answerer-start row gives lym the start at the run's level
-- 12-08 09:54 run-start by ly:DOBBY: started the run's first pass
 
 ## drift-judge-guard-attribution
 
@@ -459,12 +449,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-08 10:10 landing by ly:DOBBY: dobby-live-driver-noise: landed as 9fa30290371d
 - 12-08 10:10 board-write by operator: removed T2 dobby-live-driver-noise
-- 12-08 09:54 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-
-## decision-add-leading-fence
-
-- 12-08 09:56 landing by ly:DOBBY: decision-add-leading-fence: landed as 8baf374e702e
-- 12-08 09:56 board-write by operator: removed T3 decision-add-leading-fence
 
 ## Events with no entry
 
@@ -505,5 +489,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 10:39 board-write by operator: removed T4 empty-diff-run-loses-report; removed T1 drift-judge-guard-attribution
 - 12-08 10:27 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-08 10:27 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-08 09:58 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
