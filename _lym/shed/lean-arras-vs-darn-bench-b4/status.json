@@ -1,13 +1,13 @@
 {
-  "current_producer": "Plan-Write",
+  "current_producer": "Plan-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "pause_after": "Weave",
   "pause_after_by": "lean-arras-vs-darn-bench",
   "activity": {
-    "now": "Plan-Write",
-    "last": "Parts-Plan-Write → skipped",
+    "now": "Plan-Bouncer",
+    "last": "Plan-Write → done",
     "wait": ""
   },
   "history": [
@@ -59,6 +59,22 @@
       "output": "",
       "at": "2026-12-09T08:42:05Z",
       "reason": "arras.plan.split = false"
+    },
+    {
+      "producer": "Plan-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/lean-arras-vs-darn-bench-b4/_lym/plan/00-overview.md",
+      "at": "2026-12-09T08:51:29Z",
+      "started_at": "2026-12-09T08:42:05Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "plan",
+          "kind": "gate",
+          "start": "2026-12-09T08:50:49.668895086Z",
+          "end": "2026-12-09T08:51:28.703842783Z"
+        }
+      ]
     }
   ],
   "product": {

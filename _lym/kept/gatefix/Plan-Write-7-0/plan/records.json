@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "e5ac49758a2ef694b4d81f804bf3c7cb",
+    "sessionId": "b6587985-e3fb-4670-878e-e2a8c1b15a58",
+    "engine": "claude",
+    "spawnedAt": "2026-12-09T08:51:00Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/lean-arras-vs-darn-bench-b4/.lym/shuttle/5f71b8fecc5abc1ebf7ee3d78d3a39d8",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/lean-arras-vs-darn-bench-b4/.lym/shuttle/5f71b8fecc5abc1ebf7ee3d78d3a39d8/events.jsonl",
+    "eventsOffset": 2167,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lean-arras-vs-darn-bench-b4/_lym/kept/gatefix/Plan-Write-7-0/plan/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/lean-arras-vs-darn-bench-b4/_lym/kept/gatefix/Plan-Write-7-0/plan/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-09T08:51:22Z",
+    "verdict": "passed"
+  }
+]

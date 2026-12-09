@@ -1,0 +1,1 @@
+uses-later-target/1-bullet-cut-short[blocking]: card 1 Uses "internal/raddleparser#validProposal", which card 2 targets; a plan runs in card-number order, so move that work or reorder the cards so card 2's change comes before card 1
