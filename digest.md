@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T09:10:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T09:13:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## fork-cache-ttl-fix
@@ -511,13 +511,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 09:37 board-write by ly:orch: changed T10 area-remove-landlock: released, status draft → none
 - 12-08 09:37 board-write by ly:orch: created T10 area-remove-landlock (task)
 
-## E1 research-strand-no-source
-
-- 12-08 09:13 board-write by ly:orch: changed E1 research-strand-no-source: depends_on
-- 12-08 09:13 board-write by ly:orch: created E1 research-strand-no-source (note)
-
 ## Events with no entry
 
+- 12-09 09:13 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-09 08:52 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-09 08:32 settle by ly:AUTONOMY: dropped ly:lean-arras-vs-darn-bench:darn's reply #6949, because its forward has no entry in the relay record
 - 12-09 08:31 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
