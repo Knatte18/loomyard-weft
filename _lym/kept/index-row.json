@@ -1,0 +1,16 @@
+{
+  "slug": "setup-context-cut-study",
+  "handle": "T3",
+  "title": "Rank cuts to run sessions setup context by source",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "9aadc2c405934c88489e3b25028a47c5d5bccae2",
+  "landing_time": "2026-12-09T08:24:48Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
