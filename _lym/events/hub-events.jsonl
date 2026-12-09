@@ -3562,3 +3562,4 @@
 {"time":"2026-12-08T13:32:46.033264911Z","id":"9e296c663e235559","machine":"neve","actor":"ly:DOBBY","slug":"git-repo-compact-followup-6c90cf","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-08T13:34:04.731554472Z","id":"5c2db697cef29ee3","machine":"neve","actor":"ly:DOBBY","slug":"hardener-any-repo","kind":"landing","what":"hardener-any-repo: landed as c499fb6dba0f","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-09T06:51:43.594536613Z","id":"0dd552a7d451b704","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-09T06:51:43.695590991Z","id":"8a3339319e536ef5","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 3 batched events to the orch: 0060fb8444622f46, 383284037851144c, 5c2db697cef29ee3","why":""}
