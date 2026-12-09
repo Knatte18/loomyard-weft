@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "9df1022fee047a62be2508366c25f24574a29309",
+  "added_decisions": [
+    {
+      "title": "Keep PATTERN-landing: no verb-side fast-forward",
+      "digest": "82f87d3bf606bed8267468c8f616c8d21dd36552fdd582119a4faac2a42a548c"
+    }
+  ]
+}
