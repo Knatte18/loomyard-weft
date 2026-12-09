@@ -127,29 +127,6 @@
       "triage_skip": "triage agent 2026-12-08: waits on tenter network policy, built by the tenter hub, and on area-to-tenter; its scope spans shuttle, slack, creel, selfreport and git, so it likely needs a project or Discussion once tenter lands."
     },
     {
-      "id": 2549,
-      "handle": "T3",
-      "slug": "board-rules-loading",
-      "title": "Load the board policy in every role that picks a recipe or profile",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "config",
-        "stencil",
-        "board"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "board-policy into triage, board-tidy and raddle skill lists; depends_on rule in the writer and card note-filing lines",
-      "body": "## Aim\n\nLoad each board rule in every role it concerns, as the placement rules in `internal/heddleengine` require.\n\n## What is wrong\n\n- Only the orch loads the `board-policy` skill, by its skill list in `internal/agentconfig/template.yaml`, and so does the board session the prime's `board` button opens.\n  The triage agent, which bundles notes and makes motif tasks, loads `scribe:prose` and `ly:board`; board-tidy loads `ly:board` alone;\n  raddle, which picks each part's recipe and profile, loads neither.\n- `contracts/orchrole/role-triage.md` names the policy by its retired name `ly:board-policy`.\n- A run's writer and a plan's card file follow-up notes (`darn-template-write.md`, `loom-template-plan.md`),\n  yet they load neither board skill and their templates say nothing of `depends_on`,\n  so a note that waits on its own task can name that wait only in its body.\n\n## The change\n\n- Add `board-policy` to the skill lists of every role that picks an entry's recipe, profile or bundle.\n- Fix the retired name.\n- Give the writer's and the card's note-filing lines the rule that a wait goes in `depends_on`, set with `lym board set-deps`, never in the body.\n",
-      "status": "done",
-      "created": "2026-12-09T08:46:57Z",
-      "revised": "2026-12-09T08:46:59Z",
-      "released": "2026-12-09T08:47:05Z",
-      "profile": "light"
-    },
-    {
       "id": 2551,
       "handle": "T5",
       "slug": "push-fewer-connections",
