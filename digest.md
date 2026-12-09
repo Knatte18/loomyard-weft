@@ -3,6 +3,10 @@
 The important events of the 24 hours up to 2026-12-09T07:02:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## T3 merge-parent-fast-forward
+
+- 12-09 07:02 board-write by ly:orch: changed T3 merge-parent-fast-forward: handle E3 → T3, kind note → task, status none → draft, because full autonomy: intake note with a clear fix
+
 ## loom-notice-beam-own-config-keys
 
 - 12-09 07:02 run-start by ly:DOBBY: started the run's first pass
