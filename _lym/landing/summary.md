@@ -1,27 +1,42 @@
-# Load the board policy in every role that picks a recipe or profile
+# Load board-policy in every role that picks a recipe or profile
 
-The placement rules in `internal/heddleengine/placement-rules.md` put each rule for picking an entry's recipe, profile or bundle in the `board-policy` skill, which every such role loads.
-Until now only the orch loaded it, through its skill list in `internal/agentconfig/template.yaml`, and the session the prime's board shortcut opens.
+The triage, board-tidy and raddle roles now load the `board-policy` skill, and the writer and card templates now say where a wait goes.
 
-## Changes
+## What changes
 
-- `internal/agentconfig/template.yaml`: the `triage`, `board-tidy` and `raddle` roles add `board-policy` to their skill lists.
-  The triage agent bundles notes into tasks and picks their recipe and profile, board-tidy keeps notes, and raddle picks each part's recipe and profile.
-  A hub whose `agents.yaml` sets its own list for one of these roles keeps that list; one that leaves the role out takes the new default.
-- `contracts/orchrole/role-triage.md`: the two references to the policy use its current name, `board-policy`, instead of the retired `ly:board-policy`.
-- `contracts/stencils/darn/darn-template-write.md` and `contracts/stencils/loom/loom-template-plan.md`:
-  the lines on filing a follow-up note add that a note waiting on another entry, its own task included, names that wait in `depends_on`, set with `lym board set-deps`, never in its body.
+- Before, only the orch and the board session opened by the prime's `board` button loaded `board-policy`.
+  The triage agent bundles notes and makes motif tasks, yet loaded `scribe:prose` and `ly:board`.
+  board-tidy loaded `ly:board` alone.
+  raddle picks each part's recipe and profile and loaded neither board skill.
+- `internal/agentconfig/template.yaml` now adds `board-policy` to the skill lists of `triage`, `board-tidy` and `raddle`.
+- `contracts/orchrole/role-triage.md` named the policy by its retired name `ly:board-policy` in two lines.
+  Both now read `board-policy`.
+- The darn writer (`darn-template-write.md`) and the plan's card (`loom-template-plan.md`) file follow-up notes
+  but said nothing of `depends_on`, so a note waiting on its own task could name the wait only in its body.
+  Each template now states that a wait on another entry, this task included, goes in `depends_on`, set with `lym board set-deps`, never in the body.
+- `docs/overview.md` no longer lists only the orch and the board agent as following the `board-policy` skill.
+  Its line now reads "every role that works on the board's entries, the orch among them".
+  That wording is broader than the skill lists: the writer and the card work on entries and do not load the skill,
+  so the line may want narrowing to the roles that pick a recipe, profile or bundle.
 
 ## Design decisions
 
-- `raddle` gets `board-policy` alone, not `ly:board` as well: it needs the policy for its recipe and profile picks, and its prompt spells out each board command it runs.
-- `intake` keeps its list: it files notes from issues and picks no recipe, profile or bundle.
+- The writer and the card get the `depends_on` rule as a line in their templates, not the `board-policy` skill,
+  because only the roles that pick an entry's recipe, profile or bundle load the skill.
+- `internal/shuttleparity/seats_test.go`: the parity fixture's `addSkills` took only skills written `<plugin>:<name>` and failed on any other.
+  `board-policy` is a project skill with no plugin, so it now writes a bare name as a project skill under `agentconfig.ProjectSkillsDir`, which both engines find.
+  A name with an empty plugin or skill part still fails the fixture.
+
+## Closes
+
+No issue.
 
 ## To check by hand
 
-- Open a triage, board-tidy or raddle session and confirm its first turn loads `board-policy`.
+- Start a triage, board-tidy and raddle session and confirm each loads `board-policy` in its first turn.
+  The parity fixture covers the engines' skill discovery, not a live session.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** stencils
+**Blast radius:** roles
