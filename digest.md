@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T07:58:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T08:03:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## fork-cache-miss-cause
+
+- 12-09 08:03 settle by ly:AUTONOMY: started an answerer for question #6917 from ly:fork-cache-miss-cause:darn, because the answerer-start row gives lym the start at the run's level
+- 12-09 07:54 run-start by ly:DOBBY: started the run's first pass
+- 12-09 07:54 board-write by ly:orch: changed T2 fork-cache-miss-cause: released, status draft → none
+- 12-09 07:54 board-write by ly:orch: created T2 fork-cache-miss-cause (task)
 
 ## T5 lens-fan-overlap
 
@@ -13,12 +20,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-09 07:54 board-write by ly:orch: changed T3 setup-context-cut-study: released, status draft → none
 - 12-09 07:54 board-write by ly:orch: created T3 setup-context-cut-study (task)
-
-## fork-cache-miss-cause
-
-- 12-09 07:54 run-start by ly:DOBBY: started the run's first pass
-- 12-09 07:54 board-write by ly:orch: changed T2 fork-cache-miss-cause: released, status draft → none
-- 12-09 07:54 board-write by ly:orch: created T2 fork-cache-miss-cause (task)
 
 ## E2 merge-parent-fas-followup-df6e54
 
@@ -450,11 +451,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## B1 area-grants-inside-writable
 
 - 12-08 08:08 board-write by ly:orch: created B1 area-grants-inside-writable (note)
-
-## gate-budget-host-load
-
-- 12-08 07:59 landing by ly:DOBBY: gate-budget-host-load: landed as c4a339413bb3
-- 12-08 07:59 board-write by operator: removed T2 gate-budget-host-load
 
 ## Events with no entry
 
