@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T09:46:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T09:47:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## board-rules-loading
@@ -467,6 +467,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-09 09:47 board-write by operator: changed T3 board-rules-loading: depends_on; removed T2 heddle-rules-placement
 - 12-09 09:25 board-write by operator: changed T2 heddle-rules-placement: depends_on; removed T6 lean-arras-vs-darn-bench; removed T1 heddle-operator-layer
 - 12-09 09:13 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-09 08:52 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row

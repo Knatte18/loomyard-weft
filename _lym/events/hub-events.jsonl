@@ -3727,3 +3727,4 @@
 {"time":"2026-12-09T09:39:26.38227263Z","id":"eb87c2b079561303","machine":"neve","actor":"operator","handle":"E3","slug":"heddle-rules-pla-followup-cade22","kind":"board-write","what":"created E3 heddle-rules-pla-followup-cade22 (note)","why":""}
 {"time":"2026-12-09T09:39:26.482291266Z","id":"26f79aaf3c795b0f","machine":"neve","actor":"arbiter","slug":"heddle-rules-placement","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-09T09:46:49.657845506Z","id":"df44c053abc7dd4e","machine":"neve","actor":"ly:DOBBY","slug":"board-rules-loading","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-09T09:47:21.220120005Z","id":"719595b1c65b662a","machine":"neve","actor":"operator","kind":"board-write","what":"changed T3 board-rules-loading: depends_on; removed T2 heddle-rules-placement","why":""}
