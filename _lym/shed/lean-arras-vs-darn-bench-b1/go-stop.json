@@ -1,15 +1,18 @@
 {
   "stop": {
-    "id": "20261209T083824.603606455Z-1",
+    "id": "20261209T084033.569205575Z-2",
     "stop_key": {
-      "current_producer": "Darn-Write",
-      "history_length": 6,
-      "state": "blocked"
+      "current_producer": "Drift-Verify",
+      "history_length": 8,
+      "state": "paused"
     },
-    "history_index": 5,
-    "class": "unnamed",
-    "facts": {}
+    "class": "pause",
+    "facts": {
+      "class": "pause",
+      "settle": "orch",
+      "halt": "Drift-Verify/20261209T084033.569205575Z-2"
+    }
   },
   "open": true,
-  "opened": 1
+  "opened": 2
 }
