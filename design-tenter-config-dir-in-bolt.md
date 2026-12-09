@@ -31,3 +31,15 @@ lym's side, this note:
 - What is machine-specific, such as worktree, Bolt and git common dir paths, lym passes at each start, never through the directory.
   What is the same for the hub moves from the local grants file into `_tenter/`.
 - lym's config module stays lym's own; tenter never loads it.
+
+## Who changes `_tenter/` (operator, 2026-12-09)
+
+- lym and every agent it runs, the orch included, may read `_tenter/` and never write it.
+  An agent may help the operator work out what the config should hold, as a draft in `.scratch/` or in chat.
+- The operator makes every edit by hand, from their own terminal outside tenter, and commits it to Bolt.
+  lym gets no verb that writes `_tenter/`, and no lym program, dobby included, writes it.
+- After an edit the operator restarts lym, so every new tenter start reads the changed config.
+- A changed config is never approved unattended:
+  tenter refuses to start on a config whose hash the operator has not approved from outside tenter,
+  and lym reports that refusal as a stop that waits for the operator.
+  This approval is the lock that matters, since an agent that can write Bolt's git could commit a change to `_tenter/` without touching its files.
