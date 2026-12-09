@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-09 10:26 UTC; every age below is as of then.
+Rendered 2026-12-09 10:27 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -46,8 +46,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Shrink the fix-code lens fan from four lenses to three**<br>• Merge fix-affected-set into a Code-Review-only fix-code-consistency lens, per the lens overlap study. | [`fix-code-three-lenses`](design-fix-code-three-lenses.md) | darn · light | starting · Open-IDE | neve |  | 0m<br>0m | lenses, burler |
-| T2 | **Cut a run session setup context per the setup-context study**<br>• Make the setup-context study ranked cuts 2-4 and 6-12, keeping the one-tool-set rule. | [`setup-context-cuts`](design-setup-context-cuts.md) | darn · solid | starting · Seed-IDE | neve |  | 0m<br>0m | shuttle, stencil, heddle, burler, claude |
+| T1 | **Shrink the fix-code lens fan from four lenses to three**<br>• Merge fix-affected-set into a Code-Review-only fix-code-consistency lens, per the lens overlap study. | [`fix-code-three-lenses`](design-fix-code-three-lenses.md) | darn · light | Darn-Write | neve | `B [2]` | 0m<br>0m | lenses, burler |
+| T2 | **Cut a run session setup context per the setup-context study**<br>• Make the setup-context study ranked cuts 2-4 and 6-12, keeping the one-tool-set rule. | [`setup-context-cuts`](design-setup-context-cuts.md) | darn · solid | Darn-Write | neve |  | 0m<br>0m | shuttle, stencil, heddle, burler, claude |
 | T5 | **Push on milestones, and back off per host across the machine**<br>• Fewer GitHub connections: event-driven pushes with a max-age fallback, and one machine-wide backoff per host on network failures | [`push-fewer-connections`](design-push-fewer-connections.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 3h<br>1h | fabric |
 
 ### Research (1)

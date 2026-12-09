@@ -1,6 +1,6 @@
 # Shrink the fix-code lens fan from four lenses to three
 
-`fix-code-three-lenses` · Task · enhancement, lenses, burler · starting · Open-IDE
+`fix-code-three-lenses` · Task · enhancement, lenses, burler · running · Darn-Write
 
 ## What was seen
 
