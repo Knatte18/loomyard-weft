@@ -58,6 +58,12 @@ such as `autonomy-kind-draft-offer.md` for releasing an offered draft task,
 and each reaches the orch inside the forward file of its mail.
 The cut policy points there by that name.
 
+## Entries that fit only some repositories
+
+The shipped `lym-notebooks` speaks only to a repository with Jupyter notebooks, yet it renders into every hub, a Go or C# hub included,
+because a heddle entry has no condition: its fields are slug, order, targets and text.
+Let a shipped entry name a condition, here that the repository tracks a `.ipynb` file, and render it only where that holds.
+
 ## Profiles
 
 The shipped rules explain every profile `lym board profiles` lists, and when to choose each:
