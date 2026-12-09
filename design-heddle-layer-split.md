@@ -52,6 +52,11 @@ which the orch's autonomy rules already give,
 and much of the rest restates the `ly:board` skill: release, promote, `set-deps`, Sketches, raddle, profiles and `run_settings`.
 Cut it hard: keep only the policy, each rule once, and point to `ly:board` for commands and to the autonomy rules for the orch's exceptions.
 The profile section below is part of what remains.
+The policy's "per its autonomy file" names no file that exists:
+the orch's autonomy rules are the stencils under `contracts/stencils/autonomy/`, one per kind of mail,
+such as `autonomy-kind-draft-offer.md` for releasing an offered draft task,
+and each reaches the orch inside the forward file of its mail.
+The cut policy points there by that name.
 
 ## Profiles
 
