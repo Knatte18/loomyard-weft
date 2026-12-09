@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T10:43:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T10:44:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## setup-context-cuts
 
+- 12-09 10:44 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-09 10:43 settle by ly:AUTONOMY: started an answerer for question #6990 from ly:setup-context-cuts:darn, because the answerer-start row gives lym the start at the run's level
 - 12-09 10:26 run-start by ly:DOBBY: started the run's first pass
 - 12-09 10:26 board-write by ly:orch: changed T2 setup-context-cuts: released, status draft → none, because Operator go-ahead 2026-12-09.
