@@ -3603,3 +3603,4 @@
 {"time":"2026-12-09T07:12:24.238657498Z","id":"04e2b3cbd4d10ef0","machine":"neve","actor":"operator","handle":"E2","slug":"merge-parent-fas-followup-df6e54","kind":"board-write","what":"created E2 merge-parent-fas-followup-df6e54 (note)","why":""}
 {"time":"2026-12-09T07:12:24.369204737Z","id":"12eb4d2b0aa963c4","machine":"neve","actor":"arbiter","slug":"merge-parent-fast-forward","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-09T07:13:34.410674777Z","id":"4b1238e4826492a5","machine":"neve","actor":"ly:DOBBY","slug":"push-per-hub","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-09T07:14:02.023322106Z","id":"a7c074a4842d1aab","machine":"neve","actor":"operator","handle":"T2","slug":"loom-notice-beam-own-config-keys","kind":"board-write","what":"removed T2 loom-notice-beam-own-config-keys","why":""}
