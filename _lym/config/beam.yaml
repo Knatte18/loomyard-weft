@@ -5,4 +5,4 @@ land_notice: on
 account: A
 hub_max_runs: 7
 gate_host: local
-task_account: B
+task_account: auto
