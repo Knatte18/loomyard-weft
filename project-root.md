@@ -16,7 +16,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Rank cuts to run sessions setup context by source**<br>• Measure each run roles ~29k setup tokens by source and rank what can go | [`setup-context-cut-study`](design-setup-context-cut-study.md) | darn · research | Darn-Write | neve | `B [2]` | 17m<br>17m | stencil, shuttle |
 | T4 | **Push per hub per interval: one git push per remote carrying every owed branch** | [`push-per-hub`](design-push-per-hub.md) | darn · solid | landing · Finalize | neve | `B [2]` | 59m<br>59m | fabric |
-| T5 | **Measure lens overlap per fan and whether fans can shrink**<br>• Find which lenses in each review and fix fan raise the same findings, and rewrite lens texts so fewer forks cover them | [`lens-fan-overlap`](design-lens-fan-overlap.md) | darn · research | starting · Worktree-Create | neve |  | 14m<br>13m | burler, stencil |
+| T5 | **Measure lens overlap per fan and whether fans can shrink**<br>• Find which lenses in each review and fix fan raise the same findings, and rewrite lens texts so fewer forks cover them | [`lens-fan-overlap`](design-lens-fan-overlap.md) | darn · research | starting · Seed-Child | neve |  | 14m<br>13m | burler, stencil |
 
 ## Ready (1)
 
@@ -42,5 +42,5 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Entry | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| T1 | **Keep seven-day headroom on the orchs account for the orchs**<br>• Auto task sessions avoid the account the orchs run on once its seven-day window passes a reserve threshold | [`orch-account-reserve`](design-orch-account-reserve.md) |  | 22m<br>22m | shuttle |
+| T1 | **Keep seven-day headroom on the orchs account for the orchs**<br>• Auto task sessions avoid the account the orchs run on once its seven-day window passes a reserve threshold | [`orch-account-reserve`](design-orch-account-reserve.md) |  | 23m<br>23m | shuttle |
 | T2 | **Find why the first fork of a fan misses the parents cache**<br>• The first fork rewrites the parents whole context; 10% of a weeks spend. Find the cause and the fix | [`fork-cache-miss-cause`](design-fork-cache-miss-cause.md) |  | 17m<br>17m | shuttle, burler |

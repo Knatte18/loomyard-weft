@@ -1,6 +1,6 @@
 # Measure lens overlap per fan and whether fans can shrink
 
-`lens-fan-overlap` · Task · research, burler, stencil · starting · Worktree-Create
+`lens-fan-overlap` · Task · research, burler, stencil · starting · Seed-Child
 
 ## What was seen (operator, 2026-12-09)
 
