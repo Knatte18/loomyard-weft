@@ -221,28 +221,6 @@
       "profile": "light"
     },
     {
-      "id": 2550,
-      "handle": "T4",
-      "slug": "fork-cache-ttl-fix",
-      "title": "Give forks their parent's cache lifetime, so the first fork stops missing",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "claude",
-        "shuttle"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Set the subagent cache TTL to the role's own lifetime instead of a constant 1h; about $678 a week",
-      "body": "## Aim\n\nStop the first fork of every fan from writing its parent's whole context again, about $678 a week (12 % of spend),\nas `docs/research/tokens/fork-cache-miss-2026-12-09/report.md` section 4 finds.\n\n## The change\n\n- Set `CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL` on the launch, resume and open lines to the role's own main-conversation lifetime,\n  the one `CLAUDE_CODE_PROMPT_CACHE_TTL` gets (`claude.prompt_cache_ttl_roles`, else `claude.prompt_cache_ttl`),\n  instead of the constant `subagentPromptCacheTTL` in `internal/shuttleengine/claudeengine/command.go`.\n- Roles on one hour, such as `webster` and `orch`, keep one-hour forks.\n- The one-hour lifetime exists so a fork's foreground `lym gate test` is not moved to the background after 180 seconds.\n  The report names the five-minute roles whose forks ran gates: `weaver`, `code-burler-review`, `code-burler-fix` and `darn`'s subagents.\n  For each, keep the gate call out of its forks, the narrower choice; move a role's main conversation to one hour only where its forks must run gates.\n- Check `claude.keep_warm_cap` against each role's lifetime.\n- Change the docs the report lists: the comments on `subagentPromptCacheTTLEnvKey` and `subagentPromptCacheTTL`,\n  the claude engine's `doc.go` passage on the variable and the `keep_warm_cap` comment in `template.yaml`.\n- Update the study's preamble and research index entry to `acted-on`.\n",
-      "status": "done",
-      "created": "2026-12-09T08:47:45Z",
-      "revised": "2026-12-09T08:47:45Z",
-      "released": "2026-12-09T08:47:46Z",
-      "profile": "solid"
-    },
-    {
       "id": 2551,
       "handle": "T5",
       "slug": "push-fewer-connections",
@@ -257,7 +235,7 @@
       "isolated": false,
       "brief": "Fewer GitHub connections: event-driven pushes with a max-age fallback, and one machine-wide backoff per host on network failures",
       "body": "## What was seen (operator, via norce:orch on OSL-1046, 2026-12-09)\n\nNORCE's gateway flags GitHub traffic from OSL-1046 as a brute-force attack and asks for fewer connections.\nPushes go out on a timer (`fabric.push_interval_s`), whether or not anything another machine needs has changed.\nAn owed push also backs off per target, 60 s doubling to 300 s, so every branch and hub retries on its own:\non OSL-1046, 2026-12-01 13:15 to 13:18 saw 8 failures in 3 minutes, `Connection reset by peer` against github.com.\n\n## Push on milestones\n\n- Push on the events that matter instead of a timer: a row ends, a run lands, a run stops or is taken over, the board changes.\n- A max-age fallback, about 10 minutes, pushes owed work at the latest then,\n  so work inside a long row such as Weave never sits only local for an hour.\n- A milestone or the fallback triggers one hub-wide push round, the round `push-per-hub` built.\n- Landings and board changes, which other machines need, still go out at once.\n- A test shows a row's end triggering a round and the fallback pushing work in a row that has not ended.\n\n## Machine-wide backoff per host\n\n- A network failure against a host (connection reset, timeout, host unreachable) makes every pusher and git network call\n  on the machine to that host wait, across every hub.\n- The machine-wide wait starts longer, about 2 minutes, and doubles on each further network failure; a success clears it.\n- A refused push, where the host answered, keeps its per-branch backoff.\n- A test shows one network failure holding back another hub's push to the same host until the wait ends.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Drift-Expect",
       "created": "2026-12-09T07:25:06Z",
       "revised": "2026-12-09T08:47:58Z",
       "released": "2026-12-09T08:47:59Z",

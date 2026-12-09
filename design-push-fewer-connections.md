@@ -1,6 +1,6 @@
 # Push on milestones, and back off per host across the machine
 
-`push-fewer-connections` · Task · enhancement, fabric · starting · Worktree-Create
+`push-fewer-connections` · Task · enhancement, fabric · running · Drift-Expect
 
 ## What was seen (operator, via norce:orch on OSL-1046, 2026-12-09)
 
