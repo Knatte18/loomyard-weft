@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T06:55:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T06:59:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 git-repo-compact-followup-6c90cf
+
+- 12-09 06:59 board-write by operator: removed T1 git-repo-compact-followup-6c90cf
+- 12-08 13:32 run-start by ly:DOBBY: started the run's first pass
+- 12-08 13:32 board-write by ly:orch: changed T1 git-repo-compact-followup-6c90cf: released, status draft → none, because operator go-ahead 2026-12-08
+- 12-08 13:32 board-write by ly:orch: changed T1 git-repo-compact-followup-6c90cf: profile none → light, because reports read origin archive tags on demand
+- 12-08 13:32 board-write by ly:orch: changed T1 git-repo-compact-followup-6c90cf: handle E2 → T1, kind note → task, status none → draft, because operator go-ahead 2026-12-08: reports fetch older runs from origin
+- 12-08 13:09 board-write by operator: created E2 git-repo-compact-followup-6c90cf (note)
 
 ## E1 area-network-policy
 
@@ -23,14 +32,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 12:56 board-write by ly:orch: changed T3 hardener-any-repo: profile none → solid, because hardener stencils and campaign substrate, operator approved darn solid
 - 12-08 12:56 board-write by ly:orch: changed T3 hardener-any-repo: handle E2 → T3, kind note → task, status none → draft, because operator go-ahead 2026-12-08
 - 12-08 12:56 board-write by ly:orch: created E2 hardener-any-repo (note), because operator: the hardener is meant to harden any repository (2026-12-08)
-
-## git-repo-compact-followup-6c90cf
-
-- 12-08 13:32 run-start by ly:DOBBY: started the run's first pass
-- 12-08 13:32 board-write by ly:orch: changed T1 git-repo-compact-followup-6c90cf: released, status draft → none, because operator go-ahead 2026-12-08
-- 12-08 13:32 board-write by ly:orch: changed T1 git-repo-compact-followup-6c90cf: profile none → light, because reports read origin archive tags on demand
-- 12-08 13:32 board-write by ly:orch: changed T1 git-repo-compact-followup-6c90cf: handle E2 → T1, kind note → task, status none → draft, because operator go-ahead 2026-12-08: reports fetch older runs from origin
-- 12-08 13:09 board-write by operator: created E2 git-repo-compact-followup-6c90cf (note)
 
 ## finalize-gate-sc-followup-6043ca
 
