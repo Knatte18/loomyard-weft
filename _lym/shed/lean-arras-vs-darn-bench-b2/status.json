@@ -1,13 +1,12 @@
 {
-  "current_producer": "Weave",
-  "state": "running",
+  "current_producer": "Parent-Align",
+  "state": "paused",
   "error": "",
   "pause_requested": false,
-  "pause_after": "Weave",
-  "pause_after_by": "lean-arras-vs-darn-bench",
+  "pause_reason": "paused after Weave, as requested by lean-arras-vs-darn-bench",
   "activity": {
-    "now": "Weave",
-    "last": "Drift-Expect → skipped",
+    "now": "Parent-Align",
+    "last": "Weave → done",
     "wait": ""
   },
   "history": [
@@ -103,6 +102,21 @@
       "output": "",
       "at": "2026-12-09T08:44:53Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Weave",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/lean-arras-vs-darn-bench-b2/_lym/weaver/summary.md",
+      "at": "2026-12-09T08:59:58Z",
+      "started_at": "2026-12-09T08:44:53Z",
+      "gate_spans": [
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-09T08:56:04.018461639Z",
+          "end": "2026-12-09T08:59:58.448244312Z"
+        }
+      ]
     }
   ],
   "product": {
