@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-09 08:40 UTC; every age below is as of then.
+Rendered 2026-12-09 08:46 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -38,7 +38,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **lym side of tenter network confinement: policy, alerts and the channels tenter cannot see**<br>• lym writes the network and env policy for each tenter start, watches tenter alerts, and closes exfil channels outside the network. | [`area-network-policy`](design-area-network-policy.md) |  | 23h<br>1h | shuttle, claude |
 
-## [P0 Root: entries under no project](project-root.md) (6)
+## [P0 Root: entries under no project](project-root.md) (8)
 
 Owner `neve`
 
@@ -46,7 +46,15 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Bench lean arras against darn on cost and blind-judged quality**<br>• Two landed tasks re-run as darn (Opus writer) and lean arras (one-shot Opus plan, Sonnet Weaver), perch off, quality judged blind | [`lean-arras-vs-darn-bench`](design-lean-arras-vs-darn-bench.md) | darn · research | Darn-Write | neve | `B [2]` | 32m<br>32m | weaver, loom |
+| T6 | **Bench lean arras against darn on cost and blind-judged quality**<br>• Two landed tasks re-run as darn (Opus writer) and lean arras (one-shot Opus plan, Sonnet Weaver), perch off, quality judged blind | [`lean-arras-vs-darn-bench`](design-lean-arras-vs-darn-bench.md) | darn · research | Darn-Write | neve | `B [2]` | 38m<br>38m | weaver, loom |
+
+### Draft (3)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | `draft` **Heddle: an operator layer, conditions on entries, and the placement rules**<br>• Add an operator heddle layer and per-entry render conditions, and document where each kind of instruction lives | [`heddle-operator-layer`](design-heddle-operator-layer.md) | darn · solid |  |  |  | 23m<br>0m | heddle, docs |
+| T2 | `draft` **Move every heddle and orch rule to its place, and cut the board policy**<br>• Shipped orch rules into the orch role, repo rules to repo-orch-rules, operator rules to operator-rules; cut lym-board-policy hard | [`heddle-rules-placement`](design-heddle-rules-placement.md) | darn · solid | T1 |  |  | 0m<br>0m | heddle, orch, board, stencil, profiles |
+| T3 | `draft` **Load the board policy in every role that picks a recipe or profile**<br>• board-policy into triage, board-tidy and raddle skill lists; depends_on rule in the writer and card note-filing lines | [`board-rules-loading`](design-board-rules-loading.md) | darn · light | T2 |  |  | 0m<br>0m | config, stencil, board |
 
 ### Research (1)
 
@@ -54,11 +62,10 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | R1 | L | `parked` **Probe a Codex session web call before a Codex web hook**<br>• **Parked**: Operator hold (2026-12-07): waits until Claude account A2 has run out; Codex is to be looked at then | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) |  | 2d<br>1d | codex, claude |
 
-### Enhancements (4)
+### Enhancements (3)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Split heddle rules into shipped, repository and operator layers**<br>• Most orch rules sit in the repository layer though they hold for every hub; sort every heddle rule by where it holds and remove the repeats | [`heddle-layer-split`](design-heddle-layer-split.md) |  | 17m<br>0m | heddle, orch |
 | E3 |  | **Push on milestones with a max-age fallback**<br>• Push a hub round when a row ends, a run lands or stops, or the board changes, and at the latest every ~10 min, instead of on a timer | [`push-on-milestones`](design-push-on-milestones.md) |  | 1h<br>1h | fabric |
 | E4 |  | **Machine-wide backoff per host on network failures**<br>• A connection reset or timeout against a host makes every pusher and git call on the machine to that host wait, starting ~2 min and doubling | [`push-host-backoff`](design-push-host-backoff.md) |  | 1h<br>1h | fabric |
 | E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  | 1d<br>1d | gate |
