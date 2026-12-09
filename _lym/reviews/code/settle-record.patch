@@ -1,0 +1,297 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 130f571bc..b20840ae9 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -933,7 +933,7 @@ User-facing modules each get one `lym <module>` namespace:
+   `--take-hold` moves another machine's hold over the same subjects here and is denied to agents.
+   It calls each owning module's function in-process and has no engine package of its own.
+   ✅ Implemented. See the `internal/adoptcli` package documentation.
+-- **beam** — the making, landing, starting and stopping of a beam, a long-lived pair that groups board work, and dobby, the daemon every beam and the prime run (`internal/beamcli` + `internal/dobbyengine`; `lym beam create <slug>`, `lym beam ready <slug>`, which flags the beam ready to merge so its dobby writes the land request once nothing works under it, under `beam.pull_request: review` only after the operator approves or merges the beam's pull request, which the verb opens or updates, and is final: no verb takes the flag back, `lym beam land <slug>`, which writes the land request the beam's pawl run consumes at Beam-Await, so the beam merges into its parent at once and any wait for the operator's review ends, and refuses a beam not flagged ready, `lym beam merge-parent <slug>`, which files a darn task in the beam, its Code-Review perch on, whose run merges the beam's parent branch into the beam, `lym beam start [slug] [--all]`, `lym beam stop [slug] [--all]`, whose `--all` takes the whole hub down on this machine from a detached process, and `lym beam status`, from the prime and from any beam, and the hidden `lym beam dobby` and `lym beam autonomy-step`, which a click on the autonomy toggle on reed's status bar runs).
++- **beam** — the making, landing, starting and stopping of a beam, a long-lived pair that groups board work, and dobby, the daemon every beam and the prime run (`internal/beamcli` + `internal/dobbyengine`; `lym beam create <slug>`, `lym beam ready <slug>`, which flags the beam ready to merge so its dobby writes the land request once nothing works under it, under `beam.pull_request: review` only after the operator approves or merges the beam's pull request, which the verb opens or updates, and is final: no verb takes the flag back, `lym beam land <slug>`, which writes the land request the beam's pawl run consumes at Beam-Await, so the beam merges into its parent at once and any wait for the operator's review ends, and refuses a beam not flagged ready, `lym beam merge-parent <slug>`, which files a darn task in the beam, its Code-Review perch on only when the merge conflicts, whose run merges the beam's parent branch into the beam, `lym beam start [slug] [--all]`, `lym beam stop [slug] [--all]`, whose `--all` takes the whole hub down on this machine from a detached process, and `lym beam status`, from the prime and from any beam, and the hidden `lym beam dobby` and `lym beam autonomy-step`, which a click on the autonomy toggle on reed's status bar runs).
+   Create runs from the beam's parent worktree, claims the root when none is recorded, records this machine as a board project's owner with the beam flag and the pawl recipe, and starts the beam's pawl run as a detached first pass, whose Worktree-Create makes the pair, forked from the parent beam of a nested beam, whose Record-Write writes the project record from the project entry's body under `_lym/project/<slug>/`, and whose Beam-Up marks it.
+   Before it starts that run, create removes a done batten run under the same slug whose pair is gone and whose child ran motif, reporting `motif_run_cleared`;
+   any other done run is refused, naming `lym batten cleanup --apply`, until the parent's dobby removes it.
+diff --git a/internal/beamcli/cli.go b/internal/beamcli/cli.go
+index 04161bf5f..911a1903b 100644
+--- a/internal/beamcli/cli.go
++++ b/internal/beamcli/cli.go
+@@ -275,11 +275,13 @@ func mergeParentCmd() *cobra.Command {
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Files a darn task in the project of the beam <slug> whose run merges the beam's
+ parent branch into the beam: its writer runs "lym fabric merge-in <parent branch>"
+-in the task's own worktree, settles the conflicts and the gate failures, and its
+-Code-Review perch, turned on through the task's run_settings, reviews the merge
+-alone. Its landing brings the merge into the beam as a true merge, with no pull
+-request, whatever the beam's own ` + pullRequestName() + `, so the beam keeps the parent's
+-commit as an ancestor; the beam's own pull request reviews the merge again. The
++in the task's own worktree, settles the conflicts and the gate failures. When the
++merge stops on a conflict, the task's Code-Review perch, turned on through its
++run_settings, reviews the merge alone; for any other merge, a beam only behind its
++parent included, the run_settings turn the perch off. Its landing brings the merge
++into the beam as a true merge, with no pull request, whatever the beam's own
++` + pullRequestName() + `, so the beam keeps the parent's commit as an ancestor. The beam's own pull request
++reviews the merge again. The
+ beam's dobby starts it as any member, at any time. The orch runs it before
+ "lym beam ready", which refuses while the parent holds commits the beam lacks;
+ Finalize merges the parent in again at landing.
+diff --git a/internal/beamcli/doc.go b/internal/beamcli/doc.go
+index 844169683..28b4bd7e2 100644
+--- a/internal/beamcli/doc.go
++++ b/internal/beamcli/doc.go
+@@ -187,6 +187,9 @@
+ // and a beam that holds an open merge task.
+ // A merge task is found by its project and its slug's `-merge-in` suffix.
+ // The new one takes the first such slug that no board entry, batten run directory or task branch holds.
++// Only a beam whose merge with the parent stops on a conflict gets a task with the Code-Review perch on.
++// Any other gets one whose run settings turn the perch off, since the beam's own pull request reviews the merge again.
++// That includes a beam only behind its parent.
+ // The per-task lookup reads its `beam.pull_request` as `merge-in`, so it lands with no pull request by a true merge.
+ // No layer and no run_settings may set `merge-in`: the lookup answers it for a beam's merge task alone.
+ // The beam's dobby starts it as any member, and the orch runs it before `ready`, which refuses while the parent is ahead.
+diff --git a/internal/beamcli/land.go b/internal/beamcli/land.go
+index bde725839..5a68ac17b 100644
+--- a/internal/beamcli/land.go
++++ b/internal/beamcli/land.go
+@@ -69,7 +69,7 @@ import (
+ // DescriptionFindings lists the findings of the written change description, none when it is valid.
+ // MergedLacks lists the beam commits past mergedHead that a landing of the merged pull request would lack.
+ // Each is a short object name and subject; the parent merges and records-only commits are left out.
+-// Only the pull request verbs and `ready` call them.
++// Only the pull request verbs and `ready` call them, and `merge-parent` calls ParentConflicts as well.
+ type landDeps struct {
+ 	Machine        func() (string, error)
+ 	Identity       func() (machinename.Identity, error)
+diff --git a/internal/beamcli/mergeparent.go b/internal/beamcli/mergeparent.go
+index 4b2410cdc..886b36c10 100644
+--- a/internal/beamcli/mergeparent.go
++++ b/internal/beamcli/mergeparent.go
+@@ -18,13 +18,15 @@ import (
+ const mergeParentMinRounds = 1
+ 
+ // mergeParent files the merge task of the beam named by slug.
+-// It returns the task's slug, the parent branch it merges, and how the run follows.
++// It returns the task's slug, the parent branch it merges, whether its Code-Review perch runs, and how the run follows.
+ // It refuses a beam that cannot land from here, and a beam whose origin record names no parent branch.
+ // It also refuses a beam that already holds an open merge task.
+ // The task is a released darn task in the beam's project, carrying the beam's labels,
+ // so the beam's dobby starts it as any member.
+-// Its run settings set the Code-Review budget to the hub's, or to one round when the hub's is lower.
++// Only a merge that stops on a conflict needs a review of its own, since the beam's pull request reviews the merge again.
++// For one, the task's run settings set the Code-Review budget to the hub's, or to one round when the hub's is lower.
+ // A hard cap sits above it.
++// For any other merge, a beam only behind its parent included, they set the budget to 0, which turns the perch off.
+ // The per-task lookup reads beam.pull_request as merge-in for a merge task.
+ // That lands the task with no pull request, by a true merge, so the beam keeps the parent's commit as an ancestor.
+ func mergeParent(deps landDeps, slug string) (map[string]any, error) {
+@@ -57,12 +59,23 @@ func mergeParent(deps landDeps, slug string) (map[string]any, error) {
+ 			labels = task.Labels
+ 		}
+ 	}
+-	caps, err := deps.CodeReviewCaps()
++	conflicts, err := deps.ParentConflicts(slug)
+ 	if err != nil {
+-		return nil, fmt.Errorf("%s: read the hub's Code-Review budget: %w", verb, err)
++		return nil, rerunRefusal(verb, slug, "read whether the beam conflicts with its parent", err)
+ 	}
+-	rounds := max(caps.Soft, mergeParentMinRounds)
+ 	perch := string(loomengine.PerchCode)
++	budget := map[string]any{reviewbudget.SoftKey(perch): 0}
++	if conflicts {
++		caps, err := deps.CodeReviewCaps()
++		if err != nil {
++			return nil, fmt.Errorf("%s: read the hub's Code-Review budget: %w", verb, err)
++		}
++		rounds := max(caps.Soft, mergeParentMinRounds)
++		budget = map[string]any{
++			reviewbudget.SoftKey(perch): rounds,
++			reviewbudget.HardKey(perch): max(caps.Hard, rounds+1),
++		}
++	}
+ 
+ 	held, err := deps.HeldSlugs()
+ 	if err != nil {
+@@ -76,12 +89,9 @@ func mergeParent(deps landDeps, slug string) (map[string]any, error) {
+ 		"project": slug,
+ 		"recipe":  shedrun.RecipeDarn,
+ 		"labels":  labels,
+-		"body":    mergeParentBody(slug, origin.ParentBranch),
++		"body":    mergeParentBody(slug, origin.ParentBranch, conflicts),
+ 		"run_settings": map[string]any{
+-			"loom": configengine.NestPaths(map[string]any{
+-				reviewbudget.SoftKey(perch): rounds,
+-				reviewbudget.HardKey(perch): max(caps.Hard, rounds+1),
+-			}),
++			"loom": configengine.NestPaths(budget),
+ 		},
+ 	}
+ 	if err := deps.FileTask(fields); err != nil {
+@@ -91,6 +101,7 @@ func mergeParent(deps landDeps, slug string) (map[string]any, error) {
+ 		"slug":          slug,
+ 		"task":          taskSlug,
+ 		"parent_branch": origin.ParentBranch,
++		"code_review":   conflicts,
+ 		"way_forward":   fmt.Sprintf("the beam's dobby starts %s as any member; run `lym batten status %s` to follow it", taskSlug, taskSlug),
+ 	}, nil
+ }
+@@ -134,9 +145,10 @@ func freeMergeTaskSlug(tasks []boardengine.Task, held []string, beam string) str
+ }
+ 
+ // mergeParentBody returns the body of the merge task of beam, which merges parentBranch.
+-// The decision record carries it as the task's goal, so it instructs both the darn writer and the Code-Review perch.
+-func mergeParentBody(beam, parentBranch string) string {
+-	return fmt.Sprintf(`Merge in from parent: bring the parent branch %[2]s into the beam %[1]s.
++// The decision record carries it as the task's goal, so it instructs the darn writer,
++// and the Code-Review perch when reviewed is true.
++func mergeParentBody(beam, parentBranch string, reviewed bool) string {
++	body := fmt.Sprintf(`Merge in from parent: bring the parent branch %[2]s into the beam %[1]s.
+ This task's branch forks from the beam, so its landing carries the merge into the beam, as a true merge with no pull request.
+ Filed by `+"`lym beam merge-parent %[1]s`"+`.
+ 
+@@ -145,7 +157,11 @@ Filed by `+"`lym beam merge-parent %[1]s`"+`.
+ - Make the gate pass on the merged tree: fix what the merge broke, on either side, and nothing else.
+ - Make no change the merge does not need: no refactor, no feature and no fix of an older fault.
+ - When the merge is already up to date, change nothing and say so in the change description.
+-- The Code-Review perch reviews the merge alone: each merge commit's conflict resolution and every commit after the merge, never the parent's own commits the merge brings in.
+-  Checking the project's goal is no part of this task.
+ `, beam, parentBranch)
++	if !reviewed {
++		return body
++	}
++	return body + `- The Code-Review perch reviews the merge alone: each merge commit's conflict resolution and every commit after the merge, never the parent's own commits the merge brings in.
++  Checking the project's goal is no part of this task.
++`
+ }
+diff --git a/internal/beamcli/mergeparent_test.go b/internal/beamcli/mergeparent_test.go
+index 1a6512577..a7a5cb12c 100644
+--- a/internal/beamcli/mergeparent_test.go
++++ b/internal/beamcli/mergeparent_test.go
+@@ -1,6 +1,7 @@
+ // mergeparent_test.go drives the merge-parent sequence over the fake hub of landWorld.
+ // It covers the entries that are not a beam and a beam with no parent branch or an open merge task.
+-// It also covers the darn task, filed with its perch on under the first slug no board entry, run or branch holds.
++// It also covers the darn task, filed under the first slug no board entry, run or branch holds.
++// Its Code-Review perch is on for a conflicting merge and off for any other.
+ 
+ package beamcli
+ 
+@@ -25,16 +26,16 @@ func TestMergeParent(t *testing.T) {
+ 
+ 	done := boardengine.StatusDone
+ 	longBeam := strings.Repeat("x", boardengine.MaxSlugLength-2)
++	perchOff := map[string]any{"max_bounces": 0}
+ 	tests := []struct {
+ 		name  string
+ 		slug  string
+ 		setup func(w *landWorld)
+ 		// wantErr is empty for a filing, else every substring the refusal names.
+ 		wantErr []string
+-		// wantTask is the filed task's slug, and wantRounds and wantHard the Code-Review caps its run settings carry.
+-		wantTask   string
+-		wantRounds int
+-		wantHard   int
++		// wantTask is the filed task's slug, and wantCode the Code-Review caps its run settings carry.
++		wantTask string
++		wantCode map[string]any
+ 	}{
+ 		{name: "TaskRefusedNamingItsOwnLanding", slug: "task1", wantErr: []string{"lym beam merge-parent:", "lym batten run task1"}},
+ 		{name: "GroupingProjectRefusedNamingCreate", slug: "group", wantErr: []string{"grouping project", "lym beam create group"}},
+@@ -51,23 +52,40 @@ func TestMergeParent(t *testing.T) {
+ 			},
+ 			wantErr: []string{"b-merge-in-2 stands open", "lym batten cancel b-merge-in-2 --remove"},
+ 		},
+-		{name: "OffPerchTurnedOnForOneRound", slug: "b", wantTask: "b-merge-in", wantRounds: 1, wantHard: 2},
+ 		{
+-			name: "HubBudgetKept", slug: "b",
++			name: "UnreadableConflictRefused", slug: "b",
++			setup:   func(w *landWorld) { w.parentConflictsErr = errors.New("the fetch failed") },
++			wantErr: []string{"read whether the beam conflicts with its parent", "the fetch failed", "lym beam merge-parent b"},
++		},
++		{
++			name: "CleanMergeTurnsThePerchOffWhateverTheHubBudget", slug: "b",
+ 			setup:    func(w *landWorld) { w.caps = reviewbudget.Caps{Soft: 3, Hard: 5} },
+-			wantTask: "b-merge-in", wantRounds: 3, wantHard: 5,
++			wantTask: "b-merge-in", wantCode: perchOff,
++		},
++		{
++			name: "ConflictTurnsAnOffPerchOnForOneRound", slug: "b",
++			setup:    func(w *landWorld) { w.parentConflicts = true },
++			wantTask: "b-merge-in", wantCode: map[string]any{"max_bounces": 1, "hard_max_bounces": 2},
++		},
++		{
++			name: "ConflictKeepsTheHubBudget", slug: "b",
++			setup: func(w *landWorld) {
++				w.parentConflicts = true
++				w.caps = reviewbudget.Caps{Soft: 3, Hard: 5}
++			},
++			wantTask: "b-merge-in", wantCode: map[string]any{"max_bounces": 3, "hard_max_bounces": 5},
+ 		},
+ 		{
+ 			name: "DoneMergeTaskTakesTheNextNumber", slug: "b",
+ 			setup: func(w *landWorld) {
+ 				w.tasks = append(w.tasks, boardengine.Task{Slug: "b-merge-in", Kind: boardengine.KindTask, Project: "b", Status: &done})
+ 			},
+-			wantTask: "b-merge-in-2", wantRounds: 1, wantHard: 2,
++			wantTask: "b-merge-in-2", wantCode: perchOff,
+ 		},
+ 		{
+ 			name: "CompletedRunAndLeftoverBranchSkipped", slug: "b",
+ 			setup:    func(w *landWorld) { w.held = []string{"b-merge-in", "b-merge-in-2"} },
+-			wantTask: "b-merge-in-3", wantRounds: 1, wantHard: 2,
++			wantTask: "b-merge-in-3", wantCode: perchOff,
+ 		},
+ 		{
+ 			name: "UnreadableHeldSlugsRefused", slug: "b",
+@@ -81,7 +99,7 @@ func TestMergeParent(t *testing.T) {
+ 				w.pairs[longBeam] = true
+ 				w.origins[longBeam] = fabriclayout.Origin{Beam: true, ParentBranch: "main"}
+ 			},
+-			wantTask: longBeam[:boardengine.MaxSlugLength-len(darnengine.MergeTaskSuffix)] + darnengine.MergeTaskSuffix, wantRounds: 1, wantHard: 2,
++			wantTask: longBeam[:boardengine.MaxSlugLength-len(darnengine.MergeTaskSuffix)] + darnengine.MergeTaskSuffix, wantCode: perchOff,
+ 		},
+ 	}
+ 	for _, tt := range tests {
+@@ -118,22 +136,15 @@ func TestMergeParent(t *testing.T) {
+ 			if len(tt.wantTask) > boardengine.MaxSlugLength {
+ 				t.Fatalf("want slug %q is longer than the board's slug length", tt.wantTask)
+ 			}
+-			wantSettings := map[string]any{
+-				"loom": map[string]any{"code": map[string]any{"max_bounces": tt.wantRounds, "hard_max_bounces": tt.wantHard}},
+-			}
++			wantSettings := map[string]any{"loom": map[string]any{"code": tt.wantCode}}
+ 			// Seed-Child runs this step over the filed settings, so they must load as a loom document.
+ 			documents, err := configreg.PrepareRunSettings(fields["run_settings"].(map[string]any))
+ 			if err != nil {
+ 				t.Fatalf("PrepareRunSettings(%v) = _, %v; want the filed run settings admitted", fields["run_settings"], err)
+ 			}
+-			var loom struct {
+-				Code struct {
+-					MaxBounces     int `yaml:"max_bounces"`
+-					HardMaxBounces int `yaml:"hard_max_bounces"`
+-				} `yaml:"code"`
+-			}
+-			if err := yaml.Unmarshal(documents["loom"], &loom); err != nil || loom.Code.MaxBounces != tt.wantRounds || loom.Code.HardMaxBounces != tt.wantHard {
+-				t.Errorf("loom document %q: code caps = %d, %d, %v; want %d, %d", documents["loom"], loom.Code.MaxBounces, loom.Code.HardMaxBounces, err, tt.wantRounds, tt.wantHard)
++			var loom map[string]any
++			if err := yaml.Unmarshal(documents["loom"], &loom); err != nil || !reflect.DeepEqual(loom["code"], tt.wantCode) {
++				t.Errorf("loom document %q: code = %v, %v; want %v", documents["loom"], loom["code"], err, tt.wantCode)
+ 			}
+ 			if fields["slug"] != tt.wantTask || fields["kind"] != boardengine.KindTask || fields["project"] != tt.slug || fields["recipe"] != "darn" || !reflect.DeepEqual(fields["run_settings"], wantSettings) {
+ 				t.Errorf("mergeParent(%q) filed %v; want slug %q, a darn task in project %q with run settings %v", tt.slug, fields, tt.wantTask, tt.slug, wantSettings)
+@@ -141,11 +152,13 @@ func TestMergeParent(t *testing.T) {
+ 			if _, set := fields["pull_request"]; set {
+ 				t.Errorf("mergeParent(%q) filed the board field pull_request = %v; want it in run_settings alone", tt.slug, fields["pull_request"])
+ 			}
+-			if body, _ := fields["body"].(string); !strings.Contains(body, "lym fabric merge-in main") || !strings.Contains(body, "reviews the merge alone") {
+-				t.Errorf("mergeParent(%q) body = %q; want it to name `lym fabric merge-in main` and the perch's review of the merge alone", tt.slug, body)
++			reviewed := w.parentConflicts
++			body, _ := fields["body"].(string)
++			if !strings.Contains(body, "lym fabric merge-in main") || strings.Contains(body, "reviews the merge alone") != reviewed {
++				t.Errorf("mergeParent(%q) body = %q; want it to name `lym fabric merge-in main`, and the perch's review of the merge alone only when it conflicts", tt.slug, body)
+ 			}
+-			if got["task"] != tt.wantTask || got["parent_branch"] != "main" || !strings.Contains(got["way_forward"].(string), "lym batten status "+tt.wantTask) {
+-				t.Errorf("mergeParent(%q) = %v; want task %q, parent_branch main and a way forward naming its batten status", tt.slug, got, tt.wantTask)
++			if got["task"] != tt.wantTask || got["parent_branch"] != "main" || got["code_review"] != reviewed || !strings.Contains(got["way_forward"].(string), "lym batten status "+tt.wantTask) {
++				t.Errorf("mergeParent(%q) = %v; want task %q, parent_branch main, code_review %t and a way forward naming its batten status", tt.slug, got, tt.wantTask, reviewed)
+ 			}
+ 		})
+ 	}
