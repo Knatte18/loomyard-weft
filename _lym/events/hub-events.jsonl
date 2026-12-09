@@ -3619,3 +3619,4 @@
 {"time":"2026-12-09T07:48:33.129804529Z","id":"541dfb2392293212","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.task_account auto → B in the worktree layer","why":""}
 {"time":"2026-12-09T07:48:44.685207033Z","id":"0d60b18b014a26bf","machine":"neve","actor":"ly:orch","handle":"T1","slug":"orch-account-reserve","kind":"board-write","what":"created T1 orch-account-reserve (task)","why":""}
 {"time":"2026-12-09T07:48:45.819157445Z","id":"aae395da1f2a2df1","machine":"neve","actor":"ly:orch","handle":"T1","slug":"orch-account-reserve","kind":"board-write","what":"changed T1 orch-account-reserve: released, status draft → none","why":""}
+{"time":"2026-12-09T07:48:46.007624607Z","id":"74c53289b936ce49","machine":"neve","actor":"ly:DOBBY","slug":"orch-account-reserve","kind":"run-start","what":"started the run's first pass","why":""}

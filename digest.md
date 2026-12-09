@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T07:48:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T07:48:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 orch-account-reserve
+## orch-account-reserve
 
+- 12-09 07:48 run-start by ly:DOBBY: started the run's first pass
 - 12-09 07:48 board-write by ly:orch: changed T1 orch-account-reserve: released, status draft → none
 - 12-09 07:48 board-write by ly:orch: created T1 orch-account-reserve (task)
 
