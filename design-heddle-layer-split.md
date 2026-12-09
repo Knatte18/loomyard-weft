@@ -44,6 +44,15 @@ Each entry's slug says which layer it belongs to, so two entries never read as t
   and a hub that has an `orch-rules` entry keeps working.
 - `operator-rules`: the operator's own rules, today's `orch-operator-rules` and `operator-profile` in one entry.
 
+## A much shorter board policy
+
+The shipped `lym-board-policy` (`internal/heddleengine/board-policy.md`, about 1,400 words) is far too long and disordered.
+Its Tasks section alone is about 60 lines, most of them the orch's exceptions under halts and full autonomy,
+which the orch's autonomy rules already give,
+and much of the rest restates the `ly:board` skill: release, promote, `set-deps`, Sketches, raddle, profiles and `run_settings`.
+Cut it hard: keep only the policy, each rule once, and point to `ly:board` for commands and to the autonomy rules for the orch's exceptions.
+The profile section below is part of what remains.
+
 ## Profiles
 
 The shipped rules explain every profile `lym board profiles` lists, and when to choose each:
