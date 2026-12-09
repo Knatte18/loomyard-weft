@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T10:25:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T10:26:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 fix-code-three-lenses
+
+- 12-09 10:26 board-write by ly:orch: created T1 fix-code-three-lenses (task), because Operator 2026-12-09: yes, cut to three if no noticeable quality loss.
 
 ## E2 tenter-config-dir-in-bolt
 
