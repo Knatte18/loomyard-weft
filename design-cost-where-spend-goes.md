@@ -1,6 +1,6 @@
 # Study where the Claude spend goes, per hub, role, row, model and cache
 
-`cost-where-spend-goes` · Task · research, report · starting · Seed-Child
+`cost-where-spend-goes` · Task · research, report · starting · Open-Window
 
 ## What was seen (operator, 2026-12-09)
 
