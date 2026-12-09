@@ -11,6 +11,9 @@ Sources:
 - **lym, overridden** — shipped with lym, its text replaced by this hub's override.
 - **derived** — rendered from this hub's config, such as `agents.yaml`.
 
+Each operator's own entries, kept outside every repository, are left out here; `lym heddle list` shows them.
+An entry marked with a glob renders only where the repository tracks a file matching it.
+
 ## At a glance
 
 | Lands in | Source | Entry | What it does |
@@ -19,7 +22,7 @@ Sources:
 | `CLAUDE.local.md` and `AGENTS.override.md` | lym | `lym-batching` | Batch your calls |
 | `CLAUDE.local.md` and `AGENTS.override.md` | lym | `lym-plan-edits-before-gate` | Make every round of edits in this order |
 | `CLAUDE.local.md` and `AGENTS.override.md` | lym | `lym-shell-directory` | Keep the shell where it started |
-| `CLAUDE.local.md` and `AGENTS.override.md` | lym | `lym-notebooks` | Edit a Jupyter notebook only when your task names it |
+| `CLAUDE.local.md` and `AGENTS.override.md` | lym | `lym-notebooks` | Edit a Jupyter notebook only when your task names it (only where the repository tracks `*.ipynb`) |
 | `.claude/settings.local.json` | lym | `lym-no-attribution` | `attribution` |
 | `.claude/settings.local.json` | lym | `lym-plugins` | `enabledPlugins`, `extraKnownMarketplaces` |
 | `.claude/settings.local.json` | lym | `lym-tool-deny` | `permissions` |
@@ -108,7 +111,7 @@ Reach another directory through an absolute path, `git -C <dir>` or `env -C <dir
 </details>
 
 <details>
-<summary><code>lym-notebooks</code> — Edit a Jupyter notebook only when your task names it</summary>
+<summary><code>lym-notebooks</code> — Edit a Jupyter notebook only when your task names it (only where the repository tracks `*.ipynb`)</summary>
 
 ```markdown
 ## Edit a Jupyter notebook only when your task names it
