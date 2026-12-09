@@ -188,49 +188,6 @@
       "revised": "2026-12-09T07:25:09Z"
     },
     {
-      "id": 2542,
-      "handle": "T1",
-      "slug": "orch-account-reserve",
-      "title": "Keep seven-day headroom on the orchs account for the orchs",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "shuttle"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Auto task sessions avoid the account the orchs run on once its seven-day window passes a reserve threshold",
-      "body": "## What was seen (operator, 2026-12-09)\n\nEvery orch runs on the hub's `beam.account` (A), and task sessions on `auto` pick by the pacing score.\nOn 2026-12-09 the score put task sessions on A at 94 % of its seven-day window, B at 90 %,\nbecause A reset three hours earlier.\nAdmission lets the seven-day window reach its limit, so task sessions can use A up while B still has room.\nThe orchs then stop, and work halts until someone moves every orch to another account by hand.\n\n## What was decided (operator, 2026-12-09)\n\nThe account the orchs run on keeps headroom for them: task sessions must not use it up.\n\n## Idea\n\n- An `auto` pick for a task session treats each account an orch of the hub runs on as refusing\n  once its seven-day window passes a reserve threshold, a `claude.pacing` key, default 85 %;\n  the session then takes another account, and falls back to the orch's account only when no other account admits.\n- Orch sessions themselves are never held by the reserve.\n- `lym claude account show` names the reserve on the account it applies to.\n- A test shows a task session on `auto` taking B when A, the orch's account, is past the threshold and ranks first.\n",
-      "status": "done",
-      "created": "2026-12-09T07:48:44Z",
-      "revised": "2026-12-09T07:48:44Z",
-      "released": "2026-12-09T07:48:45Z",
-      "profile": "light"
-    },
-    {
-      "id": 2543,
-      "handle": "T2",
-      "slug": "fork-cache-miss-cause",
-      "title": "Find why the first fork of a fan misses the parents cache",
-      "kind": "task",
-      "labels": [
-        "research",
-        "shuttle",
-        "burler"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "The first fork rewrites the parents whole context; 10% of a weeks spend. Find the cause and the fix",
-      "body": "## What was seen (`docs/research/tokens/spend-2026-12-02/report.md`, section 5)\n\nIn a fork fan, the first-spawned fork reads only the system prompt and tool prefix from cache, about 9.8k tokens,\nand writes the parent's whole context again, about 100k tokens; every later fork reads it from cache.\nOver 2026-12-02 to 2026-12-08 those misses cost $563 of $5,595 at API prices, 10.1 % of the week,\nmostly in Code-Review reviewers and fixers, then Discussion and Plan.\nThe study did not establish why. Its leads:\nthe first fork starts while the parent's message still streams its later Agent calls,\nand the week's one-hour cache writes are all in fork transcripts and none in main sessions,\nso a fork may request a different cache lifetime or prefix than its parent (`claude.prompt_cache_ttl_roles`).\n\n## What was decided (operator, 2026-12-09)\n\nThe cause must be found; the miss is too dear to leave.\n\n## Study\n\n- Find the cause from the week's transcripts and from how lym launches and spawns forks:\n  compare the first fork's request prefix with the parent's and a later fork's\n  (system prompt, tools, cache-control markers and lifetime, message order),\n  and check the leads above.\n- Confirm the cause with at most 2 spike fans of 3 forks each, on Sonnet at medium effort, in this task's worktree.\n- Report in `docs/research/` the cause, the evidence and the change that removes the miss, with its expected saving.\n  No code change in this run: the fix goes to a task of its own.\n",
-      "status": "done",
-      "created": "2026-12-09T07:54:26Z",
-      "revised": "2026-12-09T07:54:26Z",
-      "released": "2026-12-09T07:54:29Z",
-      "profile": "research"
-    },
-    {
       "id": 2544,
       "handle": "T3",
       "slug": "setup-context-cut-study",
@@ -268,7 +225,7 @@
       "isolated": false,
       "brief": "Find which lenses in each review and fix fan raise the same findings, and rewrite lens texts so fewer forks cover them",
       "body": "## What was seen (operator, 2026-12-09)\n\nReview and fix rows fork one session per lens (`lym config lenses`, the `fans` map):\n`review-discussion`, `review-plan`, `review-code`, `fix-discussion`, `fix-plan`, `fix-code`, `twill-discussion`, `twill-plan`.\n`docs/research/tokens/spend-2026-12-02/report.md` puts the Code-Review reviewers at 26 % and fixers at 14 % of a week's spend,\nmostly in forks. Several lenses may find much the same, so a fan of seven could do with five.\n\n## What was decided (operator, 2026-12-09)\n\nFind out whether the fans can be shortened by rewriting the lens texts, so fewer lenses cover what the fan finds today.\nIt is not given that they can: the study answers whether, and proposes a smaller fan only where its findings support one.\n\n## Study\n\n- Over the landed runs of 2026-12-02 to 2026-12-08, read the review rounds' findings with the lens that raised each,\n  for every fan above. Cap: at most 40 runs, chosen to cover each fan at least five times.\n- Per fan, measure which lenses raise findings another lens of the same fan also raised,\n  which lenses raise findings that survive the bouncer or arbiter, and which raise none that do.\n- Per fan, judge whether a smaller set of lenses would find what the fan finds today.\n  Only where the findings show it, propose that set with its rewritten texts, its fork count before and after,\n  and the surviving findings it would have lost; where they do not, say the fan should stay as it is, and why.\n- Also say whether the darn writer's subagent fan could be cut the same way.\n- Report in `docs/research/`; no lens or code change in this run: the rewrite goes to a task of its own.\n",
-      "status": "starting · Open-Window",
+      "status": "starting · Seed-IDE",
       "created": "2026-12-09T07:57:07Z",
       "revised": "2026-12-09T07:58:20Z",
       "released": "2026-12-09T07:57:08Z",
