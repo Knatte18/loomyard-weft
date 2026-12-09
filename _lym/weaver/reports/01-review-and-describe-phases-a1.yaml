@@ -1,0 +1,20 @@
+status: OK
+head_sha: 710b3218eb4255b27254dfe1ba73edf27c19fe74
+journal: |
+  Card 3 added the alias `ParentWait` in internal/websterengine/runplan.go so webster's tests name the type.
+  Card 1's tapestry-medians assertion in TestComputeTiming (darn row) was updated by the gate's fixer:
+  tapestry medians now hold webster, write and review; darn medians hold no webster.
+  The gate's fixer also splits doc-comment sentences onto one line each when lint-comments flags a comma wrap.
+reads:
+  - path: internal/reportengine/timingspans.go
+    lines: 29-120
+    holds: "the recipe phase tables, jacquardPhaseTable and loomPhases"
+  - path: internal/reportengine/timing_test.go
+    lines: 280-358
+    holds: "loomRowPhases, darnRowPhases and hardenerRowPhases"
+  - path: internal/runplan/state.go
+    lines: 102-290
+    holds: "ParentAnswer, BatchState, MarkTerminal and CarriedBegunAt"
+  - path: internal/websterengine/waiting.go
+    lines: 13-30
+    holds: "waitsOnParent and recordWaiting"

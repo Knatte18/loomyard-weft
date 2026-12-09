@@ -12,8 +12,8 @@
 - `internal/websterengine/doc.go`
 
 **Uses:**
-- `plan:internal/runplan#BatchState.OpenParentWait`
-- `plan:internal/runplan#CarriedParentWaits`
+- `internal/runplan#BatchState.OpenParentWait`
+- `internal/runplan#CarriedParentWaits`
 
 **Intent:**
 Webster records each wait of a batch on its parent in the batch record, so the timing report can count it.

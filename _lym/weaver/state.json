@@ -1,0 +1,185 @@
+{
+  "runGuid": "8886ade42b57c998af61f27fc6d203fe",
+  "planRecordsCommit": "c86844e2981188d57d85ee760fecc7288342c1dc",
+  "planFingerprint": "128d63462ef620d2c72ff926352ca71f527630c2b36311f9b2d1a9cfc5928efa",
+  "planFileHashes": {
+    "00-overview.md": "60be83253fc857c816d1a60666c21569a396c0523084837ebb0162e187785de4",
+    "01-review-and-describe-phases.md": "02def794bead65225c989a745dbf55621a2f6120ad19bd76bc51fc022f8fc43d",
+    "02-batch-parent-waits.md": "8d7a6f4ff28d3398b927b020dc2bbbe585b11f76c9ea98551f17260373780ac5",
+    "03-webster-records-parent-waits.md": "84f35b0cc22c79c76cf46a4d7712cd4868dac530926fc5a31f5b890da148061c",
+    "04-weaver-records-parent-waits.md": "5441646bef6fd0e56e0e9da064813a382e23a578fb15282774f5a6b6b12166e3",
+    "05-timing-batch-waits.md": "743d92e21e9633fa2875751422da1001c89df9b7045d1515fe5ac7d64c057044"
+  },
+  "planOverviewFrameHash": "d678e097146199d2322c7eedda46b85bbebbd76d0e9ce107eec48302c968593a",
+  "partition": [
+    {
+      "cards": [
+        "01-review-and-describe-phases",
+        "02-batch-parent-waits",
+        "03-webster-records-parent-waits"
+      ],
+      "profile": "dag",
+      "estimate": 179274,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 1,
+        "startup": 78600,
+        "read_union": 20892,
+        "cards": [
+          {
+            "card": 1,
+            "card_text": 492,
+            "reads": {
+              "file:internal/reportengine/doc.go": 2688,
+              "package:internal/reportengine": 2000,
+              "tests:internal/reportengine": 2000
+            },
+            "messages": 3.7800000000000002,
+            "written": 26574
+          },
+          {
+            "card": 2,
+            "card_text": 576,
+            "reads": {
+              "file:internal/runplan/doc.go": 300,
+              "package:internal/runplan": 2000,
+              "tests:internal/runplan": 2000
+            },
+            "messages": 3.7800000000000002,
+            "written": 26658
+          },
+          {
+            "card": 3,
+            "card_text": 468,
+            "reads": {
+              "file:internal/websterengine/doc.go": 4368,
+              "package:internal/websterengine": 2000,
+              "tests:internal/websterengine": 2000
+            },
+            "messages": 3.7800000000000002,
+            "written": 26550
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "04-weaver-records-parent-waits",
+        "05-timing-batch-waits"
+      ],
+      "profile": "dag",
+      "estimate": 183814,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 2,
+        "startup": 78600,
+        "read_union": 25732,
+        "cards": [
+          {
+            "card": 4,
+            "card_text": 396,
+            "reads": {
+              "file:internal/weaverengine/doc.go": 1140,
+              "package:internal/weaverengine": 2000,
+              "tests:internal/weaverengine": 2000
+            },
+            "messages": 2.7,
+            "written": 19026
+          },
+          {
+            "card": 5,
+            "card_text": 840,
+            "reads": {
+              "file:internal/reportengine/doc.go": 2688,
+              "file:internal/runplan/doc.go": 300,
+              "file:internal/weaverengine/doc.go": 1140,
+              "file:internal/websterengine/doc.go": 4368,
+              "package:internal/reportengine": 2000,
+              "package:internal/runplan": 2000,
+              "package:internal/weaverengine": 2000,
+              "package:internal/websterengine": 2000,
+              "tests:internal/reportengine": 2000,
+              "tests:internal/runplan": 2000,
+              "tests:internal/weaverengine": 2000,
+              "tests:internal/websterengine": 2000
+            },
+            "messages": 8.64,
+            "written": 60456.00000000001
+          }
+        ]
+      }
+    }
+  ],
+  "batches": {
+    "1": {
+      "slug": "review-and-describe-phases",
+      "cards": [
+        "01-review-and-describe-phases",
+        "02-batch-parent-waits",
+        "03-webster-records-parent-waits"
+      ],
+      "cardHashes": {
+        "01-review-and-describe-phases": "02def794bead65225c989a745dbf55621a2f6120ad19bd76bc51fc022f8fc43d",
+        "02-batch-parent-waits": "8d7a6f4ff28d3398b927b020dc2bbbe585b11f76c9ea98551f17260373780ac5",
+        "03-webster-records-parent-waits": "84f35b0cc22c79c76cf46a4d7712cd4868dac530926fc5a31f5b890da148061c"
+      },
+      "startSha": "f9c33bad75de78301390708bcd4c144ea4868a3e",
+      "kind": "strand",
+      "spawnedAt": "2026-12-09T08:44:54Z",
+      "begunAt": "2026-12-09T08:44:54Z",
+      "endedAt": "2026-12-09T08:51:14Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "01-review-and-describe-phases",
+        "status": "done",
+        "head_sha": "710b3218eb4255b27254dfe1ba73edf27c19fe74",
+        "deviations": [
+          "internal/reportengine/timing.go",
+          "internal/websterengine/runplan.go"
+        ]
+      },
+      "cardShas": [
+        "710b3218eb4255b27254dfe1ba73edf27c19fe74"
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "batch": 1,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lean-arras-vs-darn-bench-b2/_lym/weaver/reports/01-review-and-describe-phases-a1.yaml",
+      "strandGuid": "03fdb759f6a659545e5db264d405a5de",
+      "strandName": "ly:lean-arras-vs-darn-bench-b2:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-09T08:44:55Z"
+    }
+  ],
+  "batchEnds": {
+    "1": "710b3218eb4255b27254dfe1ba73edf27c19fe74"
+  },
+  "lastEnd": "710b3218eb4255b27254dfe1ba73edf27c19fe74"
+}

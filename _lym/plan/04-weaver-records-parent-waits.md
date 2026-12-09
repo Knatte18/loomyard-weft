@@ -10,8 +10,8 @@
 - `internal/weaverengine/doc.go`
 
 **Uses:**
-- `plan:internal/runplan#BatchState.OpenParentWait`
-- `plan:internal/runplan#CarriedParentWaits`
+- `internal/runplan#BatchState.OpenParentWait`
+- `internal/runplan#CarriedParentWaits`
 
 **Intent:**
 Weaver records each wait of a batch on its parent in the batch record, as Webster does after card 3.

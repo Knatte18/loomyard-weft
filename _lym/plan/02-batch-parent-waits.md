@@ -1,10 +1,10 @@
 # Card 2 — batch-parent-waits
 
 **Create:**
-- `plan:internal/runplan#ParentWait` -> `type ParentWait struct`
-- `plan:internal/runplan#BatchState.OpenParentWait` -> `func (b *BatchState) OpenParentWait(now time.Time)`
-- `plan:internal/runplan#CarriedParentWaits` -> `func CarriedParentWaits(prior *BatchState, now time.Time) []ParentWait`
-- `plan:internal/runplan#TestParentWaits` -> `func TestParentWaits(t *testing.T)`
+- `internal/runplan#ParentWait`
+- `internal/runplan#BatchState.OpenParentWait`
+- `internal/runplan#CarriedParentWaits`
+- `internal/runplan#TestParentWaits`
 
 **Edit:**
 - `internal/runplan#BatchState`

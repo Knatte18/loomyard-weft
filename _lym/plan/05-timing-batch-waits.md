@@ -26,7 +26,7 @@
 
 **Uses:**
 - `internal/weaverengine#StateRel`
-- `plan:internal/runplan#ParentWait`
+- `internal/runplan#ParentWait`
 - `internal/reportengine#landedRunWith`
 - `internal/reportengine#wantWaits`
 
