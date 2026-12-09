@@ -1,18 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T08:31:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T08:31:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T5 lens-fan-overlap
-
-- 12-09 08:26 board-write by operator: removed T5 lens-fan-overlap
-- 12-09 08:11 run-start by ly:DOBBY: started the run's first pass
-- 12-09 07:58 board-write by ly:orch: changed T5 lens-fan-overlap: body, title
-- 12-09 07:57 board-write by ly:orch: changed T5 lens-fan-overlap: released, status draft → none
-- 12-09 07:57 board-write by ly:orch: created T5 lens-fan-overlap (task)
 
 ## lean-arras-vs-darn-bench
 
+- 12-09 08:31 settle by ly:AUTONOMY: started an answerer for question #6936 from ly:lean-arras-vs-darn-bench:darn, because the answerer-start row gives lym the start at the run's level
 - 12-09 08:25 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6927 to ly:lean-arras-vs-darn-bench:darn, because the orch answered the forward of the question
 - 12-09 08:25 settle by ly:orch: decision add: Who runs the bench arms, because The hub rule gives bench worktrees to the task's agent, and an arm paused after its implementer row measures only the writer and implementer the bench compares.
 - 12-09 08:25 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
@@ -22,6 +15,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 08:23 run-start by ly:DOBBY: started the run's first pass
 - 12-09 08:08 board-write by ly:orch: changed T6 lean-arras-vs-darn-bench: released, status draft → none
 - 12-09 08:08 board-write by ly:orch: created T6 lean-arras-vs-darn-bench (task)
+
+## T5 lens-fan-overlap
+
+- 12-09 08:26 board-write by operator: removed T5 lens-fan-overlap
+- 12-09 08:11 run-start by ly:DOBBY: started the run's first pass
+- 12-09 07:58 board-write by ly:orch: changed T5 lens-fan-overlap: body, title
+- 12-09 07:57 board-write by ly:orch: changed T5 lens-fan-overlap: released, status draft → none
+- 12-09 07:57 board-write by ly:orch: created T5 lens-fan-overlap (task)
 
 ## setup-context-cut-study
 
