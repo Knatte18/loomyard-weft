@@ -1,0 +1,14 @@
+{
+  "session_id": "3cfa6423-03c7-4dc2-92cd-a5dd68d361cd",
+  "row": "Code-Bouncer",
+  "role": "code-bouncer-judge",
+  "model": "claude-sonnet-5-5",
+  "engine": "claude",
+  "input_tokens": 14,
+  "cache_write_tokens": 36401,
+  "cache_read_tokens": 133033,
+  "output_tokens": 2665,
+  "cost_usd": 0.1442871,
+  "started": "2026-12-09T07:33:21Z",
+  "ended": "2026-12-09T07:33:45Z"
+}
