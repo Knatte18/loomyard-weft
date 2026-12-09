@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T08:08:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T08:08:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T6 lean-arras-vs-darn-bench
 
+- 12-09 08:08 board-write by ly:orch: changed T6 lean-arras-vs-darn-bench: released, status draft → none
 - 12-09 08:08 board-write by ly:orch: created T6 lean-arras-vs-darn-bench (task)
 
 ## setup-context-cut-study
