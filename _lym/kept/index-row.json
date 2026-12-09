@@ -1,0 +1,16 @@
+{
+  "slug": "lens-fan-overlap",
+  "handle": "T5",
+  "title": "Measure lens overlap per fan and whether fans can shrink",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "7a61286fc4413f89be956b5af8460ee1f3be1e12",
+  "landing_time": "2026-12-09T08:24:48Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
