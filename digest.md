@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T07:08:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T07:08:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 cost-where-spend-goes
 
+- 12-09 07:08 board-write by ly:orch: changed T1 cost-where-spend-goes: released, status draft → none, because operator go-ahead 2026-12-09
 - 12-09 07:08 board-write by ly:orch: created T1 cost-where-spend-goes (task), because operator asked for a deep cost analysis, 2026-12-09
 
 ## kwinplace-hasdesktop-dead-code
