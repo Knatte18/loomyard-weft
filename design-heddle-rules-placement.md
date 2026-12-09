@@ -1,8 +1,6 @@
 # Move every heddle and orch rule to its place, and cut the board policy
 
-`heddle-rules-placement` · Task · enhancement, heddle, orch, board, stencil, profiles
-
-Depends on: [`heddle-operator-layer`](design-heddle-operator-layer.md)
+`heddle-rules-placement` · Task · enhancement, heddle, orch, board, stencil, profiles · starting · Worktree-Create
 
 ## Aim
 
