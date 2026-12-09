@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-09T10:27:03Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/fix-code-three-lenses/_lym/landing/summary.md",
+      "at": "2026-12-09T10:28:37Z",
+      "started_at": "2026-12-09T10:27:03Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-09T10:28:12.335813957Z",
+          "end": "2026-12-09T10:28:12.348798879Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-09T10:28:12.401371511Z",
+          "end": "2026-12-09T10:28:35.954282384Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-09T10:28:36.022095585Z",
+          "end": "2026-12-09T10:28:36.026565534Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-09T10:28:36.083992183Z",
+          "end": "2026-12-09T10:28:36.224950375Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-09T10:28:36.283899961Z",
+          "end": "2026-12-09T10:28:36.284063277Z"
+        }
+      ]
     }
   ],
   "product": {
