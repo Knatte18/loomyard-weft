@@ -3,6 +3,14 @@
 The important events of the 24 hours up to 2026-12-09T09:25:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## heddle-rules-placement
+
+- 12-09 09:25 run-start by ly:DOBBY: started the run's first pass
+- 12-09 09:25 run-start by ly:DOBBY: started the run's first pass
+- 12-09 08:47 board-write by ly:orch: changed T2 heddle-rules-placement: released, status draft → none
+- 12-09 08:46 board-write by ly:orch: changed T2 heddle-rules-placement: depends_on
+- 12-09 08:46 board-write by ly:orch: created T2 heddle-rules-placement (task)
+
 ## heddle-operator-layer
 
 - 12-09 09:25 landing by ly:DOBBY: heddle-operator-layer: landed as 5d440f3bd044
@@ -29,13 +37,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 08:23 run-start by ly:DOBBY: started the run's first pass
 - 12-09 08:08 board-write by ly:orch: changed T6 lean-arras-vs-darn-bench: released, status draft → none
 - 12-09 08:08 board-write by ly:orch: created T6 lean-arras-vs-darn-bench (task)
-
-## heddle-rules-placement
-
-- 12-09 09:25 run-start by ly:DOBBY: started the run's first pass
-- 12-09 08:47 board-write by ly:orch: changed T2 heddle-rules-placement: released, status draft → none
-- 12-09 08:46 board-write by ly:orch: changed T2 heddle-rules-placement: depends_on
-- 12-09 08:46 board-write by ly:orch: created T2 heddle-rules-placement (task)
 
 ## E2 tenter-config-dir-in-bolt
 
