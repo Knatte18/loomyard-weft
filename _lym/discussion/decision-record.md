@@ -29,6 +29,12 @@ None; the darn task runs.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-09): Keep PATTERN-landing: no verb-side fast-forward
+
+Decision: Option 1: a beam behind its parent and a clean merge both file the light merge task with the Code-Review perch off (Code-Review budget 0); its Finalize lands the merge, a pure fast-forward when the beam is behind. Only a conflicting merge files today's task with the perch on. The entry's 'files no task' is dropped.
+
+Rationale: Narrower reading: keeps the binding PATTERN-landing rule that a local parent branch moves only in a run's Finalize under parentlock, and needs no new gate setting; the cost the issue names is mostly the review perch, which this removes.
+
 ## Constraints
 
 ## Auto-mode assumptions
