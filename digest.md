@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T08:25:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T08:25:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## lean-arras-vs-darn-bench
 
+- 12-09 08:25 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6927 to ly:lean-arras-vs-darn-bench:darn, because the orch answered the forward of the question
 - 12-09 08:25 settle by ly:orch: decision add: Who runs the bench arms, because The hub rule gives bench worktrees to the task's agent, and an arm paused after its implementer row measures only the writer and implementer the bench compares.
 - 12-09 08:25 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-09 08:25 settle by ly:AUTONOMY: handed question #6927 on to ly:orch, because the answerer escalated: The record names no runner for the trial programs, and the questions need a view across runs and the start queue. Only these points are stated. Line 21 of the decision record: each arm runs in a bench worktree made from this task's worktree with `lym fabric add`, and is never landed. Line 26: the gate results are tier0 to tier2 of the changed packages, through `lym gate test`. Lines 27-31: two `opus[high]` judge sessions, one per task, see the record, diffs X and Y in random order, and the landed change as a reference. Lines 17-19 leave the choice of the two tasks to the run, within the stated bounds. The record does not say who starts the four arm runs, from which directory, or whether the judges are Agent-tool subagents or separate sessions. It also does not say who runs the gates inside the bench worktrees. Starting runs and judge sessions touches the start queue and other runs' state, and the judge placement is a design choice the record leaves open. This is the design-choice and across-runs case, so the orch decides.
