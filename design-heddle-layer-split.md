@@ -77,6 +77,13 @@ board-tidy loads `ly:board` alone.
 `contracts/orchrole/role-triage.md` still names the policy by its retired name `ly:board-policy`.
 Every role that picks a recipe or profile for an entry loads `board-policy`, so one place reaches them all.
 
+The rule that a wait goes in `depends_on`, never in prose, reaches the orch through both skills and raddle through its own template;
+the triage agent sets none by design, and the orch sets them when it is offered the draft.
+A run's writer and a plan's card file follow-up notes (`darn-template-write.md`, `loom-template-plan.md`),
+yet they load neither `ly:board` nor `board-policy`, and their templates say nothing of `depends_on`,
+so a follow-up that waits on its own task can name that wait only in its body.
+They get the rule in the few lines that tell them to file a note.
+
 ## Entries that fit only some repositories
 
 The shipped `lym-notebooks` speaks only to a repository with Jupyter notebooks, yet it renders into every hub, a Go or C# hub included,
