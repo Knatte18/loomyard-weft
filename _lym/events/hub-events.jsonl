@@ -3651,3 +3651,4 @@
 {"time":"2026-12-09T08:15:22.079004923Z","id":"c3ff83efd08f1f0b","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-09T08:23:34.359139394Z","id":"aadfdd7dd4e13b4a","machine":"neve","actor":"ly:DOBBY","slug":"lean-arras-vs-darn-bench","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-09T08:23:55.869484929Z","id":"565f8c1d0ba08389","machine":"neve","actor":"ly:orch","handle":"E2","slug":"heddle-layer-split","kind":"board-write","what":"created E2 heddle-layer-split (note)","why":""}
+{"time":"2026-12-09T08:24:09.177191633Z","id":"1d78543703924f46","machine":"neve","actor":"operator","kind":"board-write","what":"changed E3 push-on-milestones: depends_on; changed E4 push-host-backoff: depends_on; removed T4 push-per-hub","why":""}
