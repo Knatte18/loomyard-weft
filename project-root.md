@@ -14,8 +14,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Remove or call kwinplace Snapshot.hasDesktop**<br>• Snapshot.hasDesktop in internal/kwinplace/snapshot.go:78 is reached by no main; remove it or give it a first caller. | [`kwinplace-hasdesktop-dead-code`](design-kwinplace-hasdesktop-dead-code.md) | darn · speed | Darn-Write | neve | `A [1]` | 1m<br>1m | termwindow |
-| T2 | **LOOM notice on a beam's own per-worktree config keys is noise** | [`loom-notice-beam-own-config-keys`](design-loom-notice-beam-own-config-keys.md) | darn · light | Darn-Write | neve |  | 1m<br>1m | loom, config, pawl |
+| T1 | **Remove or call kwinplace Snapshot.hasDesktop**<br>• Snapshot.hasDesktop in internal/kwinplace/snapshot.go:78 is reached by no main; remove it or give it a first caller. | [`kwinplace-hasdesktop-dead-code`](design-kwinplace-hasdesktop-dead-code.md) | darn · speed | PR-Review | neve | `A [1]` | 1m<br>1m | termwindow |
+| T2 | **LOOM notice on a beam's own per-worktree config keys is noise** | [`loom-notice-beam-own-config-keys`](design-loom-notice-beam-own-config-keys.md) | darn · light | Darn-Write | neve | `A [1]` | 1m<br>1m | loom, config, pawl |
 | T3 | **beam merge-parent: a beam only behind its parent gets a full darn task where a fast-forward would do** | [`merge-parent-fast-forward`](design-merge-parent-fast-forward.md) | darn · light | Darn-Write | neve | `A [1]` | 1m<br>1m | pawl, landing |
 
 ## Research (1)
