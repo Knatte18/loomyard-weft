@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T10:30:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T10:38:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 fix-code-three-lenses
+
+- 12-09 10:38 board-write by operator: removed T1 fix-code-three-lenses
+- 12-09 10:26 run-start by ly:DOBBY: started the run's first pass
+- 12-09 10:26 board-write by ly:orch: changed T1 fix-code-three-lenses: released, status draft → none, because Operator go-ahead 2026-12-09.
+- 12-09 10:26 board-write by ly:orch: created T1 fix-code-three-lenses (task), because Operator 2026-12-09: yes, cut to three if no noticeable quality loss.
 
 ## E2 tenter-config-dir-in-bolt
 
@@ -22,12 +29,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 10:26 run-start by ly:DOBBY: started the run's first pass
 - 12-09 10:26 board-write by ly:orch: changed T2 setup-context-cuts: released, status draft → none, because Operator go-ahead 2026-12-09.
 - 12-09 10:26 board-write by ly:orch: created T2 setup-context-cuts (task), because Operator 2026-12-09: yes, a darn task with profile solid.
-
-## fix-code-three-lenses
-
-- 12-09 10:26 run-start by ly:DOBBY: started the run's first pass
-- 12-09 10:26 board-write by ly:orch: changed T1 fix-code-three-lenses: released, status draft → none, because Operator go-ahead 2026-12-09.
-- 12-09 10:26 board-write by ly:orch: created T1 fix-code-three-lenses (task), because Operator 2026-12-09: yes, cut to three if no noticeable quality loss.
 
 ## push-fewer-connections
 
@@ -347,7 +348,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 11:28 board-write by ly:orch: changed E2 lym-calls-tenter: body
 - 12-08 11:27 board-write by ly:triage: changed E2 lym-calls-tenter: triage_skip, because E2 waits on tenter version tag outside this machine's agents (rule: skip a note waiting on something outside).
 - 12-08 11:02 board-write by ly:orch: changed E2 lym-calls-tenter: body
-- 12-08 10:35 board-write by ly:orch: changed E2 lym-calls-tenter: body
 
 ## dotnet-workload-notify-off
 
@@ -424,7 +424,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-08 11:04 landing by ly:DOBBY: parent-overrides-arbiter-hold: landed as 9616112f5359
 - 12-08 11:04 board-write by operator: removed T5 parent-overrides-arbiter-hold
-- 12-08 10:32 run-start by ly:DOBBY: started the run's first pass
 
 ## raddle-fewer-larger-tasks
 
