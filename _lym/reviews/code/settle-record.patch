@@ -1,0 +1,341 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 2418219e3..aad6d32ec 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -496,6 +496,8 @@ and leaves the rest of the report as it was.
+   Outcome: open; the listed `tokencount` changes have not been made, such as counting orch sessions from any worktree, other prime agents, and motif and raddle runs.
+ - [spend-2026-12-02](tokens/spend-2026-12-02/report.md) — one week of Claude spend on every hub, by hub, row, role, model, effort and cache, the ten dearest sessions, fixed overhead, and the five largest savings.
+   Outcome: open; nothing has yet acted on the study.
++- [fork-cache-miss-2026-12-09](tokens/fork-cache-miss-2026-12-09/report.md) — why the first fork of a fan writes its parent's whole context again: forks ask for a one-hour cache under a five-minute parent; the fix and its saving.
++  Outcome: open; the forks' cache lifetime has not been set to the parent's.
+ 
+ ### model-downgrade — cheaper models per role
+ 
+diff --git a/docs/research/tokens/fork-cache-miss-2026-12-09/forkcache.py b/docs/research/tokens/fork-cache-miss-2026-12-09/forkcache.py
+new file mode 100644
+index 000000000..64cfc02db
+--- /dev/null
++++ b/docs/research/tokens/fork-cache-miss-2026-12-09/forkcache.py
+@@ -0,0 +1,173 @@
++"""Read every fork fan in the Claude Code transcripts and report whether each fork's first request reused its parent's cache.
++
++A fork's transcript opens with a copy of its parent's spawning message; its first own request follows.
++A fork misses when that request reads less than half of the parent's spawning prompt from cache.
++
++    python3 -I forkcache.py fans [--since YYYY-MM-DD] [--project DIR]
++        tallies first and later forks by the cache lifetime they asked for, hit or miss, and lists each fan when --project is given
++    python3 -I forkcache.py cost --from YYYY-MM-DD --to YYYY-MM-DD
++        prices the window's one-hour subagent writes: the first-fork misses above a cache read,
++        and every other one-hour write of a fork or other subagent above a five-minute write
++
++Dates are UTC days of the message timestamp. A message counts once per message id.
++"""
++import argparse
++import collections
++import glob
++import json
++import os
++
++ROOTS = [os.path.expanduser(p) for p in ("~/.claude/projects", "~/.claude-account1/projects", "~/.claude-account2/projects")]
++
++# USD per million tokens: five-minute write, one-hour write, cache read; the rows of claudeengine/pricing.go.
++PRICES = {
++    "claude-opus-5-5": (5, 8, 0.20),
++    "claude-sonnet-5-5": (2.5, 4, 0.20),
++    "claude-haiku-5-5": (0.125, 0.20, 0.01),
++}
++
++# A first fork counts as a miss in the cost mode when it writes over this many tokens and reads under a fifth of its prompt,
++# the same rule as the 2026-12-02 spend study.
++MISS_WRITE_FLOOR = 50_000
++
++
++def usage_of(line):
++    """Return the usage fields of one assistant transcript line."""
++    message = line.get("message") or {}
++    usage = message.get("usage") or {}
++    creation = usage.get("cache_creation") or {}
++    read = usage.get("cache_read_input_tokens") or 0
++    write_5m = creation.get("ephemeral_5m_input_tokens") or 0
++    write_1h = creation.get("ephemeral_1h_input_tokens") or 0
++    fresh = usage.get("input_tokens") or 0
++    return {
++        "id": message.get("id"),
++        "model": message.get("model"),
++        "timestamp": line.get("timestamp") or "",
++        "ttl": line.get("promptCacheRequested"),
++        "read": read,
++        "write_5m": write_5m,
++        "write_1h": write_1h,
++        "prompt": read + write_5m + write_1h + fresh,
++    }
++
++
++def main_session_ttl(session_path):
++    """Return the cache lifetime the main conversation of a session transcript asked for, or None."""
++    if not os.path.exists(session_path):
++        return None
++    for raw in open(session_path):
++        if '"promptCacheRequested"' not in raw:
++            continue
++        line = json.loads(raw)
++        if not line.get("isSidechain"):
++            return line.get("promptCacheRequested")
++    return None
++
++
++def read_subagent(path):
++    """Return whether one subagent transcript is a fork, its copied spawning message, and its own assistant messages.
++
++    A subagent that is no fork starts on its own context, so it has no spawning message and None stands in for it.
++    """
++    spawn = None
++    own = []
++    is_fork = False
++    for raw in open(path):
++        line = json.loads(raw)
++        if line.get("type") == "fork-context-ref":
++            is_fork = True
++            continue
++        if line.get("type") != "assistant":
++            continue
++        usage = usage_of(line)
++        if is_fork and spawn is None:
++            spawn = usage
++            continue
++        if spawn is None or usage["id"] != spawn["id"]:
++            own.append(usage)
++    return is_fork, spawn, own
++
++
++def subagent_paths(project=None):
++    """Yield every subagent transcript path, under one project directory when project is given."""
++    for root in ROOTS:
++        pattern = os.path.join(root, project or "*", "*", "subagents", "agent-*.jsonl")
++        yield from glob.glob(pattern)
++
++
++def collect_fans(since, project):
++    """Group the forks spawned since a UTC day into fans keyed by session and spawning message."""
++    fans = collections.defaultdict(list)
++    for path in subagent_paths(project):
++        is_fork, spawn, own = read_subagent(path)
++        if not is_fork or spawn is None or not own:
++            continue
++        if spawn["timestamp"][:10] < since:
++            continue
++        session_path = os.path.dirname(os.path.dirname(path)) + ".jsonl"
++        fans[(session_path, spawn["id"])].append((spawn, own[0]))
++    return fans
++
++
++def report_fans(args):
++    fans = collect_fans(args.since, args.project)
++    tally = collections.Counter()
++    for (session_path, _), forks in sorted(fans.items(), key=lambda item: item[1][0][0]["timestamp"]):
++        parent_ttl = main_session_ttl(session_path)
++        forks.sort(key=lambda fork: fork[0]["timestamp"])
++        for order, (spawn, first) in enumerate(forks):
++            hit = first["read"] >= spawn["prompt"] / 2
++            position = "first" if order == 0 else "later"
++            tally[(parent_ttl, first["ttl"], position, hit)] += 1
++            if args.project:
++                print(f"{spawn['timestamp']} {position:5} parent {parent_ttl} fork {first['ttl']} "
++                      f"parent prompt {spawn['prompt']:>7} fork prompt {first['prompt']:>7} "
++                      f"read {first['read']:>7} write 5m {first['write_5m']:>7} write 1h {first['write_1h']:>7}")
++    print("parent ttl  fork ttl  position  outcome  forks")
++    for (parent_ttl, fork_ttl, position, hit), count in sorted(tally.items(), key=str):
++        print(f"{str(parent_ttl):10}  {str(fork_ttl):8}  {position:8}  {'hit' if hit else 'miss':7}  {count}")
++
++
++def report_cost(args):
++    seen = set()
++    totals = collections.defaultdict(collections.Counter)
++    for path in subagent_paths():
++        is_fork, _, own = read_subagent(path)
++        parent_ttl = main_session_ttl(os.path.dirname(os.path.dirname(path)) + ".jsonl")
++        for index, usage in enumerate(own):
++            if usage["id"] in seen or not (args.start <= usage["timestamp"][:10] <= args.end):
++                continue
++            seen.add(usage["id"])
++            if usage["model"] not in PRICES:
++                continue
++            price_5m, price_1h, price_read = PRICES[usage["model"]]
++            row = totals[(usage["model"], parent_ttl)]
++            is_miss = is_fork and index == 0 and usage["write_1h"] > MISS_WRITE_FLOOR and usage["read"] < usage["prompt"] / 5
++            if is_miss:
++                row["misses"] += 1
++                row["miss tokens"] += usage["write_1h"]
++                row["miss $ above a read"] += usage["write_1h"] * (price_1h - price_read) / 1e6
++            else:
++                row["other 1h tokens"] += usage["write_1h"]
++                row["other 1h $ above a 5m write"] += usage["write_1h"] * (price_1h - price_5m) / 1e6
++    for (model, parent_ttl), row in sorted(totals.items(), key=str):
++        print(model, "parent", parent_ttl, {key: round(value, 2) for key, value in sorted(row.items())})
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
++    modes = parser.add_subparsers(dest="mode", required=True)
++    fans = modes.add_parser("fans")
++    fans.add_argument("--since", default="0000-00-00")
++    fans.add_argument("--project", help="one project directory name under a config directory's projects/")
++    fans.set_defaults(run=report_fans)
++    cost = modes.add_parser("cost")
++    cost.add_argument("--from", dest="start", required=True)
++    cost.add_argument("--to", dest="end", required=True)
++    cost.set_defaults(run=report_cost)
++    args = parser.parse_args()
++    args.run(args)
++
++
++main()
+diff --git a/docs/research/tokens/fork-cache-miss-2026-12-09/report.md b/docs/research/tokens/fork-cache-miss-2026-12-09/report.md
+new file mode 100644
+index 000000000..07bb62b88
+--- /dev/null
++++ b/docs/research/tokens/fork-cache-miss-2026-12-09/report.md
+@@ -0,0 +1,143 @@
++# Why the first fork of a fan misses its parent's cache
++
++```yaml
++date: 2026-12-09
++commit: 65a5c6b00
++by: fork-cache-miss-cause, darn writer on claude-opus-5-5
++status: open
++outcome: >-
++  open; nothing has yet acted on the study.
++```
++
++The [spend study of 2026-12-02](../spend-2026-12-02/report.md) found that the first-spawned fork of each fan
++reads only the system prompt and tool prefix from cache and writes the parent's whole context again,
++$562.78 of the week's $5,594.76 at API prices.
++This study finds why, from the transcripts and from the launch line, and names the change that removes the miss.
++No code or config changed.
++
++- **The cause is the forks' one-hour cache lifetime under a parent on five minutes.**
++  Every launch line sets `CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL=1h` since `eb8ad64c5` landed on 2026-11-27,
++  while the main conversation of every run role asks for `5m`.
++  A request that asks for a one-hour lifetime does not read an entry written at five minutes,
++  so the first fork finds only the system prompt and tool prefix and writes the rest at one hour;
++  every later fork reads that one-hour entry.
++- **Before that change no first fork missed; after it nearly all do.**
++  Of 1,123 first forks that asked for five minutes, none missed.
++  Of 1,590 first forks that asked for one hour under a five-minute parent, 1,507 missed;
++  the 83 that hit mostly follow an earlier fan of the same session, whose forks had written one-hour entries.
++- **The streaming lead is not the cause.**
++  Forks on five minutes started the same way, while the parent still streamed its later Agent calls, and read the parent's whole context.
++- **The fix: forks take their parent's lifetime.**
++  Set `CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL` to the role's resolved main-conversation lifetime instead of a constant `1h`.
++  Over the spend study's week that saves about $678, 12.1% of the week:
++  $559.97 of misses and $117.83 of one-hour premium on every other subagent write.
++  It gives back the 180-second foreground exemption for forks of five-minute roles, section 4.
++
++## Method
++
++`forkcache.py` beside this report produces every count and price: `python3 -I forkcache.py fans --since 2026-11-01`
++and `python3 -I forkcache.py cost --from 2026-12-02 --to 2026-12-08`.
++It reads each fork transcript under `<session>/subagents/` in the three config directories' `projects/`.
++A fork transcript opens with a `fork-context-ref` line and a copy of the parent's spawning message, then the fork's own requests.
++Each transcript line of a request carries `promptCacheRequested`, the cache lifetime the request asked for,
++and its usage splits cache writes into five-minute and one-hour tokens.
++A fan is the forks one spawning message started, ordered by the time each Agent call reached the transcript.
++A fork misses when its first own request reads less than half of the parent's spawning prompt from cache.
++The cost mode keeps the spend study's rule, a first request that writes over 50k tokens and reads under a fifth of its prompt.
++Dates are UTC days, where the spend study used local days, so its week's figures differ from these by under 1%.
++Prices are the rows of `internal/shuttleengine/claudeengine/pricing.go`.
++
++## 1. One fan, read by hand
++
++The Code-Review fan the spend study sampled, session `ly:git-repo-compact-followup-6c90cf:code-burler-review`, 2026-12-08, UTC.
++The parent's spawning request asked for five minutes, read 95,014 tokens and wrote 4,697, a prompt of 99,711.
++Its four Agent calls reached the transcript between 13:41:46 and 13:42:06 while the response streamed, each fork starting at its call:
++
++| fork | started | first request asked | answered | read | written at one hour |
++|---|---|---|---|---|---|
++| 1 | 13:41:46.2 | 1h | 13:42:01.1 | 9,766 | 92,076 |
++| 2 | 13:41:52.7 | 1h | 13:41:54.3 | 99,711 | 2,344 |
++| 3 | 13:41:58.9 | 1h | 13:42:02.3 | 99,711 | 2,222 |
++| 4 | 13:42:06.0 | 1h | 13:42:17.5 | 99,711 | 2,498 |
++
++The parent had written its 99,711-token prefix before fork 1 started, yet fork 1 read only the 9,766-token system prompt and tool prefix.
++Fork 2 started after fork 1's response had begun and read 99,711, the whole shared context,
++from the entry fork 1 had just written at one hour.
++The parent's own next request, at five minutes, read the same 99,711 from its own entry.
++
++## 2. The lifetime switch, before and after
++
++Every fan whose spawning message is dated 2026-11-01 or later, by the lifetime the parent's main conversation and the fork's first request asked for.
++A `None` is a transcript written by a Claude Code that did not yet record the field.
++
++| parent | fork | position | hit | miss |
++|---|---|---|---|---|
++| 5m | 5m | first | 1,123 | 0 |
++| 5m | 5m | later | 2,687 | 0 |
++| 5m | 1h | first | 83 | 1,507 |
++| 5m | 1h | later | 4,438 | 42 |
++| 1h | 5m | first | 3 | 0 |
++| 1h | `None` | first | 16 | 0 |
++
++The five-minute forks run up to 2026-11-27; the one-hour forks start that day, when `eb8ad64c5` landed at 09:48,
++and the two kinds share 2026-11-27 because a strand launched before the landing kept its old launch line.
++The same roles, prompts and fan shapes ran on both sides of the switch.
++
++Of the 83 one-hour first forks that hit, 81 belong to a session whose earlier fan had already written one-hour entries of a shorter prefix;
++of the 1,488 first forks of a session's first one-hour fan, 1 hit.
++The 42 later forks that missed started before the first fork's response had begun.
++
++The 3 five-minute forks under a one-hour parent read the parent's context, so the barrier runs one way:
++a one-hour request skips five-minute entries, and a five-minute request reads one-hour ones.
++The 9,766-token system prompt and tool prefix is read under both lifetimes, in a main session's first request as in a fork's.
++
++## 3. What the miss costs
++
++`forkcache.py cost --from 2026-12-02 --to 2026-12-08`, every subagent transcript, all of them under a parent on five minutes:
++
++| model | first-fork misses | tokens written on a miss | miss cost above a cache read | other one-hour writes | their cost above a five-minute write |
++|---|---|---|---|---|---|
++| Opus 5.5 | 458 | 52.1M | $406.34 | 18.1M | $54.18 |
++| Sonnet 5.5 | 384 | 40.4M | $153.63 | 42.4M | $63.56 |
++| Haiku 5.5 | | | | 1.2M | $0.09 |
++| **all** | **842** | **92.5M** | **$559.97** | **61.7M** | **$117.83** |
++
++The other one-hour writes are the forks' later turns, the `general-purpose` subagents and helper requests such as compaction:
++the variable sets the lifetime of every request outside the main conversation.
++A fork on five minutes still writes its own suffix of about 2k tokens, so the miss figure is a ceiling by about 2%.
++
++## 4. The change that removes the miss
++
++Set `CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL` on the launch, resume and open lines to the same lifetime as `CLAUDE_CODE_PROMPT_CACHE_TTL`,
++the role's entry in `claude.prompt_cache_ttl_roles` or else `claude.prompt_cache_ttl`,
++instead of the constant `subagentPromptCacheTTL` in `internal/shuttleengine/claudeengine/command.go`.
++A fork then always asks for its parent's lifetime, so it reads the parent's entries whatever the role.
++
++- **Expected saving: about $678 a week, 12.1% of the spend study's week.**
++  The $559.97 of misses go, and the $117.83 of one-hour premium on other subagent writes drops to five-minute prices.
++  The roles on one hour in the template, `webster` and `orch`, keep one-hour forks and save nothing.
++- **What it gives back.**
++  `eb8ad64c5` raised the lifetime so that a fork's foreground Bash call is not moved to the background after 180 seconds,
++  which Claude Code does to a background subagent on a five-minute cache.
++  From 2026-10-27 to 2026-12-09, 238 subagent transcripts ran `lym gate test`:
++  221 under `webster` and 2 under `orch`, both on one hour, which the change leaves as they are;
++  4 `weaver` forks, 3 `code-burler-review` forks, 2 `code-burler-fix` forks and 2 of its `general-purpose` subagents,
++  and 4 `general-purpose` subagents of `darn`.
++  Those 15 would lose the exemption, so a gate call past 180 seconds in such a fork returns early again.
++  The fix's task picks for each such role between keeping the call out of its forks and putting the role's main conversation on one hour;
++  `claude.keep_warm_cap`, 250 seconds by template, is checked against the role's lifetime, not against the 180 seconds.
++- **The change rejected: the run roles' main conversations on one hour.**
++  Forks and parent would match, but every main-session write would cost 1.6 times its five-minute price.
++  Subagent writes were $892.69 of the week's $2,416.02 of cache writes, so main sessions wrote about $1,523,
++  and one hour would add about $914 a week to save the $560.
++- **Docs to change with it.**
++  The comments on `subagentPromptCacheTTLEnvKey` and `subagentPromptCacheTTL`,
++  the claude engine's `doc.go` passage on the variable, and the `keep_warm_cap` comment in `template.yaml`,
++  which says that forks run under a one-hour cache.
++
++## 5. Spike fans left out
++
++Two spike fans of three forks each were planned, one with forks on one hour and one on five minutes under a five-minute parent.
++They were left out:
++the switch of section 2 is the same experiment run on thousands of real fans, so a spike would add little to it.
++The cause rests on the transcripts alone.
