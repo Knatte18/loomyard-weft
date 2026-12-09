@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T07:12:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T07:12:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 push-per-hub
 
+- 12-09 07:12 board-write by ly:orch: changed T4 push-per-hub: released, status draft → none, because operator request relayed by trusted orch; full autonomy release
 - 12-09 07:12 board-write by ly:orch: created T4 push-per-hub (task), because operator request via norce:orch #6908: NORCE gateway blocks the push rate
 
 ## cost-where-spend-goes
