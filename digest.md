@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T07:19:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T07:19:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T3 merge-parent-fast-forward
+## merge-parent-fast-forward
 
+- 12-09 07:19 landing by ly:DOBBY: merge-parent-fast-forward: landed as cc7d3d275bf3
 - 12-09 07:19 board-write by operator: removed T3 merge-parent-fast-forward
 - 12-09 07:12 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-09 07:12 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
