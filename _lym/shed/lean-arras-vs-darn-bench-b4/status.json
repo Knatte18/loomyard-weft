@@ -1,13 +1,13 @@
 {
-  "current_producer": "Plan-Bouncer",
+  "current_producer": "Dependency-Await",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "pause_after": "Weave",
   "pause_after_by": "lean-arras-vs-darn-bench",
   "activity": {
-    "now": "Plan-Bouncer",
-    "last": "Plan-Write → done",
+    "now": "Dependency-Await",
+    "last": "Plan-Bouncer → done",
     "wait": ""
   },
   "history": [
@@ -75,6 +75,13 @@
           "end": "2026-12-09T08:51:28.703842783Z"
         }
       ]
+    },
+    {
+      "producer": "Plan-Bouncer",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-12-09T08:51:29Z",
+      "started_at": "2026-12-09T08:51:29Z"
     }
   ],
   "product": {
