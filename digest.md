@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T10:38:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T10:38:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 fix-code-three-lenses
+## fix-code-three-lenses
 
+- 12-09 10:38 landing by ly:DOBBY: fix-code-three-lenses: landed as eba76683343d
 - 12-09 10:38 board-write by operator: removed T1 fix-code-three-lenses
 - 12-09 10:26 run-start by ly:DOBBY: started the run's first pass
 - 12-09 10:26 board-write by ly:orch: changed T1 fix-code-three-lenses: released, status draft → none, because Operator go-ahead 2026-12-09.
