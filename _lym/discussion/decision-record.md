@@ -31,6 +31,12 @@ The cause must be found; the miss is too dear to leave.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-09): Spike fans left out
+
+Decision: The two spike fans the body allows are not run; the report rests on the transcript evidence and says the spikes were left out.
+
+Rationale: The transcripts settle the cause (0 of 1,123 first forks missed before eb8ad64c5, 1,507 of 1,590 after), and the run cannot start an interactive claude session.
+
 ## Constraints
 
 ## Auto-mode assumptions
