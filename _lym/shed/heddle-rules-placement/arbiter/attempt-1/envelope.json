@@ -1,0 +1,28 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated at cause decision with one decision finding, F1, no BLOCKING finding and no refusal; the fixer already fixed F2-F5 in the round.\nThe board entry asks for the heddle store changes, but writing them before this change is landed and installed would drop the shipped rules from the orch, so applying them after landing is the right order, and no run agent can apply them inside the run.\nI rule the deferral accepted and file the store writes as a follow-up board note.\nThe change description's opening line \"Every rule now stands once\" is untrue until those writes land, so the ruling leaves the fixer that one-line rewrite; the round is below the hard cap, so I continued with F1 in scope.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue heddle-rules-placement --in-scope F1 --why \"Arbiter ruling on F1: the post-landing deferral of the heddle store writes is accepted, since writing them before the landed lym is installed drops the shipped rules from the orch; the writes go to a follow-up board note. The fixer rewrites the change description's opening line in _lym/landing/summary.md to say each rule stands once in the shipped text, with the heddle entries applied after landing.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/heddle-rules-placement/_lym/shed/heddle-rules-placement/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/heddle-rules-placement/_lym/shed/heddle-rules-placement/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step heddle-rules-placement --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "The heddle store writes are deferred to after landing, which is accepted since writing them earlier drops the shipped rules from the orch until the new lym is installed. The fixer changes only the opening line of _lym/landing/summary.md, \"Every rule now stands once, in the place internal/heddleengine/placement-rules.md gives it.\", to say each rule stands once in the shipped text, and that the repository and operator heddle entries are applied after landing.",
+      "follow_up": {
+        "title": "Apply the heddle entry moves after the placement change lands",
+        "body": "Once the landed lym that writes repo-orch-rules is installed, apply the heddle store changes the board entry asks for and the change description's Design decisions list.\n1. Write repo-orch-rules with `lym orch rules --from` (this also removes orch-rules). It holds update-plugins.sh, pushing main after `lym gate test --upto 2`, Codex disabled, OSL-1046, the sandbox hubs lyt, cs and sbone, and the idle-note rule.\n2. Placement rule 4 in internal/heddleengine/placement-rules.md says a rule names no count, model or bound, and it applies to every layer. So write the Haiku 100k context bound into repo-orch-rules only as a pointer to the command or config that shows it; where none does, leave it out.\n3. Add the operator-layer entry operator-rules with `lym heddle set --layer operator` aimed at orch-prompt. It holds the Norwegian words never used, file and machine names in English, \"er stuck\" as a go-ahead, few broad tests over many narrow ones, and naming an entry by its handle and slug with what it does.\n4. Remove orch-operator-rules, operator-profile and motif-threshold with `lym heddle remove`.\nUntil all of this is done, each moved rule renders twice in the orch prompt and the board-policy skill.",
+        "labels": [
+          "heddle",
+          "orch"
+        ]
+      }
+    }
+  ]
+}

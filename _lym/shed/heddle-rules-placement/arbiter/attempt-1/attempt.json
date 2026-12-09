@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-09T10:38:34.86089757+01:00",
+  "deadline": "2026-12-09T11:08:34.86089757+01:00",
+  "strand_guid": "79c2a4220060b1bcef8fad2db702b822",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/heddle-rules-placement/_lym/shed/heddle-rules-placement/drive-reports/drive-envelope-20261209-103834-2ccb.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/heddle-rules-placement/_lym/shed/heddle-rules-placement/drive-reports/drive-report-20261209-103834-697d.md",
+  "snapshot": {
+    "head": "1fa9e93dc32505722d69e14ce4c6dc0ccb8863a1",
+    "branch": "heddle-rules-placement",
+    "dirty": {}
+  }
+}
