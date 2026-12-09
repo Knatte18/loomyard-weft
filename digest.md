@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T08:15:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T08:23:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## lean-arras-vs-darn-bench
+
+- 12-09 08:23 run-start by ly:DOBBY: started the run's first pass
+- 12-09 08:08 board-write by ly:orch: changed T6 lean-arras-vs-darn-bench: released, status draft → none
+- 12-09 08:08 board-write by ly:orch: created T6 lean-arras-vs-darn-bench (task)
 
 ## orch-account-reserve
 
@@ -29,11 +35,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 07:58 board-write by ly:orch: changed T5 lens-fan-overlap: body, title
 - 12-09 07:57 board-write by ly:orch: changed T5 lens-fan-overlap: released, status draft → none
 - 12-09 07:57 board-write by ly:orch: created T5 lens-fan-overlap (task)
-
-## T6 lean-arras-vs-darn-bench
-
-- 12-09 08:08 board-write by ly:orch: changed T6 lean-arras-vs-darn-bench: released, status draft → none
-- 12-09 08:08 board-write by ly:orch: created T6 lean-arras-vs-darn-bench (task)
 
 ## setup-context-cut-study
 
@@ -451,11 +452,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-08 09:13 board-write by ly:orch: changed E1 research-strand-no-source: depends_on
 - 12-08 09:13 board-write by ly:orch: created E1 research-strand-no-source (note)
-
-## account-pick-absent-window
-
-- 12-08 08:21 landing by ly:DOBBY: account-pick-absent-window: landed as 9ed257bc98e6
-- 12-08 08:21 board-write by operator: removed T1 account-pick-absent-window
 
 ## Events with no entry
 
