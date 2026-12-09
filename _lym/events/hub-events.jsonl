@@ -3631,3 +3631,4 @@
 {"time":"2026-12-09T07:54:29.202240719Z","id":"97e9ececb91b1507","machine":"neve","actor":"ly:orch","handle":"T2","slug":"fork-cache-miss-cause","kind":"board-write","what":"changed T2 fork-cache-miss-cause: released, status draft → none","why":""}
 {"time":"2026-12-09T07:54:29.586136396Z","id":"904e129a45982802","machine":"neve","actor":"ly:DOBBY","slug":"fork-cache-miss-cause","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-09T07:54:30.219048649Z","id":"cdfbe44cf665ca06","machine":"neve","actor":"ly:orch","handle":"T3","slug":"setup-context-cut-study","kind":"board-write","what":"changed T3 setup-context-cut-study: released, status draft → none","why":""}
+{"time":"2026-12-09T07:56:54.437759492Z","id":"ef541e83bb7bd6d4","machine":"neve","actor":"ly:orch","kind":"config-change","what":"arras.plan.fixer_model absent → sonnet[medium] in the default layer","why":""}
