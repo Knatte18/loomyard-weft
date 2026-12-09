@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## T1 kwinplace-hasdesktop-dead-code
 
+- 12-09 07:02 board-write by ly:orch: changed T1 kwinplace-hasdesktop-dead-code: profile none → speed, because one dead function
 - 12-09 07:02 board-write by ly:orch: changed T1 kwinplace-hasdesktop-dead-code: handle E2 → T1, kind note → task, status none → draft, because full autonomy: trivial dead-code removal the upkeep gate names
 
 ## git-repo-compact-followup-6c90cf
