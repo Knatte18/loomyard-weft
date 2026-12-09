@@ -3,12 +3,9 @@
 The important events of the 24 hours up to 2026-12-09T09:39:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E3 heddle-rules-pla-followup-cade22
-
-- 12-09 09:39 board-write by operator: created E3 heddle-rules-pla-followup-cade22 (note)
-
 ## heddle-rules-placement
 
+- 12-09 09:39 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-09 09:39 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-09 09:39 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: the post-landing deferral of the heddle store writes is accepted, since writing them before the landed lym is installed drops the shipped rules from the orch; the writes go to a follow-up board note. The fixer rewrites the change description's opening line in _lym/landing/summary.md to say each rule stands once in the shipped text, with the heddle entries applied after landing.
 - 12-09 09:31 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
@@ -18,6 +15,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 08:47 board-write by ly:orch: changed T2 heddle-rules-placement: released, status draft → none
 - 12-09 08:46 board-write by ly:orch: changed T2 heddle-rules-placement: depends_on
 - 12-09 08:46 board-write by ly:orch: created T2 heddle-rules-placement (task)
+
+## E3 heddle-rules-pla-followup-cade22
+
+- 12-09 09:39 board-write by operator: created E3 heddle-rules-pla-followup-cade22 (note)
 
 ## E2 tenter-config-dir-in-bolt
 
