@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T07:36:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T07:48:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## cost-where-spend-goes
@@ -434,7 +434,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-08 07:59 landing by ly:DOBBY: gate-budget-host-load: landed as c4a339413bb3
 - 12-08 07:59 board-write by operator: removed T2 gate-budget-host-load
-- 12-08 07:40 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 
 ## Events with no entry
 
