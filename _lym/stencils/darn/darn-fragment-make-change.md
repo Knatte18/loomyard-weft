@@ -1,17 +1,17 @@
 <!-- This is the darn writer's Step 4 list for a run whose verify gate has no cold fixer:
-     the writer and its subagents run the gate themselves,
+     the writer runs the gate itself and its subagents run none,
      bar the measurement calls of an entry whose deliverable is gate measurements,
      which the writer asks its parent for first.
      internal/darnengine's DarnTable reads it for the writer's engine,
      fills the {{.subagent_model}} marker its Claude engine block declares from loom.subagent_model,
      then fills the result whole into darn-template-write's make_change marker.
-lym-stencil: sha256=089fa38adf662865e9474efdb9172ab75798d65770650bc2bd3ccb289050dbe8 build=1183a61e24bad80f0b903d448f4ed9da91ecd92f time=2026-12-07T15:32:56Z -->
+lym-stencil: sha256=2d34473e99b648c3ac703cb09852c829b9d6823481613078a12c1e15c6393020 build=a69241cab9148fc33026e40fe00e428db0b16fb1 time=2026-12-09T09:46:37Z -->
 
 1. Edit the repository to make the change.
    Follow the existing patterns, and the PATTERN entries in this prompt.
    Each commit is one change, with its own reads, edits and gate run.
 2. {{template "engine-darn-subagents"}}
-   A fresh subagent sees none of this session, so each prompt names the files the subagent owns, the edits to make, and the gate rule from {{template "engine-standing-instructions"}} with the timeout it names, for the subagent to run on its own package.
+   A fresh subagent sees none of this session, so each prompt names the files the subagent owns and the edits to make, and tells the subagent to run no `lym gate test`: your gate run after the commit's last edit tests its package.
    Keep in this session the work that needs the overview: the design, a change that spans packages, the commits and the change description.
    Keep here too the measurement calls of an entry whose deliverable is gate measurements, under item 3's rule for them.
 3. Test with `lym gate test` after the last edit of each commit; it computes its scope from your changes, and when it answers `done: false` with exit 75 the run goes on, so run the same command again; never run a raw test command or a module-wide run.
@@ -29,9 +29,7 @@ lym-stencil: sha256=089fa38adf662865e9474efdb9172ab75798d65770650bc2bd3ccb289050
    When the change alters the code of the verb it measures, such as `lym gate test` itself,
    plan no after figures in the run: the installed `lym` still runs the old code,
    and a branch build run against the live hub would become the hub's config writer.
-   Plan the before figures alone, say so in your post to your parent,
-   file the after measurement as a note that depends on this task, to run once the landed `lym` is installed,
-   and name that note in the change description's design decisions.
+   Plan the before figures alone, and say so in your post to your parent.
    Before any measurement call, ask your parent with `lym creel post --parent --expect-reply "<text>"`,
    naming every call you plan and their count, then end your turn to wait.
    A measurement of an older commit never detaches HEAD in your worktree: ask your parent for a checkout of that commit outside it.

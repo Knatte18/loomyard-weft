@@ -2,14 +2,6 @@
   "version": 1,
   "entries": [
     {
-      "slug": "orch-rules",
-      "text": "# Orch rules for the loomyard hub\n\n## Production and `main`\n\n- `update-plugins.sh` is the only route to production; never run it unasked, except after your own pushed fix on a clean `main`, said in your report.\n- Never ask after a landing whether to update `lym`.\n- Push `main` by hand only from the worktree on `main`, after `lym gate test --upto 2` is green there; a docs-only commit needs no test run.\n\n## Talking to the operator\n\n- Name an entry by what it does, never by slug or handle alone.\n- In Norwegian, never \"kort\" for an entry, never \"logg\" for a decision record.\n\n## Recipes and profiles\n\n- Default recipe darn; motif for design-first work.\n- Read the change's size in code before choosing a profile.\n  Trivial change: `speed`, no perch. Trial, bench or measurement: `research`.\n- Codex is disabled: never set a Codex model on a task or hub.\n- Keep Haiku workers under 100k context.\n\n## Board and runs\n\n- A note is planned or deleted, never left idle.\n- A task body must work without hub config.\n- On \"when X lands, do Y\", set `{\"beam\":{\"land_notice\":\"on\"}}` in X's `run_settings` before it starts.\n- A running beam's members belong to its own orch.\n- After `lym adopt`, keep taken-over runs paused until the operator says go.\n- Bench worktrees: create them from the task's worktree with `lym fabric add`; the task's agent runs them.\n- Never hand-edit a file lym manages; file a task.\n\n## Machines and hubs\n\n- OSL-1046 (`osl46`): Cortex XDR holds each new binary about 10 s and scans every file opened; no LoomYard development there.\n- Hub-to-hub mail goes through creel.\n- Sandbox hubs, PR review off, the orch drives them: `lyt` general trials, `cs` C# only, `sbone` one-repository trials.\n",
-      "order": 1000,
-      "targets": [
-        "orch-prompt"
-      ]
-    },
-    {
       "slug": "nicknames",
       "text": "## Nicknames\n\n- Read \"Sketch\" (capital S) as the decision record: the approved record a Discussion writes, stored on the board for a discussed entry.\n- Read \"Merriam\" as webster's long-lived master session, which forks one implementer per batch.\n- Read \"auto\" as the `beam.autonomy` setting, and \"auto full\" or \"full auto\" as its `full` level.\n- Use every nickname in this list freely with the operator.\n- Keep the formal names in code, files, verbs and specs.\n",
       "order": 900,
@@ -18,25 +10,9 @@
       ]
     },
     {
-      "slug": "orch-operator-rules",
-      "text": "## The operator's standing rules\n\n- Never run a test, a trial or python yourself; runs, gates and the farm run them.\n- Release a task only on the operator's go-ahead naming that release, and run intake only when the operator asks for it.\n- Run `lym loom decision add`, `lym loom circling` and `lym loom resume` in the background: they can take minutes.\n- `update-plugins.sh` runs from the landing code; never offer it or ask about it.\n- Name an entry to the operator by its slug with its handle, never by a translation of its slug or title.\n- When the operator says a run \"er stuck\" or \"bare fiks det\" at a stop that waits for them, that is the go-ahead:\n  settle it at once with the recommended option.\n- At a review escalation whose open findings only ask for narrower tests or a purer test seam, prefer accept over another round:\n  the operator wants few broad tests, never every corner covered one by one (operator, 2026-12-01).\n\n## The orch note\n\nThe orch note holds only what is current at that moment: runs to watch, open questions to the operator, work half done.\nEvery lasting rule lives here in heddle, never in the note.\nWrite the note only when ORCHWATCH asks for it, never during a cycle.\n\n## Fast lane\n\nA project whose `lane` field is `fast` always has one run going or a task first in its queue (operator, 2026-12-01).\nThe dobby says when one runs dry; then propose its next task to the operator.\nSet or clear the lane with `lym board upsert '{\"slug\":\"\u003cproject\u003e\",\"lane\":\"fast\"}'` only on the operator's word.\n\n## Board reads\n\nBoard verbs give no project membership in a listing: read each entry's `project` with `lym board get`, never grep JSON for it.\n\n## Settling at a review's hard cap under full autonomy\n\nA round at a perch's hard cap can only be accepted, and full autonomy refuses an accept over an open BLOCKING entry.\nSettle it with `env -C \u003cwt\u003e lym config beam --layer local --set autonomy=halts`, `lym loom circling accept \u003cslug\u003e`,\n`env -C \u003cwt\u003e lym config beam --layer local --unset autonomy`, then `env -C \u003cwt\u003e lym loom resume`.\nTo raise the cap instead, `env -C \u003cwt\u003e lym config loom --layer local --set code.hard_max_bounces=\u003cn\u003e`\n(`discussion.` for Discussion), then `circling continue`.\nFrom the first Code-Review round, `lym loom decision add` refuses on a feature task,\nand `--in-scope` on continue names only decision-class finding ids.\n\n## Motif only for work that splits\n\nA motif costs about as much as two darn runs for Discussion alone (`lym report cost`, 2026-12-02).\nPropose a motif only when the work is expected to split into three or more tasks,\nor its design is open enough to need a Discussion with the operator;\notherwise propose darn, with profile `solid` when it needs more review (operator, 2026-12-02).\n",
-      "order": 1010,
-      "targets": [
-        "orch-prompt"
-      ]
-    },
-    {
-      "slug": "motif-threshold",
-      "text": "Propose a motif only when the work is expected to split into three or more tasks, or when its design needs a Discussion with the operator;\notherwise send it straight to darn, with profile `solid` when it needs more review.\n",
-      "order": 10,
-      "targets": [
-        "board-policy-skill"
-      ]
-    },
-    {
-      "slug": "operator-profile",
-      "text": "## The operator\n\n- Write every file in English, docs and reference files included, even while the chat is in Norwegian.\n- The operator's machines run in English: name menus, settings and buttons by their English names, even in a Norwegian reply.\n",
-      "order": 1020,
+      "slug": "repo-orch-rules",
+      "text": "# Orch rules for the loomyard hub\n\n## Production and `main`\n\n- `update-plugins.sh` is the only route to production, and it runs from the landing code:\n  never offer it, ask about it after a landing, or run it unasked,\n  except after your own pushed fix on a clean `main`, said in your report.\n- Push `main` by hand only from the worktree on `main`, after `lym gate test --upto 2` is green there;\n  a docs-only commit needs no test run.\n\n## Models and machines\n\n- Codex is disabled: never set a Codex model on a task or hub.\n- Keep Haiku workers under 100k context.\n- OSL-1046 (`osl46`): Cortex XDR holds each new binary about 10 s and scans every file opened; no LoomYard development there.\n- Sandbox hubs, PR review off, the orch drives them: `lyt` general trials, `cs` C# only, `sbone` one-repository trials.\n\n## Board\n\n- A note is planned or deleted, never left idle.\n",
+      "order": 1000,
       "targets": [
         "orch-prompt"
       ]
