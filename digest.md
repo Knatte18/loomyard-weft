@@ -3,6 +3,11 @@
 The important events of the 24 hours up to 2026-12-09T10:26:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## E3 heddle-rules-pla-followup-cade22
+
+- 12-09 10:26 board-write by ly:orch: removed E3 heddle-rules-pla-followup-cade22, because Done by the orch 2026-12-09: repo-orch-rules and operator-rules applied, orch-operator-rules, operator-profile and motif-threshold removed.
+- 12-09 09:39 board-write by operator: created E3 heddle-rules-pla-followup-cade22 (note)
+
 ## setup-context-cuts
 
 - 12-09 10:26 run-start by ly:DOBBY: started the run's first pass
@@ -52,10 +57,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 08:47 board-write by ly:orch: changed T2 heddle-rules-placement: released, status draft → none
 - 12-09 08:46 board-write by ly:orch: changed T2 heddle-rules-placement: depends_on
 - 12-09 08:46 board-write by ly:orch: created T2 heddle-rules-placement (task)
-
-## E3 heddle-rules-pla-followup-cade22
-
-- 12-09 09:39 board-write by operator: created E3 heddle-rules-pla-followup-cade22 (note)
 
 ## heddle-operator-layer
 
