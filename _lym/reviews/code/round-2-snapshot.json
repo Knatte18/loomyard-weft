@@ -7,5 +7,6 @@
       "title": "Keep PATTERN-landing: no verb-side fast-forward",
       "digest": "82f87d3bf606bed8267468c8f616c8d21dd36552fdd582119a4faac2a42a548c"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
