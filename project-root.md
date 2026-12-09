@@ -10,18 +10,13 @@ Autonomy **full** · Triage cadence _batch_ (default) · Triage types _bug_ (def
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (2)
+## Running (3)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Study where the Claude spend goes, per hub, role, row, model and cache** | [`cost-where-spend-goes`](design-cost-where-spend-goes.md) | darn · research | Darn-Write | neve | `A [1]` | 5m<br>5m | report |
 | T3 | **beam merge-parent: a beam only behind its parent gets a full darn task where a fast-forward would do** | [`merge-parent-fast-forward`](design-merge-parent-fast-forward.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 11m<br>11m | pawl, landing |
-
-## Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Push per hub per interval: one git push per remote carrying every owed branch** | [`push-per-hub`](design-push-per-hub.md) | darn · solid |  | 1 |  | 1m<br>1m | fabric |
+| T4 | **Push per hub per interval: one git push per remote carrying every owed branch** | [`push-per-hub`](design-push-per-hub.md) | darn · solid | starting · Worktree-Create | neve |  | 1m<br>1m | fabric |
 
 ## Research (1)
 
