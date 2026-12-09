@@ -1,34 +1,40 @@
-# Review a beam's merge-in task only when the parent merge conflicts
+# beam merge-parent: review the merge only when it conflicts
 
-`lym beam merge-parent <slug>` filed one kind of task for every beam: a darn task whose Code-Review perch its run settings forced on for at least one round.
-A beam only behind its parent, whose merge has nothing to settle or review, got that full task too.
+`lym beam merge-parent <slug>` used to file a darn task with the code review of the merge turned on, whatever the merge held.
+A beam holding no commits of its own, only behind its parent, got the same review as a merge that needed conflict settling.
+The beam's own pull request reviews the merge again, so that first review has value only when the merge stops on a conflict.
 
-The verb now reads whether merging the parent's tips into the beam's head stops on a conflict, through the `ParentConflicts` seam that `lym beam pr open` already uses.
+Closes #426
 
-- On a conflict it files the task as before: Code-Review budget at the hub's, at least one round, with a hard cap above it.
-  The task body tells the perch to review the merge alone.
-- On any other merge it files the same task with `loom.code.max_bounces` at 0, which turns the perch off.
-  The body drops the perch's instructions.
-  For a beam only behind its parent, the task's merge-in is a fast-forward, and its landing fast-forwards the beam branch.
+## What changes
 
-The beam's own pull request reviews the merge again, so a clean merge needs no review of its own.
-The verb's result gains `code_review`, which says whether the filed task's perch runs.
-A failed conflict read is refused and names the verb to run again.
+- The verb now asks `ParentConflicts` whether merging the parent into the beam's head stops on a conflict.
+  It is the check `ready` and the pull request verbs already use.
+- When the merge conflicts, the filed task is what it was: the code-review budget is the hub's, or one round when the hub's is lower, with a hard cap above it.
+  Its body still tells the review to look at the merge alone.
+- For any other merge, a beam only behind its parent included, the task's run settings set the code-review budget to 0, which turns the review off.
+  The body drops the review paragraph.
+- The verb's result carries a new `code_review` field, true when the review is on.
+  The hub's review budget is read only for a conflicting merge.
+- A failure to read the conflict state refuses the verb, naming `lym beam merge-parent <slug>` as the rerun.
+- The help text, the `internal/beamcli` package documentation and `docs/overview.md` describe the new behaviour.
 
 ## Design decisions
 
-- The beam branch is not fast-forwarded by the verb itself, and a beam only behind its parent still gets a task.
-  The repository's landing rule lets a local parent branch move only in a run's landing step under the parent lock, and the beam branch is its members' parent.
-  The light task keeps that rule: its landing does the fast-forward.
-- The light task keeps the darn writer, which runs the merge-in and makes the gate pass on the merged tree.
-  No new recipe or gate setting is added.
+- The task is still filed for a beam only behind its parent, and its landing still writes a true merge commit, as for any merge.
+  The verb does not fast-forward the beam branch itself.
+  A local parent branch moves only in a run's landing under the parent lock, and a verb-side fast-forward would need a new setting for the hub's gate.
+  The saving here is the review, not the landing.
+  A true fast-forward of a beam only behind its parent is left as follow-up work.
+- The conflict check uses the existing `ParentConflicts` dependency, so no new git code is added.
 
-## Tests
+## To check by hand
 
-`TestMergeParent` gains rows for a clean merge, which turns the perch off whatever the hub's budget, and for an unreadable conflict read.
-Its existing filing rows split into conflicting rows, which keep the perch on and check its body line, and clean rows, which check the perch off.
+- Run `lym beam merge-parent` on a beam only behind its parent, and on a clean merge; neither filing was run end to end.
+  Expect a task whose code-review budget is 0 and a result with `code_review: false`.
+- Run it on a conflicting beam; expect the budget of one round or the hub's and `code_review: true`.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** beam
+**Blast radius:** beamcli
