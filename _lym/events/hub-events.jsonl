@@ -3693,3 +3693,4 @@
 {"time":"2026-12-09T08:46:58.524778548Z","id":"d931d2f5b9487af7","machine":"neve","actor":"ly:orch","handle":"T2","slug":"heddle-rules-placement","kind":"board-write","what":"changed T2 heddle-rules-placement: depends_on","why":""}
 {"time":"2026-12-09T08:46:59.452649018Z","id":"55e96fe6c01d2dbb","machine":"neve","actor":"ly:orch","handle":"T3","slug":"board-rules-loading","kind":"board-write","what":"changed T3 board-rules-loading: depends_on","why":""}
 {"time":"2026-12-09T08:47:03.405284361Z","id":"74b26fd4e4e583b2","machine":"neve","actor":"ly:orch","handle":"T1","slug":"heddle-operator-layer","kind":"board-write","what":"changed T1 heddle-operator-layer: released, status draft → none","why":""}
+{"time":"2026-12-09T08:47:03.586638193Z","id":"01f39de8c11e5e17","machine":"neve","actor":"ly:DOBBY","slug":"heddle-operator-layer","kind":"run-start","what":"started the run's first pass","why":""}
