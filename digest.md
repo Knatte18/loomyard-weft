@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T09:25:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T09:27:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 tenter-config-dir-in-bolt
+
+- 12-09 09:27 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator settled who reads and edits _tenter/ in chat 2026-12-09.
+- 12-09 09:25 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, brief, because Operator settled the _tenter layout in chat 2026-12-09, anchors included.
+- 12-09 09:18 board-write by ly:orch: created E2 tenter-config-dir-in-bolt (note), because Operator design in chat 2026-12-09 for the tenter config directory.
 
 ## heddle-rules-placement
 
@@ -38,11 +44,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 08:23 run-start by ly:DOBBY: started the run's first pass
 - 12-09 08:08 board-write by ly:orch: changed T6 lean-arras-vs-darn-bench: released, status draft → none
 - 12-09 08:08 board-write by ly:orch: created T6 lean-arras-vs-darn-bench (task)
-
-## E2 tenter-config-dir-in-bolt
-
-- 12-09 09:25 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, brief, because Operator settled the _tenter layout in chat 2026-12-09, anchors included.
-- 12-09 09:18 board-write by ly:orch: created E2 tenter-config-dir-in-bolt (note), because Operator design in chat 2026-12-09 for the tenter config directory.
 
 ## fork-cache-ttl-fix
 
@@ -562,5 +563,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 09:32 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `area-network-policy`; notes waiting: none; notes gone: none, because E1 area-network-policy waits on tenter's network policy, which the tenter hub builds, and on area-to-tenter, and its scope spans several modules, so I set triage_skip on it rather than make a task.
 - 12-08 09:31 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-08 09:28 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `research-strand-no-source`; notes gone: none, because E1 research-strand-no-source is a lone new note, not due, so it forms no group and waits for a later line; it also carries depends_on area-to-tenter and needs a Discussion before any code, which a later line should weigh.
-- 12-08 09:27 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 

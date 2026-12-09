@@ -3719,3 +3719,4 @@
 {"time":"2026-12-09T09:25:39.70721824Z","id":"0118ec828357d051","machine":"neve","actor":"ly:DOBBY","slug":"heddle-operator-layer","kind":"landing","what":"heddle-operator-layer: landed as 5d440f3bd044","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-09T09:25:39.938454651Z","id":"bf9fc713b2dd2654","machine":"neve","actor":"ly:DOBBY","slug":"heddle-rules-placement","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-09T09:25:45.463867794Z","id":"9ff4b8170df2fdc9","machine":"neve","actor":"ly:DOBBY","slug":"heddle-rules-placement","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-09T09:27:08.420444032Z","id":"eade69f0fd2cb06b","machine":"neve","actor":"ly:orch","handle":"E2","slug":"tenter-config-dir-in-bolt","kind":"board-write","what":"changed E2 tenter-config-dir-in-bolt: body","why":"Operator settled who reads and edits _tenter/ in chat 2026-12-09."}
