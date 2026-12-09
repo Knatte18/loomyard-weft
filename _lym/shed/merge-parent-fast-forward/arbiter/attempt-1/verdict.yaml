@@ -1,0 +1,19 @@
+verdict: resume
+reason: |-
+  Cause decision, round 1, below the hard cap, scope closed, rulings open at full.
+  F1 (BLOCKING, decision): the diff's comments, help text and change description claim a beam only behind its parent is fast-forwarded at landing, but every landing path writes a merge commit (internal/landingshed/finalize.go:725 passes NoFastForward true; internal/fabricengine/landingchain.go:77-83 always writes a new commit, with the task head as second parent for merge-in). Verified against the code.
+  The record's decision ("Keep PATTERN-landing: no verb-side fast-forward") rests on removing the Code-Review perch, which the diff builds; its rationale names the review perch as the cost the issue names. Its "a pure fast-forward when the beam is behind" clause described what the decision's author believed Finalize does, not a separate requirement. Building it (option b) reaches past internal/beamcli into the landing paths every run uses, and may not even be possible since the run commits its change description to the task branch. Option (a), correcting the claims, keeps the task within the entry's goal and the record.
+  Ruled F1 in scope for the next round's fixer with option (a) and continued below the hard cap.
+verbs:
+  - |-
+    lym loom circling continue merge-parent-fast-forward --in-scope F1 --why "Arbiter ruling on F1: take option (a). The record's decision (perch off for a behind or clean beam) is built; its 'pure fast-forward when the beam is behind' clause described the landing, not a requirement, and building it would reach past internal/beamcli into every landing path. The fixer drops the false fast-forward claims in doc.go, mergeparent.go, cli.go and the change description, saying the landing brings the parent in by a true merge commit."
+rulings:
+  - finding: F1
+    call: "Option (a): keep the merge commit a beam only behind its parent gets at landing; the fixer drops every fast-forward claim (internal/beamcli/doc.go:194, internal/beamcli/mergeparent.go:32, internal/beamcli/cli.go:283-284, the change description) and says the landing brings the parent in by a true merge commit, as for any merge; the record's 'a pure fast-forward when the beam is behind' clause is read as not built and not required."
+    follow_up:
+      title: Fast-forward a beam only behind its parent at landing
+      body: |-
+        The merge-in task of a beam whose tip is an ancestor of its parent lands by a true merge commit: the single landing merges with NoFastForward (internal/landingshed/finalize.go) and the queue landing always writes a new commit (internal/fabricengine/landingchain.go). The run merge-parent-fast-forward kept that and corrected its claims, since building a fast-forward reaches into every landing path. A later task could let Finalize fast-forward the beam branch for such a beam, under the parent lock, after checking whether the change description committed on the task branch allows a pure fast-forward at all.
+      labels:
+        - landing
+        - pawl
