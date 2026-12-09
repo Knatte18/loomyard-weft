@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-09 07:08 UTC; every age below is as of then.
+Rendered 2026-12-09 07:09 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,9 +14,9 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Study where the Claude spend goes, per hub, role, row, model and cache** | [`cost-where-spend-goes`](design-cost-where-spend-goes.md) | darn · research | Darn-Write | neve |  | 0m<br>0m | report |
-| T2 | **LOOM notice on a beam's own per-worktree config keys is noise** | [`loom-notice-beam-own-config-keys`](design-loom-notice-beam-own-config-keys.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 6m<br>6m | loom, config, pawl |
-| T3 | **beam merge-parent: a beam only behind its parent gets a full darn task where a fast-forward would do** | [`merge-parent-fast-forward`](design-merge-parent-fast-forward.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 6m<br>6m | pawl, landing |
+| T1 | **Study where the Claude spend goes, per hub, role, row, model and cache** | [`cost-where-spend-goes`](design-cost-where-spend-goes.md) | darn · research | Darn-Write | neve | `A [1]` | 1m<br>1m | report |
+| T2 | **LOOM notice on a beam's own per-worktree config keys is noise** | [`loom-notice-beam-own-config-keys`](design-loom-notice-beam-own-config-keys.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 6m<br>6m | loom, config, pawl |
+| T3 | **beam merge-parent: a beam only behind its parent gets a full darn task where a fast-forward would do** | [`merge-parent-fast-forward`](design-merge-parent-fast-forward.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 7m<br>7m | pawl, landing |
 
 ## Research (1)
 
