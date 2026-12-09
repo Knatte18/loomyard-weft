@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T08:24:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T08:24:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## push-per-hub
+
+- 12-09 08:24 landing by ly:DOBBY: push-per-hub: landed as e493848910f7
+- 12-09 07:13 run-start by ly:DOBBY: started the run's first pass
+- 12-09 07:12 board-write by ly:orch: changed T4 push-per-hub: released, status draft → none, because operator request relayed by trusted orch; full autonomy release
+- 12-09 07:12 board-write by ly:orch: created T4 push-per-hub (task), because operator request via norce:orch #6908: NORCE gateway blocks the push rate
 
 ## E2 heddle-layer-split
 
@@ -95,12 +102,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 07:02 board-write by ly:orch: changed T2 loom-notice-beam-own-config-keys: released, status draft → none, because full autonomy release of an intake note
 - 12-09 07:02 board-write by ly:orch: changed T2 loom-notice-beam-own-config-keys: profile none → light, because small, one module
 - 12-09 07:02 board-write by ly:orch: changed T2 loom-notice-beam-own-config-keys: handle E4 → T2, kind note → task, status none → draft, because full autonomy: intake note with a clear fix
-
-## push-per-hub
-
-- 12-09 07:13 run-start by ly:DOBBY: started the run's first pass
-- 12-09 07:12 board-write by ly:orch: changed T4 push-per-hub: released, status draft → none, because operator request relayed by trusted orch; full autonomy release
-- 12-09 07:12 board-write by ly:orch: created T4 push-per-hub (task), because operator request via norce:orch #6908: NORCE gateway blocks the push rate
 
 ## kwinplace-hasdesktop-dead-code
 
