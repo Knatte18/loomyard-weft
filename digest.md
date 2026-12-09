@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T08:39:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T08:39:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## lean-arras-vs-darn-bench-b1
 
+- 12-09 08:39 settle by arbiter: driver spawn at blocked of Darn-Write: arbiter spawned, to attempt-1
 - 12-09 08:39 settle by arbiter: decision add: The bench record is this run's record, because lym loom validate-discussion now accepts the record, so the stop's cause is gone. Re-adding the bench entry would tell this run to build bench arms, outside its goal, and the record's decision 'This branch's base is the entry's base' already settles the branch question.
 - 12-09 08:38 settle by tackler: driver spawn at blocked of Darn-Write: tackler spawned, to attempt-1
 
