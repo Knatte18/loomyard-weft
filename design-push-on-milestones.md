@@ -2,6 +2,8 @@
 
 `push-on-milestones` · Note · enhancement, fabric
 
+Depends on: [`push-per-hub`](design-push-per-hub.md)
+
 ## What was seen (operator, via norce:orch on OSL-1046, 2026-12-09)
 
 NORCE's gateway flags GitHub traffic from OSL-1046 as a brute-force attack and asks for fewer connections.

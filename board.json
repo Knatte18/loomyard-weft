@@ -198,12 +198,14 @@
         "fabric"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "push-per-hub"
+      ],
       "isolated": false,
       "brief": "Push a hub round when a row ends, a run lands or stops, or the board changes, and at the latest every ~10 min, instead of on a timer",
       "body": "## What was seen (operator, via norce:orch on OSL-1046, 2026-12-09)\n\nNORCE's gateway flags GitHub traffic from OSL-1046 as a brute-force attack and asks for fewer connections.\nPushes go out on a timer (`fabric.push_interval_s`), whether or not anything another machine needs has changed.\n\n## Idea\n\n- Push on the events that matter instead of a timer: a row ends, a run lands, a run stops or is taken over, the board changes.\n- A max-age fallback, about 10 minutes, pushes owed work at the latest then,\n  so work inside a long row such as Weave never sits only local for an hour.\n- A milestone or the fallback triggers one hub-wide push round, the round `push-per-hub` builds.\n- Landings and board changes, which other machines need, still go out at once.\n- A test shows a row's end triggering a round and the fallback pushing work in a row that has not ended.\n",
       "created": "2026-12-09T07:25:06Z",
-      "revised": "2026-12-09T07:25:06Z"
+      "revised": "2026-12-09T07:25:08Z"
     },
     {
       "id": 2541,
@@ -216,12 +218,14 @@
         "fabric"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "push-per-hub"
+      ],
       "isolated": false,
       "brief": "A connection reset or timeout against a host makes every pusher and git call on the machine to that host wait, starting ~2 min and doubling",
       "body": "## What was seen (operator, via norce:orch on OSL-1046, 2026-12-09)\n\nAn owed push backs off per target today, 60 s doubling to 300 s, so every branch and hub retries on its own.\nOn OSL-1046, 2026-12-01 13:15 to 13:18 saw 8 failures in 3 minutes, `Connection reset by peer` against github.com,\nmost likely several branches each retrying on its own.\nNORCE's gateway flags that traffic as a brute-force attack, and every retry from any branch feeds it.\n\n## Idea\n\n- A network failure against a host (connection reset, timeout, host unreachable) makes every pusher and git network call\n  on the machine to that host wait, across every hub.\n- The machine-wide wait starts longer, about 2 minutes, and doubles on each further network failure; a success clears it.\n- A refused push, where the host answered, keeps its per-branch backoff.\n- A test shows one network failure holding back another hub's push to the same host until the wait ends.\n",
       "created": "2026-12-09T07:25:07Z",
-      "revised": "2026-12-09T07:25:07Z"
+      "revised": "2026-12-09T07:25:09Z"
     }
   ],
   "prime_owner": "neve",
