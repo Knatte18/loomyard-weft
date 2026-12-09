@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T07:02:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T07:02:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 loom-notice-beam-own-config-keys
+
+- 12-09 07:02 board-write by ly:orch: changed T2 loom-notice-beam-own-config-keys: handle E4 → T2, kind note → task, status none → draft, because full autonomy: intake note with a clear fix
 
 ## kwinplace-hasdesktop-dead-code
 
