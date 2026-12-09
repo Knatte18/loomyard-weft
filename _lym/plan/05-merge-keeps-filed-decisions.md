@@ -1,8 +1,8 @@
 # Card 5 — merge-keeps-filed-decisions
 
 **Create:**
-- `plan:internal/boardengine#Board.mergeKeepsFiledDecisions` -> `func (b *Board) mergeKeepsFiledDecisions(store *Store, removeSlugs []string, upsert map[string]any) error`
-- `plan:internal/boardengine#TestMergeKeepsEveryFiledDecision` -> `func TestMergeKeepsEveryFiledDecision(t *testing.T)`
+- `internal/boardengine#Board.mergeKeepsFiledDecisions`
+- `internal/boardengine#TestMergeKeepsEveryFiledDecision`
 
 **Edit:**
 - `internal/boardengine#Board.MergeTasks`

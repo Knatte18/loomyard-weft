@@ -1,0 +1,15 @@
+status: OK
+head_sha: 6f9322340d6bf33c25f45cbe3306d7b250cca45d
+journal: |
+  Card 5 committed; the card gate passed (tier0, tier1 and guards). The gate's cold fixer reworded comments in doc.go and merge.go for lint-comments, so write one sentence per line.
+  Board.MergeTasks calls mergeKeepsFiledDecisions in its write section before store.MergeTasks; helpers survivingDecisionIDs and recordDecisionIDs sit beside it in merge.go.
+  The test is in the new merge_test.go, with decisionRecordHolding building a record with a Decisions section.
+reads:
+  - path: internal/boardengine/board.go
+    lines: 401-415
+    holds: "Board.MergeTasks, the write section the refusal runs in"
+  - path: internal/boardengine/raddlestore.go
+    holds: "RaddleStore, Holds and ReadRaddleStore"
+  - path: internal/boardengine/raddlefile_test.go
+    lines: 19-70
+    holds: "newRaddleTestBoard, startRaddleRun and raddlePart test helpers"

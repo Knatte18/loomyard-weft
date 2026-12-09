@@ -1,14 +1,14 @@
 {
   "runGuid": "977855e6cd66e67bc91783461e3f0657",
   "planRecordsCommit": "2c2ee74f3e6f6a2064007bc4f3481aeb79744979",
-  "planFingerprint": "f395bd83932efadf1dbd6abb9c6c931e1c3b6fd45d0ba4fd8d03712db3f9b16c",
+  "planFingerprint": "89b1b79daaa7eba28b7eda665c6a615c3353983afb7cf1a74cbb8ada07fe7d7d",
   "planFileHashes": {
     "00-overview.md": "b776621a7f5532ad80c2ce2b65c7cc6addb960c26f033ed87b1eb792ab343a3c",
     "01-bullet-cut-short.md": "24cce95cba47db3fd883e47e08af55af1ebe2a24db3cb063e64aacc9c3fac28e",
     "02-part-size-checks.md": "f710ce7d083e5f5eb9383551aa7eaa62489c245083dd570053effc5acfb49d61",
     "03-dependency-edge-checks.md": "8f7860dc15088ffe3482ef2e5d532bbfcf39c028b33fc2db57e53cffda1ab070",
     "04-raddle-context-work.md": "bf7a401f54c9e6631f1d995e5ebe0dc62d94e54933249fd33391a704d3b42062",
-    "05-merge-keeps-filed-decisions.md": "8527ce6bc672cc1ec1cb2af913eb4d655ac4bda3674acb8707c7efd1721fb05d"
+    "05-merge-keeps-filed-decisions.md": "a83e8c1446568e7da80e9133bde0fd4f65cf6736238dd919c553ee23a3a8baaa"
   },
   "planOverviewFrameHash": "ce5f8395a8d6ccfd2e5e1ac631d4539984d98701d16b658601e03188efc144d3",
   "partition": [
@@ -236,6 +236,34 @@
       "cardShas": [
         "ddef110f6b834a82c9716042624cedab13ac426b"
       ]
+    },
+    "5": {
+      "slug": "merge-keeps-filed-decisions",
+      "cards": [
+        "05-merge-keeps-filed-decisions"
+      ],
+      "cardHashes": {
+        "05-merge-keeps-filed-decisions": "a83e8c1446568e7da80e9133bde0fd4f65cf6736238dd919c553ee23a3a8baaa"
+      },
+      "startSha": "ddef110f6b834a82c9716042624cedab13ac426b",
+      "kind": "strand",
+      "spawnedAt": "2026-12-09T09:06:46Z",
+      "begunAt": "2026-12-09T09:06:46Z",
+      "endedAt": "2026-12-09T09:10:43Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "05-merge-keeps-filed-decisions",
+        "status": "done",
+        "head_sha": "6f9322340d6bf33c25f45cbe3306d7b250cca45d",
+        "deviations": [
+          "internal/boardengine/merge.go",
+          "internal/boardengine/merge_test.go"
+        ]
+      },
+      "cardShas": [
+        "6f9322340d6bf33c25f45cbe3306d7b250cca45d"
+      ]
     }
   },
   "attempts": [
@@ -258,11 +286,22 @@
       "strandName": "ly:lean-arras-vs-darn-bench-b4:weaver",
       "outcome": "done",
       "beganAt": "2026-12-09T08:59:48Z"
+    },
+    {
+      "batch": 5,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lean-arras-vs-darn-bench-b4/_lym/weaver/reports/05-merge-keeps-filed-decisions-a1.yaml",
+      "strandGuid": "da623ebefd2a9ac36a700e7a36dc8aab",
+      "strandName": "ly:lean-arras-vs-darn-bench-b4:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-09T09:06:46Z"
     }
   ],
   "batchEnds": {
     "1": "17a1a8db87fd3fbcc7d958fa08a72426c202ea9b",
-    "3": "ddef110f6b834a82c9716042624cedab13ac426b"
+    "3": "ddef110f6b834a82c9716042624cedab13ac426b",
+    "5": "6f9322340d6bf33c25f45cbe3306d7b250cca45d"
   },
-  "lastEnd": "ddef110f6b834a82c9716042624cedab13ac426b"
+  "lastEnd": "6f9322340d6bf33c25f45cbe3306d7b250cca45d"
 }

@@ -25,3 +25,14 @@ Reads:
 - `internal/raddleparser/check_test.go` lines 16-230: TestCheck rows and TestCheck_DetailNamesTheWayForward
 - `internal/loomcli/raddlecontext.go` lines 27-190: raddleBoardContext, filedPartPackages and inFlightRuns
 - `internal/loomcli/raddlecontext_integration_test.go` lines 23-150: TestRaddleBoardContext over a forged hub with a peer pair
+
+## Batch 05-merge-keeps-filed-decisions, attempt 1
+
+Card 5 committed; the card gate passed (tier0, tier1 and guards). The gate's cold fixer reworded comments in doc.go and merge.go for lint-comments, so write one sentence per line.
+Board.MergeTasks calls mergeKeepsFiledDecisions in its write section before store.MergeTasks; helpers survivingDecisionIDs and recordDecisionIDs sit beside it in merge.go.
+The test is in the new merge_test.go, with decisionRecordHolding building a record with a Decisions section.
+
+Reads:
+- `internal/boardengine/board.go` lines 401-415: Board.MergeTasks, the write section the refusal runs in
+- `internal/boardengine/raddlestore.go`: RaddleStore, Holds and ReadRaddleStore
+- `internal/boardengine/raddlefile_test.go` lines 19-70: newRaddleTestBoard, startRaddleRun and raddlePart test helpers
