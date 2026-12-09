@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T07:54:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T07:54:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 setup-context-cut-study
+
+- 12-09 07:54 board-write by ly:orch: created T3 setup-context-cut-study (task)
 
 ## T2 fork-cache-miss-cause
 
