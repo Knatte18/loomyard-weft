@@ -48,6 +48,12 @@ Decision: The task's agent makes the 4 bench pairs with lym fabric add from its 
 
 Rationale: The hub rule gives bench worktrees to the task's agent, and an arm paused after its implementer row measures only the writer and implementer the bench compares.
 
+### Added after Discussion (parent, 2026-12-09): Arras arms start from a hand-written status
+
+Decision: The task's agent starts each arras arm by hand-writing the bench pair's first status.json, with the decision record on disk in the pair, and states the hand-seeding in the report's method section; no board entry is filed for a bench pair.
+
+Rationale: lym board upsert --record-file refuses an entry with no stored record, and board entries for throwaway pairs widen the run's scope; the 2026-11 plan-split bench seeded its pairs the same way.
+
 ## Constraints
 
 ## Auto-mode assumptions
