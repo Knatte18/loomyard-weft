@@ -1,0 +1,17 @@
+{
+  "slug": "board-rules-loading",
+  "handle": "T3",
+  "title": "Load the board policy in every role that picks a recipe or profile",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "ef04c72ea8031ae512eac707a325dcf65adea8e8",
+  "landing_time": "2026-12-09T10:00:10Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
