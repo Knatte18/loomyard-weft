@@ -33,3 +33,12 @@ Split every heddle rule by where it holds:
 The work audits every heddle entry, every target and not the orch prompt alone,
 moves each rule to its layer, removes the repeats, and settles where the third kind lives.
 Rules already in a shipped skill, such as release only on a go-ahead and intake only when asked, are dropped from the repository layer.
+
+## Profiles
+
+The shipped rules explain every profile `lym board profiles` lists, and when to choose each:
+today `docs`, `driver`, `lean`, `light`, `research`, `solid`, `speed` and `wide`.
+The shipped board policy names `driver`, `research`, `docs`, `solid` and `light` for darn and the ladder `speed` to `wide`, but never `lean`;
+this hub's `orch-rules` still sends a trial to `research`, which `driver` now covers.
+The rules state each profile's purpose and leave its models and bounds to `lym board profiles`,
+so a changed profile leaves no stale text behind.
