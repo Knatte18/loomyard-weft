@@ -3604,3 +3604,4 @@
 {"time":"2026-12-09T07:12:24.369204737Z","id":"12eb4d2b0aa963c4","machine":"neve","actor":"arbiter","slug":"merge-parent-fast-forward","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-09T07:13:34.410674777Z","id":"4b1238e4826492a5","machine":"neve","actor":"ly:DOBBY","slug":"push-per-hub","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-09T07:14:02.023322106Z","id":"a7c074a4842d1aab","machine":"neve","actor":"operator","handle":"T2","slug":"loom-notice-beam-own-config-keys","kind":"board-write","what":"removed T2 loom-notice-beam-own-config-keys","why":""}
+{"time":"2026-12-09T07:14:02.808780411Z","id":"684b462eb383cb8f","machine":"neve","actor":"ly:DOBBY","slug":"loom-notice-beam-own-config-keys","kind":"landing","what":"loom-notice-beam-own-config-keys: landed as f178f5b0c327","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
