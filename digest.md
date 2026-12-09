@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T08:40:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T08:40:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 heddle-layer-split
+
+- 12-09 08:40 board-write by ly:orch: changed E2 heddle-layer-split: body
+- 12-09 08:38 board-write by ly:orch: changed E2 heddle-layer-split: body
+- 12-09 08:37 board-write by ly:orch: changed E2 heddle-layer-split: body
+- 12-09 08:36 board-write by ly:orch: changed E2 heddle-layer-split: body
+- 12-09 08:34 board-write by ly:orch: changed E2 heddle-layer-split: body
+- 12-09 08:33 board-write by ly:orch: changed E2 heddle-layer-split: body
+- 12-09 08:32 board-write by ly:orch: changed E2 heddle-layer-split: body
+- 12-09 08:31 board-write by ly:orch: changed E2 heddle-layer-split: body
+- 12-09 08:23 board-write by ly:orch: created E2 heddle-layer-split (note)
 
 ## lean-arras-vs-darn-bench
 
@@ -27,17 +39,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 08:39 settle by arbiter: driver spawn at blocked of Darn-Write: arbiter spawned, to attempt-1
 - 12-09 08:39 settle by arbiter: decision add: The bench record is this run's record, because lym loom validate-discussion now accepts the record, so the stop's cause is gone. Re-adding the bench entry would tell this run to build bench arms, outside its goal, and the record's decision 'This branch's base is the entry's base' already settles the branch question.
 - 12-09 08:38 settle by tackler: driver spawn at blocked of Darn-Write: tackler spawned, to attempt-1
-
-## E2 heddle-layer-split
-
-- 12-09 08:38 board-write by ly:orch: changed E2 heddle-layer-split: body
-- 12-09 08:37 board-write by ly:orch: changed E2 heddle-layer-split: body
-- 12-09 08:36 board-write by ly:orch: changed E2 heddle-layer-split: body
-- 12-09 08:34 board-write by ly:orch: changed E2 heddle-layer-split: body
-- 12-09 08:33 board-write by ly:orch: changed E2 heddle-layer-split: body
-- 12-09 08:32 board-write by ly:orch: changed E2 heddle-layer-split: body
-- 12-09 08:31 board-write by ly:orch: changed E2 heddle-layer-split: body
-- 12-09 08:23 board-write by ly:orch: created E2 heddle-layer-split (note)
 
 ## T5 lens-fan-overlap
 
