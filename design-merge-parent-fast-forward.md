@@ -1,6 +1,6 @@
 # beam merge-parent: a beam only behind its parent gets a full darn task where a fast-forward would do
 
-`merge-parent-fast-forward` · Note · enhancement, pawl, landing
+`merge-parent-fast-forward` · Task · enhancement, pawl, landing · starting · Worktree-Create
 
 Imported from [issue #426](https://github.com/Knatte18/loomyard/issues/426).
 
