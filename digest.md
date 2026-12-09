@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T10:44:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T10:44:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## setup-context-cuts
 
+- 12-09 10:44 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6990 to ly:setup-context-cuts:darn, because the orch answered the forward of the question
 - 12-09 10:44 settle by ly:AUTONOMY: handed question #6990 on to ly:orch, because the answerer escalated: The entry asks for one launch check of ranks 3 and 9 before relying on either ("check it in one launch before relying on it"). It does not say who launches the session or how. The answerer only reads and cannot start a Claude session, so the records cannot supply the result of (a) or (b). Running the launch or granting a throwaway session is outside what the entry states: the answer needs the orch. For rank 11, the entry lists rank 11 among the cuts to make ("ranks 2, 3, 4 and 6 to 12"). The record is silent on whether the cut may be a hub config change, `lym heddle set nicknames --targets orch-prompt`, outside the run's worktree. That choice would change hub config and widen the run's scope, and it is a design choice the record leaves open. The orch decides whether to run it or to leave rank 11 out and name it in the change description. The entry does state the fallback for rank 3 and rank 9 if a mechanism fails: leave that cut out and name it in the change description.
 - 12-09 10:44 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-09 10:43 settle by ly:AUTONOMY: started an answerer for question #6990 from ly:setup-context-cuts:darn, because the answerer-start row gives lym the start at the run's level
