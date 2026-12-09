@@ -1,0 +1,16 @@
+{
+  "slug": "cost-where-spend-goes",
+  "handle": "T1",
+  "title": "Study where the Claude spend goes, per hub, role, row, model and cache",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "65a5c6b0048b182dfdeb7d4df237409e88ce5552",
+  "landing_time": "2026-12-09T07:35:50Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
