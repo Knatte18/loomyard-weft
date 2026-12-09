@@ -128,10 +128,10 @@
     },
     {
       "id": 2534,
-      "handle": "E2",
+      "handle": "T1",
       "slug": "kwinplace-hasdesktop-dead-code",
       "title": "Remove or call kwinplace Snapshot.hasDesktop",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "termwindow"
@@ -141,8 +141,11 @@
       "isolated": false,
       "brief": "Snapshot.hasDesktop in internal/kwinplace/snapshot.go:78 is reached by no main; remove it or give it a first caller.",
       "body": "The upkeep test `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (cmd/lym/testonlycode_linux_test.go) names `internal/kwinplace.Snapshot.hasDesktop` (internal/kwinplace/snapshot.go:78:19) as reached by no main package of the module.\n\nRemove the function together with the tests that test only it, or move it into a _test.go file, or give it its first production caller.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-09T07:01:37Z",
-      "revised": "2026-12-09T07:01:37Z"
+      "revised": "2026-12-09T07:01:37Z",
+      "released": "2026-12-09T07:02:15Z",
+      "profile": "speed"
     },
     {
       "id": 2535,
@@ -168,10 +171,10 @@
     },
     {
       "id": 2536,
-      "handle": "E4",
+      "handle": "T2",
       "slug": "loom-notice-beam-own-config-keys",
       "title": "LOOM notice on a beam's own per-worktree config keys is noise",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "loom",
@@ -185,6 +188,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #427](https://github.com/Knatte18/loomyard/issues/427).\n\n## Seen\n\nLOOM mails the parent orch about a beam's own branch while the beam is still at Beam-Await:\n\n```\nloom: task branch \"hanf/tick-speedups\" changed per-worktree config keys since it forked from \"main\":\nsrc/csharp/NORCE.Models/_lym/config/beam.yaml (module beam):\nbeam.pull_request: base absent, tip trail, parent absent;\nbeam.window_placement: base absent, tip same, parent absent;\nlanding does not carry them to the parent branch, so re-apply each change meant for the parent on the parent's copy of the same file\n```\n\nBoth keys are the beam's own settings, absent on the base and on the parent.\nThey are never meant for the parent, so the notice asks for no action and only costs the orch a turn.\n\n## Expected\n\nNo notice for per-worktree keys that belong to the beam pair itself, such as `beam.pull_request` and `beam.window_placement`,\nor more generally for a key absent on both the base and the parent that only the beam's own worktree set.\n",
+      "status": "draft",
       "created": "2026-12-09T07:02:10Z",
       "revised": "2026-12-09T07:02:10Z",
       "outsider_text": true
