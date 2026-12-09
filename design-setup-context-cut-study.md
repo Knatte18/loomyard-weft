@@ -1,6 +1,6 @@
 # Rank cuts to run sessions setup context by source
 
-`setup-context-cut-study` · Task · research, stencil, shuttle · running · Friction-Reflect
+`setup-context-cut-study` · Task · research, stencil, shuttle · done
 
 ## What was seen (`docs/research/tokens/spend-2026-12-02/report.md`, section 7)
 
