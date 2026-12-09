@@ -30,11 +30,8 @@ An entry marked with a glob renders only where the repository tracks a file matc
 | `.claude/settings.local.json` | lym | `lym-prompt-suggestion-off` | `promptSuggestionEnabled` |
 | `.claude/settings.local.json` | derived | `lym-agent-defaults` | `effortLevel`, `env` |
 | `.claude/skills/board-policy/SKILL.md` | lym | `lym-board-policy` | What it covers |
-| `.claude/skills/board-policy/SKILL.md` | **repo** | `motif-threshold` | Propose a motif only when the work is expected to split into three or more tasks, or when its design needs a Discussion with the operator; |
 | System prompt of every orch session | lym | `lym-glossary` | lym's core glossary |
-| System prompt of every orch session | **repo** | `orch-rules` | Orch rules for the loomyard hub |
-| System prompt of every orch session | **repo** | `orch-operator-rules` | The operator's standing rules |
-| System prompt of every orch session | **repo** | `operator-profile` | The operator |
+| System prompt of every orch session | **repo** | `repo-orch-rules` | Orch rules for the loomyard hub |
 
 ## `CLAUDE.local.md`
 
@@ -190,15 +187,6 @@ What heddle merges in, with the entry that sets each key:
 
 Rendered at every worktree's anchor as the `board-policy` skill, which a session loads by that name.
 
-### From this repository
-
-#### `motif-threshold`
-
-```markdown
-Propose a motif only when the work is expected to split into three or more tasks, or when its design needs a Discussion with the operator;
-otherwise send it straight to darn, with profile `solid` when it needs more review.
-```
-
 ### From lym
 
 <details>
@@ -311,103 +299,29 @@ Appended to the system prompt of every orch session at its launch.
 
 ### From this repository
 
-#### `orch-rules`
+#### `repo-orch-rules`
 
 ```markdown
 # Orch rules for the loomyard hub
 
 ## Production and `main`
 
-- `update-plugins.sh` is the only route to production; never run it unasked, except after your own pushed fix on a clean `main`, said in your report.
-- Never ask after a landing whether to update `lym`.
-- Push `main` by hand only from the worktree on `main`, after `lym gate test --upto 2` is green there; a docs-only commit needs no test run.
+- `update-plugins.sh` is the only route to production, and it runs from the landing code:
+  never offer it, ask about it after a landing, or run it unasked,
+  except after your own pushed fix on a clean `main`, said in your report.
+- Push `main` by hand only from the worktree on `main`, after `lym gate test --upto 2` is green there;
+  a docs-only commit needs no test run.
 
-## Talking to the operator
+## Models and machines
 
-- Name an entry by what it does, never by slug or handle alone.
-- In Norwegian, never "kort" for an entry, never "logg" for a decision record.
-
-## Recipes and profiles
-
-- Default recipe darn; motif for design-first work.
-- Read the change's size in code before choosing a profile.
-  Trivial change: `speed`, no perch. Trial, bench or measurement: `research`.
 - Codex is disabled: never set a Codex model on a task or hub.
 - Keep Haiku workers under 100k context.
+- OSL-1046 (`osl46`): Cortex XDR holds each new binary about 10 s and scans every file opened; no LoomYard development there.
+- Sandbox hubs, PR review off, the orch drives them: `lyt` general trials, `cs` C# only, `sbone` one-repository trials.
 
-## Board and runs
+## Board
 
 - A note is planned or deleted, never left idle.
-- A task body must work without hub config.
-- On "when X lands, do Y", set `{"beam":{"land_notice":"on"}}` in X's `run_settings` before it starts.
-- A running beam's members belong to its own orch.
-- After `lym adopt`, keep taken-over runs paused until the operator says go.
-- Bench worktrees: create them from the task's worktree with `lym fabric add`; the task's agent runs them.
-- Never hand-edit a file lym manages; file a task.
-
-## Machines and hubs
-
-- OSL-1046 (`osl46`): Cortex XDR holds each new binary about 10 s and scans every file opened; no LoomYard development there.
-- Hub-to-hub mail goes through creel.
-- Sandbox hubs, PR review off, the orch drives them: `lyt` general trials, `cs` C# only, `sbone` one-repository trials.
-```
-
-#### `orch-operator-rules`
-
-```markdown
-## The operator's standing rules
-
-- Never run a test, a trial or python yourself; runs, gates and the farm run them.
-- Release a task only on the operator's go-ahead naming that release, and run intake only when the operator asks for it.
-- Run `lym loom decision add`, `lym loom circling` and `lym loom resume` in the background: they can take minutes.
-- `update-plugins.sh` runs from the landing code; never offer it or ask about it.
-- Name an entry to the operator by its slug with its handle, never by a translation of its slug or title.
-- When the operator says a run "er stuck" or "bare fiks det" at a stop that waits for them, that is the go-ahead:
-  settle it at once with the recommended option.
-- At a review escalation whose open findings only ask for narrower tests or a purer test seam, prefer accept over another round:
-  the operator wants few broad tests, never every corner covered one by one (operator, 2026-12-01).
-
-## The orch note
-
-The orch note holds only what is current at that moment: runs to watch, open questions to the operator, work half done.
-Every lasting rule lives here in heddle, never in the note.
-Write the note only when ORCHWATCH asks for it, never during a cycle.
-
-## Fast lane
-
-A project whose `lane` field is `fast` always has one run going or a task first in its queue (operator, 2026-12-01).
-The dobby says when one runs dry; then propose its next task to the operator.
-Set or clear the lane with `lym board upsert '{"slug":"<project>","lane":"fast"}'` only on the operator's word.
-
-## Board reads
-
-Board verbs give no project membership in a listing: read each entry's `project` with `lym board get`, never grep JSON for it.
-
-## Settling at a review's hard cap under full autonomy
-
-A round at a perch's hard cap can only be accepted, and full autonomy refuses an accept over an open BLOCKING entry.
-Settle it with `env -C <wt> lym config beam --layer local --set autonomy=halts`, `lym loom circling accept <slug>`,
-`env -C <wt> lym config beam --layer local --unset autonomy`, then `env -C <wt> lym loom resume`.
-To raise the cap instead, `env -C <wt> lym config loom --layer local --set code.hard_max_bounces=<n>`
-(`discussion.` for Discussion), then `circling continue`.
-From the first Code-Review round, `lym loom decision add` refuses on a feature task,
-and `--in-scope` on continue names only decision-class finding ids.
-
-## Motif only for work that splits
-
-A motif costs about as much as two darn runs for Discussion alone (`lym report cost`, 2026-12-02).
-Propose a motif only when the work is expected to split into three or more tasks,
-or its design is open enough to need a Discussion with the operator;
-otherwise propose darn, with profile `solid` when it needs more review (operator, 2026-12-02).
-```
-
-#### `operator-profile`
-
-```markdown
-## The operator
-
-- Write every file in English, docs and reference files included, even while the chat is in Norwegian.
-- The operator's machines run in English: name menus, settings and buttons by their English names, even in a Norwegian reply.
 ```
 
 ### From lym

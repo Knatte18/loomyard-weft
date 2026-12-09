@@ -1,6 +1,6 @@
 # Load the board policy in every role that picks a recipe or profile
 
-`board-rules-loading` · Task · enhancement, config, stencil, board · running · Code-Burler-Review
+`board-rules-loading` · Task · enhancement, config, stencil, board · running · Code-Burler-Fix
 
 ## Aim
 
