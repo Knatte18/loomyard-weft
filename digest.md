@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T10:12:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T10:25:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 tenter-config-dir-in-bolt
+
+- 12-09 10:25 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator 2026-12-09: keep cmd/tenter, embed tenter as lym tenter like quarry; lock Bolt git hooks/config; approval binds the enforcement report; review points 4-9.
+- 12-09 09:36 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator decision 2026-12-09: warn by default on a kernel that cannot enforce, required:true to refuse; the user carries the responsibility
+- 12-09 09:27 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator settled who reads and edits _tenter/ in chat 2026-12-09.
+- 12-09 09:25 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, brief, because Operator settled the _tenter layout in chat 2026-12-09, anchors included.
+- 12-09 09:18 board-write by ly:orch: created E2 tenter-config-dir-in-bolt (note), because Operator design in chat 2026-12-09 for the tenter config directory.
 
 ## push-fewer-connections
 
@@ -36,13 +44,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E3 heddle-rules-pla-followup-cade22
 
 - 12-09 09:39 board-write by operator: created E3 heddle-rules-pla-followup-cade22 (note)
-
-## E2 tenter-config-dir-in-bolt
-
-- 12-09 09:36 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator decision 2026-12-09: warn by default on a kernel that cannot enforce, required:true to refuse; the user carries the responsibility
-- 12-09 09:27 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator settled who reads and edits _tenter/ in chat 2026-12-09.
-- 12-09 09:25 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, brief, because Operator settled the _tenter layout in chat 2026-12-09, anchors included.
-- 12-09 09:18 board-write by ly:orch: created E2 tenter-config-dir-in-bolt (note), because Operator design in chat 2026-12-09 for the tenter config directory.
 
 ## heddle-operator-layer
 
@@ -426,9 +427,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 10:29 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-08 10:29 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-08 10:29 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter: F9 (carries F5) ruled — accept the integration-test gap TestArea's removal leaves, as ruling arbiter-r1-373cde already does with follow-up note area-to-tenter-followup-373cde; no fixer work. BLOCKING F10 is fixed in e49c1d305 with the review's exact replacement text, and the round-2 verification closed it; the ledger holds no open BLOCKING entry and the live gate is not red.
-- 12-08 10:23 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-08 10:23 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-08 10:23 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter: F5 ruled — accept the integration-test gap TestArea's removal leaves; the record removes the tests that need a Landlock domain and makes every area start refuse until lym calls tenter, so no started area can host them now; no fixer work. Continue so round 2 re-reviews the round-1 fixes of the open BLOCKING F1 and F2-F4, F6-F8.
 
 ## drift-judge-guard-attribution
 
@@ -440,11 +438,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 10:27 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-08 10:27 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-08 10:27 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: accept the gap. This run does not make a study run's report land as a file. The empty landing is mailed to the parent, and the description is committed in the run's records, so no report is lost. Setting a report_dir for every docs-profile darn run is a design choice the board entry leaves open, so it is filed as a follow-up board note. The fixer's only F3 work is to correct the change description's Design decisions bullet on darn.report_dir: say the docs profile sets no report_dir, so that passage does not reach the reported case, and that landing a study report as a file is left to a follow-up. Continuing also gives the round-1 F1 redesign a fresh review, as the judge's CONTINUE verdict asks.
-- 12-08 10:25 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-
-## E3 area-to-tenter-followup-373cde
-
-- 12-08 10:23 board-write by operator: created E3 area-to-tenter-followup-373cde (note)
 
 ## Events with no entry
 
