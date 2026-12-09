@@ -1,0 +1,17 @@
+{
+  "slug": "fork-cache-ttl-fix",
+  "handle": "T4",
+  "title": "Give forks their parent's cache lifetime, so the first fork stops missing",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "ae0bf43bfcbcf65c94caa2b83dec48f359c3b77c",
+  "landing_time": "2026-12-09T09:09:51Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
