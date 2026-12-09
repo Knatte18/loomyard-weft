@@ -1,7 +1,24 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T07:14:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T07:19:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 merge-parent-fast-forward
+
+- 12-09 07:19 board-write by operator: removed T3 merge-parent-fast-forward
+- 12-09 07:12 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-09 07:12 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-09 07:12 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: take option (a). The record's decision (perch off for a behind or clean beam) is built; its 'pure fast-forward when the beam is behind' clause described the landing, not a requirement, and building it would reach past internal/beamcli into every landing path. The fixer drops the false fast-forward claims in doc.go, mergeparent.go, cli.go and the change description, saying the landing brings the parent in by a true merge commit.
+- 12-09 07:05 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6901 to ly:merge-parent-fast-forward:darn, because the orch answered the forward of the question
+- 12-09 07:05 settle by ly:orch: decision add: Keep PATTERN-landing: no verb-side fast-forward, because Narrower reading: keeps the binding PATTERN-landing rule that a local parent branch moves only in a run's Finalize under parentlock, and needs no new gate setting; the cost the issue names is mostly the review perch, which this removes.
+- 12-09 07:05 settle by ly:AUTONOMY: handed question #6901 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open. The decision record has empty Scope, Decisions and Constraints sections and no `Added after Discussion` entry. The entry's Expected section says the verb "fast-forwards the beam branch, after the gate when the hub wants one, and files no task", which conflicts with PATTERN-landing as the asker describes it. It does not say which setting means "the hub wants a gate". Choosing option 1 (drop "files no task"), 2 (a PATTERN-landing exception) or 3 (a gated exception) changes the entry's stated behaviour or a binding pattern. Only the orch can make that call. There is no plan under `_lym/plan` to rest on either.
+- 12-09 07:05 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-09 07:04 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-09 07:04 settle by ly:AUTONOMY: started an answerer for question #6901 from ly:merge-parent-fast-forward:darn, because the answerer-start row gives lym the start at the run's level
+- 12-09 07:02 run-start by ly:DOBBY: started the run's first pass
+- 12-09 07:02 board-write by ly:orch: changed T3 merge-parent-fast-forward: released, status draft → none, because full autonomy release of an intake note
+- 12-09 07:02 board-write by ly:orch: changed T3 merge-parent-fast-forward: profile none → light, because small, one module
+- 12-09 07:02 board-write by ly:orch: changed T3 merge-parent-fast-forward: handle E3 → T3, kind note → task, status none → draft, because full autonomy: intake note with a clear fix
 
 ## loom-notice-beam-own-config-keys
 
@@ -17,22 +34,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 07:13 run-start by ly:DOBBY: started the run's first pass
 - 12-09 07:12 board-write by ly:orch: changed T4 push-per-hub: released, status draft → none, because operator request relayed by trusted orch; full autonomy release
 - 12-09 07:12 board-write by ly:orch: created T4 push-per-hub (task), because operator request via norce:orch #6908: NORCE gateway blocks the push rate
-
-## merge-parent-fast-forward
-
-- 12-09 07:12 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-09 07:12 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-09 07:12 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: take option (a). The record's decision (perch off for a behind or clean beam) is built; its 'pure fast-forward when the beam is behind' clause described the landing, not a requirement, and building it would reach past internal/beamcli into every landing path. The fixer drops the false fast-forward claims in doc.go, mergeparent.go, cli.go and the change description, saying the landing brings the parent in by a true merge commit.
-- 12-09 07:05 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6901 to ly:merge-parent-fast-forward:darn, because the orch answered the forward of the question
-- 12-09 07:05 settle by ly:orch: decision add: Keep PATTERN-landing: no verb-side fast-forward, because Narrower reading: keeps the binding PATTERN-landing rule that a local parent branch moves only in a run's Finalize under parentlock, and needs no new gate setting; the cost the issue names is mostly the review perch, which this removes.
-- 12-09 07:05 settle by ly:AUTONOMY: handed question #6901 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open. The decision record has empty Scope, Decisions and Constraints sections and no `Added after Discussion` entry. The entry's Expected section says the verb "fast-forwards the beam branch, after the gate when the hub wants one, and files no task", which conflicts with PATTERN-landing as the asker describes it. It does not say which setting means "the hub wants a gate". Choosing option 1 (drop "files no task"), 2 (a PATTERN-landing exception) or 3 (a gated exception) changes the entry's stated behaviour or a binding pattern. Only the orch can make that call. There is no plan under `_lym/plan` to rest on either.
-- 12-09 07:05 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-09 07:04 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-09 07:04 settle by ly:AUTONOMY: started an answerer for question #6901 from ly:merge-parent-fast-forward:darn, because the answerer-start row gives lym the start at the run's level
-- 12-09 07:02 run-start by ly:DOBBY: started the run's first pass
-- 12-09 07:02 board-write by ly:orch: changed T3 merge-parent-fast-forward: released, status draft → none, because full autonomy release of an intake note
-- 12-09 07:02 board-write by ly:orch: changed T3 merge-parent-fast-forward: profile none → light, because small, one module
-- 12-09 07:02 board-write by ly:orch: changed T3 merge-parent-fast-forward: handle E3 → T3, kind note → task, status none → draft, because full autonomy: intake note with a clear fix
 
 ## E2 merge-parent-fas-followup-df6e54
 

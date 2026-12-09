@@ -3605,3 +3605,4 @@
 {"time":"2026-12-09T07:13:34.410674777Z","id":"4b1238e4826492a5","machine":"neve","actor":"ly:DOBBY","slug":"push-per-hub","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-09T07:14:02.023322106Z","id":"a7c074a4842d1aab","machine":"neve","actor":"operator","handle":"T2","slug":"loom-notice-beam-own-config-keys","kind":"board-write","what":"removed T2 loom-notice-beam-own-config-keys","why":""}
 {"time":"2026-12-09T07:14:02.808780411Z","id":"684b462eb383cb8f","machine":"neve","actor":"ly:DOBBY","slug":"loom-notice-beam-own-config-keys","kind":"landing","what":"loom-notice-beam-own-config-keys: landed as f178f5b0c327","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-09T07:19:51.183404759Z","id":"2c4ca75b3c3e97ca","machine":"neve","actor":"operator","handle":"T3","slug":"merge-parent-fast-forward","kind":"board-write","what":"removed T3 merge-parent-fast-forward","why":""}
