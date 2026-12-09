@@ -3615,3 +3615,4 @@
 {"time":"2026-12-09T07:25:30.974312232Z","id":"68b0354860f71f46","machine":"neve","actor":"ly:orch","kind":"config-change","what":"profiles.research.darn.loom.code.max_bounces 1 → 0 in the default layer","why":""}
 {"time":"2026-12-09T07:36:39.319727389Z","id":"afa17e1d3a3fd503","machine":"neve","actor":"operator","handle":"T1","slug":"cost-where-spend-goes","kind":"board-write","what":"removed T1 cost-where-spend-goes","why":""}
 {"time":"2026-12-09T07:36:40.70667767Z","id":"7bfecaa583dedafc","machine":"neve","actor":"ly:DOBBY","slug":"cost-where-spend-goes","kind":"landing","what":"cost-where-spend-goes: landed as 65a5c6b0048b","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-09T07:36:52.96703422Z","id":"24eedf56e3749c89","machine":"neve","actor":"go-rule","slug":"push-per-hub","kind":"settle","what":"driver hand-over at blocked of Darn-Write: handed over to a fresh driver","why":""}
