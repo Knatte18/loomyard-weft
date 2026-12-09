@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T10:00:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T10:12:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## push-fewer-connections
+
+- 12-09 10:12 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-09 09:10 run-start by ly:DOBBY: started the run's first pass
+- 12-09 08:47 board-write by ly:orch: changed T5 push-fewer-connections: released, status draft → none
+- 12-09 08:47 board-write by ly:orch: created T5 push-fewer-connections (task); merged E3 push-on-milestones into push-fewer-connections; merged E4 push-host-backoff into push-fewer-connections
 
 ## board-rules-loading
 
@@ -71,12 +78,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 08:47 run-start by ly:DOBBY: started the run's first pass
 - 12-09 08:47 board-write by ly:orch: changed T4 fork-cache-ttl-fix: released, status draft → none
 - 12-09 08:47 board-write by ly:orch: created T4 fork-cache-ttl-fix (task)
-
-## push-fewer-connections
-
-- 12-09 09:10 run-start by ly:DOBBY: started the run's first pass
-- 12-09 08:47 board-write by ly:orch: changed T5 push-fewer-connections: released, status draft → none
-- 12-09 08:47 board-write by ly:orch: created T5 push-fewer-connections (task); merged E3 push-on-milestones into push-fewer-connections; merged E4 push-host-backoff into push-fewer-connections
 
 ## E2 heddle-layer-split
 
@@ -440,16 +441,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 10:27 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-08 10:27 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: accept the gap. This run does not make a study run's report land as a file. The empty landing is mailed to the parent, and the description is committed in the run's records, so no report is lost. Setting a report_dir for every docs-profile darn run is a design choice the board entry leaves open, so it is filed as a follow-up board note. The fixer's only F3 work is to correct the change description's Design decisions bullet on darn.report_dir: say the docs profile sets no report_dir, so that passage does not reach the reported case, and that landing a study report as a file is left to a follow-up. Continuing also gives the round-1 F1 redesign a fresh review, as the judge's CONTINUE verdict asks.
 - 12-08 10:25 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-08 10:10 run-start by ly:DOBBY: started the run's first pass
 
 ## E3 area-to-tenter-followup-373cde
 
 - 12-08 10:23 board-write by operator: created E3 area-to-tenter-followup-373cde (note)
-
-## dobby-live-driver-noise
-
-- 12-08 10:10 landing by ly:DOBBY: dobby-live-driver-noise: landed as 9fa30290371d
-- 12-08 10:10 board-write by operator: removed T2 dobby-live-driver-noise
 
 ## Events with no entry
 
