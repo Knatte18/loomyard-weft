@@ -1,6 +1,6 @@
 # Keep seven-day headroom on the orchs account for the orchs
 
-`orch-account-reserve` · Task · feature, shuttle · starting · Worktree-Create
+`orch-account-reserve` · Task · feature, shuttle · starting · Seed-Child
 
 ## What was seen (operator, 2026-12-09)
 
