@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T10:44:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T10:45:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## setup-context-cuts
@@ -437,12 +437,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 10:58 landing by ly:DOBBY: raddle-fewer-larger-tasks: landed as f073028fa405
 - 12-08 10:58 board-write by operator: removed T6 raddle-fewer-larger-tasks
 
-## area-to-tenter
-
-- 12-08 10:45 landing by ly:DOBBY: area-to-tenter: landed as 662f724f226f
-
 ## Events with no entry
 
+- 12-09 10:45 settle by ly:AUTONOMY: dropped ly:setup-context-cuts:darn's reply #6995, because its forward has no entry in the relay record
 - 12-09 10:41 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-09 09:53 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `tenter-config-dir-in-bolt`, `heddle-rules-pla-followup-cade22`; notes gone: none, because The two notes touch different packages (shuttle/config and heddle/orch), so each is a group of one, and neither is marked due, so no task is made yet.
 - 12-09 09:52 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
@@ -477,5 +474,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 11:27 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `lym-calls-tenter`; notes waiting: `empty-diff-run-l-followup-a6354f`, `dobby-cpu-cost`; notes gone: none, because E2 waits on tenter's version tag from another hub, so it is skipped. E4 (darn) and E3 (dobby) each stand alone in their group and neither is due, so both wait for a later line.
 - 12-08 11:27 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-08 11:01 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-08 10:45 board-write by operator: changed E2 lym-calls-tenter: depends_on; removed T10 area-to-tenter
 
