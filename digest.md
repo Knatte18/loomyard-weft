@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T10:53:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T10:54:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## setup-context-cuts
@@ -439,6 +439,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-09 10:54 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `tenter-config-dir-in-bolt`, `purity-guard-matches-runget`; notes gone: none, because The two notes touch different packages (shuttle/config against gate/testkit), so each is a group of one, and neither is marked due, so both wait for a later line.
 - 12-09 10:53 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-09 10:52 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-09 10:45 settle by ly:AUTONOMY: dropped ly:setup-context-cuts:darn's reply #6995, because its forward has no entry in the relay record
