@@ -1,13 +1,13 @@
 {
-  "current_producer": "Drift-Baseline",
+  "current_producer": "Parts-Write",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "pause_after": "Weave",
   "pause_after_by": "lean-arras-vs-darn-bench",
   "activity": {
-    "now": "Drift-Baseline",
-    "last": "Ahead-Await → done",
+    "now": "Parts-Write",
+    "last": "Drift-Baseline → skipped",
     "wait": ""
   },
   "history": [
@@ -38,6 +38,13 @@
       "output": "",
       "at": "2026-12-09T08:42:04Z",
       "started_at": "2026-12-09T08:42:04Z"
+    },
+    {
+      "producer": "Drift-Baseline",
+      "outcome": "skipped",
+      "output": "",
+      "at": "2026-12-09T08:42:05Z",
+      "reason": "drift.enabled = false"
     }
   ],
   "product": {
