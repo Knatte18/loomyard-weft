@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-09 08:11 UTC; every age below is as of then.
+Rendered 2026-12-09 08:12 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -15,8 +15,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Rank cuts to run sessions setup context by source**<br>• Measure each run roles ~29k setup tokens by source and rank what can go | [`setup-context-cut-study`](design-setup-context-cut-study.md) | darn · research | Darn-Write | neve | `B [2]` | 17m<br>17m | stencil, shuttle |
-| T4 | **Push per hub per interval: one git push per remote carrying every owed branch** | [`push-per-hub`](design-push-per-hub.md) | darn · solid | landing · Finalize | neve | `B [2]` | 59m<br>59m | fabric |
-| T5 | **Measure lens overlap per fan and whether fans can shrink**<br>• Find which lenses in each review and fix fan raise the same findings, and rewrite lens texts so fewer forks cover them | [`lens-fan-overlap`](design-lens-fan-overlap.md) | darn · research | starting · Seed-IDE | neve |  | 14m<br>13m | burler, stencil |
+| T4 | **Push per hub per interval: one git push per remote carrying every owed branch** | [`push-per-hub`](design-push-per-hub.md) | darn · solid | landing · Finalize | neve | `B [2]` | 1h<br>1h | fabric |
+| T5 | **Measure lens overlap per fan and whether fans can shrink**<br>• Find which lenses in each review and fix fan raise the same findings, and rewrite lens texts so fewer forks cover them | [`lens-fan-overlap`](design-lens-fan-overlap.md) | darn · research | starting · Open-IDE | neve |  | 15m<br>13m | burler, stencil |
 
 ## Ready (1)
 
@@ -34,6 +34,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E3 |  | **Push on milestones with a max-age fallback**<br>• Push a hub round when a row ends, a run lands or stops, or the board changes, and at the latest every ~10 min, instead of on a timer | [`push-on-milestones`](design-push-on-milestones.md) | T4 |  | 46m<br>46m | fabric |
-| E4 |  | **Machine-wide backoff per host on network failures**<br>• A connection reset or timeout against a host makes every pusher and git call on the machine to that host wait, starting ~2 min and doubling | [`push-host-backoff`](design-push-host-backoff.md) | T4 |  | 46m<br>46m | fabric |
+| E3 |  | **Push on milestones with a max-age fallback**<br>• Push a hub round when a row ends, a run lands or stops, or the board changes, and at the latest every ~10 min, instead of on a timer | [`push-on-milestones`](design-push-on-milestones.md) | T4 |  | 47m<br>47m | fabric |
+| E4 |  | **Machine-wide backoff per host on network failures**<br>• A connection reset or timeout against a host makes every pusher and git call on the machine to that host wait, starting ~2 min and doubling | [`push-host-backoff`](design-push-host-backoff.md) | T4 |  | 47m<br>46m | fabric |
 | E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  |  | 1d<br>1d | gate |
