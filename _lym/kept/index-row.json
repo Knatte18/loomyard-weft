@@ -1,0 +1,16 @@
+{
+  "slug": "orch-account-reserve",
+  "handle": "T1",
+  "title": "Keep seven-day headroom on the orchs account for the orchs",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "5c087b4b69ae235ea746caa53ee0c520eeed8e42",
+  "landing_time": "2026-12-09T08:06:17Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
