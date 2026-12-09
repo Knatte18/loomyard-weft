@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T09:25:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T09:25:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## heddle-rules-placement
 
+- 12-09 09:25 run-start by ly:DOBBY: started the run's first pass
 - 12-09 09:25 run-start by ly:DOBBY: started the run's first pass
 - 12-09 09:25 run-start by ly:DOBBY: started the run's first pass
 - 12-09 08:47 board-write by ly:orch: changed T2 heddle-rules-placement: released, status draft → none
