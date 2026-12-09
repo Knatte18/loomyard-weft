@@ -41,12 +41,22 @@ lym's side, this note:
 - tenter keeps its binary, `cmd/tenter`, for standalone use as a wrapper around any binary,
   and tenter uses it itself to test tenter in full.
 - tenter also offers a Go module that lym builds into its own binary, as lym does with quarry (`lym quarry`).
-  Every tenter verb is reachable through lym as `lym tenter <verb>`:
-  `lym tenter run claude` does what `tenter run claude` does.
-  `lym tenter run` with no binary named runs lym itself.
-- When tenter is on for lym in a repository, `lym` itself starts through `lym tenter run`,
-  so tenter's mount, network namespace and config approval apply on lym's path as on the standalone one.
-- How far the module's behaviour may differ from standalone use is still open; the operator leans to quarry's model as the simplest.
+  Every tenter verb is reachable through lym as `lym tenter <verb>`, running tenter's own CLI code:
+  `lym tenter <verb>` behaves exactly as `tenter <verb>`, so tenter's tests of `tenter run` cover lym's path too.
+  lym adds no behaviour of its own; it only fills what a standalone user could pass,
+  `TENTER_CONFIG_DIR` and the values of the placeholders `_tenter/` declares.
+  `lym tenter run` with no binary named runs lym itself, a default binary and no other behaviour.
+- When tenter is on for lym in a repository, `lym` wraps itself once, at the outermost start:
+  - Every `lym <command>` checks first whether it already runs confined.
+    If not, it execs itself as `lym tenter run lym <command> <args>`; the inner lym sees it is confined and runs the command.
+  - `lym tenter run` is never wrapped, as it is the wrapper itself.
+  - The check reads the kernel's state, such as the seccomp and `NoNewPrivs` fields of `/proc/self/status`,
+    beside any marker tenter passes, so a confined agent cannot escape by clearing a variable.
+  - Every command thus gets confinement from this one check, with no wrapped variant per command and no loop.
+- Some starts stay outside the confinement:
+  lym's supervisor starts outside and wraps the rest,
+  and the approval, `tenter approve` and `lym tenter approve` alike, refuses to run confined,
+  so an agent can never approve its own config.
 
 ## Who changes `_tenter/` (operator, 2026-12-09)
 
