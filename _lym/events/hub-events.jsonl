@@ -3760,3 +3760,4 @@
 {"time":"2026-12-09T10:52:48.103705234Z","id":"19a5f267e3236cd9","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 5 batched events to the orch: e8d87a0a2f7428ea, 42efa091690b724a, 8bad32dade34b715, 8adbf94588fd195d, c50d3fdce790f0cc","why":""}
 {"time":"2026-12-09T10:52:52.745562102Z","id":"3f90f0123b3540dc","machine":"neve","actor":"ly:DOBBY","kind":"intake-start","what":"started the intake agent ly:intake over #428","why":""}
 {"time":"2026-12-09T10:53:13.369216101Z","id":"25f6ebce575bb147","machine":"neve","actor":"ly:intake","handle":"B1","slug":"purity-guard-matches-runget","kind":"intake-import","what":"imported issue #428 as note B1 purity-guard-matches-runget","why":""}
+{"time":"2026-12-09T10:53:45.617720543Z","id":"98f749b53fdea13b","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the intake item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
