@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T07:02:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T07:02:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T2 loom-notice-beam-own-config-keys
+## loom-notice-beam-own-config-keys
 
+- 12-09 07:02 run-start by ly:DOBBY: started the run's first pass
 - 12-09 07:02 board-write by ly:orch: changed T2 loom-notice-beam-own-config-keys: released, status draft → none, because full autonomy release of an intake note
 - 12-09 07:02 board-write by ly:orch: changed T2 loom-notice-beam-own-config-keys: profile none → light, because small, one module
 - 12-09 07:02 board-write by ly:orch: changed T2 loom-notice-beam-own-config-keys: handle E4 → T2, kind note → task, status none → draft, because full autonomy: intake note with a clear fix
