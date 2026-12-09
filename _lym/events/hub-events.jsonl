@@ -3707,3 +3707,4 @@
 {"time":"2026-12-09T08:59:58.491347874Z","id":"39ace3a59d4fe542","machine":"neve","actor":"parent","slug":"lean-arras-vs-darn-bench-b2","kind":"settle","what":"driver hand-back at paused of Parent-Align: the run is paused: hold and hand back","why":""}
 {"time":"2026-12-09T09:10:06.424743428Z","id":"a5bc159a18b6aefc","machine":"neve","actor":"ly:DOBBY","slug":"push-fewer-connections","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-09T09:10:38.36966823Z","id":"e2c3210f90bd4d55","machine":"neve","actor":"operator","handle":"T4","slug":"fork-cache-ttl-fix","kind":"board-write","what":"removed T4 fork-cache-ttl-fix","why":""}
+{"time":"2026-12-09T09:10:39.317513121Z","id":"d03efcf9733a5305","machine":"neve","actor":"ly:DOBBY","slug":"fork-cache-ttl-fix","kind":"landing","what":"fork-cache-ttl-fix: landed as ae0bf43bfcbc","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
