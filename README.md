@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-09 09:25 UTC; every age below is as of then.
+Rendered 2026-12-09 09:26 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -53,7 +53,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Load the board policy in every role that picks a recipe or profile**<br>• board-policy into triage, board-tidy and raddle skill lists; depends_on rule in the writer and card note-filing lines | [`board-rules-loading`](design-board-rules-loading.md) | darn · light | T2 |  |  | 39m<br>38m | config, stencil, board |
+| T3 | **Load the board policy in every role that picks a recipe or profile**<br>• board-policy into triage, board-tidy and raddle skill lists; depends_on rule in the writer and card note-filing lines | [`board-rules-loading`](design-board-rules-loading.md) | darn · light | T2 |  |  | 39m<br>39m | config, stencil, board |
 
 ### Research (1)
 
