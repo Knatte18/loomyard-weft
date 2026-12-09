@@ -1,13 +1,12 @@
 {
-  "current_producer": "Darn-Write",
-  "state": "running",
+  "current_producer": "Drift-Verify",
+  "state": "paused",
   "error": "",
   "pause_requested": false,
-  "pause_after": "Darn-Write",
-  "pause_after_by": "lean-arras-vs-darn-bench",
+  "pause_reason": "paused after Darn-Write, as requested by lean-arras-vs-darn-bench",
   "activity": {
-    "now": "Darn-Write",
-    "last": "Darn-Write → goto",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -92,6 +91,46 @@
       "outcome": "goto",
       "output": "",
       "at": "2026-12-09T08:39:52Z"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/lean-arras-vs-darn-bench-b1/_lym/landing/summary.md",
+      "at": "2026-12-09T08:40:33Z",
+      "started_at": "2026-12-09T08:39:53Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-09T08:40:32.320021927Z",
+          "end": "2026-12-09T08:40:32.331112455Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-09T08:40:32.374091765Z",
+          "end": "2026-12-09T08:40:32.540231848Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-09T08:40:32.590911035Z",
+          "end": "2026-12-09T08:40:32.59385485Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-09T08:40:32.652620489Z",
+          "end": "2026-12-09T08:40:32.768747931Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-09T08:40:32.812353381Z",
+          "end": "2026-12-09T08:40:32.812552583Z"
+        }
+      ]
     }
   ],
   "product": {
