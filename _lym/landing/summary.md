@@ -1,48 +1,40 @@
 # Read run reports from origin's archive tags as well as the local ones
 
-Store housekeeping deletes a local `archive/<slug>/*` tag in the records store once it is past `fabric.archive_tag_retention_days` and origin holds it at the same commit.
-The run reports and the per-slug fixer tally read only local tags, so every run older than the retention dropped out of them.
-They now read origin's archive tags too, and fetch the commits those tags name when the store lacks them.
+Housekeeping deletes a local `archive/<slug>/*` tag once it is past `fabric.archive_tag_retention_days` and origin holds it at the same commit.
+The run reports and the gate report's fixer tally read only the local tags, so a run older than the retention dropped out of every report.
+They now read origin's archive tags as well, and runs past the retention report again.
 
 ## What changes
 
-- **`fabricengine.RecordsArchiveTags`** (`internal/fabricengine/snapshotrecords.go`) lists the records store's own archive tags and the ones only origin holds, ordered by committer time, then by name.
-  Given slugs, it lists only those slugs' tags.
-  It lists origin with one `git ls-remote` in the store's archive namespace, so a one-repository hub reads its tags under `refs/lym/`.
-  The commits of the origin-only tags are fetched in one `git fetch --no-tags origin <sha>...` under the remote-refs lock.
-  That fetch writes no tag, branch or remote-tracking ref, so the next compaction can prune those objects again.
-  A store with no origin lists its own tags alone; a failed listing or fetch is an error.
-- **`reportengine.Open`** takes `Sources.Tags` from it, so every report built on a snapshot sees the older runs again.
-  The tags are listed before the per-repository readers are built.
-- **`readSlugFixers`** (`internal/gatecli/report.go`) takes the tags of the reported slugs from it, so it fetches only what those slugs need.
-- The `reportengine` package doc, the `landed` help text and `PATTERN-pair-remote`'s "Archive tags are kept" rule now say what is read.
-  The package doc also states the snapshot's one write: the fetch of origin-only commits.
+- New `fabricengine.RecordsArchiveTags(recordsRoot, slugs...)` lists the records repository's own archive tags plus those only its origin holds, ordered by committer time, then name.
+  With slugs given it keeps only those slugs' tags.
+  It lists origin's tags with `git ls-remote`, fetches by SHA, with `--no-tags`, the commits it lacks, and dates each origin-only tag from its commit.
+  The fetch writes no branch, tag or remote-tracking ref.
+- `reportengine.Open` lists its tags through it, so every verb built on `Open` sees the older runs:
+  `lym report` convergence, timing, cost, raddle, landed, fixers and digest, and `lym retro`.
+  `replies` does not open a snapshot and is unchanged.
+- `gatecli`'s `readSlugFixers`, behind `lym gate report`'s fixer tally, calls it with the reported slugs.
+- Help texts and package docs of `reportcli`, `reportengine` and `gatecli`, and `docs/overview.md`, drop the read-only and writes-nothing claims.
+  They now say the verbs read origin's archive tags too and fetch the commits only origin holds.
+- `pattern/PATTERN-pair-remote.md` now states that the run reports and the gate report's fixer tally read origin's archive tags too, and write no tag for them.
 
 ## Design decisions
 
-- **Origin-only commits are fetched by SHA, never kept under a local ref.**
-  A local ref would keep the objects reachable and undo the compaction that deleted the tag.
-  Unreferenced objects survive a day under the pruning gc, and the fetch runs again for a report after that.
-  Most of a run's records objects stay reachable from the records branch's history, so a re-fetch carries only each run's own commits.
-- **`--no-tags` on the fetch.**
-  On a hub whose records store keeps its tags under plain `refs/tags/`, git would otherwise follow origin's archive tags back into local ones.
-- **An unreachable origin fails the report rather than reading local tags alone.**
-  This matches `SlugRecordsTags`, and a report never silently drops runs.
-- **The merge of local and origin tags is written inline.**
-  `fabriccore.OriginOnlyTags` and `RecordsTagOrder` work over `fabriclayout.RecordsTag` with set-aside tags and file contents, which this read does not need.
+- A records repository with no origin configured (`gitrepo.ErrRemoteNotConfigured`) lists its local tags alone.
+  Any other failure to read origin's config, and a failed `ls-remote` or fetch, is an error.
+  A report never silently drops runs, so an unreachable origin now fails the report verbs and `lym gate report` instead of returning local tags only.
+- Only the commits the repository lacks are fetched, and none is fetched when origin holds no extra tag, so a hub whose tags are all local runs `ls-remote` and nothing more.
+- The fetch is the verbs' one write to a repository: they still write no branch or tag and make no commit.
 
-## To check by hand
+## Check by hand
 
-- **Report latency.** Every snapshot report now runs one `git ls-remote` and, when origin holds tags the store lacks, one fetch.
-  Check that `report landed` and the convergence report stay usable on the live hub.
+- Run `lym report landed` and `lym report convergence` on a hub whose housekeeping has deleted local tags past retention, and confirm the older runs appear and no `archive/` tag is created locally.
+- Run a report verb with origin unreachable and confirm it fails naming the `ls-remote`, instead of hanging or returning a partial report.
+- Confirm that no help text or doc of a verb built on `reportengine.Open`, nor `lym gate report`'s, still says the verb is read-only or writes nothing.
+  The texts under `internal/reportcli`, `internal/reportengine/doc.go`, `internal/gatecli/doc.go` and `internal/gatecli/report.go` changed late and deserve a close read.
 
-## Tests
-
-- `TestRemove_ArchivesTheRecordsTipAndTearsThePairDown/WithRemote` now also reads the archive tags after the removal's housekeeping, with origin's.
-  One tag was dropped locally but kept on origin; a dated commit was tagged on origin alone.
-  The slug-filtered read lists both, with their commits and their 2020 commit dates.
-  The origin-only commit is fetched, and no local tag is written for it.
-- `tagDatedCommit` takes the tree to commit, so the test can make a commit only origin holds.
+The new behaviour is tested in `internal/fabricengine/broadflows_test.go` (`TestRemove_ArchivesTheRecordsTipAndTearsThePairDown`):
+after housekeeping drops an expired pushed tag, `RecordsArchiveTags` lists it and a tag only origin holds, each dated by its commit, and writes no local tag for the origin-only one.
 
 ## Merge danger
 
