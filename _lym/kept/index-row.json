@@ -1,0 +1,16 @@
+{
+  "slug": "loom-notice-beam-own-config-keys",
+  "handle": "T2",
+  "title": "LOOM notice on a beam's own per-worktree config keys is noise",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f178f5b0c327444b3d598aa6429bb0bdf0950beb",
+  "landing_time": "2026-12-09T07:13:26Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
