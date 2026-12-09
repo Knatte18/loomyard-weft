@@ -36,7 +36,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **lym side of tenter network confinement: policy, alerts and the channels tenter cannot see**<br>• lym writes the network and env policy for each tenter start, watches tenter alerts, and closes exfil channels outside the network. | [`area-network-policy`](design-area-network-policy.md) |  | 22h<br>53m | shuttle, claude |
+| E1 |  | **lym side of tenter network confinement: policy, alerts and the channels tenter cannot see**<br>• lym writes the network and env policy for each tenter start, watches tenter alerts, and closes exfil channels outside the network. | [`area-network-policy`](design-area-network-policy.md) |  | 22h<br>54m | shuttle, claude |
 
 ## [P0 Root: entries under no project](project-root.md) (7)
 
@@ -46,8 +46,8 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Keep seven-day headroom on the orchs account for the orchs**<br>• Auto task sessions avoid the account the orchs run on once its seven-day window passes a reserve threshold | [`orch-account-reserve`](design-orch-account-reserve.md) | darn · light | Darn-Write | neve |  | 0m<br>0m | shuttle |
-| T4 | **Push per hub per interval: one git push per remote carrying every owed branch** | [`push-per-hub`](design-push-per-hub.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 37m<br>37m | fabric |
+| T1 | **Keep seven-day headroom on the orchs account for the orchs**<br>• Auto task sessions avoid the account the orchs run on once its seven-day window passes a reserve threshold | [`orch-account-reserve`](design-orch-account-reserve.md) | darn · light | Darn-Write | neve | `B [2]` | 1m<br>1m | shuttle |
+| T4 | **Push per hub per interval: one git push per remote carrying every owed branch** | [`push-per-hub`](design-push-per-hub.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 37m<br>37m | fabric |
 
 ### Research (1)
 
@@ -59,7 +59,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Fast-forward a beam only behind its parent at landing** | [`merge-parent-fas-followup-df6e54`](design-merge-parent-fas-followup-df6e54.md) |  |  | 36m<br>36m | landing, pawl |
+| E2 |  | **Fast-forward a beam only behind its parent at landing** | [`merge-parent-fas-followup-df6e54`](design-merge-parent-fas-followup-df6e54.md) |  |  | 37m<br>37m | landing, pawl |
 | E3 |  | **Push on milestones with a max-age fallback**<br>• Push a hub round when a row ends, a run lands or stops, or the board changes, and at the latest every ~10 min, instead of on a timer | [`push-on-milestones`](design-push-on-milestones.md) | T4 |  | 24m<br>24m | fabric |
 | E4 |  | **Machine-wide backoff per host on network failures**<br>• A connection reset or timeout against a host makes every pusher and git call on the machine to that host wait, starting ~2 min and doubling | [`push-host-backoff`](design-push-host-backoff.md) | T4 |  | 24m<br>24m | fabric |
 | E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  |  | 1d<br>1d | gate |
