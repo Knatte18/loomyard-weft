@@ -1,0 +1,18 @@
+{
+  "slug": "push-fewer-connections",
+  "handle": "T5",
+  "title": "Push on milestones, and back off per host across the machine",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "549548d9225e83e657f8c20043050fb4941875a1",
+  "landing_time": "2026-12-09T10:41:45Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
