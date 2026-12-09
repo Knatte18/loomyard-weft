@@ -1,6 +1,6 @@
 # Study where the Claude spend goes, per hub, role, row, model and cache
 
-`cost-where-spend-goes` · Task · research, report · running · Code-Burler-Review
+`cost-where-spend-goes` · Task · research, report · running · Code-Burler-Fix
 
 ## What was seen (operator, 2026-12-09)
 
