@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T08:36:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T08:37:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E2 heddle-layer-split
 
+- 12-09 08:37 board-write by ly:orch: changed E2 heddle-layer-split: body
 - 12-09 08:36 board-write by ly:orch: changed E2 heddle-layer-split: body
 - 12-09 08:34 board-write by ly:orch: changed E2 heddle-layer-split: body
 - 12-09 08:33 board-write by ly:orch: changed E2 heddle-layer-split: body
