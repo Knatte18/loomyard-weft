@@ -1,17 +1,17 @@
 <!-- This is the darn writer's Step 4 list for a run whose verify gate has no cold fixer:
-     the writer and its subagents run the gate themselves,
+     the writer runs the gate itself and its subagents run none,
      bar the measurement calls of an entry whose deliverable is gate measurements,
      which the writer asks its parent for first.
      internal/darnengine's DarnTable reads it for the writer's engine,
      fills the {{.subagent_model}} marker its Claude engine block declares from loom.subagent_model,
      then fills the result whole into darn-template-write's make_change marker.
-lym-stencil: sha256=089fa38adf662865e9474efdb9172ab75798d65770650bc2bd3ccb289050dbe8 build=1183a61e24bad80f0b903d448f4ed9da91ecd92f time=2026-12-07T15:32:56Z -->
+lym-stencil: sha256=2d2e3fe49e40e74521484a6809074828382fc4b08b1500117ae7fb8ba9c25ce9 build=ae0bf43bfcbcf65c94caa2b83dec48f359c3b77c time=2026-12-09T09:09:51Z -->
 
 1. Edit the repository to make the change.
    Follow the existing patterns, and the PATTERN entries in this prompt.
    Each commit is one change, with its own reads, edits and gate run.
 2. {{template "engine-darn-subagents"}}
-   A fresh subagent sees none of this session, so each prompt names the files the subagent owns, the edits to make, and the gate rule from {{template "engine-standing-instructions"}} with the timeout it names, for the subagent to run on its own package.
+   A fresh subagent sees none of this session, so each prompt names the files the subagent owns and the edits to make, and tells the subagent to run no `lym gate test`: your gate run after the commit's last edit tests its package.
    Keep in this session the work that needs the overview: the design, a change that spans packages, the commits and the change description.
    Keep here too the measurement calls of an entry whose deliverable is gate measurements, under item 3's rule for them.
 3. Test with `lym gate test` after the last edit of each commit; it computes its scope from your changes, and when it answers `done: false` with exit 75 the run goes on, so run the same command again; never run a raw test command or a module-wide run.
