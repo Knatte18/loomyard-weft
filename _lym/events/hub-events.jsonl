@@ -3695,3 +3695,4 @@
 {"time":"2026-12-09T08:47:03.405284361Z","id":"74b26fd4e4e583b2","machine":"neve","actor":"ly:orch","handle":"T1","slug":"heddle-operator-layer","kind":"board-write","what":"changed T1 heddle-operator-layer: released, status draft → none","why":""}
 {"time":"2026-12-09T08:47:03.586638193Z","id":"01f39de8c11e5e17","machine":"neve","actor":"ly:DOBBY","slug":"heddle-operator-layer","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-09T08:47:04.399639553Z","id":"b4139ec588e65ab5","machine":"neve","actor":"ly:orch","handle":"T2","slug":"heddle-rules-placement","kind":"board-write","what":"changed T2 heddle-rules-placement: released, status draft → none","why":""}
+{"time":"2026-12-09T08:47:05.365210311Z","id":"3e7d9b3cfe73510b","machine":"neve","actor":"ly:orch","handle":"T3","slug":"board-rules-loading","kind":"board-write","what":"changed T3 board-rules-loading: released, status draft → none","why":""}
