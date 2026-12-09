@@ -125,6 +125,24 @@
       "revised": "2026-12-09T06:55:45Z",
       "project": "closed-area",
       "triage_skip": "triage agent 2026-12-08: waits on tenter network policy, built by the tenter hub, and on area-to-tenter; its scope spans shuttle, slack, creel, selfreport and git, so it likely needs a project or Discussion once tenter lands."
+    },
+    {
+      "id": 2534,
+      "handle": "E2",
+      "slug": "kwinplace-hasdesktop-dead-code",
+      "title": "Remove or call kwinplace Snapshot.hasDesktop",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "termwindow"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Snapshot.hasDesktop in internal/kwinplace/snapshot.go:78 is reached by no main; remove it or give it a first caller.",
+      "body": "The upkeep test `TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain` (cmd/lym/testonlycode_linux_test.go) names `internal/kwinplace.Snapshot.hasDesktop` (internal/kwinplace/snapshot.go:78:19) as reached by no main package of the module.\n\nRemove the function together with the tests that test only it, or move it into a _test.go file, or give it its first production caller.\n",
+      "created": "2026-12-09T07:01:37Z",
+      "revised": "2026-12-09T07:01:37Z"
     }
   ],
   "prime_owner": "neve",
