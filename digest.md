@@ -1,19 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T09:10:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T09:10:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 fork-cache-ttl-fix
+
+- 12-09 09:10 board-write by operator: removed T4 fork-cache-ttl-fix
+- 12-09 08:47 run-start by ly:DOBBY: started the run's first pass
+- 12-09 08:47 board-write by ly:orch: changed T4 fork-cache-ttl-fix: released, status draft → none
+- 12-09 08:47 board-write by ly:orch: created T4 fork-cache-ttl-fix (task)
 
 ## push-fewer-connections
 
 - 12-09 09:10 run-start by ly:DOBBY: started the run's first pass
 - 12-09 08:47 board-write by ly:orch: changed T5 push-fewer-connections: released, status draft → none
 - 12-09 08:47 board-write by ly:orch: created T5 push-fewer-connections (task); merged E3 push-on-milestones into push-fewer-connections; merged E4 push-host-backoff into push-fewer-connections
-
-## fork-cache-ttl-fix
-
-- 12-09 08:47 run-start by ly:DOBBY: started the run's first pass
-- 12-09 08:47 board-write by ly:orch: changed T4 fork-cache-ttl-fix: released, status draft → none
-- 12-09 08:47 board-write by ly:orch: created T4 fork-cache-ttl-fix (task)
 
 ## T3 board-rules-loading
 

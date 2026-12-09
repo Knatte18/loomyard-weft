@@ -3706,3 +3706,4 @@
 {"time":"2026-12-09T08:52:39.435554315Z","id":"e9b57d7fd44840e7","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 4 batched events to the orch: b9887b2b6346a828, 76a94d7c296f6ba4, 57986a380461b523, edeef9dd53cf9de5","why":""}
 {"time":"2026-12-09T08:59:58.491347874Z","id":"39ace3a59d4fe542","machine":"neve","actor":"parent","slug":"lean-arras-vs-darn-bench-b2","kind":"settle","what":"driver hand-back at paused of Parent-Align: the run is paused: hold and hand back","why":""}
 {"time":"2026-12-09T09:10:06.424743428Z","id":"a5bc159a18b6aefc","machine":"neve","actor":"ly:DOBBY","slug":"push-fewer-connections","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-09T09:10:38.36966823Z","id":"e2c3210f90bd4d55","machine":"neve","actor":"operator","handle":"T4","slug":"fork-cache-ttl-fix","kind":"board-write","what":"removed T4 fork-cache-ttl-fix","why":""}
