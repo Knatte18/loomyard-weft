@@ -1,22 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T09:25:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T09:25:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## heddle-rules-placement
-
-- 12-09 09:25 run-start by ly:DOBBY: started the run's first pass
-- 12-09 08:47 board-write by ly:orch: changed T2 heddle-rules-placement: released, status draft → none
-- 12-09 08:46 board-write by ly:orch: changed T2 heddle-rules-placement: depends_on
-- 12-09 08:46 board-write by ly:orch: created T2 heddle-rules-placement (task)
-
-## E2 tenter-config-dir-in-bolt
-
-- 12-09 09:25 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, brief, because Operator settled the _tenter layout in chat 2026-12-09, anchors included.
-- 12-09 09:18 board-write by ly:orch: created E2 tenter-config-dir-in-bolt (note), because Operator design in chat 2026-12-09 for the tenter config directory.
 
 ## lean-arras-vs-darn-bench
 
+- 12-09 09:25 landing by ly:DOBBY: lean-arras-vs-darn-bench: landed as 18f45e926785
 - 12-09 09:21 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-09 08:40 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-09 08:32 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6936 to ly:lean-arras-vs-darn-bench:darn, because the orch answered the forward of the question
@@ -33,6 +22,18 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 08:23 run-start by ly:DOBBY: started the run's first pass
 - 12-09 08:08 board-write by ly:orch: changed T6 lean-arras-vs-darn-bench: released, status draft → none
 - 12-09 08:08 board-write by ly:orch: created T6 lean-arras-vs-darn-bench (task)
+
+## heddle-rules-placement
+
+- 12-09 09:25 run-start by ly:DOBBY: started the run's first pass
+- 12-09 08:47 board-write by ly:orch: changed T2 heddle-rules-placement: released, status draft → none
+- 12-09 08:46 board-write by ly:orch: changed T2 heddle-rules-placement: depends_on
+- 12-09 08:46 board-write by ly:orch: created T2 heddle-rules-placement (task)
+
+## E2 tenter-config-dir-in-bolt
+
+- 12-09 09:25 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, brief, because Operator settled the _tenter layout in chat 2026-12-09, anchors included.
+- 12-09 09:18 board-write by ly:orch: created E2 tenter-config-dir-in-bolt (note), because Operator design in chat 2026-12-09 for the tenter config directory.
 
 ## fork-cache-ttl-fix
 
