@@ -1,6 +1,6 @@
 # Move every heddle and orch rule to its place, and cut the board policy
 
-`heddle-rules-placement` · Task · enhancement, heddle, orch, board, stencil, profiles · running · Code-Burler-Fix
+`heddle-rules-placement` · Task · enhancement, heddle, orch, board, stencil, profiles · running · Describe
 
 ## Aim
 
