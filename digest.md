@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T08:03:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T08:03:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## fork-cache-miss-cause
 
+- 12-09 08:03 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-09 08:03 settle by ly:AUTONOMY: started an answerer for question #6917 from ly:fork-cache-miss-cause:darn, because the answerer-start row gives lym the start at the run's level
 - 12-09 07:54 run-start by ly:DOBBY: started the run's first pass
 - 12-09 07:54 board-write by ly:orch: changed T2 fork-cache-miss-cause: released, status draft → none
