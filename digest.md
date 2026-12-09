@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T09:31:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T09:36:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 tenter-config-dir-in-bolt
+
+- 12-09 09:36 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator decision 2026-12-09: warn by default on a kernel that cannot enforce, required:true to refuse; the user carries the responsibility
+- 12-09 09:27 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator settled who reads and edits _tenter/ in chat 2026-12-09.
+- 12-09 09:25 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, brief, because Operator settled the _tenter layout in chat 2026-12-09, anchors included.
+- 12-09 09:18 board-write by ly:orch: created E2 tenter-config-dir-in-bolt (note), because Operator design in chat 2026-12-09 for the tenter config directory.
 
 ## heddle-rules-placement
 
@@ -12,12 +19,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 08:47 board-write by ly:orch: changed T2 heddle-rules-placement: released, status draft → none
 - 12-09 08:46 board-write by ly:orch: changed T2 heddle-rules-placement: depends_on
 - 12-09 08:46 board-write by ly:orch: created T2 heddle-rules-placement (task)
-
-## E2 tenter-config-dir-in-bolt
-
-- 12-09 09:27 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator settled who reads and edits _tenter/ in chat 2026-12-09.
-- 12-09 09:25 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, brief, because Operator settled the _tenter layout in chat 2026-12-09, anchors included.
-- 12-09 09:18 board-write by ly:orch: created E2 tenter-config-dir-in-bolt (note), because Operator design in chat 2026-12-09 for the tenter config directory.
 
 ## heddle-operator-layer
 
@@ -205,7 +206,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 11:28 board-write by ly:orch: changed E1 area-network-policy: body
 - 12-08 11:20 board-write by ly:orch: changed E1 area-network-policy: project none → closed-area
 - 12-08 09:38 board-write by ly:orch: changed E1 area-network-policy: depends_on
-- 12-08 09:32 board-write by ly:triage: changed E1 area-network-policy: triage_skip, because E1 area-network-policy: skip rule, its work waits on tenter outside this hub agents
 
 ## hardener-any-repo
 
@@ -347,13 +347,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 11:57 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-08 11:57 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 in scope as option (a), the entry's Expected asks that a shared-type change run every landing tier whole; a dotnet diff_only or low-risk narrowing whose derived share selects classes in more than one test project keeps that directory's tiers whole with a fallback line, while python and typescript import closures need no extra cut. F6 gap accepted: a filtered vstest run that discovers no test passes, so the cost is only the build; per-tier filter preselection filed as follow-up. F1 and F3 are fixed in bb22eedf0/2f20bd925 and need the next round's review to close.
 - 12-08 11:29 run-start by ly:DOBBY: started the run's first pass
-- 12-08 09:33 board-write by ly:orch: changed T8 finalize-gate-scales-with-change: released, status draft → none
-- 12-08 09:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:32 board-write by ly:orch: changed T8 finalize-gate-scales-with-change: depends_on
-- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:32 board-write by ly:orch: changed T8 finalize-gate-scales-with-change: profile none → solid
-- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:32 board-write by ly:orch: changed T8 finalize-gate-scales-with-change: handle E5 → T8, kind note → task, status none → draft
 
 ## R3 dobby-cpu-after-shared-store
 
@@ -376,11 +369,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-08 11:30 landing by ly:DOBBY: landing-batch-late-arrival: landed as ee92ee651a46
 - 12-08 10:43 run-start by ly:DOBBY: started the run's first pass
-- 12-08 09:33 board-write by ly:orch: changed T7 landing-batch-late-arrival: released, status draft → none
-- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:32 board-write by ly:orch: changed T7 landing-batch-late-arrival: profile none → solid
-- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:32 board-write by ly:orch: changed T7 landing-batch-late-arrival: handle E7 → T7, kind note → task, status none → draft
 
 ## E4 empty-diff-run-l-followup-a6354f
 
@@ -396,8 +384,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 11:13 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-08 11:13 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: option (b), a burst of drafts shares one offer. The operator's own words in the board entry, 'one shared offer would do, it need not be sent at once', reach drafts written minutes apart in one triage; the per-tick batch leaves the observed eight-draft case as up to eight offers. Fixer: every waiting offer falls due together once no waiting offer has changed for offerQuietWindow; a cap of three windows on an offer's own wait keeps a draft edited without end from starving the rest, and at the cap every waiting offer whose own wait reached the window goes out in the one forward. Update offerDrafts' doc, doc.go, docs/overview.md where they describe the wait, and add the staggered-drafts case and the cap case to TestModule_OffersTheReleasableDraftTasksToTheOrchAtFull; the proof is the tier1 run over ./internal/autonomyengine.
 - 12-08 10:57 run-start by ly:DOBBY: started the run's first pass
-- 12-08 09:34 board-write by ly:orch: changed T9 autonomy-draft-offer-calm: released, status draft → none
-- 12-08 09:34 board-write by ly:orch: created T9 autonomy-draft-offer-calm (task)
 
 ## R3 reed-bar-load-after
 
@@ -423,22 +409,12 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 11:04 landing by ly:DOBBY: parent-overrides-arbiter-hold: landed as 9616112f5359
 - 12-08 11:04 board-write by operator: removed T5 parent-overrides-arbiter-hold
 - 12-08 10:32 run-start by ly:DOBBY: started the run's first pass
-- 12-08 09:33 board-write by ly:orch: changed T5 parent-overrides-arbiter-hold: released, status draft → none
-- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:32 board-write by ly:orch: changed T5 parent-overrides-arbiter-hold: profile none → light
-- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:32 board-write by ly:orch: changed T5 parent-overrides-arbiter-hold: handle E2 → T5, kind note → task, status none → draft
 
 ## raddle-fewer-larger-tasks
 
 - 12-08 10:58 landing by ly:DOBBY: raddle-fewer-larger-tasks: landed as f073028fa405
 - 12-08 10:58 board-write by operator: removed T6 raddle-fewer-larger-tasks
 - 12-08 10:38 run-start by ly:DOBBY: started the run's first pass
-- 12-08 09:33 board-write by ly:orch: changed T6 raddle-fewer-larger-tasks: released, status draft → none
-- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:32 board-write by ly:orch: changed T6 raddle-fewer-larger-tasks: profile none → light
-- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:32 board-write by ly:orch: changed T6 raddle-fewer-larger-tasks: handle E4 → T6, kind note → task, status none → draft
 
 ## area-to-tenter
 
@@ -468,10 +444,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## drift-judge-guard-attribution
 
 - 12-08 10:40 landing by ly:DOBBY: drift-judge-guard-attribution: landed as ae67839366f8
-- 12-08 09:33 run-start by ly:DOBBY: started the run's first pass
-- 12-08 09:33 board-write by ly:orch: changed T1 drift-judge-guard-attribution: released, status draft → none
-- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:32 board-write by ly:orch: created T1 drift-judge-guard-attribution (task); merged B1 drift-judge-guard-misattributes into drift-judge-guard-attribution; merged B6 drift-guard-config-reconcile into drift-judge-guard-attribution
 
 ## empty-diff-run-loses-report
 
@@ -481,11 +453,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 10:27 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: accept the gap. This run does not make a study run's report land as a file. The empty landing is mailed to the parent, and the description is committed in the run's records, so no report is lost. Setting a report_dir for every docs-profile darn run is a design choice the board entry leaves open, so it is filed as a follow-up board note. The fixer's only F3 work is to correct the change description's Design decisions bullet on darn.report_dir: say the docs profile sets no report_dir, so that passage does not reach the reported case, and that landing a study report as a file is left to a follow-up. Continuing also gives the round-1 F1 redesign a fresh review, as the judge's CONTINUE verdict asks.
 - 12-08 10:25 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-08 10:10 run-start by ly:DOBBY: started the run's first pass
-- 12-08 09:33 board-write by ly:orch: changed T4 empty-diff-run-loses-report: released, status draft → none
-- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:32 board-write by ly:orch: changed T4 empty-diff-run-loses-report: profile none → light
-- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:32 board-write by ly:orch: changed T4 empty-diff-run-loses-report: handle B4 → T4, kind note → task, status none → draft
 
 ## E3 area-to-tenter-followup-373cde
 
@@ -496,21 +463,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 10:10 landing by ly:DOBBY: dobby-live-driver-noise: landed as 9fa30290371d
 - 12-08 10:10 board-write by operator: removed T2 dobby-live-driver-noise
 - 12-08 09:54 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:33 run-start by ly:DOBBY: started the run's first pass
-- 12-08 09:33 board-write by ly:orch: changed T2 dobby-live-driver-noise: released, status draft → none
-- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:32 board-write by ly:orch: created T2 dobby-live-driver-noise (task); merged B3 prime-dobby-drives-beam-members into dobby-live-driver-noise; merged B5 run-watch-transient-wt-create into dobby-live-driver-noise
 
 ## decision-add-leading-fence
 
 - 12-08 09:56 landing by ly:DOBBY: decision-add-leading-fence: landed as 8baf374e702e
 - 12-08 09:56 board-write by operator: removed T3 decision-add-leading-fence
-- 12-08 09:33 run-start by ly:DOBBY: started the run's first pass
-- 12-08 09:33 board-write by ly:orch: changed T3 decision-add-leading-fence: released, status draft → none
-- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:32 board-write by ly:orch: changed T3 decision-add-leading-fence: profile none → light
-- 12-08 09:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:32 board-write by ly:orch: changed T3 decision-add-leading-fence: handle B2 → T3, kind note → task, status none → draft
 
 ## R2 area-trial-lyt
 
@@ -559,6 +516,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 10:27 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-08 10:27 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-08 09:58 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-08 09:32 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `area-network-policy`; notes waiting: none; notes gone: none, because E1 area-network-policy waits on tenter's network policy, which the tenter hub builds, and on area-to-tenter, and its scope spans several modules, so I set triage_skip on it rather than make a task.
-- 12-08 09:31 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 
