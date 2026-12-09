@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T08:47:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T08:52:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T5 push-fewer-connections
@@ -515,6 +515,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-09 08:52 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-09 08:32 settle by ly:AUTONOMY: dropped ly:lean-arras-vs-darn-bench:darn's reply #6949, because its forward has no entry in the relay record
 - 12-09 08:31 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-09 08:31 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
