@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T08:24:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T08:25:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## lean-arras-vs-darn-bench
 
+- 12-09 08:25 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-09 08:24 settle by ly:AUTONOMY: started an answerer for question #6927 from ly:lean-arras-vs-darn-bench:darn, because the answerer-start row gives lym the start at the run's level
 - 12-09 08:23 run-start by ly:DOBBY: started the run's first pass
 - 12-09 08:08 board-write by ly:orch: changed T6 lean-arras-vs-darn-bench: released, status draft → none
