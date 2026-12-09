@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-09T08:12:18Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/lens-fan-overlap/_lym/landing/summary.md",
+      "at": "2026-12-09T08:24:08Z",
+      "started_at": "2026-12-09T08:12:18Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-09T08:24:06.682430379Z",
+          "end": "2026-12-09T08:24:06.694857246Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-09T08:24:06.743959134Z",
+          "end": "2026-12-09T08:24:06.973430313Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-09T08:24:07.027946916Z",
+          "end": "2026-12-09T08:24:07.031116604Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-09T08:24:07.08936764Z",
+          "end": "2026-12-09T08:24:07.226598916Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-09T08:24:07.311980465Z",
+          "end": "2026-12-09T08:24:07.312132689Z"
+        }
+      ]
     }
   ],
   "product": {
