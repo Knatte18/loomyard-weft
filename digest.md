@@ -1,17 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T09:36:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T09:39:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## E2 tenter-config-dir-in-bolt
-
-- 12-09 09:36 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator decision 2026-12-09: warn by default on a kernel that cannot enforce, required:true to refuse; the user carries the responsibility
-- 12-09 09:27 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator settled who reads and edits _tenter/ in chat 2026-12-09.
-- 12-09 09:25 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, brief, because Operator settled the _tenter layout in chat 2026-12-09, anchors included.
-- 12-09 09:18 board-write by ly:orch: created E2 tenter-config-dir-in-bolt (note), because Operator design in chat 2026-12-09 for the tenter config directory.
 
 ## heddle-rules-placement
 
+- 12-09 09:39 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: the post-landing deferral of the heddle store writes is accepted, since writing them before the landed lym is installed drops the shipped rules from the orch; the writes go to a follow-up board note. The fixer rewrites the change description's opening line in _lym/landing/summary.md to say each rule stands once in the shipped text, with the heddle entries applied after landing.
 - 12-09 09:31 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-09 09:25 run-start by ly:DOBBY: started the run's first pass
 - 12-09 09:25 run-start by ly:DOBBY: started the run's first pass
@@ -19,6 +13,13 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 08:47 board-write by ly:orch: changed T2 heddle-rules-placement: released, status draft → none
 - 12-09 08:46 board-write by ly:orch: changed T2 heddle-rules-placement: depends_on
 - 12-09 08:46 board-write by ly:orch: created T2 heddle-rules-placement (task)
+
+## E2 tenter-config-dir-in-bolt
+
+- 12-09 09:36 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator decision 2026-12-09: warn by default on a kernel that cannot enforce, required:true to refuse; the user carries the responsibility
+- 12-09 09:27 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator settled who reads and edits _tenter/ in chat 2026-12-09.
+- 12-09 09:25 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, brief, because Operator settled the _tenter layout in chat 2026-12-09, anchors included.
+- 12-09 09:18 board-write by ly:orch: created E2 tenter-config-dir-in-bolt (note), because Operator design in chat 2026-12-09 for the tenter config directory.
 
 ## heddle-operator-layer
 
@@ -205,7 +206,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 12:40 board-write by ly:orch: changed E1 area-network-policy: body
 - 12-08 11:28 board-write by ly:orch: changed E1 area-network-policy: body
 - 12-08 11:20 board-write by ly:orch: changed E1 area-network-policy: project none → closed-area
-- 12-08 09:38 board-write by ly:orch: changed E1 area-network-policy: depends_on
 
 ## hardener-any-repo
 
@@ -272,8 +272,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-08 12:39 board-write by ly:orch: changed P7 closed-area: body
 - 12-08 11:09 board-write by ly:orch: changed P7 closed-area: body, title
-- 12-08 09:38 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-08 09:37 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## E4 dobby-cpu-cost-followup-4195df
 
@@ -325,8 +323,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 11:02 board-write by ly:orch: changed E2 lym-calls-tenter: body
 - 12-08 10:35 board-write by ly:orch: changed E2 lym-calls-tenter: body
 - 12-08 10:28 board-write by ly:orch: changed E2 lym-calls-tenter: body; merged E3 area-to-tenter-followup-373cde into lym-calls-tenter
-- 12-08 09:37 board-write by ly:orch: changed E2 lym-calls-tenter: depends_on
-- 12-08 09:37 board-write by ly:orch: created E2 lym-calls-tenter (note)
 
 ## dotnet-workload-notify-off
 
@@ -433,13 +429,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-08 09:57 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-08 09:57 settle by ly:AUTONOMY: started an answerer for question #6834 from ly:area-to-tenter:darn, because the answerer-start row gives lym the start at the run's level
 - 12-08 09:54 run-start by ly:DOBBY: started the run's first pass
-- 12-08 09:38 board-write by ly:orch: changed T10 area-to-tenter: released
-- 12-08 09:38 board-write by ly:orch: changed T10 area-to-tenter: released, status draft → none
-- 12-08 09:38 board-write by ly:orch: changed T10 area-to-tenter: profile none → solid, triage_skip
-- 12-08 09:38 board-write by ly:orch: changed T10 area-to-tenter: handle E3 → T10, kind note → task, status none → draft
-- 12-08 09:37 board-write by ly:orch: changed E3 area-to-tenter: body, brief, labels, project none → closed-area, title; merged T10 area-remove-landlock into area-to-tenter
-- 12-08 09:37 board-write by ly:orch: changed E3 area-to-tenter: depends_on
-- 12-08 09:37 board-write by ly:orch: changed E3 area-to-tenter: depends_on
 
 ## drift-judge-guard-attribution
 
@@ -468,16 +457,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-08 09:56 landing by ly:DOBBY: decision-add-leading-fence: landed as 8baf374e702e
 - 12-08 09:56 board-write by operator: removed T3 decision-add-leading-fence
-
-## R2 area-trial-lyt
-
-- 12-08 09:38 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
-
-## T10 area-remove-landlock
-
-- 12-08 09:37 board-write by ly:orch: changed T10 area-remove-landlock: released
-- 12-08 09:37 board-write by ly:orch: changed T10 area-remove-landlock: released, status draft → none
-- 12-08 09:37 board-write by ly:orch: created T10 area-remove-landlock (task)
 
 ## Events with no entry
 
