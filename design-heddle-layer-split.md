@@ -1,0 +1,35 @@
+# Split heddle rules into shipped, repository and operator layers
+
+`heddle-layer-split` · Note · enhancement, heddle, orch
+
+## What was seen
+
+Almost every orch rule sits in this hub's repository layer of heddle, though most of them hold for every hub that runs lym.
+The orch prompt's shipped layer holds only `lym-glossary`.
+The repository entries `orch-rules`, `orch-operator-rules` and `operator-profile` mix three kinds of rule with no line between them,
+and repeat each other: the motif rule stands in three places (both orch entries and `motif-threshold`),
+the `update-plugins.sh` rule in two, and the rule for naming an entry to the operator in two, worded nearly opposite.
+
+## The idea
+
+Split every heddle rule by where it holds:
+
+1. Shipped, for every hub that runs lym.
+   Examples from the orch entries: run `decision add`, `circling` and `resume` in the background;
+   a note is planned or deleted; a task body works without hub config;
+   read project membership with `lym board get`; `land_notice` for "when X lands, do Y";
+   a beam's members belong to its own orch; keep adopted runs paused; bench worktrees through `lym fabric add`;
+   never hand-edit a file lym manages; the fast lane; settling at a review's hard cap under full autonomy;
+   the orch note rules; hub-to-hub mail through creel; default recipe darn and choosing a profile by the change's size;
+   the motif threshold.
+2. This repository only.
+   Examples: `update-plugins.sh` and pushing `main` after `lym gate test --upto 2`; Codex disabled;
+   OSL-1046; the sandbox hubs `lyt`, `cs` and `sbone`; the nicknames that name loomyard's own parts.
+3. The operator's own, across every repository the operator runs.
+   Examples: the Norwegian words never used, files in English, machines in English,
+   "er stuck" as a go-ahead, few broad tests over many narrow ones.
+   Heddle has no layer for this today: it has only shipped and repository.
+
+The work audits every heddle entry, every target and not the orch prompt alone,
+moves each rule to its layer, removes the repeats, and settles where the third kind lives.
+Rules already in a shipped skill, such as release only on a go-ahead and intake only when asked, are dropped from the repository layer.

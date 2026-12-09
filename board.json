@@ -127,27 +127,6 @@
       "triage_skip": "triage agent 2026-12-08: waits on tenter network policy, built by the tenter hub, and on area-to-tenter; its scope spans shuttle, slack, creel, selfreport and git, so it likely needs a project or Discussion once tenter lands."
     },
     {
-      "id": 2538,
-      "handle": "T4",
-      "slug": "push-per-hub",
-      "title": "Push per hub per interval: one git push per remote carrying every owed branch",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "fabric"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## What was seen (operator, via norce:orch on OSL-1046, 2026-12-09)\n\nNORCE's gateway blocks GitHub traffic from OSL-1046 as a brute-force attack;\nIT has added exceptions twice (2026-11-27 and 2026-12-09) and asks for fewer pushes.\nThe runpusher keeps one lock and one interval timer per target (`fabric.push_interval_s`, 60 s, since 3fb0787e3),\nso with several runs in several hubs each branch pushes on its own minute and the machine opens many connections.\nThe remote-tracking reflogs of every hub on OSL-1046 since 2026-12-01 show 38.7 successful pushes per active hour on average\nand 125 in the busiest hour, an undercount since deleted task branches lose their reflog.\n\n## What was decided (operator, 2026-12-09)\n\n- Gather pushes per hub: one round per hub per interval,\n  with one `git push` per remote repository carrying every owed branch of that repository\n  (the code repository, and the records repository with the board), instead of one push per branch.\n- The interval stays short, about 1-2 minutes: unpushed commits are lost if the machine dies,\n  and other machines in cross-machine projects do not see them.\n  Raising `fabric.push_interval_s` per branch is not the answer.\n\n## Idea\n\n- One hub-level push round replaces the per-target timers: each interval it collects every branch owed a push in each repository\n  and pushes them together with one refspec list per remote.\n- A refused ref in the batch is retried alone or in the next round, without holding back the other refs.\n- An immediate push a landing or teardown needs today still happens, but joins or starts the round rather than opening its own connection.\n- A test shows several owed branches of one repository going out in one push per round.\n",
-      "status": "done",
-      "created": "2026-12-09T07:12:02Z",
-      "revised": "2026-12-09T07:12:02Z",
-      "released": "2026-12-09T07:12:04Z",
-      "profile": "solid"
-    },
-    {
       "id": 2540,
       "handle": "E3",
       "slug": "push-on-milestones",
@@ -158,9 +137,7 @@
         "fabric"
       ],
       "issues": [],
-      "depends_on": [
-        "push-per-hub"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Push a hub round when a row ends, a run lands or stops, or the board changes, and at the latest every ~10 min, instead of on a timer",
       "body": "## What was seen (operator, via norce:orch on OSL-1046, 2026-12-09)\n\nNORCE's gateway flags GitHub traffic from OSL-1046 as a brute-force attack and asks for fewer connections.\nPushes go out on a timer (`fabric.push_interval_s`), whether or not anything another machine needs has changed.\n\n## Idea\n\n- Push on the events that matter instead of a timer: a row ends, a run lands, a run stops or is taken over, the board changes.\n- A max-age fallback, about 10 minutes, pushes owed work at the latest then,\n  so work inside a long row such as Weave never sits only local for an hour.\n- A milestone or the fallback triggers one hub-wide push round, the round `push-per-hub` builds.\n- Landings and board changes, which other machines need, still go out at once.\n- A test shows a row's end triggering a round and the fallback pushing work in a row that has not ended.\n",
@@ -178,9 +155,7 @@
         "fabric"
       ],
       "issues": [],
-      "depends_on": [
-        "push-per-hub"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "A connection reset or timeout against a host makes every pusher and git call on the machine to that host wait, starting ~2 min and doubling",
       "body": "## What was seen (operator, via norce:orch on OSL-1046, 2026-12-09)\n\nAn owed push backs off per target today, 60 s doubling to 300 s, so every branch and hub retries on its own.\nOn OSL-1046, 2026-12-01 13:15 to 13:18 saw 8 failures in 3 minutes, `Connection reset by peer` against github.com,\nmost likely several branches each retrying on its own.\nNORCE's gateway flags that traffic as a brute-force attack, and every retry from any branch feeds it.\n\n## Idea\n\n- A network failure against a host (connection reset, timeout, host unreachable) makes every pusher and git network call\n  on the machine to that host wait, across every hub.\n- The machine-wide wait starts longer, about 2 minutes, and doubles on each further network failure; a success clears it.\n- A refused push, where the host answered, keeps its per-branch backoff.\n- A test shows one network failure holding back another hub's push to the same host until the wait ends.\n",
@@ -203,7 +178,7 @@
       "isolated": false,
       "brief": "Measure each run roles ~29k setup tokens by source and rank what can go",
       "body": "## What was seen (`docs/research/tokens/spend-2026-12-02/report.md`, section 7)\n\nA run session reaches about 29k prompt tokens before its own work starts:\nabout 15.3k at launch (system prompt and tool schemas 9.8k, instruction files, hook context, launch message),\nabout 6.4k of the role's skills (10.4k for the writer, reviewers and fixers),\nand about 7.4k of stencil prompt (3k for a reviewer, 15.4k for the writer).\nA run holds about 9.6 sessions, each paying it again; the setup and its re-reads cost 13.1 % of the week.\nShort sessions pay most: the bouncer runs 7 turns, two thirds of its cost setup.\n`docs/research/tokens/startup-context-2026-11-05` cut plugins, skills and the orch role once; its git status block lever is still open.\n\n## What was decided (operator, 2026-12-09)\n\nCut the setup context of run sessions further.\n\n## Study\n\n- Measure each run role's setup context today by source: system prompt, tool schemas, CLAUDE files, hook context,\n  each preloaded skill, the stencil prompt, the git status block.\n- For each source, say what the role uses of it, and what can go: a skill the role never needs,\n  skill text that restates a stencil, rules no role of that kind acts on, tools the role never calls.\n- Read the bouncer, Describe, gate fixers and merge fixers first: their setup share is highest.\n- Cap: one pass over today's stencils, skills and launch settings, plus the first request of at most 2 launches per role\n  for the roles the report changes; no bench of output quality.\n- Report in `docs/research/` the cuts ranked by tokens saved per run, each with what a role could lose.\n",
-      "status": "running · Darn-Write",
+      "status": "landing · Finalize",
       "created": "2026-12-09T07:54:27Z",
       "revised": "2026-12-09T07:54:27Z",
       "released": "2026-12-09T07:54:30Z",
@@ -225,7 +200,7 @@
       "isolated": false,
       "brief": "Find which lenses in each review and fix fan raise the same findings, and rewrite lens texts so fewer forks cover them",
       "body": "## What was seen (operator, 2026-12-09)\n\nReview and fix rows fork one session per lens (`lym config lenses`, the `fans` map):\n`review-discussion`, `review-plan`, `review-code`, `fix-discussion`, `fix-plan`, `fix-code`, `twill-discussion`, `twill-plan`.\n`docs/research/tokens/spend-2026-12-02/report.md` puts the Code-Review reviewers at 26 % and fixers at 14 % of a week's spend,\nmostly in forks. Several lenses may find much the same, so a fan of seven could do with five.\n\n## What was decided (operator, 2026-12-09)\n\nFind out whether the fans can be shortened by rewriting the lens texts, so fewer lenses cover what the fan finds today.\nIt is not given that they can: the study answers whether, and proposes a smaller fan only where its findings support one.\n\n## Study\n\n- Over the landed runs of 2026-12-02 to 2026-12-08, read the review rounds' findings with the lens that raised each,\n  for every fan above. Cap: at most 40 runs, chosen to cover each fan at least five times.\n- Per fan, measure which lenses raise findings another lens of the same fan also raised,\n  which lenses raise findings that survive the bouncer or arbiter, and which raise none that do.\n- Per fan, judge whether a smaller set of lenses would find what the fan finds today.\n  Only where the findings show it, propose that set with its rewritten texts, its fork count before and after,\n  and the surviving findings it would have lost; where they do not, say the fan should stay as it is, and why.\n- Also say whether the darn writer's subagent fan could be cut the same way.\n- Report in `docs/research/`; no lens or code change in this run: the rewrite goes to a task of its own.\n",
-      "status": "running · Darn-Write",
+      "status": "landing · Finalize",
       "created": "2026-12-09T07:57:07Z",
       "revised": "2026-12-09T07:58:20Z",
       "released": "2026-12-09T07:57:08Z",
@@ -247,11 +222,30 @@
       "isolated": false,
       "brief": "Two landed tasks re-run as darn (Opus writer) and lean arras (one-shot Opus plan, Sonnet Weaver), perch off, quality judged blind",
       "body": "## What was decided (operator, 2026-12-09)\n\nBench whether a lean arras costs less than a darn for the same work, at a quality as good.\n`docs/research/tokens/spend-2026-12-02/report.md` puts the darn writer on Opus at about a quarter of a week's spend.\n\n- Arm D: darn, writer `opus[medium]`.\n- Arm L: arras with profile `lean`: a one-shot plan writer, `opus[medium]` with no lens fan and no plan review rounds,\n  and Weaver on `sonnet[medium]` implementing and running the gates.\n- Both arms run with the Code-Review perch off (`loom.code.max_bounces=0`) and drift off: the perch is the same in both, so it is left out.\n- Quality must be compared, not only cost.\n\n## Inputs and cap\n\n- 2 tasks that landed as darn runs between 2026-12-02 and 2026-12-08, each changing about 200 to 800 lines of Go,\n  with a stored decision record, chosen from different packages.\n- Each arm runs once per task from the task's parent commit before its landing, with the task's decision record as given:\n  4 runs in all, no repeats.\n- Each arm runs in a bench worktree made from this task's worktree with `lym fabric add`, and is never landed.\n\n## Measures\n\n- Cost per run by row and model, from the transcripts, at API list prices; awake minutes.\n- Gate results: tier0 to tier2 of the changed packages, through `lym gate test`.\n- Quality, judged blind: per task, one `opus[high]` judge session gets the decision record and the two diffs labelled X and Y in random order,\n  with the landed change as a reference it does not score.\n  It scores each diff on meeting the decision record, correctness, tests, and fit to the code around it,\n  and lists each defect it finds with file and line.\n  2 judge sessions in all.\n- Size of each diff, and how far it strays from the decision record's scope.\n\n## Report\n\nIn `docs/research/`: the table of cost, time, gate results and judged quality per arm and task,\nand whether lean arras is a fit for some tasks, and which, or not.\nNo code or config change in this run.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-09T08:08:38Z",
       "revised": "2026-12-09T08:08:38Z",
       "released": "2026-12-09T08:08:40Z",
       "profile": "research"
+    },
+    {
+      "id": 2547,
+      "handle": "E2",
+      "slug": "heddle-layer-split",
+      "title": "Split heddle rules into shipped, repository and operator layers",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "heddle",
+        "orch"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Most orch rules sit in the repository layer though they hold for every hub; sort every heddle rule by where it holds and remove the repeats",
+      "body": "## What was seen\n\nAlmost every orch rule sits in this hub's repository layer of heddle, though most of them hold for every hub that runs lym.\nThe orch prompt's shipped layer holds only `lym-glossary`.\nThe repository entries `orch-rules`, `orch-operator-rules` and `operator-profile` mix three kinds of rule with no line between them,\nand repeat each other: the motif rule stands in three places (both orch entries and `motif-threshold`),\nthe `update-plugins.sh` rule in two, and the rule for naming an entry to the operator in two, worded nearly opposite.\n\n## The idea\n\nSplit every heddle rule by where it holds:\n\n1. Shipped, for every hub that runs lym.\n   Examples from the orch entries: run `decision add`, `circling` and `resume` in the background;\n   a note is planned or deleted; a task body works without hub config;\n   read project membership with `lym board get`; `land_notice` for \"when X lands, do Y\";\n   a beam's members belong to its own orch; keep adopted runs paused; bench worktrees through `lym fabric add`;\n   never hand-edit a file lym manages; the fast lane; settling at a review's hard cap under full autonomy;\n   the orch note rules; hub-to-hub mail through creel; default recipe darn and choosing a profile by the change's size;\n   the motif threshold.\n2. This repository only.\n   Examples: `update-plugins.sh` and pushing `main` after `lym gate test --upto 2`; Codex disabled;\n   OSL-1046; the sandbox hubs `lyt`, `cs` and `sbone`; the nicknames that name loomyard's own parts.\n3. The operator's own, across every repository the operator runs.\n   Examples: the Norwegian words never used, files in English, machines in English,\n   \"er stuck\" as a go-ahead, few broad tests over many narrow ones.\n   Heddle has no layer for this today: it has only shipped and repository.\n\nThe work audits every heddle entry, every target and not the orch prompt alone,\nmoves each rule to its layer, removes the repeats, and settles where the third kind lives.\nRules already in a shipped skill, such as release only on a go-ahead and intake only when asked, are dropped from the repository layer.\n",
+      "created": "2026-12-09T08:23:55Z",
+      "revised": "2026-12-09T08:23:55Z"
     }
   ],
   "prime_owner": "neve",

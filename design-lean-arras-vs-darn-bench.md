@@ -1,6 +1,6 @@
 # Bench lean arras against darn on cost and blind-judged quality
 
-`lean-arras-vs-darn-bench` · Task · research, weaver, loom · starting · Worktree-Create
+`lean-arras-vs-darn-bench` · Task · research, weaver, loom · running · Darn-Write
 
 ## What was decided (operator, 2026-12-09)
 
