@@ -1,6 +1,6 @@
 # Cut a run session setup context per the setup-context study
 
-`setup-context-cuts` · Task · enhancement, shuttle, stencil, heddle, burler, claude · starting · Worktree-Create
+`setup-context-cuts` · Task · enhancement, shuttle, stencil, heddle, burler, claude · starting · Seed-IDE
 
 ## What was seen
 
