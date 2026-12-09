@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T07:02:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T07:04:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## merge-parent-fast-forward
 
+- 12-09 07:04 settle by ly:AUTONOMY: started an answerer for question #6901 from ly:merge-parent-fast-forward:darn, because the answerer-start row gives lym the start at the run's level
 - 12-09 07:02 run-start by ly:DOBBY: started the run's first pass
 - 12-09 07:02 board-write by ly:orch: changed T3 merge-parent-fast-forward: released, status draft → none, because full autonomy release of an intake note
 - 12-09 07:02 board-write by ly:orch: changed T3 merge-parent-fast-forward: profile none → light, because small, one module
