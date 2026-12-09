@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Darn-Write halted on added-decision-dropped. The entry \"Who runs the bench arms\" belonged to the parent bench task's inherited record. This bench run's record was replaced on purpose by the timing-report record (_lym 940552fd67). After the stop, _lym commit 1773982239 sanctioned that replacement with a Lym-Record-Replaced trailer whose hash matches the current record. lym loom validate-discussion now answers ok, so the stop's cause is gone.\nI did not take the tackler's option 1 (re-adding the bench entry). That entry would tell this run's writer to build bench arms, which is outside the run's goal.\nThe writer's pending question about resetting the branch to e49384891 is settled by the record's decision \"This branch's base is the entry's base\", and it no longer applies: HEAD is the writer's code commit d2cf47a0c directly on base f9c33bad7. The darn-write gate passed (exit 0).\nI recorded the call as an arbiter decision so the row's next session keeps the record and the branch as they are and finishes the row. I made no code commit.",
+  "question": "",
+  "goto": "Darn-Write",
+  "verbs": [
+    "lym loom decision add lean-arras-vs-darn-bench-b1 --by arbiter --title \"The bench record is this run's record\" --decision \"...\" --rationale \"...\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/lean-arras-vs-darn-bench-b1/_lym/shed/lean-arras-vs-darn-bench-b1/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/lean-arras-vs-darn-bench-b1/_lym/shed/lean-arras-vs-darn-bench-b1/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step lean-arras-vs-darn-bench-b1 --until-stop --arbiter-attempt 1"
+}

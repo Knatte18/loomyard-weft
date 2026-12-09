@@ -1,0 +1,29 @@
+verdict: hand-back
+reason: >-
+  Darn-Write halted as blocked on an added-decision-dropped error. The decision record
+  _lym/discussion/decision-record.md no longer holds the entry
+  "### Added after Discussion (parent, 2026-12-09): Who runs the bench arms". The entry was
+  present at _lym commit 61e3580323 (discussion/decision-record.md:45) and was removed by
+  _lym commit 940552fd67 ("bench: decision record of timing-report-implementer-split",
+  09:30:19, 45 lines changed, 39 deletions), eight seconds before the writer started at 09:30:28
+  (.lym/logs/trace-20261209T083028Z-cf2de20df5268199-1912035.log). The damage is committed, so
+  "git -C _lym checkout HEAD -- discussion/" alone cannot restore it, and a plain re-launch would
+  let the writer drop the entry again. Restoring the record is an edit to a file outside this
+  tackler's permitted set, and the choice of how to merge the entry into the new record is the
+  run's parent to make.
+  Related and unresolved: at 09:31:37 the writer held a turn asking the parent whether to hard-reset
+  the task branch from f9c33bad7 to e49384891 (291 commits ahead, fast-forwarded by an unknown actor).
+  Nothing in the files I read shows that question was answered, so it should be settled in the same answer.
+question: >-
+  The decision record dropped the entry "### Added after Discussion (parent, 2026-12-09): Who runs
+  the bench arms" in _lym commit 940552fd67, and the Darn-Write writer refuses to proceed while it
+  is absent. Options, recommended first:
+  (1) Re-add that entry to _lym/discussion/decision-record.md, keeping the rest of the 940552fd67
+  content, using its text from 61e3580323:discussion/decision-record.md:45 onward. Then commit it
+  with lym fabric commit, and run lym loom resume. This keeps the newer record and the entry the
+  parent added, so it is the recommended option.
+  (2) Revert the record to 61e3580323 with git -C _lym checkout 61e3580323 -- discussion/decision-record.md,
+  commit it, and resume. This discards the 940552fd67 changes, so only pick it if that commit was a mistake.
+  Also answer the writer's pending question: should the task branch be hard-reset from f9c33bad7 to
+  e49384891 before the writer continues (option a in its message), or should the branch be left as
+  it is?

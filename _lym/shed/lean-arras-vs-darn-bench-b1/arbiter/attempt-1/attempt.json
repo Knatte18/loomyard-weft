@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Darn-Write",
+    "history_length": 6,
+    "state": "blocked"
+  },
+  "pause_before": "",
+  "pause_after": "Darn-Write",
+  "spawned_at": "2026-12-09T09:38:59.116620671+01:00",
+  "deadline": "2026-12-09T10:08:59.116620671+01:00",
+  "strand_guid": "e99cc10acfe450c31e4c6daeabac47ee",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/lean-arras-vs-darn-bench-b1/_lym/shed/lean-arras-vs-darn-bench-b1/drive-reports/drive-envelope-20261209-093824-4b02.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/lean-arras-vs-darn-bench-b1/_lym/shed/lean-arras-vs-darn-bench-b1/drive-reports/drive-report-20261209-093858-4e9d.md",
+  "snapshot": {
+    "head": "d2cf47a0c4537a9607c9999097c05160a8c3b9b4",
+    "branch": "lean-arras-vs-darn-bench-b1",
+    "dirty": {}
+  }
+}
