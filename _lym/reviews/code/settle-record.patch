@@ -1,0 +1,92 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 7e91cbc4e..36124c78e 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -83,7 +83,7 @@ and leaves the rest of the report as it was.
+ - [lens-fan-lab-phase1.md](burler/lens-fan/lens-fan-lab-phase1.md) — measured runs of the master-instruction variants.
+   Outcome: the recommended D text landed (`005be19f8`), and round one of Discussion-Review later defaulted to a lens fan despite the advice to stay solo (`118da09e9`); the quarry kick-start pack for reviewers is open.
+ - [lens-fan-overlap](lens-fan-overlap.md) — per review, fix and writer fan, which lenses raise findings another lens also raised, which raise surviving findings alone, and which fans could shrink.
+-  Outcome: open; the proposed three-lens `fix-code` fan has not been made.
++  Outcome: the `fix-code` fan was cut to three lenses, a new `fix-code-consistency` lens keeping every check of `fix-affected-set`; every other fan stays as it is.
+ 
+ ## claude — Claude Code features
+ 
+diff --git a/docs/research/lens-fan-overlap.md b/docs/research/lens-fan-overlap.md
+index 7abf1ad3d..22c501c30 100644
+--- a/docs/research/lens-fan-overlap.md
++++ b/docs/research/lens-fan-overlap.md
+@@ -4,9 +4,11 @@
+ date: 2026-12-09
+ commit: 5c087b4b6
+ by: lens-fan-overlap, darn writer on claude-opus-5-5
+-status: open
++status: acted-on
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  the fix-code fan was cut to fix-code-correctness, fix-code-consistency and fix-proposal;
++  fix-code-consistency keeps every check of fix-affected-set, which stays in the plan fixer fan.
++  Every other fan stays as it is.
+ ```
+ 
+ Every review, fix and writer fan forks one session per lens.
+diff --git a/internal/lenses/config_test.go b/internal/lenses/config_test.go
+index 13b5b451c..a2686486d 100644
+--- a/internal/lenses/config_test.go
++++ b/internal/lenses/config_test.go
+@@ -356,7 +356,7 @@ func TestConfigTemplate_DecodesAndIsSelfConsistent(t *testing.T) {
+ 
+ 	cfg := loadTemplateConfig(t)
+ 
+-	const wantLenses = 38
++	const wantLenses = 39
+ 	if len(cfg.Lenses) != wantLenses {
+ 		t.Errorf("seeded template has %d lenses; want %d", len(cfg.Lenses), wantLenses)
+ 	}
+@@ -371,7 +371,7 @@ func TestConfigTemplate_DecodesAndIsSelfConsistent(t *testing.T) {
+ 			}
+ 		}
+ 	}
+-	for fanName, wantEntries := range map[string]int{"standard": 5, "full": 8, "discussion": 5, "plan": 5, "twill-discussion": 6, "twill-plan": 5, "review-discussion": 4, "review-plan": 3, "fix-discussion": 4, "fix-plan": 4, "review-code": 4, "fix-code": 4} {
++	for fanName, wantEntries := range map[string]int{"standard": 5, "full": 8, "discussion": 5, "plan": 5, "twill-discussion": 6, "twill-plan": 5, "review-discussion": 4, "review-plan": 3, "fix-discussion": 4, "fix-plan": 4, "review-code": 4, "fix-code": 3} {
+ 		entries, ok := cfg.Fans[fanName]
+ 		if !ok {
+ 			t.Errorf("seeded template is missing fan %q", fanName)
+@@ -390,7 +390,7 @@ func TestConfigTemplate_DecodesAndIsSelfConsistent(t *testing.T) {
+ 		"fix-discussion":    {"fix-consistency", "fix-claims", "fix-proposal", "fix-way-forward"},
+ 		"fix-plan":          {"fix-consistency", "fix-claims", "fix-proposal", "fix-affected-set"},
+ 		"review-code":       {"code-correctness", "code-affected-set", "code-tests", "code-scope"},
+-		"fix-code":          {"fix-code-correctness", "fix-consistency", "fix-proposal", "fix-affected-set"},
++		"fix-code":          {"fix-code-correctness", "fix-code-consistency", "fix-proposal"},
+ 	}
+ 	procedureLenses := map[string]bool{}
+ 	for fanName, wantOrder := range wantOrders {
+diff --git a/internal/lenses/template.yaml b/internal/lenses/template.yaml
+index c3df071df..25659807c 100644
+--- a/internal/lenses/template.yaml
++++ b/internal/lenses/template.yaml
+@@ -368,6 +368,17 @@ lenses:
+     those the review named. When these findings exceed your tool-call cap,
+     rerun the searches for the most severe findings first. Your list: each
+     finding you left unchecked.
++  fix-code-consistency: |
++    Own the agreement of the change set with its surroundings and the sets
++    it had to cover. Check that every sibling caller, test, doc or
++    cross-reference the changed code touches or depends on still agrees with
++    it, and look for a change made in one place whose twin elsewhere was left
++    as it was. For each finding whose premise is a set, tests, callers, docs
++    or sites under one key, rerun the finding's own search with one tool call
++    per finding, and check the fix covers every member, not only those the
++    review named. When these findings exceed your tool-call cap, rerun the
++    searches for the most severe findings first. Your list: each finding
++    whose set you left unchecked.
+ 
+ fans:
+   standard:
+@@ -436,6 +447,5 @@ fans:
+     - code-scope
+   fix-code:
+     - fix-code-correctness
+-    - fix-consistency
++    - fix-code-consistency
+     - fix-proposal
+-    - fix-affected-set
