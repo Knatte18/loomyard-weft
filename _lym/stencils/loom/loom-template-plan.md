@@ -6,7 +6,7 @@
      The stencil includes the four plan-format blocks loom-block-plan-glyphs, loom-block-plan-format,
      loom-block-plan-overview and loom-block-plan-cards with the bare {{template "<name>"}}.
      specs_dir and gate_tiers reach them through the same value map.
-     gate_tiers is a required marker filled by loomengine.PlanTable from the hub's gate.yaml; a hub declaring no tier renders it as none.
+     gate_tiers is a required marker filled by loomengine.PlanTable from the hub's gate.yaml; a hub declaring no tier and no language renders it as none.
      Every marker is a top-level {{.X}} substitution, and the file has no {{if}}/{{range}} conditionals.
      A required marker inside a conditional branch would render silently blank when present-but-empty (see internal/stencil/stencil.go).
      stencil.FillOptional requires every required marker non-empty.
@@ -21,7 +21,7 @@
      self_check is a required marker, the body of Step 5, filled by internal/loomengine's PlanTable.
      It carries the fragment that has the writer run the validator or, when the row's gate has a cold fixer, the one that has it run none.
      The subagent_model marker is declared by the Claude engine block the stencil includes, and filled from loom.subagent_model.
-lym-stencil: sha256=e92001afb23990a8b59b5510b71ee8f40f6e5c7afd2b8e5ab67ba1c008486ecd build=818b14c0258ee88e1c1403f3a2cddf0d5b9caa95 time=2026-12-04T07:51:59Z -->
+lym-stencil: sha256=cf186d6725637cd833713001d1563b4f1ca90af6a4ff27fb3770b2e8cd07c50b build=ef04c72ea8031ae512eac707a325dcf65adea8e8 time=2026-12-09T10:00:10Z -->
 
 # Plan — read the decision record, write a plan-format flat-card plan
 
@@ -66,6 +66,7 @@ plan on the changed goal once the record carries it.
 No card changes this task's own board entry's body or scope, because the run's board lock refuses such a change.
 The landing's status write, a `run_settings` write, a card that writes another board entry and a card that changes the board module's code stay allowed.
 A follow-up a card files goes on the board as a note, never as a task, and no card promotes a note: only the operator decides what becomes a task, and the board refuses a run's agent that creates or promotes one.
+A note a card files that waits on another entry, this task included, names that wait in its `depends_on`, set with `lym board set-deps`, never in its body.
 
 ## Step 2 — Explore the codebase
 
