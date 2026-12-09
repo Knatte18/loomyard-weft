@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T08:32:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T08:32:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 heddle-layer-split
+
+- 12-09 08:32 board-write by ly:orch: changed E2 heddle-layer-split: body
+- 12-09 08:31 board-write by ly:orch: changed E2 heddle-layer-split: body
+- 12-09 08:23 board-write by ly:orch: created E2 heddle-layer-split (note)
 
 ## lean-arras-vs-darn-bench
 
@@ -19,11 +25,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 08:23 run-start by ly:DOBBY: started the run's first pass
 - 12-09 08:08 board-write by ly:orch: changed T6 lean-arras-vs-darn-bench: released, status draft → none
 - 12-09 08:08 board-write by ly:orch: created T6 lean-arras-vs-darn-bench (task)
-
-## E2 heddle-layer-split
-
-- 12-09 08:31 board-write by ly:orch: changed E2 heddle-layer-split: body
-- 12-09 08:23 board-write by ly:orch: created E2 heddle-layer-split (note)
 
 ## T5 lens-fan-overlap
 
