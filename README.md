@@ -38,16 +38,15 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **lym side of tenter network confinement: policy, alerts and the channels tenter cannot see**<br>• lym writes the network and env policy for each tenter start, watches tenter alerts, and closes exfil channels outside the network. | [`area-network-policy`](design-area-network-policy.md) |  | 22h<br>17m | shuttle, claude |
 
-## [P0 Root: entries under no project](project-root.md) (7)
+## [P0 Root: entries under no project](project-root.md) (6)
 
 Owner `neve`
 
-### Running (3)
+### Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Study where the Claude spend goes, per hub, role, row, model and cache** | [`cost-where-spend-goes`](design-cost-where-spend-goes.md) | darn · research | Darn-Write | neve | `A [1]` | 5m<br>5m | report |
-| T2 | **LOOM notice on a beam's own per-worktree config keys is noise** | [`loom-notice-beam-own-config-keys`](design-loom-notice-beam-own-config-keys.md) | darn · light | Friction-Reflect | neve | `A [1]` | 11m<br>11m | loom, config, pawl |
 | T3 | **beam merge-parent: a beam only behind its parent gets a full darn task where a fast-forward would do** | [`merge-parent-fast-forward`](design-merge-parent-fast-forward.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 11m<br>11m | pawl, landing |
 
 ### Ready (1)
@@ -68,3 +67,9 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | E2 |  | **Fast-forward a beam only behind its parent at landing** | [`merge-parent-fas-followup-df6e54`](design-merge-parent-fas-followup-df6e54.md) |  | 1m<br>1m | landing, pawl |
 | E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  | 1d<br>1d | gate |
+
+### Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T2 | **LOOM notice on a beam's own per-worktree config keys is noise** | [`loom-notice-beam-own-config-keys`](design-loom-notice-beam-own-config-keys.md) |  | 11m<br>11m | loom, config, pawl |
