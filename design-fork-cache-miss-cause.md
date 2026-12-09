@@ -1,6 +1,6 @@
 # Find why the first fork of a fan misses the parents cache
 
-`fork-cache-miss-cause` · Task · research, shuttle, burler · starting · Worktree-Create
+`fork-cache-miss-cause` · Task · research, shuttle, burler · starting · Seed-Child
 
 ## What was seen (`docs/research/tokens/spend-2026-12-02/report.md`, section 5)
 
