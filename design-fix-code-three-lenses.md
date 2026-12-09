@@ -1,6 +1,6 @@
 # Shrink the fix-code lens fan from four lenses to three
 
-`fix-code-three-lenses` · Task · enhancement, lenses, burler · running · Describe
+`fix-code-three-lenses` · Task · enhancement, lenses, burler · landing · Finalize
 
 ## What was seen
 
