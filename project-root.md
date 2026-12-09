@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-09 07:52 UTC; every age below is as of then.
+Rendered 2026-12-09 07:54 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,8 +14,15 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Keep seven-day headroom on the orchs account for the orchs**<br>• Auto task sessions avoid the account the orchs run on once its seven-day window passes a reserve threshold | [`orch-account-reserve`](design-orch-account-reserve.md) | darn · light | Darn-Write | neve | `B [2]` | 3m<br>3m | shuttle |
-| T4 | **Push per hub per interval: one git push per remote carrying every owed branch** | [`push-per-hub`](design-push-per-hub.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 40m<br>40m | fabric |
+| T1 | **Keep seven-day headroom on the orchs account for the orchs**<br>• Auto task sessions avoid the account the orchs run on once its seven-day window passes a reserve threshold | [`orch-account-reserve`](design-orch-account-reserve.md) | darn · light | Darn-Write | neve | `B [2]` | 5m<br>5m | shuttle |
+| T4 | **Push per hub per interval: one git push per remote carrying every owed branch** | [`push-per-hub`](design-push-per-hub.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 42m<br>42m | fabric |
+
+## Draft (2)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T2 | `draft` **Find why the first fork of a fan misses the parents cache**<br>• The first fork rewrites the parents whole context; 10% of a weeks spend. Find the cause and the fix | [`fork-cache-miss-cause`](design-fork-cache-miss-cause.md) | darn · research |  |  |  | 0m<br>0m | shuttle, burler |
+| T3 | `draft` **Rank cuts to run sessions setup context by source**<br>• Measure each run roles ~29k setup tokens by source and rank what can go | [`setup-context-cut-study`](design-setup-context-cut-study.md) | darn · research |  |  |  | 0m<br>0m | stencil, shuttle |
 
 ## Research (1)
 
@@ -27,6 +34,6 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E3 |  | **Push on milestones with a max-age fallback**<br>• Push a hub round when a row ends, a run lands or stops, or the board changes, and at the latest every ~10 min, instead of on a timer | [`push-on-milestones`](design-push-on-milestones.md) | T4 |  | 27m<br>27m | fabric |
-| E4 |  | **Machine-wide backoff per host on network failures**<br>• A connection reset or timeout against a host makes every pusher and git call on the machine to that host wait, starting ~2 min and doubling | [`push-host-backoff`](design-push-host-backoff.md) | T4 |  | 27m<br>27m | fabric |
+| E3 |  | **Push on milestones with a max-age fallback**<br>• Push a hub round when a row ends, a run lands or stops, or the board changes, and at the latest every ~10 min, instead of on a timer | [`push-on-milestones`](design-push-on-milestones.md) | T4 |  | 29m<br>29m | fabric |
+| E4 |  | **Machine-wide backoff per host on network failures**<br>• A connection reset or timeout against a host makes every pusher and git call on the machine to that host wait, starting ~2 min and doubling | [`push-host-backoff`](design-push-host-backoff.md) | T4 |  | 29m<br>29m | fabric |
 | E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  |  | 1d<br>1d | gate |
