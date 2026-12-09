@@ -1,14 +1,14 @@
 {
   "current_producer": "Darn-Write",
-  "state": "running",
-  "error": "",
+  "state": "blocked",
+  "error": "the writer left the decision record invalid: added-decision-dropped: the record dropped the entry `### Added after Discussion (parent, 2026-12-09): Who runs the bench arms`; restore it from the record's history, since an added entry is never the writer's to remove; way forward: restore each failing file under _lym to its latest version \"lym loom validate-discussion\" accepts (the committed copy when the damage is uncommitted, restored with \"git -C _lym checkout HEAD -- discussion/\u003cfile\u003e\"), commit it with \"lym fabric commit\", which the orch runs when a session lym refuses it from reports status: FAILED, then run \"lym loom resume\"",
   "pause_requested": false,
   "pause_after": "Darn-Write",
   "pause_after_by": "lean-arras-vs-darn-bench",
   "activity": {
     "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
-    "wait": ""
+    "last": "Darn-Write → stuck",
+    "wait": "the writer left the decision record invalid: added-decision-dropped: the record dropped the entry `### Added after Discussion (parent, 2026-12-09): Who runs the bench arms`; restore it from the record's history, since an added entry is never the writer's to remove; way forward: restore each failing file under _lym to its latest version \"lym loom validate-discussion\" accepts (the committed copy when the damage is uncommitted, restored with \"git -C _lym checkout HEAD -- discussion/\u003cfile\u003e\"), commit it with \"lym fabric commit\", which the orch runs when a session lym refuses it from reports status: FAILED, then run \"lym loom resume\""
   },
   "history": [
     {
@@ -45,6 +45,47 @@
       "output": "",
       "at": "2026-12-09T08:30:28Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/lean-arras-vs-darn-bench-b1/_lym/landing/summary.md",
+      "at": "2026-12-09T08:38:24Z",
+      "started_at": "2026-12-09T08:30:28Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-09T08:37:53.847198037Z",
+          "end": "2026-12-09T08:37:53.857969068Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-09T08:37:53.900942456Z",
+          "end": "2026-12-09T08:38:23.57342003Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-09T08:38:23.606085573Z",
+          "end": "2026-12-09T08:38:23.60839952Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-09T08:38:23.641853266Z",
+          "end": "2026-12-09T08:38:23.731539856Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-09T08:38:23.765752151Z",
+          "end": "2026-12-09T08:38:23.765895809Z"
+        }
+      ],
+      "budget_exempt": true
     }
   ],
   "product": {
