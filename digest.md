@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T07:02:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T07:02:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 kwinplace-hasdesktop-dead-code
 
+- 12-09 07:02 board-write by ly:orch: changed T1 kwinplace-hasdesktop-dead-code: released, status draft → none, because full autonomy release of a trivial upkeep fix
 - 12-09 07:02 board-write by ly:orch: changed T1 kwinplace-hasdesktop-dead-code: profile none → speed, because one dead function
 - 12-09 07:02 board-write by ly:orch: changed T1 kwinplace-hasdesktop-dead-code: handle E2 → T1, kind note → task, status none → draft, because full autonomy: trivial dead-code removal the upkeep gate names
 
