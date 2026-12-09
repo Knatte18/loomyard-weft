@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T08:47:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T08:47:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 fork-cache-ttl-fix
+
+- 12-09 08:47 board-write by ly:orch: created T4 fork-cache-ttl-fix (task)
 
 ## T3 board-rules-loading
 
