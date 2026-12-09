@@ -125,28 +125,6 @@
       "revised": "2026-12-09T06:55:45Z",
       "project": "closed-area",
       "triage_skip": "triage agent 2026-12-08: waits on tenter network policy, built by the tenter hub, and on area-to-tenter; its scope spans shuttle, slack, creel, selfreport and git, so it likely needs a project or Discussion once tenter lands."
-    },
-    {
-      "id": 2557,
-      "handle": "T1",
-      "slug": "git-repo-compact-followup-6c90cf",
-      "title": "Read run reports from origin's archive tags",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "report",
-        "fabric"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Housekeeping now drops local archive tags past fabric.archive_tag_retention_days once origin holds them,\nand reportengine and gatecli's readSlugFixers read local archive tags only, so a run older than the\nretention leaves every lym report. The run accepted that gap; reading origin's archive tags, fetched on\ndemand, would bring older runs back into reports.\n\nThe arbiter of run git-repo-compaction left this work outside the run when it ruled finding F2 of round 1 at Code-Bouncer: Accept that run reports cover only the local archive-tag retention window; the fixer adds a sentence saying so to internal/reportengine/doc.go's run-unit section and rewrites PATTERN-pair-remote's `lym report landed` sentence to match.\n",
-      "status": "done",
-      "created": "2026-12-08T13:09:58Z",
-      "revised": "2026-12-08T13:09:58Z",
-      "released": "2026-12-08T13:32:38Z",
-      "profile": "light"
     }
   ],
   "prime_owner": "neve",

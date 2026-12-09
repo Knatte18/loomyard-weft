@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-09 06:58 UTC; every age below is as of then.
+Rendered 2026-12-09 06:59 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -21,9 +21,3 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  | 1d<br>1d | gate |
-
-## Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T1 | **Read run reports from origin's archive tags** | [`git-repo-compact-followup-6c90cf`](design-git-repo-compact-followup-6c90cf.md) |  | 17h<br>17h | report, fabric |
