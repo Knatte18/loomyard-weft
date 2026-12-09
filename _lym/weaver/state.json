@@ -1,14 +1,14 @@
 {
   "runGuid": "8886ade42b57c998af61f27fc6d203fe",
   "planRecordsCommit": "c86844e2981188d57d85ee760fecc7288342c1dc",
-  "planFingerprint": "128d63462ef620d2c72ff926352ca71f527630c2b36311f9b2d1a9cfc5928efa",
+  "planFingerprint": "cd14cf92f8d54e74e3224ce6207edb17c33704690027d1a36a3069c07723c24d",
   "planFileHashes": {
     "00-overview.md": "60be83253fc857c816d1a60666c21569a396c0523084837ebb0162e187785de4",
     "01-review-and-describe-phases.md": "02def794bead65225c989a745dbf55621a2f6120ad19bd76bc51fc022f8fc43d",
     "02-batch-parent-waits.md": "8d7a6f4ff28d3398b927b020dc2bbbe585b11f76c9ea98551f17260373780ac5",
     "03-webster-records-parent-waits.md": "84f35b0cc22c79c76cf46a4d7712cd4868dac530926fc5a31f5b890da148061c",
     "04-weaver-records-parent-waits.md": "5441646bef6fd0e56e0e9da064813a382e23a578fb15282774f5a6b6b12166e3",
-    "05-timing-batch-waits.md": "743d92e21e9633fa2875751422da1001c89df9b7045d1515fe5ac7d64c057044"
+    "05-timing-batch-waits.md": "e38213d3c4b4fbfe79c046541595fa0e1232bfdbc5630353f813cb6cd17861c1"
   },
   "planOverviewFrameHash": "d678e097146199d2322c7eedda46b85bbebbd76d0e9ce107eec48302c968593a",
   "partition": [
@@ -79,7 +79,7 @@
         "05-timing-batch-waits"
       ],
       "profile": "dag",
-      "estimate": 183814,
+      "estimate": 183886,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -95,7 +95,7 @@
         },
         "position": 2,
         "startup": 78600,
-        "read_union": 25732,
+        "read_union": 25804,
         "cards": [
           {
             "card": 4,
@@ -112,10 +112,10 @@
             "card": 5,
             "card_text": 840,
             "reads": {
-              "file:internal/reportengine/doc.go": 2688,
-              "file:internal/runplan/doc.go": 300,
+              "file:internal/reportengine/doc.go": 2712,
+              "file:internal/runplan/doc.go": 324,
               "file:internal/weaverengine/doc.go": 1140,
-              "file:internal/websterengine/doc.go": 4368,
+              "file:internal/websterengine/doc.go": 4392,
               "package:internal/reportengine": 2000,
               "package:internal/runplan": 2000,
               "package:internal/weaverengine": 2000,
@@ -164,6 +164,35 @@
       "cardShas": [
         "710b3218eb4255b27254dfe1ba73edf27c19fe74"
       ]
+    },
+    "4": {
+      "slug": "weaver-records-parent-waits",
+      "cards": [
+        "04-weaver-records-parent-waits",
+        "05-timing-batch-waits"
+      ],
+      "cardHashes": {
+        "04-weaver-records-parent-waits": "5441646bef6fd0e56e0e9da064813a382e23a578fb15282774f5a6b6b12166e3",
+        "05-timing-batch-waits": "e38213d3c4b4fbfe79c046541595fa0e1232bfdbc5630353f813cb6cd17861c1"
+      },
+      "startSha": "710b3218eb4255b27254dfe1ba73edf27c19fe74",
+      "kind": "strand",
+      "spawnedAt": "2026-12-09T08:51:15Z",
+      "begunAt": "2026-12-09T08:51:15Z",
+      "endedAt": "2026-12-09T08:56:03Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "04-weaver-records-parent-waits",
+        "status": "done",
+        "head_sha": "0264f294c83234ff968b7c853c3952fd5f900f19",
+        "deviations": [
+          "internal/reportengine/seam_enforcement_test.go"
+        ]
+      },
+      "cardShas": [
+        "0264f294c83234ff968b7c853c3952fd5f900f19"
+      ]
     }
   },
   "attempts": [
@@ -176,10 +205,21 @@
       "strandName": "ly:lean-arras-vs-darn-bench-b2:weaver",
       "outcome": "done",
       "beganAt": "2026-12-09T08:44:55Z"
+    },
+    {
+      "batch": 4,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/lean-arras-vs-darn-bench-b2/_lym/weaver/reports/04-weaver-records-parent-waits-a1.yaml",
+      "strandGuid": "e0a6056c20b9e24af359e4dc2ef61e8c",
+      "strandName": "ly:lean-arras-vs-darn-bench-b2:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-09T08:51:15Z"
     }
   ],
   "batchEnds": {
-    "1": "710b3218eb4255b27254dfe1ba73edf27c19fe74"
+    "1": "710b3218eb4255b27254dfe1ba73edf27c19fe74",
+    "4": "0264f294c83234ff968b7c853c3952fd5f900f19"
   },
-  "lastEnd": "710b3218eb4255b27254dfe1ba73edf27c19fe74"
+  "lastEnd": "0264f294c83234ff968b7c853c3952fd5f900f19"
 }

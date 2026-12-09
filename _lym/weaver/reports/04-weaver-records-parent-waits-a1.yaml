@@ -1,0 +1,21 @@
+status: OK
+head_sha: 0264f294c83234ff968b7c853c3952fd5f900f19
+journal: |
+  Card 4: endAttempt opens the wait in internal/weaverengine/record.go, and runBatch's resume closes it in run.go.
+  Card 5: reportengine's import allowlist (seam_enforcement_test.go) gained runplan, websterengine and weaverengine.
+  The gate's fixer reworded comments in reportengine/doc.go and timingwaits.go to one sentence per line.
+reads:
+  - path: internal/weaverengine/record.go
+    lines: 76-139
+    holds: endAttempt, with the needs-parent verdict that sets the record waiting
+  - path: internal/weaverengine/run.go
+    lines: 397-455
+    holds: runBatch's per-attempt loop and the resume of a waiting record
+  - path: internal/reportengine/timingwaits.go
+    holds: wait kinds, timingWaitKinds, runWaits, readLandingWaits and readBatchWaits
+  - path: internal/reportengine/timing.go
+    lines: 195-354
+    holds: ComputeTiming's per-row reads and selectPairRuns
+  - path: internal/reportengine/timing_test.go
+    lines: 55-200
+    holds: landedRunWith, wantWaits and the other fixtures TestComputeTiming rows use

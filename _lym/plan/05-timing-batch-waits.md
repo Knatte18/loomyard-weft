@@ -1,10 +1,10 @@
 # Card 5 — timing-batch-waits
 
 **Create:**
-- `plan:internal/runplan#ParseState` -> `func ParseState(data []byte) (State, error)`
-- `plan:internal/websterengine#StateRel` -> `func StateRel() string`
-- `plan:internal/reportengine#WaitBatch` -> `const WaitBatch = "batch_waiting"`
-- `plan:internal/reportengine#RunRow.readBatchWaits` -> `func (row *RunRow) readBatchWaits(records Reader, tip gitrepo.TagRef) ([]Finding, error)`
+- `internal/runplan#ParseState`
+- `internal/websterengine#StateRel`
+- `internal/reportengine#WaitBatch`
+- `internal/reportengine#RunRow.readBatchWaits`
 
 **Edit:**
 - `internal/reportengine#RunRow`
