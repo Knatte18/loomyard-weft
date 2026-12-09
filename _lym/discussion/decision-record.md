@@ -25,6 +25,12 @@ Decision: Build the change against the code this branch starts from. Commits on 
 
 Rationale: The run re-builds this entry from the commit it was written against, and its result is compared with other runs of the same entry.
 
+### Added after Discussion (arbiter, 2026-12-09): The bench record is this run's record
+
+Decision: This run's decision record is the timing-report record the bench put in place in place of the inherited one (sanctioned by the Lym-Record-Replaced trailer of _lym commit 1773982239). Do not restore the dropped entry 'Who runs the bench arms': it belongs to the parent bench task, not to this change. Keep the branch as it stands: the code commit d2cf47a0c on base f9c33bad7 is this row's change; do not reset or fast-forward the branch to e49384891 or any later commit. Finish Darn-Write from that commit: check it against the record, fix only what the record still asks for, and end the row.
+
+Rationale: lym loom validate-discussion now accepts the record, so the stop's cause is gone. Re-adding the bench entry would tell this run to build bench arms, outside its goal, and the record's decision 'This branch's base is the entry's base' already settles the branch question.
+
 ## Constraints
 
 ## Auto-mode assumptions
