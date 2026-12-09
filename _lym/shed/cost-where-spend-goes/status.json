@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-09T07:08:30Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/cost-where-spend-goes/_lym/landing/summary.md",
+      "at": "2026-12-09T07:21:26Z",
+      "started_at": "2026-12-09T07:08:30Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-09T07:21:25.452713724Z",
+          "end": "2026-12-09T07:21:25.465068567Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-09T07:21:25.507759558Z",
+          "end": "2026-12-09T07:21:25.730937694Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-09T07:21:25.774337531Z",
+          "end": "2026-12-09T07:21:25.776644427Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-09T07:21:25.819807802Z",
+          "end": "2026-12-09T07:21:25.944118308Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-09T07:21:25.988058205Z",
+          "end": "2026-12-09T07:21:25.988214668Z"
+        }
+      ]
     }
   ],
   "product": {
