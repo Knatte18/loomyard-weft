@@ -127,27 +127,6 @@
       "triage_skip": "triage agent 2026-12-08: waits on tenter network policy, built by the tenter hub, and on area-to-tenter; its scope spans shuttle, slack, creel, selfreport and git, so it likely needs a project or Discussion once tenter lands."
     },
     {
-      "id": 2551,
-      "handle": "T5",
-      "slug": "push-fewer-connections",
-      "title": "Push on milestones, and back off per host across the machine",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "fabric"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Fewer GitHub connections: event-driven pushes with a max-age fallback, and one machine-wide backoff per host on network failures",
-      "body": "## What was seen (operator, via norce:orch on OSL-1046, 2026-12-09)\n\nNORCE's gateway flags GitHub traffic from OSL-1046 as a brute-force attack and asks for fewer connections.\nPushes go out on a timer (`fabric.push_interval_s`), whether or not anything another machine needs has changed.\nAn owed push also backs off per target, 60 s doubling to 300 s, so every branch and hub retries on its own:\non OSL-1046, 2026-12-01 13:15 to 13:18 saw 8 failures in 3 minutes, `Connection reset by peer` against github.com.\n\n## Push on milestones\n\n- Push on the events that matter instead of a timer: a row ends, a run lands, a run stops or is taken over, the board changes.\n- A max-age fallback, about 10 minutes, pushes owed work at the latest then,\n  so work inside a long row such as Weave never sits only local for an hour.\n- A milestone or the fallback triggers one hub-wide push round, the round `push-per-hub` built.\n- Landings and board changes, which other machines need, still go out at once.\n- A test shows a row's end triggering a round and the fallback pushing work in a row that has not ended.\n\n## Machine-wide backoff per host\n\n- A network failure against a host (connection reset, timeout, host unreachable) makes every pusher and git network call\n  on the machine to that host wait, across every hub.\n- The machine-wide wait starts longer, about 2 minutes, and doubles on each further network failure; a success clears it.\n- A refused push, where the host answered, keeps its per-branch backoff.\n- A test shows one network failure holding back another hub's push to the same host until the wait ends.\n",
-      "status": "done",
-      "created": "2026-12-09T07:25:06Z",
-      "revised": "2026-12-09T08:47:58Z",
-      "released": "2026-12-09T08:47:59Z",
-      "profile": "solid"
-    },
-    {
       "id": 2552,
       "handle": "E2",
       "slug": "tenter-config-dir-in-bolt",
@@ -185,10 +164,76 @@
       "isolated": false,
       "brief": "Make the setup-context study ranked cuts 2-4 and 6-12, keeping the one-tool-set rule.",
       "body": "## What was seen\n\nThe study `docs/research/tokens/setup-context-2026-12-09/report.md` measured what a run session's setup context holds,\nby source and role, and ranked the cuts by tokens saved per run in its section 6.\nA run's sessions hold about 280k tokens of setup between them.\n\n## The change (operator, 2026-12-09)\n\nMake the cuts of section 6 that keep the one-tool-set rule and lie in lym's hands: ranks 2, 3, 4 and 6 to 12.\n\n- Leave out rank 1 (deny the `Agent` tool) and rank 5 (deny `ListAgents`): both break the one-tool-set rule.\n- Leave out rank 13: scribe's `SessionStart` hook is scribe's own, not lym's.\n- Where the study marks a cut's mechanism as untested, such as a `permissions.deny` entry dropping an agent type from the listing (rank 3)\n  or `includeGitInstructions: false` dropping the git status block (rank 9),\n  check it in one launch before relying on it; a cut whose mechanism does not work is left out and named in the change description.\n- Each cut's \"what a role could lose\" column names its risk.\n  For ranks 2, 4 and 8, keep what the role needs to judge a finding or a constraint:\n  rank 2 keeps the finding classes and a one-line list of the rubric's dimensions,\n  and ranks 4 and 8 leave the reviewer and fixer carrying the PATTERN constraints.\n\nSet the study's `status` and `outcome` to what landed.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-09T10:26:32Z",
       "revised": "2026-12-09T10:26:32Z",
       "released": "2026-12-09T10:26:38Z",
+      "profile": "solid"
+    },
+    {
+      "id": 2556,
+      "handle": "B1",
+      "slug": "purity-guard-matches-runget",
+      "title": "Tier-0 purity guard flags gitexec.RunGit as a raw gitexec.Run substring",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate",
+        "testkit"
+      ],
+      "issues": [
+        428
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #428](https://github.com/Knatte18/loomyard/issues/428).\n\nThe tier-0 purity guard bans `gitexec.Run` as a raw substring match.\nIt also matches `gitexec.RunGit`, so a tier-0 test that references `gitexec.RunGit` but spawns no git is flagged as impure.\nThe author had to move such tests to tier 1, in a file of their own, only to satisfy the guard.\n\nThis is abnormal: the guard should flag calls that can spawn a process, not a longer identifier that shares a prefix.\nFix: match `gitexec.Run` as a whole identifier (word boundary after `Run`), or parse the AST for the selector, so `gitexec.RunGit` is judged on its own.\n\nProvenance: task push-fewer-connections, from burler-code-r1.md.",
+      "created": "2026-12-09T10:53:13Z",
+      "revised": "2026-12-09T10:53:13Z"
+    },
+    {
+      "id": 2557,
+      "handle": "T1",
+      "slug": "orch-prompt-in-bolt",
+      "title": "Render the orch whole system prompt into a file in Bolt",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "orch",
+        "heddle"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "lym renders the orch prompt (role, glossary, orch-prompt heddle entries) beside HEDDLE.md in Bolt, for the operator to read.",
+      "body": "## What was seen\n\nThe orch's system prompt is assembled from the shipped orch role under `contracts/orchrole/`, the shipped glossary,\nand every heddle entry aimed at the `orch-prompt` target (`internal/orchengine/prompt.go`).\nThe operator can read the heddle entries in Bolt's `HEDDLE.md`,\nbut no file shows the whole prompt an orch session gets, and finding the role means hunting for `orch-role.md` in lym's source.\n\n## The change (operator, 2026-12-09)\n\n- lym renders the orch's whole system prompt, as an orch session of the hub would get it, into one file in the Bolt checkout,\n  beside `HEDDLE.md`, such as `ORCH.md`.\n- It holds the role, the glossary and every `orch-prompt` heddle entry, in the order the orch gets them,\n  with a heading naming the source of each part,\n  and a list of the side files (`role-*.md`) the role points to, each with the event that makes the orch read it.\n- lym renders it again whenever one of its sources changes: at every heddle render, and when a new lym is installed.\n  Bolt's sync commits it as it commits `HEDDLE.md`.\n- The file is for reading only; a header says how each part is changed:\n  `lym heddle set` for heddle entries, a task on lym for the role.\n",
+      "status": "starting · Worktree-Create",
+      "created": "2026-12-09T10:58:35Z",
+      "revised": "2026-12-09T10:58:35Z",
+      "released": "2026-12-09T10:58:38Z",
+      "profile": "light"
+    },
+    {
+      "id": 2558,
+      "handle": "T3",
+      "slug": "orch-role-trim",
+      "title": "Shorten the orch role main file, moving rare events to side files",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "orch",
+        "docs"
+      ],
+      "issues": [],
+      "depends_on": [
+        "orch-prompt-in-bolt"
+      ],
+      "isolated": false,
+      "brief": "Count which orch-role sections orchs used last week, then move rare-event sections to role side files and cut repetition.",
+      "body": "## What was seen\n\nThe orch role's main file, `contracts/orchrole/orch-role.md`, is long, and every orch session loads it whole at each start.\nMuch of it covers events an orch meets rarely, such as the catalogue of notices, a run's pull request, Remote Control,\nCodex runs and the IDE, or the refusals of `lym loom decision add` during Record-Write.\nParts of it repeat what the `ly:board` and `board-policy` skills say.\nThe side files beside it (`role-*.md`) already hold what a rarer event needs, read only when that event comes.\n\n## The change (operator, 2026-12-09)\n\nMake the main file far shorter, keeping every behaviour the orch needs.\n\n1. First find which sections orchs use.\n   Read the orch session transcripts of the last seven days,\n   under `~/.claude-account1/projects/` in the directory named after the hub's prime path,\n   and count for each section of the main file how often an orch acted on it.\n   Commit the counts as a short report under `docs/research/`.\n2. Then edit the role:\n   - Keep in the main file what an orch needs in most sessions.\n   - Move what only a rarer event needs into a side file, new or existing, and leave one line in the main file's list\n     of side files naming the event that makes the orch read it.\n   - Cut every passage that repeats a skill the orch loads, or another passage of the role.\n   - Cut a rule only when it is obsolete or stated elsewhere that the orch loads;\n     never cut a rule on how the operator's go-ahead, a release, autonomy mail or a knock-off works.\n3. The change description lists each rule moved, with where it went, and each rule cut, with why.\n\nKeep the role's existing tests passing, and update any test or doc that names a moved section.\n",
+      "created": "2026-12-09T10:58:36Z",
+      "revised": "2026-12-09T10:58:37Z",
+      "released": "2026-12-09T10:58:39Z",
       "profile": "solid"
     }
   ],
