@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T08:25:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T08:25:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T3 setup-context-cut-study
+## setup-context-cut-study
 
+- 12-09 08:25 landing by ly:DOBBY: setup-context-cut-study: landed as 9aadc2c40593
 - 12-09 08:25 board-write by operator: removed T3 setup-context-cut-study
 - 12-09 08:05 run-start by ly:DOBBY: started the run's first pass
 - 12-09 07:54 board-write by ly:orch: changed T3 setup-context-cut-study: released, status draft → none
