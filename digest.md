@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-09T10:43:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-09T10:43:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## setup-context-cuts
+
+- 12-09 10:43 settle by ly:AUTONOMY: started an answerer for question #6990 from ly:setup-context-cuts:darn, because the answerer-start row gives lym the start at the run's level
+- 12-09 10:26 run-start by ly:DOBBY: started the run's first pass
+- 12-09 10:26 board-write by ly:orch: changed T2 setup-context-cuts: released, status draft → none, because Operator go-ahead 2026-12-09.
+- 12-09 10:26 board-write by ly:orch: created T2 setup-context-cuts (task), because Operator 2026-12-09: yes, a darn task with profile solid.
 
 ## push-fewer-connections
 
@@ -33,12 +40,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-09 10:26 board-write by ly:orch: removed E3 heddle-rules-pla-followup-cade22, because Done by the orch 2026-12-09: repo-orch-rules and operator-rules applied, orch-operator-rules, operator-profile and motif-threshold removed.
 - 12-09 09:39 board-write by operator: created E3 heddle-rules-pla-followup-cade22 (note)
-
-## setup-context-cuts
-
-- 12-09 10:26 run-start by ly:DOBBY: started the run's first pass
-- 12-09 10:26 board-write by ly:orch: changed T2 setup-context-cuts: released, status draft → none, because Operator go-ahead 2026-12-09.
-- 12-09 10:26 board-write by ly:orch: created T2 setup-context-cuts (task), because Operator 2026-12-09: yes, a darn task with profile solid.
 
 ## board-rules-loading
 
@@ -392,7 +393,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## landing-batch-late-arrival
 
 - 12-08 11:30 landing by ly:DOBBY: landing-batch-late-arrival: landed as ee92ee651a46
-- 12-08 10:43 run-start by ly:DOBBY: started the run's first pass
 
 ## E4 empty-diff-run-l-followup-a6354f
 
