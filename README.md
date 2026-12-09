@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-09 10:19 UTC; every age below is as of then.
+Rendered 2026-12-09 10:20 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -46,7 +46,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Push on milestones, and back off per host across the machine**<br>• Fewer GitHub connections: event-driven pushes with a max-age fallback, and one machine-wide backoff per host on network failures | [`push-fewer-connections`](design-push-fewer-connections.md) | darn · solid | Code-Bouncer | neve | `B [2]` | 2h<br>1h | fabric |
+| T5 | **Push on milestones, and back off per host across the machine**<br>• Fewer GitHub connections: event-driven pushes with a max-age fallback, and one machine-wide backoff per host on network failures | [`push-fewer-connections`](design-push-fewer-connections.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 2h<br>1h | fabric |
 
 ### Research (1)
 
