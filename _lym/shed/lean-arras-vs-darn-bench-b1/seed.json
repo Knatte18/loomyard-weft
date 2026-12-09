@@ -1,0 +1,8 @@
+{
+  "recipe": "darn",
+  "driver": "go",
+  "params": {
+    "parent": "lean-arras-vs-darn-bench"
+  },
+  "started_at": "2026-12-09T08:30:20Z"
+}
