@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T08:27:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T08:29:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## heddle-files-per-target
+
+- 12-10 08:29 run-start by ly:DOBBY: started the run's first pass
+- 12-10 08:25 board-write by ly:orch: changed T1 heddle-files-per-target: released, status draft → none
+- 12-10 08:25 board-write by ly:orch: changed T1 heddle-files-per-target: profile none → light
+- 12-10 08:25 board-write by ly:orch: changed T1 heddle-files-per-target: handle E7 → T1, kind note → task, status none → draft
+- 12-10 07:50 board-write by ly:orch: changed E7 heddle-files-per-target: body
+- 12-10 07:47 board-write by ly:orch: changed E7 heddle-files-per-target: depends_on
+- 12-10 07:47 board-write by ly:orch: created E7 heddle-files-per-target (note)
 
 ## E5 lym-tenter-verb
 
@@ -9,15 +19,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 07:45 board-write by ly:orch: changed E5 lym-tenter-verb: body
 - 12-10 07:34 board-write by ly:orch: changed E5 lym-tenter-verb: project none → closed-area, because Part of bringing tenter into lym (P7), operator 2026-12-10.
 - 12-10 07:33 board-write by ly:orch: created E5 lym-tenter-verb (note), because Operator 2026-12-10: first embed tenter verbatim as lym tenter.
-
-## T1 heddle-files-per-target
-
-- 12-10 08:25 board-write by ly:orch: changed T1 heddle-files-per-target: released, status draft → none
-- 12-10 08:25 board-write by ly:orch: changed T1 heddle-files-per-target: profile none → light
-- 12-10 08:25 board-write by ly:orch: changed T1 heddle-files-per-target: handle E7 → T1, kind note → task, status none → draft
-- 12-10 07:50 board-write by ly:orch: changed E7 heddle-files-per-target: body
-- 12-10 07:47 board-write by ly:orch: changed E7 heddle-files-per-target: depends_on
-- 12-10 07:47 board-write by ly:orch: created E7 heddle-files-per-target (note)
 
 ## purity-guard-matches-runget
 
