@@ -1,6 +1,6 @@
 # GOTOOLCHAIN=local and -mod=readonly on lym Go calls around the gate and the farm hub side
 
-`go-toolchain-local` · Task · bug, gate, farm · running · Darn-Write
+`go-toolchain-local` · Task · bug, gate, farm · done
 
 ## Why
 

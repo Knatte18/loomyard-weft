@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-10 19:34 UTC; every age below is as of then.
+Rendered 2026-12-10 19:50 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -22,32 +22,31 @@ As read on `neve`.
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (9)
+## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (8)
 
 [`closed-area`](design-closed-area.md) · Age 2w · Owner `neve`
 
 tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; next the sessions config dir in Bolt, restarts on a switch change, the network policy and the lyt trial.
 
-### Running (3)
+### Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **GOTOOLCHAIN=local and -mod=readonly on lym Go calls around the gate and the farm hub side** | [`go-toolchain-local`](design-go-toolchain-local.md) | darn · light | Darn-Write | neve | `A [1]` | 7m<br>7m | gate, farm |
-| T2 | **One shared _tenter in Bolt for every LLM session, and restart sessions when tenting changes**<br>• lym sets TENTER_CONFIG_DIR at each tenter start to one shared _tenter/ directory in the hub Bolt checkout; standalone tenter falls back to _tenter/ at the git root of its start directory. | [`tenter-config-dir-in-bolt`](design-tenter-config-dir-in-bolt.md) | darn · solid | Darn-Write | neve | `A [1]` | 1d<br>22m | shuttle, config, reed |
-| T4 | **lym git calls ignore repository hooks and program-running git config** | [`gitexec-hardening`](design-gitexec-hardening.md) | darn · solid | Darn-Write | neve | `A [1]` | 7m<br>7m | git, fabric |
+| T2 | **One shared _tenter in Bolt for every LLM session, and restart sessions when tenting changes**<br>• lym sets TENTER_CONFIG_DIR at each tenter start to one shared _tenter/ directory in the hub Bolt checkout; standalone tenter falls back to _tenter/ at the git root of its start directory. | [`tenter-config-dir-in-bolt`](design-tenter-config-dir-in-bolt.md) | darn · solid | Code-Burler-Fix | neve | `A [1]` | 1d<br>38m | shuttle, config, reed |
+| T4 | **lym git calls ignore repository hooks and program-running git config** | [`gitexec-hardening`](design-gitexec-hardening.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 22m<br>22m | git, fabric |
 
 ### Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Run gate tiers, raw Verify lines, Drift, the hardener deploy and rename checks under the hub _tenter** | [`tent-gate-family`](design-tent-gate-family.md) | darn · solid | T2<br>T1 |  |  | 7m<br>7m | gate, drift, webster, profiles |
-| T5 | **Worktree config layer refuses executable keys and shuttle.tenting** | [`worktree-config-no-exec`](design-worktree-config-no-exec.md) | darn · solid | T2 |  |  | 7m<br>7m | config, reed, shuttle |
+| T3 | **Run gate tiers, raw Verify lines, Drift, the hardener deploy and rename checks under the hub _tenter** | [`tent-gate-family`](design-tent-gate-family.md) | darn · solid | T2 |  |  | 22m<br>22m | gate, drift, webster, profiles |
+| T5 | **Worktree config layer refuses executable keys and shuttle.tenting** | [`worktree-config-no-exec`](design-worktree-config-no-exec.md) | darn · solid | T2 |  |  | 22m<br>22m | config, reed, shuttle |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Refuse a session launch whose tent can write lym-run files** | [`tent-policy-probe`](design-tent-policy-probe.md) | darn · solid | T2<br>T5 |  |  | 7m<br>7m | shuttle, claude |
+| T6 | **Refuse a session launch whose tent can write lym-run files** | [`tent-policy-probe`](design-tent-policy-probe.md) | darn · solid | T2<br>T5 |  |  | 22m<br>22m | shuttle, claude |
 
 ### Research (1)
 
@@ -66,7 +65,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Entry | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| T7 | **Open task worktrees in VS Code restricted mode** | [`vscode-restricted`](design-vscode-restricted.md) |  | 7m<br>7m | ide |
+| T1 | **GOTOOLCHAIN=local and -mod=readonly on lym Go calls around the gate and the farm hub side** | [`go-toolchain-local`](design-go-toolchain-local.md) |  | 22m<br>22m | gate, farm |
 
 ## [P0 Root: entries under no project](project-root.md) (4)
 
@@ -76,7 +75,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Merge the hub config layer and P0's config into one** | [`drop-hub-max-runs`](design-drop-hub-max-runs.md) | darn · solid | Darn-Write | neve | `A [1]` | 4h<br>22m | dobby, config, reconcile |
+| T11 | **Merge the hub config layer and P0's config into one** | [`drop-hub-max-runs`](design-drop-hub-max-runs.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 5h<br>38m | dobby, config, reconcile |
 
 ### Research (2)
 
@@ -89,4 +88,4 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  | 3d<br>9h | gate |
+| E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  | 3d<br>10h | gate |
