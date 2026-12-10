@@ -1,0 +1,1360 @@
+diff --git a/cmd/lym/agentfiledissues_test.go b/cmd/lym/agentfiledissues_test.go
+index 1c876d3a2..8689ca2c2 100644
+--- a/cmd/lym/agentfiledissues_test.go
++++ b/cmd/lym/agentfiledissues_test.go
+@@ -31,6 +31,7 @@ const createIssueCall = "selfreportengine.CreateIssue"
+ //lym:only parent-align finalize
+ func TestAgentFiledIssues_NoCreateIssueOutsideSelfreport(t *testing.T) {
+ 	tiergate.Require(t, 0)
++	t.Parallel()
+ 	allow := scankit.NewAllowlist(agentFiledIssuesAllowlist)
+ 	var failures []string
+ 
+diff --git a/cmd/lym/agentmessaging_test.go b/cmd/lym/agentmessaging_test.go
+index 36b64117e..7bebbe171 100644
+--- a/cmd/lym/agentmessaging_test.go
++++ b/cmd/lym/agentmessaging_test.go
+@@ -47,15 +47,10 @@ func engineToolHits(rel, content string) []string {
+ 	return hits
+ }
+ 
+-// goLiteralHits returns one "line N: SendMessage" entry per string literal of the Go source src that names the tool.
++// goLiteralHits returns one "line N: SendMessage" entry per string literal of file that names the tool;
++// fset holds file's positions.
+ // A comment naming the tool is no hit.
+-func goLiteralHits(t *testing.T, rel string, src []byte) []string {
+-	t.Helper()
+-	fset := token.NewFileSet()
+-	file, err := parser.ParseFile(fset, rel, src, 0)
+-	if err != nil {
+-		t.Fatalf("parse %s: %v", rel, err)
+-	}
++func goLiteralHits(fset *token.FileSet, file *ast.File) []string {
+ 	var hits []string
+ 	ast.Inspect(file, func(n ast.Node) bool {
+ 		lit, ok := n.(*ast.BasicLit)
+@@ -137,7 +132,12 @@ func TestAgentMessaging_NoEngineTool(t *testing.T) {
+ 		for _, tt := range literalTests {
+ 			t.Run("goLiteralHits_"+tt.name, func(t *testing.T) {
+ 				t.Parallel()
+-				got := goLiteralHits(t, "p.go", []byte(tt.src))
++				fset := token.NewFileSet()
++				file, err := parser.ParseFile(fset, "p.go", tt.src, scankit.SharedMode)
++				if err != nil {
++					t.Fatal(err)
++				}
++				got := goLiteralHits(fset, file)
+ 				if strings.Join(got, "|") != strings.Join(tt.want, "|") {
+ 					t.Errorf("goLiteralHits() = %q; want %q", got, tt.want)
+ 				}
+@@ -192,7 +192,7 @@ func TestAgentMessaging_NoEngineTool(t *testing.T) {
+ 		scankit.RequireFloor(t, scannedFixtures, 5, "testdata prompt fixtures")
+ 
+ 		scannedGo := scankit.Walk(t, scankit.Options{}, func(f *scankit.File) {
+-			for _, hit := range goLiteralHits(t, f.Rel, f.Data) {
++			for _, hit := range goLiteralHits(f.FileSet(), f.AST(t, scankit.SharedMode)) {
+ 				failures = append(failures, fmt.Sprintf("%s: %s", f.Rel, hit))
+ 			}
+ 		})
+diff --git a/cmd/lym/baretemp_test.go b/cmd/lym/baretemp_test.go
+index 254d3d097..f20bd0fec 100644
+--- a/cmd/lym/baretemp_test.go
++++ b/cmd/lym/baretemp_test.go
+@@ -9,7 +9,6 @@ package main
+ import (
+ 	"fmt"
+ 	"go/ast"
+-	"go/parser"
+ 	"os"
+ 	"path/filepath"
+ 	"sort"
+@@ -74,7 +73,7 @@ func bareTempFailures(t *testing.T, opts scankit.Options, allow *scankit.Allowli
+ 		if strings.HasPrefix(rel, lymtempDir) {
+ 			return
+ 		}
+-		file := f.AST(t, parser.SkipObjectResolution)
++		file := f.AST(t, scankit.SharedMode)
+ 		osName := osImportName(file)
+ 		if osName == "" {
+ 			return
+@@ -110,6 +109,7 @@ func bareTempFailures(t *testing.T, opts scankit.Options, allow *scankit.Allowli
+ //lym:only parent-align finalize
+ func TestBareTemp_NoCreationInTheBareSystemTempDirectory(t *testing.T) {
+ 	tiergate.Require(t, 0)
++	t.Parallel()
+ 	allow := scankit.NewAllowlist(allowedBareTemp)
+ 	failures, scanned := bareTempFailures(t, scankit.Options{}, allow)
+ 	scankit.RequireFloor(t, scanned, 1, "bare temp scan")
+diff --git a/cmd/lym/boardguard_test.go b/cmd/lym/boardguard_test.go
+index 4cec0799b..606c1f8ac 100644
+--- a/cmd/lym/boardguard_test.go
++++ b/cmd/lym/boardguard_test.go
+@@ -10,7 +10,6 @@ package main
+ import (
+ 	"fmt"
+ 	"go/ast"
+-	"go/parser"
+ 	"strings"
+ 	"testing"
+ 
+@@ -47,6 +46,7 @@ const boardGuardMinScannedFiles = 5
+ //lym:watch internal/testkit/scankit/*.go
+ func TestBoardGuard_NoRawGitImportOrShellOut(t *testing.T) {
+ 	tiergate.Require(t, 0)
++	t.Parallel()
+ 	const dir = "internal/boardengine"
+ 
+ 	var scanned int
+@@ -58,7 +58,7 @@ func TestBoardGuard_NoRawGitImportOrShellOut(t *testing.T) {
+ 		}
+ 		scanned++
+ 
+-		if imp, bad := firstBannedBoardImport(f.AST(t, parser.ImportsOnly)); bad {
++		if imp, bad := firstBannedBoardImport(f.AST(t, scankit.SharedMode)); bad {
+ 			failures = append(failures, fmt.Sprintf(
+ 				"%s: imports banned package %q -- route fabric-repo git operations through internal/fabricengine's commit and push entry points for the records side instead (see `PATTERN-fabric-boundary`)",
+ 				f.Rel, imp,
+diff --git a/cmd/lym/checkedcall_test.go b/cmd/lym/checkedcall_test.go
+index 0b2570754..eb4dabe2e 100644
+--- a/cmd/lym/checkedcall_test.go
++++ b/cmd/lym/checkedcall_test.go
+@@ -65,6 +65,7 @@ const checkedCallMinScannedFiles = 200
+ //lym:only parent-align finalize
+ func TestCheckedCallInvariant_RawSitesMarkedAndPinned(t *testing.T) {
+ 	tiergate.Require(t, 0)
++	t.Parallel()
+ 	var markerFailures []string
+ 	pkgRawCounts := map[string]int{}
+ 
+diff --git a/cmd/lym/configstrictness_test.go b/cmd/lym/configstrictness_test.go
+index 57693525a..f9498b0ca 100644
+--- a/cmd/lym/configstrictness_test.go
++++ b/cmd/lym/configstrictness_test.go
+@@ -104,6 +104,7 @@ const configStrictnessMinScannedFiles = 50
+ //lym:only parent-align finalize
+ func TestConfigStrictness_PinnedCallSiteSets(t *testing.T) {
+ 	tiergate.Require(t, 0)
++	t.Parallel()
+ 	collectedDegrading := map[string]bool{}
+ 	collectedStrict := map[string]bool{}
+ 
+diff --git a/cmd/lym/constraintchokepoint_test.go b/cmd/lym/constraintchokepoint_test.go
+index 9130c04f0..36d0f4d64 100644
+--- a/cmd/lym/constraintchokepoint_test.go
++++ b/cmd/lym/constraintchokepoint_test.go
+@@ -82,6 +82,7 @@ func glyphChokepointViolation(data []byte) (line int, reason string) {
+ //lym:only parent-align finalize
+ func TestGlyphConversionChokepoint_NoLocalConversion(t *testing.T) {
+ 	tiergate.Require(t, 0)
++	t.Parallel()
+ 	var failures []string
+ 
+ 	scanned := scankit.Walk(t, scankit.Options{Roots: []string{"internal", "cmd"}}, func(f *scankit.File) {
+diff --git a/cmd/lym/crosscompile_test.go b/cmd/lym/crosscompile_test.go
+index b2467eace..3c2e9ccc4 100644
+--- a/cmd/lym/crosscompile_test.go
++++ b/cmd/lym/crosscompile_test.go
+@@ -32,6 +32,7 @@ import (
+ //lym:only parent-align finalize
+ func TestCrossCompileLinux(t *testing.T) {
+ 	tiergate.Require(t, 1)
++	t.Parallel()
+ 	// Skip when the go toolchain is not on PATH, so a minimal CI image without it does not fail the gate.
+ 	if _, err := exec.LookPath("go"); err != nil {
+ 		t.Skip("go toolchain not on PATH")
+diff --git a/cmd/lym/cwdmutation_test.go b/cmd/lym/cwdmutation_test.go
+index 94d66a97c..6372566bb 100644
+--- a/cmd/lym/cwdmutation_test.go
++++ b/cmd/lym/cwdmutation_test.go
+@@ -51,6 +51,7 @@ var cwdMutationAllowlist = []scankit.Entry{}
+ //lym:watch internal/testkit/scankit/*.go
+ func TestCwdMutation_MigratedFilesStayChdirFree(t *testing.T) {
+ 	tiergate.Require(t, 0)
++	t.Parallel()
+ 	subjects := scankit.NewAllowlist(cwdMutationSubjectFiles)
+ 	allow := scankit.NewAllowlist(cwdMutationAllowlist)
+ 	var scanned int
+diff --git a/cmd/lym/daemonwakeups_test.go b/cmd/lym/daemonwakeups_test.go
+index b82889e8e..a8df4eb57 100644
+--- a/cmd/lym/daemonwakeups_test.go
++++ b/cmd/lym/daemonwakeups_test.go
+@@ -185,6 +185,7 @@ func tickerCallPositions(fset *token.FileSet, file *ast.File) []string {
+ //lym:only parent-align finalize
+ func TestDaemonWakeups_UnboundedWaitsStayAboveTheFloor(t *testing.T) {
+ 	tiergate.Require(t, 0)
++	t.Parallel()
+ 	t.Run("detector", func(t *testing.T) {
+ 		t.Parallel()
+ 		tests := []struct {
+@@ -253,7 +254,7 @@ func TestDaemonWakeups_UnboundedWaitsStayAboveTheFloor(t *testing.T) {
+ 			if slices.Contains(unboundedWaitFiles, f.Rel) {
+ 				return
+ 			}
+-			file := f.AST(t, 0)
++			file := f.AST(t, scankit.SharedMode)
+ 			for _, position := range tickerCallPositions(f.FileSet(), file) {
+ 				failures = append(failures, fmt.Sprintf("%s: time.NewTicker or time.Tick outside the declared unbounded-wait files; list the loop in unboundedWaitFiles in cmd/lym/daemonwakeups_test.go, or explain it there, in the same commit", position))
+ 			}
+diff --git a/cmd/lym/destructiveguard_test.go b/cmd/lym/destructiveguard_test.go
+index 1131c8e0a..6bf56a182 100644
+--- a/cmd/lym/destructiveguard_test.go
++++ b/cmd/lym/destructiveguard_test.go
+@@ -200,6 +200,7 @@ var destructiveGuardReadOnlyResultTypes = []struct {
+ //lym:watch internal/fabricengine/*.go internal/fabricengine/*/*.go internal/testkit/scankit/*.go
+ func TestNoDestructiveBypass_FabricengineProductionSource(t *testing.T) {
+ 	tiergate.Require(t, 0)
++	t.Parallel()
+ 	allow := scankit.NewAllowlist(destructiveGuardAllowlist)
+ 
+ 	var scanned int
+@@ -251,6 +252,7 @@ func TestNoDestructiveBypass_FabricengineProductionSource(t *testing.T) {
+ //lym:watch internal/fabricengine/*.go internal/fabriclayout/*.go internal/testkit/scankit/*.go
+ func TestMutationRecord_FabricengineProductionSource(t *testing.T) {
+ 	tiergate.Require(t, 0)
++	t.Parallel()
+ 	moduleRoot := scankit.Root(t)
+ 
+ 	destroyPath := filepath.Join(moduleRoot, "internal", "fabricengine", "destroy.go")
+diff --git a/cmd/lym/ghguard_test.go b/cmd/lym/ghguard_test.go
+index a448fb5a8..eab19bc85 100644
+--- a/cmd/lym/ghguard_test.go
++++ b/cmd/lym/ghguard_test.go
+@@ -40,6 +40,7 @@ const ghLookPathLiteral = `LookPath("gh")`
+ //lym:only parent-align finalize
+ func TestGHGuard_NoShellOutOutsideGithubclient(t *testing.T) {
+ 	tiergate.Require(t, 0)
++	t.Parallel()
+ 	allow := scankit.NewAllowlist(ghGuardAllowlist)
+ 	var failures []string
+ 
+@@ -132,6 +133,7 @@ const pullRequestImportLine = `"github.com/Knatte18/loomyard/internal/pullreques
+ //lym:only parent-align finalize
+ func TestPullRequestGuard_OnlyLandingAndTeardown(t *testing.T) {
+ 	tiergate.Require(t, 0)
++	t.Parallel()
+ 	calls := scankit.NewAllowlist(pullRequestCallAllowlist)
+ 	edits := scankit.NewAllowlist(issueEditAllowlist)
+ 	imports := scankit.NewAllowlist(pullRequestImportAllowlist)
+diff --git a/cmd/lym/gitrepoboundary_test.go b/cmd/lym/gitrepoboundary_test.go
+index 6ef9574f9..27c453c09 100644
+--- a/cmd/lym/gitrepoboundary_test.go
++++ b/cmd/lym/gitrepoboundary_test.go
+@@ -161,6 +161,7 @@ const gitrepoBoundaryMinScannedFiles = 5
+ //lym:watch internal/gitrepo/*.go internal/testkit/scankit/*.go
+ func TestGitrepoBoundary_PinnedRunCallSites(t *testing.T) {
+ 	tiergate.Require(t, 0)
++	t.Parallel()
+ 	const dir = "internal/gitrepo"
+ 
+ 	runBoundMethods := map[string]bool{}
+@@ -168,7 +169,7 @@ func TestGitrepoBoundary_PinnedRunCallSites(t *testing.T) {
+ 	runnerGitexecCalls := map[string]int{}
+ 
+ 	scanned := scankit.Walk(t, scankit.Options{Roots: []string{dir}, Shallow: true}, func(f *scankit.File) {
+-		file := f.AST(t, 0)
++		file := f.AST(t, scankit.SharedMode)
+ 
+ 		for _, decl := range file.Decls {
+ 			fn, ok := decl.(*ast.FuncDecl)
+diff --git a/cmd/lym/hermeticenv_test.go b/cmd/lym/hermeticenv_test.go
+index 04fde5b87..79633baaf 100644
+--- a/cmd/lym/hermeticenv_test.go
++++ b/cmd/lym/hermeticenv_test.go
+@@ -80,6 +80,7 @@ type pkgHermeticStatus struct {
+ //lym:only parent-align finalize
+ func TestHermeticGitEnv_GitSpawningPackagesHaveTestMain(t *testing.T) {
+ 	tiergate.Require(t, 0)
++	t.Parallel()
+ 	var fileEntries, dirEntries []scankit.Entry
+ 	for _, e := range allowedNonHermetic {
+ 		if strings.HasSuffix(e.Key, "_test.go") {
+diff --git a/cmd/lym/interactivespawn_test.go b/cmd/lym/interactivespawn_test.go
+index eb151da6d..1b4779478 100644
+--- a/cmd/lym/interactivespawn_test.go
++++ b/cmd/lym/interactivespawn_test.go
+@@ -7,7 +7,6 @@ package main
+ import (
+ 	"fmt"
+ 	"go/ast"
+-	"go/parser"
+ 	"go/token"
+ 	"os"
+ 	"path/filepath"
+@@ -114,7 +113,7 @@ func headlessSpawnFailures(t *testing.T, opts scankit.Options, allow *scankit.Al
+ 	t.Helper()
+ 	scanned = scankit.Walk(t, opts, func(f *scankit.File) {
+ 		rel := filepath.ToSlash(f.Rel)
+-		file := f.AST(t, parser.SkipObjectResolution)
++		file := f.AST(t, scankit.SharedMode)
+ 		inClaudeEngine := strings.HasPrefix(rel, claudeEngineDir)
+ 		var fileFailures []string
+ 		report := func(pos token.Pos, shape string) {
+diff --git a/cmd/lym/llmtier_test.go b/cmd/lym/llmtier_test.go
+index a088f6e4a..2b8879724 100644
+--- a/cmd/lym/llmtier_test.go
++++ b/cmd/lym/llmtier_test.go
+@@ -9,7 +9,6 @@ package main
+ import (
+ 	"fmt"
+ 	"go/ast"
+-	"go/parser"
+ 	"os"
+ 	"path/filepath"
+ 	"sort"
+@@ -153,7 +152,7 @@ func llmTierFailures(t *testing.T, opts scankit.Options, allow *scankit.Allowlis
+ 		if !inKit && !isTest {
+ 			return
+ 		}
+-		file := f.AST(t, parser.ParseComments|parser.SkipObjectResolution)
++		file := f.AST(t, scankit.SharedMode)
+ 		if inKit {
+ 			if used := nonLookPathExecUse(file); used != "" {
+ 				failures = append(failures, fmt.Sprintf("%s: uses exec.%s; llmkit's `os/exec` exemption is bounded to exec.LookPath", f.Rel, used))
+@@ -179,6 +178,7 @@ func llmTierFailures(t *testing.T, opts scankit.Options, allow *scankit.Allowlis
+ //lym:only parent-align finalize
+ func TestLLMTier_OnlyLLMFilesReachAnLLM(t *testing.T) {
+ 	tiergate.Require(t, 0)
++	t.Parallel()
+ 	allow := scankit.NewAllowlist(allowedLLMTierScanData)
+ 	failures, scanned := llmTierFailures(t, scankit.Options{}, allow)
+ 	scankit.RequireFloor(t, scanned, 20, "llm tier guard")
+diff --git a/cmd/lym/nocgo_test.go b/cmd/lym/nocgo_test.go
+index 112257de0..960de8288 100644
+--- a/cmd/lym/nocgo_test.go
++++ b/cmd/lym/nocgo_test.go
+@@ -8,7 +8,6 @@ package main
+ 
+ import (
+ 	"fmt"
+-	"go/parser"
+ 	"os"
+ 	"path/filepath"
+ 	"sort"
+@@ -25,7 +24,7 @@ func cgoImportFailures(t *testing.T, opts scankit.Options) (failures []string, s
+ 	t.Helper()
+ 	opts.Filter = scankit.All
+ 	scanned = scankit.Walk(t, opts, func(f *scankit.File) {
+-		file := f.AST(t, parser.ImportsOnly)
++		file := f.AST(t, scankit.SharedMode)
+ 		for _, imp := range file.Imports {
+ 			if imp.Path.Value != `"C"` {
+ 				continue
+diff --git a/cmd/lym/norecoverydeny_test.go b/cmd/lym/norecoverydeny_test.go
+index 163762b70..677d60a8c 100644
+--- a/cmd/lym/norecoverydeny_test.go
++++ b/cmd/lym/norecoverydeny_test.go
+@@ -10,10 +10,9 @@ package main
+ import (
+ 	"fmt"
+ 	"go/ast"
+-	"go/parser"
+ 	"go/token"
+-	"io/fs"
+ 	"os"
++	"path"
+ 	"path/filepath"
+ 	"regexp"
+ 	"strconv"
+@@ -114,20 +113,11 @@ func forbiddenByMarker(before string) bool {
+ }
+ 
+ // scanDeniedRecoveryGoFile scans the string literals of one Go source file.
+-func scanDeniedRecoveryGoFile(t *testing.T, root, path string) []deniedRecoveryHit {
++func scanDeniedRecoveryGoFile(t *testing.T, f *scankit.File) []deniedRecoveryHit {
+ 	t.Helper()
+-	fset := token.NewFileSet()
+-	parsed, err := parser.ParseFile(fset, path, nil, parser.SkipObjectResolution)
+-	if err != nil {
+-		t.Fatalf("parse %s: %v", path, err)
+-	}
+-	rel, err := filepath.Rel(root, path)
+-	if err != nil {
+-		t.Fatalf("rel %s: %v", path, err)
+-	}
+-	rel = filepath.ToSlash(rel)
++	fset := f.FileSet()
+ 	var hits []deniedRecoveryHit
+-	ast.Inspect(parsed, func(n ast.Node) bool {
++	ast.Inspect(f.AST(t, scankit.SharedMode), func(n ast.Node) bool {
+ 		lit, ok := n.(*ast.BasicLit)
+ 		if !ok || lit.Kind != token.STRING {
+ 			return true
+@@ -136,12 +126,34 @@ func scanDeniedRecoveryGoFile(t *testing.T, root, path string) []deniedRecoveryH
+ 		if err != nil {
+ 			return true
+ 		}
+-		hits = append(hits, scanDeniedRecovery(rel, text, fset.Position(lit.Pos()).Line)...)
++		hits = append(hits, scanDeniedRecovery(f.Rel, text, fset.Position(lit.Pos()).Line)...)
+ 		return true
+ 	})
+ 	return hits
+ }
+ 
++// moduleDirsWithPrefix returns the directories under internal/ whose names start with one of prefixes.
++// Each is a slash path relative to the module root.
++// It fails the test when no directory matches, since a walk given no roots scans the whole module.
++func moduleDirsWithPrefix(t *testing.T, prefixes []string) []string {
++	t.Helper()
++	internalDir := filepath.Join(scankit.Root(t), "internal")
++	entries, err := os.ReadDir(internalDir)
++	if err != nil {
++		t.Fatalf("read %s: %v", internalDir, err)
++	}
++	var dirs []string
++	for _, entry := range entries {
++		if entry.IsDir() && hasAnyPrefix(entry.Name(), prefixes) {
++			dirs = append(dirs, path.Join("internal", entry.Name()))
++		}
++	}
++	if len(dirs) == 0 {
++		t.Fatalf("no directory under %s starts with any of %q", internalDir, prefixes)
++	}
++	return dirs
++}
++
+ // TestNoDeniedRecovery_ScannedSurfaceHasNone fails, naming file and line, for every denied form the scanned surface offers.
+ // A narrowed gate runs it only when a scanned file, the shell guard table or scankit changes;
+ // a whole gate always runs it.
+@@ -154,59 +166,17 @@ func scanDeniedRecoveryGoFile(t *testing.T, root, path string) []deniedRecoveryH
+ //lym:watch internal/loom*/*.go internal/loom*/*/*.go internal/shellguard/*.go internal/testkit/scankit/*.go
+ func TestNoDeniedRecovery_ScannedSurfaceHasNone(t *testing.T) {
+ 	tiergate.Require(t, 0)
+-	root := scankit.Root(t)
++	t.Parallel()
+ 	var hits []deniedRecoveryHit
+-	scanned := 0
+-
+-	for _, dir := range deniedRecoveryTextSurfaces {
+-		err := filepath.WalkDir(filepath.Join(root, filepath.FromSlash(dir)), func(path string, d fs.DirEntry, err error) error {
+-			if err != nil {
+-				return err
+-			}
+-			if d.IsDir() || strings.HasSuffix(path, "_test.go") {
+-				return nil
+-			}
+-			data, err := os.ReadFile(path)
+-			if err != nil {
+-				return err
+-			}
+-			rel, err := filepath.Rel(root, path)
+-			if err != nil {
+-				return err
+-			}
+-			scanned++
+-			hits = append(hits, scanDeniedRecovery(filepath.ToSlash(rel), string(data), 1)...)
+-			return nil
+-		})
+-		if err != nil {
+-			t.Fatalf("walk %s: %v", dir, err)
+-		}
+-	}
+ 
+-	internalDir := filepath.Join(root, "internal")
+-	entries, err := os.ReadDir(internalDir)
+-	if err != nil {
+-		t.Fatalf("read %s: %v", internalDir, err)
+-	}
+-	for _, entry := range entries {
+-		if !entry.IsDir() || !hasAnyPrefix(entry.Name(), deniedRecoveryGoModulePrefixes) {
+-			continue
+-		}
+-		err := filepath.WalkDir(filepath.Join(internalDir, entry.Name()), func(path string, d fs.DirEntry, err error) error {
+-			if err != nil {
+-				return err
+-			}
+-			if d.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
+-				return nil
+-			}
+-			scanned++
+-			hits = append(hits, scanDeniedRecoveryGoFile(t, root, path)...)
+-			return nil
+-		})
+-		if err != nil {
+-			t.Fatalf("walk %s: %v", entry.Name(), err)
+-		}
+-	}
++	// The empty suffix in Exts selects every file but a test file.
++	textScanned := scankit.Walk(t, scankit.Options{Roots: deniedRecoveryTextSurfaces, Exts: []string{""}}, func(f *scankit.File) {
++		hits = append(hits, scanDeniedRecovery(f.Rel, string(f.Data), 1)...)
++	})
++	scankit.RequireFloor(t, textScanned, 100, "no-denied-recovery text surfaces")
++	scanned := textScanned + scankit.Walk(t, scankit.Options{Roots: moduleDirsWithPrefix(t, deniedRecoveryGoModulePrefixes)}, func(f *scankit.File) {
++		hits = append(hits, scanDeniedRecoveryGoFile(t, f)...)
++	})
+ 
+ 	scankit.RequireFloor(t, scanned, 20, "no-denied-recovery scan")
+ 
+diff --git a/cmd/lym/rawgitmutation_test.go b/cmd/lym/rawgitmutation_test.go
+index 00cc61e08..a04683f44 100644
+--- a/cmd/lym/rawgitmutation_test.go
++++ b/cmd/lym/rawgitmutation_test.go
+@@ -49,6 +49,7 @@ const rawGitMutationMinScannedFiles = 4
+ //lym:watch internal/websterengine/*.go internal/websterengine/*/*.go internal/testkit/scankit/*.go
+ func TestNoRawGitMutation_WebsterProductionSource(t *testing.T) {
+ 	tiergate.Require(t, 0)
++	t.Parallel()
+ 	allow := scankit.NewAllowlist(rawGitMutationAllowlist)
+ 
+ 	var scanned int
+diff --git a/cmd/lym/registration_test.go b/cmd/lym/registration_test.go
+index 70187fb7b..037d643b7 100644
+--- a/cmd/lym/registration_test.go
++++ b/cmd/lym/registration_test.go
+@@ -51,13 +51,14 @@ func isCommandFunc(fd *ast.FuncDecl) bool {
+ //lym:only parent-align finalize
+ func TestRegistration_AllModulesRegistered(t *testing.T) {
+ 	tiergate.Require(t, 0)
++	t.Parallel()
+ 	repoRoot := scankit.Root(t)
+ 
+ 	// Phase 1: walk internal/ and collect packages with Command().
+ 	discovered := make(map[string]bool)
+ 
+ 	scanned := scankit.Walk(t, scankit.Options{Roots: []string{"internal"}}, func(sf *scankit.File) {
+-		f := sf.AST(t, parser.SkipObjectResolution)
++		f := sf.AST(t, scankit.SharedMode)
+ 		for _, decl := range f.Decls {
+ 			fd, ok := decl.(*ast.FuncDecl)
+ 			if !ok {
+diff --git a/cmd/lym/removestrand_test.go b/cmd/lym/removestrand_test.go
+index a3d2f1ddb..52969bec3 100644
+--- a/cmd/lym/removestrand_test.go
++++ b/cmd/lym/removestrand_test.go
+@@ -7,7 +7,6 @@ package main
+ import (
+ 	"fmt"
+ 	"go/ast"
+-	"go/parser"
+ 	"os"
+ 	"path/filepath"
+ 	"strings"
+@@ -33,7 +32,7 @@ func removeStrandSelectors(t *testing.T, base string, allow *scankit.Allowlist)
+ 	t.Helper()
+ 	var found []string
+ 	scankit.Walk(t, scankit.Options{Base: base, Roots: []string{"internal", "cmd"}}, func(f *scankit.File) {
+-		tree := f.AST(t, parser.SkipObjectResolution)
++		tree := f.AST(t, scankit.SharedMode)
+ 		ast.Inspect(tree, func(n ast.Node) bool {
+ 			sel, ok := n.(*ast.SelectorExpr)
+ 			if !ok || sel.Sel.Name != "RemoveStrand" {
+diff --git a/cmd/lym/spawnobservability_test.go b/cmd/lym/spawnobservability_test.go
+index 8e14a60ee..d6468bf7f 100644
+--- a/cmd/lym/spawnobservability_test.go
++++ b/cmd/lym/spawnobservability_test.go
+@@ -111,11 +111,12 @@ const spawnObservabilityMinScannedFiles = 200
+ //lym:only parent-align finalize
+ func TestSpawnObservability_ProductionSpawnsAreLogged(t *testing.T) {
+ 	tiergate.Require(t, 0)
++	t.Parallel()
+ 	allow := scankit.NewAllowlist(spawnObservabilityAllowedSpawners)
+ 	var failures []string
+ 
+ 	scanned := scankit.Walk(t, scankit.Options{Roots: spawnObservabilityScanRoots}, func(f *scankit.File) {
+-		if !fileHasUnloggedSpawn(f.AST(t, 0)) {
++		if !fileHasUnloggedSpawn(f.AST(t, scankit.SharedMode)) {
+ 			return
+ 		}
+ 		if allow.Allowed(f.Rel) {
+diff --git a/cmd/lym/spawnrole_test.go b/cmd/lym/spawnrole_test.go
+index 9f58eba9a..5ba90ac3e 100644
+--- a/cmd/lym/spawnrole_test.go
++++ b/cmd/lym/spawnrole_test.go
+@@ -65,8 +65,9 @@ func isSpawnSpecType(expr ast.Expr) bool {
+ //lym:only parent-align finalize
+ func TestSpawnRole_NoInlineRoleLiteral(t *testing.T) {
+ 	tiergate.Require(t, 0)
++	t.Parallel()
+ 	scanned := scankit.Walk(t, scankit.Options{}, func(f *scankit.File) {
+-		for _, finding := range roleLiteralFindings(f.FileSet(), f.AST(t, 0), f.Rel) {
++		for _, finding := range roleLiteralFindings(f.FileSet(), f.AST(t, scankit.SharedMode), f.Rel) {
+ 			t.Error(finding)
+ 		}
+ 	})
+diff --git a/cmd/lym/tierpurity_test.go b/cmd/lym/tierpurity_test.go
+index da610cb6f..17ead50ba 100644
+--- a/cmd/lym/tierpurity_test.go
++++ b/cmd/lym/tierpurity_test.go
+@@ -102,14 +102,15 @@ var bannedTokens = []string{
+ //lym:only parent-align finalize
+ func TestTierPurity_UntaggedTestsSpawnNothing(t *testing.T) {
+ 	tiergate.Require(t, 0)
++	t.Parallel()
+ 	spawners := scankit.NewAllowlist(allowedSpawners)
+ 	sleepers := scankit.NewAllowlist(allowedLongSleepers)
+ 	tmuxless := scankit.NewAllowlist(allowedTmuxkitOutsideTmuxTier)
+ 	var failures []string
+ 
+ 	scanned := scankit.Walk(t, scankit.Options{Filter: scankit.Test}, func(f *scankit.File) {
+-		file := f.AST(t, parser.ParseComments|parser.SkipObjectResolution)
+-		failures = append(failures, tierPurityFailures(f.Rel, f.Abs, f.Data, file, spawners, sleepers, tmuxless)...)
++		file := f.AST(t, scankit.SharedMode)
++		failures = append(failures, tierPurityFailures(f.Rel, f.FileSet(), f.Data, file, spawners, sleepers, tmuxless)...)
+ 	})
+ 	scankit.RequireFloor(t, scanned, 20, "tier purity guard")
+ 	spawners.RequireNoStale(t)
+@@ -179,11 +180,11 @@ func appendRunName(names []string, name *ast.Ident) []string {
+ }
+ 
+ // tierPurityFailures returns the Test Tier Purity failures of one test file:
+-// rel is its module-relative path, abs its absolute path, data its source and file its parse.
++// rel is its module-relative path, data its source, file its parse and fset the file set holding the parse's positions.
+ // A support file holding no test function yields none.
+ // A tier0 file fails on a banned spawn token or a long literal sleep unless the matching allowlist lists it;
+ // a tier1 file fails on a tmuxkit spawn reference unless tmuxless lists it.
+-func tierPurityFailures(rel, abs string, data []byte, file *ast.File, spawners, sleepers, tmuxless *scankit.Allowlist) []string {
++func tierPurityFailures(rel string, fset *token.FileSet, data []byte, file *ast.File, spawners, sleepers, tmuxless *scankit.Allowlist) []string {
+ 	if len(tierlint.TestFunctions(file)) == 0 {
+ 		return nil
+ 	}
+@@ -214,7 +215,7 @@ func tierPurityFailures(rel, abs string, data []byte, file *ast.File, spawners,
+ 
+ 	// Sleep guard is an independent check and must still run for every tier0 file.
+ 	if !sleepers.Allowed(rel) {
+-		if evidence, found := findLongLiteralSleep(token.NewFileSet(), abs, data); found {
++		if evidence, found := findLongLiteralSleep(fset, file); found {
+ 			failures = append(failures, fmt.Sprintf(
+ 				"%s: contains a literal time.Sleep(...) of >= 1s in a tier0 test file (%s) — move it to a tier1 test, shrink the duration, or add an allowedLongSleepers entry in cmd/lym/tiersleep_test.go with a reason",
+ 				rel, evidence,
+@@ -250,7 +251,8 @@ func TestTierPurityFailures(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			file, err := parser.ParseFile(token.NewFileSet(), rel, tt.src, parser.ParseComments|parser.SkipObjectResolution)
++			fset := token.NewFileSet()
++			file, err := parser.ParseFile(fset, rel, tt.src, scankit.SharedMode)
+ 			if err != nil {
+ 				t.Fatal(err)
+ 			}
+@@ -258,7 +260,7 @@ func TestTierPurityFailures(t *testing.T) {
+ 			if tt.allowTmuxkit {
+ 				tmuxEntries = append(tmuxEntries, scankit.Entry{Key: rel, Why: "fixture"})
+ 			}
+-			got := tierPurityFailures(rel, rel, []byte(tt.src), file, scankit.NewAllowlist(nil), scankit.NewAllowlist(nil), scankit.NewAllowlist(tmuxEntries))
++			got := tierPurityFailures(rel, fset, []byte(tt.src), file, scankit.NewAllowlist(nil), scankit.NewAllowlist(nil), scankit.NewAllowlist(tmuxEntries))
+ 			if tt.want == "" {
+ 				if len(got) != 0 {
+ 					t.Errorf("tierPurityFailures() = %q; want none", got)
+diff --git a/cmd/lym/tiersleep_test.go b/cmd/lym/tiersleep_test.go
+index 7c0c3479a..402fc3297 100644
+--- a/cmd/lym/tiersleep_test.go
++++ b/cmd/lym/tiersleep_test.go
+@@ -8,7 +8,6 @@ package main
+ 
+ import (
+ 	"go/ast"
+-	"go/parser"
+ 	"go/token"
+ 	"strconv"
+ 
+@@ -22,13 +21,8 @@ var allowedLongSleepers = []scankit.Entry{
+ 	{Key: "internal/loomcli/validateprogress_test.go", Why: "its sleeps run on a testing/synctest fake clock and block no real time"},
+ }
+ 
+-// findLongLiteralSleep parses data as Go and finds time.Sleep(...) calls with duration >= 1 second.
+-func findLongLiteralSleep(fset *token.FileSet, filename string, data []byte) (evidence string, found bool) {
+-	file, err := parser.ParseFile(fset, filename, data, 0)
+-	if err != nil {
+-		return "", false
+-	}
+-
++// findLongLiteralSleep finds a time.Sleep(...) call of at least one second in file, whose positions fset holds.
++func findLongLiteralSleep(fset *token.FileSet, file *ast.File) (evidence string, found bool) {
+ 	ast.Inspect(file, func(n ast.Node) bool {
+ 		if found {
+ 			// Once a match is found, return false to skip the subtree.
+diff --git a/cmd/lym/tiersleepforms_test.go b/cmd/lym/tiersleepforms_test.go
+index 0fcf053d5..7b54ba720 100644
+--- a/cmd/lym/tiersleepforms_test.go
++++ b/cmd/lym/tiersleepforms_test.go
+@@ -4,9 +4,11 @@
+ package main
+ 
+ import (
++	"go/parser"
+ 	"go/token"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/testkit/scankit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -54,7 +56,11 @@ func TestFindLongLiteralSleep_DetectsAllArgumentForms(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			fset := token.NewFileSet()
+-			_, found := findLongLiteralSleep(fset, tt.name+".go", []byte(tt.src))
++			file, err := parser.ParseFile(fset, tt.name+".go", tt.src, scankit.SharedMode)
++			if err != nil {
++				t.Fatal(err)
++			}
++			_, found := findLongLiteralSleep(fset, file)
+ 			if found != tt.want {
+ 				t.Errorf("findLongLiteralSleep(%s) found = %v; want %v", tt.name, found, tt.want)
+ 			}
+diff --git a/cmd/lym/tiertags_test.go b/cmd/lym/tiertags_test.go
+index 2c8507787..5a63d727f 100644
+--- a/cmd/lym/tiertags_test.go
++++ b/cmd/lym/tiertags_test.go
+@@ -22,6 +22,7 @@ import (
+ //lym:only parent-align finalize
+ func TestTierTags_OneTierPerTestFile(t *testing.T) {
+ 	tiergate.Require(t, 0)
++	t.Parallel()
+ 	var failures []string
+ 	scanned := scankit.Walk(t, scankit.Options{Filter: scankit.Test}, func(f *scankit.File) {
+ 		if failure := tierlint.FileFailure(f.Rel, f.Data); failure != "" {
+diff --git a/cmd/lym/tmuxisolation_test.go b/cmd/lym/tmuxisolation_test.go
+index 43bf0a639..4bb32b031 100644
+--- a/cmd/lym/tmuxisolation_test.go
++++ b/cmd/lym/tmuxisolation_test.go
+@@ -9,7 +9,6 @@ import (
+ 	"fmt"
+ 	"go/ast"
+ 	"go/build/constraint"
+-	"go/parser"
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
+@@ -204,7 +203,7 @@ func tmuxIsolationFailures(t *testing.T, opts scankit.Options, allow *scankit.Al
+ 	opts.Filter = scankit.Test
+ 	packages := map[string][]isolationFile{}
+ 	scanned = scankit.Walk(t, opts, func(f *scankit.File) {
+-		file := f.AST(t, parser.ParseComments|parser.SkipObjectResolution)
++		file := f.AST(t, scankit.SharedMode)
+ 		expr := buildConstraint(file)
+ 		dir := filepath.ToSlash(filepath.Dir(f.Rel))
+ 		declared, calls := declaresTestMain(file, dir)
+@@ -266,6 +265,7 @@ func tmuxIsolationFailures(t *testing.T, opts scankit.Options, allow *scankit.Al
+ //lym:only parent-align finalize
+ func TestTmuxIsolation_EveryTestPackageRunsThroughTmuxkitMain(t *testing.T) {
+ 	tiergate.Require(t, 0)
++	t.Parallel()
+ 	allow := scankit.NewAllowlist(allowedNoTmuxMain)
+ 	failures, _, scanned := tmuxIsolationFailures(t, scankit.Options{}, allow)
+ 	scankit.RequireFloor(t, scanned, 1, "tmux isolation scan")
+diff --git a/cmd/lym/tolerantrecords_test.go b/cmd/lym/tolerantrecords_test.go
+index 06d938420..1d3314e68 100644
+--- a/cmd/lym/tolerantrecords_test.go
++++ b/cmd/lym/tolerantrecords_test.go
+@@ -22,15 +22,10 @@ import (
+ // Below this floor the check fails rather than passing on a near-empty scan.
+ const tolerantRecordsMinScannedFiles = 200
+ 
+-// strictDecodeFindings parses data as Go and returns one message per call to DisallowUnknownFields, with its position.
++// strictDecodeFindings returns one message per call to DisallowUnknownFields in file.
++// Each message carries the call's position, from fset, under the file name rel.
+ // A comment or a string that names the method is never a finding.
+-func strictDecodeFindings(filename string, data []byte) ([]string, error) {
+-	fset := token.NewFileSet()
+-	file, err := parser.ParseFile(fset, filename, data, 0)
+-	if err != nil {
+-		return nil, err
+-	}
+-
++func strictDecodeFindings(rel string, fset *token.FileSet, file *ast.File) []string {
+ 	var findings []string
+ 	ast.Inspect(file, func(n ast.Node) bool {
+ 		call, ok := n.(*ast.CallExpr)
+@@ -38,11 +33,13 @@ func strictDecodeFindings(filename string, data []byte) ([]string, error) {
+ 			return true
+ 		}
+ 		if selector, ok := call.Fun.(*ast.SelectorExpr); ok && selector.Sel.Name == "DisallowUnknownFields" {
+-			findings = append(findings, fmt.Sprintf("%s: calls DisallowUnknownFields", fset.Position(call.Pos())))
++			position := fset.Position(call.Pos())
++			position.Filename = rel
++			findings = append(findings, fmt.Sprintf("%s: calls DisallowUnknownFields", position))
+ 		}
+ 		return true
+ 	})
+-	return findings, nil
++	return findings
+ }
+ 
+ // TestTolerantRecords_NoStrictJSONDecode enforces `PATTERN-tolerant-records`.
+@@ -51,6 +48,7 @@ func strictDecodeFindings(filename string, data []byte) ([]string, error) {
+ //lym:only parent-align finalize
+ func TestTolerantRecords_NoStrictJSONDecode(t *testing.T) {
+ 	tiergate.Require(t, 0)
++	t.Parallel()
+ 	t.Run("detector", func(t *testing.T) {
+ 		t.Parallel()
+ 		tests := []struct {
+@@ -65,10 +63,12 @@ func TestTolerantRecords_NoStrictJSONDecode(t *testing.T) {
+ 		for _, tt := range tests {
+ 			t.Run(tt.name, func(t *testing.T) {
+ 				t.Parallel()
+-				findings, err := strictDecodeFindings(tt.name+".go", []byte("package p\n\nimport (\n\t\"encoding/json\"\n\t\"io\"\n)\n\nvar _ = json.Valid\nvar _ io.Reader\n\n"+tt.src))
++				fset := token.NewFileSet()
++				file, err := parser.ParseFile(fset, tt.name+".go", "package p\n\nimport (\n\t\"encoding/json\"\n\t\"io\"\n)\n\nvar _ = json.Valid\nvar _ io.Reader\n\n"+tt.src, scankit.SharedMode)
+ 				if err != nil {
+ 					t.Fatal(err)
+ 				}
++				findings := strictDecodeFindings(tt.name+".go", fset, file)
+ 				if len(findings) != tt.want {
+ 					t.Errorf("findings = %q; want %d", findings, tt.want)
+ 				}
+@@ -80,12 +80,7 @@ func TestTolerantRecords_NoStrictJSONDecode(t *testing.T) {
+ 		t.Parallel()
+ 		var failures []string
+ 		scanned := scankit.Walk(t, scankit.Options{}, func(f *scankit.File) {
+-			findings, err := strictDecodeFindings(f.Rel, f.Data)
+-			if err != nil {
+-				failures = append(failures, fmt.Sprintf("%s: %v", f.Rel, err))
+-				return
+-			}
+-			for _, finding := range findings {
++			for _, finding := range strictDecodeFindings(f.Rel, f.FileSet(), f.AST(t, scankit.SharedMode)) {
+ 				failures = append(failures, finding+"; decode tolerantly, and rewrite the record through internal/state")
+ 			}
+ 		})
+diff --git a/cmd/lym/uncontainedwrite_test.go b/cmd/lym/uncontainedwrite_test.go
+index e3c1793a6..3f1c5acca 100644
+--- a/cmd/lym/uncontainedwrite_test.go
++++ b/cmd/lym/uncontainedwrite_test.go
+@@ -98,6 +98,7 @@ const uncontainedWriteMinScannedFiles = 30
+ //lym:watch internal/fabricengine/*.go internal/fabricengine/*/*.go internal/testkit/scankit/*.go
+ func TestNoUncontainedWrite_FabricengineProductionSource(t *testing.T) {
+ 	tiergate.Require(t, 0)
++	t.Parallel()
+ 	allow := scankit.NewAllowlist(uncontainedWriteAllowlist)
+ 
+ 	var scanned int
+diff --git a/cmd/lym/verifiedtree_test.go b/cmd/lym/verifiedtree_test.go
+index b6ab6c0df..1a3f13835 100644
+--- a/cmd/lym/verifiedtree_test.go
++++ b/cmd/lym/verifiedtree_test.go
+@@ -67,6 +67,7 @@ func callsAny(data []byte, token string) bool {
+ //lym:watch internal/landingshed/verifygate.go internal/loomshed/redfirstgate.go internal/testkit/scankit/*.go
+ func TestVerifiedTree_PlanVerifySitesCallVerify(t *testing.T) {
+ 	tiergate.Require(t, 0)
++	t.Parallel()
+ 	seen := map[string]bool{}
+ 	scankit.Walk(t, scankit.Options{Roots: []string{"internal"}}, func(f *scankit.File) {
+ 		for _, site := range planVerifySites {
+@@ -95,6 +96,7 @@ func TestVerifiedTree_PlanVerifySitesCallVerify(t *testing.T) {
+ //lym:only parent-align finalize
+ func TestVerifiedTree_NoOtherVerifyRunCaller(t *testing.T) {
+ 	tiergate.Require(t, 0)
++	t.Parallel()
+ 	allowedSeen := map[string]bool{}
+ 	scanned := scankit.Walk(t, scankit.Options{Roots: []string{"internal", "cmd"}}, func(f *scankit.File) {
+ 		if strings.HasPrefix(f.Rel, "internal/verifytree/") || !callsAny(f.Data, "verifyrun.Run(") {
+@@ -120,6 +122,7 @@ func TestVerifiedTree_NoOtherVerifyRunCaller(t *testing.T) {
+ //lym:only parent-align finalize
+ func TestVerifiedTree_NoRetiredMarker(t *testing.T) {
+ 	tiergate.Require(t, 0)
++	t.Parallel()
+ 	scanned := scankit.Walk(t, scankit.Options{Roots: []string{"internal", "cmd"}}, func(f *scankit.File) {
+ 		if callsAny(f.Data, retiredMarkerName) {
+ 			t.Errorf("`PATTERN-gate-slot` violated: %s names the retired %s marker", f.Rel, retiredMarkerName)
+diff --git a/cmd/lym/websterretiredsteps_test.go b/cmd/lym/websterretiredsteps_test.go
+index 17b4def0a..175ccd6bc 100644
+--- a/cmd/lym/websterretiredsteps_test.go
++++ b/cmd/lym/websterretiredsteps_test.go
+@@ -7,11 +7,7 @@ package main
+ import (
+ 	"fmt"
+ 	"go/ast"
+-	"go/parser"
+ 	"go/token"
+-	"io/fs"
+-	"os"
+-	"path/filepath"
+ 	"strconv"
+ 	"strings"
+ 	"testing"
+@@ -58,19 +54,11 @@ func scanRetiredSteps(file, text string, firstLine int) []deniedRecoveryHit {
+ }
+ 
+ // scanRetiredStepsGoFile scans the string literals of one Go source file.
+-func scanRetiredStepsGoFile(t *testing.T, root, path string) []deniedRecoveryHit {
++func scanRetiredStepsGoFile(t *testing.T, f *scankit.File) []deniedRecoveryHit {
+ 	t.Helper()
+-	fset := token.NewFileSet()
+-	parsed, err := parser.ParseFile(fset, path, nil, parser.SkipObjectResolution)
+-	if err != nil {
+-		t.Fatalf("parse %s: %v", path, err)
+-	}
+-	rel, err := filepath.Rel(root, path)
+-	if err != nil {
+-		t.Fatalf("rel %s: %v", path, err)
+-	}
++	fset := f.FileSet()
+ 	var hits []deniedRecoveryHit
+-	ast.Inspect(parsed, func(n ast.Node) bool {
++	ast.Inspect(f.AST(t, scankit.SharedMode), func(n ast.Node) bool {
+ 		lit, ok := n.(*ast.BasicLit)
+ 		if !ok || lit.Kind != token.STRING {
+ 			return true
+@@ -79,7 +67,7 @@ func scanRetiredStepsGoFile(t *testing.T, root, path string) []deniedRecoveryHit
+ 		if err != nil {
+ 			return true
+ 		}
+-		hits = append(hits, scanRetiredSteps(filepath.ToSlash(rel), text, fset.Position(lit.Pos()).Line)...)
++		hits = append(hits, scanRetiredSteps(f.Rel, text, fset.Position(lit.Pos()).Line)...)
+ 		return true
+ 	})
+ 	return hits
+@@ -97,59 +85,17 @@ func scanRetiredStepsGoFile(t *testing.T, root, path string) []deniedRecoveryHit
+ //lym:watch internal/testkit/scankit/*.go
+ func TestWebsterRetiredSteps_ScannedSurfaceHasNone(t *testing.T) {
+ 	tiergate.Require(t, 0)
+-	root := scankit.Root(t)
++	t.Parallel()
+ 	var hits []deniedRecoveryHit
+-	scanned := 0
+-
+-	for _, dir := range retiredStepsTextSurfaces {
+-		err := filepath.WalkDir(filepath.Join(root, filepath.FromSlash(dir)), func(path string, d fs.DirEntry, err error) error {
+-			if err != nil {
+-				return err
+-			}
+-			if d.IsDir() || strings.HasSuffix(path, "_test.go") {
+-				return nil
+-			}
+-			data, err := os.ReadFile(path)
+-			if err != nil {
+-				return err
+-			}
+-			rel, err := filepath.Rel(root, path)
+-			if err != nil {
+-				return err
+-			}
+-			scanned++
+-			hits = append(hits, scanRetiredSteps(filepath.ToSlash(rel), string(data), 1)...)
+-			return nil
+-		})
+-		if err != nil {
+-			t.Fatalf("walk %s: %v", dir, err)
+-		}
+-	}
+ 
+-	internalDir := filepath.Join(root, "internal")
+-	entries, err := os.ReadDir(internalDir)
+-	if err != nil {
+-		t.Fatalf("read %s: %v", internalDir, err)
+-	}
+-	for _, entry := range entries {
+-		if !entry.IsDir() || !hasAnyPrefix(entry.Name(), retiredStepsGoModulePrefixes) {
+-			continue
+-		}
+-		err := filepath.WalkDir(filepath.Join(internalDir, entry.Name()), func(path string, d fs.DirEntry, err error) error {
+-			if err != nil {
+-				return err
+-			}
+-			if d.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
+-				return nil
+-			}
+-			scanned++
+-			hits = append(hits, scanRetiredStepsGoFile(t, root, path)...)
+-			return nil
+-		})
+-		if err != nil {
+-			t.Fatalf("walk %s: %v", entry.Name(), err)
+-		}
+-	}
++	// The empty suffix in Exts selects every file but a test file.
++	textScanned := scankit.Walk(t, scankit.Options{Roots: retiredStepsTextSurfaces, Exts: []string{""}}, func(f *scankit.File) {
++		hits = append(hits, scanRetiredSteps(f.Rel, string(f.Data), 1)...)
++	})
++	scankit.RequireFloor(t, textScanned, 10, "webster retired-steps text surfaces")
++	scanned := textScanned + scankit.Walk(t, scankit.Options{Roots: moduleDirsWithPrefix(t, retiredStepsGoModulePrefixes)}, func(f *scankit.File) {
++		hits = append(hits, scanRetiredStepsGoFile(t, f)...)
++	})
+ 
+ 	scankit.RequireFloor(t, scanned, 20, "webster retired-steps scan")
+ 
+diff --git a/docs/research/README.md b/docs/research/README.md
+index a91941489..1587d1d4d 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -470,7 +470,7 @@ and leaves the rest of the report as it was.
+ - [loomcli-tier1-remeasure-2026-12-07](speed/loomcli-tier1-remeasure-2026-12-07/report.md) — `internal/loomcli`'s tier1 before and after its waits were cut and its longest flows split, interleaved under the load the machine had: package time, summed test time and the slowest tests.
+   Outcome: open; nothing has yet cut the fixture work of `internal/loomcli`'s tier1 flows.
+ - [test-speed-deep-analysis-2026-12-10](speed/test-speed-deep-analysis-2026-12-10/report.md) — where the test time of `internal/gatecli`, `internal/loomcli` and `cmd/lym` goes as a task's gate runs them, why the earlier cuts gained little, and the redesigns ranked by time saved per task gate.
+-  Outcome: open; nothing has yet acted on the study.
++  Outcome: rank 7 is built, one parse for every `cmd/lym` guard and the guards in parallel, taking `cmd/lym`'s package time from about 20 s to 8 to 9 s, part of that fall from load, since the before runs ran beside other test runs and the after runs alone; ranks 1 to 6 are not built here.
+ 
+ ## survey — ideas from outside projects
+ 
+diff --git a/docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md b/docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md
+index f2d91a90b..3a9be4074 100644
+--- a/docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md
++++ b/docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md
+@@ -4,9 +4,12 @@
+ date: 2026-12-10
+ commit: 549548d92
+ by: test-speed-deep-analysis, darn writer on claude-fable-5-2
+-status: open
++status: acted-on
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  rank 7 is built: scankit shares one read and parse of each module file, and cmd/lym's guards run in parallel;
++  cmd/lym's package time under a finalize call fell from 19.4 and 21.5 s to 7.7 and 9.0 s.
++  The two before runs ran beside other test runs and the two after runs ran alone, so part of the fall is load.
++  Ranks 1 to 6 are not built on this branch.
+ ```
+ 
+ Where the test time of `internal/gatecli`, `internal/loomcli` and `cmd/lym` goes, why the earlier cuts gained little,
+diff --git a/internal/testkit/scankit/scankit.go b/internal/testkit/scankit/scankit.go
+index 401929929..1272bbfc5 100644
+--- a/internal/testkit/scankit/scankit.go
++++ b/internal/testkit/scankit/scankit.go
+@@ -1,5 +1,8 @@
+ // Package scankit is the shared harness for source-scan invariant tests.
+ // It locates the module root and walks source files under the shared skip set.
++// A walk over the module root reads each directory and file once for the life of the test binary,
++// and every such walk yields the same File values, so a parse in one mode serves every guard that asks for it;
++// guards that pass SharedMode share one parse of each file, and the walks can run in parallel tests.
+ // It matches findings against allowlists that report their own stale entries.
+ // It guards a scan against running vacuously and checks a package's imports.
+ // ImportGraph and TestFileImports read the module's own import edges, and Closure follows them.
+@@ -19,9 +22,14 @@ import (
+ 	"slices"
+ 	"sort"
+ 	"strings"
++	"sync"
+ 	"testing"
+ )
+ 
++// SharedMode is the parse mode the module's guards share, so one parse of each file serves all of them.
++// It keeps comments and skips object resolution.
++const SharedMode = parser.ParseComments | parser.SkipObjectResolution
++
+ // FileFilter selects which files a walk yields by their test-file suffix.
+ type FileFilter int
+ 
+@@ -66,34 +74,52 @@ type Options struct {
+ }
+ 
+ // File is one scanned file.
++// A file of a walk over the module root is shared by every test of the binary, which may run in parallel:
++// a caller only reads Data and the syntax trees AST returns, and never changes them.
++// File is safe for concurrent use under that rule.
+ type File struct {
+ 	// Rel is the slash-separated path relative to the walk's base.
+ 	Rel  string
+ 	Abs  string
+ 	Data []byte
+ 
++	fset   *token.FileSet
++	mu     sync.Mutex
++	parses map[parser.Mode]*parsedFile
++}
++
++// parsedFile is the outcome of parsing a file in one mode, computed once.
++type parsedFile struct {
++	once sync.Once
+ 	ast  *ast.File
+-	fset *token.FileSet
+ 	err  error
+-	done bool
+ }
+ 
+-// AST parses the file on first use and caches the result.
++func newFile(rel, abs string, data []byte) *File {
++	return &File{Rel: rel, Abs: abs, Data: data, fset: token.NewFileSet(), parses: map[parser.Mode]*parsedFile{}}
++}
++
++// AST parses the file in mode on the first call with that mode and returns that same tree on every later call.
+ // A parse error fails the test through t.
+ func (f *File) AST(t testing.TB, mode parser.Mode) *ast.File {
+ 	t.Helper()
+-	if !f.done {
+-		f.fset = token.NewFileSet()
+-		f.ast, f.err = parser.ParseFile(f.fset, f.Abs, f.Data, mode)
+-		f.done = true
+-	}
+-	if f.err != nil {
+-		t.Fatalf("parse %s: %v", f.Rel, f.err)
++	f.mu.Lock()
++	parsed := f.parses[mode]
++	if parsed == nil {
++		parsed = &parsedFile{}
++		f.parses[mode] = parsed
++	}
++	f.mu.Unlock()
++	parsed.once.Do(func() {
++		parsed.ast, parsed.err = parser.ParseFile(f.fset, f.Abs, f.Data, mode)
++	})
++	if parsed.err != nil {
++		t.Fatalf("parse %s: %v", f.Rel, parsed.err)
+ 	}
+-	return f.ast
++	return parsed.ast
+ }
+ 
+-// FileSet returns the file set the file was parsed into, or nil before the file is first parsed.
++// FileSet returns the file set that holds the positions of every tree AST returned for the file.
+ func (f *File) FileSet() *token.FileSet { return f.fset }
+ 
+ // startDir is the test binary's working directory at package init, before any test changes it.
+@@ -137,27 +163,102 @@ func findModuleRoot(start string) (string, error) {
+ 	}
+ }
+ 
+-// Walk visits every file the options select and returns how many it visited.
++// Walk visits every file the options select, in lexical order, and returns how many it visited.
++// A walk whose base is the module root yields the binary's shared File values;
++// any other base is read afresh on each call.
+ func Walk(t testing.TB, opts Options, fn func(f *File)) int {
+ 	t.Helper()
+-	files, err := collect(opts, rootOrBase(t, opts))
++	base := Root(t)
++	var source fileSource = module
++	if opts.Base != "" && filepath.Clean(opts.Base) != base {
++		base = opts.Base
++		source = diskSource{}
++	}
++	files, err := collect(opts, base, source)
+ 	if err != nil {
+ 		t.Fatalf("scankit: %v", err)
+ 	}
+-	for i := range files {
+-		fn(&files[i])
++	for _, f := range files {
++		fn(f)
+ 	}
+ 	return len(files)
+ }
+ 
+-func rootOrBase(t testing.TB, opts Options) string {
+-	if opts.Base != "" {
+-		return opts.Base
++// fileSource supplies a walk's directory listings and files.
++type fileSource interface {
++	readDir(dir string) ([]fs.DirEntry, error)
++	file(base, abs string) (*File, error)
++}
++
++// diskSource reads every listing and file afresh.
++type diskSource struct{}
++
++func (diskSource) readDir(dir string) ([]fs.DirEntry, error) { return os.ReadDir(dir) }
++
++func (diskSource) file(base, abs string) (*File, error) { return readFile(base, abs) }
++
++func readFile(base, abs string) (*File, error) {
++	data, err := os.ReadFile(abs)
++	if err != nil {
++		return nil, err
++	}
++	rel, err := filepath.Rel(base, abs)
++	if err != nil {
++		return nil, err
+ 	}
+-	return Root(t)
++	return newFile(filepath.ToSlash(rel), abs, data), nil
++}
++
++// moduleTree holds the module root's directory listings and files, each read once for the life of the test binary.
++// Every walk over the module root reads through it, so the guards share one read and one parse per mode of each file.
++// The tree is held until the binary exits.
++type moduleTree struct {
++	mu    sync.Mutex
++	dirs  map[string]*cachedListing
++	files map[string]*cachedFile
++}
++
++type cachedListing struct {
++	once    sync.Once
++	entries []fs.DirEntry
++	err     error
+ }
+ 
+-func collect(opts Options, base string) ([]File, error) {
++type cachedFile struct {
++	once sync.Once
++	file *File
++	err  error
++}
++
++var module = &moduleTree{dirs: map[string]*cachedListing{}, files: map[string]*cachedFile{}}
++
++func (m *moduleTree) readDir(dir string) ([]fs.DirEntry, error) {
++	m.mu.Lock()
++	listing := m.dirs[dir]
++	if listing == nil {
++		listing = &cachedListing{}
++		m.dirs[dir] = listing
++	}
++	m.mu.Unlock()
++	listing.once.Do(func() { listing.entries, listing.err = os.ReadDir(dir) })
++	return listing.entries, listing.err
++}
++
++func (m *moduleTree) file(base, abs string) (*File, error) {
++	m.mu.Lock()
++	cached := m.files[abs]
++	if cached == nil {
++		cached = &cachedFile{}
++		m.files[abs] = cached
++	}
++	m.mu.Unlock()
++	cached.once.Do(func() { cached.file, cached.err = readFile(base, abs) })
++	return cached.file, cached.err
++}
++
++// collect returns the files under base that opts selects, depth first in lexical order.
++// A root that is not a directory is yielded itself when it matches.
++func collect(opts Options, base string, source fileSource) ([]*File, error) {
+ 	exts := opts.Exts
+ 	if len(exts) == 0 {
+ 		exts = []string{".go"}
+@@ -166,39 +267,53 @@ func collect(opts Options, base string) ([]File, error) {
+ 	if len(roots) == 0 {
+ 		roots = []string{"."}
+ 	}
+-	var files []File
++	var files []*File
+ 	for _, r := range roots {
+ 		start := filepath.Join(base, filepath.FromSlash(r))
+-		err := filepath.WalkDir(start, func(p string, d fs.DirEntry, err error) error {
+-			if err != nil {
+-				return err
+-			}
+-			if d.IsDir() {
+-				if p == start {
+-					return nil
+-				}
+-				if opts.Shallow || skipDir(d.Name()) {
+-					return filepath.SkipDir
+-				}
+-				return nil
+-			}
+-			if !matches(d.Name(), exts, opts.Filter) {
+-				return nil
+-			}
+-			data, err := os.ReadFile(p)
+-			if err != nil {
+-				return err
++		info, err := os.Lstat(start)
++		if err != nil {
++			return nil, err
++		}
++		if info.IsDir() {
++			files, err = collectDir(opts, exts, base, start, source, files)
++		} else if matches(info.Name(), exts, opts.Filter) {
++			var f *File
++			f, err = source.file(base, start)
++			files = append(files, f)
++		}
++		if err != nil {
++			return nil, err
++		}
++	}
++	return files, nil
++}
++
++// collectDir appends the files under dir that opts selects to files.
++// It enters no subdirectory of a shallow walk, nor one the shared skip set names.
++func collectDir(opts Options, exts []string, base, dir string, source fileSource, files []*File) ([]*File, error) {
++	entries, err := source.readDir(dir)
++	if err != nil {
++		return nil, err
++	}
++	for _, entry := range entries {
++		p := filepath.Join(dir, entry.Name())
++		if entry.IsDir() {
++			if opts.Shallow || skipDir(entry.Name()) {
++				continue
+ 			}
+-			rel, err := filepath.Rel(base, p)
+-			if err != nil {
+-				return err
++			if files, err = collectDir(opts, exts, base, p, source, files); err != nil {
++				return nil, err
+ 			}
+-			files = append(files, File{Rel: filepath.ToSlash(rel), Abs: p, Data: data})
+-			return nil
+-		})
++			continue
++		}
++		if !matches(entry.Name(), exts, opts.Filter) {
++			continue
++		}
++		f, err := source.file(base, p)
+ 		if err != nil {
+ 			return nil, err
+ 		}
++		files = append(files, f)
+ 	}
+ 	return files, nil
+ }
+diff --git a/internal/testkit/scankit/scankit_test.go b/internal/testkit/scankit/scankit_test.go
+index b6f3e381a..15250121c 100644
+--- a/internal/testkit/scankit/scankit_test.go
++++ b/internal/testkit/scankit/scankit_test.go
+@@ -3,9 +3,11 @@ package scankit
+ import (
+ 	"fmt"
+ 	"go/parser"
++	"maps"
+ 	"os"
+ 	"path/filepath"
+ 	"reflect"
++	"slices"
+ 	"strings"
+ 	"testing"
+ 
+@@ -69,6 +71,7 @@ func TestWalk_Filters(t *testing.T) {
+ 		{"shallow", Options{Base: base, Shallow: true}, []string{"a.go"}},
+ 		{"shallow root", Options{Base: base, Roots: []string{"sub"}, Shallow: true}, []string{"sub/b.go"}},
+ 		{"roots", Options{Base: base, Roots: []string{"sub/deep"}}, []string{"sub/deep/c.go"}},
++		{"file root", Options{Base: base, Roots: []string{"sub/b.go", "sub/notes.md"}}, []string{"sub/b.go"}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -86,15 +89,51 @@ func TestWalk_FileContents(t *testing.T) {
+ 		if string(f.Data) != "package a\n\nfunc F() {}\n" {
+ 			t.Errorf("Data = %q", f.Data)
+ 		}
++		imports := f.AST(t, parser.ImportsOnly)
+ 		if f.AST(t, parser.ParseComments).Name.Name != "a" {
+ 			t.Error("AST package name")
+ 		}
+-		if f.AST(t, 0) != f.AST(t, 0) {
++		full := f.AST(t, 0)
++		if full != f.AST(t, 0) {
+ 			t.Error("AST not cached")
+ 		}
++		if full == imports {
++			t.Error("AST(0) returned the ImportsOnly tree; want one parse per mode")
++		}
++		if len(full.Decls) != 1 {
++			t.Errorf("AST(0) has %d declarations; want 1", len(full.Decls))
++		}
+ 	})
+ }
+ 
++func TestWalk_ModuleRootFilesAreSharedAcrossWalks(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const kitDir = "internal/testkit/scankit"
++	byRel := func(opts Options) map[string]*File {
++		files := map[string]*File{}
++		Walk(t, opts, func(f *File) { files[f.Rel] = f })
++		return files
++	}
++	first := byRel(Options{Roots: []string{kitDir}, Filter: All})
++	second := byRel(Options{Base: Root(t), Roots: []string{kitDir}, Filter: All})
++	kitFile := first[kitDir+"/scankit.go"]
++	if kitFile == nil || first[kitDir+"/scankit_test.go"] == nil {
++		t.Fatalf("module walk of %s = %v; want scankit.go and scankit_test.go", kitDir, slices.Sorted(maps.Keys(first)))
++	}
++	if second[kitDir+"/scankit.go"] != kitFile {
++		t.Error("a second walk over the module root yielded a new File for scankit.go; want the shared one")
++	}
++	if kitFile.AST(t, SharedMode) != second[kitDir+"/scankit.go"].AST(t, SharedMode) {
++		t.Error("two walks over the module root parsed scankit.go twice in SharedMode; want one shared tree")
++	}
++
++	base := writeTree(t, map[string]string{"a.go": "package a\n"})
++	if byRel(Options{Base: base})["a.go"] == byRel(Options{Base: base})["a.go"] {
++		t.Error("two walks over a tree outside the module root yielded the same File; want each read afresh")
++	}
++}
++
+ func TestAllowlist_Matching(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	a := NewAllowlist([]Entry{
