@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T10:00:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T10:00:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## setup-context-cu-followup-303c9b
 
+- 12-10 10:00 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-10 10:00 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 10:00 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 10:00 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the cuts' reach to every non-orch session, opened hub sessions included; it follows the orch/non-orch line the scope already draws for auto-memory, and no opened session's role uses a denied agent type. F2-F4 fixed in round 1 (comments only); no BLOCKING finding open, live gate green.
