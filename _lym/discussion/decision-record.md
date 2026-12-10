@@ -32,3 +32,9 @@ Before and after: two tier1 calls a side, the package alone, the hub's gate stat
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-713d11 -->
+- Ruled by arbiter on 2026-12-10, on finding F3, at round 1 at Code-Bouncer of run ts-loomcli-pusher: Keep the before figures at c771b88ee as taken. A rise in the package total while another worktree's tier2 run shares the machine does not count against the aim; the per-test drops (TestHubEvents_WritingVerbsRecordOneEventEach and the parent push tests summed) are the evidence of the cut. The fixer takes the after figures again at the branch's final commit: two calls of lym gate test --tier 1 ./internal/loomcli, the package alone, with the gate status read before each, recording which other runs held a slot. A quiet gate is not required. In _lym/landing/summary.md's Measurements section, the fixer replaces "run alone on this machine" with wording that says the package ran alone while another worktree's tier2 run shared the machine, and drops the line saying the after figures predate the restored steps.
+<!-- /lym:ruling arbiter-r1-713d11 -->
