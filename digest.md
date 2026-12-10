@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T16:04:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T16:04:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## R3 review-spend-after-cuts
 
+- 12-10 16:04 board-write by ly:orch: changed R3 review-spend-after-cuts: depends_on
 - 12-10 16:04 board-write by ly:orch: created R3 review-spend-after-cuts (note)
 
 ## review-spend-remeasure
