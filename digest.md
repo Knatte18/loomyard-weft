@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T15:40:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T15:43:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## sonnet-fan-bench
@@ -411,6 +411,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-10 15:43 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-10 15:40 board-write by operator: changed T8 heddle-text-cut: depends_on; removed T5 heddle-shared-operator-layer; removed T10 sonnet-fan-bench
 - 12-10 15:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-10 15:24 settle by ly:triage: the triage agent settled its line: tasks made: `hub-events-commits-unpushed` (`hub-events-commits-unpushed`, `root-driven-beam-describer`); notes skipped: none; notes waiting: `ts-gatecli-task-followup-10b2e5`; notes gone: none, because B1 and E5 both change internal/dobbyengine, so they were merged into one draft darn task, profile solid, kept under B1's slug. E3 is alone in its gate group and not due, so it waits for a later line.
