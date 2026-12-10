@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-10T13:37:28.106484669+01:00",
+  "deadline": "2026-12-10T14:07:28.106484669+01:00",
+  "strand_guid": "3f912201ba31231f2d528c1a8979ddaf",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/lym-tenter-verb/_lym/shed/lym-tenter-verb/drive-reports/drive-envelope-20261210-133727-889d.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/lym-tenter-verb/_lym/shed/lym-tenter-verb/drive-reports/drive-report-20261210-133727-407d.md",
+  "snapshot": {
+    "head": "f99b2eb8ec05a9cb5eabaf942492d2eb32039578",
+    "branch": "lym-tenter-verb",
+    "dirty": {}
+  }
+}

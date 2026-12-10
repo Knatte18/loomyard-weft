@@ -1,0 +1,38 @@
+{
+  "verdict": "resume",
+  "reason": "Decision escalation at Code-Review round 1, below the hard cap, with no BLOCKING finding, no refusal and the task's scope closed; rulings are open at autonomy full.\nF2 and F4 are already fixed by the round's fixer (commits 47208fd12 and f99b2eb8e).\nF1 and F3 are decision findings the board entry does not settle on its own: its \"exactly as tenter\" sits beside tenter v0.2.0's cli package doc, the host contract the bump brings in, which lets a host \"accept what they do in the tenter subtree\" for root persistent flags such as lym's --json.\nF1 ruled as accepting the inherited root flags, a gap the host contract allows; the alternative, re-rooting the mount under a flagless parent, is a new dispatch design with an unverified edge (`lym -v tenter`) that the current test pins.\nF3 ruled as accepting the gap: Go cannot skip an imported package's init, and the only visible effect is the logger opening LYM_LOG_FILE when set; making the logger lazy changes lym-wide logging outside this task's goal, so it is filed as follow-up work.\nBoth rulings leave the fixer documentation work, so the segment continues with F1 and F3 in scope.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue lym-tenter-verb --in-scope F1 --in-scope F3 --why \"Arbiter rulings at a decision escalation, round 1. F1: accept lym's inherited root persistent flags in the tenter subtree, as tenter's cli package doc lets a host do, and have the fixer correct the PATTERN section and landing summary that claim every flag is tenter's. F3: accept that lym's package initialisers run in the subtree's processes, since Go cannot skip an imported init, and have the fixer state it in the PATTERN section; the lazy logger open is filed as follow-up work.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/lym-tenter-verb/_lym/shed/lym-tenter-verb/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/lym-tenter-verb/_lym/shed/lym-tenter-verb/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step lym-tenter-verb --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Option (a), accept the inherited root flags: the fixer rewrites the `Mounted tenter command` section of pattern/PATTERN-cli-cobra.md and the `Design decisions` bullet of _lym/landing/summary.md, dropping \"with every verb and flag as tenter defines them\" and stating that lym's root persistent flags -v/--verbose, --envelope, --json and -h/--help reach the subtree (-v and --envelope are accepted and do nothing there; --json prints cobra's plain help and exits 0 instead of tenter's 125 refusal), as tenter's cli package doc lets a host accept; no code change to the mount.",
+      "follow_up": {
+        "title": "Keep lym's root flags out of the lym tenter subtree",
+        "body": "The lym-tenter-verb run accepted that lym's root persistent flags (-v, --envelope, --json, -h) reach the mounted `lym tenter` subtree, which tenter's cli package doc allows, so `lym tenter run --json prog` prints help and exits 0 where `tenter` refuses it with 125. Making `lym tenter \u003cverb\u003e` match `tenter \u003cverb\u003e` exactly needs either declaring those flags on lym's own commands instead of its root, or running the mount under a host parent with no lym root flags, and deciding how a root flag before the mount (`lym -v tenter`) then behaves.",
+        "labels": [
+          "cli"
+        ]
+      }
+    },
+    {
+      "finding": "F3",
+      "call": "Option (a), accept the gap: the fixer adds one line to the `Mounted tenter command` section of pattern/PATTERN-cli-cobra.md stating that lym's package initialisers still run in the subtree's processes, the hidden role processes included, among them the logger opening and creating LYM_LOG_FILE when it is set; internal/logger is not changed in this run.",
+      "follow_up": {
+        "title": "Open LYM_LOG_FILE lazily in the logger",
+        "body": "tenter's cli package doc asks a host to keep its package initialisers out of the tenter subtree, whose role processes run before the restriction. lym's internal/logger init opens and creates LYM_LOG_FILE when it is set, in every process of `lym tenter`, and prints a `logger:` line on stderr when the open fails. The lym-tenter-verb run accepted and documented this gap; opening the file on the first record written instead would leave a process that logs nothing, such as the tenter subtree, with no file opened. Every reader of the logger's output writer that expects the file open from init has to be checked.",
+        "labels": [
+          "logger"
+        ]
+      }
+    }
+  ]
+}
