@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T09:39:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T09:39:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T4 ts-gatecli-task-gate
+## ts-gatecli-task-gate
 
+- 12-10 09:39 landing by ly:DOBBY: ts-gatecli-task-gate: landed as 2aebe620f266
 - 12-10 09:39 board-write by operator: removed T4 ts-gatecli-task-gate
 - 12-10 09:23 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-10 09:23 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
@@ -240,7 +241,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 09:47 landing by ly:DOBBY: heddle-rules-placement: landed as a69241cab914
 - 12-09 09:39 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-09 09:39 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-09 09:39 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: the post-landing deferral of the heddle store writes is accepted, since writing them before the landed lym is installed drops the shipped rules from the orch; the writes go to a follow-up board note. The fixer rewrites the change description's opening line in _lym/landing/summary.md to say each rule stands once in the shipped text, with the heddle entries applied after landing.
 
 ## Events with no entry
 

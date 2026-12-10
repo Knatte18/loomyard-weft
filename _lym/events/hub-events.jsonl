@@ -3926,3 +3926,4 @@
 {"time":"2026-12-10T09:27:20.60155746Z","id":"f9956b3f486ef480","machine":"neve","actor":"ly:DOBBY","slug":"weaver-default-implementer","kind":"landing","what":"weaver-default-implementer: landed as d92d5071905b","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-10T09:38:01.201909211Z","id":"81d20edc355076ae","machine":"neve","actor":"ly:DOBBY","slug":"tier0-refused-rungit","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-10T09:39:04.507416913Z","id":"9cd2b650e371d558","machine":"neve","actor":"operator","handle":"T4","slug":"ts-gatecli-task-gate","kind":"board-write","what":"removed T4 ts-gatecli-task-gate","why":""}
+{"time":"2026-12-10T09:39:12.102027639Z","id":"e96cba32b7d5b299","machine":"neve","actor":"ly:DOBBY","slug":"ts-gatecli-task-gate","kind":"landing","what":"ts-gatecli-task-gate: landed as 2aebe620f266","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
