@@ -1,6 +1,6 @@
 # Tier-0 purity guard flags gitexec.RunGit as a raw gitexec.Run substring
 
-`purity-guard-matches-runget` · Task · bug, gate, testkit
+`purity-guard-matches-runget` · Task · bug, gate, testkit · starting · Worktree-Create
 
 Imported from [issue #428](https://github.com/Knatte18/loomyard/issues/428).
 
