@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-10T19:12:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T2 tenter-config-dir-in-bolt
+## tenter-config-dir-in-bolt
 
+- 12-10 19:12 run-start by ly:DOBBY: started the run's first pass
 - 12-10 19:12 board-write by ly:orch: changed T2 tenter-config-dir-in-bolt: released, status draft → none, because Operator 2026-12-10 go-ahead: gjør alt
 - 12-10 19:11 board-write by ly:orch: changed T2 tenter-config-dir-in-bolt: body, handle E2 → T2, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title; merged E4 tenting-restarts-sessions into tenter-config-dir-in-bolt, because Operator 2026-12-10: run E2 and E4 as one darn solid task; both change shuttle
 - 12-10 18:56 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator 2026-12-10: only LLMs run under tenter, never code; _tenter/ is the one tenter directory
