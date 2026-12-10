@@ -1,5 +1,6 @@
 {
   "fix_scope": "source",
   "target_paths": null,
-  "target_id": "f3624d58f47b8fda86ebb7b1e39966aef9d4fe70"
+  "target_id": "f3624d58f47b8fda86ebb7b1e39966aef9d4fe70",
+  "decisions_routed": true
 }
