@@ -1,0 +1,18 @@
+verdict: resume
+reason: |-
+  Escalation cause decision, round 1, with no BLOCKING finding open and the live gate green. The judge's verdict is CONVERGED.
+  The fixer's round-1 report shows F1 to F6 fixed, in commits 57a080f48, edcdb3c38, 20ea6c515, 0fe938923 and 325f80241 and in summary.md.
+  The only open finding is F7, a LOW decision: old-build board pushers never read their binary, so they keep the board lock until someone ends them by hand.
+  Rulings are open at autonomy full and the task's scope is closed, so I ruled F7 myself.
+  The new runpusher code calls binaryReplaced at each pass and at the end of each wait (internal/runpusher/run.go), so every pusher of this build or later exits on a deploy.
+  An old-build pusher therefore needs ending by hand once per hub at this deploy, and summary.md's To check by hand section says how.
+  That keeps to the board entry's goal, because the orch stops being woken every 30 minutes once the transition is over.
+  An outside reaper would only cover this one transition, so it is not worth filing as work.
+  The ruling leaves the fixer nothing to do, so I accepted the round rather than continuing it.
+verbs:
+  - |-
+    lym loom circling accept hub-events-commits-unpushed --why "Arbiter ruling on F7: accept the one-time manual end of old-build board pushers that summary.md's To check by hand section describes; every pusher of this build and later exits on a replaced binary, so the step is needed once per hub at this deploy and leaves no lasting work. F1-F6 were fixed in round 1, no BLOCKING finding is open and the gate is green."
+rulings:
+  - finding: F7
+    call: |-
+      Accept the one-time manual end of old-build board pushers that summary.md's To check by hand section describes. Pushers of this build and later exit once their binary is replaced, so no outside reaper is needed and no board note is filed.
