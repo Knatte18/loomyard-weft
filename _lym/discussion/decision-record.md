@@ -37,6 +37,12 @@ Decision: Per Code-Review fixer session report: the context size at each turn, t
 
 Rationale: The operator suspects one fixer doing everything carries a large context into every turn and fork.
 
+### Added after Discussion (operator, 2026-12-10): Run now on last week's transcripts
+
+Decision: This run measures the fixer now, from the transcripts of 2026-12-03 to 2026-12-10, and reports Code-Review per-run cost after the cuts only as the thin sample it has, marked as such. A follow-up note measures the cost after the cuts once more runs have landed. This replaces the hold in 'Input window and fixer forks'.
+
+Rationale: The fixer has not changed, so last week's transcripts serve; only the cost after the cuts needs new runs.
+
 ## Constraints
 
 ## Auto-mode assumptions
