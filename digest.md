@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T09:39:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T09:40:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-cmdlym-one-parse
+
+- 12-10 09:40 settle by ly:AUTONOMY: started an answerer for question #7043 from ly:ts-cmdlym-one-parse:darn, because the answerer-start row gives lym the start at the run's level
+- 12-10 09:26 run-start by ly:DOBBY: started the run's first pass
+- 12-10 08:35 board-write by ly:orch: changed T7 ts-cmdlym-one-parse: released, status draft → none
+- 12-10 08:35 board-write by ly:orch: created T7 ts-cmdlym-one-parse (task)
 
 ## ts-gatecli-task-gate
 
@@ -37,12 +44,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 08:56 board-write by ly:orch: changed T10 weaver-default-implementer: released
 - 12-10 08:56 board-write by ly:orch: changed T10 weaver-default-implementer: released, status draft → none
 - 12-10 08:56 board-write by ly:orch: created T10 weaver-default-implementer (task)
-
-## ts-cmdlym-one-parse
-
-- 12-10 09:26 run-start by ly:DOBBY: started the run's first pass
-- 12-10 08:35 board-write by ly:orch: changed T7 ts-cmdlym-one-parse: released, status draft → none
-- 12-10 08:35 board-write by ly:orch: created T7 ts-cmdlym-one-parse (task)
 
 ## E3 ts-gatecli-task-followup-10b2e5
 
