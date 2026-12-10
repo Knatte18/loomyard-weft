@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Cause decision at round 1, below the hard cap, with no BLOCKING finding open and the fixer's round already answering F2 to F7.\nThe one decision finding, F1, asks whether the board pusher's remaining waits must be bounded.\nThe board entry's fix asks that the board pusher never wait unbounded on a lock or gate, a bounded wait reporting the push as owed.\nRead against the code: the board write lock in commitDirty is still taken with a blocking AcquireWriteLock, and its bounded variant lock.AcquireWriteLockWithin already exists, so bounding it is one focused change within the goal.\npauserecord.Admit waits only while a pause covers the process, which attemptPush already checks before it pushes, and the wait ends with the operator's pause, so bounding it adds nothing.\nThe push-round lock's holder runs one git push under gitexec's timeout and stall bound (internal/gitrepo/pushround.go, internal/gitexec/gitexec.go), so that wait is bounded by the holder's push.\nSo F1 is ruled in scope for the write lock only, and the next round's fixer makes it.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue board-pusher-never-pushes --in-scope F1 --why \"Arbiter ruling on F1: the board entry asks that the board pusher never wait unbounded on a lock or gate. The board write lock in commitDirty is the one wait still unbounded in practice and lock.AcquireWriteLockWithin already exists, so PusherSync bounds it and a timeout reads as owed (ErrPushLockBusy). The gap is accepted for pauserecord.Admit (a pause is the operator's hold, attemptPush checks it first, and the wait ends with the pause) and for the push-round lock (its holder's git push runs under gitexec's timeout and stall bound).\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/board-pusher-never-pushes/_lym/shed/board-pusher-never-pushes/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/board-pusher-never-pushes/_lym/shed/board-pusher-never-pushes/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step board-pusher-never-pushes --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Bound the board write lock for the board pusher: in internal/boardengine/sync.go pass syncBoard's lockWait into commitDirty and, when it is not fabriclayout.LockWaitUnbounded, take the lock with lock.AcquireWriteLockWithin(lockPath, lockWait), returning on a timeout an error wrapping fabricengine.ErrPushLockBusy so the pusher reads it as owed and retries; Sync keeps its unbounded wait; add a test that PusherSync with the write lock held returns an owed error within its wait. Accept the gap for pauserecord.Admit and the gitrepo push-round lock, which stay as they are: Admit waits only while the operator's pause covers the process, which attemptPush checks first, and the push-round lock's holder runs one git push under gitexec's timeout and stall bound."
+    }
+  ]
+}
