@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T07:46:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T07:46:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 setup-context-cu-followup-3e965b
+
+- 12-10 07:46 board-write by ly:orch: changed E4 setup-context-cu-followup-3e965b: status none → done
+- 12-10 07:27 board-write by operator: created E4 setup-context-cu-followup-3e965b (note)
 
 ## T5 purity-guard-matches-runget
 
@@ -61,10 +66,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 09:27 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator settled who reads and edits _tenter/ in chat 2026-12-09.
 - 12-09 09:25 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, brief, because Operator settled the _tenter layout in chat 2026-12-09, anchors included.
 - 12-09 09:18 board-write by ly:orch: created E2 tenter-config-dir-in-bolt (note), because Operator design in chat 2026-12-09 for the tenter config directory.
-
-## E4 setup-context-cu-followup-3e965b
-
-- 12-10 07:27 board-write by operator: created E4 setup-context-cu-followup-3e965b (note)
 
 ## E3 setup-context-cu-followup-303c9b
 
