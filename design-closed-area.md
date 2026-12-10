@@ -1,21 +1,31 @@
-# A closed area per hub: lym confined by tenter, its supervisor outside
+# Bring tenter into lym: lym confined by tenter, its supervisor outside
 
 `closed-area` · Project · feature, creel, cwd, reed, shuttle, claude, codex, dobby, slack, process, git, cli, docs, pattern, termwindow, hibernate, batten, ide, deploy
 
 Decision record: [Sketch](decision-closed-area.md)
 
-Groups the parts of the closed area that remain: the area's network policy and the trial on `lyt`.
+Brings tenter into lym, so lym runs confined by tenter with its supervisor outside.
 
-## Design
+## Design (operator, 2026-12-09 and 2026-12-10)
 
-tenter (`Knatte18/tenter`), a library compiled into lym, owns the confinement: Landlock, seccomp, namespaces and the network proxy.
-lym's own Landlock and seccomp code is gone (662f724f2), and lym confines its area through tenter v0.1.0 (29eac013c), files only for now.
-tenter knows nothing of lym's needs and ships no default grants: lym hands it the full grant list at every start,
-files, folders, sockets, environment and network included.
-A supervisor outside the area boots it, hands tenter the list and serves the host exits as fixed verbs.
-lym inside the area can never widen its own grant list; only the operator adds to it, from a host shell.
-The stored decision record (`lym board get closed-area --record`) describes the area as lym built it before tenter;
-where it names Landlock ABI 9, a seccomp filter or a socket barrier, tenter now owns that part.
+- tenter (`Knatte18/tenter`) owns the confinement: Landlock, seccomp, namespaces, the network proxy and the config approval.
+  lym's own Landlock and seccomp code is gone (662f724f2).
+- Today lym confines its area by calling tenter's library function `Restrict` (tenter v0.1.0, 29eac013c), files only,
+  from grants in a machine-local file; tenter's mount, network namespace and approval never apply on that path.
+- lym mounts tenter's CLI verbatim as `lym tenter`, running tenter's own code and adding no behaviour,
+  so tenter's own tests of `tenter run` cover lym's path.
+- Config lives in one `_tenter/` directory in the hub's Bolt checkout, which only the operator edits and approves;
+  when tenter is on, `lym` wraps itself once at the outermost start through `lym tenter run`,
+  with a supervisor that starts outside.
+  The note `tenter-config-dir-in-bolt` holds that design in full.
+- lym inside the area can never widen its own grants; only the operator does, from a host shell.
+
+## Order
+
+1. `lym tenter`: mount tenter's CLI once tenter exports it as a Cobra command.
+2. `_tenter/` in Bolt and the wrap once, once tenter's config directory lands.
+3. The network policy, once tenter's network confinement lands.
+4. The trial on the sandbox hub `lyt`, before any real hub turns the area on.
 
 ## Aim (operator, 2026-12-05 and 2026-12-08)
 
