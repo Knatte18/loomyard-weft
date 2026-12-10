@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-10 17:49 UTC; every age below is as of then.
+Rendered 2026-12-10 18:12 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -10,24 +10,18 @@ Autonomy **full** · Triage cadence _batch_ (default) · Triage types _bug_ (def
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **loomcli remaining tier1 tests as one broad test per family, the rig, a builder-call cap and the package figures** | [`ts-loomcli-families`](design-ts-loomcli-families.md)<br>[Sketch](decision-ts-loomcli-families.md) | darn · light | Describe | neve | `A [1]` | 5h<br>5h | loom, docs |
-
 ## Draft (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | `draft` **Merge the hub config layer and P0's config into one** | [`drop-hub-max-runs`](design-drop-hub-max-runs.md) | darn · light |  |  |  | 3h<br>2h | dobby, config, reconcile |
+| T11 | `draft` **Merge the hub config layer and P0's config into one** | [`drop-hub-max-runs`](design-drop-hub-max-runs.md) | darn · light |  |  |  | 3h<br>3h | dobby, config, reconcile |
 
 ## Research (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | R1 | L | `parked` **Probe a Codex session web call before a Codex web hook**<br>• **Parked**: Operator hold (2026-12-07): waits until Claude account A2 has run out; Codex is to be looked at then | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) |  | 4d<br>3d | codex, claude |
-| R3 |  | **Measure Code-Review cost per run after the cache and lens cuts, once loomyard runs have landed**<br>• Re-run reviewspend.py over runs started after 9f3c9b021 once enough loomyard runs have a Code-Review. | [`review-spend-after-cuts`](design-review-spend-after-cuts.md) |  | 1h<br>1h |  |
+| R3 |  | **Measure Code-Review cost per run after the cache and lens cuts, once loomyard runs have landed**<br>• Re-run reviewspend.py over runs started after 9f3c9b021 once enough loomyard runs have a Code-Review. | [`review-spend-after-cuts`](design-review-spend-after-cuts.md) |  | 2h<br>1h |  |
 
 ## Enhancements (1)
 
@@ -39,4 +33,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Entry | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| T6 | **Push every commit lym makes in Bolt, and fix the dobby notices about owed pushes and root-driven beams** | [`hub-events-commits-unpushed`](design-hub-events-commits-unpushed.md) |  | 8h<br>46m | dobby, board, pawl, reconcile |
+| T4 | **loomcli remaining tier1 tests as one broad test per family, the rig, a builder-call cap and the package figures** | [`ts-loomcli-families`](design-ts-loomcli-families.md)<br>[Sketch](decision-ts-loomcli-families.md) |  | 6h<br>6h | loom, docs |

@@ -161,35 +161,6 @@
       "triage_skip": "triage agent 2026-12-10: waits on lym-tenter-verb, which waits on a tenter release from the tenter hub; its scope (wrap-once, approval stops, Bolt git read-only, enforcement warnings) likely needs a project or Discussion once that lands."
     },
     {
-      "id": 2574,
-      "handle": "T6",
-      "slug": "hub-events-commits-unpushed",
-      "title": "Push every commit lym makes in Bolt, and fix the dobby notices about owed pushes and root-driven beams",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "enhancement",
-        "dobby",
-        "board",
-        "pawl",
-        "reconcile"
-      ],
-      "issues": [
-        430,
-        431
-      ],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Three fixes for lym's own Bolt commits and the dobby notices about them, in `internal/boardengine`, `internal/dobbyengine` and `internal/pawlengine`, and wherever lym commits in `_bolt` without a push.\n\n## Push every commit lym makes in Bolt\n\nImported from [issue #431](https://github.com/Knatte18/loomyard/issues/431) and [issue #430](https://github.com/Knatte18/loomyard/issues/430).\n\nOn the quarry hub, 2026-12-10, five times between 08:49 and 17:03 CET with the board idle and no run in flight,\n`_bolt` main stayed ahead of origin/main until the orch ran `lym board sync`.\nThe dobby posted `not yet on origin: the board, owed since \u003ctime\u003e (30m), no pusher has tried it yet` each time.\nThe unpushed commits were only:\n\n- `hub events: append`\n- `lym: reconcile hub-wide config for build (\u003cbuild\u003e production \u003cpath\u003e)`\n- `lym: seed stencils (...)`\n\nThe board verbs push their own commits.\nThe hub-event append, the config reconcile after a new build and the stencil seed commit without a push and register no pusher,\nso the push-owed watcher, which retries only a branch whose pusher retries it, leaves nobody to push them.\nHub pyt showed the same with `hub events: append` commits.\n`internal/boardengine/events.go` calls `StartPusher` on a hub-event append, yet the commits still stayed local on quarry.\n\nEvery commit lym makes in `_bolt` reaches origin through the same async push the board verbs use,\nor the push-owed watcher retries a branch that has no pusher.\nEither way the orch is no longer woken every 30 minutes to run `lym board sync`.\n\nAlso seen: a `lym board sync` at about 09:50 left origin one commit behind the local tip,\nthough the local status read even with `origin/main` until a fetch.\nFind out whether the sync pushed a stale tip, and fix it if so.\n\n## The board's owed line names its way forward\n\nThe dobby's owed line for an entry no pusher has tried (`owedLine` in `internal/dobbyengine/pushsummary.go`) names no step.\nFor the board it names `lym board sync` as its way forward.\n\n## Root-driven beam: describer and Beam-Await notices\n\nA root-driven beam runs no dobby of its own, so no describer agent rewrites its change description after a member lands:\nonly a self-driven beam's dobby wires the describer.\nThe dobby that drives a root-driven beam already asks its landing; it runs the describer for it the same way.\n\nBeam-Await's dobby-down notice for a root-driven beam (`internal/pawlengine/beamawait.go`) reads the driving dobby's liveness\nbut still names `lym beam start \u003cbeam\u003e`, which refuses a root-driven beam.\nIt names the start of the worktree that drives it instead, in every Beam-Await notice that names `lym beam start`.\n",
-      "status": "done",
-      "created": "2026-12-10T09:26:22Z",
-      "revised": "2026-12-10T17:02:51Z",
-      "released": "2026-12-10T17:02:59Z",
-      "profile": "solid"
-    },
-    {
       "id": 2577,
       "handle": "T4",
       "slug": "ts-loomcli-families",
@@ -206,7 +177,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `ts-loomcli-collapse`.\n\nTakes: internal/loomcli's other tier1 tests, 68 top-level tests in 49 files (each opening with tiergate.Require(t, 1)), less the hub steps ts-loomcli-parent-push cut; the four tier2 tests in integration_parkedresume_test.go, integration_driverbootstrap_test.go, smoke_driverstrand_test.go and smoke_test.go; the stencilkit.SeedInto calls of tier1 and tier2 hubs (autonomy_integration_test.go, wiring_publish_integration_test.go, integration_driverbootstrap_test.go and any other that builds a hub), stencilpins_integration_test.go keeping its own seed; internal/fabricengine/builderbudget_test.go as the model of the cap. Of D2 it builds the step rule over the tier2 tests, per D9. Of D6 it builds the fold into families, the serial t.Setenv tests and their bounds, every step kept but those ts-loomcli-parent-push cut. Of D7 it builds every hub but the queue hubs ts-loomcli-queue-flows registered.\nDelivers: One broad test per family or hub shape, each split only as D1's 6 s bound requires, each over one hub copy where its steps share one; the serial tests D6 keeps apart, each at most 1 s alone or the bound D6 lets it raise, summing at most 6 s; every tier1 and tier2 hub a copy of a registered template with its stencils from the per-binary cache; a tier0 test that fails when the package's test files hold more internal/hubforge and internal/gitkit call sites than a cap set to the count the change leaves; the four tier2 tests under D2; D1's package figures, three tier1 and three tier2 calls under its overlap and load rules with their medians, the serial times and their sum, and the traced git process count before and after; its D10 update recording the outcome of the split's work as a whole.\nExports: No production symbol: the cap constant and the counter are test-only, called by the tier0 cap test in this part; the family tests' registrations are test-only, called by the family tests in this part.\n\nThe part changes these packages:\n\n- internal/loomcli (about 1460 changed lines)\n- docs/research (about 25 changed lines)\n",
-      "status": "running · Describe",
+      "status": "done",
       "created": "2026-12-10T12:04:08Z",
       "revised": "2026-12-10T12:04:08Z",
       "released": "2026-12-10T12:04:18Z",
@@ -253,7 +224,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Decision\n\nThe operator chose, 2026-12-10: tenter stays a standalone binary, installed on its own, and lym starts it around each agent session it spawns.\nOnly agents run inside tenter; the orch, the dobby and the gates run as today.\nWhen no `tenter` is on PATH, lym launches the agent without it.\n\n## Why\n\nMounting tenter as `lym tenter` lets lym reach tenter's processes:\nlym's root persistent flags (`-v`, `--envelope`, `--json`, `-h`) change how `lym tenter` behaves compared with `tenter`,\nand lym's package initialisers, such as `internal/logger` opening `LYM_LOG_FILE`, run in tenter's role processes before the restriction.\nA separate binary removes both.\n\n## Change\n\n- Remove the `lym tenter` mount and its section in `pattern/PATTERN-cli-cobra.md`.\n- Lym looks for `tenter` on PATH and starts each agent session through it, with the agent's worktree as its area.\n- With no `tenter` on PATH, lym starts the agent as today.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "landing · Finalize",
       "created": "2026-12-10T12:38:34Z",
       "revised": "2026-12-10T17:09:10Z",
       "released": "2026-12-10T17:24:25Z",
