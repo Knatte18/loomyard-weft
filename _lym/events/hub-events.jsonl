@@ -3949,3 +3949,4 @@
 {"time":"2026-12-10T10:01:34.293980248Z","id":"9550e5ea1351dfb6","machine":"neve","actor":"ly:DOBBY","slug":"held-notice-during-answerer","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-10T10:06:24.127275118Z","id":"94da851086a77df6","machine":"neve","actor":"ly:DOBBY","slug":"ts-loomcli-collapse","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-10T10:06:41.199084954Z","id":"fc036efa44350b76","machine":"neve","actor":"operator","kind":"board-write","what":"changed T6 ts-loomcli-collapse: depends_on; removed T9 setup-context-cu-followup-303c9b; removed T5 ts-loomcli-pusher","why":""}
+{"time":"2026-12-10T10:06:42.212325779Z","id":"0ea2852a7d6c9e2d","machine":"neve","actor":"ly:DOBBY","slug":"setup-context-cu-followup-303c9b","kind":"landing","what":"setup-context-cu-followup-303c9b: landed as 01d66c3f3cf4","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
