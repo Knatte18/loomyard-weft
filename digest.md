@@ -1,7 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T07:56:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T07:56:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## orch-prompt-in-bolt
+
+- 12-10 07:56 landing by ly:DOBBY: orch-prompt-in-bolt: landed as 0a5334036c89
+- 12-10 07:49 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-10 07:49 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-10 07:49 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F1: option (a), keep ORCH.md as built. The board entry's change lists the file's contents as the role, the glossary and every orch-prompt heddle entry; ORCH.md holds all three and its intro points to HEDDLE.md for the entries every session of the orch's engine gets. Option (b) would go past that list and add open design work. The ruling leaves no fixer work; round 2 holds no BLOCKING finding and no red live gate, and F2-F4 are resolved.
+- 12-10 07:46 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-10 07:46 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-10 07:46 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-10 07:46 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F1: keep ORCH.md as built. The board entry's 'What was seen' defines the orch's system prompt as the role, the glossary (the shipped lym-glossary orch-prompt entry) and the orch-prompt entries, and its second bullet lists exactly those; the intro already names the claude-prompt/agents-prompt entries HEDDLE.md shows. The ruling leaves no fixer work. Continue because the judge's CONTINUE verdict stands apart from F1: F2 (design, MEDIUM, gating) and F3/F4 have fixes committed that no fresh reviewer has read, and round 2's focus checks them.
+- 12-09 10:58 run-start by ly:DOBBY: started the run's first pass
+- 12-09 10:58 board-write by ly:orch: changed T1 orch-prompt-in-bolt: released, status draft → none, because Operator go-ahead 2026-12-09.
+- 12-09 10:58 board-write by ly:orch: created T1 orch-prompt-in-bolt (task), because Operator 2026-12-09: wants a rendered file in Bolt showing the orch role without hunting for orch-role.md.
 
 ## purity-guard-matches-runget
 
@@ -58,19 +72,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 10:26 run-start by ly:DOBBY: started the run's first pass
 - 12-09 10:26 board-write by ly:orch: changed T2 setup-context-cuts: released, status draft → none, because Operator go-ahead 2026-12-09.
 - 12-09 10:26 board-write by ly:orch: created T2 setup-context-cuts (task), because Operator 2026-12-09: yes, a darn task with profile solid.
-
-## orch-prompt-in-bolt
-
-- 12-10 07:49 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-10 07:49 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-10 07:49 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F1: option (a), keep ORCH.md as built. The board entry's change lists the file's contents as the role, the glossary and every orch-prompt heddle entry; ORCH.md holds all three and its intro points to HEDDLE.md for the entries every session of the orch's engine gets. Option (b) would go past that list and add open design work. The ruling leaves no fixer work; round 2 holds no BLOCKING finding and no red live gate, and F2-F4 are resolved.
-- 12-10 07:46 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-10 07:46 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-10 07:46 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-10 07:46 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F1: keep ORCH.md as built. The board entry's 'What was seen' defines the orch's system prompt as the role, the glossary (the shipped lym-glossary orch-prompt entry) and the orch-prompt entries, and its second bullet lists exactly those; the intro already names the claude-prompt/agents-prompt entries HEDDLE.md shows. The ruling leaves no fixer work. Continue because the judge's CONTINUE verdict stands apart from F1: F2 (design, MEDIUM, gating) and F3/F4 have fixes committed that no fresh reviewer has read, and round 2's focus checks them.
-- 12-09 10:58 run-start by ly:DOBBY: started the run's first pass
-- 12-09 10:58 board-write by ly:orch: changed T1 orch-prompt-in-bolt: released, status draft → none, because Operator go-ahead 2026-12-09.
-- 12-09 10:58 board-write by ly:orch: created T1 orch-prompt-in-bolt (task), because Operator 2026-12-09: wants a rendered file in Bolt showing the orch role without hunting for orch-role.md.
 
 ## test-speed-deep-analysis
 
