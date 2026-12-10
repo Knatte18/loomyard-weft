@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T12:21:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T12:23:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## arras-code-perch-yield
 
+- 12-10 12:23 settle by ly:orch: decision add: Widen the study to the whole Code perch, darn included, because The operator finds the perch strong but slow and very expensive: code review and its fixer cost about 2,260 USD in the week of the 2026-12-02 spend study, more than the darn writer.
 - 12-10 12:21 run-start by ly:DOBBY: started the run's first pass
 - 12-10 12:20 board-write by ly:orch: changed T5 arras-code-perch-yield: released, status draft → none
 - 12-10 12:20 board-write by ly:orch: created T5 arras-code-perch-yield (task)
