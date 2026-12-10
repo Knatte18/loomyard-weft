@@ -51,18 +51,13 @@ lym mounts tenter as lym tenter, keeps its config in _tenter/ in Bolt, wraps its
 
 Owner `neve`
 
-### Running (2)
+### Running (3)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **loomcli queued Finalize tests as four flows over registered templates, their rules at tier0 in landingshed** | [`ts-loomcli-queue-flows`](design-ts-loomcli-queue-flows.md)<br>[Sketch](decision-ts-loomcli-queue-flows.md) | darn · solid | Darn-Write | neve | `B [2]` | 3h<br>3h | loom, landing, docs |
+| T8 | **Cut lym's shipped heddle texts by the prose cut test** | [`heddle-text-cut`](design-heddle-text-cut.md) | darn · docs | starting · Worktree-Create | neve |  | 2h<br>2h | heddle, orch |
 | T9 | **Let the prime orch and dobby drive a beam with no orch of its own** | [`root-driven-beam`](design-root-driven-beam.md) | darn · solid | landing · Finalize | neve | `A [1]` | 2h<br>2h | dobby, board, orch, workspaces |
-
-### Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Cut lym's shipped heddle texts by the prose cut test** | [`heddle-text-cut`](design-heddle-text-cut.md) | darn · docs |  | 1 |  | 2h<br>2h | heddle, orch |
 
 ### Layer A (1)
 

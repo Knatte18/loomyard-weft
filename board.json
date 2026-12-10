@@ -316,6 +316,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen\n\nThe text lym ships into agent prompts through heddle is long and padded.\nIt was written without `scribe:prose` loaded, and its cut test was never applied.\n\n## Decision (operator, 2026-12-10)\n\nRewrite every text lym ships through heddle by `scribe:prose`'s cut test:\na sentence that can be removed without changing the meaning is removed.\nEach rule is one short line, with no background, examples or restating.\nA rule another shipped text already states is kept in one place only.\nMeaning stays as it is: no rule is added, dropped or changed in what it requires.\n\nScope: the shipped heddle texts and the role texts they render.\nFind them from `internal/heddleengine/shipped.json` and `contracts/orchrole/`, and include `internal/heddleengine/board-policy.md`.\nUpdate the tests that pin their wording.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-10T12:47:10Z",
       "revised": "2026-12-10T12:47:10Z",
       "released": "2026-12-10T12:47:11Z",
