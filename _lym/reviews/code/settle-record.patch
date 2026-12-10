@@ -1,0 +1,799 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 5f3bc2b73..36c5699b3 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -508,7 +508,8 @@ User-facing modules each get one `lym <module>` namespace:
+   A Sketch, or any discussed note whose decision record is stored, becomes a task only as a raddle run's entry.
+   A plain `lym board promote` of it makes that entry.
+   `lym board raddle <slug>` prints the approved proposal from the raddle store on the Bolt.
+-  The store keeps each filed Sketch's proposal after prune.
++  The store keeps a filed Sketch's proposal until prune leaves neither the Sketch nor any entry it filed on the board,
++  and then removes the store; `lym report raddle` still reads it from the board branch's history.
+   `lym board intake` lists the open issues of the hub's own GitHub repository not yet on the board.
+   It imports one as a note or folds it into an entry, and it closes noise with a stated reason.
+   The hub's repository is the one its recorded binding names, else its origin remote,
+@@ -980,7 +981,7 @@ User-facing modules each get one `lym <module>` namespace:
+   The cost report says, per recipe, profile and stored-record flag, what landed runs cost in dollars and hours, read from the usage records each run keeps, with a fixed cost and a cost per 100 changed lines fitted over the runs that landed code;
+   a cell under `report.cost_min_runs` reads "too few runs".
+   The digest summarizes a span of the hub's event record, grouped by entry.
+-  The raddle report says, per Sketch a raddle run filed, the cost its approved proposal predicted against the summed cost of its filed parts' runs, the parts not yet landed and whether its approver changed the proposal, read from the raddle store on the board branch.
++  The raddle report says, per Sketch a raddle run filed, the cost its approved proposal predicted against the summed cost of its filed parts' runs, the parts not yet landed and whether its approver changed the proposal, read from the raddle store on the board branch and, for a store a prune removed, from the branch's history.
+   The replies report counts, per receiver role over the creel journal's seven days, the replies creel was asked for, the replies it got, the chases it sent and the messages left unanswered.
+   Convergence and timing cover tapestry, arras, darn and hardener runs, each tagged with its recipe, and read records lym already writes.
+   ✅ Implemented. See the `internal/reportengine` package documentation.
+diff --git a/internal/battencli/land.go b/internal/battencli/land.go
+index a67e9ab7f..0fea7c155 100644
+--- a/internal/battencli/land.go
++++ b/internal/battencli/land.go
+@@ -174,8 +174,8 @@ func landDeps(location *lymcwd.Location, slug string, locateTask func() (*lymcwd
+ 			if err != nil {
+ 				return err
+ 			}
+-			removed, err := board.Prune(true)
+-			logger.Info("battencli: land board prune", "slug", slug, "removed", removed)
++			pruned, err := board.Prune(true)
++			logger.Info("battencli: land board prune", "slug", slug, "removed", pruned.Removed, "raddle_stores", pruned.RaddleStores)
+ 			return err
+ 		},
+ 		LandLock: battenshed.PrimeLock{
+diff --git a/internal/boardcli/cli.go b/internal/boardcli/cli.go
+index 110e6db06..4ad504130 100644
+--- a/internal/boardcli/cli.go
++++ b/internal/boardcli/cli.go
+@@ -363,21 +363,23 @@ Example:
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Without --apply, prune is a read-only dry run: it prints the slugs it would remove and changes nothing.
+ With --apply it removes every task whose status is done, strips the removed slugs from the remaining
+-tasks' depends_on, and prints the removed slugs. Takes no payload. The output carries "applied": true or false.
++tasks' depends_on, and prints the removed slugs. It also removes the raddle store of every Sketch whose
++own entry and filed entries are all off the board, and prints those Sketches as "raddle_stores".
++Takes no payload. The output carries "applied": true or false.
+ 
+ Example:
+   lym board prune
+   lym board prune --apply`,
+ 		Args: cobra.NoArgs,
+ 		RunE: clihelp.WrapRun(func(out io.Writer, args []string) int {
+-			removed, err := b.Prune(pruneApply)
++			pruned, err := b.Prune(pruneApply)
+ 			if err != nil {
+ 				return outputError(out, err.Error())
+ 			}
+-			if removed == nil {
+-				removed = []string{}
++			if pruned.Removed == nil {
++				pruned.Removed = []string{}
+ 			}
+-			return output.Ok(out, map[string]any{"removed": removed, "applied": pruneApply})
++			return output.Ok(out, map[string]any{"removed": pruned.Removed, "raddle_stores": pruned.RaddleStores, "applied": pruneApply})
+ 		}),
+ 	}
+ 	pruneCmd.Flags().BoolVar(&pruneApply, "apply", false, "remove the done tasks (default is dry-run/report)")
+@@ -417,9 +419,10 @@ Examples:
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Print the approved proposal.yaml of the raddle run that split a Sketch, verbatim, with no envelope.
+ The slug is the Sketch's own or any slug its run filed, a project's included.
+-The raddle store outlives prune, so the lookup works after the run's landing pruned the Sketch, and on another
+-machine once its board pulled the store commit. It reads only.
+-An error for a slug the store does not hold: "lym report raddle" lists every stored Sketch.
++The raddle store stays until prune leaves neither the Sketch nor any entry it filed on the board, so the
++lookup works after the run's landing pruned the Sketch, and on another machine once its board pulled the
++store commit. It reads only.
++An error for a slug the store does not hold: "lym report raddle" lists every Sketch ever stored.
+ 
+ Example:
+   lym board raddle my-sketch`,
+@@ -430,7 +433,7 @@ Example:
+ 				return outputError(out, err.Error())
+ 			}
+ 			if !found {
+-				return outputError(out, fmt.Sprintf("the raddle store holds no Sketch or filed entry %q: `lym report raddle` lists every stored Sketch", args[0]))
++				return outputError(out, fmt.Sprintf("the raddle store holds no Sketch or filed entry %q: `lym report raddle` lists every Sketch ever stored", args[0]))
+ 			}
+ 			if _, err := out.Write(proposal); err != nil {
+ 				return outputError(out, err.Error())
+diff --git a/internal/boardcli/doc.go b/internal/boardcli/doc.go
+index c88674b74..2adbeb562 100644
+--- a/internal/boardcli/doc.go
++++ b/internal/boardcli/doc.go
+@@ -81,6 +81,7 @@
+ //
+ // `raddle <slug>` prints, verbatim with no envelope, the approved raddle proposal the raddle store holds for the slug.
+ // It reads only, and works after the run's landing pruned the Sketch.
++// Prune removes the store once neither the Sketch nor any entry it filed is on the board.
+ //
+ // The intake verbs work on the hub's own GitHub repository, read through `internal/hubissues`.
+ // The repository is resolved by `fabricengine.HubRepoURL`.
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index e7bdd3f0e..a537f8553 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -13,6 +13,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	flock "github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ )
+ 
+@@ -659,23 +660,55 @@ func (b *Board) PromoteTo(idOrSlug any, recipe, account string, dependsOn []stri
+ 	return PromoteResult{Task: result.(Task), Siblings: siblings, RecordWarning: warning}, nil
+ }
+ 
++// PruneResult is what a prune removed or, in a dry run, would remove.
++type PruneResult struct {
++	// Removed holds the slugs of the removed entries.
++	Removed []string
++	// RaddleStores holds the Sketch slug of each removed raddle store directory.
++	RaddleStores []string
++}
++
+ // Prune removes every done entry under the write lock, except an abandoned entry and a project a kept entry names.
+-// It returns the removed slugs; the render that follows drops their design docs.
++// It then removes the raddle store directory of every Sketch whose own entry and filed entries are all off the board.
++// That store's done marker and slug guard then guard nothing.
++// The render that follows drops the removed entries' design docs.
++// A raddle store that cannot be read is logged and kept whole, so the entries still prune.
++// A store directory that cannot be removed is logged with its path, left out of the result, and the prune goes on.
+ // With apply false it is a dry run:
+-// the slugs a pruning run would remove are reported, and the store is neither saved nor rendered.
++// the entries and stores a pruning run would remove are reported, and nothing is saved, removed or rendered.
+ // A dry run still takes the board write lock, creating the board directory and the lock file when they are absent.
+-func (b *Board) Prune(apply bool) ([]string, error) {
+-	result, err := b.boardCriticalSection(func(store *Store) (any, error) {
+-		removed := store.Prune()
++func (b *Board) Prune(apply bool) (PruneResult, error) {
++	var result PruneResult
++	_, err := b.boardCriticalSection(func(store *Store) (any, error) {
++		result.Removed = store.Prune()
++		raddleStore, err := ReadRaddleStore(b.boardPath)
++		if err != nil {
++			logger.Warn("boardengine: prune keeps every raddle store, since the store cannot be read", "cause", err)
++		}
++		result.RaddleStores = raddleStore.offBoard(store.Tasks())
+ 		if !apply {
+-			return noWrite{result: removed}, nil
++			return noWrite{}, nil
+ 		}
+-		return removed, nil
+-	}, nil)
++		return nil, nil
++	}, func() error {
++		// A failed removal fails nothing: board.json is saved by now,
++		// and the decision records, render and sync of the pruned entries must still run.
++		removed := make([]string, 0, len(result.RaddleStores))
++		for _, sketch := range result.RaddleStores {
++			dir := RaddleStoreDir(b.boardPath, sketch)
++			if err := os.RemoveAll(dir); err != nil {
++				logger.Warn("boardengine: prune left a raddle store it could not remove; remove the directory by hand", "sketch", sketch, "path", dir, "cause", err)
++				continue
++			}
++			removed = append(removed, sketch)
++		}
++		result.RaddleStores = removed
++		return nil
++	})
+ 	if err != nil {
+-		return nil, err
++		return PruneResult{}, err
+ 	}
+-	return result.([]string), nil
++	return result, nil
+ }
+ 
+ // Find returns the entries whose slug, title, brief or body contains text and that carry every label in labels.
+diff --git a/internal/boardengine/board_test.go b/internal/boardengine/board_test.go
+index 4a141916f..c00d943f6 100644
+--- a/internal/boardengine/board_test.go
++++ b/internal/boardengine/board_test.go
+@@ -10,6 +10,8 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/google/go-cmp/cmp"
++
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -334,8 +336,8 @@ func TestPruneRemovesDoneEntryAndDesignDocKeepsAbandoned(t *testing.T) {
+ 	if err != nil {
+ 		t.Fatalf("Prune(false): %v", err)
+ 	}
+-	if len(dry) != 1 || dry[0] != "finished" {
+-		t.Errorf("dry run reported %v; want [finished]", dry)
++	if len(dry.Removed) != 1 || dry.Removed[0] != "finished" {
++		t.Errorf("dry run reported %v; want [finished]", dry.Removed)
+ 	}
+ 	if _, found, _ := w.GetTask("finished"); !found {
+ 		t.Errorf("dry run removed the done entry")
+@@ -347,12 +349,12 @@ func TestPruneRemovesDoneEntryAndDesignDocKeepsAbandoned(t *testing.T) {
+ 		t.Errorf("dry run changed board.json (read err %v)", err)
+ 	}
+ 
+-	removed, err := w.Prune(true)
++	pruned, err := w.Prune(true)
+ 	if err != nil {
+ 		t.Fatalf("Prune: %v", err)
+ 	}
+-	if len(removed) != 1 || removed[0] != "finished" {
+-		t.Errorf("removed = %v; want [finished]", removed)
++	if len(pruned.Removed) != 1 || pruned.Removed[0] != "finished" {
++		t.Errorf("removed = %v; want [finished]", pruned.Removed)
+ 	}
+ 	if _, err := os.Stat(filepath.Join(boardPath, "proposal-finished.md")); !os.IsNotExist(err) {
+ 		t.Errorf("design doc of pruned entry must be gone; stat err = %v", err)
+@@ -365,6 +367,56 @@ func TestPruneRemovesDoneEntryAndDesignDocKeepsAbandoned(t *testing.T) {
+ 	}
+ }
+ 
++// TestPruneRemovesARaddleStoreOnceNoEntryItNamesIsLeft asserts Prune removes a Sketch's raddle store directory.
++// It does so once the Sketch's own entry and every entry it filed are off the board, and keeps it while one is left.
++// A dry run reports the store it would remove and keeps it.
++func TestPruneRemovesARaddleStoreOnceNoEntryItNamesIsLeft(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name       string
++		done       []string
++		apply      bool
++		wantStores []string
++	}{
++		{"EveryEntryDoneRemovesTheStore", []string{"plan", "plan-a", "plan-b"}, true, []string{"plan"}},
++		{"AnOpenFiledEntryKeepsTheStore", []string{"plan", "plan-a"}, true, []string{}},
++		{"AnOpenSketchEntryKeepsTheStore", []string{"plan-a", "plan-b"}, true, []string{}},
++		{"ADryRunReportsTheStoreAndKeepsIt", []string{"plan", "plan-a", "plan-b"}, false, []string{"plan"}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			b, boardPath := newPromotionBoard(t)
++			// The entries are made before the store holds their slugs, which the store would refuse to make.
++			for _, slug := range []string{"plan", "plan-a", "plan-b"} {
++				mustUpsertEntry(t, b, map[string]any{"slug": slug, "title": slug, "kind": "task", "labels": bugLabels})
++			}
++			done := boardengine.StatusDone
++			for _, slug := range tt.done {
++				if err := b.SetStatus(slug, &done); err != nil {
++					t.Fatalf("SetStatus(%q) error = %v; want nil", slug, err)
++				}
++			}
++			writeRaddleStore(t, boardPath, "plan", boardengine.RaddleStoreEntry{Hash: "h", Filed: []string{"plan-a", "plan-b"}})
++
++			pruned, err := b.Prune(tt.apply)
++
++			if err != nil {
++				t.Fatalf("Prune(%t) error = %v; want nil", tt.apply, err)
++			}
++			if diff := cmp.Diff(tt.wantStores, pruned.RaddleStores); diff != "" {
++				t.Errorf("Prune(%t) raddle stores mismatch (-want +got):\n%s", tt.apply, diff)
++			}
++			_, statErr := os.Stat(boardengine.RaddleStoreDir(boardPath, "plan"))
++			if gone := os.IsNotExist(statErr); gone != (tt.apply && len(tt.wantStores) > 0) {
++				t.Errorf("store directory gone = %t (stat error %v); want %t", gone, statErr, tt.apply && len(tt.wantStores) > 0)
++			}
++		})
++	}
++}
++
+ // TestFilterLabelValidation checks that a config-built Board refuses an unconfigured filter label carried by no entry;
+ // it accepts one removed from config that an entry still carries, and a path-only Board filters without validating.
+ func TestFilterLabelValidation(t *testing.T) {
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index c56c3243e..f1a44c10b 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -439,7 +439,8 @@
+ // A raddle run that files a Sketch's entries keeps a store on the Bolt beside board.json.
+ // The store is the directory `raddle/<sketch slug>/` (RaddleStoreDir).
+ // `store.json` is written last as the filing's done marker.
+-// Prune never touches the store, so the store outlives the entries it filed.
++// Prune removes a Sketch's store directory once the board holds neither the Sketch's entry nor any entry it filed.
++// Until then the store outlives the entries prune removes.
+ // RaddleStore.Holds answers the entry of the Sketch slug, or of the Sketch whose `filed` holds the slug.
+ // The write critical section refuses a write that makes a slug the store holds, whether or not the pair slug seam is set.
+ // The exception is a made entry that carries a store entry's Sketch slug and that entry's recorded created stamp.
+diff --git a/internal/boardengine/raddleproposal_test.go b/internal/boardengine/raddleproposal_test.go
+index 5c951802c..b0e1dbf3e 100644
+--- a/internal/boardengine/raddleproposal_test.go
++++ b/internal/boardengine/raddleproposal_test.go
+@@ -13,7 +13,7 @@ import (
+ 
+ // TestRaddleProposal asserts RaddleProposal answers the stored proposal for the Sketch slug, a filed slug and the filed project's slug.
+ // It asserts RaddleProposal answers not found for any other slug.
+-// It asserts RaddleProposal keeps answering after the Sketch entry is pruned from board.json.
++// It asserts RaddleProposal keeps answering after the Sketch entry alone is pruned from board.json.
+ func TestRaddleProposal(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -42,8 +42,8 @@ func TestRaddleProposal(t *testing.T) {
+ 				if err := b.SetStatus("plan", &done); err != nil {
+ 					t.Fatalf("SetStatus() error = %v; want nil", err)
+ 				}
+-				if removed, err := b.Prune(true); err != nil || len(removed) != 1 {
+-					t.Fatalf("Prune() = %v, %v; want the Sketch entry removed", removed, err)
++				if pruned, err := b.Prune(true); err != nil || len(pruned.Removed) != 1 {
++					t.Fatalf("Prune() = %v, %v; want the Sketch entry removed", pruned, err)
+ 				}
+ 			}
+ 			writeRaddleStore(t, boardPath, "plan", boardengine.RaddleStoreEntry{Hash: "h", Filed: []string{"plan-proj", "plan-a"}, Project: "plan-proj"})
+diff --git a/internal/boardengine/raddlestore.go b/internal/boardengine/raddlestore.go
+index 3ea417ac6..117d827e4 100644
+--- a/internal/boardengine/raddlestore.go
++++ b/internal/boardengine/raddlestore.go
+@@ -65,9 +65,27 @@ func (s RaddleStore) Slugs() []string {
+ 	return slugs
+ }
+ 
++// offBoard returns, in Sketch slug order, the Sketch of every store entry whose Sketch and filed slugs tasks all lack.
++// Such a store guards nothing: the run's own entry and every entry it filed have left the board.
++func (s RaddleStore) offBoard(tasks []Task) []string {
++	onBoard := make(map[string]bool, len(tasks))
++	for _, task := range tasks {
++		onBoard[task.Slug] = true
++	}
++	sketches := []string{}
++	for _, entry := range s.entries {
++		if onBoard[entry.Sketch] || slices.ContainsFunc(entry.Filed, func(slug string) bool { return onBoard[slug] }) {
++			continue
++		}
++		sketches = append(sketches, entry.Sketch)
++	}
++	return sketches
++}
++
+ // RaddleProposal returns the approved proposal.yaml of the store directory that holds slug, reading without the lock.
+ // slug is the Sketch's own slug or any slug the Sketch's run filed, and found is false when the store holds neither.
+-// The store outlives the prune, so the answer holds after the Sketch is pruned.
++// The store stays until a prune leaves neither the Sketch nor any entry it filed on the board,
++// so the answer holds after the Sketch alone is pruned.
+ func (b *Board) RaddleProposal(slug string) ([]byte, bool, error) {
+ 	store, err := ReadRaddleStore(b.boardPath)
+ 	if err != nil {
+diff --git a/internal/boardengine/runlock_test.go b/internal/boardengine/runlock_test.go
+index 81bf21798..5962c1acd 100644
+--- a/internal/boardengine/runlock_test.go
++++ b/internal/boardengine/runlock_test.go
+@@ -120,9 +120,9 @@ func TestRunLock(t *testing.T) {
+ 			return err
+ 		}},
+ 		{name: "prune dropping a done dependency", locked: map[string]any{"depends_on": []string{"fin"}}, extra: []map[string]any{done}, act: func(b *boardengine.Board) error {
+-			removed, err := b.Prune(true)
+-			if err == nil && (len(removed) != 1 || removed[0] != "fin") {
+-				t.Errorf("prune removed %v, want [fin]", removed)
++			pruned, err := b.Prune(true)
++			if err == nil && (len(pruned.Removed) != 1 || pruned.Removed[0] != "fin") {
++				t.Errorf("prune removed %v, want [fin]", pruned.Removed)
+ 			}
+ 			return err
+ 		}},
+@@ -302,9 +302,9 @@ func TestRunLock(t *testing.T) {
+ 		if _, err := b.UpsertTask(map[string]any{"slug": "locked", "order": []string{"open", "fin"}}); !errors.Is(err, boardengine.ErrRunLocked) {
+ 			t.Errorf("hand change of the order of a held project error = %v; want ErrRunLocked", err)
+ 		}
+-		removed, err := b.Prune(true)
+-		if err != nil || len(removed) != 1 || removed[0] != "fin" {
+-			t.Fatalf("Prune(true) = %v, %v; want [fin] removed and no refusal, since the order rewrite only drops a done slug", removed, err)
++		pruned, err := b.Prune(true)
++		if err != nil || len(pruned.Removed) != 1 || pruned.Removed[0] != "fin" {
++			t.Fatalf("Prune(true) = %v, %v; want [fin] removed and no refusal, since the order rewrite only drops a done slug", pruned.Removed, err)
+ 		}
+ 		held, _, err := b.GetTask("locked")
+ 		if err != nil || !slices.Equal(held.Order, []string{"open"}) {
+diff --git a/internal/cleanupcli/cli.go b/internal/cleanupcli/cli.go
+index 12456a84d..783a23b35 100644
+--- a/internal/cleanupcli/cli.go
++++ b/internal/cleanupcli/cli.go
+@@ -19,7 +19,7 @@ func Command() *cobra.Command {
+ 	var apply bool
+ 	cmd := &cobra.Command{
+ 		Use:         "cleanup",
+-		Short:       "remove the hub prime's routine leftovers: finished batten runs, done board entries, old handoffs, scratch, logs and temp",
++		Short:       "remove the hub prime's routine leftovers: finished batten runs, done board entries, unused raddle stores, old handoffs, scratch, logs and temp",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Without --apply, cleanup is a dry run: it lists, per segment, what --apply would
+ remove, prints "applied": false and changes nothing. With --apply it removes it.
+@@ -37,7 +37,7 @@ pair is only reported, and an unreachable origin is a warning.
+ Segments, in order, each calling its owner's own cleanup in-process:
+   batten      done runs' records and scratch, and aged orphan scratch (lym batten cleanup);
+               push_spawned says its records push was started, not that origin took it
+-  board       done board entries (lym board prune)
++  board       done board entries and the raddle stores they leave unused (lym board prune)
+   orch        every handoff but the last one the orchestrator cycled from
+   scratch     old children of the prime's .scratch/ that no open board entry cites
+   logs        trace files past the retention bounds, in the prime and the board, and
+diff --git a/internal/cleanupcli/segments.go b/internal/cleanupcli/segments.go
+index 588c35f67..1703df61f 100644
+--- a/internal/cleanupcli/segments.go
++++ b/internal/cleanupcli/segments.go
+@@ -92,14 +92,15 @@ func segmentsOver(ctx context.Context, location *lymcwd.Location, hubOrchs func(
+ 			if err != nil {
+ 				return nil, err
+ 			}
+-			removed, err := board.Prune(apply)
++			pruned, err := board.Prune(apply)
+ 			if err != nil {
+ 				return nil, err
+ 			}
++			removed := pruned.Removed
+ 			if removed == nil {
+ 				removed = []string{}
+ 			}
+-			return map[string]any{"removed": removed}, nil
++			return map[string]any{"removed": removed, "raddle_stores": pruned.RaddleStores}, nil
+ 		}},
+ 		{name: "orch", run: func(apply bool) (any, error) {
+ 			orchs, err := hubOrchs(location)
+diff --git a/internal/reportcli/raddle.go b/internal/reportcli/raddle.go
+index 02ea7ed42..15a7e9d65 100644
+--- a/internal/reportcli/raddle.go
++++ b/internal/reportcli/raddle.go
+@@ -19,7 +19,8 @@ func raddleCommand() *cobra.Command {
+ 		Use:         "raddle",
+ 		Short:       "report each filed Sketch's predicted cost against what its filed parts cost",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+-		Long: `raddle reads the raddle store on the board branch and reports, per Sketch a
++		Long: `raddle reads the raddle store on the board branch, and from the branch's history
++every store a board prune removed, and reports, per Sketch a
+ raddle run filed, the cost its approved proposal predicted, the summed session
+ cost of its filed parts' runs, the parts not yet landed and whether the approved
+ proposal differs from the cold one. An actual cost that leaves out a session of
+diff --git a/internal/reportengine/doc.go b/internal/reportengine/doc.go
+index 380bca707..747007ee2 100644
+--- a/internal/reportengine/doc.go
++++ b/internal/reportengine/doc.go
+@@ -190,6 +190,7 @@
+ //
+ // ComputeRaddle reports, per Sketch a raddle run filed, its predicted cost against what its filed parts cost.
+ // It reads each store.json through boardengine.ParseRaddleStoreEntry.
++// It reads the stores at the board tip and, from the board's history, every store a prune removed.
+ // A part with no archive tag is listed as unlanded.
+ // The actual cost is partial when a run holds a session of unknown cost, no session or an undecodable usage directory.
+ // It is nil when no session cost is known.
+diff --git a/internal/reportengine/raddle.go b/internal/reportengine/raddle.go
+index 645c13d09..235f43853 100644
+--- a/internal/reportengine/raddle.go
++++ b/internal/reportengine/raddle.go
+@@ -6,6 +6,9 @@ package reportengine
+ import (
+ 	"errors"
+ 	"fmt"
++	"path"
++	"slices"
++	"strings"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+@@ -29,7 +32,7 @@ type RaddleSelection struct {
+ // ActualPartial reports whether a run of a filed part holds a session of unknown cost or no session at all.
+ // An unreadable usage directory also sets it.
+ // Sessions of unknown cost are left out of ActualUSD.
+-// Unlanded lists the filed parts with no archive tag.
++// Unlanded lists the filed parts with no archive tag among the store's own runs.
+ // ProposalChanged reports whether the approved proposal's hash differs from the cold proposal's.
+ type RaddleRow struct {
+ 	Sketch          string   `json:"sketch"`
+@@ -48,10 +51,33 @@ type RaddleReport struct {
+ 	Findings  []Finding       `json:"findings"`
+ }
+ 
+-// ComputeRaddle lists every Sketch of the raddle store at the board branch's tip.
++// storedSketch is one store directory the report reads: the Sketch and the board commit it is read at.
++// filed is the committer time of the first-parent board commit that added the store's store.json.
++// It is zero for a store added in the board's root commit.
++type storedSketch struct {
++	sketch   string
++	revision string
++	filed    time.Time
++}
++
++// storeRecord is a stored Sketch with its decoded store.json.
++type storeRecord struct {
++	store storedSketch
++	entry boardengine.RaddleStoreEntry
++}
++
++// ComputeRaddle lists every Sketch the raddle store holds at the board branch's tip or held before a prune removed it.
+ // It sets each Sketch's predicted cost against the cost of its filed parts.
+-// A filed part's runs are the archive tags of its slug, each read through its usage files;
+-// the filed project, which never runs, is no part.
++// A removed store is read at the first parent of each first-parent board commit that deleted its store.json,
++// so a Sketch whose slug a later store reused shows once per store.
++// Rows are in Sketch slug order, a Sketch's store at the tip first and then its removed stores newest first.
++// A filed part's runs are the archive tags of its slug, each read through its usage files.
++// A store is filed by the first-parent board commit that added its store.json.
++// It counts only the tags committed from the time of that commit on.
++// Once a later store files the same part, the tags from that store's filing commit on are the later store's,
++// so each store of a reused part slug counts only its own runs.
++// A store added in the board's root commit counts every tag before the next store of the part was filed.
++// The filed project, which never runs, is no part.
+ // A store directory without a store.json holds nothing.
+ // A Sketch whose store files are missing or do not decode is skipped and listed as a finding that names it.
+ // An error is a failed read of the repositories themselves.
+@@ -62,9 +88,9 @@ func ComputeRaddle(src Sources) (RaddleReport, error) {
+ 		Findings:  []Finding{},
+ 	}
+ 
+-	sketches, err := src.Board.SubdirsAtRevision(src.BoardTip, boardengine.RaddleStoreRootRel())
++	stores, err := listStoredSketches(src)
+ 	if err != nil {
+-		return RaddleReport{}, fmt.Errorf("reportengine: list the raddle store at %s: %w", src.BoardTip, err)
++		return RaddleReport{}, err
+ 	}
+ 	tagsBySlug := map[string][]gitrepo.TagRef{}
+ 	for _, tag := range src.Tags {
+@@ -73,8 +99,27 @@ func ComputeRaddle(src Sources) (RaddleReport, error) {
+ 		}
+ 	}
+ 
+-	for _, sketch := range sketches {
+-		row, findings, kept, err := raddleRow(src, sketch, tagsBySlug)
++	records := make([]storeRecord, 0, len(stores))
++	filedByPart := map[string][]time.Time{}
++	for _, store := range stores {
++		entry, finding, found, err := readStoreEntry(src, store)
++		if err != nil {
++			return RaddleReport{}, err
++		}
++		if finding != nil {
++			report.Findings = append(report.Findings, *finding)
++		}
++		if !found {
++			continue
++		}
++		records = append(records, storeRecord{store: store, entry: entry})
++		for _, part := range entry.Filed {
++			filedByPart[part] = append(filedByPart[part], store.filed)
++		}
++	}
++
++	for _, record := range records {
++		row, findings, kept, err := raddleRow(src, record, tagsBySlug, filedByPart)
+ 		if err != nil {
+ 			return RaddleReport{}, err
+ 		}
+@@ -86,29 +131,94 @@ func ComputeRaddle(src Sources) (RaddleReport, error) {
+ 	return report, nil
+ }
+ 
+-// raddleRow builds the row of the Sketch sketch from its store files at the board tip.
+-// kept is false for a store directory that holds nothing, and for a Sketch whose files are missing or do not decode.
+-// The second case also yields a finding.
+-func raddleRow(src Sources, sketch string, tagsBySlug map[string][]gitrepo.TagRef) (row RaddleRow, findings []Finding, kept bool, err error) {
+-	recordRel := boardengine.RaddleStoreRecordRel(sketch)
+-	stored, found, err := boardFileAtTip(src, recordRel)
++// listStoredSketches returns the store directories at the board tip and those a board commit's prune removed.
++// They are in Sketch slug order, a Sketch's store at the tip first and then its removed stores newest first.
++// A removed store is one whose store.json a first-parent commit deleted, read at that commit's first parent.
++// Each store carries the time of the first-parent commit that added its store.json;
++// a commit that rewrites the file adds none.
++func listStoredSketches(src Sources) ([]storedSketch, error) {
++	root := boardengine.RaddleStoreRootRel()
++	atTip, err := src.Board.SubdirsAtRevision(src.BoardTip, root)
++	if err != nil {
++		return nil, fmt.Errorf("reportengine: list the raddle store at %s: %w", src.BoardTip, err)
++	}
++	stores := make([]storedSketch, 0, len(atTip))
++	// unfiled maps a Sketch to the index of its store whose adding commit the walk, newest first, has yet to meet.
++	unfiled := make(map[string]int, len(atTip))
++	for _, sketch := range atTip {
++		unfiled[sketch] = len(stores)
++		stores = append(stores, storedSketch{sketch: sketch, revision: src.BoardTip})
++	}
++
++	commits, err := src.Board.Log(src.BoardTip, gitrepo.LogQuery{FirstParent: true, PathPrefix: root})
++	if err != nil {
++		return nil, fmt.Errorf("reportengine: walk the raddle store's history: %w", err)
++	}
++	for _, commit := range commits {
++		if len(commit.Parents) == 0 {
++			continue
++		}
++		for _, changed := range commit.Paths {
++			sketch := path.Base(path.Dir(changed))
++			if changed != boardengine.RaddleStoreRecordRel(sketch) {
++				continue
++			}
++			_, kept, err := raddleFileAt(src, commit.SHA, changed)
++			if err != nil {
++				return nil, err
++			}
++			if !kept {
++				unfiled[sketch] = len(stores)
++				stores = append(stores, storedSketch{sketch: sketch, revision: commit.Parents[0]})
++				continue
++			}
++			_, rewritten, err := raddleFileAt(src, commit.Parents[0], changed)
++			if err != nil {
++				return nil, err
++			}
++			if index, waiting := unfiled[sketch]; waiting && !rewritten {
++				stores[index].filed = commit.Committed
++				delete(unfiled, sketch)
++			}
++		}
++	}
++	slices.SortStableFunc(stores, func(a, b storedSketch) int { return strings.Compare(a.sketch, b.sketch) })
++	return stores, nil
++}
++
++// readStoreEntry decodes the store.json of the stored Sketch at the store's board commit.
++// found is false for a store directory that holds nothing.
++// It is also false for a store.json that does not decode, which yields a finding.
++func readStoreEntry(src Sources, store storedSketch) (entry boardengine.RaddleStoreEntry, finding *Finding, found bool, err error) {
++	recordRel := boardengine.RaddleStoreRecordRel(store.sketch)
++	stored, found, err := raddleFileAt(src, store.revision, recordRel)
+ 	if err != nil || !found {
+-		return RaddleRow{}, nil, false, err
++		return boardengine.RaddleStoreEntry{}, nil, false, err
+ 	}
+-	entry, err := boardengine.ParseRaddleStoreEntry(stored)
++	entry, err = boardengine.ParseRaddleStoreEntry(stored)
+ 	if err != nil {
+-		return RaddleRow{}, []Finding{raddleFinding(sketch, recordRel, err.Error())}, false, nil
++		undecoded := raddleFinding(store.sketch, recordRel, err.Error())
++		return boardengine.RaddleStoreEntry{}, &undecoded, false, nil
+ 	}
++	return entry, nil, true, nil
++}
++
++// raddleRow builds the row of the stored Sketch from its store files at the store's board commit.
++// filedByPart holds, per part slug, the filing time of every store that filed the part.
++// kept is false for a Sketch whose proposal files are missing or do not decode, which also yields a finding.
++func raddleRow(src Sources, record storeRecord, tagsBySlug map[string][]gitrepo.TagRef, filedByPart map[string][]time.Time) (row RaddleRow, findings []Finding, kept bool, err error) {
++	store, entry := record.store, record.entry
++	sketch := store.sketch
+ 
+ 	approvedRel, coldRel := boardengine.RaddleProposalRel(sketch), boardengine.RaddleColdProposalRel(sketch)
+-	approved, found, err := boardFileAtTip(src, approvedRel)
++	approved, found, err := raddleFileAt(src, store.revision, approvedRel)
+ 	if err != nil {
+ 		return RaddleRow{}, nil, false, err
+ 	}
+ 	if !found {
+ 		return RaddleRow{}, []Finding{raddleFinding(sketch, approvedRel, "the store directory holds no approved proposal")}, false, nil
+ 	}
+-	cold, found, err := boardFileAtTip(src, coldRel)
++	cold, found, err := raddleFileAt(src, store.revision, coldRel)
+ 	if err != nil {
+ 		return RaddleRow{}, nil, false, err
+ 	}
+@@ -131,7 +241,7 @@ func raddleRow(src Sources, sketch string, tagsBySlug map[string][]gitrepo.TagRe
+ 		if part == entry.Project {
+ 			continue
+ 		}
+-		tags := tagsBySlug[part]
++		tags := runsOfStore(tagsBySlug[part], store.filed, filedByPart[part])
+ 		if len(tags) == 0 {
+ 			row.Unlanded = append(row.Unlanded, part)
+ 			continue
+@@ -165,14 +275,41 @@ func raddleRow(src Sources, sketch string, tagsBySlug map[string][]gitrepo.TagRe
+ 	return row, findings, true, nil
+ }
+ 
+-// boardFileAtTip reads rel from the board's tip; found is false for a path the tip's tree lacks.
+-func boardFileAtTip(src Sources, rel string) (data []byte, found bool, err error) {
+-	data, err = src.Board.FileAtRevision(src.BoardTip, rel)
++// runsOfStore returns the tags of a part that belong to the store filed at filed.
++// filed is the time of the board commit that added the store's store.json.
++// stamps are the filing times of every store that filed the part.
++// The next store's filing time is the first stamp after filed.
++// A tag belongs to the store when it is committed no earlier than filed and before the next store's filing time.
++// A zero filing time is earlier than every other.
++func runsOfStore(tags []gitrepo.TagRef, filed time.Time, stamps []time.Time) []gitrepo.TagRef {
++	var nextFiled time.Time
++	for _, stamp := range stamps {
++		if stamp.After(filed) && (nextFiled.IsZero() || stamp.Before(nextFiled)) {
++			nextFiled = stamp
++		}
++	}
++	var runs []gitrepo.TagRef
++	for _, tag := range tags {
++		if tag.Committed.Before(filed) {
++			continue
++		}
++		if !nextFiled.IsZero() && !tag.Committed.Before(nextFiled) {
++			continue
++		}
++		runs = append(runs, tag)
++	}
++	return runs
++}
++
++// raddleFileAt reads the raddle store file rel at the board commit revision.
++// found is false for a path the commit's tree lacks.
++func raddleFileAt(src Sources, revision, rel string) (data []byte, found bool, err error) {
++	data, err = src.Board.FileAtRevision(revision, rel)
+ 	if errors.Is(err, gitrepo.ErrPathNotAtRevision) {
+ 		return nil, false, nil
+ 	}
+ 	if err != nil {
+-		return nil, false, fmt.Errorf("reportengine: read %s at %s: %w", rel, src.BoardTip, err)
++		return nil, false, fmt.Errorf("reportengine: read %s at %s: %w", rel, revision, err)
+ 	}
+ 	return data, true, nil
+ }
+diff --git a/internal/reportengine/raddle_test.go b/internal/reportengine/raddle_test.go
+index cea4ff2a4..e8a4dfda0 100644
+--- a/internal/reportengine/raddle_test.go
++++ b/internal/reportengine/raddle_test.go
+@@ -21,16 +21,22 @@ func proposalText(expected string) string {
+ 	return fmt.Sprintf(`{"sketch":"s","cost":{"expected_usd":%s}}`, expected)
+ }
+ 
+-// storeSketch commits the store directory of sketch to the board:
++// storeSketch commits the store directory of sketch, with no created stamp, to the board at hour 20:
+ // its store.json recording filed and project, the approved proposal and the cold proposal.
+ func storeSketch(t *testing.T, w *world, sketch string, filed []string, project, approved, cold string) {
+ 	t.Helper()
++	storeSketchCreated(t, w, sketch, time.Time{}, 20, filed, project, approved, cold)
++}
++
++// storeSketchCreated commits the store directory of sketch to the board at hour, its store.json stamped created.
++func storeSketchCreated(t *testing.T, w *world, sketch string, created time.Time, hour int, filed []string, project, approved, cold string) {
++	t.Helper()
+ 
+-	record, err := json.Marshal(boardengine.RaddleStoreEntry{Hash: raddleparser.Hash([]byte(approved)), Filed: filed, Project: project})
++	record, err := json.Marshal(boardengine.RaddleStoreEntry{Created: created, Hash: raddleparser.Hash([]byte(approved)), Filed: filed, Project: project})
+ 	if err != nil {
+ 		t.Fatalf("marshal store record: %v", err)
+ 	}
+-	w.board.commitOnChain("store-"+sketch, at(50), map[string]string{
++	w.board.commitOnChain("store-"+sketch, at(hour), map[string]string{
+ 		boardengine.RaddleStoreRecordRel(sketch):  string(record),
+ 		boardengine.RaddleProposalRel(sketch):     approved,
+ 		boardengine.RaddleColdProposalRel(sketch): cold,
+@@ -44,11 +50,13 @@ func landedPart(w *world, slug string, hour int, costs ...string) {
+ 	for i, cost := range costs {
+ 		sessions[fmt.Sprint(i)] = sessionText(cost, time.Time{}, time.Time{})
+ 	}
+-	w.tagWith(slug, "sha-"+slug, at(hour), seedText("tapestry"), "", usageFiles(sessions, runText("tapestry", "p", false), ""))
++	w.tagWith(slug, fmt.Sprintf("sha-%s-%d", slug, hour), at(hour), seedText("tapestry"), "", usageFiles(sessions, runText("tapestry", "p", false), ""))
+ }
+ 
+ // TestComputeRaddle covers the predicted and actual cost of a Sketch:
+ // its unlanded parts, a changed proposal, a partial actual cost, the filed project and an undecodable store file.
++// It also covers a store a prune removed, read from the board's history,
++// and a part slug a removed store and a later store both filed.
+ func TestComputeRaddle(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -100,6 +108,38 @@ func TestComputeRaddle(t *testing.T) {
+ 			},
+ 			want: []RaddleRow{{Sketch: "zeta", PredictedUSD: figure(2), ActualUSD: figure(2), Unlanded: []string{}}},
+ 		},
++		{
++			name: "AStoreAPruneRemovedIsReadFromTheBoardHistory",
++			build: func(t *testing.T, w *world) {
++				storeSketch(t, w, "eta", []string{"e1"}, "", proposalText("2"), proposalText("2"))
++				storeSketch(t, w, "theta", []string{"t1"}, "", proposalText("1"), proposalText("1"))
++				w.board.commitOnChain("prune-eta", at(60), nil,
++					boardengine.RaddleStoreRecordRel("eta"), boardengine.RaddleProposalRel("eta"), boardengine.RaddleColdProposalRel("eta"))
++				landedPart(w, "e1", 40, "3")
++			},
++			want: []RaddleRow{
++				{Sketch: "eta", PredictedUSD: figure(2), ActualUSD: figure(3), Unlanded: []string{}},
++				{Sketch: "theta", PredictedUSD: figure(1), Unlanded: []string{"t1"}},
++			},
++		},
++		{
++			name: "EachStoreOfAReusedPartSlugCountsOnlyItsOwnRuns",
++			build: func(t *testing.T, w *world) {
++				storeSketchCreated(t, w, "iota", at(10), 12, []string{"p1"}, "", proposalText("2"), proposalText("2"))
++				w.board.commitOnChain("prune-iota", at(60), nil,
++					boardengine.RaddleStoreRecordRel("iota"), boardengine.RaddleProposalRel("iota"), boardengine.RaddleColdProposalRel("iota"))
++				// kappa's Sketch was created before iota's, but its store was filed after the prune removed iota's.
++				storeSketchCreated(t, w, "kappa", at(5), 70, []string{"p1"}, "", proposalText("4"), proposalText("4"))
++				landedPart(w, "p1", 30, "1")
++				// The run at hour 65 landed after the prune at hour 60 removed its store, and still counts for it.
++				landedPart(w, "p1", 65, "2")
++				landedPart(w, "p1", 80, "6")
++			},
++			want: []RaddleRow{
++				{Sketch: "iota", PredictedUSD: figure(2), ActualUSD: figure(3), Unlanded: []string{}},
++				{Sketch: "kappa", PredictedUSD: figure(4), ActualUSD: figure(6), Unlanded: []string{}},
++			},
++		},
+ 		{
+ 			name: "AnUndecodableStoreFileIsAFindingAndNoRow",
+ 			build: func(t *testing.T, w *world) {
