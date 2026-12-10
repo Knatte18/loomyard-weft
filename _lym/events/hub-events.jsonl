@@ -3821,3 +3821,4 @@
 {"time":"2026-12-10T07:50:35.142084878Z","id":"afa7ace84fc37fd6","machine":"neve","actor":"ly:orch","handle":"E4","slug":"heddle-shared-operator-layer","kind":"board-write","what":"created E4 heddle-shared-operator-layer (note)","why":""}
 {"time":"2026-12-10T07:51:25.773349666Z","id":"72c23776fb640035","machine":"neve","actor":"ly:orch","handle":"E8","slug":"raddle-store-prune","kind":"board-write","what":"created E8 raddle-store-prune (note)","why":""}
 {"time":"2026-12-10T07:51:55.114621831Z","id":"447c181cf883e645","machine":"neve","actor":"ly:orch","handle":"T2","slug":"raddle-store-prune","kind":"board-write","what":"changed T2 raddle-store-prune: handle E8 → T2, kind note → task, status none → draft","why":""}
+{"time":"2026-12-10T07:51:57.336475434Z","id":"4ad9e48f35ca54bc","machine":"neve","actor":"ly:orch","handle":"T2","slug":"raddle-store-prune","kind":"board-write","what":"changed T2 raddle-store-prune: profile none → light","why":""}

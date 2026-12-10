@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T07:51:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T07:51:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T2 raddle-store-prune
 
+- 12-10 07:51 board-write by ly:orch: changed T2 raddle-store-prune: profile none → light
 - 12-10 07:51 board-write by ly:orch: changed T2 raddle-store-prune: handle E8 → T2, kind note → task, status none → draft
 - 12-10 07:51 board-write by ly:orch: created E8 raddle-store-prune (note)
 
