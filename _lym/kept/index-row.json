@@ -1,0 +1,16 @@
+{
+  "slug": "purity-guard-matches-runget",
+  "handle": "T5",
+  "title": "Tier-0 purity guard flags gitexec.RunGit as a raw gitexec.Run substring",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "2fc26115ce2f68d1acdb3503976d6af9f10e263f",
+  "landing_time": "2026-12-10T08:13:04Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
