@@ -1,0 +1,229 @@
+{
+  "current_producer": "Plan-Burler-Review",
+  "state": "running",
+  "error": "",
+  "pause_requested": false,
+  "activity": {
+    "now": "Plan-Burler-Review",
+    "last": "Plan-Bouncer → bounced to Plan-Burler-Review",
+    "wait": ""
+  },
+  "history": [
+    {
+      "producer": "Preflight",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-11-05T08:33:03Z"
+    },
+    {
+      "producer": "Motif",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-11-05T08:33:06Z"
+    },
+    {
+      "producer": "Discussion-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/raddle-recipe/_lym/discussion/decision-record.md",
+      "at": "2026-11-05T08:46:04Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "discussion",
+          "kind": "gate",
+          "start": "2026-11-05T08:45:43.115583304Z",
+          "end": "2026-11-05T08:46:03.625428178Z"
+        }
+      ],
+      "block": "Motif"
+    },
+    {
+      "producer": "Discussion-Bouncer",
+      "outcome": "stuck",
+      "output": "",
+      "at": "2026-11-05T08:46:33Z",
+      "routed_to": "Discussion-Burler-Review",
+      "block": "Motif"
+    },
+    {
+      "producer": "Discussion-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/raddle-recipe/_lym/reviews/discussion/round-1-review.md",
+      "at": "2026-11-05T08:53:31Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-11-05T08:53:30.40193828Z",
+          "end": "2026-11-05T08:53:30.403166828Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Discussion-Burler-Fix",
+      "block": "Motif"
+    },
+    {
+      "producer": "Discussion-Burler-Fix",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/raddle-recipe/_lym/reviews/discussion/round-1-review.md",
+      "at": "2026-11-05T09:00:17Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "discussion",
+          "kind": "gate",
+          "start": "2026-11-05T08:59:50.431125004Z",
+          "end": "2026-11-05T09:00:16.917021034Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Discussion-Bouncer",
+      "block": "Motif"
+    },
+    {
+      "producer": "Discussion-Bouncer",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/raddle-recipe/_lym/reviews/discussion/round-1-bouncer-ledger.md",
+      "at": "2026-11-05T09:00:55Z",
+      "routed_to": "Discussion-Burler-Review",
+      "block": "Motif"
+    },
+    {
+      "producer": "Discussion-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/raddle-recipe/_lym/reviews/discussion/round-2-review.md",
+      "at": "2026-11-05T09:08:38Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-11-05T09:08:37.169504098Z",
+          "end": "2026-11-05T09:08:37.170528967Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Discussion-Burler-Fix",
+      "block": "Motif"
+    },
+    {
+      "producer": "Discussion-Burler-Fix",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/raddle-recipe/_lym/reviews/discussion/round-2-review.md",
+      "at": "2026-11-05T09:16:02Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "discussion",
+          "kind": "gate",
+          "start": "2026-11-05T09:15:39.982503327Z",
+          "end": "2026-11-05T09:16:02.229519427Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Discussion-Bouncer",
+      "block": "Motif"
+    },
+    {
+      "producer": "Discussion-Bouncer",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/raddle-recipe/_lym/reviews/discussion/round-2-bouncer-ledger.md",
+      "at": "2026-11-05T09:16:46Z",
+      "budget_exempt": true,
+      "routed_to": "Discussion-Burler-Review",
+      "block": "Motif"
+    },
+    {
+      "producer": "Discussion-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/raddle-recipe/_lym/reviews/discussion/round-3-review.md",
+      "at": "2026-11-05T09:24:24Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-11-05T09:24:23.810356673Z",
+          "end": "2026-11-05T09:24:23.810828605Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Discussion-Burler-Fix",
+      "block": "Motif"
+    },
+    {
+      "producer": "Discussion-Burler-Fix",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/raddle-recipe/_lym/reviews/discussion/round-3-review.md",
+      "at": "2026-11-05T09:29:04Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "discussion",
+          "kind": "gate",
+          "start": "2026-11-05T09:28:36.269716577Z",
+          "end": "2026-11-05T09:29:03.692864977Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Discussion-Bouncer",
+      "block": "Motif"
+    },
+    {
+      "producer": "Discussion-Bouncer",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/raddle-recipe/_lym/reviews/discussion/round-3-bouncer-ledger.md",
+      "at": "2026-11-05T09:29:44Z",
+      "block": "Motif"
+    },
+    {
+      "producer": "Drift-Baseline",
+      "outcome": "skipped",
+      "output": "",
+      "at": "2026-11-05T09:29:46Z",
+      "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Parts-Write",
+      "outcome": "skipped",
+      "output": "",
+      "at": "2026-11-05T09:29:48Z",
+      "reason": "tapestry.plan_split = false"
+    },
+    {
+      "producer": "Parts-Plan-Write",
+      "outcome": "skipped",
+      "output": "",
+      "at": "2026-11-05T09:29:50Z",
+      "reason": "tapestry.plan_split = false"
+    },
+    {
+      "producer": "Plan-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/raddle-recipe/_lym/plan/00-overview.md",
+      "at": "2026-11-05T10:07:11Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "plan",
+          "kind": "gate",
+          "start": "2026-11-05T10:01:31.879426392Z",
+          "end": "2026-11-05T10:07:10.564557646Z"
+        }
+      ]
+    },
+    {
+      "producer": "Plan-Bouncer",
+      "outcome": "stuck",
+      "output": "",
+      "at": "2026-11-05T10:07:37Z",
+      "routed_to": "Plan-Burler-Review"
+    }
+  ],
+  "product": {
+    "slug": "sonnet-fan-bench-b6",
+    "parent": "sonnet-fan-bench",
+    "start_sha": null
+  }
+}
