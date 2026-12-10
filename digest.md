@@ -3,6 +3,10 @@
 The important events of the 24 hours up to 2026-12-10T12:38:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## E8 lym-tenter-verb-followup-50513b
+
+- 12-10 12:38 board-write by operator: created E8 lym-tenter-verb-followup-50513b (note)
+
 ## E7 lym-tenter-verb-followup-53e266
 
 - 12-10 12:38 board-write by operator: created E7 lym-tenter-verb-followup-53e266 (note)
