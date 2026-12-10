@@ -1,6 +1,6 @@
 # Let the prime orch and dobby drive a beam with no orch of its own
 
-`root-driven-beam` · Task · feature, dobby, board, orch, workspaces · landing · Finalize
+`root-driven-beam` · Task · feature, dobby, board, orch, workspaces · done
 
 ## What was seen
 

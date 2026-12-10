@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-10 15:39 UTC; every age below is as of then.
+Rendered 2026-12-10 15:46 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -10,13 +10,12 @@ Autonomy **full** · Triage cadence _batch_ (default) · Triage types _bug_ (def
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (3)
+## Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **loomcli queued Finalize tests as four flows over registered templates, their rules at tier0 in landingshed** | [`ts-loomcli-queue-flows`](design-ts-loomcli-queue-flows.md)<br>[Sketch](decision-ts-loomcli-queue-flows.md) | darn · solid | Darn-Write | neve | `B [2]` | 3h<br>3h | loom, landing, docs |
-| T8 | **Cut lym's shipped heddle texts by the prose cut test** | [`heddle-text-cut`](design-heddle-text-cut.md) | darn · docs | starting · Worktree-Create | neve |  | 2h<br>2h | heddle, orch |
-| T9 | **Let the prime orch and dobby drive a beam with no orch of its own** | [`root-driven-beam`](design-root-driven-beam.md) | darn · solid | landing · Finalize | neve | `A [1]` | 2h<br>2h | dobby, board, orch, workspaces |
+| T8 | **Cut lym's shipped heddle texts by the prose cut test** | [`heddle-text-cut`](design-heddle-text-cut.md) | darn · docs | Darn-Write | neve | `A [1]` | 2h<br>2h | heddle, orch |
 
 ## Layer A (1)
 
@@ -34,8 +33,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | `draft` **Hub-event commits on the board branch get no pusher, so the dobby's 'not yet on origin' notice repeats every 30 minutes** | [`hub-events-commits-unpushed`](design-hub-events-commits-unpushed.md) | darn · solid |  |  |  | 6h<br>16m | dobby, board, pawl |
-| T11 | `draft` **Merge the hub config layer and P0's config into one** | [`drop-hub-max-runs`](design-drop-hub-max-runs.md) | darn · light | T9 |  |  | 1h<br>41m | dobby, config, reconcile |
+| T6 | `draft` **Hub-event commits on the board branch get no pusher, so the dobby's 'not yet on origin' notice repeats every 30 minutes** | [`hub-events-commits-unpushed`](design-hub-events-commits-unpushed.md) | darn · solid |  |  |  | 6h<br>22m | dobby, board, pawl |
+| T11 | `draft` **Merge the hub config layer and P0's config into one** | [`drop-hub-max-runs`](design-drop-hub-max-runs.md) | darn · light |  |  |  | 1h<br>47m | dobby, config, reconcile |
 
 ## Research (1)
 
@@ -50,9 +49,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 | E3 |  | **Re-measure gatecli task-gate tier1 at a quiet load** | [`ts-gatecli-task-followup-10b2e5`](design-ts-gatecli-task-followup-10b2e5.md) |  | 6h<br>6h | gate, testkit |
 | E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  | 2d<br>6h | gate |
 
-## Done (2)
+## Done (1)
 
 | # | Entry | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| T5 | **Ship the general orch rules in lym and drop the per-machine heddle layer** | [`heddle-shared-operator-layer`](design-heddle-shared-operator-layer.md) |  | 7h<br>2h | heddle |
-| T10 | **Bench the Discussion, Plan and Code-Review fans on Sonnet against Opus** | [`sonnet-fan-bench`](design-sonnet-fan-bench.md) |  | 1h<br>1h | burler, lenses |
+| T9 | **Let the prime orch and dobby drive a beam with no orch of its own** | [`root-driven-beam`](design-root-driven-beam.md) |  | 2h<br>2h | dobby, board, orch, workspaces |

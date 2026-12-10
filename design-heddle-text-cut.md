@@ -1,8 +1,6 @@
 # Cut lym's shipped heddle texts by the prose cut test
 
-`heddle-text-cut` · Task · enhancement, heddle, orch · starting · Worktree-Create
-
-Depends on: [`heddle-shared-operator-layer`](design-heddle-shared-operator-layer.md)
+`heddle-text-cut` · Task · enhancement, heddle, orch · running · Darn-Write
 
 ## What was seen
 
