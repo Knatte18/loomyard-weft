@@ -4189,3 +4189,4 @@
 {"time":"2026-12-10T16:23:03.660811513Z","id":"0b09cf227cc0612d","machine":"neve","actor":"ly:DOBBY","kind":"intake-start","what":"started the intake agent ly:intake over #431","why":""}
 {"time":"2026-12-10T16:23:16.46335766Z","id":"dc20a955fb1b1357","machine":"neve","actor":"ly:intake","handle":"B1","slug":"bolt-lym-commits-unpushed","kind":"intake-import","what":"imported issue #431 as note B1 bolt-lym-commits-unpushed","why":""}
 {"time":"2026-12-10T16:23:47.768360416Z","id":"e24d60eb0a11205b","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the intake item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-10T16:23:48.355850486Z","id":"ccd13cac307b5a28","machine":"neve","actor":"ly:DOBBY","kind":"intake-conclusion","what":"the intake agent ly:intake took in #431: notes filed: `bolt-lym-commits-unpushed`; folded into: none; issues closed: none","why":""}
