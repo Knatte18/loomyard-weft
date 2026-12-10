@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## ts-loomcli-pusher
 
+- 12-10 09:46 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 09:46 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 09:46 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: the board entry's Measure asks for before and after figures with the gate status read before each call, not a quiet machine; keep the figures' account, take the after figures again at the final tip since the restored parent push steps postdate fa47543c2, cite the per-test drops as the cut's evidence, and replace 'run alone on this machine' with wording that another worktree's tier2 run shared the machine. F1 is open BLOCKING with fixer commits 8cbbc96cb and 5f14396b7 no fresh reviewer has seen, so round 2 reviews them.
 - 12-10 09:10 settle by ly:AUTONOMY: relayed the answerer's answer to question #7034 to ly:ts-loomcli-pusher:darn, because the answerer answered within the run's records
