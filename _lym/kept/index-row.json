@@ -1,0 +1,16 @@
+{
+  "slug": "heddle-text-cut",
+  "handle": "T8",
+  "title": "Cut lym's shipped heddle texts by the prose cut test",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "1fd1e575373cd215c3cb1017c75d02dbeb70a4fd",
+  "landing_time": "2026-12-10T15:50:15Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
