@@ -1,15 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T19:27:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T19:27:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 tent-policy-probe
+
+- 12-10 19:27 board-write by ly:orch: changed T6 tent-policy-probe: depends_on
+- 12-10 19:27 board-write by ly:orch: created T6 tent-policy-probe (task)
 
 ## T7 vscode-restricted
 
 - 12-10 19:27 board-write by ly:orch: created T7 vscode-restricted (task)
-
-## T6 tent-policy-probe
-
-- 12-10 19:27 board-write by ly:orch: created T6 tent-policy-probe (task)
 
 ## T5 worktree-config-no-exec
 
