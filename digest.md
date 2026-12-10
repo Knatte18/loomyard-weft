@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T19:27:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T19:27:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E5 gate-out-of-tenter
+
+- 12-10 19:27 board-write by ly:orch: removed E5 gate-out-of-tenter
+- 12-10 19:03 board-write by ly:orch: changed E5 gate-out-of-tenter: depends_on, because Operator 2026-12-10: whether the gate leaves tenter waits on the study of where LLM-written code runs unconfined
+- 12-10 18:56 board-write by ly:orch: created E5 gate-out-of-tenter (note), because Operator 2026-12-10: only LLMs run under tenter; c8d19684a wrapped the gate tiers, which breaks the llm tier
 
 ## T6 tent-policy-probe
 
@@ -75,11 +81,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 19:05 board-write by ly:orch: changed T1 llm-code-run-unconfined: profile light → research, because Operator 2026-12-10: darn research
 - 12-10 19:03 board-write by ly:triage: changed T1 llm-code-run-unconfined: handle R4 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage: R4 llm-code-run-unconfined is listed due, so as a group of one it becomes a draft darn task (rule: a group holding a due note becomes one task).
 - 12-10 19:03 board-write by ly:orch: created R4 llm-code-run-unconfined (note), because Operator 2026-12-10: a tented LLM is not enough if code it wrote runs unconfined; lym itself counts as safe; this must be studied
-
-## E5 gate-out-of-tenter
-
-- 12-10 19:03 board-write by ly:orch: changed E5 gate-out-of-tenter: depends_on, because Operator 2026-12-10: whether the gate leaves tenter waits on the study of where LLM-written code runs unconfined
-- 12-10 18:56 board-write by ly:orch: created E5 gate-out-of-tenter (note), because Operator 2026-12-10: only LLMs run under tenter; c8d19684a wrapped the gate tiers, which breaks the llm tier
 
 ## P7 closed-area
 
