@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T09:20:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T09:20:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ts-gatecli-task-gate
 
+- 12-10 09:20 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 09:20 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3 (decision): accept the gap. The board entry asks for ranks 1 and 4 built and measured two calls a side with figures in the change description; that is done and reported honestly, and the 20 s figure at a load near 30 is a target the run cannot force. F3 leaves no fixer work. Continue, not accept: round 1 still holds open BLOCKING F1 and gating F2, whose fixes are on the branch and need round 2's review.
 - 12-10 08:57 settle by ly:AUTONOMY: relayed the answerer's answer to question #7030 to ly:ts-gatecli-task-gate:darn, because the answerer answered within the run's records
 - 12-10 08:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
