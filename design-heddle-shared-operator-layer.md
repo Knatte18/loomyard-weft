@@ -1,6 +1,6 @@
 # Ship the general orch rules in lym and drop the per-machine heddle layer
 
-`heddle-shared-operator-layer` · Note · enhancement, heddle
+`heddle-shared-operator-layer` · Task · enhancement, heddle
 
 ## What was seen
 
@@ -13,24 +13,28 @@ and the operator wants no rules kept per machine.
 ## Decision (operator, 2026-12-10)
 
 These rules are general: ship them in lym, in the shipped heddle layer with target `orch-prompt`, worded for any operator.
+Every rule shipped is one short line, per `scribe:prose`: no background, no examples, no restating (operator, 2026-12-10).
+Where lym's shipped text already says the same, drop the rule rather than add it twice.
 
 - Keep Haiku workers under 100k context.
 - A note is planned or deleted, never left idle.
-- Name an entry to the operator by its handle and slug with what it does, never by a translation of its slug or title.
-- Name menus, settings and buttons by their English names, even in a reply in another language.
-- Write every file in English, docs and reference files included, whatever language the chat is in.
-- When the operator says a run is stuck, or says just fix it, at a stop that waits for them, that is the go-ahead:
-  settle it at once with the recommended option.
-- At a review escalation whose open findings only ask for narrower tests or a purer test seam, prefer accept over another round:
-  few broad tests, never every corner covered one by one.
+- Name an entry by handle, slug and what it does.
+- Name menus, settings and buttons in English.
+- Write every file in English.
+- "Stuck" or "just fix it" at a stop is a go-ahead: settle it with the recommended option.
+- At a review escalation over narrower tests only, accept.
 
 Rules a board sync on 2026-12-09 dropped from the loomyard hub's heddle, which neither lym's orch role nor its board policy carries:
 
-- The orch never runs a test, a trial or python itself; runs, gates and the farm run them.
-- A task body must work without hub config.
-- Read the change's size in code before choosing a profile: a trivial change, such as a config flip, takes `speed`.
-- The orch note holds only what is current: runs to watch, open questions to the operator, work half done.
-  Every lasting rule lives in heddle, never in the note.
+- Never run a test, trial or python yourself.
+- A task body works without hub config.
+- A trivial change, such as a config flip, takes `speed`.
+- The orch note holds only current state; lasting rules go in heddle.
+
+Ship one more entry in the shipped layer with target `agents-file`, so every agent on every machine gets it,
+not only the orch (operator, 2026-12-10). The operator wants it as one line, worded close to this:
+
+- A quote is word for word, typos included; give other wording as a paraphrase, without quotation marks.
 
 The rule against "kort" and "logg" is left out: the shipped glossary already rules both words out.
 

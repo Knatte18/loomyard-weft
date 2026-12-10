@@ -173,7 +173,7 @@
       "isolated": false,
       "brief": "Bump tenter to its Cobra CLI release and mount its root command as lym tenter, adding no behaviour; waits on that tenter release.",
       "body": "## What was seen\n\nlym calls tenter's library function `Restrict` (`internal/areaengine/launcher_linux.go`), not tenter's CLI,\nso tenter's mount, network namespace and config approval never apply on lym's path.\n\n## The change (operator, 2026-12-10)\n\nThe first step toward lym running under tenter:\nlym mounts tenter's CLI nearly verbatim as `lym tenter`, as `lym quarry` mounts quarry.\n\n- Bump `github.com/Knatte18/tenter` in `go.mod` to `v0.2.0` (commit `fef73e1`).\n  Its package `github.com/Knatte18/tenter/cli` exports the CLI as a mountable Cobra command, `cli.Command`;\n  a verb's exit status comes back as `*cli.ExitError`, and only `cmd/tenter` calls `os.Exit`.\n- Mount that command under lym's root as `tenter`, every verb and flag as tenter defines them;\n  `lym tenter \u003cverb\u003e` behaves exactly as `tenter \u003cverb\u003e`, and lym adds no behaviour of its own,\n  except mapping a `*cli.ExitError` to lym's exit status.\n- No change yet to how lym starts its sessions: the area keeps calling `Restrict` until the wrap-once work in the note on `_tenter/` in Bolt.\n  If `v0.2.0` changed `Restrict` or its config types, keep the area building and behaving as before.\n",
-      "status": "halted · Code-Bouncer",
+      "status": "done",
       "created": "2026-12-10T07:33:55Z",
       "revised": "2026-12-10T12:16:51Z",
       "released": "2026-12-10T12:16:39Z",
@@ -182,10 +182,10 @@
     },
     {
       "id": 2564,
-      "handle": "E4",
+      "handle": "T5",
       "slug": "heddle-shared-operator-layer",
       "title": "Ship the general orch rules in lym and drop the per-machine heddle layer",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "heddle"
@@ -194,9 +194,11 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## What was seen\n\nThe loomyard hub's repository heddle entry `orch-rules` holds rules that are not about this repository:\nhow the orch talks to the operator, settles stops and keeps the board.\nOther hubs never get them, since a repository entry reaches only its own hub.\nHeddle's per-machine operator layer, `heddle.json` in the per-user lym config directory, is empty,\nand the operator wants no rules kept per machine.\n\n## Decision (operator, 2026-12-10)\n\nThese rules are general: ship them in lym, in the shipped heddle layer with target `orch-prompt`, worded for any operator.\n\n- Keep Haiku workers under 100k context.\n- A note is planned or deleted, never left idle.\n- Name an entry to the operator by its handle and slug with what it does, never by a translation of its slug or title.\n- Name menus, settings and buttons by their English names, even in a reply in another language.\n- Write every file in English, docs and reference files included, whatever language the chat is in.\n- When the operator says a run is stuck, or says just fix it, at a stop that waits for them, that is the go-ahead:\n  settle it at once with the recommended option.\n- At a review escalation whose open findings only ask for narrower tests or a purer test seam, prefer accept over another round:\n  few broad tests, never every corner covered one by one.\n\nRules a board sync on 2026-12-09 dropped from the loomyard hub's heddle, which neither lym's orch role nor its board policy carries:\n\n- The orch never runs a test, a trial or python itself; runs, gates and the farm run them.\n- A task body must work without hub config.\n- Read the change's size in code before choosing a profile: a trivial change, such as a config flip, takes `speed`.\n- The orch note holds only what is current: runs to watch, open questions to the operator, work half done.\n  Every lasting rule lives in heddle, never in the note.\n\nThe rule against \"kort\" and \"logg\" is left out: the shipped glossary already rules both words out.\n\nRemove the per-machine operator layer from heddle, its reading of `heddle.json` and the verbs' operator layer choice,\nsince no rules are kept per machine.\n\nAfter this lands, the orch removes these rules from the loomyard hub's `orch-rules` with `lym heddle set`,\nleaving only `update-plugins.sh`, pushing `main` and the sandbox hubs.\n",
+      "body": "## What was seen\n\nThe loomyard hub's repository heddle entry `orch-rules` holds rules that are not about this repository:\nhow the orch talks to the operator, settles stops and keeps the board.\nOther hubs never get them, since a repository entry reaches only its own hub.\nHeddle's per-machine operator layer, `heddle.json` in the per-user lym config directory, is empty,\nand the operator wants no rules kept per machine.\n\n## Decision (operator, 2026-12-10)\n\nThese rules are general: ship them in lym, in the shipped heddle layer with target `orch-prompt`, worded for any operator.\nEvery rule shipped is one short line, per `scribe:prose`: no background, no examples, no restating (operator, 2026-12-10).\nWhere lym's shipped text already says the same, drop the rule rather than add it twice.\n\n- Keep Haiku workers under 100k context.\n- A note is planned or deleted, never left idle.\n- Name an entry by handle, slug and what it does.\n- Name menus, settings and buttons in English.\n- Write every file in English.\n- \"Stuck\" or \"just fix it\" at a stop is a go-ahead: settle it with the recommended option.\n- At a review escalation over narrower tests only, accept.\n\nRules a board sync on 2026-12-09 dropped from the loomyard hub's heddle, which neither lym's orch role nor its board policy carries:\n\n- Never run a test, trial or python yourself.\n- A task body works without hub config.\n- A trivial change, such as a config flip, takes `speed`.\n- The orch note holds only current state; lasting rules go in heddle.\n\nShip one more entry in the shipped layer with target `agents-file`, so every agent on every machine gets it,\nnot only the orch (operator, 2026-12-10). The operator wants it as one line, worded close to this:\n\n- A quote is word for word, typos included; give other wording as a paraphrase, without quotation marks.\n\nThe rule against \"kort\" and \"logg\" is left out: the shipped glossary already rules both words out.\n\nRemove the per-machine operator layer from heddle, its reading of `heddle.json` and the verbs' operator layer choice,\nsince no rules are kept per machine.\n\nAfter this lands, the orch removes these rules from the loomyard hub's `orch-rules` with `lym heddle set`,\nleaving only `update-plugins.sh`, pushing `main` and the sandbox hubs.\n",
       "created": "2026-12-10T07:50:35Z",
-      "revised": "2026-12-10T10:13:47Z"
+      "revised": "2026-12-10T12:43:36Z",
+      "released": "2026-12-10T12:42:20Z",
+      "profile": "light"
     },
     {
       "id": 2573,
@@ -352,11 +354,94 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen (2026-12-10)\n\nOn OSL-1046, after deploying main `c096833ec` (which carries `e49384891` push per hub and `549548d92` milestones and per-host backoff),\nthe board pusher of three hubs, `lym loom pusher --worktree \u003chub\u003e/_bolt --board`, one with `--round-window`,\nstarted right after the deploy, holds `_bolt/.lym/pusher/board.lock`, sleeps in futex with no git child, and never pushes.\n`_bolt` stood 2 to 31 commits ahead of origin for over 30 minutes.\n`_bolt/.lym/push-ledger/board.json` held only `first_owed`, set when the pusher started, and no attempt record.\nNo per-host backoff records existed.\n\nOn this machine the loomyard hub's board pusher, started 2026-12-09, showed the same:\na ledger with only `first_owed` 09:13 and no attempt for over four hours, its threads in futex and one in a sleep,\nholding only `.lym/pusher/board.lock`, with no pause waiters.\nThe prime's status bar read `sync: 270m`.\n`lym board sync` pushed the board at once, but left the ledger's `first_owed` standing, so the status bar kept its age.\n\n## Where the code points\n\nA read of the code (not confirmed on a live process):\nthe board's `nextDue` (`internal/runpusher/run.go`) returns `due = now`, so the pusher never waits on a timer, milestone or max age;\nwith `first_owed` written and no attempt recorded, it is parked inside `attemptPush` → `deps.Push`,\nwhich for the board is `Board.PusherSync` (`internal/loomcli/pusher.go`) → `boardengine` sync → `fabricengine` `coalescePush`.\nCandidates: the pause gate's `pauserecord.Admit`, which the board pusher is not exempt from;\na blocking flock on `board.push.lock` or the board write lock;\nor the per-repository push-round lock `lym-push-round.lock` added by `e49384891`.\n\n## The fix\n\n- Find where the board pusher parks, reproduce it in a test, and fix it so a board pusher pushes owed commits at once,\n  and never waits unbounded on a lock or gate: a bounded wait reports the push as still owed and retries.\n- A push of the board by any path, `lym board sync` included, clears the board's owed record in the push ledger,\n  so the status bar's sync age shows what is unpushed, not when a stuck pusher started.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-10T12:30:57Z",
       "revised": "2026-12-10T12:30:57Z",
       "released": "2026-12-10T12:04:16Z",
       "profile": "solid"
+    },
+    {
+      "id": 2581,
+      "handle": "E7",
+      "slug": "lym-tenter-verb-followup-53e266",
+      "title": "Keep lym's root flags out of the lym tenter subtree",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "cli"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "The lym-tenter-verb run accepted that lym's root persistent flags (-v, --envelope, --json, -h) reach the mounted `lym tenter` subtree, which tenter's cli package doc allows, so `lym tenter run --json prog` prints help and exits 0 where `tenter` refuses it with 125. Making `lym tenter \u003cverb\u003e` match `tenter \u003cverb\u003e` exactly needs either declaring those flags on lym's own commands instead of its root, or running the mount under a host parent with no lym root flags, and deciding how a root flag before the mount (`lym -v tenter`) then behaves.\n\nThe arbiter of run lym-tenter-verb left this work outside the run when it ruled finding F1 of round 1 at Code-Bouncer: Option (a), accept the inherited root flags: the fixer rewrites the `Mounted tenter command` section of pattern/PATTERN-cli-cobra.md and the `Design decisions` bullet of _lym/landing/summary.md, dropping \"with every verb and flag as tenter defines them\" and stating that lym's root persistent flags -v/--verbose, --envelope, --json and -h/--help reach the subtree (-v and --envelope are accepted and do nothing there; --json prints cobra's plain help and exits 0 instead of tenter's 125 refusal), as tenter's cli package doc lets a host accept; no code change to the mount.\n",
+      "created": "2026-12-10T12:38:34Z",
+      "revised": "2026-12-10T12:38:34Z",
+      "project": "closed-area"
+    },
+    {
+      "id": 2582,
+      "handle": "E8",
+      "slug": "lym-tenter-verb-followup-50513b",
+      "title": "Open LYM_LOG_FILE lazily in the logger",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "logger"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "tenter's cli package doc asks a host to keep its package initialisers out of the tenter subtree, whose role processes run before the restriction. lym's internal/logger init opens and creates LYM_LOG_FILE when it is set, in every process of `lym tenter`, and prints a `logger:` line on stderr when the open fails. The lym-tenter-verb run accepted and documented this gap; opening the file on the first record written instead would leave a process that logs nothing, such as the tenter subtree, with no file opened. Every reader of the logger's output writer that expects the file open from init has to be checked.\n\nThe arbiter of run lym-tenter-verb left this work outside the run when it ruled finding F3 of round 1 at Code-Bouncer: Option (a), accept the gap: the fixer adds one line to the `Mounted tenter command` section of pattern/PATTERN-cli-cobra.md stating that lym's package initialisers still run in the subtree's processes, the hidden role processes included, among them the logger opening and creating LYM_LOG_FILE when it is set; internal/logger is not changed in this run.\n",
+      "created": "2026-12-10T12:38:34Z",
+      "revised": "2026-12-10T12:38:34Z",
+      "project": "closed-area"
+    },
+    {
+      "id": 2583,
+      "handle": "T7",
+      "slug": "orch-skill-load-after-compact",
+      "title": "Send the orch the skill-load turn after every compact",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "orch",
+        "shuttle"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## What was seen\n\nAfter a compact, the orch session got the scribe plugin's `SessionStart:compact` hook text,\n\"Load the scribe:conversation skill now ... Load both.\", as additional context.\nThe orch did not load the skills, and wrote long, padded text until the operator caught it (2026-12-10).\nContext text asking for a load does not work.\nWhat works is the imperative user turn every other lym agent gets from `SkillLoadMessage`\n(`internal/shuttleengine/claudeengine/skillload.go`), sent and verified through `internal/shuttleengine/loadturn.go`.\n\n## Fix\n\nAfter every compact or clear of the orch session, whether `lym orch distill`, `lym orch refresh` or a cycle lym starts,\nlym sends the orch the same skill-load turn other agents get.\nIt names the same skills the orch's launch names, from the same source, never a second list.\nlym verifies the turn as it does for other agents: each skill loaded, and the reply `ok` followed by the skill names in order.\nCover a compact the operator starts by hand with `/compact` too, if lym can see it.\n",
+      "created": "2026-12-10T12:44:51Z",
+      "revised": "2026-12-10T12:45:30Z",
+      "released": "2026-12-10T12:45:35Z",
+      "profile": "light"
+    },
+    {
+      "id": 2584,
+      "handle": "T8",
+      "slug": "heddle-text-cut",
+      "title": "Cut lym's shipped heddle texts by the prose cut test",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "heddle",
+        "orch"
+      ],
+      "issues": [],
+      "depends_on": [
+        "heddle-shared-operator-layer",
+        "orch-skill-load-after-compact"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## What was seen\n\nThe text lym ships into agent prompts through heddle is long and padded.\nIt was written without `scribe:prose` loaded, and its cut test was never applied.\n\n## Decision (operator, 2026-12-10)\n\nRewrite every text lym ships through heddle by `scribe:prose`'s cut test:\na sentence that can be removed without changing the meaning is removed.\nEach rule is one short line, with no background, examples or restating.\nA rule another shipped text already states is kept in one place only.\nMeaning stays as it is: no rule is added, dropped or changed in what it requires.\n\nScope: the shipped heddle texts and the role texts they render.\nFind them from `internal/heddleengine/shipped.json` and `contracts/orchrole/`, and include `internal/heddleengine/board-policy.md`.\nUpdate the tests that pin their wording.\n",
+      "created": "2026-12-10T12:47:10Z",
+      "revised": "2026-12-10T12:47:10Z",
+      "released": "2026-12-10T12:47:11Z",
+      "profile": "docs"
     }
   ],
   "prime_owner": "neve",
