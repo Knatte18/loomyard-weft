@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T09:46:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T09:46:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 tier0-refused-rungit
+
+- 12-10 09:46 board-write by operator: removed T8 tier0-refused-rungit
+- 12-10 09:38 run-start by ly:DOBBY: started the run's first pass
+- 12-10 08:38 board-write by ly:orch: changed T8 tier0-refused-rungit: released, status draft → none
+- 12-10 08:38 board-write by ly:orch: changed T8 tier0-refused-rungit: body, profile none → docs
+- 12-10 08:38 board-write by ly:orch: changed T8 tier0-refused-rungit: handle E7 → T8, kind note → task, status none → draft
 
 ## ts-loomcli-pusher
 
@@ -47,13 +55,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 08:54 run-start by ly:DOBBY: started the run's first pass
 - 12-10 08:35 board-write by ly:orch: changed T4 ts-gatecli-task-gate: released, status draft → none
 - 12-10 08:35 board-write by ly:orch: created T4 ts-gatecli-task-gate (task); merged B1 runbuild-test-200ms-bound into ts-gatecli-task-gate
-
-## tier0-refused-rungit
-
-- 12-10 09:38 run-start by ly:DOBBY: started the run's first pass
-- 12-10 08:38 board-write by ly:orch: changed T8 tier0-refused-rungit: released, status draft → none
-- 12-10 08:38 board-write by ly:orch: changed T8 tier0-refused-rungit: body, profile none → docs
-- 12-10 08:38 board-write by ly:orch: changed T8 tier0-refused-rungit: handle E7 → T8, kind note → task, status none → draft
 
 ## weaver-default-implementer
 
