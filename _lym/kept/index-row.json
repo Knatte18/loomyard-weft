@@ -1,0 +1,17 @@
+{
+  "slug": "board-pusher-never-pushes",
+  "handle": "T6",
+  "title": "Board pusher holds its lock and never pushes; board sync leaves the owed age standing",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "0db4cff3957920b654f565b57773559ccee733dc",
+  "landing_time": "2026-12-10T14:30:47Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
