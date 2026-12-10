@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T10:06:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T10:06:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ts-loomcli-collapse
@@ -249,6 +249,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-10 10:06 board-write by operator: changed T6 ts-loomcli-collapse: depends_on; removed T9 setup-context-cu-followup-303c9b; removed T5 ts-loomcli-pusher
 - 12-10 09:42 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-10 09:26 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `heddle-shared-operator-layer`, `ts-gatecli-task-followup-10b2e5`, `hub-events-commits-unpushed`; notes gone: none, because The three notes touch different packages (heddle; gatecli and testkit; dobby, board and fabric), so each is a group of one, and none is marked due, so all three wait for a later line and no write was made.
 - 12-10 09:26 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
