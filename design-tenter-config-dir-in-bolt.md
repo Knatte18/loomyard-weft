@@ -2,21 +2,24 @@
 
 `tenter-config-dir-in-bolt` · Note · enhancement, shuttle, config
 
-Depends on: [`tenter-wraps-each-agent`](design-tenter-wraps-each-agent.md)
-
 ## What was seen
 
 lym's area builds tenter's ruleset from the hub's geometry plus `area-<hub key>.grants.yaml` in the user's lym config dir (`internal/areaengine/doc.go`).
 The grants file is machine-local, so a hub's confinement does not follow it to another machine.
 
-## How lym runs tenter (operator, 2026-12-10)
+## How lym runs tenter (built in c8d19684a)
 
-- lym starts each agent session it spawns through the standalone `tenter` binary on PATH;
-  with none on PATH, the agent starts unconfined, as today.
-- Only agents run inside tenter. lym itself, the orch, the dobby and the gates run outside it, and lym never wraps itself.
+- The layered switch `shuttle.tenting`, off by default, decides whether lym confines; a `tenter` on PATH never turns it on.
+- While it is on, every LLM session a shuttle runner starts, the orch's included, runs inside the standalone `tenter` on PATH,
+  and so do `lym claude run` and `lym claude login`.
+  With the switch on and no `tenter` found, each warns and starts unconfined.
+- Each local gate tier command and build step runs inside tenter too, with `TENTER_CONFIG_DIR` set to `_tenter-gate/` in the hub's Bolt checkout;
+  farm runs are not wrapped.
+- lym's programs that run no LLM and no agent-written code, such as the dobby and creel's daemon, run outside it, and lym never wraps itself.
+- Sessions get no `TENTER_CONFIG_DIR` yet, so tenter falls back to its own default; setting it is this note's work.
 - The approval, `tenter approve`, refuses to run confined, so an agent can never approve its own config.
 
-## The layout (operator, 2026-12-09)
+## The layout (operator, 2026-12-09 and 2026-12-10)
 
 tenter's side, owned by the tenter hub:
 
@@ -29,12 +32,15 @@ tenter's side, owned by the tenter hub:
 
 lym's side, this note:
 
-- lym sets `TENTER_CONFIG_DIR` at every agent start, to one `_tenter/` directory in the hub's Bolt checkout.
-  It lies outside every worktree, so no git work in a task worktree touches it;
-  every agent of the hub shares it, and it follows the hub to other machines through Bolt's git.
+- Every agent of the hub, the orch included, reads the same config (operator, 2026-12-10):
+  lym sets `TENTER_CONFIG_DIR` at every agent start to the one `_tenter/` directory in the hub's Bolt checkout.
+  No worktree, task or role gets a directory of its own.
+- Only LLMs run under tenter, never code (operator, 2026-12-10): the gate's tiers run unconfined and read no tenter config,
+  so `_tenter/` is the hub's one tenter directory.
+- `_tenter/` lies outside every worktree, so no git work in a task worktree touches it,
+  and it follows the hub to other machines through Bolt's git.
 - Because lym always sets the variable, an agent started at an anchor below the worktree root gets the same config,
   and a `_tenter/` in the code repository is ignored under lym.
-- A worktree that needs its own config gets a directory of its own, and lym points `TENTER_CONFIG_DIR` there instead.
 - What is machine-specific, such as worktree, Bolt and git common dir paths, lym passes at each agent start, never through the directory.
   What is the same for the hub moves from the local grants file into `_tenter/`.
   A value passed at a start only fills a placeholder `_tenter/` declares, and tenter validates it;

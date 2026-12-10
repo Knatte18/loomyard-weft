@@ -14,8 +14,9 @@ trusted hosts unlimited, every other public host allowed but logged with upload 
 
 ## Where the policy lives (operator, 2026-12-10)
 
-lym starts each agent session it spawns through the standalone `tenter` binary, and only agents run inside tenter;
-lym itself, the orch, the dobby and the gates run outside it.
+While the layered switch `shuttle.tenting` is on, lym starts each LLM session it spawns, the orch's included, through the standalone `tenter` binary,
+and runs each local gate tier command inside it too (c8d19684a).
+lym's programs that run no LLM and no agent-written code, such as the dobby and creel's daemon, run outside it.
 The policy is tenter's own config in the hub's `_tenter/` directory in Bolt, which the operator edits by hand
 and lym's agents may read but never edit.
 lym fills only `TENTER_CONFIG_DIR` and the config's placeholders, such as the agent's account, at each agent start.

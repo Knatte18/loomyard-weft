@@ -2,8 +2,6 @@
 
 `tenter-in-lym-binary` · Note · enhancement, shuttle, cli
 
-Depends on: [`tenter-wraps-each-agent`](design-tenter-wraps-each-agent.md)
-
 Today tenter is a standalone binary, and lym starts it around each agent session it spawns.
 
 Idea: build tenter into the lym binary, used only around agent launch, as `lym tenter run <agent> ...`.
