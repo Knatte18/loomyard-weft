@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T19:35:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T19:50:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## vscode-restricted
@@ -612,6 +612,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-10 19:50 board-write by operator: changed T3 tent-gate-family: depends_on; removed T1 go-toolchain-local
 - 12-10 19:32 settle by ly:AUTONOMY: dropped ly:vscode-restricted:darn's reply #7212, because its forward has no entry in the relay record
 - 12-10 19:31 settle by ly:AUTONOMY: dropped ly:vscode-restricted:darn's reply #7207, because its forward has no entry in the relay record
 - 12-10 19:26 settle by ly:AUTONOMY: dropped ly:tenter-config-dir-in-bolt:darn's reply #7198, because its forward has no entry in the relay record

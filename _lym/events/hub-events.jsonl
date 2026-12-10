@@ -4349,3 +4349,4 @@
 {"time":"2026-12-10T19:32:35.502423736Z","id":"69506800330b0caf","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"dropped ly:vscode-restricted:darn's reply #7212","why":"its forward has no entry in the relay record","class":"lym-settle"}
 {"time":"2026-12-10T19:35:38.795506157Z","id":"4cb761ae7b23213c","machine":"neve","actor":"operator","handle":"T7","slug":"vscode-restricted","kind":"board-write","what":"removed T7 vscode-restricted","why":""}
 {"time":"2026-12-10T19:35:42.094128787Z","id":"0cafe71e14824e03","machine":"neve","actor":"ly:DOBBY","slug":"vscode-restricted","kind":"landing","what":"vscode-restricted: landed as d5247f32e17c","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-10T19:50:55.467472469Z","id":"dbcf12dde0ad989e","machine":"neve","actor":"operator","kind":"board-write","what":"changed T3 tent-gate-family: depends_on; removed T1 go-toolchain-local","why":""}
