@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T19:53:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T19:54:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenter-config-dir-in-bolt
 
+- 12-10 19:54 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 19:53 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter: F1-F3 BLOCKING verified closed. Ruling F8: the record's move of hub-wide config into _tenter/ is the operator's hand edit of _tenter/ (lym never writes it), and the closed area keeps its own machine-local area-<hub key>.grants.yaml; no fixer work. Continue because the judge's round-1 verdict is CONTINUE: the round-1 fixes reshape session restart and launch paths (F1, F2, F4, F6) and need a fresh review, and F7 (Bolt pull detection the record asks for) was deferred by the fixer.
 - 12-10 19:25 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7190 to ly:tenter-config-dir-in-bolt:darn, because the orch answered the forward of the question
 - 12-10 19:25 settle by ly:orch: decision add: Keep the session restart on a tenting switch change in this run, because The operator stated the section on 2026-12-10 and the decision record holds it; the run's solid profile covers its size and risk, and the hub has capacity to favour completeness over a split.
