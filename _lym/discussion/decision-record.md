@@ -111,3 +111,10 @@ Rationale: The operator stated the section on 2026-12-10 and the decision record
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-9cd3e7 -->
+- Ruled by arbiter on 2026-12-10, on finding F8, at round 1 at Code-Bouncer of run tenter-config-dir-in-bolt: The move of hub-wide config into _tenter/ is the operator's hand edit of _tenter/, which lym never writes; the closed area keeps building its rules from its own machine-local area-<hub key>.grants.yaml, and this run adds no areaengine change.
+  Follow-up work outside the run, filed as the board note tenter-config-di-followup-9cd3e7 (Decide whether the closed area reads its hub-wide grants from Bolt).
+<!-- /lym:ruling arbiter-r1-9cd3e7 -->
