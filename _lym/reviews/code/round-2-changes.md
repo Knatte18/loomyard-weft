@@ -1,0 +1,12 @@
+docs/overview.md
+internal/claudecli/doc.go
+internal/claudecli/machine.go
+internal/gatecli/doc.go
+internal/gatecli/redfirst.go
+internal/gatecli/run.go
+internal/gatecli/tenting.go
+internal/shuttleengine/run.go
+internal/shuttleengine/template.yaml
+internal/shuttleengine/tenter.go
+internal/tenting/tenting.go
+internal/tenting/tenting_test.go

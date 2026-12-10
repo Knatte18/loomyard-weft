@@ -1,0 +1,19 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "c0f2ae7771324f2d74effe631d3640556ba22326",
+  "added_decisions": [
+    {
+      "title": "Every LLM and every gate test run under tenter",
+      "digest": "ee3af938a46efa92f5f85335f68ad3ec8f04579a1a31d7f0cb9200d190084b56"
+    },
+    {
+      "title": "A tenting switch chooses tenter, not PATH",
+      "digest": "7c09a1234fbc9b0c78d9913ad0f1da2af94b6c57bba7ca7a4dde3c138c583d56"
+    },
+    {
+      "title": "The gate under tenter: config dir, missing dir, scope, process tags, operator session",
+      "digest": "087ea1a5ae17a35006667fdbb114225f782a89e80a7ef0e5de90398a3547b970"
+    }
+  ]
+}
