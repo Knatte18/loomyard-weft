@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## drop-hub-max-runs
 
+- 12-10 19:15 settle by ly:AUTONOMY: handed question #7178 on to ly:orch, because the answerer escalated: The question asks design choices the record leaves open, and I am in doubt on the rest. Q1 leans on the record's line "Bolt is P0: the prime's weft config moves into Bolt's `_lym/config/`, and the chain ends there.", which reads as every module's prime file, but the record says nothing on beam's DefaultDenied or on hubreconcile's moveBeamDefaultsToPrime, so reversing that deliberate design (PATTERN-config-layers 'Per-task beam settings') is not stated. Q2 asks whether worktree-wide keys the prime set may become the default of every beam and task worktree, and how a fold resolves a key both files set (the proposed "prime's value winning"); the record states neither, and its Scope, Decisions and Acceptance criteria sections are empty and the run has no plan. The orch or operator should make both calls.
 - 12-10 19:15 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-10 19:14 settle by ly:AUTONOMY: started an answerer for question #7178 from ly:drop-hub-max-runs:darn, because the answerer-start row gives lym the start at the run's level
 - 12-10 19:12 run-start by ly:DOBBY: started the run's first pass
