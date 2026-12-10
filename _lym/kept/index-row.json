@@ -1,0 +1,18 @@
+{
+  "slug": "ts-loomcli-families",
+  "handle": "T4",
+  "title": "loomcli remaining tier1 tests as one broad test per family, the rig, a builder-call cap and the package figures",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "2e40ce8b3b05df2566e444292cb4abb19aa2adbe",
+  "landing_time": "2026-12-10T18:12:21Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
