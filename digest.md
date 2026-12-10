@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T12:20:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T12:20:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T5 arras-code-perch-yield
 
+- 12-10 12:20 board-write by ly:orch: changed T5 arras-code-perch-yield: released, status draft → none
 - 12-10 12:20 board-write by ly:orch: created T5 arras-code-perch-yield (task)
 
 ## T1 lym-tenter-verb
