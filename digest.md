@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T12:37:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T12:37:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## arras-code-perch-yield
+
+- 12-10 12:37 landing by ly:DOBBY: arras-code-perch-yield: landed as 1769d680c127
+- 12-10 12:23 settle by ly:orch: decision add: Widen the study to the whole Code perch, darn included, because The operator finds the perch strong but slow and very expensive: code review and its fixer cost about 2,260 USD in the week of the 2026-12-02 spend study, more than the darn writer.
+- 12-10 12:21 run-start by ly:DOBBY: started the run's first pass
+- 12-10 12:20 board-write by ly:orch: changed T5 arras-code-perch-yield: released, status draft → none
+- 12-10 12:20 board-write by ly:orch: created T5 arras-code-perch-yield (task)
 
 ## board-pusher-never-pushes
 
@@ -13,13 +21,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E5 perch-cost-followup
 
 - 12-10 12:24 board-write by ly:orch: created E5 perch-cost-followup (note)
-
-## arras-code-perch-yield
-
-- 12-10 12:23 settle by ly:orch: decision add: Widen the study to the whole Code perch, darn included, because The operator finds the perch strong but slow and very expensive: code review and its fixer cost about 2,260 USD in the week of the 2026-12-02 spend study, more than the darn writer.
-- 12-10 12:21 run-start by ly:DOBBY: started the run's first pass
-- 12-10 12:20 board-write by ly:orch: changed T5 arras-code-perch-yield: released, status draft → none
-- 12-10 12:20 board-write by ly:orch: created T5 arras-code-perch-yield (task)
 
 ## T1 lym-tenter-verb
 
