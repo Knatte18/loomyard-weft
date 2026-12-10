@@ -1,18 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T12:38:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T12:38:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## E8 lym-tenter-verb-followup-50513b
-
-- 12-10 12:38 board-write by operator: created E8 lym-tenter-verb-followup-50513b (note)
-
-## E7 lym-tenter-verb-followup-53e266
-
-- 12-10 12:38 board-write by operator: created E7 lym-tenter-verb-followup-53e266 (note)
 
 ## lym-tenter-verb
 
+- 12-10 12:38 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 12:38 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 12:38 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at a decision escalation, round 1. F1: accept lym's inherited root persistent flags in the tenter subtree, as tenter's cli package doc lets a host do, and have the fixer correct the PATTERN section and landing summary that claim every flag is tenter's. F3: accept that lym's package initialisers run in the subtree's processes, since Go cannot skip an imported init, and have the fixer state it in the PATTERN section; the lazy logger open is filed as follow-up work.
 - 12-10 12:16 board-write by ly:orch: changed T1 lym-tenter-verb: body
@@ -24,6 +17,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 07:45 board-write by ly:orch: changed E5 lym-tenter-verb: body
 - 12-10 07:34 board-write by ly:orch: changed E5 lym-tenter-verb: project none → closed-area, because Part of bringing tenter into lym (P7), operator 2026-12-10.
 - 12-10 07:33 board-write by ly:orch: created E5 lym-tenter-verb (note), because Operator 2026-12-10: first embed tenter verbatim as lym tenter.
+
+## E8 lym-tenter-verb-followup-50513b
+
+- 12-10 12:38 board-write by operator: created E8 lym-tenter-verb-followup-50513b (note)
+
+## E7 lym-tenter-verb-followup-53e266
+
+- 12-10 12:38 board-write by operator: created E7 lym-tenter-verb-followup-53e266 (note)
 
 ## board-pusher-never-pushes
 

@@ -4012,3 +4012,4 @@
 {"time":"2026-12-10T12:38:34.682662772Z","id":"741e1814688884b7","machine":"neve","actor":"arbiter","slug":"lym-tenter-verb","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
 {"time":"2026-12-10T12:38:34.803175347Z","id":"d4260427af140a23","machine":"neve","actor":"operator","handle":"E7","slug":"lym-tenter-verb-followup-53e266","kind":"board-write","what":"created E7 lym-tenter-verb-followup-53e266 (note)","why":""}
 {"time":"2026-12-10T12:38:34.93829217Z","id":"f015361adad4a274","machine":"neve","actor":"operator","handle":"E8","slug":"lym-tenter-verb-followup-50513b","kind":"board-write","what":"created E8 lym-tenter-verb-followup-50513b (note)","why":""}
+{"time":"2026-12-10T12:38:35.027222728Z","id":"f11560e6bad769c2","machine":"neve","actor":"arbiter","slug":"lym-tenter-verb","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
