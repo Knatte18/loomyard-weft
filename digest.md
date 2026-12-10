@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T09:08:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T09:09:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-loomcli-pusher
+
+- 12-10 09:09 settle by ly:AUTONOMY: started an answerer for question #7034 from ly:ts-loomcli-pusher:darn, because the answerer-start row gives lym the start at the run's level
+- 12-10 09:07 run-start by ly:DOBBY: started the run's first pass
+- 12-10 08:35 board-write by ly:orch: changed T5 ts-loomcli-pusher: released, status draft → none
+- 12-10 08:35 board-write by ly:orch: created T5 ts-loomcli-pusher (task)
 
 ## raddle-store-prune
 
@@ -20,12 +27,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 07:51 board-write by ly:orch: changed T2 raddle-store-prune: profile none → light
 - 12-10 07:51 board-write by ly:orch: changed T2 raddle-store-prune: handle E8 → T2, kind note → task, status none → draft
 - 12-10 07:51 board-write by ly:orch: created E8 raddle-store-prune (note)
-
-## ts-loomcli-pusher
-
-- 12-10 09:07 run-start by ly:DOBBY: started the run's first pass
-- 12-10 08:35 board-write by ly:orch: changed T5 ts-loomcli-pusher: released, status draft → none
-- 12-10 08:35 board-write by ly:orch: created T5 ts-loomcli-pusher (task)
 
 ## orch-role-trim
 
