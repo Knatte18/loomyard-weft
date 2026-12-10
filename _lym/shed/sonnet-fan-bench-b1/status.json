@@ -1,0 +1,108 @@
+{
+  "current_producer": "Code-Burler-Review",
+  "state": "running",
+  "error": "",
+  "pause_requested": false,
+  "activity": {
+    "now": "Code-Burler-Review",
+    "last": "Code-Bouncer → bounced to Code-Burler-Review",
+    "wait": ""
+  },
+  "history": [
+    {
+      "producer": "Preflight",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-12-05T17:57:52Z",
+      "started_at": "2026-12-05T17:57:52Z"
+    },
+    {
+      "producer": "Record-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/spawn-fits-window/_lym/discussion/decision-record.md",
+      "at": "2026-12-05T17:57:53Z",
+      "started_at": "2026-12-05T17:57:53Z"
+    },
+    {
+      "producer": "Drift-Baseline",
+      "outcome": "skipped",
+      "output": "",
+      "at": "2026-12-05T17:57:54Z",
+      "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Drift-Await",
+      "outcome": "skipped",
+      "output": "",
+      "at": "2026-12-05T17:57:54Z",
+      "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Drift-Expect",
+      "outcome": "skipped",
+      "output": "",
+      "at": "2026-12-05T17:57:54Z",
+      "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/spawn-fits-window/_lym/landing/summary.md",
+      "at": "2026-12-05T18:09:27Z",
+      "started_at": "2026-12-05T17:57:55Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-05T18:07:55.662487936Z",
+          "end": "2026-12-05T18:07:55.685181807Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-05T18:07:55.742128531Z",
+          "end": "2026-12-05T18:09:26.156760161Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-05T18:09:26.359719345Z",
+          "end": "2026-12-05T18:09:26.367054025Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-05T18:09:26.448139693Z",
+          "end": "2026-12-05T18:09:26.599655217Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-05T18:09:26.658929214Z",
+          "end": "2026-12-05T18:09:26.659098912Z"
+        }
+      ]
+    },
+    {
+      "producer": "Drift-Verify",
+      "outcome": "skipped",
+      "output": "",
+      "at": "2026-12-05T18:09:28Z",
+      "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Code-Bouncer",
+      "outcome": "stuck",
+      "output": "",
+      "at": "2026-12-05T18:09:47Z",
+      "started_at": "2026-12-05T18:09:28Z",
+      "routed_to": "Code-Burler-Review"
+    }
+  ],
+  "product": {
+    "slug": "sonnet-fan-bench-b1",
+    "parent": "sonnet-fan-bench",
+    "start_sha": null
+  }
+}
