@@ -3894,3 +3894,4 @@
 {"time":"2026-12-10T09:01:08.206265957Z","id":"f8f1e7a4a69cf60e","machine":"neve","actor":"ly:DOBBY","slug":"weaver-default-implementer","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-10T09:01:39.700742198Z","id":"9d3a671a76af6eea","machine":"neve","actor":"operator","kind":"board-write","what":"removed T3 orch-role-trim; removed T1 heddle-files-per-target","why":""}
 {"time":"2026-12-10T09:01:44.004193827Z","id":"d8275e4148d67e1d","machine":"neve","actor":"ly:DOBBY","slug":"orch-role-trim","kind":"landing","what":"orch-role-trim: landed as 829d169ff843","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-10T09:07:33.72481879Z","id":"5d1f11e489613dda","machine":"neve","actor":"ly:DOBBY","slug":"ts-loomcli-pusher","kind":"run-start","what":"started the run's first pass","why":""}

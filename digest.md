@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T09:01:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T09:07:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-loomcli-pusher
+
+- 12-10 09:07 run-start by ly:DOBBY: started the run's first pass
+- 12-10 08:35 board-write by ly:orch: changed T5 ts-loomcli-pusher: released, status draft → none
+- 12-10 08:35 board-write by ly:orch: created T5 ts-loomcli-pusher (task)
 
 ## orch-role-trim
 
@@ -74,11 +80,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 08:35 board-write by ly:orch: changed T6 ts-loomcli-collapse: released, status draft → none
 - 12-10 08:35 board-write by ly:orch: changed T6 ts-loomcli-collapse: depends_on
 - 12-10 08:35 board-write by ly:orch: created T6 ts-loomcli-collapse (task)
-
-## T5 ts-loomcli-pusher
-
-- 12-10 08:35 board-write by ly:orch: changed T5 ts-loomcli-pusher: released, status draft → none
-- 12-10 08:35 board-write by ly:orch: created T5 ts-loomcli-pusher (task)
 
 ## heddle-files-per-target
 
