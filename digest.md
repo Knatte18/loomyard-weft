@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T19:25:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T19:25:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenter-config-dir-in-bolt
 
+- 12-10 19:25 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7190 to ly:tenter-config-dir-in-bolt:darn, because the orch answered the forward of the question
 - 12-10 19:25 settle by ly:orch: decision add: Keep the session restart on a tenting switch change in this run, because The operator stated the section on 2026-12-10 and the decision record holds it; the run's solid profile covers its size and risk, and the hub has capacity to favour completeness over a split.
 - 12-10 19:24 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-10 19:24 settle by ly:AUTONOMY: handed question #7190 on to ly:orch, because the answerer escalated: The answer would change the run's scope, and no record grants that. The board entry and the decision record both hold the operator's section "Restart running sessions when the switch changes (operator, 2026-12-10)" (decision record lines 87-94). It requires lym to restart each running LLM session, the orch included, with `--resume <session id>` when `shuttle.tenting` turns on or off, waiting for any turn in progress to end. The record has no `Added after Discussion` entry, and its Scope and Decisions sections are empty, so no record drops that section or moves it to a board note. Dropping an operator-stated part of the task is a scope and design call for the orch, and only the orch can record it with `lym loom decision add`.
