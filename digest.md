@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T07:50:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T07:50:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 heddle-shared-operator-layer
+
+- 12-10 07:50 board-write by ly:orch: created E4 heddle-shared-operator-layer (note)
 
 ## E7 heddle-files-per-target
 
