@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T09:10:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T09:18:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## heddle-files-per-target
@@ -194,7 +194,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 09:36 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator decision 2026-12-09: warn by default on a kernel that cannot enforce, required:true to refuse; the user carries the responsibility
 - 12-09 09:27 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator settled who reads and edits _tenter/ in chat 2026-12-09.
 - 12-09 09:25 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, brief, because Operator settled the _tenter layout in chat 2026-12-09, anchors included.
-- 12-09 09:18 board-write by ly:orch: created E2 tenter-config-dir-in-bolt (note), because Operator design in chat 2026-12-09 for the tenter config directory.
 
 ## push-fewer-connections
 
@@ -241,11 +240,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 09:25 landing by ly:DOBBY: lean-arras-vs-darn-bench: landed as 18f45e926785
 - 12-09 09:21 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 
-## fork-cache-ttl-fix
-
-- 12-09 09:10 landing by ly:DOBBY: fork-cache-ttl-fix: landed as ae0bf43bfcbc
-- 12-09 09:10 board-write by operator: removed T4 fork-cache-ttl-fix
-
 ## Events with no entry
 
 - 12-10 09:01 board-write by operator: removed T3 orch-role-trim; removed T1 heddle-files-per-target
@@ -270,5 +264,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 09:52 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-09 09:47 board-write by operator: changed T3 board-rules-loading: depends_on; removed T2 heddle-rules-placement
 - 12-09 09:25 board-write by operator: changed T2 heddle-rules-placement: depends_on; removed T6 lean-arras-vs-darn-bench; removed T1 heddle-operator-layer
-- 12-09 09:13 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
