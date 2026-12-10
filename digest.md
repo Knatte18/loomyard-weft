@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## ts-gatecli-task-followup-10b2e5
 
+- 12-10 17:05 settle by ly:AUTONOMY: relayed the answerer's answer to question #7152 to ly:ts-gatecli-task-followup-10b2e5:darn, because the answerer answered within the run's records
 - 12-10 17:05 settle by ly:AUTONOMY: batched the held-turn notice #7154 of ly:ts-gatecli-task-followup-10b2e5:darn, because an answerer works on its question #7152
 - 12-10 17:04 settle by ly:AUTONOMY: started an answerer for question #7152 from ly:ts-gatecli-task-followup-10b2e5:darn, because the answerer-start row gives lym the start at the run's level
 - 12-10 17:02 run-start by ly:DOBBY: started the run's first pass
