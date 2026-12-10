@@ -4227,3 +4227,4 @@
 {"time":"2026-12-10T17:26:45.491108158Z","id":"13285b93a11af8b2","machine":"neve","actor":"ly:orch","handle":"E2","slug":"tenter-config-dir-in-bolt","kind":"board-write","what":"changed E2 tenter-config-dir-in-bolt: body","why":""}
 {"time":"2026-12-10T17:26:46.790919304Z","id":"a6d57b1b68e57bdb","machine":"neve","actor":"ly:orch","handle":"R2","slug":"area-trial-lyt","kind":"board-write","what":"changed R2 area-trial-lyt: body, title","why":""}
 {"time":"2026-12-10T17:26:50.552062812Z","id":"3276eee9fdc80d6b","machine":"neve","actor":"ly:orch","handle":"E2","slug":"tenter-config-dir-in-bolt","kind":"board-write","what":"changed E2 tenter-config-dir-in-bolt: depends_on","why":""}
+{"time":"2026-12-10T17:26:51.583007243Z","id":"de2c545b00fd74e2","machine":"neve","actor":"ly:orch","handle":"R2","slug":"area-trial-lyt","kind":"board-write","what":"changed R2 area-trial-lyt: depends_on","why":""}

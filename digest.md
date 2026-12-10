@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T17:26:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T17:26:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R2 area-trial-lyt
+
+- 12-10 17:26 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
+- 12-10 17:26 board-write by ly:orch: changed R2 area-trial-lyt: body, title
 
 ## E2 tenter-config-dir-in-bolt
 
@@ -10,10 +15,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 09:19 board-write by ly:triage: changed E2 tenter-config-dir-in-bolt: triage_skip, because E2 is due but depends on lym-tenter-verb, itself waiting on the tenter hub: the triage_skip rule for work waiting outside this machine's agents.
 - 12-10 07:34 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: depends_on, because Wrap-once builds on lym tenter.
 - 12-10 07:34 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: project none → closed-area, because Part of bringing tenter into lym (P7), operator 2026-12-10.
-
-## R2 area-trial-lyt
-
-- 12-10 17:26 board-write by ly:orch: changed R2 area-trial-lyt: body, title
 
 ## E1 area-network-policy
 
