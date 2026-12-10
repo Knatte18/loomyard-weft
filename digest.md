@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T20:06:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T20:06:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gitexec-hardening
 
+- 12-10 20:06 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-10 20:06 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 20:06 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 20:05 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: option (a). The board entry puts lym's hooks directory outside every worktree and grant, so option (b)'s read and exec grant on <state>/lym/git-hooks contradicts it. Accept that lym's post-checkout drift warning neither installs nor runs inside a closed area; the next fixer documents that in internal/gitexec/doc.go and the PATTERN-gitrepo-client-boundary background, adding no area grant. Continue also lets a fresh round review round 1's contract changes (F2, F7).
