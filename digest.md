@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T15:40:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T15:40:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## sonnet-fan-bench
+
+- 12-10 15:40 landing by ly:DOBBY: sonnet-fan-bench: landed as 068ad5d35187
+- 12-10 14:42 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7095 to ly:sonnet-fan-bench:darn, because the orch answered the forward of the question
+- 12-10 14:41 settle by ly:orch: decision add: Inputs where an Opus baseline is recorded, because The arras Code-Review already runs on Sonnet, so the comparison needs Opus baselines from darn runs; the cap of six rounds and no Opus rerun stays.
+- 12-10 14:41 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-10 14:41 settle by ly:AUTONOMY: handed question #7095 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open, and two of its options would widen the run's scope. The entry's Cap fixes the inputs as "two landed arras runs from docs/research/arras-code-perch-yield.md's sample" and says "Opus is not run again: the runs' recorded Opus rounds are the baseline". The decision record holds only the entry's body; its Decisions and Added-after-Discussion sections are empty, so nothing records what to do when that sample has no recorded Opus Code-Review round or only one run with a Discussion-Review round. The proposal takes Code-Review inputs from outside that study's sample (the darn sample) and Discussion/Plan inputs older than it (raddle-recipe); the alternatives add two Opus rounds the Cap rules out, or change the comparison from Sonnet-vs-Opus to Sonnet-vs-Sonnet. Each departs from the Cap, so the choice is the orch's.
+- 12-10 14:41 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-10 14:41 settle by ly:AUTONOMY: started an answerer for question #7095 from ly:sonnet-fan-bench:darn, because the answerer-start row gives lym the start at the run's level
+- 12-10 14:37 run-start by ly:DOBBY: started the run's first pass
+- 12-10 14:30 board-write by ly:orch: changed T10 sonnet-fan-bench: released, status draft → none
+- 12-10 14:30 board-write by ly:orch: created T10 sonnet-fan-bench (task)
 
 ## heddle-shared-operator-layer
 
@@ -118,18 +131,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 12:06 settle by ly:AUTONOMY: started an answerer for question #7061 from ly:ts-loomcli-queue-flows:darn, because the answerer-start row gives lym the start at the run's level
 - 12-10 12:04 run-start by ly:DOBBY: started the run's first pass
 - 12-10 12:04 board-write by ly:orch: changed T2 ts-loomcli-queue-flows: released, status draft → none
-
-## sonnet-fan-bench
-
-- 12-10 14:42 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7095 to ly:sonnet-fan-bench:darn, because the orch answered the forward of the question
-- 12-10 14:41 settle by ly:orch: decision add: Inputs where an Opus baseline is recorded, because The arras Code-Review already runs on Sonnet, so the comparison needs Opus baselines from darn runs; the cap of six rounds and no Opus rerun stays.
-- 12-10 14:41 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-10 14:41 settle by ly:AUTONOMY: handed question #7095 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open, and two of its options would widen the run's scope. The entry's Cap fixes the inputs as "two landed arras runs from docs/research/arras-code-perch-yield.md's sample" and says "Opus is not run again: the runs' recorded Opus rounds are the baseline". The decision record holds only the entry's body; its Decisions and Added-after-Discussion sections are empty, so nothing records what to do when that sample has no recorded Opus Code-Review round or only one run with a Discussion-Review round. The proposal takes Code-Review inputs from outside that study's sample (the darn sample) and Discussion/Plan inputs older than it (raddle-recipe); the alternatives add two Opus rounds the Cap rules out, or change the comparison from Sonnet-vs-Opus to Sonnet-vs-Sonnet. Each departs from the Cap, so the choice is the orch's.
-- 12-10 14:41 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-10 14:41 settle by ly:AUTONOMY: started an answerer for question #7095 from ly:sonnet-fan-bench:darn, because the answerer-start row gives lym the start at the run's level
-- 12-10 14:37 run-start by ly:DOBBY: started the run's first pass
-- 12-10 14:30 board-write by ly:orch: changed T10 sonnet-fan-bench: released, status draft → none
-- 12-10 14:30 board-write by ly:orch: created T10 sonnet-fan-bench (task)
 
 ## root-driven-beam
 
