@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T18:12:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T18:12:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T4 ts-loomcli-families
+## ts-loomcli-families
 
+- 12-10 18:12 landing by ly:DOBBY: ts-loomcli-families: landed as 2e40ce8b3b05
 - 12-10 18:12 board-write by operator: removed T4 ts-loomcli-families
 - 12-10 17:49 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-10 17:49 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
