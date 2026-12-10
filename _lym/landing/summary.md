@@ -1,43 +1,48 @@
 # Prune a Sketch's raddle store once no entry it names is on the board
 
-The Bolt kept `raddle/<sketch slug>/` for every Sketch a raddle run ever filed, and `lym board prune` never touched it,
-so the directory grew with every raddle run while the rest of the Bolt dropped an entry's files once it was done and pruned.
+`raddle/<sketch slug>/` on the Bolt kept every Sketch a raddle run ever filed, since `lym board prune` never touched it,
+so the directory grew with every raddle run while the rest of the Bolt drops an entry's files once it is done and pruned.
+`Board.Prune` now removes a Sketch's store directory once the board holds neither the Sketch's entry nor any entry it filed.
+At that point the store's `store.json` done marker and its slug guard have nothing left to guard.
+`lym report raddle` reads a removed store from the board branch's history, so a pruned Sketch still shows in the report.
 
-## What changes
+## Prune
 
-- `Board.Prune` removes the raddle store directory of every Sketch whose own entry and every entry it filed are off the board after the prune.
-  The store's done marker and its slug guard then have nothing left to guard.
-  The removal runs under the board write lock, after `board.json` is saved, and the background sync commits it with the prune.
-  A dry run reports the stores it would remove and keeps them.
-- `Board.Prune` now returns a `PruneResult` holding the removed slugs and the removed stores' Sketch slugs.
-  `lym board prune` prints the stores as `raddle_stores` beside `removed`, and the landing's board prune logs them.
-- `lym report raddle` (`reportengine.ComputeRaddle`) still reads the stores at the board tip.
-  It now also walks the board branch's first-parent history under `raddle/`.
-  For every commit that deleted a Sketch's `store.json`, it reads that store at the commit's first parent,
-  so a pruned Sketch still shows in the report with its predicted and actual cost.
-- Package docs (`boardengine`, `boardcli`, `reportengine`), the `lym board prune`, `lym board raddle` and `lym report raddle` help, and `docs/overview.md` say the store now leaves with its last entry.
+- `Board.Prune` returns a `PruneResult` with `Removed`, the pruned entry slugs, and `RaddleStores`, the Sketch slug of each store it removed.
+  Callers in `boardcli`, `cleanupcli` and `battencli` are updated.
+- `RaddleStore.offBoard` picks the stores to remove: those whose Sketch slug and every filed slug are absent from the board after the entries are pruned.
+  A dry run reports the stores it would remove and removes nothing.
+- The directories are removed after `board.json` is saved.
+  A directory that cannot be removed is logged with its path and left out of `RaddleStores`, and the prune goes on,
+  so the decision records, the render and the sync of the pruned entries still run.
+  A raddle store that cannot be read is logged and kept whole, and the entries still prune.
+- `lym board prune` and the `board` segment of `lym cleanup` print the removed stores as `raddle_stores`.
+  The help texts of `lym board prune`, `lym board raddle` and `lym cleanup`, the package docs and `docs/overview.md` state the removal rule.
 
-## Design decisions
+The trigger is wider than "every entry it filed is done and pruned": a store goes once no slug it names is on the board, whatever took the entries off.
+Narrowing it to done-and-pruned entries would need a record of slug renames, which the board does not keep.
 
-- A store is removed when none of its slugs, the Sketch's or a filed one, is on the board, whatever took the entry off.
-  An entry merged away or removed is as gone as a pruned one.
-  So a hub's existing stores whose entries left the board long ago go on the next prune too.
-- A `store.json` that cannot be read keeps every store, and the prune still removes the done entries.
-  The failure is logged.
-  The slug guard already refuses every slug-making write while that file is unreadable and names the `git checkout` that restores it.
-- `lym board raddle <slug>` reads only the live store, so it stops answering for a Sketch once the store is removed.
-  Its readers ask about live entries: a beam's open project, or draft tasks another raddle run filed.
-  Its refusal now points to `lym report raddle` for every Sketch ever stored.
-  The decision record named three readers of the store; this is a fourth, and it is left as a live-store lookup rather than taught to read history.
-- The report reads a removed store once per deletion commit.
-  Now that the slug guard leaves with the store, a later Sketch may reuse a pruned Sketch's slug, and each store then gets its own row.
-  Rows stay in Sketch slug order, with the store at the tip first and removed stores newest first.
+## Raddle report
 
-## Tests
+`ComputeRaddle` lists the stores at the board tip,
+then walks the first-parent history of `raddle/` and reads each store whose `store.json` a commit deleted at that commit's first parent.
+A Sketch whose slug a later store reused shows once per store; rows are in Sketch slug order, the tip store first and then removed stores newest first.
 
-- `TestPruneRemovesARaddleStoreOnceNoEntryItNamesIsLeft` (`internal/boardengine`) covers a store removed once every entry is done, kept while a filed entry or the Sketch entry is open, and reported but kept by a dry run.
-- `TestComputeRaddle` (`internal/reportengine`) gains a row for a store a board commit deleted: it is read from history beside a store still at the tip.
-- Existing prune tests are updated to read `PruneResult.Removed`.
+A part slug can now be filed by more than one store over time, so each store counts only its own runs of a part.
+A store's filing time is the committer time of the first-parent board commit that added its `store.json`; a rewrite of the file does not move it.
+A store counts the part's archive tags committed from its filing time up to the next store's filing time for that part.
+A run that lands after the prune that removed its store still counts for that store.
+The Sketch's `created` stamp is not used, since a Sketch can sit on the board long before it is raddled.
+
+## To check by hand
+
+- The reused-part-slug bound in `internal/reportengine/raddle.go#runsOfStore` assumes every archive tag of a part is committed after the board commit that filed the part's store.
+  `FileRaddle` files parts as drafts, so a part needs a release before it runs,
+  but how the board sync batches the store write into a commit is untraced, and clock skew between machines can put a tag near a boundary into the wrong row.
+  Confirm each store of a reused part slug counts only its own runs on a real board.
+- A prune and a new filing of the same Sketch slug in one board commit hide the old store from the report, since no commit then deletes its `store.json`.
+- A replayed push of the commit that filed a store can move its filing time later.
+- Check that `offBoard`'s wider trigger, a store removed once no slug it names is on the board for any reason, is the rule wanted in `internal/boardengine/raddlestore.go#offBoard`.
 
 ## Merge danger
 
