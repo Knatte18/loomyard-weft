@@ -1,0 +1,11 @@
+verdict: resume
+reason: |-
+  Cause `decision`, round 1, no BLOCKING finding, live gate not red, no refusal. The one decision finding is F4 (LOW): offBoard removes a store once neither the Sketch nor any slug it filed is on the board, which is wider than "every filed entry and the run's own entry is done and pruned". The task's scope is closed, so I rule it rather than record a decision. The board entry's own ground for the removal is that "the done marker and the slug guard then have nothing left to guard", and that holds whenever no slug the store names is on the board, however the entries left. The removal also runs only inside a prune. The review's option (b) needs a record of renames that the board does not keep, so it would widen the task's scope. Keeping the code as it is stays within the goal and leaves the fixer no work.
+  I chose continue over accept on purpose. The judge's CONTINUE verdict rests on F1, a gating design MEDIUM. The fixer fixed it differently from the review's proposal: a store's runs of a part now end at the next store's created stamp. The fixer also changed the code for F2, F3 and F5. No reviewer has seen any of those commits. An accept would close the segment as unconverged with a design change nobody has reviewed. Round 2's focus already covers every one of those fixes, so the round has real review work to do.
+verbs:
+  - |-
+    lym loom circling continue raddle-store-prune --why "Arbiter ruling F4: keep offBoard's wider removal trigger (no slug the store names left on the board), since the goal's own ground is that the done marker and slug guard then guard nothing, and narrowing it needs rename history the board does not keep. F4 leaves no fixer work. Continue rather than accept because the judge's CONTINUE stands on F1, whose fix (fixed differently: a store's runs end at the next store's created stamp) plus the F2, F3 and F5 fixes are unreviewed; round 2's focus already covers them."
+rulings:
+  - finding: F4
+    call: |-
+      Keep the wider trigger in offBoard. A store goes once neither its Sketch nor any slug it filed is on the board. That meets the goal's ground that the done marker and the slug guard then guard nothing. Narrowing the trigger would need rename history the board does not keep, which is outside the task's scope. The fixer has no work from this finding.
