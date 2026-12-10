@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T08:25:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T08:25:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 heddle-files-per-target
@@ -190,7 +190,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 08:31 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-09 08:31 settle by ly:AUTONOMY: started an answerer for question #6936 from ly:lean-arras-vs-darn-bench:darn, because the answerer-start row gives lym the start at the run's level
 - 12-09 08:25 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6927 to ly:lean-arras-vs-darn-bench:darn, because the orch answered the forward of the question
-- 12-09 08:25 settle by ly:orch: decision add: Who runs the bench arms, because The hub rule gives bench worktrees to the task's agent, and an arm paused after its implementer row measures only the writer and implementer the bench compares.
 
 ## fork-cache-ttl-fix
 
