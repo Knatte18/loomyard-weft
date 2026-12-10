@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## ts-loomcli-queue-flows
 
+- 12-10 12:06 settle by ly:AUTONOMY: handed question #7061 on to ly:orch, because the answerer escalated: The run's records name D1 and D11 but never state them, so they cannot settle the limits asked. The entry's Takes line asks for "D1's 6 s flow bound and traced git process count, made with D1's command, overlap rule and load rule, as D11 asks of each task". The decision record holds only D3, D4 and D10, has no Added after Discussion entry, and the run has no plan. So the run's records do not state D1's command text, its overlap and load rules, an exemption of traced calls from them, a before-change traced call, or any count of attempts or remakes. D1 and D11 live in the Sketch `ts-loomcli-collapse` and its later part, which is another run's record, so this needs a view across runs. Granting the asked counts (2 traced, at most 3 package, at most 8 alone calls) would grant what this run's records do not state.
 - 12-10 12:06 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-10 12:06 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-10 12:06 settle by ly:AUTONOMY: batched the held-turn notice #7062 of ly:ts-loomcli-queue-flows:darn, because an answerer works on its question #7061
