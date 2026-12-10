@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T14:51:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T14:55:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 drop-hub-max-runs
+
+- 12-10 14:55 board-write by ly:orch: changed T11 drop-hub-max-runs: status none → draft
+- 12-10 14:39 board-write by ly:orch: changed T11 drop-hub-max-runs: released, status draft → none
+- 12-10 14:39 board-write by ly:orch: created T11 drop-hub-max-runs (task)
 
 ## cache-ttl-audit
 
@@ -43,11 +49,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 14:37 run-start by ly:DOBBY: started the run's first pass
 - 12-10 14:30 board-write by ly:orch: changed T10 sonnet-fan-bench: released, status draft → none
 - 12-10 14:30 board-write by ly:orch: created T10 sonnet-fan-bench (task)
-
-## T11 drop-hub-max-runs
-
-- 12-10 14:39 board-write by ly:orch: changed T11 drop-hub-max-runs: released, status draft → none
-- 12-10 14:39 board-write by ly:orch: created T11 drop-hub-max-runs (task)
 
 ## root-driven-beam
 
