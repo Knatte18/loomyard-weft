@@ -4110,3 +4110,4 @@
 {"time":"2026-12-10T14:56:28.211857967Z","id":"0509318e8fa23a5f","machine":"neve","actor":"ly:sonnet-fan-bench:darn","kind":"config-change","what":"arras.plan.reviewer_model changed in the local layer; its value is not recorded","why":""}
 {"time":"2026-12-10T14:56:28.447165496Z","id":"46254b27b4c96081","machine":"neve","actor":"ly:sonnet-fan-bench:darn","kind":"config-change","what":"arras.plan.reviewer_model changed in the local layer; its value is not recorded","why":""}
 {"time":"2026-12-10T14:57:14.128655148Z","id":"3342de2c17cd02b3","machine":"neve","actor":"ly:root-driven-beam:darn","handle":"E5","slug":"root-driven-beam-describer","kind":"board-write","what":"created E5 root-driven-beam-describer (note)","why":""}
+{"time":"2026-12-10T14:58:37.981289632Z","id":"a07cb0c5143c3b1e","machine":"neve","actor":"ly:orch","handle":"T11","slug":"drop-hub-max-runs","kind":"board-write","what":"changed T11 drop-hub-max-runs: body, title","why":""}
