@@ -1,6 +1,6 @@
 # Worktree config layer refuses executable keys and shuttle.tenting
 
-`worktree-config-no-exec` · Task · bug, config, reed, shuttle
+`worktree-config-no-exec` · Task · bug, config, reed, shuttle · starting · Worktree-Create
 
 Depends on: [`tenter-config-dir-in-bolt`](design-tenter-config-dir-in-bolt.md)
 

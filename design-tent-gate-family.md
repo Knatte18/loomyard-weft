@@ -1,6 +1,6 @@
 # Run gate tiers, raw Verify lines, Drift, the hardener deploy and rename checks under the hub _tenter
 
-`tent-gate-family` · Task · bug, gate, drift, webster, profiles · starting · Worktree-Create
+`tent-gate-family` · Task · bug, gate, drift, webster, profiles · running · Darn-Write
 
 Depends on: [`tenter-config-dir-in-bolt`](design-tenter-config-dir-in-bolt.md)
 

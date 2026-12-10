@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-10 20:16 UTC; every age below is as of then.
+Rendered 2026-12-10 20:17 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -28,18 +28,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; next the sessions config dir in Bolt, restarts on a switch change, the network policy and the lyt trial.
 
-### Running (2)
+### Running (3)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Run gate tiers, raw Verify lines, Drift, the hardener deploy and rename checks under the hub _tenter** | [`tent-gate-family`](design-tent-gate-family.md) | darn · solid | starting · Worktree-Create | neve |  | 49m<br>49m | gate, drift, webster, profiles |
+| T3 | **Run gate tiers, raw Verify lines, Drift, the hardener deploy and rename checks under the hub _tenter** | [`tent-gate-family`](design-tent-gate-family.md) | darn · solid | Darn-Write | neve | `A [1]` | 49m<br>49m | gate, drift, webster, profiles |
 | T4 | **lym git calls ignore repository hooks and program-running git config** | [`gitexec-hardening`](design-gitexec-hardening.md) | darn · solid | landing · Finalize | neve | `A [1]` | 49m<br>49m | git, fabric |
-
-### Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Worktree config layer refuses executable keys and shuttle.tenting** | [`worktree-config-no-exec`](design-worktree-config-no-exec.md) | darn · solid |  | 1 |  | 49m<br>49m | config, reed, shuttle |
+| T5 | **Worktree config layer refuses executable keys and shuttle.tenting** | [`worktree-config-no-exec`](design-worktree-config-no-exec.md) | darn · solid | starting · Worktree-Create | neve |  | 49m<br>49m | config, reed, shuttle |
 
 ### Layer A (1)
 
