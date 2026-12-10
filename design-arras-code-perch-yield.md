@@ -1,6 +1,6 @@
 # Study what the Code perch finds on plan-reviewed arras runs
 
-`arras-code-perch-yield` · Task · research, loom · running · Darn-Write
+`arras-code-perch-yield` · Task · research, loom · done
 
 ## Question (operator, 2026-12-10)
 
