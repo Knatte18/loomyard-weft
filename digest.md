@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T12:58:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T13:01:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E5 perch-cost-followup
+
+- 12-10 13:01 board-write by ly:orch: changed E5 perch-cost-followup: body, labels, title
+- 12-10 12:56 board-write by ly:triage: changed E5 perch-cost-followup: triage_skip, because E5 left out of triage under rule 8: its work is the operator deciding on a study report, much manual input from the operator
+- 12-10 12:24 board-write by ly:orch: created E5 perch-cost-followup (note)
 
 ## heddle-shared-operator-layer
 
@@ -34,11 +40,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 12:30 board-write by ly:orch: changed T6 board-pusher-never-pushes: released
 - 12-10 12:30 board-write by ly:orch: changed T6 board-pusher-never-pushes: released, status draft → none
 - 12-10 12:30 board-write by ly:orch: created T6 board-pusher-never-pushes (task)
-
-## E5 perch-cost-followup
-
-- 12-10 12:56 board-write by ly:triage: changed E5 perch-cost-followup: triage_skip, because E5 left out of triage under rule 8: its work is the operator deciding on a study report, much manual input from the operator
-- 12-10 12:24 board-write by ly:orch: created E5 perch-cost-followup (note)
 
 ## lym-tenter-verb
 
