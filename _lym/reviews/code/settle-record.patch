@@ -1,0 +1,439 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index a5a3ae9cd..1b712ed89 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -513,7 +513,7 @@ and leaves the rest of the report as it was.
+ - [orch-role-section-use-2026-12-10](tokens/orch-role-section-use-2026-12-10/report.md) — which sections of the orch role's main file the orch acted on in one week, and which serve only a rare event.
+   Outcome: the role's main file moved its rare-event sections to on-demand files and cut its repeats of the board skills (`orch-role-trim`).
+ - [cache-ttl-2026-12-10](tokens/cache-ttl-2026-12-10/report.md) — which sessions and forks asked for a one-hour or switched prompt-cache lifetime in one week, what each cost, and the change that removes it: the user settings hold the orch at five minutes, where one hour would save money.
+-  Outcome: open; nothing has yet acted on the study.
++  Outcome: each launch's settings file sets the role's lifetime for the main conversation and subagents in its env block, over the user settings, so the orch and webster run on one hour and every other role stays on five minutes (`role-cache-ttl-at-launch`).
+ 
+ ### model-downgrade — cheaper models per role
+ 
+diff --git a/docs/research/tokens/cache-ttl-2026-12-10/report.md b/docs/research/tokens/cache-ttl-2026-12-10/report.md
+index 5f09b986f..84e4d71ca 100644
+--- a/docs/research/tokens/cache-ttl-2026-12-10/report.md
++++ b/docs/research/tokens/cache-ttl-2026-12-10/report.md
+@@ -4,9 +4,11 @@
+ date: 2026-12-10
+ commit: 0db4cff39
+ by: cache-ttl-audit, darn writer on claude-opus-5-5
+-status: open
++status: acted-on
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  each launch's settings file sets the role's lifetime for the main conversation and subagents in its env block,
++  over the user settings, so the orch and webster run on one hour and every other role stays on five minutes
++  (`role-cache-ttl-at-launch`).
+ ```
+ 
+ A one-hour cache write costs 1.6 times a five-minute one,
+diff --git a/internal/shuttlecli/modelpin_test.go b/internal/shuttlecli/modelpin_test.go
+index cf8039735..09a7ada0c 100644
+--- a/internal/shuttlecli/modelpin_test.go
++++ b/internal/shuttlecli/modelpin_test.go
+@@ -30,7 +30,7 @@ const modelPinConstantName = "smokeClaudeModel"
+ // wantSpawnSiteCount is how many sites in the smoke suite start a real `claude`.
+ // The scan fails loudly when its count differs, so a recogniser that stops matching cannot pass vacuously.
+ // Raise it in the same commit as a new smoke test, never ahead of one.
+-const wantSpawnSiteCount = 15
++const wantSpawnSiteCount = 16
+ 
+ // spawnSiteOpeners recognises the two shapes a real-`claude` spawn takes in this package's smoke suite.
+ // Each shape is paired with the bracket that closes its argument list.
+diff --git a/internal/shuttlecli/smoke_cachettl_test.go b/internal/shuttlecli/smoke_cachettl_test.go
+new file mode 100644
+index 000000000..3fa521f96
+--- /dev/null
++++ b/internal/shuttlecli/smoke_cachettl_test.go
+@@ -0,0 +1,83 @@
++// smoke_cachettl_test.go holds the live proof that a session runs at its role's prompt-cache lifetime.
++// A settings layer below the launch's own that sets a shorter one does not change it.
++
++package shuttlecli
++
++import (
++	"encoding/json"
++	"fmt"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestSmokeRoleCacheLifetimeBeatsLowerSettingsLayers proves that every request of a webster run asks for one hour.
++// That is the lifetime the shipped template gives the role.
++// The worktree's project settings meanwhile set both prompt-cache lifetime variables to five minutes in their env block.
++// Claude Code ranks the project settings above the user settings,
++// so a launch whose lifetime beats them also beats a user settings file that sets five minutes.
++// The lifetime each request asked for is read from the session's transcript.
++// A probe variable in the same env block shows the project settings were in effect.
++// The session echoes it into its output file.
++// Without it, the test would also pass when Claude Code skipped that file.
++func TestSmokeRoleCacheLifetimeBeatsLowerSettingsLayers(t *testing.T) {
++	tiergate.Require(t, 3)
++	hub := newTurnHub(t)
++	projectSettings := filepath.Join(hub.prime, ".claude", "settings.json")
++	if err := os.MkdirAll(filepath.Dir(projectSettings), 0o755); err != nil {
++		t.Fatalf("create the project settings directory: %v", err)
++	}
++	const probeValue = "project-layer-read"
++	shortLifetime := `{"env":{"CLAUDE_CODE_PROMPT_CACHE_TTL":"5m","CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL":"5m",` +
++		`"CACHETTL_PROJECT_PROBE":"` + probeValue + `"}}`
++	if err := os.WriteFile(projectSettings, []byte(shortLifetime), 0o644); err != nil {
++		t.Fatalf("write the project settings: %v", err)
++	}
++	output := filepath.Join(hub.prime, "cache-ttl.txt")
++	w := startTurnScenario(t, hub, shuttleengine.Spec{
++		PromptEngine: "claude",
++		Role:         "webster",
++		Prompt: fmt.Sprintf(
++			"Run `printenv CACHETTL_PROJECT_PROBE` and write its output alone to %s, then end your turn.", output),
++		OutputFiles: []string{output},
++		ModelChoice: shuttleengine.ModelChoice{Model: smokeClaudeModel},
++	})
++	w.finishDone()
++	probe, err := os.ReadFile(output)
++	if err != nil {
++		t.Fatalf("read the output file: %v", err)
++	}
++	if got := strings.TrimSpace(string(probe)); got != probeValue {
++		t.Fatalf("probe the session read from the project settings = %q; want %q", got, probeValue)
++	}
++	ends := w.turnEnds()
++	if len(ends) == 0 {
++		t.Fatal("the events snapshot holds no turn end; want one naming the session's transcript")
++	}
++	var payload struct {
++		TranscriptPath string `json:"transcript_path"`
++	}
++	if err := json.Unmarshal(ends[len(ends)-1].Raw, &payload); err != nil || payload.TranscriptPath == "" {
++		t.Fatalf("turn end payload %s names no transcript_path (err %v)", ends[len(ends)-1].Raw, err)
++	}
++	transcript, err := os.ReadFile(payload.TranscriptPath)
++	if err != nil {
++		t.Fatalf("read the transcript: %v", err)
++	}
++	asked := map[string]int{}
++	for line := range strings.SplitSeq(string(transcript), "\n") {
++		var entry struct {
++			PromptCacheRequested string `json:"promptCacheRequested"`
++		}
++		if json.Unmarshal([]byte(line), &entry) == nil && entry.PromptCacheRequested != "" {
++			asked[entry.PromptCacheRequested]++
++		}
++	}
++	if len(asked) != 1 || asked["1h"] == 0 {
++		t.Errorf("requests by the lifetime they asked for = %v; want every request to ask for 1h", asked)
++	}
++}
+diff --git a/internal/shuttleengine/claudeengine/claudeengine.go b/internal/shuttleengine/claudeengine/claudeengine.go
+index 092a9a611..e33e0a8f0 100644
+--- a/internal/shuttleengine/claudeengine/claudeengine.go
++++ b/internal/shuttleengine/claudeengine/claudeengine.go
+@@ -10,6 +10,7 @@ import (
+ 	"cmp"
+ 	"crypto/rand"
+ 	"fmt"
++	"maps"
+ 	"os"
+ 	"path/filepath"
+ 	"regexp"
+@@ -176,6 +177,8 @@ func validateSessionID(id string) error {
+ // It validates the prompt-cache TTL config, the keep-warm caps and the batching nudge before then too.
+ // With the batching nudge on it also seeds the nudge's state file beside the settings.
+ // The settings carry the session's scope, resolved from claude.session_scope, spec.Skills and spec.Role.
++// The settings' env block sets the role's prompt-cache TTL for the main conversation and for subagents.
++// There it wins over a TTL the user settings set.
+ // A spec with no effort takes the one cfg.Agents gives spec.ConfigRole on spec.Model.
+ // The settings set the effort a subagent of the role falls back to,
+ // and the appended system prompt tells the session the effort and skills to give each subagent it spawns.
+@@ -317,7 +320,8 @@ func (c *Claude) Prepare(runDir string, spec shuttleengine.Spec, cfg shuttleengi
+ 	}
+ 
+ 	scope := c.sessionScopeFor(claude.SessionScope, spec.Skills, spec.Role, launched.ConfigDir)
+-	scope.Env = subagentEffortEnv(cfg.Agents, spec.ConfigRole)
++	scope.Env = promptCacheTTLEnv(promptCacheTTL)
++	maps.Copy(scope.Env, subagentEffortEnv(cfg.Agents, spec.ConfigRole))
+ 	settingsJSON, err := buildSettings(eventsPathForHook, spec.Interactive, cfg, claude, spec.ForkSubagents, spec.DenyPublish, spec.ReadOnly, spec.AllowRawTmux, spec.ContextAfterCompaction, spec.TurnHookCommand, creelFlagDirForHook, spec.Advisor, spec.ContextCap, lymPath, scope)
+ 	if err != nil {
+ 		return shuttleengine.Launch{}, fmt.Errorf("build settings: %w", err)
+diff --git a/internal/shuttleengine/claudeengine/command.go b/internal/shuttleengine/claudeengine/command.go
+index 7c1baedf6..9d90fc870 100644
+--- a/internal/shuttleengine/claudeengine/command.go
++++ b/internal/shuttleengine/claudeengine/command.go
+@@ -5,6 +5,7 @@
+ package claudeengine
+ 
+ import (
++	"encoding/json"
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
+@@ -94,8 +95,8 @@ func claudeBinary(claude Config) string {
+ const forkSubagentEnvKey = "CLAUDE_CODE_FORK_SUBAGENT"
+ 
+ // promptCacheTTLEnvKey is the variable Claude Code reads as the TTL of the main conversation's prompt cache.
+-// It rides the pane line because the reed server env is scrubbed of CLAUDE_CODE_* at boot,
+-// and it outranks every Claude Code control for that TTL but FORCE_PROMPT_CACHING_5M.
++// It rides the pane line because the reed server env is scrubbed of CLAUDE_CODE_* at boot.
++// A settings file's env block outranks the pane line's value.
+ const promptCacheTTLEnvKey = "CLAUDE_CODE_PROMPT_CACHE_TTL"
+ 
+ // subagentPromptCacheTTLEnvKey is the variable Claude Code reads as the TTL of requests outside the main conversation.
+@@ -107,6 +108,14 @@ const promptCacheTTLEnvKey = "CLAUDE_CODE_PROMPT_CACHE_TTL"
+ // so a fork on a longer TTL than its parent would write the parent's whole context again.
+ const subagentPromptCacheTTLEnvKey = "CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL"
+ 
++// promptCacheTTLEnv returns the settings environment that sets the main and the subagent prompt-cache TTL to ttl.
++// Claude Code applies a settings file's env block over the process environment,
++// and it ranks the file a launch passes with --settings above the user settings.
++// A launch's own settings file is so the one place where the role's TTL wins over a TTL the user settings set.
++func promptCacheTTLEnv(ttl string) map[string]string {
++	return map[string]string{promptCacheTTLEnvKey: ttl, subagentPromptCacheTTLEnvKey: ttl}
++}
++
+ // bashMaxTimeoutEnvKey is the variable Claude Code reads as the ceiling on the Bash tool's timeout parameter.
+ // It rides the pane line because the reed server env is scrubbed of CLAUDE_CODE_* at boot.
+ // BASH_DEFAULT_TIMEOUT_MS is left at Claude Code's default.
+@@ -432,12 +441,14 @@ func buildOpenCmd(sh shell.Shell, bin, firstTurn, sessionID, model, effort, sett
+ // so the resume line and its fresh fallback both run under it, in either shell dialect.
+ // A second statement exports the same TTL as CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL.
+ // A fork then reads the cache its parent wrote.
++// The settings file both lines name sets the two TTLs in its env block as well,
++// so a user settings file that sets either does not override them.
+ // A statement that exports or unsets CLAUDE_CONFIG_DIR for the worktree's resolved account follows that export.
+ // The account is resolved as a fresh launch resolves it, so an auto setting picks anew;
+ // an open takes no reservation, and the status line's launch id is the session id.
+ // It runs ahead of both lines.
+ // With a hub board directory, it creates dir and writes two files into it:
+-// settings.json holds creel's hook delivery and the session's scope for spec.Skills alone.
++// settings.json holds creel's hook delivery, the session's scope for spec.Skills and the TTL environment alone.
+ // The append-system-prompt file holds the creel trust sentence.
+ // The Cmd and ResumeCmd lines both name these files, and the launch is marked CreelHooks,
+ // so the session gets its mail through its hooks, as a run session does.
+@@ -445,9 +456,9 @@ func buildOpenCmd(sh shell.Shell, bin, firstTurn, sessionID, model, effort, sett
+ // The settings run lym's account status line, whatever account the session runs under.
+ // It names the session's kind from spec.Role, its model key and the session id as its launch, and no activity stamp,
+ // so the status line reads the session's activity from its transcripts.
+-// Without a hub board directory, it creates dir and writes a settings.json into it.
+-// That file holds the status line alone, both lines name it, and nothing is marked.
+-// When the running lym binary does not resolve, it writes nothing and the session runs without the status line.
++// Without a hub board directory, it creates dir and writes a settings.json into it, which both lines name.
++// That file holds the TTL environment and the status line, and nothing is marked.
++// When the running lym binary does not resolve, the file leaves the status line out.
+ // A failure after dir is created removes it.
+ // Bypass is the default, and spec.PermissionMode "prompt" opts out per call.
+ // "prompt" adds nothing, so it cannot override a default mode the settings set.
+@@ -524,15 +535,15 @@ func (c *Claude) OpenLaunch(dir string, spec shuttleengine.OpenSpec, cfg shuttle
+ 			kind: sessionKind("", spec.Role, ""), model: modelKey(spec.Model), id: sessionID,
+ 		})
+ 	}
++	ttlEnv := promptCacheTTLEnv(promptCacheTTL)
+ 	settingsPath, appendPromptPath := "", ""
+ 	if creelFlagDirForHook == "" {
+-		if statusLine != "" {
+-			if settingsPath, err = writeStatusLineSettings(dir, statusLine); err != nil {
+-				return shuttleengine.Launch{}, err
+-			}
++		if settingsPath, err = writeStandaloneOpenSettings(dir, statusLine, ttlEnv); err != nil {
++			return shuttleengine.Launch{}, err
+ 		}
+ 	} else {
+ 		scope := c.sessionScopeFor(claude.SessionScope, spec.Skills, spec.Role, launched.ConfigDir)
++		scope.Env = ttlEnv
+ 		settingsPath, appendPromptPath, err = writeOpenFiles(dir, creelFlagDirForHook, scope, statusLine, promptCacheTTL)
+ 		if err != nil {
+ 			return shuttleengine.Launch{}, err
+@@ -602,11 +613,11 @@ func writeOpenFiles(dir, creelFlagDirPosix string, scope sessionScope, statusLin
+ 	return settingsPath, appendPromptPath, nil
+ }
+ 
+-// writeStatusLineSettings creates dir and writes a settings.json into it.
+-// The file holds the status line command statusLine alone.
++// writeStandaloneOpenSettings creates dir and writes into it the settings.json of a session opened outside a hub.
++// The file holds env as its env block and, when statusLine is non-empty, that command as the session's status line.
+ // It returns the file's absolute path.
+ // A failure after the directory is created removes it, so a failed launch leaves nothing behind.
+-func writeStatusLineSettings(dir, statusLine string) (settingsPath string, err error) {
++func writeStandaloneOpenSettings(dir, statusLine string, env map[string]string) (settingsPath string, err error) {
+ 	absDir, err := filepath.Abs(dir)
+ 	if err != nil {
+ 		return "", fmt.Errorf("resolve the open session directory: %w", err)
+@@ -619,9 +630,16 @@ func writeStatusLineSettings(dir, statusLine string) (settingsPath string, err e
+ 			_ = os.RemoveAll(absDir)
+ 		}
+ 	}()
+-	settingsJSON, err := addStatusLine([]byte("{}"), statusLine)
++	settingsJSON, err := json.Marshal(struct {
++		Env map[string]string `json:"env"`
++	}{Env: env})
+ 	if err != nil {
+-		return "", fmt.Errorf("build the status line settings of the open session: %w", err)
++		return "", fmt.Errorf("marshal the settings of the open session: %w", err)
++	}
++	if statusLine != "" {
++		if settingsJSON, err = addStatusLine(settingsJSON, statusLine); err != nil {
++			return "", fmt.Errorf("add the status line to the settings of the open session: %w", err)
++		}
+ 	}
+ 	settingsPath = filepath.Join(absDir, settingsFileName)
+ 	if err := os.WriteFile(settingsPath, settingsJSON, 0o644); err != nil {
+diff --git a/internal/shuttleengine/claudeengine/command_test.go b/internal/shuttleengine/claudeengine/command_test.go
+index 1f89db360..cd954de1c 100644
+--- a/internal/shuttleengine/claudeengine/command_test.go
++++ b/internal/shuttleengine/claudeengine/command_test.go
+@@ -7,6 +7,7 @@ package claudeengine
+ import (
+ 	"encoding/json"
+ 	"fmt"
++	"maps"
+ 	"os"
+ 	"path/filepath"
+ 	"runtime"
+@@ -398,6 +399,7 @@ func openLines(t *testing.T, sh shell.Shell, launch shuttleengine.Launch, ttl, a
+ // TestOpenLaunch pins the open launch: the fresh line with the name reference and optional model flags;
+ // the resume line that falls back to the fresh one;
+ // the exports of the role's prompt-cache TTL, as the main and the subagent TTL, ahead of both;
++// the same two TTLs in the settings env, with a board or without;
+ // and the refusals made before a session id is minted.
+ func TestOpenLaunch(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -679,6 +681,19 @@ func TestOpenLaunch(t *testing.T) {
+ 				wantStatement = sh.Chain(sh.ExportEnv(claudeConfigDirEnv, filepath.Join(areaRoot, "claude-2")), sh.ExportEnv("CLAUDE_CODE_TMPDIR", root.Path()))
+ 			}
+ 			fresh, resume := openLines(t, sh, launch, wantTTL, wantStatement)
++			envData, err := os.ReadFile(filepath.Join(dir, settingsFileName))
++			if err != nil {
++				t.Fatalf("read the open settings: %v", err)
++			}
++			var envDoc struct {
++				Env map[string]string `json:"env"`
++			}
++			if err := json.Unmarshal(envData, &envDoc); err != nil {
++				t.Fatalf("parse the open settings %s: %v", envData, err)
++			}
++			if want := map[string]string{"CLAUDE_CODE_PROMPT_CACHE_TTL": wantTTL, "CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL": wantTTL}; !maps.Equal(envDoc.Env, want) {
++				t.Errorf("settings env = %v; want %v", envDoc.Env, want)
++			}
+ 			if tt.inArea {
+ 				prefix := envAssignment("XDG_STATE_HOME", filepath.Join(areaRoot, "claude-state"))
+ 				if want := prefix + sh.Invoke("claude"); !strings.HasPrefix(fresh, want) {
+@@ -728,8 +743,8 @@ func TestOpenLaunch(t *testing.T) {
+ 			if readErr != nil || json.Unmarshal(settingsData, &settingsDoc) != nil || json.Unmarshal(settingsData, &settingsKeys) != nil {
+ 				t.Fatalf("read the status line settings %s = %q, %v; want a JSON document", settingsPath, settingsData, readErr)
+ 			}
+-			if wantEnd := " --launch '" + launch.SessionID + "'; fi"; len(settingsKeys) != 1 || !strings.Contains(settingsDoc.StatusLine.Command, "claude statusline") || !strings.HasSuffix(settingsDoc.StatusLine.Command, wantEnd) {
+-				t.Errorf("settings = %s; want the status line alone, a command running claude statusline and ending %q", settingsData, wantEnd)
++			if wantEnd := " --launch '" + launch.SessionID + "'; fi"; len(settingsKeys) != 2 || !strings.Contains(settingsDoc.StatusLine.Command, "claude statusline") || !strings.HasSuffix(settingsDoc.StatusLine.Command, wantEnd) {
++				t.Errorf("settings = %s; want the env and the status line alone, a command running claude statusline and ending %q", settingsData, wantEnd)
+ 			}
+ 			if _, statErr := os.Stat(filepath.Join(dir, appendPromptFileName)); !os.IsNotExist(statErr) {
+ 				t.Errorf("Stat(append prompt) error = %v; want no append-system-prompt file without a board", statErr)
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index eaa512b06..b3d6bc22e 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -322,6 +322,10 @@
+ // A role missing there takes `claude.prompt_cache_ttl`.
+ // They refuse a configured value that is not `5m` or `1h` before any artifact is written.
+ // The value is fixed for the session's life, since a resume line is never rebuilt.
++// The `env` block of the settings file each launch writes sets both TTL variables to the same TTL.
++// Claude Code applies a settings file's `env` over the process environment.
++// It ranks the file passed with `--settings` above the user settings,
++// so a user settings file that sets either variable does not override the role's TTL.
+ // `claude.keep_warm_cap` and `claude.keep_warm_cap_roles` set the longest single wait an agent of a role blocks on.
+ // Both lines also carry `BASH_MAX_TIMEOUT_MS` at one hour, so no Bash call stays in the foreground past that ceiling.
+ // The launch, resume and open lines carry `CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL` at the main conversation's TTL.
+@@ -533,7 +537,8 @@
+ // Settings render at spawn, so a running session keeps the list it started with.
+ //
+ // The open launch (Claude.OpenLaunch) starts a named interactive session with no prompt.
+-// An engine told no board directory writes a settings.json holding the status line alone.
++// An engine told no board directory writes a settings.json holding the prompt-cache TTL env.
++// When the lym binary resolves, the file also holds the status line.
+ // Every other setting stays the worktree's.
+ // An engine told one writes a settings.json holding creel's hook delivery, the web hook and the session scope.
+ // It also writes an append-system-prompt file holding the creel trust sentence alone.
+@@ -557,7 +562,8 @@
+ // so its Agent tool lists none of them.
+ // The Agent tool itself stays in every session, so every agent keeps the same tool set.
+ // A config directory or plugins file the engine cannot read is logged and names no plugin.
+-// An opened session outside a hub gets no scope; its settings hold the status line alone.
++// An opened session outside a hub gets no scope.
++// Its settings hold the prompt-cache TTL env and, when the lym binary resolves, the status line.
+ //
+ // A replay corpus of real turn ends lives under testdata/corpus, one directory per case:
+ // transcript.jsonl, events.jsonl and case.yaml.
+diff --git a/internal/shuttleengine/claudeengine/subagents_test.go b/internal/shuttleengine/claudeengine/subagents_test.go
+index de17c93c1..a9be0f6f0 100644
+--- a/internal/shuttleengine/claudeengine/subagents_test.go
++++ b/internal/shuttleengine/claudeengine/subagents_test.go
+@@ -1,10 +1,12 @@
+ // subagents_test.go verifies that Prepare takes a missing effort from agents.yaml.
+-// It also verifies that Prepare sets the subagent fallback effort in the settings.
++// It also verifies that Prepare sets the prompt-cache TTLs and the subagent fallback effort in the settings env.
+ // It also verifies that Prepare tells the session what its subagents get.
+ 
+ package claudeengine
+ 
+ import (
++	"encoding/json"
++	"maps"
+ 	"os"
+ 	"path/filepath"
+ 	"strings"
+@@ -69,22 +71,27 @@ func TestPrepare_TellsTheSessionWhatItsSubagentsGet(t *testing.T) {
+ 		skills      []string
+ 		wantPassage []string
+ 		wantAbsent  []string
++		// wantTTL is the prompt-cache TTL the settings env sets for the main conversation and for subagents.
++		wantTTL string
+ 	}{
+ 		{
+ 			name:        "WithSkills",
+ 			skills:      []string{"scribe:prose", "scribe:golang-comments"},
+ 			wantPassage: []string{"`high` on fable, `medium` on any other model", "Your skills are scribe:prose, scribe:golang-comments.", gateRule},
++			wantTTL:     "5m",
+ 		},
+ 		{
+ 			name:        "WithoutSkills",
+ 			wantPassage: []string{"`high` on fable, `medium` on any other model", gateRule},
+ 			wantAbsent:  []string{"Your skills are"},
++			wantTTL:     "5m",
+ 		},
+ 		{
+ 			name:        "OneHourRole_NoGateRule",
+ 			role:        "webster",
+ 			wantPassage: []string{"`high` on fable, `medium` on any other model"},
+ 			wantAbsent:  []string{gateRule},
++			wantTTL:     "1h",
+ 		},
+ 	}
+ 	for _, tt := range tests {
+@@ -113,8 +120,19 @@ func TestPrepare_TellsTheSessionWhatItsSubagentsGet(t *testing.T) {
+ 			if err != nil {
+ 				t.Fatalf("read the settings: %v", err)
+ 			}
+-			if want := `"env":{"CLAUDE_CODE_SUBAGENT_EFFORT":"medium"}`; !strings.Contains(string(settings), want) {
+-				t.Errorf("settings = %s; want them to contain %s", settings, want)
++			var doc struct {
++				Env map[string]string `json:"env"`
++			}
++			if err := json.Unmarshal(settings, &doc); err != nil {
++				t.Fatalf("parse the settings %s: %v", settings, err)
++			}
++			want := map[string]string{
++				"CLAUDE_CODE_PROMPT_CACHE_TTL":          tt.wantTTL,
++				"CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL": tt.wantTTL,
++				"CLAUDE_CODE_SUBAGENT_EFFORT":           "medium",
++			}
++			if !maps.Equal(doc.Env, want) {
++				t.Errorf("settings env = %v; want %v", doc.Env, want)
+ 			}
+ 		})
+ 	}
