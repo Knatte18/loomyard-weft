@@ -1,0 +1,28 @@
+# Relevant files
+
+- `docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md` — the study: process counts per landing flow, the groups table and ranks 2, 3 and 5
+- `docs/research/README.md` — the study's index entry D10 updates
+- `internal/loomcli/finalize_queue_integration_test.go` `queueHub` — the queue flows' shared hub and the phases D4 cuts
+- `internal/loomcli/finalize_queue_batch_test.go` — batch queue flows
+- `internal/loomcli/finalize_queue_bisect_test.go` — bisection queue flows
+- `internal/loomcli/finalize_queue_landing_test.go` — single-run and index-row queue flows
+- `internal/loomcli/parentpush_integration_test.go` `TestParentPush_FlowOverOneHub` — the parent push flow D5 splits
+- `internal/loomcli/landlocally_integration_test.go` `TestLocalLanding_FlowOverOneHub` — the local landing flow D5 trims
+- `internal/loomcli/runshub_helper_test.go` `runsHubStartStates`, `newRunsFixture` — the four-pair runs template
+- `internal/loomcli/hubfixture_helper_test.go` `seedStencilCopies`, `pairHubShape` — the per-binary stencil cache and the pair hub shape
+- `internal/loomcli/smoke_helpers_test.go` `waitForFixtureProcessesToExit`, `runLymVerb` — fixture registrations and process cleanup
+- `internal/loomcli/landingparentpush.go` `parentFailedPushWayForward`, `parentAheadByOwed` — the record selection and owed-tip decision D5 moves
+- `internal/loomcli/riskbudget.go` `withHubRiskBudget` — a rule D6 moves to loomcore
+- `internal/loomcli/subjects.go` `patchSkipEntries` — path classification D6 moves
+- `internal/landingshed/finalize_batch.go` `memberMayLand`, `memberStands` — where the leave-out causes are set
+- `internal/landingshed/finalize_queue_test.go` `TestDecideQueueAction_PicksWhatTheRunDoesWithItsEntry`, `TestLeadDecision_RunLeadsABatchOnlyWhenNothingBarsIt` — tier0 queue rules
+- `internal/landingshed/finalize_batch_test.go` `TestMemberMayLand_LeavesOutEveryCause`, `TestChainBisection_FindsFirstFailingCommit` — tier0 batch and bisection rules
+- `internal/landingshed/finalize_integration_test.go` `TestFinalize_OverRealHub` — the one real-hub Finalize, non-queued
+- `internal/runpusher/parent_decide_test.go` `TestDecideParentPush` — the parent push decision table
+- `internal/hostwait/hostwait.go` `HostOf` — local origins have no host, so split push flows share no backoff
+- `internal/loomcore/doc.go` — loomcore's no-I/O, standard-library-only contract
+- `internal/fabricengine/builderbudget_test.go` `TestEngineTests_StayWithinTheBuilderCallCap` — the model for D8's cap
+- `internal/hubforge/template.go` `Registration`, `CopyRegistered` — registered templates built once per binary
+- `pattern/PATTERN-test-stand-ins.md` — no new stand-in for a repository module
+- `pattern/PATTERN-test-speed.md` — tiers and the few-broad-tests rule
+- `pattern/PATTERN-research-preamble.md` — the preamble D10 updates
