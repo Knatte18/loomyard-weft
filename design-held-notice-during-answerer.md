@@ -1,6 +1,6 @@
 # Hold back the held-agent notice while an answerer works on its question
 
-`held-notice-during-answerer` · Task · bug, loom, creel, dobby · running · Code-Burler-Fix
+`held-notice-during-answerer` · Task · bug, loom, creel, dobby · done
 
 ## Seen (2026-12-10)
 

@@ -24,6 +24,14 @@ These rules are general: ship them in lym, in the shipped heddle layer with targ
 - At a review escalation whose open findings only ask for narrower tests or a purer test seam, prefer accept over another round:
   few broad tests, never every corner covered one by one.
 
+Rules a board sync on 2026-12-09 dropped from the loomyard hub's heddle, which neither lym's orch role nor its board policy carries:
+
+- The orch never runs a test, a trial or python itself; runs, gates and the farm run them.
+- A task body must work without hub config.
+- Read the change's size in code before choosing a profile: a trivial change, such as a config flip, takes `speed`.
+- The orch note holds only what is current: runs to watch, open questions to the operator, work half done.
+  Every lasting rule lives in heddle, never in the note.
+
 The rule against "kort" and "logg" is left out: the shipped glossary already rules both words out.
 
 Remove the per-machine operator layer from heddle, its reading of `heddle.json` and the verbs' operator layer choice,

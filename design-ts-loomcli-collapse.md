@@ -1,6 +1,6 @@
 # loomcli tests fabric-style: few broad flows over shared rigs, decisions at tier0
 
-`ts-loomcli-collapse` · Task · enhancement, loom, testkit · running · Discussion-Write
+`ts-loomcli-collapse` · Task · enhancement, loom, testkit · running · Discussion-Burler-Review
 
 ## Aim (operator, 2026-12-10)
 
