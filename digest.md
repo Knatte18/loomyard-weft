@@ -1,19 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T08:56:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T08:56:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-gatecli-task-gate
+
+- 12-10 08:56 settle by ly:AUTONOMY: started an answerer for question #7030 from ly:ts-gatecli-task-gate:darn, because the answerer-start row gives lym the start at the run's level
+- 12-10 08:54 run-start by ly:DOBBY: started the run's first pass
+- 12-10 08:35 board-write by ly:orch: changed T4 ts-gatecli-task-gate: released, status draft → none
+- 12-10 08:35 board-write by ly:orch: created T4 ts-gatecli-task-gate (task); merged B1 runbuild-test-200ms-bound into ts-gatecli-task-gate
 
 ## T10 weaver-default-implementer
 
 - 12-10 08:56 board-write by ly:orch: changed T10 weaver-default-implementer: released
 - 12-10 08:56 board-write by ly:orch: changed T10 weaver-default-implementer: released, status draft → none
 - 12-10 08:56 board-write by ly:orch: created T10 weaver-default-implementer (task)
-
-## ts-gatecli-task-gate
-
-- 12-10 08:54 run-start by ly:DOBBY: started the run's first pass
-- 12-10 08:35 board-write by ly:orch: changed T4 ts-gatecli-task-gate: released, status draft → none
-- 12-10 08:35 board-write by ly:orch: created T4 ts-gatecli-task-gate (task); merged B1 runbuild-test-200ms-bound into ts-gatecli-task-gate
 
 ## raddle-store-prune
 
