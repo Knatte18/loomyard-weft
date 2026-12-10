@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T08:14:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T08:14:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T5 purity-guard-matches-runget
+## purity-guard-matches-runget
 
+- 12-10 08:14 landing by ly:DOBBY: purity-guard-matches-runget: landed as 2fc26115ce2f
 - 12-10 08:14 board-write by operator: removed T5 purity-guard-matches-runget
 - 12-10 07:56 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7013 to ly:purity-guard-matches-runget:darn, because the orch answered the forward of the question
 - 12-10 07:56 settle by ly:orch: decision add: No test seam: the defect is in test-only guard code, because The tier-0 purity guard, its matcher firstBannedToken and its token list live in cmd/lym/tierpurity_test.go, a _test.go file, so the merge base's run of the new tests runs the fixed matcher too. Moving the matcher into production code breaks PATTERN-test-only-code, and splitting it into a second test file only to fail the base build would game the check.
