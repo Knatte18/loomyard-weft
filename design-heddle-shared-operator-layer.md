@@ -5,7 +5,7 @@
 ## What was seen
 
 Heddle's operator layer is `heddle.json` in the per-user lym config directory: it reaches every hub, but on one machine only,
-and Bolt's `HEDDLE.md` leaves it out.
+and the heddle files Bolt renders, the `HEDDLE.md` index and the per-target files beside it, leave it out.
 The operator wants no rules kept per machine, so the loomyard hub's repository layer now holds rules for every hub,
 such as how the orch talks to the operator and settles stops,
 beside rules for this repository alone, such as `update-plugins.sh` and pushing `main`.

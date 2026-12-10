@@ -106,9 +106,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "Task farm-uv-go-tiers documents that a Go hub whose tests run uv or node names python and typescript in gate.farm.toolchains, which sends the hub machine's uv with its CPython, and node and npm, to the farm.\nThe loomyard hub's key still lists only dotnet, so its tiers still find uv and node on septim only through the operator's hand install of 2026-12-07.\nThe key is hub-wide config that no run agent may write: apply `lym config gate --set farm.toolchains=[dotnet,python,typescript]` from the prime worktree, then run `lym gate farm pair`, and check that a tier including internal/gatecli no longer skips TestFarmRunOfAPythonFixtureReadsTheJUnitFileTheFarmReturns or TestVitestJUnitContract on the farm.\nThe prime needs a uv-managed CPython for the python entry, such as `uv python install` makes.\n\nThe arbiter of run farm-uv-go-tiers left this work outside the run when it ruled finding F2 of round 1 at Code-Bouncer: Accept the gap: the documented route, where a hub whose tests run uv or node names python and typescript in gate.farm.toolchains, is this run's deliverable for the entry's first idea; no code or config change is asked of the fixer.\n",
+      "body": "Task farm-uv-go-tiers documents that a Go hub whose tests run uv or node names python and typescript in gate.farm.toolchains, which sends the hub machine's uv with its CPython, and node and npm, to the farm.\nThe loomyard hub's key still lists only dotnet, so its tiers still find uv and node on septim only through the operator's hand install of 2026-12-07.\nThe key is hub-wide config that no run agent may write: apply `lym config gate --set farm.toolchains=[dotnet,python,typescript]` from the prime worktree, then run `lym gate farm pair`, and check that a tier including internal/gatecli no longer skips TestVitestJUnitContract on the farm,\nand that a landing gate (parent-align or finalize) no longer skips TestFarmRunOfAPythonFixtureReadsTheJUnitFileTheFarmReturns, which runs only at landing since it carries `//lym:only parent-align finalize`.\nThe prime needs a uv-managed CPython for the python entry, such as `uv python install` makes.\n\nThe arbiter of run farm-uv-go-tiers left this work outside the run when it ruled finding F2 of round 1 at Code-Bouncer: Accept the gap: the documented route, where a hub whose tests run uv or node names python and typescript in gate.farm.toolchains, is this run's deliverable for the entry's first idea; no code or config change is asked of the fixer.\n",
       "created": "2026-12-07T19:07:49Z",
-      "revised": "2026-12-07T19:07:49Z",
+      "revised": "2026-12-10T09:39:38Z",
       "triage_skip": "triage agent 2026-12-07: hub-wide gate config that no run agent may write; the operator applies it from the prime and pairs the farm."
     },
     {
@@ -213,9 +213,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## What was seen\n\nHeddle's operator layer is `heddle.json` in the per-user lym config directory: it reaches every hub, but on one machine only,\nand Bolt's `HEDDLE.md` leaves it out.\nThe operator wants no rules kept per machine, so the loomyard hub's repository layer now holds rules for every hub,\nsuch as how the orch talks to the operator and settles stops,\nbeside rules for this repository alone, such as `update-plugins.sh` and pushing `main`.\n\n## Idea (operator, 2026-12-10)\n\nTwo kinds of rules, kept apart:\n\n- Rules for every repository run through LoomYard, on every machine: one shared layer every hub reads.\n- Rules for one repository: the hub's repository layer in its Bolt, as now.\n\nThe shared layer replaces the per-machine operator layer, which goes.\nIt lives in a git repository of the operator's, synced by lym as Bolt is, and every hub's rendered files in Bolt show its entries with their layer.\nOnce it stands, the loomyard hub's `orch-rules` entry is split: the rules for every hub move to the shared layer,\nand only `update-plugins.sh` and pushing `main` stay in the repository layer.\n",
+      "body": "## What was seen\n\nHeddle's operator layer is `heddle.json` in the per-user lym config directory: it reaches every hub, but on one machine only,\nand the heddle files Bolt renders, the `HEDDLE.md` index and the per-target files beside it, leave it out.\nThe operator wants no rules kept per machine, so the loomyard hub's repository layer now holds rules for every hub,\nsuch as how the orch talks to the operator and settles stops,\nbeside rules for this repository alone, such as `update-plugins.sh` and pushing `main`.\n\n## Idea (operator, 2026-12-10)\n\nTwo kinds of rules, kept apart:\n\n- Rules for every repository run through LoomYard, on every machine: one shared layer every hub reads.\n- Rules for one repository: the hub's repository layer in its Bolt, as now.\n\nThe shared layer replaces the per-machine operator layer, which goes.\nIt lives in a git repository of the operator's, synced by lym as Bolt is, and every hub's rendered files in Bolt show its entries with their layer.\nOnce it stands, the loomyard hub's `orch-rules` entry is split: the rules for every hub move to the shared layer,\nand only `update-plugins.sh` and pushing `main` stay in the repository layer.\n",
       "created": "2026-12-10T07:50:35Z",
-      "revised": "2026-12-10T07:50:35Z"
+      "revised": "2026-12-10T09:39:36Z"
     },
     {
       "id": 2566,
@@ -236,33 +236,11 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #429](https://github.com/Knatte18/loomyard/issues/429).\n\nA tier-0 test whose `gitexec.RunGit` call is refused before git starts is still forced into tier 1, because `pattern/PATTERN-test-speed.md` bars `RunGit` by name in tier-0 files.\n\n## Decision (orch, 2026-12-10, operator approved)\n\nThe rule stands. State its reason in `pattern/PATTERN-test-speed.md`, beside the rule:\nthe purity guard reads source text and cannot tell a refused call from a spawning one,\nand a test that relies on a refusal would start git at tier 0 unseen the day that refusal stops working.\nSuch a test belongs in tier 1. No code changes.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-10T08:25:53Z",
       "revised": "2026-12-10T08:38:17Z",
       "released": "2026-12-10T08:38:19Z",
       "profile": "docs"
-    },
-    {
-      "id": 2567,
-      "handle": "T4",
-      "slug": "ts-gatecli-task-gate",
-      "title": "gatecli task gate under 20 s: farm-rig tests at landing only, shorter injected waits",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "gate",
-        "farm",
-        "testkit"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Aim\n\nBring `internal/gatecli`'s task-gate tier1 time under its 20 s target,\nas ranks 1 and 4 of `docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md` lay out\n(sections \"internal/gatecli\" and \"Farm tests: cost and options\").\n\n## The change\n\n- Mark the four farm-rig tests for the landing key only, the report's recommended row:\n  they leave every task gate and still run in the landing gate.\n  The five light farm tests stay in the task gate.\n- Shorten the injected waits the non-farm flows wait out, the 4 s join cap and the 3 s and 1 s timeouts,\n  in `TestGateTest_DetachedRun_FrontLifeCycle`, `TestGateTest_LiveFlowsOverOneHub` and the flows like them,\n  keeping every row that must time out on a unit it reaches at once.\n- `TestRunBuild/AFailedBuildIsNotRerun` in `internal/gatecli/tierrun_test.go` failed at a load of 16.6\n  with \"build exceeded timeout_min 200ms\" (call A01 of the report):\n  its rows that must not time out compare real time with a 200 ms bound a loaded machine reaches,\n  which `pattern/PATTERN-test-speed.md` forbids.\n  Give those rows a bound of a minute and keep the short unit only for the row that must time out.\n\n## Measure\n\nBefore and after, per the report's last ranked note: two tier1 calls a side with `--gate` naming the task key,\nthe package alone, the hub's gate status read before each call, figures in the change description.\n",
-      "status": "done",
-      "created": "2026-12-10T08:27:47Z",
-      "revised": "2026-12-10T08:35:02Z",
-      "released": "2026-12-10T08:35:13Z",
-      "profile": "solid"
     },
     {
       "id": 2568,
