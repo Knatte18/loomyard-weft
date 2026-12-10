@@ -4005,3 +4005,4 @@
 {"time":"2026-12-10T12:30:58.350251916Z","id":"137995619dfdf4a7","machine":"neve","actor":"ly:orch","handle":"T6","slug":"board-pusher-never-pushes","kind":"board-write","what":"changed T6 board-pusher-never-pushes: released, status draft → none","why":""}
 {"time":"2026-12-10T12:30:59.386775861Z","id":"b5908f07e3f8acf5","machine":"neve","actor":"ly:orch","handle":"T6","slug":"board-pusher-never-pushes","kind":"board-write","what":"changed T6 board-pusher-never-pushes: released","why":""}
 {"time":"2026-12-10T12:37:20.811354912Z","id":"fa2254865e2599fc","machine":"neve","actor":"ly:DOBBY","slug":"board-pusher-never-pushes","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-10T12:37:26.505835588Z","id":"ba40d8c0e1ee90f3","machine":"neve","actor":"operator","kind":"board-write","what":"changed E5 perch-cost-followup: depends_on; removed T5 arras-code-perch-yield","why":""}
