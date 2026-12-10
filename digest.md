@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T08:56:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T08:56:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T10 weaver-default-implementer
 
+- 12-10 08:56 board-write by ly:orch: changed T10 weaver-default-implementer: released
 - 12-10 08:56 board-write by ly:orch: changed T10 weaver-default-implementer: released, status draft → none
 - 12-10 08:56 board-write by ly:orch: created T10 weaver-default-implementer (task)
 

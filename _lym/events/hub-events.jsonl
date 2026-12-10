@@ -3883,3 +3883,4 @@
 {"time":"2026-12-10T08:54:34.928111979Z","id":"b76edda47152c2e1","machine":"neve","actor":"ly:DOBBY","slug":"ts-gatecli-task-gate","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-10T08:56:10.978295812Z","id":"b17564b12d538c44","machine":"neve","actor":"ly:orch","handle":"T10","slug":"weaver-default-implementer","kind":"board-write","what":"created T10 weaver-default-implementer (task)","why":""}
 {"time":"2026-12-10T08:56:13.60256133Z","id":"23c01361770e1b94","machine":"neve","actor":"ly:orch","handle":"T10","slug":"weaver-default-implementer","kind":"board-write","what":"changed T10 weaver-default-implementer: released, status draft → none","why":""}
+{"time":"2026-12-10T08:56:28.636642365Z","id":"6354ece68754616a","machine":"neve","actor":"ly:orch","handle":"T10","slug":"weaver-default-implementer","kind":"board-write","what":"changed T10 weaver-default-implementer: released","why":""}
