@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T07:48:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T07:48:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-speed-deep-analysis
 
+- 12-10 07:48 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7009 to ly:test-speed-deep-analysis:darn, because the orch answered the forward of the question
 - 12-10 07:48 settle by ly:AUTONOMY: handed question #7009 on to ly:orch, because the answerer escalated: The core plan fits the entry's Limits and could be allowed on their own: the entry's Limits line allows "At most 24 gate calls in total, `lym gate test --wait --no-carry --host local --tier <n> ./<pkg> -- -count=1 -v`, from this worktree, one at a time in the foreground: per package at most two tier1 calls and two tier2 calls, plus at most 12 calls that run one test or one group with `-run`". The asker's (A) stays within two tier1 and two tier2 calls per package, and (B) stays within 12 `-run` calls, for 24 at most. The asker also asks to allow or refuse two additions, and neither the entry nor the decision record mentions either: (1) the bash `time` keyword in front of each call, and (2) GIT_TRACE2_EVENT and GIT_TRACE2_ENV_VARS set in the environment of the (B) calls, writing git trace files under .scratch. The record's Decisions and Constraints sections are empty, and the run has no plan. The Limits line fixes the call shape, and the git trace adds work to each git process, which could skew the very timings the report measures. Whether to allow either addition is a design choice the record leaves open, so it goes to the orch.
 - 12-10 07:48 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-10 07:47 settle by ly:AUTONOMY: started an answerer for question #7009 from ly:test-speed-deep-analysis:darn, because the answerer-start row gives lym the start at the run's level
@@ -217,9 +218,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## orch-account-reserve
 
 - 12-09 08:14 landing by ly:DOBBY: orch-account-reserve: landed as 5c087b4b69ae
-- 12-09 07:48 run-start by ly:DOBBY: started the run's first pass
-- 12-09 07:48 board-write by ly:orch: changed T1 orch-account-reserve: released, status draft → none
-- 12-09 07:48 board-write by ly:orch: created T1 orch-account-reserve (task)
 
 ## fork-cache-miss-cause
 
