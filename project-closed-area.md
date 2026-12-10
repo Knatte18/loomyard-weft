@@ -1,6 +1,6 @@
 # P7 Bring tenter into lym: lym confined by tenter, its supervisor outside
 
-Rendered 2026-12-10 12:50 UTC; every age below is as of then.
+Rendered 2026-12-10 14:31 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`closed-area`](design-closed-area.md) · Age 2w · Owner `neve`
@@ -57,13 +57,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Network policy for lym under tenter: starting _tenter section, account placeholder, alerts and outside channels**<br>• A starting _tenter network section, the account placeholder, tenter alerts to the orch, and the exfil channels outside the network. | [`area-network-policy`](design-area-network-policy.md) | E2 |  | 2d<br>5h | shuttle, claude |
-| E2 |  | **Point TENTER_CONFIG_DIR at a shared _tenter directory in Bolt**<br>• lym sets TENTER_CONFIG_DIR at each tenter start to one shared _tenter/ directory in the hub Bolt checkout; standalone tenter falls back to _tenter/ at the git root of its start directory. | [`tenter-config-dir-in-bolt`](design-tenter-config-dir-in-bolt.md) |  |  | 1d<br>5h | shuttle, config |
-| E7 |  | **Keep lym's root flags out of the lym tenter subtree** | [`lym-tenter-verb-followup-53e266`](design-lym-tenter-verb-followup-53e266.md) |  |  | 11m<br>11m | cli |
-| E8 |  | **Open LYM_LOG_FILE lazily in the logger** | [`lym-tenter-verb-followup-50513b`](design-lym-tenter-verb-followup-50513b.md) |  |  | 11m<br>11m | logger |
-
-## Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T1 | **Mount tenter CLI verbatim as lym tenter**<br>• Bump tenter to its Cobra CLI release and mount its root command as lym tenter, adding no behaviour; waits on that tenter release. | [`lym-tenter-verb`](design-lym-tenter-verb.md) |  | 5h<br>33m | cli, shuttle |
+| E1 |  | **Network policy for lym under tenter: starting _tenter section, account placeholder, alerts and outside channels**<br>• A starting _tenter network section, the account placeholder, tenter alerts to the orch, and the exfil channels outside the network. | [`area-network-policy`](design-area-network-policy.md) | E2 |  | 2d<br>6h | shuttle, claude |
+| E2 |  | **Point TENTER_CONFIG_DIR at a shared _tenter directory in Bolt**<br>• lym sets TENTER_CONFIG_DIR at each tenter start to one shared _tenter/ directory in the hub Bolt checkout; standalone tenter falls back to _tenter/ at the git root of its start directory. | [`tenter-config-dir-in-bolt`](design-tenter-config-dir-in-bolt.md) |  |  | 1d<br>6h | shuttle, config |
+| E7 |  | **Keep lym's root flags out of the lym tenter subtree** | [`lym-tenter-verb-followup-53e266`](design-lym-tenter-verb-followup-53e266.md) |  |  | 1h<br>1h | cli |
+| E8 |  | **Open LYM_LOG_FILE lazily in the logger** | [`lym-tenter-verb-followup-50513b`](design-lym-tenter-verb-followup-50513b.md) |  |  | 1h<br>1h | logger |

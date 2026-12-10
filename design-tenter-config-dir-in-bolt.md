@@ -2,8 +2,6 @@
 
 `tenter-config-dir-in-bolt` · Note · enhancement, shuttle, config
 
-Depends on: [`lym-tenter-verb`](design-lym-tenter-verb.md)
-
 ## What was seen
 
 lym builds tenter's area ruleset at each start from the hub's geometry plus `area-<hub key>.grants.yaml` in the user's lym config dir (`internal/areaengine/doc.go`).

@@ -1,6 +1,6 @@
 # Board pusher holds its lock and never pushes; board sync leaves the owed age standing
 
-`board-pusher-never-pushes` · Task · bug, loom, board, fabric · running · Code-Burler-Review
+`board-pusher-never-pushes` · Task · bug, loom, board, fabric · done
 
 ## What was seen (2026-12-10)
 

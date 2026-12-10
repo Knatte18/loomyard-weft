@@ -1,20 +1,15 @@
-# Act on the Code perch study: cheaper or no Code perch per recipe
+# Drop the code-tests lens and run the Code perch for one round
 
-`perch-cost-followup` · Note · enhancement, loom
+`perch-cost-followup` · Task · enhancement, lenses, burler, profiles
 
-## What
+## Decision (operator, 2026-12-10)
 
-Act on the recommendation of the study `arras-code-perch-yield` once its report lands under `docs/research/`:
-what the Code perch finds on plan-reviewed arras runs and on darn runs, and what a narrower perch would lose.
+Act on the recommendation of `docs/research/arras-code-perch-yield.md`, for every recipe with a Code perch:
 
-## Why (operator, 2026-12-10)
+- Remove the `code-tests` lens from the Code perch.
+  In the study it found no defect in 209 findings; every one asked for more or stricter tests,
+  and the operator wants fewer, broader tests.
+- Run the Code perch for one round: the study found a second round adds almost nothing.
 
-The perch is strong but slow and very expensive:
-code review and its fixer cost about 2,260 USD in the week of the 2026-12-02 spend study, more than the darn writer.
-The operator asks whether the Code perch can be dropped for arras runs whose Discussion and plan were reviewed,
-and how it can be made cheaper elsewhere.
-
-## Next
-
-Read the report's recommendation per recipe with the operator, and turn what they approve into tasks:
-dropping or narrowing the arras Code perch, and fewer rounds, fewer lenses or a cheaper reviewer where the report shows little loss.
+Keep the reviewer models as they are.
+Update the docs and tests that state the lens set or the round count.
