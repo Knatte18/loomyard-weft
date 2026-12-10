@@ -3793,3 +3793,4 @@
 {"time":"2026-12-10T07:42:46.828084602Z","id":"7fe14bb41fc813c4","machine":"neve","actor":"ly:orch","handle":"E1","slug":"area-network-policy","kind":"board-write","what":"changed E1 area-network-policy: body, title","why":""}
 {"time":"2026-12-10T07:42:48.663256883Z","id":"77896e956371f391","machine":"neve","actor":"ly:orch","handle":"E1","slug":"area-network-policy","kind":"board-write","what":"changed E1 area-network-policy: depends_on","why":""}
 {"time":"2026-12-10T07:42:50.760642774Z","id":"53493c75744ec4cc","machine":"neve","actor":"ly:orch","handle":"T4","slug":"test-speed-deep-analysis","kind":"board-write","what":"created T4 test-speed-deep-analysis (task)","why":""}
+{"time":"2026-12-10T07:42:55.600161233Z","id":"6073172e5598f87f","machine":"neve","actor":"ly:orch","handle":"E1","slug":"area-network-policy","kind":"board-write","what":"changed E1 area-network-policy: brief","why":""}
