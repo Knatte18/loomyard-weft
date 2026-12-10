@@ -1,47 +1,41 @@
-# Load the orch's skills in the reload after every compaction
+# Load the orchestrator's skills in their own turn after a compaction too
 
-After a compaction, the orch watcher's reload sequence went from the plugins reload straight to the resume pointer.
-It skipped the skills step on the premise that a compaction keeps the session's skills.
-In practice the compacted orch session did not follow its skills afterwards.
-A load request carried as compaction-hook context text was not acted on either.
-Only a typed user turn asking for the load works.
+After a compaction, the hub orchestrator session received the scribe plugin's `SessionStart:compact` hook text asking it to load its skills,
+but as context text, not a user turn.
+The session did not load them and went on writing without its prose rules.
+A typed user turn is what makes a session load skills, and the reload sequence already typed one after `/clear`.
 
-The reload now runs the same steps after every compaction as after `/clear`:
-plugins, the skills step with its optional retry step, then the pointer.
-That covers a compact cycle the watcher runs and a compaction the session made on its own.
+The reload sequence in `internal/orchengine` now runs its skills step after every compaction as well as after `/clear`:
+plugins, then the skills load with its optional retry step, then the role pointer.
+This covers a compaction the watcher starts, which it reads in its compacting phase,
+and an auto-compaction or a `/compact` the operator types by hand;
+the watcher finds those two in idle as a main-chain compaction boundary.
 
-## Changes
+## Design
 
-- `internal/orchengine/watcher.go`, `watcher_compact.go`: `startReload` no longer takes a skip-skills flag.
-  `reloadStep` and `tickResuming` always move from the plugins step to the skills step;
-  an empty skill list still goes straight to the pointer.
-- `internal/orchengine/state.go`: the `ReloadSkipsSkills` field (`reload_skips_skills`) is removed.
-  A state file that still holds the key reads as before, since unknown keys are ignored.
-- `internal/orchengine/doc.go`: the reload-sequence section describes the skills step after both entry points.
-  It also states that a `/compact` the operator types is found and reloaded like an auto-compaction.
-- The comments in `contracts/stencils/orch/orch-template-reload.md` and `contracts/orchrole/orch-role.md` no longer claim a compaction keeps the skills.
+- The skills step is the existing one, unchanged:
+  it loads the orch role's skills from `agents.yaml`, the list a fresh launch loads,
+  types the same one-turn load message every starting run gets, and classifies the turn with the shared check.
+  No second skill list exists.
+- `State.ReloadSkipsSkills` (`reload_skips_skills` in the persisted state) and the `skipsSkills` parameter of `startReload` are removed,
+  since no reload skips the skills any more.
+  A state file written by an older binary still parses; the dropped field is ignored.
+- The load turn is verified as every agent's is: each named skill must show a Skill call and its result in the transcript,
+  with one retry for the missing ones.
+  The reply text (`ok` followed by the skill names) is not checked; no agent's load check reads it.
+- When the session-start hook has already delivered the pointer after a compaction, the pointer step is still skipped as before,
+  so in that case the pointer reaches the session before the skills turn.
+  The comments in `contracts/orchrole/orch-role.md`, `contracts/stencils/orch/orch-template-reload.md` and `internal/orchengine/doc.go` now say so.
 
-## Design decisions
+## Check by hand
 
-- **One skill list, one message, one check.**
-  The skills step sends creel's `load-skills` command with the watcher's skill list.
-  That list comes from the orch role's entry in `agents.yaml`, the same list the orch's launch loads.
-  Creel types it through shuttle's `LoadSkills`, which sends the engine's `SkillLoadMessage`, the line every starting run gets.
-  The watcher classifies the turn with the engine's `ClassifySkillLoad`, as for a clear.
-  No second list or message was added.
-- **A typed `/compact` needs no new code.**
-  The idle path finds a compaction from its transcript boundary, whatever started it.
-  A manual `/compact` writes the same boundary, so the next turn end after it starts the same reload, skills included.
-
-## Tests
-
-- `TestCompact_CycleReloadsPluginsSkillsThenPointerNamingTheNote` (renamed) asserts that a watcher-run compact cycle queues the skills step after the plugins.
-  It also asserts the calls are the plugins reload, the skills load and the pointer.
-- `TestWatcher_AutoCompactionReloadsPluginsSkillsThenPointer` (renamed) asserts the same for a compaction found in idle.
-- `assertReload` now always expects the skills load.
-  The two hook-delivered-pointer tests drop their skill list, since they pin the pointer's delivery mark and not the skills step.
+- The load turn's reply text is not verified, only the per-skill Skill calls (`settleSkillTurn` in `internal/orchengine/watcher.go`).
+  Confirm that is enough, or open a follow-up for a reply-text check.
+- Not run against a live session: compact a running orchestrator session (auto, watcher-started, and a typed `/compact`)
+  and confirm one skills-load turn arrives after the plugins reload and that the skills load.
+  The role pointer follows that turn, or precedes it when the session-start hook delivered it.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** orch
+**Blast radius:** orchengine
