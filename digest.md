@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T07:26:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T07:27:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## setup-context-cuts
 
+- 12-10 07:27 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 07:26 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F1 revert rank 9 (includeGitInstructions) until one launch checks it, naming it beside rank 3 as waiting on that launch, since the entry forbids relying on an unchecked mechanism and no run agent can launch; F2 accept rank 11 left out, follow-up note for the hub heddle entry; F6 keep the judge directive cut for every Bouncer judge.
 - 12-09 10:44 settle by ly:AUTONOMY: batched the held-turn notice #6993 of ly:setup-context-cuts:darn, because its last question was answered at 2026-12-09T10:44:54Z and it has posted nothing since
 - 12-09 10:44 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6990 to ly:setup-context-cuts:darn, because the orch answered the forward of the question
