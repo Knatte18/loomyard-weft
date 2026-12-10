@@ -30,3 +30,9 @@ without Explore and Plan. Both mechanisms work.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-f49759 -->
+- Ruled by arbiter on 2026-12-10, on finding F1, at round 1 at Code-Bouncer of run setup-context-cu-followup-303c9b: Keep the git-status and agent-type cuts in every session but the orch's, opened hub sessions included, the same line the scope draws for auto-memory. No opened session's role uses a denied agent type, so the change stays as it is.
+<!-- /lym:ruling arbiter-r1-f49759 -->
