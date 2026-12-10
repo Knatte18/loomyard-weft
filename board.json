@@ -169,7 +169,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen\n\nThe loomyard hub's repository heddle entry `orch-rules` holds rules that are not about this repository:\nhow the orch talks to the operator, settles stops and keeps the board.\nOther hubs never get them, since a repository entry reaches only its own hub.\nHeddle's per-machine operator layer, `heddle.json` in the per-user lym config directory, is empty,\nand the operator wants no rules kept per machine.\n\n## Decision (operator, 2026-12-10)\n\nThese rules are general: ship them in lym, in the shipped heddle layer with target `orch-prompt`, worded for any operator.\nEvery rule shipped is one short line, per `scribe:prose`: no background, no examples, no restating (operator, 2026-12-10).\nWhere lym's shipped text already says the same, drop the rule rather than add it twice.\n\n- Keep Haiku workers under 100k context.\n- A note is planned or deleted, never left idle.\n- Name an entry by handle, slug and what it does.\n- Name menus, settings and buttons in English.\n- Write every file in English.\n- \"Stuck\" or \"just fix it\" at a stop is a go-ahead: settle it with the recommended option.\n- At a review escalation over narrower tests only, accept.\n\nRules a board sync on 2026-12-09 dropped from the loomyard hub's heddle, which neither lym's orch role nor its board policy carries:\n\n- Never run a test, trial or python yourself.\n- A task body works without hub config.\n- A trivial change, such as a config flip, takes `speed`.\n- The orch note holds only current state; lasting rules go in heddle.\n\nShip one more entry in the shipped layer with target `agents-file`, so every agent on every machine gets it,\nnot only the orch (operator, 2026-12-10). The operator wants it as one line, worded close to this:\n\n- A quote is word for word, typos included; give other wording as a paraphrase, without quotation marks.\n\nThe rule against \"kort\" and \"logg\" is left out: the shipped glossary already rules both words out.\n\nRemove the per-machine operator layer from heddle, its reading of `heddle.json` and the verbs' operator layer choice,\nsince no rules are kept per machine.\n\nAfter this lands, the orch removes these rules from the loomyard hub's `orch-rules` with `lym heddle set`,\nleaving only `update-plugins.sh`, pushing `main` and the sandbox hubs.\n",
-      "status": "running · Darn-Write",
+      "status": "done",
       "created": "2026-12-10T07:50:35Z",
       "revised": "2026-12-10T12:43:36Z",
       "released": "2026-12-10T12:42:20Z",
@@ -196,25 +196,29 @@
     },
     {
       "id": 2574,
-      "handle": "B1",
+      "handle": "T6",
       "slug": "hub-events-commits-unpushed",
       "title": "Hub-event commits on the board branch get no pusher, so the dobby's 'not yet on origin' notice repeats every 30 minutes",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
+        "enhancement",
         "dobby",
         "board",
-        "fabric"
+        "pawl"
       ],
       "issues": [
         430
       ],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "Imported from [issue #430](https://github.com/Knatte18/loomyard/issues/430).\n\n## Seen\n\nHub pyt (Knatte18/lym-python), prime idle, no runs. The dobby posts 'lym-python: not yet on origin: the board, owed since \u003ctime\u003e (30m), no pusher has tried it yet. lym retries only a branch whose pusher retries it, so each other one needs the step its reason names'. Each time, _bolt main is ahead of origin/main only by 'hub events: append' commits (e.g. d559e3d, daa4eab on 2026-12-10). The notice names no step; lym fabric push pushes nothing for it (mutations []), and lym board sync pushes it. 30 minutes later new 'hub events: append' commits are again unpushed and the notice repeats (09:23 CET after a sync at about 08:50). Expected: whatever appends hub events also pushes or schedules a push, and the notice names lym board sync as its way forward.\n\n## Since (board tidy, 2026-12-10)\n\n- A hub-event append already starts the board pusher (`internal/boardengine/events.go`, `StartPusher`).\n  That pusher never pushed: its loop waited past an attempt due at once, so its ledger entry held a first-owed time and no attempt.\n  0db4cff39 (`board-pusher-never-pushes`) fixed that loop, bounded the pusher's lock waits,\n  and made every push of the board's checkout, `lym board sync` included, settle the board's owed entry.\n- Left: the dobby's owed line for an entry no pusher has tried (`owedLine` in `internal/dobbyengine/pushsummary.go`) still names no step;\n  for the board it could name `lym board sync` as its way forward.\n  Confirm on a live hub that hub-event commits now reach origin within the pusher's interval before building this.\n",
+      "body": "Two dobby wording and wiring fixes, both in `internal/dobbyengine`, the second also in `internal/pawlengine`.\n\n## Board owed line names its way forward\n\nImported from [issue #430](https://github.com/Knatte18/loomyard/issues/430).\n\nSeen on hub pyt (Knatte18/lym-python), prime idle, no runs:\nthe dobby posted \"not yet on origin: the board, owed since \u003ctime\u003e (30m), no pusher has tried it yet\" every 30 minutes.\nEach time `_bolt` main was ahead of origin/main only by `hub events: append` commits.\n`lym fabric push` pushed nothing for it, and `lym board sync` pushed it.\n\nSince then a hub-event append starts the board pusher (`internal/boardengine/events.go`, `StartPusher`),\nand 0db4cff39 (`board-pusher-never-pushes`) fixed the pusher's loop, bounded its lock waits,\nand made every push of the board's checkout, `lym board sync` included, settle the board's owed entry.\n\nLeft: the dobby's owed line for an entry no pusher has tried (`owedLine` in `internal/dobbyengine/pushsummary.go`) names no step.\nFor the board it names `lym board sync` as its way forward.\nBefore building, check on the live hub that hub-event commits now reach origin within the pusher's interval;\nif they do not, report it rather than widening this task.\n\n## Root-driven beam: describer and Beam-Await notices\n\nA root-driven beam runs no dobby of its own, so no describer agent rewrites its change description after a member lands:\nonly a self-driven beam's dobby wires the describer.\nThe dobby that drives a root-driven beam already asks its landing; it runs the describer for it the same way.\n\nBeam-Await's dobby-down notice for a root-driven beam (`internal/pawlengine/beamawait.go`) reads the driving dobby's liveness\nbut still names `lym beam start \u003cbeam\u003e`, which refuses a root-driven beam.\nIt names the start of the worktree that drives it instead, in every Beam-Await notice that names `lym beam start`.\n",
+      "status": "draft",
       "created": "2026-12-10T09:26:22Z",
-      "revised": "2026-12-10T14:32:25Z"
+      "revised": "2026-12-10T15:23:39Z",
+      "profile": "solid"
     },
     {
       "id": 2575,
@@ -295,44 +299,6 @@
       "record_body_sha256": "a6424ae791478b8e6e975a6d980c555b6a9d4bf083f4c2fdf7a5adeef1cd4078"
     },
     {
-      "id": 2581,
-      "handle": "E7",
-      "slug": "lym-tenter-verb-followup-53e266",
-      "title": "Keep lym's root flags out of the lym tenter subtree",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "cli"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "The lym-tenter-verb run accepted that lym's root persistent flags (-v, --envelope, --json, -h) reach the mounted `lym tenter` subtree, which tenter's cli package doc allows, so `lym tenter run --json prog` prints help and exits 0 where `tenter` refuses it with 125. Making `lym tenter \u003cverb\u003e` match `tenter \u003cverb\u003e` exactly needs either declaring those flags on lym's own commands instead of its root, or running the mount under a host parent with no lym root flags, and deciding how a root flag before the mount (`lym -v tenter`) then behaves.\n\nThe arbiter of run lym-tenter-verb left this work outside the run when it ruled finding F1 of round 1 at Code-Bouncer: Option (a), accept the inherited root flags: the fixer rewrites the `Mounted tenter command` section of pattern/PATTERN-cli-cobra.md and the `Design decisions` bullet of _lym/landing/summary.md, dropping \"with every verb and flag as tenter defines them\" and stating that lym's root persistent flags -v/--verbose, --envelope, --json and -h/--help reach the subtree (-v and --envelope are accepted and do nothing there; --json prints cobra's plain help and exits 0 instead of tenter's 125 refusal), as tenter's cli package doc lets a host accept; no code change to the mount.\n",
-      "created": "2026-12-10T12:38:34Z",
-      "revised": "2026-12-10T12:38:34Z",
-      "project": "closed-area"
-    },
-    {
-      "id": 2582,
-      "handle": "E8",
-      "slug": "lym-tenter-verb-followup-50513b",
-      "title": "Open LYM_LOG_FILE lazily in the logger",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "logger"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "tenter's cli package doc asks a host to keep its package initialisers out of the tenter subtree, whose role processes run before the restriction. lym's internal/logger init opens and creates LYM_LOG_FILE when it is set, in every process of `lym tenter`, and prints a `logger:` line on stderr when the open fails. The lym-tenter-verb run accepted and documented this gap; opening the file on the first record written instead would leave a process that logs nothing, such as the tenter subtree, with no file opened. Every reader of the logger's output writer that expects the file open from init has to be checked.\n\nThe arbiter of run lym-tenter-verb left this work outside the run when it ruled finding F3 of round 1 at Code-Bouncer: Option (a), accept the gap: the fixer adds one line to the `Mounted tenter command` section of pattern/PATTERN-cli-cobra.md stating that lym's package initialisers still run in the subtree's processes, the hidden role processes included, among them the logger opening and creating LYM_LOG_FILE when it is set; internal/logger is not changed in this run.\n",
-      "created": "2026-12-10T12:38:34Z",
-      "revised": "2026-12-10T12:38:34Z",
-      "project": "closed-area"
-    },
-    {
       "id": 2584,
       "handle": "T8",
       "slug": "heddle-text-cut",
@@ -373,7 +339,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen\n\nEvery beam today runs its own orch and dobby.\nThe operator uses a beam for every sub-project, as the umbrella branch its tasks land into,\nand must start an extra orch for each, when the prime orch and dobby could drive it.\n\n## Decision (operator, 2026-12-10)\n\n- A beam is either root-driven or self-driven.\n  A root-driven beam has no orch or dobby of its own: the prime's orch and dobby drive its tasks,\n  which still fork from the beam's branch and land back into it.\n- `lym beam create` makes a root-driven beam by default.\n  Existing beams stay self-driven.\n- A root-driven beam is owned by the machine that owns root, and moves with root.\n- `lym adopt \u003cbeam\u003e` from another machine turns a root-driven beam into a self-driven one,\n  with its own orch and dobby on that machine.\n- The prime dobby drives a task only when the nearest self-driven beam above it is root.\n  It skips a self-driven beam and everything under it, as it does today.\n- The board shows which beams are root-driven and which are self-driven, in `lym board list --text`,\n  `lym board get` and the rendered README.\n- The prime's VS Code workspace shows a root-driven beam's worktree.\n- Add both terms to the glossary under **beam**.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "landing · Finalize",
       "created": "2026-12-10T13:01:46Z",
       "revised": "2026-12-10T13:01:46Z",
       "released": "2026-12-10T13:01:47Z",
@@ -395,32 +361,10 @@
       "isolated": false,
       "brief": "",
       "body": "## Question\n\nCan the review fans of Discussion, Plan and Code-Review run on Sonnet instead of Opus and still find what Opus finds?\nAn earlier bench found a single Sonnet reviewer finds less than Opus;\nthis bench tests whether the fan, with its lenses, makes up for it (operator, 2026-12-10).\n\n## Cap\n\n- Inputs: two landed arras runs from `docs/research/arras-code-perch-yield.md`'s sample,\n  each with at least one high- or medium-impact Code-Review finding.\n- Perches: Discussion review, Plan review and Code-Review, each with its full lens fan.\n- Models: `claude-sonnet-5-5` for the reviewer and every fork, at the effort the perch uses today.\n  Opus is not run again: the runs' recorded Opus rounds are the baseline.\n- Repeats: one round of each perch per input, six rounds in all.\n\n## How\n\nThe writer replays each perch's first round from its pane on the run's recorded artifact,\nin bench worktrees made with `lym fabric add` from the task's worktree.\nCompare each Sonnet round's findings with the recorded Opus round's:\nthe findings each found and missed, by severity and impact, and the cost and time of each.\n\n## Report\n\n`docs/research/` gets the report with a recommendation per perch: Sonnet, Opus, or a further bench.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Friction-Reflect",
       "created": "2026-12-10T14:30:37Z",
       "revised": "2026-12-10T14:30:37Z",
       "released": "2026-12-10T14:30:38Z",
-      "profile": "research"
-    },
-    {
-      "id": 2587,
-      "handle": "T6",
-      "slug": "cache-ttl-audit",
-      "title": "Find every one-hour or switched prompt-cache lifetime that costs without need",
-      "kind": "task",
-      "labels": [
-        "research",
-        "shuttle",
-        "claude"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Question (operator, 2026-12-10)\n\nA one-hour prompt cache costs more to write than a five-minute one, and a request asking for one lifetime never reads an entry written at the other.\nFind every place a lym session or fork asks for one hour where it does not need it,\nand every place a session switches lifetime midway, so it writes its context again.\n\nThe operator's view, to test: only interactive sessions, such as the orchs, need one hour; every run role and fork needs five minutes.\nAn agent that waits on something slow, such as a gate, keeps its five-minute cache warm through lym's shuttle wait verb instead,\nso a long wait is no reason for one hour: check that every such wait goes through it.\n\n## Scope\n\n- Every launch path that sets a cache lifetime, such as `CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL` and each role's main-conversation lifetime:\n  which roles and forks ask for which lifetime, and why.\n- The transcripts of 2026-12-03 to 2026-12-09 in the three config directories' `projects/`:\n  each request's `promptCacheRequested` and its one-hour and five-minute writes,\n  counting sessions that switch lifetime and the writes the switch causes,\n  and one-hour writes in roles whose gaps between turns stay under five minutes.\n  Reuse `docs/research/tokens/fork-cache-miss-2026-12-09/forkcache.py` where it fits.\n- Price each finding at the API list price over that week, as the spend study did.\n\nRecords and code only: no runs, no sessions started, no code or config changed.\n\n## Report\n\n`docs/research/tokens/` gets the report: each place found, its cost over the week, and the change that removes it.\n",
-      "status": "done",
-      "created": "2026-12-10T14:34:06Z",
-      "revised": "2026-12-10T14:35:10Z",
-      "released": "2026-12-10T14:34:07Z",
       "profile": "research"
     },
     {
@@ -449,22 +393,26 @@
       "profile": "light"
     },
     {
-      "id": 2590,
-      "handle": "E5",
-      "slug": "root-driven-beam-describer",
-      "title": "Rewrite a root-driven beam's description and word its Beam-Await notices for the dobby that drives it",
-      "kind": "note",
+      "id": 2591,
+      "handle": "T1",
+      "slug": "tenter-wraps-each-agent",
+      "title": "Run tenter as its own binary around each agent spawn",
+      "kind": "task",
       "labels": [
-        "enhancement",
-        "dobby"
+        "feature",
+        "shuttle",
+        "cli"
       ],
       "issues": [],
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "A root-driven beam runs no dobby of its own, so no describer agent rewrites its change description after a member lands: only a self-driven beam's dobby wires the describer.\nThe dobby that drives a root-driven beam already asks its landing; it could run the describer for it the same way.\n\nBeam-Await's dobby-down notice for a root-driven beam reads the driving dobby's liveness but still names `lym beam start \u003cbeam\u003e`, which refuses a root-driven beam; it should name the start of the worktree that drives it.",
-      "created": "2026-12-10T14:57:14Z",
-      "revised": "2026-12-10T14:57:14Z"
+      "body": "## Decision\n\nThe operator chose, 2026-12-10: tenter stays a standalone binary, and lym starts it around each agent session it spawns.\nOnly agents run inside tenter; the orch, the dobby and the gates run as today.\n\n## Why\n\nMounting tenter as `lym tenter` lets lym reach tenter's processes:\nlym's root persistent flags (`-v`, `--envelope`, `--json`, `-h`) change how `lym tenter` behaves compared with `tenter`,\nand lym's package initialisers, such as `internal/logger` opening `LYM_LOG_FILE`, run in tenter's role processes before the restriction.\nA separate binary removes both.\n\n## Change\n\n- Remove the `lym tenter` mount and its section in `pattern/PATTERN-cli-cobra.md`.\n- Lym finds `tenter` on PATH, checks its version, and starts each agent session through it, with the agent's worktree as its area.\n- A missing or too old `tenter` is refused at preflight, naming the fix.",
+      "status": "draft",
+      "created": "2026-12-10T12:38:34Z",
+      "revised": "2026-12-10T15:22:12Z",
+      "profile": "solid",
+      "project": "closed-area"
     }
   ],
   "prime_owner": "neve",

@@ -1,6 +1,6 @@
 # Ship the general orch rules in lym and drop the per-machine heddle layer
 
-`heddle-shared-operator-layer` · Task · enhancement, heddle · running · Darn-Write
+`heddle-shared-operator-layer` · Task · enhancement, heddle · done
 
 ## What was seen
 
