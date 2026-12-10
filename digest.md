@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T15:51:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T15:54:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 role-cache-ttl-at-launch
+
+- 12-10 15:54 board-write by ly:orch: created T5 role-cache-ttl-at-launch (task)
 
 ## heddle-text-cut
 
