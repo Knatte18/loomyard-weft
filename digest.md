@@ -1,7 +1,22 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T12:57:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T12:57:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## heddle-shared-operator-layer
+
+- 12-10 12:57 settle by ly:AUTONOMY: started an answerer for question #7082 from ly:heddle-shared-operator-layer:darn, because the answerer-start row gives lym the start at the run's level
+- 12-10 12:50 run-start by ly:DOBBY: started the run's first pass
+- 12-10 12:43 board-write by ly:orch: changed T5 heddle-shared-operator-layer: body
+- 12-10 12:42 board-write by ly:orch: changed T5 heddle-shared-operator-layer: released, status draft → none
+- 12-10 12:42 board-write by ly:orch: changed T5 heddle-shared-operator-layer: profile none → light
+- 12-10 12:42 board-write by ly:orch: changed T5 heddle-shared-operator-layer: handle E4 → T5, kind note → task, status none → draft
+- 12-10 12:42 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
+- 12-10 12:38 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
+- 12-10 10:13 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
+- 12-10 10:11 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
+- 12-10 10:11 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body, title
+- 12-10 07:50 board-write by ly:orch: created E4 heddle-shared-operator-layer (note)
 
 ## board-pusher-never-pushes
 
@@ -36,20 +51,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 07:45 board-write by ly:orch: changed E5 lym-tenter-verb: body
 - 12-10 07:34 board-write by ly:orch: changed E5 lym-tenter-verb: project none → closed-area, because Part of bringing tenter into lym (P7), operator 2026-12-10.
 - 12-10 07:33 board-write by ly:orch: created E5 lym-tenter-verb (note), because Operator 2026-12-10: first embed tenter verbatim as lym tenter.
-
-## heddle-shared-operator-layer
-
-- 12-10 12:50 run-start by ly:DOBBY: started the run's first pass
-- 12-10 12:43 board-write by ly:orch: changed T5 heddle-shared-operator-layer: body
-- 12-10 12:42 board-write by ly:orch: changed T5 heddle-shared-operator-layer: released, status draft → none
-- 12-10 12:42 board-write by ly:orch: changed T5 heddle-shared-operator-layer: profile none → light
-- 12-10 12:42 board-write by ly:orch: changed T5 heddle-shared-operator-layer: handle E4 → T5, kind note → task, status none → draft
-- 12-10 12:42 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
-- 12-10 12:38 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
-- 12-10 10:13 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
-- 12-10 10:11 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
-- 12-10 10:11 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body, title
-- 12-10 07:50 board-write by ly:orch: created E4 heddle-shared-operator-layer (note)
 
 ## T8 heddle-text-cut
 
