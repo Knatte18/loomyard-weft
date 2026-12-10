@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## purity-guard-matches-runget
 
+- 12-10 07:56 settle by ly:AUTONOMY: handed question #7013 on to ly:orch, because the answerer escalated: The question asks for a recorded "No test seam" decision that waives the red-first gate. The run's records do not state one: the decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, the run has no plan, and the board entry's body names only the fix (whole-identifier or AST match). Whether to waive red-first, or to restructure the guard so the base build can fail, is a design choice the record leaves open, and recording a decision is outside the answerer's powers.
 - 12-10 07:56 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-10 07:55 settle by ly:AUTONOMY: started an answerer for question #7013 from ly:purity-guard-matches-runget:darn, because the answerer-start row gives lym the start at the run's level
 - 12-10 07:49 run-start by ly:DOBBY: started the run's first pass
