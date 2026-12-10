@@ -1,0 +1,16 @@
+{
+  "slug": "ts-gatecli-task-gate",
+  "handle": "T4",
+  "title": "gatecli task gate under 20 s: farm-rig tests at landing only, shorter injected waits",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "2aebe620f266da3f81c0c875138759448791ee2a",
+  "landing_time": "2026-12-10T09:33:44Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
