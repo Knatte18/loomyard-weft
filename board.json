@@ -409,6 +409,7 @@
       "isolated": false,
       "brief": "Flip arras.implementer to weaver in the shipped template",
       "body": "## What\n\nMake Weaver the shipped default implementer of the Weave row.\nIn `internal/loomengine/arras.yaml`, set `implementer: weaver` and rewrite the key's comment so it names Weaver as the default.\nFix any test or doc that states Webster is the default.\n\n## Why\n\nThe tuned Weaver beat Webster on time and cost in both benches since its tuning:\n`docs/research/weaver-tuning-bench.md` and `docs/research/weaver-bench-quality-review.md`.\nAdd the outcome of this change to their entries in `docs/research/README.md`.\n\n## Scope\n\nA config flip only. A run keeps the implementer that began its first batch, so runs in flight are unaffected.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-10T08:56:10Z",
       "revised": "2026-12-10T08:56:10Z",
       "released": "2026-12-10T08:35:14Z",

@@ -1,6 +1,6 @@
 # Make Weaver the default implementer
 
-`weaver-default-implementer` · Task · enhancement, loom
+`weaver-default-implementer` · Task · enhancement, loom · starting · Worktree-Create
 
 ## What
 
