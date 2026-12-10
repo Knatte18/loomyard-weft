@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T12:38:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T12:38:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## lym-tenter-verb
 
+- 12-10 12:38 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 12:38 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at a decision escalation, round 1. F1: accept lym's inherited root persistent flags in the tenter subtree, as tenter's cli package doc lets a host do, and have the fixer correct the PATTERN section and landing summary that claim every flag is tenter's. F3: accept that lym's package initialisers run in the subtree's processes, since Go cannot skip an imported init, and have the fixer state it in the PATTERN section; the lazy logger open is filed as follow-up work.
 - 12-10 12:16 board-write by ly:orch: changed T1 lym-tenter-verb: body
 - 12-10 12:16 run-start by ly:DOBBY: started the run's first pass
