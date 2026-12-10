@@ -1,0 +1,14 @@
+PATTERN.md
+cmd/lym/uncontainedwrite_test.go
+docs/research/README.md
+docs/research/llm-code-run-unconfined.md
+internal/fabricengine/gitexclude.go
+internal/fabricengine/hook.go
+internal/gitexec/confine.go
+internal/gitexec/confine_test.go
+internal/gitexec/confine_unix_test.go
+internal/gitexec/doc.go
+internal/gitexec/gitexec.go
+internal/gitexec/repoconfig.go
+pattern/PATTERN-gitrepo-client-boundary.md
+tools/sandbox/SANDBOX-FABRIC-SUITE.md

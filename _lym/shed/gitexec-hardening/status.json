@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Review",
+  "current_producer": "Code-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Review",
-    "last": "Code-Bouncer → bounced to Code-Burler-Review",
+    "now": "Code-Burler-Fix",
+    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -169,6 +169,30 @@
       "budget_exempt": true,
       "routed_to": "Code-Burler-Review",
       "by": "shed"
+    },
+    {
+      "producer": "Code-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/gitexec-hardening/_lym/reviews/code/round-2-review.md",
+      "at": "2026-12-10T20:09:24Z",
+      "started_at": "2026-12-10T20:06:16Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-10T20:09:23.254085185Z",
+          "end": "2026-12-10T20:09:23.254631245Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-10T20:09:23.327781195Z",
+          "end": "2026-12-10T20:09:23.328079662Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Burler-Fix"
     }
   ],
   "product": {
