@@ -51,3 +51,7 @@ or the per-repository push-round lock `lym-push-round.lock` added by `e49384891`
 <!-- lym:ruling arbiter-r1-97a875 -->
 - Ruled by arbiter on 2026-12-10, on finding F1, at round 1 at Code-Bouncer of run board-pusher-never-pushes: Bound the board write lock for the board pusher: in internal/boardengine/sync.go pass syncBoard's lockWait into commitDirty and, when it is not fabriclayout.LockWaitUnbounded, take the lock with lock.AcquireWriteLockWithin(lockPath, lockWait), returning on a timeout an error wrapping fabricengine.ErrPushLockBusy so the pusher reads it as owed and retries; Sync keeps its unbounded wait; add a test that PusherSync with the write lock held returns an owed error within its wait. Accept the gap for pauserecord.Admit and the gitrepo push-round lock, which stay as they are: Admit waits only while the operator's pause covers the process, which attemptPush checks first, and the push-round lock's holder runs one git push under gitexec's timeout and stall bound.
 <!-- /lym:ruling arbiter-r1-97a875 -->
+
+<!-- lym:ruling parent-9c98b8 -->
+- Ruled by parent on 2026-12-10, on finding F1: Option (b): bound every remaining wait (commitDirty write lock, pauserecord.Admit, push-round lock) as an owed push the pusher retries, building a bounded variant where none exists
+<!-- /lym:ruling parent-9c98b8 -->
