@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T10:22:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T10:25:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## held-notice-during-answerer
@@ -114,7 +114,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 07:34 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: depends_on, because Wrap-once builds on lym tenter.
 - 12-10 07:34 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: project none → closed-area, because Part of bringing tenter into lym (P7), operator 2026-12-10.
 - 12-09 10:30 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator 2026-12-09: lym tenter behaves exactly as standalone tenter; lym wraps itself once with a kernel-state check, no loop.
-- 12-09 10:25 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator 2026-12-09: keep cmd/tenter, embed tenter as lym tenter like quarry; lock Bolt git hooks/config; approval binds the enforcement report; review points 4-9.
 
 ## heddle-files-per-target
 
@@ -257,6 +256,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-10 10:25 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-10 10:22 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-10 10:06 board-write by operator: changed T6 ts-loomcli-collapse: depends_on; removed T9 setup-context-cu-followup-303c9b; removed T5 ts-loomcli-pusher
 - 12-10 09:42 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
