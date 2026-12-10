@@ -1,6 +1,6 @@
 # Send the orch the skill-load turn after every compact
 
-`orch-skill-load-after-compact` · Task · bug, orch, shuttle · running · Darn-Write
+`orch-skill-load-after-compact` · Task · bug, orch, shuttle · landing · Finalize
 
 ## What was seen
 

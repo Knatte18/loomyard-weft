@@ -1,6 +1,6 @@
 # Find every one-hour or switched prompt-cache lifetime that costs without need
 
-`cache-ttl-audit` · Task · research, shuttle, claude
+`cache-ttl-audit` · Task · research, shuttle, claude · starting · Worktree-Create
 
 ## Question (operator, 2026-12-10)
 
