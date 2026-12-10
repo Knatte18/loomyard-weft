@@ -1,6 +1,6 @@
 # Tier-0 purity guard still forces a refused RunGit call into tier 1
 
-`tier0-refused-rungit` · Task · enhancement, pattern, gate, git · starting · Worktree-Create
+`tier0-refused-rungit` · Task · enhancement, pattern, gate, git · done
 
 Imported from [issue #429](https://github.com/Knatte18/loomyard/issues/429).
 
