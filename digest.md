@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T17:28:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T17:28:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R2 area-trial-lyt
+
+- 12-10 17:28 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
+- 12-10 17:26 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
+- 12-10 17:26 board-write by ly:orch: changed R2 area-trial-lyt: body, title
 
 ## E3 tenter-in-lym-binary
 
@@ -17,11 +23,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 17:09 board-write by ly:orch: changed T1 tenter-wraps-each-agent: body, title
 - 12-10 17:05 board-write by ly:orch: changed T1 tenter-wraps-each-agent: body, title
 - 12-10 15:22 board-write by ly:orch: created T1 tenter-wraps-each-agent (task); merged E7 lym-tenter-verb-followup-53e266 into tenter-wraps-each-agent; merged E8 lym-tenter-verb-followup-50513b into tenter-wraps-each-agent
-
-## R2 area-trial-lyt
-
-- 12-10 17:26 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
-- 12-10 17:26 board-write by ly:orch: changed R2 area-trial-lyt: body, title
 
 ## E2 tenter-config-dir-in-bolt
 
