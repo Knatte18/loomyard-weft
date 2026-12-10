@@ -1,6 +1,6 @@
 # Hold back the held-agent notice while an answerer works on its question
 
-`held-notice-during-answerer` · Task · bug, loom, creel, dobby
+`held-notice-during-answerer` · Task · bug, loom, creel, dobby · starting · Worktree-Create
 
 ## Seen (2026-12-10)
 
