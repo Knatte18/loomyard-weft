@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T15:01:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T15:08:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## drop-hub-max-runs
+
+- 12-10 15:08 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-10 14:58 board-write by ly:orch: changed T11 drop-hub-max-runs: body, title
+- 12-10 14:55 board-write by ly:orch: changed T11 drop-hub-max-runs: status none → draft
+- 12-10 14:39 board-write by ly:orch: changed T11 drop-hub-max-runs: released, status draft → none
+- 12-10 14:39 board-write by ly:orch: created T11 drop-hub-max-runs (task)
 
 ## E4 config-in-weft
 
@@ -19,13 +27,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 13:01 board-write by ly:orch: changed E5 perch-cost-followup: body, labels, title
 - 12-10 12:56 board-write by ly:triage: changed E5 perch-cost-followup: triage_skip, because E5 left out of triage under rule 8: its work is the operator deciding on a study report, much manual input from the operator
 - 12-10 12:24 board-write by ly:orch: created E5 perch-cost-followup (note)
-
-## T11 drop-hub-max-runs
-
-- 12-10 14:58 board-write by ly:orch: changed T11 drop-hub-max-runs: body, title
-- 12-10 14:55 board-write by ly:orch: changed T11 drop-hub-max-runs: status none → draft
-- 12-10 14:39 board-write by ly:orch: changed T11 drop-hub-max-runs: released, status draft → none
-- 12-10 14:39 board-write by ly:orch: created T11 drop-hub-max-runs (task)
 
 ## ts-loomcli-queue-flows
 
