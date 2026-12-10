@@ -1,0 +1,26 @@
+## Goal
+
+```markdown
+Imported from [issue #428](https://github.com/Knatte18/loomyard/issues/428).
+
+The tier-0 purity guard bans `gitexec.Run` as a raw substring match.
+It also matches `gitexec.RunGit`, so a tier-0 test that references `gitexec.RunGit` but spawns no git is flagged as impure.
+The author had to move such tests to tier 1, in a file of their own, only to satisfy the guard.
+
+This is abnormal: the guard should flag calls that can spawn a process, not a longer identifier that shares a prefix.
+Fix: match `gitexec.Run` as a whole identifier (word boundary after `Run`), or parse the AST for the selector, so `gitexec.RunGit` is judged on its own.
+
+Provenance: task push-fewer-connections, from burler-code-r1.md.
+```
+
+## Scope
+
+## Decisions
+
+## Constraints
+
+## Auto-mode assumptions
+
+## Open risks
+
+## Acceptance criteria
