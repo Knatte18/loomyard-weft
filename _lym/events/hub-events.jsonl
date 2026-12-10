@@ -4203,3 +4203,4 @@
 {"time":"2026-12-10T17:02:58.270242276Z","id":"7a08a197f0fcc00c","machine":"neve","actor":"ly:orch","handle":"T2","slug":"ts-gatecli-task-followup-10b2e5","kind":"board-write","what":"changed T2 ts-gatecli-task-followup-10b2e5: released, status draft → none","why":""}
 {"time":"2026-12-10T17:02:58.45102854Z","id":"6b62262448f63390","machine":"neve","actor":"ly:DOBBY","slug":"ts-gatecli-task-followup-10b2e5","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-10T17:02:59.299131889Z","id":"f8113b161818c2bf","machine":"neve","actor":"ly:orch","handle":"T6","slug":"hub-events-commits-unpushed","kind":"board-write","what":"changed T6 hub-events-commits-unpushed: released, status draft → none","why":""}
+{"time":"2026-12-10T17:02:59.642871124Z","id":"e4ab28c64b7cca9a","machine":"neve","actor":"ly:DOBBY","slug":"hub-events-commits-unpushed","kind":"run-start","what":"started the run's first pass","why":""}
