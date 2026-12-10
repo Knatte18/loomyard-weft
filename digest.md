@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T14:39:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T14:39:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T11 drop-hub-max-runs
 
+- 12-10 14:39 board-write by ly:orch: changed T11 drop-hub-max-runs: released, status draft → none
 - 12-10 14:39 board-write by ly:orch: created T11 drop-hub-max-runs (task)
 
 ## sonnet-fan-bench

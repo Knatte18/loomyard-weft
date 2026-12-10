@@ -4075,3 +4075,4 @@
 {"time":"2026-12-10T14:37:54.685313943Z","id":"b491d6e37325f98b","machine":"neve","actor":"ly:DOBBY","slug":"sonnet-fan-bench","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-10T14:38:28.460456152Z","id":"ba866ea86574d8ed","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.max_runs changed in the local layer; its value is not recorded","why":"the hub file holds max_runs"}
 {"time":"2026-12-10T14:39:46.808199568Z","id":"e8ec71cc631ef949","machine":"neve","actor":"ly:orch","handle":"T11","slug":"drop-hub-max-runs","kind":"board-write","what":"created T11 drop-hub-max-runs (task)","why":""}
+{"time":"2026-12-10T14:39:48.035524548Z","id":"417dace17c40102b","machine":"neve","actor":"ly:orch","handle":"T11","slug":"drop-hub-max-runs","kind":"board-write","what":"changed T11 drop-hub-max-runs: released, status draft → none","why":""}
