@@ -1,0 +1,17 @@
+{
+  "slug": "orch-skill-load-after-compact",
+  "handle": "T7",
+  "title": "Send the orch the skill-load turn after every compact",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "47587b52ebe1606948d7fde4d8bf02ce7bc6c014",
+  "landing_time": "2026-12-10T15:08:53Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
