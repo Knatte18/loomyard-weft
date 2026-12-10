@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T07:49:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T07:50:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E7 heddle-files-per-target
+
+- 12-10 07:50 board-write by ly:orch: changed E7 heddle-files-per-target: body
+- 12-10 07:47 board-write by ly:orch: changed E7 heddle-files-per-target: depends_on
+- 12-10 07:47 board-write by ly:orch: created E7 heddle-files-per-target (note)
 
 ## setup-context-cuts
 
@@ -52,11 +58,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 07:43 run-start by ly:DOBBY: started the run's first pass
 - 12-10 07:43 board-write by ly:orch: changed T4 test-speed-deep-analysis: released, status draft → none
 - 12-10 07:42 board-write by ly:orch: created T4 test-speed-deep-analysis (task)
-
-## E7 heddle-files-per-target
-
-- 12-10 07:47 board-write by ly:orch: changed E7 heddle-files-per-target: depends_on
-- 12-10 07:47 board-write by ly:orch: created E7 heddle-files-per-target (note)
 
 ## E4 setup-context-cu-followup-3e965b
 
