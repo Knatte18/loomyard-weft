@@ -561,6 +561,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-10 19:24 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `gate-out-of-tenter`; notes gone: none, because gate-out-of-tenter is the line's only note, alone in its gate group and marked new rather than due, so it waits for a later line instead of becoming a task.
 - 12-10 19:24 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-10 19:16 settle by ly:AUTONOMY: dropped ly:drop-hub-max-runs:darn's reply #7185, because its forward has no entry in the relay record
 - 12-10 19:13 board-write by operator: changed E5 gate-out-of-tenter: depends_on; removed T1 llm-code-run-unconfined
