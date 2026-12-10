@@ -48,6 +48,12 @@ leaving only `update-plugins.sh`, pushing `main` and the sandbox hubs.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-10): Haiku bound ships as worded
+
+Decision: Ship 'Keep Haiku workers under 100k context' as the operator worded it, with a Pattern-Departure trailer naming the operator decision of 2026-12-10. The drops of rules lym's shipped text already says stand.
+
+Rationale: The operator ruled the Haiku bound a general rule and gave its wording; no lym command shows it. board-policy and orch-role on main now carry the dropped rules, added after the entry body was written.
+
 ## Constraints
 
 ## Auto-mode assumptions
