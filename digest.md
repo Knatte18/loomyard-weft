@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T09:20:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T09:23:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ts-gatecli-task-gate
 
+- 12-10 09:23 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling on F1 (decision, carries round 1's F3): accept the gap, as ruling arbiter-r1-10b2e5 already did. Ranks 1 and 4 are built as the board entry asks and the after figures are reported in the change description; the re-measure at a quiet load is board note ts-gatecli-task-followup-10b2e5. The ruling leaves no fixer work, the round holds no open BLOCKING finding, the judge verdict is CONVERGED and the live gate is green, so accept rather than continue.
 - 12-10 09:20 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-10 09:20 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 09:20 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
@@ -247,7 +248,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## lean-arras-vs-darn-bench
 
 - 12-09 09:25 landing by ly:DOBBY: lean-arras-vs-darn-bench: landed as 18f45e926785
-- 12-09 09:21 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 
 ## Events with no entry
 
