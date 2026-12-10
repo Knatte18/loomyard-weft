@@ -1,0 +1,16 @@
+{
+  "slug": "tier0-refused-rungit",
+  "handle": "T8",
+  "title": "Tier-0 purity guard still forces a refused RunGit call into tier 1",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "41827693733530a3b34426393c130fee25c5f3a1",
+  "landing_time": "2026-12-10T09:45:59Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
