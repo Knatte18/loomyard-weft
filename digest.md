@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T10:01:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T10:01:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ts-cmdlym-one-parse
 
+- 12-10 10:01 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-10 10:01 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 10:01 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 10:00 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2: option (a). The board entry's Measure asks only for two tier1 calls a side with figures in the change description, and the description already states the load gap; retaking base runs at d92d50719 is not asked for. The fixer keeps the figures and adds, next to them, that the two before runs ran beside other test runs and the two after runs ran alone, so part of the fall is load: in the outcome of docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md and in the cmd/lym figure of the entry in docs/research/README.md (or, if that entry carries no figure, leaves it unchanged). F1, F3, F4, F5 fixes go to round 2's fresh review.
