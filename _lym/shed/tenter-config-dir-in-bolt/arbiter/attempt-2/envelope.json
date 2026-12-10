@@ -1,0 +1,32 @@
+{
+  "verdict": "resume",
+  "reason": "Round 2 escalated at cause decision over one decision finding, F2, at the perch's hard cap; the extra round is closed, so only an accept closes the segment.\nThe round holds no BLOCKING finding, its live gate is not red (live_red: false) and every input read (unreadable: false); the judge's verdict is CONVERGED and nine of the eleven round-1 keys are resolved with code evidence.\nF2 (decision, carried from round 1's F8): the board entry settles it. lym and every agent may read `_tenter/` and never write it, lym gets no verb that writes it, and the operator makes every edit by hand, so the record's line that what is the same for the hub moves into `_tenter/` is the operator's hand edit; the closed area keeps its machine-local grants file, as ruling arbiter-r1-9cd3e7 already states. Building the area's read of Bolt would widen the run into internal/areaengine. The scope is closed, so the added entry the review asks for is recorded as this ruling; it leaves no fixer work.\nF1 (scope, carried from round 1's F7): the board entry asks that a Bolt pull bringing in a change to `_tenter/` be detected. The diff instead stops at the next launch's or restart's tenter check, with `tenter approve` as the way forward, as the summary's Limits section states. Running sessions keep the policy that was approved when they started, and nothing starts on an unapproved config, so the approval lock holds and the gap is only how early the change is caught. At the hard cap no run agent follows an accept, so the gap is accepted for this run and the pull-time detection is filed as follow-up work.\nThe accept verb took the round.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept tenter-config-dir-in-bolt --why \"Arbiter, round 2 at the hard cap, cause decision, no BLOCKING finding, live gate not red. Ruling F2: the board entry settles it (lym and every agent never write _tenter/, the operator edits it by hand), so the move of hub-wide config into _tenter/ is the operator's hand edit and the closed area keeps its machine-local grants file, as ruling arbiter-r1-9cd3e7 states; no fixer work. Ruling F1: the gap is accepted for this run; a pulled _tenter/ change stops at the next launch's or restart's tenter check with tenter approve as the way forward, as the summary's Limits states, and detection at the Bolt pull is filed as follow-up work.\""
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/tenter-config-dir-in-bolt/_lym/shed/tenter-config-dir-in-bolt/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/tenter-config-dir-in-bolt/_lym/shed/tenter-config-dir-in-bolt/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step tenter-config-dir-in-bolt --until-stop --arbiter-attempt 2",
+  "rulings": [
+    {
+      "finding": "F2",
+      "call": "The move of hub-wide config into _tenter/ is the operator's hand edit of _tenter/, which lym never writes, as the board entry's \"Who changes _tenter/\" section settles; the closed area keeps building its rules from its machine-local area-\u003chub key\u003e.grants.yaml and this run adds no internal/areaengine change, as ruling arbiter-r1-9cd3e7 states."
+    },
+    {
+      "finding": "F1",
+      "call": "The gap is accepted for this run; a Bolt pull that changes _tenter/ is caught at the next launch's or restart's tenter check, which refuses and stops with tenter approve as the way forward, and running sessions keep the policy approved at their start; detection at the pull itself is left to follow-up work.",
+      "follow_up": {
+        "title": "Detect a _tenter/ change at the Bolt pull",
+        "body": "The board entry asks that a Bolt pull bringing in a change to _tenter/ be detected and that lym stop cleanly with the approval as the way forward. This run catches the change only at the next launch's or restart's tenter check start (Runner.checkTenterStart in internal/shuttleengine/tenter.go), and the run reached its review hard cap without building pull-time detection. The work is a changed-paths result from fabricengine's Bolt pull paths (Pull and PullThenCommitWritten), read above fabric by each pull caller, which tells the orch the tenter approve line when the _tenter/ directory changed.",
+        "labels": [
+          "shuttle",
+          "config"
+        ]
+      }
+    }
+  ]
+}
