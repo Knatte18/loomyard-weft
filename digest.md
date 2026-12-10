@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T10:01:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T10:01:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## held-notice-during-answerer
+
+- 12-10 10:01 run-start by ly:DOBBY: started the run's first pass
+- 12-10 08:59 board-write by ly:orch: changed T11 held-notice-during-answerer: released, status draft → none
+- 12-10 08:59 board-write by ly:orch: changed T11 held-notice-during-answerer: profile none → light
+- 12-10 08:59 board-write by ly:orch: changed T11 held-notice-during-answerer: handle B1 → T11, kind note → task, status none → draft
+- 12-10 08:58 board-write by ly:orch: created B1 held-notice-during-answerer (note)
 
 ## ts-cmdlym-one-parse
 
@@ -126,13 +134,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 10:58 board-write by ly:orch: changed T3 orch-role-trim: released, status draft → none, because Operator go-ahead 2026-12-09.
 - 12-09 10:58 board-write by ly:orch: changed T3 orch-role-trim: depends_on, because Both change the orch prompt assembly in internal/orchengine.
 - 12-09 10:58 board-write by ly:orch: created T3 orch-role-trim (task), because Operator 2026-12-09: orch-role.md is far too long; study then edit it.
-
-## T11 held-notice-during-answerer
-
-- 12-10 08:59 board-write by ly:orch: changed T11 held-notice-during-answerer: released, status draft → none
-- 12-10 08:59 board-write by ly:orch: changed T11 held-notice-during-answerer: profile none → light
-- 12-10 08:59 board-write by ly:orch: changed T11 held-notice-during-answerer: handle B1 → T11, kind note → task, status none → draft
-- 12-10 08:58 board-write by ly:orch: created B1 held-notice-during-answerer (note)
 
 ## T6 ts-loomcli-collapse
 
