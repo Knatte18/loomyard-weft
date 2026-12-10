@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Round 2 escalated at cause decision at the perch's hard cap. It has one decision finding, F1 (MEDIUM, carried from round 1), no BLOCKING finding, no red live gate and no input that could not be read. The judge's verdict is CONVERGED, and F2, F3 and F4 are resolved.\nThe board entry settles F1. Its change says the file holds the role, the glossary and every orch-prompt heddle entry. ORCH.md holds all three, and its intro (internal/heddleengine/orchprompt.go orchPromptIntro) points to HEDDLE.md for the entries that every session of the orch's engine gets. Option (b) would go past the entry's list and adds open design work, because RenderOrchPrompt has no way to learn the hub's orch engine. That would widen the task's scope.\nThe task's scope is closed, so I ruled F1 instead of recording a decision. The ruling matches ruling arbiter-r1-92f595 and leaves no fixer work. The extra round is closed, so at the hard cap I accepted, and the accept verb took the call.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept orch-prompt-in-bolt --why \"Arbiter ruling F1: option (a), keep ORCH.md as built. The board entry's change lists the file's contents as the role, the glossary and every orch-prompt heddle entry; ORCH.md holds all three and its intro points to HEDDLE.md for the entries every session of the orch's engine gets. Option (b) would go past that list and add open design work. The ruling leaves no fixer work; round 2 holds no BLOCKING finding and no red live gate, and F2-F4 are resolved.\""
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/orch-prompt-in-bolt/_lym/shed/orch-prompt-in-bolt/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/orch-prompt-in-bolt/_lym/shed/orch-prompt-in-bolt/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step orch-prompt-in-bolt --until-stop --arbiter-attempt 2",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Option (a): keep ORCH.md and orchPromptText as built. The board entry says the file holds the role, the glossary and the orch-prompt entries, and the intro's pointer to HEDDLE.md for the claude-prompt and agents-prompt entries stays."
+    }
+  ]
+}
