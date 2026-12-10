@@ -1,0 +1,336 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 2f928f932..9f881a7c5 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -798,8 +798,8 @@ User-facing modules each get one `lym <module>` namespace:
+   prompt suggestions off, which the idle read needs, and claude.ai connectors, Claude Code's bundled skills and its `Workflow` tool off.
+   While the `claude.session_scope` block is on, the documents scope what each session loads, over the user's and the repository's settings:
+   an installed plugin is on only when the session preloads one of its skills, so the orch and the board session get the `ly` plugin in every hub and a writer does not, the `claude.session_scope.skills_off` list is off, the `board-policy` project skill is off in a session that does not preload it, a plugin that is on lists all of its skills, since no setting hides one skill of it,
+-  and every session but the orch's gets no auto-memory.
+-  Every agent keeps the same tool set, so no document denies a tool to one role.
++  and every session but the orch's gets no auto-memory and no git status block, and is denied each agent type of `claude.session_scope.agents_off`, so its Agent tool lists none of them.
++  Every agent keeps the same tool set: the Agent tool stays in every session, though its listing drops the denied agent types.
+   The skills a session loads come from the hub's `agents.skills`, by the config role its spec names, followed by `language.skills` for a code role;
+   a launch whose model-spec names no effort takes `--effort` from the `agents.efforts` table by role and model.
+   The appended prompt tells the session the explicit `effort` each Agent tool call takes and the skills a subagent's brief names,
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 306994b04..d8b7ac333 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -503,7 +503,7 @@ and leaves the rest of the report as it was.
+ - [spend-2026-12-02](tokens/spend-2026-12-02/report.md) — one week of Claude spend on every hub, by hub, row, role, model, effort and cache, the ten dearest sessions, fixed overhead, and the five largest savings.
+   Outcome: open; nothing has yet acted on the study.
+ - [setup-context-2026-12-09](tokens/setup-context-2026-12-09/report.md) — each run role's setup context by source, what the role uses of each source, and the cuts ranked by tokens saved per run.
+-  Outcome: ranks 2, 4, 6 to 8, 10 and 12 were made (`setup-context-cuts`); ranks 3 and 9 wait on a launch check, and ranks 1, 5, 11 and 13 were left out.
++  Outcome: ranks 2, 4, 6 to 8, 10 and 12 were made (`setup-context-cuts`), then ranks 3 and 9 once a launch showed both mechanisms work; ranks 1, 5, 11 and 13 were left out.
+ - [fork-cache-miss-2026-12-09](tokens/fork-cache-miss-2026-12-09/report.md) — why the first fork of a fan writes its parent's whole context again: forks ask for a one-hour cache under a five-minute parent; the fix and its saving.
+   Outcome: forks now ask for their role's own prompt-cache lifetime, and a role under one hour keeps its gate calls out of its subagents and forks.
+ - [orch-role-section-use-2026-12-10](tokens/orch-role-section-use-2026-12-10/report.md) — which sections of the orch role's main file the orch acted on in one week, and which serve only a rare event.
+diff --git a/docs/research/tokens/setup-context-2026-12-09/report.md b/docs/research/tokens/setup-context-2026-12-09/report.md
+index 22701847e..bda99aaca 100644
+--- a/docs/research/tokens/setup-context-2026-12-09/report.md
++++ b/docs/research/tokens/setup-context-2026-12-09/report.md
+@@ -10,9 +10,11 @@ outcome: >-
+   rubric, the judge and the gate fixer point at PATTERN.md, the Bouncer passes preload no
+   skill, review and hand-back roles get shorter parent passages, and the writer's bug and drift
+   passages render only where they apply. Ranks 1 and 5 were left out to keep one tool set, and
+-  rank 13 is scribe's own. Ranks 3 and 9 wait on a launch showing that a denied agent type
+-  leaves the listing and that includeGitInstructions false drops the git status block; rank 11
+-  was left out, since the nicknames entry is hub config that a board session also reads.
++  rank 13 is scribe's own. Ranks 3 and 9 were made once a launch showed that a denied agent type
++  leaves the listing and that includeGitInstructions false drops the git status block: every
++  session but the orch's denies the agent types of claude.session_scope.agents_off and sets
++  includeGitInstructions false. Rank 11 was left out, since the nicknames entry is hub config that
++  a board session also reads.
+ ```
+ 
+ A run session's setup context is what it holds when its own work starts:
+diff --git a/internal/shuttleengine/claudeengine/config_test.go b/internal/shuttleengine/claudeengine/config_test.go
+index b5d6a3e0d..71559481b 100644
+--- a/internal/shuttleengine/claudeengine/config_test.go
++++ b/internal/shuttleengine/claudeengine/config_test.go
+@@ -77,6 +77,7 @@ func TestLoadConfig(t *testing.T) {
+ 				"anthropic-skills:skill-creator",
+ 				"anthropic-skills:xlsx",
+ 			},
++			AgentsOff: []string{"claude", "claude-code-guide", "Explore", "Plan", "statusline-setup"},
+ 		},
+ 		Pacing: PacingConfig{
+ 			Enabled: true, FiveHourTarget: 95, OrchReserve: 85, RateSpan: "1h", MinimumActiveTime: "15m", FallbackCap: 2, Horizon: "1h",
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index 1c3b08d02..eaa512b06 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -507,7 +507,8 @@
+ // and that package documents what each row matches, lets through and falsely denies.
+ // The one Agent row denies a call that sets `isolation: "worktree"`, in every run,
+ // so a subagent works in its session's worktree and Claude Code makes no git worktree inside it.
+-// Every other Agent call runs: a subagent or fork runs inside the session and shows in its own pane.
++// Beyond the agent types the session scope denies, every other Agent call runs:
++// a subagent or fork runs inside the session and shows in its own pane.
+ // Every row is a guardrail over static text and not a barrier.
+ // The python row is installed in every run, and its hook asks `shuttle hook-python-allowed` on each matching call,
+ // so a change of `shuttle.deny_python` reaches running sessions with no restart;
+@@ -551,8 +552,10 @@
+ // Claude Code's `--settings` layer outranks the user's and the repository's settings, so the scope holds.
+ // A plugin is on exactly when the session preloads a skill of it; a plugin that is on lists all of its skills.
+ // That is because Claude Code honours `skillOverrides` for a plugin's skill only through its claude.ai skill sync.
+-// A session whose strand role is the orch's alone keeps its auto-memory.
+-// The scope denies no tool, since every agent keeps the same tool set.
++// A session whose strand role is the orch's alone keeps its auto-memory, its git status block and every agent type.
++// Every other session sets `includeGitInstructions` false and denies each type of `claude.session_scope.agents_off`,
++// so its Agent tool lists none of them.
++// The Agent tool itself stays in every session, so every agent keeps the same tool set.
+ // A config directory or plugins file the engine cannot read is logged and names no plugin.
+ // An opened session outside a hub gets no scope; its settings hold the status line alone.
+ //
+diff --git a/internal/shuttleengine/claudeengine/scope.go b/internal/shuttleengine/claudeengine/scope.go
+index 9b12e9b71..650565e33 100644
+--- a/internal/shuttleengine/claudeengine/scope.go
++++ b/internal/shuttleengine/claudeengine/scope.go
+@@ -1,4 +1,5 @@
+-// scope.go decides a Claude session's scope: the plugins, skills and memory the session gets.
++// scope.go decides a Claude session's scope:
++// the plugins, skills, agent types, memory and git status block the session gets.
+ // It reads the claude.session_scope block, the skills the session preloads and the plugins Claude Code has installed.
+ // It also declares the settings fields that carry the scope.
+ 
+@@ -31,11 +32,17 @@ type ScopeConfig struct {
+ 	// SkillsOff names the skills turned off in every session that does not preload them, as Claude Code lists them.
+ 	// A plugin's skill named here stays listed, because Claude Code ignores skillOverrides for an installed plugin's skills.
+ 	SkillsOff []string `yaml:"skills_off"`
++	// AgentsOff names the agent types denied to every session but the orch's, as the Agent tool lists them.
++	// Claude Code leaves a denied type out of the Agent tool's listing, so no such session carries its description.
++	AgentsOff []string `yaml:"agents_off"`
+ }
+ 
+ // skillOff is the skillOverrides value that turns a skill off.
+ const skillOff = "off"
+ 
++// agentTypeDenyFormat renders the permission rule that denies one agent type of the Agent tool.
++const agentTypeDenyFormat = "Agent(%s)"
++
+ // claudeConfigDirEnv names the variable that moves Claude Code's config directory away from the default.
+ // The default is claudeConfigDirName under the home directory.
+ const claudeConfigDirEnv = "CLAUDE_CONFIG_DIR"
+@@ -58,6 +65,17 @@ type sessionScope struct {
+ 	AutoMemoryEnabled *bool `json:"autoMemoryEnabled,omitempty"`
+ 	// Env holds the environment variables the session sets, such as the effort its subagents fall back to.
+ 	Env map[string]string `json:"env,omitempty"`
++	// IncludeGitInstructions, when set, switches the git status block of the session's system prompt;
++	// nil leaves it to the other layers.
++	IncludeGitInstructions *bool `json:"includeGitInstructions,omitempty"`
++	// Permissions holds the permission rules the scope adds; Claude Code joins them with every other layer's.
++	Permissions *scopePermissions `json:"permissions,omitempty"`
++}
++
++// scopePermissions is the permissions object of a session scope.
++type scopePermissions struct {
++	// Deny lists the permission rules that refuse a call, such as the rule denying one agent type.
++	Deny []string `json:"deny"`
+ }
+ 
+ // resolveSessionScope returns the scope of a session from its preloaded skills and the installed plugin ids.
+@@ -68,8 +86,9 @@ type sessionScope struct {
+ // The board policy's project skill is off in a session that does not preload it.
+ // It is rendered into every worktree, so nothing else hides it.
+ // A plugin that is on lists all of its skills: no setting hides one skill of it.
+-// The orch session alone keeps its auto-memory; every other session has it off.
+-// The scope changes no session's tools, so every session keeps the same tool set.
++// The orch session alone keeps its auto-memory, its git status block and every agent type;
++// every other session has the first two off and is denied each agent type of cfg.AgentsOff.
++// The Agent tool itself stays, so every session keeps the same tool set.
+ func resolveSessionScope(cfg ScopeConfig, installed []string, preloaded []string, orch bool) sessionScope {
+ 	if !cfg.Enabled {
+ 		return sessionScope{}
+@@ -106,8 +125,16 @@ func resolveSessionScope(cfg ScopeConfig, installed []string, preloaded []string
+ 		scope.SkillOverrides = overrides
+ 	}
+ 	if !orch {
+-		memory := false
++		memory, gitInstructions := false, false
+ 		scope.AutoMemoryEnabled = &memory
++		scope.IncludeGitInstructions = &gitInstructions
++		if len(cfg.AgentsOff) > 0 {
++			deny := make([]string, 0, len(cfg.AgentsOff))
++			for _, agentType := range cfg.AgentsOff {
++				deny = append(deny, fmt.Sprintf(agentTypeDenyFormat, agentType))
++			}
++			scope.Permissions = &scopePermissions{Deny: deny}
++		}
+ 	}
+ 	return scope
+ }
+@@ -115,7 +142,8 @@ func resolveSessionScope(cfg ScopeConfig, installed []string, preloaded []string
+ // sessionScopeFor returns the scope of a session that preloads skills and has the given strand role.
+ // It reads the installed plugins from configDir, the Claude Code config directory the session launches with.
+ // A directory or plugins file it cannot read is logged and names no plugin,
+-// so the scope still turns off cfg's skills and the memory of a session that is not the orch.
++// so the scope still turns off cfg's skills.
++// A session that is not the orch still loses its memory, its git status block and the agent types of cfg.AgentsOff.
+ func (c *Claude) sessionScopeFor(cfg ScopeConfig, skills []string, role, configDir string) sessionScope {
+ 	if !cfg.Enabled {
+ 		return sessionScope{}
+diff --git a/internal/shuttleengine/claudeengine/scope_test.go b/internal/shuttleengine/claudeengine/scope_test.go
+index d5ca706ab..bd6afa4a7 100644
+--- a/internal/shuttleengine/claudeengine/scope_test.go
++++ b/internal/shuttleengine/claudeengine/scope_test.go
+@@ -16,7 +16,7 @@ import (
+ )
+ 
+ // scopeSettingsKeys are the settings keys a session scope writes.
+-var scopeSettingsKeys = []string{"enabledPlugins", "skillOverrides", "autoMemoryEnabled", "env"}
++var scopeSettingsKeys = []string{"enabledPlugins", "skillOverrides", "autoMemoryEnabled", "env", "includeGitInstructions", "permissions"}
+ 
+ // scopeKeysOf returns the scope keys a settings document holds, with their values.
+ func scopeKeysOf(t *testing.T, data []byte) map[string]any {
+@@ -69,7 +69,7 @@ func writeMalformedPlugins(t *testing.T) string {
+ }
+ 
+ // TestSessionScope_WrittenSettingsPerRole pins the scope keys of the settings document each kind of session gets:
+-// the orch, which keeps its memory;
++// the orch, which keeps its memory, git status block and agent types;
+ // an opened session with no skills;
+ // the board session with the ly plugin and scribe skills;
+ // a darn writer with its language's skills; and a scope switched off.
+@@ -77,7 +77,8 @@ func TestSessionScope_WrittenSettingsPerRole(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	installed := []string{"ly@loomyard", "mill@millhouse", "prowler@scribe", "scribe@scribe"}
+-	enabled := ScopeConfig{Enabled: true, SkillsOff: []string{"anthropic-skills:docx", "scribe:prose"}}
++	enabled := ScopeConfig{Enabled: true, SkillsOff: []string{"anthropic-skills:docx", "scribe:prose"}, AgentsOff: []string{"Explore", "Plan"}}
++	withoutAgentsOff := ScopeConfig{Enabled: true}
+ 	tests := []struct {
+ 		name      string
+ 		cfg       ScopeConfig
+@@ -95,19 +96,25 @@ func TestSessionScope_WrittenSettingsPerRole(t *testing.T) {
+ 		{
+ 			name: "OpenedSessionWithoutSkills",
+ 			cfg:  enabled,
+-			want: `{"enabledPlugins":{"ly@loomyard":false,"mill@millhouse":false,"prowler@scribe":false,"scribe@scribe":false},"skillOverrides":{"anthropic-skills:docx":"off","board-policy":"off","scribe:prose":"off"},"autoMemoryEnabled":false}`,
++			want: `{"enabledPlugins":{"ly@loomyard":false,"mill@millhouse":false,"prowler@scribe":false,"scribe@scribe":false},"skillOverrides":{"anthropic-skills:docx":"off","board-policy":"off","scribe:prose":"off"},"autoMemoryEnabled":false,"includeGitInstructions":false,"permissions":{"deny":["Agent(Explore)","Agent(Plan)"]}}`,
+ 		},
+ 		{
+ 			name:      "BoardSession",
+ 			cfg:       enabled,
+ 			preloaded: []string{"scribe:prose", "scribe:conversation", "board-policy", "ly:board"},
+-			want:      `{"enabledPlugins":{"ly@loomyard":true,"mill@millhouse":false,"prowler@scribe":false,"scribe@scribe":true},"skillOverrides":{"anthropic-skills:docx":"off"},"autoMemoryEnabled":false}`,
++			want:      `{"enabledPlugins":{"ly@loomyard":true,"mill@millhouse":false,"prowler@scribe":false,"scribe@scribe":true},"skillOverrides":{"anthropic-skills:docx":"off"},"autoMemoryEnabled":false,"includeGitInstructions":false,"permissions":{"deny":["Agent(Explore)","Agent(Plan)"]}}`,
+ 		},
+ 		{
+ 			name:      "DarnWriter",
+ 			cfg:       enabled,
+ 			preloaded: []string{"scribe:prose", "scribe:golang-testing"},
+-			want:      `{"enabledPlugins":{"ly@loomyard":false,"mill@millhouse":false,"prowler@scribe":false,"scribe@scribe":true},"skillOverrides":{"anthropic-skills:docx":"off","board-policy":"off"},"autoMemoryEnabled":false}`,
++			want:      `{"enabledPlugins":{"ly@loomyard":false,"mill@millhouse":false,"prowler@scribe":false,"scribe@scribe":true},"skillOverrides":{"anthropic-skills:docx":"off","board-policy":"off"},"autoMemoryEnabled":false,"includeGitInstructions":false,"permissions":{"deny":["Agent(Explore)","Agent(Plan)"]}}`,
++		},
++		{
++			name:      "WriterWithNoAgentTypeOff",
++			cfg:       withoutAgentsOff,
++			preloaded: []string{"scribe:prose"},
++			want:      `{"enabledPlugins":{"ly@loomyard":false,"mill@millhouse":false,"prowler@scribe":false,"scribe@scribe":true},"skillOverrides":{"board-policy":"off"},"autoMemoryEnabled":false,"includeGitInstructions":false}`,
+ 		},
+ 		{
+ 			name:      "ScopeOff",
+@@ -202,7 +209,8 @@ func TestClaudeConfigDir(t *testing.T) {
+ // That scope is the one the shipped claude.yaml turns on.
+ // A run's and an opened session's plugins follow their preloaded skills, and their auto-memory is off.
+ // An opened orch session's auto-memory is left alone.
+-// No session's settings deny a tool.
++// An opened session's settings deny the agent types the shipped claude.yaml lists.
++// An opened orch session's settings deny none.
+ // If Prepare cannot read the plugins file, no plugin is named and the run's auto-memory is still off.
+ func TestSessionScope_ReachesWrittenSettings(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -256,9 +264,18 @@ func TestSessionScope_ReachesWrittenSettings(t *testing.T) {
+ 		role string
+ 		// wantMemoryOff is whether the settings turn auto-memory off.
+ 		wantMemoryOff bool
++		// wantPermissions is the settings' permissions object, nil when the settings hold none.
++		wantPermissions any
+ 	}{
+-		{"OpenLaunch", "board", true},
+-		{"OpenLaunchOrch", "orch", false},
++		{
++			name:          "OpenLaunch",
++			role:          "board",
++			wantMemoryOff: true,
++			wantPermissions: map[string]any{"deny": []any{
++				"Agent(claude)", "Agent(claude-code-guide)", "Agent(Explore)", "Agent(Plan)", "Agent(statusline-setup)",
++			}},
++		},
++		{name: "OpenLaunchOrch", role: "orch", wantMemoryOff: false},
+ 	}
+ 	for _, tt := range openLaunchTests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -281,12 +298,8 @@ func TestSessionScope_ReachesWrittenSettings(t *testing.T) {
+ 			if _, ok := got["autoMemoryEnabled"]; ok != tt.wantMemoryOff {
+ 				t.Errorf("autoMemoryEnabled present = %v; want %v for role %q", ok, tt.wantMemoryOff, tt.role)
+ 			}
+-			var doc map[string]any
+-			if err := json.Unmarshal(data, &doc); err != nil {
+-				t.Fatalf("parse settings.json %q: %v", data, err)
+-			}
+-			if _, ok := doc["permissions"]; ok {
+-				t.Errorf("permissions = %v; want no tool denied for role %q", doc["permissions"], tt.role)
++			if !reflect.DeepEqual(got["permissions"], tt.wantPermissions) {
++				t.Errorf("permissions = %v; want %v for role %q", got["permissions"], tt.wantPermissions, tt.role)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/shuttleengine/claudeengine/settings.go b/internal/shuttleengine/claudeengine/settings.go
+index eca3edcd8..bd809854b 100644
+--- a/internal/shuttleengine/claudeengine/settings.go
++++ b/internal/shuttleengine/claudeengine/settings.go
+@@ -5,8 +5,10 @@
+ // A document holds only what differs per session or role: hooks naming the session's own paths, its denies and its scope.
+ // A setting every session of a worktree shares comes from the worktree's `.claude/settings.local.json` instead.
+ // Examples are `attribution` and `promptSuggestionEnabled`.
+-// The one Agent-tool deny refuses a subagent a git worktree of its own, so a subagent works in its session's worktree;
+-// every other Agent call runs, since a subagent or fork runs inside the session and shows in its own pane.
++// The one Agent-tool hook deny refuses a subagent a git worktree of its own.
++// A subagent works in its session's worktree instead.
++// Beyond the agent types the session scope denies, every other Agent call runs:
++// a subagent or fork runs inside the session and shows in its own pane.
+ 
+ package claudeengine
+ 
+diff --git a/internal/shuttleengine/claudeengine/settings_test.go b/internal/shuttleengine/claudeengine/settings_test.go
+index d82e1b91d..301d5c799 100644
+--- a/internal/shuttleengine/claudeengine/settings_test.go
++++ b/internal/shuttleengine/claudeengine/settings_test.go
+@@ -41,9 +41,10 @@ func hooksFor(doc map[string]any, event string) []any {
+ 	return entries
+ }
+ 
+-// TestBuildSettings_LeavesWorktreeSettingsOut pins that a session's document holds none of the worktree-wide keys.
++// TestBuildSettings_LeavesWorktreeSettingsOut pins the worktree-wide keys out of a document built with no session scope.
+ // Those are the keys the worktree's rendered .claude/settings.local.json sets.
+ // It holds in every run mode, in a hub and out of one.
++// A session scope may add its own per-session permissions.deny.
+ //
+ //testtiming:keep pins the absence of the worktree-wide keys in every run mode, which its covering tests do not assert
+ func TestBuildSettings_LeavesWorktreeSettingsOut(t *testing.T) {
+diff --git a/internal/shuttleengine/claudeengine/template.yaml b/internal/shuttleengine/claudeengine/template.yaml
+index a4b201109..7029a5805 100644
+--- a/internal/shuttleengine/claudeengine/template.yaml
++++ b/internal/shuttleengine/claudeengine/template.yaml
+@@ -31,7 +31,7 @@ pacing:  # the forecast that orders the auto pick of a Claude account and admits
+     weekly_spend: 1  # the weekly headroom the five-hour windows can still reach before the weekly reset, over the hours to that reset, as a multiple of the whole quota spread evenly over the week; headroom they cannot reach counts as lost
+     window_room: 1  # the room the five-hour window's forecast with the session leaves under claude.pacing.five_hour_target, as a share of that target, over the window's horizon as a share of claude.pacing.horizon, taken as at most 5h; an unused window whose reset lies past that horizon, or one the account's plan lacks, scores 1
+ session_scope:  # what every Claude session lym launches loads besides lym's own text, written into the settings it passes with --settings, over the user's and the repository's settings; read when a session starts
+-  enabled: true  # write the scope: an installed plugin is on only when the session preloads one of its skills, and lists all its skills then, every skill of claude.session_scope.skills_off the session does not preload is off, so is the board-policy project skill in a session that does not preload it, and every session but the orch's gets no auto-memory; false leaves all of it to the other settings; the claude.ai connectors, bundled skills and Workflow tool every session goes without are set by heddle's lym-session-scope entry in the worktree's .claude/settings.local.json, not here
++  enabled: true  # write the scope: an installed plugin is on only when the session preloads one of its skills, and lists all its skills then, every skill of claude.session_scope.skills_off the session does not preload is off, so is the board-policy project skill in a session that does not preload it, and every session but the orch's gets no auto-memory, no git status block and no agent type of claude.session_scope.agents_off; false leaves all of it to the other settings; the claude.ai connectors, bundled skills and Workflow tool every session goes without are set by heddle's lym-session-scope entry in the worktree's .claude/settings.local.json, not here
+   skills_off:  # skills turned off in every session that does not preload them, named as Claude Code lists them; a plugin's skill named here stays listed, since Claude Code ignores the override for it; the operator's own list
+     - anthropic-skills:built-in-browser
+     - anthropic-skills:chrome-browser
+@@ -46,3 +46,9 @@ session_scope:  # what every Claude session lym launches loads besides lym's own
+     - anthropic-skills:pptx
+     - anthropic-skills:skill-creator
+     - anthropic-skills:xlsx
++  agents_off:  # agent types denied to every session but the orch's, named as the Agent tool lists them; a denied type leaves the tool's listing; the operator's own list
++    - claude
++    - claude-code-guide
++    - Explore
++    - Plan
++    - statusline-setup
