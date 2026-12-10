@@ -1,0 +1,28 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated with cause `decision` for one decision finding, F3: the goal's 20 s aim for gatecli's task-gate tier1 is not shown met (23.8 s alone, 26.6 s beside a tier2 run, at a load of 28 to 31).\nThe task's scope is closed, so I ruled F3 under open rulings instead of recording a decision.\nThe board entry and the decision record ask for the change list (rank 1's farm-rig tests at landing only, rank 4's shorter injected waits within the guard that every row that must time out reaches its unit at once, the TestRunBuild bound fix) and for a before-and-after measurement, two calls a side, with the figures in the change description.\nBoth are done, and the summary reports the figures and the shortfall honestly. The record does not make the 20 s figure a landing condition, and the run cannot set the machine's load.\nThe study's own estimate of about 12 s ran at a load of 23, so the gap is consistent with load and not with a missing change.\nAsking for rank 6 or another cut would widen the task's scope. Rank 6 also saves nothing in the task gate after rank 1.\nThe ruling leaves no fixer work, so F3 is not ruled in scope.\nI did not accept. Round 1 still holds the open BLOCKING F1 and the gating MEDIUM F2, and the judge's verdict was CONTINUE.\nTheir fixes (f7c6ccab5, 5869f4707, bd709ca4b) and those for F4 and F5 are on the branch, and round 2 must review them.\nThe live gate is green (live_red false), and the round is below the hard cap: the continue verb accepted it.\nI made no commit.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue ts-gatecli-task-gate --why \"Arbiter ruling on F3 (decision): accept the gap. The board entry asks for ranks 1 and 4 built and measured two calls a side with figures in the change description; that is done and reported honestly, and the 20 s figure at a load near 30 is a target the run cannot force. F3 leaves no fixer work. Continue, not accept: round 1 still holds open BLOCKING F1 and gating F2, whose fixes are on the branch and need round 2's review.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/ts-gatecli-task-gate/_lym/shed/ts-gatecli-task-gate/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/ts-gatecli-task-gate/_lym/shed/ts-gatecli-task-gate/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step ts-gatecli-task-gate --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F3",
+      "call": "Accept the gap. Ranks 1 and 4 are built as the board entry asks, with rank 4's 3 s timeout row kept per PATTERN-test-speed. The after figures, measured at a load near 30, are reported in the change description as the Measure section asks. The fixer changes no code for F3, and later rounds do not raise it again.",
+      "follow_up": {
+        "title": "Re-measure gatecli task-gate tier1 at a quiet load",
+        "body": "The run ts-gatecli-task-gate built ranks 1 and 4 (in part) of docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md. Its after calls measured internal/gatecli's task-gate tier1 at 23.8 s alone and 26.6 s beside a tier2 run, at a load of 28 to 31, which is above the 20 s target. The study's estimate of about 12 s was taken at a load of 23. After landing, take two tier1 calls with --gate naming a task key, on the package alone, at a quieter load, with the gate status read before each call. If the package is still above 20 s, pick a further cut from the study's ranked redesigns.",
+        "labels": [
+          "gate",
+          "testkit"
+        ]
+      }
+    }
+  ]
+}
