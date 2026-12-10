@@ -1,0 +1,1698 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 6c686442e..f303c5aa2 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -470,7 +470,7 @@ and leaves the rest of the report as it was.
+ - [loomcli-tier1-remeasure-2026-12-07](speed/loomcli-tier1-remeasure-2026-12-07/report.md) — `internal/loomcli`'s tier1 before and after its waits were cut and its longest flows split, interleaved under the load the machine had: package time, summed test time and the slowest tests.
+   Outcome: open; nothing has yet cut the fixture work of `internal/loomcli`'s tier1 flows.
+ - [test-speed-deep-analysis-2026-12-10](speed/test-speed-deep-analysis-2026-12-10/report.md) — where the test time of `internal/gatecli`, `internal/loomcli` and `cmd/lym` goes as a task's gate runs them, why the earlier cuts gained little, and the redesigns ranked by time saved per task gate.
+-  Outcome: open; nothing has yet acted on the study.
++  Outcome: open; ts-loomcli-pusher acted on ranks 2 and 5 (`internal/loomcli`'s fixtures end the pusher, one parent push flow, shared hubs); ranks 1, 3, 4, 6 and 7 are still open.
+ 
+ ## survey — ideas from outside projects
+ 
+diff --git a/docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md b/docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md
+index f2d91a90b..0e0d1b6ef 100644
+--- a/docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md
++++ b/docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md
+@@ -6,7 +6,9 @@ commit: 549548d92
+ by: test-speed-deep-analysis, darn writer on claude-fable-5-2
+ status: open
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  open; ts-loomcli-pusher acted on ranks 2 and 5: internal/loomcli's fixtures end the pusher at once,
++  one parent push flow runs over the four-pair template and the pairs its steps add, and the single-seam tests share hubs.
++  Ranks 1, 3, 4, 6 and 7 are still open.
+ ```
+ 
+ Where the test time of `internal/gatecli`, `internal/loomcli` and `cmd/lym` goes, why the earlier cuts gained little,
+diff --git a/internal/loomcli/discussionrecord_integration_test.go b/internal/loomcli/discussionrecord_integration_test.go
+index 136a69dfa..460719710 100644
+--- a/internal/loomcli/discussionrecord_integration_test.go
++++ b/internal/loomcli/discussionrecord_integration_test.go
+@@ -20,10 +20,39 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// TestApproveDiscussion_Real drives approveDiscussion over one real pair per row, each with its own board entry.
++// resetDiscussionState returns the pair at location to the state a fresh hub copy has for the entry slug.
++// It removes the board entry and the decision record file stored beside the board.
++// It removes the discussion directory's decision record and support log, and any file or directory planted there.
++// A discussion directory replaced by a plain file is removed too.
++// It leaves every committed state alone, so a commit a row made stays in the records history.
++func resetDiscussionState(t *testing.T, location *lymcwd.Location, board *boardengine.Board, slug string) {
++	t.Helper()
++	if _, found, err := board.GetTask(slug); err != nil {
++		t.Fatalf("GetTask() error = %v; want nil", err)
++	} else if found {
++		if err := board.RemoveTask(slug); err != nil {
++			t.Fatalf("RemoveTask() error = %v; want nil", err)
++		}
++	}
++	record := runRecordOf(location, shedrun.RecipeTapestry)
++	if info, err := os.Lstat(record.dir); err == nil && !info.IsDir() {
++		if err := os.Remove(record.dir); err != nil {
++			t.Fatalf("Remove(blocking file) error = %v; want nil", err)
++		}
++	}
++	storedFile := filepath.Join(fabriclayout.BoardDir(location.HubPath), boardengine.DecisionFileName(slug))
++	for _, path := range []string{storedFile, record.path, record.supportLog} {
++		if err := os.RemoveAll(path); err != nil {
++			t.Fatalf("RemoveAll(%s) error = %v; want nil", path, err)
++		}
++	}
++}
++
++// TestApproveDiscussion_Real drives approveDiscussion over one real pair, with one board entry per row.
+ // It asserts what the seam stores and when it fails.
+ // It is serial because it sets the board skip variable, which is process-global.
+-// Its rows run in parallel under it, each over a hub copy of its own.
++// Its rows run in order over a single hub copy, and each starts from a reset of the state the rows before it left.
++// The seam commits nothing, so no row depends on another's history.
+ func TestApproveDiscussion_Real(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Setenv("BOARD_SKIP_GIT", "1")
+@@ -44,18 +73,18 @@ func TestApproveDiscussion_Real(t *testing.T) {
+ 		{"AbsentEntryFailsTheSettle", false, false, true, "lym board upsert", false, false},
+ 		{"MissingWorkingCopyFailsTheSettle", true, false, false, "read the decision record", false, false},
+ 	}
++	hub := hubforge.CopyHub(t, pairHubShape)
++	location, err := lymcwd.ResolveWorktree(hub.PairCodeWorktree(slug))
++	if err != nil {
++		t.Fatalf("ResolveWorktree() error = %v; want nil", err)
++	}
++	board, err := boardengine.OpenHub(location.HubPath)
++	if err != nil {
++		t.Fatalf("OpenHub() error = %v; want nil", err)
++	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-			hub := hubforge.CopyHub(t, pairHubShape)
+-			location, err := lymcwd.ResolveWorktree(hub.PairCodeWorktree(slug))
+-			if err != nil {
+-				t.Fatalf("ResolveWorktree() error = %v; want nil", err)
+-			}
+-			board, err := boardengine.OpenHub(location.HubPath)
+-			if err != nil {
+-				t.Fatalf("OpenHub() error = %v; want nil", err)
+-			}
++			resetDiscussionState(t, location, board, slug)
+ 			if tt.withEntry {
+ 				if _, err := board.UpsertTask(map[string]any{"slug": slug, "title": "Approve", "kind": "task", "labels": []string{"bug"}}); err != nil {
+ 					t.Fatalf("UpsertTask() error = %v; want nil", err)
+@@ -77,7 +106,7 @@ func TestApproveDiscussion_Real(t *testing.T) {
+ 				}
+ 			}
+ 
+-			err = approveDiscussion(location, shedrun.SelfRunID)
++			err := approveDiscussion(location, shedrun.SelfRunID)
+ 			if tt.wantErr == "" && err != nil {
+ 				t.Fatalf("approveDiscussion() error = %v; want nil", err)
+ 			}
+@@ -100,21 +129,26 @@ func TestApproveDiscussion_Real(t *testing.T) {
+ 	}
+ }
+ 
+-// TestSeedDiscussedRecord_Real drives seedDiscussedRecord over one real pair per row, each with its own board entry.
++// TestSeedDiscussedRecord_Real drives seedDiscussedRecord over one real pair, with one board entry per row.
+ // It asserts what the seam seeds into the run and commits.
+ // It is serial because it sets the board skip variable, which is process-global.
+-// Its rows run in parallel under it, each over a hub copy of its own.
++// Its rows run in order over a single hub copy, and each starts from a reset of the state the rows before it left.
++// The rows that commit come last, and the later one stores a record of its own,
++// so a commit asserted at HEAD is the row's own and never one an earlier row left.
++// A row that must fail its commit runs before any row has committed, so the commit has something to fail on.
+ func TestSeedDiscussedRecord_Real(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Setenv("BOARD_SKIP_GIT", "1")
+ 
+ 	const slug = hubforge.TemplatePairSlug
+-	stored := loomshed.BoardRecord("The approved goal.")
++	const defaultGoal = "The approved goal."
+ 	const existingLog = "# Support log\n\nWritten by the run.\n"
+ 	tests := []struct {
+ 		name      string
+ 		withEntry bool
+ 		discussed bool
++		// goal, when set, replaces the goal the stored record holds.
++		goal string
+ 		// dropStoredFile removes the flagged entry's record file from the board directory.
+ 		dropStoredFile bool
+ 		// existingRecord and existingLog, when set, are on disk in the run's discussion directory before the seam runs.
+@@ -134,28 +168,33 @@ func TestSeedDiscussedRecord_Real(t *testing.T) {
+ 		// wantNoSupportLog asserts no support log was written before the failure.
+ 		wantNoSupportLog bool
+ 	}{
+-		{name: "DiscussedEntrySeedsAndCommitsItsRecord", withEntry: true, discussed: true, wantSeeded: true},
+ 		{name: "UndiscussedEntrySeedsNothing", withEntry: true},
+ 		{name: "AbsentEntrySeedsNothing"},
+ 		{name: "FlaggedEntryWithMissingRecordFileSeedsNothing", withEntry: true, discussed: true, dropStoredFile: true},
+-		{name: "ExistingRecordIsOverwrittenAndExistingSupportLogKept", withEntry: true, discussed: true, existingRecord: "# Old record\n", existingLog: existingLog, wantSeeded: true},
+ 		{name: "UnwritableDiscussionDirectoryFails", withEntry: true, discussed: true, blockDir: true, errContains: "create the discussion directory", wantNoSupportLog: true},
+ 		{name: "UnwritableRecordFileFails", withEntry: true, discussed: true, blockRecordWrite: true, errContains: "write the stored decision record", wantNoSupportLog: true},
+ 		{name: "UnreadableStoredRecordFails", withEntry: true, discussed: true, blockStoredFile: true, errContains: "read decision record", wantNoSupportLog: true},
+ 		{name: "LockedIndexFailsTheCommit", withEntry: true, discussed: true, lockIndex: true, errContains: "commit the stored decision record"},
++		{name: "DiscussedEntrySeedsAndCommitsItsRecord", withEntry: true, discussed: true, wantSeeded: true},
++		{name: "ExistingRecordIsOverwrittenAndExistingSupportLogKept", withEntry: true, discussed: true, goal: "A later approved goal.", existingRecord: "# Old record\n", existingLog: existingLog, wantSeeded: true},
++	}
++	hub := hubforge.CopyHub(t, pairHubShape)
++	location, err := lymcwd.ResolveWorktree(hub.PairCodeWorktree(slug))
++	if err != nil {
++		t.Fatalf("ResolveWorktree() error = %v; want nil", err)
++	}
++	board, err := boardengine.OpenHub(location.HubPath)
++	if err != nil {
++		t.Fatalf("OpenHub() error = %v; want nil", err)
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-			hub := hubforge.CopyHub(t, pairHubShape)
+-			location, err := lymcwd.ResolveWorktree(hub.PairCodeWorktree(slug))
+-			if err != nil {
+-				t.Fatalf("ResolveWorktree() error = %v; want nil", err)
+-			}
+-			board, err := boardengine.OpenHub(location.HubPath)
+-			if err != nil {
+-				t.Fatalf("OpenHub() error = %v; want nil", err)
++			resetDiscussionState(t, location, board, slug)
++			goal := defaultGoal
++			if tt.goal != "" {
++				goal = tt.goal
+ 			}
++			stored := loomshed.BoardRecord(goal)
+ 			if tt.withEntry {
+ 				if _, err := board.UpsertTask(map[string]any{"slug": slug, "title": "Seed", "kind": "task", "labels": []string{"bug"}}); err != nil {
+ 					t.Fatalf("UpsertTask() error = %v; want nil", err)
+diff --git a/internal/loomcli/fixtureprocesses_integration_linux_test.go b/internal/loomcli/fixtureprocesses_integration_linux_test.go
+index 7fb35c9b9..8bcb4373f 100644
+--- a/internal/loomcli/fixtureprocesses_integration_linux_test.go
++++ b/internal/loomcli/fixtureprocesses_integration_linux_test.go
+@@ -5,6 +5,7 @@ package loomcli
+ 
+ import (
+ 	"errors"
++	"os"
+ 	"os/exec"
+ 	"syscall"
+ 	"testing"
+@@ -13,43 +14,73 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// TestWaitForFixtureProcessesToExit_KillsAProcessThatOutlivesItsPatience asserts the fixture cleanup ends a process.
+-// The process runs under the test's temp dir and does not exit within the patience.
+-// It stands for a detached `lym board sync` that is still running after its verb returned.
+-// It must be dead once the test returns, or it outlives the package's run and fails it.
++// TestWaitForFixtureProcessesToExit_KillsWhatOutlivesItsPatienceAndAPusherAtOnce asserts the cleanup ends a process.
++// A plain process runs under the test's temp dir and does not exit within the patience;
++// it stands for a detached `lym board sync` that is still running after its verb returned.
++// A process whose command line names the pusher verb is ended at once, well before its patience ends.
++// Either must be dead once the test returns, or it outlives the package's run and fails it.
+ //
+ //testtiming:keep pins that the fixture cleanup SIGKILLs a process left under the test's temp root
+-func TestWaitForFixtureProcessesToExit_KillsAProcessThatOutlivesItsPatience(t *testing.T) {
++func TestWaitForFixtureProcessesToExit_KillsWhatOutlivesItsPatienceAndAPusherAtOnce(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	done := make(chan error, 1)
+-	var cmd *exec.Cmd
+-	t.Run("fixture", func(t *testing.T) {
+-		waitForFixtureProcessesToExit(t, 100*time.Millisecond)
+-		cmd = exec.Command("sleep", "60")
+-		cmd.Dir = t.TempDir()
+-		if err := cmd.Start(); err != nil {
+-			t.Fatalf("start sleep: %v", err)
+-		}
+-		go func() { done <- cmd.Wait() }()
+-	})
+-	if cmd == nil || cmd.Process == nil {
+-		t.Fatal("the fixture subtest started no process")
++	tests := []struct {
++		name     string
++		argv     []string
++		patience time.Duration
++		// endsBeforePatience requires the cleanup to return before the patience is spent.
++		endsBeforePatience bool
++	}{
++		{"APlainProcessAfterItsPatience", []string{"sleep", "60"}, 100 * time.Millisecond, false},
++		// The shell's $0 and $1 put the pusher verb in its command line, and it blocks reading a pipe held open.
++		{"APusherAtOnce", append([]string{"sh", "-c", "read line"}, pusherVerb...), fixtureProcessPatience, true},
+ 	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
+ 
+-	select {
+-	case err := <-done:
+-		var exitErr *exec.ExitError
+-		if !errors.As(err, &exitErr) {
+-			t.Fatalf("sleep under the fixture's temp dir ended with %v; want it killed", err)
+-		}
+-		status := exitErr.Sys().(syscall.WaitStatus)
+-		if !status.Signaled() || status.Signal() != syscall.SIGKILL {
+-			t.Errorf("sleep under the fixture's temp dir ended with status %v; want killed by SIGKILL", status)
+-		}
+-	case <-time.After(5 * time.Second):
+-		_ = cmd.Process.Kill()
+-		t.Fatal("sleep under the fixture's temp dir still runs after the fixture's cleanup; want it killed")
++			// The pipe's write end stays open past the fixture's cleanup, so no EOF ends the process before the kill.
++			stdin, held, err := os.Pipe()
++			if err != nil {
++				t.Fatalf("open the stdin pipe: %v", err)
++			}
++			t.Cleanup(func() { _ = held.Close() })
++			done := make(chan error, 1)
++			var cmd *exec.Cmd
++			started := time.Now()
++			t.Run("fixture", func(t *testing.T) {
++				waitForFixtureProcessesToExit(t, tt.patience)
++				cmd = exec.Command(tt.argv[0], tt.argv[1:]...)
++				cmd.Dir = t.TempDir()
++				cmd.Stdin = stdin
++				if err := cmd.Start(); err != nil {
++					t.Fatalf("start %q: %v", tt.argv, err)
++				}
++				_ = stdin.Close()
++				go func() { done <- cmd.Wait() }()
++			})
++			if cmd == nil || cmd.Process == nil {
++				t.Fatal("the fixture subtest started no process")
++			}
++			if elapsed := time.Since(started); tt.endsBeforePatience && elapsed >= tt.patience {
++				t.Errorf("the fixture's cleanup took %s; want it under the patience %s", elapsed, tt.patience)
++			}
++
++			select {
++			case err := <-done:
++				var exitErr *exec.ExitError
++				if !errors.As(err, &exitErr) {
++					t.Fatalf("%q under the fixture's temp dir ended with %v; want it killed", tt.argv, err)
++				}
++				status := exitErr.Sys().(syscall.WaitStatus)
++				if !status.Signaled() || status.Signal() != syscall.SIGKILL {
++					t.Errorf("%q under the fixture's temp dir ended with status %v; want killed by SIGKILL", tt.argv, status)
++				}
++			case <-time.After(5 * time.Second):
++				_ = cmd.Process.Kill()
++				t.Fatalf("%q under the fixture's temp dir still runs after the fixture's cleanup; want it killed", tt.argv)
++			}
++		})
+ 	}
+ }
+diff --git a/internal/loomcli/notifystamp_integration_test.go b/internal/loomcli/notifystamp_integration_test.go
+index 94e37d211..e047d82bf 100644
+--- a/internal/loomcli/notifystamp_integration_test.go
++++ b/internal/loomcli/notifystamp_integration_test.go
+@@ -1,5 +1,5 @@
+ // notifystamp_integration_test.go proves what loomcli's seams stamp on the notices they post, over a real hub:
+-// a halt notice carries the run's autonomy, and a verify-budget notice names the run.
++// a verify-budget notice names the run, and a halt notice carries the run's autonomy.
+ // Creel's daemon runs in process over the hub's own delivery, whose reed reads a recorded tmux.
+ 
+ package loomcli
+@@ -9,7 +9,6 @@ import (
+ 	"path/filepath"
+ 	"slices"
+ 	"strconv"
+-	"strings"
+ 	"testing"
+ 	"time"
+ 
+@@ -17,7 +16,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/creelcli"
+ 	"github.com/Knatte18/loomyard/internal/creelengine"
+-	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+@@ -124,10 +122,15 @@ func postedSubjects(t *testing.T, h *hubforge.Hub) []string {
+ 	return subjects
+ }
+ 
+-// TestHaltNoticeSeams_CarryTheRunsAutonomy pins that the hand-back seam and the pre-push check post their lines stamped.
++// TestNoticeSeams_StampTheNoticesTheyPost pins what the seams that post to the hub's orch stamp on the notice.
++// Over one hub copy and one creel daemon, it runs these steps in order:
++// a darn run's verify-budget notice opens with the run's slug, since several runs post to one orch;
++// then the hand-back seam and the pre-push check post lines stamped with the autonomy.
+ // The stamp is the autonomy the pair's beam.yaml holds when each line is built.
++// The budget step runs first because it reads no beam.yaml, which the autonomy step writes.
++// Each step compares only the subjects it posted itself.
+ // It runs without t.Parallel: the strand environment variable is process-global.
+-func TestHaltNoticeSeams_CarryTheRunsAutonomy(t *testing.T) {
++func TestNoticeSeams_StampTheNoticesTheyPost(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Setenv(agentname.StrandNameEnv, "")
+ 
+@@ -137,103 +140,60 @@ func TestHaltNoticeSeams_CarryTheRunsAutonomy(t *testing.T) {
+ 	if err != nil {
+ 		t.Fatalf("lymcwd.ResolveWorktree(%s) = %v; want nil", hubforge.TemplatePairSlug, err)
+ 	}
+-	c := &loomCLI{runID: shedrun.SelfRunID, recipe: shedrun.RecipeTapestry}
+-	if err := c.wire(pair, pair.AnchorPath()); err != nil {
+-		t.Fatalf("wire() = %v; want nil", err)
+-	}
+-	driverDeps, err := c.goDriverDepsFor(func() error { return nil })
+-	if err != nil {
+-		t.Fatalf("goDriverDepsFor() = %v; want nil", err)
+-	}
+-	handBack := driverDeps.HandBack.Notify
+-	prePush := newPrePushCheck(pair, shedrun.SelfRunID).notify
+ 
+-	tests := []struct {
+-		name     string
+-		autonomy string
+-		post     func(line string) error
+-	}{
+-		{"HandBackHalts", "halts", func(line string) error { _, err := handBack(sheddriver.Stop{}, line); return err }},
+-		{"HandBackOff", "off", func(line string) error { _, err := handBack(sheddriver.Stop{}, line); return err }},
+-		{"PrePushHalts", "halts", prePush},
+-		{"PrePushOff", "off", prePush},
+-	}
+-	var want []string
+-	for _, tt := range tests {
+-		writeConfigFile(t, configengine.ConfigFile(pair.AnchorPath(), "beam"), "autonomy: "+tt.autonomy+"\n")
+-		if err := tt.post(tt.name); err != nil {
+-			t.Fatalf("%s: post = %v; want nil", tt.name, err)
++	t.Run("VerifyBudgetNoticeNamesTheRun", func(t *testing.T) {
++		seedDarnHubConfig(t, h.Path, "3")
++		c := &loomCLI{runID: shedrun.SelfRunID, recipe: shedrun.RecipeDarn}
++		_, budget, err := c.treeScopeSettings(pair)
++		if err != nil {
++			t.Fatalf("treeScopeSettings() = _, _, %v; want nil", err)
+ 		}
+-		want = append(want, tt.name+"; autonomy: "+tt.autonomy)
+-	}
+-
+-	if got := postedSubjects(t, h); !slices.Equal(got, want) {
+-		t.Errorf("posted subjects = %q; want %q", got, want)
+-	}
+-}
+-
+-// TestGoDriverDeps_CarryTheConfiguredNetworkWait pins the Go driver's network wait ceiling and wait record path.
+-// It also pins that loom's precondition halts are told to leave no history entry,
+-// and that wire carries the hub's gate.yaml scoper into Env.HubLanguage.
+-func TestGoDriverDeps_CarryTheConfiguredNetworkWait(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-
+-	h := hubforge.CopyHub(t, pairHubShape)
+-	writeConfigFile(t, configengine.ConfigFile(h.BoardDir(), "fabric"),
+-		strings.Replace(fabricengine.ConfigTemplate(), "push_ceiling_s: 300", "push_ceiling_s: 77", 1))
+-	pair, err := lymcwd.ResolveWorktree(h.PairCodeWorktree(hubforge.TemplatePairSlug))
+-	if err != nil {
+-		t.Fatalf("lymcwd.ResolveWorktree(%s) = %v; want nil", hubforge.TemplatePairSlug, err)
+-	}
+-	writeHubGateConfig(t, h.Path, strings.Replace(gateConfigWithTwoTiers(), "scoper: none", "scoper: python", 1))
+-	c := &loomCLI{runID: shedrun.SelfRunID, recipe: shedrun.RecipeTapestry}
+-	if err := c.wire(pair, pair.AnchorPath()); err != nil {
+-		t.Fatalf("wire() = %v; want nil", err)
+-	}
+-	if c.env.HubLanguage != "python" {
+-		t.Errorf("wire() Env.HubLanguage = %q; want %q, the hub's gate.yaml scoper", c.env.HubLanguage, "python")
+-	}
++		before := len(postedSubjects(t, h))
+ 
+-	deps, err := c.goDriverDepsFor(func() error { return nil })
+-
+-	if err != nil {
+-		t.Fatalf("goDriverDepsFor() = %v; want nil", err)
+-	}
+-	if want := shedrun.DriveWaitRecord(pair, shedrun.SelfRunID); deps.NetworkWaitCeiling != 77*time.Second || deps.WaitRecordPath != want {
+-		t.Errorf("ceiling = %s, wait record = %q; want 1m17s and %q", deps.NetworkWaitCeiling, deps.WaitRecordPath, want)
+-	}
+-	if !deps.PreconditionHaltsLeaveNoEntry {
+-		t.Error("PreconditionHaltsLeaveNoEntry = false; want true, since loom's shed restores before any row")
+-	}
+-}
+-
+-// TestVerifyBudgetNotice_NamesTheRun pins that a darn run's verify-budget notice opens with the run's slug.
+-// Several runs post to one orch, so a notice without the slug leaves the orch guessing which run it is about.
+-// It runs without t.Parallel: the strand environment variable is process-global.
+-func TestVerifyBudgetNotice_NamesTheRun(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Setenv(agentname.StrandNameEnv, "")
++		if err := budget.Notify("Darn-Write gate: the verify gate has run past its 30m0s budget"); err != nil {
++			t.Fatalf("Notify() = %v; want nil", err)
++		}
+ 
+-	h := hubforge.CopyHub(t, pairHubShape)
+-	startNoticeOrch(t, h)
+-	seedDarnHubConfig(t, h.Path, "3")
+-	pair, err := lymcwd.ResolveWorktree(h.PairCodeWorktree(hubforge.TemplatePairSlug))
+-	if err != nil {
+-		t.Fatalf("lymcwd.ResolveWorktree(%s) = %v; want nil", hubforge.TemplatePairSlug, err)
+-	}
+-	c := &loomCLI{runID: shedrun.SelfRunID, recipe: shedrun.RecipeDarn}
+-	_, budget, err := c.treeScopeSettings(pair)
+-	if err != nil {
+-		t.Fatalf("treeScopeSettings() = _, _, %v; want nil", err)
+-	}
++		want := []string{"loom " + hubforge.TemplatePairSlug + ": Darn-Write gate: the verify gate has run past its 30m0s budget"}
++		if got := postedSubjects(t, h)[before:]; !slices.Equal(got, want) {
++			t.Errorf("posted subjects = %q; want %q", got, want)
++		}
++	})
+ 
+-	if err := budget.Notify("Darn-Write gate: the verify gate has run past its 30m0s budget"); err != nil {
+-		t.Fatalf("Notify() = %v; want nil", err)
+-	}
++	t.Run("HaltNoticesCarryTheRunsAutonomy", func(t *testing.T) {
++		c := &loomCLI{runID: shedrun.SelfRunID, recipe: shedrun.RecipeTapestry}
++		if err := c.wire(pair, pair.AnchorPath()); err != nil {
++			t.Fatalf("wire() = %v; want nil", err)
++		}
++		driverDeps, err := c.goDriverDepsFor(func() error { return nil })
++		if err != nil {
++			t.Fatalf("goDriverDepsFor() = %v; want nil", err)
++		}
++		handBack := driverDeps.HandBack.Notify
++		prePush := newPrePushCheck(pair, shedrun.SelfRunID).notify
++		before := len(postedSubjects(t, h))
++
++		tests := []struct {
++			name     string
++			autonomy string
++			post     func(line string) error
++		}{
++			{"HandBackHalts", "halts", func(line string) error { _, err := handBack(sheddriver.Stop{}, line); return err }},
++			{"HandBackOff", "off", func(line string) error { _, err := handBack(sheddriver.Stop{}, line); return err }},
++			{"PrePushHalts", "halts", prePush},
++			{"PrePushOff", "off", prePush},
++		}
++		var want []string
++		for _, tt := range tests {
++			writeConfigFile(t, configengine.ConfigFile(pair.AnchorPath(), "beam"), "autonomy: "+tt.autonomy+"\n")
++			if err := tt.post(tt.name); err != nil {
++				t.Fatalf("%s: post = %v; want nil", tt.name, err)
++			}
++			want = append(want, tt.name+"; autonomy: "+tt.autonomy)
++		}
+ 
+-	want := []string{"loom " + hubforge.TemplatePairSlug + ": Darn-Write gate: the verify gate has run past its 30m0s budget"}
+-	if got := postedSubjects(t, h); !slices.Equal(got, want) {
+-		t.Errorf("posted subjects = %q; want %q", got, want)
+-	}
++		if got := postedSubjects(t, h)[before:]; !slices.Equal(got, want) {
++			t.Errorf("posted subjects = %q; want %q", got, want)
++		}
++	})
+ }
+diff --git a/internal/loomcli/parentpush_integration_test.go b/internal/loomcli/parentpush_integration_test.go
+index 152ebf310..38d51886f 100644
+--- a/internal/loomcli/parentpush_integration_test.go
++++ b/internal/loomcli/parentpush_integration_test.go
+@@ -1,6 +1,6 @@
+ // parentpush_integration_test.go drives the parent step of the pusher over a hubforge hub with bare origins.
+ // It goes through the pusher verb's seams: fabric's parent steps, the board's done write and the refused-push records.
+-// Each flow runs its scenarios one after another over a single hub copy.
++// One flow runs its scenarios one after another over a single hub copy.
+ // The decisions the parent step makes over plain facts are pinned at the runpusher package's own tests.
+ 
+ package loomcli
+@@ -307,56 +307,33 @@ func (f *parentFixture) requireRefusal(wants ...string) {
+ 	}
+ }
+ 
+-// TestParentPush_PlainRunsOnThePrime walks runs that land on the prime's branch through every origin-side outcome.
+-// They cover an unreachable then answering origin and a prime owned elsewhere.
+-// They also cover landings dropped from the branch and a landing commit removed from it.
+-// They cover a reset over a dirty file and a failed done write.
+-// The last are a board origin refusing pushes and a landing recorded again.
+-// Each scenario takes the next unused run, bar the one that adds its own.
+-// Each leaves the branch level with origin and no refusal standing.
+-func TestParentPush_PlainRunsOnThePrime(t *testing.T) {
++// TestParentPush_FlowOverOneHub walks landings through the pusher's parent step over real origins.
++// On the prime's landing target, landings are held while origin is unreachable,
++// and they are pushed with their done writes once it answers.
++// A prime owned elsewhere is refused until it is adopted.
++// A dropped landing under a newer one is refused until rebased, and removing its pair does not record it again.
++// A dropped landing keeps its records held, and its reset waits out a dirty file and a held landing lock.
++// On a beam, a dropped landing is refused until rebased, and a member's landing is pushed through the beam's own target.
++// A landed beam run taken over on origin alone is handed over by a pass and by a settle of the refused target,
++// and a dropped run owned elsewhere is reset and handed over.
++// A landing no entry records is refused until it is recorded, and a lost ledger is recorded again past Finalize.
++// A landing origin holds records nothing once its run is done or pruned,
++// and a done run's landing that origin lacks is recorded again.
++// A failed done write holds back no push of a later landing and is made again, and so is a failed hand-over.
++// Once the board's origin refuses pushes, a landing whose done write fails is not pushed behind origin.
++// Each scenario takes runs of its own, bar the ones that land again the run the adoption scenario marks done.
++// Each scenario before the board's origin refuses pushes leaves the branch level with origin and no refusal standing.
++func TestParentPush_FlowOverOneHub(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	slugs := append([]string{"one", "three"}, plainPushRunSlugs...)
+-	f := newRunsFixture(t, true, slugs...)
++	f := newRunsFixture(t, true, "one", "two", "three", "four")
+ 	target := runpusher.LandingTarget(f.h.Location)
+ 	prime := f.h.PrimeWorktree()
+-	used := 0
+-	nextRun := func() string {
+-		used++
+-		return slugs[used-1]
+-	}
+-	var doneRun, doneTip, prunedRun, prunedTip string
+-
+-	f.step(t, "APrimeOwnedElsewhereRefusesUntilAdoptedAndPushed", func(t *testing.T) {
+-		run := nextRun()
+-		before := f.originTip(f.branch)
+-		tip, _ := f.land(run, target)
+-		f.setOwners(boardengine.OwnerRequest{Machine: otherMachine, Prime: true, Takeover: true})
+-
+-		f.pass(target)
+-		f.requireRefusal("lym adopt root", "`git push` in "+prime)
+-		if got := f.originTip(f.branch); got != before || f.done(run) {
+-			t.Errorf("origin tip = %s, done = %v; want nothing pushed and no done write", got, f.done(run))
+-		}
+-
+-		machine, err := machinename.Name()
+-		if err != nil {
+-			t.Fatalf("machine name: %v", err)
+-		}
+-		f.setOwners(boardengine.OwnerRequest{Machine: machine, Prime: true, Takeover: true})
+-		gitkit.Git(t, prime, "push", "-q")
+-		f.settleRefused(target)
+-		if got := f.originTip(f.branch); got != tip || !f.done(run) {
+-			t.Errorf("origin tip = %s, done = %v; want %s and the done write", got, f.done(run), tip)
+-		}
+-		f.requireRefusal()
+-		doneRun, doneTip = run, tip
+-	})
++	var doneRun, doneTip string
+ 
+-	f.step(t, "TwoLandingsSettleOnceTheNewestLands", func(t *testing.T) {
+-		older, newer := nextRun(), nextRun()
++	f.step(t, "TwoLandingsAreHeldWhileOriginIsUnreachableAndSettleOnceTheNewestLands", func(t *testing.T) {
++		older, newer := "one", "two"
+ 		_, olderRecords := f.land(older, target)
+ 		tip, _ := f.land(newer, target)
+ 		originURL := strings.TrimSpace(gitkit.Git(t, prime, "config", "--get", "remote.origin.url"))
+@@ -384,30 +361,36 @@ func TestParentPush_PlainRunsOnThePrime(t *testing.T) {
+ 		f.requireRefusal()
+ 	})
+ 
+-	f.step(t, "ALandingCommitRemovedFromTheParentIsNotPushedUntilItIsMergedAgain", func(t *testing.T) {
+-		f.addRun("removed", "", false)
++	f.step(t, "APrimeOwnedElsewhereRefusesUntilAdoptedAndPushed", func(t *testing.T) {
++		run := "three"
+ 		before := f.originTip(f.branch)
+-		tip, _ := f.land("removed", target)
+-		gitkit.Git(t, prime, "reset", "-q", "--keep", "HEAD~1")
++		tip, _ := f.land(run, target)
++		f.setOwners(boardengine.OwnerRequest{Machine: otherMachine, Prime: true, Takeover: true})
+ 
+ 		f.pass(target)
+-
+-		f.requireRefusal("git merge --no-ff " + tip)
+-		if got := f.originTip(f.branch); got != before || f.done("removed") {
+-			t.Errorf("origin tip = %s, done = %v; want nothing pushed and no done write", got, f.done("removed"))
++		f.requireRefusal("lym adopt root", "`git push` in "+prime)
++		if got := f.originTip(f.branch); got != before || f.done(run) {
++			t.Errorf("origin tip = %s, done = %v; want nothing pushed and no done write", got, f.done(run))
+ 		}
+ 
+-		gitkit.Git(t, prime, "merge", "--no-ff", "-q", "-m", "merge the removed landing again", tip)
++		machine, err := machinename.Name()
++		if err != nil {
++			t.Fatalf("machine name: %v", err)
++		}
++		f.setOwners(boardengine.OwnerRequest{Machine: machine, Prime: true, Takeover: true})
+ 		gitkit.Git(t, prime, "push", "-q")
+ 		f.settleRefused(target)
+-		f.requireRefusal()
+-		if got := f.originTip(f.branch); got != gitkit.RevParse(t, prime, "HEAD") || !f.done("removed") {
+-			t.Errorf("origin tip = %s, done = %v; want the parent's head pushed and the done write", got, f.done("removed"))
++		if got := f.originTip(f.branch); got != tip || !f.done(run) {
++			t.Errorf("origin tip = %s, done = %v; want %s and the done write", got, f.done(run), tip)
+ 		}
++		f.requireRefusal()
++		doneRun, doneTip = run, tip
+ 	})
+ 
+ 	f.step(t, "ADroppedLandingUnderANewerOneRefusesUntilRebasedAndARemovedPairIsNotRecordedAgain", func(t *testing.T) {
+-		dropped, newer := nextRun(), nextRun()
++		dropped, newer := "dropped", "newer"
++		f.addRun(dropped, "", false)
++		f.addRun(newer, "", false)
+ 		f.land(dropped, target)
+ 		f.land(newer, target)
+ 		f.landUnderAnotherCommit(dropped, f.branch)
+@@ -444,21 +427,55 @@ func TestParentPush_PlainRunsOnThePrime(t *testing.T) {
+ 		}
+ 	})
+ 
+-	f.step(t, "ADroppedLandingAloneResetsTheParentAndKeepsItsRecordsHeld", func(t *testing.T) {
+-		run := nextRun()
+-		_, records := f.land(run, target)
+-		f.landUnderAnotherCommit(run, f.branch)
++	f.step(t, "ADroppedLandingKeepsItsRecordsHeldAndResetsTheParentOnceNoDirtyFileOrLandingLockStands", func(t *testing.T) {
++		run := "four"
++		gitkit.CommitFile(t, prime, "shared.txt", "base\n", "a shared file")
++		gitkit.Git(t, prime, "push", "-q")
++		tip, records := f.land(run, target)
++		// Origin changes the shared file and holds the run's work under a commit of its own,
++		// so the landing is dropped and the reset to origin has to rewrite the shared file.
++		clone := f.clone(f.h.CodeBare, f.branch)
++		gitkit.CommitFile(t, clone, "shared.txt", "changed on origin\n", "change the shared file")
++		gitkit.CommitFile(t, clone, run+".txt", run+"\n", "the work of "+run+" landed elsewhere")
++		gitkit.Git(t, clone, "push", "-q")
++		if err := os.WriteFile(filepath.Join(prime, "shared.txt"), []byte("edited\n"), 0o644); err != nil {
++			t.Fatalf("edit shared.txt: %v", err)
++		}
+ 
+ 		f.pass(target)
++		f.requireRefusal(tip)
++
++		gitkit.Git(t, prime, "checkout", "--", "shared.txt")
++		// A landing holds the parent lock while it moves the branch, so the reset leaves the branch alone.
++		locks := &parentlock.Store{Dir: parentlock.Dir(fabriclayout.BoltDir(f.h.Path))}
++		self := proc.SelfRecord()
++		landing := parentlock.Owner{Slug: "landing", PID: self.PID, StartTime: self.StartTime}
++		if attempt, err := locks.TryAcquire(f.branch, landing); err != nil || !attempt.Granted {
++			t.Fatalf("TryAcquire() = %+v, %v; want the lock granted", attempt, err)
++		}
++		held := gitkit.RevParse(t, prime, "HEAD")
++		f.settleRefused(target)
++		f.requireRefusal(tip)
++		if got := gitkit.RevParse(t, prime, "HEAD"); got != held {
++			t.Errorf("prime head under a held parent lock = %s; want it left at %s", got, held)
++		}
++		if entries, err := locks.List(); err != nil || len(entries) != 1 || len(entries[0].Waiters) != 0 {
++			t.Errorf("parent locks after the refused reset = %+v, %v; want the landing's alone with no waiter", entries, err)
++		}
++		if released, err := locks.Release(f.branch, landing); err != nil || !released {
++			t.Fatalf("Release() = %v, %v; want the lock released", released, err)
++		}
++
++		f.settleRefused(target)
++		f.requireRefusal()
++		if got, want := gitkit.RevParse(t, prime, "HEAD"), f.originTip(f.branch); got != want {
++			t.Errorf("prime head = %s; want origin's tip %s", got, want)
++		}
+ 		entry := f.entry(pushledger.LandingKey)
+ 		pair := f.pairEntry(run)
+ 		if len(entry.Landings) != 0 || f.done(run) || pair.HeldRecords != records || pair.Slug != run || pair.Worktree != f.h.PairCodeWorktree(run) {
+ 			t.Errorf("landing entry = %+v, pair entry = %+v, done = %v; want the landing dropped with its records held", entry, pair, f.done(run))
+ 		}
+-		if got, want := gitkit.RevParse(t, prime, "HEAD"), gitkit.RevParse(t, prime, "@{u}"); got != want {
+-			t.Errorf("prime head = %s; want origin's tip %s", got, want)
+-		}
+-		f.requireRefusal()
+ 
+ 		if err := os.RemoveAll(filepath.Dir(pushledger.EntryPath(f.h.Path, pushledger.LandingKey))); err != nil {
+ 			t.Fatalf("delete the ledger: %v", err)
+@@ -472,8 +489,81 @@ func TestParentPush_PlainRunsOnThePrime(t *testing.T) {
+ 		}
+ 	})
+ 
++	f.step(t, "ABeamParentsDroppedLandingIsRefusedUntilRebasedAndTheNextIsPushedThroughTheBeamsOwnTarget", func(t *testing.T) {
++		f.addRun("beam", "", true)
++		f.addRun("member", "beam", false)
++		f.addRun("later", "beam", false)
++		beam := f.location("beam")
++		beamBranch := f.branches["beam"]
++		gitkit.Git(t, beam.WorktreePath(), "push", "-q", "-u", "origin", "HEAD")
++		beamTarget, err := runpusher.ParentTarget(f.h.Location, beam)
++		if err != nil {
++			t.Fatalf("ParentTarget: %v", err)
++		}
++
++		f.land("member", beamTarget)
++		gitkit.CommitFile(t, beam.WorktreePath(), "plain.txt", "plain\n", "a plain commit")
++		f.landUnderAnotherCommit("member", beamBranch)
++		f.pass(beamTarget)
++		f.requireRefusal("rebase", "`lym fabric push` in ")
++
++		gitkit.Git(t, beam.WorktreePath(), "reset", "-q", "--keep", "@{u}")
++		f.settleRefused(beamTarget)
++		f.requireRefusal()
++
++		tip, _ := f.land("later", beamTarget)
++		entry := f.pairEntry("beam")
++		if len(entry.Landings) != 1 || entry.Slug != "beam" || entry.Worktree != beam.WorktreePath() || len(f.entry(pushledger.LandingKey).Landings) != 0 {
++			t.Fatalf("beam entry = %+v; want the landing on the beam's key alone", entry)
++		}
++		f.pass(beamTarget)
++		if got := f.originTip(beamBranch); got != tip || !f.done("later") {
++			t.Errorf("origin beam tip = %s, later done = %v; want %s and the done write", got, f.done("later"), tip)
++		}
++		f.requireRefusal()
++	})
++
++	originOnly := []struct {
++		name string
++		slug string
++		act  func(f *parentFixture, target runpusher.Target)
++	}{
++		{"APassHandsOverALandedBeamRunTakenOverOnOriginAlone", "taken", (*parentFixture).pass},
++		{"SettleRefusedHandsOverALandedBeamRunTakenOverOnOriginAlone", "retaken", (*parentFixture).settleRefused},
++	}
++	for _, tt := range originOnly {
++		f.step(t, tt.name, func(t *testing.T) {
++			f.addRun(tt.slug, "", true)
++			_, records := f.land(tt.slug, target)
++			gitkit.Git(t, prime, "push", "-q")
++			f.takeOverOnOriginOnly(tt.slug)
++
++			tt.act(f, target)
++
++			f.requireHandedOver(tt.slug, records)
++			f.requireRefusal()
++		})
++	}
++
++	f.step(t, "ADroppedRunOwnedElsewhereIsResetAndHandedOver", func(t *testing.T) {
++		run := "moved"
++		f.addRun(run, "", true)
++		_, records := f.land(run, target)
++		f.landUnderAnotherCommit(run, f.branch)
++		f.setOwners(boardengine.OwnerRequest{Machine: otherMachine, Slugs: []string{run}, Beam: true, Takeover: true})
++
++		f.pass(target)
++
++		f.requireHandedOver(run, records)
++		if got, want := gitkit.RevParse(t, prime, "HEAD"), f.originTip(f.branch); got != want {
++			t.Errorf("prime head = %s; want origin's tip %s", got, want)
++		}
++		f.requireRefusal()
++	})
++
+ 	f.step(t, "ALandingNoEntryRecordsIsRefusedAtFinalizeAndRecordedAgainPastIt", func(t *testing.T) {
+-		run := nextRun()
++		run := "unrecorded"
++		f.addRun(run, "", false)
+ 		tip := f.merge(run, prime)
+ 
+ 		f.pass(target)
+@@ -508,7 +598,8 @@ func TestParentPush_PlainRunsOnThePrime(t *testing.T) {
+ 	})
+ 
+ 	f.step(t, "ALandingOnOriginWhoseEntryWasPrunedIsSettledAndARecordedLandingOfASettledRunRecordsNothing", func(t *testing.T) {
+-		run := nextRun()
++		run := "pruned"
++		f.addRun(run, "", false)
+ 		tip, _ := f.land(run, target)
+ 		gitkit.Git(t, prime, "push", "-q")
+ 		f.prune(run)
+@@ -519,9 +610,8 @@ func TestParentPush_PlainRunsOnThePrime(t *testing.T) {
+ 			t.Errorf("landings = %+v; want the pruned run's landing settled", landings)
+ 		}
+ 		f.requireRefusal()
+-		prunedRun, prunedTip = run, tip
+ 
+-		for _, settled := range []pushledger.Landing{{Run: doneRun, Tip: doneTip}, {Run: prunedRun, Tip: prunedTip}} {
++		for _, settled := range []pushledger.Landing{{Run: doneRun, Tip: doneTip}, {Run: run, Tip: tip}} {
+ 			settled.ParentBranch, settled.At = f.branch, time.Now()
+ 			if err := runpusher.RecordLanding(target, settled, time.Now()); err != nil {
+ 				t.Fatalf("RecordLanding(%s): %v", settled.Run, err)
+@@ -533,7 +623,9 @@ func TestParentPush_PlainRunsOnThePrime(t *testing.T) {
+ 	})
+ 
+ 	f.step(t, "AFailedDoneWriteHoldsBackNoPushOfALaterLanding", func(t *testing.T) {
+-		first, second := nextRun(), nextRun()
++		first, second := "first", "second"
++		f.addRun(first, "", false)
++		f.addRun(second, "", false)
+ 		f.land(first, target)
+ 		gitkit.Git(t, prime, "push", "-q")
+ 		tip, _ := f.land(second, target)
+@@ -570,53 +662,43 @@ func TestParentPush_PlainRunsOnThePrime(t *testing.T) {
+ 		f.requireRefusal()
+ 	})
+ 
+-	f.step(t, "ARefusedResetIsRecordedAndMadeAgain", func(t *testing.T) {
+-		run := nextRun()
+-		gitkit.CommitFile(t, prime, "shared.txt", "base\n", "a shared file")
++	f.step(t, "AFailedHandOverIsRecordedAndMadeAgain", func(t *testing.T) {
++		run := "busy"
++		f.addRun(run, "", true)
++		f.land(run, target)
+ 		gitkit.Git(t, prime, "push", "-q")
+-		tip, _ := f.land(run, target)
+-		// Origin changes the shared file too, so the reset to origin has to rewrite it.
+-		clone := f.clone(f.h.CodeBare, f.branch)
+-		gitkit.CommitFile(t, clone, "shared.txt", "changed on origin\n", "change the shared file")
+-		gitkit.CommitFile(t, clone, run+".txt", run+"\n", "the work of "+run+" landed elsewhere")
+-		gitkit.Git(t, clone, "push", "-q")
+-		if err := os.WriteFile(filepath.Join(prime, "shared.txt"), []byte("edited\n"), 0o644); err != nil {
+-			t.Fatalf("edit shared.txt: %v", err)
++		f.setOwners(boardengine.OwnerRequest{Machine: otherMachine, Slugs: []string{run}, Beam: true, Takeover: true})
++		var handedOver []string
++		handOverErr := errors.New("the pair is busy")
++		deps := f.deps(target)
++		deps.Parent.HandOver = func(run, owner string) error {
++			handedOver = append(handedOver, run+" to "+owner)
++			return handOverErr
+ 		}
+ 
+-		f.pass(target)
+-		f.requireRefusal(tip)
+-
+-		gitkit.Git(t, prime, "checkout", "--", "shared.txt")
+-		// A landing holds the parent lock while it moves the branch, so the reset leaves the branch alone.
+-		locks := &parentlock.Store{Dir: parentlock.Dir(fabriclayout.BoltDir(f.h.Path))}
+-		self := proc.SelfRecord()
+-		landing := parentlock.Owner{Slug: "landing", PID: self.PID, StartTime: self.StartTime}
+-		if attempt, err := locks.TryAcquire(f.branch, landing); err != nil || !attempt.Granted {
+-			t.Fatalf("TryAcquire() = %+v, %v; want the lock granted", attempt, err)
+-		}
+-		held := gitkit.RevParse(t, prime, "HEAD")
+-		f.settleRefused(target)
+-		f.requireRefusal(tip)
+-		if got := gitkit.RevParse(t, prime, "HEAD"); got != held {
+-			t.Errorf("prime head under a held parent lock = %s; want it left at %s", got, held)
+-		}
+-		if entries, err := locks.List(); err != nil || len(entries) != 1 || len(entries[0].Waiters) != 0 {
+-			t.Errorf("parent locks after the refused reset = %+v, %v; want the landing's alone with no waiter", entries, err)
++		if err := runpusher.SettleRefused(context.Background(), target, deps); err != nil {
++			t.Fatalf("SettleRefused() = %v; want nil", err)
+ 		}
+-		if released, err := locks.Release(f.branch, landing); err != nil || !released {
+-			t.Fatalf("Release() = %v, %v; want the lock released", released, err)
++		f.requireRefusal("hand-over of " + run)
++		// The owed hand-over alone makes the target ahead, so a pusher runs it once no record stands.
++		if ahead, err := deps.Ahead(); err != nil || !ahead {
++			t.Errorf("Ahead() with a hand-over owed = %v, %v; want true", ahead, err)
+ 		}
+ 
+-		f.settleRefused(target)
++		handOverErr = nil
++		if err := runpusher.SettleRefused(context.Background(), target, deps); err != nil {
++			t.Fatalf("SettleRefused() = %v; want nil", err)
++		}
+ 		f.requireRefusal()
+-		if got, want := gitkit.RevParse(t, prime, "HEAD"), f.originTip(f.branch); got != want {
+-			t.Errorf("prime head = %s; want origin's tip %s", got, want)
++		want := []string{run + " to " + otherMachine, run + " to " + otherMachine}
++		if owed := f.entry(pushledger.LandingKey).HandOvers; !slices.Equal(handedOver, want) || len(owed) != 0 {
++			t.Errorf("hand-overs = %q, still owed %v; want %q and none owed", handedOver, owed, want)
+ 		}
+ 	})
+ 
+ 	f.step(t, "ALandingOnOriginWithItsDoneWriteFailedIsNotPushedBehindOrigin", func(t *testing.T) {
+-		run := nextRun()
++		run := "behind"
++		f.addRun(run, "", false)
+ 		f.land(run, target)
+ 		gitkit.Git(t, prime, "push", "-q")
+ 		f.makeBoardOriginRefusePushes()
+@@ -636,12 +718,8 @@ func TestParentPush_PlainRunsOnThePrime(t *testing.T) {
+ 		if codeRecords := slices.DeleteFunc(records, func(r fabriclayout.FailedPush) bool { return r.Repo != fabriclayout.RepoCode }); len(codeRecords) != 0 {
+ 			t.Errorf("failed code-push records = %+v; want none, since no push behind origin is made", codeRecords)
+ 		}
+-	})
+-
+-	f.step(t, "ADoneWriteThatFailsOtherThanForAMissingEntryReturnsTheError", func(t *testing.T) {
+-		err := f.deps(target).Parent.DoneWrite(nextRun())
+-
+-		if err == nil || errors.Is(err, boardengine.ErrTaskNotFound) {
++		// The run's entry stands, so its done write fails on the refused push and not on a missing entry.
++		if err := f.deps(target).Parent.DoneWrite(run); err == nil || errors.Is(err, boardengine.ErrTaskNotFound) {
+ 			t.Errorf("DoneWrite() = %v; want an error that is no missing entry", err)
+ 		}
+ 	})
+@@ -661,173 +739,3 @@ func TestParentPush_PlainRunsOnThePrime(t *testing.T) {
+ 		}
+ 	})
+ }
+-
+-// TestParentPush_BeamRunsOnThePrime walks beam runs, which another machine can own, through the prime's landing target:
+-// held back while owned elsewhere, taken over on origin alone and dropped while owned elsewhere.
+-// A failed hand-over is made again.
+-// Each scenario leaves the branch level with origin and no refusal standing.
+-func TestParentPush_BeamRunsOnThePrime(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-
+-	f := newRunsFixture(t, false, "one", "two")
+-	target := runpusher.LandingTarget(f.h.Location)
+-	prime := f.h.PrimeWorktree()
+-	takeOver := func(slug string) {
+-		f.setOwners(boardengine.OwnerRequest{Machine: otherMachine, Slugs: []string{slug}, Beam: true, Takeover: true})
+-	}
+-
+-	f.step(t, "ARunOwnedElsewhereHoldsItsLandingWhileAnOlderTipIsPushedAndTheRefusalEndsOnceItsTipIsOnOrigin", func(t *testing.T) {
+-		f.addRun("moved", "", true)
+-		older, _ := f.land("one", target)
+-		_, records := f.land("moved", target)
+-		takeOver("moved")
+-
+-		f.pass(target)
+-
+-		f.requireRefusal("lym adopt moved")
+-		if got := f.originTip(f.branch); got != older || !f.done("one") || f.done("moved") {
+-			t.Errorf("origin tip = %s, done = %v, %v; want %s with only the older done", got, f.done("one"), f.done("moved"), older)
+-		}
+-
+-		gitkit.Git(t, prime, "push", "-q")
+-		f.settleRefused(target)
+-		f.requireHandedOver("moved", records)
+-		f.requireRefusal()
+-
+-		tip, _ := f.land("two", target)
+-		f.pass(target)
+-		if got := f.originTip(f.branch); got != tip || !f.done("two") {
+-			t.Errorf("origin tip = %s, done = %v; want %s pushed and the done write", got, f.done("two"), tip)
+-		}
+-	})
+-
+-	originOnly := []struct {
+-		name string
+-		slug string
+-		act  func(f *parentFixture, target runpusher.Target)
+-	}{
+-		{"APassHandsOverALandedRunTakenOverOnOriginAlone", "taken", (*parentFixture).pass},
+-		{"SettleRefusedHandsOverALandedRunTakenOverOnOriginAlone", "retaken", (*parentFixture).settleRefused},
+-	}
+-	for _, tt := range originOnly {
+-		f.step(t, tt.name, func(t *testing.T) {
+-			f.addRun(tt.slug, "", true)
+-			_, records := f.land(tt.slug, target)
+-			gitkit.Git(t, prime, "push", "-q")
+-			f.takeOverOnOriginOnly(tt.slug)
+-
+-			tt.act(f, target)
+-
+-			f.requireHandedOver(tt.slug, records)
+-			f.requireRefusal()
+-		})
+-	}
+-
+-	f.step(t, "ADroppedRunOwnedElsewhereIsResetAndHandedOver", func(t *testing.T) {
+-		f.addRun("dropped", "", true)
+-		_, records := f.land("dropped", target)
+-		f.landUnderAnotherCommit("dropped", f.branch)
+-		takeOver("dropped")
+-
+-		f.pass(target)
+-
+-		f.requireHandedOver("dropped", records)
+-		if got, want := gitkit.RevParse(t, prime, "HEAD"), f.originTip(f.branch); got != want {
+-			t.Errorf("prime head = %s; want origin's tip %s", got, want)
+-		}
+-		f.requireRefusal()
+-	})
+-
+-	f.step(t, "AFailedHandOverIsRecordedAndMadeAgain", func(t *testing.T) {
+-		f.addRun("busy", "", true)
+-		f.land("busy", target)
+-		gitkit.Git(t, prime, "push", "-q")
+-		takeOver("busy")
+-		var handedOver []string
+-		handOverErr := errors.New("the pair is busy")
+-		deps := f.deps(target)
+-		deps.Parent.HandOver = func(run, owner string) error {
+-			handedOver = append(handedOver, run+" to "+owner)
+-			return handOverErr
+-		}
+-
+-		if err := runpusher.SettleRefused(context.Background(), target, deps); err != nil {
+-			t.Fatalf("SettleRefused() = %v; want nil", err)
+-		}
+-		f.requireRefusal("hand-over of busy")
+-		// The owed hand-over alone makes the target ahead, so a pusher runs it once no record stands.
+-		if ahead, err := deps.Ahead(); err != nil || !ahead {
+-			t.Errorf("Ahead() with a hand-over owed = %v, %v; want true", ahead, err)
+-		}
+-
+-		handOverErr = nil
+-		if err := runpusher.SettleRefused(context.Background(), target, deps); err != nil {
+-			t.Fatalf("SettleRefused() = %v; want nil", err)
+-		}
+-		f.requireRefusal()
+-		want := []string{"busy to " + otherMachine, "busy to " + otherMachine}
+-		if owed := f.entry(pushledger.LandingKey).HandOvers; !slices.Equal(handedOver, want) || len(owed) != 0 {
+-			t.Errorf("hand-overs = %q, still owed %v; want %q and none owed", handedOver, owed, want)
+-		}
+-	})
+-}
+-
+-// TestParentPush_ABeamParentsLandings walks the landings of a beam's members through the beam's own target:
+-// a dropped landing refused until rebased, a landing recorded on the beam's own ledger entry and pushed,
+-// and a beam parent held back whole while another machine owns one of its runs.
+-func TestParentPush_ABeamParentsLandings(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-
+-	f := newParentFixture(t)
+-	f.addRun("beam", "", true)
+-	f.addRun("member", "beam", false)
+-	f.addRun("later", "beam", false)
+-	f.addRun("sibling", "beam", false)
+-	f.addRun("moved", "beam", true)
+-	beam := f.location("beam")
+-	gitkit.Git(t, beam.WorktreePath(), "push", "-q", "-u", "origin", "HEAD")
+-	target, err := runpusher.ParentTarget(f.h.Location, beam)
+-	if err != nil {
+-		t.Fatalf("ParentTarget: %v", err)
+-	}
+-	beamBranch := f.branches["beam"]
+-
+-	f.step(t, "ABeamParentsOnlyDroppedLandingIsUnrefusedOnceRebasedAndTheNextLandsOnTheBeamsOwnEntry", func(t *testing.T) {
+-		f.land("member", target)
+-		gitkit.CommitFile(t, beam.WorktreePath(), "plain.txt", "plain\n", "a plain commit")
+-		f.landUnderAnotherCommit("member", beamBranch)
+-		f.pass(target)
+-		f.requireRefusal("rebase", "`lym fabric push` in ")
+-
+-		gitkit.Git(t, beam.WorktreePath(), "reset", "-q", "--keep", "@{u}")
+-		f.settleRefused(target)
+-		f.requireRefusal()
+-
+-		tip, _ := f.land("later", target)
+-		entry := f.pairEntry("beam")
+-		if len(entry.Landings) != 1 || entry.Slug != "beam" || entry.Worktree != beam.WorktreePath() || len(f.entry(pushledger.LandingKey).Landings) != 0 {
+-			t.Fatalf("beam entry = %+v; want the landing on the beam's key alone", entry)
+-		}
+-		f.pass(target)
+-		if got := f.originTip(beamBranch); got != tip || !f.done("later") {
+-			t.Errorf("origin beam tip = %s, later done = %v; want %s and the done write", got, f.done("later"), tip)
+-		}
+-		f.requireRefusal()
+-	})
+-
+-	f.step(t, "ABeamParentIsHeldBackWhole", func(t *testing.T) {
+-		before := f.originTip(beamBranch)
+-		f.land("sibling", target)
+-		f.land("moved", target)
+-		f.setOwners(boardengine.OwnerRequest{Machine: otherMachine, Slugs: []string{"moved"}, Beam: true, Takeover: true})
+-
+-		f.pass(target)
+-
+-		f.requireRefusal("lym adopt moved")
+-		if got := f.originTip(beamBranch); got != before || f.done("sibling") || f.done("moved") {
+-			t.Errorf("origin beam tip = %s, done = %v, %v; want nothing pushed", got, f.done("sibling"), f.done("moved"))
+-		}
+-	})
+-}
+diff --git a/internal/loomcli/runshub_helper_test.go b/internal/loomcli/runshub_helper_test.go
+index d9f1b21b9..71530e759 100644
+--- a/internal/loomcli/runshub_helper_test.go
++++ b/internal/loomcli/runshub_helper_test.go
+@@ -20,20 +20,12 @@ type runsHubKey struct {
+ 	worked bool
+ }
+ 
+-// plainPushRunSlugs are the run names that TestParentPush_PlainRunsOnThePrime takes its runs from.
+-// They follow `one` and `three`.
+-var plainPushRunSlugs = []string{
+-	"ended", "foreign", "fixed", "ruled", "unjudged", "paused", "moved", "orphan", "homeless", "behind", "requested",
+-}
+-
+ // runsHubStartStates lists every start state a landing test copies; add a new one here.
+ var runsHubStartStates = []struct {
+ 	slugs  []string
+ 	worked bool
+ }{
+ 	{[]string{"one", "two", "three", "four"}, true},
+-	{append([]string{"one", "three"}, plainPushRunSlugs...), true},
+-	{[]string{"one", "two"}, false},
+ }
+ 
+ // runsHubRegistrations holds the one registration of each start state in runsHubStartStates.
+diff --git a/internal/loomcli/smoke_helpers_test.go b/internal/loomcli/smoke_helpers_test.go
+index aa610f577..e01bfa12a 100644
+--- a/internal/loomcli/smoke_helpers_test.go
++++ b/internal/loomcli/smoke_helpers_test.go
+@@ -10,6 +10,7 @@ import (
+ 	"os/exec"
+ 	"path/filepath"
+ 	"runtime"
++	"slices"
+ 	"strings"
+ 	"testing"
+ 	"time"
+@@ -376,12 +377,28 @@ const fixtureProcessPatience = 10 * time.Second
+ // fixtureProcessPoll is the interval at which a fixture's cleanup rescans for the processes under its temp dirs.
+ const fixtureProcessPoll = 20 * time.Millisecond
+ 
++// pusherVerb is the command line of the pusher verb with no flags, which every pusher's argv holds after the binary.
++var pusherVerb = fabriclayout.PusherCommand(fabriclayout.PusherFlags{})
++
++// isPusherCommand reports whether argv holds the pusher verb's words side by side.
++func isPusherCommand(argv []string) bool {
++	for i := 0; i+len(pusherVerb) <= len(argv); i++ {
++		if slices.Equal(argv[i:i+len(pusherVerb)], pusherVerb) {
++			return true
++		}
++	}
++	return false
++}
++
+ // waitForFixtureProcessesToExit registers a cleanup that ends every process whose cwd is under the test's temp dirs.
+ // A push into a bare repository leaves a git process there for a moment,
+ // and a verb's detached `lym board sync` runs on after the verb returns.
+ // Either would otherwise write into a directory the temp-dir removal is deleting.
+ // Either could also outlive the package's run, whose end fails on every process left running.
+-// The cleanup waits up to patience for them to exit, then kills and logs each one still running.
++// A `lym loom pusher` a verb started is killed at once, unlogged:
++// it waits out its push interval, longer than any patience, so waiting for it only delays the test.
++// A pusher first killed once the patience is spent restarts it.
++// The cleanup waits up to patience for the others to exit, then kills and logs each one still running.
+ // A process that appears after a kill is killed and logged in turn, a further patience later.
+ // The cleanup fails the test when the only processes left after that patience are ones it already killed.
+ // It is registered after the fixture, so it runs before the fixture's removal.
+@@ -398,6 +415,17 @@ func waitForFixtureProcessesToExit(t *testing.T, patience time.Duration) {
+ 			if len(left) == 0 {
+ 				return
+ 			}
++			for _, pid := range left {
++				if argv, ok := tmuxkit.ProcArgv(pid); ok && !killed[pid] && isPusherCommand(argv) {
++					_ = proc.KillPID(pid)
++					killed[pid] = true
++					// A pusher first seen at the deadline still gets a full patience to vanish before the check below.
++					// Only a kill past the deadline renews it, so pushers that keep appearing never hold the cleanup open.
++					if !time.Now().Before(deadline) {
++						deadline = time.Now().Add(patience)
++					}
++				}
++			}
+ 			if time.Now().Before(deadline) {
+ 				continue
+ 			}
+diff --git a/internal/loomcli/startpusher_test.go b/internal/loomcli/startpusher_test.go
+deleted file mode 100644
+index 1c4a8020e..000000000
+--- a/internal/loomcli/startpusher_test.go
++++ /dev/null
+@@ -1,42 +0,0 @@
+-// startpusher_test.go pins the target a wired loom run's resume asks a pusher for.
+-
+-package loomcli
+-
+-import (
+-	"slices"
+-	"testing"
+-
+-	"github.com/Knatte18/loomyard/internal/hubforge"
+-	"github.com/Knatte18/loomyard/internal/lymcwd"
+-	"github.com/Knatte18/loomyard/internal/runpusher"
+-	"github.com/Knatte18/loomyard/internal/shedrun"
+-	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+-)
+-
+-func TestWiredStartPusher_AsksForThePairsPusher(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-
+-	h := hubforge.CopyHub(t, pairHubShape)
+-	pair, err := lymcwd.ResolveWorktree(h.PairCodeWorktree(hubforge.TemplatePairSlug))
+-	if err != nil {
+-		t.Fatalf("ResolveWorktree(%s) = %v; want nil", hubforge.TemplatePairSlug, err)
+-	}
+-	var started []string
+-	c := &loomCLI{runID: shedrun.SelfRunID, pusherStart: func(target runpusher.Target) (bool, error) {
+-		if !target.Pair {
+-			t.Errorf("target.Pair = false; want a pair's target")
+-		}
+-		started = append(started, target.Location.WorktreeName+"/"+target.Slug)
+-		return false, nil
+-	}}
+-	if err := c.wire(pair, pair.AnchorPath()); err != nil {
+-		t.Fatalf("wire() = %v; want nil", err)
+-	}
+-
+-	c.startPusher()
+-
+-	if want := []string{"pair/pair"}; !slices.Equal(started, want) {
+-		t.Errorf("pushers asked for = %q; want %q", started, want)
+-	}
+-}
+diff --git a/internal/loomcli/subjects_integration_test.go b/internal/loomcli/subjects_integration_test.go
+index 9cfba4858..77906664c 100644
+--- a/internal/loomcli/subjects_integration_test.go
++++ b/internal/loomcli/subjects_integration_test.go
+@@ -22,10 +22,18 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// TestCodeSubject_Real pins what a code subject follows.
+-// Commits of the run records, the run's scratch directory and the harness's own file leave it unchanged.
++// TestSubjects_FollowTheTaskAcrossAMergedParentTip pins what the task's code subject, merge base and commits follow.
++// The pair merges a parent tip that the local parent branch has not reached, and the steps then run in order over it.
++// The code subject step comes first, while no merge record exists.
++// Commits of the run records, the run's scratch directory and the harness's own file leave the code subject unchanged.
+ // An untracked task file changes it, and a location with no recorded parent branch answers not found.
+-func TestCodeSubject_Real(t *testing.T) {
++// The merge record, once it names the merged tip, takes the tip out of the code subject's diff.
++// The merge base step then starts from the absent record.
++// While the local parent branch lags the tip the record names, the base is the merge base with that tip.
++// When the record is absent or undecodable, the base is the merge base with the local parent branch.
++// The branch commits step lists the commits beyond the task's merge base and no other, so the merged tip is left out.
++// Its scratch directory is the anchor's `.scratch`.
++func TestSubjects_FollowTheTaskAcrossAMergedParentTip(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+@@ -35,64 +43,119 @@ func TestCodeSubject_Real(t *testing.T) {
+ 	if err != nil {
+ 		t.Fatalf("ResolveWorktree error = %v; want nil", err)
+ 	}
+-	read := func(t *testing.T) shedadapters.Subject {
+-		t.Helper()
+-		subject, found, err := codeSubject(location, shedrun.SelfRunID)
+-		if err != nil || !found {
+-			t.Fatalf("codeSubject() = %+v, %v, %v; want a subject, found, nil", subject, found, err)
++	forkPoint, mergedTip, parentFile := mergeUnreachedParentTip(t, hub, slug)
++	recordPath := landingshed.MergeRecordPath(loomengine.LoomScratchDir(location))
++
++	t.Run("CodeSubject", func(t *testing.T) {
++		read := func(t *testing.T) shedadapters.Subject {
++			t.Helper()
++			subject, found, err := codeSubject(location, shedrun.SelfRunID)
++			if err != nil || !found {
++				t.Fatalf("codeSubject() = %+v, %v, %v; want a subject, found, nil", subject, found, err)
++			}
++			if subject.Kind != shedadapters.SubjectCode || subject.MergeBase == "" || subject.Head == "" || subject.FullHash == "" {
++				t.Fatalf("codeSubject() = %+v; want a code subject carrying its merge base, head and full hash", subject)
++			}
++			return subject
++		}
++		before := read(t)
++
++		// A status-like commit and a carry-over commit land on the records side, which no diff of the task's code holds.
++		writeTestFile(t, loomengine.DiscussionDecisionRecord(location), "# Record\n\n## Decisions\n\nd.\n\n## Open risks\n\nnone yet.\n")
++		if _, _, err := fabricengine.CommitAnchoredPaths(fabricengine.NewMutations(""), location, []string{loomengine.DiscussionDirRel()}, "discussion", fabricengine.EnvSyncOptions()); err != nil {
++			t.Fatalf("commit discussion: %v", err)
+ 		}
+-		if subject.Kind != shedadapters.SubjectCode || subject.MergeBase == "" || subject.Head == "" || subject.FullHash == "" {
+-			t.Fatalf("codeSubject() = %+v; want a code subject carrying its merge base, head and full hash", subject)
++		entry := discussionparser.CarryOver{Segment: "Webster-Review", Round: 1, Closing: discussionparser.CarryOverConverged, ReviewPath: "r.md", FixerReportPath: "f.md"}
++		if err := writeCarryOver(location, entry); err != nil {
++			t.Fatalf("writeCarryOver() = %v; want nil", err)
++		}
++		if after := read(t); !sameCodeSubject(after, before) {
++			t.Errorf("subject after commits of the run records = %+v; want the unchanged %+v", after, before)
+ 		}
+-		return subject
+-	}
+-	before := read(t)
+ 
+-	// A status-like commit and a carry-over commit land on the records side, which no diff of the task's code holds.
+-	writeTestFile(t, loomengine.DiscussionDecisionRecord(location), "# Record\n\n## Decisions\n\nd.\n\n## Open risks\n\nnone yet.\n")
+-	if _, _, err := fabricengine.CommitAnchoredPaths(fabricengine.NewMutations(""), location, []string{loomengine.DiscussionDirRel()}, "discussion", fabricengine.EnvSyncOptions()); err != nil {
+-		t.Fatalf("commit discussion: %v", err)
+-	}
+-	entry := discussionparser.CarryOver{Segment: "Webster-Review", Round: 1, Closing: discussionparser.CarryOverConverged, ReviewPath: "r.md", FixerReportPath: "f.md"}
+-	if err := writeCarryOver(location, entry); err != nil {
+-		t.Fatalf("writeCarryOver() = %v; want nil", err)
+-	}
+-	if after := read(t); !sameCodeSubject(after, before) {
+-		t.Errorf("subject after commits of the run records = %+v; want the unchanged %+v", after, before)
+-	}
++		// The harness's own file and a file under the run's scratch directory are exempt while untracked.
++		writeTestFile(t, filepath.Join(location.WorktreePath(), ".scratch_task.json"), "{}\n")
++		writeTestFile(t, filepath.Join(shedrun.ScratchDir(location, shedrun.SelfRunID), "note.txt"), "scratch\n")
++		if after := read(t); !sameCodeSubject(after, before) {
++			t.Errorf("subject after the harness file and a scratch file = %+v; want the unchanged %+v", after, before)
++		}
+ 
+-	// The harness's own file and a file under the run's scratch directory are exempt while untracked.
+-	writeTestFile(t, filepath.Join(location.WorktreePath(), ".scratch_task.json"), "{}\n")
+-	writeTestFile(t, filepath.Join(shedrun.ScratchDir(location, shedrun.SelfRunID), "note.txt"), "scratch\n")
+-	if after := read(t); !sameCodeSubject(after, before) {
+-		t.Errorf("subject after the harness file and a scratch file = %+v; want the unchanged %+v", after, before)
+-	}
++		// An untracked file outside the exclusion set is part of the task's change.
++		writeTestFile(t, filepath.Join(location.WorktreePath(), "task-notes.txt"), "a task file\n")
++		if after := read(t); after.FullHash == before.FullHash {
++			t.Errorf("subject after an untracked task file = %+v; want a changed full hash", after)
++		}
+ 
+-	// An untracked file outside the exclusion set is part of the task's change.
+-	writeTestFile(t, filepath.Join(location.WorktreePath(), "task-notes.txt"), "a task file\n")
+-	if after := read(t); after.FullHash == before.FullHash {
+-		t.Errorf("subject after an untracked task file = %+v; want a changed full hash", after)
+-	}
++		// A parent tip the task merged stays in the task's diff while the local parent branch has not reached it.
++		// The merge record, once it names that tip, takes the tip out of the diff.
++		if after := read(t); after.MergeBase != forkPoint || !bytes.Contains(after.Patch, []byte(parentFile)) {
++			t.Errorf("subject without a merge record: merge base %q, patch holds the parent file = %v; want the local parent branch's merge base %q and the parent file in the patch", after.MergeBase, bytes.Contains(after.Patch, []byte(parentFile)), forkPoint)
++		}
++		writeMergeRecordNaming(t, location, mergedTip)
++		if after := read(t); after.MergeBase != mergedTip || bytes.Contains(after.Patch, []byte(parentFile)) {
++			t.Errorf("subject with a merge record: merge base %q, patch holds the parent file = %v; want the merged tip %q and no parent file in the patch", after.MergeBase, bytes.Contains(after.Patch, []byte(parentFile)), mergedTip)
++		}
+ 
+-	// A parent tip the task merged stays in the task's diff while the local parent branch has not reached it.
+-	// The merge record, once it names that tip, takes the tip out of the diff.
+-	forkPoint, mergedTip, parentFile := mergeUnreachedParentTip(t, hub, slug)
+-	if after := read(t); after.MergeBase != forkPoint || !bytes.Contains(after.Patch, []byte(parentFile)) {
+-		t.Errorf("subject without a merge record: merge base %q, patch holds the parent file = %v; want the local parent branch's merge base %q and the parent file in the patch", after.MergeBase, bytes.Contains(after.Patch, []byte(parentFile)), forkPoint)
+-	}
+-	writeMergeRecordNaming(t, location, mergedTip)
+-	if after := read(t); after.MergeBase != mergedTip || bytes.Contains(after.Patch, []byte(parentFile)) {
+-		t.Errorf("subject with a merge record: merge base %q, patch holds the parent file = %v; want the merged tip %q and no parent file in the patch", after.MergeBase, bytes.Contains(after.Patch, []byte(parentFile)), mergedTip)
+-	}
++		// The prime worktree records no parent branch, so its code segments write no records.
++		prime, err := lymcwd.ResolveWorktree(hub.PrimeWorktree())
++		if err != nil {
++			t.Fatalf("ResolveWorktree(prime) error = %v; want nil", err)
++		}
++		if subject, found, err := codeSubject(prime, shedrun.SelfRunID); err != nil || found {
++			t.Errorf("codeSubject(prime) = %+v, %v, %v; want not found, nil", subject, found, err)
++		}
++	})
+ 
+-	// The prime worktree records no parent branch, so its code segments write no records.
+-	prime, err := lymcwd.ResolveWorktree(hub.PrimeWorktree())
+-	if err != nil {
+-		t.Fatalf("ResolveWorktree(prime) error = %v; want nil", err)
+-	}
+-	if subject, found, err := codeSubject(prime, shedrun.SelfRunID); err != nil || found {
+-		t.Errorf("codeSubject(prime) = %+v, %v, %v; want not found, nil", subject, found, err)
+-	}
++	t.Run("TaskMergeBase", func(t *testing.T) {
++		// The code subject step left a merge record; the rows begin with none.
++		if err := os.Remove(recordPath); err != nil {
++			t.Fatalf("remove the merge record the code subject step wrote: %v", err)
++		}
++		mergeBase := taskMergeBase(location)
++
++		tests := []struct {
++			name   string
++			record func(t *testing.T)
++			want   string
++		}{
++			{"no merge record", func(t *testing.T) {}, forkPoint},
++			{"undecodable merge record", func(t *testing.T) {
++				writeTestFile(t, recordPath, "merged_tip: [unclosed\n")
++			}, forkPoint},
++			{"merge record naming the merged tip", func(t *testing.T) {
++				if err := os.Remove(recordPath); err != nil {
++					t.Fatalf("remove the undecodable record: %v", err)
++				}
++				writeMergeRecordNaming(t, location, mergedTip)
++			}, mergedTip},
++		}
++		// The rows share one pair and run in order: each row replaces the record the row before left.
++		for _, tt := range tests {
++			tt.record(t)
++			if got, err := mergeBase(); err != nil || got != tt.want {
++				t.Errorf("taskMergeBase() with %s = %q, %v; want %q, nil", tt.name, got, err, tt.want)
++			}
++		}
++	})
++
++	t.Run("DarnDepsBranchWork", func(t *testing.T) {
++		// The merge base step left the record naming the merged tip; it is written again so this step does not rely on that.
++		writeMergeRecordNaming(t, location, mergedTip)
++		sha := gitkit.CommitFile(t, hub.PairCodeWorktree(slug), "solver.txt", "branch table\n", "solver: add the branch table")
++
++		deps := darnDeps(location, shedrun.SelfRunID, shedrun.RecipeDarn)
++
++		// The three commits are the task's newest, the one before it and the merge; the parent's commit is not among them.
++		newest := sha[:7] + " solver: add the branch table"
++		got, err := deps.BranchCommits()
++		if err != nil || len(got) != 3 || got[0] != newest ||
++			!strings.HasSuffix(got[1], " task: work after the merge") || !strings.HasSuffix(got[2], " merge the parent tip") {
++			t.Errorf("BranchCommits() = %q, %v; want %q, the task commit after the merge and the merge, nil", got, err, newest)
++		}
++		if want := filepath.Join(location.AnchorPath(), ".scratch"); deps.ScratchDir != want {
++			t.Errorf("ScratchDir = %q; want %q", deps.ScratchDir, want)
++		}
++	})
+ }
+ 
+ // mergeUnreachedParentTip commits a file on the hub's parent branch and merges it into the slug pair's task branch.
+@@ -122,80 +185,6 @@ func writeMergeRecordNaming(t *testing.T, location *lymcwd.Location, mergedTip s
+ 	}
+ }
+ 
+-// TestTaskMergeBase_FollowsTheMergedTip pins the base of the task's diff.
+-// While the local parent branch lags the parent tip the merge record names, the base is the merge base with that tip.
+-// When the record is absent or undecodable, the base is the merge base with the local parent branch.
+-func TestTaskMergeBase_FollowsTheMergedTip(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-
+-	hub := hubforge.CopyHub(t, pairHubShape)
+-	const slug = hubforge.TemplatePairSlug
+-	location, err := lymcwd.ResolveWorktree(hub.PairCodeWorktree(slug))
+-	if err != nil {
+-		t.Fatalf("ResolveWorktree error = %v; want nil", err)
+-	}
+-	forkPoint, mergedTip, _ := mergeUnreachedParentTip(t, hub, slug)
+-	mergeBase := taskMergeBase(location)
+-
+-	tests := []struct {
+-		name   string
+-		record func(t *testing.T)
+-		want   string
+-	}{
+-		{"no merge record", func(t *testing.T) {}, forkPoint},
+-		{"undecodable merge record", func(t *testing.T) {
+-			recordPath := landingshed.MergeRecordPath(loomengine.LoomScratchDir(location))
+-			writeTestFile(t, recordPath, "merged_tip: [unclosed\n")
+-		}, forkPoint},
+-		{"merge record naming the merged tip", func(t *testing.T) {
+-			if err := os.Remove(landingshed.MergeRecordPath(loomengine.LoomScratchDir(location))); err != nil {
+-				t.Fatalf("remove the undecodable record: %v", err)
+-			}
+-			writeMergeRecordNaming(t, location, mergedTip)
+-		}, mergedTip},
+-	}
+-	// The rows share one pair and run in order: each row replaces the record the row before left.
+-	for _, tt := range tests {
+-		tt.record(t)
+-		if got, err := mergeBase(); err != nil || got != tt.want {
+-			t.Errorf("taskMergeBase() with %s = %q, %v; want %q, nil", tt.name, got, err, tt.want)
+-		}
+-	}
+-}
+-
+-// TestDarnDeps_BranchWorkSeams pins the Darn-Write row's reads of the task's own work.
+-// BranchCommits lists the commits beyond the task's merge base and no other.
+-// A merged parent tip that the local parent branch has not reached is therefore left out.
+-// ScratchDir is the anchor's `.scratch`.
+-func TestDarnDeps_BranchWorkSeams(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-
+-	hub := hubforge.CopyHub(t, pairHubShape)
+-	const slug = hubforge.TemplatePairSlug
+-	location, err := lymcwd.ResolveWorktree(hub.PairCodeWorktree(slug))
+-	if err != nil {
+-		t.Fatalf("ResolveWorktree error = %v; want nil", err)
+-	}
+-	_, mergedTip, _ := mergeUnreachedParentTip(t, hub, slug)
+-	writeMergeRecordNaming(t, location, mergedTip)
+-	sha := gitkit.CommitFile(t, hub.PairCodeWorktree(slug), "solver.txt", "branch table\n", "solver: add the branch table")
+-
+-	deps := darnDeps(location, shedrun.SelfRunID, shedrun.RecipeDarn)
+-
+-	// The three commits are the task's newest, the one before it and the merge; the parent's commit is not among them.
+-	newest := sha[:7] + " solver: add the branch table"
+-	got, err := deps.BranchCommits()
+-	if err != nil || len(got) != 3 || got[0] != newest ||
+-		!strings.HasSuffix(got[1], " task: work after the merge") || !strings.HasSuffix(got[2], " merge the parent tip") {
+-		t.Errorf("BranchCommits() = %q, %v; want %q, the task commit after the merge and the merge, nil", got, err, newest)
+-	}
+-	if want := filepath.Join(location.AnchorPath(), ".scratch"); deps.ScratchDir != want {
+-		t.Errorf("ScratchDir = %q; want %q", deps.ScratchDir, want)
+-	}
+-}
+-
+ // sameCodeSubject reports whether a and b carry the same merge base, head, full hash and patch-id.
+ func sameCodeSubject(a, b shedadapters.Subject) bool {
+ 	return a.MergeBase == b.MergeBase && a.Head == b.Head && a.FullHash == b.FullHash && a.PatchID == b.PatchID
+diff --git a/internal/loomcli/wiring_publish_integration_test.go b/internal/loomcli/wiring_publish_integration_test.go
+index 86ca6e037..3f9a3d51b 100644
+--- a/internal/loomcli/wiring_publish_integration_test.go
++++ b/internal/loomcli/wiring_publish_integration_test.go
+@@ -1,12 +1,16 @@
+ // wiring_publish_integration_test.go drives wireLanding over a real hub and pair.
+ // The landing deps carry what wire loaded from the hub.
++// It also drives the other seams wire fills, over one shared hub copy:
++// the pusher start, the Describe table, the drift verdict and the Go driver deps.
+ 
+ package loomcli
+ 
+ import (
+ 	"os"
+ 	"slices"
++	"strings"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/darnengine"
+@@ -18,6 +22,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/landingshed"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/modelspec"
++	"github.com/Knatte18/loomyard/internal/runpusher"
+ 	"github.com/Knatte18/loomyard/internal/samplerengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+@@ -121,9 +126,14 @@ func TestWireLanding_FillsTheLandingSeamsPerRecipe(t *testing.T) {
+ 	}
+ }
+ 
+-// TestWire_DescribeTableCarriesTheDriftVerdict asserts the Describe table holds the drift_verdict value.
+-// The value is the regression check that wire renders from the run's scope record.
+-func TestWire_DescribeTableCarriesTheDriftVerdict(t *testing.T) {
++// TestWire_SeamsReadTheHubsConfigAndRecords asserts the seams wire fills carry what the hub's config and records hold.
++// The steps share one hub copy and run in order, each after the ones whose writes it must not see:
++// the pusher start asks for the pair's target, before any step writes;
++// the DriftVerdict seam answers no section while no scope record exists, then renders the newest records commit's;
++// the Describe table holds the drift_verdict that wire renders from the run's scope record;
++// and the Go driver deps carry the configured network wait, the no-history-entry halt flag and the gate.yaml scoper.
++// The Describe step writes the same full scope the records commit holds, and the config files are written last.
++func TestWire_SeamsReadTheHubsConfigAndRecords(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+@@ -132,61 +142,99 @@ func TestWire_DescribeTableCarriesTheDriftVerdict(t *testing.T) {
+ 	if err != nil {
+ 		t.Fatalf("ResolveWorktree error = %v; want nil", err)
+ 	}
+-	stencilkit.SeedInto(t, fabriclayout.StencilsDir(location.HubPath))
+-	err = driftengine.UpdateScope(driftengine.NewPaths(location.AnchorPath()), func(driftengine.ScopeRecord, bool) (driftengine.ScopeRecord, error) {
+-		return driftengine.ScopeRecord{Scope: driftengine.ScopeFull}, nil
++
++	t.Run("StartPusherAsksForThePairsPusher", func(t *testing.T) {
++		var started []string
++		c := &loomCLI{runID: shedrun.SelfRunID, pusherStart: func(target runpusher.Target) (bool, error) {
++			if !target.Pair {
++				t.Errorf("target.Pair = false; want a pair's target")
++			}
++			started = append(started, target.Location.WorktreeName+"/"+target.Slug)
++			return false, nil
++		}}
++		if err := c.wire(location, location.AnchorPath()); err != nil {
++			t.Fatalf("wire() = %v; want nil", err)
++		}
++
++		c.startPusher()
++
++		if want := []string{"pair/pair"}; !slices.Equal(started, want) {
++			t.Errorf("pushers asked for = %q; want %q", started, want)
++		}
+ 	})
+-	if err != nil {
+-		t.Fatalf("UpdateScope() error = %v; want nil", err)
+-	}
+ 
+-	c := &loomCLI{runID: shedrun.SelfRunID}
+-	if err := c.wire(location, location.AnchorPath()); err != nil {
+-		t.Fatalf("wire() = %v; want nil", err)
+-	}
+-	table, err := c.env.DescribeTable()
+-	if err != nil {
+-		t.Fatalf("DescribeTable() error = %v; want nil", err)
+-	}
++	t.Run("DriftVerdictRendersTheScopeRecord", func(t *testing.T) {
++		deps := landingDeps(location, shedrun.RecipeTapestry, websterengine.Geometry{}, "task", "main",
++			true, modelspec.Registry{}, &shuttleengine.Runner{}, landingshed.Config{}, "", nil, nil, nil, planVerifySource(location), parentLockDeps(location, shedrun.SelfRunID, "", ""))
+ 
+-	const want = "## Regression check\n\n- Scope: full.\n- Check: not run."
+-	if got := table.Values["drift_verdict"]; got != want {
+-		t.Errorf("DescribeTable() drift_verdict = %q; want %q", got, want)
+-	}
+-}
++		if got, err := deps.DriftVerdict(); err != nil || got != "" {
++			t.Fatalf("DriftVerdict() with no scope record = %q, %v; want an empty section and nil", got, err)
++		}
+ 
+-// The test asserts the DriftVerdict seam answers no section while the run has recorded no scope.
+-// Once a records commit exists, the seam renders the records of the newest one at call time.
+-func TestLandingDeps_DriftVerdict_RendersTheScopeRecord(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
++		records := driftRecordsDeps(location)
++		records.CommitWithTrailers = func(relPaths []string, trailers []fabriclayout.Trailer) error {
++			_, _, err := fabricengine.CommitAnchoredPathsWithTrailers(fabricengine.NewMutations(location.HubPath), location, relPaths, "seed the drift records", trailers, fabricengine.SyncOptions{})
++			return err
++		}
++		err := driftengine.WriteRecords(records, func(scope *driftengine.ScopeRecord, _ *driftengine.JudgedRecord) error {
++			scope.Scope = driftengine.ScopeFull
++			return nil
++		})
++		if err != nil {
++			t.Fatalf("WriteRecords() error = %v; want nil", err)
++		}
++		const want = "## Regression check\n\n- Scope: full.\n- Check: not run."
++		if got, err := deps.DriftVerdict(); err != nil || got != want {
++			t.Errorf("DriftVerdict() with a records commit = %q, %v; want %q, nil", got, err, want)
++		}
++	})
+ 
+-	hub := hubforge.CopyHub(t, pairHubShape)
+-	location, err := lymcwd.ResolveWorktree(hub.PairCodeWorktree(hubforge.TemplatePairSlug))
+-	if err != nil {
+-		t.Fatalf("ResolveWorktree error = %v; want nil", err)
+-	}
+-	deps := landingDeps(location, shedrun.RecipeTapestry, websterengine.Geometry{}, "task", "main",
+-		true, modelspec.Registry{}, &shuttleengine.Runner{}, landingshed.Config{}, "", nil, nil, nil, planVerifySource(location), parentLockDeps(location, shedrun.SelfRunID, "", ""))
++	t.Run("DescribeTableCarriesTheDriftVerdict", func(t *testing.T) {
++		stencilkit.SeedInto(t, fabriclayout.StencilsDir(location.HubPath))
++		err := driftengine.UpdateScope(driftengine.NewPaths(location.AnchorPath()), func(driftengine.ScopeRecord, bool) (driftengine.ScopeRecord, error) {
++			return driftengine.ScopeRecord{Scope: driftengine.ScopeFull}, nil
++		})
++		if err != nil {
++			t.Fatalf("UpdateScope() error = %v; want nil", err)
++		}
+ 
+-	if got, err := deps.DriftVerdict(); err != nil || got != "" {
+-		t.Fatalf("DriftVerdict() with no scope record = %q, %v; want an empty section and nil", got, err)
+-	}
++		c := &loomCLI{runID: shedrun.SelfRunID}
++		if err := c.wire(location, location.AnchorPath()); err != nil {
++			t.Fatalf("wire() = %v; want nil", err)
++		}
++		table, err := c.env.DescribeTable()
++		if err != nil {
++			t.Fatalf("DescribeTable() error = %v; want nil", err)
++		}
+ 
+-	records := driftRecordsDeps(location)
+-	records.CommitWithTrailers = func(relPaths []string, trailers []fabriclayout.Trailer) error {
+-		_, _, err := fabricengine.CommitAnchoredPathsWithTrailers(fabricengine.NewMutations(location.HubPath), location, relPaths, "seed the drift records", trailers, fabricengine.SyncOptions{})
+-		return err
+-	}
+-	err = driftengine.WriteRecords(records, func(scope *driftengine.ScopeRecord, _ *driftengine.JudgedRecord) error {
+-		scope.Scope = driftengine.ScopeFull
+-		return nil
++		const want = "## Regression check\n\n- Scope: full.\n- Check: not run."
++		if got := table.Values["drift_verdict"]; got != want {
++			t.Errorf("DescribeTable() drift_verdict = %q; want %q", got, want)
++		}
++	})
++
++	t.Run("GoDriverDepsCarryTheConfiguredNetworkWait", func(t *testing.T) {
++		writeConfigFile(t, configengine.ConfigFile(hub.BoardDir(), "fabric"),
++			strings.Replace(fabricengine.ConfigTemplate(), "push_ceiling_s: 300", "push_ceiling_s: 77", 1))
++		writeHubGateConfig(t, hub.Path, strings.Replace(gateConfigWithTwoTiers(), "scoper: none", "scoper: python", 1))
++		c := &loomCLI{runID: shedrun.SelfRunID, recipe: shedrun.RecipeTapestry}
++		if err := c.wire(location, location.AnchorPath()); err != nil {
++			t.Fatalf("wire() = %v; want nil", err)
++		}
++		if c.env.HubLanguage != "python" {
++			t.Errorf("wire() Env.HubLanguage = %q; want %q, the hub's gate.yaml scoper", c.env.HubLanguage, "python")
++		}
++
++		deps, err := c.goDriverDepsFor(func() error { return nil })
++
++		if err != nil {
++			t.Fatalf("goDriverDepsFor() = %v; want nil", err)
++		}
++		if want := shedrun.DriveWaitRecord(location, shedrun.SelfRunID); deps.NetworkWaitCeiling != 77*time.Second || deps.WaitRecordPath != want {
++			t.Errorf("ceiling = %s, wait record = %q; want 1m17s and %q", deps.NetworkWaitCeiling, deps.WaitRecordPath, want)
++		}
++		if !deps.PreconditionHaltsLeaveNoEntry {
++			t.Error("PreconditionHaltsLeaveNoEntry = false; want true, since loom's shed restores before any row")
++		}
+ 	})
+-	if err != nil {
+-		t.Fatalf("WriteRecords() error = %v; want nil", err)
+-	}
+-	const want = "## Regression check\n\n- Scope: full.\n- Check: not run."
+-	if got, err := deps.DriftVerdict(); err != nil || got != want {
+-		t.Errorf("DriftVerdict() with a records commit = %q, %v; want %q, nil", got, err, want)
+-	}
+ }
