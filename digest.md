@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T15:43:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T15:46:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## sonnet-fan-bench
@@ -411,6 +411,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-10 15:46 board-write by operator: changed T11 drop-hub-max-runs: depends_on; removed T9 root-driven-beam
 - 12-10 15:43 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-10 15:40 board-write by operator: changed T8 heddle-text-cut: depends_on; removed T5 heddle-shared-operator-layer; removed T10 sonnet-fan-bench
 - 12-10 15:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
