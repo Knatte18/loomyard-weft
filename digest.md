@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T12:50:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T12:50:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## heddle-shared-operator-layer
@@ -317,6 +317,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-10 12:50 board-write by operator: changed P7 closed-area: order; changed E2 tenter-config-dir-in-bolt: depends_on; removed T1 lym-tenter-verb
 - 12-10 12:37 board-write by operator: changed E5 perch-cost-followup: depends_on; removed T5 arras-code-perch-yield
 - 12-10 12:07 settle by ly:AUTONOMY: dropped ly:ts-loomcli-queue-flows:darn's reply #7067, because its forward has no entry in the relay record
 - 12-10 12:04 board-write by operator: created T2 ts-loomcli-queue-flows (task); created T3 ts-loomcli-parent-push (task); created T4 ts-loomcli-families (task)
