@@ -1,14 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T14:48:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T14:49:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## E4 config-in-weft
-
-- 12-10 14:48 board-write by ly:orch: created E4 config-in-weft (note)
 
 ## orch-skill-load-after-compact
 
+- 12-10 14:49 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F2 at round 2 (hard cap): keep the code. The shared ClassifySkillLoad check is how lym verifies every agent's load turn, which meets the goal's 'as it does for other agents', as rulings arbiter-r1-e5befa and parent-61f304 already state; a reply-text check for every agent is outside this task. No BLOCKING finding is open, the live gate is not red, and the ruling leaves the fixer no work.
 - 12-10 14:47 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-10 14:47 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 14:47 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
@@ -19,6 +16,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 12:45 board-write by ly:orch: changed T7 orch-skill-load-after-compact: handle B2 → T7, kind note → task, status none → draft
 - 12-10 12:45 board-write by ly:orch: changed B2 orch-skill-load-after-compact: body
 - 12-10 12:44 board-write by ly:orch: created B2 orch-skill-load-after-compact (note)
+
+## E4 config-in-weft
+
+- 12-10 14:48 board-write by ly:orch: created E4 config-in-weft (note)
 
 ## sonnet-fan-bench
 
