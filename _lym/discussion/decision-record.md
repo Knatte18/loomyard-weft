@@ -25,6 +25,12 @@ A separate binary removes both.
 
 ## Decisions
 
+### Added after Discussion (operator, 2026-12-10): Every LLM and every gate test run under tenter
+
+Decision: Every LLM session lym starts runs under tenter, the orch and webster included, not only run agents. A gate's test run also runs under tenter, in a confinement with no network. lym's own programs that run no LLM and no code an agent wrote, such as the dobby and creel's daemon, run as today. With no tenter on PATH, everything starts as today.
+
+Rationale: Code an agent wrote must never run unconfined: a test can read secrets and send them out if lym gate test runs it outside tenter. The orch is an LLM that reads agents' text, so an agent could steer an unconfined orch with bypass permissions.
+
 ## Constraints
 
 ## Auto-mode assumptions
