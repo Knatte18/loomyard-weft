@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-10 09:26 UTC; every age below is as of then.
+Rendered 2026-12-10 09:27 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -10,27 +10,27 @@ Autonomy **full** · Triage cadence _batch_ (default) · Triage types _bug_ (def
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (2)
+## Running (3)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **gatecli task gate under 20 s: farm-rig tests at landing only, shorter injected waits** | [`ts-gatecli-task-gate`](design-ts-gatecli-task-gate.md) | darn · solid | landing · Finalize | neve | `A [1]` | 58m<br>51m | gate, farm, testkit |
-| T5 | **loomcli tests: end the pusher in fixtures, one parent push flow, shared hubs for single-seam tests** | [`ts-loomcli-pusher`](design-ts-loomcli-pusher.md) | darn · solid | Darn-Write | neve | `A [1]` | 51m<br>51m | loom, testkit |
+| T4 | **gatecli task gate under 20 s: farm-rig tests at landing only, shorter injected waits** | [`ts-gatecli-task-gate`](design-ts-gatecli-task-gate.md) | darn · solid | landing · Finalize | neve | `A [1]` | 59m<br>52m | gate, farm, testkit |
+| T5 | **loomcli tests: end the pusher in fixtures, one parent push flow, shared hubs for single-seam tests** | [`ts-loomcli-pusher`](design-ts-loomcli-pusher.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 52m<br>52m | loom, testkit |
+| T7 | **cmd/lym guards share one parse and run in parallel** | [`ts-cmdlym-one-parse`](design-ts-cmdlym-one-parse.md) | darn · light | starting · Worktree-Create | neve |  | 51m<br>51m | cli, testkit |
 
-## Ready (4)
+## Ready (3)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **cmd/lym guards share one parse and run in parallel** | [`ts-cmdlym-one-parse`](design-ts-cmdlym-one-parse.md) | darn · light |  | 1 |  | 51m<br>51m | cli, testkit |
-| T8 | **Tier-0 purity guard still forces a refused RunGit call into tier 1** | [`tier0-refused-rungit`](design-tier0-refused-rungit.md) | darn · docs |  | 2 |  | 1h<br>48m | pattern, gate, git |
-| T9 | **Deny unused agent types and drop the git status block in run sessions** | [`setup-context-cu-followup-303c9b`](design-setup-context-cu-followup-303c9b.md) | darn · light |  | 3 |  | 1h<br>47m | claude, shuttle |
-| T11 | **Hold back the held-agent notice while an answerer works on its question** | [`held-notice-during-answerer`](design-held-notice-during-answerer.md) | darn · light |  | 4 |  | 28m<br>28m | loom, creel, dobby |
+| T8 | **Tier-0 purity guard still forces a refused RunGit call into tier 1** | [`tier0-refused-rungit`](design-tier0-refused-rungit.md) | darn · docs |  | 1 |  | 1h<br>48m | pattern, gate, git |
+| T9 | **Deny unused agent types and drop the git status block in run sessions** | [`setup-context-cu-followup-303c9b`](design-setup-context-cu-followup-303c9b.md) | darn · light |  | 2 |  | 2h<br>47m | claude, shuttle |
+| T11 | **Hold back the held-agent notice while an answerer works on its question** | [`held-notice-during-answerer`](design-held-notice-during-answerer.md) | darn · light |  | 3 |  | 28m<br>28m | loom, creel, dobby |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **loomcli tests fabric-style: few broad flows over shared rigs, decisions at tier0** | [`ts-loomcli-collapse`](design-ts-loomcli-collapse.md) | motif · solid | T5 |  |  | 51m<br>51m | loom, testkit |
+| T6 | **loomcli tests fabric-style: few broad flows over shared rigs, decisions at tier0** | [`ts-loomcli-collapse`](design-ts-loomcli-collapse.md) | motif · solid | T5 |  |  | 52m<br>51m | loom, testkit |
 
 ## Research (1)
 
@@ -48,7 +48,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E3 |  | **Re-measure gatecli task-gate tier1 at a quiet load** | [`ts-gatecli-task-followup-10b2e5`](design-ts-gatecli-task-followup-10b2e5.md) |  | 5m<br>5m | gate, testkit |
+| E3 |  | **Re-measure gatecli task-gate tier1 at a quiet load** | [`ts-gatecli-task-followup-10b2e5`](design-ts-gatecli-task-followup-10b2e5.md) |  | 6m<br>6m | gate, testkit |
 | E4 |  | **Replace heddle per-machine operator layer with one shared layer for every hub** | [`heddle-shared-operator-layer`](design-heddle-shared-operator-layer.md) |  | 1h<br>1h | heddle |
 | E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  | 2d<br>2d | gate |
 

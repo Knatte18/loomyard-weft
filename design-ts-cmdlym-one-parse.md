@@ -1,6 +1,6 @@
 # cmd/lym guards share one parse and run in parallel
 
-`ts-cmdlym-one-parse` · Task · enhancement, cli, testkit
+`ts-cmdlym-one-parse` · Task · enhancement, cli, testkit · starting · Worktree-Create
 
 ## Aim
 
