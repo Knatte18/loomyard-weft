@@ -25,6 +25,12 @@ Compare with `docs/research/tokens/spend-2026-12-02/report.md`.
 
 ## Decisions
 
+### Added after Discussion (operator, 2026-12-10): Input window and fixer forks
+
+Decision: The run is held and resumed once more runs have landed under the new profile; its input is the Code-Review sessions of runs that started after 9f3c9b021, up to the resume. Add per fixer session: the fork count, the fork cost and the context size each fork inherits.
+
+Rationale: Two tenter runs do not compare with the 2026-12-02 week. The fixer's forks check its fixes and stay; the figures show whether their inherited context is large enough that a cold checker would cost less.
+
 ## Constraints
 
 ## Auto-mode assumptions
