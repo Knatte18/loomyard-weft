@@ -1,0 +1,24 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated with cause decision. Its one BLOCKING finding, F1 (lym claude under tenter lost CLAUDE_CONFIG_DIR), is closed: the round's verification shows it fixed in 95b4c0acb and 577b22ac2. The escalation names no refusal. The scope closed at Code-Review, so I record no decision. My rulings are open at autonomy full, so I ruled the two decision findings myself. Both rulings stay inside the board entry's goal and the record's three decisions, and both leave work for the fixer, so I continued below the hard cap with F2 and F3 in scope.\nF2: The record says a hub turns the switch on for all its sessions and a worktree's local layer turns it on for that task alone. Its rationale is that code an agent wrote must never run unconfined. The gate decision also keeps the policy out of the agent's reach for the same reason. A worktree layer that can turn the switch off breaks both, so the record reaches as far as making the switch on-only for a worktree's layers.\nF3: The record puts the gate policy in the hub's Bolt checkout, which only the operator writes, and lym never writes that directory. So \"no network\" is a rule the operator's policy must meet, and the docs must say so. A lym-side check would rest on a tenter API the review could not confirm.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue tenter-wraps-each-agent --in-scope F2 --in-scope F3 --why \"Arbiter rulings: F2 - the tenting switch is on when any config layer sets it true, so a worktree's layers may turn it on but never off where the hub turned it on (the record's 'a hub turns it on for all its sessions' and 'code an agent wrote must never run unconfined'); F3 - the gate policy is the operator's: document that _tenter-gate/grants.yaml must grant no network access. Both go to the next round's fixer; F1 was verified fixed.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/tenter-wraps-each-agent/_lym/shed/tenter-wraps-each-agent/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/tenter-wraps-each-agent/_lym/shed/tenter-wraps-each-agent/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step tenter-wraps-each-agent --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F2",
+      "call": "Option (b). shuttle.tenting is on when any config layer that sets it sets it true, so a worktree's tracked or local layer can turn it on but never turn off a true set lower down. Do it in shuttleengine.LoadConfig: read each layer's file through configengine.LayerFile and OR their tenting values into cfg.Tenting. Shuttle sessions, gatecli.gateConfinement and claudecli.operatorLaunchInTenter all load through it. Keep the key CategoryNone so the local layer can still turn it on. Add a test where the default layer sets true, the local layer sets false, and the load reads true. State the on-only rule in the Tenting doc comment, the template.yaml comment, the gatecli tenting.go comment and the change description, replacing the description's line that a worktree may turn it off."
+    },
+    {
+      "finding": "F3",
+      "call": "Option (a). The gate's tenter policy belongs to the operator. State in internal/gatecli/doc.go's Confinement section, the shuttle template.yaml tenting comment and the docs/overview.md gate paragraph that _tenter-gate/grants.yaml must grant no network access, so a gate's test run has no network. lym does not check the policy."
+    }
+  ]
+}
