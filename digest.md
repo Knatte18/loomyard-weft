@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T19:27:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T19:27:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 tent-gate-family
+
+- 12-10 19:27 board-write by ly:orch: changed T3 tent-gate-family: released, status draft → none
+- 12-10 19:27 board-write by ly:orch: created T3 tent-gate-family (task)
 
 ## go-toolchain-local
 
@@ -31,10 +36,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T4 gitexec-hardening
 
 - 12-10 19:27 board-write by ly:orch: created T4 gitexec-hardening (task)
-
-## T3 tent-gate-family
-
-- 12-10 19:27 board-write by ly:orch: created T3 tent-gate-family (task)
 
 ## tenter-config-dir-in-bolt
 
