@@ -157,31 +157,6 @@
       "project": "closed-area"
     },
     {
-      "id": 2555,
-      "handle": "T2",
-      "slug": "setup-context-cuts",
-      "title": "Cut a run session setup context per the setup-context study",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "shuttle",
-        "stencil",
-        "heddle",
-        "burler",
-        "claude"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Make the setup-context study ranked cuts 2-4 and 6-12, keeping the one-tool-set rule.",
-      "body": "## What was seen\n\nThe study `docs/research/tokens/setup-context-2026-12-09/report.md` measured what a run session's setup context holds,\nby source and role, and ranked the cuts by tokens saved per run in its section 6.\nA run's sessions hold about 280k tokens of setup between them.\n\n## The change (operator, 2026-12-09)\n\nMake the cuts of section 6 that keep the one-tool-set rule and lie in lym's hands: ranks 2, 3, 4 and 6 to 12.\n\n- Leave out rank 1 (deny the `Agent` tool) and rank 5 (deny `ListAgents`): both break the one-tool-set rule.\n- Leave out rank 13: scribe's `SessionStart` hook is scribe's own, not lym's.\n- Where the study marks a cut's mechanism as untested, such as a `permissions.deny` entry dropping an agent type from the listing (rank 3)\n  or `includeGitInstructions: false` dropping the git status block (rank 9),\n  check it in one launch before relying on it; a cut whose mechanism does not work is left out and named in the change description.\n- Each cut's \"what a role could lose\" column names its risk.\n  For ranks 2, 4 and 8, keep what the role needs to judge a finding or a constraint:\n  rank 2 keeps the finding classes and a one-line list of the rubric's dimensions,\n  and ranks 4 and 8 leave the reviewer and fixer carrying the PATTERN constraints.\n\nSet the study's `status` and `outcome` to what landed.\n",
-      "status": "done",
-      "created": "2026-12-09T10:26:32Z",
-      "revised": "2026-12-09T10:26:32Z",
-      "released": "2026-12-09T10:26:38Z",
-      "profile": "solid"
-    },
-    {
       "id": 2556,
       "handle": "T5",
       "slug": "purity-guard-matches-runget",
@@ -199,7 +174,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #428](https://github.com/Knatte18/loomyard/issues/428).\n\nThe tier-0 purity guard bans `gitexec.Run` as a raw substring match.\nIt also matches `gitexec.RunGit`, so a tier-0 test that references `gitexec.RunGit` but spawns no git is flagged as impure.\nThe author had to move such tests to tier 1, in a file of their own, only to satisfy the guard.\n\nThis is abnormal: the guard should flag calls that can spawn a process, not a longer identifier that shares a prefix.\nFix: match `gitexec.Run` as a whole identifier (word boundary after `Run`), or parse the AST for the selector, so `gitexec.RunGit` is judged on its own.\n\nProvenance: task push-fewer-connections, from burler-code-r1.md.",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-09T10:53:13Z",
       "revised": "2026-12-09T10:53:13Z",
       "released": "2026-12-10T07:46:21Z",
@@ -221,7 +196,7 @@
       "isolated": false,
       "brief": "lym renders the orch prompt (role, glossary, orch-prompt heddle entries) beside HEDDLE.md in Bolt, for the operator to read.",
       "body": "## What was seen\n\nThe orch's system prompt is assembled from the shipped orch role under `contracts/orchrole/`, the shipped glossary,\nand every heddle entry aimed at the `orch-prompt` target (`internal/orchengine/prompt.go`).\nThe operator can read the heddle entries in Bolt's `HEDDLE.md`,\nbut no file shows the whole prompt an orch session gets, and finding the role means hunting for `orch-role.md` in lym's source.\n\n## The change (operator, 2026-12-09)\n\n- lym renders the orch's whole system prompt, as an orch session of the hub would get it, into one file in the Bolt checkout,\n  beside `HEDDLE.md`, such as `ORCH.md`.\n- It holds the role, the glossary and every `orch-prompt` heddle entry, in the order the orch gets them,\n  with a heading naming the source of each part,\n  and a list of the side files (`role-*.md`) the role points to, each with the event that makes the orch read it.\n- lym renders it again whenever one of its sources changes: at every heddle render, and when a new lym is installed.\n  Bolt's sync commits it as it commits `HEDDLE.md`.\n- The file is for reading only; a header says how each part is changed:\n  `lym heddle set` for heddle entries, a task on lym for the role.\n",
-      "status": "halted · Code-Bouncer",
+      "status": "done",
       "created": "2026-12-09T10:58:35Z",
       "revised": "2026-12-09T10:58:35Z",
       "released": "2026-12-09T10:58:38Z",
@@ -266,25 +241,6 @@
       "isolated": false,
       "brief": "",
       "body": "The setup-context-cuts run left out rank 3 (a permissions.deny entry such as Agent(Explore) per unused agent type) and rank 9 (includeGitInstructions false in a run session's settings) because no run session could start a Claude session to check that each mechanism works. Make one launch with both settings and read whether the agent listing still names the denied types and whether the git status block is still there. Then make each cut whose mechanism works, as docs/research/tokens/setup-context-2026-12-09/report.md section 6 ranks them.\n\nThe arbiter of run setup-context-cuts left this work outside the run when it ruled finding F1 of round 1 at Code-Bouncer: Revert rank 9 as the review's option (b) says. Remove the IncludeGitInstructions field and its comment from settingsDoc in internal/shuttleengine/claudeengine/settings.go, the doc.go paragraph, and the key from testdata/settings-golden.json, and drop any test line that still asserts it. Then name rank 9 beside rank 3 as waiting on one launch, in _lym/landing/summary.md and in the outcome of docs/research/tokens/setup-context-2026-12-09/report.md and docs/research/README.md. The entry forbids relying on an unchecked mechanism, and no run agent can make the launch.\n",
-      "created": "2026-12-10T07:27:03Z",
-      "revised": "2026-12-10T07:27:03Z"
-    },
-    {
-      "id": 2560,
-      "handle": "E4",
-      "slug": "setup-context-cu-followup-3e965b",
-      "title": "Decide whether run worktrees drop the nicknames heddle entry",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "heddle"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Rank 11 of the setup-context study (about 1.7k tokens per run) leaves the nicknames section out of run worktrees' CLAUDE.local.md. That text is a repository-layer heddle entry on the hub, so the setup-context-cuts run could not move it. Moving it off the agents-file target for run worktrees must keep it for the board session, which talks with the operator.\n\nThe arbiter of run setup-context-cuts left this work outside the run when it ruled finding F2 of round 1 at Code-Bouncer: Accept the gap: rank 11 stays left out of this diff, because the nicknames text is a hub heddle entry, not repository code. The change description and the study's outcome already say so, and no fixer work is left.\n",
-      "status": "done",
       "created": "2026-12-10T07:27:03Z",
       "revised": "2026-12-10T07:27:03Z"
     },
@@ -352,9 +308,48 @@
       ],
       "isolated": false,
       "brief": "",
-      "body": "## What was seen\n\nBolt's `HEDDLE.md` renders every heddle entry of every target in one file:\nthe agents-file rules, the orch-prompt entries, the board-policy rules and the Claude settings,\nso the operator reading one kind has to pick it out of the others.\n`orch-prompt-in-bolt` adds `ORCH.md`, the orch's whole system prompt, beside it.\n\n## Idea (operator, 2026-12-10)\n\nRender one file per thing a reader looks for, each beside the others in Bolt:\n\n- `ORCH.md`: the orch's system prompt, as `orch-prompt-in-bolt` builds it.\n- One file for what a worktree's `CLAUDE.local.md` and `AGENTS.override.md` receive.\n- One file for the board-policy skill as rendered, lym's text and the hub's rules.\n- One file for the Claude settings entries.\n\n`HEDDLE.md` becomes a short index naming each file and which heddle entries feed it, by slug, layer and order.\nEach file is rendered again whenever its sources change, as `HEDDLE.md` is now.\n",
+      "body": "## What was seen\n\nBolt's `HEDDLE.md` renders every heddle entry of every target in one file:\nthe agents-file rules, the orch-prompt entries, the board-policy rules and the Claude settings,\nso the operator reading one kind has to pick it out of the others.\n`orch-prompt-in-bolt` adds `ORCH.md`, the orch's whole system prompt, beside it.\n\n## Idea (operator, 2026-12-10)\n\nRender one file per thing a reader looks for, each beside the others in Bolt:\n\n- `ORCH.md`: the orch's system prompt, as `orch-prompt-in-bolt` builds it.\n- One file for what a worktree's `CLAUDE.local.md` and `AGENTS.override.md` receive.\n- One file for the board-policy skill as rendered, lym's text and the hub's rules.\n- One file for the Claude settings entries.\n\n`HEDDLE.md` becomes a short index naming each file and which heddle entries feed it, by slug, layer and order.\nEach file is rendered again whenever its sources change, as `HEDDLE.md` is now.\n\n## Operator decision (2026-12-10)\n\nOnce `orch-prompt-in-bolt` lands, the orch promotes this note to a darn task with profile `light` and releases it without asking.\n",
       "created": "2026-12-10T07:47:24Z",
-      "revised": "2026-12-10T07:47:25Z"
+      "revised": "2026-12-10T07:50:34Z"
+    },
+    {
+      "id": 2564,
+      "handle": "E4",
+      "slug": "heddle-shared-operator-layer",
+      "title": "Replace heddle per-machine operator layer with one shared layer for every hub",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "heddle"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## What was seen\n\nHeddle's operator layer is `heddle.json` in the per-user lym config directory: it reaches every hub, but on one machine only,\nand Bolt's `HEDDLE.md` leaves it out.\nThe operator wants no rules kept per machine, so the loomyard hub's repository layer now holds rules for every hub,\nsuch as how the orch talks to the operator and settles stops,\nbeside rules for this repository alone, such as `update-plugins.sh` and pushing `main`.\n\n## Idea (operator, 2026-12-10)\n\nTwo kinds of rules, kept apart:\n\n- Rules for every repository run through LoomYard, on every machine: one shared layer every hub reads.\n- Rules for one repository: the hub's repository layer in its Bolt, as now.\n\nThe shared layer replaces the per-machine operator layer, which goes.\nIt lives in a git repository of the operator's, synced by lym as Bolt is, and every hub's rendered files in Bolt show its entries with their layer.\nOnce it stands, the loomyard hub's `orch-rules` entry is split: the rules for every hub move to the shared layer,\nand only `update-plugins.sh` and pushing `main` stay in the repository layer.\n",
+      "created": "2026-12-10T07:50:35Z",
+      "revised": "2026-12-10T07:50:35Z"
+    },
+    {
+      "id": 2565,
+      "handle": "T2",
+      "slug": "raddle-store-prune",
+      "title": "Prune a Sketch raddle store from Bolt once every entry it filed is done",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "board",
+        "report"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## What was seen\n\nBolt keeps `raddle/\u003csketch slug\u003e/` for every Sketch a raddle run ever filed:\n`proposal.yaml`, `cold-proposal.yaml`, `decision-record.md` and `store.json`.\n`lym board prune` never touches it (`internal/boardengine/doc.go`, \"Raddle store\"), so the directory grows with every raddle run,\nwhile the rest of Bolt drops an entry's files once it is done and pruned.\n\nThe store serves three readers:\n- `FileRaddle` reads `store.json` as the filing's done marker, so a filing runs once.\n- The board's write critical section refuses a new entry under a slug the store holds.\n- `lym report raddle` compares each Sketch's predicted cost with what its filed parts cost.\n\n## Idea\n\n`lym board prune` removes a Sketch's store once every entry it filed, and the raddle run's own entry, is done and pruned.\nThe done marker and the slug guard then have nothing left to guard.\n`lym report raddle` reads a removed store from Bolt's git history, which it already reads, with the archive tags,\nso a pruned Sketch still shows in the report.\n",
+      "created": "2026-12-10T07:51:25Z",
+      "revised": "2026-12-10T07:51:25Z",
+      "released": "2026-12-10T07:51:59Z",
+      "profile": "light"
     }
   ],
   "prime_owner": "neve",

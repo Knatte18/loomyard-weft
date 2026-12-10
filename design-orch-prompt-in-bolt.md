@@ -1,6 +1,6 @@
 # Render the orch whole system prompt into a file in Bolt
 
-`orch-prompt-in-bolt` · Task · enhancement, orch, heddle · halted · Code-Bouncer
+`orch-prompt-in-bolt` · Task · enhancement, orch, heddle · done
 
 ## What was seen
 

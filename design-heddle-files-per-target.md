@@ -22,3 +22,7 @@ Render one file per thing a reader looks for, each beside the others in Bolt:
 
 `HEDDLE.md` becomes a short index naming each file and which heddle entries feed it, by slug, layer and order.
 Each file is rendered again whenever its sources change, as `HEDDLE.md` is now.
+
+## Operator decision (2026-12-10)
+
+Once `orch-prompt-in-bolt` lands, the orch promotes this note to a darn task with profile `light` and releases it without asking.
