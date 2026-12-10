@@ -1,17 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T07:42:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T07:43:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 test-speed-deep-analysis
+
+- 12-10 07:43 board-write by ly:orch: changed T4 test-speed-deep-analysis: released, status draft → none
+- 12-10 07:42 board-write by ly:orch: created T4 test-speed-deep-analysis (task)
 
 ## E1 area-network-policy
 
 - 12-10 07:42 board-write by ly:orch: changed E1 area-network-policy: brief
 - 12-10 07:42 board-write by ly:orch: changed E1 area-network-policy: depends_on
 - 12-10 07:42 board-write by ly:orch: changed E1 area-network-policy: body, title
-
-## T4 test-speed-deep-analysis
-
-- 12-10 07:42 board-write by ly:orch: created T4 test-speed-deep-analysis (task)
 
 ## setup-context-cuts
 
