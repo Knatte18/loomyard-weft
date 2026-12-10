@@ -1,6 +1,6 @@
 # Let the prime orch and dobby drive a beam with no orch of its own
 
-`root-driven-beam` · Task · feature, dobby, board, orch, workspaces
+`root-driven-beam` · Task · feature, dobby, board, orch, workspaces · starting · Worktree-Create
 
 ## What was seen
 
