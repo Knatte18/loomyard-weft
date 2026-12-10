@@ -64,3 +64,7 @@ Rationale: A gate config inside the worktree is writable by the agent whose code
 <!-- lym:ruling parent-7bb209 -->
 - Ruled by parent on 2026-12-10, on finding F2: Option (a): keep tenting CategoryNone, open both ways per layer. The operator holds that whoever runs the tool is responsible for working safely, and tenting is off by default; the change description names the openness.
 <!-- /lym:ruling parent-7bb209 -->
+
+<!-- lym:ruling parent-d77001 -->
+- Ruled by parent on 2026-12-10, on finding F3: Option (a): the gate policy is the operator's. State in internal/gatecli/doc.go's Confinement section, the shuttle template.yaml tenting comment and the docs/overview.md gate paragraph that _tenter-gate/grants.yaml must allow no network access; lym does not check it.
+<!-- /lym:ruling parent-d77001 -->
