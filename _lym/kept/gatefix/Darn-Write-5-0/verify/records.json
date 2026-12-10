@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "b5a851925e27b09277ad0a63afc716fa",
+    "sessionId": "d01ee8b2-7e12-4f3e-bc20-523024e05ed1",
+    "engine": "claude",
+    "spawnedAt": "2026-12-10T14:42:44Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/perch-cost-followup/.lym/shuttle/747862881b1064c54ffb1a53af9ab397",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/perch-cost-followup/.lym/shuttle/747862881b1064c54ffb1a53af9ab397/events.jsonl",
+    "eventsOffset": 2103,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/perch-cost-followup/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/perch-cost-followup/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-10T14:43:49Z",
+    "verdict": "passed"
+  }
+]
