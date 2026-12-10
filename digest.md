@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T16:04:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T16:04:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R3 review-spend-after-cuts
+
+- 12-10 16:04 board-write by ly:triage: changed R3 review-spend-after-cuts: triage_skip, because R3 review-spend-after-cuts: skip rule (not for now), waiting on landed runs and on review-spend-remeasure
+- 12-10 16:04 board-write by ly:orch: changed R3 review-spend-after-cuts: depends_on
+- 12-10 16:04 board-write by ly:orch: created R3 review-spend-after-cuts (note)
 
 ## review-spend-remeasure
 
@@ -18,11 +24,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 15:54 run-start by ly:DOBBY: started the run's first pass
 - 12-10 15:54 board-write by ly:orch: changed T7 review-spend-remeasure: released, status draft → none
 - 12-10 15:54 board-write by ly:orch: created T7 review-spend-remeasure (task)
-
-## R3 review-spend-after-cuts
-
-- 12-10 16:04 board-write by ly:orch: changed R3 review-spend-after-cuts: depends_on
-- 12-10 16:04 board-write by ly:orch: created R3 review-spend-after-cuts (note)
 
 ## role-cache-ttl-at-launch
 
