@@ -1,0 +1,6 @@
+verdict: resume
+reason: |-
+  Cause budget at round 1, below the hard cap. The budget facts hold one open BLOCKING ledger entry, lym-shuttle-claude-literal-beside-constant (F9), which the round's fixer report does not defer, so the accept is closed and the continue is open; by the budget rules the segment continues for one more round. The fixer's commit 5f4045785 already builds binaryValue in claudeConfigWithBinary from verbsStubClaudeEnv (internal/loomcli/smoke_helpers_test.go:196), and round 2's focus checks that site, so the finding looks set to close. The live gate is green and every input read. The decision finding F3 (D11 asks the change description to name D1 to D10, while the rubric counts naming the record there as a finding) is left to the review: at cause budget the continue verb takes no --in-scope ruling and my rulings open only at a decision escalation, so a later decision escalation on F3 settles it.
+verbs:
+  - |-
+    lym loom circling continue ts-loomcli-families --why "Budget escalation at round 1, below the hard cap: the one open BLOCKING finding F9 (lym-shuttle-claude-literal-beside-constant) is not deferred, so the accept is closed and the continue is open. The fixer's commit 5f4045785 already builds binaryValue from verbsStubClaudeEnv; round 2 checks it."

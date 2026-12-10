@@ -1,0 +1,15 @@
+{
+  "stop": {
+    "id": "20261210T173947.626240406Z-1",
+    "stop_key": {
+      "current_producer": "Code-Bouncer",
+      "history_length": 11,
+      "state": "awaiting"
+    },
+    "history_index": 10,
+    "class": "budget-escalation",
+    "facts": {}
+  },
+  "open": true,
+  "opened": 1
+}
