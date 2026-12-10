@@ -1,50 +1,37 @@
-# Narrow the Code-Review perch: drop the code-tests lens, run one round
+# Drop the code-tests lens and cap Code-Review at one round
 
-Acts on `docs/research/arras-code-perch-yield.md`, for every recipe with a Code-Review perch.
+The study in `docs/research/arras-code-perch-yield.md` found that the `code-tests` lens raised no defect in 209 findings:
+every one asked for more or stricter tests, against the aim of fewer, broader tests.
+It also found that a second Code-Review round adds almost nothing.
+This change acts on both findings and keeps the reviewer models as they are.
 
-## What changes
-
-- **The `code-tests` lens leaves the `review-code` fan**, in the base template and in the C# language layer.
-  In the study it raised 209 findings over 75 landed runs and no defect:
-  every one asked for a test, a stronger assertion or another test shape,
-  while the repository wants fewer, broader tests.
-  The Code-Review round now fans out over `code-correctness`, `code-affected-set` and `code-scope`, plus `numerics` under the C# layer.
-- **The Code-Review perch runs at most one round in every starting profile.**
-  The tapestry and arras blocks already gave it one round;
-  the `solid` and `wide` profiles gave darn and sampler runs two and three.
-  Those blocks now set `loom.code.max_bounces: 1` and `hard_max_bounces: 2`, as `light` does.
-  `speed`'s zero-round darn and sampler blocks are unchanged.
-- The reviewer models are unchanged.
-- The study's preamble and index entry record it as acted on.
+- `code-tests` leaves the `review-code` fan in `internal/lenses/template.yaml` and `internal/lenses/sets/csharp.yaml`,
+  and the example fan in `docs/dotnet-hub.md`.
+- In `internal/runprofile/template.yaml`, the `solid` and `wide` profiles drop Code-Review from 2 and 3 rounds to 1,
+  with the hard cap at 2, in both their `darn` and `sampler` blocks.
+  `speed` and `light` already ran at most one round.
+  The template header and `internal/runprofile/doc.go` state the one-round cap.
+- The study's metadata and `docs/research/README.md` mark it acted on.
 
 ## Design decisions
 
-- **The `code-tests` lens prose stays in the lens library.**
-  A hub `lenses.yaml` that overrides `review-code` repeats the template's list, as `docs/dotnet-hub.md` shows;
-  deleting the lens would make such a fan name an undefined lens and fail the hub's config load.
-  Kept as a dormant lens, it costs nothing and loads.
-  The example in `docs/dotnet-hub.md` drops it, so a hub copying it follows the new fan.
-- **The hard cap stays one above the single round.**
-  With `auto_accept` on, a one-round budget accepts round 1 unless it holds an open BLOCKING finding,
-  which escalates to the run's parent.
-  A cap of 2 keeps the parent's choice to grant one more round there,
-  the one case where a second round found a high-impact defect in the study;
-  no round past the first runs without that grant.
-  It also keeps the profiles' documented rule that each perch's hard cap is its rounds plus one.
-- Hubs pick up both changes through the template reconcile:
-  the lens fan where the hub file does not override `review-code`,
-  and the profile values where the hub's `profiles.yaml` still holds the earlier template value.
-  A hub that tuned either keeps its own value.
+- The `code-tests` lens definition stays in `internal/lenses/template.yaml`, so a hub fan that still names it loads.
+  `TestConfigTemplate_DecodesAndIsSelfConsistent` now counts it as a procedure lens no seeded fan names.
+- The profile-reconcile tests in `internal/configcli` and `internal/hubreconcile` plant an older template by string replacement.
+  Since `solid`'s `darn` block now reads the same as `light`'s, `solidDarn` is defined as `lightDarn`:
+  the first replace turns `light`'s block solo, so the second replace finds `solid`'s.
+  Their expected reconcile lines follow the new template values (`hard_max_bounces: 4 -> 2`, template `max_bounces` 1).
+- `internal/loomcli/riskbudget_integration_test.go` expects the high-risk `wide` profile's Code-Review budget of 1 round under a cap of 2.
 
-## Tests
+## To check by hand
 
-- `TestTemplateLadder` pins one Code round for darn and sampler in every profile.
-- The review-code fan order test pins the three-lens fan.
-- The reconcile tests that plant an older `solid` darn block now find it by light's text,
-  since the two blocks read alike, and expect the hard cap update `4 -> 2` and template value `1`.
-- The risk-budget tests take `wide`'s darn block at budget 1 and hard cap 2.
+- A hub whose own lenses config lists `code-tests` in its `review-code` fan keeps running it; nothing in this change removes it there.
+- A hub whose profiles file tuned `solid` or `wide` Code-Review rounds but left the hard cap at the template's value
+  ends with its rounds above its hard cap.
+  Reconcile keeps the tuned `max_bounces` but moves the untouched `hard_max_bounces` to the new template's 2:
+  the reconcile tests expect `max_bounces` 5 under `hard_max_bounces` 2 on such a hub.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** review
+**Blast radius:** code-review
