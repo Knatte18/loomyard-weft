@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## ts-loomcli-collapse
 
+- 12-10 12:03 settle by ly:AUTONOMY: handed question #7053 on to ly:orch, because the answerer escalated: The question asks for approval of the raddle proposal at /home/knatte/Code/loomyard-LYMHUB/ts-loomcli-collapse/_lym/raddle/proposal.yaml, or for what to change in it. Approving a raddle split, or naming changes to it, is the orch's decision alone. The proposal also departs from the order D11 records: it moves D6's internal/loomcore extractions into ts-loomcli-parent-push. Judging that departure is a design choice the record does not settle.
 - 12-10 12:03 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-10 12:03 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-10 12:03 settle by ly:AUTONOMY: batched the held-turn notice #7054 of ly:ts-loomcli-collapse:raddle, because an answerer works on its question #7053
