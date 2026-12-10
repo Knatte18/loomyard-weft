@@ -3853,3 +3853,4 @@
 {"time":"2026-12-10T08:29:21.880863655Z","id":"5a384472217f7f64","machine":"neve","actor":"ly:DOBBY","slug":"heddle-files-per-target","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-10T08:29:28.205182142Z","id":"dc36b097c27409f6","machine":"neve","actor":"operator","handle":"T4","slug":"test-speed-deep-analysis","kind":"board-write","what":"removed T4 test-speed-deep-analysis","why":""}
 {"time":"2026-12-10T08:29:28.329200488Z","id":"407328db5baa383a","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-10T08:29:28.873894578Z","id":"2eb41c4c23ba9cea","machine":"neve","actor":"ly:DOBBY","slug":"test-speed-deep-analysis","kind":"landing","what":"test-speed-deep-analysis: landed as 8697eb69880b","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
