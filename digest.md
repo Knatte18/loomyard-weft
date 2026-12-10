@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T09:26:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T09:26:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ts-cmdlym-one-parse
@@ -243,6 +243,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-10 09:26 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `heddle-shared-operator-layer`, `ts-gatecli-task-followup-10b2e5`, `hub-events-commits-unpushed`; notes gone: none, because The three notes touch different packages (heddle; gatecli and testkit; dobby, board and fabric), so each is a group of one, and none is marked due, so all three wait for a later line and no write was made.
 - 12-10 09:26 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-10 09:25 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-10 09:19 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `tenter-config-dir-in-bolt`; notes waiting: `heddle-shared-operator-layer`; notes gone: none, because tenter-config-dir-in-bolt depends on lym-tenter-verb, which waits on a tenter release from the tenter hub, so it got a triage_skip; heddle-shared-operator-layer is a group of one not yet due, so it waits for a later line.
