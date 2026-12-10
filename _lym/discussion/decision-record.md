@@ -1,0 +1,59 @@
+## Goal
+
+```markdown
+Three fixes for lym's own Bolt commits and the dobby notices about them, in `internal/boardengine`, `internal/dobbyengine` and `internal/pawlengine`, and wherever lym commits in `_bolt` without a push.
+
+## Push every commit lym makes in Bolt
+
+Imported from [issue #431](https://github.com/Knatte18/loomyard/issues/431) and [issue #430](https://github.com/Knatte18/loomyard/issues/430).
+
+On the quarry hub, 2026-12-10, five times between 08:49 and 17:03 CET with the board idle and no run in flight,
+`_bolt` main stayed ahead of origin/main until the orch ran `lym board sync`.
+The dobby posted `not yet on origin: the board, owed since <time> (30m), no pusher has tried it yet` each time.
+The unpushed commits were only:
+
+- `hub events: append`
+- `lym: reconcile hub-wide config for build (<build> production <path>)`
+- `lym: seed stencils (...)`
+
+The board verbs push their own commits.
+The hub-event append, the config reconcile after a new build and the stencil seed commit without a push and register no pusher,
+so the push-owed watcher, which retries only a branch whose pusher retries it, leaves nobody to push them.
+Hub pyt showed the same with `hub events: append` commits.
+`internal/boardengine/events.go` calls `StartPusher` on a hub-event append, yet the commits still stayed local on quarry.
+
+Every commit lym makes in `_bolt` reaches origin through the same async push the board verbs use,
+or the push-owed watcher retries a branch that has no pusher.
+Either way the orch is no longer woken every 30 minutes to run `lym board sync`.
+
+Also seen: a `lym board sync` at about 09:50 left origin one commit behind the local tip,
+though the local status read even with `origin/main` until a fetch.
+Find out whether the sync pushed a stale tip, and fix it if so.
+
+## The board's owed line names its way forward
+
+The dobby's owed line for an entry no pusher has tried (`owedLine` in `internal/dobbyengine/pushsummary.go`) names no step.
+For the board it names `lym board sync` as its way forward.
+
+## Root-driven beam: describer and Beam-Await notices
+
+A root-driven beam runs no dobby of its own, so no describer agent rewrites its change description after a member lands:
+only a self-driven beam's dobby wires the describer.
+The dobby that drives a root-driven beam already asks its landing; it runs the describer for it the same way.
+
+Beam-Await's dobby-down notice for a root-driven beam (`internal/pawlengine/beamawait.go`) reads the driving dobby's liveness
+but still names `lym beam start <beam>`, which refuses a root-driven beam.
+It names the start of the worktree that drives it instead, in every Beam-Await notice that names `lym beam start`.
+```
+
+## Scope
+
+## Decisions
+
+## Constraints
+
+## Auto-mode assumptions
+
+## Open risks
+
+## Acceptance criteria
