@@ -221,6 +221,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-10 08:29 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-10 08:26 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `lym-tenter-verb`; notes waiting: `tenter-config-dir-in-bolt`, `heddle-shared-operator-layer`, `tier0-refused-rungit`; notes gone: none, because Each note is alone in its package group and none is due, so none becomes a task yet; lym-tenter-verb is skipped because it waits on a tenter release and its operator decision gives its promotion to the orch.
 - 12-10 08:26 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-10 08:25 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
