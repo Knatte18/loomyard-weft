@@ -31,6 +31,12 @@ Decision: The run is held and resumed once more runs have landed under the new p
 
 Rationale: Two tenter runs do not compare with the 2026-12-02 week. The fixer's forks check its fixes and stay; the figures show whether their inherited context is large enough that a cold checker would cost less.
 
+### Added after Discussion (operator, 2026-12-10): Fixer context and split estimate
+
+Decision: Per Code-Review fixer session report: the context size at each turn, the turn count, the findings it fixed, and each fork with its inherited context and turns. From those figures, estimate the cost of two splits against today's: (a) several cold fixers, each taking a group of the findings; (b) one fixer that forks the fixing work, as the planner does, so its main session and its check forks never carry the fixing history. State which, if any, saves enough to build.
+
+Rationale: The operator suspects one fixer doing everything carries a large context into every turn and fork.
+
 ## Constraints
 
 ## Auto-mode assumptions
