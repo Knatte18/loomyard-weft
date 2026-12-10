@@ -1,36 +1,48 @@
-# Set each role's prompt-cache lifetime in its launch settings
+# Set each role's prompt-cache TTL in its launch settings file
 
-The template puts `orch` and `webster` on a one-hour prompt cache, and their launch lines export `CLAUDE_CODE_PROMPT_CACHE_TTL=1h`.
-Claude Code applies the `env` block of a settings file over the process environment,
-so a user settings file that sets the variable to `5m` overrode the launch line.
-Under such a file the orch ran on five minutes, as `docs/research/tokens/cache-ttl-2026-12-10/report.md` found.
+The template gives `orch` and `webster` a one-hour prompt cache,
+and until now their launch lines set it only through `CLAUDE_CODE_PROMPT_CACHE_TTL` in the process environment.
+Claude Code applies the `env` block of the user settings over the process environment,
+so a user settings file that sets the variable overrode the role's TTL:
+the orch has run on five minutes since 2026-11-07,
+at about $81 a week in cache rewrites after waits (`docs/research/tokens/cache-ttl-2026-12-10/report.md`).
 
 ## What changes
 
-- Each launch's own settings file, the one passed with `--settings`, now sets `CLAUDE_CODE_PROMPT_CACHE_TTL` and `CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL` to the role's resolved lifetime in its `env` block.
-  Claude Code ranks that file above the user, project and local settings, so the role's lifetime wins whatever those hold.
-- This covers every launch: `Prepare` merges the two variables into the env block beside the subagent fallback effort,
-  and `OpenLaunch` sets them in the settings of an opened session.
-- An opened session outside a hub now always writes a settings file, holding the env block and, when the lym binary resolves, the status line.
-  Before, it wrote one only for the status line.
-- Subagents and forks take the main conversation's lifetime through the same block, so the orch's and webster's forks read their parent's cache.
-- The study's preamble and index entry record that it was acted on.
+- `claudeengine` writes both `CLAUDE_CODE_PROMPT_CACHE_TTL` and `CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL` into the `env` block of the settings file each launch passes with `--settings`.
+  Claude Code ranks that file above the user and project settings, so the role's TTL now wins over theirs.
+- This covers every launch path: `Prepare` (run launch and resume) and both branches of `OpenLaunch`, inside a hub and outside one.
+- Subagents take the main session's TTL, so a fork reads the cache its parent wrote.
+- The pane-line exports stay as they are; the settings value outranks them.
 
 ## Design decisions
 
-- The pane-line exports of both variables stay.
-  The settings `env` block outranks them, and they still cover a session whose settings file was written before this change and whose resume line is replayed verbatim.
-- The live check writes `5m` into the worktree's project settings, not the user settings, so it stays hermetic on any machine.
-  Claude Code ranks project settings above user settings, so a session that keeps its role's lifetime against a project value also keeps it against a user value.
+- `promptCacheTTLEnv` builds the two-key map.
+  In `Prepare` it is merged with `subagentEffortEnv`; the two share no key.
+- An open session outside a hub used to get a settings file only when the lym binary resolved, holding the status line alone.
+  `writeStatusLineSettings` is renamed `writeStandaloneOpenSettings` and now always writes the file with the TTL `env` block,
+  adding the status line only when the lym binary resolves.
+- The package doc, the `Prepare` and `OpenLaunch` comments and the `promptCacheTTLEnvKey` comment now state the settings-file precedence.
+- The research report and its index entry are marked acted-on.
 
 ## Tests
 
-- `TestPrepare_TellsTheSessionWhatItsSubagentsGet` now compares the whole settings `env` block: `5m` for an unmapped role, `1h` for `webster`, and the subagent effort.
-  It fails on the previous code, whose env block held the effort alone.
-- `TestOpenLaunch` checks both variables in the settings `env` of every opened session, with a hub board and without one.
-- `TestSmokeRoleCacheLifetimeBeatsLowerSettingsLayers`, a live smoke test, starts one haiku `webster` run under project settings that set both variables to `5m`.
-  It reads the session's transcript and requires every request's `promptCacheRequested` to be `1h`.
-  It ran once against this change and passed.
+- `TestPrepare_TellsTheSessionWhatItsSubagentsGet` compares the whole settings `env` map: `5m` for default roles, `1h` for `webster`, plus the subagent effort.
+- `TestOpenLaunch` checks both TTL keys in the open settings `env`, with a board and without.
+- New tier-3 smoke test `TestSmokeRoleCacheLifetimeBeatsLowerSettingsLayers` launches a live `webster` session whose worktree project settings set both TTLs to `5m`.
+  It requires every request in the session's transcript to ask for `1h`.
+  Project settings rank above user settings, so beating a project `5m` also beats a user `5m`.
+  A probe variable in the same `env` block, which the session echoes into its output file,
+  shows the project settings were in effect, so the test cannot pass because Claude Code skipped that file.
+  `wantSpawnSiteCount` in `modelpin_test.go` rises to 16 for the new spawn site.
+
+## To check by hand
+
+- Confirm the smoke test's probe assertion fails when Claude Code does not read the project settings file
+  (`internal/shuttlecli/smoke_cachettl_test.go`).
+- The package doc described the outside-hub open session's settings as holding the status line alone
+  (`internal/shuttleengine/claudeengine/doc.go`).
+  Both passages now name the TTL `env` and a conditional status line; confirm they match `writeStandaloneOpenSettings`.
 
 ## Merge danger
 
