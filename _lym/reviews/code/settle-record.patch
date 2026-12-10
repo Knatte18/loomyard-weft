@@ -1,0 +1,1647 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index c1b03b9ab..2e49c5ea7 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -474,7 +474,7 @@ and leaves the rest of the report as it was.
+ - [loomcli-tier1-remeasure-2026-12-07](speed/loomcli-tier1-remeasure-2026-12-07/report.md) — `internal/loomcli`'s tier1 before and after its waits were cut and its longest flows split, interleaved under the load the machine had: package time, summed test time and the slowest tests.
+   Outcome: open; nothing has yet cut the fixture work of `internal/loomcli`'s tier1 flows.
+ - [test-speed-deep-analysis-2026-12-10](speed/test-speed-deep-analysis-2026-12-10/report.md) — where the test time of `internal/gatecli`, `internal/loomcli` and `cmd/lym` goes as a task's gate runs them, why the earlier cuts gained little, and the redesigns ranked by time saved per task gate.
+-  Outcome: `internal/gatecli`'s four farm-rig tests run at landing only, and its detached-run join waits a cap computed from the lease (rank 1, and rank 4 in part, `ts-gatecli-task-gate`); `internal/loomcli`'s fixtures end the pusher, one parent push flow runs, and its single-seam tests share hubs (ranks 2 and 5, `ts-loomcli-pusher`); every `cmd/lym` guard shares one parse and the guards run in parallel, taking `cmd/lym`'s package time from about 20 s to 8 to 9 s, part of that fall from load, since the before runs ran beside other test runs and the after runs alone (rank 7, `ts-cmdlym-one-parse`); `internal/loomcli`'s fourteen queued-Finalize and index-row tests became four flows over registered templates, with two of their rules moved to pure functions in `internal/landingshed`, which took a traced tier1 call from 32,424 git processes to 16,063, each flow running 2.3 to 3.4 s alone (rank 3, `ts-loomcli-queue-flows`); the rest of rank 4 and rank 6 are open.
++  Outcome: `internal/gatecli`'s four farm-rig tests run at landing only, and its detached-run join waits a cap computed from the lease (rank 1, and rank 4 in part, `ts-gatecli-task-gate`); `internal/loomcli`'s fixtures end the pusher, one parent push flow runs, and its single-seam tests share hubs (ranks 2 and 5, `ts-loomcli-pusher`); every `cmd/lym` guard shares one parse and the guards run in parallel, taking `cmd/lym`'s package time from about 20 s to 8 to 9 s, part of that fall from load, since the before runs ran beside other test runs and the after runs alone (rank 7, `ts-cmdlym-one-parse`); `internal/loomcli`'s fourteen queued-Finalize and index-row tests became four flows over registered templates, with two of their rules moved to pure functions in `internal/landingshed`, which took a traced tier1 call from 32,424 git processes to 16,063, each flow running 2.3 to 3.4 s alone (rank 3, `ts-loomcli-queue-flows`); the parent push flow became four parallel flows, with its owed-tip and failed-push record rules moved to `internal/runpusher` and four `lym loom` verb rules to `internal/loomcore`, which took a traced tier1 call from 16,063 git processes, measured at `314b09edf`, to 15,587, each flow reading 2.4 to 4.6 s in a 10.6 s package call (rank 3 and rank 5 in part, `ts-loomcli-parent-push`); the rest of rank 4 and rank 6 are open.
+ 
+ ## survey — ideas from outside projects
+ 
+diff --git a/docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md b/docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md
+index f369d6323..e8c854eb1 100644
+--- a/docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md
++++ b/docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md
+@@ -20,6 +20,13 @@ outcome: >-
+   a traced tier1 call started 16,063 git processes, down from 32,424; the queue tests' share fell from 21,546 to 3,543,
+   and their four templates add about 1,940 to the builds outside any test.
+   Each flow ran 2.3 to 3.4 s alone, and the package took 14.7 s at tier1 in one call at a load of 11.4.
++  The parent push flow became four parallel flows over copies of the four-pair template,
++  its owed-tip and failed-push record rules became pure functions with tier0 rows in `internal/runpusher`,
++  and four rules of the `lym loom` verbs, three of them held only by hub tests,
++  became pure functions in `internal/loomcore` (rank 3 and rank 5 in part, `ts-loomcli-parent-push`):
++  a traced tier1 call started 15,587 git processes, down from the 16,063 measured at `314b09edf`,
++  whose Go code the change's base shares.
++  The four flows read 2.4 to 4.6 s and the local landing flow 5.2 s in one tier1 call of 10.6 s at a load of 8.5 on 12 cores.
+   The rest of rank 4 and rank 6 are open.
+ ```
+ 
+diff --git a/internal/loomcli/darntreescope_integration_test.go b/internal/loomcli/darntreescope_integration_test.go
+index 2b29acf43..8b0423f1b 100644
+--- a/internal/loomcli/darntreescope_integration_test.go
++++ b/internal/loomcli/darntreescope_integration_test.go
+@@ -134,13 +134,6 @@ func TestDarnTreeScope_ClassifiesAtEachCall(t *testing.T) {
+ 	seam := locate(t, slug)
+ 	deps := landing(t, slug)
+ 
+-	if !t.Run("a pair with no commit of its own is tree-scoped over no targets and runs nothing", func(t *testing.T) {
+-		assertAnswer(t, seam, "", true)
+-		assertLanding(t, deps, "")
+-	}) {
+-		return
+-	}
+-
+ 	if !t.Run("a docs-only diff under a tree with an empty target is tree-scoped and runs nothing", func(t *testing.T) {
+ 		gitkit.CommitFile(t, worktree, "docs/ä.md", "docs\n", "docs change")
+ 		assertAnswer(t, seam, "", true)
+diff --git a/internal/loomcli/darnwiring.go b/internal/loomcli/darnwiring.go
+index 955f13725..708ef844e 100644
+--- a/internal/loomcli/darnwiring.go
++++ b/internal/loomcli/darnwiring.go
+@@ -11,7 +11,6 @@ import (
+ 	"io/fs"
+ 	"os"
+ 	"slices"
+-	"strings"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/darnengine"
+@@ -21,6 +20,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/hardenshed"
+ 	"github.com/Knatte18/loomyard/internal/landingshed"
++	"github.com/Knatte18/loomyard/internal/loomcore"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+@@ -127,14 +127,17 @@ func darnTreeScope(l *lymcwd.Location, trees func() (map[string]string, error))
+ 			return "", false, err
+ 		}
+ 		targets, scoped := darnengine.TreeScopedTargets(darnengine.Config{TreeScope: treeScope}, paths)
+-		if !scoped || len(targets) == 0 {
+-			return "", scoped, nil
++		switch loomcore.ClassifyTreeScope(scoped, targets) {
++		case loomcore.TreeScopeOff:
++			return "", false, nil
++		case loomcore.TreeScopeNothing:
++			return "", true, nil
+ 		}
+ 		keyCall, err := call(gateKey)
+ 		if err != nil {
+ 			return "", false, err
+ 		}
+-		return keyCall + " " + strings.Join(targets, " "), true, nil
++		return loomcore.TreeScopedCommand(keyCall, targets), true, nil
+ 	}
+ }
+ 
+diff --git a/internal/loomcli/decision.go b/internal/loomcli/decision.go
+index f369ba436..52d8005b1 100644
+--- a/internal/loomcli/decision.go
++++ b/internal/loomcli/decision.go
+@@ -43,6 +43,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/loomcore"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/loomrecipe"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+@@ -1090,7 +1091,7 @@ func decisionVerb(out io.Writer, slug string, deps decisionDeps, input decisionI
+ 		if err != nil {
+ 			return refuse("read the entry's labels: %s; %s", err, decisionWayRetry)
+ 		}
+-		if slices.Contains(labels, gateslot.BugLabel) {
++		if loomcore.RedFirstLiftPassesClosedScope(labels, gateslot.BugLabel) {
+ 			scopeRefusal = ""
+ 		}
+ 	}
+diff --git a/internal/loomcli/entrylabels_integration_test.go b/internal/loomcli/entrylabels_integration_test.go
+index dbb2a9891..41054daf0 100644
+--- a/internal/loomcli/entrylabels_integration_test.go
++++ b/internal/loomcli/entrylabels_integration_test.go
+@@ -35,13 +35,11 @@ func TestEntryLabels_ReadsTheRunsBoardEntryAtEachCall(t *testing.T) {
+ 		t.Fatalf("entryLabels()() with no board entry = %v, %v; want nil labels and no error", got, err)
+ 	}
+ 
+-	for _, want := range [][]string{{"bug"}, {"enhancement"}} {
+-		if _, err := board.UpsertTask(map[string]any{"slug": slug, "title": "Fix it", "kind": "task", "labels": want}); err != nil {
+-			t.Fatalf("UpsertTask(%v) error = %v; want nil", want, err)
+-		}
+-		got, err := labels()
+-		if err != nil || !slices.Equal(got, want) {
+-			t.Errorf("entryLabels()() = %v, %v; want %v and no error, read from the board at this call", got, err, want)
+-		}
++	want := []string{"bug"}
++	if _, err := board.UpsertTask(map[string]any{"slug": slug, "title": "Fix it", "kind": "task", "labels": want}); err != nil {
++		t.Fatalf("UpsertTask(%v) error = %v; want nil", want, err)
++	}
++	if got, err := labels(); err != nil || !slices.Equal(got, want) {
++		t.Errorf("entryLabels()() = %v, %v; want %v and no error, read from the board at this call", got, err, want)
+ 	}
+ }
+diff --git a/internal/loomcli/landingparentpush.go b/internal/loomcli/landingparentpush.go
+index 6870482f3..ef6d4d374 100644
+--- a/internal/loomcli/landingparentpush.go
++++ b/internal/loomcli/landingparentpush.go
+@@ -7,7 +7,6 @@ import (
+ 	"fmt"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+-	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
+ 	"github.com/Knatte18/loomyard/internal/landingshed"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+@@ -43,8 +42,9 @@ func parentPushState(l *lymcwd.Location) func() (landingshed.ParentPush, error)
+ 		if err != nil {
+ 			return landingshed.ParentPush{}, err
+ 		}
+-		state := landingshed.ParentPush{Owed: len(tips) > 0}
+-		if parent.Pair {
++		read := runpusher.DecideParentPushRead(parent, tips)
++		state := landingshed.ParentPush{Owed: read.Owed}
++		if read.AnyRefusal {
+ 			state.Refused, err = fabricengine.RefusedPushStands(parent.Location)
+ 		} else {
+ 			state.Refused, err = runpusher.TargetRefused(parent)
+@@ -76,12 +76,9 @@ func parentFailedPushWayForward(parent runpusher.Target, owed bool) (string, err
+ 	if err != nil {
+ 		return "", err
+ 	}
+-	for _, record := range records {
+-		named := record.Repo == fabriclayout.RepoCode && record.Branch == codeBranch ||
+-			record.Repo == fabriclayout.RepoRecords && record.Branch == recordsBranch
+-		if named && fabricengine.IsPushOwed(&fabricengine.PushFailedError{Record: record}) == owed {
+-			return fabricengine.FailedPushWayForward(record), nil
+-		}
++	record, found := runpusher.StandingFailedPush(records, codeBranch, recordsBranch, owed)
++	if !found {
++		return "", nil
+ 	}
+-	return "", nil
++	return fabricengine.FailedPushWayForward(record), nil
+ }
+diff --git a/internal/loomcli/parentpush_integration_test.go b/internal/loomcli/parentpush_integration_test.go
+index 38d51886f..332b02b19 100644
+--- a/internal/loomcli/parentpush_integration_test.go
++++ b/internal/loomcli/parentpush_integration_test.go
+@@ -1,6 +1,6 @@
+ // parentpush_integration_test.go drives the parent step of the pusher over a hubforge hub with bare origins.
+ // It goes through the pusher verb's seams: fabric's parent steps, the board's done write and the refused-push records.
+-// One flow runs its scenarios one after another over a single hub copy.
++// Four flows run in parallel, each over its own copy of the runs template, and each runs its scenarios one after another.
+ // The decisions the parent step makes over plain facts are pinned at the runpusher package's own tests.
+ 
+ package loomcli
+@@ -31,7 +31,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/state"
+-	"github.com/Knatte18/loomyard/internal/testkit/boardkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -52,14 +51,6 @@ type parentFixture struct {
+ 	boardRefusesPushes bool
+ }
+ 
+-func newParentFixture(t *testing.T) *parentFixture {
+-	t.Helper()
+-	boardkit.InstallReplay(t)
+-	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+-	gitkit.Git(t, h.PrimeWorktree(), "push", "-q", "-u", "origin", "HEAD")
+-	return &parentFixture{t: t, h: h, branch: gitkit.CurrentBranch(t, h.PrimeWorktree()), branches: map[string]string{}}
+-}
+-
+ // step runs body as the next scenario of a flow over this hub, with the fixture reporting to the scenario's own T.
+ // Scenarios run one after another, so each leaves the hub as the next expects it:
+ // no refusal standing and no landing owed.
+@@ -307,28 +298,25 @@ func (f *parentFixture) requireRefusal(wants ...string) {
+ 	}
+ }
+ 
+-// TestParentPush_FlowOverOneHub walks landings through the pusher's parent step over real origins.
+-// On the prime's landing target, landings are held while origin is unreachable,
+-// and they are pushed with their done writes once it answers.
+-// A prime owned elsewhere is refused until it is adopted.
+-// A dropped landing under a newer one is refused until rebased, and removing its pair does not record it again.
+-// A dropped landing keeps its records held, and its reset waits out a dirty file and a held landing lock.
+-// On a beam, a dropped landing is refused until rebased, and a member's landing is pushed through the beam's own target.
+-// A landed beam run taken over on origin alone is handed over by a pass and by a settle of the refused target,
+-// and a dropped run owned elsewhere is reset and handed over.
+-// A landing no entry records is refused until it is recorded, and a lost ledger is recorded again past Finalize.
+-// A landing origin holds records nothing once its run is done or pruned,
+-// and a done run's landing that origin lacks is recorded again.
+-// A failed done write holds back no push of a later landing and is made again, and so is a failed hand-over.
++// newParentPushFlow returns the fixture of one parent push flow, a copy of the runs template, with its landing target.
++func newParentPushFlow(t *testing.T) (*parentFixture, runpusher.Target) {
++	t.Helper()
++	f := newRunsFixture(t, true, "one", "two", "three", "four")
++	return f, runpusher.LandingTarget(f.h.Location)
++}
++
++// TestParentPush_HeldLandingsSettleWithTheirDoneWrites walks the prime's landings through their settle and done writes.
++// Landings are held while origin is unreachable, and they are pushed with their done writes once it answers.
++// A landing origin holds records nothing once its run is done or pruned.
++// A failed done write holds back no push of a later landing and is made again.
+ // Once the board's origin refuses pushes, a landing whose done write fails is not pushed behind origin.
+-// Each scenario takes runs of its own, bar the ones that land again the run the adoption scenario marks done.
++// A done run's landing that origin lacks is recorded again.
+ // Each scenario before the board's origin refuses pushes leaves the branch level with origin and no refusal standing.
+-func TestParentPush_FlowOverOneHub(t *testing.T) {
++func TestParentPush_HeldLandingsSettleWithTheirDoneWrites(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	f := newRunsFixture(t, true, "one", "two", "three", "four")
+-	target := runpusher.LandingTarget(f.h.Location)
++	f, target := newParentPushFlow(t)
+ 	prime := f.h.PrimeWorktree()
+ 	var doneRun, doneTip string
+ 
+@@ -359,73 +347,128 @@ func TestParentPush_FlowOverOneHub(t *testing.T) {
+ 			t.Errorf("after the settle: held = %v, %v, pair entry = %+v; want the hold released and the pair marked", held, err, f.pairEntry(older))
+ 		}
+ 		f.requireRefusal()
++		doneRun, doneTip = newer, tip
+ 	})
+ 
+-	f.step(t, "APrimeOwnedElsewhereRefusesUntilAdoptedAndPushed", func(t *testing.T) {
+-		run := "three"
+-		before := f.originTip(f.branch)
++	f.step(t, "ALandingOnOriginWhoseEntryWasPrunedIsSettledAndARecordedLandingOfASettledRunRecordsNothing", func(t *testing.T) {
++		run := "pruned"
++		f.addRun(run, "", false)
+ 		tip, _ := f.land(run, target)
+-		f.setOwners(boardengine.OwnerRequest{Machine: otherMachine, Prime: true, Takeover: true})
++		gitkit.Git(t, prime, "push", "-q")
++		f.prune(run)
+ 
+ 		f.pass(target)
+-		f.requireRefusal("lym adopt root", "`git push` in "+prime)
+-		if got := f.originTip(f.branch); got != before || f.done(run) {
+-			t.Errorf("origin tip = %s, done = %v; want nothing pushed and no done write", got, f.done(run))
++
++		if landings := f.entry(pushledger.LandingKey).Landings; len(landings) != 0 {
++			t.Errorf("landings = %+v; want the pruned run's landing settled", landings)
+ 		}
++		f.requireRefusal()
+ 
+-		machine, err := machinename.Name()
+-		if err != nil {
+-			t.Fatalf("machine name: %v", err)
++		for _, settled := range []pushledger.Landing{{Run: doneRun, Tip: doneTip}, {Run: run, Tip: tip}} {
++			settled.ParentBranch, settled.At = f.branch, time.Now()
++			if err := runpusher.RecordLanding(target, settled, time.Now()); err != nil {
++				t.Fatalf("RecordLanding(%s): %v", settled.Run, err)
++			}
++			if landings := f.entry(pushledger.LandingKey).Landings; len(landings) != 0 {
++				t.Errorf("landings after recording %s again = %+v; want none, since origin holds the tip of a done or pruned run", settled.Run, landings)
++			}
+ 		}
+-		f.setOwners(boardengine.OwnerRequest{Machine: machine, Prime: true, Takeover: true})
++	})
++
++	f.step(t, "AFailedDoneWriteHoldsBackNoPushOfALaterLanding", func(t *testing.T) {
++		first, second := "first", "second"
++		f.addRun(first, "", false)
++		f.addRun(second, "", false)
++		f.land(first, target)
+ 		gitkit.Git(t, prime, "push", "-q")
+-		f.settleRefused(target)
+-		if got := f.originTip(f.branch); got != tip || !f.done(run) {
+-			t.Errorf("origin tip = %s, done = %v; want %s and the done write", got, f.done(run), tip)
++		tip, _ := f.land(second, target)
++		deps := f.deps(target)
++		doneWrite := deps.Parent.DoneWrite
++		deps.Parent.DoneWrite = func(run string) error {
++			if run == first {
++				return errors.New("the board is busy")
++			}
++			return doneWrite(run)
++		}
++		if err := markPushNow(deps, target); err != nil {
++			t.Fatalf("mark the push now: %v", err)
++		}
++
++		if _, err := runpusher.Run(context.Background(), target, deps); !errors.Is(err, errPassWaits) {
++			t.Fatalf("Run() = %v; want the wait before the owed done write is made again", err)
++		}
++
++		landings := f.entry(pushledger.LandingKey).Landings
++		if got := f.originTip(f.branch); got != tip || !f.done(second) || len(landings) != 1 || landings[0].Run != first {
++			t.Errorf("origin tip = %s, second done = %v, landings = %+v; want %s pushed, the second done and the first's landing standing",
++				got, f.done(second), landings, tip)
++		}
++		// Only an owed result doubles the interval; a landed push writes the base of one minute.
++		if got := f.entry(pushledger.LandingKey).IntervalS; got != 120 {
++			t.Errorf("interval after the pass = %ds; want 120s, the base doubled for the owed done write", got)
++		}
++
++		f.pass(target)
++		if !f.done(first) || len(f.entry(pushledger.LandingKey).Landings) != 0 {
++			t.Errorf("first done = %v, landings = %+v; want the owed done write made and nothing standing", f.done(first), f.entry(pushledger.LandingKey).Landings)
+ 		}
+ 		f.requireRefusal()
+-		doneRun, doneTip = run, tip
+ 	})
+ 
+-	f.step(t, "ADroppedLandingUnderANewerOneRefusesUntilRebasedAndARemovedPairIsNotRecordedAgain", func(t *testing.T) {
+-		dropped, newer := "dropped", "newer"
+-		f.addRun(dropped, "", false)
+-		f.addRun(newer, "", false)
+-		f.land(dropped, target)
+-		f.land(newer, target)
+-		f.landUnderAnotherCommit(dropped, f.branch)
+-		other := f.originTip(f.branch)
++	f.step(t, "ALandingOnOriginWithItsDoneWriteFailedIsNotPushedBehindOrigin", func(t *testing.T) {
++		run := "behind"
++		f.addRun(run, "", false)
++		f.land(run, target)
++		gitkit.Git(t, prime, "push", "-q")
++		f.makeBoardOriginRefusePushes()
++		f.landUnderAnotherCommit("elsewhere", f.branch)
++		ahead := f.originTip(f.branch)
+ 
+ 		f.pass(target)
+-		f.requireRefusal("rebase", "`git push` in "+prime)
+-		if got := f.originTip(f.branch); got != other || f.done(newer) {
+-			t.Errorf("origin tip = %s, newer done = %v; want nothing pushed", got, f.done(newer))
+-		}
+ 
+-		teardown, err := pairteardown.New(f.h.Location)
++		landings := f.entry(pushledger.LandingKey).Landings
++		if got := f.originTip(f.branch); got != ahead || len(landings) != 1 || landings[0].Run != run {
++			t.Errorf("origin tip = %s, landings = %+v; want %s kept and the run's landing standing", got, landings, ahead)
++		}
++		records, err := fabricengine.ListFailedPushes(f.h.Path)
+ 		if err != nil {
+-			t.Fatalf("pairteardown.New: %v", err)
++			t.Fatalf("ListFailedPushes: %v", err)
+ 		}
+-		if _, err := teardown.RemovePair(pairteardown.Request{Slug: dropped, Local: true, Force: true}); err != nil {
+-			t.Fatalf("RemovePair(%s): %v", dropped, err)
++		if codeRecords := slices.DeleteFunc(records, func(r fabriclayout.FailedPush) bool { return r.Repo != fabriclayout.RepoCode }); len(codeRecords) != 0 {
++			t.Errorf("failed code-push records = %+v; want none, since no push behind origin is made", codeRecords)
+ 		}
+-		f.pass(target)
+-		f.requireRefusal("rebase")
+-		landings := f.entry(pushledger.LandingKey).Landings
+-		if got := f.originTip(f.branch); got != other || len(landings) != 1 || landings[0].Run != newer {
+-			t.Errorf("origin tip = %s, landings = %+v; want %s and the landing of %s alone", got, landings, other, newer)
++		// The run's entry stands, so its done write fails on the refused push and not on a missing entry.
++		if err := f.deps(target).Parent.DoneWrite(run); err == nil || errors.Is(err, boardengine.ErrTaskNotFound) {
++			t.Errorf("DoneWrite() = %v; want an error that is no missing entry", err)
+ 		}
++	})
+ 
+-		gitkit.Git(t, prime, "reset", "-q", "--keep", "@{u}")
+-		tip := f.merge(newer, prime)
+-		f.settleRefused(target)
+-		f.requireRefusal()
+-		gitkit.Git(t, prime, "push", "-q")
+-		f.settleRefused(target)
+-		if got := f.originTip(f.branch); got != tip || !f.done(newer) || f.done(dropped) {
+-			t.Errorf("origin tip = %s, done = %v, %v; want %s with only %s done", got, f.done(dropped), f.done(newer), tip, newer)
++	f.step(t, "ALandingOfADoneRunOriginLacksIsRecordedAgain", func(t *testing.T) {
++		gitkit.Git(t, prime, "commit", "-q", "--allow-empty", "-m", "again\n\n"+fabriclayout.LandingTrailerKey+": "+doneRun)
++		tip := gitkit.RevParse(t, prime, "HEAD")
++
++		landing := pushledger.Landing{Run: doneRun, Tip: tip, ParentBranch: f.branch, At: time.Now()}
++		if err := runpusher.RecordLanding(target, landing, time.Now()); err != nil {
++			t.Fatalf("RecordLanding: %v", err)
++		}
++
++		landings := f.entry(pushledger.LandingKey).Landings
++		if !slices.ContainsFunc(landings, func(l pushledger.Landing) bool { return l.Run == doneRun && l.Tip == tip }) {
++			t.Errorf("landings = %+v; want the landing of the done run recorded, since origin lacks its tip", landings)
+ 		}
+ 	})
++}
++
++// TestParentPush_DroppedAndUnrecordedLandingsOnThePrime walks the prime's landings that origin or the ledger lost.
++// A dropped landing keeps its records held, and its reset waits out a dirty file and a held landing lock.
++// A landing no entry records is refused until it is recorded, and a lost ledger is recorded again past Finalize.
++// Each scenario leaves the branch level with origin and no refusal standing.
++func TestParentPush_DroppedAndUnrecordedLandingsOnThePrime(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	f, target := newParentPushFlow(t)
++	prime := f.h.PrimeWorktree()
+ 
+ 	f.step(t, "ADroppedLandingKeepsItsRecordsHeldAndResetsTheParentOnceNoDirtyFileOrLandingLockStands", func(t *testing.T) {
+ 		run := "four"
+@@ -489,78 +532,6 @@ func TestParentPush_FlowOverOneHub(t *testing.T) {
+ 		}
+ 	})
+ 
+-	f.step(t, "ABeamParentsDroppedLandingIsRefusedUntilRebasedAndTheNextIsPushedThroughTheBeamsOwnTarget", func(t *testing.T) {
+-		f.addRun("beam", "", true)
+-		f.addRun("member", "beam", false)
+-		f.addRun("later", "beam", false)
+-		beam := f.location("beam")
+-		beamBranch := f.branches["beam"]
+-		gitkit.Git(t, beam.WorktreePath(), "push", "-q", "-u", "origin", "HEAD")
+-		beamTarget, err := runpusher.ParentTarget(f.h.Location, beam)
+-		if err != nil {
+-			t.Fatalf("ParentTarget: %v", err)
+-		}
+-
+-		f.land("member", beamTarget)
+-		gitkit.CommitFile(t, beam.WorktreePath(), "plain.txt", "plain\n", "a plain commit")
+-		f.landUnderAnotherCommit("member", beamBranch)
+-		f.pass(beamTarget)
+-		f.requireRefusal("rebase", "`lym fabric push` in ")
+-
+-		gitkit.Git(t, beam.WorktreePath(), "reset", "-q", "--keep", "@{u}")
+-		f.settleRefused(beamTarget)
+-		f.requireRefusal()
+-
+-		tip, _ := f.land("later", beamTarget)
+-		entry := f.pairEntry("beam")
+-		if len(entry.Landings) != 1 || entry.Slug != "beam" || entry.Worktree != beam.WorktreePath() || len(f.entry(pushledger.LandingKey).Landings) != 0 {
+-			t.Fatalf("beam entry = %+v; want the landing on the beam's key alone", entry)
+-		}
+-		f.pass(beamTarget)
+-		if got := f.originTip(beamBranch); got != tip || !f.done("later") {
+-			t.Errorf("origin beam tip = %s, later done = %v; want %s and the done write", got, f.done("later"), tip)
+-		}
+-		f.requireRefusal()
+-	})
+-
+-	originOnly := []struct {
+-		name string
+-		slug string
+-		act  func(f *parentFixture, target runpusher.Target)
+-	}{
+-		{"APassHandsOverALandedBeamRunTakenOverOnOriginAlone", "taken", (*parentFixture).pass},
+-		{"SettleRefusedHandsOverALandedBeamRunTakenOverOnOriginAlone", "retaken", (*parentFixture).settleRefused},
+-	}
+-	for _, tt := range originOnly {
+-		f.step(t, tt.name, func(t *testing.T) {
+-			f.addRun(tt.slug, "", true)
+-			_, records := f.land(tt.slug, target)
+-			gitkit.Git(t, prime, "push", "-q")
+-			f.takeOverOnOriginOnly(tt.slug)
+-
+-			tt.act(f, target)
+-
+-			f.requireHandedOver(tt.slug, records)
+-			f.requireRefusal()
+-		})
+-	}
+-
+-	f.step(t, "ADroppedRunOwnedElsewhereIsResetAndHandedOver", func(t *testing.T) {
+-		run := "moved"
+-		f.addRun(run, "", true)
+-		_, records := f.land(run, target)
+-		f.landUnderAnotherCommit(run, f.branch)
+-		f.setOwners(boardengine.OwnerRequest{Machine: otherMachine, Slugs: []string{run}, Beam: true, Takeover: true})
+-
+-		f.pass(target)
+-
+-		f.requireHandedOver(run, records)
+-		if got, want := gitkit.RevParse(t, prime, "HEAD"), f.originTip(f.branch); got != want {
+-			t.Errorf("prime head = %s; want origin's tip %s", got, want)
+-		}
+-		f.requireRefusal()
+-	})
+-
+ 	f.step(t, "ALandingNoEntryRecordsIsRefusedAtFinalizeAndRecordedAgainPastIt", func(t *testing.T) {
+ 		run := "unrecorded"
+ 		f.addRun(run, "", false)
+@@ -596,68 +567,54 @@ func TestParentPush_FlowOverOneHub(t *testing.T) {
+ 		}
+ 		gitkit.Git(t, prime, "reset", "-q", "--keep", "HEAD~1")
+ 	})
++}
+ 
+-	f.step(t, "ALandingOnOriginWhoseEntryWasPrunedIsSettledAndARecordedLandingOfASettledRunRecordsNothing", func(t *testing.T) {
+-		run := "pruned"
+-		f.addRun(run, "", false)
+-		tip, _ := f.land(run, target)
+-		gitkit.Git(t, prime, "push", "-q")
+-		f.prune(run)
+-
+-		f.pass(target)
++// TestParentPush_LandedRunsOwnedElsewhereAreHandedOver walks the hand-overs of landed beam runs another machine owns.
++// A landed beam run taken over on origin alone is handed over by a pass and by a settle of the refused target,
++// and a dropped run owned elsewhere is reset and handed over.
++// A failed hand-over is recorded and made again.
++// Each scenario leaves the branch level with origin and no refusal standing.
++func TestParentPush_LandedRunsOwnedElsewhereAreHandedOver(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
+ 
+-		if landings := f.entry(pushledger.LandingKey).Landings; len(landings) != 0 {
+-			t.Errorf("landings = %+v; want the pruned run's landing settled", landings)
+-		}
+-		f.requireRefusal()
++	f, target := newParentPushFlow(t)
++	prime := f.h.PrimeWorktree()
+ 
+-		for _, settled := range []pushledger.Landing{{Run: doneRun, Tip: doneTip}, {Run: run, Tip: tip}} {
+-			settled.ParentBranch, settled.At = f.branch, time.Now()
+-			if err := runpusher.RecordLanding(target, settled, time.Now()); err != nil {
+-				t.Fatalf("RecordLanding(%s): %v", settled.Run, err)
+-			}
+-			if landings := f.entry(pushledger.LandingKey).Landings; len(landings) != 0 {
+-				t.Errorf("landings after recording %s again = %+v; want none, since origin holds the tip of a done or pruned run", settled.Run, landings)
+-			}
+-		}
+-	})
++	originOnly := []struct {
++		name string
++		slug string
++		act  func(f *parentFixture, target runpusher.Target)
++	}{
++		{"APassHandsOverALandedBeamRunTakenOverOnOriginAlone", "taken", (*parentFixture).pass},
++		{"SettleRefusedHandsOverALandedBeamRunTakenOverOnOriginAlone", "retaken", (*parentFixture).settleRefused},
++	}
++	for _, tt := range originOnly {
++		f.step(t, tt.name, func(t *testing.T) {
++			f.addRun(tt.slug, "", true)
++			_, records := f.land(tt.slug, target)
++			gitkit.Git(t, prime, "push", "-q")
++			f.takeOverOnOriginOnly(tt.slug)
+ 
+-	f.step(t, "AFailedDoneWriteHoldsBackNoPushOfALaterLanding", func(t *testing.T) {
+-		first, second := "first", "second"
+-		f.addRun(first, "", false)
+-		f.addRun(second, "", false)
+-		f.land(first, target)
+-		gitkit.Git(t, prime, "push", "-q")
+-		tip, _ := f.land(second, target)
+-		deps := f.deps(target)
+-		doneWrite := deps.Parent.DoneWrite
+-		deps.Parent.DoneWrite = func(run string) error {
+-			if run == first {
+-				return errors.New("the board is busy")
+-			}
+-			return doneWrite(run)
+-		}
+-		if err := markPushNow(deps, target); err != nil {
+-			t.Fatalf("mark the push now: %v", err)
+-		}
++			tt.act(f, target)
+ 
+-		if _, err := runpusher.Run(context.Background(), target, deps); !errors.Is(err, errPassWaits) {
+-			t.Fatalf("Run() = %v; want the wait before the owed done write is made again", err)
+-		}
++			f.requireHandedOver(tt.slug, records)
++			f.requireRefusal()
++		})
++	}
+ 
+-		landings := f.entry(pushledger.LandingKey).Landings
+-		if got := f.originTip(f.branch); got != tip || !f.done(second) || len(landings) != 1 || landings[0].Run != first {
+-			t.Errorf("origin tip = %s, second done = %v, landings = %+v; want %s pushed, the second done and the first's landing standing",
+-				got, f.done(second), landings, tip)
+-		}
+-		// Only an owed result doubles the interval; a landed push writes the base of one minute.
+-		if got := f.entry(pushledger.LandingKey).IntervalS; got != 120 {
+-			t.Errorf("interval after the pass = %ds; want 120s, the base doubled for the owed done write", got)
+-		}
++	f.step(t, "ADroppedRunOwnedElsewhereIsResetAndHandedOver", func(t *testing.T) {
++		run := "moved"
++		f.addRun(run, "", true)
++		_, records := f.land(run, target)
++		f.landUnderAnotherCommit(run, f.branch)
++		f.setOwners(boardengine.OwnerRequest{Machine: otherMachine, Slugs: []string{run}, Beam: true, Takeover: true})
+ 
+ 		f.pass(target)
+-		if !f.done(first) || len(f.entry(pushledger.LandingKey).Landings) != 0 {
+-			t.Errorf("first done = %v, landings = %+v; want the owed done write made and nothing standing", f.done(first), f.entry(pushledger.LandingKey).Landings)
++
++		f.requireHandedOver(run, records)
++		if got, want := gitkit.RevParse(t, prime, "HEAD"), f.originTip(f.branch); got != want {
++			t.Errorf("prime head = %s; want origin's tip %s", got, want)
+ 		}
+ 		f.requireRefusal()
+ 	})
+@@ -695,47 +652,33 @@ func TestParentPush_FlowOverOneHub(t *testing.T) {
+ 			t.Errorf("hand-overs = %q, still owed %v; want %q and none owed", handedOver, owed, want)
+ 		}
+ 	})
++}
+ 
+-	f.step(t, "ALandingOnOriginWithItsDoneWriteFailedIsNotPushedBehindOrigin", func(t *testing.T) {
+-		run := "behind"
+-		f.addRun(run, "", false)
+-		f.land(run, target)
+-		gitkit.Git(t, prime, "push", "-q")
+-		f.makeBoardOriginRefusePushes()
+-		f.landUnderAnotherCommit("elsewhere", f.branch)
+-		ahead := f.originTip(f.branch)
+-
+-		f.pass(target)
+-
+-		landings := f.entry(pushledger.LandingKey).Landings
+-		if got := f.originTip(f.branch); got != ahead || len(landings) != 1 || landings[0].Run != run {
+-			t.Errorf("origin tip = %s, landings = %+v; want %s kept and the run's landing standing", got, landings, ahead)
+-		}
+-		records, err := fabricengine.ListFailedPushes(f.h.Path)
+-		if err != nil {
+-			t.Fatalf("ListFailedPushes: %v", err)
+-		}
+-		if codeRecords := slices.DeleteFunc(records, func(r fabriclayout.FailedPush) bool { return r.Repo != fabriclayout.RepoCode }); len(codeRecords) != 0 {
+-			t.Errorf("failed code-push records = %+v; want none, since no push behind origin is made", codeRecords)
+-		}
+-		// The run's entry stands, so its done write fails on the refused push and not on a missing entry.
+-		if err := f.deps(target).Parent.DoneWrite(run); err == nil || errors.Is(err, boardengine.ErrTaskNotFound) {
+-			t.Errorf("DoneWrite() = %v; want an error that is no missing entry", err)
+-		}
+-	})
+-
+-	f.step(t, "ALandingOfADoneRunOriginLacksIsRecordedAgain", func(t *testing.T) {
+-		gitkit.Git(t, prime, "commit", "-q", "--allow-empty", "-m", "again\n\n"+fabriclayout.LandingTrailerKey+": "+doneRun)
+-		tip := gitkit.RevParse(t, prime, "HEAD")
++// TestParentPush_ABeamMembersLandingIsPushedThroughTheBeamsOwnTarget lands a member of a beam on the beam pair's branch.
++// The landing is recorded on the beam's own ledger key alone, and a pass pushes it with the member's done write.
++func TestParentPush_ABeamMembersLandingIsPushedThroughTheBeamsOwnTarget(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
+ 
+-		landing := pushledger.Landing{Run: doneRun, Tip: tip, ParentBranch: f.branch, At: time.Now()}
+-		if err := runpusher.RecordLanding(target, landing, time.Now()); err != nil {
+-			t.Fatalf("RecordLanding: %v", err)
+-		}
++	f, _ := newParentPushFlow(t)
++	f.addRun("beam", "", true)
++	f.addRun("member", "beam", false)
++	beam := f.location("beam")
++	beamBranch := f.branches["beam"]
++	gitkit.Git(t, beam.WorktreePath(), "push", "-q", "-u", "origin", "HEAD")
++	beamTarget, err := runpusher.ParentTarget(f.h.Location, beam)
++	if err != nil {
++		t.Fatalf("ParentTarget: %v", err)
++	}
+ 
+-		landings := f.entry(pushledger.LandingKey).Landings
+-		if !slices.ContainsFunc(landings, func(l pushledger.Landing) bool { return l.Run == doneRun && l.Tip == tip }) {
+-			t.Errorf("landings = %+v; want the landing of the done run recorded, since origin lacks its tip", landings)
+-		}
+-	})
++	tip, _ := f.land("member", beamTarget)
++	entry := f.pairEntry("beam")
++	if len(entry.Landings) != 1 || entry.Slug != "beam" || entry.Worktree != beam.WorktreePath() || len(f.entry(pushledger.LandingKey).Landings) != 0 {
++		t.Fatalf("beam entry = %+v; want the landing on the beam's key alone", entry)
++	}
++	f.pass(beamTarget)
++	if got := f.originTip(beamBranch); got != tip || !f.done("member") {
++		t.Errorf("origin beam tip = %s, member done = %v; want %s and the done write", got, f.done("member"), tip)
++	}
++	f.requireRefusal()
+ }
+diff --git a/internal/loomcli/riskbudget.go b/internal/loomcli/riskbudget.go
+index 9765b7451..e0aead94c 100644
+--- a/internal/loomcli/riskbudget.go
++++ b/internal/loomcli/riskbudget.go
+@@ -6,12 +6,12 @@ package loomcli
+ import (
+ 	"errors"
+ 	"fmt"
+-	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/loomcore"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/reviewbudget"
+@@ -68,8 +68,8 @@ func withRiskBudget(location *lymcwd.Location, recipe string, gate gateslot.Conf
+ 		return cfg, "", err
+ 	}
+ 	key := gateslot.RiskProfileKeyName(level)
+-	if _, known := profiles.ByName[name]; !known {
+-		return cfg, "", fmt.Errorf("config key %q names unknown run profile %q (known: %s); way forward: name a known profile in it, or set it to \"\", with \"lym config gate\" from the hub's prime worktree", key, name, strings.Join(profiles.Names(), ", "))
++	if err := loomcore.UnknownRiskProfile(key, name, profiles.Names()); err != nil {
++		return cfg, "", err
+ 	}
+ 	settings, held, err := profiles.Block(name, recipe)
+ 	if err != nil {
+@@ -87,18 +87,17 @@ func withRiskBudget(location *lymcwd.Location, recipe string, gate gateslot.Conf
+ 	if err != nil {
+ 		return cfg, "", invalid(err)
+ 	}
+-	if caps := layered.Caps(loomengine.PerchCode); caps.Hard < caps.Soft {
+-		return cfg, "", fmt.Errorf("config key %s: leaves the Code-Review hard cap %d below its budget %d; way forward: set both caps in that block with \"lym config profiles\" from the hub's prime worktree, then re-run the verb", block, caps.Hard, caps.Soft)
++	caps := layered.Caps(loomengine.PerchCode)
++	if err := loomcore.RiskCapsRefusal(block, caps.Soft, caps.Hard); err != nil {
++		return cfg, "", err
+ 	}
+ 	// Laid over an empty config, the block shows the hard cap it sets itself.
+ 	own, err := loomengine.ApplyCodeProfile(dirs, loomengine.Config{}, settings)
+ 	if err != nil {
+ 		return cfg, "", invalid(err)
+ 	}
+-	if own.Code.HardMaxBounces > 0 {
+-		hardKey := loomengine.FullKeyName(reviewbudget.HardKey(string(loomengine.PerchCode)))
+-		hardCapRaise = fmt.Sprintf(`run "lym config profiles --set %s.%s.%s=<n>" from the hub's prime worktree, since the run profile %s names sets the cap`, name, recipe, hardKey, key)
+-	}
++	hardKey := loomengine.FullKeyName(reviewbudget.HardKey(string(loomengine.PerchCode)))
++	hardCapRaise = loomcore.RiskHardCapRaise(name, recipe, hardKey, key, own.Code.HardMaxBounces)
+ 	logger.Info("loom: the run takes the Code-Review settings of its risk level's run profile", "risk", level, "profile", name, "recipe", recipe)
+ 	return layered, hardCapRaise, nil
+ }
+diff --git a/internal/loomcli/riskbudget_integration_test.go b/internal/loomcli/riskbudget_integration_test.go
+index 0900f6a6f..05641c7f1 100644
+--- a/internal/loomcli/riskbudget_integration_test.go
++++ b/internal/loomcli/riskbudget_integration_test.go
+@@ -81,19 +81,6 @@ func TestWithRiskBudget_FollowsTheTaskChange(t *testing.T) {
+ 
+ 	wantRiskBudget(t, "a standalone run, which records no parent branch", hubLocation(t, "pair", "."), shedrun.RecipeDarn, 2, 3)
+ 
+-	unknown := riskTestGate
+-	unknown.Risk.HighProfile = "nosuch"
+-	if _, _, err := withRiskBudget(location, shedrun.RecipeDarn, unknown, layeredCodeBudget()); err == nil || !strings.Contains(err.Error(), "gate.risk.high_profile") || !strings.Contains(err.Error(), "lym config gate") {
+-		t.Errorf("withRiskBudget() with an unknown high-risk profile error = %v; want one naming gate.risk.high_profile and lym config gate", err)
+-	}
+-
+-	writeConfigFile(t, configengine.ConfigFile(hub.BoardDir(), "profiles"), "odd:\n  darn:\n    loom: {code: {max_bounces: 5}}\n")
+-	odd := riskTestGate
+-	odd.Risk.HighProfile = "odd"
+-	if _, _, err := withRiskBudget(location, shedrun.RecipeDarn, odd, layeredCodeBudget()); err == nil || !strings.Contains(err.Error(), "profiles.odd.darn") || !strings.Contains(err.Error(), "hard cap 3 below its budget 5") {
+-		t.Errorf("withRiskBudget() with a block leaving the hard cap below the budget error = %v; want one naming profiles.odd.darn and both caps", err)
+-	}
+-
+ 	writeConfigFile(t, configengine.ConfigFile(hub.BoardDir(), "profiles"), "bad:\n  darn:\n    loom: {code: {max_bounces: -1}}\n")
+ 	bad := riskTestGate
+ 	bad.Risk.HighProfile = "bad"
+diff --git a/internal/loomcli/subjects.go b/internal/loomcli/subjects.go
+index 8634ec486..308da2453 100644
+--- a/internal/loomcli/subjects.go
++++ b/internal/loomcli/subjects.go
+@@ -14,8 +14,6 @@ import (
+ 	"io/fs"
+ 	"os"
+ 	"path/filepath"
+-	"regexp"
+-	"sort"
+ 	"strings"
+ 	"time"
+ 
+@@ -24,10 +22,12 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/landingshed"
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/loomcore"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/planparser"
++	"github.com/Knatte18/loomyard/internal/runplan"
+ 	"github.com/Knatte18/loomyard/internal/shedadapters"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ )
+@@ -36,12 +36,6 @@ import (
+ // A code subject leaves each out of the task's patch while it is untracked.
+ var harnessOwnFiles = []string{".scratch_task.json"}
+ 
+-// planOverviewFile is the plan directory's overview file, whose identity text leaves Approve's flag out.
+-const planOverviewFile = "00-overview.md"
+-
+-// planCardFilePattern matches a plan directory's top-level card file.
+-var planCardFilePattern = regexp.MustCompile(`^\d+-\S+\.md$`)
+-
+ // documentSubject returns the identity of the artifacts paths name, in order.
+ // The decision record is hashed through its identity text,
+ // so a carry-over block or an entry added after the discussion never changes it.
+@@ -52,18 +46,20 @@ var planCardFilePattern = regexp.MustCompile(`^\d+-\S+\.md$`)
+ // An absent path hashes as absent, so creating it changes the subject.
+ // When it returns no error, it always reports found and leaves Base empty.
+ func documentSubject(location *lymcwd.Location, paths []string) (shedadapters.Subject, bool, error) {
+-	decisionRecord := filepath.Clean(loomengine.DiscussionDecisionRecord(location))
++	decisionRecord := loomengine.DiscussionDecisionRecord(location)
+ 	digest := sha256.New()
+ 	for _, path := range paths {
+ 		info, err := os.Stat(path)
+-		if errors.Is(err, fs.ErrNotExist) {
+-			writeSubjectPart(digest, path, "absent", nil)
+-			continue
+-		}
+-		if err != nil {
++		exists := !errors.Is(err, fs.ErrNotExist)
++		if exists && err != nil {
+ 			return shedadapters.Subject{}, false, fmt.Errorf("loom: read review artifact %s: %w", path, err)
+ 		}
+-		if info.IsDir() {
++		kind := loomcore.ClassifySubjectPath(path, decisionRecord, exists, exists && info.IsDir())
++		switch kind {
++		case loomcore.SubjectPathAbsent:
++			writeSubjectPart(digest, path, "absent", nil)
++			continue
++		case loomcore.SubjectPathPlan:
+ 			if err := hashPlanDirectory(digest, path); err != nil {
+ 				return shedadapters.Subject{}, false, err
+ 			}
+@@ -73,7 +69,7 @@ func documentSubject(location *lymcwd.Location, paths []string) (shedadapters.Su
+ 		if err != nil {
+ 			return shedadapters.Subject{}, false, fmt.Errorf("loom: read review artifact %s: %w", path, err)
+ 		}
+-		if filepath.Clean(path) == decisionRecord {
++		if kind == loomcore.SubjectPathDecisionRecord {
+ 			content = discussionparser.IdentityText(content)
+ 		}
+ 		writeSubjectPart(digest, path, "file", content)
+@@ -90,20 +86,16 @@ func hashPlanDirectory(digest hash.Hash, dir string) error {
+ 	}
+ 	var names []string
+ 	for _, entry := range entries {
+-		if entry.IsDir() {
+-			continue
+-		}
+-		if name := entry.Name(); name == planOverviewFile || planCardFilePattern.MatchString(name) {
+-			names = append(names, name)
++		if !entry.IsDir() {
++			names = append(names, entry.Name())
+ 		}
+ 	}
+-	sort.Strings(names)
+-	for _, name := range names {
++	for _, name := range loomcore.PlanSubjectFiles(names, planparser.IsTopLevelPlanFile) {
+ 		content, err := os.ReadFile(filepath.Join(dir, name))
+ 		if err != nil {
+ 			return fmt.Errorf("loom: read review artifact %s: %w", filepath.Join(dir, name), err)
+ 		}
+-		if name == planOverviewFile {
++		if name == runplan.PlanOverviewFile {
+ 			content = planparser.IdentityText(content)
+ 		}
+ 		writeSubjectPart(digest, filepath.Join(dir, name), "file", content)
+diff --git a/internal/loomcore/entrylabels.go b/internal/loomcore/entrylabels.go
+new file mode 100644
+index 000000000..559c1e3e0
+--- /dev/null
++++ b/internal/loomcore/entrylabels.go
+@@ -0,0 +1,13 @@
++// entrylabels.go decides what a run's board entry labels let a decision through, read afresh at each call.
++
++package loomcore
++
++import "slices"
++
++// RedFirstLiftPassesClosedScope reports whether a decision that only lifts the red-first check passes a closed scope.
++// labels are the labels of the run's board entry at the call.
++// Only an entry labelled bugLabel has a red-first check.
++// On any other entry the decision records nothing, and the closed scope refuses it.
++func RedFirstLiftPassesClosedScope(labels []string, bugLabel string) bool {
++	return slices.Contains(labels, bugLabel)
++}
+diff --git a/internal/loomcore/entrylabels_test.go b/internal/loomcore/entrylabels_test.go
+new file mode 100644
+index 000000000..a5ba308b0
+--- /dev/null
++++ b/internal/loomcore/entrylabels_test.go
+@@ -0,0 +1,34 @@
++// entrylabels_test.go covers which board entry labels let a red-first lift past a closed scope.
++
++package loomcore_test
++
++import (
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/loomcore"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestRedFirstLiftPassesClosedScope(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name   string
++		labels []string
++		want   bool
++	}{
++		{"ABugEntryPasses", []string{"bug"}, true},
++		{"ABugAmongOtherLabelsPasses", []string{"enhancement", "bug"}, true},
++		{"AnEnhancementIsRefused", []string{"enhancement"}, false},
++		{"AnEntryWithNoLabelIsRefused", nil, false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := loomcore.RedFirstLiftPassesClosedScope(tt.labels, "bug"); got != tt.want {
++				t.Errorf("RedFirstLiftPassesClosedScope(%q) = %v; want %v", tt.labels, got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/loomcore/riskbudget.go b/internal/loomcore/riskbudget.go
+new file mode 100644
+index 000000000..accd25f29
+--- /dev/null
++++ b/internal/loomcore/riskbudget.go
+@@ -0,0 +1,40 @@
++// riskbudget.go decides the refusals and the hard cap's way forward of the Code-Review settings.
++// A run takes those settings from the run profile its risk level names.
++
++package loomcore
++
++import (
++	"fmt"
++	"slices"
++	"strings"
++)
++
++// UnknownRiskProfile returns the refusal of the config key key, which names profile for a risk level.
++// It returns nil when known, the run profiles the hub defines, lists profile.
++func UnknownRiskProfile(key, profile string, known []string) error {
++	if slices.Contains(known, profile) {
++		return nil
++	}
++	return fmt.Errorf("config key %q names unknown run profile %q (known: %s); way forward: name a known profile in it, or set it to \"\", with \"lym config gate\" from the hub's prime worktree", key, profile, strings.Join(known, ", "))
++}
++
++// RiskCapsRefusal returns the refusal of the run profile block at the config key block.
++// The block is refused when its settings leave the Code-Review hard cap hard below the budget soft.
++// It returns nil when hard is at least soft.
++func RiskCapsRefusal(block string, soft, hard int) error {
++	if hard >= soft {
++		return nil
++	}
++	return fmt.Errorf("config key %s: leaves the Code-Review hard cap %d below its budget %d; way forward: set both caps in that block with \"lym config profiles\" from the hub's prime worktree, then re-run the verb", block, hard, soft)
++}
++
++// RiskHardCapRaise returns the way forward that raises the Code-Review hard cap of a run whose risk level takes profile.
++// own is the hard cap the profile's block for recipe sets itself, and hardKey is the loom config key of that cap.
++// levelKey is the config key that names profile for the run's risk level.
++// It is empty when own is 0, since the cap then comes from the run's own config.
++func RiskHardCapRaise(profile, recipe, hardKey, levelKey string, own int) string {
++	if own <= 0 {
++		return ""
++	}
++	return fmt.Sprintf(`run "lym config profiles --set %s.%s.%s=<n>" from the hub's prime worktree, since the run profile %s names sets the cap`, profile, recipe, hardKey, levelKey)
++}
+diff --git a/internal/loomcore/riskbudget_test.go b/internal/loomcore/riskbudget_test.go
+new file mode 100644
+index 000000000..fc97ecbda
+--- /dev/null
++++ b/internal/loomcore/riskbudget_test.go
+@@ -0,0 +1,56 @@
++// riskbudget_test.go covers the refusals and the hard cap's way forward of a risk level's Code-Review settings.
++
++package loomcore_test
++
++import (
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/loomcore"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestRiskBudgetRefusals(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name       string
++		profile    string
++		soft, hard int
++		want       string
++	}{
++		{"AHardCapAboveTheBudgetPasses", "wide", 1, 2, ""},
++		{"AHardCapEqualToTheBudgetPasses", "wide", 2, 2, ""},
++		{"AnUnknownProfileIsRefusedNamingTheKnownOnes", "nosuch", 1, 2, `config key "gate.risk.high_profile" names unknown run profile "nosuch" (known: speed, wide); way forward: name a known profile in it, or set it to "", with "lym config gate" from the hub's prime worktree`},
++		{"AHardCapBelowTheBudgetIsRefusedNamingTheBlockAndBothCaps", "wide", 5, 3, `config key profiles.odd.darn: leaves the Code-Review hard cap 3 below its budget 5; way forward: set both caps in that block with "lym config profiles" from the hub's prime worktree, then re-run the verb`},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			err := loomcore.UnknownRiskProfile("gate.risk.high_profile", tt.profile, []string{"speed", "wide"})
++			if err == nil {
++				err = loomcore.RiskCapsRefusal("profiles.odd.darn", tt.soft, tt.hard)
++			}
++			got := ""
++			if err != nil {
++				got = err.Error()
++			}
++			if got != tt.want {
++				t.Errorf("refusal of profile %q with budget %d and hard cap %d = %q; want %q", tt.profile, tt.soft, tt.hard, got, tt.want)
++			}
++		})
++	}
++}
++
++func TestRiskHardCapRaise(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	if got := loomcore.RiskHardCapRaise("wide", "darn", "loom.code.hard_max_bounces", "gate.risk.high_profile", 0); got != "" {
++		t.Errorf("RiskHardCapRaise() of a block setting no hard cap = %q; want none", got)
++	}
++	want := `run "lym config profiles --set wide.darn.loom.code.hard_max_bounces=<n>" from the hub's prime worktree, since the run profile gate.risk.high_profile names sets the cap`
++	if got := loomcore.RiskHardCapRaise("wide", "darn", "loom.code.hard_max_bounces", "gate.risk.high_profile", 2); got != want {
++		t.Errorf("RiskHardCapRaise() of a block setting the hard cap = %q; want %q", got, want)
++	}
++}
+diff --git a/internal/loomcore/subjectpath.go b/internal/loomcore/subjectpath.go
+new file mode 100644
+index 000000000..1a4328faa
+--- /dev/null
++++ b/internal/loomcore/subjectpath.go
+@@ -0,0 +1,51 @@
++// subjectpath.go decides how a review's document subject hashes each artifact path.
++// It also selects and orders the files of a plan directory the subject hashes.
++
++package loomcore
++
++import (
++	"path/filepath"
++	"slices"
++)
++
++// SubjectPathKind is how a document subject hashes one artifact path.
++type SubjectPathKind int
++
++const (
++	// SubjectPathAbsent hashes the path as absent, so creating it changes the subject.
++	SubjectPathAbsent SubjectPathKind = iota
++	// SubjectPathPlan hashes a directory as the plan it holds.
++	SubjectPathPlan
++	// SubjectPathDecisionRecord hashes the decision record through its identity text,
++	// so a carry-over block or an entry added after the discussion never changes it.
++	SubjectPathDecisionRecord
++	// SubjectPathFile hashes a file's whole content.
++	SubjectPathFile
++)
++
++// ClassifySubjectPath returns how a document subject hashes path.
++// exists and isDir describe what stands at path, and decisionRecord is the path of the run's decision record.
++func ClassifySubjectPath(path, decisionRecord string, exists, isDir bool) SubjectPathKind {
++	switch {
++	case !exists:
++		return SubjectPathAbsent
++	case isDir:
++		return SubjectPathPlan
++	case filepath.Clean(path) == filepath.Clean(decisionRecord):
++		return SubjectPathDecisionRecord
++	}
++	return SubjectPathFile
++}
++
++// PlanSubjectFiles returns the names among a plan directory's file names that its subject hashes, in name order.
++// They are the names isPlanFile reports as files of the plan.
++func PlanSubjectFiles(names []string, isPlanFile func(name string) bool) []string {
++	var hashed []string
++	for _, name := range names {
++		if isPlanFile(name) {
++			hashed = append(hashed, name)
++		}
++	}
++	slices.Sort(hashed)
++	return hashed
++}
+diff --git a/internal/loomcore/subjectpath_test.go b/internal/loomcore/subjectpath_test.go
+new file mode 100644
+index 000000000..66e53d26d
+--- /dev/null
++++ b/internal/loomcore/subjectpath_test.go
+@@ -0,0 +1,50 @@
++// subjectpath_test.go covers how a document subject hashes each artifact path and which plan files it hashes.
++
++package loomcore_test
++
++import (
++	"slices"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/loomcore"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestClassifySubjectPath(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const record = "/pair/_lym/discussion/decision-record.md"
++	tests := []struct {
++		name          string
++		path          string
++		exists, isDir bool
++		want          loomcore.SubjectPathKind
++	}{
++		{"AnAbsentPathHashesAsAbsent", record, false, false, loomcore.SubjectPathAbsent},
++		{"ADirectoryHashesAsAPlan", "/pair/_lym/plan", true, true, loomcore.SubjectPathPlan},
++		{"TheDecisionRecordHashesThroughItsIdentityText", "/pair/_lym/discussion/./decision-record.md", true, false, loomcore.SubjectPathDecisionRecord},
++		{"AnyOtherFileHashesWhole", "/pair/_lym/discussion/support-log.md", true, false, loomcore.SubjectPathFile},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := loomcore.ClassifySubjectPath(tt.path, record, tt.exists, tt.isDir); got != tt.want {
++				t.Errorf("ClassifySubjectPath(%q, exists %v, dir %v) = %v; want %v", tt.path, tt.exists, tt.isDir, got, tt.want)
++			}
++		})
++	}
++}
++
++func TestPlanSubjectFiles(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	names := []string{"02-second.md", "lens-review.md", "00-overview.md", "notes.txt", "01-first.md"}
++	planFiles := []string{"00-overview.md", "01-first.md", "02-second.md"}
++	isPlanFile := func(name string) bool { return slices.Contains(planFiles, name) }
++	want := []string{"00-overview.md", "01-first.md", "02-second.md"}
++	if got := loomcore.PlanSubjectFiles(names, isPlanFile); !slices.Equal(got, want) {
++		t.Errorf("PlanSubjectFiles(%q) = %q; want %q", names, got, want)
++	}
++}
+diff --git a/internal/loomcore/treescope.go b/internal/loomcore/treescope.go
+new file mode 100644
+index 000000000..680fe412b
+--- /dev/null
++++ b/internal/loomcore/treescope.go
+@@ -0,0 +1,34 @@
++// treescope.go decides how darn's verify sites run over a task diff that a tree map may scope.
++
++package loomcore
++
++import "strings"
++
++// TreeScope is how a verify site runs over a task diff under a tree map.
++type TreeScope int
++
++const (
++	// TreeScopeOff runs the gate key's own scope, since the diff is not wholly under the trees.
++	TreeScopeOff TreeScope = iota
++	// TreeScopeNothing runs nothing, since the diff is wholly under trees that give it no target.
++	TreeScopeNothing
++	// TreeScopeTargets runs the gate key's call over the touched trees' targets.
++	TreeScopeTargets
++)
++
++// ClassifyTreeScope returns how a verify site runs over a diff.
++// scoped reports whether every path of the diff lies under some tree, and targets are the touched trees' targets.
++func ClassifyTreeScope(scoped bool, targets []string) TreeScope {
++	switch {
++	case !scoped:
++		return TreeScopeOff
++	case len(targets) == 0:
++		return TreeScopeNothing
++	}
++	return TreeScopeTargets
++}
++
++// TreeScopedCommand returns the command a tree-scoped site runs: keyCall, the call of its gate key, followed by targets.
++func TreeScopedCommand(keyCall string, targets []string) string {
++	return keyCall + " " + strings.Join(targets, " ")
++}
+diff --git a/internal/loomcore/treescope_test.go b/internal/loomcore/treescope_test.go
+new file mode 100644
+index 000000000..2f94dd6b1
+--- /dev/null
++++ b/internal/loomcore/treescope_test.go
+@@ -0,0 +1,44 @@
++// treescope_test.go covers how a verify site runs over a diff a tree map may scope, and the command it then runs.
++
++package loomcore_test
++
++import (
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/loomcore"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestClassifyTreeScope(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name    string
++		scoped  bool
++		targets []string
++		want    loomcore.TreeScope
++	}{
++		{"ADiffOutsideTheTreesRunsTheKeysOwnScope", false, nil, loomcore.TreeScopeOff},
++		{"ADiffUnderTreesWithNoTargetRunsNothing", true, nil, loomcore.TreeScopeNothing},
++		{"ADiffUnderTreesWithTargetsRunsThem", true, []string{"./docs/...", "./tools/..."}, loomcore.TreeScopeTargets},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := loomcore.ClassifyTreeScope(tt.scoped, tt.targets); got != tt.want {
++				t.Errorf("ClassifyTreeScope(%v, %q) = %v; want %v", tt.scoped, tt.targets, got, tt.want)
++			}
++		})
++	}
++}
++
++func TestTreeScopedCommand(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	want := "lym gate test --wait --gate darn-write ./docs/... ./tools/..."
++	if got := loomcore.TreeScopedCommand("lym gate test --wait --gate darn-write", []string{"./docs/...", "./tools/..."}); got != want {
++		t.Errorf("TreeScopedCommand() = %q; want %q", got, want)
++	}
++}
+diff --git a/internal/planparser/renumber_test.go b/internal/planparser/renumber_test.go
+index 722c8d85d..55f235ac6 100644
+--- a/internal/planparser/renumber_test.go
++++ b/internal/planparser/renumber_test.go
+@@ -740,6 +740,7 @@ func TestRestoreRenumber(t *testing.T) {
+ 		{name: "name inside a prior generation", betaSlug: "beta", journal: outside("round-1/prior-generation/01-a.md"), want: planparser.ErrRenumberJournalInvalid},
+ 		{name: "name with a backslash", betaSlug: "beta", journal: outside(`a\\b.md`), want: planparser.ErrRenumberJournalInvalid},
+ 		{name: "name that is neither overview nor card file", betaSlug: "beta", journal: outside("notes.md"), want: planparser.ErrRenumberJournalInvalid},
++		{name: "card file name with a space", betaSlug: "beta", journal: outside("01 spaced.md"), want: planparser.ErrRenumberJournalInvalid},
+ 	}
+ 	for _, tc := range tests {
+ 		t.Run(tc.name, func(t *testing.T) {
+diff --git a/internal/planparser/restore.go b/internal/planparser/restore.go
+index 6a71de1e5..27604ba1d 100644
+--- a/internal/planparser/restore.go
++++ b/internal/planparser/restore.go
+@@ -66,12 +66,18 @@ func RestoreRenumber(ops RenumberIO, planDir, journalPath string) (*RestoreResul
+ 	return &RestoreResult{Removed: journal.Created, Restored: restored}, nil
+ }
+ 
++// IsTopLevelPlanFile reports whether name is the overview or a card file.
++// name is the base name of a file at a plan directory's top level.
++func IsTopLevelPlanFile(name string) bool {
++	return name == overviewFileName || journalCardFileRe.MatchString(name)
++}
++
+ // journalNameOK reports whether name is the overview or a card file name, a base name with no path separator.
+ func journalNameOK(name string) bool {
+ 	if strings.ContainsAny(name, `/\`) || name == "." || name == ".." {
+ 		return false
+ 	}
+-	return name == overviewFileName || journalCardFileRe.MatchString(name)
++	return IsTopLevelPlanFile(name)
+ }
+ 
+ // readRenumberJournal reads and decodes the journal at journalPath.
+diff --git a/internal/runpusher/doc.go b/internal/runpusher/doc.go
+index de725b23b..aab8c2096 100644
+--- a/internal/runpusher/doc.go
++++ b/internal/runpusher/doc.go
+@@ -99,4 +99,6 @@
+ // It pushes the newest tip nothing holds back, and never a commit the parent no longer holds.
+ // Nothing moves while another machine owns the parent or a carried run: the push is refused and recorded.
+ // A parent target TargetRefused reads as refused starts no pusher; SettleRefused settles it once its way forward ran.
++// DecideParentPushRead and StandingFailedPush decide how a landing reads its parent's push from facts already read:
++// whether a landing tip is still owed, which refusal read answers, and which failed-push record stands for the parent.
+ package runpusher
+diff --git a/internal/runpusher/parent.go b/internal/runpusher/parent.go
+index d9fce8997..60367e902 100644
+--- a/internal/runpusher/parent.go
++++ b/internal/runpusher/parent.go
+@@ -185,8 +185,7 @@ func prepareParent(t Target, deps Deps) error {
+ 		return err
+ 	}
+ 	for _, run := range slices.Sorted(maps.Keys(commits)) {
+-		recorded := slices.ContainsFunc(entry.Landings, func(landing pushledger.Landing) bool { return landing.Run == run })
+-		if recorded || entry.Dropped[run] != "" {
++		if landingAccounted(entry, run) {
+ 			continue
+ 		}
+ 		done, err := p.RunDone(run)
+@@ -219,6 +218,13 @@ func prepareParent(t Target, deps Deps) error {
+ 	return nil
+ }
+ 
++// landingAccounted reports whether entry already accounts for the landing commit of run.
++// A standing landing and a dropped one each account for it.
++func landingAccounted(entry pushledger.Entry, run string) bool {
++	recorded := slices.ContainsFunc(entry.Landings, func(landing pushledger.Landing) bool { return landing.Run == run })
++	return recorded || entry.Dropped[run] != ""
++}
++
+ // refreshTips re-reads each landing's tip after a rebase of the parent.
+ // It also forgets each dropped landing whose commit is gone from the parent.
+ func refreshTips(t Target, deps Deps) error {
+@@ -474,8 +480,7 @@ func unrecordedBlockers(deps Deps, entry pushledger.Entry) ([]blocker, error) {
+ 	}
+ 	var blockers []blocker
+ 	for _, run := range slices.Sorted(maps.Keys(commits)) {
+-		recorded := slices.ContainsFunc(entry.Landings, func(landing pushledger.Landing) bool { return landing.Run == run })
+-		if recorded || entry.Dropped[run] != "" {
++		if landingAccounted(entry, run) {
+ 			continue
+ 		}
+ 		done, err := p.RunDone(run)
+@@ -531,16 +536,8 @@ func pushParent(t Target, deps Deps) (held refusal, pushed bool, err error) {
+ 		}
+ 		owners[landing.Run] = [2]string{owner, subject}
+ 	}
+-	if parentOwner != "" {
+-		reason, wayForward := parentOwnedRefusal(t, parentOwner, p.PushStep)
+-		held.add(reason, wayForward)
+-		return held, false, nil
+-	}
+-	if len(landings) == 0 {
+-		for _, b := range blockers {
+-			held.add(b.reason, b.wayForward)
+-		}
+-		return held, false, nil
++	if whole, stop := holdWholeParentPush(t, parentOwner, p.PushStep, len(landings) > 0, blockers); stop {
++		return whole, false, nil
+ 	}
+ 
+ 	for _, landing := range landings {
+@@ -632,6 +629,23 @@ func decideParentPush(kind TargetKind, pushStep string, candidates []pushCandida
+ 	return held, tip
+ }
+ 
++// holdWholeParentPush reports whether the parent push stops before any landing is judged, and what holds it back.
++// A parent another machine owns, parentOwner not empty, stops it with that refusal alone.
++// With no landing standing, it stops with the refusals of blockers.
++func holdWholeParentPush(t Target, parentOwner, pushStep string, anyLanding bool, blockers []blocker) (held refusal, stop bool) {
++	if parentOwner != "" {
++		held.add(parentOwnedRefusal(t, parentOwner, pushStep))
++		return held, true
++	}
++	if anyLanding {
++		return held, false
++	}
++	for _, b := range blockers {
++		held.add(b.reason, b.wayForward)
++	}
++	return held, true
++}
++
+ // parentOwnedRefusal returns the refusal of a parent push whose parent another machine owns.
+ // The way forward adopts the subject of t, the root for the landing target.
+ func parentOwnedRefusal(t Target, owner, pushStep string) (reason, wayForward string) {
+diff --git a/internal/runpusher/parent_decide_test.go b/internal/runpusher/parent_decide_test.go
+index 141a45641..f294050b1 100644
+--- a/internal/runpusher/parent_decide_test.go
++++ b/internal/runpusher/parent_decide_test.go
+@@ -112,26 +112,100 @@ func TestDecideParentPush(t *testing.T) {
+ 	}
+ }
+ 
+-func TestParentOwnedRefusalNamesTheAdoptOfItsSubject(t *testing.T) {
++func TestHoldWholeParentPush(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
++	unrecorded := []blocker{{commit: "tip-gap", reason: "gap reason", wayForward: "gap way"}}
++	const ownedReason = `the parent is owned by machine "elsewhere"`
++	const adoptRoot = "run `lym adopt root` on this machine, then run " + decideStep
+ 	tests := []struct {
+-		name   string
+-		target Target
+-		want   string
++		name        string
++		target      Target
++		parentOwner string
++		anyLanding  bool
++		wantStop    bool
++		wantReasons []string
++		wantWays    []string
+ 	}{
+-		{"TheLandingTargetAdoptsTheRoot", Target{Kind: KindLanding}, "run `lym adopt root` on this machine, then run " + decideStep},
+-		{"ABeamPairAdoptsItsSlug", Target{Slug: "beam", Pair: true}, "run `lym adopt beam` on this machine, then run " + decideStep},
++		{
++			name:        "APrimeOwnedElsewhereHoldsEveryLandingAndAdoptsTheRoot",
++			target:      Target{Kind: KindLanding},
++			parentOwner: "elsewhere",
++			anyLanding:  true,
++			wantStop:    true,
++			wantReasons: []string{ownedReason},
++			wantWays:    []string{adoptRoot},
++		},
++		{
++			name:        "ABeamPairOwnedElsewhereHoldsEveryLandingAndAdoptsItsSlug",
++			target:      Target{Slug: "beam", Pair: true},
++			parentOwner: "elsewhere",
++			anyLanding:  true,
++			wantStop:    true,
++			wantReasons: []string{ownedReason},
++			wantWays:    []string{"run `lym adopt beam` on this machine, then run " + decideStep},
++		},
++		{
++			name:        "AParentOwnedElsewhereWithNoLandingRecordsTheOwnerAlone",
++			target:      Target{Kind: KindLanding},
++			parentOwner: "elsewhere",
++			wantStop:    true,
++			wantReasons: []string{ownedReason},
++			wantWays:    []string{adoptRoot},
++		},
++		{
++			name:        "WithNoLandingTheUnrecordedCommitsHoldThePush",
++			target:      Target{Kind: KindLanding},
++			wantStop:    true,
++			wantReasons: []string{"gap reason"},
++			wantWays:    []string{"gap way"},
++		},
++		{
++			name:       "AStandingLandingOfAParentOwnedHereIsLeftToBeJudged",
++			target:     Target{Kind: KindLanding},
++			anyLanding: true,
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 
+-			reason, wayForward := parentOwnedRefusal(tt.target, "elsewhere", decideStep)
++			held, stop := holdWholeParentPush(tt.target, tt.parentOwner, decideStep, tt.anyLanding, unrecorded)
++
++			if stop != tt.wantStop {
++				t.Errorf("holdWholeParentPush() stop = %v; want %v", stop, tt.wantStop)
++			}
++			if !slices.Equal(held.reasons, tt.wantReasons) || !slices.Equal(held.waysForward, tt.wantWays) {
++				t.Errorf("holdWholeParentPush() held = %q, %q; want %q, %q", held.reasons, held.waysForward, tt.wantReasons, tt.wantWays)
++			}
++		})
++	}
++}
++
++func TestLandingAccounted(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	entry := pushledger.Entry{
++		Landings: []pushledger.Landing{{Run: "standing", Tip: "tip-standing"}},
++		Dropped:  map[string]string{"dropped": "tip-dropped"},
++	}
++	tests := []struct {
++		name string
++		run  string
++		want bool
++	}{
++		{"ARecordedRunIsAccountedFor", "standing", true},
++		{"ADroppedRunIsAccountedFor", "dropped", true},
++		{"ARunNeitherRecordedNorDroppedIsNot", "lost", false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
+ 
+-			if reason != `the parent is owned by machine "elsewhere"` || wayForward != tt.want {
+-				t.Errorf("parentOwnedRefusal() = %q, %q; want the owner named and %q", reason, wayForward, tt.want)
++			if got := landingAccounted(entry, tt.run); got != tt.want {
++				t.Errorf("landingAccounted(%q) = %v; want %v", tt.run, got, tt.want)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/runpusher/parentpushread.go b/internal/runpusher/parentpushread.go
+new file mode 100644
+index 000000000..fcafc9217
+--- /dev/null
++++ b/internal/runpusher/parentpushread.go
+@@ -0,0 +1,41 @@
++// parentpushread.go decides how a landing reads the push its parent target owes.
++// It decides whether a landing tip is still owed, which refusal read answers and which failed-push record stands.
++
++package runpusher
++
++import (
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++)
++
++// ParentPushRead is how a landing reads the push its parent target owes.
++type ParentPushRead struct {
++	// Owed is set while the parent's ledger entry still owes the push of a landing tip.
++	Owed bool
++	// AnyRefusal is set when a refused push of any class holds the parent back, as it does a beam pair's parent.
++	// A landing cannot reach origin past such a refusal.
++	// Otherwise the target's own refusal read answers.
++	AnyRefusal bool
++}
++
++// DecideParentPushRead returns how a landing reads the push of parent, whose ledger entry still owes owedTips.
++func DecideParentPushRead(parent Target, owedTips []string) ParentPushRead {
++	return ParentPushRead{Owed: len(owedTips) > 0, AnyRefusal: parent.Pair}
++}
++
++// StandingFailedPush returns the record among records that stands for a parent target, and whether one does.
++// A record stands when it names the parent's code branch in the code repository, codeBranch,
++// or its records branch in the records repository, recordsBranch.
++// The prime's landing target reads its code branch's record alone, so its caller passes no records branch.
++// With owed set it takes a record of a push still owed, and otherwise one of a refused push.
++// Of several, the first in records stands.
++func StandingFailedPush(records []fabriclayout.FailedPush, codeBranch, recordsBranch string, owed bool) (fabriclayout.FailedPush, bool) {
++	for _, record := range records {
++		named := record.Repo == fabriclayout.RepoCode && record.Branch == codeBranch ||
++			record.Repo == fabriclayout.RepoRecords && record.Branch == recordsBranch
++		if named && fabricengine.IsPushOwed(&fabricengine.PushFailedError{Record: record}) == owed {
++			return record, true
++		}
++	}
++	return fabriclayout.FailedPush{}, false
++}
+diff --git a/internal/runpusher/parentpushread_test.go b/internal/runpusher/parentpushread_test.go
+new file mode 100644
+index 000000000..aa3745401
+--- /dev/null
++++ b/internal/runpusher/parentpushread_test.go
+@@ -0,0 +1,68 @@
++// parentpushread_test.go pins how a landing reads its parent's push over hand-built tips and failed-push records.
++
++package runpusher
++
++import (
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestDecideParentPushRead(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name   string
++		parent Target
++		tips   []string
++		want   ParentPushRead
++	}{
++		{"ThePrimeWithNoTipOwedOwesNothingAndReadsItsOwnRefusal", Target{Kind: KindLanding}, nil, ParentPushRead{}},
++		{"AnOwedTipMakesThePushOwed", Target{Kind: KindLanding}, []string{"tip-one"}, ParentPushRead{Owed: true}},
++		{"ABeamPairsParentCountsARefusalOfAnyClass", Target{Slug: "beam", Pair: true}, []string{"tip-one", "tip-two"}, ParentPushRead{Owed: true, AnyRefusal: true}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := DecideParentPushRead(tt.parent, tt.tips); got != tt.want {
++				t.Errorf("DecideParentPushRead(%+v, %q) = %+v; want %+v", tt.parent, tt.tips, got, tt.want)
++			}
++		})
++	}
++}
++
++func TestStandingFailedPush(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	codeHeldBack := fabriclayout.FailedPush{Repo: fabriclayout.RepoCode, Branch: "main", Class: fabriclayout.PushFailureHeldBack, WayForward: "code held back"}
++	codeOwed := fabriclayout.FailedPush{Repo: fabriclayout.RepoCode, Branch: "main", Class: fabriclayout.PushFailureTransport, WayForward: "code owed"}
++	recordsHeldBack := fabriclayout.FailedPush{Repo: fabriclayout.RepoRecords, Branch: "beam-records", Class: fabriclayout.PushFailureHeldBack, WayForward: "records held back"}
++	otherBranch := fabriclayout.FailedPush{Repo: fabriclayout.RepoCode, Branch: "other", Class: fabriclayout.PushFailureHeldBack, WayForward: "other branch"}
++	tests := []struct {
++		name          string
++		records       []fabriclayout.FailedPush
++		recordsBranch string
++		owed          bool
++		want          string
++	}{
++		{"ARefusedPushOfTheCodeBranchStands", []fabriclayout.FailedPush{otherBranch, codeHeldBack}, "", false, "code held back"},
++		{"AnOwedPushIsNoRefusal", []fabriclayout.FailedPush{codeOwed}, "", false, ""},
++		{"AnOwedReadTakesTheOwedRecordAlone", []fabriclayout.FailedPush{codeHeldBack, codeOwed}, "", true, "code owed"},
++		{"ThePrimeReadsNoRecordOfARecordsBranch", []fabriclayout.FailedPush{recordsHeldBack}, "", false, ""},
++		{"ABeamPairReadsItsRecordsBranchsRecord", []fabriclayout.FailedPush{recordsHeldBack}, "beam-records", false, "records held back"},
++		{"TheFirstStandingRecordWins", []fabriclayout.FailedPush{recordsHeldBack, codeHeldBack}, "beam-records", false, "records held back"},
++		{"ARecordOfAnotherBranchStandsForNoParent", []fabriclayout.FailedPush{otherBranch}, "beam-records", false, ""},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			record, found := StandingFailedPush(tt.records, "main", tt.recordsBranch, tt.owed)
++			if found != (tt.want != "") || record.WayForward != tt.want {
++				t.Errorf("StandingFailedPush() = %+v, %v; want the record whose way forward is %q", record, found, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/runpusher/run_test.go b/internal/runpusher/run_test.go
+index 1d8f5ef35..c994ab415 100644
+--- a/internal/runpusher/run_test.go
++++ b/internal/runpusher/run_test.go
+@@ -57,6 +57,10 @@ type runFake struct {
+ 	parent runpusher.ParentDeps
+ 	// doneRuns records each run the done write marked.
+ 	doneRuns []string
++	// tipPushes records each tip the parent step pushed.
++	tipPushes []string
++	// refusals records each reason the parent step recorded for a held-back push.
++	refusals []string
+ 	// key is the ledger key of the target, the records key when empty.
+ 	key pushledger.Key
+ 	// onWait runs at every wait before the clock advances, and lets a row cancel the context or mark the entry.
+@@ -496,6 +500,31 @@ func TestRun(t *testing.T) {
+ 				}
+ 			},
+ 		},
++		{
++			name: "AParentOwnedElsewhereIsPushedNeitherByTipNorByBranch", pair: true, wantGuardCalls: 1, wantLocks: 1,
++			wantDeclined: "its parent push is refused while another machine owns the parent or a carried run",
++			setup: func(t *testing.T, f *runFake, _ context.CancelFunc) {
++				f.ahead = aheadTimes(1)
++				f.seed(t, pushledger.Entry{Landings: []pushledger.Landing{{Run: "member", Tip: "abc", ParentBranch: "wt", At: f.now}}})
++				f.parent = runpusher.ParentDeps{
++					PushTip:              func(tip string) error { f.tipPushes = append(f.tipPushes, tip); return nil },
++					Fetch:                func() error { return nil },
++					LandingCommits:       func() (map[string]string, error) { return nil, nil },
++					OriginHolds:          func(string) (bool, error) { return false, nil },
++					WorkUnderOtherCommit: func(string) (bool, error) { return false, nil },
++					Carries:              func(string, string) (bool, error) { return true, nil },
++					ParentOwner:          func() (string, error) { return "elsewhere", nil },
++					RunOwner:             func(string) (string, string, error) { return "", "", nil },
++					RecordRefusal:        func(reason, _ string) error { f.refusals = append(f.refusals, reason); return nil },
++				}
++			},
++			check: func(t *testing.T, f *runFake) {
++				want := []string{`the parent is owned by machine "elsewhere"`}
++				if len(f.tipPushes) != 0 || !reflect.DeepEqual(f.refusals, want) {
++					t.Errorf("tips pushed = %q, refusals = %q; want no tip pushed and %q", f.tipPushes, f.refusals, want)
++				}
++			},
++		},
+ 		{
+ 			name: "AnAuthRefusalReturnsAfterOnePushWithTheEntryKept", wantPushes: 1, wantErr: errRefused, wantLocks: 1,
+ 			setup: func(_ *testing.T, f *runFake, _ context.CancelFunc) {
