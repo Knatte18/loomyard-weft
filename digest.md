@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-10T19:05:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 llm-code-run-unconfined
+## llm-code-run-unconfined
 
+- 12-10 19:05 run-start by ly:DOBBY: started the run's first pass
 - 12-10 19:05 board-write by ly:orch: changed T1 llm-code-run-unconfined: released, status draft → none, because Operator 2026-12-10 go-ahead: darn research that checks
 - 12-10 19:05 board-write by ly:orch: changed T1 llm-code-run-unconfined: profile light → research, because Operator 2026-12-10: darn research
 - 12-10 19:03 board-write by ly:triage: changed T1 llm-code-run-unconfined: handle R4 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage: R4 llm-code-run-unconfined is listed due, so as a group of one it becomes a draft darn task (rule: a group holding a due note becomes one task).
