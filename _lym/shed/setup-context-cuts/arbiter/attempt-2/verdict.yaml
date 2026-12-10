@@ -1,0 +1,17 @@
+verdict: resume
+reason: |-
+  Round 2 escalated with cause decision on the NIT decision findings F2 and F3. The refusal is none, the scope is closed and my rulings are open.
+  The round's BLOCKING F1 (rank 9's includeGitInstructions) is closed. Commit 1a1d0e0cb carries out ruling arbiter-r1-303c9b, and the round-2 verification closes it.
+  I checked this myself: internal/shuttleengine/claudeengine has no diff against merge base ef04c72ea, the golden file included, and the key appears nowhere in internal/ or docs/research/README.md. The ledger marks the key resolved.
+  F2 and F3 ask for no fixer work. The record's rulings arbiter-r1-3e965b and arbiter-r1-19d61c already settle them, and the review raises them only so they can be closed.
+  The round holds no open BLOCKING finding, and the live gate is green (live_red false), so the rulings leave no fixer work and the round is accepted.
+verbs:
+  - |-
+    lym loom circling accept setup-context-cuts --why "Arbiter rulings: F2 accept rank 11 left out, as ruling arbiter-r1-3e965b says, with no fixer work; F3 keep the judge directive's pointer form for every Bouncer judge, as ruling arbiter-r1-19d61c says, with no fixer work. F1 is closed by 1a1d0e0cb, which the verifier confirmed; no BLOCKING finding is open and the live gate is green."
+rulings:
+  - finding: F2
+    call: |-
+      Accept the gap: rank 11 stays out, as ruling arbiter-r1-3e965b says. The hub-side work is already filed as board note setup-context-cu-followup-3e965b, so there is no fixer work.
+  - finding: F3
+    call: |-
+      Keep the judge directive's pointer form for every Bouncer judge, as ruling arbiter-r1-19d61c says. Each judge still reads PATTERN.md for any entry a finding cites, so there is no fixer work.
