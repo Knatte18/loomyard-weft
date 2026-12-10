@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T10:47:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T12:01:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ts-loomcli-collapse
 
+- 12-10 12:01 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-10 10:47 run-start by ly:DOBBY: started the run's first pass
 - 12-10 10:46 board-write by ly:orch: changed T1 ts-loomcli-collapse: handle S1 → T1, kind note → task, recipe none → raddle, released
 - 12-10 10:46 landing by ly:DOBBY: ts-loomcli-collapse: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get ts-loomcli-collapse shows it
@@ -154,9 +155,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 09:01 landing by ly:DOBBY: orch-role-trim: landed as 829d169ff843
 - 12-10 07:56 run-start by ly:DOBBY: started the run's first pass
 - 12-10 07:56 run-start by ly:DOBBY: started the run's first pass
-- 12-09 10:58 board-write by ly:orch: changed T3 orch-role-trim: released, status draft → none, because Operator go-ahead 2026-12-09.
-- 12-09 10:58 board-write by ly:orch: changed T3 orch-role-trim: depends_on, because Both change the orch prompt assembly in internal/orchengine.
-- 12-09 10:58 board-write by ly:orch: created T3 orch-role-trim (task), because Operator 2026-12-09: orch-role.md is far too long; study then edit it.
 
 ## test-speed-deep-analysis
 
@@ -201,9 +199,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 07:46 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 07:46 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 07:46 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F1: keep ORCH.md as built. The board entry's 'What was seen' defines the orch's system prompt as the role, the glossary (the shipped lym-glossary orch-prompt entry) and the orch-prompt entries, and its second bullet lists exactly those; the intro already names the claude-prompt/agents-prompt entries HEDDLE.md shows. The ruling leaves no fixer work. Continue because the judge's CONTINUE verdict stands apart from F1: F2 (design, MEDIUM, gating) and F3/F4 have fixes committed that no fresh reviewer has read, and round 2's focus checks them.
-- 12-09 10:58 run-start by ly:DOBBY: started the run's first pass
-- 12-09 10:58 board-write by ly:orch: changed T1 orch-prompt-in-bolt: released, status draft → none, because Operator go-ahead 2026-12-09.
-- 12-09 10:58 board-write by ly:orch: created T1 orch-prompt-in-bolt (task), because Operator 2026-12-09: wants a rendered file in Bolt showing the orch role without hunting for orch-role.md.
 
 ## setup-context-cuts
 
@@ -257,7 +252,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 07:28 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-10 07:27 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-10 07:27 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-09 10:54 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `tenter-config-dir-in-bolt`, `purity-guard-matches-runget`; notes gone: none, because The two notes touch different packages (shuttle/config against gate/testkit), so each is a group of one, and neither is marked due, so both wait for a later line.
-- 12-09 10:53 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
-- 12-09 10:52 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
