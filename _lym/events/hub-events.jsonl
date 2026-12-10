@@ -4069,3 +4069,4 @@
 {"time":"2026-12-10T14:34:39.438868125Z","id":"371feeda40a92420","machine":"neve","actor":"ly:orch","handle":"T6","slug":"cache-ttl-audit","kind":"board-write","what":"changed T6 cache-ttl-audit: body","why":""}
 {"time":"2026-12-10T14:34:39.937987585Z","id":"23fdb87546582034","machine":"neve","actor":"ly:DOBBY","slug":"orch-skill-load-after-compact","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-10T14:35:10.682488529Z","id":"88babc16be8b71fd","machine":"neve","actor":"ly:orch","handle":"T6","slug":"cache-ttl-audit","kind":"board-write","what":"changed T6 cache-ttl-audit: body","why":""}
+{"time":"2026-12-10T14:37:53.68230333Z","id":"562b1114e6675d16","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.max_runs changed in the local layer; its value is not recorded","why":"operator: 6 runs with the septim farm"}
