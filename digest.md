@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## orch-skill-load-after-compact
 
+- 12-10 14:47 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-10 14:47 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 14:47 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 14:47 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F2: the goal's 'as it does for other agents' governs; the shared ClassifySkillLoad check (each skill loaded) is the verification every agent gets, and the 'ok' reply is wording of SkillLoadMessage, never checked for any agent, so the code stays and no reply-text check is added. Bare continue so round 2 reviews the round-1 fixes of F1 and F3, as the Bouncer's CONTINUE verdict asks.
