@@ -30,3 +30,9 @@ Cover a compact the operator starts by hand with `/compact` too, if lym can see 
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-e5befa -->
+- Ruled by arbiter on 2026-12-10, on finding F2, at round 1 at Code-Bouncer of run orch-skill-load-after-compact: Keep the code: the shared ClassifySkillLoad check (each skill loaded, one retry for missing) is how lym verifies every agent's load turn, so it meets the goal's 'as it does for other agents'; the \`ok\` reply is wording of the load message that no agent's check reads, and adding a reply-text check is outside this task.
+<!-- /lym:ruling arbiter-r1-e5befa -->
