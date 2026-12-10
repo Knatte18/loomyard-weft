@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T08:26:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T08:26:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E5 lym-tenter-verb
+
+- 12-10 08:26 board-write by ly:triage: changed E5 lym-tenter-verb: triage_skip, because Note lym-tenter-verb waits on work outside this hub, and its operator decision gives its promotion to the orch; triage rule 8 skips it.
+- 12-10 07:45 board-write by ly:orch: changed E5 lym-tenter-verb: body
+- 12-10 07:34 board-write by ly:orch: changed E5 lym-tenter-verb: project none → closed-area, because Part of bringing tenter into lym (P7), operator 2026-12-10.
+- 12-10 07:33 board-write by ly:orch: created E5 lym-tenter-verb (note), because Operator 2026-12-10: first embed tenter verbatim as lym tenter.
 
 ## T1 heddle-files-per-target
 
@@ -94,12 +101,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-10 07:46 board-write by ly:orch: changed E4 setup-context-cu-followup-3e965b: status none → done
 - 12-10 07:27 board-write by operator: created E4 setup-context-cu-followup-3e965b (note)
-
-## E5 lym-tenter-verb
-
-- 12-10 07:45 board-write by ly:orch: changed E5 lym-tenter-verb: body
-- 12-10 07:34 board-write by ly:orch: changed E5 lym-tenter-verb: project none → closed-area, because Part of bringing tenter into lym (P7), operator 2026-12-10.
-- 12-10 07:33 board-write by ly:orch: created E5 lym-tenter-verb (note), because Operator 2026-12-10: first embed tenter verbatim as lym tenter.
 
 ## E1 area-network-policy
 
