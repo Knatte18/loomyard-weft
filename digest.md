@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T10:06:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T10:07:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-loomcli-pusher
+
+- 12-10 10:07 landing by ly:DOBBY: ts-loomcli-pusher: landed as ba53a2d4d14a
+- 12-10 09:46 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-10 09:46 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-10 09:46 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: the board entry's Measure asks for before and after figures with the gate status read before each call, not a quiet machine; keep the figures' account, take the after figures again at the final tip since the restored parent push steps postdate fa47543c2, cite the per-test drops as the cut's evidence, and replace 'run alone on this machine' with wording that another worktree's tier2 run shared the machine. F1 is open BLOCKING with fixer commits 8cbbc96cb and 5f14396b7 no fresh reviewer has seen, so round 2 reviews them.
+- 12-10 09:10 settle by ly:AUTONOMY: relayed the answerer's answer to question #7034 to ly:ts-loomcli-pusher:darn, because the answerer answered within the run's records
+- 12-10 09:10 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-10 09:09 settle by ly:AUTONOMY: started an answerer for question #7034 from ly:ts-loomcli-pusher:darn, because the answerer-start row gives lym the start at the run's level
+- 12-10 09:07 run-start by ly:DOBBY: started the run's first pass
+- 12-10 08:35 board-write by ly:orch: changed T5 ts-loomcli-pusher: released, status draft → none
+- 12-10 08:35 board-write by ly:orch: created T5 ts-loomcli-pusher (task)
 
 ## setup-context-cu-followup-303c9b
 
@@ -51,18 +64,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 08:38 board-write by ly:orch: changed T8 tier0-refused-rungit: released, status draft → none
 - 12-10 08:38 board-write by ly:orch: changed T8 tier0-refused-rungit: body, profile none → docs
 - 12-10 08:38 board-write by ly:orch: changed T8 tier0-refused-rungit: handle E7 → T8, kind note → task, status none → draft
-
-## ts-loomcli-pusher
-
-- 12-10 09:46 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-10 09:46 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-10 09:46 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: the board entry's Measure asks for before and after figures with the gate status read before each call, not a quiet machine; keep the figures' account, take the after figures again at the final tip since the restored parent push steps postdate fa47543c2, cite the per-test drops as the cut's evidence, and replace 'run alone on this machine' with wording that another worktree's tier2 run shared the machine. F1 is open BLOCKING with fixer commits 8cbbc96cb and 5f14396b7 no fresh reviewer has seen, so round 2 reviews them.
-- 12-10 09:10 settle by ly:AUTONOMY: relayed the answerer's answer to question #7034 to ly:ts-loomcli-pusher:darn, because the answerer answered within the run's records
-- 12-10 09:10 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-10 09:09 settle by ly:AUTONOMY: started an answerer for question #7034 from ly:ts-loomcli-pusher:darn, because the answerer-start row gives lym the start at the run's level
-- 12-10 09:07 run-start by ly:DOBBY: started the run's first pass
-- 12-10 08:35 board-write by ly:orch: changed T5 ts-loomcli-pusher: released, status draft → none
-- 12-10 08:35 board-write by ly:orch: created T5 ts-loomcli-pusher (task)
 
 ## ts-gatecli-task-gate
 
