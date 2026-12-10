@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T08:35:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T08:35:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 ts-loomcli-collapse
+
+- 12-10 08:35 board-write by ly:orch: changed T6 ts-loomcli-collapse: released, status draft → none
+- 12-10 08:35 board-write by ly:orch: changed T6 ts-loomcli-collapse: depends_on
+- 12-10 08:35 board-write by ly:orch: created T6 ts-loomcli-collapse (task)
 
 ## T5 ts-loomcli-pusher
 
@@ -12,11 +18,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-10 08:35 board-write by ly:orch: changed T4 ts-gatecli-task-gate: released, status draft → none
 - 12-10 08:35 board-write by ly:orch: created T4 ts-gatecli-task-gate (task); merged B1 runbuild-test-200ms-bound into ts-gatecli-task-gate
-
-## T6 ts-loomcli-collapse
-
-- 12-10 08:35 board-write by ly:orch: changed T6 ts-loomcli-collapse: depends_on
-- 12-10 08:35 board-write by ly:orch: created T6 ts-loomcli-collapse (task)
 
 ## T7 ts-cmdlym-one-parse
 
