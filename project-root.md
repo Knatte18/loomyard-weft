@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-10 09:07 UTC; every age below is as of then.
+Rendered 2026-12-10 09:08 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -10,28 +10,28 @@ Autonomy **full** · Triage cadence _batch_ (default) · Triage types _bug_ (def
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (2)
+## Running (3)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **gatecli task gate under 20 s: farm-rig tests at landing only, shorter injected waits** | [`ts-gatecli-task-gate`](design-ts-gatecli-task-gate.md) | darn · solid | Darn-Write | neve | `A [1]` | 39m<br>32m | gate, farm, testkit |
+| T4 | **gatecli task gate under 20 s: farm-rig tests at landing only, shorter injected waits** | [`ts-gatecli-task-gate`](design-ts-gatecli-task-gate.md) | darn · solid | Darn-Write | neve | `A [1]` | 40m<br>33m | gate, farm, testkit |
+| T5 | **loomcli tests: end the pusher in fixtures, one parent push flow, shared hubs for single-seam tests** | [`ts-loomcli-pusher`](design-ts-loomcli-pusher.md) | darn · solid | starting · Worktree-Create | neve |  | 33m<br>33m | loom, testkit |
 | T10 | **Make Weaver the default implementer**<br>• Flip arras.implementer to weaver in the shipped template | [`weaver-default-implementer`](design-weaver-default-implementer.md) | darn · speed | landing · Finalize | neve | `A [1]` | 11m<br>11m | loom |
 
-## Ready (5)
+## Ready (4)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **loomcli tests: end the pusher in fixtures, one parent push flow, shared hubs for single-seam tests** | [`ts-loomcli-pusher`](design-ts-loomcli-pusher.md) | darn · solid |  | 1 |  | 32m<br>32m | loom, testkit |
-| T7 | **cmd/lym guards share one parse and run in parallel** | [`ts-cmdlym-one-parse`](design-ts-cmdlym-one-parse.md) | darn · light |  | 2 |  | 32m<br>32m | cli, testkit |
-| T8 | **Tier-0 purity guard still forces a refused RunGit call into tier 1** | [`tier0-refused-rungit`](design-tier0-refused-rungit.md) | darn · docs |  | 3 |  | 41m<br>29m | pattern, gate, git |
-| T9 | **Deny unused agent types and drop the git status block in run sessions** | [`setup-context-cu-followup-303c9b`](design-setup-context-cu-followup-303c9b.md) | darn · light |  | 4 |  | 1h<br>28m | claude, shuttle |
-| T11 | **Hold back the held-agent notice while an answerer works on its question** | [`held-notice-during-answerer`](design-held-notice-during-answerer.md) | darn · light |  | 5 |  | 9m<br>9m | loom, creel, dobby |
+| T7 | **cmd/lym guards share one parse and run in parallel** | [`ts-cmdlym-one-parse`](design-ts-cmdlym-one-parse.md) | darn · light |  | 1 |  | 33m<br>33m | cli, testkit |
+| T8 | **Tier-0 purity guard still forces a refused RunGit call into tier 1** | [`tier0-refused-rungit`](design-tier0-refused-rungit.md) | darn · docs |  | 2 |  | 42m<br>29m | pattern, gate, git |
+| T9 | **Deny unused agent types and drop the git status block in run sessions** | [`setup-context-cu-followup-303c9b`](design-setup-context-cu-followup-303c9b.md) | darn · light |  | 3 |  | 1h<br>28m | claude, shuttle |
+| T11 | **Hold back the held-agent notice while an answerer works on its question** | [`held-notice-during-answerer`](design-held-notice-during-answerer.md) | darn · light |  | 4 |  | 9m<br>9m | loom, creel, dobby |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **loomcli tests fabric-style: few broad flows over shared rigs, decisions at tier0** | [`ts-loomcli-collapse`](design-ts-loomcli-collapse.md) | motif · solid | T5 |  |  | 32m<br>32m | loom, testkit |
+| T6 | **loomcli tests fabric-style: few broad flows over shared rigs, decisions at tier0** | [`ts-loomcli-collapse`](design-ts-loomcli-collapse.md) | motif · solid | T5 |  |  | 33m<br>32m | loom, testkit |
 
 ## Research (1)
 
