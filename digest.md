@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T19:29:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T19:30:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## vscode-restricted
 
+- 12-10 19:30 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-10 19:29 settle by ly:AUTONOMY: started an answerer for question #7199 from ly:vscode-restricted:darn, because the answerer-start row gives lym the start at the run's level
 - 12-10 19:27 run-start by ly:DOBBY: started the run's first pass
 - 12-10 19:27 board-write by ly:orch: changed T7 vscode-restricted: released, status draft → none
