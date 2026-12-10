@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T17:54:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T17:54:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenter-wraps-each-agent
 
+- 12-10 17:54 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 17:54 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 - the tenting switch is on when any config layer sets it true, so a worktree's layers may turn it on but never off where the hub turned it on (the record's 'a hub turns it on for all its sessions' and 'code an agent wrote must never run unconfined'); F3 - the gate policy is the operator's: document that _tenter-gate/grants.yaml must grant no network access. Both go to the next round's fixer; F1 was verified fixed.
 - 12-10 17:33 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7160 to ly:tenter-wraps-each-agent:darn, because the orch answered the forward of the question
 - 12-10 17:33 settle by ly:orch: decision add: The gate under tenter: config dir, missing dir, scope, process tags, operator session, because A gate config inside the worktree is writable by the agent whose code it confines. The operator's rule for a missing binary is to warn and go on, and the same holds for a missing config dir. Code an agent wrote must not run unconfined locally, while the farm already isolates its runs. The operator wants every LLM under tenter.
