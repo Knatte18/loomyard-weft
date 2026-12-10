@@ -5,7 +5,7 @@
       "id": 1678,
       "handle": "P7",
       "slug": "closed-area",
-      "title": "Bring tenter into lym: lym confined by tenter, its supervisor outside",
+      "title": "Bring tenter into lym: the agents lym spawns run confined by tenter",
       "kind": "project",
       "labels": [
         "feature",
@@ -32,16 +32,16 @@
       "depends_on": [],
       "isolated": false,
       "brief": "lym mounts tenter as lym tenter, keeps its config in _tenter/ in Bolt, wraps itself once under tenter, then the network policy and the lyt trial.",
-      "body": "Brings tenter into lym, so lym runs confined by tenter with its supervisor outside.\n\n## Design (operator, 2026-12-09 and 2026-12-10)\n\n- tenter (`Knatte18/tenter`) owns the confinement: Landlock, seccomp, namespaces, the network proxy and the config approval.\n  lym's own Landlock and seccomp code is gone (662f724f2).\n- Today lym confines its area by calling tenter's library function `Restrict` (tenter v0.1.0, 29eac013c), files only,\n  from grants in a machine-local file; tenter's mount, network namespace and approval never apply on that path.\n- lym mounts tenter's CLI verbatim as `lym tenter`, running tenter's own code and adding no behaviour,\n  so tenter's own tests of `tenter run` cover lym's path.\n- Config lives in one `_tenter/` directory in the hub's Bolt checkout, which only the operator edits and approves;\n  when tenter is on, `lym` wraps itself once at the outermost start through `lym tenter run`,\n  with a supervisor that starts outside.\n  The note `tenter-config-dir-in-bolt` holds that design in full.\n- lym inside the area can never widen its own grants; only the operator does, from a host shell.\n\n## Order\n\n1. `lym tenter`: mount tenter's CLI once tenter exports it as a Cobra command.\n2. `_tenter/` in Bolt and the wrap once, once tenter's config directory lands.\n3. The network policy, once tenter's network confinement lands.\n4. The trial on the sandbox hub `lyt`, before any real hub turns the area on.\n\n## Aim (operator, 2026-12-05 and 2026-12-08)\n\n- lym works on a hub with an area and on a hub without one; a hub without one works as it does today.\n- One per-hub switch, `area.enabled`, chooses between the two: off by default now, on by default once the area is ready.\n- In time all of lym runs inside the area.\n  An agent reaches, for reading as well as writing, only the folders it is allowed, such as its own repository.\n- Agents must never be able to send the local source code anywhere in bulk,\n  while research work keeps both the code and the web.\n  The network's policy is lym's to write and tenter's to enforce: trusted hosts, budgeted public hosts, and the channels lym closes itself.\n- Each session gets only the folders its role needs.\n- The area is pitched to people outside, so its interface is to be extremely clear:\n  the set of folders a lym process may work in inside,\n  and a strict, short and plainly listed set of what it can reach outside, each host exit and the network named.\n",
+      "body": "Brings tenter into lym, so the agents lym spawns run confined by tenter.\n\n## Design (operator, 2026-12-10)\n\n- tenter (`Knatte18/tenter`) owns the confinement: Landlock, seccomp, namespaces, the network proxy and the config approval.\n  lym's own Landlock and seccomp code is gone (662f724f2).\n- tenter stays a standalone binary, installed on its own.\n  lym starts each agent session it spawns through `tenter` on PATH, with the agent's worktree as its area.\n  With no `tenter` on PATH, lym starts the agent as today.\n- Only agents run inside tenter; the orch, the dobby and the gates run as today.\n- lym inside the area can never widen its own grants; only the operator does, from a host shell.\n\n## Order\n\n1. tenter around each agent spawn.\n2. tenter's config directory in Bolt.\n3. The network policy, once tenter's network confinement lands.\n4. The trial on the sandbox hub `lyt`, before any real hub runs with tenter.\n\n## Aim (operator, 2026-12-05 and 2026-12-08)\n\n- lym works with tenter installed and without it; without it, it works as it does today.\n- An agent reaches, for reading as well as writing, only the folders it is allowed, such as its own repository.\n- Agents must never be able to send the local source code anywhere in bulk,\n  while research work keeps both the code and the web.\n  The network's policy is lym's to write and tenter's to enforce: trusted hosts, budgeted public hosts, and the channels lym closes itself.\n- Each session gets only the folders its role needs.\n- The area is pitched to people outside, so its interface is to be extremely clear:\n  the set of folders an agent may work in inside,\n  and a strict, short and plainly listed set of what it can reach outside, each host exit and the network named.\n",
       "created": "2026-11-26T11:58:18Z",
-      "revised": "2026-12-10T07:34:51Z",
+      "revised": "2026-12-10T17:24:21Z",
       "order": [
         "tenter-config-dir-in-bolt",
         "area-network-policy",
         "area-trial-lyt"
       ],
       "discussed": true,
-      "record_body_sha256": "d56c4e47a63fea2bd522bf1b182233eb085f5177ce1406ff4494c57869eade89"
+      "record_body_sha256": "1696403cedff7e1b705cddc973e65668220ba78826d2a891b472c9c357d2ffea"
     },
     {
       "id": 2420,
@@ -155,29 +155,6 @@
       "triage_skip": "triage agent 2026-12-10: waits on lym-tenter-verb, which waits on a tenter release from the tenter hub; its scope (wrap-once, approval stops, Bolt git read-only, enforcement warnings) likely needs a project or Discussion once that lands."
     },
     {
-      "id": 2573,
-      "handle": "T2",
-      "slug": "ts-gatecli-task-followup-10b2e5",
-      "title": "Re-measure gatecli task-gate tier1 at a quiet load",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "gate",
-        "testkit"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "The run ts-gatecli-task-gate built ranks 1 and 4 (in part) of docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md. Its after calls measured internal/gatecli's task-gate tier1 at 23.8 s alone and 26.6 s beside a tier2 run, at a load of 28 to 31, which is above the 20 s target. The study's estimate of about 12 s was taken at a load of 23. After landing, take two tier1 calls with --gate naming a task key, on the package alone, at a quieter load, with the gate status read before each call. If the package is still above 20 s, pick a further cut from the study's ranked redesigns.\n\nThe arbiter of run ts-gatecli-task-gate left this work outside the run when it ruled finding F3 of round 1 at Code-Bouncer: Accept the gap. Ranks 1 and 4 are built as the board entry asks, with rank 4's 3 s timeout row kept per PATTERN-test-speed. The after figures, measured at a load near 30, are reported in the change description as the Measure section asks. The fixer changes no code for F3, and later rounds do not raise it again.\n",
-      "status": "done",
-      "created": "2026-12-10T09:20:39Z",
-      "revised": "2026-12-10T17:02:57Z",
-      "released": "2026-12-10T17:02:58Z",
-      "profile": "research"
-    },
-    {
       "id": 2574,
       "handle": "T6",
       "slug": "hub-events-commits-unpushed",
@@ -200,7 +177,7 @@
       "isolated": false,
       "brief": "",
       "body": "Three fixes for lym's own Bolt commits and the dobby notices about them, in `internal/boardengine`, `internal/dobbyengine` and `internal/pawlengine`, and wherever lym commits in `_bolt` without a push.\n\n## Push every commit lym makes in Bolt\n\nImported from [issue #431](https://github.com/Knatte18/loomyard/issues/431) and [issue #430](https://github.com/Knatte18/loomyard/issues/430).\n\nOn the quarry hub, 2026-12-10, five times between 08:49 and 17:03 CET with the board idle and no run in flight,\n`_bolt` main stayed ahead of origin/main until the orch ran `lym board sync`.\nThe dobby posted `not yet on origin: the board, owed since \u003ctime\u003e (30m), no pusher has tried it yet` each time.\nThe unpushed commits were only:\n\n- `hub events: append`\n- `lym: reconcile hub-wide config for build (\u003cbuild\u003e production \u003cpath\u003e)`\n- `lym: seed stencils (...)`\n\nThe board verbs push their own commits.\nThe hub-event append, the config reconcile after a new build and the stencil seed commit without a push and register no pusher,\nso the push-owed watcher, which retries only a branch whose pusher retries it, leaves nobody to push them.\nHub pyt showed the same with `hub events: append` commits.\n`internal/boardengine/events.go` calls `StartPusher` on a hub-event append, yet the commits still stayed local on quarry.\n\nEvery commit lym makes in `_bolt` reaches origin through the same async push the board verbs use,\nor the push-owed watcher retries a branch that has no pusher.\nEither way the orch is no longer woken every 30 minutes to run `lym board sync`.\n\nAlso seen: a `lym board sync` at about 09:50 left origin one commit behind the local tip,\nthough the local status read even with `origin/main` until a fetch.\nFind out whether the sync pushed a stale tip, and fix it if so.\n\n## The board's owed line names its way forward\n\nThe dobby's owed line for an entry no pusher has tried (`owedLine` in `internal/dobbyengine/pushsummary.go`) names no step.\nFor the board it names `lym board sync` as its way forward.\n\n## Root-driven beam: describer and Beam-Await notices\n\nA root-driven beam runs no dobby of its own, so no describer agent rewrites its change description after a member lands:\nonly a self-driven beam's dobby wires the describer.\nThe dobby that drives a root-driven beam already asks its landing; it runs the describer for it the same way.\n\nBeam-Await's dobby-down notice for a root-driven beam (`internal/pawlengine/beamawait.go`) reads the driving dobby's liveness\nbut still names `lym beam start \u003cbeam\u003e`, which refuses a root-driven beam.\nIt names the start of the worktree that drives it instead, in every Beam-Await notice that names `lym beam start`.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-10T09:26:22Z",
       "revised": "2026-12-10T17:02:51Z",
       "released": "2026-12-10T17:02:59Z",
@@ -223,7 +200,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `ts-loomcli-collapse`.\n\nTakes: internal/loomcli's other tier1 tests, 68 top-level tests in 49 files (each opening with tiergate.Require(t, 1)), less the hub steps ts-loomcli-parent-push cut; the four tier2 tests in integration_parkedresume_test.go, integration_driverbootstrap_test.go, smoke_driverstrand_test.go and smoke_test.go; the stencilkit.SeedInto calls of tier1 and tier2 hubs (autonomy_integration_test.go, wiring_publish_integration_test.go, integration_driverbootstrap_test.go and any other that builds a hub), stencilpins_integration_test.go keeping its own seed; internal/fabricengine/builderbudget_test.go as the model of the cap. Of D2 it builds the step rule over the tier2 tests, per D9. Of D6 it builds the fold into families, the serial t.Setenv tests and their bounds, every step kept but those ts-loomcli-parent-push cut. Of D7 it builds every hub but the queue hubs ts-loomcli-queue-flows registered.\nDelivers: One broad test per family or hub shape, each split only as D1's 6 s bound requires, each over one hub copy where its steps share one; the serial tests D6 keeps apart, each at most 1 s alone or the bound D6 lets it raise, summing at most 6 s; every tier1 and tier2 hub a copy of a registered template with its stencils from the per-binary cache; a tier0 test that fails when the package's test files hold more internal/hubforge and internal/gitkit call sites than a cap set to the count the change leaves; the four tier2 tests under D2; D1's package figures, three tier1 and three tier2 calls under its overlap and load rules with their medians, the serial times and their sum, and the traced git process count before and after; its D10 update recording the outcome of the split's work as a whole.\nExports: No production symbol: the cap constant and the counter are test-only, called by the tier0 cap test in this part; the family tests' registrations are test-only, called by the family tests in this part.\n\nThe part changes these packages:\n\n- internal/loomcli (about 1460 changed lines)\n- docs/research (about 25 changed lines)\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-10T12:04:08Z",
       "revised": "2026-12-10T12:04:08Z",
       "released": "2026-12-10T12:04:18Z",
@@ -258,7 +235,7 @@
       "id": 2591,
       "handle": "T1",
       "slug": "tenter-wraps-each-agent",
-      "title": "Run tenter as its own binary around each agent spawn, built and shipped with lym",
+      "title": "Run tenter as its own binary around each agent spawn, when it is installed",
       "kind": "task",
       "labels": [
         "feature",
@@ -269,10 +246,11 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## Decision\n\nThe operator chose, 2026-12-10: tenter stays a standalone binary, and lym starts it around each agent session it spawns.\nOnly agents run inside tenter; the orch, the dobby and the gates run as today.\n\nThe operator chose, 2026-12-10: tenter ships with lym.\nLym pins tenter's Go module in `go.mod` and builds a `tenter` binary from that pin through its own `cmd/tenter`,\nwhich imports only tenter's packages.\n`update-plugins.sh` builds and installs both binaries from the same commit.\nMoving to a new tenter release is a move of the pin in a lym run.\n\n## Why\n\nMounting tenter as `lym tenter` lets lym reach tenter's processes:\nlym's root persistent flags (`-v`, `--envelope`, `--json`, `-h`) change how `lym tenter` behaves compared with `tenter`,\nand lym's package initialisers, such as `internal/logger` opening `LYM_LOG_FILE`, run in tenter's role processes before the restriction.\nA separate binary removes both.\nBuilding it from lym's pin keeps the two versions matched without a separate install.\n\n## Change\n\n- Remove the `lym tenter` mount and its section in `pattern/PATTERN-cli-cobra.md`.\n- Add `cmd/tenter`, built from the pinned tenter module, and install it beside `lym` in `update-plugins.sh`.\n- Lym starts each agent session through the installed `tenter`, with the agent's worktree as its area.\n- A missing `tenter`, or one built from another pin than lym's, is refused at preflight, naming the fix.\n",
-      "status": "draft",
+      "body": "## Decision\n\nThe operator chose, 2026-12-10: tenter stays a standalone binary, installed on its own, and lym starts it around each agent session it spawns.\nOnly agents run inside tenter; the orch, the dobby and the gates run as today.\nWhen no `tenter` is on PATH, lym launches the agent without it.\n\n## Why\n\nMounting tenter as `lym tenter` lets lym reach tenter's processes:\nlym's root persistent flags (`-v`, `--envelope`, `--json`, `-h`) change how `lym tenter` behaves compared with `tenter`,\nand lym's package initialisers, such as `internal/logger` opening `LYM_LOG_FILE`, run in tenter's role processes before the restriction.\nA separate binary removes both.\n\n## Change\n\n- Remove the `lym tenter` mount and its section in `pattern/PATTERN-cli-cobra.md`.\n- Lym looks for `tenter` on PATH and starts each agent session through it, with the agent's worktree as its area.\n- With no `tenter` on PATH, lym starts the agent as today.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-10T12:38:34Z",
-      "revised": "2026-12-10T17:05:22Z",
+      "revised": "2026-12-10T17:09:10Z",
+      "released": "2026-12-10T17:24:25Z",
       "profile": "solid",
       "project": "closed-area"
     },
@@ -293,6 +271,28 @@
       "created": "2026-12-10T16:04:11Z",
       "revised": "2026-12-10T16:12:57Z",
       "triage_skip": "triage agent 2026-12-10: not for now; its input is 20 runs with Code-Review started after 9f3c9b021, and only a handful of commits have landed since, while review-spend-remeasure, which it depends on, is still running. Its research profile also falls outside the light or solid profile a triage task takes."
+    },
+    {
+      "id": 2595,
+      "handle": "E3",
+      "slug": "tenter-in-lym-binary",
+      "title": "Build tenter into the lym binary, used only around agent launch",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "shuttle",
+        "cli"
+      ],
+      "issues": [],
+      "depends_on": [
+        "tenter-wraps-each-agent"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Today tenter is a standalone binary, and lym starts it around each agent session it spawns.\n\nIdea: build tenter into the lym binary, used only around agent launch, as `lym tenter run \u003cagent\u003e ...`.\nThe rest of lym never runs inside tenter.\n\n- Dispatch `tenter run` before cobra parses lym's root flags.\n- Lym's package initialisers run in the short wrapper process before the restriction.\n  Go opens files close-on-exec, so nothing should carry into the agent;\n  a test checks that no open file or environment variable of lym's reaches the agent.\n- One binary needs no separate install and no version match between lym and tenter.\n",
+      "created": "2026-12-10T17:09:12Z",
+      "revised": "2026-12-10T17:09:13Z",
+      "project": "closed-area"
     }
   ],
   "prime_owner": "neve",
