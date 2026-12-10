@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T14:31:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T14:31:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T6 board-pusher-never-pushes
+## board-pusher-never-pushes
 
+- 12-10 14:31 landing by ly:DOBBY: board-pusher-never-pushes: landed as 0db4cff39579
 - 12-10 14:31 board-write by operator: removed T6 board-pusher-never-pushes
 - 12-10 12:57 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-10 12:57 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
