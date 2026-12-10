@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T15:46:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T15:46:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## root-driven-beam
+
+- 12-10 15:46 landing by ly:DOBBY: root-driven-beam: landed as 8c8c73e4721e
+- 12-10 14:37 run-start by ly:DOBBY: started the run's first pass
+- 12-10 13:01 board-write by ly:orch: changed T9 root-driven-beam: released, status draft → none
+- 12-10 13:01 board-write by ly:orch: created T9 root-driven-beam (task)
 
 ## sonnet-fan-bench
 
@@ -131,12 +138,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 12:06 settle by ly:AUTONOMY: started an answerer for question #7061 from ly:ts-loomcli-queue-flows:darn, because the answerer-start row gives lym the start at the run's level
 - 12-10 12:04 run-start by ly:DOBBY: started the run's first pass
 - 12-10 12:04 board-write by ly:orch: changed T2 ts-loomcli-queue-flows: released, status draft → none
-
-## root-driven-beam
-
-- 12-10 14:37 run-start by ly:DOBBY: started the run's first pass
-- 12-10 13:01 board-write by ly:orch: changed T9 root-driven-beam: released, status draft → none
-- 12-10 13:01 board-write by ly:orch: created T9 root-driven-beam (task)
 
 ## board-pusher-never-pushes
 
