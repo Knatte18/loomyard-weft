@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T12:42:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T12:42:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T5 heddle-shared-operator-layer
 
+- 12-10 12:42 board-write by ly:orch: changed T5 heddle-shared-operator-layer: released, status draft → none
 - 12-10 12:42 board-write by ly:orch: changed T5 heddle-shared-operator-layer: profile none → light
 - 12-10 12:42 board-write by ly:orch: changed T5 heddle-shared-operator-layer: handle E4 → T5, kind note → task, status none → draft
 - 12-10 12:42 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
