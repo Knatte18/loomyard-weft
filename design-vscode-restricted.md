@@ -1,6 +1,6 @@
 # Open task worktrees in VS Code restricted mode
 
-`vscode-restricted` · Task · bug, ide · running · Darn-Write
+`vscode-restricted` · Task · bug, ide · done
 
 ## Why
 
