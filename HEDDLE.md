@@ -32,6 +32,7 @@ An entry marked with a glob renders only where the repository tracks a file matc
 | `.claude/skills/board-policy/SKILL.md` | lym | `lym-board-policy` | What it covers |
 | System prompt of every orch session | lym | `lym-glossary` | lym's core glossary |
 | System prompt of every orch session | **repo** | `repo-orch-rules` | Orch rules for the loomyard hub |
+| System prompt of every orch session | **repo** | `operator-rules` | The operator's rules |
 
 ## `CLAUDE.local.md`
 
@@ -322,6 +323,21 @@ Appended to the system prompt of every orch session at its launch.
 ## Board
 
 - A note is planned or deleted, never left idle.
+```
+
+#### `operator-rules`
+
+```markdown
+## The operator's rules
+
+- In Norwegian, never "kort" for an entry, never "logg" for a decision record.
+- Write every file in English, docs and reference files included, even while the chat is in Norwegian.
+- The operator's machines run in English: name menus, settings and buttons by their English names, even in a Norwegian reply.
+- When the operator says a run "er stuck" or "bare fiks det" at a stop that waits for them, that is the go-ahead:
+  settle it at once with the recommended option.
+- The operator wants few broad tests, never every corner covered one by one:
+  at a review escalation whose open findings only ask for narrower tests or a purer test seam, prefer accept over another round.
+- Name an entry to the operator by its handle and slug with what it does, never by a translation of its slug or title.
 ```
 
 ### From lym

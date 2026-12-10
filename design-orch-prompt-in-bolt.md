@@ -1,6 +1,6 @@
 # Render the orch whole system prompt into a file in Bolt
 
-`orch-prompt-in-bolt` · Task · enhancement, orch, heddle · starting · Worktree-Create
+`orch-prompt-in-bolt` · Task · enhancement, orch, heddle · running · Darn-Write
 
 ## What was seen
 

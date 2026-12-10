@@ -1,6 +1,6 @@
 # Cut a run session setup context per the setup-context study
 
-`setup-context-cuts` · Task · enhancement, shuttle, stencil, heddle, burler, claude · running · Code-Burler-Fix
+`setup-context-cuts` · Task · enhancement, shuttle, stencil, heddle, burler, claude · running · Code-Burler-Review
 
 ## What was seen
 
