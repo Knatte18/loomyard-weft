@@ -1,7 +1,30 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T15:40:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T15:40:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## heddle-shared-operator-layer
+
+- 12-10 15:40 landing by ly:DOBBY: heddle-shared-operator-layer: landed as 981307e7fa8b
+- 12-10 15:18 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-10 15:17 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
+- 12-10 12:58 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7082 to ly:heddle-shared-operator-layer:darn, because the orch answered the forward of the question
+- 12-10 12:58 settle by ly:orch: decision add: Haiku bound ships as worded, because The operator ruled the Haiku bound a general rule and gave its wording; no lym command shows it. board-policy and orch-role on main now carry the dropped rules, added after the entry body was written.
+- 12-10 12:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-10 12:57 settle by ly:AUTONOMY: handed question #7082 on to ly:orch, because the answerer escalated: Design choice the record leaves open. The entry's Decision lists "Keep Haiku workers under 100k context" among the rules to ship and allows a drop only "Where lym's shipped text already says the same"; it says nothing on a conflict with heddle's placement rule 4, so choosing between (a) ship with a Pattern-Departure trailer, (b) drop, or (c) ship without model and bound is the orch's call, and recording it with lym loom decision add is beyond the answerer. Also for the orch: the darn drops "A task body works without hub config", "A trivial change ... takes `speed`", "The orch note holds only current state" and the test part of "Never run a test, trial or python" as already said by the orch role or board policy, but the entry introduces those very rules as ones "which neither lym's orch role nor its board policy carries". That contradiction needs the orch's check before the drops stand.
+- 12-10 12:57 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-10 12:57 settle by ly:AUTONOMY: started an answerer for question #7082 from ly:heddle-shared-operator-layer:darn, because the answerer-start row gives lym the start at the run's level
+- 12-10 12:50 run-start by ly:DOBBY: started the run's first pass
+- 12-10 12:43 board-write by ly:orch: changed T5 heddle-shared-operator-layer: body
+- 12-10 12:42 board-write by ly:orch: changed T5 heddle-shared-operator-layer: released, status draft → none
+- 12-10 12:42 board-write by ly:orch: changed T5 heddle-shared-operator-layer: profile none → light
+- 12-10 12:42 board-write by ly:orch: changed T5 heddle-shared-operator-layer: handle E4 → T5, kind note → task, status none → draft
+- 12-10 12:42 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
+- 12-10 12:38 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
+- 12-10 10:13 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
+- 12-10 10:11 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
+- 12-10 10:11 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body, title
+- 12-10 07:50 board-write by ly:orch: created E4 heddle-shared-operator-layer (note)
 
 ## heddle-text-cut
 
@@ -29,28 +52,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 15:21 board-write by ly:orch: removed B2 relaunch-gets-no-prompt
 - 12-10 15:20 board-write by ly:orch: changed B2 relaunch-gets-no-prompt: body, title
 - 12-10 15:19 board-write by ly:orch: created B2 relaunch-gets-no-prompt (note)
-
-## heddle-shared-operator-layer
-
-- 12-10 15:18 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-10 15:17 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
-- 12-10 12:58 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7082 to ly:heddle-shared-operator-layer:darn, because the orch answered the forward of the question
-- 12-10 12:58 settle by ly:orch: decision add: Haiku bound ships as worded, because The operator ruled the Haiku bound a general rule and gave its wording; no lym command shows it. board-policy and orch-role on main now carry the dropped rules, added after the entry body was written.
-- 12-10 12:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-10 12:57 settle by ly:AUTONOMY: handed question #7082 on to ly:orch, because the answerer escalated: Design choice the record leaves open. The entry's Decision lists "Keep Haiku workers under 100k context" among the rules to ship and allows a drop only "Where lym's shipped text already says the same"; it says nothing on a conflict with heddle's placement rule 4, so choosing between (a) ship with a Pattern-Departure trailer, (b) drop, or (c) ship without model and bound is the orch's call, and recording it with lym loom decision add is beyond the answerer. Also for the orch: the darn drops "A task body works without hub config", "A trivial change ... takes `speed`", "The orch note holds only current state" and the test part of "Never run a test, trial or python" as already said by the orch role or board policy, but the entry introduces those very rules as ones "which neither lym's orch role nor its board policy carries". That contradiction needs the orch's check before the drops stand.
-- 12-10 12:57 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-10 12:57 settle by ly:AUTONOMY: started an answerer for question #7082 from ly:heddle-shared-operator-layer:darn, because the answerer-start row gives lym the start at the run's level
-- 12-10 12:50 run-start by ly:DOBBY: started the run's first pass
-- 12-10 12:43 board-write by ly:orch: changed T5 heddle-shared-operator-layer: body
-- 12-10 12:42 board-write by ly:orch: changed T5 heddle-shared-operator-layer: released, status draft → none
-- 12-10 12:42 board-write by ly:orch: changed T5 heddle-shared-operator-layer: profile none → light
-- 12-10 12:42 board-write by ly:orch: changed T5 heddle-shared-operator-layer: handle E4 → T5, kind note → task, status none → draft
-- 12-10 12:42 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
-- 12-10 12:38 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
-- 12-10 10:13 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
-- 12-10 10:11 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
-- 12-10 10:11 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body, title
-- 12-10 07:50 board-write by ly:orch: created E4 heddle-shared-operator-layer (note)
 
 ## cache-ttl-audit
 
