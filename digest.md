@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T12:56:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T12:56:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## board-pusher-never-pushes
+
+- 12-10 12:56 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: the board entry asks that the board pusher never wait unbounded on a lock or gate. The board write lock in commitDirty is the one wait still unbounded in practice and lock.AcquireWriteLockWithin already exists, so PusherSync bounds it and a timeout reads as owed (ErrPushLockBusy). The gap is accepted for pauserecord.Admit (a pause is the operator's hold, attemptPush checks it first, and the wait ends with the pause) and for the push-round lock (its holder's git push runs under gitexec's timeout and stall bound).
+- 12-10 12:37 run-start by ly:DOBBY: started the run's first pass
+- 12-10 12:37 run-start by ly:DOBBY: started the run's first pass
+- 12-10 12:30 board-write by ly:orch: changed T6 board-pusher-never-pushes: released
+- 12-10 12:30 board-write by ly:orch: changed T6 board-pusher-never-pushes: released, status draft → none
+- 12-10 12:30 board-write by ly:orch: created T6 board-pusher-never-pushes (task)
 
 ## E5 perch-cost-followup
 
@@ -59,14 +68,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E7 lym-tenter-verb-followup-53e266
 
 - 12-10 12:38 board-write by operator: created E7 lym-tenter-verb-followup-53e266 (note)
-
-## board-pusher-never-pushes
-
-- 12-10 12:37 run-start by ly:DOBBY: started the run's first pass
-- 12-10 12:37 run-start by ly:DOBBY: started the run's first pass
-- 12-10 12:30 board-write by ly:orch: changed T6 board-pusher-never-pushes: released
-- 12-10 12:30 board-write by ly:orch: changed T6 board-pusher-never-pushes: released, status draft → none
-- 12-10 12:30 board-write by ly:orch: created T6 board-pusher-never-pushes (task)
 
 ## arras-code-perch-yield
 
