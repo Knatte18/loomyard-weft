@@ -1,0 +1,9 @@
+contracts/stencils/loom/loom-rubric-code-review-brief.md
+contracts/stencils/rubric_test.go
+internal/darnengine/spec.go
+internal/loomcli/darnwiring.go
+internal/loomcli/hubfixture_helper_test.go
+internal/loomcli/wiring_darn_test.go
+internal/parentdirective/parentdirective.go
+internal/parentdirective/parentdirective_test.go
+internal/shuttleengine/claudeengine/settings_test.go
