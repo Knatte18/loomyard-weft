@@ -35,3 +35,19 @@ Set the study's `status` and `outcome` to what landed.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-303c9b -->
+- Ruled by arbiter on 2026-12-10, on finding F1, at round 1 at Code-Bouncer of run setup-context-cuts: Revert rank 9 as the review's option (b) says. Remove the IncludeGitInstructions field and its comment from settingsDoc in internal/shuttleengine/claudeengine/settings.go, the doc.go paragraph, and the key from testdata/settings-golden.json, and drop any test line that still asserts it. Then name rank 9 beside rank 3 as waiting on one launch, in _lym/landing/summary.md and in the outcome of docs/research/tokens/setup-context-2026-12-09/report.md and docs/research/README.md. The entry forbids relying on an unchecked mechanism, and no run agent can make the launch.
+  Follow-up work outside the run, filed as the board note setup-context-cu-followup-303c9b (Check ranks 3 and 9 of the setup-context study in one launch).
+<!-- /lym:ruling arbiter-r1-303c9b -->
+
+<!-- lym:ruling arbiter-r1-3e965b -->
+- Ruled by arbiter on 2026-12-10, on finding F2, at round 1 at Code-Bouncer of run setup-context-cuts: Accept the gap: rank 11 stays left out of this diff, because the nicknames text is a hub heddle entry, not repository code. The change description and the study's outcome already say so, and no fixer work is left.
+  Follow-up work outside the run, filed as the board note setup-context-cu-followup-3e965b (Decide whether run worktrees drop the nicknames heddle entry).
+<!-- /lym:ruling arbiter-r1-3e965b -->
+
+<!-- lym:ruling arbiter-r1-19d61c -->
+- Ruled by arbiter on 2026-12-10, on finding F6, at round 1 at Code-Bouncer of run setup-context-cuts: Keep the wider reach: the pointer form of pattern-directive-judge stays for every Bouncer judge. Each judge still reads PATTERN.md to weigh any entry a finding cites, and the Plan, Discussion and Code-Review reviewers keep the inlined overview, which is what the entry's rank 4 condition asks for. No fixer work is left.
+<!-- /lym:ruling arbiter-r1-19d61c -->
