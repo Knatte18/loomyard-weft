@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T17:50:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T17:50:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T6 hub-events-commits-unpushed
+## hub-events-commits-unpushed
 
+- 12-10 17:50 landing by ly:DOBBY: hub-events-commits-unpushed: landed as 55e6a3610e7b
 - 12-10 17:50 board-write by operator: removed T6 hub-events-commits-unpushed
 - 12-10 17:33 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-10 17:33 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
