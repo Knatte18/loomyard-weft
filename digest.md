@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T17:40:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T17:40:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ts-loomcli-families
 
+- 12-10 17:40 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 17:40 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 17:40 settle by arbiter: circling continue: Code-Bouncer round 1, because Budget escalation at round 1, below the hard cap: the one open BLOCKING finding F9 (lym-shuttle-claude-literal-beside-constant) is not deferred, so the accept is closed and the continue is open. The fixer's commit 5f4045785 already builds binaryValue from verbsStubClaudeEnv; round 2 checks it.
 - 12-10 17:05 settle by ly:AUTONOMY: relayed the answerer's answer to question #7153 to ly:ts-loomcli-families:darn, because the answerer answered within the run's records
