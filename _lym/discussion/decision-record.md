@@ -32,3 +32,9 @@ but no file shows the whole prompt an orch session gets, and finding the role me
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-92f595 -->
+- Ruled by arbiter on 2026-12-10, on finding F1, at round 1 at Code-Bouncer of run orch-prompt-in-bolt: Option (a): keep ORCH.md as built. The board entry defines the orch's system prompt as the role, the glossary and the orch-prompt entries, and the file shows all three. The intro's pointer to HEDDLE.md for the claude-prompt and agents-prompt entries stays.
+<!-- /lym:ruling arbiter-r1-92f595 -->
