@@ -1,0 +1,16 @@
+{
+  "slug": "vscode-restricted",
+  "handle": "T7",
+  "title": "Open task worktrees in VS Code restricted mode",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "d5247f32e17c122336ba6aefe6b2d2fa0dc8bf94",
+  "landing_time": "2026-12-10T19:34:40Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
