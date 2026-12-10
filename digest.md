@@ -3,6 +3,12 @@
 The important events of the 24 hours up to 2026-12-10T17:28:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## E3 tenter-in-lym-binary
+
+- 12-10 17:28 board-write by ly:orch: changed E3 tenter-in-lym-binary: priority
+- 12-10 17:09 board-write by ly:orch: changed E3 tenter-in-lym-binary: depends_on
+- 12-10 17:09 board-write by ly:orch: created E3 tenter-in-lym-binary (note)
+
 ## tenter-wraps-each-agent
 
 - 12-10 17:28 settle by ly:orch: decision add: Every LLM and every gate test run under tenter, because Code an agent wrote must never run unconfined: a test can read secrets and send them out if lym gate test runs it outside tenter. The orch is an LLM that reads agents' text, so an agent could steer an unconfined orch with bypass permissions.
@@ -39,11 +45,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 15:33 settle by ly:AUTONOMY: offered the draft offer of closed-area in one batched draft-offer item, because its entries stood unchanged for the quiet window
 - 12-10 07:34 board-write by ly:orch: changed P7 closed-area: order, because Order of P7, operator 2026-12-10.
 - 12-10 07:34 board-write by ly:orch: changed P7 closed-area: body, brief, title, because Operator 2026-12-10: P7 becomes the project of bringing tenter into lym.
-
-## E3 tenter-in-lym-binary
-
-- 12-10 17:09 board-write by ly:orch: changed E3 tenter-in-lym-binary: depends_on
-- 12-10 17:09 board-write by ly:orch: created E3 tenter-in-lym-binary (note)
 
 ## ts-gatecli-task-followup-10b2e5
 
