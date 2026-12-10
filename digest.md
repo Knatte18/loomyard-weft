@@ -1,23 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T12:04:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T12:04:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T4 ts-loomcli-families
+## T1 ts-loomcli-collapse
 
-- 12-10 12:04 board-write by ly:orch: changed T4 ts-loomcli-families: released, status draft → none
-
-## T3 ts-loomcli-parent-push
-
-- 12-10 12:04 board-write by ly:orch: changed T3 ts-loomcli-parent-push: released, status draft → none
-
-## ts-loomcli-queue-flows
-
-- 12-10 12:04 run-start by ly:DOBBY: started the run's first pass
-- 12-10 12:04 board-write by ly:orch: changed T2 ts-loomcli-queue-flows: released, status draft → none
-
-## ts-loomcli-collapse
-
+- 12-10 12:04 board-write by operator: removed T1 ts-loomcli-collapse
 - 12-10 12:04 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-10 12:04 board-write by operator: changed T1 ts-loomcli-collapse: status running · Raddle-File → done
 - 12-10 12:04 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7053 to ly:ts-loomcli-collapse:raddle, because the orch answered the forward of the question
@@ -36,6 +24,19 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 08:35 board-write by ly:orch: changed T6 ts-loomcli-collapse: released, status draft → none
 - 12-10 08:35 board-write by ly:orch: changed T6 ts-loomcli-collapse: depends_on
 - 12-10 08:35 board-write by ly:orch: created T6 ts-loomcli-collapse (task)
+
+## T4 ts-loomcli-families
+
+- 12-10 12:04 board-write by ly:orch: changed T4 ts-loomcli-families: released, status draft → none
+
+## T3 ts-loomcli-parent-push
+
+- 12-10 12:04 board-write by ly:orch: changed T3 ts-loomcli-parent-push: released, status draft → none
+
+## ts-loomcli-queue-flows
+
+- 12-10 12:04 run-start by ly:DOBBY: started the run's first pass
+- 12-10 12:04 board-write by ly:orch: changed T2 ts-loomcli-queue-flows: released, status draft → none
 
 ## held-notice-during-answerer
 

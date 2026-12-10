@@ -3981,3 +3981,4 @@
 {"time":"2026-12-10T12:04:15.985229597Z","id":"15bdeaa20923e1e0","machine":"neve","actor":"ly:DOBBY","slug":"ts-loomcli-queue-flows","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-10T12:04:17.022076009Z","id":"b1fda0340694ccaa","machine":"neve","actor":"ly:orch","handle":"T3","slug":"ts-loomcli-parent-push","kind":"board-write","what":"changed T3 ts-loomcli-parent-push: released, status draft → none","why":""}
 {"time":"2026-12-10T12:04:18.044115404Z","id":"29a5684606af4244","machine":"neve","actor":"ly:orch","handle":"T4","slug":"ts-loomcli-families","kind":"board-write","what":"changed T4 ts-loomcli-families: released, status draft → none","why":""}
+{"time":"2026-12-10T12:04:53.769279256Z","id":"b9c347da4b381d92","machine":"neve","actor":"operator","handle":"T1","slug":"ts-loomcli-collapse","kind":"board-write","what":"removed T1 ts-loomcli-collapse","why":""}
