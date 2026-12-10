@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T07:47:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T07:47:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## test-speed-deep-analysis
+
+- 12-10 07:47 settle by ly:AUTONOMY: started an answerer for question #7009 from ly:test-speed-deep-analysis:darn, because the answerer-start row gives lym the start at the run's level
+- 12-10 07:43 run-start by ly:DOBBY: started the run's first pass
+- 12-10 07:43 board-write by ly:orch: changed T4 test-speed-deep-analysis: released, status draft → none
+- 12-10 07:42 board-write by ly:orch: created T4 test-speed-deep-analysis (task)
 
 ## E7 heddle-files-per-target
 
@@ -34,12 +41,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 07:45 board-write by ly:orch: changed E5 lym-tenter-verb: body
 - 12-10 07:34 board-write by ly:orch: changed E5 lym-tenter-verb: project none → closed-area, because Part of bringing tenter into lym (P7), operator 2026-12-10.
 - 12-10 07:33 board-write by ly:orch: created E5 lym-tenter-verb (note), because Operator 2026-12-10: first embed tenter verbatim as lym tenter.
-
-## test-speed-deep-analysis
-
-- 12-10 07:43 run-start by ly:DOBBY: started the run's first pass
-- 12-10 07:43 board-write by ly:orch: changed T4 test-speed-deep-analysis: released, status draft → none
-- 12-10 07:42 board-write by ly:orch: created T4 test-speed-deep-analysis (task)
 
 ## E1 area-network-policy
 
