@@ -1,12 +1,13 @@
 {
   "current_producer": "Code-Bouncer",
-  "state": "running",
-  "error": "",
+  "state": "awaiting",
+  "error": "bouncer Code-Bouncer: round 2 escalated to the parent (cause: decision); brief at /home/knatte/Code/loomyard-LYMHUB/orch-skill-load-after-compact/_lym/reviews/code/round-2-escalation.md; the round is at or past the perch's hard cap, so it can only be accepted: record a finding that asks only for a bug entry's `No test seam` or `No bug fixed` entry with `lym loom decision add orch-skill-load-after-compact --by parent`, since the task's scope is closed, record every other call on the run with \"lym loom decision rule orch-skill-load-after-compact --by parent\", file only work the run does not do as a board note in the task's project, then decide with `lym loom circling accept orch-skill-load-after-compact`, then run `lym loom resume` in the task worktree to resume",
+  "parent_notice": "Review segment of task `orch-skill-load-after-compact` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/orch-skill-load-after-compact/_lym/reviews/code/round-2-escalation.md` with a one-shot fork. Way forward: the task's scope is closed, so only a bug entry's \"No test seam\" or \"No bug fixed\" entry is still recorded, with \"lym loom decision add orch-skill-load-after-compact --by parent\": record every other call on the run with \"lym loom decision rule orch-skill-load-after-compact --by parent\", file only work the run does not do as a board note in the task's project, then decide with \"lym loom circling accept orch-skill-load-after-compact\".",
   "pause_requested": false,
   "activity": {
     "now": "Code-Bouncer",
-    "last": "Code-Burler-Fix → bounced to Code-Bouncer",
-    "wait": ""
+    "last": "Code-Bouncer → awaiting",
+    "wait": "bouncer Code-Bouncer: round 2 escalated to the parent (cause: decision); brief at /home/knatte/Code/loomyard-LYMHUB/orch-skill-load-after-compact/_lym/reviews/code/round-2-escalation.md; the round is at or past the perch's hard cap, so it can only be accepted: record a finding that asks only for a bug entry's `No test seam` or `No bug fixed` entry with `lym loom decision add orch-skill-load-after-compact --by parent`, since the task's scope is closed, record every other call on the run with \"lym loom decision rule orch-skill-load-after-compact --by parent\", file only work the run does not do as a board note in the task's project, then decide with `lym loom circling accept orch-skill-load-after-compact`, then run `lym loom resume` in the task worktree to resume"
   },
   "history": [
     {
@@ -202,6 +203,13 @@
       "started_at": "2026-12-10T14:48:54Z",
       "budget_exempt": true,
       "routed_to": "Code-Bouncer"
+    },
+    {
+      "producer": "Code-Bouncer",
+      "outcome": "awaiting",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/orch-skill-load-after-compact/_lym/reviews/code/round-2-bouncer-ledger.md",
+      "at": "2026-12-10T14:49:15Z",
+      "started_at": "2026-12-10T14:48:55Z"
     }
   ],
   "product": {
