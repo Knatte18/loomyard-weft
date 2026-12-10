@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T09:46:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T09:46:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tier0-refused-rungit
+
+- 12-10 09:46 landing by ly:DOBBY: tier0-refused-rungit: landed as 418276937335
+- 12-10 09:46 board-write by operator: removed T8 tier0-refused-rungit
+- 12-10 09:38 run-start by ly:DOBBY: started the run's first pass
+- 12-10 08:38 board-write by ly:orch: changed T8 tier0-refused-rungit: released, status draft → none
+- 12-10 08:38 board-write by ly:orch: changed T8 tier0-refused-rungit: body, profile none → docs
+- 12-10 08:38 board-write by ly:orch: changed T8 tier0-refused-rungit: handle E7 → T8, kind note → task, status none → draft
 
 ## ts-loomcli-pusher
 
@@ -14,14 +23,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 09:07 run-start by ly:DOBBY: started the run's first pass
 - 12-10 08:35 board-write by ly:orch: changed T5 ts-loomcli-pusher: released, status draft → none
 - 12-10 08:35 board-write by ly:orch: created T5 ts-loomcli-pusher (task)
-
-## T8 tier0-refused-rungit
-
-- 12-10 09:46 board-write by operator: removed T8 tier0-refused-rungit
-- 12-10 09:38 run-start by ly:DOBBY: started the run's first pass
-- 12-10 08:38 board-write by ly:orch: changed T8 tier0-refused-rungit: released, status draft → none
-- 12-10 08:38 board-write by ly:orch: changed T8 tier0-refused-rungit: body, profile none → docs
-- 12-10 08:38 board-write by ly:orch: changed T8 tier0-refused-rungit: handle E7 → T8, kind note → task, status none → draft
 
 ## setup-context-cu-followup-303c9b
 
@@ -240,7 +241,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-09 10:00 landing by ly:DOBBY: board-rules-loading: landed as ef04c72ea803
 - 12-09 10:00 board-write by operator: removed T3 board-rules-loading
-- 12-09 09:46 run-start by ly:DOBBY: started the run's first pass
 
 ## heddle-rules-placement
 

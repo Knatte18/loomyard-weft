@@ -3937,3 +3937,4 @@
 {"time":"2026-12-10T09:46:40.646326006Z","id":"a23d0f2639e6ee6e","machine":"neve","actor":"operator","handle":"T8","slug":"tier0-refused-rungit","kind":"board-write","what":"removed T8 tier0-refused-rungit","why":""}
 {"time":"2026-12-10T09:46:44.230566788Z","id":"3d61010ff606f6bc","machine":"neve","actor":"arbiter","slug":"ts-loomcli-pusher","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
 {"time":"2026-12-10T09:46:44.323548137Z","id":"4cc95a1bc551a367","machine":"neve","actor":"arbiter","slug":"ts-loomcli-pusher","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
+{"time":"2026-12-10T09:46:53.909083386Z","id":"479bf4283b036404","machine":"neve","actor":"ly:DOBBY","slug":"tier0-refused-rungit","kind":"landing","what":"tier0-refused-rungit: landed as 418276937335","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
