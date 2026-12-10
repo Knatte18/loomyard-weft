@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T09:42:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T09:46:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## setup-context-cu-followup-303c9b
+
+- 12-10 09:46 run-start by ly:DOBBY: started the run's first pass
+- 12-10 08:39 board-write by ly:orch: changed T9 setup-context-cu-followup-303c9b: released, status draft → none
+- 12-10 08:39 board-write by ly:orch: changed T9 setup-context-cu-followup-303c9b: body, profile none → light, title
+- 12-10 08:39 board-write by ly:orch: changed T9 setup-context-cu-followup-303c9b: handle E3 → T9, kind note → task, status none → draft
+- 12-10 07:27 board-write by operator: created E3 setup-context-cu-followup-303c9b (note)
 
 ## ts-cmdlym-one-parse
 
@@ -112,13 +120,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 08:59 board-write by ly:orch: changed T11 held-notice-during-answerer: profile none → light
 - 12-10 08:59 board-write by ly:orch: changed T11 held-notice-during-answerer: handle B1 → T11, kind note → task, status none → draft
 - 12-10 08:58 board-write by ly:orch: created B1 held-notice-during-answerer (note)
-
-## T9 setup-context-cu-followup-303c9b
-
-- 12-10 08:39 board-write by ly:orch: changed T9 setup-context-cu-followup-303c9b: released, status draft → none
-- 12-10 08:39 board-write by ly:orch: changed T9 setup-context-cu-followup-303c9b: body, profile none → light, title
-- 12-10 08:39 board-write by ly:orch: changed T9 setup-context-cu-followup-303c9b: handle E3 → T9, kind note → task, status none → draft
-- 12-10 07:27 board-write by operator: created E3 setup-context-cu-followup-303c9b (note)
 
 ## T6 ts-loomcli-collapse
 
