@@ -3837,3 +3837,4 @@
 {"time":"2026-12-10T08:13:27.509046323Z","id":"2d03f54a6f48071b","machine":"neve","actor":"ly:DOBBY","slug":"raddle-store-prune","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-10T08:14:03.403586424Z","id":"ccddb6024d72fd98","machine":"neve","actor":"operator","handle":"T5","slug":"purity-guard-matches-runget","kind":"board-write","what":"removed T5 purity-guard-matches-runget","why":""}
 {"time":"2026-12-10T08:14:04.531981149Z","id":"13b3debdb9d8f6a8","machine":"neve","actor":"ly:DOBBY","slug":"purity-guard-matches-runget","kind":"landing","what":"purity-guard-matches-runget: landed as 2fc26115ce2f","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-10T08:25:36.814252169Z","id":"2e19df1b698f48b3","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}

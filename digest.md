@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T08:14:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T08:25:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## purity-guard-matches-runget
@@ -188,11 +188,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 08:31 settle by ly:AUTONOMY: started an answerer for question #6936 from ly:lean-arras-vs-darn-bench:darn, because the answerer-start row gives lym the start at the run's level
 - 12-09 08:25 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6927 to ly:lean-arras-vs-darn-bench:darn, because the orch answered the forward of the question
 - 12-09 08:25 settle by ly:orch: decision add: Who runs the bench arms, because The hub rule gives bench worktrees to the task's agent, and an arm paused after its implementer row measures only the writer and implementer the bench compares.
-- 12-09 08:25 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-09 08:25 settle by ly:AUTONOMY: handed question #6927 on to ly:orch, because the answerer escalated: The record names no runner for the trial programs, and the questions need a view across runs and the start queue. Only these points are stated. Line 21 of the decision record: each arm runs in a bench worktree made from this task's worktree with `lym fabric add`, and is never landed. Line 26: the gate results are tier0 to tier2 of the changed packages, through `lym gate test`. Lines 27-31: two `opus[high]` judge sessions, one per task, see the record, diffs X and Y in random order, and the landed change as a reference. Lines 17-19 leave the choice of the two tasks to the run, within the stated bounds. The record does not say who starts the four arm runs, from which directory, or whether the judges are Agent-tool subagents or separate sessions. It also does not say who runs the gates inside the bench worktrees. Starting runs and judge sessions touches the start queue and other runs' state, and the judge placement is a design choice the record leaves open. This is the design-choice and across-runs case, so the orch decides.
-- 12-09 08:25 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-09 08:24 settle by ly:AUTONOMY: started an answerer for question #6927 from ly:lean-arras-vs-darn-bench:darn, because the answerer-start row gives lym the start at the run's level
-- 12-09 08:23 run-start by ly:DOBBY: started the run's first pass
 
 ## fork-cache-ttl-fix
 
@@ -212,7 +207,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 08:33 board-write by ly:orch: changed E2 heddle-layer-split: body
 - 12-09 08:32 board-write by ly:orch: changed E2 heddle-layer-split: body
 - 12-09 08:31 board-write by ly:orch: changed E2 heddle-layer-split: body
-- 12-09 08:23 board-write by ly:orch: created E2 heddle-layer-split (note)
 
 ## lean-arras-vs-darn-bench-b1
 
@@ -225,21 +219,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-09 08:26 board-write by operator: removed T5 lens-fan-overlap
 
-## setup-context-cut-study
-
-- 12-09 08:25 landing by ly:DOBBY: setup-context-cut-study: landed as 9aadc2c40593
-- 12-09 08:25 board-write by operator: removed T3 setup-context-cut-study
-
-## push-per-hub
-
-- 12-09 08:24 landing by ly:DOBBY: push-per-hub: landed as e493848910f7
-
-## orch-account-reserve
-
-- 12-09 08:14 landing by ly:DOBBY: orch-account-reserve: landed as 5c087b4b69ae
-
 ## Events with no entry
 
+- 12-10 08:25 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-10 07:59 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-10 07:58 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-10 07:56 board-write by operator: changed T3 orch-role-trim: depends_on; changed E7 heddle-files-per-target: depends_on; removed T1 orch-prompt-in-bolt
@@ -263,6 +245,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 08:31 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-09 08:30 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-09 08:29 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-09 08:24 board-write by operator: changed E3 push-on-milestones: depends_on; changed E4 push-host-backoff: depends_on; removed T4 push-per-hub
-- 12-09 08:15 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
