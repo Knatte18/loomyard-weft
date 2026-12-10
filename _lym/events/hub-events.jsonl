@@ -4120,3 +4120,4 @@
 {"time":"2026-12-10T14:59:40.369493414Z","id":"a2778ad0fa73196c","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"profiles.wide.darn.loom.code.max_bounces 3 → 1 in the default layer","why":""}
 {"time":"2026-12-10T14:59:40.369493415Z","id":"42285074b30f365d","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"profiles.wide.sampler.loom.code.hard_max_bounces 4 → 2 in the default layer","why":""}
 {"time":"2026-12-10T14:59:40.369493416Z","id":"d2513d1ad8bef96c","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"profiles.wide.sampler.loom.code.max_bounces 3 → 1 in the default layer","why":""}
+{"time":"2026-12-10T14:59:48.117344233Z","id":"abf90d2312e5bdb2","machine":"neve","actor":"ly:DOBBY","slug":"perch-cost-followup","kind":"landing","what":"perch-cost-followup: landed as 9f3c9b021b5c","why":"","class":"landing","beam":"loomyard","delivery":"batched"}

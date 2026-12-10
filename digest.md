@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T14:59:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T14:59:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 perch-cost-followup
+## perch-cost-followup
 
+- 12-10 14:59 landing by ly:DOBBY: perch-cost-followup: landed as 9f3c9b021b5c
 - 12-10 14:59 board-write by operator: removed T1 perch-cost-followup
 - 12-10 14:37 run-start by ly:DOBBY: started the run's first pass
 - 12-10 13:01 board-write by ly:orch: changed T1 perch-cost-followup: released, status draft → none
