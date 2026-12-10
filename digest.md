@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T17:02:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T17:02:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T2 ts-gatecli-task-followup-10b2e5
 
+- 12-10 17:02 board-write by ly:orch: changed T2 ts-gatecli-task-followup-10b2e5: profile none → research, recipe none → darn
 - 12-10 17:02 board-write by ly:orch: changed T2 ts-gatecli-task-followup-10b2e5: handle E3 → T2, kind note → task, status none → draft
 - 12-10 09:20 board-write by operator: created E3 ts-gatecli-task-followup-10b2e5 (note)
 
