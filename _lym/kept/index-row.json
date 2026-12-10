@@ -1,0 +1,17 @@
+{
+  "slug": "role-cache-ttl-at-launch",
+  "handle": "T5",
+  "title": "Set each role's prompt-cache lifetime in its launch settings",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "798a0a1967e64882e4d41d10192efb6c01857969",
+  "landing_time": "2026-12-10T16:13:20Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
