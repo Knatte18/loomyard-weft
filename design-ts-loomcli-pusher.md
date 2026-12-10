@@ -1,6 +1,6 @@
 # loomcli tests: end the pusher in fixtures, one parent push flow, shared hubs for single-seam tests
 
-`ts-loomcli-pusher` · Task · enhancement, loom, testkit · landing · Finalize
+`ts-loomcli-pusher` · Task · enhancement, loom, testkit · running · Friction-Reflect
 
 ## Aim
 

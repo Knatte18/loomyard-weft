@@ -1,6 +1,6 @@
 # Deny unused agent types and drop the git status block in run sessions
 
-`setup-context-cu-followup-303c9b` · Task · enhancement, claude, shuttle · landing · Finalize
+`setup-context-cu-followup-303c9b` · Task · enhancement, claude, shuttle · done
 
 ## The change
 
