@@ -1,0 +1,16 @@
+{
+  "slug": "cache-ttl-audit",
+  "handle": "T6",
+  "title": "Find every one-hour or switched prompt-cache lifetime that costs without need",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "4aaf41f5b41f1e307b2d37b3d878ae6a3383bcf6",
+  "landing_time": "2026-12-10T15:09:47Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
