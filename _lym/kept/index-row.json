@@ -1,0 +1,16 @@
+{
+  "slug": "lym-tenter-verb",
+  "handle": "T1",
+  "title": "Mount tenter CLI verbatim as lym tenter",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "367c52a6c8fcc05e629f90117fe7b8d5c0fc29d5",
+  "landing_time": "2026-12-10T12:49:55Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
