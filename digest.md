@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T17:09:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T17:19:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## closed-area
+
+- 12-10 17:19 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-10 15:33 settle by ly:AUTONOMY: offered the draft offer of closed-area in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-10 07:34 board-write by ly:orch: changed P7 closed-area: order, because Order of P7, operator 2026-12-10.
+- 12-10 07:34 board-write by ly:orch: changed P7 closed-area: body, brief, title, because Operator 2026-12-10: P7 becomes the project of bringing tenter into lym.
 
 ## E3 tenter-in-lym-binary
 
@@ -157,12 +164,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 10:11 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
 - 12-10 10:11 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body, title
 - 12-10 07:50 board-write by ly:orch: created E4 heddle-shared-operator-layer (note)
-
-## closed-area
-
-- 12-10 15:33 settle by ly:AUTONOMY: offered the draft offer of closed-area in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-10 07:34 board-write by ly:orch: changed P7 closed-area: order, because Order of P7, operator 2026-12-10.
-- 12-10 07:34 board-write by ly:orch: changed P7 closed-area: body, brief, title, because Operator 2026-12-10: P7 becomes the project of bringing tenter into lym.
 
 ## B2 relaunch-gets-no-prompt
 

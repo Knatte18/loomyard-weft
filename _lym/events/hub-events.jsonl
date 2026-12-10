@@ -4215,3 +4215,4 @@
 {"time":"2026-12-10T17:09:10.956051533Z","id":"5db7bed91b862d7c","machine":"neve","actor":"ly:orch","handle":"T1","slug":"tenter-wraps-each-agent","kind":"board-write","what":"changed T1 tenter-wraps-each-agent: body, title","why":""}
 {"time":"2026-12-10T17:09:12.118471539Z","id":"d7903cd0f2a7061d","machine":"neve","actor":"ly:orch","handle":"E3","slug":"tenter-in-lym-binary","kind":"board-write","what":"created E3 tenter-in-lym-binary (note)","why":""}
 {"time":"2026-12-10T17:09:13.24644355Z","id":"338b8e0a5fdf8e5c","machine":"neve","actor":"ly:orch","handle":"E3","slug":"tenter-in-lym-binary","kind":"board-write","what":"changed E3 tenter-in-lym-binary: depends_on","why":""}
+{"time":"2026-12-10T17:19:14.523425983Z","id":"1b387fb71de7e1d8","machine":"neve","actor":"ly:AUTONOMY","slug":"closed-area","kind":"settle","what":"mailed ly:orch the draft-offer item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
