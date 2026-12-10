@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T12:56:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T12:56:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E5 perch-cost-followup
+
+- 12-10 12:56 board-write by ly:triage: changed E5 perch-cost-followup: triage_skip, because E5 left out of triage under rule 8: its work is the operator deciding on a study report, much manual input from the operator
+- 12-10 12:24 board-write by ly:orch: created E5 perch-cost-followup (note)
 
 ## lym-tenter-verb
 
@@ -70,10 +75,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 12:21 run-start by ly:DOBBY: started the run's first pass
 - 12-10 12:20 board-write by ly:orch: changed T5 arras-code-perch-yield: released, status draft → none
 - 12-10 12:20 board-write by ly:orch: created T5 arras-code-perch-yield (task)
-
-## E5 perch-cost-followup
-
-- 12-10 12:24 board-write by ly:orch: created E5 perch-cost-followup (note)
 
 ## ts-loomcli-queue-flows
 
