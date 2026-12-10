@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T17:02:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T17:02:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 hub-events-commits-unpushed
+
+- 12-10 17:02 board-write by ly:orch: changed T6 hub-events-commits-unpushed: released, status draft → none
+- 12-10 17:02 board-write by ly:orch: changed T6 hub-events-commits-unpushed: body, issues, labels, title; merged B1 bolt-lym-commits-unpushed into hub-events-commits-unpushed
+- 12-10 15:33 settle by ly:AUTONOMY: offered the draft offer of hub-events-commits-unpushed in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-10 15:23 board-write by ly:triage: changed T6 hub-events-commits-unpushed: body, handle B1 → T6, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E5 root-driven-beam-describer into hub-events-commits-unpushed, because triage: B1 hub-events-commits-unpushed and E5 root-driven-beam-describer both change internal/dobbyengine, so one group becomes one darn task, profile solid as a bundle
 
 ## ts-gatecli-task-followup-10b2e5
 
@@ -10,12 +17,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 17:02 board-write by ly:orch: changed T2 ts-gatecli-task-followup-10b2e5: profile none → research, recipe none → darn
 - 12-10 17:02 board-write by ly:orch: changed T2 ts-gatecli-task-followup-10b2e5: handle E3 → T2, kind note → task, status none → draft
 - 12-10 09:20 board-write by operator: created E3 ts-gatecli-task-followup-10b2e5 (note)
-
-## T6 hub-events-commits-unpushed
-
-- 12-10 17:02 board-write by ly:orch: changed T6 hub-events-commits-unpushed: body, issues, labels, title; merged B1 bolt-lym-commits-unpushed into hub-events-commits-unpushed
-- 12-10 15:33 settle by ly:AUTONOMY: offered the draft offer of hub-events-commits-unpushed in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-10 15:23 board-write by ly:triage: changed T6 hub-events-commits-unpushed: body, handle B1 → T6, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E5 root-driven-beam-describer into hub-events-commits-unpushed, because triage: B1 hub-events-commits-unpushed and E5 root-driven-beam-describer both change internal/dobbyengine, so one group becomes one darn task, profile solid as a bundle
 
 ## ts-loomcli-parent-push
 
