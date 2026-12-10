@@ -1,0 +1,299 @@
+diff --git a/cmd/lym/clitree_test.go b/cmd/lym/clitree_test.go
+index 2e471c67e..05b45d87f 100644
+--- a/cmd/lym/clitree_test.go
++++ b/cmd/lym/clitree_test.go
+@@ -22,8 +22,9 @@ import (
+ )
+ 
+ // walkCommands calls fn on cmd and every descendant, skipping cobra's completion subtree.
++// It also skips the tenter mount, whose commands keep the tenter module's own form and errors.
+ func walkCommands(cmd *cobra.Command, fn func(*cobra.Command)) {
+-	if cmd.Name() == "completion" {
++	if cmd.Name() == "completion" || inTenterMount(cmd) {
+ 		return
+ 	}
+ 	fn(cmd)
+diff --git a/cmd/lym/main.go b/cmd/lym/main.go
+index 85ffb78eb..ce6d738e9 100644
+--- a/cmd/lym/main.go
++++ b/cmd/lym/main.go
+@@ -3,6 +3,8 @@
+ // Package main is the cobra root for the lym CLI.
+ // It assembles each module's Command() into a single root and mounts the shortcuts of internal/shortcutcli on it.
+ // It installs --json help and delegates execution to cobra via clihelp.RunRoot.
++// It also mounts the tenter module's own command as `lym tenter`, which runs as tenter's own binary runs it:
++// the root's hook, the JSON error envelope and the exit sweep leave that subtree alone.
+ package main
+ 
+ import (
+@@ -103,6 +105,9 @@ func run(args []string, stdout, stderr io.Writer) int {
+ 	root.SetOut(stdout)
+ 	root.SetErr(stderr)
+ 	root.SetArgs(args)
++	if target, _, err := root.Find(args); err == nil && inTenterMount(target) {
++		return runTenterMount(root)
++	}
+ 	code := clihelp.RunRoot(root, stdout)
+ 	notifyExitAndSweep(code)
+ 	return code
+@@ -303,12 +308,16 @@ envelope: what it did, each error and warning, and each way forward, with long
+ lists collapsed to a count. --envelope prints the full envelope instead; any
+ output that is no terminal, as an agent's or a script's, gets the envelope.
+ 
+-Available modules: board, config, ide, reed, fabric, selfreport, shuttle, burler, webster, weaver, stencil, loom, quarry, batten, shed, orch, cleanup, adopt, beam, report, retro, tender, hibernate, drift, gate, creel, slack, heddle, machine, claude, harden, area, help.
++Available modules: board, config, ide, reed, fabric, selfreport, shuttle, burler, webster, weaver, stencil, loom, quarry, batten, shed, orch, cleanup, adopt, beam, report, retro, tender, hibernate, drift, gate, creel, slack, heddle, machine, claude, harden, area, tenter, help.
+ Shortcuts, declared in internal/shortcutcli's embedded file, are listed under their own heading in lym --help.`,
+ 		SilenceUsage:  true,
+ 		SilenceErrors: true,
+ 		// Modules' PersistentPreRunE hooks run after root's via EnableTraverseRunHooks.
+ 		PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
++			// tenter's hidden roles run in this hook's process before the confinement, so the hook does nothing there.
++			if inTenterMount(cmd) {
++				return nil
++			}
+ 			// The area check comes first: an error here stops every module's own pre-run.
+ 			if err := checkAreaHub(cmd, args); err != nil {
+ 				return err
+@@ -415,6 +424,7 @@ Shortcuts, declared in internal/shortcutcli's embedded file, are listed under th
+ 		hardencli.Command(),
+ 		prcli.Command(),
+ 		areacli.Command(),
++		newTenterCommand(),
+ 	)
+ 
+ 	// The area command takes its Slack verb here, since the area module cannot import the Slack module.
+diff --git a/cmd/lym/sandbox_coverage_test.go b/cmd/lym/sandbox_coverage_test.go
+index 074747b86..7e8a50605 100644
+--- a/cmd/lym/sandbox_coverage_test.go
++++ b/cmd/lym/sandbox_coverage_test.go
+@@ -87,6 +87,10 @@ var excludedModules = []scankit.Entry{
+ 		Key: "area",
+ 		Why: "start boots a supervisor and its scopes on the host and init writes the hub's area file, which no sandbox scenario may do; exercised by internal/areacli's own tests instead",
+ 	},
++	{
++		Key: "tenter",
++		Why: "the tenter module's own command, mounted with no behaviour of lym's; its run confines a program in namespaces of its own on the host and is exercised by the tenter module's own tests, and the mount by cmd/lym's tentermount_test.go",
++	},
+ 	{
+ 		Key: "slack",
+ 		Why: "its relay calls the live Slack Web API with the machine's bot token, which no sandbox scenario may reach; exercised by internal/slackcli's and internal/slackengine's own tests instead",
+diff --git a/cmd/lym/tentermount.go b/cmd/lym/tentermount.go
+new file mode 100644
+index 000000000..1cc45db09
+--- /dev/null
++++ b/cmd/lym/tentermount.go
+@@ -0,0 +1,49 @@
++// tentermount.go mounts the tenter module's own command under the lym root as `lym tenter`.
++// It also tells a command of that subtree from lym's own.
++
++package main
++
++import (
++	"errors"
++	"fmt"
++
++	"github.com/spf13/cobra"
++
++	tentercli "github.com/Knatte18/tenter/cli"
++
++	"github.com/Knatte18/loomyard/internal/clihelp"
++)
++
++// tenterMountAnnotation marks the command the tenter module defines, mounted with tenter's verbs and flags.
++// The root's hook, its JSON error envelope and its exit sweep leave that command's subtree alone.
++// tenter's hidden roles run before the confinement and take their arguments unparsed.
++const tenterMountAnnotation = "lym.tenter-mount"
++
++// newTenterCommand answers the tenter module's own command, marked as the tenter mount.
++func newTenterCommand() *cobra.Command {
++	command := tentercli.Command()
++	command.Annotations = map[string]string{tenterMountAnnotation: clihelp.AnnotationEnabled}
++	return command
++}
++
++// inTenterMount reports whether cmd is the tenter mount or lies below it.
++func inTenterMount(cmd *cobra.Command) bool {
++	for ; cmd != nil; cmd = cmd.Parent() {
++		if cmd.Annotations[tenterMountAnnotation] == clihelp.AnnotationEnabled {
++			return true
++		}
++	}
++	return false
++}
++
++// runTenterMount executes root, whose arguments reach the tenter mount.
++// It answers the exit status tenter's own binary exits with, and prints what that binary prints:
++// nothing beyond the subtree's own line for an *ExitError, and one `lym tenter: <err>` line for any other error.
++func runTenterMount(root *cobra.Command) int {
++	err := root.Execute()
++	var exit *tentercli.ExitError
++	if err != nil && !errors.As(err, &exit) {
++		fmt.Fprintf(root.ErrOrStderr(), "lym tenter: %s\n", err)
++	}
++	return tentercli.ExitStatus(err)
++}
+diff --git a/cmd/lym/tentermount_test.go b/cmd/lym/tentermount_test.go
+new file mode 100644
+index 000000000..78b7a7d55
+--- /dev/null
++++ b/cmd/lym/tentermount_test.go
+@@ -0,0 +1,41 @@
++// tentermount_test.go covers `lym tenter`: the tenter module's own command under the lym root.
++
++package main
++
++import (
++	"bytes"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestTenterMount_RunsAsTentersOwnBinary pins that `lym tenter` prints tenter's own line under the mount's name.
++// It exits with tenter's own usage status and writes no JSON envelope, a root flag before the mount included.
++// run() rewrites package-global cobra state in newRoot, so neither the test nor its rows run in parallel.
++func TestTenterMount_RunsAsTentersOwnBinary(t *testing.T) {
++	tiergate.Require(t, 0)
++	const usage = "usage: lym tenter run [--set <name>=<value>]... [--] [<program> [<args>]]"
++	tests := []struct {
++		name string
++		args []string
++		want string
++	}{
++		{"NoVerb", []string{"tenter"}, "lym tenter: no verb given; " + usage + "\n"},
++		{"UnknownVerbAfterARootFlag", []string{"-v", "tenter", "bogus"}, `lym tenter: unknown verb "bogus"; ` + usage + "\n"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			var stdout, stderr bytes.Buffer
++			code := run(tt.args, &stdout, &stderr)
++			if code != 125 {
++				t.Errorf("run(%q) = %d; want 125", tt.args, code)
++			}
++			if stdout.String() != "" {
++				t.Errorf("run(%q) stdout = %q; want none", tt.args, stdout.String())
++			}
++			if stderr.String() != tt.want {
++				t.Errorf("run(%q) stderr = %q; want %q", tt.args, stderr.String(), tt.want)
++			}
++		})
++	}
++}
+diff --git a/docs/overview.md b/docs/overview.md
+index 27d4c602b..ea73f490d 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -477,6 +477,8 @@ A tree walk in `cmd/lym/clitree_test.go` pins the form of `Use`, `Short` and `Lo
+ `main` and the tests share `run(args, stdout, stderr)`.
+ It builds a fresh root, runs it through `clihelp.RunRoot` and returns the exit code;
+ a test passes one buffer as both writers, so it neither spawns a binary nor traps `os.Exit`.
++An invocation that reaches the mounted `lym tenter` subtree runs outside `RunRoot`, with no JSON envelope and no exit sweep,
++and exits with the status tenter's `cli.ExitStatus` answers.
+ A test drives one module without the cobra root through `clihelp.Execute(<module>.Command(), out, args)`,
+ or through `clihelp.ExecuteIn(<module>.Command(), cwd, out, args)` at an explicit working directory.
+ `ExecuteIn` seeds `cwd` into the execution context.
+@@ -486,7 +488,7 @@ They seed an explicit cwd or propagate an existing context instead of relying on
+ A handler reads the cwd back via `lymcwd.CwdFrom(cmd.Context())`.
+ `cmd/lym/main.go` uses `RunRoot`.
+ 
+-All commands print JSON: `{"ok":true, ...}` on success, `{"ok":false,"error":"..."}` on failure (exit code 1).
++All commands but `lym tenter` print JSON: `{"ok":true, ...}` on success, `{"ok":false,"error":"..."}` on failure (exit code 1).
+ On a terminal, an `operator` command prints each envelope line as a short summary, rendered by `output.Summary`.
+ The summary gives the outcome, the fields, and each error, warning and way forward on one line each.
+ Long lists collapse to a count.
+@@ -1244,6 +1246,10 @@ User-facing modules each get one `lym <module>` namespace:
+   `quarrycli` is a named CLI/Cobra Invariant package-naming deviation:
+   it imports `internal/planglyph`, not a `quarryengine`.
+   ✅ Implemented.
++- **tenter** — the tenter module's own command, mounted as `lym tenter` from `cmd/lym/tentermount.go`,
++  with tenter's verbs, its plain output lines and its exit statuses, 125 for a usage error.
++  lym's root persistent flags reach its visible commands, so `--json` there prints cobra's plain help and exits 0.
++  ✅ Implemented.
+ - **discussionparser** (`internal/discussionparser`) — the sole reader of `_lym/discussion/`'s on-disk format;
+   it reads the decision record's required sections, the support log's existence and the relevant list's format.
+   It takes told absolute paths and declares no location of its own, unlike `planparser`:
+diff --git a/go.mod b/go.mod
+index 0f0ef82fa..918a99697 100644
+--- a/go.mod
++++ b/go.mod
+@@ -5,7 +5,7 @@ go 1.26
+ require (
+ 	github.com/BurntSushi/toml v1.6.0
+ 	github.com/Knatte18/quarry v0.6.0
+-	github.com/Knatte18/tenter v0.1.0
++	github.com/Knatte18/tenter v0.2.0
+ 	github.com/coder/websocket v1.8.15
+ 	github.com/fsnotify/fsnotify v1.9.0
+ 	github.com/go-git/go-billy/v5 v5.9.0
+diff --git a/go.sum b/go.sum
+index 639c8e52b..9d989262f 100644
+--- a/go.sum
++++ b/go.sum
+@@ -4,8 +4,8 @@ github.com/BurntSushi/toml v1.6.0 h1:dRaEfpa2VI55EwlIW72hMRHdWouJeRF7TPYhI+AUQjk
+ github.com/BurntSushi/toml v1.6.0/go.mod h1:ukJfTF/6rtPPRCnwkur4qwRxa8vTRFBF0uk2lLoLwho=
+ github.com/Knatte18/quarry v0.6.0 h1:S75wfO+FjNzDL3kVJj8MURigevSvFa4DMjuhEdxNpFA=
+ github.com/Knatte18/quarry v0.6.0/go.mod h1:QnsFRrR13enh62fqZoZh7kuAmOtmMcHeqrZSHvVsbuA=
+-github.com/Knatte18/tenter v0.1.0 h1:TH9kQEtosNaUuBfZ68C2keRHvCRhBpQ0zHh65J4HgSA=
+-github.com/Knatte18/tenter v0.1.0/go.mod h1:u7TFT24e7aG84pEkmH6Go0qlkTuWu07VIJZLIA2eW54=
++github.com/Knatte18/tenter v0.2.0 h1:xfeThDf/4uldjTVttroN9UjRe/tIJJmOzsejqzs7tKE=
++github.com/Knatte18/tenter v0.2.0/go.mod h1:0umSKyZWi0qgZg8QeSHbAzSFagfnaA6rReVCnroMlBc=
+ github.com/Microsoft/go-winio v0.5.2/go.mod h1:WpS1mjBmmwHBEWmogvA2mj8546UReBk4v8QkMxJ6pZY=
+ github.com/Microsoft/go-winio v0.6.2 h1:F2VQgta7ecxGYO8k3ZZz3RS8fVIXVxONVUPlNERoyfY=
+ github.com/Microsoft/go-winio v0.6.2/go.mod h1:yd8OoFMLzJbo9gZq8j5qaps8bJ9aShtEA8Ipt1oGCvU=
+diff --git a/internal/areacli/show.go b/internal/areacli/show.go
+index 2f4834efa..84c9e23d2 100644
+--- a/internal/areacli/show.go
++++ b/internal/areacli/show.go
+@@ -104,10 +104,23 @@ func describeArea(hubPath string) (map[string]any, error) {
+ 		"hub":                     hubPath,
+ 		"path_grants":             shownGrants,
+ 		"hubs_outside_creel_root": unreachable,
+-		"contract":                tenter.ContractOf(areaengine.Ruleset(geom, file)),
++		"contract":                areaContract(areaengine.Ruleset(geom, file)),
+ 	}
+ 	if err := tenter.CheckKernel(tenter.LandlockABI()); err != nil {
+ 		fields["kernel_refusal"] = err.Error()
+ 	}
+ 	return fields, nil
+ }
++
++// areaNetworkReach is the network of a process the area restricts.
++// The restriction handles no network right and the area runs in no network namespace of its own.
++const areaNetworkReach = "open: the ruleset handles no network right, so a restricted process reaches every host and port the machine reaches"
++
++// areaContract answers the contract of the area's rules, which keeps their order, with the area's open network.
++// A contract states the network of a program confined in a network namespace of its own;
++// the area restricts its processes in place, so the network the contract states for a closed namespace is replaced.
++func areaContract(rules []tenter.Rule) tenter.Contract {
++	contract := tenter.ContractOf(rules, tenter.NetworkPolicy{Access: tenter.NetworkAccessNone, LocalTCP: tenter.LocalTCPDeny})
++	contract.Outside.Network = areaNetworkReach
++	return contract
++}
+diff --git a/pattern/PATTERN-cli-cobra.md b/pattern/PATTERN-cli-cobra.md
+index 58d5224cc..be464e248 100644
+--- a/pattern/PATTERN-cli-cobra.md
++++ b/pattern/PATTERN-cli-cobra.md
+@@ -73,6 +73,23 @@ Deviations:
+ - `prcli` uses `internal/prreview`, with no engine package of its own.
+ - `hardencli` calls the functions of `hardenshed`, `loomcli`, `fabriccli`, `fabricengine`, `configengine`, `shedrun`, `buildvcs` and `selfexec`, with no engine package of its own.
+ 
++### Mounted tenter command
++
++`cmd/lym` mounts the `tenter` command of the tenter module's `cli` package as `lym tenter`.
++Its subtree runs as tenter's own binary runs it:
++the root's hook returns at once for it, and `run` executes it outside `clihelp.RunRoot`, with no JSON error envelope and no exit sweep.
++Its exit status is the one tenter's `ExitStatus` answers.
++lym's root persistent flags reach the subtree's visible commands,
++while its hidden roles take them unparsed as arguments.
++Those flags are `-v`/`--verbose`, `--envelope`, `--json` and `-h`/`--help`.
++`-v` and `--envelope` are accepted and do nothing there,
++and `--json` prints cobra's plain help and exits 0 instead of tenter's 125 refusal.
++tenter's `cli` package doc lets a host accept what these flags do in the subtree.
++lym's package initialisers still run in every process of the subtree.
++That includes the hidden role processes before the confinement.
++Among them, the logger opens and creates `LYM_LOG_FILE` when it is set.
++Its commands keep tenter's own form, so the tree walks in `cmd/lym/clitree_test.go` skip its subtree.
++
+ ## Sole wiring
+ 
+ Rule: Wiring standalone CLI: `internal/cliwire` alone resolves target dir, repo root and state. (test)
