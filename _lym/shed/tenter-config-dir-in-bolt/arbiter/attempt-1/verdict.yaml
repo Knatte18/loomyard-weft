@@ -1,0 +1,22 @@
+verdict: resume
+reason: |-
+  Round 1 escalated at cause decision over one decision finding, F8, with the task's scope closed.
+  The round's three BLOCKING findings (F1, F2, F3) are closed by the fixer's commits and confirmed closed in round-1-verification.md; the live gate is not red and every input read.
+  F8 asks whether the record's line "What is the same for the hub moves from the local grants file into `_tenter/`." means code in internal/areaengine or the operator's hand edit.
+  The board entry settles the reading: lym and every agent may read `_tenter/` and never write it, lym gets no verb that writes it, and the operator makes every edit by hand.
+  The lym-side bullets speak of agent starts reading `_tenter/` through TENTER_CONFIG_DIR, which the run builds; nothing in them asks the closed area to read Bolt.
+  So the move is the operator's hand edit of `_tenter/`, and the area keeps its own grants file; building the area's read of `_tenter/` would widen the run into internal/areaengine, outside the entry's goal.
+  The ruling leaves no fixer work, so no --in-scope id was passed.
+  I continued rather than accepted: the judge's round-1 verdict is CONTINUE with a round-2 focus already written, the round's fixes reshape the session restart, relaunch and operator launch paths (F1, F2, F4, F6) and deserve a fresh review, and the fixer deferred F7 (the record's Bolt-pull detection of a `_tenter/` change), which the next round's reviewers and fixer take up again.
+  The round is below the perch's hard cap; the continue verb took it.
+verbs:
+  - |-
+    lym loom circling continue tenter-config-dir-in-bolt --why "Arbiter: F1-F3 BLOCKING verified closed. Ruling F8: the record's move of hub-wide config into _tenter/ is the operator's hand edit of _tenter/ (lym never writes it), and the closed area keeps its own machine-local area-<hub key>.grants.yaml; no fixer work. Continue because the judge's round-1 verdict is CONTINUE: the round-1 fixes reshape session restart and launch paths (F1, F2, F4, F6) and need a fresh review, and F7 (Bolt pull detection the record asks for) was deferred by the fixer."
+rulings:
+  - finding: F8
+    call: The move of hub-wide config into _tenter/ is the operator's hand edit of _tenter/, which lym never writes; the closed area keeps building its rules from its own machine-local area-<hub key>.grants.yaml, and this run adds no areaengine change.
+    follow_up:
+      title: Decide whether the closed area reads its hub-wide grants from Bolt
+      body: The area still builds tenter's ruleset from the machine-local area-<hub key>.grants.yaml, so the area's hub-wide grants do not follow the hub to another machine. This run ruled that its record's move of hub-wide config into _tenter/ is the operator's hand edit for agent starts and leaves the area alone. Whether the area should read its hub-wide grants from _tenter/ in Bolt, keeping machine-specific values local, is open work for its own task.
+      labels:
+        - config
