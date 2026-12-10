@@ -1,0 +1,1207 @@
+diff --git a/cmd/lym/clitree_test.go b/cmd/lym/clitree_test.go
+index 05b45d87f..2e471c67e 100644
+--- a/cmd/lym/clitree_test.go
++++ b/cmd/lym/clitree_test.go
+@@ -22,9 +22,8 @@ import (
+ )
+ 
+ // walkCommands calls fn on cmd and every descendant, skipping cobra's completion subtree.
+-// It also skips the tenter mount, whose commands keep the tenter module's own form and errors.
+ func walkCommands(cmd *cobra.Command, fn func(*cobra.Command)) {
+-	if cmd.Name() == "completion" || inTenterMount(cmd) {
++	if cmd.Name() == "completion" {
+ 		return
+ 	}
+ 	fn(cmd)
+diff --git a/cmd/lym/main.go b/cmd/lym/main.go
+index 732bd7011..d68a1716e 100644
+--- a/cmd/lym/main.go
++++ b/cmd/lym/main.go
+@@ -3,8 +3,6 @@
+ // Package main is the cobra root for the lym CLI.
+ // It assembles each module's Command() into a single root and mounts the shortcuts of internal/shortcutcli on it.
+ // It installs --json help and delegates execution to cobra via clihelp.RunRoot.
+-// It also mounts the tenter module's own command as `lym tenter`, which runs as tenter's own binary runs it:
+-// the root's hook, the JSON error envelope and the exit sweep leave that subtree alone.
+ package main
+ 
+ import (
+@@ -105,9 +103,6 @@ func run(args []string, stdout, stderr io.Writer) int {
+ 	root.SetOut(stdout)
+ 	root.SetErr(stderr)
+ 	root.SetArgs(args)
+-	if target, _, err := root.Find(args); err == nil && inTenterMount(target) {
+-		return runTenterMount(root)
+-	}
+ 	code := clihelp.RunRoot(root, stdout)
+ 	notifyExitAndSweep(code)
+ 	return code
+@@ -308,16 +303,12 @@ envelope: what it did, each error and warning, and each way forward, with long
+ lists collapsed to a count. --envelope prints the full envelope instead; any
+ output that is no terminal, as an agent's or a script's, gets the envelope.
+ 
+-Available modules: board, config, ide, reed, fabric, selfreport, shuttle, burler, webster, weaver, stencil, loom, quarry, batten, shed, orch, cleanup, adopt, beam, report, retro, tender, hibernate, drift, gate, creel, slack, heddle, machine, claude, harden, area, tenter, help.
++Available modules: board, config, ide, reed, fabric, selfreport, shuttle, burler, webster, weaver, stencil, loom, quarry, batten, shed, orch, cleanup, adopt, beam, report, retro, tender, hibernate, drift, gate, creel, slack, heddle, machine, claude, harden, area, help.
+ Shortcuts, declared in internal/shortcutcli's embedded file, are listed under their own heading in lym --help.`,
+ 		SilenceUsage:  true,
+ 		SilenceErrors: true,
+ 		// Modules' PersistentPreRunE hooks run after root's via EnableTraverseRunHooks.
+ 		PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
+-			// tenter's hidden roles run in this hook's process before the confinement, so the hook does nothing there.
+-			if inTenterMount(cmd) {
+-				return nil
+-			}
+ 			// The area check comes first: an error here stops every module's own pre-run.
+ 			if err := checkAreaHub(cmd, args); err != nil {
+ 				return err
+@@ -424,7 +415,6 @@ Shortcuts, declared in internal/shortcutcli's embedded file, are listed under th
+ 		hardencli.Command(),
+ 		prcli.Command(),
+ 		areacli.Command(),
+-		newTenterCommand(),
+ 	)
+ 
+ 	// The area command takes its Slack verb here, since the area module cannot import the Slack module.
+diff --git a/cmd/lym/sandbox_coverage_test.go b/cmd/lym/sandbox_coverage_test.go
+index 7e8a50605..074747b86 100644
+--- a/cmd/lym/sandbox_coverage_test.go
++++ b/cmd/lym/sandbox_coverage_test.go
+@@ -87,10 +87,6 @@ var excludedModules = []scankit.Entry{
+ 		Key: "area",
+ 		Why: "start boots a supervisor and its scopes on the host and init writes the hub's area file, which no sandbox scenario may do; exercised by internal/areacli's own tests instead",
+ 	},
+-	{
+-		Key: "tenter",
+-		Why: "the tenter module's own command, mounted with no behaviour of lym's; its run confines a program in namespaces of its own on the host and is exercised by the tenter module's own tests, and the mount by cmd/lym's tentermount_test.go",
+-	},
+ 	{
+ 		Key: "slack",
+ 		Why: "its relay calls the live Slack Web API with the machine's bot token, which no sandbox scenario may reach; exercised by internal/slackcli's and internal/slackengine's own tests instead",
+diff --git a/cmd/lym/tentermount.go b/cmd/lym/tentermount.go
+deleted file mode 100644
+index 1cc45db09..000000000
+--- a/cmd/lym/tentermount.go
++++ /dev/null
+@@ -1,49 +0,0 @@
+-// tentermount.go mounts the tenter module's own command under the lym root as `lym tenter`.
+-// It also tells a command of that subtree from lym's own.
+-
+-package main
+-
+-import (
+-	"errors"
+-	"fmt"
+-
+-	"github.com/spf13/cobra"
+-
+-	tentercli "github.com/Knatte18/tenter/cli"
+-
+-	"github.com/Knatte18/loomyard/internal/clihelp"
+-)
+-
+-// tenterMountAnnotation marks the command the tenter module defines, mounted with tenter's verbs and flags.
+-// The root's hook, its JSON error envelope and its exit sweep leave that command's subtree alone.
+-// tenter's hidden roles run before the confinement and take their arguments unparsed.
+-const tenterMountAnnotation = "lym.tenter-mount"
+-
+-// newTenterCommand answers the tenter module's own command, marked as the tenter mount.
+-func newTenterCommand() *cobra.Command {
+-	command := tentercli.Command()
+-	command.Annotations = map[string]string{tenterMountAnnotation: clihelp.AnnotationEnabled}
+-	return command
+-}
+-
+-// inTenterMount reports whether cmd is the tenter mount or lies below it.
+-func inTenterMount(cmd *cobra.Command) bool {
+-	for ; cmd != nil; cmd = cmd.Parent() {
+-		if cmd.Annotations[tenterMountAnnotation] == clihelp.AnnotationEnabled {
+-			return true
+-		}
+-	}
+-	return false
+-}
+-
+-// runTenterMount executes root, whose arguments reach the tenter mount.
+-// It answers the exit status tenter's own binary exits with, and prints what that binary prints:
+-// nothing beyond the subtree's own line for an *ExitError, and one `lym tenter: <err>` line for any other error.
+-func runTenterMount(root *cobra.Command) int {
+-	err := root.Execute()
+-	var exit *tentercli.ExitError
+-	if err != nil && !errors.As(err, &exit) {
+-		fmt.Fprintf(root.ErrOrStderr(), "lym tenter: %s\n", err)
+-	}
+-	return tentercli.ExitStatus(err)
+-}
+diff --git a/cmd/lym/tentermount_test.go b/cmd/lym/tentermount_test.go
+deleted file mode 100644
+index 78b7a7d55..000000000
+--- a/cmd/lym/tentermount_test.go
++++ /dev/null
+@@ -1,41 +0,0 @@
+-// tentermount_test.go covers `lym tenter`: the tenter module's own command under the lym root.
+-
+-package main
+-
+-import (
+-	"bytes"
+-	"testing"
+-
+-	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+-)
+-
+-// TestTenterMount_RunsAsTentersOwnBinary pins that `lym tenter` prints tenter's own line under the mount's name.
+-// It exits with tenter's own usage status and writes no JSON envelope, a root flag before the mount included.
+-// run() rewrites package-global cobra state in newRoot, so neither the test nor its rows run in parallel.
+-func TestTenterMount_RunsAsTentersOwnBinary(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	const usage = "usage: lym tenter run [--set <name>=<value>]... [--] [<program> [<args>]]"
+-	tests := []struct {
+-		name string
+-		args []string
+-		want string
+-	}{
+-		{"NoVerb", []string{"tenter"}, "lym tenter: no verb given; " + usage + "\n"},
+-		{"UnknownVerbAfterARootFlag", []string{"-v", "tenter", "bogus"}, `lym tenter: unknown verb "bogus"; ` + usage + "\n"},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			var stdout, stderr bytes.Buffer
+-			code := run(tt.args, &stdout, &stderr)
+-			if code != 125 {
+-				t.Errorf("run(%q) = %d; want 125", tt.args, code)
+-			}
+-			if stdout.String() != "" {
+-				t.Errorf("run(%q) stdout = %q; want none", tt.args, stdout.String())
+-			}
+-			if stderr.String() != tt.want {
+-				t.Errorf("run(%q) stderr = %q; want %q", tt.args, stderr.String(), tt.want)
+-			}
+-		})
+-	}
+-}
+diff --git a/docs/overview.md b/docs/overview.md
+index 6c71c2c35..fd1e640ee 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -422,6 +422,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/hibernateconfig/     the hub-wide `hibernate.yaml` config: whether the wake from a `lym hibernate request` lifts the hub pause that request added
+ ├── internal/reportconfig/        the hub-wide `report.yaml` config: the run count a cell of `lym report cost` needs before it shows figures, and the days the hub's event record keeps a line
+ ├── internal/hubregistry/         the machine record of hubs and the area registry in the hub directory under the per-user state directory, which map a hub's shortname to its path, creel socket and repository, over `internal/state`, the Bolt shortname record and `internal/areaengine`
++├── internal/tenting/             finding tenter on PATH and rendering the shell line or argument list that runs a program under `tenter run`
+ ├── internal/areaengine/          a hub's closed area: its hub key, area file and scope names, the hub-wide `area.yaml` config with its switch `area.enabled`, the grant list file beside the area file, the rules it hands tenter, the inside test over `/proc`, the start's write checks, and the supervisor, its launcher and its client
+ ├── internal/areacli/             the `lym area` commands (`init`, `show`, `start`, `stop` and the hidden `supervise`, `exec`, `boot-session`, `attach-client`, `git-credential` and `place-window`), their hub wiring, the area attach and the refusals over an area hub from outside
+ ├── internal/creelconfig/         the hub-wide `creel.yaml` config: the shortnames of the hubs whose orch this hub obeys
+@@ -477,8 +478,6 @@ A tree walk in `cmd/lym/clitree_test.go` pins the form of `Use`, `Short` and `Lo
+ `main` and the tests share `run(args, stdout, stderr)`.
+ It builds a fresh root, runs it through `clihelp.RunRoot` and returns the exit code;
+ a test passes one buffer as both writers, so it neither spawns a binary nor traps `os.Exit`.
+-An invocation that reaches the mounted `lym tenter` subtree runs outside `RunRoot`, with no JSON envelope and no exit sweep,
+-and exits with the status tenter's `cli.ExitStatus` answers.
+ A test drives one module without the cobra root through `clihelp.Execute(<module>.Command(), out, args)`,
+ or through `clihelp.ExecuteIn(<module>.Command(), cwd, out, args)` at an explicit working directory.
+ `ExecuteIn` seeds `cwd` into the execution context.
+@@ -488,7 +487,7 @@ They seed an explicit cwd or propagate an existing context instead of relying on
+ A handler reads the cwd back via `lymcwd.CwdFrom(cmd.Context())`.
+ `cmd/lym/main.go` uses `RunRoot`.
+ 
+-All commands but `lym tenter` print JSON: `{"ok":true, ...}` on success, `{"ok":false,"error":"..."}` on failure (exit code 1).
++All commands print JSON: `{"ok":true, ...}` on success, `{"ok":false,"error":"..."}` on failure (exit code 1).
+ On a terminal, an `operator` command prints each envelope line as a short summary, rendered by `output.Summary`.
+ The summary gives the outcome, the fields, and each error, warning and way forward on one line each.
+ Long lists collapse to a count.
+@@ -746,6 +745,12 @@ User-facing modules each get one `lym <module>` namespace:
+   `--list-models` prints the model registry's aliases with their engine, model and default effort,
+   and the output names the engine, model and effort the session got.
+   Every session shuttle launches, run or opened, starts in its engine's bypass mode unless the caller passes `prompt`, which an interactive session accepts.
++  While `shuttle.tenting` is on, off by default, every such session, the orch's included, starts inside `tenter run` on Linux.
++  The worktree its pane runs in is tenter's start root.
++  With the switch on and no `tenter` on PATH, the session starts without tenter and the launch logs a warning;
++  with it off, every session starts as before.
++  A worktree's local layer may turn it on for that worktree alone.
++  The same switch starts the operator's own session from `lym claude run` and `lym claude login` under `tenter run`.
+   `lym shuttle run --advisor <model>` gives that one run Claude Code's advisor tool with the named model, an alias such as `opus` or a full model id;
+   no lym config key sets an advisor, and the codex engine refuses one.
+   A launch spec's context cap bounds the session's context in tokens:
+@@ -1150,6 +1155,9 @@ User-facing modules each get one `lym <module>` namespace:
+   ✅ Implemented. See the `internal/areaengine` and `internal/areacli` package documentation.
+ - **gate** — the tier runner:
+   `lym gate test` runs the numbered tiers the hub declares in `gate.tiers` over explicit targets or `--all`, each tier taking the hub-wide gate slots it asks for, bounded by its `gate.tiers.<tier>.timeout_min`, counted by its counter, of a counter kind `internal/langtable` declares, and logged with a summary line and a run record under the board;
++  while `shuttle.tenting` is on, each tier command and build step that runs on this machine runs inside tenter, reading the gate's policy from `_tenter-gate/` in the Bolt checkout,
++  whose `grants.yaml` must allow no network access, `network.access: none`, which lym does not check;
++  with no tenter to run, off Linux or with none on PATH, or no such directory, the call warns once and runs without tenter, and a farm run is never wrapped;
+   a `--card` scope under the `go` scoper takes the cards' packages and every package whose build or tests reach one of them,
+   and it also vets those packages under each other tier tag that adds a file to one of them,
+   so a tag-set compile break fails at the card;
+@@ -1247,10 +1255,6 @@ User-facing modules each get one `lym <module>` namespace:
+   `quarrycli` is a named CLI/Cobra Invariant package-naming deviation:
+   it imports `internal/planglyph`, not a `quarryengine`.
+   ✅ Implemented.
+-- **tenter** — the tenter module's own command, mounted as `lym tenter` from `cmd/lym/tentermount.go`,
+-  with tenter's verbs, its plain output lines and its exit statuses, 125 for a usage error.
+-  lym's root persistent flags reach its visible commands, so `--json` there prints cobra's plain help and exits 0.
+-  ✅ Implemented.
+ - **discussionparser** (`internal/discussionparser`) — the sole reader of `_lym/discussion/`'s on-disk format;
+   it reads the decision record's required sections, the support log's existence and the relevant list's format.
+   It takes told absolute paths and declares no location of its own, unlike `planparser`:
+diff --git a/internal/claudecli/doc.go b/internal/claudecli/doc.go
+index 4579a2875..b8a02943a 100644
+--- a/internal/claudecli/doc.go
++++ b/internal/claudecli/doc.go
+@@ -38,6 +38,10 @@
+ // It takes that terminal itself as its standard output, never the readable summary's writer.
+ // Claude takes an output that is no terminal for its print mode.
+ // login starts an account with no login; run refuses one, and passes the words after `--` to claude.
++// While `shuttle.tenting` is on for the working directory's worktree, the session starts under `tenter run`;
++// with no tenter to run it starts without tenter after a warning.
++// Under tenter, Claude is looked up on the operator's PATH,
++// and its account's variables are set through `env`, which the policy must let the session run.
+ // Given no account, either verb lists the registered accounts and their hub letters on standard error.
+ // It then reads a letter or a number from standard input.
+ // It refuses a standard input that is no terminal, naming the forms that pass an account.
+diff --git a/internal/claudecli/machine.go b/internal/claudecli/machine.go
+index f20b83c56..64468ea26 100644
+--- a/internal/claudecli/machine.go
++++ b/internal/claudecli/machine.go
+@@ -19,11 +19,15 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/desktoplauncher"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/selfexec"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+ 
+ // The launcher actions register and unregister report.
+@@ -224,6 +228,7 @@ func runOperatorSession(cmd *cobra.Command, verb string, given, claudeArgs []str
+ 		if err != nil {
+ 			return output.Err(out, err.Error())
+ 		}
++		launch = operatorLaunchInTenter(launch, workingLocation(), cmd.ErrOrStderr())
+ 		code, err := startOperatorSession(launch, number, cmd.InOrStdin(), clihelp.TerminalWriter(cmd.OutOrStdout()), cmd.ErrOrStderr())
+ 		if err != nil {
+ 			return output.Err(out, err.Error())
+@@ -303,6 +308,46 @@ func stdinIsTerminal(in io.Reader) bool {
+ 	return ok && term.IsTerminal(int(file.Fd()))
+ }
+ 
++// operatorLaunchInTenter returns launch run inside tenter while the tenting switch is on at location.
++// The switch is read through the worktree's config layers.
++// A nil location has no layers to turn the switch on, so it keeps its default, off, and launch is returned unchanged.
++// Inside tenter the launch's variables are set again, since tenter passes on only the variables its policy keeps.
++// With the switch on and no tenter to run, or a switch that cannot be read, it prints a warning to stderr.
++// It then returns launch unchanged, so the session starts without tenter.
++func operatorLaunchInTenter(launch shuttleengine.OperatorLaunch, location *lymcwd.Location, stderr io.Writer) shuttleengine.OperatorLaunch {
++	if location == nil {
++		return launch
++	}
++	switchName := configengine.KeyName(shuttleengine.ConfigSpec().Name, shuttleengine.TentingKey)
++	cfg, err := shuttleengine.LoadConfig(fabricengine.ConfigDirs(location), shuttleengine.ConfigSpec().Name)
++	if err != nil {
++		warnOperatorUnconfined(stderr, fmt.Sprintf("%s could not be read (%v)", switchName, err))
++		return launch
++	}
++	if !cfg.Tenting {
++		return launch
++	}
++	tenterPath := tenting.Look()
++	if tenterPath == "" {
++		warnOperatorUnconfined(stderr, fmt.Sprintf("%s is on but %s", switchName, tenting.Absence()))
++		return launch
++	}
++	binary := launch.Binary
++	// Inside tenter a bare name is looked up on the PATH the policy keeps, so it is resolved on this process's PATH first.
++	if resolved, err := exec.LookPath(binary); err == nil {
++		binary = resolved
++	}
++	launch.Binary, launch.Args = tenting.Confinement{Tenter: tenterPath}.Argv(binary, launch.Args, launch.Env)
++	return launch
++}
++
++// warnOperatorUnconfined prints and logs the warning that the operator's session starts outside tenter because of cause.
++func warnOperatorUnconfined(stderr io.Writer, cause string) {
++	line := "lym claude: " + cause + ", so the session starts without tenter"
++	logger.Warn(line)
++	fmt.Fprintln(stderr, line)
++}
++
+ // startOperatorSession runs launch in the foreground on in, out and errOut, and waits for it.
+ // The session takes this process's environment with launch's variables set, and an empty one removed.
+ // It returns the session's exit code; a session that does not start is an error.
+diff --git a/internal/gatecli/build.go b/internal/gatecli/build.go
+index c7f5bbf2a..1c5d31177 100644
+--- a/internal/gatecli/build.go
++++ b/internal/gatecli/build.go
+@@ -127,7 +127,7 @@ func (e *execution) attemptBuild(run tierRun, env []string, preface []byte) (bui
+ 
+ 	var logBuffer bytes.Buffer
+ 	logBuffer.Write(preface)
+-	cmd := gaterun.NewShellChild(buildCtx, step.Command)
++	cmd := gaterun.NewShellChild(buildCtx, step.Command, e.request.confinement)
+ 	cmd.Dir = dir
+ 	cmd.Env = slices.Concat(env, renderBuildEnv(step))
+ 	cmd.Stdout = io.MultiWriter(e.out, &logBuffer)
+diff --git a/internal/gatecli/cli.go b/internal/gatecli/cli.go
+index 2aa2811b5..f1e542252 100644
+--- a/internal/gatecli/cli.go
++++ b/internal/gatecli/cli.go
+@@ -21,6 +21,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gaterun"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/impactset"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+ 
+ // SlotBusyExit is the exit code of a capped `lym gate test` call whose run goes on past the caller's keep-warm cap.
+@@ -257,6 +258,10 @@ type testRequest struct {
+ 
+ 	// hubEnv is the hub's env.yaml variables, which the call's children run with.
+ 	hubEnv envconfig.Config
++	// confinement is the tenter the call's local tier commands and build step run inside.
++	// confinementResolved is set once it is resolved, so a call resolves it, and warns of a missing tenter, once.
++	confinement         tenting.Confinement
++	confinementResolved bool
+ 	// sessionEnv is the environment of the session that started the call, against which each tier's env is compared.
+ 	sessionEnv []string
+ 	// root is the worktree root the tiers' dirs and a prebuild are relative to.
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index c9dd72564..152250ace 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -8,6 +8,18 @@
+ // The module is not standalone-capable and does not go through internal/cliwire.
+ // It has no target directory, state, plan or stencils to wire, and it resolves hub membership itself.
+ //
++// # Confinement
++//
++// While `shuttle.tenting` is on, each tier command and build step a call runs on this machine runs inside tenter.
++// `test` and `red-first` alike resolve the confinement once per call.
++// tenter reads the gate's own policy from `_tenter-gate/` in the hub's Bolt checkout, which the operator writes,
++// so the policy that confines an agent's code lies outside every worktree.
++// Its `grants.yaml` must allow no network access, `network.access: none`, so a gate's test run has no network;
++// lym does not check the policy.
++// With the switch on and no tenter to run or no such directory, the call prints one warning and runs without tenter.
++// Off Linux no tenter runs.
++// A farm run is never wrapped: the farm runs it in a namespace of its own.
++//
+ // # Verb
+ //
+ // The form is `lym gate test [-C <dir>] [--gate <key> [--diff | --tier0-base <rev>]] [--tier N]... [--upto N] [--card <id>]... [--main-packages] [--base <rev>] [--all] [--guards] [--stop-on-fail] [--no-carry] [--copies N] [--wait] [--restart] [<targets>...] [-- <args>]`.
+@@ -706,6 +718,9 @@
+ // A leftover in a session of its own, such as a test host, therefore dies too.
+ // Bound: a process that cleared its environment, or runs where no environment is readable by pid, escapes that kill;
+ // on Windows the shell's kill-on-close job ends its tree instead.
++// A shell run inside tenter passes the entry on to nothing it starts.
++// Neither the process cap nor that kill then sees its processes;
++// tenter ends its PID namespace when the shell ends.
+ //
+ // A tier's or the build's shell runs at a low CPU priority.
+ // So do the `go build` of a prebuilt `lym` and the `go list` that expands a tier's package pattern.
+diff --git a/internal/gatecli/redfirst.go b/internal/gatecli/redfirst.go
+index 2964685be..b368bf1d7 100644
+--- a/internal/gatecli/redfirst.go
++++ b/internal/gatecli/redfirst.go
+@@ -181,6 +181,7 @@ func runRedFirst(ctx context.Context, out io.Writer, request redFirstRequest) in
+ 	if err != nil {
+ 		return output.Err(out, fmt.Sprintf("%s: cannot read the env config: %v; way forward: take the step it names, then re-run the same command", redFirstVerb, err))
+ 	}
++	request.run.confinement, request.run.confinementResolved = gateConfinement(redFirstVerb, location, inHub, request.run.stderr), true
+ 	root := location.WorktreePath()
+ 	var module goModule
+ 	if kind.readModule != nil {
+diff --git a/internal/gatecli/redfirstcheckout.go b/internal/gatecli/redfirstcheckout.go
+index dccf37104..9774eceb9 100644
+--- a/internal/gatecli/redfirstcheckout.go
++++ b/internal/gatecli/redfirstcheckout.go
+@@ -311,7 +311,7 @@ func (c checkoutRedFirstCall) buildInWorktree(ctx context.Context, stderr io.Wri
+ 	timeout := time.Duration(step.TimeoutMin) * c.request.run.timeoutUnit
+ 	buildCtx, cancel := withTimeoutMin(ctx, timeout, elapsedSinceNow(), time.After)
+ 	defer cancel()
+-	cmd := gaterun.NewShellChild(buildCtx, step.Command)
++	cmd := gaterun.NewShellChild(buildCtx, step.Command, c.request.run.confinement)
+ 	cmd.Dir = dir
+ 	cmd.Env = gateslot.HolderEnv(slices.Concat(gateEnv(os.Environ(), c.hubEnv), renderBuildEnv(step)), lease, tier0Parallel)
+ 	cmd.Stdout = stderr
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index 636913c84..f3c4a7f08 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -123,6 +123,9 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 	request.busyQuit = cfg.Limits().BusyQuit
+ 	request.memoryQuit = cfg.MemoryQuit()
+ 	request.hubEnv = hubEnv
++	if !request.confinementResolved {
++		request.confinement, request.confinementResolved = gateConfinement("gate test", location, inHub, request.stderr), true
++	}
+ 	request.sessionEnv = os.Environ()
+ 	request.tierTestsUnread = !scopeKindOf(cfg).readsTierTests
+ 
+diff --git a/internal/gatecli/tenting.go b/internal/gatecli/tenting.go
+new file mode 100644
+index 000000000..6f4810b87
+--- /dev/null
++++ b/internal/gatecli/tenting.go
+@@ -0,0 +1,60 @@
++// tenting.go resolves the tenter a gate call's local tier commands and build step run inside.
++
++package gatecli
++
++import (
++	"fmt"
++	"io"
++	"os"
++	"path/filepath"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/tenting"
++)
++
++// gateConfinement returns the tenter a gate call at location runs its local shells inside, with the gate's own policy.
++// The tenting switch is read through the worktree's config layers, so a worktree may turn it on for itself alone.
++// The policy is the gate config directory in the hub's Bolt checkout, outside every worktree,
++// so no agent edits the policy that confines its own code.
++// With the switch off it returns the zero Confinement.
++// With it on and no tenter to run, or no gate config directory, it prints one warning to stderr, opening with verb.
++// It then returns the zero Confinement, so the call runs its shells outside tenter.
++func gateConfinement(verb string, location *lymcwd.Location, inHub bool, stderr io.Writer) tenting.Confinement {
++	switchName := configengine.KeyName(shuttleengine.ConfigSpec().Name, shuttleengine.TentingKey)
++	cfg, err := shuttleengine.LoadConfig(configDirs(location, inHub), shuttleengine.ConfigSpec().Name)
++	if err != nil {
++		warnUnconfined(stderr, verb, fmt.Sprintf("%s could not be read (%v)", switchName, err), "take the step the error names")
++		return tenting.Confinement{}
++	}
++	if !cfg.Tenting {
++		return tenting.Confinement{}
++	}
++	tenterPath := tenting.Look()
++	if tenterPath == "" {
++		warnUnconfined(stderr, verb, fmt.Sprintf("%s is on but %s", switchName, tenting.Absence()), "run the gate on Linux with "+tenting.Program+" on PATH")
++		return tenting.Confinement{}
++	}
++	if !inHub {
++		warnUnconfined(stderr, verb, fmt.Sprintf("%s is on but the worktree lies in no hub, whose Bolt checkout holds %s", switchName, lymdirs.TenterGateConfigDirName), "run the gate from a worktree of a hub")
++		return tenting.Confinement{}
++	}
++	configDir := filepath.Join(fabriclayout.BoltDir(location.HubPath), lymdirs.TenterGateConfigDirName)
++	if info, err := os.Stat(configDir); err != nil || !info.IsDir() {
++		warnUnconfined(stderr, verb, fmt.Sprintf("%s is on but the gate's tenter config directory %s does not exist", switchName, configDir), "create it with the gate's grants.yaml")
++		return tenting.Confinement{}
++	}
++	return tenting.Confinement{Tenter: tenterPath, ConfigDir: configDir}
++}
++
++// warnUnconfined prints and logs the warning that a gate call runs its shells outside tenter because of cause.
++// The warning opens with verb, the name of the call.
++func warnUnconfined(stderr io.Writer, verb, cause, wayForward string) {
++	line := fmt.Sprintf("%s: %s, so this call runs its tier commands and build step without tenter; way forward: %s", verb, cause, wayForward)
++	logger.Warn(line)
++	printLine(stderr, line)
++}
+diff --git a/internal/gatecli/tierrun.go b/internal/gatecli/tierrun.go
+index d6ca2a99f..44160e2cf 100644
+--- a/internal/gatecli/tierrun.go
++++ b/internal/gatecli/tierrun.go
+@@ -801,7 +801,7 @@ func runCommandStep(ctx context.Context, run tierRun, step commandStep, inv invo
+ 	discoveredBefore := counter.Counts().discovered
+ 
+ 	outcome := gaterun.RunCommand(ctx, gaterun.Command{
+-		Tier: tierName(run.number), Line: command, Dir: dir, Env: step.env, Output: counter,
++		Tier: tierName(run.number), Line: command, Dir: dir, Env: step.env, Output: counter, Confinement: request.confinement,
+ 		MemoryLimit: run.tier.MemoryLimit(), MemoryMB: run.tier.MemoryMB,
+ 		SessionCapKey: configengine.KeyName(reedengine.ConfigSpec().Name, reedengine.PaneMemoryMaxKey),
+ 	}, guards)
+diff --git a/internal/gaterun/child_unix.go b/internal/gaterun/child_unix.go
+index a753540c9..97eab4449 100644
+--- a/internal/gaterun/child_unix.go
++++ b/internal/gaterun/child_unix.go
+@@ -12,6 +12,8 @@ import (
+ 	"syscall"
+ 
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/shell"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/verifyrun"
+ )
+ 
+@@ -26,14 +28,15 @@ const childNiceness = 10
+ // A shell's ulimit counts in blocks of 512 bytes, so only this process can set that limit.
+ const coreDumpAbortLimit = 1
+ 
+-// NewShellChild returns the command that runs command through the platform shell under ctx.
++// NewShellChild returns the command that runs command through the platform shell under ctx, inside confinement.
++// The zero confinement runs command outside tenter.
+ // It first lowers this process's soft core file size limit to coreDumpAbortLimit, which the shell inherits.
+ // Every process the shell starts inherits it too,
+ // so a test that ends a child with a core-dumping signal on purpose leaves no core dump and wakes no crash handler.
+-func NewShellChild(ctx context.Context, command string) *exec.Cmd {
++func NewShellChild(ctx context.Context, command string, confinement tenting.Confinement) *exec.Cmd {
+ 	limitCoreDumps()
+ 	shellName, shellFlag := verifyrun.ShellFor(runtime.GOOS)
+-	return exec.CommandContext(ctx, shellName, shellFlag, command)
++	return exec.CommandContext(ctx, shellName, shellFlag, confinement.Line(shell.Posix(), command))
+ }
+ 
+ // limitCoreDumps sets this process's soft core file size limit to coreDumpAbortLimit, or to its hard limit when lower.
+diff --git a/internal/gaterun/child_windows.go b/internal/gaterun/child_windows.go
+index 53a4ac2d7..9e162a60f 100644
+--- a/internal/gaterun/child_windows.go
++++ b/internal/gaterun/child_windows.go
+@@ -12,6 +12,7 @@ import (
+ 	"golang.org/x/sys/windows"
+ 
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/verifyrun"
+ )
+ 
+@@ -19,7 +20,8 @@ import (
+ // The shell starts in the below-normal priority class, which every process it starts inherits,
+ // so an interactive program wins the CPU over a gate run at once.
+ // It logs the shell and its priority class at debug level.
+-func NewShellChild(ctx context.Context, command string) *exec.Cmd {
++// tenter runs on Linux alone, so the confinement is not applied here.
++func NewShellChild(ctx context.Context, command string, _ tenting.Confinement) *exec.Cmd {
+ 	shellName, shellFlag := verifyrun.ShellFor(runtime.GOOS)
+ 	cmd := exec.CommandContext(ctx, shellName, shellFlag, command)
+ 	startInLowPriorityClass(cmd)
+diff --git a/internal/gaterun/command.go b/internal/gaterun/command.go
+index c20b3f536..1a2296d30 100644
+--- a/internal/gaterun/command.go
++++ b/internal/gaterun/command.go
+@@ -9,6 +9,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+ 
+ // Command is one rendered shell command of a tier, with where it runs and what bounds it.
+@@ -33,6 +34,8 @@ type Command struct {
+ 	SessionCapKey string
+ 	// TierOnlyLog makes the spawn line name the tier alone, with no directory or command line.
+ 	TierOnlyLog bool
++	// Confinement is the tenter the shell line runs inside; the zero value runs it outside tenter.
++	Confinement tenting.Confinement
+ }
+ 
+ // Guards are the bounds a command runs under.
+@@ -95,7 +98,7 @@ func RunCommand(ctx context.Context, command Command, guards Guards) Outcome {
+ 		}
+ 	}
+ 
+-	cmd := NewShellChild(ctx, command.Line)
++	cmd := NewShellChild(ctx, command.Line, command.Confinement)
+ 	cmd.Dir = command.Dir
+ 	cmd.Env = command.Env
+ 	cmd.Stdout = command.Output
+diff --git a/internal/gaterun/doc.go b/internal/gaterun/doc.go
+index 9c1cada89..0ce026603 100644
+--- a/internal/gaterun/doc.go
++++ b/internal/gaterun/doc.go
+@@ -34,6 +34,11 @@
+ // so a command the shell forks rather than replaces outlives a hard kill of the caller;
+ // a tier command that must die with it starts with `exec`.
+ //
++// A command given a tenter confinement runs its line through `tenter run` inside that shell.
++// tenter passes on only the environment names its policy keeps,
++// so the per-child tag the process cap and the leftover sweep look for does not reach the processes inside it.
++// tenter ends every process in its PID namespace once the line ends.
++//
+ // A tier's or the build's shell that exits ends its run with its own exit code.
+ // This holds even while a leftover process holds its output pipe.
+ // One example is an MSBuild worker node a crashed `dotnet` left.
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index 26b5612c5..900cdbfed 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -18,6 +18,10 @@ const DotLymDirName = ".lym"
+ // BoltDirName is the name of the Bolt checkout inside a hub.
+ const BoltDirName = "_bolt"
+ 
++// TenterGateConfigDirName is the directory in the hub's Bolt checkout that holds the policy a gate's tenter reads.
++// The operator writes it; lym never does.
++const TenterGateConfigDirName = "_tenter-gate"
++
+ // OldLayoutBoardDirName is the board directory a hub of an earlier layout holds beside its pairs, with no Bolt checkout.
+ // No lym reads such a hub; the name serves to tell one apart and name its way forward.
+ const OldLayoutBoardDirName = "_board"
+diff --git a/internal/shuttleengine/accountrelaunch.go b/internal/shuttleengine/accountrelaunch.go
+index a12714624..be074aaf1 100644
+--- a/internal/shuttleengine/accountrelaunch.go
++++ b/internal/shuttleengine/accountrelaunch.go
+@@ -264,7 +264,7 @@ func (run *Run) relaunchUnderAccount(launch relaunchLaunch, startPath bool) (Res
+ 	if err != nil {
+ 		return run.endFailedRelaunch(fmt.Errorf("prepare the relaunched session: %w", err), startPath)
+ 	}
+-	launched = withSessionEnd(spec, run.runDir, launched)
++	launched = withSessionEnd(spec, run.runDir, run.runner.launchWithTenter(launched))
+ 
+ 	eventsOffset := eventsSize(run.state.EventsPath)
+ 	stopped, err = run.updateRelaunchRecord(func(rs *RunState) {
+diff --git a/internal/shuttleengine/config.go b/internal/shuttleengine/config.go
+index c6a89bd14..cbe0b16bb 100644
+--- a/internal/shuttleengine/config.go
++++ b/internal/shuttleengine/config.go
+@@ -59,6 +59,10 @@ type Config struct {
+ 	// Leave it off for a hub whose work needs Python.
+ 	DenyPython bool `yaml:"deny_python"`
+ 
++	// Tenting switches starting every session inside tenter, the standalone confinement program, on.
++	// It is off by default, and a single worktree's local layer may turn it on for that worktree alone.
++	Tenting bool `yaml:"tenting"`
++
+ 	// EditLoopEdits is how many repeat edits of one file by one agent within EditLoopWindowS make an edit loop.
+ 	// A repeat is an edit that leaves the file with content an earlier edit of it in the window left.
+ 	// An agent that makes progress leaves new content with each edit, however often it edits the file.
+@@ -110,6 +114,7 @@ func ConfigSpec() configengine.Spec {
+ 			"submit_redraw_settle_ms":   configengine.CategoryNone,
+ 			"engine":                    configengine.CategoryNone,
+ 			"deny_python":               configengine.CategoryGuard,
++			"tenting":                   configengine.CategoryNone,
+ 			"edit_loop_edits":           configengine.CategoryNone,
+ 			"edit_loop_window_s":        configengine.CategoryNone,
+ 		},
+diff --git a/internal/shuttleengine/config_test.go b/internal/shuttleengine/config_test.go
+index 0ca441be6..299ba1876 100644
+--- a/internal/shuttleengine/config_test.go
++++ b/internal/shuttleengine/config_test.go
+@@ -95,6 +95,9 @@ func TestLoadConfig_TemplateDefaultsResolve(t *testing.T) {
+ 	if !cfg.DenyPython {
+ 		t.Error("DenyPython = false, want true")
+ 	}
++	if cfg.Tenting {
++		t.Error("Tenting = true, want false")
++	}
+ 	for _, line := range strings.Split(shuttleengine.ConfigTemplate(), "\n") {
+ 		if strings.HasPrefix(line, "claude") {
+ 			t.Errorf("template holds a top-level key starting with claude: %q", line)
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index 159fac144..966b7f4d6 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -43,6 +43,16 @@
+ // Construction validates the pair, and every public method refuses on an unusable one,
+ // so a swapped or relative pair fails loudly instead of succeeding against the wrong tree.
+ //
++// # Confinement
++//
++// While `shuttle.tenting` is on, every session a Runner launches, started, relaunched or opened, runs inside tenter.
++// tenter is looked up on PATH at each launch, on Linux alone.
++// The session's launch and resume lines run as `tenter run -- sh -c '<line>'` from the pane's working directory.
++// tenter takes the worktree that directory lies in as its start root and reads its policy from there.
++// A trailing exit of the pane's shell, and the lines that end an opened session's strand, stay outside tenter.
++// With the switch on and no `tenter` found, the launch logs a warning and the session starts without tenter.
++// With the switch off, every session starts unconfined, whether or not tenter is installed.
++//
+ // # Structure
+ //
+ // The pure, hermetic half derives nothing and spawns nothing:
+diff --git a/internal/shuttleengine/fixture_test.go b/internal/shuttleengine/fixture_test.go
+index 069f4ff1a..ef173cfb6 100644
+--- a/internal/shuttleengine/fixture_test.go
++++ b/internal/shuttleengine/fixture_test.go
+@@ -53,6 +53,7 @@ type fixtureSettings struct {
+ 	guid           string
+ 	separateRunDir bool
+ 	engines        *EngineSet
++	tenter         string
+ }
+ 
+ type fixtureOpt func(*fixtureSettings)
+@@ -79,6 +80,11 @@ func withStrand(guid string) fixtureOpt {
+ 	return func(s *fixtureSettings) { s.guid = guid }
+ }
+ 
++// withTenter makes the Runner find tenter at path, where it finds none otherwise, whatever the host's PATH holds.
++func withTenter(path string) fixtureOpt {
++	return func(s *fixtureSettings) { s.tenter = path }
++}
++
+ // withSeparateRunDir points the run-dir root at its own temp directory through Config.RunDir,
+ // so a test can seed run.json files without reasoning about the anchor-relative default layout.
+ func withSeparateRunDir() fixtureOpt {
+@@ -105,6 +111,7 @@ func newFixture(t *testing.T, reed ReedOps, engine Engine, opts ...fixtureOpt) *
+ 	}
+ 	fx.Runner = NewRunner(reed, engines, fx.Anchor, fx.Worktree, s.cfg)
+ 	fx.Runner.SetClock(s.clk)
++	fx.Runner.findTenter = func() string { return s.tenter }
+ 	fx.DotLym = filepath.Join(fx.Anchor, lymdirs.DotLymDirName)
+ 	fx.RunRoot = runDirRoot(s.cfg, fx.Anchor)
+ 	if s.guid != "" {
+diff --git a/internal/shuttleengine/open.go b/internal/shuttleengine/open.go
+index 6076087b6..4aa0e0e85 100644
+--- a/internal/shuttleengine/open.go
++++ b/internal/shuttleengine/open.go
+@@ -101,7 +101,8 @@ func (r *Runner) RefuseCovered(wayForward string) error {
+ // Open opens a named interactive session with no prompt in its own window and returns without waiting.
+ // The strand takes its name from spec.Role, numbered by reed when the role is held.
+ // It carries the launch's CreelHooks mark.
+-// Its pane line runs the provider, writes the exit marker and asks reed to remove the strand, then exits the shell.
++// Its pane line runs the provider, inside tenter while the tenting switch is on.
++// It then writes the exit marker and asks reed to remove the strand, then exits the shell.
+ // Ending the session therefore closes its window.
+ // When the self-removal fails, the strand stays as a dead pane until `lym reed remove`;
+ // a resume drops it through the marker instead of relaunching it.
+@@ -144,6 +145,7 @@ func (r *Runner) Open(spec OpenSpec) (OpenResult, error) {
+ 	if err != nil {
+ 		return OpenResult{}, err
+ 	}
++	launch = r.launchWithTenter(launch)
+ 
+ 	marker := openMarkerPath(r.anchorPath, token)
+ 	if err := os.MkdirAll(filepath.Dir(marker), 0o755); err != nil {
+diff --git a/internal/shuttleengine/relaunch.go b/internal/shuttleengine/relaunch.go
+index e33f11f96..6b3368c94 100644
+--- a/internal/shuttleengine/relaunch.go
++++ b/internal/shuttleengine/relaunch.go
+@@ -64,7 +64,7 @@ func (run *Run) relaunchForReprompt(text string) (result Result, finished bool,
+ 		return Result{}, false, fmt.Errorf("prepare the resumed session: %w", err)
+ 	}
+ 	// A gated run's outputs existing does not mean the gate passed, so the strand carries no done-when list.
+-	strand, err := runner.reed.AddStrand(strandAddSpec(spec, run.engineName, launch, nil))
++	strand, err := runner.reed.AddStrand(strandAddSpec(spec, run.engineName, runner.launchWithTenter(launch), nil))
+ 	if err != nil {
+ 		return Result{}, false, fmt.Errorf("add the resumed session's strand: %w", err)
+ 	}
+diff --git a/internal/shuttleengine/run.go b/internal/shuttleengine/run.go
+index 2785469cf..006b95c18 100644
+--- a/internal/shuttleengine/run.go
++++ b/internal/shuttleengine/run.go
+@@ -59,6 +59,8 @@ type Runner struct {
+ 	launchEstimate func(Spec) time.Duration
+ 	// replyProbe reports whether a strand awaits the reply to a question it asked; nil, the default, holds no turn end.
+ 	replyProbe func(strand string) (bool, error)
++	// findTenter answers the path of tenter to start agents in, "" for none; nil, the default, looks it up on PATH.
++	findTenter func() string
+ 	// pause is the pause geometry the runner was told, the zero value when it was told none and reads no record.
+ 	pause pauserecord.Geometry
+ 	// gateWaits reads the spans in which a run's session waited on a gate call of its own; nil, the default, reads none.
+@@ -722,7 +724,7 @@ func (r *Runner) launch(spec Spec, gate GateSpec, engine Engine, engineName, res
+ 		_ = os.RemoveAll(runDir)
+ 		return nil, Result{}, fmt.Errorf("shuttle: prepare run: %w", err)
+ 	}
+-	launch = withSessionEnd(spec, runDir, launch)
++	launch = withSessionEnd(spec, runDir, r.launchWithTenter(launch))
+ 
+ 	if err := recordEngineRun(root, engineName); err != nil {
+ 		_ = os.RemoveAll(runDir)
+diff --git a/internal/shuttleengine/template.yaml b/internal/shuttleengine/template.yaml
+index b945e919f..9eb341d1e 100644
+--- a/internal/shuttleengine/template.yaml
++++ b/internal/shuttleengine/template.yaml
+@@ -12,5 +12,6 @@ submit_settle_ms: 300  # milliseconds between the two input-box reads that must
+ submit_redraw_settle_ms: 300  # milliseconds for the first step of the doubling interval at which the input box is read after an Enter to confirm the send, so Claude Code has redrawn it; 0 reads at once, negative is a config error
+ engine: claude  # the engine for a spec that names none; must be a registered engine name, and an empty value is a config error
+ deny_python: true  # switches the python guard of internal/shellguard's table for every engine: a deny for the python interpreter (python, python3, python3.<minor>, optionally path-prefixed) run as a shell command in every lym-spawned session, and the system-prompt sentence announcing that deny; the hook reads this key from the hub's config on each matching call, so false lets Python through in running sessions at once, while the sentence follows the value a session launched with; on by default because what Python runs differs from machine to machine and it is often very slow; turn it off for a hub whose work needs Python, such as a Python target repo or OCR, with lym config shuttle --layer default --set deny_python=false from the prime worktree
++tenting: false  # starts every LLM session lym launches, the orch's included, inside tenter, the standalone confinement program, looked up on PATH at each launch, with the worktree the session's pane runs in as tenter's start root; with it on and no tenter to run, off Linux or with none on PATH, a session starts without tenter and the launch logs a warning; off starts every session as before, whether or not tenter is installed; a running session keeps how it started until it is launched again; the same switch starts lym claude's operator session under tenter, and runs each tier command and build step of lym gate test and lym gate red-first on this machine inside tenter with the policy in _tenter-gate in the hub's Bolt checkout, whose grants.yaml must allow no network access (network.access: none), which lym does not check, warning once and running without tenter when that directory is missing; a single worktree's local layer may turn it on for that worktree alone
+ edit_loop_edits: 3  # edits of one file by one agent (the session, or one of its subagents or forks) within shuttle.edit_loop_window_s that make an edit loop, counting only an edit that leaves the file with content an earlier edit of it in the window left, so a fixer or writer that edits one file many times while making progress never counts; an autonomous run's wait then sends its parent one notice and the session keeps running, and the count restarts; 0 turns the watch off and installs no edit hook, negative is a config error
+ edit_loop_window_s: 300  # seconds the edits of an edit loop fall within; 0 or negative is a config error while shuttle.edit_loop_edits is above 0
+diff --git a/internal/shuttleengine/tenter.go b/internal/shuttleengine/tenter.go
+new file mode 100644
+index 000000000..2176f58e9
+--- /dev/null
++++ b/internal/shuttleengine/tenter.go
+@@ -0,0 +1,61 @@
++// tenter.go starts every session a runner launches inside tenter, the standalone confinement program.
++// The shuttle config's tenting switch turns it on.
++
++package shuttleengine
++
++import (
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/shell"
++	"github.com/Knatte18/loomyard/internal/tenting"
++)
++
++// TentingKey is the shuttle.yaml key that switches starting LLM sessions and gate runs inside tenter.
++const TentingKey = "tenting"
++
++// launchWithTenter returns launch with its pane lines run inside tenter while the tenting switch is on.
++// tenter is looked up at each launch, so a tenter installed or removed meanwhile takes effect at the next one.
++// With the switch on and no tenter found, it logs a warning and returns launch unchanged.
++// With the switch off, it returns launch unchanged whether or not tenter is installed.
++func (r *Runner) launchWithTenter(launch Launch) Launch {
++	if !r.cfg.Tenting {
++		return launch
++	}
++	find := r.findTenter
++	if find == nil {
++		find = tenting.Look
++	}
++	tenterPath := find()
++	if tenterPath == "" {
++		logger.Warn("shuttle: "+keyName(TentingKey)+" is on but "+tenting.Absence()+", so the session starts without tenter", "key", TentingKey, "program", tenting.Program)
++		return launch
++	}
++	return launchInTenter(shell.ForGOOS(), tenting.Confinement{Tenter: tenterPath}, launch)
++}
++
++// launchInTenter returns launch with Cmd and ResumeCmd run inside confinement, in sh's dialect.
++func launchInTenter(sh shell.Shell, confinement tenting.Confinement, launch Launch) Launch {
++	launch.Cmd = lineInTenter(sh, confinement, launch.Cmd)
++	launch.ResumeCmd = lineInTenter(sh, confinement, launch.ResumeCmd)
++	return launch
++}
++
++// lineInTenter returns the pane line that runs line inside confinement.
++// tenter starts from the pane's working directory,
++// so the worktree that directory lies in is the confinement's start root.
++// A line that ends by exiting the pane's shell keeps that exit outside tenter, so the pane's shell still exits after it.
++// An empty line, or one that only exits the pane's shell, starts no session and is returned unchanged.
++func lineInTenter(sh shell.Shell, confinement tenting.Confinement, line string) string {
++	if line == "" || line == sh.Exit() {
++		return line
++	}
++	const probe = "x"
++	exitTail := strings.TrimPrefix(sh.Chain(probe, sh.Exit()), probe)
++	body, endsWithExit := strings.CutSuffix(line, exitTail)
++	wrapped := confinement.Line(sh, body)
++	if endsWithExit {
++		return sh.Chain(wrapped, sh.Exit())
++	}
++	return wrapped
++}
+diff --git a/internal/shuttleengine/tenter_test.go b/internal/shuttleengine/tenter_test.go
+new file mode 100644
+index 000000000..cf9680058
+--- /dev/null
++++ b/internal/shuttleengine/tenter_test.go
+@@ -0,0 +1,113 @@
++// tenter_test.go covers starting a session inside tenter: the pane lines a launch runs, and the starts that take them.
++
++package shuttleengine
++
++import (
++	"runtime"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/shell"
++	"github.com/Knatte18/loomyard/internal/tenting"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestLaunchInTenter(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	confinement := tenting.Confinement{Tenter: "/opt/bin/tenter"}
++	tests := []struct {
++		name   string
++		launch Launch
++		want   Launch
++	}{
++		{
++			name:   "BothLinesRunInTenter",
++			launch: Launch{Cmd: "claude --session-id s1", ResumeCmd: "claude --resume s1 || claude --session-id s1", SessionID: "s1"},
++			want: Launch{
++				Cmd:       `'/opt/bin/tenter' run -- 'sh' -c 'claude --session-id s1'`,
++				ResumeCmd: `'/opt/bin/tenter' run -- 'sh' -c 'claude --resume s1 || claude --session-id s1'`,
++				SessionID: "s1",
++			},
++		},
++		{
++			name:   "AnExitOfThePaneShellStaysOutside",
++			launch: Launch{Cmd: "codex -a never; printf x >> ev; exit", ResumeCmd: "exit"},
++			want:   Launch{Cmd: `'/opt/bin/tenter' run -- 'sh' -c 'codex -a never; printf x >> ev'; exit`, ResumeCmd: "exit"},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := launchInTenter(shell.Posix(), confinement, tt.launch); got != tt.want {
++				t.Errorf("launchInTenter(%+v) = %+v; want %+v", tt.launch, got, tt.want)
++			}
++		})
++	}
++}
++
++func TestRunner_StartsSessionsInTenter(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	if runtime.GOOS == "windows" {
++		t.Skip("tenter runs on Linux alone, and the pane lines here are the POSIX dialect's")
++	}
++	const tenter = "/opt/bin/tenter"
++	launch := Launch{Cmd: "launch-cmd", ResumeCmd: "resume-cmd", SessionID: "s1"}
++	wrappedCmd := `'/opt/bin/tenter' run -- 'sh' -c 'launch-cmd'`
++	wrappedResumeCmd := `'/opt/bin/tenter' run -- 'sh' -c 'resume-cmd'`
++	tenting := fastConfig
++	tenting.Tenting = true
++
++	tests := []struct {
++		name          string
++		cfg           Config
++		tenter        string
++		wantCmd       string
++		wantResumeCmd string
++	}{
++		{"SwitchOffStartsOutsideAnInstalledTenter", fastConfig, tenter, "launch-cmd", "resume-cmd"},
++		{"SwitchOnStartsInTenter", tenting, tenter, wrappedCmd, wrappedResumeCmd},
++		{"SwitchOnWithNoTenterStartsOutside", tenting, "", "launch-cmd", "resume-cmd"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			reed := &fakeReed{AddStrandResult: reedengine.Strand{GUID: "strand-1"}}
++			engine := &fakeEngine{PrepareLaunch: launch}
++			fx := newFixture(t, reed, engine, withConfig(tt.cfg), withTenter(tt.tenter))
++			readyStart(reed, engine)
++
++			if _, err := fx.Runner.Start(Spec{Prompt: "x", OutputFiles: []string{"out.md"}}); err != nil {
++				t.Fatalf("Start() error = %v", err)
++			}
++
++			if len(reed.AddStrandCalls) != 1 {
++				t.Fatalf("AddStrand calls = %d; want 1", len(reed.AddStrandCalls))
++			}
++			got := reed.AddStrandCalls[0]
++			if got.Cmd != tt.wantCmd || got.ResumeCmd != tt.wantResumeCmd {
++				t.Errorf("AddStrand Cmd = %q and ResumeCmd = %q; want %q and %q", got.Cmd, got.ResumeCmd, tt.wantCmd, tt.wantResumeCmd)
++			}
++		})
++	}
++
++	t.Run("OpenRunsTheSessionInTenterAndEndsItsStrandOutside", func(t *testing.T) {
++		t.Parallel()
++		reed := &fakeReed{AddStrandResult: reedengine.Strand{GUID: "guid-1"}}
++		fx := newFixture(t, reed, &openerFakeEngine{launch: launch}, withConfig(tenting), withTenter(tenter))
++
++		if _, err := fx.Runner.Open(OpenSpec{Role: "explore"}); err != nil {
++			t.Fatalf("Open() error = %v", err)
++		}
++
++		if len(reed.AddStrandCalls) != 1 {
++			t.Fatalf("AddStrand calls = %d; want 1", len(reed.AddStrandCalls))
++		}
++		got := reed.AddStrandCalls[0]
++		if !strings.HasPrefix(got.Cmd, wrappedCmd+"; ") || !strings.HasPrefix(got.ResumeCmd, wrappedResumeCmd+"; ") {
++			t.Errorf("AddStrand Cmd = %q and ResumeCmd = %q; want them to open with %q and %q and end the strand after", got.Cmd, got.ResumeCmd, wrappedCmd, wrappedResumeCmd)
++		}
++	})
++}
+diff --git a/internal/tenting/tenting.go b/internal/tenting/tenting.go
+new file mode 100644
+index 000000000..8b72b007f
+--- /dev/null
++++ b/internal/tenting/tenting.go
+@@ -0,0 +1,104 @@
++// Package tenting starts a program inside tenter, the standalone confinement program.
++// It finds tenter on PATH and renders the shell line or the argument list that runs a program under `tenter run`.
++// It decides nothing about when to confine: each caller reads its own switch and hands a Confinement on.
++package tenting
++
++import (
++	"maps"
++	"os/exec"
++	"runtime"
++	"slices"
++
++	"github.com/Knatte18/loomyard/internal/shell"
++)
++
++// Program is the name tenter is looked up by on PATH.
++const Program = "tenter"
++
++// ConfigDirEnv is the environment variable that names the directory tenter reads its policy from.
++const ConfigDirEnv = "TENTER_CONFIG_DIR"
++
++// hostOS is the one operating system tenter runs on.
++const hostOS = "linux"
++
++// envProgram is the program that sets a started program's environment inside the confinement.
++const envProgram = "env"
++
++// innerShell and innerFlag are the POSIX shell tenter starts, and its flag, to run a shell line inside the confinement.
++const (
++	innerShell = "sh"
++	innerFlag  = "-c"
++)
++
++// Confinement is the tenter a start runs inside, with the directory tenter reads its policy from.
++// The zero value starts outside tenter.
++type Confinement struct {
++	// Tenter is the path of tenter; empty starts outside tenter.
++	Tenter string
++	// ConfigDir is the directory tenter reads its policy from;
++	// empty leaves tenter to find its own from the start's working directory.
++	ConfigDir string
++}
++
++// Look answers the path of tenter on PATH, and "" when none is installed or the host cannot run it.
++func Look() string {
++	if runtime.GOOS != hostOS {
++		return ""
++	}
++	path, err := exec.LookPath(Program)
++	if err != nil {
++		return ""
++	}
++	return path
++}
++
++// Line returns the line, in sh's dialect, that runs line through a POSIX shell inside c.
++// A non-empty ConfigDir is set for tenter alone, as a command-scoped assignment.
++// The zero Confinement returns line unchanged.
++func (c Confinement) Line(sh shell.Shell, line string) string {
++	if c.Tenter == "" {
++		return line
++	}
++	wrapped := sh.Invoke(c.Tenter) + " run -- " + sh.Quote(innerShell) + " " + innerFlag + " " + sh.Quote(line)
++	if c.ConfigDir == "" {
++		return wrapped
++	}
++	return sh.WithEnv(ConfigDirEnv, c.ConfigDir, wrapped)
++}
++
++// Absence answers why Look finds no tenter: the host cannot run it, or none is on PATH.
++func Absence() string {
++	if runtime.GOOS != hostOS {
++		return Program + " runs on Linux alone"
++	}
++	return "no " + Program + " is on PATH"
++}
++
++// Argv returns the program and the arguments that run program with args, and env set, inside c.
++// tenter passes on only the variables its policy keeps,
++// so a non-empty env is set inside the confinement by starting program through env:
++// an empty value removes its variable, and any other sets it.
++// The zero Confinement returns program and args unchanged and leaves env to the caller.
++// A ConfigDir is not set, since an argument list sets the program's environment, not tenter's.
++func (c Confinement) Argv(program string, args []string, env map[string]string) (string, []string) {
++	if c.Tenter == "" {
++		return program, args
++	}
++	argv := []string{"run", "--"}
++	if len(env) > 0 {
++		names := slices.Sorted(maps.Keys(env))
++		argv = append(argv, envProgram)
++		// env reads its options before its assignments, so every removal comes first.
++		for _, name := range names {
++			if env[name] == "" {
++				argv = append(argv, "-u", name)
++			}
++		}
++		for _, name := range names {
++			if env[name] != "" {
++				argv = append(argv, name+"="+env[name])
++			}
++		}
++	}
++	return c.Tenter, append(append(argv, program), args...)
++}
+diff --git a/internal/tenting/tenting_test.go b/internal/tenting/tenting_test.go
+new file mode 100644
+index 000000000..99ad6cc50
+--- /dev/null
++++ b/internal/tenting/tenting_test.go
+@@ -0,0 +1,69 @@
++package tenting_test
++
++import (
++	"slices"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/shell"
++	"github.com/Knatte18/loomyard/internal/tenting"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestConfinement_Line(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name        string
++		confinement tenting.Confinement
++		line        string
++		want        string
++	}{
++		{"ZeroLeavesTheLineAlone", tenting.Confinement{}, "go test ./x", "go test ./x"},
++		{"RunsTheLineThroughShInsideTenter", tenting.Confinement{Tenter: "/opt/bin/tenter"}, "A=1 claude 'go'", `'/opt/bin/tenter' run -- 'sh' -c 'A=1 claude '\''go'\'''`},
++		{
++			"SetsTheConfigDirForTenterAlone",
++			tenting.Confinement{Tenter: "/opt/bin/tenter", ConfigDir: "/srv/policy/gate"},
++			"go test ./x",
++			`TENTER_CONFIG_DIR='/srv/policy/gate' '/opt/bin/tenter' run -- 'sh' -c 'go test ./x'`,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := tt.confinement.Line(shell.Posix(), tt.line); got != tt.want {
++				t.Errorf("Line(%q) = %q; want %q", tt.line, got, tt.want)
++			}
++		})
++	}
++}
++
++func TestConfinement_Argv(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name        string
++		confinement tenting.Confinement
++		env         map[string]string
++		wantProgram string
++		wantArgs    []string
++	}{
++		{"ZeroLeavesTheProgramAlone", tenting.Confinement{}, map[string]string{"CLAUDE_CONFIG_DIR": "/a"}, "/usr/bin/claude", []string{"--continue"}},
++		{"RunsTheProgramUnderTenterRun", tenting.Confinement{Tenter: "/opt/bin/tenter"}, nil, "/opt/bin/tenter", []string{"run", "--", "/usr/bin/claude", "--continue"}},
++		{
++			"SetsTheEnvironmentInsideTenter",
++			tenting.Confinement{Tenter: "/opt/bin/tenter"},
++			map[string]string{"CLAUDE_CONFIG_DIR": "/a", "X": ""},
++			"/opt/bin/tenter",
++			[]string{"run", "--", "env", "-u", "X", "CLAUDE_CONFIG_DIR=/a", "/usr/bin/claude", "--continue"},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			program, args := tt.confinement.Argv("/usr/bin/claude", []string{"--continue"}, tt.env)
++			if program != tt.wantProgram || !slices.Equal(args, tt.wantArgs) {
++				t.Errorf("Argv(%v) = %q, %q; want %q, %q", tt.env, program, args, tt.wantProgram, tt.wantArgs)
++			}
++		})
++	}
++}
+diff --git a/pattern/PATTERN-cli-cobra.md b/pattern/PATTERN-cli-cobra.md
+index be464e248..58d5224cc 100644
+--- a/pattern/PATTERN-cli-cobra.md
++++ b/pattern/PATTERN-cli-cobra.md
+@@ -73,23 +73,6 @@ Deviations:
+ - `prcli` uses `internal/prreview`, with no engine package of its own.
+ - `hardencli` calls the functions of `hardenshed`, `loomcli`, `fabriccli`, `fabricengine`, `configengine`, `shedrun`, `buildvcs` and `selfexec`, with no engine package of its own.
+ 
+-### Mounted tenter command
+-
+-`cmd/lym` mounts the `tenter` command of the tenter module's `cli` package as `lym tenter`.
+-Its subtree runs as tenter's own binary runs it:
+-the root's hook returns at once for it, and `run` executes it outside `clihelp.RunRoot`, with no JSON error envelope and no exit sweep.
+-Its exit status is the one tenter's `ExitStatus` answers.
+-lym's root persistent flags reach the subtree's visible commands,
+-while its hidden roles take them unparsed as arguments.
+-Those flags are `-v`/`--verbose`, `--envelope`, `--json` and `-h`/`--help`.
+-`-v` and `--envelope` are accepted and do nothing there,
+-and `--json` prints cobra's plain help and exits 0 instead of tenter's 125 refusal.
+-tenter's `cli` package doc lets a host accept what these flags do in the subtree.
+-lym's package initialisers still run in every process of the subtree.
+-That includes the hidden role processes before the confinement.
+-Among them, the logger opens and creates `LYM_LOG_FILE` when it is set.
+-Its commands keep tenter's own form, so the tree walks in `cmd/lym/clitree_test.go` skip its subtree.
+-
+ ## Sole wiring
+ 
+ Rule: Wiring standalone CLI: `internal/cliwire` alone resolves target dir, repo root and state. (test)
