@@ -4030,3 +4030,4 @@
 {"time":"2026-12-10T12:50:10.939931659Z","id":"6f44e6e9517dc268","machine":"neve","actor":"ly:DOBBY","slug":"heddle-shared-operator-layer","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-10T12:50:52.486409889Z","id":"5e7ede88e9f5522c","machine":"neve","actor":"operator","kind":"board-write","what":"changed P7 closed-area: order; changed E2 tenter-config-dir-in-bolt: depends_on; removed T1 lym-tenter-verb","why":""}
 {"time":"2026-12-10T12:50:53.549751465Z","id":"3b84ac76ba578cb2","machine":"neve","actor":"ly:DOBBY","slug":"lym-tenter-verb","kind":"landing","what":"lym-tenter-verb: landed as 367c52a6c8fc","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-10T12:56:21.793707956Z","id":"2423ade961861359","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
