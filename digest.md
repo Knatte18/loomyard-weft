@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T07:33:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T07:34:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P7 closed-area
+
+- 12-10 07:34 board-write by ly:orch: changed P7 closed-area: body, brief, title, because Operator 2026-12-10: P7 becomes the project of bringing tenter into lym.
 
 ## E5 lym-tenter-verb
 
