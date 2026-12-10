@@ -1,0 +1,146 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 6279a0d6f..5a959fe10 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -882,7 +882,7 @@ User-facing modules each get one `lym <module>` namespace:
+   and only a conflict whose fix would change what a card does ends the run stuck.
+   `recover-batch`, `fix-verify` and `fix-plan` boot the same private reed session `run` does, because each spawns a cold strand of its own;
+   the read-only verbs still boot nothing.
+-  Loom's `Weave` row runs webster when the `arras.implementer` key, settable per task through `run_settings`, names `webster`, its default, and runs weaver when it names `weaver`;
++  Loom's `Weave` row runs webster when the `arras.implementer` key, settable per task through `run_settings`, names `webster`, and runs weaver when it names `weaver`, its default;
+   the row's `Implementer` engine reads the key,
+   and webster partitions the plan itself at the row's start.
+   The board status and the batten overview show the run's active implementer beside the row, as `Weave · Weaver` or `Weave · Webster`;
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 6c686442e..a91941489 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -574,11 +574,14 @@ and leaves the rest of the report as it was.
+ - [weaver-bench-revised](weaver-bench-revised.md) — Weaver on one card per batch, led by `haiku[medium]`, `haiku[high]` or `sonnet[medium]`, against Webster on one landed plan.
+   Outcome: Webster stayed the default, and Weaver dropped the Haiku-led one-card setup for a Sonnet ladder with multi-card `dag` batches and narrower batch tests (`3630becca`, `weaver-tuning`).
+ - [weaver-tuning-bench](weaver-tuning-bench.md) — start context, re-read tokens and test time per batch after Weaver's tuning change, against one-card batches.
+-  Outcome: the tuned defaults stayed, and the batches that peaked over budget led to a refit of the `dag` weights (`05c5135c2`, `webster-batch-budget-gate-record`).
++  Outcome: the tuned defaults stayed, and the batches that peaked over budget led to a refit of the `dag` weights (`05c5135c2`, `webster-batch-budget-gate-record`);
++  Weaver became the default implementer (`f93f5cfe8`, `weaver-default-implementer`).
+ - [dag-estimate-calibration-2026-11-30](weaver/dag-estimate-calibration-2026-11-30.md) — what the `dag` profile's batch estimate left out against that run's measured peaks, and the refitted coefficients.
+   Outcome: the refitted `dag` weights shipped (`05c5135c2`, `webster-batch-budget-gate-record`); a later bench still had batches over budget (`710f6612d`, `weaver-bench-quality-review`), which is still open.
+ - [weaver-bench-quality-review](weaver-bench-quality-review.md) — batches, estimate against measured peak, cost and test time under the refitted `dag` coefficients, and a review of the result against the landed code.
+-  Outcome: the review findings that the landed code shared were fixed (`9442fd9d5`, `manifest-parity-review-leftovers`); the `dag` weights that let batches peak over budget are still unchanged.
++  Outcome: the review findings that the landed code shared were fixed (`9442fd9d5`, `manifest-parity-review-leftovers`);
++  Weaver became the default implementer (`f93f5cfe8`, `weaver-default-implementer`);
++  the `dag` weights that let batches peak over budget are still unchanged.
+ - [weaver-parallel-study](weaver-parallel-study.md) — the wall time landed Weaver runs would have saved by running independent batches, or single cards, in parallel.
+   Outcome: declined; parallel batches are not built, as the study advised; a way for a plan to say that a card runs after all others is still open.
+ - [implementer-time-breakdown](implementer-time-breakdown.md) — where the implementer phase of ten landed Weaver and Webster runs went, what stalled `kde-window-placement-build`, and where the time can be cut.
+diff --git a/docs/research/weaver-bench-quality-review.md b/docs/research/weaver-bench-quality-review.md
+index 019aec1c8..152195125 100644
+--- a/docs/research/weaver-bench-quality-review.md
++++ b/docs/research/weaver-bench-quality-review.md
+@@ -8,6 +8,7 @@ status: acted-on
+ outcome: >-
+   the review findings that the landed code shared were fixed
+   (`9442fd9d5`, `manifest-parity-review-leftovers`);
++  Weaver became the default implementer (`f93f5cfe8`, `weaver-default-implementer`);
+   the `dag` weights that let batches peak over budget are still unchanged.
+ ```
+ 
+diff --git a/docs/research/weaver-tuning-bench.md b/docs/research/weaver-tuning-bench.md
+index 2c9b29e5a..cd35fbdcd 100644
+--- a/docs/research/weaver-tuning-bench.md
++++ b/docs/research/weaver-tuning-bench.md
+@@ -8,7 +8,8 @@ status: acted-on
+ outcome: >-
+   the tuned defaults stayed,
+   and the batches that peaked over budget led to a refit of the `dag` weights
+-  (`05c5135c2`, `webster-batch-budget-gate-record`).
++  (`05c5135c2`, `webster-batch-budget-gate-record`);
++  Weaver became the default implementer (`f93f5cfe8`, `weaver-default-implementer`).
+ ```
+ 
+ 2026-11-30.
+diff --git a/internal/battencli/wire_seams_test.go b/internal/battencli/wire_seams_test.go
+index a8da868cd..4a86c45bd 100644
+--- a/internal/battencli/wire_seams_test.go
++++ b/internal/battencli/wire_seams_test.go
+@@ -838,7 +838,7 @@ func TestReadAgentActivity_ReadsLiveRunsAndTheWaitMarker(t *testing.T) {
+ 	}
+ 	checkWeaverVerifyFixerBound("with a begun Weaver state")
+ 
+-	// With Webster's state file corrupt the seam refuses, and the setting naming weaver still selects Weaver's bound.
++	// With Webster's state file corrupt the seam refuses, and the shipped setting naming weaver selects Weaver's bound.
+ 	websterStatePath := filepath.Join(websterengine.Dir(anchorPath), "state.json")
+ 	if err := os.MkdirAll(filepath.Dir(websterStatePath), 0o755); err != nil {
+ 		t.Fatal(err)
+@@ -846,7 +846,7 @@ func TestReadAgentActivity_ReadsLiveRunsAndTheWaitMarker(t *testing.T) {
+ 	if err := os.WriteFile(websterStatePath, []byte("{not json"), 0o644); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	writeConfigLayer(fabriclayout.BoltDir(taskLocation.HubPath), loomengine.ArrasModule, strings.Replace(loomengine.TapestryConfigTemplate(), "implementer: webster", "implementer: weaver", 1))
++	writeConfigLayer(fabriclayout.BoltDir(taskLocation.HubPath), loomengine.ArrasModule, loomengine.TapestryConfigTemplate())
+ 	checkWeaverVerifyFixerBound("beside a corrupt Webster state with the setting naming weaver")
+ }
+ 
+diff --git a/internal/loomengine/arras.yaml b/internal/loomengine/arras.yaml
+index f6014a806..962e10293 100644
+--- a/internal/loomengine/arras.yaml
++++ b/internal/loomengine/arras.yaml
+@@ -19,7 +19,7 @@ plan_ahead:
+   check_model: ""  # model-spec for the Ahead-Check session, which reads the task's decision record and each unlanded dependency's snapshot and judges whether the task plans ahead of them or waits; empty, the default, takes arras.plan.reviewer_model, its first entry when that is a list
+   snapshot_wait_min: 60  # minutes Ahead-Check waits from its first look at a dependency snapshot whose plan is not yet approved, while that dependency counts as planned, before it gives the verdict wait; at least 1
+   realign_cap: 8  # the most plan cards the decision entries Dependency-Await's re-align fixer proposes may change, an entry naming no card counting as one; at or under it Go records the entries as plan amendments, and over it Go records none and the run stops for its parent; at least 1
+-implementer: webster  # engine of the Weave row, the implementer that builds the approved plan on the task branch and batches it its own way; webster, the default, runs the Merriam session with one fork per batch; weaver runs each batch as a cold strand per attempt, climbing the weaver.ladder model ladder when an attempt fails; a task chooses its own implementer through its run_settings, and once either implementer has begun a batch the run keeps it, whatever this key says
++implementer: weaver  # engine of the Weave row, the implementer that builds the approved plan on the task branch and batches it its own way; weaver, the default, runs each batch as a cold strand per attempt, climbing the weaver.ladder model ladder when an attempt fails; webster runs the Merriam session with one fork per batch; a task chooses its own implementer through its run_settings, and once either implementer has begun a batch the run keeps it, whatever this key says
+ parts:
+   depth: light  # reading depth of the Parts-Write agent: light reads the decision record, relevant.md and lym quarry glyphs over the packages the record names; medium adds lym quarry toc of each package the task touches and lym quarry expand of the types the record names
+   max: 6  # the most parts a parts file may hold; the parts check refuses more
+diff --git a/internal/loomengine/config_test.go b/internal/loomengine/config_test.go
+index df55eb049..5c11a7d84 100644
+--- a/internal/loomengine/config_test.go
++++ b/internal/loomengine/config_test.go
+@@ -1409,19 +1409,19 @@ func TestConfigTemplate_ContainsEveryConfigYAMLTag(t *testing.T) {
+ 	}
+ }
+ 
+-// TestConfigTemplate_ImplementerDefaultsToWebsterAndAcceptsALocalValue pins the arras.implementer key.
++// TestConfigTemplate_ImplementerDefaultsToWeaverAndAcceptsALocalValue pins the arras.implementer key.
+ // No config struct carries it, since the recipe reads it where it builds the Implementer row.
+-// arras.yaml's template defaults it to webster.
++// arras.yaml's template defaults it to weaver.
+ // TapestryConfigSpec leaves it unguarded, so the local layer may set it.
+-func TestConfigTemplate_ImplementerDefaultsToWebsterAndAcceptsALocalValue(t *testing.T) {
++func TestConfigTemplate_ImplementerDefaultsToWeaverAndAcceptsALocalValue(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	var template map[string]any
+ 	if err := yaml.Unmarshal([]byte(TapestryConfigTemplate()), &template); err != nil {
+ 		t.Fatalf("parse TapestryConfigTemplate(): %v", err)
+ 	}
+-	if got := template["implementer"]; got != "webster" {
+-		t.Errorf("TapestryConfigTemplate() implementer = %v; want webster", got)
++	if got := template["implementer"]; got != "weaver" {
++		t.Errorf("TapestryConfigTemplate() implementer = %v; want weaver", got)
+ 	}
+ 	// CategoryNone is the zero Category, so a dropped entry reads the same as a declared one unless presence is checked.
+ 	got, declared := TapestryConfigSpec().Categories["implementer"]
+diff --git a/internal/weaverengine/active.go b/internal/weaverengine/active.go
+index b035a31f2..4730a9ca0 100644
+--- a/internal/weaverengine/active.go
++++ b/internal/weaverengine/active.go
+@@ -18,7 +18,7 @@ import (
+ type Implementer string
+ 
+ const (
+-	// ImplementerWebster is the in-session implementer, and the setting's default.
++	// ImplementerWebster is the in-session implementer, and the answer when no setting is wired or it cannot be read.
+ 	ImplementerWebster Implementer = "webster"
+ 	// ImplementerWeaver is the cold-start implementer with model escalation.
+ 	ImplementerWeaver Implementer = "weaver"
+@@ -59,7 +59,7 @@ type ActiveDeps struct {
+ 	// AnchorRoot is the anchor both implementers' run directories hang off.
+ 	AnchorRoot string
+ 	// Setting reads `arras.implementer`.
+-	// Nil answers webster, the setting's default.
++	// Nil answers webster.
+ 	Setting func() (string, error)
+ 	// StateHistory returns Weaver's state file's versions on the records branch's first-parent line, newest first.
+ 	StateHistory func() ([]StateVersion, error)
