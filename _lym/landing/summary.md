@@ -1,88 +1,54 @@
-# loomcli parent push tests as four parallel flows, rules made pure
+# Split loomcli's parent push flow and move its rules to tier0
 
-`TestParentPush_FlowOverOneHub` ran thirteen scenarios one after another over one hub copy,
-the longest serial chain in `internal/loomcli`'s integration tests.
-This change splits it into four flows that run in parallel.
-It also moves the rules that only hub tests held into pure functions with table tests:
-the parent push reads go to `internal/runpusher`, and four `lym loom` verb rules go to `internal/loomcore`.
+`internal/loomcli`'s parent push test was one serial chain of scenarios over a single hub.
+It is now four parallel flows, each over its own copy of the four-pair runs template.
+Rules that production code decided inline between its reads are now pure functions with tier0 rows.
+No behaviour change is intended.
 
-## What changes
+A traced tier1 call of the package starts 15,587 git processes, down from 16,063.
+The earlier figure was measured at `314b09edf`, whose Go code this change's base shares.
+In one tier1 call of 10.6 s, at a load of 8.5 on 12 cores,
+the four flows read 2.4 to 4.6 s and the local landing flow, which is unchanged, 5.2 s.
+This carries out rank 3 and part of rank 5 of
+`docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md`.
+The study's preamble and its `docs/research/README.md` entry record it.
 
-- **Four parent push flows**, each over its own copy of the four-pair runs template:
-  - `TestParentPush_HeldLandingsSettleWithTheirDoneWrites` covers held landings released once origin answers, the pruned and done runs' landings and the failed done write.
-    It also holds the landing whose done write failed and that is not pushed behind an origin that moved ahead (`ALandingOnOriginWithItsDoneWriteFailedIsNotPushedBehindOrigin`),
-    and the done run's landing recorded again;
-  - `TestParentPush_DroppedAndUnrecordedLandingsOnThePrime` covers the reset that waits out a dirty file and a held parent lock, and the landing no entry records;
-  - `TestParentPush_LandedRunsOwnedElsewhereAreHandedOver` covers the hand-overs and the failed hand-over;
-  - `TestParentPush_ABeamMembersLandingIsPushedThroughTheBeamsOwnTarget` covers a beam member pushed through the beam's own target.
+## What moved
 
-  Every origin in these tests is a local path, which waits on no host backoff, so no flow waits on another's push.
-- **Three scenarios go**: the prime owned elsewhere, the dropped landing under a newer one, and the beam parent's dropped landing.
-  `internal/runpusher`'s `TestDecideParentPush` and `TestParentOwnedRefusalNamesTheAdoptOfItsSubject` hold their decisions,
-  and the kept scenarios show their git effects.
-  The done run that later scenarios land again is now the first scenario's newer run.
-  The unused `newParentFixture` goes.
-- **`internal/runpusher`** gains two functions in `parentpushread.go`, each with table tests, that `internal/loomcli/landingparentpush.go` calls:
-  - `DecideParentPushRead` decides whether a landing tip is still owed and whether a refusal of any class counts for the parent;
-  - `StandingFailedPush` picks the failed-push record that stands for a parent's code or records branch, owed or refused.
-- **`internal/loomcore`** gains four files of pure functions, each with table tests, called by the code they came from:
-  - `riskbudget.go`: the unknown risk profile refusal, the hard cap below the budget refusal and the hard cap's way forward, called by `withRiskBudget`;
-  - `entrylabels.go`: whether an entry's labels let a red-first lift pass a closed scope, called by the decision verbs;
-  - `treescope.go`: how a darn verify site runs over a diff a tree map may scope, and its command, called by `darnTreeScope`;
-  - `subjectpath.go`: how a document subject hashes each path and which plan files it hashes, called by `documentSubject`.
+- `internal/runpusher`:
+  `DecideParentPushRead` decides whether a landing tip is still owed and which refusal read answers.
+  `StandingFailedPush` selects the failed-push record that stands for a parent.
+  `internal/loomcli/landingparentpush.go` calls both.
+  Inside the parent step, `holdWholeParentPush` and `landingAccounted` are extracted the same way.
+- `internal/loomcore`:
+  the risk budget's refusals and hard-cap way forward, whether a red-first lift passes a closed scope,
+  darn's tree-scope classification, and how a review's document subject hashes each path.
+  The `loomcli` code each came from calls it.
+- `internal/planparser` exports `IsTopLevelPlanFile`.
+  The plan subject hash uses it in place of `loomcli`'s own copy of the same file name pattern.
 
-  The hub steps whose rules moved go:
-  the unknown profile and the hard cap below the budget in `TestWithRiskBudget_FollowsTheTaskChange`,
-  the second label in `TestEntryLabels_ReadsTheRunsBoardEntryAtEachCall`,
-  and the pair with no commit in `TestDarnTreeScope_ClassifiesAtEachCall`.
-- The study preamble in `docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md` and its `docs/research/README.md` entry record this change and its figures.
+## Real-git coverage that goes
 
-No production behaviour changes.
+These parent push scenarios are removed:
 
-## Design decisions
+- a prime owned by another machine, refused until adopted;
+- a dropped landing under a newer one, refused until rebased, including that removing its pair does not record it again;
+- a beam parent's dropped landing, held back until rebased.
 
-- `TestLocalLanding_FlowOverOneHub` keeps every step.
-  Each one proves a git effect or a seam's wiring over real paths that no other kept step shows:
-  the detached restore, the push lock wait, the owed chain, the transient stop and the refused push's way forward.
-  The step whose value is closest to a pure decision is the trail landing that waits for an owed push before the lock.
-  No pure test holds that wait, so cutting it would lose the rule.
-- `subjects_integration_test.go` loses no step, since none of its steps tests the document subject's path classification.
-  `subjects_test.go`'s `TestDocumentSubject` already covers it over plain directories.
-- The judgement of whether a parent is ahead of origin by owed tips alone stays in `fabriccore.OnlyTips`, its existing pure core.
-  Moving it out of fabric would need a fabric read of the commits past upstream, and this change makes no fabric change.
-- `StandingFailedPush` keeps the old loop's matching exactly, so an empty records branch is still compared as given.
-- Of the speed study's decisions, this change carries:
-  - D1 for its own flows: the 6 s bound per flow and the traced git process count;
-  - D2's step rule over the parent push and local landing flows, with `ALandingOnOriginWithItsDoneWriteFailedIsNotPushedBehindOrigin` a named step;
-  - D3's `internal/runpusher` and `internal/loomcore` extractions;
-  - D5 in full;
-  - D6's moves to `internal/loomcore` and the cut of the hub steps whose rules moved;
-  - D10's study update.
+Tier0 tests in `internal/runpusher` hold only part of what they checked:
+a parent owned elsewhere is refused with its adopt command and nothing is pushed,
+a blocker caps the pushed tip, a removed landing commit is not pushed,
+and a dropped run is not recorded again.
+No test now covers the dropped landing's refusal, its rebase way forward or its release once the parent is rebased.
+Check that path by hand, or accept the gap.
+Nothing proves the wiring of the removed scenarios' decisions over real git.
+The beam flow still pushes a member's landing through the beam's own target.
+A landing whose done write failed is still checked not to be pushed behind an origin that moved ahead.
 
-  A later change carries the rest of D1, D6, D7, D8 and D9.
-
-## Figures
-
-All runs ran alone on one machine, with `-count=1`.
-Another run counted as overlapping when it held a test slot at the call's start or end, or when its run record's span crossed the call's.
-
-- One verbose package run at a 1-minute load of 8.5 on 12 cores took 10.6 s.
-  It read `TestParentPush_HeldLandingsSettleWithTheirDoneWrites` 4.61 s, `TestParentPush_LandedRunsOwnedElsewhereAreHandedOver` 4.57 s,
-  `TestParentPush_ABeamMembersLandingIsPushedThroughTheBeamsOwnTarget` 2.50 s, `TestParentPush_DroppedAndUnrecordedLandingsOnThePrime` 2.43 s
-  and `TestLocalLanding_FlowOverOneHub` 5.24 s.
-  None was above 6 s, so none needed a run alone.
-  No package run measured the single flow alone before this change.
-- Git processes in one traced package run: 15,587 after.
-  The before figure, 16,063, is the traced count at `314b09edf`.
-  This change's base differs from that commit only under `docs/research`.
-
-## To check by hand
-
-- With the prime owned elsewhere, the dropped landing under a newer one and the beam parent's dropped landing held only by pure tests,
-  a regression in how the pusher wires those refusals shows only at a real push.
-- The removed pair whose dropped landing is not recorded again had no other test, and that loss is accepted.
+Some hub assertions in the risk budget, entry label and tree scope integration tests are removed too,
+mostly where a tier0 row now holds the rule.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** loomcli
+**Blast radius:** loom
