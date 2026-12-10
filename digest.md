@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T12:38:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T12:38:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 heddle-shared-operator-layer
+
+- 12-10 12:38 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
+- 12-10 10:13 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
+- 12-10 10:11 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
+- 12-10 10:11 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body, title
+- 12-10 07:50 board-write by ly:orch: created E4 heddle-shared-operator-layer (note)
 
 ## lym-tenter-verb
 
@@ -99,13 +107,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 08:59 board-write by ly:orch: changed T11 held-notice-during-answerer: profile none → light
 - 12-10 08:59 board-write by ly:orch: changed T11 held-notice-during-answerer: handle B1 → T11, kind note → task, status none → draft
 - 12-10 08:58 board-write by ly:orch: created B1 held-notice-during-answerer (note)
-
-## E4 heddle-shared-operator-layer
-
-- 12-10 10:13 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
-- 12-10 10:11 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
-- 12-10 10:11 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body, title
-- 12-10 07:50 board-write by ly:orch: created E4 heddle-shared-operator-layer (note)
 
 ## ts-cmdlym-one-parse
 
