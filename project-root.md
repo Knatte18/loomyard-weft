@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-10 10:19 UTC; every age below is as of then.
+Rendered 2026-12-10 10:47 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **loomcli tests fabric-style: few broad flows over shared rigs, decisions at tier0** | [`ts-loomcli-collapse`](design-ts-loomcli-collapse.md) | motif · solid | Discussion-Burler-Review | neve | `A [1]` | 1h<br>1h | loom, testkit |
+| T1 | **loomcli tests fabric-style: few broad flows over shared rigs, decisions at tier0** | [`ts-loomcli-collapse`](design-ts-loomcli-collapse.md)<br>[Sketch](decision-ts-loomcli-collapse.md) | raddle | starting · Worktree-Create | neve |  | 2h<br>0m | loom, testkit |
 
 ## Research (1)
 
@@ -26,18 +26,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **Hub-event commits on the board branch get no pusher, so the dobby's 'not yet on origin' notice repeats every 30 minutes** | [`hub-events-commits-unpushed`](design-hub-events-commits-unpushed.md) |  | 52m<br>52m | dobby, board, fabric |
+| B1 |  | **Hub-event commits on the board branch get no pusher, so the dobby's 'not yet on origin' notice repeats every 30 minutes** | [`hub-events-commits-unpushed`](design-hub-events-commits-unpushed.md) |  | 1h<br>1h | dobby, board, fabric |
 
 ## Enhancements (3)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E3 |  | **Re-measure gatecli task-gate tier1 at a quiet load** | [`ts-gatecli-task-followup-10b2e5`](design-ts-gatecli-task-followup-10b2e5.md) |  | 58m<br>58m | gate, testkit |
-| E4 |  | **Ship the general orch rules in lym and drop the per-machine heddle layer** | [`heddle-shared-operator-layer`](design-heddle-shared-operator-layer.md) |  | 2h<br>5m | heddle |
-| E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  | 2d<br>39m | gate |
-
-## Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T11 | **Hold back the held-agent notice while an answerer works on its question** | [`held-notice-during-answerer`](design-held-notice-during-answerer.md) |  | 1h<br>1h | loom, creel, dobby |
+| E3 |  | **Re-measure gatecli task-gate tier1 at a quiet load** | [`ts-gatecli-task-followup-10b2e5`](design-ts-gatecli-task-followup-10b2e5.md) |  | 1h<br>1h | gate, testkit |
+| E4 |  | **Ship the general orch rules in lym and drop the per-machine heddle layer** | [`heddle-shared-operator-layer`](design-heddle-shared-operator-layer.md) |  | 2h<br>33m | heddle |
+| E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  | 2d<br>1h | gate |

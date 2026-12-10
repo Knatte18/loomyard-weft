@@ -198,49 +198,27 @@
     },
     {
       "id": 2569,
-      "handle": "T6",
+      "handle": "T1",
       "slug": "ts-loomcli-collapse",
       "title": "loomcli tests fabric-style: few broad flows over shared rigs, decisions at tier0",
       "kind": "task",
       "labels": [
-        "enhancement",
+        "sketch",
         "loom",
         "testkit"
       ],
       "issues": [],
-      "recipe": "motif",
+      "recipe": "raddle",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Aim (operator, 2026-12-10)\n\nDo for `internal/loomcli` what the fabric redesign did for `internal/fabricengine`:\ncut the number of tests hard and keep a few broad flows over shared, prebuilt rigs,\nwith the decisions tested at tier0 in the package that owns them.\nThe target is tier1 under 15 s and tier2 under 30 s with room, not at their edge.\n\n## What is known\n\n`docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md`, section \"internal/loomcli\":\nits tests start about 34,000 git processes in one tier1 run, 25,691 of them in eighteen landing flow tests,\nand each queue test about 1,500.\nIts rank 3 proposes four queue flows: one run that lands alone, one batch, one failed batch that bisects and one index row,\neach from a registered run template, with the stencils reconciled once per binary,\nand the phases that walk every leave-out cause, bisection stop and guard left to `internal/landingshed`.\nIt left unread whether `internal/landingshed`'s tests drive its real collaborators, which decides what is lost.\n\n## For Discussion\n\n- Every group of `internal/loomcli`'s tier1 and tier2 tests, not only the queue flows:\n  which decisions move to tier0 in `internal/loomcore`, `internal/landingshed` or `internal/runpusher`,\n  and which few broad flows remain.\n- What `internal/landingshed`'s tests prove today, and what each cut flow's checks lose.\n- The rig: run templates and prebuilt hubs shared across flows.\n- The split into tasks, if the work splits.\n",
-      "status": "running · Discussion-Burler-Review",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-10T08:35:05Z",
-      "revised": "2026-12-10T08:35:10Z",
-      "released": "2026-12-10T08:35:17Z",
-      "profile": "solid"
-    },
-    {
-      "id": 2572,
-      "handle": "T11",
-      "slug": "held-notice-during-answerer",
-      "title": "Hold back the held-agent notice while an answerer works on its question",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "loom",
-        "creel",
-        "dobby"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen (2026-12-10)\n\nThe darn writer of `ts-gatecli-task-gate` asked its parent a question (#7030), ended its turn and was held.\nThe autonomy module started an answerer for the question.\nLoom's shuttle notice \"ended a turn without its output files and is held\" still went to the autonomy module,\nwhich forwarded it to the orch as a `run-post` with verdict `orch` (#7032, 08:57:21).\nThe answerer posted its reply three seconds later (#7033, 08:57:24).\nThe orch got a stop to settle that the answerer was already settling.\n\n## Idea\n\nWhile an answerer is working on a run agent's marked question,\nthe autonomy module holds back loom's \"held, waiting on its question\" notice for that agent.\nIt forwards the notice only if the answerer times out or fails and the question goes to the orch.\n",
-      "status": "done",
-      "created": "2026-12-10T08:58:25Z",
-      "revised": "2026-12-10T08:58:25Z",
-      "released": "2026-12-10T08:59:13Z",
-      "profile": "light"
+      "revised": "2026-12-10T10:46:49Z",
+      "released": "2026-12-10T10:46:49Z",
+      "discussed": true,
+      "record_body_sha256": "ba71b26f3ebbebfaa8603ce74b0154851e8cfd66e9ac23826e3e90a2d878b035"
     },
     {
       "id": 2573,
