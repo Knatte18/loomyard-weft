@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-10 09:01 UTC; every age below is as of then.
+Rendered 2026-12-10 09:07 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -42,33 +42,32 @@ lym mounts tenter as lym tenter, keeps its config in _tenter/ in Bolt, wraps its
 | E2 |  | **Point TENTER_CONFIG_DIR at a shared _tenter directory in Bolt**<br>• lym sets TENTER_CONFIG_DIR at each tenter start to one shared _tenter/ directory in the hub Bolt checkout; standalone tenter falls back to _tenter/ at the git root of its start directory. | [`tenter-config-dir-in-bolt`](design-tenter-config-dir-in-bolt.md) | E5 |  | 23h<br>1h | shuttle, config |
 | E5 |  | **Mount tenter CLI verbatim as lym tenter**<br>• Bump tenter to its Cobra CLI release and mount its root command as lym tenter, adding no behaviour; waits on that tenter release. | [`lym-tenter-verb`](design-lym-tenter-verb.md) |  |  | 1h<br>1h | cli, shuttle |
 
-## [P0 Root: entries under no project](project-root.md) (12)
+## [P0 Root: entries under no project](project-root.md) (11)
 
 Owner `neve`
 
-### Running (3)
+### Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Prune a Sketch raddle store from Bolt once every entry it filed is done** | [`raddle-store-prune`](design-raddle-store-prune.md) | darn · light | landing · Finalize | neve | `A [1]` | 1h<br>1h | board, report |
-| T4 | **gatecli task gate under 20 s: farm-rig tests at landing only, shorter injected waits** | [`ts-gatecli-task-gate`](design-ts-gatecli-task-gate.md) | darn · solid | Darn-Write | neve | `A [1]` | 33m<br>26m | gate, farm, testkit |
-| T10 | **Make Weaver the default implementer**<br>• Flip arras.implementer to weaver in the shipped template | [`weaver-default-implementer`](design-weaver-default-implementer.md) | darn · speed | starting · Worktree-Create | neve |  | 5m<br>5m | loom |
+| T4 | **gatecli task gate under 20 s: farm-rig tests at landing only, shorter injected waits** | [`ts-gatecli-task-gate`](design-ts-gatecli-task-gate.md) | darn · solid | Darn-Write | neve | `A [1]` | 39m<br>32m | gate, farm, testkit |
+| T10 | **Make Weaver the default implementer**<br>• Flip arras.implementer to weaver in the shipped template | [`weaver-default-implementer`](design-weaver-default-implementer.md) | darn · speed | landing · Finalize | neve | `A [1]` | 11m<br>11m | loom |
 
 ### Ready (5)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **loomcli tests: end the pusher in fixtures, one parent push flow, shared hubs for single-seam tests** | [`ts-loomcli-pusher`](design-ts-loomcli-pusher.md) | darn · solid |  | 1 |  | 26m<br>26m | loom, testkit |
-| T7 | **cmd/lym guards share one parse and run in parallel** | [`ts-cmdlym-one-parse`](design-ts-cmdlym-one-parse.md) | darn · light |  | 2 |  | 26m<br>26m | cli, testkit |
-| T8 | **Tier-0 purity guard still forces a refused RunGit call into tier 1** | [`tier0-refused-rungit`](design-tier0-refused-rungit.md) | darn · docs |  | 3 |  | 35m<br>23m | pattern, gate, git |
-| T9 | **Deny unused agent types and drop the git status block in run sessions** | [`setup-context-cu-followup-303c9b`](design-setup-context-cu-followup-303c9b.md) | darn · light |  | 4 |  | 1h<br>21m | claude, shuttle |
-| T11 | **Hold back the held-agent notice while an answerer works on its question** | [`held-notice-during-answerer`](design-held-notice-during-answerer.md) | darn · light |  | 5 |  | 3m<br>3m | loom, creel, dobby |
+| T5 | **loomcli tests: end the pusher in fixtures, one parent push flow, shared hubs for single-seam tests** | [`ts-loomcli-pusher`](design-ts-loomcli-pusher.md) | darn · solid |  | 1 |  | 32m<br>32m | loom, testkit |
+| T7 | **cmd/lym guards share one parse and run in parallel** | [`ts-cmdlym-one-parse`](design-ts-cmdlym-one-parse.md) | darn · light |  | 2 |  | 32m<br>32m | cli, testkit |
+| T8 | **Tier-0 purity guard still forces a refused RunGit call into tier 1** | [`tier0-refused-rungit`](design-tier0-refused-rungit.md) | darn · docs |  | 3 |  | 41m<br>29m | pattern, gate, git |
+| T9 | **Deny unused agent types and drop the git status block in run sessions** | [`setup-context-cu-followup-303c9b`](design-setup-context-cu-followup-303c9b.md) | darn · light |  | 4 |  | 1h<br>28m | claude, shuttle |
+| T11 | **Hold back the held-agent notice while an answerer works on its question** | [`held-notice-during-answerer`](design-held-notice-during-answerer.md) | darn · light |  | 5 |  | 9m<br>9m | loom, creel, dobby |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **loomcli tests fabric-style: few broad flows over shared rigs, decisions at tier0** | [`ts-loomcli-collapse`](design-ts-loomcli-collapse.md) | motif · solid | T5 |  |  | 26m<br>26m | loom, testkit |
+| T6 | **loomcli tests fabric-style: few broad flows over shared rigs, decisions at tier0** | [`ts-loomcli-collapse`](design-ts-loomcli-collapse.md) | motif · solid | T5 |  |  | 32m<br>32m | loom, testkit |
 
 ### Research (1)
 
@@ -83,9 +82,8 @@ Owner `neve`
 | E4 |  | **Replace heddle per-machine operator layer with one shared layer for every hub** | [`heddle-shared-operator-layer`](design-heddle-shared-operator-layer.md) |  | 1h<br>1h | heddle |
 | E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  | 2d<br>2d | gate |
 
-### Done (2)
+### Done (1)
 
 | # | Entry | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| T1 | **Render heddle into one Bolt file per target, HEDDLE.md an index** | [`heddle-files-per-target`](design-heddle-files-per-target.md) |  | 1h<br>1h | heddle |
-| T3 | **Shorten the orch role main file, moving rare events to side files**<br>• Count which orch-role sections orchs used last week, then move rare-event sections to role side files and cut repetition. | [`orch-role-trim`](design-orch-role-trim.md) |  | 22h<br>22h | orch, docs |
+| T2 | **Prune a Sketch raddle store from Bolt once every entry it filed is done** | [`raddle-store-prune`](design-raddle-store-prune.md) |  | 1h<br>1h | board, report |

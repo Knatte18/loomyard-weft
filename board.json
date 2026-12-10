@@ -157,28 +157,6 @@
       "project": "closed-area"
     },
     {
-      "id": 2558,
-      "handle": "T3",
-      "slug": "orch-role-trim",
-      "title": "Shorten the orch role main file, moving rare events to side files",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "orch",
-        "docs"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Count which orch-role sections orchs used last week, then move rare-event sections to role side files and cut repetition.",
-      "body": "## What was seen\n\nThe orch role's main file, `contracts/orchrole/orch-role.md`, is long, and every orch session loads it whole at each start.\nMuch of it covers events an orch meets rarely, such as the catalogue of notices, a run's pull request, Remote Control,\nCodex runs and the IDE, or the refusals of `lym loom decision add` during Record-Write.\nParts of it repeat what the `ly:board` and `board-policy` skills say.\nThe side files beside it (`role-*.md`) already hold what a rarer event needs, read only when that event comes.\n\n## The change (operator, 2026-12-09)\n\nMake the main file far shorter, keeping every behaviour the orch needs.\n\n1. First find which sections orchs use.\n   Read the orch session transcripts of the last seven days,\n   under `~/.claude-account1/projects/` in the directory named after the hub's prime path,\n   and count for each section of the main file how often an orch acted on it.\n   Commit the counts as a short report under `docs/research/`.\n2. Then edit the role:\n   - Keep in the main file what an orch needs in most sessions.\n   - Move what only a rarer event needs into a side file, new or existing, and leave one line in the main file's list\n     of side files naming the event that makes the orch read it.\n   - Cut every passage that repeats a skill the orch loads, or another passage of the role.\n   - Cut a rule only when it is obsolete or stated elsewhere that the orch loads;\n     never cut a rule on how the operator's go-ahead, a release, autonomy mail or a knock-off works.\n3. The change description lists each rule moved, with where it went, and each rule cut, with why.\n\nKeep the role's existing tests passing, and update any test or doc that names a moved section.\n",
-      "status": "done",
-      "created": "2026-12-09T10:58:36Z",
-      "revised": "2026-12-09T10:58:37Z",
-      "released": "2026-12-09T10:58:39Z",
-      "profile": "solid"
-    },
-    {
       "id": 2559,
       "handle": "T9",
       "slug": "setup-context-cu-followup-303c9b",
@@ -221,27 +199,6 @@
       "triage_skip": "triage agent 2026-12-10: waits on a tenter release from the tenter hub; the operator decided the orch promotes and releases this note when ten:orch posts its tag."
     },
     {
-      "id": 2563,
-      "handle": "T1",
-      "slug": "heddle-files-per-target",
-      "title": "Render heddle into one Bolt file per target, HEDDLE.md an index",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "heddle"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## What was seen\n\nBolt's `HEDDLE.md` renders every heddle entry of every target in one file:\nthe agents-file rules, the orch-prompt entries, the board-policy rules and the Claude settings,\nso the operator reading one kind has to pick it out of the others.\n`orch-prompt-in-bolt` adds `ORCH.md`, the orch's whole system prompt, beside it.\n\n## Idea (operator, 2026-12-10)\n\nRender one file per thing a reader looks for, each beside the others in Bolt:\n\n- `ORCH.md`: the orch's system prompt, as `orch-prompt-in-bolt` builds it.\n- One file for what a worktree's `CLAUDE.local.md` and `AGENTS.override.md` receive.\n- One file for the board-policy skill as rendered, lym's text and the hub's rules.\n- One file for the Claude settings entries.\n\n`HEDDLE.md` becomes a short index naming each file and which heddle entries feed it, by slug, layer and order.\nEach file is rendered again whenever its sources change, as `HEDDLE.md` is now.\n\n## Operator decision (2026-12-10)\n\nOnce `orch-prompt-in-bolt` lands, the orch promotes this note to a darn task with profile `light` and releases it without asking.\n",
-      "status": "done",
-      "created": "2026-12-10T07:47:24Z",
-      "revised": "2026-12-10T07:50:34Z",
-      "released": "2026-12-10T08:25:47Z",
-      "profile": "light"
-    },
-    {
       "id": 2564,
       "handle": "E4",
       "slug": "heddle-shared-operator-layer",
@@ -275,7 +232,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen\n\nBolt keeps `raddle/\u003csketch slug\u003e/` for every Sketch a raddle run ever filed:\n`proposal.yaml`, `cold-proposal.yaml`, `decision-record.md` and `store.json`.\n`lym board prune` never touches it (`internal/boardengine/doc.go`, \"Raddle store\"), so the directory grows with every raddle run,\nwhile the rest of Bolt drops an entry's files once it is done and pruned.\n\nThe store serves three readers:\n- `FileRaddle` reads `store.json` as the filing's done marker, so a filing runs once.\n- The board's write critical section refuses a new entry under a slug the store holds.\n- `lym report raddle` compares each Sketch's predicted cost with what its filed parts cost.\n\n## Idea\n\n`lym board prune` removes a Sketch's store once every entry it filed, and the raddle run's own entry, is done and pruned.\nThe done marker and the slug guard then have nothing left to guard.\n`lym report raddle` reads a removed store from Bolt's git history, which it already reads, with the archive tags,\nso a pruned Sketch still shows in the report.\n",
-      "status": "landing · Finalize",
+      "status": "done",
       "created": "2026-12-10T07:51:25Z",
       "revised": "2026-12-10T07:51:25Z",
       "released": "2026-12-10T07:51:59Z",
@@ -409,7 +366,7 @@
       "isolated": false,
       "brief": "Flip arras.implementer to weaver in the shipped template",
       "body": "## What\n\nMake Weaver the shipped default implementer of the Weave row.\nIn `internal/loomengine/arras.yaml`, set `implementer: weaver` and rewrite the key's comment so it names Weaver as the default.\nFix any test or doc that states Webster is the default.\n\n## Why\n\nThe tuned Weaver beat Webster on time and cost in both benches since its tuning:\n`docs/research/weaver-tuning-bench.md` and `docs/research/weaver-bench-quality-review.md`.\nAdd the outcome of this change to their entries in `docs/research/README.md`.\n\n## Scope\n\nA config flip only. A run keeps the implementer that began its first batch, so runs in flight are unaffected.\n",
-      "status": "starting · Worktree-Create",
+      "status": "landing · Finalize",
       "created": "2026-12-10T08:56:10Z",
       "revised": "2026-12-10T08:56:10Z",
       "released": "2026-12-10T08:35:14Z",
