@@ -4321,3 +4321,4 @@
 {"time":"2026-12-10T19:27:20.65144976Z","id":"6e4bbb16ec07e17f","machine":"neve","actor":"ly:orch","handle":"T3","slug":"tent-gate-family","kind":"board-write","what":"created T3 tent-gate-family (task)","why":""}
 {"time":"2026-12-10T19:27:21.703559199Z","id":"a44311d79865ce2b","machine":"neve","actor":"ly:orch","handle":"T4","slug":"gitexec-hardening","kind":"board-write","what":"created T4 gitexec-hardening (task)","why":""}
 {"time":"2026-12-10T19:27:22.688236523Z","id":"42e465909102165d","machine":"neve","actor":"ly:orch","handle":"T5","slug":"worktree-config-no-exec","kind":"board-write","what":"created T5 worktree-config-no-exec (task)","why":""}
+{"time":"2026-12-10T19:27:23.674898116Z","id":"6ed4c10c24b67853","machine":"neve","actor":"ly:orch","handle":"T6","slug":"tent-policy-probe","kind":"board-write","what":"created T6 tent-policy-probe (task)","why":""}
