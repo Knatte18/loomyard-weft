@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T17:26:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T17:26:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R2 area-trial-lyt
+
+- 12-10 17:26 board-write by ly:orch: changed R2 area-trial-lyt: body, title
 
 ## E2 tenter-config-dir-in-bolt
 

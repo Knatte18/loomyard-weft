@@ -4225,3 +4225,4 @@
 {"time":"2026-12-10T17:24:25.747774507Z","id":"f006cd19dca32513","machine":"neve","actor":"ly:DOBBY","slug":"tenter-wraps-each-agent","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-10T17:26:44.217030193Z","id":"c1bec8dda3ad8216","machine":"neve","actor":"ly:orch","handle":"E1","slug":"area-network-policy","kind":"board-write","what":"changed E1 area-network-policy: body","why":""}
 {"time":"2026-12-10T17:26:45.491108158Z","id":"13285b93a11af8b2","machine":"neve","actor":"ly:orch","handle":"E2","slug":"tenter-config-dir-in-bolt","kind":"board-write","what":"changed E2 tenter-config-dir-in-bolt: body","why":""}
+{"time":"2026-12-10T17:26:46.790919304Z","id":"a6d57b1b68e57bdb","machine":"neve","actor":"ly:orch","handle":"R2","slug":"area-trial-lyt","kind":"board-write","what":"changed R2 area-trial-lyt: body, title","why":""}
