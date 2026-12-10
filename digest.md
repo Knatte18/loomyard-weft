@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T19:32:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T19:35:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## vscode-restricted
+## T7 vscode-restricted
 
+- 12-10 19:35 board-write by operator: removed T7 vscode-restricted
 - 12-10 19:32 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7205 to ly:vscode-restricted:darn, because the orch answered the forward of the question
 - 12-10 19:31 settle by ly:orch: decision add: No bug fixed: the test pins existing untrusted launches, because lym already launches task windows untrusted; the run guards that against regression and documents it.
 - 12-10 19:31 settle by ly:AUTONOMY: handed question #7205 on to ly:orch, because the answerer escalated: The asker wants a decision recorded under a title opening 'No bug fixed', which waives the red-first check. The answerer may not record a decision or grant what the record does not state. The record's 'Added after Discussion (parent, 2026-12-10)' entry, Option C, implies the test pins existing behaviour: its rationale says "task windows already open restricted". It does not say the run fixes no bug, though, and it does not exempt the run from the red-first check, while the board entry still carries the `bug` label. Whether to record 'No bug fixed' or to relabel the entry is a design choice the record leaves open, so the orch decides it.
