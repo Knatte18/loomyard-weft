@@ -1,7 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T17:49:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T17:50:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 hub-events-commits-unpushed
+
+- 12-10 17:50 board-write by operator: removed T6 hub-events-commits-unpushed
+- 12-10 17:33 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-10 17:33 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-10 17:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-10 17:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-10 17:33 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F7: accept the one-time manual end of old-build board pushers that summary.md's To check by hand section describes; every pusher of this build and later exits on a replaced binary, so the step is needed once per hub at this deploy and leaves no lasting work. F1-F6 were fixed in round 1, no BLOCKING finding is open and the gate is green.
+- 12-10 17:02 run-start by ly:DOBBY: started the run's first pass
+- 12-10 17:02 board-write by ly:orch: changed T6 hub-events-commits-unpushed: released, status draft → none
+- 12-10 17:02 board-write by ly:orch: changed T6 hub-events-commits-unpushed: body, issues, labels, title; merged B1 bolt-lym-commits-unpushed into hub-events-commits-unpushed
+- 12-10 15:33 settle by ly:AUTONOMY: offered the draft offer of hub-events-commits-unpushed in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-10 15:23 board-write by ly:triage: changed T6 hub-events-commits-unpushed: body, handle B1 → T6, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E5 root-driven-beam-describer into hub-events-commits-unpushed, because triage: B1 hub-events-commits-unpushed and E5 root-driven-beam-describer both change internal/dobbyengine, so one group becomes one darn task, profile solid as a bundle
 
 ## ts-loomcli-families
 
@@ -17,19 +31,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 17:04 settle by ly:AUTONOMY: started an answerer for question #7153 from ly:ts-loomcli-families:darn, because the answerer-start row gives lym the start at the run's level
 - 12-10 16:51 run-start by ly:DOBBY: started the run's first pass
 - 12-10 12:04 board-write by ly:orch: changed T4 ts-loomcli-families: released, status draft → none
-
-## hub-events-commits-unpushed
-
-- 12-10 17:33 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-10 17:33 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-10 17:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-10 17:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-10 17:33 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F7: accept the one-time manual end of old-build board pushers that summary.md's To check by hand section describes; every pusher of this build and later exits on a replaced binary, so the step is needed once per hub at this deploy and leaves no lasting work. F1-F6 were fixed in round 1, no BLOCKING finding is open and the gate is green.
-- 12-10 17:02 run-start by ly:DOBBY: started the run's first pass
-- 12-10 17:02 board-write by ly:orch: changed T6 hub-events-commits-unpushed: released, status draft → none
-- 12-10 17:02 board-write by ly:orch: changed T6 hub-events-commits-unpushed: body, issues, labels, title; merged B1 bolt-lym-commits-unpushed into hub-events-commits-unpushed
-- 12-10 15:33 settle by ly:AUTONOMY: offered the draft offer of hub-events-commits-unpushed in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-10 15:23 board-write by ly:triage: changed T6 hub-events-commits-unpushed: body, handle B1 → T6, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E5 root-driven-beam-describer into hub-events-commits-unpushed, because triage: B1 hub-events-commits-unpushed and E5 root-driven-beam-describer both change internal/dobbyengine, so one group becomes one darn task, profile solid as a bundle
 
 ## tenter-wraps-each-agent
 
