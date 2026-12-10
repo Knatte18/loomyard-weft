@@ -1,0 +1,16 @@
+{
+  "slug": "ts-loomcli-pusher",
+  "handle": "T5",
+  "title": "loomcli tests: end the pusher in fixtures, one parent push flow, shared hubs for single-seam tests",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "ba53a2d4d14a0ead518959bf6efd3230f0471ccd",
+  "landing_time": "2026-12-10T10:01:31Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
