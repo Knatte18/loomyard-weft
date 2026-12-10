@@ -1,0 +1,16 @@
+{
+  "slug": "review-spend-remeasure",
+  "handle": "T7",
+  "title": "Measure what Code-Review costs per run after the cache and lens cuts",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "33f8dbaa321959e67dff83fa103c3e2245d11e8b",
+  "landing_time": "2026-12-10T16:14:12Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
