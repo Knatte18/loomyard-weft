@@ -158,28 +158,6 @@
       "triage_skip": "triage agent 2026-12-10: waits on lym-tenter-verb, which waits on a tenter release from the tenter hub; its scope (wrap-once, approval stops, Bolt git read-only, enforcement warnings) likely needs a project or Discussion once that lands."
     },
     {
-      "id": 2559,
-      "handle": "T9",
-      "slug": "setup-context-cu-followup-303c9b",
-      "title": "Deny unused agent types and drop the git status block in run sessions",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "claude",
-        "shuttle"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## The change\n\nMake ranks 3 and 9 of `docs/research/tokens/setup-context-2026-12-09/report.md` (section 6), which `setup-context-cuts` left out until one launch checked their mechanisms:\n\n- Rank 3: every run session's settings deny, under `permissions.deny`, each agent type its role never uses, such as `Agent(Explore)` and `Agent(Plan)`,\n  so the Agent tool stops listing them.\n- Rank 9: every run session's settings set `includeGitInstructions` to false, so the system prompt carries no git status block.\n\nUpdate the study's outcome and its entry in `docs/research/README.md` to name ranks 3 and 9 as made.\n\n## Checked (operator, 2026-12-10)\n\nThe operator launched Claude Code in a directory whose `.claude/settings.json` held\n`\"includeGitInstructions\": false` and `\"permissions\": {\"deny\": [\"Agent(Explore)\", \"Agent(Plan)\"]}`.\nThe session reported no gitStatus block, and its Agent tool listed claude, claude-code-guide, general-purpose, statusline-setup and web-fetch,\nwithout Explore and Plan. Both mechanisms work.\n",
-      "status": "done",
-      "created": "2026-12-10T07:27:03Z",
-      "revised": "2026-12-10T08:39:32Z",
-      "released": "2026-12-10T08:39:33Z",
-      "profile": "light"
-    },
-    {
       "id": 2561,
       "handle": "E5",
       "slug": "lym-tenter-verb",
@@ -219,28 +197,6 @@
       "revised": "2026-12-10T09:39:36Z"
     },
     {
-      "id": 2568,
-      "handle": "T5",
-      "slug": "ts-loomcli-pusher",
-      "title": "loomcli tests: end the pusher in fixtures, one parent push flow, shared hubs for single-seam tests",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "loom",
-        "testkit"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Aim\n\nCut `internal/loomcli`'s tier1 time by the measured waits and repeated setups,\nranks 2 and 5 of `docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md` (section \"internal/loomcli\", Redesign steps 1, 3 and 4).\n\n## The change\n\n- A fixture that runs `lym` verbs ends the hub's `lym loom pusher` before it waits for the rest,\n  so no test waits out the 10 s patience for a pusher a verb left running.\n- `TestParentPush_PlainRunsOnThePrime` and its kin become one flow over a template of three or four pairs,\n  the decision rows left to `internal/runpusher`'s tests.\n- The single-seam tests share hubs: the seven that copy a hub for one seam check,\n  the three that repeat one merge setup, and the approve and seed rows with their hub copies, become steps over a few hubs.\n- Leave the queue and landing flows as they are: a later task redesigns them.\n\n## Measure\n\nBefore and after: two tier1 calls a side, the package alone, the hub's gate status read before each call, figures in the change description.\n",
-      "status": "done",
-      "created": "2026-12-10T08:35:03Z",
-      "revised": "2026-12-10T08:35:03Z",
-      "released": "2026-12-10T08:35:15Z",
-      "profile": "solid"
-    },
-    {
       "id": 2569,
       "handle": "T6",
       "slug": "ts-loomcli-collapse",
@@ -253,12 +209,11 @@
       ],
       "issues": [],
       "recipe": "motif",
-      "depends_on": [
-        "ts-loomcli-pusher"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Aim (operator, 2026-12-10)\n\nDo for `internal/loomcli` what the fabric redesign did for `internal/fabricengine`:\ncut the number of tests hard and keep a few broad flows over shared, prebuilt rigs,\nwith the decisions tested at tier0 in the package that owns them.\nThe target is tier1 under 15 s and tier2 under 30 s with room, not at their edge.\n\n## What is known\n\n`docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md`, section \"internal/loomcli\":\nits tests start about 34,000 git processes in one tier1 run, 25,691 of them in eighteen landing flow tests,\nand each queue test about 1,500.\nIts rank 3 proposes four queue flows: one run that lands alone, one batch, one failed batch that bisects and one index row,\neach from a registered run template, with the stencils reconciled once per binary,\nand the phases that walk every leave-out cause, bisection stop and guard left to `internal/landingshed`.\nIt left unread whether `internal/landingshed`'s tests drive its real collaborators, which decides what is lost.\n\n## For Discussion\n\n- Every group of `internal/loomcli`'s tier1 and tier2 tests, not only the queue flows:\n  which decisions move to tier0 in `internal/loomcore`, `internal/landingshed` or `internal/runpusher`,\n  and which few broad flows remain.\n- What `internal/landingshed`'s tests prove today, and what each cut flow's checks lose.\n- The rig: run templates and prebuilt hubs shared across flows.\n- The split into tasks, if the work splits.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-10T08:35:05Z",
       "revised": "2026-12-10T08:35:10Z",
       "released": "2026-12-10T08:35:17Z",
@@ -280,7 +235,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Aim\n\nCut the landing gate's time in `cmd/lym`, rank 7 of `docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md` (section \"cmd/lym\").\nAbout 40 whole-repository guards each walk and parse the module again:\none run parses each production file about ten times and walks the tree 27 times, and twenty guards run serially.\n\n## The change\n\n- `scankit` keeps the module's files and their parsed form for the life of the test binary, built once on first use,\n  read-only to every guard.\n- The guards that read it call `t.Parallel`.\n- No guard's check changes.\n\n## Measure\n\nBefore and after: two tier1 calls a side with `--gate` naming a landing key, `cmd/lym` alone, figures in the change description.\n",
-      "status": "running · Describe",
+      "status": "landing · Finalize",
       "created": "2026-12-10T08:35:08Z",
       "revised": "2026-12-10T08:35:08Z",
       "released": "2026-12-10T08:35:19Z",
@@ -303,7 +258,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen (2026-12-10)\n\nThe darn writer of `ts-gatecli-task-gate` asked its parent a question (#7030), ended its turn and was held.\nThe autonomy module started an answerer for the question.\nLoom's shuttle notice \"ended a turn without its output files and is held\" still went to the autonomy module,\nwhich forwarded it to the orch as a `run-post` with verdict `orch` (#7032, 08:57:21).\nThe answerer posted its reply three seconds later (#7033, 08:57:24).\nThe orch got a stop to settle that the answerer was already settling.\n\n## Idea\n\nWhile an answerer is working on a run agent's marked question,\nthe autonomy module holds back loom's \"held, waiting on its question\" notice for that agent.\nIt forwards the notice only if the answerer times out or fails and the question goes to the orch.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-10T08:58:25Z",
       "revised": "2026-12-10T08:58:25Z",
       "released": "2026-12-10T08:59:13Z",
