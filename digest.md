@@ -3,6 +3,13 @@
 The important events of the 24 hours up to 2026-12-10T08:25:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## T1 heddle-files-per-target
+
+- 12-10 08:25 board-write by ly:orch: changed T1 heddle-files-per-target: handle E7 → T1, kind note → task, status none → draft
+- 12-10 07:50 board-write by ly:orch: changed E7 heddle-files-per-target: body
+- 12-10 07:47 board-write by ly:orch: changed E7 heddle-files-per-target: depends_on
+- 12-10 07:47 board-write by ly:orch: created E7 heddle-files-per-target (note)
+
 ## purity-guard-matches-runget
 
 - 12-10 08:14 landing by ly:DOBBY: purity-guard-matches-runget: landed as 2fc26115ce2f
@@ -50,12 +57,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E4 heddle-shared-operator-layer
 
 - 12-10 07:50 board-write by ly:orch: created E4 heddle-shared-operator-layer (note)
-
-## E7 heddle-files-per-target
-
-- 12-10 07:50 board-write by ly:orch: changed E7 heddle-files-per-target: body
-- 12-10 07:47 board-write by ly:orch: changed E7 heddle-files-per-target: depends_on
-- 12-10 07:47 board-write by ly:orch: created E7 heddle-files-per-target (note)
 
 ## setup-context-cuts
 

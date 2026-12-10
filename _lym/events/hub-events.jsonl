@@ -3840,3 +3840,4 @@
 {"time":"2026-12-10T08:25:36.814252169Z","id":"2e19df1b698f48b3","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-10T08:25:36.914718741Z","id":"3b06730efd31dee9","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 3 batched events to the orch: dd935d20ceda4915, e060ef52a2644442, 13b3debdb9d8f6a8","why":""}
 {"time":"2026-12-10T08:25:44.049534598Z","id":"782350cae22c14de","machine":"neve","actor":"ly:DOBBY","kind":"intake-start","what":"started the intake agent ly:intake over #429","why":""}
+{"time":"2026-12-10T08:25:44.178997453Z","id":"de8a1a9dfd5c0d01","machine":"neve","actor":"ly:orch","handle":"T1","slug":"heddle-files-per-target","kind":"board-write","what":"changed T1 heddle-files-per-target: handle E7 → T1, kind note → task, status none → draft","why":""}
