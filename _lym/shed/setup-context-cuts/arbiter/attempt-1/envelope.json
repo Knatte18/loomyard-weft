@@ -1,0 +1,43 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated with cause decision on three decision findings, F1, F2 and F6; the refusal is none, the scope is closed and the round is below the hard cap.\nThe decision record holds no decisions, so I ruled all three as my open rulings let me.\nF1 (BLOCKING): the board entry says to check an untested mechanism such as rank 9's includeGitInstructions false in one launch before relying on it.\nNo run agent can make that launch, and this session's settings do not set the key, so there is nothing to show whether the setting works.\nSo the run cannot rely on rank 9, and it is reverted the same way rank 3 was left out. That is fixer work, so F1 is ruled in scope through the continue.\nF2 (MEDIUM): rank 11's text is a hub heddle entry, not repository code. The change description and the study's outcome already name it as left out, so I accept the gap, file the hub-side call as a follow-up note, and leave no fixer work.\nF6 (LOW): I keep the judge directive's cut for every Bouncer judge, since each judge still reads PATTERN.md for any entry a finding cites and the reviewers keep the overview. No fixer work.\nThe round still holds the open BLOCKING F1 and the gating design F3, which the round-1 fixer reports fixed. So it is a continue, not an accept.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue setup-context-cuts --in-scope F1 --why \"Arbiter rulings: F1 revert rank 9 (includeGitInstructions) until one launch checks it, naming it beside rank 3 as waiting on that launch, since the entry forbids relying on an unchecked mechanism and no run agent can launch; F2 accept rank 11 left out, follow-up note for the hub heddle entry; F6 keep the judge directive cut for every Bouncer judge.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/setup-context-cuts/_lym/shed/setup-context-cuts/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/setup-context-cuts/_lym/shed/setup-context-cuts/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step setup-context-cuts --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Revert rank 9 as the review's option (b) says. Remove the IncludeGitInstructions field and its comment from settingsDoc in internal/shuttleengine/claudeengine/settings.go, the doc.go paragraph, and the key from testdata/settings-golden.json, and drop any test line that still asserts it. Then name rank 9 beside rank 3 as waiting on one launch, in _lym/landing/summary.md and in the outcome of docs/research/tokens/setup-context-2026-12-09/report.md and docs/research/README.md. The entry forbids relying on an unchecked mechanism, and no run agent can make the launch.",
+      "follow_up": {
+        "title": "Check ranks 3 and 9 of the setup-context study in one launch",
+        "body": "The setup-context-cuts run left out rank 3 (a permissions.deny entry such as Agent(Explore) per unused agent type) and rank 9 (includeGitInstructions false in a run session's settings) because no run session could start a Claude session to check that each mechanism works. Make one launch with both settings and read whether the agent listing still names the denied types and whether the git status block is still there. Then make each cut whose mechanism works, as docs/research/tokens/setup-context-2026-12-09/report.md section 6 ranks them.",
+        "labels": [
+          "claude",
+          "shuttle"
+        ]
+      }
+    },
+    {
+      "finding": "F2",
+      "call": "Accept the gap: rank 11 stays left out of this diff, because the nicknames text is a hub heddle entry, not repository code. The change description and the study's outcome already say so, and no fixer work is left.",
+      "follow_up": {
+        "title": "Decide whether run worktrees drop the nicknames heddle entry",
+        "body": "Rank 11 of the setup-context study (about 1.7k tokens per run) leaves the nicknames section out of run worktrees' CLAUDE.local.md. That text is a repository-layer heddle entry on the hub, so the setup-context-cuts run could not move it. Moving it off the agents-file target for run worktrees must keep it for the board session, which talks with the operator.",
+        "labels": [
+          "heddle"
+        ]
+      }
+    },
+    {
+      "finding": "F6",
+      "call": "Keep the wider reach: the pointer form of pattern-directive-judge stays for every Bouncer judge. Each judge still reads PATTERN.md to weigh any entry a finding cites, and the Plan, Discussion and Code-Review reviewers keep the inlined overview, which is what the entry's rank 4 condition asks for. No fixer work is left."
+    }
+  ]
+}
