@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T16:23:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T16:24:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## review-spend-remeasure
@@ -451,6 +451,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-10 16:24 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `ts-gatecli-task-followup-10b2e5`, `bolt-lym-commits-unpushed`; notes gone: none, because The two notes touch different packages (E3 the gate tier timing of internal/gatecli, B1 the Bolt push path in board, reconcile, stencil and dobby), so each is a group of one, and neither is marked due, so both wait for a later line.
 - 12-10 16:23 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-10 16:22 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-10 16:19 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
