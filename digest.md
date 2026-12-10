@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T08:42:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T08:54:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-gatecli-task-gate
+
+- 12-10 08:54 run-start by ly:DOBBY: started the run's first pass
+- 12-10 08:35 board-write by ly:orch: changed T4 ts-gatecli-task-gate: released, status draft → none
+- 12-10 08:35 board-write by ly:orch: created T4 ts-gatecli-task-gate (task); merged B1 runbuild-test-200ms-bound into ts-gatecli-task-gate
 
 ## raddle-store-prune
 
@@ -47,11 +53,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-10 08:35 board-write by ly:orch: changed T5 ts-loomcli-pusher: released, status draft → none
 - 12-10 08:35 board-write by ly:orch: created T5 ts-loomcli-pusher (task)
-
-## T4 ts-gatecli-task-gate
-
-- 12-10 08:35 board-write by ly:orch: changed T4 ts-gatecli-task-gate: released, status draft → none
-- 12-10 08:35 board-write by ly:orch: created T4 ts-gatecli-task-gate (task); merged B1 runbuild-test-200ms-bound into ts-gatecli-task-gate
 
 ## heddle-files-per-target
 
@@ -176,8 +177,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 10:42 board-write by operator: removed T5 push-fewer-connections
 - 12-09 10:12 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-09 09:10 run-start by ly:DOBBY: started the run's first pass
-- 12-09 08:47 board-write by ly:orch: changed T5 push-fewer-connections: released, status draft → none
-- 12-09 08:47 board-write by ly:orch: created T5 push-fewer-connections (task); merged E3 push-on-milestones into push-fewer-connections; merged E4 push-host-backoff into push-fewer-connections
 
 ## fix-code-three-lenses
 
@@ -197,9 +196,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 10:00 landing by ly:DOBBY: board-rules-loading: landed as ef04c72ea803
 - 12-09 10:00 board-write by operator: removed T3 board-rules-loading
 - 12-09 09:46 run-start by ly:DOBBY: started the run's first pass
-- 12-09 08:47 board-write by ly:orch: changed T3 board-rules-loading: released, status draft → none
-- 12-09 08:46 board-write by ly:orch: changed T3 board-rules-loading: depends_on
-- 12-09 08:46 board-write by ly:orch: created T3 board-rules-loading (task)
 
 ## heddle-rules-placement
 
@@ -211,16 +207,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 09:25 run-start by ly:DOBBY: started the run's first pass
 - 12-09 09:25 run-start by ly:DOBBY: started the run's first pass
 - 12-09 09:25 run-start by ly:DOBBY: started the run's first pass
-- 12-09 08:47 board-write by ly:orch: changed T2 heddle-rules-placement: released, status draft → none
-- 12-09 08:46 board-write by ly:orch: changed T2 heddle-rules-placement: depends_on
-- 12-09 08:46 board-write by ly:orch: created T2 heddle-rules-placement (task)
 
 ## heddle-operator-layer
 
 - 12-09 09:25 landing by ly:DOBBY: heddle-operator-layer: landed as 5d440f3bd044
-- 12-09 08:47 run-start by ly:DOBBY: started the run's first pass
-- 12-09 08:47 board-write by ly:orch: changed T1 heddle-operator-layer: released, status draft → none
-- 12-09 08:46 board-write by ly:orch: created T1 heddle-operator-layer (task); merged E2 heddle-layer-split into heddle-operator-layer
 
 ## lean-arras-vs-darn-bench
 
@@ -231,9 +221,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-09 09:10 landing by ly:DOBBY: fork-cache-ttl-fix: landed as ae0bf43bfcbc
 - 12-09 09:10 board-write by operator: removed T4 fork-cache-ttl-fix
-- 12-09 08:47 run-start by ly:DOBBY: started the run's first pass
-- 12-09 08:47 board-write by ly:orch: changed T4 fork-cache-ttl-fix: released, status draft → none
-- 12-09 08:47 board-write by ly:orch: created T4 fork-cache-ttl-fix (task)
 
 ## Events with no entry
 
@@ -259,5 +246,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 09:47 board-write by operator: changed T3 board-rules-loading: depends_on; removed T2 heddle-rules-placement
 - 12-09 09:25 board-write by operator: changed T2 heddle-rules-placement: depends_on; removed T6 lean-arras-vs-darn-bench; removed T1 heddle-operator-layer
 - 12-09 09:13 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-09 08:52 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
