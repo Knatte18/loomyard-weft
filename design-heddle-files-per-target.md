@@ -2,8 +2,6 @@
 
 `heddle-files-per-target` · Note · enhancement, heddle
 
-Depends on: [`orch-prompt-in-bolt`](design-orch-prompt-in-bolt.md)
-
 ## What was seen
 
 Bolt's `HEDDLE.md` renders every heddle entry of every target in one file:

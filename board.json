@@ -174,32 +174,10 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #428](https://github.com/Knatte18/loomyard/issues/428).\n\nThe tier-0 purity guard bans `gitexec.Run` as a raw substring match.\nIt also matches `gitexec.RunGit`, so a tier-0 test that references `gitexec.RunGit` but spawns no git is flagged as impure.\nThe author had to move such tests to tier 1, in a file of their own, only to satisfy the guard.\n\nThis is abnormal: the guard should flag calls that can spawn a process, not a longer identifier that shares a prefix.\nFix: match `gitexec.Run` as a whole identifier (word boundary after `Run`), or parse the AST for the selector, so `gitexec.RunGit` is judged on its own.\n\nProvenance: task push-fewer-connections, from burler-code-r1.md.",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-09T10:53:13Z",
       "revised": "2026-12-09T10:53:13Z",
       "released": "2026-12-10T07:46:21Z",
-      "profile": "light"
-    },
-    {
-      "id": 2557,
-      "handle": "T1",
-      "slug": "orch-prompt-in-bolt",
-      "title": "Render the orch whole system prompt into a file in Bolt",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "orch",
-        "heddle"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "lym renders the orch prompt (role, glossary, orch-prompt heddle entries) beside HEDDLE.md in Bolt, for the operator to read.",
-      "body": "## What was seen\n\nThe orch's system prompt is assembled from the shipped orch role under `contracts/orchrole/`, the shipped glossary,\nand every heddle entry aimed at the `orch-prompt` target (`internal/orchengine/prompt.go`).\nThe operator can read the heddle entries in Bolt's `HEDDLE.md`,\nbut no file shows the whole prompt an orch session gets, and finding the role means hunting for `orch-role.md` in lym's source.\n\n## The change (operator, 2026-12-09)\n\n- lym renders the orch's whole system prompt, as an orch session of the hub would get it, into one file in the Bolt checkout,\n  beside `HEDDLE.md`, such as `ORCH.md`.\n- It holds the role, the glossary and every `orch-prompt` heddle entry, in the order the orch gets them,\n  with a heading naming the source of each part,\n  and a list of the side files (`role-*.md`) the role points to, each with the event that makes the orch read it.\n- lym renders it again whenever one of its sources changes: at every heddle render, and when a new lym is installed.\n  Bolt's sync commits it as it commits `HEDDLE.md`.\n- The file is for reading only; a header says how each part is changed:\n  `lym heddle set` for heddle entries, a task on lym for the role.\n",
-      "status": "done",
-      "created": "2026-12-09T10:58:35Z",
-      "revised": "2026-12-09T10:58:35Z",
-      "released": "2026-12-09T10:58:38Z",
       "profile": "light"
     },
     {
@@ -214,12 +192,11 @@
         "docs"
       ],
       "issues": [],
-      "depends_on": [
-        "orch-prompt-in-bolt"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Count which orch-role sections orchs used last week, then move rare-event sections to role side files and cut repetition.",
       "body": "## What was seen\n\nThe orch role's main file, `contracts/orchrole/orch-role.md`, is long, and every orch session loads it whole at each start.\nMuch of it covers events an orch meets rarely, such as the catalogue of notices, a run's pull request, Remote Control,\nCodex runs and the IDE, or the refusals of `lym loom decision add` during Record-Write.\nParts of it repeat what the `ly:board` and `board-policy` skills say.\nThe side files beside it (`role-*.md`) already hold what a rarer event needs, read only when that event comes.\n\n## The change (operator, 2026-12-09)\n\nMake the main file far shorter, keeping every behaviour the orch needs.\n\n1. First find which sections orchs use.\n   Read the orch session transcripts of the last seven days,\n   under `~/.claude-account1/projects/` in the directory named after the hub's prime path,\n   and count for each section of the main file how often an orch acted on it.\n   Commit the counts as a short report under `docs/research/`.\n2. Then edit the role:\n   - Keep in the main file what an orch needs in most sessions.\n   - Move what only a rarer event needs into a side file, new or existing, and leave one line in the main file's list\n     of side files naming the event that makes the orch read it.\n   - Cut every passage that repeats a skill the orch loads, or another passage of the role.\n   - Cut a rule only when it is obsolete or stated elsewhere that the orch loads;\n     never cut a rule on how the operator's go-ahead, a release, autonomy mail or a knock-off works.\n3. The change description lists each rule moved, with where it went, and each rule cut, with why.\n\nKeep the role's existing tests passing, and update any test or doc that names a moved section.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-09T10:58:36Z",
       "revised": "2026-12-09T10:58:37Z",
       "released": "2026-12-09T10:58:39Z",
@@ -303,9 +280,7 @@
         "heddle"
       ],
       "issues": [],
-      "depends_on": [
-        "orch-prompt-in-bolt"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## What was seen\n\nBolt's `HEDDLE.md` renders every heddle entry of every target in one file:\nthe agents-file rules, the orch-prompt entries, the board-policy rules and the Claude settings,\nso the operator reading one kind has to pick it out of the others.\n`orch-prompt-in-bolt` adds `ORCH.md`, the orch's whole system prompt, beside it.\n\n## Idea (operator, 2026-12-10)\n\nRender one file per thing a reader looks for, each beside the others in Bolt:\n\n- `ORCH.md`: the orch's system prompt, as `orch-prompt-in-bolt` builds it.\n- One file for what a worktree's `CLAUDE.local.md` and `AGENTS.override.md` receive.\n- One file for the board-policy skill as rendered, lym's text and the hub's rules.\n- One file for the Claude settings entries.\n\n`HEDDLE.md` becomes a short index naming each file and which heddle entries feed it, by slug, layer and order.\nEach file is rendered again whenever its sources change, as `HEDDLE.md` is now.\n\n## Operator decision (2026-12-10)\n\nOnce `orch-prompt-in-bolt` lands, the orch promotes this note to a darn task with profile `light` and releases it without asking.\n",

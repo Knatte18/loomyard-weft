@@ -1,8 +1,6 @@
 # Shorten the orch role main file, moving rare events to side files
 
-`orch-role-trim` · Task · enhancement, orch, docs
-
-Depends on: [`orch-prompt-in-bolt`](design-orch-prompt-in-bolt.md)
+`orch-role-trim` · Task · enhancement, orch, docs · starting · Worktree-Create
 
 ## What was seen
 
