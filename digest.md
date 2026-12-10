@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T15:09:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T15:10:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 cache-ttl-audit
+
+- 12-10 15:10 board-write by operator: removed T6 cache-ttl-audit
+- 12-10 14:51 run-start by ly:DOBBY: started the run's first pass
+- 12-10 14:35 board-write by ly:orch: changed T6 cache-ttl-audit: body
+- 12-10 14:34 board-write by ly:orch: changed T6 cache-ttl-audit: body
+- 12-10 14:34 board-write by ly:orch: changed T6 cache-ttl-audit: released, status draft → none
+- 12-10 14:34 board-write by ly:orch: created T6 cache-ttl-audit (task)
 
 ## orch-skill-load-after-compact
 
@@ -58,14 +67,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 12:06 settle by ly:AUTONOMY: started an answerer for question #7061 from ly:ts-loomcli-queue-flows:darn, because the answerer-start row gives lym the start at the run's level
 - 12-10 12:04 run-start by ly:DOBBY: started the run's first pass
 - 12-10 12:04 board-write by ly:orch: changed T2 ts-loomcli-queue-flows: released, status draft → none
-
-## cache-ttl-audit
-
-- 12-10 14:51 run-start by ly:DOBBY: started the run's first pass
-- 12-10 14:35 board-write by ly:orch: changed T6 cache-ttl-audit: body
-- 12-10 14:34 board-write by ly:orch: changed T6 cache-ttl-audit: body
-- 12-10 14:34 board-write by ly:orch: changed T6 cache-ttl-audit: released, status draft → none
-- 12-10 14:34 board-write by ly:orch: created T6 cache-ttl-audit (task)
 
 ## sonnet-fan-bench
 
