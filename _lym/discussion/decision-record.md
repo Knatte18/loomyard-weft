@@ -38,3 +38,10 @@ the package alone, the hub's gate status read before each call, figures in the c
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-10b2e5 -->
+- Ruled by arbiter on 2026-12-10, on finding F3, at round 1 at Code-Bouncer of run ts-gatecli-task-gate: Accept the gap. Ranks 1 and 4 are built as the board entry asks, with rank 4's 3 s timeout row kept per PATTERN-test-speed. The after figures, measured at a load near 30, are reported in the change description as the Measure section asks. The fixer changes no code for F3, and later rounds do not raise it again.
+  Follow-up work outside the run, filed as the board note ts-gatecli-task-followup-10b2e5 (Re-measure gatecli task-gate tier1 at a quiet load).
+<!-- /lym:ruling arbiter-r1-10b2e5 -->
