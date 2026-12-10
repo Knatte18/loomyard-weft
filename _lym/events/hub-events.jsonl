@@ -3995,3 +3995,4 @@
 {"time":"2026-12-10T12:16:38.468481367Z","id":"7db891124d1b8819","machine":"neve","actor":"ly:orch","handle":"T1","slug":"lym-tenter-verb","kind":"board-write","what":"changed T1 lym-tenter-verb: profile none → light, triage_skip","why":""}
 {"time":"2026-12-10T12:16:39.792642491Z","id":"72a2797a48536442","machine":"neve","actor":"ly:orch","handle":"T1","slug":"lym-tenter-verb","kind":"board-write","what":"changed T1 lym-tenter-verb: released, status draft → none","why":""}
 {"time":"2026-12-10T12:16:40.22324335Z","id":"93281d6570a7f379","machine":"neve","actor":"ly:DOBBY","slug":"lym-tenter-verb","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-10T12:16:51.893119446Z","id":"32ad7cd0e7df4b5a","machine":"neve","actor":"ly:orch","handle":"T1","slug":"lym-tenter-verb","kind":"board-write","what":"changed T1 lym-tenter-verb: body","why":""}
