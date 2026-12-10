@@ -4072,3 +4072,4 @@
 {"time":"2026-12-10T14:37:53.68230333Z","id":"562b1114e6675d16","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.max_runs changed in the local layer; its value is not recorded","why":"operator: 6 runs with the septim farm"}
 {"time":"2026-12-10T14:37:54.177201536Z","id":"7159db20e55c118d","machine":"neve","actor":"ly:DOBBY","slug":"perch-cost-followup","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-10T14:37:54.427502844Z","id":"37a03242d138b1b6","machine":"neve","actor":"ly:DOBBY","slug":"root-driven-beam","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-10T14:37:54.685313943Z","id":"b491d6e37325f98b","machine":"neve","actor":"ly:DOBBY","slug":"sonnet-fan-bench","kind":"run-start","what":"started the run's first pass","why":""}

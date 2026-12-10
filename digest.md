@@ -3,6 +3,12 @@
 The important events of the 24 hours up to 2026-12-10T14:37:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## sonnet-fan-bench
+
+- 12-10 14:37 run-start by ly:DOBBY: started the run's first pass
+- 12-10 14:30 board-write by ly:orch: changed T10 sonnet-fan-bench: released, status draft → none
+- 12-10 14:30 board-write by ly:orch: created T10 sonnet-fan-bench (task)
+
 ## root-driven-beam
 
 - 12-10 14:37 run-start by ly:DOBBY: started the run's first pass
@@ -48,11 +54,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 12:30 board-write by ly:orch: changed T6 board-pusher-never-pushes: released
 - 12-10 12:30 board-write by ly:orch: changed T6 board-pusher-never-pushes: released, status draft → none
 - 12-10 12:30 board-write by ly:orch: created T6 board-pusher-never-pushes (task)
-
-## T10 sonnet-fan-bench
-
-- 12-10 14:30 board-write by ly:orch: changed T10 sonnet-fan-bench: released, status draft → none
-- 12-10 14:30 board-write by ly:orch: created T10 sonnet-fan-bench (task)
 
 ## heddle-shared-operator-layer
 
