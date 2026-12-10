@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T17:33:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T17:33:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## hub-events-commits-unpushed
 
+- 12-10 17:33 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-10 17:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 17:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 17:33 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F7: accept the one-time manual end of old-build board pushers that summary.md's To check by hand section describes; every pusher of this build and later exits on a replaced binary, so the step is needed once per hub at this deploy and leaves no lasting work. F1-F6 were fixed in round 1, no BLOCKING finding is open and the gate is green.
