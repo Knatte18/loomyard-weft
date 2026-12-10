@@ -1,0 +1,16 @@
+{
+  "slug": "orch-role-trim",
+  "handle": "T3",
+  "title": "Shorten the orch role main file, moving rare events to side files",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "829d169ff84345c1827ca35020daa71a28a66299",
+  "landing_time": "2026-12-10T08:54:30Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
