@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T17:28:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T17:32:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenter-wraps-each-agent
+
+- 12-10 17:32 settle by ly:orch: decision add: A tenting switch chooses tenter, not PATH, because The operator wants confinement to be a choice, not a side effect of what is installed, and wants to try it on single test runs inside lym before a whole hub.
+- 12-10 17:28 settle by ly:orch: decision add: Every LLM and every gate test run under tenter, because Code an agent wrote must never run unconfined: a test can read secrets and send them out if lym gate test runs it outside tenter. The orch is an LLM that reads agents' text, so an agent could steer an unconfined orch with bypass permissions.
+- 12-10 17:24 run-start by ly:DOBBY: started the run's first pass
+- 12-10 17:24 board-write by ly:orch: changed T1 tenter-wraps-each-agent: released, status draft → none
+- 12-10 17:09 board-write by ly:orch: changed T1 tenter-wraps-each-agent: body, title
+- 12-10 17:05 board-write by ly:orch: changed T1 tenter-wraps-each-agent: body, title
+- 12-10 15:22 board-write by ly:orch: created T1 tenter-wraps-each-agent (task); merged E7 lym-tenter-verb-followup-53e266 into tenter-wraps-each-agent; merged E8 lym-tenter-verb-followup-50513b into tenter-wraps-each-agent
 
 ## R2 area-trial-lyt
 
@@ -14,15 +24,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 17:28 board-write by ly:orch: changed E3 tenter-in-lym-binary: priority
 - 12-10 17:09 board-write by ly:orch: changed E3 tenter-in-lym-binary: depends_on
 - 12-10 17:09 board-write by ly:orch: created E3 tenter-in-lym-binary (note)
-
-## tenter-wraps-each-agent
-
-- 12-10 17:28 settle by ly:orch: decision add: Every LLM and every gate test run under tenter, because Code an agent wrote must never run unconfined: a test can read secrets and send them out if lym gate test runs it outside tenter. The orch is an LLM that reads agents' text, so an agent could steer an unconfined orch with bypass permissions.
-- 12-10 17:24 run-start by ly:DOBBY: started the run's first pass
-- 12-10 17:24 board-write by ly:orch: changed T1 tenter-wraps-each-agent: released, status draft → none
-- 12-10 17:09 board-write by ly:orch: changed T1 tenter-wraps-each-agent: body, title
-- 12-10 17:05 board-write by ly:orch: changed T1 tenter-wraps-each-agent: body, title
-- 12-10 15:22 board-write by ly:orch: created T1 tenter-wraps-each-agent (task); merged E7 lym-tenter-verb-followup-53e266 into tenter-wraps-each-agent; merged E8 lym-tenter-verb-followup-50513b into tenter-wraps-each-agent
 
 ## E2 tenter-config-dir-in-bolt
 
