@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T12:04:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T12:05:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 ts-loomcli-collapse
+## ts-loomcli-collapse
 
+- 12-10 12:05 landing by ly:DOBBY: ts-loomcli-collapse: landed, commit unknown
 - 12-10 12:04 board-write by operator: removed T1 ts-loomcli-collapse
 - 12-10 12:04 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-10 12:04 board-write by operator: changed T1 ts-loomcli-collapse: status running · Raddle-File → done
