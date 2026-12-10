@@ -1,0 +1,372 @@
+diff --git a/contracts/orchrole/orch-role.md b/contracts/orchrole/orch-role.md
+index e4bedfe12..a0c7c6c18 100644
+--- a/contracts/orchrole/orch-role.md
++++ b/contracts/orchrole/orch-role.md
+@@ -10,7 +10,8 @@
+      each set when that mail can reach the orch, which renders the pointer to the mail's on-demand file.
+      Its condition request_unpointed is set when any of them is not, which renders the line for a mail no pointer names.
+      It names no denied recovery command and asks no agent to load a skill.
+-     After `/clear` lym loads the orch's skills before the pointer arrives; a compaction keeps them. -->
++     After `/clear` or a compaction lym loads the orch's skills in their own turn;
++     after a compaction the session-start hook may deliver the pointer before that turn. -->
+ # Hub orchestrator
+ 
+ You are the hub orchestrator, running in the hub's prime worktree or in a beam.
+diff --git a/contracts/stencils/orch/orch-template-reload.md b/contracts/stencils/orch/orch-template-reload.md
+index e571808dd..c14dc06ee 100644
+--- a/contracts/stencils/orch/orch-template-reload.md
++++ b/contracts/stencils/orch/orch-template-reload.md
+@@ -1,6 +1,7 @@
+ <!-- This is the reload pointer `lym orch` types after an auto-compaction, once `/reload-plugins` has run.
+      RenderReloadPrompt (internal/orchengine/prompt.go) renders it.
+-     A compaction keeps the session's skills, so none are retyped before it.
++     The orch's skills are loaded in their own turn;
++     it is typed after that turn unless the session-start hook already delivered it.
+      It must render to ONE line: shuttle's Send refuses multi-line text.
+      Its one marker is {{.role_path}}, the role file to read. -->
+ Read {{.role_path}} in full as your procedure as the hub orchestrator, then continue the work you were doing.
+diff --git a/internal/orchengine/doc.go b/internal/orchengine/doc.go
+index ad6d34de0..d535dfb3e 100644
+--- a/internal/orchengine/doc.go
++++ b/internal/orchengine/doc.go
+@@ -176,11 +176,13 @@
+ //
+ // # The reload sequence
+ //
+-// A compaction keeps the skills the session invoked, and `/clear` loses them;
+-// both lose the role.
++// `/clear` and a compaction both lose the role, and neither leaves a session that can be relied on to follow its skills.
++// A request to load them in context text, such as a compaction hook adds, is not acted on;
++// a typed user turn is.
+ // The sequence runs these steps, each one creel inject with the pending step persisted first:
+-// plugins, then after `/clear` a skills step with an optional retry step, then the one-line pointer.
+-// After a compaction the pointer follows the plugins step directly.
++// plugins, a skills step with an optional retry step, then the one-line pointer.
++// The skills step loads the orch role's skills from agents.yaml, the list a fresh launch loads.
++// It types the one-turn load message every starting run gets, and classifies its turn the same way.
+ // Every step times out from its first queueing; a plugins or skills step is then skipped,
+ // and the pointer step returns to idle with `resume timed out`.
+ // A skill the provider does not know, or the model did not load, is skipped with a logged cause.
+@@ -190,6 +192,7 @@
+ // after `/clear`, after a compaction the watcher ran, and after an auto-compaction.
+ // An auto-compaction is found in idle as a main-chain compaction boundary after State.CompactionBaseline.
+ // It has exactly one turn end after it; the pointer then names no note.
++// A `/compact` the operator types writes the same boundary, so it is found and reloaded the same way.
+ // A fresh launch sets the baseline to the launch time, so no boundary reloads twice.
+ //
+ // The provider's session-start hook can deliver the pointer itself after a compaction:
+diff --git a/internal/orchengine/state.go b/internal/orchengine/state.go
+index 5be07276e..f84d2c04d 100644
+--- a/internal/orchengine/state.go
++++ b/internal/orchengine/state.go
+@@ -191,9 +191,6 @@ type State struct {
+ 	ReloadTypedAt time.Time `json:"reload_typed_at"`
+ 	// ReloadRetry is the skills the retry step still loads; empty outside it.
+ 	ReloadRetry []string `json:"reload_retry"`
+-	// ReloadSkipsSkills is true for a reload entered after a compaction, which has no skills step;
+-	// false after `/clear`.
+-	ReloadSkipsSkills bool `json:"reload_skips_skills"`
+ 
+ 	// UsageLimitAt is when the watcher first read the orch's newest turn end as the provider's usage limit;
+ 	// zero while no limit stands.
+@@ -504,7 +501,7 @@ func ResetForFreshLaunch(s State, strand string, launchedAt time.Time) State {
+ 	s.CompactionBaseline = launchedAt
+ 	s.LaunchedAt = launchedAt
+ 	s.RoleRereadOnLaunch = false
+-	s.ReloadStep, s.ReloadTypedAt, s.ReloadRetry, s.ReloadSkipsSkills = ReloadStepSkills, time.Time{}, nil, false
++	s.ReloadStep, s.ReloadTypedAt, s.ReloadRetry = ReloadStepSkills, time.Time{}, nil
+ 	s.LastContextTokens, s.LastContextKnown = 0, false
+ 	s.ReadingTurnEnd = nil
+ 	if s.Phase != "" && s.Phase != PhaseIdle {
+diff --git a/internal/orchengine/watcher.go b/internal/orchengine/watcher.go
+index 919ed5c65..44f62b4ca 100644
+--- a/internal/orchengine/watcher.go
++++ b/internal/orchengine/watcher.go
+@@ -130,7 +130,7 @@ type Watcher struct {
+ 	cfg         Config
+ 	paths       Paths
+ 	stencilsDir string
+-	skills      []string // Skills the reload sequence's skills step loads in one turn after a clear, before the pointer.
++	skills      []string // Skills the reload sequence's skills step loads in one turn after a clear or a compaction, before the pointer.
+ 	clock       Clock
+ 
+ 	// compactedAt is the time of an auto-compaction boundary a turn end read confirmed fresh and not yet reloaded from;
+@@ -201,7 +201,7 @@ type phaseEvents struct {
+ }
+ 
+ // NewWatcher builds a watcher over session and creel.
+-// skills is the orch skill list the reload sequence loads after a clear.
++// skills is the orch skill list the reload sequence loads after a clear or a compaction.
+ func NewWatcher(session Session, creel Creel, cfg Config, paths Paths, stencilsDir string, skills []string, clock Clock) *Watcher {
+ 	return &Watcher{session: session, creel: creel, cfg: cfg, paths: paths, stencilsDir: stencilsDir, skills: skills, clock: clock}
+ }
+@@ -873,7 +873,7 @@ func (w *Watcher) toIdle(st State, abortReason string) error {
+ 	st.Pending, st.RequestID, st.RequestReadAt = nil, 0, time.Time{}
+ 	st.PendingHandoff, st.PendingResume = "", ""
+ 	st.PointerMarkSince = time.Time{}
+-	st.ReloadStep, st.ReloadTypedAt, st.ReloadRetry, st.ReloadSkipsSkills = ReloadStepSkills, time.Time{}, nil, false
++	st.ReloadStep, st.ReloadTypedAt, st.ReloadRetry = ReloadStepSkills, time.Time{}, nil
+ 	st.Stuck, st.StuckByCreel = "", false
+ 	st.LastInjectionOffset = w.cursor
+ 	if abortReason != "" {
+@@ -1215,7 +1215,7 @@ func (w *Watcher) tickClearing(st State, now time.Time) error {
+ 	}
+ 	st.PointerMarkSince = st.CompactionBaseline
+ 	oweRoleReread(&st)
+-	return w.startReload(st, now, false)
++	return w.startReload(st, now)
+ }
+ 
+ // removeSatisfiedRequest removes a pending cycle request of mode made no later than effectAt.
+@@ -1238,7 +1238,8 @@ func (w *Watcher) removeSatisfiedRequest(mode string, effectAt time.Time) error
+ 	return nil
+ }
+ 
+-// startAutoReload reloads the plugins and the role after an auto-compaction read at a turn end, once the creel hold is taken.
++// startAutoReload reloads the plugins, the skills and the role after an auto-compaction read at a turn end.
++// It starts once the creel hold is taken.
+ // The baseline moves to the boundary when the phase is entered, so no boundary reloads twice.
+ // A role-file render failure returns to idle with the reason.
+ // It also forgets the boundary, so the failure is reported once and the next turn end retries it.
+@@ -1261,15 +1262,13 @@ func (w *Watcher) startAutoReload(st State, now time.Time) error {
+ 	st.CompactionBaseline = w.compactedAt
+ 	st.PendingResume = WithPresence(w.paths, pointer)
+ 	w.compactedAt = time.Time{}
+-	return w.startReload(st, now, true)
++	return w.startReload(st, now)
+ }
+ 
+ // startReload enters the resuming phase at its plugins step and queues it.
+-// skipsSkills is true for a reload after a compaction, which keeps the session's skills;
+-// it is false after `/clear`, which loses them.
+ // The caller must have set st.PendingResume to the pointer line.
+-func (w *Watcher) startReload(st State, now time.Time, skipsSkills bool) error {
+-	st.ReloadStep, st.ReloadTypedAt, st.ReloadRetry, st.ReloadSkipsSkills = ReloadStepPlugins, time.Time{}, nil, skipsSkills
++func (w *Watcher) startReload(st State, now time.Time) error {
++	st.ReloadStep, st.ReloadTypedAt, st.ReloadRetry = ReloadStepPlugins, time.Time{}, nil
+ 	st, err := w.enter(st, PhaseResuming, now)
+ 	if err != nil {
+ 		return err
+@@ -1279,13 +1278,13 @@ func (w *Watcher) startReload(st State, now time.Time, skipsSkills bool) error {
+ }
+ 
+ // reloadStep returns the step st is in, normalised.
+-// A reload that skips the skills has no skills step, and an empty skill list has none either.
++// An empty skill list has no skills step.
+ // A retry step with nothing to retry has no retry, and any value that is none of these is the pointer step.
+ func (w *Watcher) reloadStep(st State) int {
+ 	switch {
+ 	case st.ReloadStep == ReloadStepPlugins:
+ 		return ReloadStepPlugins
+-	case st.ReloadStep == ReloadStepSkills && len(w.skills) > 0 && !st.ReloadSkipsSkills:
++	case st.ReloadStep == ReloadStepSkills && len(w.skills) > 0:
+ 		return ReloadStepSkills
+ 	case st.ReloadStep == ReloadStepRetry && len(st.ReloadRetry) > 0:
+ 		return ReloadStepRetry
+@@ -1385,7 +1384,7 @@ func (w *Watcher) settleSkillTurn(st State, now time.Time, step int, skills []st
+ }
+ 
+ // tickResuming walks the reload sequence one step at a time.
+-// The sequence runs the plugins step, and the skills step after `/clear`.
++// The sequence runs the plugins step and the skills step.
+ // Then come the retry step, when skills were left missing, and the pointer step.
+ // The plugins step moves on once creel typed its inject, injected or unconfirmed.
+ // A skills or retry step is confirmed by a turn end read after its inject's newest sending record.
+@@ -1412,11 +1411,7 @@ func (w *Watcher) tickResuming(st State, now time.Time) error {
+ 		switch step {
+ 		case ReloadStepPlugins:
+ 			w.logTyped(st, reloadStepName(step))
+-			next := ReloadStepSkills
+-			if st.ReloadSkipsSkills {
+-				next = ReloadStepPointer
+-			}
+-			return w.advanceReload(st, now, next, nil)
++			return w.advanceReload(st, now, ReloadStepSkills, nil)
+ 		case ReloadStepPointer:
+ 			if turnEnd, ok := w.turnEndAfterSending(outcome.SendingAt); ok {
+ 				reading, err := w.session.ContextTokens(st.Strand, turnEnd)
+@@ -1437,11 +1432,7 @@ func (w *Watcher) tickResuming(st State, now time.Time) error {
+ 		switch step {
+ 		case ReloadStepPlugins:
+ 			logger.Warn("orch: reload step skipped", "step", reloadStepName(step), "cause", "timeout", "strandGUID", st.Strand)
+-			next := ReloadStepSkills
+-			if st.ReloadSkipsSkills {
+-				next = ReloadStepPointer
+-			}
+-			return w.advanceReload(st, now, next, nil)
++			return w.advanceReload(st, now, ReloadStepSkills, nil)
+ 		case ReloadStepPointer:
+ 			// The persisted reading predates the reload and says nothing about the new context.
+ 			st.LastContextTokens, st.LastContextKnown = 0, false
+diff --git a/internal/orchengine/watcher_compact.go b/internal/orchengine/watcher_compact.go
+index 8bc415369..42a063c32 100644
+--- a/internal/orchengine/watcher_compact.go
++++ b/internal/orchengine/watcher_compact.go
+@@ -52,7 +52,7 @@ func (w *Watcher) reloadAfterCompaction(st State, now time.Time) error {
+ 		return w.toIdle(st, fmt.Sprintf("resume stencil %s failed to render: %v", resumeStencilName, err))
+ 	}
+ 	st.PendingResume = WithPresence(w.paths, resume)
+-	return w.startReload(st, now, true)
++	return w.startReload(st, now)
+ }
+ 
+ // withdrawQueuedCompact withdraws the `/compact` inject still queued after the session compacted on its own.
+diff --git a/internal/orchengine/watcher_compact_test.go b/internal/orchengine/watcher_compact_test.go
+index 99c52a6ae..349f417b2 100644
+--- a/internal/orchengine/watcher_compact_test.go
++++ b/internal/orchengine/watcher_compact_test.go
+@@ -508,7 +508,7 @@ func TestCompact_CompletionRemovesOnlyASatisfiedCompactRequest(t *testing.T) {
+ 	}
+ }
+ 
+-func TestCompact_CycleReloadsPluginsThenPointerNamingTheNote(t *testing.T) {
++func TestCompact_CycleReloadsPluginsSkillsThenPointerNamingTheNote(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+@@ -517,17 +517,21 @@ func TestCompact_CycleReloadsPluginsThenPointerNamingTheNote(t *testing.T) {
+ 	e.reachCompacting()
+ 	e.landBoundary(e.state().PhaseEnteredAt.Add(time.Second), 150)
+ 	e.tick() // boundary read: the plugins queued
+-	if st := e.state(); st.Phase != PhaseResuming || st.ReloadStep != ReloadStepPlugins || !st.ReloadSkipsSkills {
++	if st := e.state(); st.Phase != PhaseResuming || st.ReloadStep != ReloadStepPlugins {
+ 		t.Fatalf("state = %+v", st)
+ 	} else if !st.RoleRereadOwed {
+ 		t.Errorf("RoleRereadOwed = false, want the compaction to owe the role reread until the pointer is read")
+ 	}
+-	e.tick() // the plugins typed, the pointer queued
++	e.tick() // the plugins typed: the skills load queued
++	if st := e.state(); st.Phase != PhaseResuming || st.ReloadStep != ReloadStepSkills {
++		t.Fatalf("state = %+v, want the skills step after the plugins", st)
++	}
++	e.endTurn("skills loaded")
+ 	e.endTurn("resumed")
+ 	if st := e.state(); st.RoleRereadOwed {
+ 		t.Errorf("RoleRereadOwed = true, want it settled by the pointer's turn end")
+ 	}
+-	e.assertReload("compact:", e.state().LastHandoff, false)
++	e.assertReload("compact:", e.state().LastHandoff)
+ 	if role, err := os.ReadFile(e.paths.RolePath); err != nil || !strings.Contains(string(role), "Decision for <slug>:") {
+ 		t.Errorf("role file = %q, %v; want it rendered", role, err)
+ 	}
+@@ -579,11 +583,15 @@ func TestCompact_HookDeliveredPointerIsSkippedAndAStaleMarkIsTyped(t *testing.T)
+ 			}
+ 			e.landBoundary(boundary, 150)
+ 			e.tick() // boundary read: the plugins queued
+-			e.tick() // the plugins typed, the pointer step
++			e.tick() // the plugins typed: the skills load queued
++			e.endTurn("skills loaded")
+ 			if tt.wantTyped {
+ 				e.endTurn("resumed")
+ 			}
+ 
++			if got := e.s.count(reloadSkillsCall); got != 1 {
++				t.Errorf("skills loaded %d times, want 1; calls = %q", got, e.s.calls)
++			}
+ 			wantTyped := 0
+ 			if tt.wantTyped {
+ 				wantTyped = 1
+diff --git a/internal/orchengine/watcher_test.go b/internal/orchengine/watcher_test.go
+index 90b50f9e5..e3fd3b912 100644
+--- a/internal/orchengine/watcher_test.go
++++ b/internal/orchengine/watcher_test.go
+@@ -1262,13 +1262,11 @@ func (e *watchEnv) endTurn(msg string) {
+ // reloadSkillsCall is the call that loads every one of reloadSkills in one turn.
+ var reloadSkillsCall = "skills:" + strings.Join(reloadSkills, ",")
+ 
+-// assertReload checks the calls after prefix are the plugins reload, one skills load when afterClear, then a pointer naming the role file and, when note is not empty, the note.
+-func (e *watchEnv) assertReload(prefix, note string, afterClear bool) {
++// assertReload checks the calls after prefix are the plugins reload, one skills load and a pointer.
++// The pointer names the role file and, when note is not empty, the note.
++func (e *watchEnv) assertReload(prefix, note string) {
+ 	e.t.Helper()
+-	want := []string{reloadPluginsCall}
+-	if afterClear {
+-		want = append(want, reloadSkillsCall)
+-	}
++	want := []string{reloadPluginsCall, reloadSkillsCall}
+ 	got := e.callsAfter(prefix)
+ 	if len(got) != len(want)+1 || !slices.Equal(got[:len(want)], want) {
+ 		e.t.Fatalf("calls after %q = %v, want %v and a pointer", prefix, got, want)
+@@ -1293,7 +1291,7 @@ func TestWatcher_ClearCycleReloadsSkillsThenPointer(t *testing.T) {
+ 	e.withSkills()
+ 	e.reachClearing()
+ 	e.tick() // the clear typed: resuming, the plugins reload queued and nothing else
+-	if st := e.state(); st.Phase != PhaseResuming || st.ReloadStep != ReloadStepPlugins || st.ReloadTypedAt.IsZero() || st.ReloadSkipsSkills {
++	if st := e.state(); st.Phase != PhaseResuming || st.ReloadStep != ReloadStepPlugins || st.ReloadTypedAt.IsZero() {
+ 		t.Fatalf("state = %+v, want the plugins step queued", st)
+ 	}
+ 	if got := e.callsAfter("clear"); !slices.Equal(got, []string{reloadPluginsCall}) {
+@@ -1310,7 +1308,7 @@ func TestWatcher_ClearCycleReloadsSkillsThenPointer(t *testing.T) {
+ 	}
+ 	e.s.usage["resumed"] = 300
+ 	e.endTurn("resumed")
+-	e.assertReload("clear", e.state().LastHandoff, true)
++	e.assertReload("clear", e.state().LastHandoff)
+ 	if st := e.state(); st.Phase != PhaseIdle || st.LastContextTokens != 300 || st.ReloadStep != ReloadStepSkills {
+ 		t.Errorf("state = %+v", st)
+ 	}
+@@ -1638,9 +1636,10 @@ func TestWatcher_HookDeliveredPointerIsSkippedAndAnythingElseIsTyped(t *testing.
+ 				}
+ 			}
+ 			e.endTurn("a") // the boundary is read and the reload starts: the plugins queued
+-			e.tick()       // the plugins typed, the pointer step
++			e.tick()       // the plugins typed: the skills load queued
++			e.endTurn("skills loaded")
+ 
+-			wantCalls := []string{reloadPluginsCall}
++			wantCalls := []string{reloadPluginsCall, reloadSkillsCall}
+ 			if tt.wantTyped {
+ 				wantCalls = append(wantCalls, "send:"+pointer)
+ 				if st := e.state(); st.Phase != PhaseResuming {
+@@ -1686,18 +1685,17 @@ func TestWatcher_ClearCycleTypesThePointerWhenTheMarkPredatesTheBaseline(t *test
+ 	}
+ }
+ 
+-func TestWatcher_AutoCompactionReloadsPluginsThenPointer(t *testing.T) {
++func TestWatcher_AutoCompactionReloadsPluginsSkillsThenPointer(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+ 	e := newWatchEnv(t)
+ 	e.withSkills()
+-	e.w = e.newWatcher()
+ 	boundary := e.clock.now.Add(time.Second)
+ 	e.s.autoCompact = map[string]shuttleengine.CompactionBoundary{"a": freshBoundary(boundary)}
+ 	e.s.usage["a"] = 100
+ 	e.endTurn("a")
+-	if st := e.state(); st.Phase != PhaseResuming || !st.CompactionBaseline.Equal(boundary) || !st.ReloadSkipsSkills || st.ReloadStep != ReloadStepPlugins {
++	if st := e.state(); st.Phase != PhaseResuming || !st.CompactionBaseline.Equal(boundary) || st.ReloadStep != ReloadStepPlugins {
+ 		t.Fatalf("state = %+v, want resuming at the plugins step with the baseline at the boundary", st)
+ 	}
+ 	if got := e.c.count("hold:"); got != 1 {
+@@ -1706,13 +1704,17 @@ func TestWatcher_AutoCompactionReloadsPluginsThenPointer(t *testing.T) {
+ 	if role, err := os.ReadFile(e.paths.RolePath); err != nil || !strings.Contains(string(role), "Decision for <slug>:") {
+ 		t.Errorf("role file = %q, %v; want it rendered", role, err)
+ 	}
+-	e.tick() // the plugins typed, the pointer queued with no skills step in between
++	e.tick() // the plugins typed: the skills load queued
++	if st := e.state(); st.Phase != PhaseResuming || st.ReloadStep != ReloadStepSkills {
++		t.Fatalf("state = %+v, want the skills step after the plugins", st)
++	}
+ 	if got := e.c.count("hold:"); got != 2 || e.c.count("release:") != 0 {
+ 		t.Errorf("holds = %d releases = %d, want the hold renewed through the steps and kept", got, e.c.count("release:"))
+ 	}
++	e.endTurn("skills loaded")
+ 	e.endTurn("resumed")
+-	if got := e.s.calls; len(got) != 2 || got[0] != reloadPluginsCall || e.s.count("skills:") != 0 {
+-		t.Fatalf("calls = %v, want the plugins reload then the pointer and no skills load", got)
++	if got := e.s.calls; len(got) != 3 || !slices.Equal(got[:2], []string{reloadPluginsCall, reloadSkillsCall}) {
++		t.Fatalf("calls = %v, want the plugins reload, the skills load, then the pointer", got)
+ 	}
+ 	pointer := e.s.calls[len(e.s.calls)-1]
+ 	if !strings.Contains(pointer, e.paths.RolePath) || strings.Contains(pointer, "note") {
+@@ -1726,7 +1728,7 @@ func TestWatcher_AutoCompactionReloadsPluginsThenPointer(t *testing.T) {
+ 	}
+ 	e.endTurn("later") // the same boundary again: no second reload
+ 	e.tick()
+-	if len(e.s.calls) != 2 {
++	if len(e.s.calls) != 3 {
+ 		t.Errorf("a handled boundary reloaded twice: %v", e.s.calls)
+ 	}
+ }
