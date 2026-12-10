@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated at cause decision with one decision finding, F1 (LOW), and no BLOCKING finding. The live gate is not red and no refusal is named.\nF1 asks whether the agent-type denies and the includeGitInstructions cut may reach opened non-orch hub sessions, such as the board session, beyond the goal's run sessions.\nThe board entry and the record do not settle this, so I ruled on it, since rulings are open at full.\nRuling: keep the reach as the diff has it. resolveSessionScope already draws one orch/non-orch line, and auto-memory goes off on the same line for opened sessions as well. The new cuts follow that line.\nStencils and Go code name only general-purpose and fork, so no opened session's role uses a denied type (claude, claude-code-guide, Explore, Plan, statusline-setup).\nConfining the cuts to run sessions would add a second scope input, a design change the goal does not ask for.\nThe ruling leaves no fixer work. The round-1 fixer already fixed F2-F4 (comment-only changes, claudeengine gate green).\nSo I accepted the round below the hard cap.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept setup-context-cu-followup-303c9b --why \"Arbiter ruling F1: keep the cuts' reach to every non-orch session, opened hub sessions included; it follows the orch/non-orch line the scope already draws for auto-memory, and no opened session's role uses a denied agent type. F2-F4 fixed in round 1 (comments only); no BLOCKING finding open, live gate green.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/setup-context-cu-followup-303c9b/_lym/shed/setup-context-cu-followup-303c9b/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/setup-context-cu-followup-303c9b/_lym/shed/setup-context-cu-followup-303c9b/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step setup-context-cu-followup-303c9b --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Keep the git-status and agent-type cuts in every session but the orch's, opened hub sessions included, the same line the scope draws for auto-memory. No opened session's role uses a denied agent type, so the change stays as it is."
+    }
+  ]
+}
