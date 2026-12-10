@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T07:49:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T07:49:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## orch-prompt-in-bolt
 
+- 12-10 07:49 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-10 07:49 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F1: option (a), keep ORCH.md as built. The board entry's change lists the file's contents as the role, the glossary and every orch-prompt heddle entry; ORCH.md holds all three and its intro points to HEDDLE.md for the entries every session of the orch's engine gets. Option (b) would go past that list and add open design work. The ruling leaves no fixer work; round 2 holds no BLOCKING finding and no red live gate, and F2-F4 are resolved.
 - 12-10 07:46 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-10 07:46 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
