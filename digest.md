@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T19:14:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T19:15:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## drop-hub-max-runs
 
+- 12-10 19:15 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-10 19:14 settle by ly:AUTONOMY: started an answerer for question #7178 from ly:drop-hub-max-runs:darn, because the answerer-start row gives lym the start at the run's level
 - 12-10 19:12 run-start by ly:DOBBY: started the run's first pass
 - 12-10 19:12 board-write by ly:orch: changed T11 drop-hub-max-runs: released, status draft → none, because Operator 2026-12-10 go-ahead: gjør alt
