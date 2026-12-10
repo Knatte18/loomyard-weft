@@ -1,23 +1,33 @@
-# Replace heddle per-machine operator layer with one shared layer for every hub
+# Ship the general orch rules in lym and drop the per-machine heddle layer
 
 `heddle-shared-operator-layer` · Note · enhancement, heddle
 
 ## What was seen
 
-Heddle's operator layer is `heddle.json` in the per-user lym config directory: it reaches every hub, but on one machine only,
-and the heddle files Bolt renders, the `HEDDLE.md` index and the per-target files beside it, leave it out.
-The operator wants no rules kept per machine, so the loomyard hub's repository layer now holds rules for every hub,
-such as how the orch talks to the operator and settles stops,
-beside rules for this repository alone, such as `update-plugins.sh` and pushing `main`.
+The loomyard hub's repository heddle entry `orch-rules` holds rules that are not about this repository:
+how the orch talks to the operator, settles stops and keeps the board.
+Other hubs never get them, since a repository entry reaches only its own hub.
+Heddle's per-machine operator layer, `heddle.json` in the per-user lym config directory, is empty,
+and the operator wants no rules kept per machine.
 
-## Idea (operator, 2026-12-10)
+## Decision (operator, 2026-12-10)
 
-Two kinds of rules, kept apart:
+These rules are general: ship them in lym, in the shipped heddle layer with target `orch-prompt`, worded for any operator.
 
-- Rules for every repository run through LoomYard, on every machine: one shared layer every hub reads.
-- Rules for one repository: the hub's repository layer in its Bolt, as now.
+- Keep Haiku workers under 100k context.
+- A note is planned or deleted, never left idle.
+- Name an entry to the operator by its handle and slug with what it does, never by a translation of its slug or title.
+- Name menus, settings and buttons by their English names, even in a reply in another language.
+- Write every file in English, docs and reference files included, whatever language the chat is in.
+- When the operator says a run is stuck, or says just fix it, at a stop that waits for them, that is the go-ahead:
+  settle it at once with the recommended option.
+- At a review escalation whose open findings only ask for narrower tests or a purer test seam, prefer accept over another round:
+  few broad tests, never every corner covered one by one.
 
-The shared layer replaces the per-machine operator layer, which goes.
-It lives in a git repository of the operator's, synced by lym as Bolt is, and every hub's rendered files in Bolt show its entries with their layer.
-Once it stands, the loomyard hub's `orch-rules` entry is split: the rules for every hub move to the shared layer,
-and only `update-plugins.sh` and pushing `main` stay in the repository layer.
+The rule against "kort" and "logg" is left out: the shipped glossary already rules both words out.
+
+Remove the per-machine operator layer from heddle, its reading of `heddle.json` and the verbs' operator layer choice,
+since no rules are kept per machine.
+
+After this lands, the orch removes these rules from the loomyard hub's `orch-rules` with `lym heddle set`,
+leaving only `update-plugins.sh`, pushing `main` and the sandbox hubs.
