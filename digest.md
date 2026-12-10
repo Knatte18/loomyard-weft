@@ -1,7 +1,24 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T09:07:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T09:08:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 raddle-store-prune
+
+- 12-10 09:08 board-write by operator: removed T2 raddle-store-prune
+- 12-10 08:42 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-10 08:42 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-10 08:42 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-10 08:42 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F2 (decision LOW, carries round-1 F4): keep offBoard's wider removal trigger, as ruling arbiter-r1-cf7159 already records; the goal's ground is that the done marker and slug guard then guard nothing, and narrowing it needs rename history the board does not keep, so it leaves no fixer work. Round 2 is at the hard cap with no open BLOCKING finding and no red live gate. The one gating finding F1 (design MEDIUM) is answered by the fix in place: commit 0ad12a929 bounds each store's runs by the first-parent board commit that added its store.json, the code change the round-2 review itself proposed, with a red-checked test row whose filing order differs from creation order and reportengine passing 215 of 215.
+- 12-10 08:34 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-10 08:34 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-10 08:34 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F4: keep offBoard's wider removal trigger (no slug the store names left on the board), since the goal's own ground is that the done marker and slug guard then guard nothing, and narrowing it needs rename history the board does not keep. F4 leaves no fixer work. Continue rather than accept because the judge's CONTINUE stands on F1, whose fix (fixed differently: a store's runs end at the next store's created stamp) plus the F2, F3 and F5 fixes are unreviewed; round 2's focus already covers them.
+- 12-10 08:31 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-10 08:13 run-start by ly:DOBBY: started the run's first pass
+- 12-10 07:51 board-write by ly:orch: changed T2 raddle-store-prune: released, status draft → none
+- 12-10 07:51 board-write by ly:orch: changed T2 raddle-store-prune: profile none → light
+- 12-10 07:51 board-write by ly:orch: changed T2 raddle-store-prune: handle E8 → T2, kind note → task, status none → draft
+- 12-10 07:51 board-write by ly:orch: created E8 raddle-store-prune (note)
 
 ## ts-loomcli-pusher
 
@@ -40,22 +57,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 08:54 run-start by ly:DOBBY: started the run's first pass
 - 12-10 08:35 board-write by ly:orch: changed T4 ts-gatecli-task-gate: released, status draft → none
 - 12-10 08:35 board-write by ly:orch: created T4 ts-gatecli-task-gate (task); merged B1 runbuild-test-200ms-bound into ts-gatecli-task-gate
-
-## raddle-store-prune
-
-- 12-10 08:42 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-10 08:42 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-10 08:42 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-10 08:42 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F2 (decision LOW, carries round-1 F4): keep offBoard's wider removal trigger, as ruling arbiter-r1-cf7159 already records; the goal's ground is that the done marker and slug guard then guard nothing, and narrowing it needs rename history the board does not keep, so it leaves no fixer work. Round 2 is at the hard cap with no open BLOCKING finding and no red live gate. The one gating finding F1 (design MEDIUM) is answered by the fix in place: commit 0ad12a929 bounds each store's runs by the first-parent board commit that added its store.json, the code change the round-2 review itself proposed, with a red-checked test row whose filing order differs from creation order and reportengine passing 215 of 215.
-- 12-10 08:34 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-10 08:34 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-10 08:34 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F4: keep offBoard's wider removal trigger (no slug the store names left on the board), since the goal's own ground is that the done marker and slug guard then guard nothing, and narrowing it needs rename history the board does not keep. F4 leaves no fixer work. Continue rather than accept because the judge's CONTINUE stands on F1, whose fix (fixed differently: a store's runs end at the next store's created stamp) plus the F2, F3 and F5 fixes are unreviewed; round 2's focus already covers them.
-- 12-10 08:31 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-10 08:13 run-start by ly:DOBBY: started the run's first pass
-- 12-10 07:51 board-write by ly:orch: changed T2 raddle-store-prune: released, status draft → none
-- 12-10 07:51 board-write by ly:orch: changed T2 raddle-store-prune: profile none → light
-- 12-10 07:51 board-write by ly:orch: changed T2 raddle-store-prune: handle E8 → T2, kind note → task, status none → draft
-- 12-10 07:51 board-write by ly:orch: created E8 raddle-store-prune (note)
 
 ## T9 setup-context-cu-followup-303c9b
 
