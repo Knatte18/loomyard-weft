@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T17:23:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T17:23:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## closed-area
@@ -477,6 +477,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-10 17:23 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `tenter-in-lym-binary`; notes gone: none, because The line lists one note, tenter-in-lym-binary, marked new and not due, so it forms a group of one and waits for a later line; it also depends on tenter-wraps-each-agent, which the orch keeps.
 - 12-10 17:23 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-10 16:51 board-write by operator: changed T4 ts-loomcli-families: depends_on; removed T3 ts-loomcli-parent-push
 - 12-10 16:24 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `ts-gatecli-task-followup-10b2e5`, `bolt-lym-commits-unpushed`; notes gone: none, because The two notes touch different packages (E3 the gate tier timing of internal/gatecli, B1 the Bolt push path in board, reconcile, stencil and dobby), so each is a group of one, and neither is marked due, so both wait for a later line.
