@@ -3867,3 +3867,4 @@
 {"time":"2026-12-10T08:35:08.285383414Z","id":"db7056c615a922ac","machine":"neve","actor":"ly:orch","handle":"T7","slug":"ts-cmdlym-one-parse","kind":"board-write","what":"created T7 ts-cmdlym-one-parse (task)","why":""}
 {"time":"2026-12-10T08:35:10.85427218Z","id":"043ac3f33b6766e6","machine":"neve","actor":"ly:orch","handle":"T6","slug":"ts-loomcli-collapse","kind":"board-write","what":"changed T6 ts-loomcli-collapse: depends_on","why":""}
 {"time":"2026-12-10T08:35:13.405914091Z","id":"b106a4cc1c8d4c57","machine":"neve","actor":"ly:orch","handle":"T4","slug":"ts-gatecli-task-gate","kind":"board-write","what":"changed T4 ts-gatecli-task-gate: released, status draft → none","why":""}
+{"time":"2026-12-10T08:35:15.651161498Z","id":"3f562d7fcf2d9de7","machine":"neve","actor":"ly:orch","handle":"T5","slug":"ts-loomcli-pusher","kind":"board-write","what":"changed T5 ts-loomcli-pusher: released, status draft → none","why":""}
