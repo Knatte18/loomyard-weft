@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T15:33:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T15:39:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## heddle-text-cut
+
+- 12-10 15:39 run-start by ly:DOBBY: started the run's first pass
+- 12-10 12:47 board-write by ly:orch: changed T8 heddle-text-cut: released, status draft → none
+- 12-10 12:47 board-write by ly:orch: created T8 heddle-text-cut (task)
 
 ## closed-area
 
@@ -160,11 +166,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 07:45 board-write by ly:orch: changed E5 lym-tenter-verb: body
 - 12-10 07:34 board-write by ly:orch: changed E5 lym-tenter-verb: project none → closed-area, because Part of bringing tenter into lym (P7), operator 2026-12-10.
 - 12-10 07:33 board-write by ly:orch: created E5 lym-tenter-verb (note), because Operator 2026-12-10: first embed tenter verbatim as lym tenter.
-
-## T8 heddle-text-cut
-
-- 12-10 12:47 board-write by ly:orch: changed T8 heddle-text-cut: released, status draft → none
-- 12-10 12:47 board-write by ly:orch: created T8 heddle-text-cut (task)
 
 ## E8 lym-tenter-verb-followup-50513b
 
