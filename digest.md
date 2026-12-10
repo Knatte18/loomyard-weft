@@ -1,7 +1,27 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T18:27:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T18:27:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenter-wraps-each-agent
+
+- 12-10 18:27 landing by ly:DOBBY: tenter-wraps-each-agent: landed as c8d19684a760
+- 12-10 17:54 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-10 17:54 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-10 17:54 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-10 17:54 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 - the tenting switch is on when any config layer sets it true, so a worktree's layers may turn it on but never off where the hub turned it on (the record's 'a hub turns it on for all its sessions' and 'code an agent wrote must never run unconfined'); F3 - the gate policy is the operator's: document that _tenter-gate/grants.yaml must grant no network access. Both go to the next round's fixer; F1 was verified fixed.
+- 12-10 17:33 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7160 to ly:tenter-wraps-each-agent:darn, because the orch answered the forward of the question
+- 12-10 17:33 settle by ly:orch: decision add: The gate under tenter: config dir, missing dir, scope, process tags, operator session, because A gate config inside the worktree is writable by the agent whose code it confines. The operator's rule for a missing binary is to warn and go on, and the same holds for a missing config dir. Code an agent wrote must not run unconfined locally, while the farm already isolates its runs. The operator wants every LLM under tenter.
+- 12-10 17:32 settle by ly:AUTONOMY: handed question #7160 on to ly:orch, because the answerer escalated: The question asks design choices the record leaves open, and the agent asks for recorded decisions, which only the orch may add. Point 1 (where the gate's no-network grants file lives, and whether to wait for the E2 note) is open: the record says only "A gate's test run also runs under tenter, in a confinement with no network". Point 2 (missing gate config dir: refuse with exit 125 or run unconfined with a warning) is open; the record covers only a missing tenter binary ("With tenting on and no tenter on PATH, lym starts the session without tenter and warns"), not a missing gate config dir. Point 3 (whether the hub's build step and red-first checkout are wrapped, and leaving farm runs as they are) is open: the record names only "A gate's test run". Point 4 (accepting the loss of the process cap and leftover sweep under tenter) is a risk acceptance the record does not state. Point 5 leans on "Every LLM session lym starts runs under tenter, the orch and webster included", which reads as yes for the operator's own lym claude session, but the record names no operator session, so the orch should confirm it with the rest. Note for the orch: the agent's summary says sessions start under tenter "when tenter is on PATH", while the record's later entry "A tenting switch chooses tenter, not PATH" makes a tenting config key, off by default, the switch; the committed work may not yet follow that entry.
+- 12-10 17:32 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-10 17:32 settle by ly:AUTONOMY: started an answerer for question #7160 from ly:tenter-wraps-each-agent:darn, because the answerer-start row gives lym the start at the run's level
+- 12-10 17:32 settle by ly:orch: decision add: A tenting switch chooses tenter, not PATH, because The operator wants confinement to be a choice, not a side effect of what is installed, and wants to try it on single test runs inside lym before a whole hub.
+- 12-10 17:28 settle by ly:orch: decision add: Every LLM and every gate test run under tenter, because Code an agent wrote must never run unconfined: a test can read secrets and send them out if lym gate test runs it outside tenter. The orch is an LLM that reads agents' text, so an agent could steer an unconfined orch with bypass permissions.
+- 12-10 17:24 run-start by ly:DOBBY: started the run's first pass
+- 12-10 17:24 board-write by ly:orch: changed T1 tenter-wraps-each-agent: released, status draft → none
+- 12-10 17:09 board-write by ly:orch: changed T1 tenter-wraps-each-agent: body, title
+- 12-10 17:05 board-write by ly:orch: changed T1 tenter-wraps-each-agent: body, title
+- 12-10 15:22 board-write by ly:orch: created T1 tenter-wraps-each-agent (task); merged E7 lym-tenter-verb-followup-53e266 into tenter-wraps-each-agent; merged E8 lym-tenter-verb-followup-50513b into tenter-wraps-each-agent
 
 ## E3 tenter-in-lym-binary
 
@@ -26,25 +46,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 17:04 settle by ly:AUTONOMY: started an answerer for question #7153 from ly:ts-loomcli-families:darn, because the answerer-start row gives lym the start at the run's level
 - 12-10 16:51 run-start by ly:DOBBY: started the run's first pass
 - 12-10 12:04 board-write by ly:orch: changed T4 ts-loomcli-families: released, status draft → none
-
-## tenter-wraps-each-agent
-
-- 12-10 17:54 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-10 17:54 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-10 17:54 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-10 17:54 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 - the tenting switch is on when any config layer sets it true, so a worktree's layers may turn it on but never off where the hub turned it on (the record's 'a hub turns it on for all its sessions' and 'code an agent wrote must never run unconfined'); F3 - the gate policy is the operator's: document that _tenter-gate/grants.yaml must grant no network access. Both go to the next round's fixer; F1 was verified fixed.
-- 12-10 17:33 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7160 to ly:tenter-wraps-each-agent:darn, because the orch answered the forward of the question
-- 12-10 17:33 settle by ly:orch: decision add: The gate under tenter: config dir, missing dir, scope, process tags, operator session, because A gate config inside the worktree is writable by the agent whose code it confines. The operator's rule for a missing binary is to warn and go on, and the same holds for a missing config dir. Code an agent wrote must not run unconfined locally, while the farm already isolates its runs. The operator wants every LLM under tenter.
-- 12-10 17:32 settle by ly:AUTONOMY: handed question #7160 on to ly:orch, because the answerer escalated: The question asks design choices the record leaves open, and the agent asks for recorded decisions, which only the orch may add. Point 1 (where the gate's no-network grants file lives, and whether to wait for the E2 note) is open: the record says only "A gate's test run also runs under tenter, in a confinement with no network". Point 2 (missing gate config dir: refuse with exit 125 or run unconfined with a warning) is open; the record covers only a missing tenter binary ("With tenting on and no tenter on PATH, lym starts the session without tenter and warns"), not a missing gate config dir. Point 3 (whether the hub's build step and red-first checkout are wrapped, and leaving farm runs as they are) is open: the record names only "A gate's test run". Point 4 (accepting the loss of the process cap and leftover sweep under tenter) is a risk acceptance the record does not state. Point 5 leans on "Every LLM session lym starts runs under tenter, the orch and webster included", which reads as yes for the operator's own lym claude session, but the record names no operator session, so the orch should confirm it with the rest. Note for the orch: the agent's summary says sessions start under tenter "when tenter is on PATH", while the record's later entry "A tenting switch chooses tenter, not PATH" makes a tenting config key, off by default, the switch; the committed work may not yet follow that entry.
-- 12-10 17:32 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-10 17:32 settle by ly:AUTONOMY: started an answerer for question #7160 from ly:tenter-wraps-each-agent:darn, because the answerer-start row gives lym the start at the run's level
-- 12-10 17:32 settle by ly:orch: decision add: A tenting switch chooses tenter, not PATH, because The operator wants confinement to be a choice, not a side effect of what is installed, and wants to try it on single test runs inside lym before a whole hub.
-- 12-10 17:28 settle by ly:orch: decision add: Every LLM and every gate test run under tenter, because Code an agent wrote must never run unconfined: a test can read secrets and send them out if lym gate test runs it outside tenter. The orch is an LLM that reads agents' text, so an agent could steer an unconfined orch with bypass permissions.
-- 12-10 17:24 run-start by ly:DOBBY: started the run's first pass
-- 12-10 17:24 board-write by ly:orch: changed T1 tenter-wraps-each-agent: released, status draft → none
-- 12-10 17:09 board-write by ly:orch: changed T1 tenter-wraps-each-agent: body, title
-- 12-10 17:05 board-write by ly:orch: changed T1 tenter-wraps-each-agent: body, title
-- 12-10 15:22 board-write by ly:orch: created T1 tenter-wraps-each-agent (task); merged E7 lym-tenter-verb-followup-53e266 into tenter-wraps-each-agent; merged E8 lym-tenter-verb-followup-50513b into tenter-wraps-each-agent
 
 ## hub-events-commits-unpushed
 
