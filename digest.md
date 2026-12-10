@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T16:17:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T16:19:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## review-spend-remeasure
@@ -451,6 +451,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-10 16:19 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-10 16:17 board-write by operator: changed T3 ts-loomcli-parent-push: depends_on; changed R3 review-spend-after-cuts: depends_on; removed T2 ts-loomcli-queue-flows; removed T7 review-spend-remeasure
 - 12-10 16:04 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `review-spend-after-cuts`; notes waiting: none; notes gone: none, because R3 review-spend-after-cuts needs at least 20 Code-Review runs started after 9f3c9b021, and it depends on review-spend-remeasure, which is still running, so it is not for now and got triage_skip. It also needs profile research, which a triage task cannot take.
 - 12-10 15:46 board-write by operator: changed T11 drop-hub-max-runs: depends_on; removed T9 root-driven-beam
