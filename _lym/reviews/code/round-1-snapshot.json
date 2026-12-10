@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "6c696085325274c3bfedb3f25183f915ee5b2ae3",
+  "added_decisions": [
+    {
+      "title": "No test seam: the defect is in test-only guard code",
+      "digest": "25fef4de3f210dc54bb8f598f104c2384d54ddaf028600758da698cb3bd6ffc0"
+    }
+  ]
+}
