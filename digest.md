@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T07:56:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T07:58:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## orch-role-trim
@@ -224,9 +224,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-09 08:26 board-write by operator: removed T5 lens-fan-overlap
 - 12-09 08:11 run-start by ly:DOBBY: started the run's first pass
-- 12-09 07:58 board-write by ly:orch: changed T5 lens-fan-overlap: body, title
-- 12-09 07:57 board-write by ly:orch: changed T5 lens-fan-overlap: released, status draft → none
-- 12-09 07:57 board-write by ly:orch: created T5 lens-fan-overlap (task)
 
 ## setup-context-cut-study
 
@@ -254,6 +251,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-10 07:58 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-10 07:56 board-write by operator: changed T3 orch-role-trim: depends_on; changed E7 heddle-files-per-target: depends_on; removed T1 orch-prompt-in-bolt
 - 12-10 07:49 board-write by operator: removed T2 setup-context-cuts; removed E4 setup-context-cu-followup-3e965b
 - 12-10 07:28 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
