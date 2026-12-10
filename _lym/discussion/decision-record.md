@@ -30,3 +30,9 @@ Before and after: two tier1 calls a side with `--gate` naming a landing key, `cm
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-aa5d67 -->
+- Ruled by arbiter on 2026-12-10, on finding F2, at round 1 at Code-Bouncer of run ts-cmdlym-one-parse: Option (a): keep the before and after figures. Next to them, add that the two before runs ran beside other test runs and the two after runs ran alone, so part of the fall is load. Add this in the outcome of docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md and in the Outcome line of its entry in docs/research/README.md (line 473). Retaking the base runs is not required.
+<!-- /lym:ruling arbiter-r1-aa5d67 -->
