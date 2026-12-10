@@ -2,7 +2,7 @@
   "recipe": "darn",
   "driver": "go",
   "params": {
-    "parent": "main"
+    "parent": "sonnet-fan-bench"
   },
   "started_at": "2026-12-05T17:57:38Z"
 }
