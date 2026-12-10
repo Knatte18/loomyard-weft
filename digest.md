@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T12:23:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T12:24:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E5 perch-cost-followup
+
+- 12-10 12:24 board-write by ly:orch: created E5 perch-cost-followup (note)
 
 ## arras-code-perch-yield
 
