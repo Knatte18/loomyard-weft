@@ -1,18 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T07:27:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T07:27:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## E4 setup-context-cu-followup-3e965b
-
-- 12-10 07:27 board-write by operator: created E4 setup-context-cu-followup-3e965b (note)
-
-## E3 setup-context-cu-followup-303c9b
-
-- 12-10 07:27 board-write by operator: created E3 setup-context-cu-followup-303c9b (note)
 
 ## setup-context-cuts
 
+- 12-10 07:27 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 07:27 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 07:26 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F1 revert rank 9 (includeGitInstructions) until one launch checks it, naming it beside rank 3 as waiting on that launch, since the entry forbids relying on an unchecked mechanism and no run agent can launch; F2 accept rank 11 left out, follow-up note for the hub heddle entry; F6 keep the judge directive cut for every Bouncer judge.
 - 12-09 10:44 settle by ly:AUTONOMY: batched the held-turn notice #6993 of ly:setup-context-cuts:darn, because its last question was answered at 2026-12-09T10:44:54Z and it has posted nothing since
@@ -23,6 +16,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 10:26 run-start by ly:DOBBY: started the run's first pass
 - 12-09 10:26 board-write by ly:orch: changed T2 setup-context-cuts: released, status draft → none, because Operator go-ahead 2026-12-09.
 - 12-09 10:26 board-write by ly:orch: created T2 setup-context-cuts (task), because Operator 2026-12-09: yes, a darn task with profile solid.
+
+## E4 setup-context-cu-followup-3e965b
+
+- 12-10 07:27 board-write by operator: created E4 setup-context-cu-followup-3e965b (note)
+
+## E3 setup-context-cu-followup-303c9b
+
+- 12-10 07:27 board-write by operator: created E3 setup-context-cu-followup-303c9b (note)
 
 ## T3 orch-role-trim
 

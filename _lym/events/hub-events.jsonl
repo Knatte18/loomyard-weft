@@ -3774,3 +3774,4 @@
 {"time":"2026-12-10T07:27:03.762002868Z","id":"ee03a92fa1f0a5dd","machine":"neve","actor":"arbiter","slug":"setup-context-cuts","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
 {"time":"2026-12-10T07:27:03.868371687Z","id":"76a67a78eade9ce3","machine":"neve","actor":"operator","handle":"E3","slug":"setup-context-cu-followup-303c9b","kind":"board-write","what":"created E3 setup-context-cu-followup-303c9b (note)","why":""}
 {"time":"2026-12-10T07:27:03.971818706Z","id":"d390bcf9209eb187","machine":"neve","actor":"operator","handle":"E4","slug":"setup-context-cu-followup-3e965b","kind":"board-write","what":"created E4 setup-context-cu-followup-3e965b (note)","why":""}
+{"time":"2026-12-10T07:27:04.043191313Z","id":"a1bc5aa0b3907b09","machine":"neve","actor":"arbiter","slug":"setup-context-cuts","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
