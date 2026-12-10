@@ -1,7 +1,25 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T15:09:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T15:09:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## orch-skill-load-after-compact
+
+- 12-10 15:09 landing by ly:DOBBY: orch-skill-load-after-compact: landed as 47587b52ebe1
+- 12-10 14:49 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-10 14:49 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-10 14:49 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-10 14:49 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F2 at round 2 (hard cap): keep the code. The shared ClassifySkillLoad check is how lym verifies every agent's load turn, which meets the goal's 'as it does for other agents', as rulings arbiter-r1-e5befa and parent-61f304 already state; a reply-text check for every agent is outside this task. No BLOCKING finding is open, the live gate is not red, and the ruling leaves the fixer no work.
+- 12-10 14:47 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-10 14:47 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-10 14:47 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-10 14:47 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F2: the goal's 'as it does for other agents' governs; the shared ClassifySkillLoad check (each skill loaded) is the verification every agent gets, and the 'ok' reply is wording of SkillLoadMessage, never checked for any agent, so the code stays and no reply-text check is added. Bare continue so round 2 reviews the round-1 fixes of F1 and F3, as the Bouncer's CONTINUE verdict asks.
+- 12-10 14:34 run-start by ly:DOBBY: started the run's first pass
+- 12-10 12:45 board-write by ly:orch: changed T7 orch-skill-load-after-compact: released, status draft → none
+- 12-10 12:45 board-write by ly:orch: changed T7 orch-skill-load-after-compact: profile none → light
+- 12-10 12:45 board-write by ly:orch: changed T7 orch-skill-load-after-compact: handle B2 → T7, kind note → task, status none → draft
+- 12-10 12:45 board-write by ly:orch: changed B2 orch-skill-load-after-compact: body
+- 12-10 12:44 board-write by ly:orch: created B2 orch-skill-load-after-compact (note)
 
 ## drop-hub-max-runs
 
@@ -48,23 +66,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 14:34 board-write by ly:orch: changed T6 cache-ttl-audit: body
 - 12-10 14:34 board-write by ly:orch: changed T6 cache-ttl-audit: released, status draft → none
 - 12-10 14:34 board-write by ly:orch: created T6 cache-ttl-audit (task)
-
-## orch-skill-load-after-compact
-
-- 12-10 14:49 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-10 14:49 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-10 14:49 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-10 14:49 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F2 at round 2 (hard cap): keep the code. The shared ClassifySkillLoad check is how lym verifies every agent's load turn, which meets the goal's 'as it does for other agents', as rulings arbiter-r1-e5befa and parent-61f304 already state; a reply-text check for every agent is outside this task. No BLOCKING finding is open, the live gate is not red, and the ruling leaves the fixer no work.
-- 12-10 14:47 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-10 14:47 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-10 14:47 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-10 14:47 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F2: the goal's 'as it does for other agents' governs; the shared ClassifySkillLoad check (each skill loaded) is the verification every agent gets, and the 'ok' reply is wording of SkillLoadMessage, never checked for any agent, so the code stays and no reply-text check is added. Bare continue so round 2 reviews the round-1 fixes of F1 and F3, as the Bouncer's CONTINUE verdict asks.
-- 12-10 14:34 run-start by ly:DOBBY: started the run's first pass
-- 12-10 12:45 board-write by ly:orch: changed T7 orch-skill-load-after-compact: released, status draft → none
-- 12-10 12:45 board-write by ly:orch: changed T7 orch-skill-load-after-compact: profile none → light
-- 12-10 12:45 board-write by ly:orch: changed T7 orch-skill-load-after-compact: handle B2 → T7, kind note → task, status none → draft
-- 12-10 12:45 board-write by ly:orch: changed B2 orch-skill-load-after-compact: body
-- 12-10 12:44 board-write by ly:orch: created B2 orch-skill-load-after-compact (note)
 
 ## sonnet-fan-bench
 
