@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T08:29:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T08:29:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## heddle-files-per-target
+
+- 12-10 08:29 run-start by ly:DOBBY: started the run's first pass
+- 12-10 08:29 run-start by ly:DOBBY: started the run's first pass
+- 12-10 08:25 board-write by ly:orch: changed T1 heddle-files-per-target: released, status draft → none
+- 12-10 08:25 board-write by ly:orch: changed T1 heddle-files-per-target: profile none → light
+- 12-10 08:25 board-write by ly:orch: changed T1 heddle-files-per-target: handle E7 → T1, kind note → task, status none → draft
+- 12-10 07:50 board-write by ly:orch: changed E7 heddle-files-per-target: body
+- 12-10 07:47 board-write by ly:orch: changed E7 heddle-files-per-target: depends_on
+- 12-10 07:47 board-write by ly:orch: created E7 heddle-files-per-target (note)
 
 ## test-speed-deep-analysis
 
@@ -14,16 +25,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 07:43 run-start by ly:DOBBY: started the run's first pass
 - 12-10 07:43 board-write by ly:orch: changed T4 test-speed-deep-analysis: released, status draft → none
 - 12-10 07:42 board-write by ly:orch: created T4 test-speed-deep-analysis (task)
-
-## heddle-files-per-target
-
-- 12-10 08:29 run-start by ly:DOBBY: started the run's first pass
-- 12-10 08:25 board-write by ly:orch: changed T1 heddle-files-per-target: released, status draft → none
-- 12-10 08:25 board-write by ly:orch: changed T1 heddle-files-per-target: profile none → light
-- 12-10 08:25 board-write by ly:orch: changed T1 heddle-files-per-target: handle E7 → T1, kind note → task, status none → draft
-- 12-10 07:50 board-write by ly:orch: changed E7 heddle-files-per-target: body
-- 12-10 07:47 board-write by ly:orch: changed E7 heddle-files-per-target: depends_on
-- 12-10 07:47 board-write by ly:orch: created E7 heddle-files-per-target (note)
 
 ## E5 lym-tenter-verb
 
@@ -248,5 +249,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 08:31 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-09 08:31 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-09 08:30 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-09 08:29 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
