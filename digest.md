@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T07:50:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T07:51:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E8 raddle-store-prune
+
+- 12-10 07:51 board-write by ly:orch: created E8 raddle-store-prune (note)
 
 ## E4 heddle-shared-operator-layer
 

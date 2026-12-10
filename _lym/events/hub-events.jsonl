@@ -3819,3 +3819,4 @@
 {"time":"2026-12-10T07:49:54.89255847Z","id":"dd935d20ceda4915","machine":"neve","actor":"ly:DOBBY","slug":"setup-context-cuts","kind":"landing","what":"setup-context-cuts: landed as 7606aaea27ea","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-10T07:50:34.08526089Z","id":"688af3623a32713b","machine":"neve","actor":"ly:orch","handle":"E7","slug":"heddle-files-per-target","kind":"board-write","what":"changed E7 heddle-files-per-target: body","why":""}
 {"time":"2026-12-10T07:50:35.142084878Z","id":"afa7ace84fc37fd6","machine":"neve","actor":"ly:orch","handle":"E4","slug":"heddle-shared-operator-layer","kind":"board-write","what":"created E4 heddle-shared-operator-layer (note)","why":""}
+{"time":"2026-12-10T07:51:25.773349666Z","id":"72c23776fb640035","machine":"neve","actor":"ly:orch","handle":"E8","slug":"raddle-store-prune","kind":"board-write","what":"created E8 raddle-store-prune (note)","why":""}
