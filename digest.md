@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T20:16:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T20:17:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## worktree-config-no-exec
@@ -643,6 +643,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-10 20:17 board-write by operator: changed P7 closed-area: order; changed R2 area-trial-lyt: depends_on; changed E1 area-network-policy: depends_on; changed T3 tent-gate-family: depends_on; changed T5 worktree-config-no-exec: depends_on; changed T6 tent-policy-probe: depends_on; changed B1 reed-replay-rewrap: depends_on; changed B2 daemon-in-tent: depends_on; removed T2 tenter-config-dir-in-bolt
 - 12-10 19:50 board-write by operator: changed T3 tent-gate-family: depends_on; removed T1 go-toolchain-local
 - 12-10 19:32 settle by ly:AUTONOMY: dropped ly:vscode-restricted:darn's reply #7212, because its forward has no entry in the relay record
 - 12-10 19:31 settle by ly:AUTONOMY: dropped ly:vscode-restricted:darn's reply #7207, because its forward has no entry in the relay record
