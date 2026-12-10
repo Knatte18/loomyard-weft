@@ -31,19 +31,36 @@ Out:
 
 The change measures and states `internal/loomcli`'s tier1 and tier2 package time on go's `ok` line,
 with `lym gate test --wait --no-carry --host local --tier <n> ./internal/loomcli -- -count=1 -v`, three calls per tier.
-A call counts only when the hub's gate run records show no other gate run overlapping its span, as the study read them;
-an overlapped call is made again.
 Each call states the 1-minute load average at its start.
+A call counts only when no other gate run of this hub overlaps its span.
+`lym gate status` lists the hub's held gate slots with their holders, and is read at the call's start and at its end;
+a slot another run holds at either read overlaps the call.
+A tier run record is written only once its run ends (`internal/gatecli/run.go:866`),
+so a run that started and ended between the two reads shows only in the tier run records `lym gate report` reads,
+from the board's gate run directory, whose `start` and `end` are compared with the call's.
+An overlapped call is made again.
+A gate run of another hub on the machine is in neither, and the stated load average is the only sign of it,
+so a call whose load is above the machine's core count, as `nproc` states it, is made again.
+The overlap and load rules hold for every timed call this record prescribes, the `-run` alone calls included;
+the traced call below counts git processes, which neither overlap nor load changes, and is exempt.
 The median must be at most 12 s at tier1 and at most 25 s at tier2.
 
 Every top-level tier1 test whose `--- PASS` line in those calls reads above 6 s is run alone,
 with `-run '^<Test>$'` added to the same command, and must take at most 6 s on its `--- PASS` line there.
 A flow over that bound splits into parallel flows, each over its own template copy.
+A flow's alone figure holds the build of every template it is the first to copy, as D6 states,
+so a split over copies of one registration leaves that build on one of the split flows;
+a split flow still above 6 s alone splits instead into flows over registrations of their own,
+each holding only the runs its own steps land.
+Every top-level tier1 test that never calls `t.Parallel` is read from the `--- PASS` lines of the same calls,
+and one above 1 s there is run alone the same way, for D6's serial bounds.
 
 One more tier1 call runs with `GIT_TRACE2_EVENT` set to a directory, as the study's B02 call did,
 and states the git processes the package starts before and after the change.
 
-Rationale: a package's wall time is bounded below by its longest test,
+Rationale: a package's wall time is bounded below by the summed time of its serial top-level tests,
+plus every parallel test's setup before `t.Parallel`, plus the longest parallel test's run after its release,
+since go runs each top-level test up to its `t.Parallel` in turn and releases the paused ones only after the last serial one returns;
 and the study's figures rose by up to 2.4 times beside another gate run, so a figure means something only alone.
 The git process count is the evidence that the cut reached the path the study blames, since the time alone cannot show it.
 
@@ -57,14 +74,14 @@ Each step of a tier1 or tier2 flow in `internal/loomcli` is judged by one rule:
   that no other kept step of the package already proves.
 - Each critical effect kind keeps one real-git step, even when every rule that reaches it is at tier0:
   a guard tripping during a gate so that nothing moves, a landing lost and landed again,
-  a landing pushed behind origin, and a restore that would lose a file.
+  a landing held back from a push behind origin, and a restore that would lose a file.
   Other cases of the same kind go, their rules at tier0.
 
 Rationale: this is PATTERN-test-speed's "few broad tests, none redundant", applied per step as the fabric redesign applied it per action kind.
 
 ### D3 — Decisions move to tier0 as pure functions over the owner's own facts
 
-A rule that a cut step held and that no tier0 row holds today is extracted from the code that reads and acts,
+A rule that a cut step held, or that D6 moves out of a hub test, and that no tier0 row holds today is extracted from the code that reads and acts,
 into a pure function from the owning package's own fact types to a result, with tier0 table rows beside it:
 
 - queued Finalize and landing rules go to `internal/landingshed`;
@@ -83,11 +100,12 @@ A rule over plain facts needs no stand-in, as `internal/fabriccore` showed.
 
 ### D4 — Queued Finalize: four flows
 
-The fourteen `TestFinalizeQueue_*` tests and the two `TestFinalize_IndexRow*` tests become four flows,
+The twelve `TestFinalizeQueue_*` tests and the two `TestFinalize_IndexRow*` tests become four flows,
 each split further only as D1's bound requires:
 
 - **A run that lands alone**: a lone landing under the lock with its gate record and squash,
-  a no-squash trailer merge, and a landed commit the parent dropped, landed again.
+  a no-squash trailer merge, a landed commit the parent dropped, landed again,
+  and a queue entry left in place when its removal fails.
 - **A batch**: a chain gate landing three runs with their own commits, a member that conflicts with the chain,
   a parent moved during the gate and rebuilt on, and a parent lock released during the gate, which moves nothing.
 - **A failed batch that bisects**: a failed third run whose first two land, a culprit sent to its fixer,
@@ -98,15 +116,15 @@ Each flow copies a registered run template that holds every run its steps land, 
 and adds no run through fabric while it runs.
 The queue hub's stencils come from the per-binary cache of D7, never from a reconcile per hub.
 
-Every other phase of the sixteen tests goes under D2.
+Every other phase of the fourteen tests goes under D2.
 Its rule is held by an existing `internal/landingshed` tier0 row, or by one D3 adds.
 The rules found with no tier0 row, which D3 extracts:
 the give-up after repeated rebuilds over a moving parent, the prune that waits for a dead leader's landings,
 the ledger skip when pushes are skipped, and the held, rewritten and dropped classification of a landed run's outcome.
-The queue directory that is a file and the failed entry removal are I/O failures with no decision to extract.
+The queue directory that is a file is an I/O failure with no decision to extract.
 
 Accepted loss: the proof over real git of each leave-out cause, of each bisection stop, of each guard case beyond the one kept,
-of the flaky batch gate, of the rules D3 extracts above, and of the two I/O failures, which no test then holds.
+of the flaky batch gate, of the rules D3 extracts above, and of the queue directory that is a file, which no test then holds.
 
 Rationale: the study's rank 3; the steps kept are the git effects no tier0 test can show and one step per critical effect kind.
 
@@ -123,7 +141,9 @@ Steps go whose decision `internal/runpusher`'s parent-push decision table holds 
 the run owned elsewhere, the dropped landing under a newer one, and the beam parent held back.
 Every step whose effect no other test shows stays: the held landings released when origin answers,
 the reset that waits out a dirty file and a held lock, the beam member pushed through the beam's own target,
-the hand-overs, the done writes, the push lock wait, the owed chain, and the restore of a detached task worktree.
+the hand-overs, the done writes, the push lock wait, the owed chain, the restore of a detached task worktree,
+and `ALandingOnOriginWithItsDoneWriteFailedIsNotPushedBehindOrigin`, a landing whose done write failed and that is not pushed over an origin moved ahead,
+the step that holds D2's kind of a landing held back from a push behind origin.
 Accepted loss: the real-git proof of the wiring of the cut steps' decisions.
 
 Rationale: folding three parent push tests into one flow took hub copies out but made one serial chain of steps the package's longest test.
@@ -135,11 +155,37 @@ each over one hub copy where its steps can share one:
 wiring seams that read config or records, records written to the records repository,
 decision, peer and project reads, git history reads, await and parked rows, hub events and notices, the pusher, and the lint verbs.
 A family whose steps need hubs of different shapes keeps one test per shape.
-The fold cuts no step, so no check is lost.
+The fold cuts only the hub steps whose rules move to `internal/loomcore` below, under D3's extraction and bound;
+every other step is kept.
 Rules still tested only through a hub move to `internal/loomcore` per D3:
 the risk budget a recipe takes from config, the per-call classification of entry labels and of darn's tree scope,
 and the path classification of the subjects reads.
-No serial top-level test runs longer than 1 s alone.
+
+A step that sets a process environment variable with `t.Setenv` stays out of its family's parallel broad test
+and stays a serial top-level test of its own,
+since `t.Setenv` panics in a test that called `t.Parallel` or whose ancestor did.
+Serial steps over one hub shape may share one serial test and one hub copy, as long as that test stays within its bound.
+The files that hold such steps are
+`hubevents_integration_test.go`, `notifystamp_integration_test.go`, `prreview_mail_integration_test.go`,
+`pusher_integration_test.go`, `prepush_skip_integration_test.go`,
+`discussionrecord_integration_test.go`, `arrasrecord_integration_test.go`,
+`entrylabels_integration_test.go`, `commitstatus_integration_test.go` and `stencilpins_integration_test.go`;
+each step joins the family its effect belongs to.
+No serial top-level test, each of these included, runs longer than 1 s alone, measured as D1 says.
+The serial top-level tier1 tests' summed `--- PASS` time in D1's calls is at most 6 s,
+half of D1's 12 s beside D1's 6 s flow bound;
+a serial parent over parallel rows counts its longest row, since its own line omits them.
+The set holds every top-level tier1 test that never calls `t.Parallel`,
+`TestLoomVerbs_StaleStampReconcilesBeforeACirclingVerbLoads` included, though it sets no environment variable.
+A test's `--- PASS` line holds its setup before `t.Parallel`, the build of every template it is the first to copy,
+the build of the binary's shared bare repositories when it runs the binary's first template build,
+and any wait on another test's build of a template it copies,
+since go adds the time before `t.Parallel` to the test's duration (go1.26.8 `src/testing/testing.go`, `func (t *T) Parallel`)
+and `internal/hubforge` builds a registration's template inside its first caller (`internal/hubforge/template.go`, `templateFor`).
+The pre-Parallel setups of the other parallel tests run before the parallel tests are released and fall in neither bound,
+so D1's measured package figure, not the two bounds, holds the 12 s.
+At `ba53a2d4d`, without the serial test D4 cuts, the longest reads 0.90 s and the sum 3.85 s, as Constraints states.
+A task whose serial test reads above 1 s alone states its figure and raises that test's bound, keeping the sum within 6 s.
 
 Rationale: the study counts 85 hub copies and 4,501 git processes in these tests, about 12 s of the package with the landing flows gone,
 so D1's tier1 figure cannot be met from the landing flows alone.
@@ -150,8 +196,10 @@ Every hub a tier1 or tier2 test uses is a copy of a registered `internal/hubforg
 Outside D4's queue flows, a test adds a pair only for a step whose effect needs a pair the template lacks.
 The package keeps as few registrations as its flows' distinct start states need,
 since each registration is built once per binary whether one test copies it or many.
-Every test that needs stencils takes them from the per-binary cache in `internal/loomcli/hubfixture_helper_test.go`;
-the queue hub's per-hub `stencilkit.Seed` call is what this replaces.
+A flow D1 splits over registrations of its own has one start state per split flow.
+Every tier1 and tier2 hub that needs stencils takes them from the per-binary cache in `internal/loomcli/hubfixture_helper_test.go`;
+the queue hub's per-hub `stencilkit.Seed` call, and every other tier1 or tier2 hub's own `stencilkit.SeedInto` call, is what this replaces.
+A test that builds no hub, such as `stencilpins_integration_test.go` over a temp directory, keeps its own seed.
 
 Rationale: the study counts 3,912 git processes building templates outside any test, and the queue tests reconcile the stencil registry each on their own.
 
@@ -187,8 +235,10 @@ This Sketch splits into three tasks the operator makes, in this order, each depe
 2. Parent push and local landing: D5, with D3's `internal/runpusher` extractions.
 3. The other groups, the rig and the cap: D6, the rest of D7, D8 and D9, and the package figures of D1.
 
-Each task holds D1's 6 s bound for the flows it writes, states the git processes its own cut removes as D1 measures them,
-and makes its own D10 update.
+Each task holds D1's 6 s bound for the flows it writes:
+it makes D1's tier1 package call once, with D1's command, overlap rule and load rule,
+reads the `--- PASS` line of every flow it writes, and runs each above 6 s alone with `-run` as D1 says.
+Each task states the git processes its own cut removes as D1 measures them, and makes its own D10 update.
 
 Rationale: each task's change stays reviewable on its own, the first carries most of the saving,
 and all three edit the same test support files, so they run in order, not side by side.
@@ -205,28 +255,47 @@ and all three edit the same test support files, so they run in order, not side b
   the newest unblocked tip, a landing origin holds, a run owned elsewhere, a beam parent held back, a landing commit removed from the parent.
 - **Before figures.** The study measured 31.5 and 32.6 s at tier1 and 46.5 s at tier2, alone, at `549548d92`.
   `ba53a2d4d` acted on ranks 2 and 5 since; no call has measured the package alone after it.
+- **Serial tier1 times at `ba53a2d4d`.** One tier1 call with D1's command, its `-run` selecting the twelve serial top-level tests
+  that stay after D4 cuts `TestFinalizeQueue_AFlakyBatchGateLandsTheBatchWithNoFlakySection`, the package's thirteenth,
+  started 2026-12-10 10:35:48Z at a load of 11.86 on 12 cores,
+  with no slot held at its start or end and no other run record in its span.
+  Go runs serial top-level tests one at a time, and the call selected no parallel test, so each ran alone.
+  `--- PASS` times: `TestHubEvents_WritingVerbsRecordOneEventEach` 0.90 s, `TestDecisionAdd_ArrasRunTakesTheRecordSeedPath` 0.58 s,
+  `TestPusherDeps_BoardPushCommitsTheBoardWrite` 0.57 s, `TestNoticeSeams_StampTheNoticesTheyPost` 0.45 s,
+  `TestPRReviewGateFailureMail` 0.39 s, `TestNewPrePushCheckSkip` 0.31 s,
+  `TestLoomVerbs_StaleStampReconcilesBeforeACirclingVerbLoads` 0.26 s, `TestSeedDiscussedRecord_Real` 0.12 s,
+  `TestApproveDiscussion_Real` 0.05 s, `TestEntryLabels_ReadsTheRunsBoardEntryAtEachCall` 0.03 s,
+  `TestSeedAndCommitBootstrap_PinsStencilsOnTheFirstSeedOnly` 0.02 s,
+  and `TestWiredCommitStatus_FinishedRunEntry` 0.00 s over parallel rows whose longest reads 0.17 s.
+  The sum is 3.85 s with that row; the package's `ok` line read 3.905 s.
 
 ## Auto-mode assumptions
 
-- D1's targets, the 12 s and 25 s figures and the 6 s bound, are this writer's reading of "with room".
+- D1's targets, the 12 s and 25 s figures and the 6 s bound, and D6's 6 s serial sum are this writer's reading of "with room".
 - The motif's split is a recommendation the operator acts on; no run creates a task.
 
 ## Open risks
 
 - The machine ran at a load of 11 to 36 through the study and 28.9 at this writer's call; D1's figures may take several attempts to find calls no other gate run overlaps.
 - With D4's accepted loss, a regression in how `lym loom` wires a leave-out cause or bisection stop shows only at a landing.
+- D1's load rule may turn away most calls, since the machine's load ran above its core count through the study.
 
 ## Acceptance criteria
 
 - D1: the change states the median tier1 and tier2 package time of three calls each with no overlapping gate run, with the load of each call, at most 12 s and 25 s.
-- D1, D4, D5, D6: every top-level tier1 test above 6 s in those calls is run alone with `-run`, and its stated time there is at most 6 s.
+- D1, D4, D5, D6: every top-level tier1 test above 6 s in the task's own tier1 call under D1's command, or task 3's package calls,
+  is run alone with `-run`, and its stated time there is at most 6 s.
 - D1, D3, D4, D5, D6, D7, D11: each task states the git processes one traced tier1 call starts, before and after its change, from `GIT_TRACE2_EVENT` traces.
-- D2, D3, D4: a reviewer finds, for each phase the sixteen queue and index-row tests held, a kept step in a queue flow, the `internal/landingshed` tier0 row that holds its rule, or its place in D4's accepted loss.
+- D2, D3, D4, D5: a reviewer finds, for each phase the fourteen queue and index-row tests held, a kept step in a queue flow, the `internal/landingshed` tier0 row that holds its rule, or its place in D4's accepted loss;
+  and each of D2's four critical effect kinds is a named step of a kept flow.
 - D3: each extracted function has tier0 table rows in its owning package, no new tier0 test fakes a seam another module fills, and the code it came from calls it.
 - D4: the queue flows pass at tier1, each over a copy of its own registered template and adding no run while it runs: the lone landing, the batch, the failed batch that bisects, and the index row.
 - D5: the parent push flows and the local landing flow pass at tier1, and each step D5 names as staying is a step of one of them.
-- D6: the remaining tier1 tests are one broad test per family or hub shape, and the rules D6 names have tier0 rows in `internal/loomcore`.
-- D7: every tier1 and tier2 hub in the package is a copy of a registered template, and no test seeds stencils outside the per-binary cache.
+- D6: the remaining tier1 tests are one broad test per family or hub shape, beside the serial `t.Setenv` tests D6 keeps apart, and the rules D6 names have tier0 rows in `internal/loomcore`;
+  each serial top-level tier1 test's `--- PASS` time in D1's calls, or alone when it reads above 1 s there,
+  is at most 1 s or the bound D6 lets it raise;
+  their sum in D1's calls is at most 6 s, a serial parent counting its longest row, and the change states each time and the sum.
+- D7: every tier1 and tier2 hub in the package is a copy of a registered template, and no tier1 or tier2 hub is seeded with stencils outside the per-binary cache.
 - D8: a tier0 test fails when the package's test files hold more builder call sites than its cap.
 - D9: the four tier2 tests pass and their package time is stated under D1.
 - Review: D10, each task's change updates the study's preamble outcome and its `docs/research/README.md` entry with what it acted on and its figures.
