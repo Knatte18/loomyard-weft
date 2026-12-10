@@ -17,6 +17,12 @@ Provenance: task push-fewer-connections, from burler-code-r1.md.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-10): No test seam: the defect is in test-only guard code
+
+Decision: The red-first gate is waived for this fix. TestTierPurityFailures and TestFirstBannedToken_MatchesWholeNames pin the fixed matcher and stay in cmd/lym/tierpurity_test.go beside it.
+
+Rationale: The tier-0 purity guard, its matcher firstBannedToken and its token list live in cmd/lym/tierpurity_test.go, a _test.go file, so the merge base's run of the new tests runs the fixed matcher too. Moving the matcher into production code breaks PATTERN-test-only-code, and splitting it into a second test file only to fail the base build would game the check.
+
 ## Constraints
 
 ## Auto-mode assumptions
