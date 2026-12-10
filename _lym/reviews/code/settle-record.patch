@@ -1,0 +1,164 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index af5c03c89..06410fe79 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -470,7 +470,7 @@ and leaves the rest of the report as it was.
+ - [loomcli-tier1-remeasure-2026-12-07](speed/loomcli-tier1-remeasure-2026-12-07/report.md) — `internal/loomcli`'s tier1 before and after its waits were cut and its longest flows split, interleaved under the load the machine had: package time, summed test time and the slowest tests.
+   Outcome: open; nothing has yet cut the fixture work of `internal/loomcli`'s tier1 flows.
+ - [test-speed-deep-analysis-2026-12-10](speed/test-speed-deep-analysis-2026-12-10/report.md) — where the test time of `internal/gatecli`, `internal/loomcli` and `cmd/lym` goes as a task's gate runs them, why the earlier cuts gained little, and the redesigns ranked by time saved per task gate.
+-  Outcome: open; nothing has yet acted on the study.
++  Outcome: `internal/gatecli`'s four farm-rig tests run at landing only, and its detached-run join waits a cap computed from the lease (rank 1, and rank 4 in part, `ts-gatecli-task-gate`); the rest of rank 4 and the other ranked redesigns are open.
+ 
+ ## survey — ideas from outside projects
+ 
+diff --git a/docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md b/docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md
+index f2d91a90b..2713a4532 100644
+--- a/docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md
++++ b/docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md
+@@ -4,9 +4,11 @@
+ date: 2026-12-10
+ commit: 549548d92
+ by: test-speed-deep-analysis, darn writer on claude-fable-5-2
+-status: open
++status: acted-on
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  `internal/gatecli`'s four farm-rig tests run at landing only,
++  and its detached-run join waits a cap computed from the lease (rank 1, and rank 4 in part, `ts-gatecli-task-gate`);
++  the rest of rank 4 and the other ranked redesigns are open.
+ ```
+ 
+ Where the test time of `internal/gatecli`, `internal/loomcli` and `cmd/lym` goes, why the earlier cuts gained little,
+diff --git a/internal/gatecli/detachfront_integration_test.go b/internal/gatecli/detachfront_integration_test.go
+index 53a109f2c..80dfab766 100644
+--- a/internal/gatecli/detachfront_integration_test.go
++++ b/internal/gatecli/detachfront_integration_test.go
+@@ -62,8 +62,6 @@ var pollEnv = []string{
+ const (
+ 	// shortCap is the cap of a call whose run is held, so the call answers that its run goes on.
+ 	shortCap = "200ms"
+-	// joinCap is the cap of a call that joins a run and outlasts the first call's deadline plus its grace.
+-	joinCap = "4s"
+ 	// leaseCap is the cap of a call whose run a passed lease abandons.
+ 	leaseCap = "300ms"
+ 	// longCap is the cap of a call that waits for its run to end; no run of a flow outlasts it.
+@@ -81,6 +79,10 @@ const (
+ 	keptGrace = "10m"
+ )
+ 
++// joinMargin is how long a joining call outlasts the lease of the call that started the run:
++// several of the runner's lease reads, so a runner the join did not renew would have ended by the time the call ends.
++const joinMargin = 10 * testLeaseReadPeriod
++
+ // graceEnv is the entry that sets the grace of a call's front.
+ func graceEnv(grace string) string {
+ 	return helperGraceEnv + "=" + grace
+@@ -506,8 +508,13 @@ func TestGateTest_DetachedRun_FrontLifeCycle(t *testing.T) {
+ 		if len(holders) != 1 || holders[0].Marker != "LYM_GATE_TEST_PID="+strconv.Itoa(holders[0].PID) {
+ 			t.Errorf("Holders() = %+v; want the one tier holder, marked with its own pid", holders)
+ 		}
+-		first, _ := readRunFile[leaseRecord](run.path(leaseFile))
+-		requireGoing(t, rig.call(joinCap, []string{graceEnv(keptGrace)}, "./pkg"), "running tier0")
++		first, ok := readRunFile[leaseRecord](run.path(leaseFile))
++		if !ok {
++			t.Fatal("the run holds no lease after the first call")
++		}
++		// The joining call's cap ends past the first call's lease, so the run outlives that lease only through the join.
++		joinCap := (time.Until(first.Deadline) + joinMargin).Round(time.Millisecond)
++		requireGoing(t, rig.call(joinCap.String(), []string{graceEnv(keptGrace)}, "./pkg"), "running tier0")
+ 		if joined := rig.currentRun("./pkg"); joined.dir != run.dir {
+ 			t.Fatalf("second call ran %s; want it to join %s", joined.dir, run.dir)
+ 		}
+diff --git a/internal/gatecli/farmpython_integration_linux_test.go b/internal/gatecli/farmpython_integration_linux_test.go
+index 15b313f77..3b35777f5 100644
+--- a/internal/gatecli/farmpython_integration_linux_test.go
++++ b/internal/gatecli/farmpython_integration_linux_test.go
+@@ -205,6 +205,7 @@ func requireManagedPython(t *testing.T, uv string) string {
+ 	return strings.TrimSpace(string(out))
+ }
+ 
++//lym:only parent-align finalize
+ func TestFarmRunOfAPythonFixtureReadsTheJUnitFileTheFarmReturns(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+diff --git a/internal/gatecli/farmrun_integration_linux_test.go b/internal/gatecli/farmrun_integration_linux_test.go
+index ff00f0a15..7fc3c1c97 100644
+--- a/internal/gatecli/farmrun_integration_linux_test.go
++++ b/internal/gatecli/farmrun_integration_linux_test.go
+@@ -455,6 +455,8 @@ type gateCall struct {
+ // On the way concurrent calls start it, it refuses a second farm and it drains.
+ // A call over two shared-build tiers builds once on the farm it then connects.
+ // The replacement happens while a run is active.
++//
++//lym:only parent-align finalize
+ func TestFarmListenerLifeCycle(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+@@ -667,6 +669,8 @@ var durationPattern = regexp.MustCompile(`\d+(\.\d+)?m?s\b`)
+ // Every tier the flows run is declared, and the gate's one local slot set, before the listener starts:
+ // the listener can read a config file half rewritten as one with the farm off, and drain.
+ // The flows that cut the server and kill the listener run last, the server started again between them.
++//
++//lym:only parent-align finalize
+ func TestFarmLeaseFlowsOnOneLiveFarm(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+@@ -707,6 +711,8 @@ func TestFarmLeaseFlowsOnOneLiveFarm(t *testing.T) {
+ // runs that match local ones and see the worktree, then runs that get the modules the farm lacks.
+ // Every tier the flows run is declared before the listener starts:
+ // the listener can read a config file half rewritten as one with the farm off, and drain.
++//
++//lym:only parent-align finalize
+ func TestFarmWorktreeFlowsOnOneLiveFarm(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+diff --git a/internal/gatecli/tierrun_test.go b/internal/gatecli/tierrun_test.go
+index e0026287b..73eaef659 100644
+--- a/internal/gatecli/tierrun_test.go
++++ b/internal/gatecli/tierrun_test.go
+@@ -260,7 +260,9 @@ func TestRunBuild(t *testing.T) {
+ 		t.Skip("the build command is a POSIX shell command")
+ 	}
+ 
+-	const unit = 200 * time.Millisecond
++	// A row that must time out takes a unit it outlives at once;
++	// every other row takes one no loaded machine reaches.
++	const timeoutUnit, unit = 200 * time.Millisecond, time.Minute
+ 	// countRun appends a line to the file runs in the build's dir, so the test counts the build's runs.
+ 	const countRun = "echo run >> runs; "
+ 	abort := 128 + int(syscall.SIGABRT)
+@@ -289,6 +291,10 @@ func TestRunBuild(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
++			unit := unit
++			if tt.wantTimedOut {
++				unit = timeoutUnit
++			}
+ 			dir := t.TempDir()
+ 			var stderr bytes.Buffer
+ 			e := &execution{
+diff --git a/pattern/PATTERN-test-speed.md b/pattern/PATTERN-test-speed.md
+index 3caf730ed..49133225c 100644
+--- a/pattern/PATTERN-test-speed.md
++++ b/pattern/PATTERN-test-speed.md
+@@ -160,7 +160,7 @@ Bound: a forged value misleads only an ungated raw run, since `lym gate test` se
+   so such a violation can reach the parent.
+   What the hub lists as non-production in `darn.tree_scope` bounds that.
+ 
+-## Slow whole-repository checks carry `//lym:only`
++## Slow checks carry `//lym:only`
+ 
+ - A test carrying `//lym:only <key>...` runs only in a `--gate` call whose key the marker names.
+   Every other key's call skips it in its listed runs and leaves it out of its guard step.
+@@ -171,6 +171,10 @@ Bound: a forged value misleads only an ungated raw run, since `lym gate test` se
+   It runs once at landing over the whole tree or, at a landing `--diff` or `--tier0-base` narrows, through the guard step,
+   which runs a watched one only on a change it watches.
+   Naming both landing keys lets Finalize carry Parent-Align's pass over an unchanged tree.
++- A test of `internal/gatecli` that runs over a live farm rig names `parent-align finalize` too.
++  Each rig holds a large share of the package's bound on heavy process trees,
++  so in a task gate the light tests would queue behind the rigs.
++  A break of the farm path still stops at landing, and the light farm tests stay at the task gates.
+ - A landing guard whose rule holds file by file can also run as a gate key's lint step over the files a change touches.
+   The step runs in-process and builds no test binary, so the `card` key catches a card's own break before its commit;
+   the landing guard stays the backstop over the whole tree.
