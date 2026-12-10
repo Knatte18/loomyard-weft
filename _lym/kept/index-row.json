@@ -1,0 +1,18 @@
+{
+  "slug": "root-driven-beam",
+  "handle": "T9",
+  "title": "Let the prime orch and dobby drive a beam with no orch of its own",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "8c8c73e4721ed9ebf437ad410fa99d629758c891",
+  "landing_time": "2026-12-10T15:45:49Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
