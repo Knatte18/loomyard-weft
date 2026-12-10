@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T07:48:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T07:49:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## purity-guard-matches-runget
+
+- 12-10 07:49 run-start by ly:DOBBY: started the run's first pass
+- 12-10 07:46 board-write by ly:orch: changed T5 purity-guard-matches-runget: released, status draft → none
+- 12-10 07:46 board-write by ly:orch: changed T5 purity-guard-matches-runget: profile none → light
+- 12-10 07:46 board-write by ly:orch: changed T5 purity-guard-matches-runget: handle B1 → T5, kind note → task, status none → draft
 
 ## test-speed-deep-analysis
 
@@ -32,12 +39,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-10 07:46 board-write by ly:orch: changed E4 setup-context-cu-followup-3e965b: status none → done
 - 12-10 07:27 board-write by operator: created E4 setup-context-cu-followup-3e965b (note)
-
-## T5 purity-guard-matches-runget
-
-- 12-10 07:46 board-write by ly:orch: changed T5 purity-guard-matches-runget: released, status draft → none
-- 12-10 07:46 board-write by ly:orch: changed T5 purity-guard-matches-runget: profile none → light
-- 12-10 07:46 board-write by ly:orch: changed T5 purity-guard-matches-runget: handle B1 → T5, kind note → task, status none → draft
 
 ## E5 lym-tenter-verb
 
