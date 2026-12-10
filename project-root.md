@@ -10,18 +10,13 @@ Autonomy **full** · Triage cadence _batch_ (default) · Triage types _bug_ (def
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (2)
+## Running (3)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **loomcli queued Finalize tests as four flows over registered templates, their rules at tier0 in landingshed** | [`ts-loomcli-queue-flows`](design-ts-loomcli-queue-flows.md)<br>[Sketch](decision-ts-loomcli-queue-flows.md) | darn · solid | Code-Bouncer | neve | `A [1]` | 3h<br>3h | loom, landing, docs |
 | T5 | **Set each role's prompt-cache lifetime in its launch settings** | [`role-cache-ttl-at-launch`](design-role-cache-ttl-at-launch.md) | darn · light | starting · Worktree-Create | neve |  | 0m<br>0m | claude, shuttle |
-
-## Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Measure what Code-Review costs per run after the cache and lens cuts** | [`review-spend-remeasure`](design-review-spend-remeasure.md) | darn · research |  | 1 |  | 0m<br>0m | burler, lenses |
+| T7 | **Measure what Code-Review costs per run after the cache and lens cuts** | [`review-spend-remeasure`](design-review-spend-remeasure.md) | darn · research | starting · Worktree-Create | neve |  | 0m<br>0m | burler, lenses |
 
 ## Layer A (1)
 
