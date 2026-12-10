@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T07:43:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T07:43:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T4 test-speed-deep-analysis
+## test-speed-deep-analysis
 
+- 12-10 07:43 run-start by ly:DOBBY: started the run's first pass
 - 12-10 07:43 board-write by ly:orch: changed T4 test-speed-deep-analysis: released, status draft → none
 - 12-10 07:42 board-write by ly:orch: created T4 test-speed-deep-analysis (task)
 
