@@ -1,7 +1,24 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T16:17:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T16:17:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## review-spend-remeasure
+
+- 12-10 16:17 landing by ly:DOBBY: review-spend-remeasure: landed as 33f8dbaa3219
+- 12-10 16:04 settle by ly:orch: hold lift
+- 12-10 16:04 settle by ly:orch: decision add: Run now on last week's transcripts, because The fixer has not changed, so last week's transcripts serve; only the cost after the cuts needs new runs.
+- 12-10 16:03 settle by ly:orch: decision add: Fixer context and split estimate, because The operator suspects one fixer doing everything carries a large context into every turn and fork.
+- 12-10 16:01 settle by ly:orch: decision add: Input window and fixer forks, because Two tenter runs do not compare with the 2026-12-02 week. The fixer's forks check its fixes and stay; the figures show whether their inherited context is large enough that a cold checker would cost less.
+- 12-10 16:00 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7129 to ly:review-spend-remeasure:darn, because the orch answered the forward of the question
+- 12-10 15:59 settle by ly:orch: hold: too few Code-Review runs since the cuts; rerun after more land
+- 12-10 15:59 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-10 15:59 settle by ly:AUTONOMY: handed question #7129 on to ly:orch, because the answerer escalated: The answer would widen the run's scope, and the choice among the options is a design choice the record leaves open. The entry's Cap, which the decision record repeats as Goal line 12, limits input to "the Claude Code transcripts of the runs that started after `9f3c9b021` landed, up to the run's own start." Option B, the recommended one, counts sessions from three loomyard runs that started before that landing. That falls outside the cap, so granting it widens the scope. The record has no Decisions, Constraints or Added after Discussion entries. Nothing in it says whether a thin sample of two tenter runs is acceptable (A), or whether the run should wait for more runs to land (C). Option A is the only one the cap's text allows as written, but choosing between reporting n=2 and waiting is for the orch.
+- 12-10 15:59 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-10 15:58 settle by ly:AUTONOMY: started an answerer for question #7129 from ly:review-spend-remeasure:darn, because the answerer-start row gives lym the start at the run's level
+- 12-10 15:54 run-start by ly:DOBBY: started the run's first pass
+- 12-10 15:54 board-write by ly:orch: changed T7 review-spend-remeasure: released, status draft → none
+- 12-10 15:54 board-write by ly:orch: created T7 review-spend-remeasure (task)
 
 ## ts-loomcli-queue-flows
 
@@ -38,22 +55,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 16:04 board-write by ly:triage: changed R3 review-spend-after-cuts: triage_skip, because R3 review-spend-after-cuts: skip rule (not for now), waiting on landed runs and on review-spend-remeasure
 - 12-10 16:04 board-write by ly:orch: changed R3 review-spend-after-cuts: depends_on
 - 12-10 16:04 board-write by ly:orch: created R3 review-spend-after-cuts (note)
-
-## review-spend-remeasure
-
-- 12-10 16:04 settle by ly:orch: hold lift
-- 12-10 16:04 settle by ly:orch: decision add: Run now on last week's transcripts, because The fixer has not changed, so last week's transcripts serve; only the cost after the cuts needs new runs.
-- 12-10 16:03 settle by ly:orch: decision add: Fixer context and split estimate, because The operator suspects one fixer doing everything carries a large context into every turn and fork.
-- 12-10 16:01 settle by ly:orch: decision add: Input window and fixer forks, because Two tenter runs do not compare with the 2026-12-02 week. The fixer's forks check its fixes and stay; the figures show whether their inherited context is large enough that a cold checker would cost less.
-- 12-10 16:00 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7129 to ly:review-spend-remeasure:darn, because the orch answered the forward of the question
-- 12-10 15:59 settle by ly:orch: hold: too few Code-Review runs since the cuts; rerun after more land
-- 12-10 15:59 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-10 15:59 settle by ly:AUTONOMY: handed question #7129 on to ly:orch, because the answerer escalated: The answer would widen the run's scope, and the choice among the options is a design choice the record leaves open. The entry's Cap, which the decision record repeats as Goal line 12, limits input to "the Claude Code transcripts of the runs that started after `9f3c9b021` landed, up to the run's own start." Option B, the recommended one, counts sessions from three loomyard runs that started before that landing. That falls outside the cap, so granting it widens the scope. The record has no Decisions, Constraints or Added after Discussion entries. Nothing in it says whether a thin sample of two tenter runs is acceptable (A), or whether the run should wait for more runs to land (C). Option A is the only one the cap's text allows as written, but choosing between reporting n=2 and waiting is for the orch.
-- 12-10 15:59 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-10 15:58 settle by ly:AUTONOMY: started an answerer for question #7129 from ly:review-spend-remeasure:darn, because the answerer-start row gives lym the start at the run's level
-- 12-10 15:54 run-start by ly:DOBBY: started the run's first pass
-- 12-10 15:54 board-write by ly:orch: changed T7 review-spend-remeasure: released, status draft → none
-- 12-10 15:54 board-write by ly:orch: created T7 review-spend-remeasure (task)
 
 ## drop-hub-max-runs
 
