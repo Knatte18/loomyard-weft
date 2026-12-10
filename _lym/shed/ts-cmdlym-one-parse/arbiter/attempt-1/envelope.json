@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Review escalation at round 1, cause decision, with one decision finding (F2) and no BLOCKING finding, below the hard cap.\nThe board entry's Measure asks only for two tier1 calls a side with the figures in the change description; it sets no load condition and asks for no retaken base runs.\nOption (b) needs runs at the merge base that the review says the fixer cannot take, and the goal does not ask for them, so I ruled option (a): the figures stand and the study states the load gap the description already states.\nThat ruling leaves fixer work, so I ruled F2 in scope with a continue. F1, F3, F4 and F5, which are design findings, are already fixed in commits f99b0deb9 and e0afcc0c4 and in the landing summary, and go to round 2's fresh review.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue ts-cmdlym-one-parse --in-scope F2 --why \"Arbiter ruling on F2: option (a). ...\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/ts-cmdlym-one-parse/_lym/shed/ts-cmdlym-one-parse/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/ts-cmdlym-one-parse/_lym/shed/ts-cmdlym-one-parse/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step ts-cmdlym-one-parse --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F2",
+      "call": "Option (a): keep the before and after figures. Next to them, add that the two before runs ran beside other test runs and the two after runs ran alone, so part of the fall is load. Add this in the outcome of docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md and in the Outcome line of its entry in docs/research/README.md (line 473). Retaking the base runs is not required."
+    }
+  ]
+}
