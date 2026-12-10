@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T19:35:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T19:35:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T7 vscode-restricted
+## vscode-restricted
 
+- 12-10 19:35 landing by ly:DOBBY: vscode-restricted: landed as d5247f32e17c
 - 12-10 19:35 board-write by operator: removed T7 vscode-restricted
 - 12-10 19:32 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7205 to ly:vscode-restricted:darn, because the orch answered the forward of the question
 - 12-10 19:31 settle by ly:orch: decision add: No bug fixed: the test pins existing untrusted launches, because lym already launches task windows untrusted; the run guards that against regression and documents it.
