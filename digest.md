@@ -3,12 +3,9 @@
 The important events of the 24 hours up to 2026-12-10T19:54:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E2 tenter-config-di-followup-9cd3e7
-
-- 12-10 19:54 board-write by operator: created E2 tenter-config-di-followup-9cd3e7 (note)
-
 ## tenter-config-dir-in-bolt
 
+- 12-10 19:54 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 19:54 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 19:53 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter: F1-F3 BLOCKING verified closed. Ruling F8: the record's move of hub-wide config into _tenter/ is the operator's hand edit of _tenter/ (lym never writes it), and the closed area keeps its own machine-local area-<hub key>.grants.yaml; no fixer work. Continue because the judge's round-1 verdict is CONTINUE: the round-1 fixes reshape session restart and launch paths (F1, F2, F4, F6) and need a fresh review, and F7 (Bolt pull detection the record asks for) was deferred by the fixer.
 - 12-10 19:25 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7190 to ly:tenter-config-dir-in-bolt:darn, because the orch answered the forward of the question
@@ -28,6 +25,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 09:19 board-write by ly:triage: changed E2 tenter-config-dir-in-bolt: triage_skip, because E2 is due but depends on lym-tenter-verb, itself waiting on the tenter hub: the triage_skip rule for work waiting outside this machine's agents.
 - 12-10 07:34 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: depends_on, because Wrap-once builds on lym tenter.
 - 12-10 07:34 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: project none → closed-area, because Part of bringing tenter into lym (P7), operator 2026-12-10.
+
+## E2 tenter-config-di-followup-9cd3e7
+
+- 12-10 19:54 board-write by operator: created E2 tenter-config-di-followup-9cd3e7 (note)
 
 ## go-toolchain-local
 
