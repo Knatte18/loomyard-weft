@@ -38,6 +38,12 @@ The writer commits its report under `docs/research/` and its index entry.
 
 ## Decisions
 
+### Added after Discussion (operator, 2026-12-10): Widen the study to the whole Code perch, darn included
+
+Decision: Besides the arras question, answer for darn runs too, the up to 40 darn runs of the same weeks: what each Code-Review round finds, round 1 against round 2 and later, real defects against test-shape, style and scope requests; which reviewer lenses find real defects and which find little; and what a narrower perch would have lost on the same runs: fewer rounds, fewer lenses, a cheaper reviewer model. End with a recommendation per recipe for a cheaper perch. Records only, the same cap.
+
+Rationale: The operator finds the perch strong but slow and very expensive: code review and its fixer cost about 2,260 USD in the week of the 2026-12-02 spend study, more than the darn writer.
+
 ## Constraints
 
 ## Auto-mode assumptions
