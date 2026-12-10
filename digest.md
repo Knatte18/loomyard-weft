@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T19:03:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T19:03:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 llm-code-run-unconfined
@@ -541,6 +541,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-10 19:03 settle by ly:triage: the triage agent settled its line: tasks made: `llm-code-run-unconfined` (`llm-code-run-unconfined`); notes skipped: none; notes waiting: none; notes gone: none, because R4 llm-code-run-unconfined was listed due, so as a group of one it became a draft darn task T1 in project closed-area with profile light as the triage writes set it; it is a study whose writer commits a report, so the orch may want profile research before release.
 - 12-10 18:31 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `tenter-config-dir-in-bolt`; notes gone: none, because E2 tenter-config-dir-in-bolt joins no group and is left a note. Its body covers more than one run: setting TENTER_CONFIG_DIR at agent starts, moving the grants file into _tenter/, stopping for the operator on tenter's approval refusal, detecting a Bolt pull that changes _tenter/, keeping Bolt's .git/hooks and .git/config read-only, and warning about missing enforcement on the status bar and by creel mail. Several of these also wait on tenter-side features, so the note needs a project split, which triage never makes.
 - 12-10 18:30 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-10 18:27 board-write by operator: changed R2 area-trial-lyt: depends_on; changed E2 tenter-config-dir-in-bolt: depends_on; changed E3 tenter-in-lym-binary: depends_on; changed E4 tenting-restarts-sessions: depends_on; removed T1 tenter-wraps-each-agent
