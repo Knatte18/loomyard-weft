@@ -1,0 +1,1195 @@
+diff --git a/cmd/lym/stencilseed.go b/cmd/lym/stencilseed.go
+index a9cec7e0d..d42b234d2 100644
+--- a/cmd/lym/stencilseed.go
++++ b/cmd/lym/stencilseed.go
+@@ -1,6 +1,6 @@
+ // stencilseed.go runs the stencil and deployed-specs seed pass once per process, from `newRoot`'s `PersistentPreRunE`.
+ // The pass reconciles the board's stencils and specs subtrees against their shipped registries.
+-// It writes both in one pull-first Bolt write.
++// It writes both in one pull-first Bolt write, and a write that committed starts the board's background pusher.
+ // The pass logs its mutation record and never puts it in a command's JSON envelope.
+ 
+ package main
+@@ -17,6 +17,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/contracts/specs"
+ 	"github.com/Knatte18/loomyard/contracts/stencils"
++	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/buildinfo"
+ 	"github.com/Knatte18/loomyard/internal/buildvcs"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+@@ -58,7 +59,7 @@ func seedStencils(cmd *cobra.Command) {
+ 	running := buildvcs.Running()
+ 	// The read path orders writers the way the refresh does, so a descendant build's board copy is never read unchecked.
+ 	stencilstore.RegisterOrdering(stencilsource.StencilSource(worktree, "", running).Older)
+-	seedStencilsAt(hub, worktree, stencilstore.ModeFor(buildinfo.IsDev(), buildinfo.IsProduction(), running.Clean()), running)
++	seedStencilsAt(hub, worktree, stencilstore.ModeFor(buildinfo.IsDev(), buildinfo.IsProduction(), running.Clean()), running, boardengine.SpawnSync)
+ }
+ 
+ // skipStencilSeed reports whether cmd opts out of the stencil seed pass.
+@@ -109,8 +110,11 @@ func stencilSeedTarget(ctx context.Context) (hub, worktree string, ok bool) {
+ // With either due, one pull-first Bolt write carries both subtrees' writes, stencils then specs:
+ // one pull and one seed-commit drop precede both writes,
+ // so the specs write never drops the stencils commit the same pass made.
+-// The pass is best-effort: a skipped pull or a failed write is logged and never fails the command.
+-func seedStencilsAt(hub, worktree string, mode stencilstore.Mode, running buildvcs.Identity) {
++// A write that committed calls startBoardPusher with the Bolt checkout,
++// so the seed commits reach origin through the board's background pusher and never wait for a later board write.
++// The pass is best-effort: a skipped pull, a failed write and a pusher that did not start are logged.
++// None of them fails the command.
++func seedStencilsAt(hub, worktree string, mode stencilstore.Mode, running buildvcs.Identity, startBoardPusher func(boltDir string) error) {
+ 	sourceDir := filepath.Join(worktree, "contracts", "stencils")
+ 	if _, err := os.Stat(sourceDir); err != nil {
+ 		// The empty string means "no source tree here", which keeps the port-back drift warning silent in a consumer repo instead of firing on every run.
+@@ -136,7 +140,8 @@ func seedStencilsAt(hub, worktree string, mode stencilstore.Mode, running buildv
+ 		return
+ 	}
+ 
+-	res, err := fabricengine.NewBolt(fabriclayout.BoltDir(hub)).PullThenCommitWritten(writes, fabricengine.NewMutations(hub))
++	boltDir := fabriclayout.BoltDir(hub)
++	res, err := fabricengine.NewBolt(boltDir).PullThenCommitWritten(writes, fabricengine.NewMutations(hub))
+ 	if err != nil {
+ 		logger.Warn("stencilseed: seeding the board failed", "error", err)
+ 		return
+@@ -146,6 +151,12 @@ func seedStencilsAt(hub, worktree string, mode stencilstore.Mode, running buildv
+ 		return
+ 	}
+ 	logger.Info("stencilseed: seeded", "commits", len(res.SHAs), "shas", res.SHAs)
++	if !res.Committed {
++		return
++	}
++	if err := startBoardPusher(boltDir); err != nil {
++		logger.Warn("stencilseed: the board's pusher did not start, so the seed commits wait for the board's next push", "bolt", boltDir, "error", err)
++	}
+ }
+ 
+ // seedSubtree reports whether reconciling baseDir against registry would write anything.
+diff --git a/cmd/lym/stencilseed_integration_test.go b/cmd/lym/stencilseed_integration_test.go
+index 6047065a2..cd39b4361 100644
+--- a/cmd/lym/stencilseed_integration_test.go
++++ b/cmd/lym/stencilseed_integration_test.go
+@@ -4,7 +4,8 @@
+ // and the gate must not narrow to whether fabric is wired for the worktree;
+ // that would stop seeding real-hub cases that must seed.
+ // seedStencilsAt is driven directly, since seedStencils is a no-op under testing.Testing().
+-// Its first call seeds and commits both subtrees, and a second call writes nothing.
++// Its first call seeds and commits both subtrees and starts the board's pusher.
++// A second call writes nothing and starts none.
+ // A command driven through the root leaves the hub unseeded under go test.
+ // Its envelope never gains a mutations or partial key.
+ 
+@@ -78,7 +79,13 @@ func TestStencilSeeding_HubScenario(t *testing.T) {
+ 	// The identity drives only the writer keys in the banners;
+ 	// the commit label always names the running test binary.
+ 	identity := buildvcs.Identity{Revision: "0123456789abcdef0123456789abcdef01234567", Time: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)}
+-	seed := func() { seedStencilsAt(hub.Path, worktree, stencilstore.ModeProduction, identity) }
++	// pusherStarts records the Bolt checkout of each board pusher a seed pass started.
++	var pusherStarts []string
++	startBoardPusher := func(boltDir string) error {
++		pusherStarts = append(pusherStarts, boltDir)
++		return nil
++	}
++	seed := func() { seedStencilsAt(hub.Path, worktree, stencilstore.ModeProduction, identity, startBoardPusher) }
+ 	seedSubject := func(subtree string) string {
+ 		return fabriclayout.SeedCommitMessage(subtree, fabricengine.BinaryLabel())
+ 	}
+@@ -112,6 +119,9 @@ func TestStencilSeeding_HubScenario(t *testing.T) {
+ 		if !strings.HasPrefix(seedSubject("stencils"), "lym: seed stencils (") || !strings.HasPrefix(seedSubject("specs"), "lym: seed specs (") {
+ 			t.Errorf("seed subjects %q and %q do not carry a parenthesised label", seedSubject("stencils"), seedSubject("specs"))
+ 		}
++		if want := []string{fabriclayout.BoltDir(hub.Path)}; !slices.Equal(pusherStarts, want) {
++			t.Errorf("board pushers started = %q, want %q: the seed commits go to origin through the board's pusher", pusherStarts, want)
++		}
+ 	}) {
+ 		return
+ 	}
+@@ -184,9 +194,13 @@ func TestStencilSeeding_HubScenario(t *testing.T) {
+ 		gitkit.Git(t, board, "remote", "set-url", "origin", unreachableOrigin)
+ 		tip := gitkit.RevParse(t, board, "HEAD")
+ 		logs := logcapture.Capture(t)
++		startsBefore := len(pusherStarts)
+ 
+ 		seed()
+ 
++		if len(pusherStarts) != startsBefore {
++			t.Errorf("board pushers started by a pass with nothing due = %q; want none", pusherStarts[startsBefore:])
++		}
+ 		for path, want := range before {
+ 			got, err := os.ReadFile(path)
+ 			if err != nil {
+@@ -233,7 +247,7 @@ func TestStencilSeeding_HubScenario(t *testing.T) {
+ 		// A later writer, so the reseeded banner differs from the committed copy and there is something to commit.
+ 		later := buildvcs.Identity{Revision: "fedcba9876543210fedcba9876543210fedcba98", Time: identity.Time.Add(time.Hour)}
+ 
+-		seedStencilsAt(hub.Path, worktree, stencilstore.ModeProduction, later)
++		seedStencilsAt(hub.Path, worktree, stencilstore.ModeProduction, later, startBoardPusher)
+ 
+ 		if _, err := os.Stat(discussionPath); err != nil {
+ 			t.Fatalf("stat %s: %v; want the stencil reseeded", discussionPath, err)
+diff --git a/internal/beamcli/dobbyagents.go b/internal/beamcli/dobbyagents.go
+index e98457977..f28061baa 100644
+--- a/internal/beamcli/dobbyagents.go
++++ b/internal/beamcli/dobbyagents.go
+@@ -1,5 +1,6 @@
+ // dobbyagents.go fills the seams of the cold agents a dobby starts besides the board tidy.
+-// A beam's describer agent runs after a member landing, and the piecer takes a run notice or a chase.
++// A beam's describer agent runs after a member landing, a root-driven beam's from the dobby driving its tasks.
++// The piecer takes a run notice or a chase.
+ // The triage agent takes a `[dobby triage]` line.
+ // It also holds the shuttle those agents start on and the model resolution their specs go through.
+ 
+@@ -19,6 +20,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/landingshed"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+@@ -175,6 +177,33 @@ func beamDescribeDeps(prime, beam *lymcwd.Location, slug string, dirs configengi
+ 	}, nil
+ }
+ 
++// drivenDescriber returns the seams of the description rewrite of a root-driven beam of the hub of prime.
++// The dobby that drives the beam's tasks runs that rewrite.
++// The describer agent runs in the beam's worktree on the beam's config.
++// It writes its drafts where the beam's own dobby would.
++// A worktree, geometry, model or timeout of the beam that does not resolve is returned.
++func drivenDescriber(prime *lymcwd.Location) func(slug string) (dobbyengine.DrivenDescribeDeps, error) {
++	return func(slug string) (dobbyengine.DrivenDescribeDeps, error) {
++		beam, err := lymcwd.NamedWorktree(prime.HubPath, slug)
++		if err != nil {
++			return dobbyengine.DrivenDescribeDeps{}, err
++		}
++		geometry, err := hubgeom.DobbyGeometry(prime, slug)
++		if err != nil {
++			return dobbyengine.DrivenDescribeDeps{}, err
++		}
++		describe, err := beamDescribeDeps(prime, beam, slug, fabricengine.ConfigDirs(beam))
++		if err != nil {
++			return dobbyengine.DrivenDescribeDeps{}, err
++		}
++		return dobbyengine.DrivenDescribeDeps{
++			Describe:            describe,
++			PullRequestRecorded: func() (bool, error) { return beamPullRequestRecorded(beam, slug) },
++			DraftDir:            geometry.DescribeDir,
++		}, nil
++	}
++}
++
+ // beamDescribeFacts reads what the describer agent's prompt names about the beam slug, whose worktree is beam:
+ // its recorded description, its branch, its parent branch and the commits on its line that the parent lacks.
+ // The commits leave out the records-only ones, as the beam's draft does.
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index a3f29284f..9feb05402 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -648,12 +648,12 @@ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, sta
+ 		}
+ 	}
+ 	deps.CanLand, deps.Land, deps.DrivenBeams = hubLandSeams(prime, geom)
++	deps.RunParent, deps.DrivenDescribe = parents.Of, drivenDescriber(prime)
+ 	if geom.Slug != "" {
+ 		// The removed worktree's config is gone by the time this stops a strand, so the runner is built over the prime.
+ 		deps.PrimeTidyShuttle = &runnerAgentShuttle{worktree: prime}
+ 		deps.BeamReady = func() (bool, error) { return hubLandDeps(prime).Ready(geom.Slug) }
+ 		deps.PullRequestRecorded = func() (bool, error) { return beamPullRequestRecorded(worktree, geom.Slug) }
+-		deps.RunParent = parents.Of
+ 		if describe, err := beamDescribeDeps(prime, worktree, geom.Slug, dirs); err != nil {
+ 			logger.Warn("beamcli: the describer agent's model or timeout does not resolve; the beam's description rewrite is off", "beam", geom.Slug, "error", err)
+ 		} else {
+diff --git a/internal/beamcli/dobbypushsummary.go b/internal/beamcli/dobbypushsummary.go
+index 71a4528e2..24ff84850 100644
+--- a/internal/beamcli/dobbypushsummary.go
++++ b/internal/beamcli/dobbypushsummary.go
+@@ -8,6 +8,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/fabriccore"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+@@ -39,6 +40,7 @@ func hubPushSummary(prime *lymcwd.Location) dobbyengine.PushSummaryDeps {
+ 			}
+ 			return timing.NoticeAfter, nil
+ 		},
++		BoardSync: fabriccore.PushStep(fabriclayout.FailedPush{Repo: fabriclayout.RepoBolt}, nil),
+ 	}
+ }
+ 
+diff --git a/internal/dobbyengine/describe.go b/internal/dobbyengine/describe.go
+index 195389062..09c1d87bc 100644
+--- a/internal/dobbyengine/describe.go
++++ b/internal/dobbyengine/describe.go
+@@ -1,4 +1,5 @@
+-// describe.go implements dobby's description rewrite for a beam whose pull request is recorded.
++// describe.go implements dobby's description rewrite for a beam whose pull request is recorded:
++// the dobby's own beam, and each root-driven beam whose tasks it drives.
+ // After a member landing it spawns the describer agent over the beam.
+ // Once the agent's draft passes as a change description, it records the draft in place of the beam's description.
+ 
+@@ -9,6 +10,7 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"io/fs"
++	"maps"
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
+@@ -69,6 +71,17 @@ type BeamDescribeDeps struct {
+ 	Record func(ctx context.Context, path string) (recorded bool, err error)
+ }
+ 
++// DrivenDescribeDeps holds the seams of the description rewrite of one root-driven beam.
++// The dobby that drives the beam's tasks runs that rewrite, since the beam runs no dobby of its own.
++type DrivenDescribeDeps struct {
++	// Describe holds the beam's rewrite seams.
++	Describe BeamDescribeDeps
++	// PullRequestRecorded reads whether the beam's landing record holds a pull request.
++	PullRequestRecorded func() (bool, error)
++	// DraftDir is the directory the beam's describer agent writes its drafts in.
++	DraftDir string
++}
++
+ // BeamDescribePromptInput carries what the describer stencil's markers are filled from.
+ type BeamDescribePromptInput struct {
+ 	// Slug is the beam's slug.
+@@ -137,57 +150,190 @@ func BeamDescribeSpec(prompt, draftPath, engine string, model shuttleengine.Mode
+ 	}
+ }
+ 
+-// describes reports whether this dobby rewrites its beam's description: a beam's dobby whose rewrite seams are set.
++// describeTarget is one beam whose description the dobby rewrites: its own, or a root-driven beam whose tasks it drives.
++type describeTarget struct {
++	slug string
++	// own reports whether the beam is the dobby's own, whose record is the state's LandedSinceDescribe and Describe.
++	// A driven beam's record is its entry in the state's DrivenDescribes.
++	own                 bool
++	seams               BeamDescribeDeps
++	pullRequestRecorded func() (bool, error)
++	draftDir            string
++}
++
++// landed returns the member landings of the target's beam that s holds as not yet described.
++func (t describeTarget) landed(s State) []string {
++	if t.own {
++		return s.LandedSinceDescribe
++	}
++	return s.DrivenDescribes[t.slug].Landed
++}
++
++// inFlight returns the describer agent of the target's beam that s holds, nil when none runs.
++func (t describeTarget) inFlight(s State) *DescribeState {
++	if t.own {
++		return s.Describe
++	}
++	return s.DrivenDescribes[t.slug].Describe
++}
++
++// update applies mutate to the record of the target's beam in s: its landings to describe and its agent in flight.
++func (t describeTarget) update(s *State, mutate func(landed *[]string, describe **DescribeState)) {
++	if t.own {
++		mutate(&s.LandedSinceDescribe, &s.Describe)
++		return
++	}
++	record := s.DrivenDescribes[t.slug]
++	mutate(&record.Landed, &record.Describe)
++	setDrivenDescribe(s, t.slug, record)
++}
++
++// setDrivenDescribe records record as the description rewrite of the driven beam slug in s.
++// A record with no landing to describe and no agent in flight is removed.
++func setDrivenDescribe(s *State, slug string, record DrivenDescribeState) {
++	if len(record.Landed) == 0 && record.Describe == nil {
++		delete(s.DrivenDescribes, slug)
++		return
++	}
++	if s.DrivenDescribes == nil {
++		s.DrivenDescribes = map[string]DrivenDescribeState{}
++	}
++	s.DrivenDescribes[slug] = record
++}
++
++// describes reports whether this dobby rewrites its own beam's description: a beam's dobby whose rewrite seams are set.
+ func (d *daemon) describes() bool {
+ 	return d.geom.Slug != "" && d.deps.BeamDescribe.Record != nil && d.deps.PullRequestRecorded != nil && d.deps.RunParent != nil
+ }
+ 
+-// describeStep spawns the describer agent over the member landings not yet described, unless one is in flight.
++// drivenDescribed lists the root-driven beams whose description this dobby rewrites: each one Deps.DrivenBeams lists.
++// It lists none unless Deps.DrivenDescribe and Deps.RunParent are set.
++// A list that does not read is logged once per episode, and ok is false.
++func (d *daemon) drivenDescribed() (beams []string, ok bool) {
++	if d.deps.DrivenDescribe == nil || d.deps.DrivenBeams == nil || d.deps.RunParent == nil {
++		return nil, true
++	}
++	beams, err := d.deps.DrivenBeams()
++	if err != nil {
++		d.drivenDescribeRead.Fail("dobbyengine: the root-driven beams this dobby drives are unreadable; their descriptions wait", "worktree", d.geom.WorktreeName, "error", err)
++		return nil, false
++	}
++	d.drivenDescribeRead.Recover("dobbyengine: the root-driven beams this dobby drives read again", "worktree", d.geom.WorktreeName)
++	return beams, true
++}
++
++// describeStep rewrites the description of each beam the dobby describes: its own, and each root-driven beam it drives.
++// For each beam it spawns the describer agent over the member landings not yet described, unless one is in flight.
+ // It also settles the agent in flight, which keeps the loop out of its idle backoff.
+-// It spawns only while Deps.PullRequestRecorded reads a pull request;
++// It spawns only while the beam's pull request read finds one recorded;
+ // landings counted while none is recorded are dropped, since no pull request carries the text.
+ // An unreadable landing record keeps the landings until it reads, and is logged once per episode.
+ // A spawn that fails drops the landings and tells the nearest live orch why, so the next member landing tries again.
++// A driven beam the dobby no longer drives has its record dropped.
++// An agent of that beam still in flight ends at its timeout.
++// A driven beam whose seams do not resolve keeps its record, logged once per episode.
++// One beam's failure holds no other beam's step; the failures are returned joined.
+ func (d *daemon) describeStep(ctx context.Context, now time.Time) error {
+-	if !d.describes() {
++	targets, err := d.describeTargets()
++	if err != nil {
++		return err
++	}
++	var failures []error
++	for _, t := range targets {
++		failures = append(failures, d.describeBeam(ctx, now, t))
++	}
++	return errors.Join(failures...)
++}
++
++// describeTargets lists the beams describeStep acts on.
++// They are the own beam when the dobby describes it, and each driven beam whose record holds a landing or an agent.
++func (d *daemon) describeTargets() ([]describeTarget, error) {
++	var targets []describeTarget
++	if d.describes() {
++		targets = append(targets, describeTarget{
++			slug: d.geom.Slug, own: true, seams: d.deps.BeamDescribe, pullRequestRecorded: d.deps.PullRequestRecorded, draftDir: d.geom.DescribeDir,
++		})
++	}
++	if d.deps.DrivenDescribe == nil {
++		return targets, nil
++	}
++	record, _, err := ReadState(d.geom.StatePath)
++	if err != nil || len(record.DrivenDescribes) == 0 {
++		return targets, err
++	}
++	driven, ok := d.drivenDescribed()
++	if !ok {
++		return targets, nil
++	}
++	for _, slug := range slices.Sorted(maps.Keys(record.DrivenDescribes)) {
++		if !slices.Contains(driven, slug) {
++			d.dropDrivenDescribe(slug)
++			continue
++		}
++		seams, err := d.deps.DrivenDescribe(slug)
++		if err != nil {
++			d.drivenDescribeSeams.Fail(slug, "dobbyengine: the description rewrite of a root-driven beam does not resolve; its landings wait", "worktree", d.geom.WorktreeName, "beam", slug, "error", err)
++			continue
++		}
++		d.drivenDescribeSeams.Recover(slug, "dobbyengine: the description rewrite of a root-driven beam resolves again", "worktree", d.geom.WorktreeName, "beam", slug)
++		targets = append(targets, describeTarget{slug: slug, seams: seams.Describe, pullRequestRecorded: seams.PullRequestRecorded, draftDir: seams.DraftDir})
++	}
++	return targets, nil
++}
++
++// dropDrivenDescribe removes the description rewrite record of the driven beam slug, which the dobby no longer drives.
++// A failed write is logged, and the next tick drops it again.
++func (d *daemon) dropDrivenDescribe(slug string) {
++	err := UpdateState(d.geom.StatePath, func(s *State) error {
++		delete(s.DrivenDescribes, slug)
+ 		return nil
++	})
++	if err != nil {
++		logger.Warn("dobbyengine: the description rewrite of a beam this dobby no longer drives could not be dropped", "worktree", d.geom.WorktreeName, "beam", slug, "error", err)
++		return
+ 	}
++	logger.Info("dobbyengine: the description rewrite of a beam this dobby no longer drives is dropped", "worktree", d.geom.WorktreeName, "beam", slug)
++}
++
++// describeBeam takes the description step of the beam t: it settles its agent in flight, or spawns one over its landings.
++func (d *daemon) describeBeam(ctx context.Context, now time.Time, t describeTarget) error {
+ 	current, _, err := ReadState(d.geom.StatePath)
+ 	if err != nil {
+ 		return err
+ 	}
+-	if current.Describe != nil {
+-		waiting, err := d.settleDescribe(ctx, now, *current.Describe)
++	if describe := t.inFlight(current); describe != nil {
++		waiting, err := d.settleDescribe(ctx, now, t, *describe)
+ 		d.busy = d.busy || waiting
+ 		return err
+ 	}
+-	if len(current.LandedSinceDescribe) == 0 {
++	landed := t.landed(current)
++	if len(landed) == 0 {
+ 		return nil
+ 	}
+-	recorded, err := d.deps.PullRequestRecorded()
++	recorded, err := t.pullRequestRecorded()
+ 	if err != nil {
+-		d.describePullRequest.Fail("dobbyengine: the beam's landing record is unreadable; the description rewrite waits", "worktree", d.geom.WorktreeName, "error", err)
++		d.describePullRequest.Fail(t.slug, "dobbyengine: the beam's landing record is unreadable; the description rewrite waits", "worktree", d.geom.WorktreeName, "beam", t.slug, "error", err)
+ 		return nil
+ 	}
+-	d.describePullRequest.Recover("dobbyengine: the beam's landing record reads again; the description rewrite goes on", "worktree", d.geom.WorktreeName)
++	d.describePullRequest.Recover(t.slug, "dobbyengine: the beam's landing record reads again; the description rewrite goes on", "worktree", d.geom.WorktreeName, "beam", t.slug)
+ 	if !recorded {
+-		return d.endDescribe(current.LandedSinceDescribe)
++		return d.endDescribe(t, landed)
+ 	}
+-	if err := d.spawnDescribe(now, current.LandedSinceDescribe); err != nil {
+-		return d.endFailedSpawn(ctx, now, current.LandedSinceDescribe, err)
++	if err := d.spawnDescribe(now, t, landed); err != nil {
++		return d.endFailedSpawn(ctx, now, t, landed, err)
+ 	}
+ 	return nil
+ }
+ 
+-// endFailedSpawn tells the nearest live orch why a spawn failed with cause, then drops landings.
++// endFailedSpawn tells the nearest live orch why a spawn for the beam t failed with cause, then drops landings.
+ // The line goes out first, so a post that fails keeps the landings and the next tick tries the spawn again.
+ // It returns an error only when the line cannot be posted or the landings cannot be dropped.
+-func (d *daemon) endFailedSpawn(ctx context.Context, now time.Time, landings []string, cause error) error {
+-	line := fmt.Sprintf("%s: the description rewrite after %s did not start: %v%s", d.geom.Slug, strings.Join(landings, ", "), cause, describeStandsWayForward)
++func (d *daemon) endFailedSpawn(ctx context.Context, now time.Time, t describeTarget, landings []string, cause error) error {
++	line := fmt.Sprintf("%s: the description rewrite after %s did not start: %v%s", t.slug, strings.Join(landings, ", "), cause, describeStandsWayForward)
+ 	if err := d.postLine(ctx, line); err != nil {
+ 		return errors.Join(cause, err)
+ 	}
+-	if err := d.endDescribe(landings); err != nil {
++	if err := d.endDescribe(t, landings); err != nil {
+ 		return errors.Join(cause, err)
+ 	}
+ 	d.logLine(now, "description rewrite did not start: "+oneLine(cause.Error()))
+@@ -206,10 +352,10 @@ func (d *daemon) postLine(ctx context.Context, line string) error {
+ 	return nil
+ }
+ 
+-// spawnDescribe starts the describer agent over landed and records it in the state record.
++// spawnDescribe starts the describer agent of the beam t over landed and records it in the state record.
+ // A record that cannot be written ends the agent again, so no unrecorded agent is left running.
+-func (d *daemon) spawnDescribe(now time.Time, landed []string) error {
+-	describe := d.deps.BeamDescribe
++func (d *daemon) spawnDescribe(now time.Time, t describeTarget, landed []string) error {
++	describe := t.seams
+ 	facts, err := describe.Facts()
+ 	if err != nil {
+ 		return fmt.Errorf("read the beam's facts for the describer agent: %w", err)
+@@ -218,15 +364,15 @@ func (d *daemon) spawnDescribe(now time.Time, landed []string) error {
+ 	if err != nil {
+ 		return fmt.Errorf("read the nearest live orch: %w", err)
+ 	}
+-	if err := os.MkdirAll(d.geom.DescribeDir, 0o755); err != nil {
++	if err := os.MkdirAll(t.draftDir, 0o755); err != nil {
+ 		return err
+ 	}
+-	draftPath := filepath.Join(d.geom.DescribeDir, now.UTC().Format("20060102T150405Z")+".md")
++	draftPath := filepath.Join(t.draftDir, now.UTC().Format("20060102T150405Z")+".md")
+ 	engine, err := describe.Shuttle.EngineName(describe.Model)
+ 	if err != nil {
+ 		return fmt.Errorf("resolve the describer agent's engine: %w", err)
+ 	}
+-	prompt, err := BeamDescribePrompt(d.deps.StencilsDir, engine, BeamDescribePromptInput{Slug: d.geom.Slug, DraftPath: draftPath, Parent: orch, Facts: facts})
++	prompt, err := BeamDescribePrompt(d.deps.StencilsDir, engine, BeamDescribePromptInput{Slug: t.slug, DraftPath: draftPath, Parent: orch, Facts: facts})
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -235,55 +381,57 @@ func (d *daemon) spawnDescribe(now time.Time, landed []string) error {
+ 		return fmt.Errorf("start the describer agent: %w", err)
+ 	}
+ 	err = UpdateState(d.geom.StatePath, func(s *State) error {
+-		s.Describe = &DescribeState{StrandGUID: guid, DraftPath: draftPath, Deadline: now.Add(describe.Timeout), Landings: slices.Clone(landed)}
++		t.update(s, func(_ *[]string, inFlight **DescribeState) {
++			*inFlight = &DescribeState{StrandGUID: guid, DraftPath: draftPath, Deadline: now.Add(describe.Timeout), Landings: slices.Clone(landed)}
++		})
+ 		return nil
+ 	})
+ 	if err != nil {
+-		d.stopDescribeStrand(guid)
++		d.stopDescribeStrand(t, guid)
+ 		return err
+ 	}
+-	logger.Info("dobbyengine: the describer agent started", "worktree", d.geom.WorktreeName, "landings", len(landed), "draft", draftPath)
++	logger.Info("dobbyengine: the describer agent started", "worktree", d.geom.WorktreeName, "beam", t.slug, "landings", len(landed), "draft", draftPath)
+ 	d.logLine(now, fmt.Sprintf("description rewrite started after %s: %s", strings.Join(landed, ", "), draftPath))
+ 	return nil
+ }
+ 
+-// settleDescribe ends the agent in flight once its draft passes or its deadline has passed.
++// settleDescribe ends the agent in flight of the beam t once its draft passes or its deadline has passed.
+ // The deadline moves out by the time the agent waited at usage limits.
+ // It reports whether the agent still runs.
+-// A passing draft is recorded through BeamDescribeDeps.Record.
++// A passing draft is recorded through the beam's BeamDescribeDeps.Record.
+ // A record that fails, and a deadline passed with no passing draft, post one line to the nearest live orch naming why.
+ // A record that committed the description but not the pull request update names `lym beam pr update` as the way forward.
+ // Either way the agent's landings leave the landings to describe, so the next member landing rewrites the description.
+ // A draft that cannot be read is an error while the deadline stands, and counts as no passing draft once it has passed.
+-func (d *daemon) settleDescribe(ctx context.Context, now time.Time, describe DescribeState) (waiting bool, err error) {
++func (d *daemon) settleDescribe(ctx context.Context, now time.Time, t describeTarget, describe DescribeState) (waiting bool, err error) {
+ 	if describe.OwedLine != "" {
+-		return d.concludeDescribe(ctx, describe, describe.OwedLine)
++		return d.concludeDescribe(ctx, t, describe, describe.OwedLine)
+ 	}
+ 	landings := strings.Join(describe.Landings, ", ")
+-	findings, written, readErr := d.draftFindings(describe.DraftPath)
++	findings, written, readErr := d.draftFindings(t, describe.DraftPath)
+ 	if readErr == nil && written && len(findings) == 0 {
+-		d.stopDescribeStrand(describe.StrandGUID)
+-		recorded, recordErr := d.deps.BeamDescribe.Record(ctx, describe.DraftPath)
++		d.stopDescribeStrand(t, describe.StrandGUID)
++		recorded, recordErr := t.seams.Record(ctx, describe.DraftPath)
+ 		line := ""
+ 		switch {
+ 		case recordErr == nil:
+ 			d.logLine(now, "description rewritten after "+landings)
+ 		case recorded:
+ 			d.logLine(now, "description recorded, its pull request not updated: "+oneLine(recordErr.Error()))
+-			line = fmt.Sprintf("%s: the description rewrite after %s: %v; way forward: run `lym beam pr update %s`", d.geom.Slug, landings, recordErr, d.geom.Slug)
++			line = fmt.Sprintf("%s: the description rewrite after %s: %v; way forward: run `lym beam pr update %s`", t.slug, landings, recordErr, t.slug)
+ 		default:
+ 			d.logLine(now, "description rewrite not recorded: "+oneLine(recordErr.Error()))
+-			line = fmt.Sprintf("%s: the description rewrite after %s was not recorded: %v%s", d.geom.Slug, landings, recordErr, describeStandsWayForward)
++			line = fmt.Sprintf("%s: the description rewrite after %s was not recorded: %v%s", t.slug, landings, recordErr, describeStandsWayForward)
+ 		}
+-		return d.concludeDescribe(ctx, describe, line)
++		return d.concludeDescribe(ctx, t, describe, line)
+ 	}
+-	if now.Before(d.agentDeadline(d.deps.BeamDescribe.Shuttle, describe.StrandGUID, describe.Deadline, now)) {
++	if now.Before(d.agentDeadline(t.seams.Shuttle, describe.StrandGUID, describe.Deadline, now)) {
+ 		if readErr != nil {
+ 			return true, fmt.Errorf("check the describer agent's draft: %w", readErr)
+ 		}
+ 		return true, nil
+ 	}
+-	d.stopDescribeStrand(describe.StrandGUID)
++	d.stopDescribeStrand(t, describe.StrandGUID)
+ 	cause := "no draft written"
+ 	switch {
+ 	case readErr != nil:
+@@ -292,18 +440,20 @@ func (d *daemon) settleDescribe(ctx context.Context, now time.Time, describe Des
+ 		cause = "draft findings: " + strings.Join(findings, "; ")
+ 	}
+ 	d.logLine(now, "description rewrite timed out: "+cause)
+-	return d.concludeDescribe(ctx, describe, fmt.Sprintf("%s: the describer agent gave no valid description after %s by its deadline (%s)%s", d.geom.Slug, landings, cause, describeStandsWayForward))
++	return d.concludeDescribe(ctx, t, describe, fmt.Sprintf("%s: the describer agent gave no valid description after %s by its deadline (%s)%s", t.slug, landings, cause, describeStandsWayForward))
+ }
+ 
+ // concludeDescribe posts line to the nearest live orch when it is not empty, then ends the agent and drops its landings.
+ // The line is stored in the agent's record first and the agent is ended only once the post went out,
+ // so a post that fails is an error and the next tick posts the stored line without recording again.
+-func (d *daemon) concludeDescribe(ctx context.Context, describe DescribeState, line string) (waiting bool, err error) {
++func (d *daemon) concludeDescribe(ctx context.Context, t describeTarget, describe DescribeState, line string) (waiting bool, err error) {
+ 	if line != "" && describe.OwedLine == "" {
+ 		err := UpdateState(d.geom.StatePath, func(s *State) error {
+-			if s.Describe != nil {
+-				s.Describe.OwedLine = line
+-			}
++			t.update(s, func(_ *[]string, inFlight **DescribeState) {
++				if *inFlight != nil {
++					(*inFlight).OwedLine = line
++				}
++			})
+ 			return nil
+ 		})
+ 		if err != nil {
+@@ -315,34 +465,36 @@ func (d *daemon) concludeDescribe(ctx context.Context, describe DescribeState, l
+ 			return true, err
+ 		}
+ 	}
+-	return false, d.endDescribe(describe.Landings)
++	return false, d.endDescribe(t, describe.Landings)
+ }
+ 
+ // draftFindings reports whether the draft at path is written and, when it is, what keeps it from passing.
+-func (d *daemon) draftFindings(path string) (findings []string, written bool, err error) {
++func (d *daemon) draftFindings(t describeTarget, path string) (findings []string, written bool, err error) {
+ 	if _, err := os.Stat(path); errors.Is(err, fs.ErrNotExist) {
+ 		return nil, false, nil
+ 	} else if err != nil {
+ 		return nil, false, err
+ 	}
+-	findings, err = d.deps.BeamDescribe.Findings(path)
++	findings, err = t.seams.Findings(path)
+ 	return findings, true, err
+ }
+ 
+-// endDescribe clears the agent in flight and drops landings from the landings to describe.
++// endDescribe clears the agent in flight of the beam t and drops landings from its landings to describe.
+ // A landing counted after the agent started stays, so it gets a rewrite of its own.
+-func (d *daemon) endDescribe(landings []string) error {
++func (d *daemon) endDescribe(t describeTarget, landings []string) error {
+ 	return UpdateState(d.geom.StatePath, func(s *State) error {
+-		s.Describe = nil
+-		s.LandedSinceDescribe = slices.DeleteFunc(s.LandedSinceDescribe, func(slug string) bool { return slices.Contains(landings, slug) })
++		t.update(s, func(landed *[]string, inFlight **DescribeState) {
++			*inFlight = nil
++			*landed = slices.DeleteFunc(*landed, func(slug string) bool { return slices.Contains(landings, slug) })
++		})
+ 		return nil
+ 	})
+ }
+ 
+-// stopDescribeStrand ends the describer agent's strand;
++// stopDescribeStrand ends the strand of the describer agent of the beam t;
+ // a failure is logged, since the agent ends on its own at its timeout.
+-func (d *daemon) stopDescribeStrand(guid string) {
+-	if err := d.deps.BeamDescribe.Shuttle.StopStrand(guid); err != nil {
+-		logger.Warn("dobbyengine: the describer agent's strand did not stop", "worktree", d.geom.WorktreeName, "strand", guid, "error", err)
++func (d *daemon) stopDescribeStrand(t describeTarget, guid string) {
++	if err := t.seams.Shuttle.StopStrand(guid); err != nil {
++		logger.Warn("dobbyengine: the describer agent's strand did not stop", "worktree", d.geom.WorktreeName, "beam", t.slug, "strand", guid, "error", err)
+ 	}
+ }
+diff --git a/internal/dobbyengine/describe_test.go b/internal/dobbyengine/describe_test.go
+index 27bdd81b1..a72f108d7 100644
+--- a/internal/dobbyengine/describe_test.go
++++ b/internal/dobbyengine/describe_test.go
+@@ -378,7 +378,7 @@ func TestDescribeStep(t *testing.T) {
+ 			parentErr error
+ 			want      []string
+ 		}{
+-			{name: "IntoDrivenBeam", parents: map[string]string{"r1": "r"}, want: []string{"m1"}},
++			{name: "IntoAnotherBeam", parents: map[string]string{"r1": "r"}, want: []string{"m1"}},
+ 			{name: "ParentUnreadable", parentErr: errors.New("no origin record")},
+ 		}
+ 		for _, tt := range tests {
+@@ -600,6 +600,66 @@ func TestDescribeStep(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("a member landing into a root-driven beam the dobby drives is described with that beam's seams once the driven beams read, until it is no longer driven", func(t *testing.T) {
++		t.Parallel()
++		h := newDescribeHarness(t)
++		h.d.geom.Slug = ""
++		draftDir := filepath.Join(t.TempDir(), DescribeDirName)
++		driven := []string{"r"}
++		var drivenErr error
++		var drivenRecorded []string
++		var drivenPullRequestErr error
++		h.d.deps.DrivenBeams = func() ([]string, error) { return driven, drivenErr }
++		h.d.deps.DrivenDescribe = func(string) (DrivenDescribeDeps, error) {
++			describe := fakeBeamDescribeDeps(h.shuttle)
++			describe.Record = func(_ context.Context, path string) (bool, error) {
++				drivenRecorded = append(drivenRecorded, path)
++				return true, nil
++			}
++			recorded := func() (bool, error) { return true, drivenPullRequestErr }
++			return DrivenDescribeDeps{Describe: describe, PullRequestRecorded: recorded, DraftDir: draftDir}, nil
++		}
++		h.parents = map[string]string{"m1": "other", "r1": "r", "r2": "r"}
++		h.step()
++		h.landed = []string{"m1", "r1"}
++		drivenErr = errors.New("the driven beams are unreadable")
++		h.step()
++		if len(h.shuttle.started) != 0 {
++			t.Fatalf("agents started while the driven beams are unreadable = %d; want 0", len(h.shuttle.started))
++		}
++		drivenErr = nil
++		h.step()
++		if len(h.shuttle.started) != 1 || !strings.Contains(h.shuttle.started[0].Prompt, draftDir) {
++			t.Fatalf("agents started = %d; want 1 writing its draft under %s", len(h.shuttle.started), draftDir)
++		}
++		record := h.state().DrivenDescribes["r"]
++		if record.Describe == nil || !slices.Equal(record.Describe.Landings, []string{"r1"}) || len(h.state().LandedSinceDescribe) != 0 {
++			t.Fatalf("driven record, own landings = %+v, %v; want r's agent over r1 and no own landing", record, h.state().LandedSinceDescribe)
++		}
++		if err := os.WriteFile(record.Describe.DraftPath, []byte("# Ship the beam\n"), 0o644); err != nil {
++			t.Fatalf("WriteFile(%s) = %v; want nil", record.Describe.DraftPath, err)
++		}
++		h.step()
++		if !slices.Equal(drivenRecorded, []string{record.Describe.DraftPath}) || len(h.recorded) != 0 {
++			t.Fatalf("drafts recorded for r, for the own beam = %v, %v; want [%s] and none", drivenRecorded, h.recorded, record.Describe.DraftPath)
++		}
++		if got := h.state().DrivenDescribes; len(got) != 0 {
++			t.Fatalf("driven records = %+v; want none once the draft is recorded", got)
++		}
++
++		drivenPullRequestErr = errors.New("the landing record is unreadable")
++		h.landed = []string{"m1", "r1", "r2"}
++		h.step()
++		if got := h.state().DrivenDescribes["r"].Landed; !slices.Equal(got, []string{"r2"}) {
++			t.Fatalf("r's landings to describe = %v; want [r2] kept while the landing record is unreadable", got)
++		}
++		driven = nil
++		h.step()
++		if got := h.state().DrivenDescribes; len(got) != 0 || len(h.shuttle.started) != 1 {
++			t.Errorf("driven records, agents started = %+v, %d; want r's record dropped once it is no longer driven and no second agent", got, len(h.shuttle.started))
++		}
++	})
++
+ 	t.Run("the prime's dobby rewrites nothing", func(t *testing.T) {
+ 		t.Parallel()
+ 		h := newDescribeHarness(t)
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index fa2cb9396..570812fe3 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -609,17 +609,24 @@
+ //
+ //   - A beam's dobby whose Deps.BeamDescribe.Record is set records each landing into its own beam as one to describe.
+ //     Deps.RunParent names the beam a run landed into.
+-//     A landing into a root-driven beam it drives is not described, so no dobby rewrites such a beam's description.
++//     A root-driven beam runs no dobby of its own, so the dobby that drives its tasks rewrites its description.
++//     With Deps.DrivenDescribe set, that dobby records each landing into a beam Deps.DrivenBeams lists as one to describe,
++//     and keeps the beam's landings and agent in State.DrivenDescribes.
++//     It drops the record of a beam it no longer drives.
++//     While the beams it drives do not read, it counts no fresh landing, for the board tidy either, until they read.
+ //     A landing that waits on a board-tidy agent in flight is described once the tidy settles.
+-//   - While Deps.PullRequestRecorded reads a pull request recorded for the beam,
++//   - While the beam's pull request read finds one recorded,
++//     Deps.PullRequestRecorded for the own beam and the beam's DrivenDescribeDeps.PullRequestRecorded for a driven one,
+ //     dobby spawns the describer agent over the landings to describe, unless one is in flight.
+ //     The agent rewrites the beam's description whole.
+ //     It reads the recorded one, the beam's commits and every member pull request.
+-//     Its one output is a draft under `.lym/beam/describe/`, named by its UTC timestamp.
++//     Its one output is a draft under the beam's `.lym/beam/describe/`, named by its UTC timestamp.
+ //   - Landings counted while no pull request is recorded are dropped;
+ //     an unreadable landing record keeps them until it reads, logged once per episode.
+-//   - Once the draft passes Deps.BeamDescribe.Findings, dobby ends the agent.
+-//     It records the draft through Deps.BeamDescribe.Record,
++//   - Once the draft passes the beam's Findings seam,
++//     Deps.BeamDescribe.Findings for the own beam and DrivenDescribeDeps.Describe.Findings for a driven one,
++//     dobby ends the agent.
++//     It records the draft through the beam's Record seam,
+ //     which replaces the beam's description, commits it and updates the pull request.
+ //   - A spawn that fails, a record that fails, and an agent with no passing draft by its timeout
+ //     leave the recorded description standing.
+@@ -627,7 +634,7 @@
+ //     and the next member landing rewrites the description again.
+ //     A record that committed the description but not the pull request update posts the way forward `lym beam pr update`.
+ //   - An error of the description step is logged once per episode and holds no other step of the tick.
+-//   - The prime's dobby rewrites nothing.
++//   - The prime's dobby rewrites no description of its own, only those of the root-driven beams it drives.
+ //
+ // The done-run clear:
+ //
+@@ -684,7 +691,8 @@
+ //   - The owed period starts at the earliest thing owed and lasts while anything is.
+ //     Once it has lasted PushSummaryDeps.Threshold, one notice lists each owed branch with the time it became owed,
+ //     its minutes and why its pusher does not push it: a refused one with its way forward,
+-//     a gone worktree, the reason the push ledger records, the last failure of a push or its pusher or no attempt yet.
++//     a gone worktree, the reason the push ledger records, the last failure of a push or its pusher or no attempt yet,
++//     the board's naming the board sync as its way forward.
+ //     It also lists each waiting run with its producer, and each catch-up waiting on origin with its minutes.
+ //     It says lym retries by itself only when every owed branch is retried; otherwise each other branch needs its step.
+ //     No further summary follows in that period.
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index e58763b3e..1e46abbbc 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -238,8 +238,12 @@ type Deps struct {
+ 	PullRequestRecorded func() (bool, error)
+ 	// BeamDescribe are the seams of the beam's description rewrite after a member landing; a nil Record rewrites nothing.
+ 	BeamDescribe BeamDescribeDeps
++	// DrivenDescribe returns the seams of the description rewrite of the root-driven beam slug, one DrivenBeams lists.
++	// A nil DrivenDescribe rewrites no driven beam's description.
++	DrivenDescribe func(slug string) (DrivenDescribeDeps, error)
+ 	// RunParent returns the slug of the worktree the run slug was forked from and lands into, "" for the prime.
+-	// The description rewrite describes only the landings into the dobby's own beam; a nil RunParent rewrites nothing.
++	// The description rewrite describes the landings into the dobby's own beam and into each beam DrivenBeams lists.
++	// A nil RunParent rewrites nothing.
+ 	RunParent func(slug string) (string, error)
+ 	// LandNotice reports whether beam.land_notice is on for the run slug.
+ 	// It reads through the per-task lookup up the board's project chain from the run's entry.
+@@ -477,8 +481,13 @@ type daemon struct {
+ 	readyPost logger.Episode
+ 	// lanePost is the failure episode of the notices of dry fast-lane projects.
+ 	lanePost logger.Episode
+-	// describePullRequest is the failure episode of the description rewrite's read of the beam's landing record.
+-	describePullRequest logger.Episode
++	// describePullRequest is the failure episode of the description rewrite's read of a beam's landing record.
++	// It is keyed by beam.
++	describePullRequest logger.EpisodeSet
++	// drivenDescribeRead is the failure episode of the description rewrite's list of the root-driven beams this dobby drives.
++	drivenDescribeRead logger.Episode
++	// drivenDescribeSeams is the failure episode of each root-driven beam's rewrite seams, keyed by beam.
++	drivenDescribeSeams logger.EpisodeSet
+ 	// describeFailures is the failure episode of the description step, whose error never holds the steps after it.
+ 	describeFailures logger.Episode
+ 	// landNoticeLookup guards each run's beam.land_notice lookup by its slug.
+diff --git a/internal/dobbyengine/pushsummary.go b/internal/dobbyengine/pushsummary.go
+index 58a3b5daf..b4257e748 100644
+--- a/internal/dobbyengine/pushsummary.go
++++ b/internal/dobbyengine/pushsummary.go
+@@ -33,6 +33,9 @@ type PushSummaryDeps struct {
+ 	BeamCatchUpWaits func() (map[string]CatchUpWait, error)
+ 	// Threshold reads how long something stays owed before the summary reports it.
+ 	Threshold func() (time.Duration, error)
++	// BoardSync is the step that pushes the board, shown as the way forward of the board's line while no pusher has tried it.
++	// An empty BoardSync names no step there.
++	BoardSync string
+ }
+ 
+ // pushSummary posts one summary once a push or a network wait has stayed owed for the threshold.
+@@ -184,6 +187,7 @@ const owedSinceLayout = "2006-01-02 15:04 MST"
+ // owedLine names one owed target, since when and how long it has been owed, and why its pusher does not push it.
+ // That is a gone worktree, a refused push with its way forward or the reason the ledger records.
+ // Failing those, it is the last failure of a push or of its pusher, or that no pusher tried it yet.
++// The board's no-pusher line names the board sync as its way forward when the seams carry one.
+ // retried reports whether its pusher retries it by itself, which is so only when it is none of these but a failure.
+ func (d *daemon) owedLine(key pushledger.Key, entry pushledger.Entry, first, now time.Time) (line string, retried bool, err error) {
+ 	line = fmt.Sprintf("%s, owed since %s (%dm)", targetName(key, entry), first.In(now.Location()).Format(owedSinceLayout), minutesSince(first, now))
+@@ -210,6 +214,8 @@ func (d *daemon) owedLine(key pushledger.Key, entry pushledger.Entry, first, now
+ 		return line + ", not pushed: " + entry.Declined, false, nil
+ 	case entry.LastFailure != "":
+ 		return line + ", retried after its last failure: " + entry.LastFailure, true, nil
++	case entry.LastAttempt.IsZero() && key == pushledger.BoardKey && d.deps.PushSummary.BoardSync != "":
++		return line + ", no pusher has tried it yet (way forward: " + d.deps.PushSummary.BoardSync + ")", false, nil
+ 	case entry.LastAttempt.IsZero():
+ 		return line + ", no pusher has tried it yet", false, nil
+ 	default:
+diff --git a/internal/dobbyengine/pushsummary_test.go b/internal/dobbyengine/pushsummary_test.go
+index d6cfc30a8..4eac4c14d 100644
+--- a/internal/dobbyengine/pushsummary_test.go
++++ b/internal/dobbyengine/pushsummary_test.go
+@@ -51,6 +51,7 @@ func newSummaryHarness(t *testing.T) *summaryHarness {
+ 				},
+ 				Waits:     func() ([]RunView, error) { return h.waits, nil },
+ 				Threshold: func() (time.Duration, error) { return 10 * time.Minute, nil },
++				BoardSync: "`lym board sync` from the prime worktree",
+ 			},
+ 		},
+ 	}
+@@ -104,8 +105,8 @@ func TestPushSummary(t *testing.T) {
+ 		h.tickAt(9, 0)
+ 		h.tickAt(10, 1)
+ 		h.wantNotice(0,
+-			"the board, owed since 2026-11-01 12:00 UTC (10m), no pusher has tried it yet",
+-			"the branches of "+filepath.Base(worktree)+", owed since 2026-11-01 12:01 UTC (9m)",
++			"the board, owed since 2026-11-01 12:00 UTC (10m), no pusher has tried it yet (way forward: `lym board sync` from the prime worktree);",
++			"the branches of "+filepath.Base(worktree)+", owed since 2026-11-01 12:01 UTC (9m), no pusher has tried it yet.",
+ 			"bar at Land for 8m")
+ 		h.tickAt(11, 1)
+ 
+diff --git a/internal/dobbyengine/state.go b/internal/dobbyengine/state.go
+index 6f3643470..018250fa9 100644
+--- a/internal/dobbyengine/state.go
++++ b/internal/dobbyengine/state.go
+@@ -43,6 +43,9 @@ type State struct {
+ 	LandedSinceDescribe []string `json:"landed_since_describe,omitempty"`
+ 	// Describe is the describer agent in flight, nil when none is.
+ 	Describe *DescribeState `json:"describe,omitempty"`
++	// DrivenDescribes is the description rewrite of each root-driven beam this dobby drives, keyed by slug.
++	// An entry stands while it holds a landing to describe or an agent in flight.
++	DrivenDescribes map[string]DrivenDescribeState `json:"driven_describes,omitempty"`
+ 	// Piecers are the piecers in flight, and those whose stop still owes the orch its line.
+ 	Piecers []PiecerState `json:"piecers,omitempty"`
+ 	// LandNotices is the memory of the landing notices of the runs seen ahead of their Land row, keyed by slug.
+@@ -185,6 +188,13 @@ type DescribeState struct {
+ 	OwedLine   string    `json:"owed_line,omitempty"`
+ }
+ 
++// DrivenDescribeState is the description rewrite of one root-driven beam, kept as a beam's dobby keeps its own.
++// Landed holds the member landings its description is not yet rewritten after, and Describe its agent in flight.
++type DrivenDescribeState struct {
++	Landed   []string       `json:"landed,omitempty"`
++	Describe *DescribeState `json:"describe,omitempty"`
++}
++
+ // ReadState reads the record at path under its lock and reports whether it was found.
+ // An absent file and a file that does not decode both read as not found; the latter logs one Warn.
+ // The autonomy level of the last recorded triage tick reads as the level its stamp names, and an unknown stamp stays.
+diff --git a/internal/dobbyengine/tidy.go b/internal/dobbyengine/tidy.go
+index aeda4ad23..8539d051a 100644
+--- a/internal/dobbyengine/tidy.go
++++ b/internal/dobbyengine/tidy.go
+@@ -170,7 +170,10 @@ func TidySpec(prompt, reportPath, engine string, model shuttleengine.ModelChoice
+ // While a board-tidy agent is in flight nothing is counted,
+ // so the record's slugs since the last tidy are exactly the agent's.
+ // A dobby that rewrites its beam's description also records each landing into its own beam as one to describe.
+-// A landing into a root-driven beam it drives counts for the tidy alone.
++// A dobby with driven-beam rewrite seams records each landing into a root-driven beam it drives.
++// That landing is one to describe for that beam.
++// While the beams it drives do not read, no fresh landing is counted, so a later tick counts each once they read.
++// A landing into any other beam counts for the tidy alone.
+ // So does a landing whose run's parent does not read, which is logged.
+ // Deps.MachineLandings also marks a landing into any beam on this machine as one since the last build cache trim started.
+ // A baselined record not yet marked machine-only has its landed-since-tidy list emptied once, ahead of the count.
+@@ -214,26 +217,49 @@ func (d *daemon) countLandings(now time.Time) error {
+ 		}
+ 		fresh := slices.DeleteFunc(slices.Clone(landed), func(slug string) bool { return s.CountedLandings[slug] })
+ 		sort.Strings(fresh)
++		var driven []string
++		if len(fresh) > 0 {
++			var read bool
++			if driven, read = d.drivenDescribed(); !read {
++				return nil
++			}
++		}
+ 		for _, slug := range fresh {
+ 			s.CountedLandings[slug] = true
+ 			s.LandedSinceTidy = append(s.LandedSinceTidy, slug)
+-			if d.describes() && d.landedIntoOwnBeam(slug) {
++			beam, described := d.describedBeamOf(slug, driven)
++			switch {
++			case !described:
++			case beam == d.geom.Slug:
+ 				s.LandedSinceDescribe = append(s.LandedSinceDescribe, slug)
++			default:
++				record := s.DrivenDescribes[beam]
++				record.Landed = append(record.Landed, slug)
++				setDrivenDescribe(s, beam, record)
+ 			}
+ 		}
+ 		return nil
+ 	})
+ }
+ 
+-// landedIntoOwnBeam reports whether the run slug landed into this dobby's own beam.
+-// A parent that does not read is logged and reads as another beam, so the landing is not described.
+-func (d *daemon) landedIntoOwnBeam(slug string) bool {
++// describedBeamOf returns the beam whose description the landing of the run slug is one to describe for.
++// That is the dobby's own beam when it describes it, or a beam of driven.
++// driven lists the root-driven beams whose descriptions it rewrites.
++// described is false for a landing into any other beam and for a run whose parent does not read, which is logged.
++func (d *daemon) describedBeamOf(slug string, driven []string) (beam string, described bool) {
++	describesOwn := d.describes()
++	if !describesOwn && len(driven) == 0 {
++		return "", false
++	}
+ 	parent, err := d.deps.RunParent(slug)
+ 	if err != nil {
+ 		logger.Warn("dobbyengine: a landed run's parent is unreadable; its landing is not described", "worktree", d.geom.WorktreeName, "slug", slug, "error", err)
+-		return false
++		return "", false
++	}
++	if (describesOwn && parent == d.geom.Slug) || (parent != "" && slices.Contains(driven, parent)) {
++		return parent, true
+ 	}
+-	return parent == d.geom.Slug
++	return "", false
+ }
+ 
+ // tidyStep spawns the board-tidy agent at every beam.board_tidy_every landings unless one is in flight.
+diff --git a/internal/loomcli/pusher.go b/internal/loomcli/pusher.go
+index 310460c8e..910e05df3 100644
+--- a/internal/loomcli/pusher.go
++++ b/internal/loomcli/pusher.go
+@@ -56,7 +56,8 @@ It retries an owed push, a rescued one too, once per interval in force, quietly;
+ a network failure waits out the machine's wait on the host instead of a longer interval.
+ With --round-window, which every start of a detached pusher passes, each push waits a few seconds at its repository's push round
+ for the round's other pushes: one git push per repository carries every branch queued for it.
+-It stops on a refused push, a hand-over, a Bolt hold of its run or another machine's ownership of it.
++It stops on a refused push, a hand-over, a Bolt hold of its run or another machine's ownership of it,
++and once its lym binary is replaced on disk, so the next start runs the new build.
+ A pause of the hub or of its run stops it not; only the board's pusher yields to a pause of the hub.
+ When it leaves a push unpushed it prints why, and logs it.`,
+ 		Args: cobra.NoArgs,
+diff --git a/internal/pawlengine/beamawait.go b/internal/pawlengine/beamawait.go
+index 3a9f9f646..6856bf8e1 100644
+--- a/internal/pawlengine/beamawait.go
++++ b/internal/pawlengine/beamawait.go
+@@ -454,7 +454,8 @@ func (r *awaitRun) landChecks() []string {
+ 
+ // refuse answers a failed re-check: it lifts the landing hold by writing the status naming this row, restarts the dobby while the dobby-stop marker stands, removes the request and posts the blockers.
+ // A failed status write keeps the request and the marker, restarts nothing and posts nothing, so the hold is never left standing behind a dropped request, and the wait returns to the floor so the retry is soon.
+-// A failed restart leaves the marker standing and adds `lym beam start` to the posted notice.
++// A failed restart leaves the marker standing.
++// The posted notice then names the start command of the dobby that lands the beam.
+ func (r *awaitRun) refuse(blockers []string) awaitWake {
+ 	if err := r.deps.SetStatus(NameBeamAwait); err != nil {
+ 		logger.Warn("pawlengine: the landing hold could not be lifted, so the request and the marker are kept for the next wake", "producer", r.name, "error", err)
+diff --git a/internal/runpusher/doc.go b/internal/runpusher/doc.go
+index aab8c2096..738cfabc3 100644
+--- a/internal/runpusher/doc.go
++++ b/internal/runpusher/doc.go
+@@ -66,6 +66,8 @@
+ // No owed push posts a notice.
+ // Owed attempts that fail in a row with one cause are logged at Warn with it once they repeat, so a stuck retry shows.
+ // A refused push, a hand-over, a holding pause and a guard stop end the pusher.
++// So does a lym binary that two reads in a row find replaced on disk, read at each pass and at the end of each wait.
++// That end writes no reason, and a deploy's next start runs the new build.
+ // The next commit, tick or resume starts it again.
+ // Run returns why it left a push unpushed and logs it.
+ // It writes that reason, or the failure that ended it, into an owed target's entry.
+diff --git a/internal/runpusher/run.go b/internal/runpusher/run.go
+index 62629cb43..7b9eb7a52 100644
+--- a/internal/runpusher/run.go
++++ b/internal/runpusher/run.go
+@@ -16,6 +16,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/pushledger"
++	"github.com/Knatte18/loomyard/internal/selfexec"
+ )
+ 
+ const (
+@@ -82,6 +83,9 @@ func isOwed(deps Deps, pushErr error) bool {
+ // errPauseHolds ends an attempt before its push, since a pause holds the push.
+ var errPauseHolds = errors.New("runpusher: a pause holds the push")
+ 
++// errBinaryReplaced ends a wait of a pusher whose lym binary was replaced on disk, so the next start runs the new build.
++var errBinaryReplaced = errors.New("runpusher: the lym binary was replaced")
++
+ // stopError wraps the failure of a read or the guard that ends the pusher, so no retry treats it as an owed push.
+ type stopError struct {
+ 	cause error
+@@ -136,11 +140,15 @@ type Deps struct {
+ 	// Wait waits d and returns early with nil when wake delivers, the entry asks for a push now or the hub marks a milestone.
+ 	// It returns ctx's error once ctx ends.
+ 	Wait func(ctx context.Context, d time.Duration, wake <-chan struct{}) error
++	// Replaced reports whether the lym binary this process started from was replaced on disk.
++	// Nil reads it as never replaced.
++	Replaced func() bool
+ 	// Parent holds the seams of the parent step, filled for a target runs land on.
+ 	Parent ParentDeps
+ }
+ 
+ // NewDeps fills every seam of t that reads the worktree, the hub or the clock, pushing on timing.
++// Its binary read watches the lym binary this process started from.
+ // A pair's push is held by a Bolt hold of its run alone, never by a pause of the hub or of the run.
+ // The board's is held by the pause gate's coverage, and the prime's and the landing target's by none.
+ // The landing target and a beam pair also get their parent seams.
+@@ -176,6 +184,7 @@ func NewDeps(t Target, timing fabricengine.PushTiming) Deps {
+ 		Key:            key,
+ 		Now:            time.Now,
+ 		Wait:           waitForWake(hubPath, key),
++		Replaced:       selfexec.New().Replaced,
+ 	}
+ 	switch {
+ 	case t.Pair:
+@@ -251,6 +260,9 @@ func waitForWake(hubPath string, key pushledger.Key) func(context.Context, time.
+ 
+ // Run is the pusher of t: it pushes the worktree's commits to origin in order, and returns once it is level or must stop.
+ // It takes the pusher lock and returns at once when another pusher holds it.
++// It reads the lym binary it started from at each pass and at the end of each wait.
++// Once two reads in a row find that binary replaced on disk, it returns.
++// It then pushes nothing more and writes no reason, and the next start runs the new build.
+ // It pushes at most once per interval in force, measured from the last attempt the ledger holds.
+ // A records target's attempt waits for a milestone of the hub, or for its work to reach the max age.
+ // A target's entry that asks for a push now skips that wait.
+@@ -378,6 +390,9 @@ func pushUntilLevel(ctx context.Context, t Target, deps Deps) (stopped bool, why
+ 		if err := ctx.Err(); err != nil {
+ 			return true, decline{}, err
+ 		}
++		if binaryReplaced(deps) != nil {
++			return true, decline{}, nil
++		}
+ 		reason, err := whyNotPush(deps)
+ 		if err != nil || reason != "" {
+ 			return reason != "", decline{reason: reason}, err
+@@ -394,11 +409,17 @@ func pushUntilLevel(ctx context.Context, t Target, deps Deps) (stopped bool, why
+ 		}
+ 		if onMark {
+ 			reason, err := awaitMark(ctx, deps)
++			if errors.Is(err, errBinaryReplaced) {
++				return true, decline{}, nil
++			}
+ 			if err != nil || reason != "" {
+ 				return true, decline{reason: reason}, err
+ 			}
+ 		}
+ 		attemptedAt, err := awaitDue(ctx, t, deps)
++		if errors.Is(err, errBinaryReplaced) {
++			return true, decline{}, nil
++		}
+ 		if err != nil {
+ 			return true, decline{}, err
+ 		}
+@@ -474,6 +495,7 @@ func clearCheckStop(t Target, deps Deps) error {
+ 
+ // awaitMark waits until the target's entry asks for a push now or holds no landing.
+ // It returns why it stopped waiting when the start conditions stop holding while it waits.
++// A wait that ends with the lym binary replaced returns errBinaryReplaced.
+ func awaitMark(ctx context.Context, deps Deps) (reason string, err error) {
+ 	for {
+ 		entry, _, err := pushledger.Read(deps.HubPath, deps.Key)
+@@ -486,6 +508,9 @@ func awaitMark(ctx context.Context, deps Deps) (reason string, err error) {
+ 		if err := deps.Wait(ctx, ceilingInterval(deps), nil); err != nil {
+ 			return "", err
+ 		}
++		if err := binaryReplaced(deps); err != nil {
++			return "", err
++		}
+ 		if reason, err := whyNotPush(deps); err != nil || reason != "" {
+ 			return reason, err
+ 		}
+@@ -501,6 +526,7 @@ func awaitMark(ctx context.Context, deps Deps) (reason string, err error) {
+ // so every records target of the hub owed by then pushes with it.
+ // The due time comes from the ledger alone, never from when a wait ended,
+ // so a wait that ends a moment past it still ends the wait.
++// A wait that ends with the lym binary replaced returns errBinaryReplaced.
+ func awaitDue(ctx context.Context, t Target, deps Deps) (time.Time, error) {
+ 	for {
+ 		entry, _, err := pushledger.Read(deps.HubPath, deps.Key)
+@@ -528,6 +554,9 @@ func awaitDue(ctx context.Context, t Target, deps Deps) (time.Time, error) {
+ 			if err := deps.Wait(ctx, due.Sub(now), nil); err != nil {
+ 				return time.Time{}, err
+ 			}
++			if err := binaryReplaced(deps); err != nil {
++				return time.Time{}, err
++			}
+ 			continue
+ 		}
+ 		if marks {
+@@ -685,6 +714,16 @@ func workRemains(deps Deps) (more bool, reason string, err error) {
+ 	return reason == "", reason, nil
+ }
+ 
++// binaryReplaced returns errBinaryReplaced, and logs it, once the process's lym binary is replaced on disk.
++// It returns nil before that.
++func binaryReplaced(deps Deps) error {
++	if deps.Replaced == nil || !deps.Replaced() {
++		return nil
++	}
++	logger.Info("runpusher: the lym binary was replaced, so the pusher exits and the next start runs the new build", "target", deps.Key)
++	return errBinaryReplaced
++}
++
+ // whyNotPush returns why the pusher may not push.
+ // It is empty while the worktree stands and the start conditions but the lock hold.
+ func whyNotPush(deps Deps) (string, error) {
+diff --git a/internal/runpusher/run_test.go b/internal/runpusher/run_test.go
+index c994ab415..98e53aa7e 100644
+--- a/internal/runpusher/run_test.go
++++ b/internal/runpusher/run_test.go
+@@ -47,6 +47,7 @@ type runFake struct {
+ 	conditions  []bool
+ 	gone        []bool
+ 	paused      []bool
++	replaced    []bool
+ 	lockResults []bool
+ 	pushErrs    []error
+ 	aheadErr    error
+@@ -134,6 +135,7 @@ func (f *runFake) deps(pair bool) runpusher.Deps {
+ 			return "", f.condErr
+ 		},
+ 		WorktreeGone: func() (bool, error) { return pop(&f.gone, false), nil },
++		Replaced:     func() bool { return pop(&f.replaced, false) },
+ 		Push: func() error {
+ 			f.pushes++
+ 			f.now = f.now.Add(f.pushTakes)
+@@ -427,6 +429,17 @@ func TestRun(t *testing.T) {
+ 				}
+ 			},
+ 		},
++		{
++			// A pusher of a replaced binary that waited on unchanged would hold the target's lock past the deploy,
++			// so no pusher of the new build could start.
++			name: "AReplacedBinaryEndsThePusherAtTheEndOfItsWait", wantPushes: 1, wantLocks: 1, wantWaits: seconds(120),
++			setup: func(_ *testing.T, f *runFake, _ context.CancelFunc) {
++				f.ahead = aheadTimes(2)
++				f.pushErrs = []error{errOwed}
++				f.replaced = []bool{false, false, true}
++			},
++			check: entryKeptWith("", false, "push owed"),
++		},
+ 		{
+ 			name: "TheMaxAgeCountsFromWhenTheAttemptFellDueNotFromThePushEnd", wantPushes: 2, wantLocks: 1, wantWaits: seconds(595),
+ 			setup: func(_ *testing.T, f *runFake, _ context.CancelFunc) {
+diff --git a/pattern/PATTERN-pair-remote.md b/pattern/PATTERN-pair-remote.md
+index 2d41a2425..d8b01ef84 100644
+--- a/pattern/PATTERN-pair-remote.md
++++ b/pattern/PATTERN-pair-remote.md
+@@ -29,6 +29,8 @@ Go pushes a run's records side, and in a task pair the code branch goes after it
+   the pusher's attempts for the board and for the landing target, and for a target holding a landing, go out at once and mark one too.
+   Every records target owed when a milestone is marked pushes then.
+   Owed work that sees no milestone for `fabric.push_max_age_min` is pushed anyway, and that push marks a milestone.
++- A pusher exits once two reads in a row, at a pass or at the end of a wait, find its lym binary replaced on disk,
++  so no pusher of an old build holds its target's lock past a deploy, and the next start runs the new build.
+ - A pusher pushes its target at most once per interval in force.
+   The interval starts at `fabric.push_interval_s`, doubles on an owed push the remote answered up to `fabric.push_ceiling_s`,
+   and returns to the start once a push lands.
