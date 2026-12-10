@@ -31,6 +31,12 @@ Decision: Every LLM session lym starts runs under tenter, the orch and webster i
 
 Rationale: Code an agent wrote must never run unconfined: a test can read secrets and send them out if lym gate test runs it outside tenter. The orch is an LLM that reads agents' text, so an agent could steer an unconfined orch with bypass permissions.
 
+### Added after Discussion (operator, 2026-12-10): A tenting switch chooses tenter, not PATH
+
+Decision: A config key named tenting, off by default, chooses whether lym starts LLM sessions and gate test runs under tenter. It lives in a config module with layers, so a hub turns it on for all its sessions and a single task's worktree turns it on for that task alone, through its local layer. With tenting on and no tenter on PATH, lym starts the session without tenter and warns. With tenting off, everything starts as today, whether or not tenter is installed. Restarting running sessions when the switch changes is not part of this task.
+
+Rationale: The operator wants confinement to be a choice, not a side effect of what is installed, and wants to try it on single test runs inside lym before a whole hub.
+
 ## Constraints
 
 ## Auto-mode assumptions
