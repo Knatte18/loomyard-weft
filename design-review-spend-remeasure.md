@@ -1,6 +1,6 @@
 # Measure what Code-Review costs per run after the cache and lens cuts
 
-`review-spend-remeasure` · Task · research, burler, lenses · running · Friction-Reflect
+`review-spend-remeasure` · Task · research, burler, lenses · done
 
 ## Question
 
