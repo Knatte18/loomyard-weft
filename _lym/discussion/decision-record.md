@@ -98,6 +98,12 @@ Today a change of `shuttle.tenting` applies only to LLM sessions started after i
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-10): Keep the session restart on a tenting switch change in this run
+
+Decision: Build the restart of running LLM sessions, the orch's included, with --resume when shuttle.tenting changes, waiting for each turn to end, in this run as the record's section states; do not move it to a note.
+
+Rationale: The operator stated the section on 2026-12-10 and the decision record holds it; the run's solid profile covers its size and risk, and the hub has capacity to favour completeness over a split.
+
 ## Constraints
 
 ## Auto-mode assumptions
