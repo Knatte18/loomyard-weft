@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T08:39:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T08:39:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T9 setup-context-cu-followup-303c9b
 
+- 12-10 08:39 board-write by ly:orch: changed T9 setup-context-cu-followup-303c9b: released, status draft → none
 - 12-10 08:39 board-write by ly:orch: changed T9 setup-context-cu-followup-303c9b: body, profile none → light, title
 - 12-10 08:39 board-write by ly:orch: changed T9 setup-context-cu-followup-303c9b: handle E3 → T9, kind note → task, status none → draft
 - 12-10 07:27 board-write by operator: created E3 setup-context-cu-followup-303c9b (note)
