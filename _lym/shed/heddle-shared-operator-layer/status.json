@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-10T12:51:08Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/heddle-shared-operator-layer/_lym/landing/summary.md",
+      "at": "2026-12-10T15:23:04Z",
+      "started_at": "2026-12-10T12:51:08Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-10T15:21:13.516325558Z",
+          "end": "2026-12-10T15:21:13.534599888Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-10T15:21:13.620296073Z",
+          "end": "2026-12-10T15:22:48.607441562Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-10T15:22:48.650718777Z",
+          "end": "2026-12-10T15:22:48.656846678Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-10T15:22:48.700791592Z",
+          "end": "2026-12-10T15:22:48.799977106Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-10T15:22:48.843566625Z",
+          "end": "2026-12-10T15:22:48.843941727Z"
+        }
+      ]
     }
   ],
   "product": {

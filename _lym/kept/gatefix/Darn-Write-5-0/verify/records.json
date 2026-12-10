@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "2e34e6b03f1b7a4d7c75ba337fe67ba5",
+    "sessionId": "f54fc432-009a-4dda-b0d0-140ea50435ec",
+    "engine": "claude",
+    "spawnedAt": "2026-12-10T15:21:33Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/heddle-shared-operator-layer/.lym/shuttle/026f8505406b816519516593c87feba7",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/heddle-shared-operator-layer/.lym/shuttle/026f8505406b816519516593c87feba7/events.jsonl",
+    "eventsOffset": 2175,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/heddle-shared-operator-layer/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/heddle-shared-operator-layer/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-10T15:22:40Z",
+    "verdict": "passed"
+  }
+]
