@@ -4053,3 +4053,4 @@
 {"time":"2026-12-10T13:01:47.469207153Z","id":"13b257f3db7d7691","machine":"neve","actor":"ly:orch","handle":"T9","slug":"root-driven-beam","kind":"board-write","what":"changed T9 root-driven-beam: released, status draft → none","why":""}
 {"time":"2026-12-10T14:25:16.038582205Z","id":"38aed293a4ecf841","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-10T14:25:16.17090744Z","id":"ba94faf0221b789e","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 1 batched events to the orch: 50c5760ed736a8d8","why":""}
+{"time":"2026-12-10T14:28:18.759090669Z","id":"6d84db6faaa0580d","machine":"neve","actor":"ly:orch","kind":"config-change","what":"gate.farm.toolchains [dotnet] → [dotnet python typescript] in the default layer","why":"E6: send uv and node to the septim farm"}
