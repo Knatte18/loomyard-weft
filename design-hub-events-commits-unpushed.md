@@ -1,6 +1,6 @@
 # Push every commit lym makes in Bolt, and fix the dobby notices about owed pushes and root-driven beams
 
-`hub-events-commits-unpushed` · Task · bug, enhancement, dobby, board, pawl, reconcile · running · Code-Burler-Review
+`hub-events-commits-unpushed` · Task · bug, enhancement, dobby, board, pawl, reconcile · done
 
 Three fixes for lym's own Bolt commits and the dobby notices about them, in `internal/boardengine`, `internal/dobbyengine` and `internal/pawlengine`, and wherever lym commits in `_bolt` without a push.
 
