@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## setup-context-cu-followup-303c9b
 
+- 12-10 10:00 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 10:00 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 10:00 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the cuts' reach to every non-orch session, opened hub sessions included; it follows the orch/non-orch line the scope already draws for auto-memory, and no opened session's role uses a denied agent type. F2-F4 fixed in round 1 (comments only); no BLOCKING finding open, live gate green.
 - 12-10 09:46 run-start by ly:DOBBY: started the run's first pass
