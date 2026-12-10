@@ -4331,3 +4331,4 @@
 {"time":"2026-12-10T19:27:33.688442844Z","id":"be80e91499f84749","machine":"neve","actor":"ly:orch","handle":"T4","slug":"gitexec-hardening","kind":"board-write","what":"changed T4 gitexec-hardening: released, status draft → none","why":""}
 {"time":"2026-12-10T19:27:34.291489693Z","id":"99c159007960413c","machine":"neve","actor":"ly:DOBBY","slug":"gitexec-hardening","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-10T19:27:34.712199298Z","id":"f2c1a89777306d4f","machine":"neve","actor":"ly:orch","handle":"T5","slug":"worktree-config-no-exec","kind":"board-write","what":"changed T5 worktree-config-no-exec: released, status draft → none","why":""}
+{"time":"2026-12-10T19:27:35.710703762Z","id":"23371048620bd7b7","machine":"neve","actor":"ly:orch","handle":"T6","slug":"tent-policy-probe","kind":"board-write","what":"changed T6 tent-policy-probe: released, status draft → none","why":""}
