@@ -217,7 +217,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `ts-loomcli-collapse`.\n\nTakes: The fourteen tests in internal/loomcli's finalize_queue_integration_test.go, finalize_queue_batch_test.go, finalize_queue_bisect_test.go and finalize_queue_landing_test.go (2,553 lines, the queueHub helpers included, queueHub embedding parentpush_integration_test.go's parentFixture), and the per-binary stencil cache seedStencilCopies in hubfixture_helper_test.go. This part also builds, for its own flows only, these steps of decisions a later part lists: D2's step rule, applied to each phase of the fourteen tests, with three of D2's four critical effect kinds as named steps of its flows (a guard tripping during a gate so nothing moves, a landing lost and landed again, a restore that would lose a file); D7's rule for the queue hub, one registered internal/hubforge template per flow start state and its stencils from seedStencilCopies, replacing the stencilkit.Seed call at finalize_queue_integration_test.go:67; and D1's 6 s flow bound and traced git process count, made with D1's command, overlap rule and load rule, as D11 asks of each task; and D11's own asks of each task, its D10 update and a change description naming which of D1 to D10 it carries, the D11 review criterion being carried by the later parts since it names D1. Where the four D3 rules sit today: the give-up after repeated rebuilds is the builds loop of leadBatch in internal/landingshed/finalize_batch.go; the prune that waits for a dead leader's landings is the Backstop-then-Prune order of step 1b2a in finalize.go, over internal/landingqueue's Store; the ledger skip is the PushSkipped guard before WriteLedgerLanding in finalize_batch.go; the held, rewritten and dropped classification has no single block, its nearest pure code being decideQueueAction and outcomeFacts in finalize_queue.go, so the run locates it and leaves a function already pure and tested at tier0 where it is, per D3.\nDelivers: Four queue flows at tier1 (a run that lands alone, a batch, a failed batch that bisects, an index row), each over a copy of its own registered template, adding no run while it runs, and each at most 6 s alone; pure functions in internal/landingshed for the four D3 rules D4 names, with tier0 table rows, called by the code they came from; the git process count of its own cut; the study's preamble and README entry updated with what it acted on of rank 3 and its figures.\nExports: The landingshed pure functions for the rebuild give-up, the dead-leader prune wait, the ledger skip and the landed outcome classification, each called in production by the landingshed code it came from (leadBatch in finalize_batch.go, step 1b2a in finalize.go, the ledger write in finalize_batch.go, the outcome reader); the queue flows' template registrations are test-only, called by the flows in this part.\n\nThe part changes these packages:\n\n- internal/loomcli (about 1150 changed lines)\n- internal/landingshed (about 480 changed lines)\n- docs/research (about 25 changed lines)\n",
-      "status": "running · Code-Bouncer",
+      "status": "landing · Finalize",
       "created": "2026-12-10T12:04:08Z",
       "revised": "2026-12-10T12:04:08Z",
       "released": "2026-12-10T12:04:15Z",
@@ -338,7 +338,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Problem\n\nThe template gives `orch` and `webster` a one-hour prompt cache, and their launch lines set `CLAUDE_CODE_PROMPT_CACHE_TTL=1h`.\nClaude Code ranks the `env` block of the user settings above the process environment,\nso a user settings file that sets the variable overrides lym:\nthe orch has run on five minutes since 2026-11-07,\nat about $81 a week in rewrites after waits (`docs/research/tokens/cache-ttl-2026-12-10/report.md`).\n\n## Change\n\n- Lym sets each launched role's cache lifetime in the `env` block of the per-launch settings file,\n  which Claude Code ranks above the user settings, for every role it launches.\n- The run checks once, from a live launch's transcript, that a user settings value of `5m` no longer wins.\n- The orch's and webster's subagents take the same lifetime as their main session.\n",
-      "status": "starting · Worktree-Create",
+      "status": "done",
       "created": "2026-12-10T15:54:47Z",
       "revised": "2026-12-10T15:54:47Z",
       "released": "2026-12-10T15:54:58Z",
@@ -360,11 +360,31 @@
       "isolated": false,
       "brief": "",
       "body": "## Question\n\nWhat do the Code-Review rows cost per run now, after these landings:\nthe fork cache fix `ae0bf43bf`, the setup-context cut `7606aaea2`, and the drop of the code-tests lens with one Code-Review round `9f3c9b021`?\nCompare with `docs/research/tokens/spend-2026-12-02/report.md`.\n\n## Cap\n\n- Input: the Claude Code transcripts of the runs that started after `9f3c9b021` landed, up to the run's own start.\n  No model runs and no replays.\n- Figures per run and per role, priced as in the 2026-12-02 study, so they compare with it:\n  Code-Review reviewers, their lens forks, fixers and the bouncer's seed, judge and verify.\n- For the bouncer, its setup share per session and the cost a single bouncer session would save.\n- The writer runs every program from its own pane.\n\n## Report\n\n`docs/research/tokens/review-spend-\u003cdate\u003e/report.md`, ending with the next cuts ranked by saving.\n",
-      "status": "starting · Worktree-Create",
+      "status": "landing · Finalize",
       "created": "2026-12-10T15:54:48Z",
       "revised": "2026-12-10T15:54:48Z",
       "released": "2026-12-10T15:54:59Z",
       "profile": "research"
+    },
+    {
+      "id": 2594,
+      "handle": "R3",
+      "slug": "review-spend-after-cuts",
+      "title": "Measure Code-Review cost per run after the cache and lens cuts, once loomyard runs have landed",
+      "kind": "note",
+      "labels": [
+        "research"
+      ],
+      "issues": [],
+      "depends_on": [
+        "review-spend-remeasure"
+      ],
+      "isolated": false,
+      "brief": "Re-run reviewspend.py over runs started after 9f3c9b021 once enough loomyard runs have a Code-Review.",
+      "body": "The study docs/research/tokens/review-spend-2026-12-10/report.md found only two Code-Review runs, both on the tenter hub, after 9f3c9b021 landed, too few to compare with the per-run figures of the runs of 2026-12-03 to 2026-12-08 ($6.09 a run).\n\nOnce some tens of loomyard runs that started after 2026-12-10 15:59:40 have finished Code-Review, run `python3 -I docs/research/tokens/review-spend-2026-12-10/reviewspend.py --after 2026-12-10T15:51:09+01:00 --before \u003ca time past those runs\u003e` and report the per-run and per-role cost, the reviewer sessions per run, the fork starts that miss and the bouncer setup share, against section 2 of that report. Transcripts only: no model runs and no replays.",
+      "created": "2026-12-10T16:04:11Z",
+      "revised": "2026-12-10T16:12:57Z",
+      "triage_skip": "triage agent 2026-12-10: not for now; its input is 20 runs with Code-Review started after 9f3c9b021, and only a handful of commits have landed since, while review-spend-remeasure, which it depends on, is still running. Its research profile also falls outside the light or solid profile a triage task takes."
     }
   ],
   "prime_owner": "neve",

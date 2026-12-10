@@ -1,6 +1,6 @@
 # Set each role's prompt-cache lifetime in its launch settings
 
-`role-cache-ttl-at-launch` · Task · bug, claude, shuttle · starting · Worktree-Create
+`role-cache-ttl-at-launch` · Task · bug, claude, shuttle · done
 
 ## Problem
 
