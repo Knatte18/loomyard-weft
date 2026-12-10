@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-10T12:38:13Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/board-pusher-never-pushes/_lym/landing/summary.md",
+      "at": "2026-12-10T12:45:36Z",
+      "started_at": "2026-12-10T12:38:13Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-10T12:44:43.913437406Z",
+          "end": "2026-12-10T12:44:43.934638867Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-10T12:44:44.033005194Z",
+          "end": "2026-12-10T12:45:32.565820895Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-10T12:45:32.62843212Z",
+          "end": "2026-12-10T12:45:35.175340894Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-10T12:45:35.252127693Z",
+          "end": "2026-12-10T12:45:35.405328153Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-10T12:45:35.489094171Z",
+          "end": "2026-12-10T12:45:35.489384003Z"
+        }
+      ]
     }
   ],
   "product": {
