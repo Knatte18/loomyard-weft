@@ -4328,3 +4328,4 @@
 {"time":"2026-12-10T19:27:31.6374856Z","id":"e89c129657fb66af","machine":"neve","actor":"ly:orch","handle":"T1","slug":"go-toolchain-local","kind":"board-write","what":"changed T1 go-toolchain-local: released, status draft → none","why":""}
 {"time":"2026-12-10T19:27:31.900894858Z","id":"a41e934394c6dcf4","machine":"neve","actor":"ly:DOBBY","slug":"go-toolchain-local","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-10T19:27:32.667555011Z","id":"fe09470ce91bd46f","machine":"neve","actor":"ly:orch","handle":"T3","slug":"tent-gate-family","kind":"board-write","what":"changed T3 tent-gate-family: released, status draft → none","why":""}
+{"time":"2026-12-10T19:27:33.688442844Z","id":"be80e91499f84749","machine":"neve","actor":"ly:orch","handle":"T4","slug":"gitexec-hardening","kind":"board-write","what":"changed T4 gitexec-hardening: released, status draft → none","why":""}
