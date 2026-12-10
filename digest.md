@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T09:19:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T09:20:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-gatecli-task-gate
+
+- 12-10 09:20 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3 (decision): accept the gap. The board entry asks for ranks 1 and 4 built and measured two calls a side with figures in the change description; that is done and reported honestly, and the 20 s figure at a load near 30 is a target the run cannot force. F3 leaves no fixer work. Continue, not accept: round 1 still holds open BLOCKING F1 and gating F2, whose fixes are on the branch and need round 2's review.
+- 12-10 08:57 settle by ly:AUTONOMY: relayed the answerer's answer to question #7030 to ly:ts-gatecli-task-gate:darn, because the answerer answered within the run's records
+- 12-10 08:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-10 08:56 settle by ly:AUTONOMY: started an answerer for question #7030 from ly:ts-gatecli-task-gate:darn, because the answerer-start row gives lym the start at the run's level
+- 12-10 08:54 run-start by ly:DOBBY: started the run's first pass
+- 12-10 08:35 board-write by ly:orch: changed T4 ts-gatecli-task-gate: released, status draft → none
+- 12-10 08:35 board-write by ly:orch: created T4 ts-gatecli-task-gate (task); merged B1 runbuild-test-200ms-bound into ts-gatecli-task-gate
 
 ## E2 tenter-config-dir-in-bolt
 
@@ -75,15 +85,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 08:59 board-write by ly:orch: changed T11 held-notice-during-answerer: profile none → light
 - 12-10 08:59 board-write by ly:orch: changed T11 held-notice-during-answerer: handle B1 → T11, kind note → task, status none → draft
 - 12-10 08:58 board-write by ly:orch: created B1 held-notice-during-answerer (note)
-
-## ts-gatecli-task-gate
-
-- 12-10 08:57 settle by ly:AUTONOMY: relayed the answerer's answer to question #7030 to ly:ts-gatecli-task-gate:darn, because the answerer answered within the run's records
-- 12-10 08:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-10 08:56 settle by ly:AUTONOMY: started an answerer for question #7030 from ly:ts-gatecli-task-gate:darn, because the answerer-start row gives lym the start at the run's level
-- 12-10 08:54 run-start by ly:DOBBY: started the run's first pass
-- 12-10 08:35 board-write by ly:orch: changed T4 ts-gatecli-task-gate: released, status draft → none
-- 12-10 08:35 board-write by ly:orch: created T4 ts-gatecli-task-gate (task); merged B1 runbuild-test-200ms-bound into ts-gatecli-task-gate
 
 ## T9 setup-context-cu-followup-303c9b
 
