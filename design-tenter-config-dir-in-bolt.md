@@ -1,6 +1,6 @@
-# Point TENTER_CONFIG_DIR at a shared _tenter directory in Bolt
+# One shared _tenter in Bolt for every LLM session, and restart sessions when tenting changes
 
-`tenter-config-dir-in-bolt` · Note · enhancement, shuttle, config
+`tenter-config-dir-in-bolt` · Task · enhancement, shuttle, config, reed · starting · Worktree-Create
 
 ## What was seen
 
@@ -16,7 +16,7 @@ The grants file is machine-local, so a hub's confinement does not follow it to a
 - Each local gate tier command and build step runs inside tenter too, with `TENTER_CONFIG_DIR` set to `_tenter-gate/` in the hub's Bolt checkout;
   farm runs are not wrapped.
 - lym's programs that run no LLM and no agent-written code, such as the dobby and creel's daemon, run outside it, and lym never wraps itself.
-- Sessions get no `TENTER_CONFIG_DIR` yet, so tenter falls back to its own default; setting it is this note's work.
+- Sessions get no `TENTER_CONFIG_DIR` yet, so tenter falls back to its own default; setting it is this task's work.
 - The approval, `tenter approve`, refuses to run confined, so an agent can never approve its own config.
 
 ## The layout (operator, 2026-12-09 and 2026-12-10)
@@ -30,13 +30,12 @@ tenter's side, owned by the tenter hub:
   config is edited outside tenter, and tenter's approval of a changed policy catches config that arrives by a pull.
 - One directory applies; tenter never merges several.
 
-lym's side, this note:
+lym's side, this task:
 
 - Every agent of the hub, the orch included, reads the same config (operator, 2026-12-10):
   lym sets `TENTER_CONFIG_DIR` at every agent start to the one `_tenter/` directory in the hub's Bolt checkout.
   No worktree, task or role gets a directory of its own.
-- Only LLMs run under tenter, never code (operator, 2026-12-10): the gate's tiers run unconfined and read no tenter config,
-  so `_tenter/` is the hub's one tenter directory.
+- The gate's tenter wrapping and its `_tenter-gate/` stay as c8d19684a built them; this task leaves the gate alone.
 - `_tenter/` lies outside every worktree, so no git work in a task worktree touches it,
   and it follows the hub to other machines through Bolt's git.
 - Because lym always sets the variable, an agent started at an anchor below the worktree root gets the same config,
@@ -85,3 +84,12 @@ The user of the tool is responsible for working safely; lym offers what is neede
 - `required: true` in `_tenter/` makes tenter refuse to start on any missing layer instead,
   and lym reports the refusal as a stop that waits for the operator.
   The flag exists for those who want it; the operator does not expect to turn it on.
+
+## Restart running sessions when the switch changes (operator, 2026-12-10)
+
+Today a change of `shuttle.tenting` applies only to LLM sessions started after it.
+
+- When `shuttle.tenting` turns on, lym stops each running LLM session that runs without tenter, the orch included,
+  and starts it again under tenter with `--resume <session id>`.
+- When it turns off, lym does the same the other way.
+- A session in the middle of a turn is restarted only once the turn ends.

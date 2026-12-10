@@ -1,6 +1,6 @@
 # P7 Bring tenter into lym: the agents lym spawns run confined by tenter
 
-Rendered 2026-12-10 19:05 UTC; every age below is as of then.
+Rendered 2026-12-10 19:12 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`closed-area`](design-closed-area.md) · Age 2w · Owner `neve`
@@ -47,24 +47,23 @@ Only LLMs run under tenter, never code: the gate, deterministic code lym's own w
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (1)
+## Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Study every path where lym runs code an LLM wrote outside a tent** | [`llm-code-run-unconfined`](design-llm-code-run-unconfined.md) | darn · research | starting · Worktree-Create | neve |  | 2m<br>2m | gate, shuttle |
+| T1 | **Study every path where lym runs code an LLM wrote outside a tent** | [`llm-code-run-unconfined`](design-llm-code-run-unconfined.md) | darn · research | Darn-Write | neve | `A [1]` | 9m<br>8m | gate, shuttle |
+| T2 | **One shared _tenter in Bolt for every LLM session, and restart sessions when tenting changes**<br>• lym sets TENTER_CONFIG_DIR at each tenter start to one shared _tenter/ directory in the hub Bolt checkout; standalone tenter falls back to _tenter/ at the git root of its start directory. | [`tenter-config-dir-in-bolt`](design-tenter-config-dir-in-bolt.md) | darn · solid | starting · Worktree-Create | neve |  | 1d<br>0m | shuttle, config, reed |
 
 ## Research (1)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | `parked` **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• **Parked**: Operator 2026-12-07: waits a long time; tenter takes over the area<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | E2<br>E1 |  | 4d<br>36m | shed, creel, slack, farm |
+| R2 |  | `parked` **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• **Parked**: Operator 2026-12-07: waits a long time; tenter takes over the area<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | T2<br>E1 |  | 4d<br>43m | shed, creel, slack, farm |
 
-## Enhancements (5)
+## Enhancements (3)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Network policy for lym under tenter: starting _tenter section, account placeholder, alerts and outside channels**<br>• A starting _tenter network section, the account placeholder, tenter alerts to the orch, and the exfil channels outside the network. | [`area-network-policy`](design-area-network-policy.md) | E2 |  | 2d<br>36m | shuttle, claude |
-| E2 |  | **Point TENTER_CONFIG_DIR at a shared _tenter directory in Bolt**<br>• lym sets TENTER_CONFIG_DIR at each tenter start to one shared _tenter/ directory in the hub Bolt checkout; standalone tenter falls back to _tenter/ at the git root of its start directory. | [`tenter-config-dir-in-bolt`](design-tenter-config-dir-in-bolt.md) |  |  | 1d<br>8m | shuttle, config |
-| E3 | L | **Build tenter into the lym binary, used only around agent launch** | [`tenter-in-lym-binary`](design-tenter-in-lym-binary.md) |  |  | 1h<br>1h | shuttle, cli |
-| E4 |  | **Restart running LLM sessions under tenter when tenting turns on, and back when it turns off** | [`tenting-restarts-sessions`](design-tenting-restarts-sessions.md) |  |  | 1h<br>36m | shuttle, reed |
-| E5 |  | **Take the gate tiers out of tenter: only LLMs run confined** | [`gate-out-of-tenter`](design-gate-out-of-tenter.md) | T1 |  | 8m<br>2m | gate |
+| E1 |  | **Network policy for lym under tenter: starting _tenter section, account placeholder, alerts and outside channels**<br>• A starting _tenter network section, the account placeholder, tenter alerts to the orch, and the exfil channels outside the network. | [`area-network-policy`](design-area-network-policy.md) | T2 |  | 2d<br>43m | shuttle, claude |
+| E3 | L | **Build tenter into the lym binary, used only around agent launch** | [`tenter-in-lym-binary`](design-tenter-in-lym-binary.md) |  |  | 2h<br>1h | shuttle, cli |
+| E5 |  | **Take the gate tiers out of tenter: only LLMs run confined** | [`gate-out-of-tenter`](design-gate-out-of-tenter.md) | T1 |  | 15m<br>9m | gate |

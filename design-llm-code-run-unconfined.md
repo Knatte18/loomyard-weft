@@ -1,6 +1,6 @@
 # Study every path where lym runs code an LLM wrote outside a tent
 
-`llm-code-run-unconfined` · Task · research, gate, shuttle · starting · Worktree-Create
+`llm-code-run-unconfined` · Task · research, gate, shuttle · running · Darn-Write
 
 ## The question (operator, 2026-12-10)
 
