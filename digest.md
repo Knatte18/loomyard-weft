@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T10:07:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T10:11:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 heddle-shared-operator-layer
+
+- 12-10 10:11 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body, title
+- 12-10 07:50 board-write by ly:orch: created E4 heddle-shared-operator-layer (note)
 
 ## ts-loomcli-pusher
 
@@ -190,10 +195,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 10:58 run-start by ly:DOBBY: started the run's first pass
 - 12-09 10:58 board-write by ly:orch: changed T1 orch-prompt-in-bolt: released, status draft → none, because Operator go-ahead 2026-12-09.
 - 12-09 10:58 board-write by ly:orch: created T1 orch-prompt-in-bolt (task), because Operator 2026-12-09: wants a rendered file in Bolt showing the orch role without hunting for orch-role.md.
-
-## E4 heddle-shared-operator-layer
-
-- 12-10 07:50 board-write by ly:orch: created E4 heddle-shared-operator-layer (note)
 
 ## setup-context-cuts
 
