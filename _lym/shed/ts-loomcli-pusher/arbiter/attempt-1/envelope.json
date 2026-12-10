@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated with cause decision on F3 (measurement-shows-no-tier1-cut). The task's scope is closed and rulings are open at full, so I ruled F3 and continued below the hard cap.\nThe board entry's Measure section asks for two tier1 calls a side, the package alone, with the hub's gate status read before each and the figures in the change description. It does not ask for a quiet machine.\nThe per-test figures show the cut the aim names: the 10 s pusher wait is gone from TestHubEvents_WritingVerbsRecordOneEventEach, and the parent push tests dropped. The package total is confounded by another worktree's tier2 run.\nThe after figures were taken at fa47543c2, before the parent push steps restored for F1. So they do not measure the change as it lands, and the fixer takes them again.\nF1 is still an open BLOCKING finding. The fixer restored the steps in 8cbbc96cb and 5f14396b7, but no fresh reviewer has seen them, so an accept would be held and the round has to continue for round 2 to review them.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue ts-loomcli-pusher --in-scope F3 --why \"Arbiter ruling on F3: the board entry's Measure asks for before and after figures with the gate status read before each call, not a quiet machine; keep the figures' account, take the after figures again at the final tip since the restored parent push steps postdate fa47543c2, cite the per-test drops as the cut's evidence, and replace 'run alone on this machine' with wording that another worktree's tier2 run shared the machine. F1 is open BLOCKING with fixer commits 8cbbc96cb and 5f14396b7 no fresh reviewer has seen, so round 2 reviews them.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/ts-loomcli-pusher/_lym/shed/ts-loomcli-pusher/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/ts-loomcli-pusher/_lym/shed/ts-loomcli-pusher/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step ts-loomcli-pusher --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F3",
+      "call": "Keep the before figures at c771b88ee as taken. A rise in the package total while another worktree's tier2 run shares the machine does not count against the aim; the per-test drops (TestHubEvents_WritingVerbsRecordOneEventEach and the parent push tests summed) are the evidence of the cut. The fixer takes the after figures again at the branch's final commit: two calls of lym gate test --tier 1 ./internal/loomcli, the package alone, with the gate status read before each, recording which other runs held a slot. A quiet gate is not required. In _lym/landing/summary.md's Measurements section, the fixer replaces \"run alone on this machine\" with wording that says the package ran alone while another worktree's tier2 run shared the machine, and drops the line saying the after figures predate the restored steps."
+    }
+  ]
+}
