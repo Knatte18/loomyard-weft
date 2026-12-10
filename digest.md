@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T08:39:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T08:42:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## raddle-store-prune
+
+- 12-10 08:42 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F2 (decision LOW, carries round-1 F4): keep offBoard's wider removal trigger, as ruling arbiter-r1-cf7159 already records; the goal's ground is that the done marker and slug guard then guard nothing, and narrowing it needs rename history the board does not keep, so it leaves no fixer work. Round 2 is at the hard cap with no open BLOCKING finding and no red live gate. The one gating finding F1 (design MEDIUM) is answered by the fix in place: commit 0ad12a929 bounds each store's runs by the first-parent board commit that added its store.json, the code change the round-2 review itself proposed, with a red-checked test row whose filing order differs from creation order and reportengine passing 215 of 215.
+- 12-10 08:34 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-10 08:34 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-10 08:34 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F4: keep offBoard's wider removal trigger (no slug the store names left on the board), since the goal's own ground is that the done marker and slug guard then guard nothing, and narrowing it needs rename history the board does not keep. F4 leaves no fixer work. Continue rather than accept because the judge's CONTINUE stands on F1, whose fix (fixed differently: a store's runs end at the next store's created stamp) plus the F2, F3 and F5 fixes are unreviewed; round 2's focus already covers them.
+- 12-10 08:31 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-10 08:13 run-start by ly:DOBBY: started the run's first pass
+- 12-10 07:51 board-write by ly:orch: changed T2 raddle-store-prune: released, status draft → none
+- 12-10 07:51 board-write by ly:orch: changed T2 raddle-store-prune: profile none → light
+- 12-10 07:51 board-write by ly:orch: changed T2 raddle-store-prune: handle E8 → T2, kind note → task, status none → draft
+- 12-10 07:51 board-write by ly:orch: created E8 raddle-store-prune (note)
 
 ## T9 setup-context-cu-followup-303c9b
 
@@ -36,18 +49,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-10 08:35 board-write by ly:orch: changed T4 ts-gatecli-task-gate: released, status draft → none
 - 12-10 08:35 board-write by ly:orch: created T4 ts-gatecli-task-gate (task); merged B1 runbuild-test-200ms-bound into ts-gatecli-task-gate
-
-## raddle-store-prune
-
-- 12-10 08:34 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-10 08:34 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-10 08:34 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F4: keep offBoard's wider removal trigger (no slug the store names left on the board), since the goal's own ground is that the done marker and slug guard then guard nothing, and narrowing it needs rename history the board does not keep. F4 leaves no fixer work. Continue rather than accept because the judge's CONTINUE stands on F1, whose fix (fixed differently: a store's runs end at the next store's created stamp) plus the F2, F3 and F5 fixes are unreviewed; round 2's focus already covers them.
-- 12-10 08:31 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-10 08:13 run-start by ly:DOBBY: started the run's first pass
-- 12-10 07:51 board-write by ly:orch: changed T2 raddle-store-prune: released, status draft → none
-- 12-10 07:51 board-write by ly:orch: changed T2 raddle-store-prune: profile none → light
-- 12-10 07:51 board-write by ly:orch: changed T2 raddle-store-prune: handle E8 → T2, kind note → task, status none → draft
-- 12-10 07:51 board-write by ly:orch: created E8 raddle-store-prune (note)
 
 ## heddle-files-per-target
 
@@ -222,7 +223,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-09 09:25 landing by ly:DOBBY: lean-arras-vs-darn-bench: landed as 18f45e926785
 - 12-09 09:21 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-09 08:40 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 
 ## fork-cache-ttl-fix
 
@@ -231,16 +231,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 08:47 run-start by ly:DOBBY: started the run's first pass
 - 12-09 08:47 board-write by ly:orch: changed T4 fork-cache-ttl-fix: released, status draft → none
 - 12-09 08:47 board-write by ly:orch: created T4 fork-cache-ttl-fix (task)
-
-## E2 heddle-layer-split
-
-- 12-09 08:40 board-write by ly:orch: changed E2 heddle-layer-split: body
-
-## lean-arras-vs-darn-bench-b1
-
-- 12-09 08:39 settle by arbiter: driver restep at blocked of Darn-Write: arbiter resume of the tackler's hand-back, to Darn-Write
-- 12-09 08:39 settle by arbiter: driver spawn at blocked of Darn-Write: arbiter spawned, to attempt-1
-- 12-09 08:39 settle by arbiter: decision add: The bench record is this run's record, because lym loom validate-discussion now accepts the record, so the stop's cause is gone. Re-adding the bench entry would tell this run to build bench arms, outside its goal, and the record's decision 'This branch's base is the entry's base' already settles the branch question.
 
 ## Events with no entry
 
