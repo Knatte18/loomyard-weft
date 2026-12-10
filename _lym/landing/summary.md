@@ -1,55 +1,84 @@
 # cmd/lym guards share one parse of the module and run in parallel
 
-About 40 source guards in `cmd/lym` each walked and parsed the whole module again.
-One package run parsed each production file about ten times and walked the tree 27 times.
-Twenty of the guards ran serially, so the landing run of `cmd/lym` took about 20 s.
+`cmd/lym`'s source guards each walked and parsed the module again,
+and about twenty of them ran serially,
+which made `cmd/lym` one of the slowest packages in a landing test run.
+This change makes `scankit` read and parse each module file once per test binary,
+and lets the guards that read it run in parallel.
+No guard's check changes what it reports.
+It is rank 7 of `docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md`.
+
+Measured `cmd/lym` package time, two runs each side, `cmd/lym` alone:
+19.4 s and 21.5 s before, 7.7 s and 9.0 s after.
+The two before runs ran beside other test runs and the two after runs ran alone, so part of the fall is load.
+The study's outcome and its entry in `docs/research/README.md` record these figures with the same note,
+and the study is marked acted on.
 
 ## What changes
 
-- **`scankit` shares the module.**
-  A walk over the module root reads each directory listing and each file once for the life of the test binary,
-  and every such walk yields the same `File` values.
-  `File.AST` keeps one parse per mode, safe for concurrent use,
-  and the new `scankit.SharedMode` (comments kept, object resolution skipped) is the mode the guards share.
-  A walk over any other base, such as a fixture tree in a temp directory, still reads afresh.
-  `FileSet` now returns one file set that holds every parse of the file, so it is never nil.
-- **The guards read it and run in parallel.**
-  Every `cmd/lym` guard that walks the module calls `t.Parallel` and asks for `SharedMode`.
-  Guards that parsed `f.Data` themselves (`agentmessaging`, `tolerantrecords`, the long-sleep check of `tierpurity`)
-  now take the shared tree, and their detectors take a parsed file and its file set.
-  `norecoverydeny` and `websterretiredsteps` walked with `filepath.WalkDir`; they now walk through `scankit`.
-- **No guard's check changes.**
-  The guards that asked for `ImportsOnly`, mode 0 or `SkipObjectResolution` now get a full parse that also keeps comments.
-  None of them reads object resolution or comment nodes, so each finds what it found before.
+`internal/testkit/scankit`:
+
+- A walk whose base is the module root reads each directory listing and file through a tree kept for the life of the test binary,
+  so every such walk yields the same `*File` values.
+  A walk over any other `Base` still reads from disk on each call.
+- `File.AST` caches one parse per mode behind a `sync.Once`, safe for concurrent use.
+  It previously cached only the first parse and returned it for every later mode,
+  so an `ImportsOnly` parse taken first was handed back to a caller asking for a full parse.
+- All parses of a file share one `token.FileSet`, which `File.FileSet` now returns before any parse too.
+- New `SharedMode` (`ParseComments | SkipObjectResolution`) is the mode the guards agree on, so one parse serves all of them.
+- `Walk` collects with its own recursive walk instead of `filepath.WalkDir`, so listings come from the shared tree.
+  Order stays lexical; a root that names a file yields that file when it matches.
+- `File` is documented as read-only: a caller never changes `Data` or a returned tree.
+
+`cmd/lym` guards:
+
+- Every guard that walks the module through `scankit` calls `t.Parallel`,
+  and every such guard that parses asks for `scankit.SharedMode`;
+  guards that read only `f.Data`, such as `TestTierTags_OneTierPerTestFile` and the `TestVerifiedTree_*` guards, parse nothing.
+  `boardguard_test.go` and `nocgo_test.go` move from `parser.ImportsOnly` to `SharedMode`:
+  each now gets the full shared parse rather than an imports-only one.
+  `TestCrossCompileLinux`, the longest serial test, runs in parallel too.
+- Helpers that parsed a file's bytes themselves now take the shared `*token.FileSet` and `*ast.File`:
+  `goLiteralHits`, `findLongLiteralSleep`, `strictDecodeFindings`, `tierPurityFailures`,
+  `scanDeniedRecoveryGoFile` and `scanRetiredStepsGoFile`.
+  Their table tests parse their fixtures in `SharedMode`.
+- `TestNoDeniedRecovery_ScannedSurfaceHasNone` and `TestWebsterRetiredSteps_ScannedSurfaceHasNone`
+  replace their own `filepath.WalkDir` loops with `scankit.Walk`.
+  The new `moduleDirsWithPrefix` lists the matching `internal/` directories and fails when none matches,
+  since a walk given no roots would scan the whole module.
+  Each text-surface walk gets its own floor (100 and 10 files),
+  so a text walk that matches nothing fails instead of passing on the Go files alone.
 
 ## Design decisions
 
-- The cache is keyed by mode rather than forcing one mode on every caller,
-  so the guards outside `cmd/lym` keep their own modes untouched; only `cmd/lym` moved to `SharedMode`.
-- The cached tree stays in memory until the binary exits.
-  One guard (`llmtier`) already held the parsed form of every Go file of the module during its walk,
-  so the peak is about one full parse, as before.
-- `TestCrossCompileLinux` also calls `t.Parallel`.
-  It reads no shared file, but it was the longest serial test at about 5 s, and it touches no process-wide state.
-- A guard that meets an unparsable file now fails through `File.AST`, where `tolerantrecords` listed the parse error as a finding;
-  the guard still fails.
-- The study's preamble and index entry in `docs/research/` record the cmd/lym rank as built, with the figures below.
+- The shared tree is never invalidated.
+  A test that writes into the module root during the binary's run would see stale listings and contents;
+  tests that build their own trees pass `Base` and read afresh.
+- Parallel guards rely on the read-only rule above; nothing enforces it.
+  A guard that mutates a shared tree, for example with `ast.Inspect` rewrites, would corrupt every other guard's view.
+- `findLongLiteralSleep` used to ignore a parse error and report no sleep;
+  it now uses the shared parse, so a file that fails to parse fails the guard through `File.AST`.
+- The text-surface walks in the two recovery guards now apply `scankit`'s shared skip set
+  (`.git`, `_lym`, `.lym`, `.scratch`, `testdata` and the like), which their old `filepath.WalkDir` loops did not.
+  No directory under `contracts/specs`, `contracts/stencils` or `plugins/ly/skills` is in that set today.
 
-## Measurements
+## To check by hand
 
-The landing run of `cmd/lym`'s tests, twice before and twice after, on one host, as `go test` reports the package time:
-
-| Run | Package time | Wall |
-|---|---|---|
-| Before 1 | 19.4 s | 26.6 s |
-| Before 2 | 21.5 s | 24.8 s |
-| After 1 | 7.7 s | 15.8 s |
-| After 2 | 9.0 s | 11.4 s |
-
-The two runs before the change ran beside other test runs on the machine; the two after ran alone, so part of the gap is load.
-`TestCrossCompileLinux` (4.9 to 5.9 s) now bounds the package time.
+- The before and after figures above were not taken under equal load:
+  the study's outcome and `docs/research/README.md` state the load gap beside the figures,
+  but the share of the fall due to load is not measured.
+- Run `cmd/lym`'s tests with `-race` once, since the shared `File` values are now read from parallel tests.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** guards
+**Blast radius:** scankit
+
+The change touches `internal/testkit/scankit`, `cmd/lym`'s `_test.go` files and two research documents;
+no production binary changes, and a revert undoes it.
+Every module-root walk in a test binary reads through that binary's shared tree;
+walks given their own `Base` read from disk.
+A defect in the shared tree or the per-mode cache would make guards pass or fail on the wrong files or the wrong parse,
+and a guard that mutates a shared `File` would break other guards nondeterministically under `t.Parallel`.
+`scankit_test.go` pins that walks over the module root share `File` values and parses,
+that walks over another base do not, and that each mode gets its own parse.
