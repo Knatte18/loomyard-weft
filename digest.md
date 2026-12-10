@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-10T10:45:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T6 ts-loomcli-collapse
+## S1 ts-loomcli-collapse
 
+- 12-10 10:45 board-write by operator: changed S1 ts-loomcli-collapse: handle T6 → S1, kind task → note, labels, profile solid → none, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-10 10:45 board-write by operator: changed T6 ts-loomcli-collapse: discussed, record_body_sha256
 - 12-10 10:06 run-start by ly:DOBBY: started the run's first pass
 - 12-10 08:35 board-write by ly:orch: changed T6 ts-loomcli-collapse: released, status draft → none
