@@ -4153,3 +4153,4 @@
 {"time":"2026-12-10T15:51:11.094933745Z","id":"865da9af62db1cec","machine":"neve","actor":"ly:DOBBY","slug":"heddle-text-cut","kind":"landing","what":"heddle-text-cut: landed as 1fd1e575373c","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-10T15:54:47.667050456Z","id":"907ee96e9aef36d4","machine":"neve","actor":"ly:orch","handle":"T5","slug":"role-cache-ttl-at-launch","kind":"board-write","what":"created T5 role-cache-ttl-at-launch (task)","why":""}
 {"time":"2026-12-10T15:54:48.819651308Z","id":"4d4d7128cf4f43b6","machine":"neve","actor":"ly:orch","handle":"T7","slug":"review-spend-remeasure","kind":"board-write","what":"created T7 review-spend-remeasure (task)","why":""}
+{"time":"2026-12-10T15:54:58.267834841Z","id":"92aa582a03058efe","machine":"neve","actor":"ly:orch","handle":"T5","slug":"role-cache-ttl-at-launch","kind":"board-write","what":"changed T5 role-cache-ttl-at-launch: released, status draft → none","why":""}
