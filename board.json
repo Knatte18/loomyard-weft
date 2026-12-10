@@ -225,48 +225,152 @@
       "triage_skip": "orch 2026-12-10: the operator decided this comes later at low priority, after tenter is built as a standalone binary; it stays a note until the operator names it"
     },
     {
-      "id": 2597,
-      "handle": "E5",
-      "slug": "gate-out-of-tenter",
-      "title": "Take the gate tiers out of tenter: only LLMs run confined",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "gate"
-      ],
-      "issues": [],
-      "depends_on": [
-        "llm-code-run-unconfined"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## What was seen\n\nc8d19684a runs each local gate tier command and build step inside tenter while `shuttle.tenting` is on,\nwith `TENTER_CONFIG_DIR` set to `_tenter-gate/` in the hub's Bolt checkout and no network.\nThe llm tier starts real LLM sessions, which need the network, so it fails under that confinement.\n\n## The decision (operator, 2026-12-10)\n\nOnly LLMs run under tenter, never code.\nThe gate runs deterministic code lym's own work writes, and it runs unconfined, with the network, as before c8d19684a.\n\n## The work\n\n- Remove the gate's tenter wrapping: `internal/gatecli/tenting.go`, its calls from the test and red-first verbs, and the wrapping in gaterun.\n- Remove `_tenter-gate/` from lym's code and docs: gatecli's doc Confinement section, the shuttle template.yaml tenting comment\n  and the docs/overview.md gate paragraph.\n- Restore the gate docs on the `LYM_GATE_CHILD_` process tag, which a tenter-wrapped shell no longer passed on.\n- An LLM session a gate tier starts follows `shuttle.tenting` as any other LLM session does.\n",
-      "created": "2026-12-10T18:56:39Z",
-      "revised": "2026-12-10T19:03:15Z",
-      "project": "closed-area"
-    },
-    {
       "id": 2598,
       "handle": "T1",
-      "slug": "llm-code-run-unconfined",
-      "title": "Study every path where lym runs code an LLM wrote outside a tent",
+      "slug": "go-toolchain-local",
+      "title": "GOTOOLCHAIN=local and -mod=readonly on lym Go calls around the gate and the farm hub side",
       "kind": "task",
       "labels": [
-        "research",
+        "bug",
         "gate",
-        "shuttle"
+        "farm"
       ],
       "issues": [],
       "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## The question (operator, 2026-12-10)\n\nlym itself counts as safe.\nA tented LLM is not enough when code that an LLM wrote later runs outside a tent:\nan agent can write a test, a build step, a hook or a script that a part of lym outside the tent runs.\nA tented agent that runs such code from its own shell keeps it in its tent, since tenter confines the whole process tree.\nThe gap is every place where lym's own unconfined programs run code an LLM wrote.\n\n## The study\n\nMap every path by which lym, outside any tent, starts a process that runs code or config an LLM may have written in a worktree or in Bolt.\nCandidates to check, not a closed list:\n\n- Gate tiers and build steps lym runs itself, outside an agent's shell: shed and batten rows, go-driven rows, Finalize, landing and upkeep gates.\n- The farm: code shipped to and run on a farm machine.\n- Git hooks and git config in task worktrees and in Bolt, run by lym's unconfined git calls.\n- Generators, formatters, `go generate`, `go:build` tool runs, Makefiles, npm, uv and dotnet scripts the gate or lym calls.\n- Config lym reads that names a program to run, such as hub, gate and language config an agent can edit.\n- The dobby, creel's daemon, the board pusher and any other unconfined lym program that executes a worktree file.\n\nFor each path, the report states: where it starts, what LLM-written input it runs, whether a tented agent can change that input,\nand what would close it: running it under tenter with the hub's one `_tenter/`, or not running that input at all.\n\n## Output\n\nA report committed under `docs/research/`, ending with a proposed list of changes, one per path, for the operator to turn into tasks.\nIt changes no code.\n",
-      "status": "done",
-      "created": "2026-12-10T19:03:14Z",
-      "revised": "2026-12-10T19:03:27Z",
-      "released": "2026-12-10T19:05:23Z",
-      "profile": "research",
+      "body": "## Why\n\nThe study `docs/research/llm-code-run-unconfined.md` (paths 2 and 8):\nlym runs the Go tool on the worktree outside every tent, with `GOTOOLCHAIN` at its default `auto`.\nThe `go` and `toolchain` lines of a `go.mod` an agent writes then make it download and run another Go release.\n\n## What to build\n\nSet `GOTOOLCHAIN=local` and `GOFLAGS=-mod=readonly` on:\n\n- the gate's prebuild and source key (`gaterun/prebuild.go`, `gaterun/sourcekey.go`);\n- the gate's package expansion (`gatecli/green.go`);\n- `impactset`'s `go list` calls;\n- the farm's hub-side Go calls (`farmlisten/dependencies.go`, `farmlisten/language.go`), `GOTOOLCHAIN=local` only.\n\nThe farm already sets these for its own runs (`farmserve`); follow that.\n",
+      "created": "2026-12-10T19:27:19Z",
+      "revised": "2026-12-10T19:27:19Z",
+      "released": "2026-12-10T19:27:31Z",
+      "profile": "light",
+      "project": "closed-area"
+    },
+    {
+      "id": 2599,
+      "handle": "T3",
+      "slug": "tent-gate-family",
+      "title": "Run gate tiers, raw Verify lines, Drift, the hardener deploy and rename checks under the hub _tenter",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "gate",
+        "drift",
+        "webster",
+        "profiles"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "tenter-config-dir-in-bolt",
+        "go-toolchain-local"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Why\n\nThe study `docs/research/llm-code-run-unconfined.md` (paths 1, 3, 4, 5 and 6) maps where a run's driver,\noutside every tent, runs code an LLM wrote in the task worktree.\nThe operator decided on 2026-12-10 that all of it runs under tenter: confining the LLM alone is not enough\nwhen lym's driver runs the code that LLM wrote.\n\n## What to build\n\nRun each of these under tenter with the hub's one `_tenter/` in Bolt, the same `TENTER_CONFIG_DIR` the LLM sessions use:\n\n- every local gate tier command and the build step (`gaterun.NewShellChild`), replacing the `_tenter-gate/` wrap from c8d19684a;\n  `_tenter-gate/` goes away, and the llm tier gets the network the `_tenter/` policy grants;\n- each raw plan card Verify line that is not a single gate call (`cardverify/runner.go`, `verifyrun/run.go`);\n- Drift's capture and compare steps (`driftengine/steprun.go`);\n- the hardener's dev deploy, `go run ./tools/deploy -dev` (`hardencli/cli.go`);\n- the language rename checks (`languageconfig/renamecheck.go`).\n\nAll follow `shuttle.tenting` as the LLM sessions do.\nWhen tenting is on and tenter is missing or refuses, the step fails with the same way forward the session launch names,\nnever falls back to running unconfined.\nFarm runs stay out: the farm isolates them itself.\n",
+      "created": "2026-12-10T19:27:20Z",
+      "revised": "2026-12-10T19:27:20Z",
+      "released": "2026-12-10T19:27:32Z",
+      "profile": "solid",
+      "project": "closed-area"
+    },
+    {
+      "id": 2600,
+      "handle": "T4",
+      "slug": "gitexec-hardening",
+      "title": "lym git calls ignore repository hooks and program-running git config",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "git",
+        "fabric"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Why\n\nThe study `docs/research/llm-code-run-unconfined.md` (path 9):\nevery git call lym makes runs outside every tent, and honours hooks and program-running config in the repository.\nA hook or config key an agent writes then runs at lym's next commit, merge, checkout, push or `gc`.\n\n## What to build\n\nIn `gitexec`, on every call:\n\n- `-c core.hooksPath=\u003ca lym-owned directory outside every worktree and grant\u003e`,\n  holding lym's own post-checkout hook and nothing else;\n  drop the chaining of a found hook as `post-checkout.user`;\n- `-c core.fsmonitor=false`;\n- no external diff and no textconv on any diff;\n- no filter or merge driver named by `.gitattributes`, and no `include.path`, `core.sshCommand`,\n  `credential.helper` or `gpg.program` taken from the repository's own config,\n  as far as git's `-c` and environment let lym override them.\n\nKeep what lym itself needs from git config working: the records store, Bolt pushes and the farm tree stream.\n",
+      "created": "2026-12-10T19:27:21Z",
+      "revised": "2026-12-10T19:27:21Z",
+      "released": "2026-12-10T19:27:33Z",
+      "profile": "solid",
+      "project": "closed-area"
+    },
+    {
+      "id": 2601,
+      "handle": "T5",
+      "slug": "worktree-config-no-exec",
+      "title": "Worktree config layer refuses executable keys and shuttle.tenting",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "config",
+        "reed",
+        "shuttle"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "tenter-config-dir-in-bolt"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Why\n\nThe study `docs/research/llm-code-run-unconfined.md` (paths 10 and 11):\nthe worktree's tracked config layer `_lym/config/\u003cmodule\u003e.yaml` gets no category check.\nAn agent can set there what lym runs outside every tent,\nand can turn tenting off for its own worktree, which lands with the task.\n\n## What to build\n\n- The worktree layer refuses `CategoryExecutable` and `CategorySourcedFile` keys, as the local layer does,\n  both on load and in `lym config --layer worktree --set`.\n  This covers `reed.tmux`, `reed.shell`, `reed.tmux_conf` and `reed.buttons`.\n- `shuttle.tenting` is settable only in the hub's default layer in Bolt and the template;\n  a worktree, machine or local layer that sets it is refused.\n",
+      "created": "2026-12-10T19:27:22Z",
+      "revised": "2026-12-10T19:27:22Z",
+      "released": "2026-12-10T19:27:34Z",
+      "profile": "solid",
+      "project": "closed-area"
+    },
+    {
+      "id": 2602,
+      "handle": "T6",
+      "slug": "tent-policy-probe",
+      "title": "Refuse a session launch whose tent can write lym-run files",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "shuttle",
+        "claude"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "tenter-config-dir-in-bolt",
+        "worktree-config-no-exec"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Why\n\nThe study `docs/research/llm-code-run-unconfined.md` (paths 9, 12, 13 and 14):\nsome paths lym runs outside a tent are closed only when the tent's policy keeps their files read-only.\nlym agents never edit `_tenter/`, so lym cannot write that policy; it can check it.\n\n## What to build\n\nAt the check start before each LLM session launch, probe through tenter, with the session's own config,\nwhether the session can write any of:\n\n- the account's Claude plugin tree, whose SessionStart hooks lym runs;\n- Bolt's `_lym/config/` and `.lym/config/`;\n- lym's install directory, which the daemons re-execute;\n- the `.git/config`, `config.worktree` and `hooks/` of the code repository, the records store and Bolt.\n\nA writable path refuses the launch with an error naming the path and the policy file to change,\nthe same way the launch reports a tenter refusal.\nOnly while `shuttle.tenting` is on.\n",
+      "created": "2026-12-10T19:27:23Z",
+      "revised": "2026-12-10T19:27:29Z",
+      "released": "2026-12-10T19:27:35Z",
+      "profile": "solid",
+      "project": "closed-area"
+    },
+    {
+      "id": 2603,
+      "handle": "T7",
+      "slug": "vscode-restricted",
+      "title": "Open task worktrees in VS Code restricted mode",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "ide"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Why\n\nThe study `docs/research/llm-code-run-unconfined.md` (path 15):\nlym starts VS Code on a task worktree, outside every tent.\nOnce the folder is trusted, VS Code runs `.vscode/tasks.json` tasks marked `runOn: folderOpen`\nand applies workspace settings, files an agent can rewrite.\n\n## What to build\n\nOpen task worktrees in VS Code's restricted mode, never marking them trusted (`ideengine`, `vscode`).\nThe prime and Bolt keep today's behaviour.\n",
+      "status": "starting · Worktree-Create",
+      "created": "2026-12-10T19:27:24Z",
+      "revised": "2026-12-10T19:27:24Z",
+      "released": "2026-12-10T19:27:36Z",
+      "profile": "speed",
       "project": "closed-area"
     }
   ],
