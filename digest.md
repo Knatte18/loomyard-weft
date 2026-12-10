@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T07:46:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T07:46:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## orch-prompt-in-bolt
 
+- 12-10 07:46 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-10 07:46 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 07:46 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 07:46 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F1: keep ORCH.md as built. The board entry's 'What was seen' defines the orch's system prompt as the role, the glossary (the shipped lym-glossary orch-prompt entry) and the orch-prompt entries, and its second bullet lists exactly those; the intro already names the claude-prompt/agents-prompt entries HEDDLE.md shows. The ruling leaves no fixer work. Continue because the judge's CONTINUE verdict stands apart from F1: F2 (design, MEDIUM, gating) and F3/F4 have fixes committed that no fresh reviewer has read, and round 2's focus checks them.
