@@ -1,6 +1,6 @@
 # loomcli queued Finalize tests as four flows over registered templates, their rules at tier0 in landingshed
 
-`ts-loomcli-queue-flows` · Task · enhancement, loom, landing, docs · starting · Worktree-Create
+`ts-loomcli-queue-flows` · Task · enhancement, loom, landing, docs · running · Darn-Write
 
 Decision record: [Sketch](decision-ts-loomcli-queue-flows.md)
 

@@ -159,10 +159,10 @@
     },
     {
       "id": 2561,
-      "handle": "E5",
+      "handle": "T1",
       "slug": "lym-tenter-verb",
       "title": "Mount tenter CLI verbatim as lym tenter",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "cli",
@@ -172,11 +172,13 @@
       "depends_on": [],
       "isolated": false,
       "brief": "Bump tenter to its Cobra CLI release and mount its root command as lym tenter, adding no behaviour; waits on that tenter release.",
-      "body": "## What was seen\n\nlym calls tenter's library function `Restrict` (`internal/areaengine/launcher_linux.go`), not tenter's CLI,\nso tenter's mount, network namespace and config approval never apply on lym's path.\ntenter's CLI lives in its package main under `cmd/tenter`, on the standard library's `flag`, so lym cannot mount it.\n\n## The change (operator, 2026-12-10)\n\nThe first step toward lym running under tenter:\nlym mounts tenter's CLI nearly verbatim as `lym tenter`, as `lym quarry` mounts quarry.\n\n- Bump `github.com/Knatte18/tenter` in `go.mod` to the release that exports its root command as a `*cobra.Command`.\n- Mount that command under lym's root as `tenter`, every verb and flag as tenter defines them;\n  `lym tenter \u003cverb\u003e` behaves exactly as `tenter \u003cverb\u003e`, and lym adds no behaviour of its own.\n- No change yet to how lym starts its sessions: the area keeps calling `Restrict` until the wrap-once work in the note on `_tenter/` in Bolt.\n\n## Waits on\n\nA tenter release whose CLI is an importable Cobra command that works mounted under a parent binary,\nrequested of the tenter hub on 2026-12-10, built there as `tenter-cobra-cli`.\n\n## Operator decision (2026-12-10)\n\nWhen ten:orch posts that release's tag, the orch promotes this note to a darn task with profile `light`, naming the tag in its body,\nand releases it without asking the operator.\n",
+      "body": "## What was seen\n\nlym calls tenter's library function `Restrict` (`internal/areaengine/launcher_linux.go`), not tenter's CLI,\nso tenter's mount, network namespace and config approval never apply on lym's path.\n\n## The change (operator, 2026-12-10)\n\nThe first step toward lym running under tenter:\nlym mounts tenter's CLI nearly verbatim as `lym tenter`, as `lym quarry` mounts quarry.\n\n- Bump `github.com/Knatte18/tenter` in `go.mod` to `v0.2.0` (commit `fef73e1`).\n  Its package `github.com/Knatte18/tenter/cli` exports the CLI as a mountable Cobra command, `cli.Command`;\n  a verb's exit status comes back as `*cli.ExitError`, and only `cmd/tenter` calls `os.Exit`.\n- Mount that command under lym's root as `tenter`, every verb and flag as tenter defines them;\n  `lym tenter \u003cverb\u003e` behaves exactly as `tenter \u003cverb\u003e`, and lym adds no behaviour of its own,\n  except mapping a `*cli.ExitError` to lym's exit status.\n- No change yet to how lym starts its sessions: the area keeps calling `Restrict` until the wrap-once work in the note on `_tenter/` in Bolt.\n  If `v0.2.0` changed `Restrict` or its config types, keep the area building and behaving as before.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-10T07:33:55Z",
-      "revised": "2026-12-10T07:45:07Z",
-      "project": "closed-area",
-      "triage_skip": "triage agent 2026-12-10: waits on a tenter release from the tenter hub; the operator decided the orch promotes and releases this note when ten:orch posts its tag."
+      "revised": "2026-12-10T12:16:51Z",
+      "released": "2026-12-10T12:16:39Z",
+      "profile": "light",
+      "project": "closed-area"
     },
     {
       "id": 2564,
@@ -195,30 +197,6 @@
       "body": "## What was seen\n\nThe loomyard hub's repository heddle entry `orch-rules` holds rules that are not about this repository:\nhow the orch talks to the operator, settles stops and keeps the board.\nOther hubs never get them, since a repository entry reaches only its own hub.\nHeddle's per-machine operator layer, `heddle.json` in the per-user lym config directory, is empty,\nand the operator wants no rules kept per machine.\n\n## Decision (operator, 2026-12-10)\n\nThese rules are general: ship them in lym, in the shipped heddle layer with target `orch-prompt`, worded for any operator.\n\n- Keep Haiku workers under 100k context.\n- A note is planned or deleted, never left idle.\n- Name an entry to the operator by its handle and slug with what it does, never by a translation of its slug or title.\n- Name menus, settings and buttons by their English names, even in a reply in another language.\n- Write every file in English, docs and reference files included, whatever language the chat is in.\n- When the operator says a run is stuck, or says just fix it, at a stop that waits for them, that is the go-ahead:\n  settle it at once with the recommended option.\n- At a review escalation whose open findings only ask for narrower tests or a purer test seam, prefer accept over another round:\n  few broad tests, never every corner covered one by one.\n\nRules a board sync on 2026-12-09 dropped from the loomyard hub's heddle, which neither lym's orch role nor its board policy carries:\n\n- The orch never runs a test, a trial or python itself; runs, gates and the farm run them.\n- A task body must work without hub config.\n- Read the change's size in code before choosing a profile: a trivial change, such as a config flip, takes `speed`.\n- The orch note holds only what is current: runs to watch, open questions to the operator, work half done.\n  Every lasting rule lives in heddle, never in the note.\n\nThe rule against \"kort\" and \"logg\" is left out: the shipped glossary already rules both words out.\n\nRemove the per-machine operator layer from heddle, its reading of `heddle.json` and the verbs' operator layer choice,\nsince no rules are kept per machine.\n\nAfter this lands, the orch removes these rules from the loomyard hub's `orch-rules` with `lym heddle set`,\nleaving only `update-plugins.sh`, pushing `main` and the sandbox hubs.\n",
       "created": "2026-12-10T07:50:35Z",
       "revised": "2026-12-10T10:13:47Z"
-    },
-    {
-      "id": 2569,
-      "handle": "T1",
-      "slug": "ts-loomcli-collapse",
-      "title": "loomcli tests fabric-style: few broad flows over shared rigs, decisions at tier0",
-      "kind": "task",
-      "labels": [
-        "sketch",
-        "loom",
-        "testkit"
-      ],
-      "issues": [],
-      "recipe": "raddle",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Aim (operator, 2026-12-10)\n\nDo for `internal/loomcli` what the fabric redesign did for `internal/fabricengine`:\ncut the number of tests hard and keep a few broad flows over shared, prebuilt rigs,\nwith the decisions tested at tier0 in the package that owns them.\nThe target is tier1 under 15 s and tier2 under 30 s with room, not at their edge.\n\n## What is known\n\n`docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md`, section \"internal/loomcli\":\nits tests start about 34,000 git processes in one tier1 run, 25,691 of them in eighteen landing flow tests,\nand each queue test about 1,500.\nIts rank 3 proposes four queue flows: one run that lands alone, one batch, one failed batch that bisects and one index row,\neach from a registered run template, with the stencils reconciled once per binary,\nand the phases that walk every leave-out cause, bisection stop and guard left to `internal/landingshed`.\nIt left unread whether `internal/landingshed`'s tests drive its real collaborators, which decides what is lost.\n\n## For Discussion\n\n- Every group of `internal/loomcli`'s tier1 and tier2 tests, not only the queue flows:\n  which decisions move to tier0 in `internal/loomcore`, `internal/landingshed` or `internal/runpusher`,\n  and which few broad flows remain.\n- What `internal/landingshed`'s tests prove today, and what each cut flow's checks lose.\n- The rig: run templates and prebuilt hubs shared across flows.\n- The split into tasks, if the work splits.\n",
-      "status": "done",
-      "created": "2026-12-10T08:35:05Z",
-      "revised": "2026-12-10T10:46:49Z",
-      "released": "2026-12-10T10:46:49Z",
-      "discussed": true,
-      "record_body_sha256": "ba71b26f3ebbebfaa8603ce74b0154851e8cfd66e9ac23826e3e90a2d878b035"
     },
     {
       "id": 2573,
@@ -279,7 +257,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `ts-loomcli-collapse`.\n\nTakes: The fourteen tests in internal/loomcli's finalize_queue_integration_test.go, finalize_queue_batch_test.go, finalize_queue_bisect_test.go and finalize_queue_landing_test.go (2,553 lines, the queueHub helpers included, queueHub embedding parentpush_integration_test.go's parentFixture), and the per-binary stencil cache seedStencilCopies in hubfixture_helper_test.go. This part also builds, for its own flows only, these steps of decisions a later part lists: D2's step rule, applied to each phase of the fourteen tests, with three of D2's four critical effect kinds as named steps of its flows (a guard tripping during a gate so nothing moves, a landing lost and landed again, a restore that would lose a file); D7's rule for the queue hub, one registered internal/hubforge template per flow start state and its stencils from seedStencilCopies, replacing the stencilkit.Seed call at finalize_queue_integration_test.go:67; and D1's 6 s flow bound and traced git process count, made with D1's command, overlap rule and load rule, as D11 asks of each task; and D11's own asks of each task, its D10 update and a change description naming which of D1 to D10 it carries, the D11 review criterion being carried by the later parts since it names D1. Where the four D3 rules sit today: the give-up after repeated rebuilds is the builds loop of leadBatch in internal/landingshed/finalize_batch.go; the prune that waits for a dead leader's landings is the Backstop-then-Prune order of step 1b2a in finalize.go, over internal/landingqueue's Store; the ledger skip is the PushSkipped guard before WriteLedgerLanding in finalize_batch.go; the held, rewritten and dropped classification has no single block, its nearest pure code being decideQueueAction and outcomeFacts in finalize_queue.go, so the run locates it and leaves a function already pure and tested at tier0 where it is, per D3.\nDelivers: Four queue flows at tier1 (a run that lands alone, a batch, a failed batch that bisects, an index row), each over a copy of its own registered template, adding no run while it runs, and each at most 6 s alone; pure functions in internal/landingshed for the four D3 rules D4 names, with tier0 table rows, called by the code they came from; the git process count of its own cut; the study's preamble and README entry updated with what it acted on of rank 3 and its figures.\nExports: The landingshed pure functions for the rebuild give-up, the dead-leader prune wait, the ledger skip and the landed outcome classification, each called in production by the landingshed code it came from (leadBatch in finalize_batch.go, step 1b2a in finalize.go, the ledger write in finalize_batch.go, the outcome reader); the queue flows' template registrations are test-only, called by the flows in this part.\n\nThe part changes these packages:\n\n- internal/loomcli (about 1150 changed lines)\n- internal/landingshed (about 480 changed lines)\n- docs/research (about 25 changed lines)\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-10T12:04:08Z",
       "revised": "2026-12-10T12:04:08Z",
       "released": "2026-12-10T12:04:15Z",
