@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T20:16:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T20:16:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-gate-family
+
+- 12-10 20:16 run-start by ly:DOBBY: started the run's first pass
+- 12-10 19:27 board-write by ly:orch: changed T3 tent-gate-family: released, status draft → none
+- 12-10 19:27 board-write by ly:orch: created T3 tent-gate-family (task)
 
 ## B2 daemon-in-tent
 
@@ -93,11 +99,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-10 19:27 board-write by ly:orch: changed T5 worktree-config-no-exec: released, status draft → none
 - 12-10 19:27 board-write by ly:orch: created T5 worktree-config-no-exec (task)
-
-## T3 tent-gate-family
-
-- 12-10 19:27 board-write by ly:orch: changed T3 tent-gate-family: released, status draft → none
-- 12-10 19:27 board-write by ly:orch: created T3 tent-gate-family (task)
 
 ## E5 gate-out-of-tenter
 
