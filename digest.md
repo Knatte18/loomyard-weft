@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T17:09:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T17:09:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E3 tenter-in-lym-binary
 
+- 12-10 17:09 board-write by ly:orch: changed E3 tenter-in-lym-binary: depends_on
 - 12-10 17:09 board-write by ly:orch: created E3 tenter-in-lym-binary (note)
 
 ## T1 tenter-wraps-each-agent
