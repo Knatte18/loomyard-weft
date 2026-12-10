@@ -1,0 +1,172 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index fd1e640ee..a01e623ed 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -663,6 +663,10 @@ User-facing modules each get one `lym <module>` namespace:
+   The tasks are reached through "Tasks: Run Task" or the seeded key bindings:
+   `ctrl+alt+a` runs `reed attach` and `alt+shift+9` runs `board open`;
+   no task runs on folder open, so opening a worktree in VS Code starts no session and no `claude`.
++  lym launches `code` with no flag and records no workspace trust,
++  so a task window opens in VS Code's restricted mode, which runs no workspace task and applies no restricted workspace setting.
++  An agent can rewrite a task worktree's `.vscode/` files, so the operator declines VS Code's trust prompt there.
++  Trusting the hub's or a beam's workspace marks every folder it lists trusted, its task worktrees included.
+   `lym ide spawn` and batten's Seed-IDE row write this config through one shared path.
+   `lym ide spawn` regenerates `tasks.json` on every spawn, overwriting an untracked one.
+   In an existing `settings.json` it sets only the window title and colour keys lym owns.
+diff --git a/docs/research/README.md b/docs/research/README.md
+index e179ff1fb..4896f859a 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -336,7 +336,7 @@ and leaves the rest of the report as it was.
+   Outcome: open; `lym claude login` now hands Claude the terminal as its standard output (`area-claude-login-print`); questions 1, 2, 3, 5 and 6 are acted on, as entries of the area's grant list `area.grants`: the area shell's own rc file, `/dev/tty`, the machine id written by `lym area start`, `~/.ssh/config` and the public keys, and a PATH built from the execute rows with LYM_ variables kept by name; question 8 is acted on, as a walk up a directory's ancestors for an area hub reads every process's cgroup once instead of once per ancestor, and a pass over the hub records once instead of once per hub; question 4, Claude Code's state home, waits on its own task, and questions 7 and 9 are not acted on.
+ 
+ - [llm-code-run-unconfined](llm-code-run-unconfined.md) — every path by which lym, outside any tent, starts a process that runs code or config an LLM may have written in a worktree or in Bolt, with what closes each and one proposed change per path.
+-  Outcome: open; nothing has yet acted on the study.
++  Outcome: open; path 15 is closed as far as VS Code allows: lym launches task worktrees with no trust flag and records no trust, and the operator declines trust for them; the other paths are not yet acted on.
+ 
+ ## quarry — code search
+ 
+diff --git a/docs/research/llm-code-run-unconfined.md b/docs/research/llm-code-run-unconfined.md
+index 6e3945be9..8cc7d7a3e 100644
+--- a/docs/research/llm-code-run-unconfined.md
++++ b/docs/research/llm-code-run-unconfined.md
+@@ -6,7 +6,9 @@ commit: c8d19684a
+ by: llm-code-run-unconfined, darn writer on claude-opus-5-5
+ status: open
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  open; path 15 is closed as far as VS Code allows: lym launches task worktrees with no trust flag and records no trust,
++  a test pins that, and the operator declines trust for them, since VS Code cannot force restricted mode;
++  the other paths are not yet acted on.
+ ```
+ 
+ The operator's question: lym itself counts as safe, and a tented LLM is not enough
+diff --git a/internal/vscode/config_test.go b/internal/vscode/config_test.go
+index 66646036c..686783c9b 100644
+--- a/internal/vscode/config_test.go
++++ b/internal/vscode/config_test.go
+@@ -7,6 +7,7 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"reflect"
++	"sort"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -37,7 +38,7 @@ func assertLook(t *testing.T, settings map[string]any) {
+ 
+ // TestWriteVSCodeConfigCreatesFilesWhenAbsent pins the full generated config:
+ // the settings.json keys, and the one on-demand reed attach task with its command, args and presentation.
+-// The config has no folder-open trigger.
++// The config has no folder-open trigger, and its settings hold no workspace trust key.
+ //
+ //testtiming:keep pins the whole settings.json and the attach task's shape, which no covering test asserts
+ func TestWriteVSCodeConfigCreatesFilesWhenAbsent(t *testing.T) {
+@@ -58,6 +59,23 @@ func TestWriteVSCodeConfigCreatesFilesWhenAbsent(t *testing.T) {
+ 		t.Fatalf("settings.json is not valid JSON: %v", err)
+ 	}
+ 	assertLook(t, settings)
++	var keys []string
++	for key := range settings {
++		keys = append(keys, key)
++	}
++	sort.Strings(keys)
++	wantKeys := []string{
++		"files.watcherExclude",
++		"terminal.integrated.defaultLocation",
++		"window.title",
++		"workbench.colorCustomizations",
++		"workbench.editorAssociations",
++		"workbench.secondarySideBar.defaultVisibility",
++		"workbench.startupEditor",
++	}
++	if !reflect.DeepEqual(keys, wantKeys) {
++		t.Errorf("settings.json keys = %q; want %q", keys, wantKeys)
++	}
+ 	if got := settings["terminal.integrated.defaultLocation"]; got != "editor" {
+ 		t.Errorf("terminal.integrated.defaultLocation = %v; want \"editor\" so the reed attach terminal opens in the main area", got)
+ 	}
+diff --git a/internal/vscode/launch.go b/internal/vscode/launch.go
+new file mode 100644
+index 000000000..084d10dab
+--- /dev/null
++++ b/internal/vscode/launch.go
+@@ -0,0 +1,11 @@
++// launch.go builds the arguments of the "code" command that every platform's Launch runs.
++
++package vscode
++
++// launchArguments returns the arguments that open target in VS Code with every file in files beside it.
++// They carry no flag, --disable-workspace-trust above all,
++// so a folder the operator has not trusted opens in VS Code's restricted mode:
++// its workspace tasks and restricted workspace settings stay off until the operator trusts it.
++func launchArguments(target string, files []string) []string {
++	return append([]string{target}, files...)
++}
+diff --git a/internal/vscode/launch_linux.go b/internal/vscode/launch_linux.go
+index 2e82350e3..ba2879bf7 100644
+--- a/internal/vscode/launch_linux.go
++++ b/internal/vscode/launch_linux.go
+@@ -17,7 +17,7 @@ import (
+ // It starts the "code" command detached (cmd.Start(), not Run()) so the caller does not block on the editor process.
+ // It wraps start failures with context.
+ func Launch(target string, files ...string) error {
+-	cmd := exec.Command("code", append([]string{target}, files...)...)
++	cmd := exec.Command("code", launchArguments(target, files)...)
+ 
+ 	logger.Info("vscode: spawning VS Code launch", "target", target, "files", files)
+ 	if err := cmd.Start(); err != nil {
+diff --git a/internal/vscode/launch_test.go b/internal/vscode/launch_test.go
+new file mode 100644
+index 000000000..11a31f438
+--- /dev/null
++++ b/internal/vscode/launch_test.go
+@@ -0,0 +1,35 @@
++// launch_test.go pins the arguments of the "code" command that Launch runs.
++
++package vscode
++
++import (
++	"reflect"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestLaunchArgumentsCarryNoFlag pins that a launch passes the target and its files alone,
++// so no flag such as --disable-workspace-trust lifts VS Code's restricted mode on an untrusted folder.
++func TestLaunchArgumentsCarryNoFlag(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name   string
++		target string
++		files  []string
++		want   []string
++	}{
++		{"FolderAlone", "/hub/task/src", nil, []string{"/hub/task/src"}},
++		{"FolderWithFiles", "/hub/task/src", []string{"/hub/task/src/a.md", "/hub/task/src/b.md"}, []string{"/hub/task/src", "/hub/task/src/a.md", "/hub/task/src/b.md"}},
++		{"WorkspaceFile", "/hub/repo.code-workspace", nil, []string{"/hub/repo.code-workspace"}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := launchArguments(tt.target, tt.files); !reflect.DeepEqual(got, tt.want) {
++				t.Errorf("launchArguments(%q, %q) = %q; want %q", tt.target, tt.files, got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/vscode/launch_windows.go b/internal/vscode/launch_windows.go
+index 0298fdcc2..c5533eafa 100644
+--- a/internal/vscode/launch_windows.go
++++ b/internal/vscode/launch_windows.go
+@@ -15,7 +15,7 @@ import (
+ //
+ // It runs "code" via cmd /c for PATH resolution and hides the console window.
+ func Launch(target string, files ...string) error {
+-	cmd := exec.Command("cmd", append([]string{"/c", "code", target}, files...)...)
++	cmd := exec.Command("cmd", append([]string{"/c", "code"}, launchArguments(target, files)...)...)
+ 
+ 	proc.HideWindow(cmd)
+ 
