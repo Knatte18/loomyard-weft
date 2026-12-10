@@ -10,19 +10,19 @@ Autonomy **full** · Triage cadence _batch_ (default) · Triage types _bug_ (def
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (2)
+## Running (3)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T5 | **loomcli tests: end the pusher in fixtures, one parent push flow, shared hubs for single-seam tests** | [`ts-loomcli-pusher`](design-ts-loomcli-pusher.md) | darn · solid | halted · Code-Bouncer | neve | `A [1]` | 1h<br>1h | loom, testkit |
 | T7 | **cmd/lym guards share one parse and run in parallel** | [`ts-cmdlym-one-parse`](design-ts-cmdlym-one-parse.md) | darn · light | Darn-Write | neve | `A [1]` | 1h<br>1h | cli, testkit |
+| T9 | **Deny unused agent types and drop the git status block in run sessions** | [`setup-context-cu-followup-303c9b`](design-setup-context-cu-followup-303c9b.md) | darn · light | starting · Worktree-Create | neve |  | 2h<br>1h | claude, shuttle |
 
-## Ready (2)
+## Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Deny unused agent types and drop the git status block in run sessions** | [`setup-context-cu-followup-303c9b`](design-setup-context-cu-followup-303c9b.md) | darn · light |  | 1 |  | 2h<br>1h | claude, shuttle |
-| T11 | **Hold back the held-agent notice while an answerer works on its question** | [`held-notice-during-answerer`](design-held-notice-during-answerer.md) | darn · light |  | 2 |  | 47m<br>47m | loom, creel, dobby |
+| T11 | **Hold back the held-agent notice while an answerer works on its question** | [`held-notice-during-answerer`](design-held-notice-during-answerer.md) | darn · light |  | 1 |  | 48m<br>48m | loom, creel, dobby |
 
 ## Layer A (1)
 
@@ -40,7 +40,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **Hub-event commits on the board branch get no pusher, so the dobby's 'not yet on origin' notice repeats every 30 minutes** | [`hub-events-commits-unpushed`](design-hub-events-commits-unpushed.md) |  | 19m<br>19m | dobby, board, fabric |
+| B1 |  | **Hub-event commits on the board branch get no pusher, so the dobby's 'not yet on origin' notice repeats every 30 minutes** | [`hub-events-commits-unpushed`](design-hub-events-commits-unpushed.md) |  | 20m<br>20m | dobby, board, fabric |
 
 ## Enhancements (3)
 

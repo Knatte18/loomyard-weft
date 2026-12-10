@@ -173,6 +173,7 @@
       "isolated": false,
       "brief": "",
       "body": "## The change\n\nMake ranks 3 and 9 of `docs/research/tokens/setup-context-2026-12-09/report.md` (section 6), which `setup-context-cuts` left out until one launch checked their mechanisms:\n\n- Rank 3: every run session's settings deny, under `permissions.deny`, each agent type its role never uses, such as `Agent(Explore)` and `Agent(Plan)`,\n  so the Agent tool stops listing them.\n- Rank 9: every run session's settings set `includeGitInstructions` to false, so the system prompt carries no git status block.\n\nUpdate the study's outcome and its entry in `docs/research/README.md` to name ranks 3 and 9 as made.\n\n## Checked (operator, 2026-12-10)\n\nThe operator launched Claude Code in a directory whose `.claude/settings.json` held\n`\"includeGitInstructions\": false` and `\"permissions\": {\"deny\": [\"Agent(Explore)\", \"Agent(Plan)\"]}`.\nThe session reported no gitStatus block, and its Agent tool listed claude, claude-code-guide, general-purpose, statusline-setup and web-fetch,\nwithout Explore and Plan. Both mechanisms work.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-10T07:27:03Z",
       "revised": "2026-12-10T08:39:32Z",
       "released": "2026-12-10T08:39:33Z",
