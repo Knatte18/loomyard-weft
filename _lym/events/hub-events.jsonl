@@ -4027,3 +4027,4 @@
 {"time":"2026-12-10T12:45:35.249286677Z","id":"d99c9fb443056588","machine":"neve","actor":"ly:orch","handle":"T7","slug":"orch-skill-load-after-compact","kind":"board-write","what":"changed T7 orch-skill-load-after-compact: released, status draft → none","why":""}
 {"time":"2026-12-10T12:47:10.631909454Z","id":"d5f613f6dea6c8fb","machine":"neve","actor":"ly:orch","handle":"T8","slug":"heddle-text-cut","kind":"board-write","what":"created T8 heddle-text-cut (task)","why":""}
 {"time":"2026-12-10T12:47:11.696540448Z","id":"fc252d3793267f85","machine":"neve","actor":"ly:orch","handle":"T8","slug":"heddle-text-cut","kind":"board-write","what":"changed T8 heddle-text-cut: released, status draft → none","why":""}
+{"time":"2026-12-10T12:50:10.939931659Z","id":"6f44e6e9517dc268","machine":"neve","actor":"ly:DOBBY","slug":"heddle-shared-operator-layer","kind":"run-start","what":"started the run's first pass","why":""}

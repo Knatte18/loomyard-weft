@@ -1,7 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T12:47:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T12:50:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## heddle-shared-operator-layer
+
+- 12-10 12:50 run-start by ly:DOBBY: started the run's first pass
+- 12-10 12:43 board-write by ly:orch: changed T5 heddle-shared-operator-layer: body
+- 12-10 12:42 board-write by ly:orch: changed T5 heddle-shared-operator-layer: released, status draft → none
+- 12-10 12:42 board-write by ly:orch: changed T5 heddle-shared-operator-layer: profile none → light
+- 12-10 12:42 board-write by ly:orch: changed T5 heddle-shared-operator-layer: handle E4 → T5, kind note → task, status none → draft
+- 12-10 12:42 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
+- 12-10 12:38 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
+- 12-10 10:13 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
+- 12-10 10:11 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
+- 12-10 10:11 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body, title
+- 12-10 07:50 board-write by ly:orch: created E4 heddle-shared-operator-layer (note)
 
 ## T8 heddle-text-cut
 
@@ -15,19 +29,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 12:45 board-write by ly:orch: changed T7 orch-skill-load-after-compact: handle B2 → T7, kind note → task, status none → draft
 - 12-10 12:45 board-write by ly:orch: changed B2 orch-skill-load-after-compact: body
 - 12-10 12:44 board-write by ly:orch: created B2 orch-skill-load-after-compact (note)
-
-## T5 heddle-shared-operator-layer
-
-- 12-10 12:43 board-write by ly:orch: changed T5 heddle-shared-operator-layer: body
-- 12-10 12:42 board-write by ly:orch: changed T5 heddle-shared-operator-layer: released, status draft → none
-- 12-10 12:42 board-write by ly:orch: changed T5 heddle-shared-operator-layer: profile none → light
-- 12-10 12:42 board-write by ly:orch: changed T5 heddle-shared-operator-layer: handle E4 → T5, kind note → task, status none → draft
-- 12-10 12:42 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
-- 12-10 12:38 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
-- 12-10 10:13 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
-- 12-10 10:11 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
-- 12-10 10:11 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body, title
-- 12-10 07:50 board-write by ly:orch: created E4 heddle-shared-operator-layer (note)
 
 ## lym-tenter-verb
 
