@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-10T19:12:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T11 drop-hub-max-runs
+## drop-hub-max-runs
 
+- 12-10 19:12 run-start by ly:DOBBY: started the run's first pass
 - 12-10 19:12 board-write by ly:orch: changed T11 drop-hub-max-runs: released, status draft → none, because Operator 2026-12-10 go-ahead: gjør alt
 - 12-10 19:12 board-write by ly:orch: changed T11 drop-hub-max-runs: profile light → solid, because Moving the prime config into Bolt carries data risk across modules
 - 12-10 19:12 board-write by ly:orch: changed T11 drop-hub-max-runs: body, because Operator 2026-12-10 chose option 1: Bolt is P0

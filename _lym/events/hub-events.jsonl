@@ -4296,3 +4296,4 @@
 {"time":"2026-12-10T19:12:08.061203618Z","id":"7499788a96ee859e","machine":"neve","actor":"ly:orch","handle":"T2","slug":"tenter-config-dir-in-bolt","kind":"board-write","what":"changed T2 tenter-config-dir-in-bolt: released, status draft → none","why":"Operator 2026-12-10 go-ahead: gjør alt"}
 {"time":"2026-12-10T19:12:08.263566624Z","id":"bea989dfae2d85a1","machine":"neve","actor":"ly:DOBBY","slug":"tenter-config-dir-in-bolt","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-10T19:12:09.148119677Z","id":"15674740f8b63357","machine":"neve","actor":"ly:orch","handle":"T11","slug":"drop-hub-max-runs","kind":"board-write","what":"changed T11 drop-hub-max-runs: released, status draft → none","why":"Operator 2026-12-10 go-ahead: gjør alt"}
+{"time":"2026-12-10T19:12:09.516196906Z","id":"dd62b6c633a84a8e","machine":"neve","actor":"ly:DOBBY","slug":"drop-hub-max-runs","kind":"run-start","what":"started the run's first pass","why":""}
