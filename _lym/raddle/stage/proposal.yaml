@@ -1,0 +1,133 @@
+{
+  "sketch": "ts-loomcli-collapse",
+  "shape": "tasks",
+  "board_checked": [
+    {"slug": "ts-gatecli-task-followup-10b2e5", "revised": "2026-12-10T09:20:39Z"},
+    {"slug": "hub-events-commits-unpushed", "revised": "2026-12-10T09:26:22Z"}
+  ],
+  "parts": [
+    {
+      "slug": "ts-loomcli-queue-flows",
+      "title": "loomcli queued Finalize tests as four flows over registered templates, their rules at tier0 in landingshed",
+      "type": "enhancement",
+      "labels": ["loom", "landing", "docs"],
+      "recipe": "darn",
+      "profile": "solid",
+      "decisions": ["D3", "D4", "D10"],
+      "packages": [
+        {"path": "internal/loomcli", "size": 1150},
+        {"path": "internal/landingshed", "size": 480},
+        {"path": "docs/research", "size": 25}
+      ],
+      "contract": {
+        "takes": "The fourteen tests in internal/loomcli's finalize_queue_integration_test.go, finalize_queue_batch_test.go, finalize_queue_bisect_test.go and finalize_queue_landing_test.go (2,553 lines, the queueHub helpers included, queueHub embedding parentpush_integration_test.go's parentFixture), and the per-binary stencil cache seedStencilCopies in hubfixture_helper_test.go. This part also builds, for its own flows only, these steps of decisions a later part lists: D2's step rule, applied to each phase of the fourteen tests, with three of D2's four critical effect kinds as named steps of its flows (a guard tripping during a gate so nothing moves, a landing lost and landed again, a restore that would lose a file); D7's rule for the queue hub, one registered internal/hubforge template per flow start state and its stencils from seedStencilCopies, replacing the stencilkit.Seed call at finalize_queue_integration_test.go:67; and D1's 6 s flow bound and traced git process count, made with D1's command, overlap rule and load rule, as D11 asks of each task; and D11's own asks of each task, its D10 update and a change description naming which of D1 to D10 it carries, the D11 review criterion being carried by the later parts since it names D1. Where the four D3 rules sit today: the give-up after repeated rebuilds is the builds loop of leadBatch in internal/landingshed/finalize_batch.go; the prune that waits for a dead leader's landings is the Backstop-then-Prune order of step 1b2a in finalize.go, over internal/landingqueue's Store; the ledger skip is the PushSkipped guard before WriteLedgerLanding in finalize_batch.go; the held, rewritten and dropped classification has no single block, its nearest pure code being decideQueueAction and outcomeFacts in finalize_queue.go, so the run locates it and leaves a function already pure and tested at tier0 where it is, per D3.",
+        "delivers": "Four queue flows at tier1 (a run that lands alone, a batch, a failed batch that bisects, an index row), each over a copy of its own registered template, adding no run while it runs, and each at most 6 s alone; pure functions in internal/landingshed for the four D3 rules D4 names, with tier0 table rows, called by the code they came from; the git process count of its own cut; the study's preamble and README entry updated with what it acted on of rank 3 and its figures.",
+        "exports": "The landingshed pure functions for the rebuild give-up, the dead-leader prune wait, the ledger skip and the landed outcome classification, each called in production by the landingshed code it came from (leadBatch in finalize_batch.go, step 1b2a in finalize.go, the ledger write in finalize_batch.go, the outcome reader); the queue flows' template registrations are test-only, called by the flows in this part."
+      },
+      "depends_on": [],
+      "open_risks": [
+        "With D4's accepted loss, a regression in how `lym loom` wires a leave-out cause or bisection stop shows only at a landing."
+      ],
+      "criteria": [
+        "D3: each extracted function has tier0 table rows in its owning package, no new tier0 test fakes a seam another module fills, and the code it came from calls it.",
+        "D4: the queue flows pass at tier1, each over a copy of its own registered template and adding no run while it runs: the lone landing, the batch, the failed batch that bisects, and the index row.",
+        "Review: D10, each task's change updates the study's preamble outcome and its `docs/research/README.md` entry with what it acted on and its figures."
+      ],
+      "pattern_changes": [],
+      "expected_cost_usd": 19.2,
+      "cost_line": "darn solid stored-record cell over 8 runs, fixed 1.56 USD plus 1.07 per 100 lines; 1,655 changed lines (1,150 in internal/loomcli rewriting 2,553 lines of queue tests into four flows, 480 in internal/landingshed for four pure functions and their tier0 rows, 25 in docs/research); it stays apart from ts-loomcli-parent-push because the two merged come to about 2,700 changed lines, past a darn's 2,000; solid because its extraction rewrites the queued Finalize code in landingshed that merges, rebuilds and records landings on the parent branch, so a fault there loses or misplaces landed commits"
+    },
+    {
+      "slug": "ts-loomcli-parent-push",
+      "title": "loomcli parent push flows split in parallel, owed-tip and failed-push rules to runpusher, hub-tested rules to loomcore",
+      "type": "enhancement",
+      "labels": ["loom", "docs"],
+      "recipe": "darn",
+      "profile": "light",
+      "decisions": ["D1", "D2", "D3", "D5", "D6", "D10", "D11"],
+      "packages": [
+        {"path": "internal/loomcli", "size": 380},
+        {"path": "internal/runpusher", "size": 200},
+        {"path": "internal/loomcore", "size": 440},
+        {"path": "docs/research", "size": 25}
+      ],
+      "contract": {
+        "takes": "TestParentPush_FlowOverOneHub (parentpush_integration_test.go:326-741, thirteen serial steps and a table loop over one parentFixture) and TestLocalLanding_FlowOverOneHub (landlocally_integration_test.go:120-517) over newRunsFixture's four-pair runs template; the owed-tip decision in parentAheadByOwed and parentPushState (internal/loomcli/landingparentpush.go:18-58, whose pure core today is fabriccore.OnlyTips) and the record selection in parentFailedPushWayForward (landingparentpush.go:60-87), called from landingdeps.go:198-205; for D6's moves, withRiskBudget in riskbudget.go, the bug-label check over entryLabels at decision.go:1089-1096, darnTreeScope in darnwiring.go:106-142 and documentSubject's path classification in subjects.go:54. Of D1 it builds only what D11 asks of each task: its tier1 call with D1's command, overlap rule and load rule, each flow it writes at most 6 s alone, and its traced git process count; D1's package figures are ts-loomcli-families'. Of D2 it builds the step rule over the two flows, with the fourth critical effect kind, ALandingOnOriginWithItsDoneWriteFailedIsNotPushedBehindOrigin, a named step. Of D6 it builds only the moves to internal/loomcore and the cut of the hub steps whose rules move, in riskbudget_integration_test.go, entrylabels_integration_test.go, darntreescope_integration_test.go and subjects_integration_test.go; every other step and the fold into families are ts-loomcli-families'.",
+        "delivers": "TestParentPush_FlowOverOneHub split into parallel flows, each at most 6 s alone, sharing no push backoff, without the steps D5 cuts and with every step D5 names as staying; TestLocalLanding_FlowOverOneHub under D2; pure functions in internal/runpusher for the owed-tip decision and the failed-push record selection with tier0 rows, called by landingparentpush.go; pure functions in internal/loomcore, standard library only, for the recipe's risk budget from config, the per-call classification of entry labels and of darn's tree scope, and the subjects reads' path classification, each with tier0 rows and called by the loomcli code it came from; its git process count and its D10 update.",
+        "exports": "runpusher's owed-tip and failed-push record selection functions, called in production by parentPushState and parentFailedPushWayForward in internal/loomcli/landingparentpush.go; loomcore's risk budget, entry label, tree scope and subject path functions, called in production by withRiskBudget (riskbudget.go), the scope-closed refusal in decision.go, darnTreeScope (darnwiring.go) and documentSubject (subjects.go), all in this part."
+      },
+      "depends_on": ["ts-loomcli-queue-flows"],
+      "open_risks": [],
+      "criteria": [
+        "D1, D4, D5, D6: every top-level tier1 test above 6 s in the task's own tier1 call under D1's command, or task 3's package calls,\nis run alone with `-run`, and its stated time there is at most 6 s.",
+        "D2, D3, D4, D5: a reviewer finds, for each phase the fourteen queue and index-row tests held, a kept step in a queue flow, the `internal/landingshed` tier0 row that holds its rule, or its place in D4's accepted loss;\nand each of D2's four critical effect kinds is a named step of a kept flow.",
+        "D3: each extracted function has tier0 table rows in its owning package, no new tier0 test fakes a seam another module fills, and the code it came from calls it.",
+        "D5: the parent push flows and the local landing flow pass at tier1, and each step D5 names as staying is a step of one of them.",
+        "Review: D10, each task's change updates the study's preamble outcome and its `docs/research/README.md` entry with what it acted on and its figures.",
+        "Review: D11, each task's change description names which of D1 to D10 it carries."
+      ],
+      "pattern_changes": [],
+      "expected_cost_usd": 15.5,
+      "cost_line": "darn light stored-record cell over 21 runs, fixed 13.52 USD plus 0.19 per 100 lines; 1,045 changed lines (380 in internal/loomcli, 200 in internal/runpusher, 440 in internal/loomcore, 25 in docs/research); D6's loomcore moves ride here rather than in ts-loomcli-families, which with them would come to about 2,000 changed lines, at a darn's limit, while both parts run in series on internal/loomcli anyway, so the move costs no run; light because its extractions change no behaviour and the parent push decision table already pins the push outcome"
+    },
+    {
+      "slug": "ts-loomcli-families",
+      "title": "loomcli remaining tier1 tests as one broad test per family, the rig, a builder-call cap and the package figures",
+      "type": "enhancement",
+      "labels": ["loom", "docs"],
+      "recipe": "darn",
+      "profile": "light",
+      "decisions": ["D1", "D2", "D6", "D7", "D8", "D9", "D10", "D11"],
+      "packages": [
+        {"path": "internal/loomcli", "size": 1460},
+        {"path": "docs/research", "size": 25}
+      ],
+      "contract": {
+        "takes": "internal/loomcli's other tier1 tests, 68 top-level tests in 49 files (each opening with tiergate.Require(t, 1)), less the hub steps ts-loomcli-parent-push cut; the four tier2 tests in integration_parkedresume_test.go, integration_driverbootstrap_test.go, smoke_driverstrand_test.go and smoke_test.go; the stencilkit.SeedInto calls of tier1 and tier2 hubs (autonomy_integration_test.go, wiring_publish_integration_test.go, integration_driverbootstrap_test.go and any other that builds a hub), stencilpins_integration_test.go keeping its own seed; internal/fabricengine/builderbudget_test.go as the model of the cap. Of D2 it builds the step rule over the tier2 tests, per D9. Of D6 it builds the fold into families, the serial t.Setenv tests and their bounds, every step kept but those ts-loomcli-parent-push cut. Of D7 it builds every hub but the queue hubs ts-loomcli-queue-flows registered.",
+        "delivers": "One broad test per family or hub shape, each split only as D1's 6 s bound requires, each over one hub copy where its steps share one; the serial tests D6 keeps apart, each at most 1 s alone or the bound D6 lets it raise, summing at most 6 s; every tier1 and tier2 hub a copy of a registered template with its stencils from the per-binary cache; a tier0 test that fails when the package's test files hold more internal/hubforge and internal/gitkit call sites than a cap set to the count the change leaves; the four tier2 tests under D2; D1's package figures, three tier1 and three tier2 calls under its overlap and load rules with their medians, the serial times and their sum, and the traced git process count before and after; its D10 update recording the outcome of the split's work as a whole.",
+        "exports": "No production symbol: the cap constant and the counter are test-only, called by the tier0 cap test in this part; the family tests' registrations are test-only, called by the family tests in this part."
+      },
+      "depends_on": ["ts-loomcli-parent-push"],
+      "open_risks": [
+        "The machine ran at a load of 11 to 36 through the study and 28.9 at this writer's call; D1's figures may take several attempts to find calls no other gate run overlaps.",
+        "D1's load rule may turn away most calls, since the machine's load ran above its core count through the study."
+      ],
+      "criteria": [
+        "D1: the change states the median tier1 and tier2 package time of three calls each with no overlapping gate run, with the load of each call, at most 12 s and 25 s.",
+        "D1, D4, D5, D6: every top-level tier1 test above 6 s in the task's own tier1 call under D1's command, or task 3's package calls,\nis run alone with `-run`, and its stated time there is at most 6 s.",
+        "D1, D3, D4, D5, D6, D7, D11: each task states the git processes one traced tier1 call starts, before and after its change, from `GIT_TRACE2_EVENT` traces.",
+        "D2, D3, D4, D5: a reviewer finds, for each phase the fourteen queue and index-row tests held, a kept step in a queue flow, the `internal/landingshed` tier0 row that holds its rule, or its place in D4's accepted loss;\nand each of D2's four critical effect kinds is a named step of a kept flow.",
+        "D6: the remaining tier1 tests are one broad test per family or hub shape, beside the serial `t.Setenv` tests D6 keeps apart, and the rules D6 names have tier0 rows in `internal/loomcore`;\neach serial top-level tier1 test's `--- PASS` time in D1's calls, or alone when it reads above 1 s there,\nis at most 1 s or the bound D6 lets it raise;\ntheir sum in D1's calls is at most 6 s, a serial parent counting its longest row, and the change states each time and the sum.",
+        "D7: every tier1 and tier2 hub in the package is a copy of a registered template, and no tier1 or tier2 hub is seeded with stencils outside the per-binary cache.",
+        "D8: a tier0 test fails when the package's test files hold more builder call sites than its cap.",
+        "D9: the four tier2 tests pass and their package time is stated under D1.",
+        "Review: D10, each task's change updates the study's preamble outcome and its `docs/research/README.md` entry with what it acted on and its figures.",
+        "Review: D11, each task's change description names which of D1 to D10 it carries."
+      ],
+      "pattern_changes": [],
+      "expected_cost_usd": 16.3,
+      "cost_line": "darn light stored-record cell over 21 runs, fixed 13.52 USD plus 0.19 per 100 lines; 1,485 changed lines (1,460 in internal/loomcli: about 1,150 folding 68 tests into family tests, 110 for the rig, 150 for the cap, 50 for tier2; 25 in docs/research); it runs last because D8's cap is set to the count the change leaves and D1's package figures measure the whole split"
+    }
+  ],
+  "order_departures": [
+    {
+      "parts": ["ts-loomcli-parent-push", "ts-loomcli-families"],
+      "record_order": "D11 places D6, the moves to internal/loomcore included, in task 3",
+      "cost": "the loomcore moves and the cut of the hub steps they hold land with the parent push work, so that part's review spans runpusher and loomcore; the package's saving lands no later, and ts-loomcli-families stays below a darn's 2,000 changed lines"
+    }
+  ],
+  "cost": {
+    "expected_usd": 51.0,
+    "line": "3 runs, one darn per part in D11's order; each darn pays a fixed 13.52 USD (light) or 1.56 USD (solid, its 8 runs fitting nearly all cost to size) on the stored-record cells, and about 34 minutes of setup, write, review and publish at the darn phase medians of lym report timing, before its size",
+    "next_best": {
+      "split": "2 runs: ts-loomcli-queue-flows and ts-loomcli-parent-push merged into one arras part over the shared parentFixture and runs template, about 2,700 changed lines, then ts-loomcli-families as a darn",
+      "expected_usd": null,
+      "line": "the arras solid stored-record cell reads too few runs (2), so no figure; it saves one darn's fixed cost but pays a plan and webster phase, and joins two reviews D11 keeps apart"
+    },
+    "cells": [
+      {"recipe": "darn", "profile": "solid", "stored_record": true},
+      {"recipe": "darn", "profile": "light", "stored_record": true},
+      {"recipe": "arras", "profile": "solid", "stored_record": true}
+    ]
+  }
+}
