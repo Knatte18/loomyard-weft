@@ -20,6 +20,12 @@ and a full copy per beam with no inheritance.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-10): Every prime weft config file moves into Bolt; the prime keeps no tracked worktree layer
+
+Decision: Q1: all modules, as the darn writer proposed in (1) to (3): the prime gets no tracked worktree layer for any per-worktree module, its stack is template, Bolt _lym/config/<module>.yaml, machine, local; lym config <module> in the prime writes Bolt's file; the per-task chain's P0 place reads Bolt's files; beam's DefaultDenied and hubreconcile's moveBeamDefaultsToPrime go; a reconcile walk folds each prime weft config file into Bolt's file, the prime's value winning on a key both set, commits Bolt, then removes the prime's file and commits the prime. Q2: accept that worktree-wide keys the prime set become the default of every beam and task worktree; no prime-only layer.
+
+Rationale: The operator chose on 2026-12-10 that Bolt is P0 and the prime's weft config moves into Bolt with the chain ending there; that names every prime file, not beam alone. A worktree already resolves up through its parents to the prime, so its keys already reach beams and tasks through the chain; a prime-only layer would bring back the second hub-wide place the task removes. The prime wins a fold because its file is what the hub runs on today.
+
 ## Constraints
 
 ## Auto-mode assumptions
