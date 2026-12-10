@@ -42,7 +42,7 @@ The parts come in the order the session reads them: the system prompt at launch,
   `HubRole` points the role to every request mail's side file.
   One orch's own copy points to one only while that mail can reach it, and the file's header says so.
   `HubRole` also returns the side files, read from the role's own bullets, so each event is written only in the role.
-- **The system prompt section shows only the `orch-prompt` entries, as the change asked.**
+- **The system prompt section shows only the `orch-prompt` entries.**
   The header says the orch's system prompt also carries the entries `HEDDLE.md` shows for every session of its engine, plus lym's own launch text.
 - **The operator layer is left out**, as in `HEDDLE.md`: the file is shared through the Bolt checkout, and that layer belongs to one machine.
 - `RenderOverview`'s compare-and-write step moved into `writeChanged`, which both renders share.
@@ -51,15 +51,27 @@ The parts come in the order the session reads them: the system prompt at launch,
 
 - `TestRenderOrchPrompt` (heddleengine, tier0) checks the file's sections and their order.
   It checks that the glossary comes before a repository entry and that an entry aimed elsewhere is left out.
-  It also checks the widened fence around a role that holds a backtick run, an escaped pipe in a side file's event, that a second render changes nothing, and that nothing is written with no reader installed.
+  It also checks the widened fence around a role that holds a backtick run, an escaped pipe in a side file's event,
+  that a second render changes nothing, and that nothing is written with no reader installed.
 - `TestHubRole_ListsEverySideFileWithItsEvent` (orchengine, tier0) checks that the hub-wide role points to every request mail and keeps no comment or unfilled marker.
   It also checks that every on-demand file is listed once, in the role's order, with a one-line event.
+- `TestReplayer`'s `NameAndClaims` now requires the replayer to claim `ORCH.md` at the root and not under a subdirectory.
+
+## To check by hand
+
+- `ORCH.md` shows only part of the orch's system prompt (`internal/heddleengine/orchprompt.go#orchPromptText`).
+  Entries aimed at `claude-prompt` or `agents-prompt` also reach an orch session,
+  but the file only points to `HEDDLE.md` for them instead of listing them.
+  This was kept as built, since the file was asked to hold the role, the glossary and the `orch-prompt` entries.
+  Confirm that the intro's pointer is enough for a reader who wants the full system prompt.
 
 ## Merge danger
 
 **Door:** one-way
-**Blast radius:** heddle
+**Blast radius:** bolt
 
 `ORCH.md` is committed to the Bolt checkout and pushed by the Bolt sync.
 Reverting this change stops new renders but leaves the last pushed `ORCH.md` in the Bolt remote, where it goes stale.
-A wrong render would only fail a heddle write after its save, with a way forward, or be logged during the reconcile walk.
+A failed render fails a heddle write after its save, with a way forward, and is only logged during the reconcile walk.
+It also fails heddle's Bolt replayer, which returns the render error:
+the replay of that Bolt commit then does not land, so a broken role read would stall the Bolt sync, not only heddle.
