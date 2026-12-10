@@ -4061,3 +4061,4 @@
 {"time":"2026-12-10T14:31:15.560116233Z","id":"11be875f72d0fbbd","machine":"neve","actor":"operator","handle":"T6","slug":"board-pusher-never-pushes","kind":"board-write","what":"removed T6 board-pusher-never-pushes","why":""}
 {"time":"2026-12-10T14:31:21.869368787Z","id":"3c9b583895a2c5de","machine":"neve","actor":"ly:DOBBY","slug":"board-pusher-never-pushes","kind":"landing","what":"board-pusher-never-pushes: landed as 0db4cff39579","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-10T14:32:25.128929399Z","id":"a7bbd9ecda75d083","machine":"neve","actor":"ly:board-tidy","handle":"B1","slug":"hub-events-commits-unpushed","kind":"board-write","what":"changed B1 hub-events-commits-unpushed: body","why":""}
+{"time":"2026-12-10T14:32:26.228060639Z","id":"8b92d7ebc0f8eda4","machine":"neve","actor":"ly:board-tidy","handle":"E1","slug":"area-network-policy","kind":"board-write","what":"changed E1 area-network-policy: body","why":""}
