@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T07:47:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T07:48:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## test-speed-deep-analysis
 
+- 12-10 07:48 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-10 07:47 settle by ly:AUTONOMY: started an answerer for question #7009 from ly:test-speed-deep-analysis:darn, because the answerer-start row gives lym the start at the run's level
 - 12-10 07:43 run-start by ly:DOBBY: started the run's first pass
 - 12-10 07:43 board-write by ly:orch: changed T4 test-speed-deep-analysis: released, status draft → none
