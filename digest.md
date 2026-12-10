@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T12:30:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T12:37:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T6 board-pusher-never-pushes
+## board-pusher-never-pushes
 
+- 12-10 12:37 run-start by ly:DOBBY: started the run's first pass
 - 12-10 12:30 board-write by ly:orch: changed T6 board-pusher-never-pushes: released
 - 12-10 12:30 board-write by ly:orch: changed T6 board-pusher-never-pushes: released, status draft → none
 - 12-10 12:30 board-write by ly:orch: created T6 board-pusher-never-pushes (task)
