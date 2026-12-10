@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T12:57:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T12:57:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## heddle-shared-operator-layer
 
+- 12-10 12:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-10 12:57 settle by ly:AUTONOMY: handed question #7082 on to ly:orch, because the answerer escalated: Design choice the record leaves open. The entry's Decision lists "Keep Haiku workers under 100k context" among the rules to ship and allows a drop only "Where lym's shipped text already says the same"; it says nothing on a conflict with heddle's placement rule 4, so choosing between (a) ship with a Pattern-Departure trailer, (b) drop, or (c) ship without model and bound is the orch's call, and recording it with lym loom decision add is beyond the answerer. Also for the orch: the darn drops "A task body works without hub config", "A trivial change ... takes `speed`", "The orch note holds only current state" and the test part of "Never run a test, trial or python" as already said by the orch role or board policy, but the entry introduces those very rules as ones "which neither lym's orch role nor its board policy carries". That contradiction needs the orch's check before the drops stand.
 - 12-10 12:57 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-10 12:57 settle by ly:AUTONOMY: started an answerer for question #7082 from ly:heddle-shared-operator-layer:darn, because the answerer-start row gives lym the start at the run's level
