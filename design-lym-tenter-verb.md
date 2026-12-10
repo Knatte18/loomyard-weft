@@ -1,6 +1,6 @@
 # Mount tenter CLI verbatim as lym tenter
 
-`lym-tenter-verb` · Task · enhancement, cli, shuttle · running · Code-Bouncer
+`lym-tenter-verb` · Task · enhancement, cli, shuttle · halted · Code-Bouncer
 
 ## What was seen
 

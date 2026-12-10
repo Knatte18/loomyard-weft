@@ -32,7 +32,7 @@ lym mounts tenter as lym tenter, keeps its config in _tenter/ in Bolt, wraps its
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Mount tenter CLI verbatim as lym tenter**<br>• Bump tenter to its Cobra CLI release and mount its root command as lym tenter, adding no behaviour; waits on that tenter release. | [`lym-tenter-verb`](design-lym-tenter-verb.md) | darn · light | Code-Bouncer | neve | `A [1]` | 5h<br>20m | cli, shuttle |
+| T1 | **Mount tenter CLI verbatim as lym tenter**<br>• Bump tenter to its Cobra CLI release and mount its root command as lym tenter, adding no behaviour; waits on that tenter release. | [`lym-tenter-verb`](design-lym-tenter-verb.md) | darn · light | halted · Code-Bouncer | neve | `A [1]` | 5h<br>21m | cli, shuttle |
 
 ### Research (1)
 
@@ -51,17 +51,12 @@ lym mounts tenter as lym tenter, keeps its config in _tenter/ in Bolt, wraps its
 
 Owner `neve`
 
-### Running (1)
+### Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **loomcli queued Finalize tests as four flows over registered templates, their rules at tier0 in landingshed** | [`ts-loomcli-queue-flows`](design-ts-loomcli-queue-flows.md)<br>[Sketch](decision-ts-loomcli-queue-flows.md) | darn · solid | Darn-Write | neve | `B [2]` | 33m<br>33m | loom, landing, docs |
-
-### Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Board pusher holds its lock and never pushes; board sync leaves the owed age standing** | [`board-pusher-never-pushes`](design-board-pusher-never-pushes.md) | darn · solid |  | 1 |  | 6m<br>6m | loom, board, fabric |
+| T6 | **Board pusher holds its lock and never pushes; board sync leaves the owed age standing** | [`board-pusher-never-pushes`](design-board-pusher-never-pushes.md) | darn · solid | starting · Worktree-Create | neve |  | 6m<br>6m | loom, board, fabric |
 
 ### Layer A (1)
 
@@ -95,9 +90,3 @@ Owner `neve`
 | E4 |  | **Ship the general orch rules in lym and drop the per-machine heddle layer** | [`heddle-shared-operator-layer`](design-heddle-shared-operator-layer.md) |  | 4h<br>2h | heddle |
 | E5 |  | **Act on the Code perch study: cheaper or no Code perch per recipe** | [`perch-cost-followup`](design-perch-cost-followup.md) |  | 13m<br>13m | loom |
 | E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  | 2d<br>2h | gate |
-
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T5 | **Study what the Code perch finds on plan-reviewed arras runs**<br>• Can Code-Review be dropped for arras runs whose plan was reviewed | [`arras-code-perch-yield`](design-arras-code-perch-yield.md) |  | 16m<br>16m | loom |

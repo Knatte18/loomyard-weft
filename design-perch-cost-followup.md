@@ -2,8 +2,6 @@
 
 `perch-cost-followup` · Note · enhancement, loom
 
-Depends on: [`arras-code-perch-yield`](design-arras-code-perch-yield.md)
-
 ## What
 
 Act on the recommendation of the study `arras-code-perch-yield` once its report lands under `docs/research/`:
