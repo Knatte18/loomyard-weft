@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T08:57:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T08:58:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 held-notice-during-answerer
+
+- 12-10 08:58 board-write by ly:orch: created B1 held-notice-during-answerer (note)
 
 ## ts-gatecli-task-gate
 
