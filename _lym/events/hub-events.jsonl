@@ -3863,3 +3863,4 @@
 {"time":"2026-12-10T08:34:21.123472731Z","id":"9ccf2c3329404ac3","machine":"neve","actor":"arbiter","slug":"raddle-store-prune","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-10T08:35:02.245628622Z","id":"acb7aa0683e30fba","machine":"neve","actor":"ly:orch","handle":"T4","slug":"ts-gatecli-task-gate","kind":"board-write","what":"created T4 ts-gatecli-task-gate (task); merged B1 runbuild-test-200ms-bound into ts-gatecli-task-gate","why":""}
 {"time":"2026-12-10T08:35:04.018758185Z","id":"e5855ad17f3d00aa","machine":"neve","actor":"ly:orch","handle":"T5","slug":"ts-loomcli-pusher","kind":"board-write","what":"created T5 ts-loomcli-pusher (task)","why":""}
+{"time":"2026-12-10T08:35:05.81043148Z","id":"a70567e6ea13c9e9","machine":"neve","actor":"ly:orch","handle":"T6","slug":"ts-loomcli-collapse","kind":"board-write","what":"created T6 ts-loomcli-collapse (task)","why":""}
