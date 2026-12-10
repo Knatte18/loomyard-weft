@@ -172,7 +172,7 @@
       "isolated": false,
       "brief": "Count which orch-role sections orchs used last week, then move rare-event sections to role side files and cut repetition.",
       "body": "## What was seen\n\nThe orch role's main file, `contracts/orchrole/orch-role.md`, is long, and every orch session loads it whole at each start.\nMuch of it covers events an orch meets rarely, such as the catalogue of notices, a run's pull request, Remote Control,\nCodex runs and the IDE, or the refusals of `lym loom decision add` during Record-Write.\nParts of it repeat what the `ly:board` and `board-policy` skills say.\nThe side files beside it (`role-*.md`) already hold what a rarer event needs, read only when that event comes.\n\n## The change (operator, 2026-12-09)\n\nMake the main file far shorter, keeping every behaviour the orch needs.\n\n1. First find which sections orchs use.\n   Read the orch session transcripts of the last seven days,\n   under `~/.claude-account1/projects/` in the directory named after the hub's prime path,\n   and count for each section of the main file how often an orch acted on it.\n   Commit the counts as a short report under `docs/research/`.\n2. Then edit the role:\n   - Keep in the main file what an orch needs in most sessions.\n   - Move what only a rarer event needs into a side file, new or existing, and leave one line in the main file's list\n     of side files naming the event that makes the orch read it.\n   - Cut every passage that repeats a skill the orch loads, or another passage of the role.\n   - Cut a rule only when it is obsolete or stated elsewhere that the orch loads;\n     never cut a rule on how the operator's go-ahead, a release, autonomy mail or a knock-off works.\n3. The change description lists each rule moved, with where it went, and each rule cut, with why.\n\nKeep the role's existing tests passing, and update any test or doc that names a moved section.\n",
-      "status": "landing · Finalize",
+      "status": "done",
       "created": "2026-12-09T10:58:36Z",
       "revised": "2026-12-09T10:58:37Z",
       "released": "2026-12-09T10:58:39Z",
@@ -322,7 +322,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Aim\n\nBring `internal/gatecli`'s task-gate tier1 time under its 20 s target,\nas ranks 1 and 4 of `docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md` lay out\n(sections \"internal/gatecli\" and \"Farm tests: cost and options\").\n\n## The change\n\n- Mark the four farm-rig tests for the landing key only, the report's recommended row:\n  they leave every task gate and still run in the landing gate.\n  The five light farm tests stay in the task gate.\n- Shorten the injected waits the non-farm flows wait out, the 4 s join cap and the 3 s and 1 s timeouts,\n  in `TestGateTest_DetachedRun_FrontLifeCycle`, `TestGateTest_LiveFlowsOverOneHub` and the flows like them,\n  keeping every row that must time out on a unit it reaches at once.\n- `TestRunBuild/AFailedBuildIsNotRerun` in `internal/gatecli/tierrun_test.go` failed at a load of 16.6\n  with \"build exceeded timeout_min 200ms\" (call A01 of the report):\n  its rows that must not time out compare real time with a 200 ms bound a loaded machine reaches,\n  which `pattern/PATTERN-test-speed.md` forbids.\n  Give those rows a bound of a minute and keep the short unit only for the row that must time out.\n\n## Measure\n\nBefore and after, per the report's last ranked note: two tier1 calls a side with `--gate` naming the task key,\nthe package alone, the hub's gate status read before each call, figures in the change description.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-10T08:27:47Z",
       "revised": "2026-12-10T08:35:02Z",
       "released": "2026-12-10T08:35:13Z",
@@ -392,6 +392,48 @@
       "created": "2026-12-10T08:35:08Z",
       "revised": "2026-12-10T08:35:08Z",
       "released": "2026-12-10T08:35:19Z",
+      "profile": "light"
+    },
+    {
+      "id": 2571,
+      "handle": "T10",
+      "slug": "weaver-default-implementer",
+      "title": "Make Weaver the default implementer",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "loom"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Flip arras.implementer to weaver in the shipped template",
+      "body": "## What\n\nMake Weaver the shipped default implementer of the Weave row.\nIn `internal/loomengine/arras.yaml`, set `implementer: weaver` and rewrite the key's comment so it names Weaver as the default.\nFix any test or doc that states Webster is the default.\n\n## Why\n\nThe tuned Weaver beat Webster on time and cost in both benches since its tuning:\n`docs/research/weaver-tuning-bench.md` and `docs/research/weaver-bench-quality-review.md`.\nAdd the outcome of this change to their entries in `docs/research/README.md`.\n\n## Scope\n\nA config flip only. A run keeps the implementer that began its first batch, so runs in flight are unaffected.\n",
+      "created": "2026-12-10T08:56:10Z",
+      "revised": "2026-12-10T08:56:10Z",
+      "released": "2026-12-10T08:35:14Z",
+      "profile": "speed"
+    },
+    {
+      "id": 2572,
+      "handle": "T11",
+      "slug": "held-notice-during-answerer",
+      "title": "Hold back the held-agent notice while an answerer works on its question",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "loom",
+        "creel",
+        "dobby"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen (2026-12-10)\n\nThe darn writer of `ts-gatecli-task-gate` asked its parent a question (#7030), ended its turn and was held.\nThe autonomy module started an answerer for the question.\nLoom's shuttle notice \"ended a turn without its output files and is held\" still went to the autonomy module,\nwhich forwarded it to the orch as a `run-post` with verdict `orch` (#7032, 08:57:21).\nThe answerer posted its reply three seconds later (#7033, 08:57:24).\nThe orch got a stop to settle that the answerer was already settling.\n\n## Idea\n\nWhile an answerer is working on a run agent's marked question,\nthe autonomy module holds back loom's \"held, waiting on its question\" notice for that agent.\nIt forwards the notice only if the answerer times out or fails and the question goes to the orch.\n",
+      "created": "2026-12-10T08:58:25Z",
+      "revised": "2026-12-10T08:58:25Z",
+      "released": "2026-12-10T08:59:13Z",
       "profile": "light"
     }
   ],
