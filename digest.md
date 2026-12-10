@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T16:24:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T16:28:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-loomcli-parent-push
+
+- 12-10 16:28 settle by ly:AUTONOMY: started an answerer for question #7150 from ly:ts-loomcli-parent-push:darn, because the answerer-start row gives lym the start at the run's level
+- 12-10 16:16 run-start by ly:DOBBY: started the run's first pass
+- 12-10 12:04 board-write by ly:orch: changed T3 ts-loomcli-parent-push: released, status draft → none
 
 ## review-spend-remeasure
 
@@ -34,11 +40,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 12:06 settle by ly:AUTONOMY: started an answerer for question #7061 from ly:ts-loomcli-queue-flows:darn, because the answerer-start row gives lym the start at the run's level
 - 12-10 12:04 run-start by ly:DOBBY: started the run's first pass
 - 12-10 12:04 board-write by ly:orch: changed T2 ts-loomcli-queue-flows: released, status draft → none
-
-## ts-loomcli-parent-push
-
-- 12-10 16:16 run-start by ly:DOBBY: started the run's first pass
-- 12-10 12:04 board-write by ly:orch: changed T3 ts-loomcli-parent-push: released, status draft → none
 
 ## role-cache-ttl-at-launch
 
