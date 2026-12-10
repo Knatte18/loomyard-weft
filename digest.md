@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T18:30:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T18:30:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P7 closed-area
+
+- 12-10 18:30 board-write by ly:orch: changed P7 closed-area: body, because Bring P7 body up to what tenter-wraps-each-agent built in c8d19684a, per the board tidy report
+- 12-10 18:30 board-write by ly:orch: changed P7 closed-area: brief, because Bring P7 up to what tenter-wraps-each-agent built in c8d19684a, per the board tidy report
+- 12-10 17:24 board-write by ly:orch: changed P7 closed-area: body, record_body_sha256, title; replaced the decision record of P7 closed-area
+- 12-10 17:19 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-10 15:33 settle by ly:AUTONOMY: offered the draft offer of closed-area in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-10 07:34 board-write by ly:orch: changed P7 closed-area: order, because Order of P7, operator 2026-12-10.
+- 12-10 07:34 board-write by ly:orch: changed P7 closed-area: body, brief, title, because Operator 2026-12-10: P7 becomes the project of bringing tenter into lym.
 
 ## E2 tenter-config-dir-in-bolt
 
@@ -11,15 +21,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 09:19 board-write by ly:triage: changed E2 tenter-config-dir-in-bolt: triage_skip, because E2 is due but depends on lym-tenter-verb, itself waiting on the tenter hub: the triage_skip rule for work waiting outside this machine's agents.
 - 12-10 07:34 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: depends_on, because Wrap-once builds on lym tenter.
 - 12-10 07:34 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: project none → closed-area, because Part of bringing tenter into lym (P7), operator 2026-12-10.
-
-## P7 closed-area
-
-- 12-10 18:30 board-write by ly:orch: changed P7 closed-area: brief, because Bring P7 up to what tenter-wraps-each-agent built in c8d19684a, per the board tidy report
-- 12-10 17:24 board-write by ly:orch: changed P7 closed-area: body, record_body_sha256, title; replaced the decision record of P7 closed-area
-- 12-10 17:19 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-10 15:33 settle by ly:AUTONOMY: offered the draft offer of closed-area in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-10 07:34 board-write by ly:orch: changed P7 closed-area: order, because Order of P7, operator 2026-12-10.
-- 12-10 07:34 board-write by ly:orch: changed P7 closed-area: body, brief, title, because Operator 2026-12-10: P7 becomes the project of bringing tenter into lym.
 
 ## tenter-wraps-each-agent
 
