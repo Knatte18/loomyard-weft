@@ -193,9 +193,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "The setup-context-cuts run left out rank 3 (a permissions.deny entry such as Agent(Explore) per unused agent type) and rank 9 (includeGitInstructions false in a run session's settings) because no run session could start a Claude session to check that each mechanism works. Make one launch with both settings and read whether the agent listing still names the denied types and whether the git status block is still there. Then make each cut whose mechanism works, as docs/research/tokens/setup-context-2026-12-09/report.md section 6 ranks them.\n\nThe arbiter of run setup-context-cuts left this work outside the run when it ruled finding F1 of round 1 at Code-Bouncer: Revert rank 9 as the review's option (b) says. Remove the IncludeGitInstructions field and its comment from settingsDoc in internal/shuttleengine/claudeengine/settings.go, the doc.go paragraph, and the key from testdata/settings-golden.json, and drop any test line that still asserts it. Then name rank 9 beside rank 3 as waiting on one launch, in _lym/landing/summary.md and in the outcome of docs/research/tokens/setup-context-2026-12-09/report.md and docs/research/README.md. The entry forbids relying on an unchecked mechanism, and no run agent can make the launch.\n",
+      "body": "The setup-context-cuts run (commit 7606aaea2) left out rank 3 (a permissions.deny entry such as Agent(Explore) per unused agent type) and rank 9 (includeGitInstructions false in a run session's settings) because no run session could start a Claude session to check that each mechanism works. The run's settings document carries neither, and the study's outcome names both as waiting on one launch. Make one launch with both settings and read whether the agent listing still names the denied types and whether the git status block is still there. Then make each cut whose mechanism works, as docs/research/tokens/setup-context-2026-12-09/report.md section 6 ranks them.\n",
       "created": "2026-12-10T07:27:03Z",
-      "revised": "2026-12-10T07:27:03Z"
+      "revised": "2026-12-10T08:29:58Z"
     },
     {
       "id": 2561,
@@ -233,6 +233,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen\n\nBolt's `HEDDLE.md` renders every heddle entry of every target in one file:\nthe agents-file rules, the orch-prompt entries, the board-policy rules and the Claude settings,\nso the operator reading one kind has to pick it out of the others.\n`orch-prompt-in-bolt` adds `ORCH.md`, the orch's whole system prompt, beside it.\n\n## Idea (operator, 2026-12-10)\n\nRender one file per thing a reader looks for, each beside the others in Bolt:\n\n- `ORCH.md`: the orch's system prompt, as `orch-prompt-in-bolt` builds it.\n- One file for what a worktree's `CLAUDE.local.md` and `AGENTS.override.md` receive.\n- One file for the board-policy skill as rendered, lym's text and the hub's rules.\n- One file for the Claude settings entries.\n\n`HEDDLE.md` becomes a short index naming each file and which heddle entries feed it, by slug, layer and order.\nEach file is rendered again whenever its sources change, as `HEDDLE.md` is now.\n\n## Operator decision (2026-12-10)\n\nOnce `orch-prompt-in-bolt` lands, the orch promotes this note to a darn task with profile `light` and releases it without asking.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-10T07:47:24Z",
       "revised": "2026-12-10T07:50:34Z",
       "released": "2026-12-10T08:25:47Z",

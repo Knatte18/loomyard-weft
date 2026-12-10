@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-10 08:29 UTC; every age below is as of then.
+Rendered 2026-12-10 08:30 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -10,18 +10,13 @@ Autonomy **full** · Triage cadence _batch_ (default) · Triage types _bug_ (def
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (2)
+## Running (3)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | **Render heddle into one Bolt file per target, HEDDLE.md an index** | [`heddle-files-per-target`](design-heddle-files-per-target.md) | darn · light | starting · Worktree-Create | neve |  | 42m<br>39m | heddle |
 | T2 | **Prune a Sketch raddle store from Bolt once every entry it filed is done** | [`raddle-store-prune`](design-raddle-store-prune.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 38m<br>38m | board, report |
 | T3 | **Shorten the orch role main file, moving rare events to side files**<br>• Count which orch-role sections orchs used last week, then move rare-event sections to role side files and cut repetition. | [`orch-role-trim`](design-orch-role-trim.md) | darn · solid | Darn-Write | neve | `A [1]` | 21h<br>21h | orch, docs |
-
-## Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Render heddle into one Bolt file per target, HEDDLE.md an index** | [`heddle-files-per-target`](design-heddle-files-per-target.md) | darn · light |  | 1 |  | 42m<br>38m | heddle |
 
 ## Research (1)
 
@@ -33,13 +28,13 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **TestRunBuild/AFailedBuildIsNotRerun fails under load on a 200 ms build bound**<br>• A tier0 test of internal/gatecli gives a real shell build 200 ms and reads a timeout on a loaded machine. | [`runbuild-test-200ms-bound`](design-runbuild-test-200ms-bound.md) |  | 1m<br>1m | gate, testkit |
+| B1 |  | **TestRunBuild/AFailedBuildIsNotRerun fails under load on a 200 ms build bound**<br>• A tier0 test of internal/gatecli gives a real shell build 200 ms and reads a timeout on a loaded machine. | [`runbuild-test-200ms-bound`](design-runbuild-test-200ms-bound.md) |  | 2m<br>2m | gate, testkit |
 
 ## Enhancements (4)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E3 |  | **Check ranks 3 and 9 of the setup-context study in one launch** | [`setup-context-cu-followup-303c9b`](design-setup-context-cu-followup-303c9b.md) |  | 1h<br>1h | claude, shuttle |
-| E4 |  | **Replace heddle per-machine operator layer with one shared layer for every hub** | [`heddle-shared-operator-layer`](design-heddle-shared-operator-layer.md) |  | 38m<br>38m | heddle |
+| E3 |  | **Check ranks 3 and 9 of the setup-context study in one launch** | [`setup-context-cu-followup-303c9b`](design-setup-context-cu-followup-303c9b.md) |  | 1h<br>0m | claude, shuttle |
+| E4 |  | **Replace heddle per-machine operator layer with one shared layer for every hub** | [`heddle-shared-operator-layer`](design-heddle-shared-operator-layer.md) |  | 39m<br>39m | heddle |
 | E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  | 2d<br>2d | gate |
-| E7 |  | **Tier-0 purity guard still forces a refused RunGit call into tier 1** | [`tier0-refused-rungit`](design-tier0-refused-rungit.md) |  | 3m<br>3m | pattern, gate, git |
+| E7 |  | **Tier-0 purity guard still forces a refused RunGit call into tier 1** | [`tier0-refused-rungit`](design-tier0-refused-rungit.md) |  | 4m<br>4m | pattern, gate, git |
