@@ -1,6 +1,6 @@
 # P7 Bring tenter into lym: lym confined by tenter, its supervisor outside
 
-Rendered 2026-12-10 12:17 UTC; every age below is as of then.
+Rendered 2026-12-10 12:22 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`closed-area`](design-closed-area.md) · Age 2w · Owner `neve`
@@ -51,7 +51,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Mount tenter CLI verbatim as lym tenter**<br>• Bump tenter to its Cobra CLI release and mount its root command as lym tenter, adding no behaviour; waits on that tenter release. | [`lym-tenter-verb`](design-lym-tenter-verb.md) | darn · light | starting · Worktree-Create | neve |  | 4h<br>0m | cli, shuttle |
+| T1 | **Mount tenter CLI verbatim as lym tenter**<br>• Bump tenter to its Cobra CLI release and mount its root command as lym tenter, adding no behaviour; waits on that tenter release. | [`lym-tenter-verb`](design-lym-tenter-verb.md) | darn · light | Darn-Write | neve | `B [2]` | 4h<br>5m | cli, shuttle |
 
 ## Research (1)
 

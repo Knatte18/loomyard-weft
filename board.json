@@ -173,7 +173,7 @@
       "isolated": false,
       "brief": "Bump tenter to its Cobra CLI release and mount its root command as lym tenter, adding no behaviour; waits on that tenter release.",
       "body": "## What was seen\n\nlym calls tenter's library function `Restrict` (`internal/areaengine/launcher_linux.go`), not tenter's CLI,\nso tenter's mount, network namespace and config approval never apply on lym's path.\n\n## The change (operator, 2026-12-10)\n\nThe first step toward lym running under tenter:\nlym mounts tenter's CLI nearly verbatim as `lym tenter`, as `lym quarry` mounts quarry.\n\n- Bump `github.com/Knatte18/tenter` in `go.mod` to `v0.2.0` (commit `fef73e1`).\n  Its package `github.com/Knatte18/tenter/cli` exports the CLI as a mountable Cobra command, `cli.Command`;\n  a verb's exit status comes back as `*cli.ExitError`, and only `cmd/tenter` calls `os.Exit`.\n- Mount that command under lym's root as `tenter`, every verb and flag as tenter defines them;\n  `lym tenter \u003cverb\u003e` behaves exactly as `tenter \u003cverb\u003e`, and lym adds no behaviour of its own,\n  except mapping a `*cli.ExitError` to lym's exit status.\n- No change yet to how lym starts its sessions: the area keeps calling `Restrict` until the wrap-once work in the note on `_tenter/` in Bolt.\n  If `v0.2.0` changed `Restrict` or its config types, keep the area building and behaving as before.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-10T07:33:55Z",
       "revised": "2026-12-10T12:16:51Z",
       "released": "2026-12-10T12:16:39Z",
@@ -316,6 +316,27 @@
       "profile": "light",
       "discussed": true,
       "record_body_sha256": "a6424ae791478b8e6e975a6d980c555b6a9d4bf083f4c2fdf7a5adeef1cd4078"
+    },
+    {
+      "id": 2578,
+      "handle": "T5",
+      "slug": "arras-code-perch-yield",
+      "title": "Study what the Code perch finds on plan-reviewed arras runs",
+      "kind": "task",
+      "labels": [
+        "research",
+        "loom"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Can Code-Review be dropped for arras runs whose plan was reviewed",
+      "body": "## Question (operator, 2026-12-10)\n\nCan the Code perch be dropped for arras runs whose plan was reviewed?\nIn such a run Discussion and Plan have both been reviewed and the implementer's gates have passed\nbefore Code-Review starts.\n\n## Study\n\nRead every archived landed run of the arras and tapestry recipes whose Plan row ran a plan review,\nwith `lym report landed` and the kept records it extracts.\nFor each run, from its Code-Review rounds:\n\n- the findings per round, by severity, and how many the Code-Bouncer kept as blocking;\n- what each blocking or fixed finding was:\n  a real defect the plan review and gates missed, a test-shape or style request, or a scope question;\n- the cost in dollars and the wall time of the Code perch, reviewers, fixers and bouncer together,\n  against the whole run, from `lym report cost` and `lym report timing`.\n\nCompare with the same figures for darn runs of the same weeks, which have no plan review.\n\n## Answer it gives\n\nWhether the Code perch on a plan-reviewed arras run finds defects the plan review and gates do not,\nhow often, and at what cost;\nand a recommendation: keep it, drop it, or narrow it, such as one round or one lens.\n\n## Cap\n\nRecords only: no runs, no trials, no gate calls.\nEvery archived arras and tapestry run with a plan review, and the darn runs of the same weeks, up to 40 darn runs.\nThe writer commits its report under `docs/research/` and its index entry.\n",
+      "status": "starting · Worktree-Create",
+      "created": "2026-12-10T12:20:56Z",
+      "revised": "2026-12-10T12:20:56Z",
+      "released": "2026-12-10T12:20:59Z",
+      "profile": "research"
     }
   ],
   "prime_owner": "neve",

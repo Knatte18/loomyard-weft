@@ -1,6 +1,6 @@
 # Mount tenter CLI verbatim as lym tenter
 
-`lym-tenter-verb` · Task · enhancement, cli, shuttle · starting · Worktree-Create
+`lym-tenter-verb` · Task · enhancement, cli, shuttle · running · Darn-Write
 
 ## What was seen
 
