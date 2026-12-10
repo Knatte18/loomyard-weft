@@ -1,0 +1,18 @@
+{
+  "slug": "tenter-config-dir-in-bolt",
+  "handle": "T2",
+  "title": "One shared _tenter in Bolt for every LLM session, and restart sessions when tenting changes",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "52303396806602cae98b826158b7e8020164a947",
+  "landing_time": "2026-12-10T20:16:04Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
