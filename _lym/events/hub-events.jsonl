@@ -4157,3 +4157,4 @@
 {"time":"2026-12-10T15:54:58.434821155Z","id":"529866977064df78","machine":"neve","actor":"ly:DOBBY","slug":"role-cache-ttl-at-launch","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-10T15:54:59.270994295Z","id":"18c1281cf45e6da2","machine":"neve","actor":"ly:orch","handle":"T7","slug":"review-spend-remeasure","kind":"board-write","what":"changed T7 review-spend-remeasure: released, status draft → none","why":""}
 {"time":"2026-12-10T15:54:59.631450105Z","id":"7346df9c42fb4b95","machine":"neve","actor":"ly:DOBBY","slug":"review-spend-remeasure","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-10T15:56:21.142243097Z","id":"54b608f66199d861","machine":"neve","actor":"ly:AUTONOMY","slug":"drop-hub-max-runs","kind":"settle","what":"mailed ly:orch the draft-offer item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
