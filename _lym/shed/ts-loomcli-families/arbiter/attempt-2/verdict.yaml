@@ -1,0 +1,10 @@
+verdict: resume
+reason: |-
+  Decision escalation at round 2, which stands at the perch's hard cap; the extra round is closed. The round holds one finding, F1 (MEDIUM, class decision, ledger key d11-decision-numbers-vs-tooling-names-rule), no BLOCKING finding, a green live gate (live_red false) and no unreadable input, and the brief names no refusal. F1 is already settled: the decision record's Rulings section holds the parent's ruling on round 1's F3, the same key, that the rubric's tooling-names rule wins over D11, so the change description names no D-numbers and D11 counts as met by the record itself. The ruling leaves no fixer work, so at the hard cap the round is accepted.
+  Not a finding, but worth the parent's notice: the review's observations say PushNowWakesAndExitsAtAHeldLock in internal/loomcli/pusherfamily_integration_test.go now runs on a copy where the rescue step already wrote the ledger entry it checks, so three of its four checks no longer test the verb, and no Loosened-Check trailer records that.
+verbs:
+  - |-
+    lym loom circling accept ts-loomcli-families --why "Round 2 at the hard cap holds one MEDIUM decision finding, F1 (d11-decision-numbers-vs-tooling-names-rule), no BLOCKING finding and a green live gate. Arbiter ruling on F1: the change description stays without D-numbers, as the parent's recorded ruling on round 1's F3 already settles; no fixer work is left."
+rulings:
+  - finding: F1
+    call: Accept the change description without D-numbers; the parent's recorded ruling on round 1's F3 (same key) puts the rubric's tooling-names rule over D11, which the decision record itself meets.

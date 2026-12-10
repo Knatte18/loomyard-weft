@@ -1,14 +1,13 @@
 {
   "current_producer": "Code-Bouncer",
-  "state": "awaiting",
-  "error": "bouncer Code-Bouncer: round 2 escalated to the parent (cause: decision); brief at /home/knatte/Code/loomyard-LYMHUB/ts-loomcli-families/_lym/reviews/code/round-2-escalation.md; the round is at or past the perch's hard cap, so it can only be accepted: record a finding that asks only for a bug entry's `No test seam` or `No bug fixed` entry with `lym loom decision add ts-loomcli-families --by parent`, since the task's scope is closed, record every other call on the run with \"lym loom decision rule ts-loomcli-families --by parent\", file only work the run does not do as a board note in the task's project, then decide with `lym loom circling accept ts-loomcli-families`, then run `lym loom resume` in the task worktree to resume",
-  "parent_notice": "Review segment of task `ts-loomcli-families` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/ts-loomcli-families/_lym/reviews/code/round-2-escalation.md` with a one-shot fork. Way forward: the task's scope is closed, so only a bug entry's \"No test seam\" or \"No bug fixed\" entry is still recorded, with \"lym loom decision add ts-loomcli-families --by parent\": record every other call on the run with \"lym loom decision rule ts-loomcli-families --by parent\", file only work the run does not do as a board note in the task's project, then decide with \"lym loom circling accept ts-loomcli-families\".",
+  "state": "running",
+  "error": "",
   "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Code-Bouncer",
     "last": "Code-Bouncer → awaiting",
-    "wait": "bouncer Code-Bouncer: round 2 escalated to the parent (cause: decision); brief at /home/knatte/Code/loomyard-LYMHUB/ts-loomcli-families/_lym/reviews/code/round-2-escalation.md; the round is at or past the perch's hard cap, so it can only be accepted: record a finding that asks only for a bug entry's `No test seam` or `No bug fixed` entry with `lym loom decision add ts-loomcli-families --by parent`, since the task's scope is closed, record every other call on the run with \"lym loom decision rule ts-loomcli-families --by parent\", file only work the run does not do as a board note in the task's project, then decide with `lym loom circling accept ts-loomcli-families`, then run `lym loom resume` in the task worktree to resume"
+    "wait": ""
   },
   "history": [
     {
