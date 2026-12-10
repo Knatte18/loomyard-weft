@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T18:24:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T18:24:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 tenter-in-lym-binary
+
+- 12-10 18:24 board-write by ly:orch: changed E3 tenter-in-lym-binary: triage_skip, because Triage of E3 tenter-in-lym-binary: the operator already ruled it low priority and later, so it is no task now; E4 waits for T1
+- 12-10 17:28 board-write by ly:orch: changed E3 tenter-in-lym-binary: priority
+- 12-10 17:09 board-write by ly:orch: changed E3 tenter-in-lym-binary: depends_on
+- 12-10 17:09 board-write by ly:orch: created E3 tenter-in-lym-binary (note)
 
 ## ts-loomcli-families
 
@@ -64,12 +71,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 17:28 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
 - 12-10 17:26 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
 - 12-10 17:26 board-write by ly:orch: changed R2 area-trial-lyt: body, title
-
-## E3 tenter-in-lym-binary
-
-- 12-10 17:28 board-write by ly:orch: changed E3 tenter-in-lym-binary: priority
-- 12-10 17:09 board-write by ly:orch: changed E3 tenter-in-lym-binary: depends_on
-- 12-10 17:09 board-write by ly:orch: created E3 tenter-in-lym-binary (note)
 
 ## E2 tenter-config-dir-in-bolt
 
