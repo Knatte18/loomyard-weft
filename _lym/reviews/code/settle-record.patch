@@ -1,0 +1,2923 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 3f17bc9b7..529e1d8e2 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -40,7 +40,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/fabricengine/pushclassified.go": 1098,
+ 	"internal/gatecli/tierrun.go":             1064,
+ 	"internal/gateslot/runlog.go":             1038,
+-	"internal/landingshed/finalize.go":        1711,
++	"internal/landingshed/finalize.go":        1705,
+ 	"internal/loomcli/checklist.go":           1032,
+ 	"internal/loomcli/decision.go":            2154,
+ 	"internal/loomcli/landingdeps.go":         1329,
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 24f442040..2ed776388 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -470,7 +470,7 @@ and leaves the rest of the report as it was.
+ - [loomcli-tier1-remeasure-2026-12-07](speed/loomcli-tier1-remeasure-2026-12-07/report.md) — `internal/loomcli`'s tier1 before and after its waits were cut and its longest flows split, interleaved under the load the machine had: package time, summed test time and the slowest tests.
+   Outcome: open; nothing has yet cut the fixture work of `internal/loomcli`'s tier1 flows.
+ - [test-speed-deep-analysis-2026-12-10](speed/test-speed-deep-analysis-2026-12-10/report.md) — where the test time of `internal/gatecli`, `internal/loomcli` and `cmd/lym` goes as a task's gate runs them, why the earlier cuts gained little, and the redesigns ranked by time saved per task gate.
+-  Outcome: `internal/gatecli`'s four farm-rig tests run at landing only, and its detached-run join waits a cap computed from the lease (rank 1, and rank 4 in part, `ts-gatecli-task-gate`); `internal/loomcli`'s fixtures end the pusher, one parent push flow runs, and its single-seam tests share hubs (ranks 2 and 5, `ts-loomcli-pusher`); every `cmd/lym` guard shares one parse and the guards run in parallel, taking `cmd/lym`'s package time from about 20 s to 8 to 9 s, part of that fall from load, since the before runs ran beside other test runs and the after runs alone (rank 7, `ts-cmdlym-one-parse`); the rest of rank 4 and ranks 3 and 6 are open.
++  Outcome: `internal/gatecli`'s four farm-rig tests run at landing only, and its detached-run join waits a cap computed from the lease (rank 1, and rank 4 in part, `ts-gatecli-task-gate`); `internal/loomcli`'s fixtures end the pusher, one parent push flow runs, and its single-seam tests share hubs (ranks 2 and 5, `ts-loomcli-pusher`); every `cmd/lym` guard shares one parse and the guards run in parallel, taking `cmd/lym`'s package time from about 20 s to 8 to 9 s, part of that fall from load, since the before runs ran beside other test runs and the after runs alone (rank 7, `ts-cmdlym-one-parse`); `internal/loomcli`'s fourteen queued-Finalize and index-row tests became four flows over registered templates, with two of their rules moved to pure functions in `internal/landingshed`, which took a traced tier1 call from 32,424 git processes to 16,063, each flow running 2.3 to 3.4 s alone (rank 3, `ts-loomcli-queue-flows`); the rest of rank 4 and rank 6 are open.
+ 
+ ## survey — ideas from outside projects
+ 
+diff --git a/docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md b/docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md
+index 4a48c93b6..f369d6323 100644
+--- a/docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md
++++ b/docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md
+@@ -14,7 +14,13 @@ outcome: >-
+   scankit shares one read and parse of each module file, and cmd/lym's guards run in parallel (rank 7, `ts-cmdlym-one-parse`):
+   cmd/lym's package time under a finalize call fell from 19.4 and 21.5 s to 7.7 and 9.0 s.
+   The two before runs ran beside other test runs and the two after runs ran alone, so part of the fall is load.
+-  The rest of rank 4 and ranks 3 and 6 are open.
++  `internal/loomcli`'s fourteen queued-Finalize and index-row tests became four flows over registered templates,
++  and the batch rebuild give-up and the landing hand-off became pure functions with tier0 rows in `internal/landingshed`
++  (rank 3, `ts-loomcli-queue-flows`):
++  a traced tier1 call started 16,063 git processes, down from 32,424; the queue tests' share fell from 21,546 to 3,543,
++  and their four templates add about 1,940 to the builds outside any test.
++  Each flow ran 2.3 to 3.4 s alone, and the package took 14.7 s at tier1 in one call at a load of 11.4.
++  The rest of rank 4 and rank 6 are open.
+ ```
+ 
+ Where the test time of `internal/gatecli`, `internal/loomcli` and `cmd/lym` goes, why the earlier cuts gained little,
+diff --git a/internal/landingshed/finalize.go b/internal/landingshed/finalize.go
+index c08005346..90b1668a4 100644
+--- a/internal/landingshed/finalize.go
++++ b/internal/landingshed/finalize.go
+@@ -568,15 +568,9 @@ func (fz *Finalize) landUnderLock(ctx context.Context, front bool, summary summa
+ 		fz.guard.release(finalizeName)
+ 	}()
+ 
+-	// Step 1b2a: finish the records of a move whose mover did not, and then drop the entries of dead runs.
+-	// The order matters, since the backstop gives an outcome to the entries a dead mover had landed.
+-	if fz.deps.Queue != nil {
+-		if _, err := fz.deps.Queue.Backstop(fz.deps.Backstop); err != nil {
+-			return fail(ctx, finalizeName, fmt.Errorf("landingshed: %s: finish an earlier landing's records: %w", finalizeName, err))
+-		}
+-		if _, err := fz.deps.Queue.Prune(); err != nil {
+-			return fail(ctx, finalizeName, fmt.Errorf("landingshed: %s: prune the landing queue: %w", finalizeName, err))
+-		}
++	// Step 1b2a: make the queue upkeep writes before any entry is acted on.
++	if err := fz.runQueueUpkeep(); err != nil {
++		return fail(ctx, finalizeName, err)
+ 	}
+ 
+ 	// Step 1b2b: under the lock, decide how the landing relates to the run's pull request.
+@@ -1094,12 +1088,11 @@ func (fz *Finalize) keepParentHead(parentHandle parentMerger) {
+ // so no failed push fails a landing.
+ // It first reads whether another machine owns the run now, and one that does takes the run over and halts.
+ // It records landed as the landing's tip through `Deps.LandLocally`.
+-// landed is the parent's head right after the parent-side merge.
+-// On a pass whose merge commits, that head is the run's own landing commit.
++// landed is the parent's head after the parent-side merge, the run's landing commit on a pass whose merge commits.
+ // A non-nil headErr is the failed read of landed, which fails the call only when that seam is reached.
+ // It writes no board `done`, since that write is made once origin holds the landing.
+-// With a nil `Deps.LandLocally` it records no landing and commits the run's records.
+-// Under `Deps.PushSkipped` it records no landing, commits the run's records and writes the board `done` itself.
++// With no `Deps.LandLocally` or under `Deps.PushSkipped` it records no landing and commits the run's records;
++// the latter also writes `done`.
+ // The hand-off is the same whether the landing went through a pull request merged on GitHub or not.
+ // On its Done return only, the run's queue entry is removed and a non-empty notice is queued through `Deps.Notify`;
+ // a failure of either is a logged warning that never changes the verdict.
+@@ -1111,11 +1104,12 @@ func (fz *Finalize) pushParent(ctx context.Context, landed string, headErr error
+ 	if err := fz.writeIndexRow(); err != nil {
+ 		return fz.keptRecordFailure(ctx, "write the index row", err)
+ 	}
+-	if fz.deps.PushSkipped || fz.deps.LandLocally == nil {
++	handOff := decideHandOff(fz.deps.PushSkipped, fz.deps.LandLocally != nil)
++	if !handOff.ledger {
+ 		if end := fz.pushRecords(); end != nil {
+ 			return end
+ 		}
+-		if fz.deps.PushSkipped {
++		if handOff.writesDone {
+ 			if err := fz.markTaskDone(); err != nil {
+ 				return &ending{err: err}
+ 			}
+diff --git a/internal/landingshed/finalize_batch.go b/internal/landingshed/finalize_batch.go
+index 90423581d..e13b30d0c 100644
+--- a/internal/landingshed/finalize_batch.go
++++ b/internal/landingshed/finalize_batch.go
+@@ -378,6 +378,13 @@ func stepAfterBisection(givenUp, ended, lockFreed bool) batchStep {
+ 	return batchStepRebuild
+ }
+ 
++// mayBuildChain reports whether a leader may build its batch's chain again after builds earlier builds.
++// The first build is followed by at most batchSize rebuilds, each for a run left out or a parent that moved,
++// so a parent that moves at every gate gives the batch up and the leader lands alone.
++func mayBuildChain(builds, batchSize int) bool {
++	return builds <= batchSize
++}
++
+ // markRecords returns the records commit a batch's move mark holds for a run:
+ // the one read for the landing, or the one the run's queue entry names when that read failed.
+ func markRecords(read string, readFailed bool, entryRecords string) string {
+@@ -422,7 +429,7 @@ func (fz *Finalize) leadBatch(ctx context.Context, parent parentMerger, members
+ 		return true, fail(ctx, finalizeName, fmt.Errorf("landingshed: %s: %s: %w", finalizeName, what, err))
+ 	}
+ 	leader := members[0].entry.Slug
+-	for builds := 0; builds <= fz.deps.Config.BatchSize(); builds++ {
++	for builds := 0; mayBuildChain(builds, fz.deps.Config.BatchSize()); builds++ {
+ 		members = slices.DeleteFunc(members, func(m batchMember) bool { return m.leftOut })
+ 		if len(members) < 2 || members[0].entry.Slug != leader {
+ 			return false, nil
+@@ -935,8 +942,9 @@ func (fz *Finalize) landPrefix(ctx context.Context, parent parentMerger, base st
+ 	}
+ 
+ 	// A hub with pushes skipped records no landing: each run's own call commits its records and marks its task done.
++	ledger := decideHandOff(fz.deps.PushSkipped, true).ledger
+ 	for _, member := range mark.Members {
+-		if !fz.deps.PushSkipped {
++		if ledger {
+ 			if err := fz.deps.WriteLedgerLanding(member.Slug, member.Commit, member.Records); err != nil {
+ 				return failed("write the landing of "+member.Slug, err)
+ 			}
+diff --git a/internal/landingshed/finalize_handoff.go b/internal/landingshed/finalize_handoff.go
+new file mode 100644
+index 000000000..cf9b2e7e1
+--- /dev/null
++++ b/internal/landingshed/finalize_handoff.go
+@@ -0,0 +1,22 @@
++// finalize_handoff.go decides how a landed run hands its landing on:
++// through the parent's push ledger, or by committing its records itself.
++
++package landingshed
++
++// landingHandOff is what a landed run writes so its landing reaches origin and its task is marked done.
++type landingHandOff struct {
++	// ledger records the landing in the parent's push ledger, whose pusher pushes it and writes the board's done.
++	// Without it the run commits its records itself.
++	ledger bool
++	// writesDone has the run write the board's done itself.
++	writesDone bool
++}
++
++// decideHandOff returns how a landed run hands its landing on.
++// A hub with pushes skipped has no origin to push the landing to, so it records none:
++// the run commits its records and writes the board's done itself.
++// A run whose ledger seam is not wired commits its records and records no landing.
++// Any other run records its landing in the ledger.
++func decideHandOff(pushSkipped, ledgerWired bool) landingHandOff {
++	return landingHandOff{ledger: ledgerWired && !pushSkipped, writesDone: pushSkipped}
++}
+diff --git a/internal/landingshed/finalize_queue.go b/internal/landingshed/finalize_queue.go
+index e49b9641a..a31e42291 100644
+--- a/internal/landingshed/finalize_queue.go
++++ b/internal/landingshed/finalize_queue.go
+@@ -1,5 +1,6 @@
+ // finalize_queue.go implements Finalize's part in the landing queue of the parent branch:
+-// it joins the queue, acts on the run's entry under the parent lock and lands a run whose work the parent already holds.
++// it joins the queue and acts on the run's entry under the parent lock, after the queue upkeep a lock holder makes.
++// It also lands a run whose work the parent already holds.
+ 
+ package landingshed
+ 
+@@ -13,6 +14,44 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/summaryparser"
+ )
+ 
++// queueUpkeep is a write to the whole landing queue that a parent lock holder makes before it acts on its own entry.
++type queueUpkeep int
++
++const (
++	// upkeepBackstop finishes the records of a move whose mover did not.
++	upkeepBackstop queueUpkeep = iota
++	// upkeepPrune drops the entries of dead runs that hold no outcome.
++	upkeepPrune
++)
++
++// queueUpkeepOrder returns the queue upkeep a parent lock holder makes, in the order it makes it.
++// The backstop comes first: it gives the runs a dead mover had landed their landed outcome,
++// and the prune drops a dead run's entry only when it holds no outcome.
++func queueUpkeepOrder() []queueUpkeep {
++	return []queueUpkeep{upkeepBackstop, upkeepPrune}
++}
++
++// runQueueUpkeep makes the queue upkeep writes in their order, and makes none when the run has no landing queue.
++// It is called under the parent lock.
++func (fz *Finalize) runQueueUpkeep() error {
++	if fz.deps.Queue == nil {
++		return nil
++	}
++	for _, step := range queueUpkeepOrder() {
++		switch step {
++		case upkeepBackstop:
++			if _, err := fz.deps.Queue.Backstop(fz.deps.Backstop); err != nil {
++				return fmt.Errorf("landingshed: %s: finish an earlier landing's records: %w", finalizeName, err)
++			}
++		case upkeepPrune:
++			if _, err := fz.deps.Queue.Prune(); err != nil {
++				return fmt.Errorf("landingshed: %s: prune the landing queue: %w", finalizeName, err)
++			}
++		}
++	}
++	return nil
++}
++
+ // queueAction is what the run does under the parent lock with its landing queue entry.
+ type queueAction int
+ 
+diff --git a/internal/landingshed/finalize_queue_test.go b/internal/landingshed/finalize_queue_test.go
+index 8ab63a872..0948c9c47 100644
+--- a/internal/landingshed/finalize_queue_test.go
++++ b/internal/landingshed/finalize_queue_test.go
+@@ -1,10 +1,13 @@
+ // finalize_queue_test.go covers the decisions a queued Finalize takes from plain facts:
+ // what a run does with its queue entry, whether it leads a batch and how a built chain marks its runs.
+-// It also covers what follows a bisection and which records commit a move mark holds.
++// It also covers what follows a bisection and how often a chain is built again.
++// It covers which records commit a move mark holds and how a landed run hands its landing on.
++// It pins the order of the queue upkeep a parent lock holder makes.
+ 
+ package landingshed
+ 
+ import (
++	"slices"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/landingqueue"
+@@ -67,6 +70,16 @@ func TestDecideQueueAction_PicksWhatTheRunDoesWithItsEntry(t *testing.T) {
+ 	}
+ }
+ 
++func TestQueueUpkeepOrder_BackstopsBeforeItPrunes(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	want := []queueUpkeep{upkeepBackstop, upkeepPrune}
++	if got := queueUpkeepOrder(); !slices.Equal(got, want) {
++		t.Errorf("queueUpkeepOrder() = %v; want %v", got, want)
++	}
++}
++
+ func TestLeadDecision_RunLeadsABatchOnlyWhenNothingBarsIt(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -187,6 +200,56 @@ func TestStepAfterBisection_PicksWhatLeadBatchDoesNext(t *testing.T) {
+ 	}
+ }
+ 
++func TestMayBuildChain_GivesTheBatchUpAfterItsRebuilds(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name              string
++		builds, batchSize int
++		want              bool
++	}{
++		{"FirstBuild", 0, 2, true},
++		{"Rebuild", 1, 2, true},
++		{"LastRebuild", 2, 2, true},
++		{"PastTheRebuildsTheLeaderLandsAlone", 3, 2, false},
++		{"ABatchOfOneRebuildsOnce", 1, 1, true},
++		{"ABatchOfOneGivesUpAfterOneRebuild", 2, 1, false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := mayBuildChain(tt.builds, tt.batchSize); got != tt.want {
++				t.Errorf("mayBuildChain(%d, %d) = %v; want %v", tt.builds, tt.batchSize, got, tt.want)
++			}
++		})
++	}
++}
++
++func TestDecideHandOff_SkipsTheLedgerWhenPushesAreSkipped(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name                     string
++		pushSkipped, ledgerWired bool
++		want                     landingHandOff
++	}{
++		{"LedgerWiredRecordsTheLanding", false, true, landingHandOff{ledger: true}},
++		{"NoLedgerSeamCommitsTheRecords", false, false, landingHandOff{}},
++		{"PushesSkippedWriteNoLedgerLandingAndMarkDone", true, true, landingHandOff{writesDone: true}},
++		{"PushesSkippedWithNoLedgerSeamMarkDone", true, false, landingHandOff{writesDone: true}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := decideHandOff(tt.pushSkipped, tt.ledgerWired); got != tt.want {
++				t.Errorf("decideHandOff(%v, %v) = %+v; want %+v", tt.pushSkipped, tt.ledgerWired, got, tt.want)
++			}
++		})
++	}
++}
++
+ func TestMarkRecords_HoldsTheEntrysRecordsWhenTheReadFailed(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/loomcli/finalize_queue_batch_test.go b/internal/loomcli/finalize_queue_batch_test.go
+index eac612839..31ff47ca3 100644
+--- a/internal/loomcli/finalize_queue_batch_test.go
++++ b/internal/loomcli/finalize_queue_batch_test.go
+@@ -1,127 +1,49 @@
+-// finalize_queue_batch_test.go drives a leader's landing batch over a hubforge hub with the production landing wiring.
+-// Each flow runs its phases one after another over one hub:
+-// how a batch takes, gates, leaves out and lands its runs.
+-// They also cover how it meets a parent that moves, and what it does when a guard or a restore fails.
+-// The rules that take a run into a batch or leave it out are pinned at tier0 in internal/landingshed.
+-// A phase that has a leader land a waiter lets the waiter land, so each phase that needs one adds its own;
+-// a phase that leaves the waiter in the queue reuses it.
++// finalize_queue_batch_test.go drives a leader's landing batch over a copy of its registered hub template.
++// Its flow gates and lands a chain of runs and leaves out a run that conflicts with the chain.
++// It builds the chain again on a parent that moved, and moves nothing once a guard trips during the gate.
++// The rules that take a run into a batch, leave it out or give the batch up are pinned at tier0 in internal/landingshed.
+ 
+ package loomcli
+ 
+ import (
+-	"context"
+ 	"fmt"
+-	"os"
+-	"os/exec"
+ 	"path/filepath"
+ 	"slices"
+-	"strings"
+-	"sync"
+ 	"testing"
+-	"time"
+ 
+-	"github.com/Knatte18/loomyard/internal/beamsetting"
+-	"github.com/Knatte18/loomyard/internal/boardengine"
+-	"github.com/Knatte18/loomyard/internal/configengine"
+-	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+-	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/landingqueue"
+-	"github.com/Knatte18/loomyard/internal/landingshed"
+-	"github.com/Knatte18/loomyard/internal/langtable"
+-	"github.com/Knatte18/loomyard/internal/loomengine"
+-	"github.com/Knatte18/loomyard/internal/loomshed"
+-	"github.com/Knatte18/loomyard/internal/machinename"
+-	"github.com/Knatte18/loomyard/internal/parentlock"
+-	"github.com/Knatte18/loomyard/internal/pauserecord"
+-	"github.com/Knatte18/loomyard/internal/proc"
+-	"github.com/Knatte18/loomyard/internal/pushledger"
+-	"github.com/Knatte18/loomyard/internal/runpusher"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+-	"github.com/Knatte18/loomyard/internal/shedrun"
+-	"github.com/Knatte18/loomyard/internal/state"
+-	"github.com/Knatte18/loomyard/internal/testkit/permkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
++// batchTemplate holds the runs of TestFinalizeQueue_ABatchLandsItsRuns.
++// The work of clash also writes the file the work of six adds, with other content.
++var batchTemplate = newQueueTemplate("loomcli-queue-batch", slices.Concat(
++	plainRuns("one", "two", "three", "six"),
++	[]queueRun{{slug: "clash", extra: "six.txt", extraContent: "clash's\n"}},
++	plainRuns("ok", "moving", "movingwaiter", "guarded", "guardwaiter"),
++)...)
++
+ // commitToParentStep is a shell step that commits on the parent checkout, as another writer of it would.
+ func (q *queueHub) commitToParentStep() string {
+ 	prime := filepath.ToSlash(q.h.PrimeWorktree())
+ 	return fmt.Sprintf("echo x >> '%[1]s/moved.txt' && git -C '%[1]s' add moved.txt && git -C '%[1]s' commit -q -m moved", prime)
+ }
+ 
+-// amendMember changes the seams a batch builds for the run slug.
+-func amendMember(deps *landingshed.Deps, slug string, amend func(*landingshed.Deps)) {
+-	build := deps.MemberDeps
+-	deps.MemberDeps = func(pair string) (landingshed.Deps, error) {
+-		member, err := build(pair)
+-		if err == nil && member.Slug == slug {
+-			amend(&member)
+-		}
+-		return member, err
+-	}
+-}
+-
+-// stallOnce returns a gate step that sleeps a minute on its first run alone, and the file that run creates as it starts.
+-func stallOnce(t *testing.T) (step, started string) {
+-	t.Helper()
+-	started = filepath.ToSlash(filepath.Join(t.TempDir(), "started"))
+-	return fmt.Sprintf(`if [ ! -e '%[1]s' ]; then touch '%[1]s'; sleep 60; fi`, started), started
+-}
+-
+-// callJoiningWhileYoung calls the Finalize of deps and runs join while the gate that created started is young.
+-// It runs join once the leader's watch of the queue polled after that gate started.
+-// It returns the call's outcome and error.
+-func callJoiningWhileYoung(t *testing.T, deps landingshed.Deps, started string, join func()) (shedengine.Outcome, error) {
+-	t.Helper()
+-	deps.Config.BatchRestartMin = 1
+-	gateYoung := make(chan struct{}, 1)
+-	deps.Gather.Sleep = func(ctx context.Context, d time.Duration) error {
+-		if _, err := os.Stat(started); err == nil {
+-			select {
+-			case gateYoung <- struct{}{}:
+-			default:
+-			}
+-		}
+-		return shortLockPoll(ctx, d)
+-	}
+-	fz, err := landingshed.NewFinalize(deps)
+-	if err != nil {
+-		t.Fatalf("NewFinalize() error = %v", err)
+-	}
+-	type called struct {
+-		outcome shedengine.Outcome
+-		err     error
+-	}
+-	done := make(chan called, 1)
+-	go func() {
+-		outcome, _, err := fz.Call(context.Background())
+-		done <- called{outcome, err}
+-	}()
+-
+-	select {
+-	case <-gateYoung:
+-		join()
+-	case got := <-done:
+-		t.Fatalf("Call() = %q, %v before its gate was young; want it still gating", got.outcome, got.err)
+-	}
+-	got := <-done
+-	return got.outcome, got.err
+-}
+-
+-// TestFinalizeQueue_LandsABatch covers which runs a leader's batch takes and how it gates and lands them.
+-// Its phases run over one hub, one after another, so the test's subtests are not parallel.
+-func TestFinalizeQueue_LandsABatch(t *testing.T) {
++// TestFinalizeQueue_ABatchLandsItsRuns covers how a leader gates and lands its batch over real git.
++// Its steps run over one hub, one after another, so the test's subtests are not parallel.
++func TestFinalizeQueue_ABatchLandsItsRuns(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	q := newQueueHub(t)
++	q := newQueueHub(t, batchTemplate)
+ 
+ 	// Each run of the batch then records and keeps its own chain commit.
+ 	// The leader does so in its call, and each other member in its own.
++	// The batch runs first, while the leader's branch holds every parent commit, so its task head stays.
+ 	q.phase(t, "ThreeRunsLandWithOneGateRunOverTheDetachedChainCommitAndEachRecordsItsOwn", func(q *queueHub) {
+ 		t := q.t
+-		q.addWorked("one", "two", "three")
+ 		q.join("two", true)
+ 		q.join("three", true)
+ 		gate, record := q.headGate("")
+@@ -188,374 +110,33 @@ func TestFinalizeQueue_LandsABatch(t *testing.T) {
+ 		q.requireRow("three", q.wantRow("three", third))
+ 	})
+ 
+-	// A run that joins while a lone leader's gate is young stops that gate,
+-	// and the leader gates once more, over the chain that lands both runs.
+-	q.phase(t, "ARunJoiningWhileALoneLeadersGateIsYoungLandsInItsBatch", func(q *queueHub) {
++	q.phase(t, "AMemberConflictingWithTheChainGetsTheConflictOutcomeAndTheOthersLand", func(q *queueHub) {
+ 		t := q.t
+ 		q.clearQueue()
+-		q.addWorked("lone", "late")
+-		stall, started := stallOnce(t)
+-		gate, record := q.headGate(stall)
+-
+-		outcome, err := callJoiningWhileYoung(t, q.leader("lone", 5, gate), started, func() { q.join("late", true) })
+-
+-		if err != nil || outcome != shedengine.Done {
+-			t.Fatalf("Call() = %q, %v; want Done", outcome, err)
+-		}
+-		if want := []string{q.rev("HEAD") + " detached"}; !slices.Equal(recordedLines(t, record), want) {
+-			t.Errorf("gate runs = %q; want one, over the chain commit, %q", recordedLines(t, record), want)
+-		}
+-		if landings := q.landingsByRun(); landings["lone"].Tip != q.rev("HEAD~1") {
+-			t.Errorf("landing of lone = %+v; want its own commit %s", landings["lone"], q.rev("HEAD~1"))
+-		}
+-		q.requireOutcome("late", landingqueue.OutcomeLanded)
+-		q.requireDone(q.deps("late", true, "true"))
+-	})
+-
+-	// The parent moves between the leader's merge with no lock and its lock,
+-	// so the merge under the lock moves the leader's task head past the one its entry joined with.
+-	q.phase(t, "ARunJoiningALoneLeaderWhoseLockedMergeMovedItsHeadLandsWithItInOneChainGate", func(q *queueHub) {
+-		t := q.t
+-		q.clearQueue()
+-		q.addWorked("merging", "mergelate")
+-		stall, started := stallOnce(t)
+-		gate, record := q.headGate(stall)
+-		deps := q.leader("merging", 5, gate)
+-		beforeSync(&deps, q.pushUpstream("upstream.txt", "upstream\n"))
+-
+-		outcome, err := callJoiningWhileYoung(t, deps, started, func() { q.join("mergelate", true) })
+-
+-		if err != nil || outcome != shedengine.Done {
+-			t.Fatalf("Call() = %q, %v; want Done", outcome, err)
+-		}
+-		if want := []string{q.rev("HEAD") + " detached"}; !slices.Equal(recordedLines(t, record), want) {
+-			t.Errorf("gate runs = %q; want one, over the chain commit, %q", recordedLines(t, record), want)
+-		}
+-		for _, name := range []string{"upstream.txt", "merging.txt", "mergelate.txt"} {
+-			if !q.parentHolds(name) {
+-				t.Errorf("the parent lacks %s; want the upstream commit and both runs landed", name)
+-			}
+-		}
+-		q.requireOutcome("mergelate", landingqueue.OutcomeLanded)
+-		q.requireDone(q.deps("mergelate", true, "true"))
+-	})
+-
+-	// A cancelled chain gate returns no verdict, so the batch it stopped is gated again and never landed on it.
+-	q.phase(t, "ARunJoiningWhileABatchsChainGateIsYoungLandsInTheRebuiltChain", func(q *queueHub) {
+-		t := q.t
+-		q.clearQueue()
+-		q.addWorked("chainlead", "chainwait", "chainlate")
+-		q.join("chainwait", true)
+-		stall, started := stallOnce(t)
+-		gate, record := q.headGate(stall)
+-
+-		outcome, err := callJoiningWhileYoung(t, q.leader("chainlead", 5, gate), started, func() { q.join("chainlate", true) })
+-
+-		if err != nil || outcome != shedengine.Done {
+-			t.Fatalf("Call() = %q, %v; want Done", outcome, err)
+-		}
+-		if want := []string{q.rev("HEAD") + " detached"}; !slices.Equal(recordedLines(t, record), want) {
+-			t.Errorf("gate runs = %q; want one completed, over the three-run chain commit, %q", recordedLines(t, record), want)
+-		}
+-		if landings := q.landingsByRun(); landings["chainlead"].Tip != q.rev("HEAD~2") {
+-			t.Errorf("landing of chainlead = %+v; want its own commit %s", landings["chainlead"], q.rev("HEAD~2"))
+-		}
+-		for _, slug := range []string{"chainwait", "chainlate"} {
+-			q.requireOutcome(slug, landingqueue.OutcomeLanded)
+-			q.requireDone(q.deps(slug, true, "true"))
+-		}
+-	})
+-
+-	q.phase(t, "WithoutSquashEachLandingCommitKeepsItsTaskHead", func(q *queueHub) {
+-		t := q.t
+-		q.clearQueue()
+-		q.addWorked("four", "five")
+-		q.join("five", false)
+-		deps := q.deps("four", false, "true")
+-		deps.Config.BatchMax = 5
+-		heads := map[string]string{"HEAD~1": q.taskHead("four"), "HEAD": q.taskHead("five")}
+-
+-		q.requireDone(deps)
+-
+-		for commit, head := range heads {
+-			parents := strings.Fields(gitkit.Git(t, q.h.PrimeWorktree(), "log", "-1", "--format=%P", commit))
+-			if len(parents) != 2 || parents[1] != head {
+-				t.Errorf("parents of %s = %v; want two, the second %s", commit, parents, head)
+-			}
+-		}
+-	})
+-
+-	// A run whose work conflicts with the chain gets the conflict outcome, and one whose work the chain holds gets none.
+-	// One whose fixer change a landing-time read finds is left out, with the others landed.
+-	q.phase(t, "AMemberConflictingWithTheChainGetsTheConflictOutcomeAndTheOthersAreLeftOutOrLanded", func(q *queueHub) {
+-		t := q.t
+-		q.clearQueue()
+-		q.addWorked("six", "fixed", "ok")
+-		// Each run commits six.txt in place of its own work: clash with other content, echo with the leader's.
+-		for slug, content := range map[string]string{"clash": "clash's\n", "echo": "six\n"} {
+-			q.addRun(slug, "", false)
+-			gitkit.CommitFile(t, q.h.PairCodeWorktree(slug), "six.txt", content, "the work of "+slug)
+-		}
+-		for _, slug := range []string{"clash", "echo", "fixed", "ok"} {
+-			q.join(slug, true)
+-		}
+-		q.recordFixerChange("fixed")
++		q.join("clash", true)
++		q.join("ok", true)
+ 
+ 		q.requireDone(q.leader("six", 5, "true"))
+ 
+-		for slug, want := range map[string]landingqueue.Outcome{"clash": landingqueue.OutcomeConflict, "echo": "", "fixed": "", "ok": landingqueue.OutcomeLanded} {
+-			q.requireOutcome(slug, want)
+-		}
+-		for _, slug := range []string{"clash", "echo", "fixed"} {
+-			if _, landed := q.landingsByRun()[slug]; landed {
+-				t.Errorf("a landing of %s is recorded; want it left out of the chain", slug)
+-			}
+-		}
+-		if !q.parentHolds("six.txt") || !q.parentHolds("ok.txt") || q.parentHolds("fixed.txt") || q.parentHolds("clash.txt") {
+-			t.Errorf("parent holds six = %v, ok = %v, fixed = %v, clash = %v; want six and ok landed and the others left out",
+-				q.parentHolds("six.txt"), q.parentHolds("ok.txt"), q.parentHolds("fixed.txt"), q.parentHolds("clash.txt"))
+-		}
+-	})
+-}
+-
+-// TestFinalizeQueue_BatchLeavesOutRuns covers the runs a leader's batch leaves out:
+-// a chain shorter than two and every member that cannot land.
+-// Its phases run over one hub, one after another, so the test's subtests are not parallel.
+-func TestFinalizeQueue_BatchLeavesOutRuns(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-
+-	q := newQueueHub(t)
+-
+-	q.phase(t, "AChainShorterThanTwoLandsTheLeaderAloneWithNoBatchGate", func(q *queueHub) {
+-		t := q.t
+-		q.clearQueue()
+-		q.addWorked("seven", "sevenclash")
+-		gitkit.CommitFile(t, q.h.PairCodeWorktree("sevenclash"), "seven.txt", "clash's\n", "work that conflicts with seven")
+-		q.join("sevenclash", true)
+-		gate, record := q.headGate("")
+-
+-		q.requireDone(q.leader("seven", 5, gate))
+-
+-		if lines := recordedLines(t, record); len(lines) != 1 || detachedRuns(lines) != 0 {
+-			t.Errorf("gate runs = %q; want one over the task branch", lines)
+-		}
+-		q.requireOutcome("sevenclash", landingqueue.OutcomeConflict)
+-	})
+-
+-	// One batch meets every cause that leaves a member out, each in a member of its own, beside members that stand.
+-	// The batch takes members in join order up to its size, so the last member joined is not taken.
+-	// A cause read after the batch was taken is met once the first gate put the worktree back.
+-	q.phase(t, "ABatchLeavesOutEveryMemberThatCannotLandAndLandsTheStandingOnesUpToItsSize", func(q *queueHub) {
+-		t := q.t
+-		q.clearQueue()
+-		standing := []string{"stand", "standtoo"}
+-		pairs := []string{"ended", "foreign", "unjudged", "paused", "moved", "orphan", "behind"}
+-		// elsewhere is a beam owned on origin alone, and blocked a pawl beam with a pair still working under it.
+-		beams := []string{"elsewhere", "blocked"}
+-		q.addWorked(slices.Concat([]string{"lead", "late", "homeless"}, standing, pairs)...)
+-		for _, beam := range beams {
+-			q.addRun(beam, "", true)
+-			q.work(beam)
+-		}
+-		q.addRun("child", "blocked", false)
+-		seed := shedrun.Seed{Recipe: shedrun.RecipePawl, Driver: shedrun.DriverGo}
+-		if err := shedrun.WriteSeed(q.location("blocked"), shedrun.SelfRunID, seed); err != nil {
+-			t.Fatalf("WriteSeed: %v", err)
+-		}
+-		leftOut := slices.Concat([]string{"homeless"}, pairs, beams, []string{"late"})
+-		for _, slug := range slices.Concat(standing, leftOut) {
+-			q.join(slug, true)
+-		}
+-		// The member whose pair is gone is passed over as the batch is taken, so it does not count toward the size.
+-		deps := q.leader("lead", 1+len(standing)+len(pairs)+len(beams), "true")
+-
+-		// Origin ends only a run that has a batten run record in the prime.
+-		status := shedengine.Status{State: shedengine.StateRunning, CurrentProducer: "Run-Shed"}
+-		if err := state.WriteJSON(shedrun.StatusFile(q.h.Location, "ended"), shedrun.StatusLock(q.h.Location, "ended"), status); err != nil {
+-			t.Fatalf("write the batten run record: %v", err)
+-		}
+-		done := boardengine.StatusDone
+-		if err := q.board().SetStatusPushed("ended", &done); err != nil {
+-			t.Fatalf("SetStatusPushed: %v", err)
+-		}
+-
+-		here, err := machinename.Name()
+-		if err != nil {
+-			t.Fatalf("machine name: %v", err)
+-		}
+-		amendMember(&deps, "foreign", func(member *landingshed.Deps) {
+-			owner := member.ParentOwner
+-			// The leader reads the same parent, so the board names the other machine for this member's read alone.
+-			member.ParentOwner = func() (landingshed.ParentOwnership, error) {
+-				q.setOwners(boardengine.OwnerRequest{Machine: otherMachine, Prime: true, Takeover: true})
+-				defer q.setOwners(boardengine.OwnerRequest{Machine: here, Prime: true, Takeover: true})
+-				return owner()
+-			}
+-		})
+-
+-		homeless, _ := q.queued("homeless")
+-		homeless.Pair = t.TempDir()
+-		if err := q.store.Join(homeless); err != nil {
+-			t.Fatalf("Join(homeless): %v", err)
+-		}
+-
+-		gitkit.Git(t, q.h.PairCodeWorktree("behind"), "push", "-q", "-u", "origin", "HEAD")
+-		behind := q.taskHead("behind")
+-		clone := q.clone(q.h.CodeBare, q.branches["behind"])
+-		gitkit.CommitFile(t, clone, "remote.txt", "remote\n", "work pushed from elsewhere")
+-		gitkit.Git(t, clone, "push", "-q")
+-
+-		// The causes that come after the batch was taken.
+-		q.setPullRequestMode("unjudged", beamsetting.PullRequestOff)
+-		unjudged := configengine.ConfigFile(q.location("unjudged").AnchorPath(), beamsetting.Module)
+-		geometry, err := hubgeom.PauseGeometry(q.location("paused"))
+-		if err != nil {
+-			t.Fatalf("PauseGeometry: %v", err)
+-		}
+-		owner := exec.Command("sleep", "300")
+-		if err := owner.Start(); err != nil {
+-			t.Fatalf("start the owner process: %v", err)
+-		}
+-		stop := sync.OnceFunc(func() {
+-			_ = owner.Process.Kill()
+-			_ = owner.Wait()
+-		})
+-		t.Cleanup(stop)
+-		orphan, _ := q.queued("orphan")
+-		orphan.PID = owner.Process.Pid
+-		orphan.StartTime, _ = proc.StartTime(orphan.PID)
+-		if err := q.store.Join(orphan); err != nil {
+-			t.Fatalf("Join(orphan): %v", err)
+-		}
+-		onRestore(&deps, func() {
+-			permkit.Chmod(t, unjudged, 0)
+-			now := time.Now()
+-			if _, err := pauserecord.Update(geometry.RecordPath, now, func(record *pauserecord.Record) error {
+-				record.Live = append(record.Live, pauserecord.Entry{Scope: "paused", PausedAt: now, GraceEnd: now.Add(time.Hour)})
+-				return nil
+-			}); err != nil {
+-				t.Errorf("write the pause record: %v", err)
+-			}
+-			gitkit.CommitFile(t, q.h.PairCodeWorktree("moved"), "late.txt", "late\n", "work after the batch was taken")
+-			stop()
+-		})
+-		q.takeOverOnOriginOnly("elsewhere")
+-
+-		q.requireDone(deps)
+-
+-		for _, slug := range append([]string{"lead"}, standing...) {
+-			if !q.parentHolds(slug + ".txt") {
+-				t.Errorf("the parent lacks the work of %s; want it landed", slug)
+-			}
+-		}
+-		for _, slug := range standing {
+-			q.requireOutcome(slug, landingqueue.OutcomeLanded)
+-		}
+-		for _, slug := range leftOut {
+-			if q.parentHolds(slug + ".txt") {
+-				t.Errorf("the parent holds the work of %s; want it left out", slug)
+-			}
+-			q.requireOutcome(slug, "")
+-		}
+-		if got := q.taskHead("behind"); got != behind {
+-			t.Errorf("task head of behind = %s; want it unmoved at %s", got, behind)
+-		}
+-	})
+-}
+-
+-// TestFinalizeQueue_BatchMeetsAMovingParent covers a batch whose leader's gate, fixer record or parent changes under it.
+-// Its phases run over one hub, one after another, so the test's subtests are not parallel.
+-func TestFinalizeQueue_BatchMeetsAMovingParent(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-
+-	q := newQueueHub(t)
+-
+-	// The leader's fixer change passed its pre-verify while another run held the lock,
+-	// and that run's landing then moved the parent, so the pass no longer stands.
+-	q.phase(t, "ALeaderWhoseFixerChangePassedItsPreVerifyLandsAWaiterInOneBatchGate", func(q *queueHub) {
+-		t := q.t
+-		q.addWorked("pre", "prewaiter")
+-		q.commitOnParent("base.txt", "base\n")
+-		q.pushParent()
+-		q.join("prewaiter", true)
+-		gate, record := q.headGate("")
+-		deps := q.leader("pre", 5, gate)
+-		deps.Config.FinalizeFixMaxLines = 100
+-		// The fixture has no plan, which counts every file as a test file; a recipe with no plan row matches by name.
+-		deps.IsTestFile = langtable.Shipped().IsAnyTestFile
+-		pair := q.location("pre")
+-		head := q.taskHead("pre")
+-		fixed := landingshed.FixerAttempts{Spent: 1, Baseline: gitkit.RevParse(t, pair.WorktreePath(), "HEAD^"), Judged: head, JudgedSpent: 1}
+-		if err := landingshed.WriteFixerAttempts(landingshed.FixerAttemptsPath(loomengine.LoomDurableDir(pair), loomshed.NameFinalize), fixed); err != nil {
+-			t.Fatalf("WriteFixerAttempts(pre): %v", err)
+-		}
+-		q.enqueue("pre", landingqueue.OutcomeFailed, head)
+-		self := proc.SelfRecord()
+-		other := parentlock.Owner{Slug: "other", Pair: t.TempDir(), RunID: "other", PID: self.PID, StartTime: self.StartTime}
+-		if attempt, err := deps.Lock.Store.TryAcquire(q.branch, other); err != nil || !attempt.Granted {
+-			t.Fatalf("TryAcquire() = %+v, %v; want the lock granted to the other run", attempt, err)
+-		}
+-		paused := deps.Lock.PauseRequested
+-		deps.Lock.PauseRequested = func() (bool, error) {
+-			if lockHeldBy(t, deps, q.branch, "other") {
+-				q.commitOnParent("other.txt", "other\n")
+-				q.pushParent()
+-				if _, err := deps.Lock.Store.Release(q.branch, other); err != nil {
+-					t.Errorf("Release() = %v", err)
+-				}
+-			}
+-			return paused()
+-		}
+-
+-		q.requireDone(deps)
+-
+-		lines := recordedLines(t, record)
+-		if len(lines) != 2 || strings.HasSuffix(lines[0], " detached") || !strings.HasSuffix(lines[1], " detached") {
+-			t.Errorf("gate runs = %q; want the pre-verify on the branch, then one run over the batch's chain commit", lines)
+-		}
+-		if !q.parentHolds("pre.txt") || !q.parentHolds("prewaiter.txt") {
+-			t.Errorf("parent holds pre = %v, prewaiter = %v; want both landed", q.parentHolds("pre.txt"), q.parentHolds("prewaiter.txt"))
++		q.requireOutcome("clash", landingqueue.OutcomeConflict)
++		q.requireOutcome("ok", landingqueue.OutcomeLanded)
++		if _, landed := q.landingsByRun()["clash"]; landed {
++			t.Error("a landing of clash is recorded; want it left out of the chain")
+ 		}
+-		// The leader leaves the queue when it lands, so its landing is read from the ledger.
+-		if _, found := q.landingsByRun()["pre"]; !found {
+-			t.Errorf("ledger landings = %+v; want one recorded for the leader", q.landingsByRun())
++		if got := gitkit.Git(t, q.h.PrimeWorktree(), "show", "HEAD:six.txt"); !q.parentHolds("ok.txt") || q.parentHolds("clash.txt") || got != "six" {
++			t.Errorf("parent holds ok = %v, clash = %v, six.txt = %q; want six and ok landed and clash left out",
++				q.parentHolds("ok.txt"), q.parentHolds("clash.txt"), got)
+ 		}
+-		if _, found := q.queued("pre"); found {
+-			t.Errorf("the leader's queue entry is still present; want it left")
+-		}
+-		q.requireOutcome("prewaiter", landingqueue.OutcomeLanded)
+-	})
+-
+-	// The fix review runs with the lock freed, so the leader's own entry is kept out of other batches before it.
+-	q.phase(t, "ALeaderHoldingAFixerChangeLeadsNoBatchAndItsEntryFailsBeforeTheFixReview", func(q *queueHub) {
+-		t := q.t
+-		q.clearQueue()
+-		q.addWorked("fixlead", "fixwaiter")
+-		q.join("fixwaiter", true)
+-		deps := q.leader("fixlead", 5, "true")
+-		q.recordFixerChange("fixlead")
+-
+-		q.requireLandingStop(deps)
+-
+-		if q.parentHolds("fixlead.txt") || q.parentHolds("fixwaiter.txt") {
+-			t.Errorf("parent holds fixlead = %v, fixwaiter = %v; want neither landed", q.parentHolds("fixlead.txt"), q.parentHolds("fixwaiter.txt"))
+-		}
+-		q.requireOutcome("fixlead", landingqueue.OutcomeFailed)
+-		q.requireOutcome("fixwaiter", "")
+ 	})
+ 
+ 	q.phase(t, "AParentMovedDuringTheGateIsRebuiltOnAndGatedAgain", func(q *queueHub) {
+ 		t := q.t
+ 		q.clearQueue()
+-		q.addWorked("moving", "movingwaiter")
+ 		q.join("movingwaiter", true)
+ 		flag := filepath.ToSlash(filepath.Join(t.TempDir(), "moved"))
+ 		gate, record := q.headGate(fmt.Sprintf("if [ ! -e '%[1]s' ]; then touch '%[1]s' && %[2]s; fi", flag, q.commitToParentStep()))
+-		deps := q.leader("moving", 5, gate)
+ 
+-		q.requireDone(deps)
++		q.requireDone(q.leader("moving", 5, gate))
+ 
+ 		if got := detachedRuns(recordedLines(t, record)); got != 2 {
+ 			t.Errorf("batch gate runs = %d; want 2", got)
+@@ -565,182 +146,11 @@ func TestFinalizeQueue_BatchMeetsAMovingParent(t *testing.T) {
+ 		}
+ 		q.requireOutcome("movingwaiter", landingqueue.OutcomeLanded)
+ 	})
+-}
+-
+-// TestFinalizeQueue_BatchGivenUpForItsLeader covers a batch given up so that its leader lands alone.
+-// The causes are a parent moved at every batch gate and a fast-forward holding the leader's work.
+-// A chain gate failing over budget alone is the third.
+-// Its phases run over one hub, one after another, so the test's subtests are not parallel.
+-func TestFinalizeQueue_BatchGivenUpForItsLeader(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-
+-	q := newQueueHub(t)
+-
+-	// The waiter joins once and stays in the queue through the phases that land only their leader.
+-	q.phase(t, "AParentMovedAtEveryBatchGateLandsTheLeaderAloneAfterTheRebuilds", func(q *queueHub) {
+-		t := q.t
+-		q.clearQueue()
+-		q.addWorked("everymove", "waiter")
+-		q.join("waiter", true)
+-		gate, record := q.headGate("if ! git symbolic-ref -q HEAD >/dev/null; then " + q.commitToParentStep() + "; fi")
+-		deps := q.leader("everymove", 2, gate)
+-
+-		q.requireDone(deps)
+-
+-		lines := recordedLines(t, record)
+-		if detachedRuns(lines) != 3 || len(lines) != 4 {
+-			t.Errorf("gate runs = %q; want the batch gated three times and then the leader's own gate", lines)
+-		}
+-		if !q.parentHolds("everymove.txt") || q.parentHolds("waiter.txt") {
+-			t.Errorf("parent holds everymove = %v, waiter = %v; want the leader alone", q.parentHolds("everymove.txt"), q.parentHolds("waiter.txt"))
+-		}
+-		q.requireOutcome("waiter", "")
+-	})
+-
+-	q.phase(t, "AFastForwardHoldingTheLeadersWorkTakesNoMember", func(q *queueHub) {
+-		t := q.t
+-		q.clearQueue("waiter")
+-		q.addWorked("upstreamed")
+-		push := q.pushUpstream("upstreamed.txt", "upstreamed\n")
+-		gate, record := q.headGate("")
+-		deps := q.leader("upstreamed", 5, gate)
+-		beforeSync(&deps, push)
+-
+-		q.requireDone(deps)
+-
+-		if lines := recordedLines(t, record); len(lines) != 0 || q.parentHolds("waiter.txt") {
+-			t.Errorf("gate runs = %q, parent holds waiter = %v; want no gate and no member", lines, q.parentHolds("waiter.txt"))
+-		}
+-		q.requireOutcome("waiter", "")
+-	})
+-
+-	q.phase(t, "ABudgetOnlyChainGateGivesUpTheBatchWithNoBisectionOrFixerAndTheLeaderLandsAlone", func(q *queueHub) {
+-		t := q.t
+-		q.clearQueue("waiter")
+-		q.addWorked("budgeted")
+-		line := filepath.Join(t.TempDir(), "budget.log")
+-		if err := os.WriteFile(line, []byte("budget findings: example.com/m/slow; other failures: none; way forward: cut the tests\n"), 0o644); err != nil {
+-			t.Fatalf("write the budget line: %v", err)
+-		}
+-		// The gate fails over a chain commit alone, so the leader's own gate passes once the batch is given up.
+-		gate, record := q.headGate("")
+-		gate += fmt.Sprintf(`; if ! git symbolic-ref -q HEAD >/dev/null; then cat '%s'; exit 1; fi`, filepath.ToSlash(line))
+-		deps := q.leader("budgeted", 5, gate)
+-		seats := &spentFixerSeats{}
+-		deps.FixerSeats = seats
+-
+-		q.requireDone(deps)
+-
+-		lines := recordedLines(t, record)
+-		if len(lines) != 2 || detachedRuns(lines) != 1 || strings.HasSuffix(lines[1], " detached") {
+-			t.Errorf("gate runs = %q; want the chain alone, then the leader on its branch", lines)
+-		}
+-		if seats.runs != 0 {
+-			t.Errorf("fixer runs = %d; want none", seats.runs)
+-		}
+-		if !q.parentHolds("budgeted.txt") || q.parentHolds("waiter.txt") {
+-			t.Errorf("parent holds budgeted = %v, waiter = %v; want the leader alone", q.parentHolds("budgeted.txt"), q.parentHolds("waiter.txt"))
+-		}
+-		q.requireOutcome("waiter", "")
+-	})
+-}
+-
+-// TestFinalizeQueue_BatchRecordsAndGuards covers what a batch records for its runs and how its landing guards fail.
+-// Its phases run over one hub, one after another, so the test's subtests are not parallel.
+-func TestFinalizeQueue_BatchRecordsAndGuards(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-
+-	q := newQueueHub(t)
+-
+-	q.phase(t, "AMemberWithAnEarlierHeldRecordsCommitIsMarkedWithIt", func(q *queueHub) {
+-		t := q.t
+-		q.addWorked("lead", "held")
+-		heldRecords := gitkit.CommitFile(t, q.h.PairRecordsSibling("held"), "held.txt", "held\n", "records an earlier landing holds")
+-		standing := pushledger.Landing{Run: "held", Tip: q.primeHead(), RecordsCommit: heldRecords, ParentBranch: q.branch, At: time.Now()}
+-		if err := runpusher.RecordLanding(runpusher.LandingTarget(q.h.Location), standing, time.Now()); err != nil {
+-			t.Fatalf("RecordLanding: %v", err)
+-		}
+-		q.join("held", true)
+-		deps := q.leader("lead", 5, "true")
+-		var marked landingqueue.MoveMark
+-		write := deps.WriteLedgerLanding
+-		deps.WriteLedgerLanding = func(slug, tip, records string) error {
+-			if mark, found, err := q.store.ReadMark(); err == nil && found {
+-				marked = mark
+-			}
+-			return write(slug, tip, records)
+-		}
+-
+-		q.requireDone(deps)
+-
+-		if len(marked.Members) != 2 || marked.Members[1].Records != heldRecords {
+-			t.Errorf("move mark = %+v; want two holding %s", marked, heldRecords)
+-		}
+-	})
+ 
+-	q.phase(t, "AMemberDeletingADirectoryWithIgnoredOutputGatesAndRestoresClean", func(q *queueHub) {
+-		t := q.t
+-		q.clearQueue()
+-		q.commitOnParent(".gitignore", "*.out\n")
+-		if err := os.MkdirAll(filepath.Join(q.h.PrimeWorktree(), "gen"), 0o755); err != nil {
+-			t.Fatalf("create gen: %v", err)
+-		}
+-		q.commitOnParent("gen/keep.txt", "keep\n")
+-		q.pushParent()
+-		q.addWorked("ignoring", "deleting")
+-		two := q.h.PairCodeWorktree("deleting")
+-		gitkit.Git(t, two, "rm", "-q", "-r", "gen")
+-		gitkit.Git(t, two, "commit", "-q", "-m", "delete gen")
+-		q.join("deleting", true)
+-		output := filepath.Join(q.h.PairCodeWorktree("ignoring"), "gen", "build.out")
+-		if err := os.WriteFile(output, []byte("built\n"), 0o644); err != nil {
+-			t.Fatalf("write the build output: %v", err)
+-		}
+-		gate, record := q.headGate("test ! -e gen")
+-		deps := q.leader("ignoring", 5, gate)
+-		head := q.taskHead("ignoring")
+-
+-		q.requireDone(deps)
+-
+-		if got := detachedRuns(recordedLines(t, record)); got != 1 || q.parentHolds("gen/keep.txt") {
+-			t.Errorf("batch gate runs = %d, parent holds gen = %v; want one run and gen deleted", got, q.parentHolds("gen/keep.txt"))
+-		}
+-		q.requireOnBranch("ignoring", head)
+-	})
+-
+-	q.phase(t, "WithPushesSkippedABatchWritesNoLedgerLanding", func(q *queueHub) {
+-		t := q.t
+-		q.clearQueue()
+-		q.addWorked("skipping", "skipped")
+-		q.join("skipped", true)
+-		deps := q.leader("skipping", 5, "true")
+-		deps.PushSkipped = true
+-
+-		q.requireDone(deps)
+-		member := q.deps("skipped", true, "true")
+-		member.PushSkipped = true
+-		q.requireDone(member)
+-
+-		landings := q.landingsByRun()
+-		if _, found := landings["skipping"]; found || !q.parentHolds("skipped.txt") {
+-			t.Errorf("landings = %+v, parent holds skipped = %v; want none recorded and the batch landed", landings, q.parentHolds("skipped.txt"))
+-		}
+-		if _, found := landings["skipped"]; found {
+-			t.Errorf("landings = %+v; want none recorded for skipped", landings)
+-		}
+-		if !q.done("skipping") || !q.done("skipped") {
+-			t.Errorf("done: skipping = %v, skipped = %v; want both marked", q.done("skipping"), q.done("skipped"))
+-		}
+-	})
+-
+-	// The leader's batch gate passes, and the guard then fails after the gate put the worktree back.
+-	// The leader runs again for the owner change, and the waiter stays queued through all three phases.
++	// The leader's batch gate passes, and the lock guard then trips after the gate put the worktree back.
+ 	q.phase(t, "AParentLockReleasedDuringTheBatchGateMovesNothing", func(q *queueHub) {
+ 		t := q.t
+ 		q.clearQueue()
+-		q.addWorked("guarded", "guardwaiter")
+ 		q.join("guardwaiter", true)
+ 		deps := q.leader("guarded", 5, "true")
+ 		held := deps
+@@ -765,44 +175,4 @@ func TestFinalizeQueue_BatchRecordsAndGuards(t *testing.T) {
+ 		}
+ 		q.requireOutcome("guardwaiter", "")
+ 	})
+-
+-	q.phase(t, "AnOwnerChangedDuringTheBatchGateMovesNothing", func(q *queueHub) {
+-		t := q.t
+-		q.clearQueue("guardwaiter")
+-		here, err := machinename.Name()
+-		if err != nil {
+-			t.Fatalf("machine name: %v", err)
+-		}
+-		t.Cleanup(func() { q.setOwners(boardengine.OwnerRequest{Machine: here, Prime: true, Takeover: true}) })
+-		deps := q.leader("guarded", 5, "true")
+-		onRestore(&deps, func() { q.setOwners(boardengine.OwnerRequest{Machine: otherMachine, Prime: true, Takeover: true}) })
+-		before := q.primeHead()
+-
+-		outcome, pointer, err := q.call(deps)
+-
+-		if err != nil || outcome != shedengine.Stuck {
+-			t.Fatalf("Call() = %q, %+v, %v; want Stuck", outcome, pointer, err)
+-		}
+-		if q.primeHead() != before {
+-			t.Errorf("prime head = %s; want it unmoved at %s", q.primeHead(), before)
+-		}
+-		q.requireOutcome("guardwaiter", "")
+-	})
+-
+-	q.phase(t, "AGateLeavingAFileTheRestoreRefusesIsStuckWithTheMarkerKept", func(q *queueHub) {
+-		t := q.t
+-		q.clearQueue("guardwaiter")
+-		q.addWorked("straying")
+-		deps := q.leader("straying", 5, "echo stray > stray.txt")
+-
+-		outcome, pointer, err := q.call(deps)
+-
+-		if err != nil || outcome != shedengine.Stuck || !strings.Contains(pointer.Reason, "stray.txt") || !strings.Contains(pointer.Reason, "lym loom resume") {
+-			t.Fatalf("Call() = %q, %+v, %v; want Stuck naming stray.txt and the resume", outcome, pointer, err)
+-		}
+-		state, err := fabricengine.ReadDetachState(q.location("straying"))
+-		if err != nil || !state.Detached || !state.Marker {
+-			t.Errorf("worktree of straying = %+v, %v; want it detached with its marker", state, err)
+-		}
+-	})
+ }
+diff --git a/internal/loomcli/finalize_queue_bisect_test.go b/internal/loomcli/finalize_queue_bisect_test.go
+index 6a98dcc33..1e316bec8 100644
+--- a/internal/loomcli/finalize_queue_bisect_test.go
++++ b/internal/loomcli/finalize_queue_bisect_test.go
+@@ -1,7 +1,7 @@
+-// finalize_queue_bisect_test.go drives a failed batch gate over a hubforge hub with the production landing wiring.
+-// Each flow runs its phases one after another over one hub.
+-// They cover which run the bisection blames, what lands then and when a gate halts it.
+-// How a gate result routes the batch, and what follows a bisection, is pinned at tier0 in internal/landingshed.
++// finalize_queue_bisect_test.go drives a failed batch gate over a copy of its registered hub template.
++// Its flow lands the runs before the one a bisection blames and sends a culprit leader to its fixer.
++// It keeps a worktree detached when the restore after the gate would lose a file.
++// How a gate result routes the batch and each bisection step are pinned at tier0 in internal/landingshed.
+ 
+ package loomcli
+ 
+@@ -15,16 +15,23 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+-	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/landingqueue"
+ 	"github.com/Knatte18/loomyard/internal/landingshed"
+-	"github.com/Knatte18/loomyard/internal/langtable"
+-	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/verifytree"
+ )
+ 
++// bisectTemplate holds the runs of TestFinalizeQueue_AFailedBatchBisects.
++// The work of third and of culprit also adds fail.txt, which fails the gate of failingGate.
++var bisectTemplate = newQueueTemplate("loomcli-queue-bisect", slices.Concat(
++	plainRuns("first", "second"),
++	[]queueRun{{slug: "third", extra: "fail.txt", extraContent: "fail\n"}},
++	plainRuns("fourth"),
++	[]queueRun{{slug: "culprit", extra: "fail.txt", extraContent: "fail\n"}},
++	plainRuns("waiting", "straying", "straywaiter"),
++)...)
++
+ // failingGate returns a gate that fails on a tree holding fail.txt.
+ // It records the commit of each run, and whether the detach marker of the run leader stood, to the two returned files.
+ func (q *queueHub) failingGate(leader string) (gate, record, marks string) {
+@@ -36,27 +43,18 @@ func (q *queueHub) failingGate(leader string) (gate, record, marks string) {
+ 	return command + fmt.Sprintf("; git rev-parse HEAD; echo '%s'; test ! -e fail.txt", summary), record, marks
+ }
+ 
+-// addFailing adds the run slug, whose own work holds fail.txt.
+-func (q *queueHub) addFailing(slug string) {
+-	q.t.Helper()
+-	q.addWorked(slug)
+-	gitkit.CommitFile(q.t, q.h.PairCodeWorktree(slug), "fail.txt", "fail\n", "the failing work")
+-}
+-
+-// TestFinalizeQueue_BisectsAFailedBatch covers which run a failed batch gate blames and what then lands.
+-// The culprit leader's fixer phases run on finalizingSeats, spentFixerSeats and fixingSeats.
+-// Those are a stated exception to PATTERN-test-stand-ins, since no recorded session stand-in exists.
+-// Its phases run over one hub, one after another, so the test's subtests are not parallel.
+-func TestFinalizeQueue_BisectsAFailedBatch(t *testing.T) {
++// TestFinalizeQueue_AFailedBatchBisects covers which run a failed batch gate blames and what then lands, over real git.
++// The culprit leader's fixer step runs on spentFixerSeats.
++// That is a stated exception to PATTERN-test-stand-ins, since no recorded session stand-in exists.
++// Its steps run over one hub, one after another, so the test's subtests are not parallel.
++func TestFinalizeQueue_AFailedBatchBisects(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	q := newQueueHub(t)
++	q := newQueueHub(t, bisectTemplate)
+ 
+ 	q.phase(t, "ABatchWhoseThirdRunFailsLandsTheFirstTwo", func(q *queueHub) {
+ 		t := q.t
+-		q.addWorked("first", "second", "fourth")
+-		q.addFailing("third")
+ 		for _, slug := range []string{"second", "third", "fourth"} {
+ 			q.join(slug, true)
+ 		}
+@@ -94,50 +92,33 @@ func TestFinalizeQueue_BisectsAFailedBatch(t *testing.T) {
+ 		}
+ 	})
+ 
+-	// A leader whose own work fails lands nothing and goes to its fixer.
+-	// While the fixer runs the lock is free, so another leader's batch takes the waiting runs.
+-	q.phase(t, "ACulpritLeaderLandsNothingAndGoesToItsFixerWhileAnotherBatchLandsTheWaitingRuns", func(q *queueHub) {
++	// A leader whose own work fails lands nothing and goes to its fixer over the chain's base merged in.
++	q.phase(t, "ACulpritLeaderLandsNothingAndGoesToItsFixer", func(q *queueHub) {
+ 		t := q.t
+ 		q.clearQueue()
+-		q.addFailing("culprit")
+-		q.addWorked("waiting", "waitingtoo")
+ 		q.join("waiting", true)
+-		q.join("waitingtoo", true)
+ 		gate, record, _ := q.failingGate("culprit")
+ 		deps := q.leader("culprit", 5, gate)
+ 		// The sync brings the leader a parent commit it has not merged, which is the chain's base.
+ 		beforeSync(&deps, q.pushUpstream("upstream.txt", "upstream\n"))
+-		var atFixer, taken []string
++		var atFixer []string
+ 		var base string
+-		var landedAtFixer bool
+-		deps.FixerSeats = &finalizingSeats{first: func() {
++		seats := &spentFixerSeats{onRun: func() {
+ 			atFixer = recordedLines(t, record)
+ 			base = q.primeHead()
+-			landedAtFixer = q.parentHolds("fail.txt") || q.parentHolds("waiting.txt")
+-			second := q.leader("waiting", 5, "true")
+-			build := second.BuildChain
+-			second.BuildChain = func(base string, links []fabricengine.ChainLink) (fabricengine.ChainResult, error) {
+-				for _, link := range links {
+-					taken = append(taken, link.Slug)
+-				}
+-				return build(base, links)
+-			}
+-			q.requireDone(second)
+ 		}}
++		deps.FixerSeats = seats
+ 
+ 		q.requireLandingStop(deps)
+ 
+-		if landedAtFixer || q.parentHolds("fail.txt") || q.parentHolds("culprit.txt") {
+-			t.Errorf("work of the batch landed at the fixer's turn = %v, fail.txt on the parent = %v; want nothing of the culprit landed",
+-				landedAtFixer, q.parentHolds("fail.txt"))
++		if q.parentHolds("fail.txt") || q.parentHolds("culprit.txt") || q.parentHolds("waiting.txt") {
++			t.Errorf("parent holds fail = %v, culprit = %v, waiting = %v; want nothing of the batch landed",
++				q.parentHolds("fail.txt"), q.parentHolds("culprit.txt"), q.parentHolds("waiting.txt"))
+ 		}
+ 		q.requireOutcome("culprit", landingqueue.OutcomeFailed)
+-		q.requireOutcome("waitingtoo", landingqueue.OutcomeLanded)
+-		if !slices.Equal(taken, []string{"waiting", "waitingtoo"}) {
+-			t.Errorf("runs of the second batch = %v; want waiting and waitingtoo", taken)
+-		}
+-		if len(atFixer) == 0 || detachedRuns(atFixer) != len(atFixer) {
+-			t.Fatalf("gate runs before the fixer's turn = %q; want batch runs alone", atFixer)
++		q.requireOutcome("waiting", "")
++		if seats.runs == 0 || len(atFixer) == 0 || detachedRuns(atFixer) != len(atFixer) {
++			t.Fatalf("fixer runs = %d, gate runs before its first turn = %q; want the fixer reached after batch runs alone", seats.runs, atFixer)
+ 		}
+ 		merge, found, err := landingshed.ReadMergeRecord(deps.MergeRecordPath)
+ 		if err != nil || !found || merge.MergedTip != base || merge.MergeCommit != q.taskHead("culprit") {
+@@ -155,143 +136,19 @@ func TestFinalizeQueue_BisectsAFailedBatch(t *testing.T) {
+ 		q.requireRestored("culprit")
+ 	})
+ 
+-	q.phase(t, "ACulpritLeaderWhoseFixPassesLandsAlone", func(q *queueHub) {
++	q.phase(t, "AGateLeavingAFileTheRestoreRefusesIsStuckWithTheMarkerKept", func(q *queueHub) {
+ 		t := q.t
+ 		q.clearQueue()
+-		q.addFailing("fixable")
+-		q.join("fourth", true)
+-		gate, _, _ := q.failingGate("fixable")
+-		deps := q.leader("fixable", 5, gate)
+-		deps.Config.FinalizeFixMaxLines = 100
+-		// The fixture has no plan, which counts every file as a test file; a recipe with no plan row matches by name.
+-		deps.IsTestFile = langtable.Shipped().IsAnyTestFile
+-		pair := q.h.PairCodeWorktree("fixable")
+-		deps.FixerSeats = fixingSeats{
+-			report: filepath.Join(deps.ScratchDir, loomshed.NameFinalize+"-fixer-report.md"),
+-			fix: func() {
+-				gitkit.Git(t, pair, "rm", "-q", "fail.txt")
+-				gitkit.Git(t, pair, "commit", "-q", "-m", "fix the failure")
+-			},
+-		}
+-
+-		q.requireDone(deps)
+-
+-		if !q.parentHolds("fixable.txt") || q.parentHolds("fail.txt") || q.parentHolds("fourth.txt") {
+-			t.Errorf("parent holds fixable = %v, fail = %v, fourth = %v; want the fixed leader alone", q.parentHolds("fixable.txt"), q.parentHolds("fail.txt"), q.parentHolds("fourth.txt"))
+-		}
+-		q.requireOutcome("fourth", "")
+-	})
+-}
+-
+-// TestFinalizeQueue_BisectionStops covers a failed batch that stops short of a fixer.
+-// Its leader has no fixer attempt left, or its gates meet the memory pressure stop or fail over budget alone.
+-// Its fixer phases run on spentFixerSeats.
+-// That is a stated exception to PATTERN-test-stand-ins, since no recorded session stand-in exists.
+-// Its phases run over one hub, one after another, so the test's subtests are not parallel.
+-func TestFinalizeQueue_BisectionStops(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-
+-	q := newQueueHub(t)
+-
+-	q.phase(t, "ACulpritLeaderWithNoAttemptLeftStopsWithNoFixer", func(q *queueHub) {
+-		q.addFailing("spent")
+-		q.addWorked("fourth")
+-		q.join("fourth", true)
+-		gate, _, _ := q.failingGate("spent")
+-		deps := q.leader("spent", 5, gate)
+-		deps.Config.FinalizeFixAttempts = 0
+-		seats := &spentFixerSeats{}
+-		deps.FixerSeats = seats
+-
+-		outcome, pointer, err := q.call(deps)
+-
+-		if err != nil || outcome != shedengine.Stuck || !strings.Contains(pointer.Reason, "spent every attempt") || seats.runs != 0 {
+-			t.Errorf("Call() = %q, %+v, %v with %d fixer runs; want a spent stop and none", outcome, pointer, err, seats.runs)
+-		}
+-	})
+-
+-	// The whole chain fails on its tests, then a prefix's run meets the memory pressure stop and halts the leader.
+-	q.phase(t, "AMemoryPressureStopMidBisectionHaltsTheLeaderBeforeAnyRunLands", func(q *queueHub) {
+-		t := q.t
+-		q.clearQueue()
+-		q.addWorked("pressured", "pressmember", "presstwo")
+-		q.join("pressmember", true)
+-		q.join("presstwo", true)
+-		pressure := filepath.Join(t.TempDir(), "pressure.log")
+-		if err := os.WriteFile(pressure, []byte(gateslot.MemoryPressureLine("tier1 (exit 1)")+"\n"), 0o644); err != nil {
+-			t.Fatalf("write the memory pressure line: %v", err)
+-		}
+-		flag := filepath.ToSlash(filepath.Join(t.TempDir(), "failed"))
+-		summary := gateslot.TierSummaryLine(gateslot.RunRecord{ExitCode: 1}, "/runs/tier0.log")
+-		gate, record := q.headGate("")
+-		gate += fmt.Sprintf("; if [ ! -e '%[1]s' ]; then touch '%[1]s'; echo '%[2]s'; exit 1; fi; cat '%[3]s'; exit 1", flag, summary, filepath.ToSlash(pressure))
+-
+-		q.requireLandingStop(q.leader("pressured", 5, gate))
+-
+-		if lines := recordedLines(t, record); len(lines) != 2 {
+-			t.Errorf("gate runs = %q; want the chain, then the prefix that met the memory pressure", lines)
+-		}
+-		for _, slug := range []string{"pressured", "pressmember", "presstwo"} {
+-			q.requireOutcome(slug, "")
+-		}
+-	})
+-
+-	// The whole chain fails plainly, and a shorter prefix fails over budget alone, so the bisection gives the batch up.
+-	q.phase(t, "ABudgetOnlyBisectionPrefixGivesUpTheBatchWithNoFailedOutcomeOrFixer", func(q *queueHub) {
+-		t := q.t
+-		q.clearQueue()
+-		q.addWorked("budgeted", "budgetmember", "budgettwo")
+-		q.join("budgetmember", true)
+-		q.join("budgettwo", true)
+-		line := filepath.Join(t.TempDir(), "budget.log")
+-		if err := os.WriteFile(line, []byte("budget findings: example.com/m/slow; other failures: none; way forward: cut the tests\n"), 0o644); err != nil {
+-			t.Fatalf("write the budget line: %v", err)
+-		}
+-		gate, record := q.headGate("")
+-		gate += fmt.Sprintf(`; if ! git symbolic-ref -q HEAD >/dev/null; then if [ -e budgettwo.txt ]; then echo 'plain failure'; else cat '%s'; fi; exit 1; fi`, filepath.ToSlash(line))
+-		deps := q.leader("budgeted", 5, gate)
+-		seats := &spentFixerSeats{}
+-		deps.FixerSeats = seats
+-
+-		q.requireDone(deps)
+-
+-		lines := recordedLines(t, record)
+-		if len(lines) != 3 || detachedRuns(lines) != 2 || strings.HasSuffix(lines[2], " detached") {
+-			t.Errorf("gate runs = %q; want the chain, one prefix, then the leader on its branch", lines)
+-		}
+-		if seats.runs != 0 {
+-			t.Errorf("fixer runs = %d; want none", seats.runs)
+-		}
+-		if !q.parentHolds("budgeted.txt") || q.parentHolds("budgetmember.txt") || q.parentHolds("budgettwo.txt") {
+-			t.Errorf("parent holds budgeted = %v, budgetmember = %v, budgettwo = %v; want the leader alone",
+-				q.parentHolds("budgeted.txt"), q.parentHolds("budgetmember.txt"), q.parentHolds("budgettwo.txt"))
+-		}
+-		q.requireOutcome("budgetmember", "")
+-		q.requireOutcome("budgettwo", "")
+-	})
+-
+-	// The whole chain's first gate run meets the memory pressure stop, so the leader halts with no bisection.
+-	q.phase(t, "AMemoryPressureStopOnTheFirstGateHaltsTheLeaderWithNoBisection", func(q *queueHub) {
+-		t := q.t
+-		q.clearQueue()
+-		q.addWorked("firstpressed", "firstmember", "firsttwo")
+-		q.join("firstmember", true)
+-		q.join("firsttwo", true)
+-		pressure := filepath.Join(t.TempDir(), "pressure.log")
+-		if err := os.WriteFile(pressure, []byte(gateslot.MemoryPressureLine("tier1 (exit 1)")+"\n"), 0o644); err != nil {
+-			t.Fatalf("write the memory pressure line: %v", err)
+-		}
+-		gate, record := q.headGate("")
+-		gate += fmt.Sprintf("; cat '%s'; exit 1", filepath.ToSlash(pressure))
++		q.join("straywaiter", true)
+ 
+-		q.requireLandingStop(q.leader("firstpressed", 5, gate))
++		outcome, pointer, err := q.call(q.leader("straying", 5, "echo stray > stray.txt"))
+ 
+-		if lines := recordedLines(t, record); len(lines) != 1 {
+-			t.Errorf("gate runs = %q; want the chain alone", lines)
++		if err != nil || outcome != shedengine.Stuck || !strings.Contains(pointer.Reason, "stray.txt") || !strings.Contains(pointer.Reason, "lym loom resume") {
++			t.Fatalf("Call() = %q, %+v, %v; want Stuck naming stray.txt and the resume", outcome, pointer, err)
+ 		}
+-		for _, slug := range []string{"firstpressed", "firstmember", "firsttwo"} {
+-			q.requireOutcome(slug, "")
++		state, err := fabricengine.ReadDetachState(q.location("straying"))
++		if err != nil || !state.Detached || !state.Marker {
++			t.Errorf("worktree of straying = %+v, %v; want it detached with its marker", state, err)
+ 		}
+ 	})
+ }
+diff --git a/internal/loomcli/finalize_queue_integration_test.go b/internal/loomcli/finalize_queue_integration_test.go
+index bb5911edc..d511d8166 100644
+--- a/internal/loomcli/finalize_queue_integration_test.go
++++ b/internal/loomcli/finalize_queue_integration_test.go
+@@ -1,10 +1,11 @@
+-// finalize_queue_integration_test.go holds the shared fixture of the queued-Finalize tests.
+-// It also holds their single-run and failure flows.
+-// Each flow runs several behaviours in sequence over one hubforge hub with the production landing wiring.
+-// A phase replaces the gate command and the two agent session seams, and provokes failures through state.
+-// A phase that lands through a pull request also replaces the GitHub API and the pair's origin.
+-// A phase may also wrap a production seam to act as it is read.
+-// The decisions a queued Finalize takes from plain facts are pinned at tier0 in internal/landingshed.
++// finalize_queue_integration_test.go holds the shared fixture of the queued-Finalize flows.
++// It also holds the flow of a run that lands alone.
++// Each flow copies a registered hub template that holds every run its steps land.
++// It runs its steps one after another over that copy with the production landing wiring.
++// A step replaces the gate command and the two agent session seams, and provokes failures through state.
++// A step that lands through a pull request also replaces the GitHub API and the pair's origin.
++// The decisions a queued Finalize takes from plain facts are pinned at tier0 in internal/landingshed;
++// a step stays here for a git effect, a seam's wiring over real paths or a record's write.
+ 
+ package loomcli
+ 
+@@ -22,18 +23,14 @@ import (
+ 
+ 	"github.com/google/go-cmp/cmp"
+ 
+-	"github.com/Knatte18/loomyard/internal/beamsetting"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+-	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/landingqueue"
+ 	"github.com/Knatte18/loomyard/internal/landingshed"
+-	"github.com/Knatte18/loomyard/internal/loomengine"
+-	"github.com/Knatte18/loomyard/internal/loomshed"
+-	"github.com/Knatte18/loomyard/internal/modelspec"
+ 	"github.com/Knatte18/loomyard/internal/parentlock"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/pullrequest"
+@@ -45,31 +42,78 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/permkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/prkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/shedfake"
+-	"github.com/Knatte18/loomyard/internal/testkit/stencilkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+-	"github.com/Knatte18/loomyard/internal/websterengine"
+ 	"github.com/Knatte18/loomyard/internal/yamlengine"
+ )
+ 
++// queueRun is a run a queue flow's template holds under the prime, with its work commit of slug.txt.
++// A non-empty extra names one more file the run commits after its work, holding extraContent.
++type queueRun struct {
++	slug                string
++	extra, extraContent string
++}
++
++// plainRuns returns a run per slug with its work commit alone.
++func plainRuns(slugs ...string) []queueRun {
++	runs := make([]queueRun, len(slugs))
++	for i, slug := range slugs {
++		runs[i] = queueRun{slug: slug}
++	}
++	return runs
++}
++
++// queueTemplate is the registered hub template of one queue flow's start state, and the runs its build adds.
++type queueTemplate struct {
++	registration *hubforge.Registration
++	runs         []queueRun
++}
++
++// newQueueTemplate returns the template under key whose prime branch is on origin, with a pair per run.
++// The pairs branch from the prime as the build starts.
++// A step's merge-in then brings its run the landings of earlier steps.
++func newQueueTemplate(key string, runs ...queueRun) queueTemplate {
++	return queueTemplate{runs: runs, registration: &hubforge.Registration{
++		Key:  key,
++		Base: hubforge.Shape{Anchor: "."},
++		Build: func(tb testing.TB, h *hubforge.Hub) {
++			gitkit.Git(tb, h.PrimeWorktree(), "push", "-q", "-u", "origin", "HEAD")
++			for _, run := range runs {
++				hubforge.AddPair(tb, h, run.slug)
++				pair := h.PairCodeWorktree(run.slug)
++				gitkit.CommitFile(tb, pair, run.slug+".txt", run.slug+"\n", "the work of "+run.slug)
++				if run.extra != "" {
++					gitkit.CommitFile(tb, pair, run.extra, run.extraContent, "more work of "+run.slug)
++				}
++			}
++		},
++	}}
++}
++
+ // queueHub is a parent fixture with the parent branch's real landing queue.
+-// A flow adds the runs of each phase as the phase starts, so every run branches from the parent as the phase finds it.
+ type queueHub struct {
+ 	*parentFixture
+ 	stencils string
+ 	store    *landingqueue.Store
+ }
+ 
+-func newQueueHub(t *testing.T) *queueHub {
++// newQueueHub returns a queue hub over a copy of template, with the stencils of the per-binary cache.
++func newQueueHub(t *testing.T, template queueTemplate) *queueHub {
+ 	t.Helper()
+-	f := newParentFixture(t)
++	slugs := make([]string, len(template.runs))
++	for i, run := range template.runs {
++		slugs[i] = run.slug
++	}
++	f := newRegisteredRunsFixture(t, template.registration, slugs...)
++	stencils := t.TempDir()
++	seedStencilCopies(t, stencils)
+ 	return &queueHub{
+ 		parentFixture: f,
+-		stencils:      stencilkit.Seed(t),
++		stencils:      stencils,
+ 		store:         &landingqueue.Store{Dir: landingqueue.Dir(fabriclayout.BoltDir(f.h.Path)), Branch: f.branch},
+ 	}
+ }
+ 
+-// at returns the hub with its fixture reporting to t, so a phase run as a subtest fails itself.
++// at returns the hub with its fixture reporting to t, so a step run as a subtest fails itself.
+ func (q *queueHub) at(t *testing.T) *queueHub {
+ 	t.Helper()
+ 	fixture := *q.parentFixture
+@@ -80,50 +124,30 @@ func (q *queueHub) at(t *testing.T) *queueHub {
+ }
+ 
+ // phase runs body as the next step of a flow, a subtest that shares the flow's hub with the others, one after another.
++// The step starts with the parent pushed, so origin holds the landings of the steps before it.
+ func (q *queueHub) phase(t *testing.T, name string, body func(q *queueHub)) {
+ 	t.Helper()
+-	t.Run(name, func(t *testing.T) { body(q.at(t)) })
+-}
+-
+-// addWorked adds a run per slug, each with its work commit, branching from the parent as it stands pushed.
+-func (q *queueHub) addWorked(slugs ...string) {
+-	q.t.Helper()
+-	q.pushParent()
+-	for _, slug := range slugs {
+-		q.addRun(slug, "", false)
+-		q.work(slug)
+-	}
++	t.Run(name, func(t *testing.T) {
++		step := q.at(t)
++		step.pushParent()
++		body(step)
++	})
+ }
+ 
+-// clearQueue removes every queue entry but those of the keep slugs.
+-func (q *queueHub) clearQueue(keep ...string) {
++// clearQueue removes every queue entry.
++func (q *queueHub) clearQueue() {
+ 	q.t.Helper()
+ 	entries, err := q.store.Entries()
+ 	if err != nil {
+ 		q.t.Fatalf("Entries: %v", err)
+ 	}
+ 	for _, entry := range entries {
+-		if slices.Contains(keep, entry.Slug) {
+-			continue
+-		}
+ 		if err := q.store.Remove(entry.Slug); err != nil {
+ 			q.t.Fatalf("Remove(%s): %v", entry.Slug, err)
+ 		}
+ 	}
+ }
+ 
+-// unsetUpstream gives the parent no upstream, so its tip is read under the parent lock.
+-func (q *queueHub) unsetUpstream() {
+-	q.t.Helper()
+-	gitkit.Git(q.t, q.h.PrimeWorktree(), "branch", "--unset-upstream")
+-}
+-
+-// restoreUpstream gives the parent its upstream back.
+-func (q *queueHub) restoreUpstream() {
+-	q.t.Helper()
+-	gitkit.Git(q.t, q.h.PrimeWorktree(), "branch", "-q", "--set-upstream-to=origin/"+q.branch)
+-}
+-
+ // deps returns the production landing deps of the run slug with gate as its gate command and idle session seams.
+ // Its parent lock wait polls on a short timer.
+ func (q *queueHub) deps(slug string, squash bool, gate string) landingshed.Deps {
+@@ -169,12 +193,21 @@ func (q *queueHub) requireDone(deps landingshed.Deps) {
+ 	}
+ }
+ 
++// requireLandingStop fails unless Finalize over deps ends Stuck with a reason that starts with the landing stop prefix.
++func (q *queueHub) requireLandingStop(deps landingshed.Deps) {
++	q.t.Helper()
++	outcome, pointer, err := q.call(deps)
++	if err != nil || outcome != shedengine.Stuck || !strings.HasPrefix(pointer.Reason, landingshed.LandingStopPrefix) {
++		q.t.Fatalf("Call() = %q, %+v, %v; want a landing stop", outcome, pointer, err)
++	}
++}
++
+ func (q *queueHub) taskHead(slug string) string {
+ 	q.t.Helper()
+ 	return gitkit.RevParse(q.t, q.h.PairCodeWorktree(slug), "HEAD")
+ }
+ 
+-// enqueue writes the entry of slug at its task head, with outcome and commit when outcome is set.
++// enqueue writes the entry of slug at its task head, with outcome and commit.
+ func (q *queueHub) enqueue(slug string, outcome landingqueue.Outcome, commit string) {
+ 	q.t.Helper()
+ 	entry := landingqueue.Entry{
+@@ -184,14 +217,31 @@ func (q *queueHub) enqueue(slug string, outcome landingqueue.Outcome, commit str
+ 	if err := q.store.Join(entry); err != nil {
+ 		q.t.Fatalf("Join(%s): %v", slug, err)
+ 	}
+-	if outcome == "" {
+-		return
+-	}
+ 	if err := q.store.SetOutcome(slug, outcome, commit); err != nil {
+ 		q.t.Fatalf("SetOutcome(%s): %v", slug, err)
+ 	}
+ }
+ 
++// join writes the entry of slug at its current heads as its own Finalize would, owned by this process.
++func (q *queueHub) join(slug string, squash bool) landingqueue.Entry {
++	q.t.Helper()
++	q.atFinalize(slug)
++	records := q.h.PairRecordsSibling(slug)
++	gitkit.Git(q.t, records, "add", "-A")
++	gitkit.Git(q.t, records, "commit", "-q", "--allow-empty", "-m", "records of "+slug)
++	self := proc.SelfRecord()
++	entry := landingqueue.Entry{
++		Slug: slug, Pair: q.h.PairCodeWorktree(slug), RunID: "waiting", PID: self.PID, StartTime: self.StartTime,
++		TaskHead: q.taskHead(slug), RecordsHead: gitkit.RevParse(q.t, records, "HEAD"),
++		Message:   "Land " + slug + "\n\nThe work of " + slug + ".\n\n" + fabriclayout.LandingTrailerKey + ": " + slug,
++		TrueMerge: !squash, JoinedAt: time.Now().UTC(),
++	}
++	if err := q.store.Join(entry); err != nil {
++		q.t.Fatalf("Join(%s): %v", slug, err)
++	}
++	return entry
++}
++
+ func (q *queueHub) queued(slug string) (landingqueue.Entry, bool) {
+ 	q.t.Helper()
+ 	entry, found, err := q.store.Read(slug)
+@@ -201,6 +251,21 @@ func (q *queueHub) queued(slug string) (landingqueue.Entry, bool) {
+ 	return entry, found
+ }
+ 
++func (q *queueHub) requireOutcome(slug string, want landingqueue.Outcome) {
++	q.t.Helper()
++	if entry, found := q.queued(slug); !found || entry.Outcome != want {
++		q.t.Errorf("entry of %s = %+v, %v; want outcome %q", slug, entry, found, want)
++	}
++}
++
++// leader returns the landing deps of the run slug whose batch takes at most batchMax entries.
++func (q *queueHub) leader(slug string, batchMax int, gate string) landingshed.Deps {
++	q.t.Helper()
++	deps := q.deps(slug, true, gate)
++	deps.Config.BatchMax = batchMax
++	return deps
++}
++
+ // commitOnParent commits content to name on the parent's checkout and returns the commit.
+ func (q *queueHub) commitOnParent(name, content string) string {
+ 	q.t.Helper()
+@@ -212,6 +277,45 @@ func (q *queueHub) pushParent() {
+ 	gitkit.Git(q.t, q.h.PrimeWorktree(), "push", "-q")
+ }
+ 
++// pushUpstream commits content to name on the parent branch of origin alone, from another clone.
++// It returns the function that pushes that commit.
++func (q *queueHub) pushUpstream(name, content string) func() {
++	q.t.Helper()
++	clone := q.clone(q.h.CodeBare, q.branch)
++	gitkit.CommitFile(q.t, clone, name, content, "upstream: "+name)
++	return func() { gitkit.Git(q.t, clone, "push", "-q") }
++}
++
++func (q *queueHub) rev(ref string) string {
++	q.t.Helper()
++	return gitkit.RevParse(q.t, q.h.PrimeWorktree(), ref)
++}
++
++// parentHolds reports whether the parent's head holds the file name.
++func (q *queueHub) parentHolds(name string) bool {
++	q.t.Helper()
++	return gitkit.Git(q.t, q.h.PrimeWorktree(), "ls-tree", "--name-only", "HEAD", "--", name) != ""
++}
++
++// squashOntoParent squash-merges the task branch of slug into the parent's checkout, as an operator does by hand.
++// It returns the squash commit.
++func (q *queueHub) squashOntoParent(slug string) string {
++	q.t.Helper()
++	gitkit.Git(q.t, q.h.PrimeWorktree(), "merge", "--squash", q.branches[slug])
++	gitkit.Git(q.t, q.h.PrimeWorktree(), "commit", "-q", "-m", "squash "+slug)
++	return q.primeHead()
++}
++
++// landingsByRun returns the ledger landings of the parent by run.
++func (q *queueHub) landingsByRun() map[string]pushledger.Landing {
++	q.t.Helper()
++	landings := map[string]pushledger.Landing{}
++	for _, landing := range q.entry(pushledger.LandingKey).Landings {
++		landings[landing.Run] = landing
++	}
++	return landings
++}
++
+ // recordingGate returns a gate command that appends the parent lock records of its run to the returned file.
+ func (q *queueHub) recordingGate() (command, record string) {
+ 	record = filepath.Join(q.t.TempDir(), "gate.log")
+@@ -232,6 +336,42 @@ func gateRuns(t *testing.T, record string) (runs int, log string) {
+ 	return strings.Count(string(data), "gate\n"), string(data)
+ }
+ 
++// headGate returns a gate command that appends to the returned file the commit it ran over.
++// Each line also names the branch, or "detached".
++// A non-empty before runs ahead of the record.
++func (q *queueHub) headGate(before string) (command, record string) {
++	record = filepath.Join(q.t.TempDir(), "gate.log")
++	command = fmt.Sprintf(`echo "$(git rev-parse HEAD) $(git symbolic-ref -q HEAD || echo detached)" >> '%s'`, filepath.ToSlash(record))
++	if before != "" {
++		command = before + "; " + command
++	}
++	return command, record
++}
++
++// recordedLines returns the lines of a gate record, none for an absent one.
++func recordedLines(t *testing.T, record string) []string {
++	t.Helper()
++	data, err := os.ReadFile(record)
++	if os.IsNotExist(err) {
++		return nil
++	}
++	if err != nil {
++		t.Fatalf("read the gate record: %v", err)
++	}
++	return strings.Split(strings.TrimSpace(string(data)), "\n")
++}
++
++// detachedRuns counts the gate runs that ran over a detached HEAD.
++func detachedRuns(lines []string) int {
++	count := 0
++	for _, line := range lines {
++		if strings.HasSuffix(line, " detached") {
++			count++
++		}
++	}
++	return count
++}
++
+ // lockHeldBy reports whether the parent lock record names slug.
+ func lockHeldBy(t *testing.T, deps landingshed.Deps, branch, slug string) bool {
+ 	t.Helper()
+@@ -242,20 +382,6 @@ func lockHeldBy(t *testing.T, deps landingshed.Deps, branch, slug string) bool {
+ 	return found && record.Owner.Slug == slug
+ }
+ 
+-// resolvingShuttle stands in for a conflict session that resolves name in the task worktree of slug.
+-// It records in underLock whether any session ran while the run held the parent lock.
+-func (q *queueHub) resolvingShuttle(deps landingshed.Deps, slug, name string, underLock *bool) *shedfake.MergeShuttle {
+-	return &shedfake.MergeShuttle{
+-		DuringRun: func(int, shuttleengine.Spec) {
+-			*underLock = *underLock || lockHeldBy(q.t, deps, q.branch, slug)
+-		},
+-		RunFn: func(shuttleengine.Spec) (shuttleengine.Result, error) {
+-			err := os.WriteFile(filepath.Join(q.h.PairCodeWorktree(slug), name), []byte("resolved\n"), 0o644)
+-			return shuttleengine.Result{Outcome: shuttleengine.OutcomeDone}, err
+-		},
+-	}
+-}
+-
+ // spentFixerSeats is a fixer seat runner that answers each turn as spent: it leaves no report and ends done.
+ type spentFixerSeats struct {
+ 	runs  int
+@@ -270,37 +396,6 @@ func (s *spentFixerSeats) Run(seatengine.Table) (seatengine.Result, error) {
+ 	return seatengine.Result{Chair: shuttleengine.Result{Outcome: shuttleengine.OutcomeDone}}, nil
+ }
+ 
+-// fixingSeats is a fixer seat runner whose one turn runs fix, reports it fixed and has the table's gate judge it.
+-type fixingSeats struct {
+-	fix    func()
+-	report string
+-}
+-
+-func (s fixingSeats) Run(table seatengine.Table) (seatengine.Result, error) {
+-	s.fix()
+-	if err := os.MkdirAll(filepath.Dir(s.report), 0o755); err != nil {
+-		return seatengine.Result{}, err
+-	}
+-	if err := os.WriteFile(s.report, []byte("verdict: fixed\n"), 0o644); err != nil {
+-		return seatengine.Result{}, err
+-	}
+-	_, err := table.Gate[0].Gate()
+-	return seatengine.Result{Chair: shuttleengine.Result{Outcome: shuttleengine.OutcomeDone}}, err
+-}
+-
+-// finalizingSeats is the spent fixer seat runner with another run's Finalize called at its first turn.
+-type finalizingSeats struct {
+-	spentFixerSeats
+-	first func()
+-}
+-
+-func (s *finalizingSeats) Run(table seatengine.Table) (seatengine.Result, error) {
+-	if s.runs == 0 {
+-		s.first()
+-	}
+-	return s.spentFixerSeats.Run(table)
+-}
+-
+ // setPullRequestMode sets beam.pull_request of the run slug in its worktree's config layer.
+ func (q *queueHub) setPullRequestMode(slug, mode string) {
+ 	q.t.Helper()
+@@ -310,18 +405,6 @@ func (q *queueHub) setPullRequestMode(slug, mode string) {
+ 	}
+ }
+ 
+-// recordFixerChange records the work commit of slug as a fixer's change of its current Finalize entry, not accepted.
+-// The row's change cap of zero lines puts it over the caps.
+-func (q *queueHub) recordFixerChange(slug string) {
+-	q.t.Helper()
+-	pair := q.location(slug)
+-	record := landingshed.FixerAttempts{Spent: 1, Baseline: gitkit.RevParse(q.t, pair.WorktreePath(), "HEAD^")}
+-	path := landingshed.FixerAttemptsPath(loomengine.LoomDurableDir(pair), loomshed.NameFinalize)
+-	if err := landingshed.WriteFixerAttempts(path, record); err != nil {
+-		q.t.Fatalf("WriteFixerAttempts(%s): %v", slug, err)
+-	}
+-}
+-
+ // githubOrigin makes the pair of deps read as one with its origin on GitHub, whose API is api.
+ func githubOrigin(deps *landingshed.Deps, api *prkit.API) {
+ 	deps.PullRequest.API = func(string) (pullrequest.API, error) { return api, nil }
+@@ -330,105 +413,50 @@ func githubOrigin(deps *landingshed.Deps, api *prkit.API) {
+ 	}
+ }
+ 
+-// landedCommits records the commits handed to the landing seams of deps, passing each call on.
++// landedCommits records the commits handed to the landing seams of deps.
+ type landedCommits struct {
+ 	recorded, landed []string
+-	empty            []bool
+-	sizes            int
+ }
+ 
++// recordLandings records each commit handed to the landing seams of deps, passing each call on.
+ func recordLandings(deps *landingshed.Deps) *landedCommits {
+ 	seen := &landedCommits{}
+-	record, land, size := deps.RecordLanding, deps.LandLocally, deps.RecordLandedSize
++	record, land := deps.RecordLanding, deps.LandLocally
+ 	deps.RecordLanding = func(commit string, emptyDiff bool) error {
+ 		seen.recorded = append(seen.recorded, commit)
+-		seen.empty = append(seen.empty, emptyDiff)
+ 		return record(commit, emptyDiff)
+ 	}
+ 	deps.LandLocally = func(tip string) error {
+ 		seen.landed = append(seen.landed, tip)
+ 		return land(tip)
+ 	}
+-	deps.RecordLandedSize = func(from, to string) error {
+-		seen.sizes++
+-		return size(from, to)
+-	}
+ 	return seen
+ }
+ 
+-// join writes the entry of slug at its current heads as its own Finalize would, owned by this process.
+-func (q *queueHub) join(slug string, squash bool) landingqueue.Entry {
+-	q.t.Helper()
+-	q.atFinalize(slug)
+-	records := q.h.PairRecordsSibling(slug)
+-	gitkit.Git(q.t, records, "add", "-A")
+-	gitkit.Git(q.t, records, "commit", "-q", "--allow-empty", "-m", "records of "+slug)
+-	self := proc.SelfRecord()
+-	entry := landingqueue.Entry{
+-		Slug: slug, Pair: q.h.PairCodeWorktree(slug), RunID: "waiting", PID: self.PID, StartTime: self.StartTime,
+-		TaskHead: q.taskHead(slug), RecordsHead: gitkit.RevParse(q.t, records, "HEAD"),
+-		Message:   "Land " + slug + "\n\nThe work of " + slug + ".\n\n" + fabriclayout.LandingTrailerKey + ": " + slug,
+-		TrueMerge: !squash, JoinedAt: time.Now().UTC(),
+-	}
+-	if err := q.store.Join(entry); err != nil {
+-		q.t.Fatalf("Join(%s): %v", slug, err)
+-	}
+-	return entry
+-}
+-
+-// leader returns the landing deps of the run slug whose batch takes at most batchMax entries.
+-func (q *queueHub) leader(slug string, batchMax int, gate string) landingshed.Deps {
+-	q.t.Helper()
+-	deps := q.deps(slug, true, gate)
+-	deps.Config.BatchMax = batchMax
+-	return deps
+-}
+-
+-// headGate returns a gate command that appends to the returned file the commit it ran over.
+-// Each line also names the branch, or "detached".
+-// A non-empty before runs ahead of the record.
+-func (q *queueHub) headGate(before string) (command, record string) {
+-	record = filepath.Join(q.t.TempDir(), "gate.log")
+-	command = fmt.Sprintf(`echo "$(git rev-parse HEAD) $(git symbolic-ref -q HEAD || echo detached)" >> '%s'`, filepath.ToSlash(record))
+-	if before != "" {
+-		command = before + "; " + command
+-	}
+-	return command, record
+-}
+-
+-// recordedLines returns the lines of a gate record, none for an absent one.
+-func recordedLines(t *testing.T, record string) []string {
+-	t.Helper()
+-	data, err := os.ReadFile(record)
+-	if os.IsNotExist(err) {
+-		return nil
+-	}
+-	if err != nil {
+-		t.Fatalf("read the gate record: %v", err)
++// onRestore runs act once, right after the first gate of a batch put the worktree back on its branch.
++func onRestore(deps *landingshed.Deps, act func()) {
++	restore, done := deps.Detach.Restore, false
++	deps.Detach.Restore = func() error {
++		err := restore()
++		if !done {
++			done = true
++			act()
++		}
++		return err
+ 	}
+-	return strings.Split(strings.TrimSpace(string(data)), "\n")
+ }
+ 
+-// detachedRuns counts the gate runs that ran over a detached HEAD.
+-func detachedRuns(lines []string) int {
+-	count := 0
+-	for _, line := range lines {
+-		if strings.HasSuffix(line, " detached") {
+-			count++
++// beforeSync runs act before the second fetching read of the parent tips, the one the locked sync makes.
++func beforeSync(deps *landingshed.Deps, act func()) {
++	read, fetches := deps.ReadParentTips, 0
++	deps.ReadParentTips = func(fetch bool) (fabriclayout.ParentTips, error) {
++		if fetch {
++			if fetches++; fetches == 2 {
++				act()
++			}
+ 		}
++		return read(fetch)
+ 	}
+-	return count
+-}
+-
+-func (q *queueHub) rev(ref string) string {
+-	q.t.Helper()
+-	return gitkit.RevParse(q.t, q.h.PrimeWorktree(), ref)
+-}
+-
+-// parentHolds reports whether the parent's head holds the file name.
+-func (q *queueHub) parentHolds(name string) bool {
+-	q.t.Helper()
+-	return gitkit.Git(q.t, q.h.PrimeWorktree(), "ls-tree", "--name-only", "HEAD", "--", name) != ""
+ }
+ 
+ // requireRestored fails unless the pair of slug is back on its branch, clean and with no detach marker.
+@@ -456,58 +484,6 @@ func (q *queueHub) requireOnBranch(slug, head string) {
+ 	}
+ }
+ 
+-func (q *queueHub) requireOutcome(slug string, want landingqueue.Outcome) {
+-	q.t.Helper()
+-	if entry, found := q.queued(slug); !found || entry.Outcome != want {
+-		q.t.Errorf("entry of %s = %+v, %v; want outcome %q", slug, entry, found, want)
+-	}
+-}
+-
+-// landingsByRun returns the ledger landings of the parent by run.
+-func (q *queueHub) landingsByRun() map[string]pushledger.Landing {
+-	q.t.Helper()
+-	landings := map[string]pushledger.Landing{}
+-	for _, landing := range q.entry(pushledger.LandingKey).Landings {
+-		landings[landing.Run] = landing
+-	}
+-	return landings
+-}
+-
+-// onRestore runs act once, right after the first gate of a batch put the worktree back on its branch.
+-func onRestore(deps *landingshed.Deps, act func()) {
+-	restore, done := deps.Detach.Restore, false
+-	deps.Detach.Restore = func() error {
+-		err := restore()
+-		if !done {
+-			done = true
+-			act()
+-		}
+-		return err
+-	}
+-}
+-
+-// pushUpstream commits content to name on the parent branch of origin alone, from another clone.
+-// It returns the function that pushes that commit.
+-func (q *queueHub) pushUpstream(name, content string) func() {
+-	q.t.Helper()
+-	clone := q.clone(q.h.CodeBare, q.branch)
+-	gitkit.CommitFile(q.t, clone, name, content, "upstream: "+name)
+-	return func() { gitkit.Git(q.t, clone, "push", "-q") }
+-}
+-
+-// beforeSync runs act before the second fetching read of the parent tips, the one the locked sync makes.
+-func beforeSync(deps *landingshed.Deps, act func()) {
+-	read, fetches := deps.ReadParentTips, 0
+-	deps.ReadParentTips = func(fetch bool) (fabriclayout.ParentTips, error) {
+-		if fetch {
+-			if fetches++; fetches == 2 {
+-				act()
+-			}
+-		}
+-		return read(fetch)
+-	}
+-}
+-
+ // keptRowBytes returns the bytes of the index row in the kept directory of slug.
+ func (q *queueHub) keptRowBytes(slug string) []byte {
+ 	q.t.Helper()
+@@ -564,117 +540,51 @@ func (q *queueHub) requireRow(slug string, want shedrun.IndexRow) {
+ 	}
+ }
+ 
+-// squashOntoParent squash-merges the task branch of slug into the parent's checkout, as an operator does by hand.
+-// It returns the squash commit.
+-func (q *queueHub) squashOntoParent(slug string) string {
+-	q.t.Helper()
+-	gitkit.Git(q.t, q.h.PrimeWorktree(), "merge", "--squash", q.branches[slug])
+-	gitkit.Git(q.t, q.h.PrimeWorktree(), "commit", "-q", "-m", "squash "+slug)
+-	return q.primeHead()
+-}
++// loneTemplate holds the runs of TestFinalizeQueue_ARunLandsAlone.
++var loneTemplate = newQueueTemplate("loomcli-queue-lone", plainRuns("nonsquashing", "alone", "dropped", "keptentry")...)
+ 
+-// requireLandingStop fails unless Finalize over deps ends Stuck with a reason that starts with the landing stop prefix.
+-func (q *queueHub) requireLandingStop(deps landingshed.Deps) {
+-	q.t.Helper()
+-	outcome, pointer, err := q.call(deps)
+-	if err != nil || outcome != shedengine.Stuck || !strings.HasPrefix(pointer.Reason, landingshed.LandingStopPrefix) {
+-		q.t.Fatalf("Call() = %q, %+v, %v; want a landing stop", outcome, pointer, err)
+-	}
+-}
+-
+-// TestFinalizeQueue_SingleRunFlow lands single queued runs one after another over one hub.
+-// Its phases cover what a run writes to the queue and how it lands alone under the parent lock.
+-// They also cover what a pull-request landing writes.
+-// Its conflict phase uses the standing session fake, shedfake.MergeShuttle.
+-// That is a stated exception to PATTERN-test-stand-ins, since no recorded session stand-in exists.
+-// The phases share one hub and run one after another, so the test's subtests are not parallel.
+-func TestFinalizeQueue_SingleRunFlow(t *testing.T) {
++// TestFinalizeQueue_ARunLandsAlone lands single queued runs one after another over one hub.
++// Its steps cover what a run writes to the queue and how it lands alone under the parent lock with its gate record.
++// They also cover a landing the parent lost that lands again, and the entry a failed removal leaves.
++// The steps share one hub and run one after another, so the test's subtests are not parallel.
++func TestFinalizeQueue_ARunLandsAlone(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	q := newQueueHub(t)
++	q := newQueueHub(t, loneTemplate)
+ 
+-	q.phase(t, "ARunWithAPullRequestRecordLandsThroughGitHubWithNoEntryAndOneMerge", func(q *queueHub) {
++	// The run lands first, while its branch holds every parent commit, so no merge-in moves its task head.
++	q.phase(t, "ANonSquashingRunsEntryLandsAsATrailerMergeOfItsTaskHead", func(q *queueHub) {
+ 		t := q.t
+-		q.addWorked("req")
+-		member := q.deps("req", true, "true")
+-		record := pullrequest.Record{Number: 7, URL: "https://github.com/acme/widgets/pull/7"}
+-		if err := pullrequest.WriteRecord(member.PullRequest.RecordPath, member.PullRequest.RecordLockPath, record); err != nil {
+-			t.Fatalf("WriteRecord: %v", err)
+-		}
+-		if err := member.PullRequest.CommitRecord(); err != nil {
+-			t.Fatalf("CommitRecord: %v", err)
+-		}
+-		api := &prkit.API{}
+-		api.Script(prkit.MethodStatus, prkit.Answer{Status: pullrequest.Status{State: pullrequest.StateOpen}})
+-		githubOrigin(&member, api)
+-		q.setPullRequestMode("req", beamsetting.PullRequestTrail)
+-		entryWritten := false
+-		land := member.LandLocally
+-		member.LandLocally = func(tip string) error {
+-			_, found := q.queued("req")
+-			entryWritten = entryWritten || found
+-			return land(tip)
+-		}
++		deps := q.deps("nonsquashing", false, "true")
++		head := q.taskHead("nonsquashing")
++		var entry landingqueue.Entry
++		var records string
++		record := deps.RecordLanding
++		deps.RecordLanding = func(commit string, emptyDiff bool) error {
++			entry, _ = q.queued("nonsquashing")
++			records = gitkit.RevParse(t, q.h.PairRecordsSibling("nonsquashing"), "HEAD")
++			return record(commit, emptyDiff)
++		}
++		start := time.Now().UTC()
+ 
+-		q.requireDone(member)
++		q.requireDone(deps)
+ 
+-		if len(api.Calls(prkit.MethodMerge)) != 1 || !q.parentHolds("req.txt") || entryWritten {
+-			t.Errorf("GitHub merges = %v, parent holds req = %v, entry at the landing = %v; want one merge, req landed and no entry",
+-				api.Calls(prkit.MethodMerge), q.parentHolds("req.txt"), entryWritten)
++		message := "Land nonsquashing\n\nThe work of nonsquashing.\n\n" + fabriclayout.LandingTrailerKey + ": nonsquashing"
++		if entry.Slug != "nonsquashing" || entry.TaskHead != head || entry.RecordsHead != records || entry.Message != message || !entry.TrueMerge {
++			t.Errorf("entry = %+v; want nonsquashing at task head %s, records %s, message %q and a true merge", entry, head, records, message)
++		}
++		if entry.JoinedAt.Before(start) || entry.JoinedAt.After(time.Now().UTC()) {
++			t.Errorf("entry joined at %v; want a time during the call", entry.JoinedAt)
++		}
++		q.requireTrailerMerge("nonsquashing")
++		if got := q.rev("HEAD^2"); got != head {
++			t.Errorf("landing's second parent = %s; want the task head %s", got, head)
+ 		}
+ 	})
+ 
+-	for _, tt := range []struct {
+-		name      string
+-		slug      string
+-		squash    bool
+-		mode      string
+-		trueMerge bool
+-	}{
+-		{name: "ASquashingRunsEntry", slug: "squashing", squash: true},
+-		{name: "ANonSquashingRunsEntry", slug: "nonsquashing", trueMerge: true},
+-		{name: "AMergeInRunsEntry", slug: "mergein", squash: true, mode: beamsetting.PullRequestMergeIn, trueMerge: true},
+-	} {
+-		q.phase(t, tt.name, func(q *queueHub) {
+-			t := q.t
+-			q.addWorked(tt.slug)
+-			deps := q.deps(tt.slug, tt.squash, "true")
+-			// No layer takes merge-in, which the lookup answers for a beam's merge task alone, so the row tells it.
+-			if tt.mode != "" {
+-				mode := tt.mode
+-				deps.PullRequest.Mode = func() (string, error) { return mode, nil }
+-			}
+-			head := q.taskHead(tt.slug)
+-			var entry landingqueue.Entry
+-			var records string
+-			record := deps.RecordLanding
+-			deps.RecordLanding = func(commit string, emptyDiff bool) error {
+-				entry, _ = q.queued(tt.slug)
+-				records = gitkit.RevParse(t, q.h.PairRecordsSibling(tt.slug), "HEAD")
+-				return record(commit, emptyDiff)
+-			}
+-			start := time.Now().UTC()
+-
+-			q.requireDone(deps)
+-
+-			message := "Land " + tt.slug + "\n\nThe work of " + tt.slug + ".\n\n" + fabriclayout.LandingTrailerKey + ": " + tt.slug
+-			if entry.Slug != tt.slug || entry.TaskHead != head || entry.RecordsHead != records || entry.Message != message || entry.TrueMerge != tt.trueMerge {
+-				t.Errorf("entry = %+v; want slug %s at task head %s, records %s, message %q, TrueMerge %v", entry, tt.slug, head, records, message, tt.trueMerge)
+-			}
+-			if entry.JoinedAt.Before(start) || entry.JoinedAt.After(time.Now().UTC()) {
+-				t.Errorf("entry joined at %v; want a time during the call", entry.JoinedAt)
+-			}
+-			parents := strings.Fields(gitkit.Git(t, q.h.PrimeWorktree(), "log", "-1", "--format=%P"))
+-			if (len(parents) == 2) != tt.trueMerge {
+-				t.Errorf("landing parents = %v; want two only for a true merge (%v)", parents, tt.trueMerge)
+-			}
+-		})
+-	}
+-
+ 	q.phase(t, "ARunLandsAloneUnderTheLockWithItsGateRecordAndIndexRow", func(q *queueHub) {
+ 		t := q.t
+-		q.addWorked("alone")
+ 		parent := q.commitOnParent("parent.txt", "parent\n")
+ 		q.pushParent()
+ 		gate, record := q.recordingGate()
+@@ -696,7 +606,7 @@ func TestFinalizeQueue_SingleRunFlow(t *testing.T) {
+ 		if runs != 1 || !strings.Contains(log, `"alone"`) {
+ 			t.Errorf("gate runs = %d, log %q; want one under the run's parent lock", runs, log)
+ 		}
+-		if got := gitkit.RevParse(t, q.h.PrimeWorktree(), "HEAD^1"); got != parent {
++		if got := q.rev("HEAD^1"); got != parent {
+ 			t.Errorf("landing's first parent = %s; want %s", got, parent)
+ 		}
+ 		if _, found := q.queued("alone"); found {
+@@ -709,378 +619,22 @@ func TestFinalizeQueue_SingleRunFlow(t *testing.T) {
+ 		}
+ 	})
+ 
+-	q.phase(t, "AConflictEntryRunsItsSessionUnlockedAndLandsAlone", func(q *queueHub) {
+-		t := q.t
+-		q.addWorked("clashing")
+-		q.commitOnParent("clashing.txt", "parent\n")
+-		q.pushParent()
+-		q.enqueue("clashing", landingqueue.OutcomeConflict, "")
+-		deps := q.deps("clashing", true, "true")
+-		underLock := false
+-		shuttle := q.resolvingShuttle(deps, "clashing", "clashing.txt", &underLock)
+-		deps.Shuttle = shuttle
+-
+-		q.requireDone(deps)
+-
+-		if len(shuttle.Specs) != 1 || underLock {
+-			t.Errorf("sessions = %d, under the lock = %v; want one with no lock held", len(shuttle.Specs), underLock)
+-		}
+-		if got := gitkit.Git(t, q.h.PrimeWorktree(), "show", "HEAD:clashing.txt"); got != "resolved" {
+-			t.Errorf("parent clashing.txt = %q; want the resolved content landed", got)
+-		}
+-	})
+-}
+-
+-// TestFinalizeQueue_SingleRunLockAndBackstop lands single queued runs one after another over one hub.
+-// Its phases cover how a run frees and retakes the parent lock around a session or a fixer.
+-// They also cover what the parent's backstop seams read from the real repository.
+-// Its session phases use the standing session fakes, shedfake.MergeShuttle and a fixer seat fake.
+-// That is a stated exception to PATTERN-test-stand-ins, since no recorded session stand-in exists.
+-// The phases share one hub and run one after another, so the test's subtests are not parallel.
+-func TestFinalizeQueue_SingleRunLockAndBackstop(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-
+-	q := newQueueHub(t)
+-
+-	for _, tt := range []struct {
+-		name    string
+-		slug    string
+-		outcome landingqueue.Outcome
+-	}{
+-		{"AMergeUnderTheLockThatNeedsASessionFreesTheLockFirst", "needs", ""},
+-		{"AFailedEntrysMergeUnderTheLockThatNeedsASessionFreesTheLockFirst", "needsfailed", landingqueue.OutcomeFailed},
+-	} {
+-		q.phase(t, tt.name, func(q *queueHub) {
+-			t := q.t
+-			q.addWorked(tt.slug)
+-			if tt.outcome != "" {
+-				q.enqueue(tt.slug, tt.outcome, q.primeHead())
+-			}
+-			deps := q.deps(tt.slug, true, "true")
+-			file := tt.slug + ".txt"
+-			// The parent gains a conflicting commit between the unlocked merge and the one under the lock.
+-			beforeSync(&deps, func() {
+-				q.commitOnParent(file, "parent\n")
+-				q.pushParent()
+-			})
+-			underLock := false
+-			shuttle := q.resolvingShuttle(deps, tt.slug, file, &underLock)
+-			deps.Shuttle = shuttle
+-			// Another run takes the freed lock during the session, so the run has to wait for it again.
+-			self := proc.SelfRecord()
+-			other := parentlock.Owner{Slug: "other", Pair: t.TempDir(), RunID: "other", PID: self.PID, StartTime: self.StartTime}
+-			during := shuttle.DuringRun
+-			shuttle.DuringRun = func(call int, spec shuttleengine.Spec) {
+-				during(call, spec)
+-				if attempt, err := deps.Lock.Store.TryAcquire(q.branch, other); err != nil || !attempt.Granted {
+-					t.Errorf("TryAcquire() = %+v, %v; want the freed lock granted", attempt, err)
+-				}
+-			}
+-			var front []bool
+-			paused := deps.Lock.PauseRequested
+-			deps.Lock.PauseRequested = func() (bool, error) {
+-				locks, err := deps.Lock.Store.List()
+-				if err != nil {
+-					t.Errorf("List() = %v", err)
+-				}
+-				for _, held := range locks {
+-					for _, ticket := range held.Waiters {
+-						front = append(front, ticket.Front)
+-					}
+-				}
+-				if _, err := deps.Lock.Store.Release(q.branch, other); err != nil {
+-					t.Errorf("Release() = %v", err)
+-				}
+-				return paused()
+-			}
+-
+-			q.requireDone(deps)
+-
+-			if len(shuttle.Specs) != 1 || underLock {
+-				t.Errorf("sessions = %d, under the lock = %v; want one with no lock held", len(shuttle.Specs), underLock)
+-			}
+-			if len(front) == 0 || slices.Contains(front, false) {
+-				t.Errorf("front flags of the retake's tickets = %v; want a ticket at the front", front)
+-			}
+-		})
+-	}
+-
+-	q.phase(t, "AFailedEntryGatesAloneUnderTheLockAndKeepsItsOutcomeWhileTheFixerRuns", func(q *queueHub) {
+-		t := q.t
+-		q.addWorked("failing")
+-		q.enqueue("failing", landingqueue.OutcomeFailed, q.primeHead())
+-		gate, record := q.recordingGate()
+-		deps := q.deps("failing", true, gate+"; false")
+-		var during landingqueue.Outcome
+-		seats := &spentFixerSeats{onRun: func() {
+-			entry, _ := q.queued("failing")
+-			during = entry.Outcome
+-		}}
+-		deps.FixerSeats = seats
+-
+-		q.requireLandingStop(deps)
+-
+-		runs, log := gateRuns(t, record)
+-		if runs == 0 || !strings.Contains(log, `"failing"`) {
+-			t.Errorf("gate runs = %d, log %q; want the gate run under the run's parent lock", runs, log)
+-		}
+-		if seats.runs != 1 || during != landingqueue.OutcomeFailed {
+-			t.Errorf("fixer runs = %d, outcome during it = %q; want one over a failed entry", seats.runs, during)
+-		}
+-	})
+-
+-	// The backstop seams of landingDeps read the real repository: each step marks a commit as moved by a dead leader.
+-	q.phase(t, "TheBackstopSeamsWriteALandingOnlyForAHeldUnpushedCommit", func(q *queueHub) {
+-		t := q.t
+-		q.addWorked("backstop")
+-		pair := q.location("backstop")
+-		steps := []struct {
+-			name string
+-			// arrange changes what the parent's upstream or the mark's commit reads as.
+-			arrange      func(commit *string)
+-			restore      func()
+-			pushSkipped  bool
+-			wantLandings int
+-		}{
+-			{name: "NoUpstream", arrange: func(*string) { q.unsetUpstream() }, restore: q.restoreUpstream, wantLandings: 1},
+-			{name: "PrunedTrackingRef", arrange: func(*string) {
+-				gitkit.Git(t, q.h.PrimeWorktree(), "update-ref", "-d", "refs/remotes/origin/"+q.branch)
+-			}, restore: func() { gitkit.Git(t, q.h.PrimeWorktree(), "fetch", "-q", "origin") }},
+-			{name: "CommitTheRepositoryLacks", arrange: func(commit *string) { *commit = strings.Repeat("1", 40) }},
+-			{name: "PushesSkipped", pushSkipped: true},
+-		}
+-		for i, step := range steps {
+-			slug := "moved" + strconv.Itoa(i)
+-			commit := q.commitOnParent(slug+".txt", "moved\n")
+-			if step.arrange != nil {
+-				step.arrange(&commit)
+-			}
+-			mark := landingqueue.MoveMark{Members: []landingqueue.MarkMember{{Slug: slug, Commit: commit, Records: commit}}}
+-			if err := q.store.WriteMark(mark); err != nil {
+-				t.Fatalf("%s: WriteMark: %v", step.name, err)
+-			}
+-			lock := parentLockDeps(pair, shedrun.SelfRunID, shedrun.StatusFile(pair, shedrun.SelfRunID), shedrun.StatusLock(pair, shedrun.SelfRunID))
+-			deps := landingDeps(pair, shedrun.RecipeTapestry, websterengine.Geometry{}, q.branches["backstop"], q.branch, step.pushSkipped,
+-				modelspec.Registry{}, &shuttleengine.Runner{}, landingshed.Config{}, "", nil, nil, nil, planVerifySource(pair), lock)
+-
+-			if _, err := deps.Queue.Backstop(deps.Backstop); err != nil {
+-				t.Fatalf("%s: Backstop() error = %v", step.name, err)
+-			}
+-
+-			written := 0
+-			for _, landing := range q.entry(pushledger.LandingKey).Landings {
+-				if landing.Run == slug {
+-					written++
+-				}
+-			}
+-			if written != step.wantLandings {
+-				t.Errorf("%s: landings of %s = %d; want %d", step.name, slug, written, step.wantLandings)
+-			}
+-			if _, found, err := q.store.ReadMark(); err != nil || found {
+-				t.Errorf("%s: move mark stands = %v, %v; want it removed", step.name, found, err)
+-			}
+-			if step.restore != nil {
+-				step.restore()
+-			}
+-		}
+-		q.pushParent()
+-	})
+-
+-	// A parent with no upstream has its tip read under the parent lock, before the unlocked merge.
+-	q.phase(t, "TheLockedTipReadFinishesAStandingMarkBeforeItReadsTheTip", func(q *queueHub) {
+-		t := q.t
+-		q.addWorked("tip")
+-		q.unsetUpstream()
+-		t.Cleanup(q.restoreUpstream)
+-		mark := landingqueue.MoveMark{}
+-		for _, slug := range []string{"markedone", "markedtwo"} {
+-			commit := q.commitOnParent(slug+".txt", slug+"\n")
+-			mark.Members = append(mark.Members, landingqueue.MarkMember{Slug: slug, Commit: commit, Records: commit})
+-		}
+-		if err := q.store.WriteMark(mark); err != nil {
+-			t.Fatalf("WriteMark: %v", err)
+-		}
+-		deps := q.deps("tip", true, "true")
+-		read := deps.ReadParentTips
+-		var atFirstTip []pushledger.Landing
+-		reads := 0
+-		deps.ReadParentTips = func(fetch bool) (fabriclayout.ParentTips, error) {
+-			if !fetch {
+-				if reads++; reads == 1 {
+-					for _, landing := range q.entry(pushledger.LandingKey).Landings {
+-						if strings.HasPrefix(landing.Run, "marked") {
+-							atFirstTip = append(atFirstTip, landing)
+-						}
+-					}
+-				}
+-			}
+-			return read(fetch)
+-		}
+-
+-		q.requireDone(deps)
+-
+-		if len(atFirstTip) != 2 || atFirstTip[0].Tip != mark.Members[0].Commit || atFirstTip[1].Tip != mark.Members[1].Commit {
+-			t.Errorf("landings at the first tip read = %+v; want one per marked commit %+v", atFirstTip, mark.Members)
+-		}
+-	})
+-
+-	q.phase(t, "ABackstopThatMarksTheRunLandedIsFollowedByNoMerge", func(q *queueHub) {
+-		t := q.t
+-		q.addWorked("marked")
+-		q.unsetUpstream()
+-		t.Cleanup(q.restoreUpstream)
+-		moved := q.commitOnParent("movedbymark.txt", "moved\n")
+-		q.enqueue("marked", "", "")
+-		records := gitkit.RevParse(t, q.h.PairRecordsSibling("marked"), "HEAD")
+-		mark := landingqueue.MoveMark{Members: []landingqueue.MarkMember{{Slug: "marked", Commit: moved, TaskHead: q.taskHead("marked"), Records: records}}}
+-		if err := q.store.WriteMark(mark); err != nil {
+-			t.Fatalf("WriteMark: %v", err)
+-		}
+-		deps := q.deps("marked", true, "true")
+-		head := q.taskHead("marked")
+-
+-		q.requireDone(deps)
+-
+-		if q.taskHead("marked") != head || q.primeHead() != moved {
+-			t.Errorf("task head = %s, prime head = %s; want %s and %s with nothing merged", q.taskHead("marked"), q.primeHead(), head, moved)
+-		}
+-	})
+-}
+-
+-// TestFinalizeQueue_FailureFlow drives queued Finalize runs into failures one after another over one hub.
+-// Each phase provokes its failure through state: an unreadable file, a dirtied parent, a read-only directory.
+-// The phases share one hub and run one after another, so the test's subtests are not parallel.
+-func TestFinalizeQueue_FailureFlow(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-
+-	q := newQueueHub(t)
+-
+-	q.phase(t, "AFailedModeReadWritesNoEntryAndHalts", func(q *queueHub) {
+-		q.addWorked("moderead")
+-		q.setPullRequestMode("moderead", beamsetting.PullRequestTrail)
+-		deps := q.deps("moderead", true, "true")
+-		permkit.Chmod(q.t, configengine.ConfigFile(q.location("moderead").AnchorPath(), beamsetting.Module), 0)
+-
+-		q.requireLandingStop(deps)
+-
+-		if _, found := q.queued("moderead"); found {
+-			q.t.Error("an entry stands; want none")
+-		}
+-	})
+-
+-	q.phase(t, "AParentDirtiedDuringTheGateIsStuckAndUnmoved", func(q *queueHub) {
++	q.phase(t, "ALandedCommitTheParentDroppedIsLandedAgain", func(q *queueHub) {
+ 		t := q.t
+-		q.addWorked("dirtying", "dirtywaiter")
+-		q.commitOnParent("tracked.txt", "tracked\n")
+-		q.pushParent()
+-		t.Cleanup(func() { gitkit.Git(t, q.h.PrimeWorktree(), "checkout", "--", "tracked.txt") })
+-		q.join("dirtywaiter", true)
+-		gate := fmt.Sprintf("echo dirt >> '%s/tracked.txt'", filepath.ToSlash(q.h.PrimeWorktree()))
+-		deps := q.leader("dirtying", 5, gate)
+-		before := q.primeHead()
+-
+-		outcome, pointer, err := q.call(deps)
+-
+-		if err != nil || outcome != shedengine.Stuck || !strings.Contains(pointer.Reason, "tracked.txt") {
+-			t.Fatalf("Call() = %q, %+v, %v; want Stuck naming tracked.txt", outcome, pointer, err)
+-		}
+-		if _, found, err := q.store.ReadMark(); err != nil || found || q.primeHead() != before {
+-			t.Errorf("move mark stands = %v, %v, prime head = %s; want no mark and %s", found, err, q.primeHead(), before)
+-		}
+-		q.requireOutcome("dirtywaiter", "")
+-	})
+-
+-	// A landing that stopped during its gate leaves the task worktree detached at a chain commit.
+-	for _, tt := range []struct {
+-		name          string
+-		slug          string
+-		marked, dirty bool
+-	}{
+-		{"ADirtyWorktreeIsStuckNamingItsPaths", "detacheddirty", true, true},
+-		{"AWorktreeWithNoMarkerIsStuckNamingItsCommit", "detachedbare", false, false},
+-	} {
+-		q.phase(t, "ResumedDetached_"+tt.name, func(q *queueHub) {
+-			t := q.t
+-			q.addWorked(tt.slug)
+-			pair := q.location(tt.slug)
+-			deps := q.deps(tt.slug, true, "true")
+-			handle, err := fabricengine.Open(pair)
+-			if err != nil {
+-				t.Fatalf("fabricengine.Open: %v", err)
+-			}
+-			head, parent := q.taskHead(tt.slug), q.primeHead()
+-			chain, err := handle.BuildLandingChain(parent, []fabricengine.ChainLink{{Slug: tt.slug, TaskHead: head, Message: "land " + tt.slug}})
+-			if err != nil || len(chain.Commits) != 1 {
+-				t.Fatalf("BuildLandingChain() = %+v, %v; want one commit", chain, err)
+-			}
+-			commit := chain.Commits[0].Commit
+-			if err := handle.CheckoutDetached(commit); err != nil {
+-				t.Fatalf("CheckoutDetached: %v", err)
+-			}
+-			want := commit
+-			if tt.marked {
+-				if err := fabricengine.WriteDetachMarker(pair, q.branches[tt.slug]); err != nil {
+-					t.Fatalf("WriteDetachMarker: %v", err)
+-				}
+-			}
+-			if tt.dirty {
+-				if err := os.WriteFile(filepath.Join(pair.WorktreePath(), "stray.txt"), []byte("stray\n"), 0o644); err != nil {
+-					t.Fatalf("write a stray file: %v", err)
+-				}
+-				want = "stray.txt"
+-			}
+-
+-			outcome, pointer, err := q.call(deps)
+-
+-			if err != nil || outcome != shedengine.Stuck || !strings.Contains(pointer.Reason, want) {
+-				t.Fatalf("Call() = %q, %+v, %v; want Stuck naming %s", outcome, pointer, err, want)
+-			}
+-			if got := gitkit.RevParse(t, pair.WorktreePath(), "refs/heads/"+q.branches[tt.slug]); got != head || q.primeHead() != parent {
+-				t.Errorf("task branch = %s, parent head = %s; want %s and %s unchanged", got, q.primeHead(), head, parent)
+-			}
+-		})
+-	}
+-
+-	q.phase(t, "ABackstopThatCannotWriteALandingEndsTheCallBeforeAnyMergeUnderTheLock", func(q *queueHub) {
+-		t := q.t
+-		q.addWorked("unwritable")
+-		moved := q.commitOnParent("other.txt", "other\n")
+-		mark := landingqueue.MoveMark{Members: []landingqueue.MarkMember{{Slug: "other", Commit: moved, Records: moved}}}
+-		if err := q.store.WriteMark(mark); err != nil {
+-			t.Fatalf("WriteMark: %v", err)
+-		}
+-		t.Cleanup(func() { _ = q.store.RemoveMark() })
++		commit := q.merge("dropped", q.h.PrimeWorktree())
++		q.enqueue("dropped", landingqueue.OutcomeLanded, commit)
++		gitkit.Git(t, q.h.PrimeWorktree(), "reset", "-q", "--keep", "HEAD~1")
+ 		gate, record := q.recordingGate()
+-		deps := q.deps("unwritable", true, gate)
+-		entry := pushledger.EntryPath(q.h.Path, pushledger.LandingKey)
+-		ledger := filepath.Dir(entry)
+-		if err := os.MkdirAll(ledger, 0o755); err != nil {
+-			t.Fatalf("create the ledger: %v", err)
+-		}
+-		// With its lock files present the ledger still reads, and no entry can be written into it.
+-		for _, lockFile := range []string{entry + ".lock", filepath.Join(ledger, "ledger.lock")} {
+-			if err := os.WriteFile(lockFile, nil, 0o644); err != nil {
+-				t.Fatalf("create the ledger lock: %v", err)
+-			}
+-		}
+-		permkit.Chmod(t, ledger, 0o500)
+-		head := q.taskHead("unwritable")
+ 
+-		outcome, _, err := q.call(deps)
++		q.requireDone(q.deps("dropped", true, gate))
+ 
+-		if outcome != "" || err == nil || !strings.Contains(err.Error(), "write the landing of other") {
+-			t.Fatalf("Call() = %q, %v; want the backstop's write error", outcome, err)
+-		}
+-		runs, _ := gateRuns(t, record)
+-		if q.primeHead() != moved || q.taskHead("unwritable") != head || runs != 0 {
+-			t.Errorf("prime head = %s, task head = %s, gate runs = %d; want %s, %s and no gate", q.primeHead(), q.taskHead("unwritable"), runs, moved, head)
++		if runs, _ := gateRuns(t, record); runs != 1 || !q.parentHolds("dropped.txt") {
++			t.Errorf("gate runs = %d, parent holds dropped = %v; want one gate and the work landed again", runs, q.parentHolds("dropped.txt"))
+ 		}
+ 	})
+ 
++	// The queue directory of the parent turns read-only, so this step runs last.
+ 	q.phase(t, "AFailedEntryRemovalKeepsDone", func(q *queueHub) {
+-		q.addWorked("keptentry")
+ 		deps := q.deps("keptentry", true, "true")
+ 		land := deps.LandLocally
+ 		deps.LandLocally = func(tip string) error {
+@@ -1094,61 +648,4 @@ func TestFinalizeQueue_FailureFlow(t *testing.T) {
+ 			q.t.Error("the entry is gone; want it left by the failed removal")
+ 		}
+ 	})
+-
+-	q.phase(t, "AQueueDirectoryThatIsAFileFailsTheCallBeforeAnyMerge", func(q *queueHub) {
+-		t := q.t
+-		q.addWorked("nodir")
+-		deps := q.deps("nodir", true, "true")
+-		if err := os.RemoveAll(q.store.Dir); err != nil {
+-			t.Fatalf("remove the queue directory: %v", err)
+-		}
+-		if err := os.WriteFile(q.store.Dir, []byte("not a directory\n"), 0o644); err != nil {
+-			t.Fatalf("write the queue directory as a file: %v", err)
+-		}
+-		t.Cleanup(func() { _ = os.Remove(q.store.Dir) })
+-		before := q.primeHead()
+-
+-		outcome, _, err := q.call(deps)
+-
+-		if outcome != "" || err == nil || !strings.Contains(err.Error(), "landing queue") {
+-			t.Fatalf("Call() = %q, %v; want an error naming the landing queue", outcome, err)
+-		}
+-		if q.primeHead() != before {
+-			t.Errorf("prime head = %s; want it unmoved at %s", q.primeHead(), before)
+-		}
+-	})
+-}
+-
+-// TestFinalizeQueue_AFlakyBatchGateLandsTheBatchWithNoFlakySection pins a batch gate whose failed test passes alone.
+-// The rerun runs that test alone, never the whole gate again,
+-// and the batch lands with no flaky section in the leader's landing message.
+-// It is not parallel: t.Setenv puts a stand-in `lym` first on PATH, which is process-global state.
+-func TestFinalizeQueue_AFlakyBatchGateLandsTheBatchWithNoFlakySection(t *testing.T) {
+-	tiergate.Require(t, 1)
+-
+-	bin := t.TempDir()
+-	calls := filepath.Join(bin, "calls.log")
+-	if err := os.WriteFile(filepath.Join(bin, "lym"), []byte("#!/bin/sh\necho \"$*\" >> '"+filepath.ToSlash(calls)+"'\n"), 0o755); err != nil {
+-		t.Fatalf("write the stand-in lym: %v", err)
+-	}
+-	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+-	q := newQueueHub(t)
+-	q.addWorked("one", "two")
+-	q.join("two", true)
+-	flag := filepath.ToSlash(filepath.Join(t.TempDir(), "failed"))
+-	gate, record := q.headGate("")
+-	failFirst := fmt.Sprintf("; if [ ! -e '%[1]s' ]; then touch '%[1]s'; printf '%%s\\n' '%[2]s' 'tier0 (exit 1), log /runs/a.log:' '  example.com/m/a TestA:'; exit 1; fi", flag, gateslot.FailureReportHeader)
+-
+-	q.requireDone(q.leader("one", 5, gate+failFirst))
+-
+-	if got := detachedRuns(recordedLines(t, record)); got != 1 {
+-		t.Errorf("whole batch gate runs = %d; want the one that failed", got)
+-	}
+-	wantAlone := "gate test --wait --stop-on-fail --tier 0 example.com/m/a -- -run ^(TestA)$"
+-	if got := recordedLines(t, calls); len(got) != 1 || got[0] != wantAlone {
+-		t.Errorf("lym calls = %q; want the one rerun %q", got, wantAlone)
+-	}
+-	if message := gitkit.Git(t, q.h.PrimeWorktree(), "log", "-1", "--format=%B", "HEAD~1"); strings.Contains(message, "Flaky") || !q.parentHolds("two.txt") {
+-		t.Errorf("leader's landing message = %q, parent holds two = %v; want no flaky section and the batch landed", message, q.parentHolds("two.txt"))
+-	}
+ }
+diff --git a/internal/loomcli/finalize_queue_landing_test.go b/internal/loomcli/finalize_queue_landing_test.go
+index e84e04791..8cd36ffe5 100644
+--- a/internal/loomcli/finalize_queue_landing_test.go
++++ b/internal/loomcli/finalize_queue_landing_test.go
+@@ -1,42 +1,34 @@
+-// finalize_queue_landing_test.go drives queued Finalize runs over real parents.
+-// Each flow lands its runs one after another over one hub.
+-// Two flows read the index row each landing keeps.
+-// Another acts on a run whose entry or parent already says how its landing stands.
++// finalize_queue_landing_test.go lands queued runs over a copy of its registered hub template.
++// Its flow reads the index row each landing keeps.
+ // What a run does with its entry's outcome is pinned at tier0 in internal/landingshed.
+ 
+ package loomcli
+ 
+ import (
+-	"slices"
+-	"strings"
+ 	"testing"
+-	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
+-	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+-	"github.com/Knatte18/loomyard/internal/landingqueue"
+ 	"github.com/Knatte18/loomyard/internal/pullrequest"
+-	"github.com/Knatte18/loomyard/internal/pushledger"
+-	"github.com/Knatte18/loomyard/internal/shedengine"
+-	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/testkit/prkit"
+-	"github.com/Knatte18/loomyard/internal/testkit/shedfake"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// TestFinalize_IndexRowOverRealParents lands runs over real parents and reads the index row each landing keeps.
+-// Its phases run over one hub, one after another, so the test's subtests are not parallel.
++// indexRowTemplate holds the runs of TestFinalize_IndexRowOverRealParents.
++var indexRowTemplate = newQueueTemplate("loomcli-queue-index-row", plainRuns("trail", "adopted", "resumed", "other")...)
++
++// TestFinalize_IndexRowOverRealParents lands runs over real parents and reads the index row each landing keeps:
++// a landing through its pull request, a landing made by hand and a resume after another run landed.
++// Its steps run over one hub, one after another, so the test's subtests are not parallel.
+ func TestFinalize_IndexRowOverRealParents(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	q := newQueueHub(t)
++	q := newQueueHub(t, indexRowTemplate)
+ 
+ 	// The pull-request landing runs first, while the parent owes no push.
+ 	q.phase(t, "ATrailLandingThroughItsPullRequestWritesNoEntryNamesTheSquashOnOriginAndHoldsTheURL", func(q *queueHub) {
+ 		t := q.t
+-		q.addWorked("trail")
+ 		q.setPullRequestMode("trail", beamsetting.PullRequestTrail)
+ 		// GitHub's squash lands on origin alone, so the local parent lacks it until the landing fast-forwards.
+ 		squash := q.squashOntoParent("trail")
+@@ -66,8 +58,17 @@ func TestFinalize_IndexRowOverRealParents(t *testing.T) {
+ 		q.requireRow("trail", want)
+ 	})
+ 
++	q.phase(t, "AHandSquashWithAnotherCommitOnTopNamesTheSquash", func(q *queueHub) {
++		squash := q.squashOntoParent("adopted")
++		q.commitOnParent("ontop.txt", "on top\n")
++		q.pushParent()
++
++		q.requireDone(q.deps("adopted", true, "true"))
++
++		q.requireRow("adopted", q.wantRow("adopted", squash))
++	})
++
+ 	q.phase(t, "AResumeAfterAnotherRunLandedLeavesAByteIdenticalRow", func(q *queueHub) {
+-		q.addWorked("resumed", "other")
+ 		q.requireDone(q.deps("resumed", true, "true"))
+ 		landed := q.primeHead()
+ 		first := q.keptRowBytes("resumed")
+@@ -80,215 +81,4 @@ func TestFinalize_IndexRowOverRealParents(t *testing.T) {
+ 		}
+ 		q.requireRow("resumed", q.wantRow("resumed", landed))
+ 	})
+-
+-	q.phase(t, "AResumeWhoseMergeMakesANewCommitRecordsThatCommit", func(q *queueHub) {
+-		t := q.t
+-		q.addWorked("stale")
+-		stale := strings.Repeat("1", 40)
+-		record := shedrun.LandingRecord{KeptTip: q.taskHead("stale"), LandingCommit: stale}
+-		if err := shedrun.WriteLandingRecord(shedrun.KeptDir(q.location("stale")), record); err != nil {
+-			t.Fatalf("WriteLandingRecord() error = %v", err)
+-		}
+-
+-		q.requireDone(q.deps("stale", true, "true"))
+-
+-		q.requireRow("stale", q.wantRow("stale", q.primeHead()))
+-	})
+-}
+-
+-// TestFinalize_IndexRowOfHandLandings reads the index row each landing keeps.
+-// Its runs were landed already by a hand merge or squash, or their commits leave no net change.
+-// Its phases run over one hub, one after another, so the test's subtests are not parallel.
+-func TestFinalize_IndexRowOfHandLandings(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-
+-	q := newQueueHub(t)
+-
+-	q.phase(t, "AHandMergeWithAnotherRunsCommitOnTopThatFinalizeMergesIntoTheTaskNamesTheHandMerge", func(q *queueHub) {
+-		t := q.t
+-		q.addWorked("handmerged")
+-		deps := q.deps("handmerged", true, "true")
+-		var handMerge string
+-		// The operator lands the task by hand, and another run lands on top, between the unlocked merge-in and the locked one.
+-		beforeSync(&deps, func() {
+-			handMerge = q.merge("handmerged", q.h.PrimeWorktree())
+-			q.commitOnParent("ontop.txt", "on top\n")
+-			q.pushParent()
+-		})
+-
+-		q.requireDone(deps)
+-
+-		if handMerge == "" {
+-			t.Fatal("the hand merge was never made")
+-		}
+-		q.requireRow("handmerged", q.wantRow("handmerged", handMerge))
+-	})
+-
+-	q.phase(t, "AHandSquashAfterAMergeInHaltedOnItsGateIsNamedByTheResumeThatLandsThroughTheHeldParent", func(q *queueHub) {
+-		t := q.t
+-		q.addWorked("halted")
+-		q.commitOnParent("parent.txt", "parent\n")
+-		q.pushParent()
+-		if outcome, pointer, err := q.call(q.deps("halted", true, "false")); err != nil || outcome != shedengine.Stuck {
+-			t.Fatalf("Call() = %q, %+v, %v; want Stuck at the gate", outcome, pointer, err)
+-		}
+-		squash := q.squashOntoParent("halted")
+-		q.pushParent()
+-
+-		q.requireDone(q.deps("halted", true, "true"))
+-
+-		q.requireRow("halted", q.wantRow("halted", squash))
+-	})
+-
+-	q.phase(t, "AnAdopterFirstSquashWithAnotherCommitOnTopNamesTheSquash", func(q *queueHub) {
+-		q.addWorked("adopted")
+-		squash := q.squashOntoParent("adopted")
+-		q.commitOnParent("adopterontop.txt", "on top\n")
+-		q.pushParent()
+-
+-		q.requireDone(q.deps("adopted", true, "true"))
+-
+-		q.requireRow("adopted", q.wantRow("adopted", squash))
+-	})
+-
+-	q.phase(t, "ATaskWhoseCommitsLeaveNoNetChangeGivesARowWithNoCommitAndNoTimeThatSaysSo", func(q *queueHub) {
+-		t := q.t
+-		q.pushParent()
+-		q.addRun("nonet", "", false)
+-		pair := q.h.PairCodeWorktree("nonet")
+-		gitkit.CommitFile(t, pair, "scratch.txt", "scratch\n", "add scratch")
+-		gitkit.Git(t, pair, "rm", "-q", "scratch.txt")
+-		gitkit.Git(t, pair, "commit", "-q", "-m", "remove scratch")
+-
+-		q.requireDone(q.deps("nonet", true, "true"))
+-
+-		want := q.wantRow("nonet", q.primeHead())
+-		want.LandingCommit, want.LandingTime, want.NoLanding = "", "", fabricengine.LandingNoNetChange
+-		q.requireRow("nonet", want)
+-	})
+-}
+-
+-// TestFinalizeQueue_ActsOnItsOutcome covers a run whose entry or parent already says how its landing stands.
+-// Its phases run over one hub, one after another, so the test's subtests are not parallel.
+-func TestFinalizeQueue_ActsOnItsOutcome(t *testing.T) {
+-	tiergate.Require(t, 1)
+-	t.Parallel()
+-
+-	q := newQueueHub(t)
+-
+-	// requireHeld runs Finalize of slug and fails unless it records want with no merge, no gate and no session.
+-	requireHeld := func(q *queueHub, slug, want string) *landedCommits {
+-		q.t.Helper()
+-		gate, record := q.recordingGate()
+-		deps := q.deps(slug, true, gate)
+-		shuttle := &shedfake.MergeShuttle{}
+-		deps.Shuttle = shuttle
+-		seen := recordLandings(&deps)
+-		parent, task := q.primeHead(), q.taskHead(slug)
+-
+-		q.requireDone(deps)
+-
+-		runs, _ := gateRuns(q.t, record)
+-		if runs != 0 || len(shuttle.Specs) != 0 || q.primeHead() != parent || q.taskHead(slug) != task {
+-			q.t.Errorf("gate runs = %d, sessions = %d, prime = %s, task = %s; want none, %s and %s", runs, len(shuttle.Specs), q.primeHead(), q.taskHead(slug), parent, task)
+-		}
+-		if !slices.Equal(seen.recorded, []string{want}) || !slices.Equal(seen.landed, []string{want}) {
+-			q.t.Errorf("recorded = %v, landed = %v; want %s for both", seen.recorded, seen.landed, want)
+-		}
+-		return seen
+-	}
+-
+-	// requireLandsAgain runs Finalize of slug and fails unless it gates once and the parent then holds file.
+-	requireLandsAgain := func(q *queueHub, slug, file string) {
+-		q.t.Helper()
+-		gate, record := q.recordingGate()
+-
+-		q.requireDone(q.deps(slug, true, gate))
+-
+-		if runs, _ := gateRuns(q.t, record); runs != 1 {
+-			q.t.Errorf("gate runs = %d; want 1", runs)
+-		}
+-		gitkit.Git(q.t, q.h.PrimeWorktree(), "cat-file", "-e", "HEAD:"+file)
+-	}
+-
+-	q.phase(t, "ALandedRunWhoseFileTheParentRewroteIsStillHeld", func(q *queueHub) {
+-		q.addWorked("rewritten")
+-		commit := q.merge("rewritten", q.h.PrimeWorktree())
+-		q.commitOnParent("rewritten.txt", "rewritten by the parent\n")
+-		q.enqueue("rewritten", landingqueue.OutcomeLanded, commit)
+-
+-		requireHeld(q, "rewritten", commit)
+-	})
+-
+-	q.phase(t, "AParentHoldingTheWorkIsHeldWithNoOutcome", func(q *queueHub) {
+-		q.addWorked("heldplain")
+-		commit := q.merge("heldplain", q.h.PrimeWorktree())
+-
+-		requireHeld(q, "heldplain", commit)
+-	})
+-
+-	q.phase(t, "ASquashWithNoTrailerRecordsTheParentHeadWithNoSize", func(q *queueHub) {
+-		t := q.t
+-		q.addWorked("squashed")
+-		gitkit.Git(t, q.h.PrimeWorktree(), "merge", "--squash", "-q", q.branches["squashed"])
+-		gitkit.Git(t, q.h.PrimeWorktree(), "commit", "-q", "-m", "squashed by hand")
+-
+-		seen := requireHeld(q, "squashed", q.primeHead())
+-
+-		if seen.sizes != 0 || !slices.Equal(seen.empty, []bool{false}) {
+-			t.Errorf("sizes recorded = %d, empty = %v; want no size and a landing read as not empty", seen.sizes, seen.empty)
+-		}
+-	})
+-
+-	q.phase(t, "ALandedCommitTheParentDroppedIsLandedAgain", func(q *queueHub) {
+-		q.addWorked("dropped")
+-		commit := q.merge("dropped", q.h.PrimeWorktree())
+-		q.enqueue("dropped", landingqueue.OutcomeLanded, commit)
+-		gitkit.Git(q.t, q.h.PrimeWorktree(), "reset", "-q", "--keep", "HEAD~1")
+-
+-		requireLandsAgain(q, "dropped", "dropped.txt")
+-	})
+-
+-	q.phase(t, "ACommitMadeAfterTheLandingIsLanded", func(q *queueHub) {
+-		q.addWorked("continued")
+-		commit := q.merge("continued", q.h.PrimeWorktree())
+-		q.pushParent()
+-		q.enqueue("continued", landingqueue.OutcomeLanded, commit)
+-		gitkit.CommitFile(q.t, q.h.PairCodeWorktree("continued"), "later.txt", "later\n", "more work")
+-
+-		requireLandsAgain(q, "continued", "later.txt")
+-	})
+-
+-	q.phase(t, "AMoveWhoseLeaderDiedGetsItsLandingsBeforeAnyEntryIsPruned", func(q *queueHub) {
+-		t := q.t
+-		q.addWorked("survivor", "deadone", "deadtwo")
+-		mark := landingqueue.MoveMark{}
+-		for _, slug := range []string{"deadone", "deadtwo"} {
+-			commit := q.merge(slug, q.h.PrimeWorktree())
+-			records := gitkit.RevParse(t, q.h.PairRecordsSibling(slug), "HEAD")
+-			mark.Members = append(mark.Members, landingqueue.MarkMember{Slug: slug, Commit: commit, TaskHead: q.taskHead(slug), Records: records})
+-			dead := landingqueue.Entry{Slug: slug, TaskHead: q.taskHead(slug), PID: 1, StartTime: "dead", JoinedAt: time.Now().UTC()}
+-			if err := q.store.Join(dead); err != nil {
+-				t.Fatalf("Join(%s): %v", slug, err)
+-			}
+-		}
+-		if err := q.store.WriteMark(mark); err != nil {
+-			t.Fatalf("WriteMark: %v", err)
+-		}
+-
+-		q.requireDone(q.deps("survivor", true, "true"))
+-
+-		landings := q.entry(pushledger.LandingKey).Landings
+-		for _, member := range mark.Members {
+-			if !slices.ContainsFunc(landings, func(l pushledger.Landing) bool {
+-				return l.Run == member.Slug && l.Tip == member.Commit && l.RecordsCommit == member.Records
+-			}) {
+-				t.Errorf("landings = %+v; want one of %s at %s holding %s", landings, member.Slug, member.Commit, member.Records)
+-			}
+-			if entry, found := q.queued(member.Slug); !found || entry.Outcome != landingqueue.OutcomeLanded {
+-				t.Errorf("entry of %s = %+v, %v; want it kept as landed", member.Slug, entry, found)
+-			}
+-		}
+-	})
+ }
+diff --git a/internal/loomcli/runshub_helper_test.go b/internal/loomcli/runshub_helper_test.go
+index 71530e759..f5ad43a43 100644
+--- a/internal/loomcli/runshub_helper_test.go
++++ b/internal/loomcli/runshub_helper_test.go
+@@ -20,7 +20,7 @@ type runsHubKey struct {
+ 	worked bool
+ }
+ 
+-// runsHubStartStates lists every start state a landing test copies; add a new one here.
++// runsHubStartStates lists every start state newRunsFixture copies; add a new one here.
+ var runsHubStartStates = []struct {
+ 	slugs  []string
+ 	worked bool
+@@ -68,9 +68,17 @@ func runsHubRegistration(tb testing.TB, slugs []string, worked bool) *hubforge.R
+ // Each run has the pair and the pushed board entry parentFixture.addRun gives it.
+ // With worked, each run's work is committed as parentFixture.work commits it.
+ func newRunsFixture(t *testing.T, worked bool, slugs ...string) *parentFixture {
++	t.Helper()
++	return newRegisteredRunsFixture(t, runsHubRegistration(t, slugs, worked), slugs...)
++}
++
++// newRegisteredRunsFixture returns a parent fixture over a copy of registration.
++// The registration's build adds a pair per slug under the prime.
++// Each run gets the pushed board entry parentFixture.addRun gives it.
++func newRegisteredRunsFixture(t *testing.T, registration *hubforge.Registration, slugs ...string) *parentFixture {
+ 	t.Helper()
+ 	boardkit.InstallReplay(t)
+-	h := hubforge.CopyRegistered(t, runsHubRegistration(t, slugs, worked))
++	h := hubforge.CopyRegistered(t, registration)
+ 	f := &parentFixture{t: t, h: h, branch: gitkit.CurrentBranch(t, h.PrimeWorktree()), branches: map[string]string{}}
+ 	board := f.board()
+ 	for _, slug := range slugs {
