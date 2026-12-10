@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T08:13:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T08:14:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 purity-guard-matches-runget
+
+- 12-10 08:14 board-write by operator: removed T5 purity-guard-matches-runget
+- 12-10 07:56 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7013 to ly:purity-guard-matches-runget:darn, because the orch answered the forward of the question
+- 12-10 07:56 settle by ly:orch: decision add: No test seam: the defect is in test-only guard code, because The tier-0 purity guard, its matcher firstBannedToken and its token list live in cmd/lym/tierpurity_test.go, a _test.go file, so the merge base's run of the new tests runs the fixed matcher too. Moving the matcher into production code breaks PATTERN-test-only-code, and splitting it into a second test file only to fail the base build would game the check.
+- 12-10 07:56 settle by ly:AUTONOMY: handed question #7013 on to ly:orch, because the answerer escalated: The question asks for a recorded "No test seam" decision that waives the red-first gate. The run's records do not state one: the decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, the run has no plan, and the board entry's body names only the fix (whole-identifier or AST match). Whether to waive red-first, or to restructure the guard so the base build can fail, is a design choice the record leaves open, and recording a decision is outside the answerer's powers.
+- 12-10 07:56 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-10 07:55 settle by ly:AUTONOMY: started an answerer for question #7013 from ly:purity-guard-matches-runget:darn, because the answerer-start row gives lym the start at the run's level
+- 12-10 07:49 run-start by ly:DOBBY: started the run's first pass
+- 12-10 07:46 board-write by ly:orch: changed T5 purity-guard-matches-runget: released, status draft → none
+- 12-10 07:46 board-write by ly:orch: changed T5 purity-guard-matches-runget: profile none → light
+- 12-10 07:46 board-write by ly:orch: changed T5 purity-guard-matches-runget: handle B1 → T5, kind note → task, status none → draft
 
 ## raddle-store-prune
 
@@ -32,18 +45,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 10:58 run-start by ly:DOBBY: started the run's first pass
 - 12-09 10:58 board-write by ly:orch: changed T1 orch-prompt-in-bolt: released, status draft → none, because Operator go-ahead 2026-12-09.
 - 12-09 10:58 board-write by ly:orch: created T1 orch-prompt-in-bolt (task), because Operator 2026-12-09: wants a rendered file in Bolt showing the orch role without hunting for orch-role.md.
-
-## purity-guard-matches-runget
-
-- 12-10 07:56 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7013 to ly:purity-guard-matches-runget:darn, because the orch answered the forward of the question
-- 12-10 07:56 settle by ly:orch: decision add: No test seam: the defect is in test-only guard code, because The tier-0 purity guard, its matcher firstBannedToken and its token list live in cmd/lym/tierpurity_test.go, a _test.go file, so the merge base's run of the new tests runs the fixed matcher too. Moving the matcher into production code breaks PATTERN-test-only-code, and splitting it into a second test file only to fail the base build would game the check.
-- 12-10 07:56 settle by ly:AUTONOMY: handed question #7013 on to ly:orch, because the answerer escalated: The question asks for a recorded "No test seam" decision that waives the red-first gate. The run's records do not state one: the decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, the run has no plan, and the board entry's body names only the fix (whole-identifier or AST match). Whether to waive red-first, or to restructure the guard so the base build can fail, is a design choice the record leaves open, and recording a decision is outside the answerer's powers.
-- 12-10 07:56 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-10 07:55 settle by ly:AUTONOMY: started an answerer for question #7013 from ly:purity-guard-matches-runget:darn, because the answerer-start row gives lym the start at the run's level
-- 12-10 07:49 run-start by ly:DOBBY: started the run's first pass
-- 12-10 07:46 board-write by ly:orch: changed T5 purity-guard-matches-runget: released, status draft → none
-- 12-10 07:46 board-write by ly:orch: changed T5 purity-guard-matches-runget: profile none → light
-- 12-10 07:46 board-write by ly:orch: changed T5 purity-guard-matches-runget: handle B1 → T5, kind note → task, status none → draft
 
 ## E4 heddle-shared-operator-layer
 
