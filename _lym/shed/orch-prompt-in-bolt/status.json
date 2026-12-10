@@ -1,12 +1,11 @@
 {
-  "current_producer": "Code-Bouncer",
+  "current_producer": "Drift-Recheck",
   "state": "running",
   "error": "",
-  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Bouncer",
-    "last": "Code-Bouncer → awaiting",
+    "now": "Drift-Recheck",
+    "last": "Code-Bouncer → done",
     "wait": ""
   },
   "history": [
@@ -228,6 +227,14 @@
       "output": "/home/knatte/Code/loomyard-LYMHUB/orch-prompt-in-bolt/_lym/reviews/code/round-2-bouncer-ledger.md",
       "at": "2026-12-10T07:49:05Z",
       "started_at": "2026-12-10T07:48:45Z"
+    },
+    {
+      "producer": "Code-Bouncer",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/orch-prompt-in-bolt/_lym/reviews/code/round-2-bouncer-ledger.md",
+      "at": "2026-12-10T07:49:49Z",
+      "started_at": "2026-12-10T07:49:49Z",
+      "by": "shed"
     }
   ],
   "product": {

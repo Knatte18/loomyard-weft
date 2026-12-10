@@ -1,0 +1,730 @@
+diff --git a/cmd/lym/main.go b/cmd/lym/main.go
+index 347a29d64..33c5b6e14 100644
+--- a/cmd/lym/main.go
++++ b/cmd/lym/main.go
+@@ -357,8 +357,10 @@ Shortcuts, declared in internal/shortcutcli's embedded file, are listed under th
+ 				fabricengine.InstallPairFolderNamer(boardengine.WorkspaceFolderNames)
+ 				// Each workspace file is built by the IDE module, with one beam start task, which the alt+shift+0 key runs.
+ 				fabricengine.SetWorkspaceBuilder(&ideengine.Workspace)
++				// ORCH.md, which heddle renders beside HEDDLE.md, shows the orch role the orch module renders.
++				heddleengine.InstallOrchRoleReader(orchRoleReader)
+ 				// A records replay merges heddle.json by entry through heddle's Bolt replayer.
+-				// That replayer also claims HEDDLE.md and renders it afresh after each replay.
++				// That replayer also claims HEDDLE.md and ORCH.md and renders them afresh after each replay.
+ 				fabricengine.RegisterBoltReplayer(heddleengine.Replayer{})
+ 				// Every Claude session launched in a hub appends the passages heddle stores for its engine and role, an orch session's orch-prompt ones included.
+ 				shuttleengine.InstallPassageReader(heddlePassageReader(heddleRenderer))
+diff --git a/cmd/lym/orchrolereader.go b/cmd/lym/orchrolereader.go
+new file mode 100644
+index 000000000..e579707c7
+--- /dev/null
++++ b/cmd/lym/orchrolereader.go
+@@ -0,0 +1,21 @@
++// orchrolereader.go adapts the orch module's hub-wide role render to the reader heddle's orch prompt file takes.
++
++package main
++
++import (
++	"github.com/Knatte18/loomyard/internal/heddleengine"
++	"github.com/Knatte18/loomyard/internal/orchengine"
++)
++
++// orchRoleReader returns the orch role as a reader of the whole hub sees it, with its side files in the role's order.
++func orchRoleReader() (heddleengine.OrchRole, error) {
++	text, sideFiles, err := orchengine.HubRole()
++	if err != nil {
++		return heddleengine.OrchRole{}, err
++	}
++	role := heddleengine.OrchRole{Text: text}
++	for _, side := range sideFiles {
++		role.SideFiles = append(role.SideFiles, heddleengine.OrchSideFile(side))
++	}
++	return role, nil
++}
+diff --git a/contracts/stencils/engineterms_test.go b/contracts/stencils/engineterms_test.go
+index 520b1fa8b..69fe1566c 100644
+--- a/contracts/stencils/engineterms_test.go
++++ b/contracts/stencils/engineterms_test.go
+@@ -72,6 +72,8 @@ var claudeLiteralAllowlist = []scankit.Entry{
+ 	{Key: "internal/heddlecli/cli.go#commandOf#system prompt", Why: "the heddle help text names where a prompt target lands, in a Claude session; it is the operator's reference, never a launched prompt"},
+ 	{Key: "internal/heddleengine/overview.go#placeTitle#system prompt", Why: "HEDDLE.md's place titles name where a prompt target lands, in a Claude session; HEDDLE.md is the operator's overview, never a launched prompt"},
+ 	{Key: "internal/heddleengine/overview.go#placeReach#system prompt", Why: "HEDDLE.md's place reach names where a prompt target lands, in a Claude session; HEDDLE.md is the operator's overview, never a launched prompt"},
++	{Key: "internal/heddleengine/orchprompt.go#orchPromptIntro#system prompt", Why: "ORCH.md's intro names where the orch's heddle entries land, in the orch's Claude session; ORCH.md is a reader's copy, never a launched prompt"},
++	{Key: "internal/heddleengine/orchprompt.go#orchPromptText#system prompt", Why: "ORCH.md's section heading names where the orch's heddle entries land, in the orch's Claude session; ORCH.md is a reader's copy, never a launched prompt"},
+ }
+ 
+ // declarationUnit is one top-level const, var, type or function of a Go file, named for the allowlist key.
+diff --git a/docs/overview.md b/docs/overview.md
+index e5542919e..5f3bc2b73 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -375,7 +375,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/kwinplace/           the KWin and kscreen boundary, the plan that opens a terminal window straight on its KDE Plasma desktop, the flow that puts it into a free tile of the tiling the operator set there, and the retile that puts a hub's windows back in their places
+ ├── internal/desktoplauncher/     the desktop launchers that run `lym machine start`, one per hub and one for every hub, and one per registered Claude account that runs `lym claude login <n>`: a `.desktop` file on Linux, a `.cmd` file on the Windows desktop, through `wsl.exe` under WSL, and the sole namer of where they live
+ ├── internal/samplerengine/       the sampler recipe's hub-wide `sampler.yaml` config
+-├── internal/heddleengine/        heddle's instruction layers, the one lym ships in its binary, the operator's `heddle.json` in the per-user lym config directory and the repository's `heddle.json`, each entry's condition on the files the repository tracks, lym's rules for where an instruction lives, their rendering into a worktree's CLAUDE and AGENTS files, its `.claude/settings.local.json`, its `board-policy` skill and a session's system prompt, the Bolt checkout's `HEDDLE.md` overview of every entry, and the hub-wide `heddle.yaml` that turns the hub's overrides of shipped entries on
++├── internal/heddleengine/        heddle's instruction layers, the one lym ships in its binary, the operator's `heddle.json` in the per-user lym config directory and the repository's `heddle.json`, each entry's condition on the files the repository tracks, lym's rules for where an instruction lives, their rendering into a worktree's CLAUDE and AGENTS files, its `.claude/settings.local.json`, its `board-policy` skill and a session's system prompt, the Bolt checkout's `HEDDLE.md` overview of every entry and its `ORCH.md` of what an orch session reads at its launch, and the hub-wide `heddle.yaml` that turns the hub's overrides of shipped entries on
+ ├── internal/driftengine/         regression around a task: the hub-wide `drift.yaml` config, the drift paths and records, the capture and compare runs and the Drift rows' producers
+ ├── internal/driftcli/            the `lym drift` commands (`check`, `amend`, `capture`, `defer`, `status` and the hidden `capture-child`) and their worktree wiring over `internal/driftengine`
+ ├── internal/envconfig/           the hub-wide `env.yaml` config: the environment variables lym exports to gate tiers and the shared build, Drift capture and compare, and agent sessions, with a machine layer that wins name by name
+diff --git a/internal/heddlecli/cli.go b/internal/heddlecli/cli.go
+index b940626ca..5bb7877c5 100644
+--- a/internal/heddlecli/cli.go
++++ b/internal/heddlecli/cli.go
+@@ -76,9 +76,10 @@ tracks a file matching its glob. A hub that sets
+ ` + lymOverrideName() + ` may override a shipped entry's text with set --layer lym.
+ 
+ set and remove change the repository's store under the Bolt write lock, render
+-HEDDLE.md, the overview of every entry, beside it, render every file target
++HEDDLE.md, the overview of every entry, and ORCH.md, what an orch session
++reads at its launch, beside it, render every file target
+ into every live worktree of the hub unless given --no-render, and start the
+-board's detached Bolt sync, which commits and pushes the store and HEDDLE.md.
++board's detached Bolt sync, which commits and pushes the store, HEDDLE.md and ORCH.md.
+ With --layer operator they change the operator's file instead, which no sync
+ commits. A worktree also takes a change when lym makes it, at a take-in render
+ and at a hand render; a Claude session takes it at its launch or adoption, or
+diff --git a/internal/heddlecli/doc.go b/internal/heddlecli/doc.go
+index 5b255148f..340a307ff 100644
+--- a/internal/heddlecli/doc.go
++++ b/internal/heddlecli/doc.go
+@@ -32,7 +32,7 @@
+ // An entry aimed at `claude-settings` holds one JSON object and names no text target beside it.
+ // An entry aimed at `board-policy-skill` adds a hub rule to the `board-policy` skill, after lym's own policy.
+ // On the repository's store or the overrides, both take the Bolt write lock and load the file.
+-// They apply the change, save it, render `HEDDLE.md` and release the lock.
++// They apply the change, save it, render `HEDDLE.md` and `ORCH.md` and release the lock.
+ // They then render every file target into every live worktree of the hub: the prime, beams and task pairs.
+ // So an agent in a running worktree takes the change at its next compaction instead of waiting for a hand render.
+ // A worktree git marks prunable, or one still being made in a worktree staging directory, is skipped.
+diff --git a/internal/heddlecli/verbs.go b/internal/heddlecli/verbs.go
+index 762d1d626..9f5d7bd4e 100644
+--- a/internal/heddlecli/verbs.go
++++ b/internal/heddlecli/verbs.go
+@@ -347,10 +347,10 @@ func (c *heddleCLI) removeCmd() *cobra.Command {
+ 		Short:       "remove an entry",
+ 		Annotations: operatorAnnotation,
+ 		Long: `Removes the repository entry with the given slug, saves the store under the
+-Bolt write lock with HEDDLE.md rendered beside it, renders every file target
++Bolt write lock with HEDDLE.md and ORCH.md rendered beside it, renders every file target
+ into every live worktree of the hub and prints the worktrees rendered and
+-failed and render_warnings, and lets the board's detached Bolt sync commit and push the store and
+-HEDDLE.md. --no-render skips the render into the worktrees.
++failed and render_warnings, and lets the board's detached Bolt sync commit and push the store,
++HEDDLE.md and ORCH.md. --no-render skips the render into the worktrees.
+ A slug lym ships is refused unless the repository holds an entry under it.
+ With --layer operator it removes your own entry from the operator's file
+ instead, which no sync commits. With --layer lym it removes the hub's override of
+@@ -484,7 +484,8 @@ Example:
+ }
+ 
+ // storeFile is a file a write changes: its name, how it is loaded and saved, and the lock it is written under.
+-// A file in the Bolt checkout has no lockPath: it is written under the Bolt write lock with HEDDLE.md rendered beside it,
++// A file in the Bolt checkout has no lockPath.
++// It is written under the Bolt write lock with HEDDLE.md and ORCH.md rendered beside it,
+ // and the board's sync commits it after the write.
+ // The operator layer's file lies outside every checkout and is written under the lock at lockPath alone.
+ type storeFile struct {
+@@ -662,7 +663,8 @@ func (c *heddleCLI) renderInto(location *lymcwd.Location) (heddleengine.Report,
+ }
+ 
+ // saveLocked loads file, applies change and saves it under the file's lock.
+-// A file in the Bolt checkout is written under the Bolt write lock, which also covers the overview it renders.
++// A file in the Bolt checkout is written under the Bolt write lock.
++// The lock also covers the overview and the orch prompt file it renders.
+ func (c *heddleCLI) saveLocked(file storeFile, change func(*heddleengine.Store) error) error {
+ 	if !file.inBolt() {
+ 		return saveOutsideBolt(file, c.writeLockWait(), change)
+@@ -686,6 +688,9 @@ func (c *heddleCLI) saveLocked(file storeFile, change func(*heddleengine.Store)
+ 	if _, err := heddleengine.RenderOverview(c.boltDir); err != nil {
+ 		return fmt.Errorf("heddle: %s is saved but %s was not rendered: %w; way forward: run the verb again once the cause is fixed", file.name, heddleengine.OverviewFileName, err)
+ 	}
++	if _, err := heddleengine.RenderOrchPrompt(c.boltDir); err != nil {
++		return fmt.Errorf("heddle: %s is saved but %s was not rendered: %w; way forward: run the verb again once the cause is fixed", file.name, heddleengine.OrchPromptFileName, err)
++	}
+ 	return nil
+ }
+ 
+diff --git a/internal/heddleengine/doc.go b/internal/heddleengine/doc.go
+index 062f63b4c..f360aa71d 100644
+--- a/internal/heddleengine/doc.go
++++ b/internal/heddleengine/doc.go
+@@ -53,6 +53,10 @@
+ // It shows each entry once: an entry that reaches several files or prompts has one row and one section naming them all.
+ // It leaves the operator layer out, since the file is shared and that layer is one machine's.
+ // It holds no state of its own: every `lym heddle` write, Bolt replay and hub config reconcile renders it afresh.
++// RenderOrchPrompt writes ORCH.md beside it at the same three points:
++// what an orch session reads at its launch, the `orch-prompt` entries, then the orch role and a table of its side files.
++// The role ships with the orch module, so the program installs its reader through InstallOrchRoleReader;
++// with none installed ORCH.md is not written.
+ //
+ // A prompt target is read as passages appended to a session's system prompt, the shipped ones first.
+ // A prompt target reaches the sessions its row names by engine, by strand role, or both:
+diff --git a/internal/heddleengine/orchprompt.go b/internal/heddleengine/orchprompt.go
+new file mode 100644
+index 000000000..4015d4d0b
+--- /dev/null
++++ b/internal/heddleengine/orchprompt.go
+@@ -0,0 +1,108 @@
++// orchprompt.go renders ORCH.md at the Bolt checkout's root for a reader:
++// what an orch session of the hub reads at its launch, from heddle's orch-prompt entries and the orch role.
++
++package heddleengine
++
++import (
++	"fmt"
++	"strings"
++	"sync/atomic"
++)
++
++// OrchPromptFileName is the Bolt checkout's file that shows what an orch session of the hub reads at its launch.
++const OrchPromptFileName = "ORCH.md"
++
++// orchPromptIntro opens the orch prompt file under its title and says how each of its parts is changed.
++const orchPromptIntro = "What an orch session of this hub reads at its launch, in the order it reads it.\n" +
++	"lym rewrites this file whole at every heddle write and when a new lym is installed; never edit it.\n" +
++	"\n" +
++	"- **System prompt** — the heddle entries aimed at `" + OrchPromptTarget + "`, appended to the session's system prompt.\n" +
++	"  Change one with `lym heddle set`, and a shipped one through an override (`lym heddle set --layer " + OverrideLayer + "`).\n" +
++	"- **Orch role** — the procedure the session's first message sends it to read. It ships with lym: change it through a task on lym.\n" +
++	"- **Side files** — the files beside the role, each read on the event the role names. They ship with the role.\n" +
++	"\n" +
++	"The system prompt also carries the entries `" + OverviewFileName + "` shows for every session of the orch's engine, and lym's own launch text.\n" +
++	"Each operator's own entries, kept outside every repository, are left out here; `lym heddle list` shows them.\n" +
++	"The role points to every request mail's side file here; one orch's own copy points to one only while that mail can reach it.\n"
++
++// OrchSideFile is one file beside the orch role, with the event the role names for reading it.
++type OrchSideFile struct {
++	Name  string
++	Event string
++}
++
++// OrchRole is the orch role's text as a reader of the whole hub sees it, and the side files it lists in its order.
++type OrchRole struct {
++	Text      string
++	SideFiles []OrchSideFile
++}
++
++// OrchRoleReader returns the orch role for the orch prompt file.
++type OrchRoleReader func() (OrchRole, error)
++
++var installedOrchRoleReader atomic.Pointer[OrchRoleReader]
++
++// InstallOrchRoleReader stores r as the process's orch role reader.
++// It returns a function that reinstates the previous one.
++// The role ships with the orch module, which renders it, so the reader is installed by the program that links both.
++func InstallOrchRoleReader(r OrchRoleReader) (restore func()) {
++	previous := installedOrchRoleReader.Swap(&r)
++	return func() { installedOrchRoleReader.Store(previous) }
++}
++
++// RenderOrchPrompt rewrites OrchPromptFileName in the Bolt checkout boltDir and reports whether the file changed.
++// It renders from the installed orch role and heddle's layers in boltDir.
++// With no reader installed it writes nothing and reports no change.
++// It shows the shipped entries with any override in force.
++// It leaves the operator layer out, since the file is shared through the Bolt checkout and that layer is one machine's.
++// It shows each entry whatever its condition, marked with the condition's glob.
++// It takes no lock; the caller holds the Bolt write lock.
++func RenderOrchPrompt(boltDir string) (bool, error) {
++	reader := installedOrchRoleReader.Load()
++	if reader == nil {
++		return false, nil
++	}
++	role, err := (*reader)()
++	if err != nil {
++		return false, fmt.Errorf("read the orch role: %w", err)
++	}
++	return renderOrchPrompt(boltDir, role)
++}
++
++// renderOrchPrompt rewrites OrchPromptFileName in boltDir from role and heddle's layers there.
++// It reports whether the file changed.
++func renderOrchPrompt(boltDir string, role OrchRole) (bool, error) {
++	layers, err := ReadLayers(boltDir, "")
++	if err != nil {
++		return false, err
++	}
++	return writeChanged(boltDir, OrchPromptFileName, orchPromptText(layers, role))
++}
++
++// orchPromptText renders the orch prompt file from layers and role.
++// The entries aimed at the orch-prompt target come first, in render order.
++// Each sits under a heading naming its slug and source.
++// The role follows, then a table of its side files.
++// Each text sits in a fenced block, so its own headings never nest into the file's.
++func orchPromptText(layers Layers, role OrchRole) string {
++	var out strings.Builder
++	out.WriteString("# Orch prompt\n\n" + orchPromptIntro)
++	if layers.OverrideWarning != "" {
++		fmt.Fprintf(&out, "\nNote: %s\n", layers.OverrideWarning)
++	}
++	out.WriteString("\n## System prompt\n\nThe heddle entries aimed at `" + OrchPromptTarget + "`, in the order they are appended.\n")
++	for _, entry := range layers.Ordered() {
++		if !reachesFileTarget(OrchPromptTarget, entry.Targets) {
++			continue
++		}
++		fmt.Fprintf(&out, "\n### `%s` — %s%s\n\n%s", entry.Slug, entrySource(entry), conditionNote(entry), fenced("markdown", strings.Trim(entry.Text, "\n")))
++	}
++	out.WriteString("\n## Orch role\n\nShipped with lym; change it through a task on lym.\n\n")
++	out.WriteString(fenced("markdown", strings.Trim(role.Text, "\n")))
++	out.WriteString("\n## Side files\n\nThe files beside the role, shipped with it, and the event that makes the orch read each.\n\n" +
++		"| File | Read |\n|---|---|\n")
++	for _, side := range role.SideFiles {
++		fmt.Fprintf(&out, "| `%s` | %s |\n", side.Name, tableCell(side.Event))
++	}
++	return out.String()
++}
+diff --git a/internal/heddleengine/orchprompt_test.go b/internal/heddleengine/orchprompt_test.go
+new file mode 100644
+index 000000000..6097a8d2f
+--- /dev/null
++++ b/internal/heddleengine/orchprompt_test.go
+@@ -0,0 +1,83 @@
++// orchprompt_test.go drives the orch prompt file's render over temporary directories standing in for the Bolt checkout.
++
++package heddleengine
++
++import (
++	"errors"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestRenderOrchPrompt pins the orch prompt file for a store holding an orch-prompt entry and an entry aimed elsewhere.
++// It pins the orch-prompt entries under their slug and source in render order.
++// lym's glossary comes before the repository's entry, and the entry aimed elsewhere is left out.
++// It pins the role whole in a fence widened past its backtick run, after the entries,
++// and its side files in a table after the role, a pipe in an event escaped.
++// It pins a second render changing nothing, and a render with no role reader installed writing no file.
++func TestRenderOrchPrompt(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	bolt := t.TempDir()
++	saveStore(t, bolt, Store{Entries: []Entry{
++		entryFor("orch-notes", "# Orch notes\n\nStay calm.", 50, OrchPromptTarget),
++		entryFor("house-rules", "Be kind.", 10, "claude-file"),
++	}})
++	role := OrchRole{
++		Text: "# Hub orchestrator\n\nUse ```go fences.\n",
++		SideFiles: []OrchSideFile{
++			{Name: "role-chases.md", Event: "on a line opening `[dobby chase]`."},
++			{Name: "role-slack.md", Event: "on Slack mail | before a post."},
++		},
++	}
++
++	changed, err := renderOrchPrompt(bolt, role)
++	if err != nil || !changed {
++		t.Fatalf("renderOrchPrompt() = %v, %v; want true, nil", changed, err)
++	}
++	data, err := os.ReadFile(filepath.Join(bolt, OrchPromptFileName))
++	if err != nil {
++		t.Fatalf("read %s: %v", OrchPromptFileName, err)
++	}
++	text := string(data)
++
++	ordered := []string{
++		"\n## System prompt\n",
++		"\n### `" + GlossarySlug + "` — lym\n\n```markdown\n",
++		"\n### `orch-notes` — **repo**\n\n```markdown\n# Orch notes\n\nStay calm.\n```\n",
++		"````markdown\n# Hub orchestrator\n\nUse ```go fences.\n````\n",
++		"\n## Side files\n\n",
++		"| File | Read |\n|---|---|\n| `role-chases.md` | on a line opening `[dobby chase]`. |\n| `role-slack.md` | on Slack mail \\| before a post. |\n",
++	}
++	last := -1
++	for _, want := range ordered {
++		index := strings.Index(text, want)
++		if index < 0 {
++			t.Errorf("orch prompt file lacks %q:\n%s", want, text)
++			continue
++		}
++		if index <= last {
++			t.Errorf("orch prompt file holds %q at %d, before the part above it at %d:\n%s", want, index, last, text)
++		}
++		last = index
++	}
++	if strings.Contains(text, "house-rules") {
++		t.Errorf("orch prompt file shows house-rules, an entry aimed at no orch-prompt target:\n%s", text)
++	}
++
++	if changed, err := renderOrchPrompt(bolt, role); err != nil || changed {
++		t.Errorf("second renderOrchPrompt() = %v, %v; want false, nil", changed, err)
++	}
++
++	unread := t.TempDir()
++	if changed, err := RenderOrchPrompt(unread); err != nil || changed {
++		t.Errorf("RenderOrchPrompt() with no role reader = %v, %v; want false, nil", changed, err)
++	}
++	if _, err := os.Stat(filepath.Join(unread, OrchPromptFileName)); !errors.Is(err, fs.ErrNotExist) {
++		t.Errorf("RenderOrchPrompt() with no role reader left %s: %v; want no file", OrchPromptFileName, err)
++	}
++}
+diff --git a/internal/heddleengine/overview.go b/internal/heddleengine/overview.go
+index 150b4c479..5f332d295 100644
+--- a/internal/heddleengine/overview.go
++++ b/internal/heddleengine/overview.go
+@@ -87,16 +87,21 @@ func RenderOverview(boltDir string) (bool, error) {
+ 		return false, err
+ 	}
+ 	layers.addDerived(configengine.Dirs{Board: boltDir})
+-	text := overviewText(layers)
+-	current, err := os.ReadFile(filepath.Join(boltDir, OverviewFileName))
++	return writeChanged(boltDir, OverviewFileName, overviewText(layers))
++}
++
++// writeChanged writes text to the file name in dir unless the file already holds it, and reports whether it wrote.
++// The write is atomic, so a reader never sees a partial file.
++func writeChanged(dir, name, text string) (bool, error) {
++	current, err := os.ReadFile(filepath.Join(dir, name))
+ 	switch {
+ 	case err == nil && string(current) == text:
+ 		return false, nil
+ 	case err != nil && !errors.Is(err, os.ErrNotExist):
+-		return false, fmt.Errorf("read %s: %w", OverviewFileName, err)
++		return false, fmt.Errorf("read %s: %w", name, err)
+ 	}
+-	if err := fsx.AtomicWrite(boltDir, OverviewFileName, text); err != nil {
+-		return false, fmt.Errorf("write %s: %w", OverviewFileName, err)
++	if err := fsx.AtomicWrite(dir, name, text); err != nil {
++		return false, fmt.Errorf("write %s: %w", name, err)
+ 	}
+ 	return true, nil
+ }
+diff --git a/internal/heddleengine/replayer.go b/internal/heddleengine/replayer.go
+index e449279f1..fd9f54645 100644
+--- a/internal/heddleengine/replayer.go
++++ b/internal/heddleengine/replayer.go
+@@ -1,5 +1,5 @@
+ // replayer.go holds heddle's Bolt replayer: the by-entry merge of a local heddle.json commit onto origin's store.
+-// It then renders the overview afresh.
++// It then renders the overview and the orch prompt file afresh.
+ 
+ package heddleengine
+ 
+@@ -14,7 +14,7 @@ import (
+ )
+ 
+ // Replayer is heddle's Bolt replayer, named heddle.
+-// It holds no state, claims the store file and the overview, and is no run ledger.
++// It holds no state, claims the store file, the overview and the orch prompt file, and is no run ledger.
+ type Replayer struct{}
+ 
+ var _ fabricengine.BoltReplayer = Replayer{}
+@@ -22,9 +22,11 @@ var _ fabricengine.BoltReplayer = Replayer{}
+ // Name returns the replayer's registry name.
+ func (Replayer) Name() string { return "heddle" }
+ 
+-// Claims reports whether path, a Bolt-root-relative slash path, is the store file or the overview.
++// Claims reports whether path, a Bolt-root-relative slash path, is the store file, the overview or the orch prompt file.
+ // The lym override file is left unclaimed, since its entries carry no order or targets for the by-entry merge.
+-func (Replayer) Claims(path string) bool { return path == FileName || path == OverviewFileName }
++func (Replayer) Claims(path string) bool {
++	return path == FileName || path == OverviewFileName || path == OrchPromptFileName
++}
+ 
+ // entryFields is the merge's table over Entry, keyed by slug.
+ // Unknown keys are not fields: they stay as origin holds them.
+@@ -60,8 +62,8 @@ type replayRun struct {
+ // A change to an entry origin no longer holds is reported lost.
+ // An entry that fails ValidateEntry is reported refused and the rest of the commit still lands.
+ // It saves through Save, so every unknown key stays as origin holds it, and writes no store when no change survived.
+-// It then renders the overview from what origin now holds, so the commit's own overview never lands;
+-// a replay that changed neither file is empty.
++// It then renders the overview and the orch prompt file from what origin now holds.
++// So the commit's own copies never land, and a replay that changed none of the three files is empty.
+ // It takes no lock, since its caller holds the Bolt write and push locks.
+ func (Replayer) Apply(req fabriclayout.ReplayRequest) (fabriclayout.ReplayResult, error) {
+ 	var baseBytes, parentBytes, commitBytes []byte
+@@ -111,7 +113,11 @@ func (Replayer) Apply(req fabriclayout.ReplayRequest) (fabriclayout.ReplayResult
+ 	if err != nil {
+ 		return fabriclayout.ReplayResult{}, fmt.Errorf("render %s: %w", OverviewFileName, err)
+ 	}
+-	run.result.Empty = !run.applied && !rendered
++	orchRendered, err := RenderOrchPrompt(req.Dir)
++	if err != nil {
++		return fabriclayout.ReplayResult{}, fmt.Errorf("render %s: %w", OrchPromptFileName, err)
++	}
++	run.result.Empty = !run.applied && !rendered && !orchRendered
+ 	return run.result, nil
+ }
+ 
+diff --git a/internal/heddleengine/replayer_test.go b/internal/heddleengine/replayer_test.go
+index e075d7cac..58ba9c1a8 100644
+--- a/internal/heddleengine/replayer_test.go
++++ b/internal/heddleengine/replayer_test.go
+@@ -76,9 +76,10 @@ func TestReplayer(t *testing.T) {
+ 	t.Run("NameAndClaims", func(t *testing.T) {
+ 		t.Parallel()
+ 		r := Replayer{}
+-		if r.Name() != "heddle" || !r.Claims("heddle.json") || !r.Claims("HEDDLE.md") ||
+-			r.Claims("board.json") || r.Claims("sub/heddle.json") || r.Claims("sub/HEDDLE.md") || r.Claims(OverrideFileName) {
+-			t.Error("Replayer must be named heddle and claim exactly heddle.json and HEDDLE.md at the root, leaving the override file unclaimed")
++		if r.Name() != "heddle" || !r.Claims("heddle.json") || !r.Claims("HEDDLE.md") || !r.Claims(OrchPromptFileName) ||
++			r.Claims("board.json") || r.Claims("sub/heddle.json") || r.Claims("sub/HEDDLE.md") || r.Claims("sub/"+OrchPromptFileName) ||
++			r.Claims(OverrideFileName) {
++			t.Error("Replayer must be named heddle and claim exactly heddle.json, HEDDLE.md and ORCH.md at the root, leaving the override file unclaimed")
+ 		}
+ 		if _, isLedger := any(r).(fabricengine.RunLedger); isLedger {
+ 			t.Error("Replayer is a run ledger")
+diff --git a/internal/hubreconcile/walk.go b/internal/hubreconcile/walk.go
+index faeff81ac..047aebc51 100644
+--- a/internal/hubreconcile/walk.go
++++ b/internal/hubreconcile/walk.go
+@@ -237,12 +237,13 @@ var spawnBoardSync = boardengine.SpawnSync
+ // Each leaves the board's file once the prime's upstream branch holds a beam.yaml that sets its key,
+ // and the board's file without those settings joins the commit.
+ // A value its key does not take stays in the board's file.
+-// The heddle overview is rendered afresh from what heddle holds, and joins the commit when its bytes changed.
++// The heddle overview and the orch prompt file are rendered afresh from what heddle holds and the build's orch role,
++// and each joins the commit when its bytes changed.
+ // The walk renames an older build's account numbers to letters.
+ // A hub's account letter list, when set, takes each of those letters it lacks.
+ // The commit therefore lands before any rename to that letter.
+ // The board is pulled first: when it cannot be brought up to date, nothing is written and skipped is true.
+-// A reconcile or commit failure restores the board's config files and the overview to their prior bytes.
++// A reconcile or commit failure restores the board's config files and both heddle files to their prior bytes.
+ // It also removes a marker or template base the pass wrote.
+ // Once the commit lands, the hub's orch is mailed what the reinterpretations rewrote or flagged.
+ // It is also mailed what the seed-only files took from their template or kept against it.
+@@ -266,8 +267,10 @@ func reconcileHubWide(boardDir string, prime fabriclayout.CodeWorktree, worktree
+ 			if err != nil {
+ 				return nil, err
+ 			}
+-			if err := snapshotFile(prior, filepath.Join(boardDir, heddleengine.OverviewFileName)); err != nil {
+-				return nil, err
++			for _, name := range []string{heddleengine.OverviewFileName, heddleengine.OrchPromptFileName} {
++				if err := snapshotFile(prior, filepath.Join(boardDir, name)); err != nil {
++					return nil, err
++				}
+ 			}
+ 			_ = snapshotFile(primeBefore, configengine.ConfigFile(prime.Anchor, dobbyengine.ConfigSpec().Name))
+ 			results, err := configsync.ReconcileHubWideAt(boardDir, prime.Anchor, configsync.HubWideOptions{Apply: true, SeedDefaults: true})
+@@ -305,9 +308,7 @@ func reconcileHubWide(boardDir string, prime fabriclayout.CodeWorktree, worktree
+ 			reinterpreted = append(reinterpreted, lettersWritten...)
+ 			written = appendMissing(written, reinterpreted...)
+ 			notices = append(append(lines, beamLines...), letterLines...)
+-			if renderHeddleOverview(boardDir) {
+-				written = append(written, heddleengine.OverviewFileName)
+-			}
++			written = append(written, renderHeddleFiles(boardDir)...)
+ 			if hooks.afterHubWideWrite != nil {
+ 				if err := hooks.afterHubWideWrite(); err != nil {
+ 					return nil, err
+@@ -355,17 +356,31 @@ func recordConfigWriter(boardDir string) {
+ 	}
+ }
+ 
+-// renderHeddleOverview renders the heddle overview in boardDir afresh and reports whether its bytes changed.
+-// The shipped entries it lists change with a lym build while heddle.json stays as it is,
+-// so the walk a new build runs is what renews it.
+-// A failed render is logged and leaves the file as it was,
++// renderHeddleFiles renders the heddle overview and the orch prompt file in boardDir afresh.
++// It returns the names of those whose bytes changed.
++// The shipped entries and the orch role they show change with a lym build while heddle.json stays as it is,
++// so the walk a new build runs is what renews them.
++// A failed render is logged and leaves its file as it was,
+ // so a heddle store that does not load never blocks the config reconcile.
+-func renderHeddleOverview(boardDir string) bool {
+-	changed, err := heddleengine.RenderOverview(boardDir)
+-	if err != nil {
+-		logger.Warn("hubreconcile: the heddle overview was not rendered and stays as it was", "board", boardDir, "file", heddleengine.OverviewFileName, "error", err,
+-			"way_forward", "fix the cause the error names; the next `lym heddle set` or `lym heddle remove` renders it")
+-		return false
++func renderHeddleFiles(boardDir string) []string {
++	renders := []struct {
++		name   string
++		render func(string) (bool, error)
++	}{
++		{heddleengine.OverviewFileName, heddleengine.RenderOverview},
++		{heddleengine.OrchPromptFileName, heddleengine.RenderOrchPrompt},
++	}
++	var changed []string
++	for _, file := range renders {
++		written, err := file.render(boardDir)
++		if err != nil {
++			logger.Warn("hubreconcile: a heddle file was not rendered and stays as it was", "board", boardDir, "file", file.name, "error", err,
++				"way_forward", "fix the cause the error names; the next `lym heddle set` or `lym heddle remove` renders it")
++			continue
++		}
++		if written {
++			changed = append(changed, file.name)
++		}
+ 	}
+ 	return changed
+ }
+diff --git a/internal/orchengine/doc.go b/internal/orchengine/doc.go
+index 0e3418c53..ad6d34de0 100644
+--- a/internal/orchengine/doc.go
++++ b/internal/orchengine/doc.go
+@@ -49,6 +49,8 @@
+ // The render is the same at every autonomy level: the role carries no level text,
+ // and the autonomy module's mail to the orch carries the instruction a level asks for.
+ // RenderRoleFile deletes a copy of an on-demand file an earlier release rendered and this one no longer does.
++// HubRole renders the role for a reader of the whole hub, and it points to every request mail's on-demand file.
++// It also lists the on-demand files the role names, each with the event that sends the orch to it.
+ // The role file carries no command list and no repository rules:
+ // it sends the session to `lym help index`.
+ // A repository's orch rules reach the session through heddle's `orch-prompt` target.
+diff --git a/internal/orchengine/prompt.go b/internal/orchengine/prompt.go
+index 061f54617..514961c41 100644
+--- a/internal/orchengine/prompt.go
++++ b/internal/orchengine/prompt.go
+@@ -81,6 +81,11 @@ func requestsOf(p Paths) map[RoleRequest]bool {
+ 	if p.Requests != nil {
+ 		return p.Requests()
+ 	}
++	return everyRequest()
++}
++
++// everyRequest reads every request mail as one that can reach the orch.
++func everyRequest() map[RoleRequest]bool {
+ 	all := make(map[RoleRequest]bool, len(RoleRequests()))
+ 	for _, request := range RoleRequests() {
+ 		all[request] = true
+@@ -143,9 +148,16 @@ func RenderRoleFile(p Paths) error {
+ 			return fmt.Errorf("orch: remove the stale role file %s: %w", name, err)
+ 		}
+ 	}
+-	values := map[string]string{decisionNoteTitleMarker: DecisionNoteTitle("<slug>")}
+-	requests := requestsOf(p)
+-	values[requestUnpointedMarker] = ""
++	_, err := writeFilled(roleName, orchrole.Role, p.RolePath, roleValues(requestsOf(p)))
++	return err
++}
++
++// roleValues returns the values the role renders with.
++// The decision-note title marker holds the title form for the placeholder slug "<slug>".
++// Each request mail's condition is set when requests reports the mail as able to reach the orch.
++// The unpointed condition is set while any request cannot.
++func roleValues(requests map[RoleRequest]bool) map[string]string {
++	values := map[string]string{decisionNoteTitleMarker: DecisionNoteTitle("<slug>"), requestUnpointedMarker: ""}
+ 	for _, request := range RoleRequests() {
+ 		values[string(request)] = ""
+ 		if requests[request] {
+@@ -154,8 +166,57 @@ func RenderRoleFile(p Paths) error {
+ 			values[requestUnpointedMarker] = "on"
+ 		}
+ 	}
+-	_, err := writeFilled(roleName, orchrole.Role, p.RolePath, values)
+-	return err
++	return values
++}
++
++// SideFile is one on-demand file the role lists, with the event the role names for reading it.
++type SideFile struct {
++	Name  string
++	Event string
++}
++
++// HubRole returns the orch role's text as it renders for an orch that every request mail can reach.
++// Its leading comment is dropped, and it serves a reader of the whole hub rather than one orch's session.
++// One orch's own copy points to a request mail's on-demand file only while that mail can reach it.
++// It also returns the on-demand files the role lists, in the role's order.
++// Each comes with the event that sends the orch to it.
++func HubRole() (role string, sideFiles []SideFile, err error) {
++	role, err = fill(roleName, orchrole.Role, roleValues(everyRequest()), nil, false)
++	if err != nil {
++		return "", nil, err
++	}
++	return role, listedSideFiles(role), nil
++}
++
++// sideFileBulletPrefix opens a role line that lists an on-demand file by name.
++const sideFileBulletPrefix = "- `"
++
++// listedSideFiles returns the on-demand files the rendered role lists, in the role's order.
++// A file is listed by a bullet that opens with its name in a code span and a colon;
++// the bullet's text after the colon, its indented continuation lines joined, is the file's event.
++// A bullet naming a file that is no on-demand file is passed over.
++func listedSideFiles(role string) []SideFile {
++	var files []SideFile
++	continuing := false
++	for line := range strings.Lines(role) {
++		line = strings.TrimRight(line, "\r\n")
++		if continuing && strings.HasPrefix(line, "  ") && strings.TrimSpace(line) != "" {
++			files[len(files)-1].Event += " " + strings.TrimSpace(line)
++			continue
++		}
++		continuing = false
++		rest, isBullet := strings.CutPrefix(line, sideFileBulletPrefix)
++		if !isBullet {
++			continue
++		}
++		name, event, named := strings.Cut(rest, "`:")
++		if _, onDemand := orchrole.OnDemand[name]; !named || !onDemand {
++			continue
++		}
++		files = append(files, SideFile{Name: name, Event: strings.TrimSpace(event)})
++		continuing = true
++	}
++	return files
+ }
+ 
+ // roleFilesChangedSince reports whether the role at path or any on-demand file beside it was modified after since.
+diff --git a/internal/orchengine/prompt_test.go b/internal/orchengine/prompt_test.go
+index 67c145be2..7fd649ae3 100644
+--- a/internal/orchengine/prompt_test.go
++++ b/internal/orchengine/prompt_test.go
+@@ -272,3 +272,44 @@ func TestRenderPointers_MultiLineOverrideFails(t *testing.T) {
+ 		}
+ 	}
+ }
++
++// TestHubRole_ListsEverySideFileWithItsEvent pins the role a reader of the whole hub sees.
++// It points to every request mail's on-demand file, so it carries no line for an unpointed mail,
++// and it keeps neither its leading comment nor an unfilled marker.
++// Every on-demand file is listed once, in the order the role names them, with an event of one line.
++func TestHubRole_ListsEverySideFileWithItsEvent(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	role, sideFiles, err := HubRole()
++	if err != nil {
++		t.Fatalf("HubRole() error = %v", err)
++	}
++	if strings.Contains(role, "{{") || strings.Contains(role, "<!--") {
++		t.Errorf("HubRole() role keeps its leading comment or an unfilled marker:\n%s", role)
++	}
++	if strings.Contains(role, "that no line above names") {
++		t.Errorf("HubRole() role carries the line for a request mail with no pointer; want every request pointed")
++	}
++	listed := map[string]int{}
++	lastIndex := -1
++	for _, side := range sideFiles {
++		listed[side.Name]++
++		if side.Event == "" || strings.ContainsAny(side.Event, "\r\n") {
++			t.Errorf("HubRole() side file %s has event %q; want one non-empty line", side.Name, side.Event)
++		}
++		index := strings.Index(role, "- `"+side.Name+"`:")
++		if index <= lastIndex {
++			t.Errorf("HubRole() lists %s at role offset %d, after offset %d; want the role's order", side.Name, index, lastIndex)
++		}
++		lastIndex = index
++	}
++	for name := range orchrole.OnDemand {
++		if listed[name] != 1 {
++			t.Errorf("HubRole() lists %s %d times; want once", name, listed[name])
++		}
++	}
++	if len(sideFiles) != len(orchrole.OnDemand) {
++		t.Errorf("HubRole() lists %d side files; want one per on-demand file, %d", len(sideFiles), len(orchrole.OnDemand))
++	}
++}
+diff --git a/pattern/PATTERN-heddle-instructions.md b/pattern/PATTERN-heddle-instructions.md
+index 7b90c6163..028b66d5b 100644
+--- a/pattern/PATTERN-heddle-instructions.md
++++ b/pattern/PATTERN-heddle-instructions.md
+@@ -47,6 +47,9 @@ Heddle's instruction text is stored once per layer and rendered from those store
+ - `HEDDLE.md` at the Bolt checkout's root shows every entry the shipped and repository layers hold.
+   Only `heddleengine.RenderOverview` writes it: the `lym heddle` write path after each save, heddle's Bolt replayer after each replay,
+   and the hub config reconcile's board write once per lym build.
++- `ORCH.md` beside it shows what an orch session reads at its launch: the `orch-prompt` entries, the orch role and its side files.
++  Only `heddleengine.RenderOrchPrompt` writes it, at the same three points;
++  the role reaches it through the reader the `lym` program installs, since `heddleengine` does not import the orch module.
+ 
+ ## Lym instructions in code
+ 
