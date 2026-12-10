@@ -1,6 +1,6 @@
 # P7 Bring tenter into lym: lym confined by tenter, its supervisor outside
 
-Rendered 2026-12-10 17:03 UTC; every age below is as of then.
+Rendered 2026-12-10 17:07 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`closed-area`](design-closed-area.md) · Age 2w · Owner `neve`
@@ -51,7 +51,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | `draft` **Run tenter as its own binary around each agent spawn** | [`tenter-wraps-each-agent`](design-tenter-wraps-each-agent.md) | darn · solid |  |  |  | 4h<br>1h | shuttle, cli |
+| T1 | `draft` **Run tenter as its own binary around each agent spawn, built and shipped with lym** | [`tenter-wraps-each-agent`](design-tenter-wraps-each-agent.md) | darn · solid |  |  |  | 4h<br>2m | shuttle, cli |
 
 ## Research (1)
 
