@@ -10,96 +10,96 @@
 # Remove one by deleting its block in the editor: lym config profiles
 
 defaults:
-    tapestry: solid
-    darn: light
-    motif: solid
-    raddle: light
-    arras: solid
+  tapestry: solid
+  darn: light
+  motif: solid
+  raddle: light
+  arras: solid
 speed:
-    tapestry: {loom: {code: {hard_max_bounces: 2, max_bounces: 1, reviewer_fan: ""}}, motif: {discussion: {hard_max_bounces: 1, max_bounces: 0}}, arras: {plan: {hard_max_bounces: 1, max_bounces: 0}}}
-    darn: {loom: {code: {hard_max_bounces: 1, max_bounces: 0, reviewer_model: 'opus[medium]'}}}
+  tapestry: {loom: {code: {hard_max_bounces: 2, max_bounces: 1, reviewer_fan: ""}}, motif: {discussion: {hard_max_bounces: 1, max_bounces: 0}}, arras: {plan: {hard_max_bounces: 1, max_bounces: 0}}}
+  darn: {loom: {code: {hard_max_bounces: 1, max_bounces: 0, reviewer_model: 'opus[medium]'}}}
+  motif:
     motif:
-        motif:
-            discussion:
-                hard_max_bounces: 1
-                max_bounces: 0
-    sampler:
-        loom: {code: {hard_max_bounces: 1, max_bounces: 0}}
-    raddle:
-        loom: {raddle: {auto_approve: false}}
-    arras:
-        loom: {code: {max_bounces: 1, hard_max_bounces: 2, reviewer_fan: ""}}
-        arras: {plan: {max_bounces: 0, hard_max_bounces: 1}}
+      discussion:
+        hard_max_bounces: 1
+        max_bounces: 0
+  sampler:
+    loom: {code: {hard_max_bounces: 1, max_bounces: 0}}
+  raddle:
+    loom: {raddle: {auto_approve: false}}
+  arras:
+    loom: {code: {max_bounces: 1, hard_max_bounces: 2, reviewer_fan: ""}}
+    arras: {plan: {max_bounces: 0, hard_max_bounces: 1}}
 light:
-    tapestry: {loom: {code: {hard_max_bounces: 2, max_bounces: 1}}, motif: {discussion: {hard_max_bounces: 2, max_bounces: 1}}, arras: {plan: {hard_max_bounces: 2, max_bounces: 1}}}
-    darn: {loom: {code: {hard_max_bounces: 2, max_bounces: 1, reviewer_model: 'opus[medium]'}}}
+  tapestry: {loom: {code: {hard_max_bounces: 2, max_bounces: 1}}, motif: {discussion: {hard_max_bounces: 2, max_bounces: 1}}, arras: {plan: {hard_max_bounces: 2, max_bounces: 1}}}
+  darn: {loom: {code: {hard_max_bounces: 2, max_bounces: 1, reviewer_model: 'opus[medium]'}}}
+  motif:
     motif:
-        motif:
-            discussion:
-                hard_max_bounces: 2
-                max_bounces: 1
-    sampler:
-        loom: {code: {hard_max_bounces: 2, max_bounces: 1}}
-        sampler: {code_review: true}
-    raddle:
-        loom: {raddle: {auto_approve: false}}
-    arras:
-        loom: {code: {max_bounces: 1, hard_max_bounces: 2}}
-        arras: {plan: {max_bounces: 1, hard_max_bounces: 2}}
+      discussion:
+        hard_max_bounces: 2
+        max_bounces: 1
+  sampler:
+    loom: {code: {hard_max_bounces: 2, max_bounces: 1}}
+    sampler: {code_review: true}
+  raddle:
+    loom: {raddle: {auto_approve: false}}
+  arras:
+    loom: {code: {max_bounces: 1, hard_max_bounces: 2}}
+    arras: {plan: {max_bounces: 1, hard_max_bounces: 2}}
 solid:
-    tapestry: {loom: {code: {hard_max_bounces: 2, max_bounces: 1}}, motif: {discussion: {hard_max_bounces: 3, max_bounces: 2}}, arras: {plan: {hard_max_bounces: 3, max_bounces: 2}}}
-    darn: {loom: {code: {hard_max_bounces: 3, max_bounces: 2, reviewer_model: 'opus[medium]'}}}
+  tapestry: {loom: {code: {hard_max_bounces: 2, max_bounces: 1}}, motif: {discussion: {hard_max_bounces: 3, max_bounces: 2}}, arras: {plan: {hard_max_bounces: 3, max_bounces: 2}}}
+  darn: {loom: {code: {hard_max_bounces: 2, max_bounces: 1, reviewer_model: 'opus[medium]'}}}
+  motif:
     motif:
-        motif:
-            discussion:
-                hard_max_bounces: 3
-                max_bounces: 2
-    sampler:
-        loom: {code: {hard_max_bounces: 3, max_bounces: 2}}
-        sampler: {code_review: true}
-    raddle:
-        loom: {raddle: {auto_approve: false}}
-    arras:
-        loom: {code: {max_bounces: 1, hard_max_bounces: 2}}
-        arras: {plan: {max_bounces: 2, hard_max_bounces: 3}}
+      discussion:
+        hard_max_bounces: 3
+        max_bounces: 2
+  sampler:
+    loom: {code: {hard_max_bounces: 2, max_bounces: 1}}
+    sampler: {code_review: true}
+  raddle:
+    loom: {raddle: {auto_approve: false}}
+  arras:
+    loom: {code: {max_bounces: 1, hard_max_bounces: 2}}
+    arras: {plan: {max_bounces: 2, hard_max_bounces: 3}}
 wide:
-    tapestry: {loom: {code: {hard_max_bounces: 2, max_bounces: 1}}, motif: {discussion: {hard_max_bounces: 4, max_bounces: 3}}, arras: {plan: {hard_max_bounces: 3, max_bounces: 2}}}
-    darn: {loom: {code: {hard_max_bounces: 4, max_bounces: 3, reviewer_model: 'opus[medium]'}}}
+  tapestry: {loom: {code: {hard_max_bounces: 2, max_bounces: 1}}, motif: {discussion: {hard_max_bounces: 4, max_bounces: 3}}, arras: {plan: {hard_max_bounces: 3, max_bounces: 2}}}
+  darn: {loom: {code: {hard_max_bounces: 2, max_bounces: 1, reviewer_model: 'opus[medium]'}}}
+  motif:
     motif:
-        motif:
-            discussion:
-                hard_max_bounces: 4
-                max_bounces: 3
-    sampler:
-        loom: {code: {hard_max_bounces: 4, max_bounces: 3}}
-        sampler: {code_review: true}
-    raddle:
-        loom: {raddle: {auto_approve: false}}
-    arras:
-        loom: {code: {max_bounces: 1, hard_max_bounces: 2}}
-        arras: {plan: {max_bounces: 2, hard_max_bounces: 3}}
+      discussion:
+        hard_max_bounces: 4
+        max_bounces: 3
+  sampler:
+    loom: {code: {hard_max_bounces: 2, max_bounces: 1}}
+    sampler: {code_review: true}
+  raddle:
+    loom: {raddle: {auto_approve: false}}
+  arras:
+    loom: {code: {max_bounces: 1, hard_max_bounces: 2}}
+    arras: {plan: {max_bounces: 2, hard_max_bounces: 3}}
 docs:
-    darn: {darn: {writer: 'sonnet[medium]'}, loom: {code: {hard_max_bounces: 1, max_bounces: 0, reviewer_fan: "", reviewer_model: 'opus[medium]'}}, drift: {scope: "off"}}
+  darn: {darn: {writer: 'sonnet[medium]'}, loom: {code: {hard_max_bounces: 1, max_bounces: 0, reviewer_fan: "", reviewer_model: 'opus[medium]'}}, drift: {scope: "off"}}
 lean:
+  arras:
     arras:
-        arras:
-            implementer: weaver
-            plan:
-                hard_max_bounces: 1
-                lenses: ""
-                max_bounces: 0
-        loom:
-            code:
-                hard_max_bounces: 2
-                max_bounces: 1
-                reviewer_fan: ""
+      implementer: weaver
+      plan:
+        hard_max_bounces: 1
+        lenses: ""
+        max_bounces: 0
+    loom:
+      code:
+        hard_max_bounces: 2
+        max_bounces: 1
+        reviewer_fan: ""
 research:
-    darn:
-        darn: {writer: "opus[medium]", report_dir: "docs/research"}
-        drift: {scope: "off"}
-        loom: {code: {max_bounces: 0, hard_max_bounces: 1, reviewer_fan: "", reviewer_model: "opus[medium]"}}
+  darn:
+    darn: {writer: "opus[medium]", report_dir: "docs/research"}
+    drift: {scope: "off"}
+    loom: {code: {max_bounces: 0, hard_max_bounces: 1, reviewer_fan: "", reviewer_model: "opus[medium]"}}
 driver:
-    darn:
-        darn: {writer: "sonnet[medium]", report_dir: "docs/research"}
-        drift: {scope: "off"}
-        loom: {code: {max_bounces: 1, hard_max_bounces: 2, reviewer_fan: "", reviewer_model: "opus[medium]"}}
+  darn:
+    darn: {writer: "sonnet[medium]", report_dir: "docs/research"}
+    drift: {scope: "off"}
+    loom: {code: {max_bounces: 1, hard_max_bounces: 2, reviewer_fan: "", reviewer_model: "opus[medium]"}}

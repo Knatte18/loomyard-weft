@@ -4,7 +4,11 @@
      seatengine fills it from the lead's value map that `darnengine.DarnTable` builds.
      It then hands the result to shuttle as the writer's whole prompt.
      Every marker below is a top-level {{.X}} substitution, and the file has no {{if}}/{{range}} conditionals.
-     Every marker must be non-empty except pattern_directive, project_directive, friction_directive, parent_directive and report_directive.
+     Every marker must be non-empty except pattern_directive, project_directive, friction_directive, parent_directive, report_directive,
+     sealed_expectation and bug_entry.
+     sealed_expectation holds darn-fragment-sealed-expectation, led by a blank line, for a run that sealed a drift expectation;
+     bug_entry holds darn-fragment-bug-entry, led by a blank line, for an entry labelled `bug`.
+     Both end the line of the paragraph before them, so an empty value leaves the prompt's bytes unchanged.
      project_directive is rendered by internal/loomengine.ProjectRecordDirective for a run under a beam.
      It shares the pattern directive's line, so an empty value leaves the prompt's bytes unchanged.
      decision_record_path names the decision record the writer reads as its scope.
@@ -16,7 +20,7 @@
      or with darn-fragment-make-change-gated when a cold fixer clears the row's verify gate.
      report_directive holds darn-fragment-report, led by a blank line, when darn.report_dir is set.
      It shares make_change's line, so an empty value leaves the prompt's bytes unchanged.
-lym-stencil: sha256=14efef694f98ac66e780ae0a95b134a51eddb12ead8333b6e079ec147f57353f build=ef04c72ea8031ae512eac707a325dcf65adea8e8 time=2026-12-09T10:00:10Z -->
+lym-stencil: sha256=61ea6529d92362158749f1a6f03d56f6291c7148155bda8df79d871a81f73393 build=7606aaea27eab677c68026086de24dc7512ad543 time=2026-12-10T07:49:16Z -->
 
 # Darn — make the change a board entry asks for, in one session
 
@@ -106,38 +110,7 @@ your parent records it as a ruling with `lym loom decision rule`, and the omissi
 With no parent to ask, stop and report the step,
 unless a parent's ruling in the record's `## Rulings` section says the scope is closed and files the drop: then leave the step out and name it.
 The route admits a drop of an own-entry step only: no other step is left out through it.
-A note that waits on another entry, this task included, names that wait in its `depends_on`, set with `lym board set-deps`, never in its body.
-
-## The sealed expectation
-
-The changes the task is expected to make to the captured behavior are sealed in `_lym/drift/expected.yaml` before you start.
-Read it to see which captured values may change; you never edit it.
-The `drift` gate entry checks after each turn that every changed value of the capture is covered by the expectation, and fails naming each value outside it.
-Fix such a value in the code yourself.
-When the change is intended, leave it: only the run's parent amends the expectation, at the Stuck that follows.
-`lym drift check` runs the same check on demand.
-
-## A bug entry
-
-When the task's board entry is labelled `bug`, the fix's test must fail before the fix.
-Write a test that reaches the bug through code the merge base already has, so it fails on the merge base and passes with the fix.
-Once you end your turn, the row's red-first gate runs the tests your diff adds or changes once on the merge base's code.
-It fails when every one of them passes there.
-The check judges the tests by the red-first kind of the hub's language row, which decides how they run on the merge base.
-A test that does not build or load there counts as failing where the kind sees it, as one that reads a member only your change adds.
-On a hub whose row names the red-first kind `none` the check cannot judge the tests, and the gate passes.
-When the diff adds or changes no test, it holds your handoff without spending an attempt until a new commit or your parent's record lands.
-When the bug has no seam a test can reach, send your parent `lym creel post --parent --expect-reply "<text>"` naming why,
-and ask it to record that with `lym loom decision add` under a title opening `No test seam`; then end your turn to wait.
-When the entry fixes no bug, as one that only adds tests pinning existing behaviour, its tests pass on the merge base by design:
-invent no bug, and before you write code ask your parent the same way to record that under a title opening `No bug fixed`.
-
-The commit that fixes the bug records the cause its test confirmed as a trailer line in the last paragraph of its commit message:
-
-`Root-Cause: <the defect in the code that the failing test confirmed>`
-
-Name the defect, never the symptom the entry reports.
-Code-Review reads this line.
+A note that waits on another entry, this task included, names that wait in its `depends_on`, set with `lym board set-deps`, never in its body.{{.sealed_expectation}}{{.bug_entry}}
 
 {{template "loom-fragment-loosened-check"}}
 
