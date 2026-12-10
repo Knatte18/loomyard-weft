@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T16:00:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T16:00:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## role-cache-ttl-at-launch
+
+- 12-10 16:00 settle by ly:AUTONOMY: started an answerer for question #7134 from ly:role-cache-ttl-at-launch:darn, because the answerer-start row gives lym the start at the run's level
+- 12-10 15:54 run-start by ly:DOBBY: started the run's first pass
+- 12-10 15:54 board-write by ly:orch: changed T5 role-cache-ttl-at-launch: released, status draft → none
+- 12-10 15:54 board-write by ly:orch: created T5 role-cache-ttl-at-launch (task)
 
 ## review-spend-remeasure
 
@@ -23,12 +30,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 14:55 board-write by ly:orch: changed T11 drop-hub-max-runs: status none → draft
 - 12-10 14:39 board-write by ly:orch: changed T11 drop-hub-max-runs: released, status draft → none
 - 12-10 14:39 board-write by ly:orch: created T11 drop-hub-max-runs (task)
-
-## role-cache-ttl-at-launch
-
-- 12-10 15:54 run-start by ly:DOBBY: started the run's first pass
-- 12-10 15:54 board-write by ly:orch: changed T5 role-cache-ttl-at-launch: released, status draft → none
-- 12-10 15:54 board-write by ly:orch: created T5 role-cache-ttl-at-launch (task)
 
 ## heddle-text-cut
 
