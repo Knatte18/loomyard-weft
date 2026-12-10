@@ -200,32 +200,6 @@
       "profile": "solid"
     },
     {
-      "id": 2575,
-      "handle": "T2",
-      "slug": "ts-loomcli-queue-flows",
-      "title": "loomcli queued Finalize tests as four flows over registered templates, their rules at tier0 in landingshed",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "loom",
-        "landing",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `ts-loomcli-collapse`.\n\nTakes: The fourteen tests in internal/loomcli's finalize_queue_integration_test.go, finalize_queue_batch_test.go, finalize_queue_bisect_test.go and finalize_queue_landing_test.go (2,553 lines, the queueHub helpers included, queueHub embedding parentpush_integration_test.go's parentFixture), and the per-binary stencil cache seedStencilCopies in hubfixture_helper_test.go. This part also builds, for its own flows only, these steps of decisions a later part lists: D2's step rule, applied to each phase of the fourteen tests, with three of D2's four critical effect kinds as named steps of its flows (a guard tripping during a gate so nothing moves, a landing lost and landed again, a restore that would lose a file); D7's rule for the queue hub, one registered internal/hubforge template per flow start state and its stencils from seedStencilCopies, replacing the stencilkit.Seed call at finalize_queue_integration_test.go:67; and D1's 6 s flow bound and traced git process count, made with D1's command, overlap rule and load rule, as D11 asks of each task; and D11's own asks of each task, its D10 update and a change description naming which of D1 to D10 it carries, the D11 review criterion being carried by the later parts since it names D1. Where the four D3 rules sit today: the give-up after repeated rebuilds is the builds loop of leadBatch in internal/landingshed/finalize_batch.go; the prune that waits for a dead leader's landings is the Backstop-then-Prune order of step 1b2a in finalize.go, over internal/landingqueue's Store; the ledger skip is the PushSkipped guard before WriteLedgerLanding in finalize_batch.go; the held, rewritten and dropped classification has no single block, its nearest pure code being decideQueueAction and outcomeFacts in finalize_queue.go, so the run locates it and leaves a function already pure and tested at tier0 where it is, per D3.\nDelivers: Four queue flows at tier1 (a run that lands alone, a batch, a failed batch that bisects, an index row), each over a copy of its own registered template, adding no run while it runs, and each at most 6 s alone; pure functions in internal/landingshed for the four D3 rules D4 names, with tier0 table rows, called by the code they came from; the git process count of its own cut; the study's preamble and README entry updated with what it acted on of rank 3 and its figures.\nExports: The landingshed pure functions for the rebuild give-up, the dead-leader prune wait, the ledger skip and the landed outcome classification, each called in production by the landingshed code it came from (leadBatch in finalize_batch.go, step 1b2a in finalize.go, the ledger write in finalize_batch.go, the outcome reader); the queue flows' template registrations are test-only, called by the flows in this part.\n\nThe part changes these packages:\n\n- internal/loomcli (about 1150 changed lines)\n- internal/landingshed (about 480 changed lines)\n- docs/research (about 25 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-10T12:04:08Z",
-      "revised": "2026-12-10T12:04:08Z",
-      "released": "2026-12-10T12:04:15Z",
-      "profile": "solid",
-      "discussed": true,
-      "record_body_sha256": "179fbf5f97ebab85010edc8da4cc636f33e99ca2525e98789c9bad8f0a648e29"
-    },
-    {
       "id": 2576,
       "handle": "T3",
       "slug": "ts-loomcli-parent-push",
@@ -238,13 +212,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "ts-loomcli-queue-flows"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `ts-loomcli-collapse`.\n\nTakes: TestParentPush_FlowOverOneHub (parentpush_integration_test.go:326-741, thirteen serial steps and a table loop over one parentFixture) and TestLocalLanding_FlowOverOneHub (landlocally_integration_test.go:120-517) over newRunsFixture's four-pair runs template; the owed-tip decision in parentAheadByOwed and parentPushState (internal/loomcli/landingparentpush.go:18-58, whose pure core today is fabriccore.OnlyTips) and the record selection in parentFailedPushWayForward (landingparentpush.go:60-87), called from landingdeps.go:198-205; for D6's moves, withRiskBudget in riskbudget.go, the bug-label check over entryLabels at decision.go:1089-1096, darnTreeScope in darnwiring.go:106-142 and documentSubject's path classification in subjects.go:54. Of D1 it builds only what D11 asks of each task: its tier1 call with D1's command, overlap rule and load rule, each flow it writes at most 6 s alone, and its traced git process count; D1's package figures are ts-loomcli-families'. Of D2 it builds the step rule over the two flows, with the fourth critical effect kind, ALandingOnOriginWithItsDoneWriteFailedIsNotPushedBehindOrigin, a named step. Of D6 it builds only the moves to internal/loomcore and the cut of the hub steps whose rules move, in riskbudget_integration_test.go, entrylabels_integration_test.go, darntreescope_integration_test.go and subjects_integration_test.go; every other step and the fold into families are ts-loomcli-families'.\nDelivers: TestParentPush_FlowOverOneHub split into parallel flows, each at most 6 s alone, sharing no push backoff, without the steps D5 cuts and with every step D5 names as staying; TestLocalLanding_FlowOverOneHub under D2; pure functions in internal/runpusher for the owed-tip decision and the failed-push record selection with tier0 rows, called by landingparentpush.go; pure functions in internal/loomcore, standard library only, for the recipe's risk budget from config, the per-call classification of entry labels and of darn's tree scope, and the subjects reads' path classification, each with tier0 rows and called by the loomcli code it came from; its git process count and its D10 update.\nExports: runpusher's owed-tip and failed-push record selection functions, called in production by parentPushState and parentFailedPushWayForward in internal/loomcli/landingparentpush.go; loomcore's risk budget, entry label, tree scope and subject path functions, called in production by withRiskBudget (riskbudget.go), the scope-closed refusal in decision.go, darnTreeScope (darnwiring.go) and documentSubject (subjects.go), all in this part.\n\nThe part changes these packages:\n\n- internal/loomcli (about 380 changed lines)\n- internal/runpusher (about 200 changed lines)\n- internal/loomcore (about 440 changed lines)\n- docs/research (about 25 changed lines)\n",
-      "status": "starting · Worktree-Create",
+      "status": "done",
       "created": "2026-12-10T12:04:08Z",
       "revised": "2026-12-10T12:04:08Z",
       "released": "2026-12-10T12:04:17Z",
@@ -324,28 +296,6 @@
       "project": "closed-area"
     },
     {
-      "id": 2593,
-      "handle": "T7",
-      "slug": "review-spend-remeasure",
-      "title": "Measure what Code-Review costs per run after the cache and lens cuts",
-      "kind": "task",
-      "labels": [
-        "research",
-        "burler",
-        "lenses"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Question\n\nWhat do the Code-Review rows cost per run now, after these landings:\nthe fork cache fix `ae0bf43bf`, the setup-context cut `7606aaea2`, and the drop of the code-tests lens with one Code-Review round `9f3c9b021`?\nCompare with `docs/research/tokens/spend-2026-12-02/report.md`.\n\n## Cap\n\n- Input: the Claude Code transcripts of the runs that started after `9f3c9b021` landed, up to the run's own start.\n  No model runs and no replays.\n- Figures per run and per role, priced as in the 2026-12-02 study, so they compare with it:\n  Code-Review reviewers, their lens forks, fixers and the bouncer's seed, judge and verify.\n- For the bouncer, its setup share per session and the cost a single bouncer session would save.\n- The writer runs every program from its own pane.\n\n## Report\n\n`docs/research/tokens/review-spend-\u003cdate\u003e/report.md`, ending with the next cuts ranked by saving.\n",
-      "status": "done",
-      "created": "2026-12-10T15:54:48Z",
-      "revised": "2026-12-10T15:54:48Z",
-      "released": "2026-12-10T15:54:59Z",
-      "profile": "research"
-    },
-    {
       "id": 2594,
       "handle": "R3",
       "slug": "review-spend-after-cuts",
@@ -355,15 +305,36 @@
         "research"
       ],
       "issues": [],
-      "depends_on": [
-        "review-spend-remeasure"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "Re-run reviewspend.py over runs started after 9f3c9b021 once enough loomyard runs have a Code-Review.",
       "body": "The study docs/research/tokens/review-spend-2026-12-10/report.md found only two Code-Review runs, both on the tenter hub, after 9f3c9b021 landed, too few to compare with the per-run figures of the runs of 2026-12-03 to 2026-12-08 ($6.09 a run).\n\nOnce some tens of loomyard runs that started after 2026-12-10 15:59:40 have finished Code-Review, run `python3 -I docs/research/tokens/review-spend-2026-12-10/reviewspend.py --after 2026-12-10T15:51:09+01:00 --before \u003ca time past those runs\u003e` and report the per-run and per-role cost, the reviewer sessions per run, the fork starts that miss and the bouncer setup share, against section 2 of that report. Transcripts only: no model runs and no replays.",
       "created": "2026-12-10T16:04:11Z",
       "revised": "2026-12-10T16:12:57Z",
       "triage_skip": "triage agent 2026-12-10: not for now; its input is 20 runs with Code-Review started after 9f3c9b021, and only a handful of commits have landed since, while review-spend-remeasure, which it depends on, is still running. Its research profile also falls outside the light or solid profile a triage task takes."
+    },
+    {
+      "id": 2595,
+      "handle": "B1",
+      "slug": "bolt-lym-commits-unpushed",
+      "title": "Bolt commits from hub events and config reconcile are never pushed",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "board",
+        "reconcile",
+        "stencil",
+        "dobby"
+      ],
+      "issues": [
+        431
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #431](https://github.com/Knatte18/loomyard/issues/431).\n\n## What happens\n\nOn the quarry hub (shortname `qry`), commits lym makes itself in the Bolt checkout (`_bolt`) are never pushed.\nAfter 30 minutes dobby posts `quarry: not yet on origin: the board, owed since \u003ctime\u003e (30m), no pusher has tried it yet`, and the commits stay local until the orch runs `lym board sync`.\nOn 2026-12-10 this happened five times between 08:49 and 17:03 CET. The board was idle and no run was in flight.\n\nCommits left unpushed each time were only these two kinds:\n\n- `hub events: append`\n- `lym: reconcile hub-wide config for build (\u003cbuild\u003e production /home/knatte/go/bin/lym)`, and once `lym: seed stencils (...)`\n\nExample from one round, `git -C _bolt log origin/main..main`:\n\n```\naf32ca9 2026-12-10 17:03:42 +0100 hub events: append\n4d3979e 2026-12-10 16:53:06 +0100 lym: reconcile hub-wide config for build (1fd1e575373c production /home/knatte/go/bin/lym)\n0e00bca 2026-12-10 16:41:55 +0100 lym: reconcile hub-wide config for build (068ad5d35187 production /home/knatte/go/bin/lym)\n379a092 2026-12-10 16:32:49 +0100 hub events: append\n```\n\nThe board verbs push their own commits. The hub-event append, the config reconcile after a new build, and the stencil seed commit without a push and register no pusher, so the push-owed watcher's own text (\"lym retries only a branch whose pusher retries it\") leaves nobody to retry them.\n\nAlso seen: a `lym board sync` at about 09:50 left origin at `da04a94`, one commit behind the local tip `2a28a9a`, though the local status read even with `origin/main` until a fetch.\n\n## Expected\n\nThose commits are pushed with the same async push the board verbs use, or the push-owed watcher retries a branch that has no pusher, so the orch is not woken every 30 minutes to run `lym board sync` by hand.\n",
+      "created": "2026-12-10T16:23:16Z",
+      "revised": "2026-12-10T16:23:16Z"
     }
   ],
   "prime_owner": "neve",
