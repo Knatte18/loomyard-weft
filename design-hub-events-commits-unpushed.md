@@ -1,26 +1,40 @@
-# Hub-event commits on the board branch get no pusher, so the dobby's 'not yet on origin' notice repeats every 30 minutes
+# Push every commit lym makes in Bolt, and fix the dobby notices about owed pushes and root-driven beams
 
-`hub-events-commits-unpushed` · Task · bug, enhancement, dobby, board, pawl · draft
+`hub-events-commits-unpushed` · Task · bug, enhancement, dobby, board, pawl, reconcile
 
-Two dobby wording and wiring fixes, both in `internal/dobbyengine`, the second also in `internal/pawlengine`.
+Three fixes for lym's own Bolt commits and the dobby notices about them, in `internal/boardengine`, `internal/dobbyengine` and `internal/pawlengine`, and wherever lym commits in `_bolt` without a push.
 
-## Board owed line names its way forward
+## Push every commit lym makes in Bolt
 
-Imported from [issue #430](https://github.com/Knatte18/loomyard/issues/430).
+Imported from [issue #431](https://github.com/Knatte18/loomyard/issues/431) and [issue #430](https://github.com/Knatte18/loomyard/issues/430).
 
-Seen on hub pyt (Knatte18/lym-python), prime idle, no runs:
-the dobby posted "not yet on origin: the board, owed since <time> (30m), no pusher has tried it yet" every 30 minutes.
-Each time `_bolt` main was ahead of origin/main only by `hub events: append` commits.
-`lym fabric push` pushed nothing for it, and `lym board sync` pushed it.
+On the quarry hub, 2026-12-10, five times between 08:49 and 17:03 CET with the board idle and no run in flight,
+`_bolt` main stayed ahead of origin/main until the orch ran `lym board sync`.
+The dobby posted `not yet on origin: the board, owed since <time> (30m), no pusher has tried it yet` each time.
+The unpushed commits were only:
 
-Since then a hub-event append starts the board pusher (`internal/boardengine/events.go`, `StartPusher`),
-and 0db4cff39 (`board-pusher-never-pushes`) fixed the pusher's loop, bounded its lock waits,
-and made every push of the board's checkout, `lym board sync` included, settle the board's owed entry.
+- `hub events: append`
+- `lym: reconcile hub-wide config for build (<build> production <path>)`
+- `lym: seed stencils (...)`
 
-Left: the dobby's owed line for an entry no pusher has tried (`owedLine` in `internal/dobbyengine/pushsummary.go`) names no step.
+The board verbs push their own commits.
+The hub-event append, the config reconcile after a new build and the stencil seed commit without a push and register no pusher,
+so the push-owed watcher, which retries only a branch whose pusher retries it, leaves nobody to push them.
+Hub pyt showed the same with `hub events: append` commits.
+`internal/boardengine/events.go` calls `StartPusher` on a hub-event append, yet the commits still stayed local on quarry.
+
+Every commit lym makes in `_bolt` reaches origin through the same async push the board verbs use,
+or the push-owed watcher retries a branch that has no pusher.
+Either way the orch is no longer woken every 30 minutes to run `lym board sync`.
+
+Also seen: a `lym board sync` at about 09:50 left origin one commit behind the local tip,
+though the local status read even with `origin/main` until a fetch.
+Find out whether the sync pushed a stale tip, and fix it if so.
+
+## The board's owed line names its way forward
+
+The dobby's owed line for an entry no pusher has tried (`owedLine` in `internal/dobbyengine/pushsummary.go`) names no step.
 For the board it names `lym board sync` as its way forward.
-Before building, check on the live hub that hub-event commits now reach origin within the pusher's interval;
-if they do not, report it rather than widening this task.
 
 ## Root-driven beam: describer and Beam-Await notices
 

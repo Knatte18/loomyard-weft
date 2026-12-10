@@ -1,6 +1,6 @@
 # loomcli remaining tier1 tests as one broad test per family, the rig, a builder-call cap and the package figures
 
-`ts-loomcli-families` · Task · enhancement, loom, docs · starting · Worktree-Create
+`ts-loomcli-families` · Task · enhancement, loom, docs · running · Darn-Write
 
 Decision record: [Sketch](decision-ts-loomcli-families.md)
 
