@@ -15,5 +15,6 @@
       "title": "The gate under tenter: config dir, missing dir, scope, process tags, operator session",
       "digest": "087ea1a5ae17a35006667fdbb114225f782a89e80a7ef0e5de90398a3547b970"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
