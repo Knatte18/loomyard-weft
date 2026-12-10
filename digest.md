@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T18:56:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T19:03:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## R4 llm-code-run-unconfined
+
+- 12-10 19:03 board-write by ly:orch: created R4 llm-code-run-unconfined (note), because Operator 2026-12-10: a tented LLM is not enough if code it wrote runs unconfined; lym itself counts as safe; this must be studied
 
 ## E5 gate-out-of-tenter
 
