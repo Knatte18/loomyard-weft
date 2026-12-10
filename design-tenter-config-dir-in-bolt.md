@@ -1,6 +1,6 @@
 # One shared _tenter in Bolt for every LLM session, and restart sessions when tenting changes
 
-`tenter-config-dir-in-bolt` · Task · enhancement, shuttle, config, reed · running · Code-Burler-Fix
+`tenter-config-dir-in-bolt` · Task · enhancement, shuttle, config, reed · done
 
 ## What was seen
 

@@ -2,7 +2,7 @@
 
 `tent-gate-family` · Task · bug, gate, drift, webster, profiles
 
-Depends on: [`tenter-config-dir-in-bolt`](design-tenter-config-dir-in-bolt.md), [`go-toolchain-local`](design-go-toolchain-local.md)
+Depends on: [`tenter-config-dir-in-bolt`](design-tenter-config-dir-in-bolt.md)
 
 ## Why
 
