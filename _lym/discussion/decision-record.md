@@ -40,3 +40,7 @@ Cover a compact the operator starts by hand with `/compact` too, if lym can see 
 <!-- lym:ruling parent-61f304 -->
 - Ruled by parent on 2026-12-10, on finding F2: Accept: the shared per-skill check reads each Skill call and its result from the transcript, which proves the load more than the reply text would; no reply-text check
 <!-- /lym:ruling parent-61f304 -->
+
+<!-- lym:ruling arbiter-r2-9514a4 -->
+- Ruled by arbiter on 2026-12-10, on finding F2, at round 2 at Code-Bouncer of run orch-skill-load-after-compact: Keep the code: the shared ClassifySkillLoad check (each skill loaded) is how lym verifies every agent's load turn, so it meets the goal's 'as it does for other agents', as rulings arbiter-r1-e5befa and parent-61f304 already state; a reply-text check is outside this task.
+<!-- /lym:ruling arbiter-r2-9514a4 -->
