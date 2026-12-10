@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T18:52:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T18:56:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E2 tenter-config-dir-in-bolt
 
+- 12-10 18:56 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator 2026-12-10: only LLMs run under tenter, never code; _tenter/ is the one tenter directory
 - 12-10 18:52 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator 2026-12-10: every agent reads the same _tenter/; no per-worktree config dir; the gate keeps _tenter-gate/
 - 12-10 18:30 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: triage_skip, because E2 no longer waits on lym-tenter-verb or a tenter release; tenter-wraps-each-agent landed
 - 12-10 17:26 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: depends_on
