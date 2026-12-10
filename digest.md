@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## review-spend-remeasure
 
+- 12-10 15:59 settle by ly:AUTONOMY: handed question #7129 on to ly:orch, because the answerer escalated: The answer would widen the run's scope, and the choice among the options is a design choice the record leaves open. The entry's Cap, which the decision record repeats as Goal line 12, limits input to "the Claude Code transcripts of the runs that started after `9f3c9b021` landed, up to the run's own start." Option B, the recommended one, counts sessions from three loomyard runs that started before that landing. That falls outside the cap, so granting it widens the scope. The record has no Decisions, Constraints or Added after Discussion entries. Nothing in it says whether a thin sample of two tenter runs is acceptable (A), or whether the run should wait for more runs to land (C). Option A is the only one the cap's text allows as written, but choosing between reporting n=2 and waiting is for the orch.
 - 12-10 15:59 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-10 15:58 settle by ly:AUTONOMY: started an answerer for question #7129 from ly:review-spend-remeasure:darn, because the answerer-start row gives lym the start at the run's level
 - 12-10 15:54 run-start by ly:DOBBY: started the run's first pass
