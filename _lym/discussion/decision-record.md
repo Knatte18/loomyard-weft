@@ -118,3 +118,12 @@ Rationale: The operator stated the section on 2026-12-10 and the decision record
 - Ruled by arbiter on 2026-12-10, on finding F8, at round 1 at Code-Bouncer of run tenter-config-dir-in-bolt: The move of hub-wide config into _tenter/ is the operator's hand edit of _tenter/, which lym never writes; the closed area keeps building its rules from its own machine-local area-<hub key>.grants.yaml, and this run adds no areaengine change.
   Follow-up work outside the run, filed as the board note tenter-config-di-followup-9cd3e7 (Decide whether the closed area reads its hub-wide grants from Bolt).
 <!-- /lym:ruling arbiter-r1-9cd3e7 -->
+
+<!-- lym:ruling arbiter-r2-63f707 -->
+- Ruled by arbiter on 2026-12-10, on finding F2, at round 2 at Code-Bouncer of run tenter-config-dir-in-bolt: The move of hub-wide config into _tenter/ is the operator's hand edit of _tenter/, which lym never writes, as the board entry's "Who changes _tenter/" section settles; the closed area keeps building its rules from its machine-local area-<hub key>.grants.yaml and this run adds no internal/areaengine change, as ruling arbiter-r1-9cd3e7 states.
+<!-- /lym:ruling arbiter-r2-63f707 -->
+
+<!-- lym:ruling arbiter-r2-606710 -->
+- Ruled by arbiter on 2026-12-10, on finding F1, at round 2 at Code-Bouncer of run tenter-config-dir-in-bolt: The gap is accepted for this run; a Bolt pull that changes _tenter/ is caught at the next launch's or restart's tenter check, which refuses and stops with tenter approve as the way forward, and running sessions keep the policy approved at their start; detection at the pull itself is left to follow-up work.
+  Follow-up work outside the run, filed as the board note tenter-config-di-followup-606710 (Detect a _tenter/ change at the Bolt pull).
+<!-- /lym:ruling arbiter-r2-606710 -->
