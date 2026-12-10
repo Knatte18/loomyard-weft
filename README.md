@@ -46,18 +46,13 @@ lym mounts tenter as lym tenter, keeps its config in _tenter/ in Bolt, wraps its
 
 Owner `neve`
 
-### Running (2)
+### Running (3)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T2 | **Prune a Sketch raddle store from Bolt once every entry it filed is done** | [`raddle-store-prune`](design-raddle-store-prune.md) | darn · light | starting · Worktree-Create | neve |  | 22m<br>22m | board, report |
 | T3 | **Shorten the orch role main file, moving rare events to side files**<br>• Count which orch-role sections orchs used last week, then move rare-event sections to role side files and cut repetition. | [`orch-role-trim`](design-orch-role-trim.md) | darn · solid | Darn-Write | neve | `A [1]` | 21h<br>21h | orch, docs |
 | T4 | **Deep analysis of why gatecli, loomcli and cmd/lym tests stay slow**<br>• Research only: where the time goes, why earlier cuts failed, and a fabric-style redesign per package<br>• `darn: writer fable[high]` | [`test-speed-deep-analysis`](design-test-speed-deep-analysis.md) | darn · research | Darn-Write | neve | `A [1]` | 30m<br>30m | gate, loom, testkit |
-
-### Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Prune a Sketch raddle store from Bolt once every entry it filed is done** | [`raddle-store-prune`](design-raddle-store-prune.md) | darn · light |  | 1 |  | 22m<br>22m | board, report |
 
 ### Research (1)
 
@@ -70,9 +65,9 @@ Owner `neve`
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E3 |  | **Check ranks 3 and 9 of the setup-context study in one launch** | [`setup-context-cu-followup-303c9b`](design-setup-context-cu-followup-303c9b.md) |  | 46m<br>46m | claude, shuttle |
-| E4 |  | **Replace heddle per-machine operator layer with one shared layer for every hub** | [`heddle-shared-operator-layer`](design-heddle-shared-operator-layer.md) |  | 22m<br>22m | heddle |
+| E4 |  | **Replace heddle per-machine operator layer with one shared layer for every hub** | [`heddle-shared-operator-layer`](design-heddle-shared-operator-layer.md) |  | 23m<br>23m | heddle |
 | E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  | 2d<br>2d | gate |
-| E7 |  | **Render heddle into one Bolt file per target, HEDDLE.md an index** | [`heddle-files-per-target`](design-heddle-files-per-target.md) |  | 26m<br>22m | heddle |
+| E7 |  | **Render heddle into one Bolt file per target, HEDDLE.md an index** | [`heddle-files-per-target`](design-heddle-files-per-target.md) |  | 26m<br>23m | heddle |
 
 ### Done (1)
 

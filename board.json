@@ -321,6 +321,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen\n\nBolt keeps `raddle/\u003csketch slug\u003e/` for every Sketch a raddle run ever filed:\n`proposal.yaml`, `cold-proposal.yaml`, `decision-record.md` and `store.json`.\n`lym board prune` never touches it (`internal/boardengine/doc.go`, \"Raddle store\"), so the directory grows with every raddle run,\nwhile the rest of Bolt drops an entry's files once it is done and pruned.\n\nThe store serves three readers:\n- `FileRaddle` reads `store.json` as the filing's done marker, so a filing runs once.\n- The board's write critical section refuses a new entry under a slug the store holds.\n- `lym report raddle` compares each Sketch's predicted cost with what its filed parts cost.\n\n## Idea\n\n`lym board prune` removes a Sketch's store once every entry it filed, and the raddle run's own entry, is done and pruned.\nThe done marker and the slug guard then have nothing left to guard.\n`lym report raddle` reads a removed store from Bolt's git history, which it already reads, with the archive tags,\nso a pruned Sketch still shows in the report.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-10T07:51:25Z",
       "revised": "2026-12-10T07:51:25Z",
       "released": "2026-12-10T07:51:59Z",
