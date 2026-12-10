@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T16:13:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T16:13:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T5 role-cache-ttl-at-launch
+## role-cache-ttl-at-launch
 
+- 12-10 16:13 landing by ly:DOBBY: role-cache-ttl-at-launch: landed as 798a0a1967e6
 - 12-10 16:13 board-write by operator: removed T5 role-cache-ttl-at-launch
 - 12-10 16:00 settle by ly:AUTONOMY: relayed the answerer's answer to question #7134 to ly:role-cache-ttl-at-launch:darn, because the answerer answered within the run's records
 - 12-10 16:00 settle by ly:AUTONOMY: started an answerer for question #7134 from ly:role-cache-ttl-at-launch:darn, because the answerer-start row gives lym the start at the run's level
