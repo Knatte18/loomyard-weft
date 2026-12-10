@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T17:24:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T17:26:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E1 area-network-policy
+
+- 12-10 17:26 board-write by ly:orch: changed E1 area-network-policy: body
+- 12-10 07:42 board-write by ly:orch: changed E1 area-network-policy: brief
+- 12-10 07:42 board-write by ly:orch: changed E1 area-network-policy: depends_on
+- 12-10 07:42 board-write by ly:orch: changed E1 area-network-policy: body, title
 
 ## tenter-wraps-each-agent
 
@@ -471,12 +478,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-10 07:46 board-write by ly:orch: changed E4 setup-context-cu-followup-3e965b: status none → done
 - 12-10 07:27 board-write by operator: created E4 setup-context-cu-followup-3e965b (note)
-
-## E1 area-network-policy
-
-- 12-10 07:42 board-write by ly:orch: changed E1 area-network-policy: brief
-- 12-10 07:42 board-write by ly:orch: changed E1 area-network-policy: depends_on
-- 12-10 07:42 board-write by ly:orch: changed E1 area-network-policy: body, title
 
 ## Events with no entry
 

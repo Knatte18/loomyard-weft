@@ -4223,3 +4223,4 @@
 {"time":"2026-12-10T17:24:21.189747313Z","id":"55c61f327620f3cc","machine":"neve","actor":"ly:orch","handle":"P7","slug":"closed-area","kind":"board-write","what":"changed P7 closed-area: body, record_body_sha256, title; replaced the decision record of P7 closed-area","why":""}
 {"time":"2026-12-10T17:24:25.394696782Z","id":"2423a7bb8a964ec8","machine":"neve","actor":"ly:orch","handle":"T1","slug":"tenter-wraps-each-agent","kind":"board-write","what":"changed T1 tenter-wraps-each-agent: released, status draft → none","why":""}
 {"time":"2026-12-10T17:24:25.747774507Z","id":"f006cd19dca32513","machine":"neve","actor":"ly:DOBBY","slug":"tenter-wraps-each-agent","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-10T17:26:44.217030193Z","id":"c1bec8dda3ad8216","machine":"neve","actor":"ly:orch","handle":"E1","slug":"area-network-policy","kind":"board-write","what":"changed E1 area-network-policy: body","why":""}
