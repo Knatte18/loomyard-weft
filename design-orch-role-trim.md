@@ -1,6 +1,6 @@
 # Shorten the orch role main file, moving rare events to side files
 
-`orch-role-trim` · Task · enhancement, orch, docs · running · Darn-Write
+`orch-role-trim` · Task · enhancement, orch, docs · landing · Finalize
 
 ## What was seen
 

@@ -172,7 +172,7 @@
       "isolated": false,
       "brief": "Count which orch-role sections orchs used last week, then move rare-event sections to role side files and cut repetition.",
       "body": "## What was seen\n\nThe orch role's main file, `contracts/orchrole/orch-role.md`, is long, and every orch session loads it whole at each start.\nMuch of it covers events an orch meets rarely, such as the catalogue of notices, a run's pull request, Remote Control,\nCodex runs and the IDE, or the refusals of `lym loom decision add` during Record-Write.\nParts of it repeat what the `ly:board` and `board-policy` skills say.\nThe side files beside it (`role-*.md`) already hold what a rarer event needs, read only when that event comes.\n\n## The change (operator, 2026-12-09)\n\nMake the main file far shorter, keeping every behaviour the orch needs.\n\n1. First find which sections orchs use.\n   Read the orch session transcripts of the last seven days,\n   under `~/.claude-account1/projects/` in the directory named after the hub's prime path,\n   and count for each section of the main file how often an orch acted on it.\n   Commit the counts as a short report under `docs/research/`.\n2. Then edit the role:\n   - Keep in the main file what an orch needs in most sessions.\n   - Move what only a rarer event needs into a side file, new or existing, and leave one line in the main file's list\n     of side files naming the event that makes the orch read it.\n   - Cut every passage that repeats a skill the orch loads, or another passage of the role.\n   - Cut a rule only when it is obsolete or stated elsewhere that the orch loads;\n     never cut a rule on how the operator's go-ahead, a release, autonomy mail or a knock-off works.\n3. The change description lists each rule moved, with where it went, and each rule cut, with why.\n\nKeep the role's existing tests passing, and update any test or doc that names a moved section.\n",
-      "status": "running · Darn-Write",
+      "status": "landing · Finalize",
       "created": "2026-12-09T10:58:36Z",
       "revised": "2026-12-09T10:58:37Z",
       "released": "2026-12-09T10:58:39Z",
@@ -180,10 +180,10 @@
     },
     {
       "id": 2559,
-      "handle": "E3",
+      "handle": "T9",
       "slug": "setup-context-cu-followup-303c9b",
-      "title": "Check ranks 3 and 9 of the setup-context study in one launch",
-      "kind": "note",
+      "title": "Deny unused agent types and drop the git status block in run sessions",
+      "kind": "task",
       "labels": [
         "enhancement",
         "claude",
@@ -193,9 +193,11 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "The setup-context-cuts run (commit 7606aaea2) left out rank 3 (a permissions.deny entry such as Agent(Explore) per unused agent type) and rank 9 (includeGitInstructions false in a run session's settings) because no run session could start a Claude session to check that each mechanism works. The run's settings document carries neither, and the study's outcome names both as waiting on one launch. Make one launch with both settings and read whether the agent listing still names the denied types and whether the git status block is still there. Then make each cut whose mechanism works, as docs/research/tokens/setup-context-2026-12-09/report.md section 6 ranks them.\n",
+      "body": "## The change\n\nMake ranks 3 and 9 of `docs/research/tokens/setup-context-2026-12-09/report.md` (section 6), which `setup-context-cuts` left out until one launch checked their mechanisms:\n\n- Rank 3: every run session's settings deny, under `permissions.deny`, each agent type its role never uses, such as `Agent(Explore)` and `Agent(Plan)`,\n  so the Agent tool stops listing them.\n- Rank 9: every run session's settings set `includeGitInstructions` to false, so the system prompt carries no git status block.\n\nUpdate the study's outcome and its entry in `docs/research/README.md` to name ranks 3 and 9 as made.\n\n## Checked (operator, 2026-12-10)\n\nThe operator launched Claude Code in a directory whose `.claude/settings.json` held\n`\"includeGitInstructions\": false` and `\"permissions\": {\"deny\": [\"Agent(Explore)\", \"Agent(Plan)\"]}`.\nThe session reported no gitStatus block, and its Agent tool listed claude, claude-code-guide, general-purpose, statusline-setup and web-fetch,\nwithout Explore and Plan. Both mechanisms work.\n",
       "created": "2026-12-10T07:27:03Z",
-      "revised": "2026-12-10T08:29:58Z"
+      "revised": "2026-12-10T08:39:32Z",
+      "released": "2026-12-10T08:39:33Z",
+      "profile": "light"
     },
     {
       "id": 2561,
@@ -233,7 +235,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen\n\nBolt's `HEDDLE.md` renders every heddle entry of every target in one file:\nthe agents-file rules, the orch-prompt entries, the board-policy rules and the Claude settings,\nso the operator reading one kind has to pick it out of the others.\n`orch-prompt-in-bolt` adds `ORCH.md`, the orch's whole system prompt, beside it.\n\n## Idea (operator, 2026-12-10)\n\nRender one file per thing a reader looks for, each beside the others in Bolt:\n\n- `ORCH.md`: the orch's system prompt, as `orch-prompt-in-bolt` builds it.\n- One file for what a worktree's `CLAUDE.local.md` and `AGENTS.override.md` receive.\n- One file for the board-policy skill as rendered, lym's text and the hub's rules.\n- One file for the Claude settings entries.\n\n`HEDDLE.md` becomes a short index naming each file and which heddle entries feed it, by slug, layer and order.\nEach file is rendered again whenever its sources change, as `HEDDLE.md` is now.\n\n## Operator decision (2026-12-10)\n\nOnce `orch-prompt-in-bolt` lands, the orch promotes this note to a darn task with profile `light` and releases it without asking.\n",
-      "status": "starting · Worktree-Create",
+      "status": "landing · Finalize",
       "created": "2026-12-10T07:47:24Z",
       "revised": "2026-12-10T07:50:34Z",
       "released": "2026-12-10T08:25:47Z",
@@ -273,7 +275,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen\n\nBolt keeps `raddle/\u003csketch slug\u003e/` for every Sketch a raddle run ever filed:\n`proposal.yaml`, `cold-proposal.yaml`, `decision-record.md` and `store.json`.\n`lym board prune` never touches it (`internal/boardengine/doc.go`, \"Raddle store\"), so the directory grows with every raddle run,\nwhile the rest of Bolt drops an entry's files once it is done and pruned.\n\nThe store serves three readers:\n- `FileRaddle` reads `store.json` as the filing's done marker, so a filing runs once.\n- The board's write critical section refuses a new entry under a slug the store holds.\n- `lym report raddle` compares each Sketch's predicted cost with what its filed parts cost.\n\n## Idea\n\n`lym board prune` removes a Sketch's store once every entry it filed, and the raddle run's own entry, is done and pruned.\nThe done marker and the slug guard then have nothing left to guard.\n`lym report raddle` reads a removed store from Bolt's git history, which it already reads, with the archive tags,\nso a pruned Sketch still shows in the report.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "landing · Finalize",
       "created": "2026-12-10T07:51:25Z",
       "revised": "2026-12-10T07:51:25Z",
       "released": "2026-12-10T07:51:59Z",
@@ -281,10 +283,10 @@
     },
     {
       "id": 2566,
-      "handle": "E7",
+      "handle": "T8",
       "slug": "tier0-refused-rungit",
       "title": "Tier-0 purity guard still forces a refused RunGit call into tier 1",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "pattern",
@@ -297,28 +299,100 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "Imported from [issue #429](https://github.com/Knatte18/loomyard/issues/429).\n\n## What happened\n\nIssue #428 asked that the tier-0 purity guard stop flagging a tier-0 test that references `gitexec.RunGit`, since that test's call is refused before git is spawned.\nThe fix made the guard match banned tokens as whole names, so `RunGit` no longer fails as a substring of `gitexec.Run`.\nBut `pattern/PATTERN-test-speed.md` bars `RunGit` by name in tier-0 files, because `RunGit` spawns git on every call that is not refused first.\nThe fix therefore changes only which token a failure names, not which files fail.\n\n## Why it is abnormal\n\nThe original complaint still stands: a tier-0 test whose `RunGit` call is refused, and so never spawns git, is still forced into tier 1.\nThe guard cannot tell a refused call from a spawning one, and #428 is closed with that part unresolved.\n\n## What to do\n\nDecide whether a refused `RunGit` call belongs in tier 0.\nIf it does, change `pattern/PATTERN-test-speed.md` to allow it,\nand give the guard a way to tell a refused call from a spawning one, such as a named refusal seam the guard allows.\nIf it does not, state the reason in the pattern so the next author does not file #428 again.\n\nProvenance: task `purity-guard-matches-runget`, note `Darn-Write.md`.\n",
+      "body": "Imported from [issue #429](https://github.com/Knatte18/loomyard/issues/429).\n\nA tier-0 test whose `gitexec.RunGit` call is refused before git starts is still forced into tier 1, because `pattern/PATTERN-test-speed.md` bars `RunGit` by name in tier-0 files.\n\n## Decision (orch, 2026-12-10, operator approved)\n\nThe rule stands. State its reason in `pattern/PATTERN-test-speed.md`, beside the rule:\nthe purity guard reads source text and cannot tell a refused call from a spawning one,\nand a test that relies on a refusal would start git at tier 0 unseen the day that refusal stops working.\nSuch a test belongs in tier 1. No code changes.\n",
       "created": "2026-12-10T08:25:53Z",
-      "revised": "2026-12-10T08:25:53Z"
+      "revised": "2026-12-10T08:38:17Z",
+      "released": "2026-12-10T08:38:19Z",
+      "profile": "docs"
     },
     {
       "id": 2567,
-      "handle": "B1",
-      "slug": "runbuild-test-200ms-bound",
-      "title": "TestRunBuild/AFailedBuildIsNotRerun fails under load on a 200 ms build bound",
-      "kind": "note",
+      "handle": "T4",
+      "slug": "ts-gatecli-task-gate",
+      "title": "gatecli task gate under 20 s: farm-rig tests at landing only, shorter injected waits",
+      "kind": "task",
       "labels": [
-        "bug",
+        "enhancement",
         "gate",
+        "farm",
         "testkit"
       ],
       "issues": [],
       "depends_on": [],
       "isolated": false,
-      "brief": "A tier0 test of internal/gatecli gives a real shell build 200 ms and reads a timeout on a loaded machine.",
-      "body": "## What happened\n\n`TestRunBuild/AFailedBuildIsNotRerun` in `internal/gatecli/tierrun_test.go` failed one of seven whole-package calls of the test-speed study of 2026-12-10 (call A01 of `docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md`), at a 1-minute load of 16.6:\n\n```\ntierrun_test.go:309: runBuild() stderr = \"lym gate test: build timeout: build exceeded timeout_min 200ms; ...\n```\n\nThe row expects a build that fails, not one that times out. Its timeout unit is 200 ms of real time around a real shell, which a loaded machine reaches.\n\n## Why it matters\n\n`pattern/PATTERN-test-speed.md` says no test compares a measured real time to a bound a loaded machine can reach. The test is tier0, so every gate that touches `internal/gatecli` runs it.\n\n## Way forward\n\nGive the rows that must not time out a bound far past what load adds, a minute, and keep the short unit only for the row that must time out.",
+      "brief": "",
+      "body": "## Aim\n\nBring `internal/gatecli`'s task-gate tier1 time under its 20 s target,\nas ranks 1 and 4 of `docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md` lay out\n(sections \"internal/gatecli\" and \"Farm tests: cost and options\").\n\n## The change\n\n- Mark the four farm-rig tests for the landing key only, the report's recommended row:\n  they leave every task gate and still run in the landing gate.\n  The five light farm tests stay in the task gate.\n- Shorten the injected waits the non-farm flows wait out, the 4 s join cap and the 3 s and 1 s timeouts,\n  in `TestGateTest_DetachedRun_FrontLifeCycle`, `TestGateTest_LiveFlowsOverOneHub` and the flows like them,\n  keeping every row that must time out on a unit it reaches at once.\n- `TestRunBuild/AFailedBuildIsNotRerun` in `internal/gatecli/tierrun_test.go` failed at a load of 16.6\n  with \"build exceeded timeout_min 200ms\" (call A01 of the report):\n  its rows that must not time out compare real time with a 200 ms bound a loaded machine reaches,\n  which `pattern/PATTERN-test-speed.md` forbids.\n  Give those rows a bound of a minute and keep the short unit only for the row that must time out.\n\n## Measure\n\nBefore and after, per the report's last ranked note: two tier1 calls a side with `--gate` naming the task key,\nthe package alone, the hub's gate status read before each call, figures in the change description.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-10T08:27:47Z",
-      "revised": "2026-12-10T08:27:47Z"
+      "revised": "2026-12-10T08:35:02Z",
+      "released": "2026-12-10T08:35:13Z",
+      "profile": "solid"
+    },
+    {
+      "id": 2568,
+      "handle": "T5",
+      "slug": "ts-loomcli-pusher",
+      "title": "loomcli tests: end the pusher in fixtures, one parent push flow, shared hubs for single-seam tests",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "loom",
+        "testkit"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Aim\n\nCut `internal/loomcli`'s tier1 time by the measured waits and repeated setups,\nranks 2 and 5 of `docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md` (section \"internal/loomcli\", Redesign steps 1, 3 and 4).\n\n## The change\n\n- A fixture that runs `lym` verbs ends the hub's `lym loom pusher` before it waits for the rest,\n  so no test waits out the 10 s patience for a pusher a verb left running.\n- `TestParentPush_PlainRunsOnThePrime` and its kin become one flow over a template of three or four pairs,\n  the decision rows left to `internal/runpusher`'s tests.\n- The single-seam tests share hubs: the seven that copy a hub for one seam check,\n  the three that repeat one merge setup, and the approve and seed rows with their hub copies, become steps over a few hubs.\n- Leave the queue and landing flows as they are: a later task redesigns them.\n\n## Measure\n\nBefore and after: two tier1 calls a side, the package alone, the hub's gate status read before each call, figures in the change description.\n",
+      "created": "2026-12-10T08:35:03Z",
+      "revised": "2026-12-10T08:35:03Z",
+      "released": "2026-12-10T08:35:15Z",
+      "profile": "solid"
+    },
+    {
+      "id": 2569,
+      "handle": "T6",
+      "slug": "ts-loomcli-collapse",
+      "title": "loomcli tests fabric-style: few broad flows over shared rigs, decisions at tier0",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "loom",
+        "testkit"
+      ],
+      "issues": [],
+      "recipe": "motif",
+      "depends_on": [
+        "ts-loomcli-pusher"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Aim (operator, 2026-12-10)\n\nDo for `internal/loomcli` what the fabric redesign did for `internal/fabricengine`:\ncut the number of tests hard and keep a few broad flows over shared, prebuilt rigs,\nwith the decisions tested at tier0 in the package that owns them.\nThe target is tier1 under 15 s and tier2 under 30 s with room, not at their edge.\n\n## What is known\n\n`docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md`, section \"internal/loomcli\":\nits tests start about 34,000 git processes in one tier1 run, 25,691 of them in eighteen landing flow tests,\nand each queue test about 1,500.\nIts rank 3 proposes four queue flows: one run that lands alone, one batch, one failed batch that bisects and one index row,\neach from a registered run template, with the stencils reconciled once per binary,\nand the phases that walk every leave-out cause, bisection stop and guard left to `internal/landingshed`.\nIt left unread whether `internal/landingshed`'s tests drive its real collaborators, which decides what is lost.\n\n## For Discussion\n\n- Every group of `internal/loomcli`'s tier1 and tier2 tests, not only the queue flows:\n  which decisions move to tier0 in `internal/loomcore`, `internal/landingshed` or `internal/runpusher`,\n  and which few broad flows remain.\n- What `internal/landingshed`'s tests prove today, and what each cut flow's checks lose.\n- The rig: run templates and prebuilt hubs shared across flows.\n- The split into tasks, if the work splits.\n",
+      "created": "2026-12-10T08:35:05Z",
+      "revised": "2026-12-10T08:35:10Z",
+      "released": "2026-12-10T08:35:17Z",
+      "profile": "solid"
+    },
+    {
+      "id": 2570,
+      "handle": "T7",
+      "slug": "ts-cmdlym-one-parse",
+      "title": "cmd/lym guards share one parse and run in parallel",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "cli",
+        "testkit"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Aim\n\nCut the landing gate's time in `cmd/lym`, rank 7 of `docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md` (section \"cmd/lym\").\nAbout 40 whole-repository guards each walk and parse the module again:\none run parses each production file about ten times and walks the tree 27 times, and twenty guards run serially.\n\n## The change\n\n- `scankit` keeps the module's files and their parsed form for the life of the test binary, built once on first use,\n  read-only to every guard.\n- The guards that read it call `t.Parallel`.\n- No guard's check changes.\n\n## Measure\n\nBefore and after: two tier1 calls a side with `--gate` naming a landing key, `cmd/lym` alone, figures in the change description.\n",
+      "created": "2026-12-10T08:35:08Z",
+      "revised": "2026-12-10T08:35:08Z",
+      "released": "2026-12-10T08:35:19Z",
+      "profile": "light"
     }
   ],
   "prime_owner": "neve",

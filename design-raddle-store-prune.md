@@ -1,6 +1,6 @@
 # Prune a Sketch raddle store from Bolt once every entry it filed is done
 
-`raddle-store-prune` · Task · enhancement, board, report · running · Code-Burler-Fix
+`raddle-store-prune` · Task · enhancement, board, report · landing · Finalize
 
 ## What was seen
 
