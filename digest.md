@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T17:33:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T17:40:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-loomcli-families
+
+- 12-10 17:40 settle by arbiter: circling continue: Code-Bouncer round 1, because Budget escalation at round 1, below the hard cap: the one open BLOCKING finding F9 (lym-shuttle-claude-literal-beside-constant) is not deferred, so the accept is closed and the continue is open. The fixer's commit 5f4045785 already builds binaryValue from verbsStubClaudeEnv; round 2 checks it.
+- 12-10 17:05 settle by ly:AUTONOMY: relayed the answerer's answer to question #7153 to ly:ts-loomcli-families:darn, because the answerer answered within the run's records
+- 12-10 17:04 settle by ly:AUTONOMY: started an answerer for question #7153 from ly:ts-loomcli-families:darn, because the answerer-start row gives lym the start at the run's level
+- 12-10 16:51 run-start by ly:DOBBY: started the run's first pass
+- 12-10 12:04 board-write by ly:orch: changed T4 ts-loomcli-families: released, status draft → none
 
 ## hub-events-commits-unpushed
 
@@ -83,13 +91,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 17:02 board-write by ly:orch: changed T2 ts-gatecli-task-followup-10b2e5: profile none → research, recipe none → darn
 - 12-10 17:02 board-write by ly:orch: changed T2 ts-gatecli-task-followup-10b2e5: handle E3 → T2, kind note → task, status none → draft
 - 12-10 09:20 board-write by operator: created E3 ts-gatecli-task-followup-10b2e5 (note)
-
-## ts-loomcli-families
-
-- 12-10 17:05 settle by ly:AUTONOMY: relayed the answerer's answer to question #7153 to ly:ts-loomcli-families:darn, because the answerer answered within the run's records
-- 12-10 17:04 settle by ly:AUTONOMY: started an answerer for question #7153 from ly:ts-loomcli-families:darn, because the answerer-start row gives lym the start at the run's level
-- 12-10 16:51 run-start by ly:DOBBY: started the run's first pass
-- 12-10 12:04 board-write by ly:orch: changed T4 ts-loomcli-families: released, status draft → none
 
 ## ts-loomcli-parent-push
 
