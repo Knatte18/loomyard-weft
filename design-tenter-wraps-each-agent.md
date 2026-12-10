@@ -1,6 +1,6 @@
 # Run tenter as its own binary around each agent spawn, when it is installed
 
-`tenter-wraps-each-agent` · Task · feature, shuttle, cli · landing · Finalize
+`tenter-wraps-each-agent` · Task · feature, shuttle, cli · done
 
 ## Decision
 

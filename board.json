@@ -161,31 +161,6 @@
       "triage_skip": "triage agent 2026-12-10: waits on lym-tenter-verb, which waits on a tenter release from the tenter hub; its scope (wrap-once, approval stops, Bolt git read-only, enforcement warnings) likely needs a project or Discussion once that lands."
     },
     {
-      "id": 2577,
-      "handle": "T4",
-      "slug": "ts-loomcli-families",
-      "title": "loomcli remaining tier1 tests as one broad test per family, the rig, a builder-call cap and the package figures",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "loom",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `ts-loomcli-collapse`.\n\nTakes: internal/loomcli's other tier1 tests, 68 top-level tests in 49 files (each opening with tiergate.Require(t, 1)), less the hub steps ts-loomcli-parent-push cut; the four tier2 tests in integration_parkedresume_test.go, integration_driverbootstrap_test.go, smoke_driverstrand_test.go and smoke_test.go; the stencilkit.SeedInto calls of tier1 and tier2 hubs (autonomy_integration_test.go, wiring_publish_integration_test.go, integration_driverbootstrap_test.go and any other that builds a hub), stencilpins_integration_test.go keeping its own seed; internal/fabricengine/builderbudget_test.go as the model of the cap. Of D2 it builds the step rule over the tier2 tests, per D9. Of D6 it builds the fold into families, the serial t.Setenv tests and their bounds, every step kept but those ts-loomcli-parent-push cut. Of D7 it builds every hub but the queue hubs ts-loomcli-queue-flows registered.\nDelivers: One broad test per family or hub shape, each split only as D1's 6 s bound requires, each over one hub copy where its steps share one; the serial tests D6 keeps apart, each at most 1 s alone or the bound D6 lets it raise, summing at most 6 s; every tier1 and tier2 hub a copy of a registered template with its stencils from the per-binary cache; a tier0 test that fails when the package's test files hold more internal/hubforge and internal/gitkit call sites than a cap set to the count the change leaves; the four tier2 tests under D2; D1's package figures, three tier1 and three tier2 calls under its overlap and load rules with their medians, the serial times and their sum, and the traced git process count before and after; its D10 update recording the outcome of the split's work as a whole.\nExports: No production symbol: the cap constant and the counter are test-only, called by the tier0 cap test in this part; the family tests' registrations are test-only, called by the family tests in this part.\n\nThe part changes these packages:\n\n- internal/loomcli (about 1460 changed lines)\n- docs/research (about 25 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-10T12:04:08Z",
-      "revised": "2026-12-10T12:04:08Z",
-      "released": "2026-12-10T12:04:18Z",
-      "profile": "light",
-      "discussed": true,
-      "record_body_sha256": "a6424ae791478b8e6e975a6d980c555b6a9d4bf083f4c2fdf7a5adeef1cd4078"
-    },
-    {
       "id": 2588,
       "handle": "T11",
       "slug": "drop-hub-max-runs",
@@ -224,7 +199,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Decision\n\nThe operator chose, 2026-12-10: tenter stays a standalone binary, installed on its own, and lym starts it around each agent session it spawns.\nOnly agents run inside tenter; the orch, the dobby and the gates run as today.\nWhen no `tenter` is on PATH, lym launches the agent without it.\n\n## Why\n\nMounting tenter as `lym tenter` lets lym reach tenter's processes:\nlym's root persistent flags (`-v`, `--envelope`, `--json`, `-h`) change how `lym tenter` behaves compared with `tenter`,\nand lym's package initialisers, such as `internal/logger` opening `LYM_LOG_FILE`, run in tenter's role processes before the restriction.\nA separate binary removes both.\n\n## Change\n\n- Remove the `lym tenter` mount and its section in `pattern/PATTERN-cli-cobra.md`.\n- Lym looks for `tenter` on PATH and starts each agent session through it, with the agent's worktree as its area.\n- With no `tenter` on PATH, lym starts the agent as today.\n",
-      "status": "landing · Finalize",
+      "status": "done",
       "created": "2026-12-10T12:38:34Z",
       "revised": "2026-12-10T17:09:10Z",
       "released": "2026-12-10T17:24:25Z",
@@ -270,7 +245,8 @@
       "body": "Today tenter is a standalone binary, and lym starts it around each agent session it spawns.\n\nIdea: build tenter into the lym binary, used only around agent launch, as `lym tenter run \u003cagent\u003e ...`.\nThe rest of lym never runs inside tenter.\n\n- Dispatch `tenter run` before cobra parses lym's root flags.\n- Lym's package initialisers run in the short wrapper process before the restriction.\n  Go opens files close-on-exec, so nothing should carry into the agent;\n  a test checks that no open file or environment variable of lym's reaches the agent.\n- One binary needs no separate install and no version match between lym and tenter.\n",
       "created": "2026-12-10T17:09:12Z",
       "revised": "2026-12-10T17:28:57Z",
-      "project": "closed-area"
+      "project": "closed-area",
+      "triage_skip": "orch 2026-12-10: the operator decided this comes later at low priority, after tenter is built as a standalone binary; it stays a note until the operator names it"
     },
     {
       "id": 2596,
