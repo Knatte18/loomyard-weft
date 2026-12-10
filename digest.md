@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T08:35:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T08:35:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 ts-loomcli-pusher
+
+- 12-10 08:35 board-write by ly:orch: created T5 ts-loomcli-pusher (task)
 
 ## T4 ts-gatecli-task-gate
 
