@@ -1,6 +1,6 @@
 # loomcli tests fabric-style: few broad flows over shared rigs, decisions at tier0
 
-`ts-loomcli-collapse` · Task · sketch, loom, testkit · starting · Worktree-Create
+`ts-loomcli-collapse` · Task · sketch, loom, testkit · done
 
 Decision record: [Sketch](decision-ts-loomcli-collapse.md)
 
