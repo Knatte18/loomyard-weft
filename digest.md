@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T09:39:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T09:39:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ts-gatecli-task-gate
@@ -228,7 +228,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E3 heddle-rules-pla-followup-cade22
 
 - 12-09 10:26 board-write by ly:orch: removed E3 heddle-rules-pla-followup-cade22, because Done by the orch 2026-12-09: repo-orch-rules and operator-rules applied, orch-operator-rules, operator-profile and motif-threshold removed.
-- 12-09 09:39 board-write by operator: created E3 heddle-rules-pla-followup-cade22 (note)
 
 ## board-rules-loading
 
@@ -239,8 +238,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## heddle-rules-placement
 
 - 12-09 09:47 landing by ly:DOBBY: heddle-rules-placement: landed as a69241cab914
-- 12-09 09:39 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-09 09:39 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 
 ## Events with no entry
 
