@@ -1,0 +1,16 @@
+{
+  "slug": "sonnet-fan-bench",
+  "handle": "T10",
+  "title": "Bench the Discussion, Plan and Code-Review fans on Sonnet against Opus",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "068ad5d35187db8e882365e7ea4daf0141f2657a",
+  "landing_time": "2026-12-10T15:35:55Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
