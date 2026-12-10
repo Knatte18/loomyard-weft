@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## orch-skill-load-after-compact
 
+- 12-10 14:49 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 14:49 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-10 14:49 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F2 at round 2 (hard cap): keep the code. The shared ClassifySkillLoad check is how lym verifies every agent's load turn, which meets the goal's 'as it does for other agents', as rulings arbiter-r1-e5befa and parent-61f304 already state; a reply-text check for every agent is outside this task. No BLOCKING finding is open, the live gate is not red, and the ruling leaves the fixer no work.
 - 12-10 14:47 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
