@@ -1,39 +1,39 @@
 # Match the tier-0 purity guard's banned tokens as whole names
 
-The tier-0 purity guard in `cmd/lym/tierpurity_test.go` matched each banned spawn token as a raw substring.
-So `gitexec.Run` also caught `gitexec.RunGit`, `RunStdin`, `RunWithin` and `RunWithEnv`,
-and `exec.Command` also caught `exec.CommandContext`.
-Each match then reported the shorter token, never the name the file uses.
+The tier-0 purity guard in `cmd/lym/tierpurity_test.go` matched each banned token as a raw substring,
+so `gitexec.Run` also matched `gitexec.RunGit`, and `exec.Command` also matched `exec.CommandContext`.
+A file was flagged under a token that named a different function than the one it called.
+Now `firstBannedToken` matches a token only as a whole name: a match counts when no identifier character follows it.
+
+Closes #428
 
 ## What changes
 
-- `firstBannedToken` matches a token ending in a name only where no identifier character follows it,
-  so a longer name that the token only prefixes no longer matches.
-  A token ending in a dot, such as `lymbin.`, still bans every name of its package.
-- Every spawning name is now a token of its own:
+- `containsWholeName` replaces `strings.Contains` in `firstBannedToken`.
+  A token ending in a dot, such as a package qualifier, still bans every name of its package.
+- `bannedTokens` lists each spawning name on its own:
   `gitexec.Run`, `gitexec.RunGit`, `gitexec.RunStdin`, `gitexec.RunWithin`, `gitexec.RunWithEnv`, `exec.Command` and `exec.CommandContext`.
-  Each one is reported by its own name.
-- `pattern/PATTERN-test-speed.md` states that each banned name is matched whole.
+- `TestTierPurity_UntaggedTestsSpawnNothing` now also parses `internal/gitexec`, its in-package test files included,
+  and fails when an exported package-level function or variable named `Run*` has no `gitexec.<name>` token in `bannedTokens`.
+- `pattern/PATTERN-test-speed.md` states that banned names are matched whole.
+- New rows in `TestTierPurityFailures` and in `TestFirstBannedToken_MatchesWholeNames` (renamed from `TestFirstBannedToken_RecognizesDeltaGit`)
+  cover a longer name the token prefixes, a token at the end of the source, and a package-qualifier token.
 
 ## Design decisions
 
-- `gitexec.RunGit` stays banned in tier-0 files, now under its own token.
-  The background of `PATTERN-test-speed` bars `RunGit` by name in a file of tier-0 tests, and every `gitexec` run function can start git.
-  So a tier-0 test that reaches `RunGit` still moves to tier 1,
-  even one that drives `RunGit` to a refusal before git runs, such as a remote host wait past its limit.
-  Whole-name matching only stops a token from catching a longer name that it prefixes.
-  No current `gitexec` or `exec` name was spawn-free, so no file's verdict changes, only the token that its failure names.
-- The guard stays textual rather than reading the AST, so a comment or string mention of a banned name still trips it, as before.
+- `gitexec.RunGit` starts git, so it stays banned in a tier-0 file under a token of its own.
+  A tier-0 test that calls `RunGit` still belongs in tier 1; the fix is that the guard now reports the name the file uses.
+  A file that mentions only a longer name the tokens prefix, such as `repo.DeltaGitStats`, now passes.
+- The raw-substring ban covered every `gitexec.Run*` function by construction; whole-name matching needs an explicit list.
+  The export scan in the guard keeps that list from falling behind `internal/gitexec`.
+- Only the right edge of a match is checked; the left edge stays unchecked, as before, so `fooexec.Command` still matches `exec.Command`.
+  This errs towards flagging too much.
+- The matcher and its tests stay in the `_test.go` file beside the guard, since the guard is test-only code.
 
-## Tests
+## Check by hand
 
-- `TestTierPurityFailures` gains rows for a tier-0 file calling `exec.CommandContext` and one calling `gitexec.RunGit`.
-  Each row expects the failure to name the longer token, which the old matcher reported as the shorter one.
-- The guard and its matcher live in the same test file as these tests, so no test can run the old matcher beside the new tests.
-  Moving the matcher into a production file would put a function only tests call there.
-- `TestFirstBannedToken_RecognizesDeltaGit` becomes `TestFirstBannedToken_MatchesWholeNames`.
-  It gains rows for a token at the end of the source, a longer name the token prefixes, which now passes,
-  and a package-qualifier token, which still matches any name after it.
+- Delete one `gitexec.Run*` entry from `bannedTokens` and run `TestTierPurity_UntaggedTestsSpawnNothing` at tier 0.
+  It should fail naming the missing token; restore the entry afterwards.
 
 ## Merge danger
 
