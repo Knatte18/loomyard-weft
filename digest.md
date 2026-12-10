@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T15:17:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T15:18:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## heddle-shared-operator-layer
 
+- 12-10 15:18 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-10 15:17 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
 - 12-10 12:58 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7082 to ly:heddle-shared-operator-layer:darn, because the orch answered the forward of the question
 - 12-10 12:58 settle by ly:orch: decision add: Haiku bound ships as worded, because The operator ruled the Haiku bound a general rule and gave its wording; no lym command shows it. board-policy and orch-role on main now carry the dropped rules, added after the entry body was written.
