@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-10T15:54:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T5 role-cache-ttl-at-launch
+## role-cache-ttl-at-launch
 
+- 12-10 15:54 run-start by ly:DOBBY: started the run's first pass
 - 12-10 15:54 board-write by ly:orch: changed T5 role-cache-ttl-at-launch: released, status draft → none
 - 12-10 15:54 board-write by ly:orch: created T5 role-cache-ttl-at-launch (task)
 

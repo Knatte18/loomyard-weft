@@ -4154,3 +4154,4 @@
 {"time":"2026-12-10T15:54:47.667050456Z","id":"907ee96e9aef36d4","machine":"neve","actor":"ly:orch","handle":"T5","slug":"role-cache-ttl-at-launch","kind":"board-write","what":"created T5 role-cache-ttl-at-launch (task)","why":""}
 {"time":"2026-12-10T15:54:48.819651308Z","id":"4d4d7128cf4f43b6","machine":"neve","actor":"ly:orch","handle":"T7","slug":"review-spend-remeasure","kind":"board-write","what":"created T7 review-spend-remeasure (task)","why":""}
 {"time":"2026-12-10T15:54:58.267834841Z","id":"92aa582a03058efe","machine":"neve","actor":"ly:orch","handle":"T5","slug":"role-cache-ttl-at-launch","kind":"board-write","what":"changed T5 role-cache-ttl-at-launch: released, status draft → none","why":""}
+{"time":"2026-12-10T15:54:58.434821155Z","id":"529866977064df78","machine":"neve","actor":"ly:DOBBY","slug":"role-cache-ttl-at-launch","kind":"run-start","what":"started the run's first pass","why":""}
