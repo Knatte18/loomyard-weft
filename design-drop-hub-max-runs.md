@@ -2,8 +2,6 @@
 
 `drop-hub-max-runs` · Task · enhancement, dobby, config, reconcile · draft
 
-Depends on: [`root-driven-beam`](design-root-driven-beam.md)
-
 ## Open question (operator, 2026-12-10)
 
 The hub layer, the per-module files in Bolt's `_lym/config/`, and P0's own config in the prime's weft are two places that both read as hub-wide.

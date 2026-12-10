@@ -1,6 +1,6 @@
 # Cut lym's shipped heddle texts by the prose cut test
 
-`heddle-text-cut` · Task · enhancement, heddle, orch · running · Darn-Write
+`heddle-text-cut` · Task · enhancement, heddle, orch · done
 
 ## What was seen
 

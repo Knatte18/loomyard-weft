@@ -293,35 +293,11 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen\n\nThe text lym ships into agent prompts through heddle is long and padded.\nIt was written without `scribe:prose` loaded, and its cut test was never applied.\n\n## Decision (operator, 2026-12-10)\n\nRewrite every text lym ships through heddle by `scribe:prose`'s cut test:\na sentence that can be removed without changing the meaning is removed.\nEach rule is one short line, with no background, examples or restating.\nA rule another shipped text already states is kept in one place only.\nMeaning stays as it is: no rule is added, dropped or changed in what it requires.\n\nScope: the shipped heddle texts and the role texts they render.\nFind them from `internal/heddleengine/shipped.json` and `contracts/orchrole/`, and include `internal/heddleengine/board-policy.md`.\nUpdate the tests that pin their wording.\n",
-      "status": "running · Darn-Write",
+      "status": "done",
       "created": "2026-12-10T12:47:10Z",
       "revised": "2026-12-10T12:47:10Z",
       "released": "2026-12-10T12:47:11Z",
       "profile": "docs"
-    },
-    {
-      "id": 2585,
-      "handle": "T9",
-      "slug": "root-driven-beam",
-      "title": "Let the prime orch and dobby drive a beam with no orch of its own",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "dobby",
-        "board",
-        "orch",
-        "workspaces"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## What was seen\n\nEvery beam today runs its own orch and dobby.\nThe operator uses a beam for every sub-project, as the umbrella branch its tasks land into,\nand must start an extra orch for each, when the prime orch and dobby could drive it.\n\n## Decision (operator, 2026-12-10)\n\n- A beam is either root-driven or self-driven.\n  A root-driven beam has no orch or dobby of its own: the prime's orch and dobby drive its tasks,\n  which still fork from the beam's branch and land back into it.\n- `lym beam create` makes a root-driven beam by default.\n  Existing beams stay self-driven.\n- A root-driven beam is owned by the machine that owns root, and moves with root.\n- `lym adopt \u003cbeam\u003e` from another machine turns a root-driven beam into a self-driven one,\n  with its own orch and dobby on that machine.\n- The prime dobby drives a task only when the nearest self-driven beam above it is root.\n  It skips a self-driven beam and everything under it, as it does today.\n- The board shows which beams are root-driven and which are self-driven, in `lym board list --text`,\n  `lym board get` and the rendered README.\n- The prime's VS Code workspace shows a root-driven beam's worktree.\n- Add both terms to the glossary under **beam**.\n",
-      "status": "done",
-      "created": "2026-12-10T13:01:46Z",
-      "revised": "2026-12-10T13:01:46Z",
-      "released": "2026-12-10T13:01:47Z",
-      "profile": "solid"
     },
     {
       "id": 2588,
@@ -336,9 +312,7 @@
         "reconcile"
       ],
       "issues": [],
-      "depends_on": [
-        "root-driven-beam"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Open question (operator, 2026-12-10)\n\nThe hub layer, the per-module files in Bolt's `_lym/config/`, and P0's own config in the prime's weft are two places that both read as hub-wide.\nThat is redundant and confuses the prime orch.\nThe config chain that resolves a worktree up through its parents stays as it is.\n\nOptions weighed:\n\n1. Bolt is P0: the prime's weft config moves into Bolt's `_lym/config/`, and the chain ends there.\n   Every machine has Bolt. The operator leans to this one.\n2. P0's weft holds the config and lym mirrors it to Bolt for other machines.\n3. Keep both stores, and show and write them as one layer in the prime.\n\nRejected: a full copy per beam with no inheritance.\n\nThe operator decides before this task is released.\n",
