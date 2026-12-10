@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T12:16:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T12:16:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 lym-tenter-verb
 
+- 12-10 12:16 board-write by ly:orch: changed T1 lym-tenter-verb: released, status draft → none
 - 12-10 12:16 board-write by ly:orch: changed T1 lym-tenter-verb: profile none → light, triage_skip
 - 12-10 12:16 board-write by ly:orch: changed T1 lym-tenter-verb: handle E5 → T1, kind note → task, status none → draft
 - 12-10 08:26 board-write by ly:triage: changed E5 lym-tenter-verb: triage_skip, because Note lym-tenter-verb waits on work outside this hub, and its operator decision gives its promotion to the orch; triage rule 8 skips it.
