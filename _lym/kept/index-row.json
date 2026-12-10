@@ -1,0 +1,16 @@
+{
+  "slug": "test-speed-deep-analysis",
+  "handle": "T4",
+  "title": "Deep analysis of why gatecli, loomcli and cmd/lym tests stay slow",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "8697eb69880b1599c786d9dedd94e899b3ec8ca0",
+  "landing_time": "2026-12-10T08:28:52Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
