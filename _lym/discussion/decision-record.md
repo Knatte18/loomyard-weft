@@ -221,3 +221,7 @@ and all three edit the same test support files, so they run in order, not side b
 <!-- lym:ruling parent-48c0b5 -->
 - Ruled by parent on 2026-12-10, on finding F3: The rubric's tooling-names rule wins over D11: the change description names no D-numbers and needs no line mapping changes to decisions; D11 counts as met by the decision record itself.
 <!-- /lym:ruling parent-48c0b5 -->
+
+<!-- lym:ruling arbiter-r2-17874c -->
+- Ruled by arbiter on 2026-12-10, on finding F1, at round 2 at Code-Bouncer of run ts-loomcli-families: Accept the change description without D-numbers; the parent's recorded ruling on round 1's F3 (same key) puts the rubric's tooling-names rule over D11, which the decision record itself meets.
+<!-- /lym:ruling arbiter-r2-17874c -->
