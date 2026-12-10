@@ -1,0 +1,41 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/plan"
+  ],
+  "target_id": "9ec8d98ae1cf1979f2ee0982557787d98a2ed6dd6fca558d860285e9c7905427",
+  "added_decisions": [
+    {
+      "title": "Trim PATTERN-shed-recipe-registry for headroom",
+      "digest": "ea3cca66c411ee010db9ba6c9c41e424635885d744ff0cc8aa9ac984fbffdc72"
+    },
+    {
+      "title": "Trim PATTERN-test-speed for headroom",
+      "digest": "5d7b862d7e34643ea32e0f0cbf401c1b3a656e8c9b91d1d6f83868a464628ec5"
+    },
+    {
+      "title": "Trim PATTERN-stencil-ownership for headroom",
+      "digest": "b5d64b212abd129a28d90e1caf253a405a6aef98e472625381d846e6d59b54ba"
+    },
+    {
+      "title": "Trim PATTERN-cwd-resolution for headroom",
+      "digest": "f58f419057d9303a436f900ae60e537915bd7bb0e3e0f63186b630727fd790e7"
+    },
+    {
+      "title": "Trim PATTERN-durable-vs-ephemeral-state for headroom",
+      "digest": "40b4a8ed07248cd40448cfa0c0900b5f959234006c3abc75b29247db258c8ef9"
+    },
+    {
+      "title": "Trim PATTERN-remote-refs-lock for headroom",
+      "digest": "ffd43d2214d57647c03617e022e98993ded130bcc179830040b16c9123a806da"
+    },
+    {
+      "title": "Trim PATTERN-slug-remote-order for headroom",
+      "digest": "daf7b66adf2563bf0a09094eaf27dd35164b83e24ac5314b51648f10f1465396"
+    },
+    {
+      "title": "Trim PATTERN-config-layers for headroom",
+      "digest": "2c7a5536a8d0c0d48c3bbd81c36cc3d984706f63682fb545a9cf20e13cddeb01"
+    }
+  ]
+}
