@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-10T08:46:05.183481426+01:00",
+  "deadline": "2026-12-10T09:16:05.183481426+01:00",
+  "strand_guid": "27f2b167a33798ee4b4899e3b2501abf",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/orch-prompt-in-bolt/_lym/shed/orch-prompt-in-bolt/drive-reports/drive-envelope-20261210-084604-79b6.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/orch-prompt-in-bolt/_lym/shed/orch-prompt-in-bolt/drive-reports/drive-report-20261210-084605-1a05.md",
+  "snapshot": {
+    "head": "f944f99ff65536c8b75c250fd95b99bd7f4740ff",
+    "branch": "orch-prompt-in-bolt",
+    "dirty": {}
+  }
+}

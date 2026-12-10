@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated at cause decision on one decision finding, F1, with no BLOCKING finding and no red live gate.\nThe board entry settles F1. Its \"What was seen\" section defines the orch's system prompt as the shipped orch role,\nthe glossary and every orch-prompt heddle entry. Its second bullet says the file holds exactly those parts,\nand the glossary is the shipped lym-glossary entry aimed at orch-prompt, so ORCH.md already lists it.\nORCH.md holds all three parts, and its intro names the claude-prompt and agents-prompt entries that HEDDLE.md shows.\nOption (b) would go beyond the entry's list, and its open question about the orch engine would add design work.\nThe task's scope is closed, so I ruled F1 rather than recording it as a decision. The ruling leaves no fixer work.\nI continued rather than accepted because the judge's CONTINUE verdict does not depend on F1.\nF2 (design, MEDIUM) gates the round, and the fixes for F2, F3 and F4 are committed but no fresh reviewer has read them.\nRound 2's focus already targets those fixes. The round is below the hard cap, and the continue verb accepted the call.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue orch-prompt-in-bolt --why \"Arbiter ruling F1: keep ORCH.md as built. ... Continue because the judge's CONTINUE verdict stands apart from F1: F2 (design, MEDIUM, gating) and F3/F4 have fixes committed that no fresh reviewer has read, and round 2's focus checks them.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/orch-prompt-in-bolt/_lym/shed/orch-prompt-in-bolt/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/orch-prompt-in-bolt/_lym/shed/orch-prompt-in-bolt/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step orch-prompt-in-bolt --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Option (a): keep ORCH.md as built. The board entry defines the orch's system prompt as the role, the glossary and the orch-prompt entries, and the file shows all three. The intro's pointer to HEDDLE.md for the claude-prompt and agents-prompt entries stays."
+    }
+  ]
+}
