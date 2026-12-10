@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-10T19:27:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 go-toolchain-local
+## go-toolchain-local
 
+- 12-10 19:27 run-start by ly:DOBBY: started the run's first pass
 - 12-10 19:27 board-write by ly:orch: changed T1 go-toolchain-local: released, status draft → none
 - 12-10 19:27 board-write by ly:orch: created T1 go-toolchain-local (task)
 

@@ -4326,3 +4326,4 @@
 {"time":"2026-12-10T19:27:29.387022077Z","id":"9a8b855cfac1cf0a","machine":"neve","actor":"ly:orch","handle":"T6","slug":"tent-policy-probe","kind":"board-write","what":"changed T6 tent-policy-probe: depends_on","why":""}
 {"time":"2026-12-10T19:27:30.555016466Z","id":"f3d01a8eccab0bf3","machine":"neve","actor":"ly:orch","handle":"E5","slug":"gate-out-of-tenter","kind":"board-write","what":"removed E5 gate-out-of-tenter","why":""}
 {"time":"2026-12-10T19:27:31.6374856Z","id":"e89c129657fb66af","machine":"neve","actor":"ly:orch","handle":"T1","slug":"go-toolchain-local","kind":"board-write","what":"changed T1 go-toolchain-local: released, status draft → none","why":""}
+{"time":"2026-12-10T19:27:31.900894858Z","id":"a41e934394c6dcf4","machine":"neve","actor":"ly:DOBBY","slug":"go-toolchain-local","kind":"run-start","what":"started the run's first pass","why":""}
