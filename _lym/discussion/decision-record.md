@@ -57,3 +57,9 @@ It names the start of the worktree that drives it instead, in every Beam-Await n
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-6fbab7 -->
+- Ruled by arbiter on 2026-12-10, on finding F7, at round 1 at Code-Bouncer of run hub-events-commits-unpushed: Accept the one-time manual end of old-build board pushers that summary.md's To check by hand section describes. Pushers of this build and later exit once their binary is replaced, so no outside reaper is needed and no board note is filed.
+<!-- /lym:ruling arbiter-r1-6fbab7 -->
