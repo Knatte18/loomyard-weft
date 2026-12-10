@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "164e729a7f93ece8789dcac5b0997ff955e277fa",
+  "added_decisions": [
+    {
+      "title": "Haiku bound ships as worded",
+      "digest": "87640feea78e644b0a8db59436615927a0510e46656f8556e33379b17a374cc4"
+    }
+  ]
+}
