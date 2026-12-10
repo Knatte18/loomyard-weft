@@ -4063,3 +4063,4 @@
 {"time":"2026-12-10T14:32:25.128929399Z","id":"a7bbd9ecda75d083","machine":"neve","actor":"ly:board-tidy","handle":"B1","slug":"hub-events-commits-unpushed","kind":"board-write","what":"changed B1 hub-events-commits-unpushed: body","why":""}
 {"time":"2026-12-10T14:32:26.228060639Z","id":"8b92d7ebc0f8eda4","machine":"neve","actor":"ly:board-tidy","handle":"E1","slug":"area-network-policy","kind":"board-write","what":"changed E1 area-network-policy: body","why":""}
 {"time":"2026-12-10T14:32:27.266541309Z","id":"e9e1bfa109a31a11","machine":"neve","actor":"ly:board-tidy","handle":"E2","slug":"tenter-config-dir-in-bolt","kind":"board-write","what":"changed E2 tenter-config-dir-in-bolt: body","why":""}
+{"time":"2026-12-10T14:34:06.35753999Z","id":"db524e8720a4f21d","machine":"neve","actor":"ly:orch","handle":"T6","slug":"cache-ttl-audit","kind":"board-write","what":"created T6 cache-ttl-audit (task)","why":""}
