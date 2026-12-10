@@ -1,0 +1,16 @@
+{
+  "slug": "ts-loomcli-queue-flows",
+  "handle": "T2",
+  "title": "loomcli queued Finalize tests as four flows over registered templates, their rules at tier0 in landingshed",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "314b09edfede1713b999999892db63325415994e",
+  "landing_time": "2026-12-10T16:14:12Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
