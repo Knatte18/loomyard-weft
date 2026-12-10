@@ -15,6 +15,7 @@ trusted hosts unlimited, every other public host allowed but logged with upload 
 ## Where the policy lives (2026-12-10)
 
 lym runs tenter as `lym tenter`, its CLI unchanged, and wraps itself once in `lym tenter run`.
+The mount of tenter's CLI as `lym tenter` is built (367c52a6c, tenter v0.2.0); the wrap-once is not, and the area still confines through tenter's `Restrict`.
 The policy is tenter's own config in the hub's `_tenter/` directory in Bolt, which the operator edits by hand
 and lym's agents may read but never edit.
 lym fills only `TENTER_CONFIG_DIR` and the config's placeholders, such as the agent's account.

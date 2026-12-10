@@ -46,6 +46,9 @@ lym's side, this note:
   lym adds no behaviour of its own; it only fills what a standalone user could pass,
   `TENTER_CONFIG_DIR` and the values of the placeholders `_tenter/` declares.
   `lym tenter run` with no binary named runs lym itself, a default binary and no other behaviour.
+- Built (367c52a6c, `lym-tenter-verb`): `cmd/lym/tentermount.go` mounts tenter v0.2.0's `cli.Command` as `lym tenter`.
+  lym's root persistent flags still reach the subtree, and lym's package initialisers still run in its processes;
+  `lym tenter run` with no binary, the `TENTER_CONFIG_DIR` and placeholder fill, and everything below are not built.
 - When tenter is on for lym in a repository, `lym` wraps itself once, at the outermost start:
   - Every `lym <command>` checks first whether it already runs confined.
     If not, it execs itself as `lym tenter run lym <command> <args>`; the inner lym sees it is confined and runs the command.
