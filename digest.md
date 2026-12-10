@@ -1,22 +1,23 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T17:04:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T17:05:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## ts-loomcli-families
-
-- 12-10 17:04 settle by ly:AUTONOMY: started an answerer for question #7153 from ly:ts-loomcli-families:darn, because the answerer-start row gives lym the start at the run's level
-- 12-10 16:51 run-start by ly:DOBBY: started the run's first pass
-- 12-10 12:04 board-write by ly:orch: changed T4 ts-loomcli-families: released, status draft → none
 
 ## ts-gatecli-task-followup-10b2e5
 
+- 12-10 17:05 settle by ly:AUTONOMY: batched the held-turn notice #7154 of ly:ts-gatecli-task-followup-10b2e5:darn, because an answerer works on its question #7152
 - 12-10 17:04 settle by ly:AUTONOMY: started an answerer for question #7152 from ly:ts-gatecli-task-followup-10b2e5:darn, because the answerer-start row gives lym the start at the run's level
 - 12-10 17:02 run-start by ly:DOBBY: started the run's first pass
 - 12-10 17:02 board-write by ly:orch: changed T2 ts-gatecli-task-followup-10b2e5: released, status draft → none
 - 12-10 17:02 board-write by ly:orch: changed T2 ts-gatecli-task-followup-10b2e5: profile none → research, recipe none → darn
 - 12-10 17:02 board-write by ly:orch: changed T2 ts-gatecli-task-followup-10b2e5: handle E3 → T2, kind note → task, status none → draft
 - 12-10 09:20 board-write by operator: created E3 ts-gatecli-task-followup-10b2e5 (note)
+
+## ts-loomcli-families
+
+- 12-10 17:04 settle by ly:AUTONOMY: started an answerer for question #7153 from ly:ts-loomcli-families:darn, because the answerer-start row gives lym the start at the run's level
+- 12-10 16:51 run-start by ly:DOBBY: started the run's first pass
+- 12-10 12:04 board-write by ly:orch: changed T4 ts-loomcli-families: released, status draft → none
 
 ## hub-events-commits-unpushed
 
