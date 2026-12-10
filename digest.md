@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T19:16:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T19:24:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## drop-hub-max-runs
@@ -558,6 +558,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-10 19:24 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-10 19:16 settle by ly:AUTONOMY: dropped ly:drop-hub-max-runs:darn's reply #7185, because its forward has no entry in the relay record
 - 12-10 19:13 board-write by operator: changed E5 gate-out-of-tenter: depends_on; removed T1 llm-code-run-unconfined
 - 12-10 19:03 settle by ly:triage: the triage agent settled its line: tasks made: `llm-code-run-unconfined` (`llm-code-run-unconfined`); notes skipped: none; notes waiting: none; notes gone: none, because R4 llm-code-run-unconfined was listed due, so as a group of one it became a draft darn task T1 in project closed-area with profile light as the triage writes set it; it is a study whose writer commits a report, so the orch may want profile research before release.
