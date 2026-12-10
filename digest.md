@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T07:56:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T07:56:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## orch-role-trim
+
+- 12-10 07:56 run-start by ly:DOBBY: started the run's first pass
+- 12-09 10:58 board-write by ly:orch: changed T3 orch-role-trim: released, status draft → none, because Operator go-ahead 2026-12-09.
+- 12-09 10:58 board-write by ly:orch: changed T3 orch-role-trim: depends_on, because Both change the orch prompt assembly in internal/orchengine.
+- 12-09 10:58 board-write by ly:orch: created T3 orch-role-trim (task), because Operator 2026-12-09: orch-role.md is far too long; study then edit it.
 
 ## purity-guard-matches-runget
 
@@ -110,12 +117,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E3 setup-context-cu-followup-303c9b
 
 - 12-10 07:27 board-write by operator: created E3 setup-context-cu-followup-303c9b (note)
-
-## T3 orch-role-trim
-
-- 12-09 10:58 board-write by ly:orch: changed T3 orch-role-trim: released, status draft → none, because Operator go-ahead 2026-12-09.
-- 12-09 10:58 board-write by ly:orch: changed T3 orch-role-trim: depends_on, because Both change the orch prompt assembly in internal/orchengine.
-- 12-09 10:58 board-write by ly:orch: created T3 orch-role-trim (task), because Operator 2026-12-09: orch-role.md is far too long; study then edit it.
 
 ## push-fewer-connections
 
