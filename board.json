@@ -241,6 +241,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Why\n\nThe study `docs/research/llm-code-run-unconfined.md` (paths 2 and 8):\nlym runs the Go tool on the worktree outside every tent, with `GOTOOLCHAIN` at its default `auto`.\nThe `go` and `toolchain` lines of a `go.mod` an agent writes then make it download and run another Go release.\n\n## What to build\n\nSet `GOTOOLCHAIN=local` and `GOFLAGS=-mod=readonly` on:\n\n- the gate's prebuild and source key (`gaterun/prebuild.go`, `gaterun/sourcekey.go`);\n- the gate's package expansion (`gatecli/green.go`);\n- `impactset`'s `go list` calls;\n- the farm's hub-side Go calls (`farmlisten/dependencies.go`, `farmlisten/language.go`), `GOTOOLCHAIN=local` only.\n\nThe farm already sets these for its own runs (`farmserve`); follow that.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-10T19:27:19Z",
       "revised": "2026-12-10T19:27:19Z",
       "released": "2026-12-10T19:27:31Z",

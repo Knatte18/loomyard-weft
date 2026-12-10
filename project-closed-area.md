@@ -47,19 +47,14 @@ Only LLMs run under tenter, never code: the gate, deterministic code lym's own w
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (3)
+## Running (4)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | **GOTOOLCHAIN=local and -mod=readonly on lym Go calls around the gate and the farm hub side** | [`go-toolchain-local`](design-go-toolchain-local.md) | darn · light | starting · Worktree-Create | neve |  | 0m<br>0m | gate, farm |
 | T2 | **One shared _tenter in Bolt for every LLM session, and restart sessions when tenting changes**<br>• lym sets TENTER_CONFIG_DIR at each tenter start to one shared _tenter/ directory in the hub Bolt checkout; standalone tenter falls back to _tenter/ at the git root of its start directory. | [`tenter-config-dir-in-bolt`](design-tenter-config-dir-in-bolt.md) | darn · solid | Darn-Write | neve | `A [1]` | 1d<br>16m | shuttle, config, reed |
 | T4 | **lym git calls ignore repository hooks and program-running git config** | [`gitexec-hardening`](design-gitexec-hardening.md) | darn · solid | starting · Worktree-Create | neve |  | 0m<br>0m | git, fabric |
 | T7 | **Open task worktrees in VS Code restricted mode** | [`vscode-restricted`](design-vscode-restricted.md) | darn · speed | Darn-Write | neve | `A [1]` | 0m<br>0m | ide |
-
-## Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **GOTOOLCHAIN=local and -mod=readonly on lym Go calls around the gate and the farm hub side** | [`go-toolchain-local`](design-go-toolchain-local.md) | darn · light |  | 1 |  | 0m<br>0m | gate, farm |
 
 ## Layer A (2)
 
