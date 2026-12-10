@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T17:23:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T17:24:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## closed-area
+## P7 closed-area
 
+- 12-10 17:24 board-write by ly:orch: changed P7 closed-area: body, record_body_sha256, title; replaced the decision record of P7 closed-area
 - 12-10 17:19 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-10 15:33 settle by ly:AUTONOMY: offered the draft offer of closed-area in one batched draft-offer item, because its entries stood unchanged for the quiet window
 - 12-10 07:34 board-write by ly:orch: changed P7 closed-area: order, because Order of P7, operator 2026-12-10.
