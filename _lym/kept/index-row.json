@@ -1,0 +1,16 @@
+{
+  "slug": "llm-code-run-unconfined",
+  "handle": "T1",
+  "title": "Study every path where lym runs code an LLM wrote outside a tent",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "a73845d61da6c7b1f2aa1fb10ea5af83608dbc98",
+  "landing_time": "2026-12-10T19:13:30Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
