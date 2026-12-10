@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T09:26:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T09:27:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T10 weaver-default-implementer
+
+- 12-10 09:27 board-write by operator: removed T10 weaver-default-implementer
+- 12-10 09:01 run-start by ly:DOBBY: started the run's first pass
+- 12-10 08:56 board-write by ly:orch: changed T10 weaver-default-implementer: released
+- 12-10 08:56 board-write by ly:orch: changed T10 weaver-default-implementer: released, status draft → none
+- 12-10 08:56 board-write by ly:orch: created T10 weaver-default-implementer (task)
 
 ## ts-cmdlym-one-parse
 
@@ -38,7 +46,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 10:30 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator 2026-12-09: lym tenter behaves exactly as standalone tenter; lym wraps itself once with a kernel-state check, no loop.
 - 12-09 10:25 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator 2026-12-09: keep cmd/tenter, embed tenter as lym tenter like quarry; lock Bolt git hooks/config; approval binds the enforcement report; review points 4-9.
 - 12-09 09:36 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator decision 2026-12-09: warn by default on a kernel that cannot enforce, required:true to refuse; the user carries the responsibility
-- 12-09 09:27 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator settled who reads and edits _tenter/ in chat 2026-12-09.
 
 ## heddle-files-per-target
 
@@ -87,13 +94,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 10:58 board-write by ly:orch: changed T3 orch-role-trim: released, status draft → none, because Operator go-ahead 2026-12-09.
 - 12-09 10:58 board-write by ly:orch: changed T3 orch-role-trim: depends_on, because Both change the orch prompt assembly in internal/orchengine.
 - 12-09 10:58 board-write by ly:orch: created T3 orch-role-trim (task), because Operator 2026-12-09: orch-role.md is far too long; study then edit it.
-
-## weaver-default-implementer
-
-- 12-10 09:01 run-start by ly:DOBBY: started the run's first pass
-- 12-10 08:56 board-write by ly:orch: changed T10 weaver-default-implementer: released
-- 12-10 08:56 board-write by ly:orch: changed T10 weaver-default-implementer: released, status draft → none
-- 12-10 08:56 board-write by ly:orch: created T10 weaver-default-implementer (task)
 
 ## T11 held-notice-during-answerer
 
