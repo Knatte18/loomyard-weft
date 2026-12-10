@@ -3998,3 +3998,4 @@
 {"time":"2026-12-10T12:16:51.893119446Z","id":"32ad7cd0e7df4b5a","machine":"neve","actor":"ly:orch","handle":"T1","slug":"lym-tenter-verb","kind":"board-write","what":"changed T1 lym-tenter-verb: body","why":""}
 {"time":"2026-12-10T12:20:56.638591954Z","id":"12bf290a14ab00d5","machine":"neve","actor":"ly:orch","handle":"T5","slug":"arras-code-perch-yield","kind":"board-write","what":"created T5 arras-code-perch-yield (task)","why":""}
 {"time":"2026-12-10T12:20:59.38916334Z","id":"01d66368d2b81530","machine":"neve","actor":"ly:orch","handle":"T5","slug":"arras-code-perch-yield","kind":"board-write","what":"changed T5 arras-code-perch-yield: released, status draft → none","why":""}
+{"time":"2026-12-10T12:21:00.907716036Z","id":"a3d6c0430da76875","machine":"neve","actor":"ly:DOBBY","slug":"arras-code-perch-yield","kind":"run-start","what":"started the run's first pass","why":""}
