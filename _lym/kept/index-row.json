@@ -1,0 +1,17 @@
+{
+  "slug": "heddle-shared-operator-layer",
+  "handle": "T5",
+  "title": "Ship the general orch rules in lym and drop the per-machine heddle layer",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "981307e7fa8bbf4ae64df6d350a4621633b810ec",
+  "landing_time": "2026-12-10T15:35:55Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
