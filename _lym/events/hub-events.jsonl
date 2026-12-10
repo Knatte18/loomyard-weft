@@ -4368,3 +4368,4 @@
 {"time":"2026-12-10T20:16:09.790176182Z","id":"dc858c917d9b539e","machine":"neve","actor":"ly:orch","handle":"B1","slug":"reed-replay-rewrap","kind":"board-write","what":"created B1 reed-replay-rewrap (note)","why":""}
 {"time":"2026-12-10T20:16:11.322841399Z","id":"ad4b52ea5b7050fc","machine":"neve","actor":"ly:orch","handle":"B2","slug":"daemon-in-tent","kind":"board-write","what":"created B2 daemon-in-tent (note)","why":""}
 {"time":"2026-12-10T20:16:17.011624742Z","id":"a95048a1b1ebe4d2","machine":"neve","actor":"ly:DOBBY","slug":"tent-gate-family","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-10T20:16:17.253607376Z","id":"6aa58047ba97b45b","machine":"neve","actor":"ly:DOBBY","slug":"worktree-config-no-exec","kind":"run-start","what":"started the run's first pass","why":""}
