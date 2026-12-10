@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T07:55:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T07:56:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## purity-guard-matches-runget
 
+- 12-10 07:56 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-10 07:55 settle by ly:AUTONOMY: started an answerer for question #7013 from ly:purity-guard-matches-runget:darn, because the answerer-start row gives lym the start at the run's level
 - 12-10 07:49 run-start by ly:DOBBY: started the run's first pass
 - 12-10 07:46 board-write by ly:orch: changed T5 purity-guard-matches-runget: released, status draft → none
