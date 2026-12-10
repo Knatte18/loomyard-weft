@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T07:59:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T08:13:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## raddle-store-prune
+
+- 12-10 08:13 run-start by ly:DOBBY: started the run's first pass
+- 12-10 07:51 board-write by ly:orch: changed T2 raddle-store-prune: released, status draft → none
+- 12-10 07:51 board-write by ly:orch: changed T2 raddle-store-prune: profile none → light
+- 12-10 07:51 board-write by ly:orch: changed T2 raddle-store-prune: handle E8 → T2, kind note → task, status none → draft
+- 12-10 07:51 board-write by ly:orch: created E8 raddle-store-prune (note)
 
 ## orch-role-trim
 
@@ -36,13 +44,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 07:46 board-write by ly:orch: changed T5 purity-guard-matches-runget: released, status draft → none
 - 12-10 07:46 board-write by ly:orch: changed T5 purity-guard-matches-runget: profile none → light
 - 12-10 07:46 board-write by ly:orch: changed T5 purity-guard-matches-runget: handle B1 → T5, kind note → task, status none → draft
-
-## T2 raddle-store-prune
-
-- 12-10 07:51 board-write by ly:orch: changed T2 raddle-store-prune: released, status draft → none
-- 12-10 07:51 board-write by ly:orch: changed T2 raddle-store-prune: profile none → light
-- 12-10 07:51 board-write by ly:orch: changed T2 raddle-store-prune: handle E8 → T2, kind note → task, status none → draft
-- 12-10 07:51 board-write by ly:orch: created E8 raddle-store-prune (note)
 
 ## E4 heddle-shared-operator-layer
 
@@ -190,8 +191,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 08:25 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-09 08:24 settle by ly:AUTONOMY: started an answerer for question #6927 from ly:lean-arras-vs-darn-bench:darn, because the answerer-start row gives lym the start at the run's level
 - 12-09 08:23 run-start by ly:DOBBY: started the run's first pass
-- 12-09 08:08 board-write by ly:orch: changed T6 lean-arras-vs-darn-bench: released, status draft → none
-- 12-09 08:08 board-write by ly:orch: created T6 lean-arras-vs-darn-bench (task)
 
 ## fork-cache-ttl-fix
 
@@ -223,13 +222,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T5 lens-fan-overlap
 
 - 12-09 08:26 board-write by operator: removed T5 lens-fan-overlap
-- 12-09 08:11 run-start by ly:DOBBY: started the run's first pass
 
 ## setup-context-cut-study
 
 - 12-09 08:25 landing by ly:DOBBY: setup-context-cut-study: landed as 9aadc2c40593
 - 12-09 08:25 board-write by operator: removed T3 setup-context-cut-study
-- 12-09 08:05 run-start by ly:DOBBY: started the run's first pass
 
 ## push-per-hub
 
@@ -238,16 +235,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## orch-account-reserve
 
 - 12-09 08:14 landing by ly:DOBBY: orch-account-reserve: landed as 5c087b4b69ae
-
-## fork-cache-miss-cause
-
-- 12-09 08:11 landing by ly:DOBBY: fork-cache-miss-cause: landed as e452d3e01361
-- 12-09 08:04 settle by ly:orch: decision add: Spike fans left out, because The transcripts settle the cause (0 of 1,123 first forks missed before eb8ad64c5, 1,507 of 1,590 after), and the run cannot start an interactive claude session.
-- 12-09 08:04 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-09 08:03 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6917 to ly:fork-cache-miss-cause:darn, because the orch answered the forward of the question
-- 12-09 08:03 settle by ly:AUTONOMY: handed question #6917 on to ly:orch, because the answerer escalated: The entry's Study section allows at most 2 spike fans of 3 forks each, on Sonnet at medium effort, in the task's worktree. It names no runner, and the decision record has empty Scope, Decisions and Constraints sections that say nothing on who starts the sessions. The asker cannot start an interactive claude session, so naming a runner means choosing one the records leave open. It may also mean starting sessions outside the run. That is a design choice the records leave open, and the answer could widen the run's scope. The orch decides who runs fans A and B, or whether they are left out and the report rests on the transcript evidence.
-- 12-09 08:03 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-09 08:03 settle by ly:AUTONOMY: started an answerer for question #6917 from ly:fork-cache-miss-cause:darn, because the answerer-start row gives lym the start at the run's level
 
 ## Events with no entry
 
@@ -276,5 +263,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 08:29 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-09 08:24 board-write by operator: changed E3 push-on-milestones: depends_on; changed E4 push-host-backoff: depends_on; removed T4 push-per-hub
 - 12-09 08:15 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-09 08:11 board-write by operator: removed T1 orch-account-reserve; removed T2 fork-cache-miss-cause
 

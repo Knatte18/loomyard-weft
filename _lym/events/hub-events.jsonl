@@ -3834,3 +3834,4 @@
 {"time":"2026-12-10T07:56:40.872792646Z","id":"6b7c58584c977d42","machine":"neve","actor":"ly:DOBBY","slug":"orch-role-trim","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-10T07:58:33.299612176Z","id":"1e557ceb7383c47d","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-10T07:59:23.927145519Z","id":"fda2a06ece4f6ae5","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-10T08:13:27.509046323Z","id":"2d03f54a6f48071b","machine":"neve","actor":"ly:DOBBY","slug":"raddle-store-prune","kind":"run-start","what":"started the run's first pass","why":""}
