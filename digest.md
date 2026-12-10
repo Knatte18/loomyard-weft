@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T09:27:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T09:38:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tier0-refused-rungit
+
+- 12-10 09:38 run-start by ly:DOBBY: started the run's first pass
+- 12-10 08:38 board-write by ly:orch: changed T8 tier0-refused-rungit: released, status draft → none
+- 12-10 08:38 board-write by ly:orch: changed T8 tier0-refused-rungit: body, profile none → docs
+- 12-10 08:38 board-write by ly:orch: changed T8 tier0-refused-rungit: handle E7 → T8, kind note → task, status none → draft
 
 ## weaver-default-implementer
 
@@ -46,7 +53,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 07:34 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: project none → closed-area, because Part of bringing tenter into lym (P7), operator 2026-12-10.
 - 12-09 10:30 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator 2026-12-09: lym tenter behaves exactly as standalone tenter; lym wraps itself once with a kernel-state check, no loop.
 - 12-09 10:25 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator 2026-12-09: keep cmd/tenter, embed tenter as lym tenter like quarry; lock Bolt git hooks/config; approval binds the enforcement report; review points 4-9.
-- 12-09 09:36 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator decision 2026-12-09: warn by default on a kernel that cannot enforce, required:true to refuse; the user carries the responsibility
 
 ## heddle-files-per-target
 
@@ -109,12 +115,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 08:39 board-write by ly:orch: changed T9 setup-context-cu-followup-303c9b: body, profile none → light, title
 - 12-10 08:39 board-write by ly:orch: changed T9 setup-context-cu-followup-303c9b: handle E3 → T9, kind note → task, status none → draft
 - 12-10 07:27 board-write by operator: created E3 setup-context-cu-followup-303c9b (note)
-
-## T8 tier0-refused-rungit
-
-- 12-10 08:38 board-write by ly:orch: changed T8 tier0-refused-rungit: released, status draft → none
-- 12-10 08:38 board-write by ly:orch: changed T8 tier0-refused-rungit: body, profile none → docs
-- 12-10 08:38 board-write by ly:orch: changed T8 tier0-refused-rungit: handle E7 → T8, kind note → task, status none → draft
 
 ## T6 ts-loomcli-collapse
 
@@ -240,7 +240,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 09:39 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-09 09:39 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-09 09:39 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: the post-landing deferral of the heddle store writes is accepted, since writing them before the landed lym is installed drops the shipped rules from the orch; the writes go to a follow-up board note. The fixer rewrites the change description's opening line in _lym/landing/summary.md to say each rule stands once in the shipped text, with the heddle entries applied after landing.
-- 12-09 09:31 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 
 ## Events with no entry
 
