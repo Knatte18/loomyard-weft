@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## board-pusher-never-pushes
 
+- 12-10 12:57 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-10 12:57 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 12:57 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 12:56 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: the board entry asks that the board pusher never wait unbounded on a lock or gate. The board write lock in commitDirty is the one wait still unbounded in practice and lock.AcquireWriteLockWithin already exists, so PusherSync bounds it and a timeout reads as owed (ErrPushLockBusy). The gap is accepted for pauserecord.Admit (a pause is the operator's hold, attemptPush checks it first, and the wait ends with the pause) and for the push-round lock (its holder's git push runs under gitexec's timeout and stall bound).
