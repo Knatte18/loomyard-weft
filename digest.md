@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T12:43:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T12:44:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B2 orch-skill-load-after-compact
+
+- 12-10 12:44 board-write by ly:orch: created B2 orch-skill-load-after-compact (note)
 
 ## T5 heddle-shared-operator-layer
 
