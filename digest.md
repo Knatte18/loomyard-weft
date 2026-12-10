@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T17:07:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T17:07:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T2 ts-gatecli-task-followup-10b2e5
+## ts-gatecli-task-followup-10b2e5
 
+- 12-10 17:07 landing by ly:DOBBY: ts-gatecli-task-followup-10b2e5: landed as 5d260dfc8a75
 - 12-10 17:07 board-write by operator: removed T2 ts-gatecli-task-followup-10b2e5
 - 12-10 17:05 settle by ly:AUTONOMY: relayed the answerer's answer to question #7152 to ly:ts-gatecli-task-followup-10b2e5:darn, because the answerer answered within the run's records
 - 12-10 17:05 settle by ly:AUTONOMY: batched the held-turn notice #7154 of ly:ts-gatecli-task-followup-10b2e5:darn, because an answerer works on its question #7152
