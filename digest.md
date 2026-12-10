@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## tenter-wraps-each-agent
 
+- 12-10 17:54 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 17:54 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 17:54 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 - the tenting switch is on when any config layer sets it true, so a worktree's layers may turn it on but never off where the hub turned it on (the record's 'a hub turns it on for all its sessions' and 'code an agent wrote must never run unconfined'); F3 - the gate policy is the operator's: document that _tenter-gate/grants.yaml must grant no network access. Both go to the next round's fixer; F1 was verified fixed.
 - 12-10 17:33 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7160 to ly:tenter-wraps-each-agent:darn, because the orch answered the forward of the question
