@@ -1,0 +1,1946 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 36124c78e..c2bd0da0d 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -469,6 +469,8 @@ and leaves the rest of the report as it was.
+   Outcome: open; `internal/gatecli`'s shared farm flows run on two farms side by side, and its bound on heavy process trees serves tests in order and weighs a tree by whether it builds (`gatecli-speed-rest`); `internal/loomcli`'s tier1 waits were cut and its longest flows split (`83b144d63`, `loomcli-tier1-speed`), still above its target, as measured in [loomcli-tier1-remeasure-2026-12-07](speed/loomcli-tier1-remeasure-2026-12-07/report.md).
+ - [loomcli-tier1-remeasure-2026-12-07](speed/loomcli-tier1-remeasure-2026-12-07/report.md) — `internal/loomcli`'s tier1 before and after its waits were cut and its longest flows split, interleaved under the load the machine had: package time, summed test time and the slowest tests.
+   Outcome: open; nothing has yet cut the fixture work of `internal/loomcli`'s tier1 flows.
++- [test-speed-deep-analysis-2026-12-10](speed/test-speed-deep-analysis-2026-12-10/report.md) — where the test time of `internal/gatecli`, `internal/loomcli` and `cmd/lym` goes as a task's gate runs them, why the earlier cuts gained little, and the redesigns ranked by time saved per task gate.
++  Outcome: open; nothing has yet acted on the study.
+ 
+ ## survey — ideas from outside projects
+ 
+diff --git a/docs/research/speed/test-speed-deep-analysis-2026-12-10/calls.tsv b/docs/research/speed/test-speed-deep-analysis-2026-12-10/calls.tsv
+new file mode 100644
+index 000000000..bf16408c8
+--- /dev/null
++++ b/docs/research/speed/test-speed-deep-analysis-2026-12-10/calls.tsv
+@@ -0,0 +1,24 @@
++call	package	tier	run	traced	other_gate_runs	load1	start	real_s	cpu_user_s	cpu_sys_s	exit	test_s	wall_s	slot_wait_s	passed	failed	skipped	top_level_tests	serial_sum_s	parallel_sum_s	longest_parallel_s	longest_parallel_test	git_processes
++A01	internal/gatecli	1	-	no	none	16.62	08:49:26	63.398	137.179	35.942	1	58.455	62.8	0.0	1247	2	4	174	0.5	327.5	52.0	TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks	-
++A02	internal/loomcli	1	-	no	none	21.68	08:50:36	34.134	54.848	46.261	0	31.516	33.4	0.0	2293	0	4	392	13.1	151.5	11.3	TestFinalizeQueue_LandsABatch	-
++A03	cmd/lym	1	-	no	tier2 whole tree, last 14 s	19.58	08:51:13	22.406	47.485	6.351	0	19.892	21.7	0.0	518	0	0	101	12.5	14.9	6.3	TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain	-
++A04	internal/gatecli	2	-	no	tier2 whole tree	19.22	08:51:39	63.870	207.556	43.588	0	61.670	63.4	0.0	1250	0	3	175	0.8	508.3	56.7	TestGateTest_DotnetFixture	-
++A05	internal/loomcli	2	-	no	tier2 whole tree	31.77	08:52:46	60.171	83.913	68.076	0	56.431	59.2	0.0	2320	0	0	396	16.1	323.4	21.9	TestParentPush_PlainRunsOnThePrime	-
++A06	cmd/lym	2	-	no	tier2 whole tree	32.77	08:53:51	59.435	58.907	7.698	0	27.564	30.3	28.2	518	0	0	101	13.8	25.9	11.9	TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain	-
++A07	internal/gatecli	1	-	no	tier2 whole tree	35.34	08:54:54	68.230	137.849	36.453	0	64.418	67.7	0.0	1249	0	4	174	1.9	408.5	56.2	TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks	-
++A08	internal/loomcli	1	-	no	none	35.84	08:56:12	34.682	55.075	47.228	0	32.591	34.1	0.0	2293	0	4	392	13.0	161.5	10.8	TestParentPush_PlainRunsOnThePrime	-
++A09	cmd/lym	1	-	no	none	26.99	08:56:50	22.352	50.736	6.639	0	20.022	21.8	0.0	518	0	0	101	11.5	17.7	7.3	TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain	-
++A10	internal/gatecli	2	-	no	none	22.29	08:57:15	43.361	136.467	34.402	0	41.509	42.9	0.0	1250	0	3	175	0.6	261.1	38.1	TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks	-
++A11	internal/loomcli	2	-	no	none	19.24	08:58:01	48.871	92.578	78.645	0	46.486	48.2	0.0	2320	0	0	396	14.3	225.2	17.7	TestFinalizeQueue_LandsABatch	-
++B01	internal/gatecli	1	every test	yes	none	10.84	09:05:11	40.391	152.717	44.267	0	37.934	39.8	0.0	1249	0	4	174	0.9	237.0	36.7	TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks	2826
++B02	internal/loomcli	1	every test	yes	short tier0 runs	14.84	09:05:58	41.667	71.844	69.531	0	38.404	40.9	0.0	2293	0	4	392	14.9	191.1	12.8	TestParentPush_PlainRunsOnThePrime	34104
++B03	internal/loomcli	2	the four tier2 tests	yes	short tier0 and tier1 runs	15.75	09:06:47	23.191	30.117	20.483	0	19.839	22.4	0.0	27	0	0	4	1.6	20.5	14.0	TestIntegrationParkedRun_DownWaitsForTheMarkThenResumeReopens	1943
++B04	internal/gatecli	1	every test with no only marker	no	none	21.45	09:07:20	32.076	90.322	32.625	0	29.687	31.6	0.0	1242	0	3	171	0.8	193.8	25.0	TestGateTest_DetachedRun_FrontLifeCycle	-
++B05	internal/gatecli	1	the tests of B04 less the nine farm tests	no	none	23.06	09:07:59	14.103	24.461	14.283	0	11.525	13.6	0.0	1186	0	3	162	0.8	44.6	10.7	TestGateTest_LiveFlowsOverOneHub	-
++B06	cmd/lym	1	every test with no only marker	no	none	20.08	09:08:22	7.166	8.652	3.752	0	3.501	6.3	0.0	448	0	0	72	2.2	3.0	1.2	TestAreaHubRefusal	-
++B07	internal/loomcli	1	the eighteen landing flows	no	none	17.95	09:08:47	17.254	40.805	43.090	0	13.831	16.5	0.0	107	0	0	18	1.3	109.9	11.8	TestFinalizeQueue_LandsABatch	-
++B08	internal/loomcli	1	every test but the landing flows	no	tier2 whole tree	18.15	09:09:11	33.223	37.117	19.857	0	28.947	32.3	0.0	2186	0	4	374	16.6	93.1	7.6	TestLoomVerbsOverABadReedPair	-
++B09	internal/loomcli	1	every test but TestHubEvents_WritingVerbsRecordOneEventEach	no	tier2 whole tree	19.56	09:09:56	47.838	74.510	63.597	0	43.917	46.9	0.0	2292	0	4	391	4.8	369.5	27.8	TestParentPush_PlainRunsOnThePrime	-
++B10	internal/loomcli	1	as B09	no	tier2 whole tree	29.90	09:11:13	64.670	79.417	65.196	0	58.894	63.5	0.0	2292	0	4	391	6.0	424.4	33.6	TestFinalizeQueue_LandsABatch	-
++B11	internal/loomcli	1	as B09	no	none	27.38	09:13:22	27.802	65.699	57.406	0	24.468	27.0	0.0	2292	0	4	391	3.2	173.1	14.1	TestFinalizeQueue_LandsABatch	-
++B12	internal/gatecli	1	the nine farm tests with no only marker	no	none	20.44	09:14:10	28.344	85.331	21.412	0	25.665	27.6	0.0	56	0	0	9	0.0	79.7	25.4	TestFarmWorktreeFlowsOnOneLiveFarm	-
+diff --git a/docs/research/speed/test-speed-deep-analysis-2026-12-10/git-processes.tsv b/docs/research/speed/test-speed-deep-analysis-2026-12-10/git-processes.tsv
+new file mode 100644
+index 000000000..48528371c
+--- /dev/null
++++ b/docs/research/speed/test-speed-deep-analysis-2026-12-10/git-processes.tsv
+@@ -0,0 +1,148 @@
++call	test	git_processes	top_level	top_level_seconds
++B01	(no test directory)	1233	996	2.8
++B01	TestGateTest_ScopeFlows	485	482	0.9
++B01	TestFallbacksOverAScriptedFarm	180	177	0.3
++B01	TestGateTest_DetachedRun_FrontLifeCycle	156	141	0.3
++B01	TestGateTest_LiveFlowsOverOneHub	147	144	0.2
++B01	TestGateTest_FailureAndObserverFlows	78	75	0.1
++B01	TestGateTest_DotnetBuildStep	64	61	0.1
++B01	TestGateRedFirst	61	58	0.1
++B01	TestGateTest_UnsetDirFollowsTheAnchor	28	23	0.1
++B01	TestGreenRunRecordPass	24	24	0.0
++B01	TestFarmListenAuthenticatesTheFarm	22	15	0.1
++B01	TestFarmPair	22	15	0.1
++B01	TestGateRedFirst_Dotnet	22	16	0.1
++B01	TestGateTest_PackageBudget	21	18	0.1
++B01	TestRunTierStrayFiles	21	21	0.0
++B01	TestFailureReport_ReadsARealRepository	16	13	0.0
++B01	TestGateRunner	13	10	0.0
++B01	TestGateTest_DotnetFixture	13	13	0.0
++B01	TestGateTest_DetachedRun_OutsideAHub	12	12	0.0
++B01	TestGateTest_CheckoutRootMovesTheBuildAndTierDirs	11	8	0.0
++B01	TestPythonRedFirstCallRun_RunsTheChangedTestsInACheckoutOfTheBas1221251338	7	4	0.0
++B01	TestPythonRedFirstCallRun_RunsTheChangedTestsInACheckoutOfTheBas1364937221	7	4	0.0
++B01	TestPythonRedFirstCallRun_RunsTheChangedTestsInACheckoutOfTheBas1820639245	7	4	0.1
++B01	TestPythonRedFirstCallRun_RunsTheChangedTestsInACheckoutOfTheBas1836414786	7	4	0.0
++B01	TestPythonRedFirstCallRun_RunsTheChangedTestsInACheckoutOfTheBas188791807	7	4	0.0
++B01	TestPythonRedFirstCallRun_RunsTheChangedTestsInACheckoutOfTheBas1925463992	7	4	0.0
++B01	TestPythonRedFirstCallRun_RunsTheChangedTestsInACheckoutOfTheBas2097883974	7	4	0.0
++B01	TestPythonRedFirstCallRun_RunsTheChangedTestsInACheckoutOfTheBas2127909635	7	4	0.0
++B01	TestPythonRedFirstCallRun_RunsTheChangedTestsInACheckoutOfTheBas2220360697	7	4	0.0
++B01	TestPythonRedFirstCallRun_RunsTheChangedTestsInACheckoutOfTheBas2439487590	7	4	0.1
++B01	TestPythonRedFirstCallRun_RunsTheChangedTestsInACheckoutOfTheBas326123409	7	4	0.1
++B01	TestPythonRedFirstCallRun_RunsTheChangedTestsInACheckoutOfTheBas3871861124	7	4	0.1
++B01	TestPythonRedFirstCallRun_RunsTheChangedTestsInACheckoutOfTheBas45494037	7	4	0.0
++B01	TestPythonRedFirstCallRun_RunsTheChangedTestsInACheckoutOfTheBas457893355	7	4	0.0
++B01	TestPythonRedFirstCallRun_RunsTheChangedTestsInACheckoutOfTheBas722332852	7	4	0.1
++B01	TestPythonRedFirstCallRun_RunsTheChangedTestsInACheckoutOfTheBas926122739	7	4	0.0
++B01	TestTypeScriptRedFirstCallRun_RunsTheChangedTestFilesInACheckout1668584462	7	4	0.0
++B01	TestTypeScriptRedFirstCallRun_RunsTheChangedTestFilesInACheckout1893947401	7	4	0.0
++B01	TestTypeScriptRedFirstCallRun_RunsTheChangedTestFilesInACheckout2012227121	7	4	0.0
++B01	TestTypeScriptRedFirstCallRun_RunsTheChangedTestFilesInACheckout2167224805	7	4	0.0
++B01	TestTypeScriptRedFirstCallRun_RunsTheChangedTestFilesInACheckout2577716724	7	4	0.0
++B01	TestTypeScriptRedFirstCallRun_RunsTheChangedTestFilesInACheckout277641069	7	4	0.0
++B01	TestTypeScriptRedFirstCallRun_RunsTheChangedTestFilesInACheckout3611792130	7	4	0.0
++B01	TestTypeScriptRedFirstCallRun_RunsTheChangedTestFilesInACheckout3800366837	7	4	0.0
++B01	TestTypeScriptRedFirstCallRun_RunsTheChangedTestFilesInACheckout569227965	7	4	0.0
++B01	TestTypeScriptRedFirstCallRun_RunsTheChangedTestFilesInACheckout945410465	7	4	0.0
++B01	TestTypeScriptRedFirstCallRun_RunsTheChangedTestFilesInACheckout984982844	7	4	0.0
++B01	TestFarmLeaseFlowsOnOneLiveFarm	5	5	0.0
++B01	TestGateCardVerify	2	2	0.0
++B01	TestFarmWorktreeFlowsOnOneLiveFarm	1	1	0.0
++B02	(no test directory)	3912	1822	5.1
++B02	TestFinalizeQueue_LandsABatch	3099	2486	5.0
++B02	TestFinalizeQueue_BatchLeavesOutRuns	2213	1752	3.7
++B02	TestFinalizeQueue_SingleRunFlow	1819	1399	3.4
++B02	TestFinalizeQueue_BatchRecordsAndGuards	1763	1407	3.1
++B02	TestFinalizeQueue_BisectsAFailedBatch	1681	1333	3.1
++B02	TestFinalizeQueue_BisectionStops	1588	1265	3.0
++B02	TestFinalizeQueue_SingleRunLockAndBackstop	1554	1222	2.9
++B02	TestFinalizeQueue_ActsOnItsOutcome	1497	1184	2.9
++B02	TestParentPush_BeamRunsOnThePrime	1346	988	3.0
++B02	TestParentPush_PlainRunsOnThePrime	1344	927	3.3
++B02	TestFinalize_IndexRowOverRealParents	1312	1026	2.4
++B02	TestFinalizeQueue_FailureFlow	1184	936	2.3
++B02	TestLocalLanding_FlowOverOneHub	1166	909	2.2
++B02	TestFinalizeQueue_BatchGivenUpForItsLeader	1146	905	2.0
++B02	TestFinalizeQueue_BatchMeetsAMovingParent	1104	883	1.9
++B02	TestFinalize_IndexRowOfHandLandings	823	653	1.6
++B02	TestParentPush_ABeamParentsLandings	698	541	1.4
++B02	TestFinalizeQueue_AFlakyBatchGateLandsTheBatchWithNoFlakySection	354	282	0.6
++B02	TestLandingDeps_SeamsOverABeamHub	309	249	0.5
++B02	TestDarnTreeScope_ClassifiesAtEachCall	296	241	0.5
++B02	TestAheadAwait_OverRealHub	233	178	0.5
++B02	TestRecapture_OverRealHub	206	157	0.5
++B02	TestLoomVerbsOverABadReedPair	189	154	0.5
++B02	TestParkedGoto_ToItsOwnRowThenTheRowParksAgainOrMerges	188	142	0.4
++B02	TestGatherRuns	184	145	0.4
++B02	TestAheadCheckDeps_OverRealHub	174	131	0.4
++B02	TestRunOwnerVerdict	167	122	0.4
++B02	TestResumeParkedPass_ReachesTheMergeOfAParkedRunWithNothingPendi4244087489	157	114	0.3
++B02	TestHubPeersDeps_OverRealHub	151	124	0.2
++B02	TestCommitStatusSeam_Real	134	119	0.2
++B02	TestResumeParkedPass_ReachesTheMergeOfAParkedRunWithNothingPendi558572815	133	97	0.3
++B02	TestDependencyAwait_StuckOnARefusedMergeUnparksHaltsAndMergesOnc531012589	131	99	0.3
++B02	TestNewPrePushCheckSkip	131	103	0.2
++B02	TestParkedGoto_OverRealHub	114	103	0.2
++B02	TestLandingDeps_SeamsOverAPairHub	95	78	0.2
++B02	TestGoto_FromABlockedDependencyAwaitToPlanWriteSettlesTheRecordS3687406214	80	58	0.2
++B02	TestPusherCmd_PushNowWakesAndExitsAtAHeldLock	70	55	0.1
++B02	TestHubEvents_WritingVerbsRecordOneEventEach	67	56	0.2
++B02	TestPawlDeps_MarkBeamDropsTheAccountsTheBeamForkedWith	67	56	0.1
++B02	TestStartRunPusher	66	51	0.1
++B02	TestLoomResumeReconcilesThenRefusesWithoutLiveDriver	64	51	0.2
++B02	TestWiredCommitStatus_FinishedRunEntry	60	42	0.2
++B02	TestRecordAheadAlignEntries_OverRealHub	56	45	0.1
++B02	TestSeedDiscussedRecord_Real	56	29	0.2
++B02	TestPawlDeps_DrainSeamsReadTheBeamsCommitsAndWork	53	42	0.1
++B02	TestRecordHistory_OverRealCommits	50	47	0.1
++B02	TestDecisionOrchChain	49	38	0.1
++B02	TestRunAutonomy_ForcesTheRunsKeysOverARealHub	49	38	0.1
++B02	TestParkedGoto_RefusedByTheRecipeGuardLeavesTheRunParked	47	36	0.1
++B02	TestPRReviewGateFailureMail	46	43	0.1
++B02	TestCodeSubject_Real	38	34	0.1
++B02	TestLoomVerbs_StaleStampReconcilesBeforeACirclingVerbLoads	35	28	0.1
++B02	TestRescueRunTips_KeepsOneRescueBranchUntilTheTipIsRewritten	33	20	0.1
++B02	TestBeamLandingRecordSeams_DropRewritesTheRecordAndCommitsTheLan3577095910	32	25	0.1
++B02	TestPusherDeps_BoardPushCommitsTheBoardWrite	31	24	0.1
++B02	TestLintCommentsCmd_OverARepository	30	30	0.0
++B02	TestRaddleRunFiling	30	12	0.1
++B02	TestWire_Real_PlanReviewSkipFollowsGenerationClass	29	26	0.1
++B02	TestPawlDeps_AutonomousReadsFullAsOn	27	20	0.0
++B02	TestWireLanding_FillsTheLandingSeamsPerRecipe	23	10	0.1
++B02	TestGateParity_PatternHeadroom	22	22	0.0
++B02	TestGotoAdmitted_SetsAsideTheJudgeSnapshotOnADriftCheckRow	21	18	0.0
++B02	TestApproveDiscussion_Real	20	8	0.1
++B02	TestBoardNoteFiler	20	17	0.1
++B02	TestWriteCarryOver_Real_CommitsTheRecordAlone	19	16	0.0
++B02	TestWithRiskBudget_FollowsTheTaskChange	17	14	0.0
++B02	TestLandingDeps_DriftVerdict_RendersTheScopeRecord	16	13	0.0
++B02	TestDarnDeps_BranchWorkSeams	15	11	0.0
++B02	TestRiskBudget_ReachesEveryReaderOfTheCodeReviewBudget	14	11	0.0
++B02	TestSeedAndCommitBootstrap_CommitsAnOriginRecordLeftUntracked	13	10	0.0
++B02	TestLintTiersCmd_OverARepository	12	12	0.0
++B02	TestRecordsCommitsSince_MarksOnlyAReconcileCommitOfConfigFiles	12	9	0.1
++B02	TestTaskMergeBase_FollowsTheMergedTip	12	8	0.0
++B02	TestWithRiskBudget_RanksAMovedFileByBothPaths	11	8	0.0
++B02	TestArm_WorktreeFileVerbsFromTheRecordsSibling	9	6	0.0
++B02	TestWire_DescribeTableCarriesTheDriftVerdict	9	6	0.0
++B02	TestWire_HardenerRecipe	9	6	0.0
++B02	TestBeamHub_DecisionSeamsAndTheProjectRecordCommit	8	5	0.0
++B02	TestRaddleBoardContext	8	5	0.0
++B02	TestDriftDeps_RunWhereTheStepsDirResolves	7	4	0.0
++B02	TestCirclingCLI_PreRunResolvesTarget	5	2	0.0
++B02	TestCreateBeamFromParent	5	2	0.0
++B02	TestDecisionAdd_ArrasRunTakesTheRecordSeedPath	5	2	0.0
++B02	TestEntryLabels_ReadsTheRunsBoardEntryAtEachCall	5	2	0.0
++B02	TestGoDriverDeps_CarryTheConfiguredNetworkWait	5	2	0.0
++B02	TestHaltNoticeSeams_CarryTheRunsAutonomy	5	2	0.0
++B02	TestPairSlugOf	5	2	0.0
++B02	TestVerifyBudgetNotice_NamesTheRun	5	2	0.0
++B02	TestWiredStartPusher_AsksForThePairsPusher	5	2	0.0
++B02	TestSeedAndCommitBootstrap_PinsStencilsOnTheFirstSeedOnly	1	1	0.0
++B02	TestWire_WebsterParentBranchReadsPairOrigin	1	1	0.0
++B03	(no test directory)	1077	781	2.5
++B03	TestSmokeProviderlessHubFlows	505	450	1.4
++B03	TestSmokeDriverStrand_ReentrantAcrossThreeBootstraps	147	120	0.3
++B03	TestIntegrationParkedRun_DownWaitsForTheMarkThenResumeReopens	146	113	0.4
++B03	TestIntegrationDriverBootstrap_ReturnsWithoutWaitingOnTheDriver	68	53	0.1
+diff --git a/docs/research/speed/test-speed-deep-analysis-2026-12-10/heavy-tree-waits.tsv b/docs/research/speed/test-speed-deep-analysis-2026-12-10/heavy-tree-waits.tsv
+new file mode 100644
+index 000000000..6df4ca004
+--- /dev/null
++++ b/docs/research/speed/test-speed-deep-analysis-2026-12-10/heavy-tree-waits.tsv
+@@ -0,0 +1,77 @@
++call	site	waited_s	units
++A01	test_integration_test.go:1675	2.5	2
++A01	pair_integration_linux_test.go:527	1.8	1
++A01	pair_integration_linux_test.go:172	2.3	1
++A01	dotnetfixture_integration_test.go:58	1.1	2
++A01	farmrun_integration_linux_test.go:713	3.6	4
++A01	farmrun_integration_linux_test.go:673	16.7	4
++A01	farmrun_integration_linux_test.go:461	21.6	4
++A01	farmpython_integration_linux_test.go:217	28.6	4
++A01	farmroute_integration_linux_test.go:319	27.7	1
++A01	farmdotnet_integration_linux_test.go:278	25.5	4
++A04	scopes_integration_test.go:781	1	2
++A04	test_integration_test.go:1675	2.6	2
++A04	scopes_integration_test.go:396	3.3	2
++A04	pair_integration_linux_test.go:527	3	1
++A04	farmdotnet_integration_linux_test.go:278	4.8	4
++A04	farmdotnetumask_integration_linux_test.go:22	5.6	4
++A04	pair_integration_linux_test.go:172	10	1
++A04	farm_integration_linux_test.go:228	9.9	1
++A04	farmrun_integration_linux_test.go:673	21.5	4
++A04	farmrun_integration_linux_test.go:713	30.4	4
++A04	detachfront_integration_test.go:783	41	1
++A04	dotnetfixture_integration_test.go:58	40	2
++A04	detachfront_integration_test.go:487	38.6	1
++A04	farmrun_integration_linux_test.go:461	39.5	4
++A04	farmroute_integration_linux_test.go:319	34.8	1
++A07	scopes_integration_test.go:396	1.4	2
++A07	farm_integration_linux_test.go:228	1.4	1
++A07	pair_integration_linux_test.go:527	1.9	1
++A07	pair_integration_linux_test.go:172	2.7	1
++A07	farmrun_integration_linux_test.go:713	4.1	4
++A07	farmrun_integration_linux_test.go:673	15.9	4
++A07	farmrun_integration_linux_test.go:461	15.2	4
++A07	farmroute_integration_linux_test.go:319	26.4	1
++A07	farmpython_integration_linux_test.go:217	28.3	4
++A07	detachfront_integration_test.go:783	27.4	1
++A07	detachfront_integration_test.go:487	27.4	1
++A07	farmdotnet_integration_linux_test.go:278	29.2	4
++A07	dotnetfixture_integration_test.go:58	29	2
++A10	pair_integration_linux_test.go:527	1.2	1
++A10	pair_integration_linux_test.go:172	1.1	1
++A10	farmrun_integration_linux_test.go:713	2.9	4
++A10	farmrun_integration_linux_test.go:673	5.5	4
++A10	farmrun_integration_linux_test.go:461	12.3	4
++A10	farmroute_integration_linux_test.go:319	12.2	1
++A10	farmpython_integration_linux_test.go:217	13.2	4
++A10	farm_integration_linux_test.go:228	12.9	1
++A10	detachfront_integration_test.go:783	12.5	1
++A10	farmdotnetumask_integration_linux_test.go:22	14.6	4
++A10	farmdotnet_integration_linux_test.go:278	16.4	4
++A10	dotnetfixture_integration_test.go:58	15.7	2
++A10	detachfront_integration_test.go:487	14.4	1
++B01	scopes_integration_test.go:905	1.1	2
++B01	scopes_integration_test.go:781	1.5	2
++B01	scopes_integration_test.go:396	2.2	2
++B01	detachfront_integration_test.go:487	2.9	1
++B01	pair_integration_linux_test.go:527	1.9	1
++B01	farmdotnet_integration_linux_test.go:278	3.4	4
++B01	dotnetfixture_integration_test.go:58	3.2	2
++B01	pair_integration_linux_test.go:172	3.6	1
++B01	farmrun_integration_linux_test.go:713	10.3	4
++B01	farmrun_integration_linux_test.go:673	12.9	4
++B01	farmrun_integration_linux_test.go:461	21.6	4
++B01	farm_integration_linux_test.go:228	26.6	1
++B04	pair_integration_linux_test.go:527	1.4	1
++B04	pair_integration_linux_test.go:172	1.4	1
++B04	farmrun_integration_linux_test.go:713	3.4	4
++B04	farmrun_integration_linux_test.go:673	6.7	4
++B04	farmrun_integration_linux_test.go:461	10.9	4
++B04	farmroute_integration_linux_test.go:319	14.1	1
++B04	farmpython_integration_linux_test.go:217	15.6	4
++B04	farm_integration_linux_test.go:228	16.1	1
++B04	detachfront_integration_test.go:783	15.9	1
++B04	detachfront_integration_test.go:487	15.7	1
++B05	test_integration_test.go:1675	1.6	2
++B12	farmrun_integration_linux_test.go:713	3.1	4
++B12	farmpython_integration_linux_test.go:217	7.4	4
+diff --git a/docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md b/docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md
+new file mode 100644
+index 000000000..f2d91a90b
+--- /dev/null
++++ b/docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md
+@@ -0,0 +1,530 @@
++# Why gatecli, loomcli and cmd/lym tests stay slow, 2026-12-10
++
++```yaml
++date: 2026-12-10
++commit: 549548d92
++by: test-speed-deep-analysis, darn writer on claude-fable-5-2
++status: open
++outcome: >-
++  open; nothing has yet acted on the study.
++```
++
++Where the test time of `internal/gatecli`, `internal/loomcli` and `cmd/lym` goes, why the earlier cuts gained little,
++and what would bring each package under its target.
++The study changes no code and no test.
++Its data: [calls.tsv](calls.tsv) holds every call,
++[tests.tsv](tests.tsv) every top-level test of 0.1 s or more per call,
++[heavy-tree-waits.tsv](heavy-tree-waits.tsv) the waits `internal/gatecli`'s tests logged,
++and [git-processes.tsv](git-processes.tsv) the git processes per test of the traced calls.
++
++## Findings
++
++- The figures the earlier reports hold against the targets come from calls without `--gate`,
++  which run the tests marked `//lym:only` too.
++  A task's own gate and a landing gate skip those tests, and the packages then read differently.
++  Seconds of test time:
++
++  | Package | tier1, no `--gate` | tier1, the tests a task's gate runs | tier2, no `--gate` | Target, tier1 and tier2 |
++  |---|---|---|---|---|
++  | `internal/gatecli` | 58.5 (one test failed), 64.4 | 29.7 | 61.7, 41.5 | 20 and 30 |
++  | `internal/loomcli` | 31.5, 32.6 | the same: it marks no test | 56.4, 46.5 | 15 and 30 |
++  | `cmd/lym` | 19.9, 20.0 | 3.5 | 27.6 | none set |
++
++- **`internal/gatecli` waits in a queue of its own.**
++  Its tests share a bound of 12 units on heavy process trees, served in the order the tests ask.
++  A farm test takes 4 units, so three of them fill the bound and every other test waits behind them:
++  in the task-gate call six tests waited 10.9 to 16.1 s for units before they did any work.
++  Without the nine farm tests the same tests ran 11.5 s, with no wait logged above 1.6 s.
++  The farm tests on their own ran 25.7 s, the length of one of them.
++- **`internal/loomcli` spends a third of its time in one idle wait and the rest starting git.**
++  One serial test, `TestHubEvents_WritingVerbsRecordOneEventEach`, runs 10.5 to 10.9 s in every call.
++  Its cleanup waits out a 10 s patience for a `lym loom pusher` process that a verb left running, and then kills it.
++  Without that test the package ran 24.5 s.
++  The other tests start 34,104 git processes in one tier1 run, 25,691 of them in the eighteen landing flow tests.
++- **`cmd/lym` is not slow where tasks pay for it.**
++  A task's gate runs 72 of its tests in 3.5 s.
++  The other 29 are whole-repository guards that run at landing or upkeep; they take most of the 20 s and share no parse.
++- **The earlier cuts gained little because few of them touched what sets the time.**
++  Folding tests, sharing a rig and moving decisions into a pure package changed how many tests and hubs there are.
++  None changed the units the farm tests hold, the count of git processes or the idle wait.
++  The two cuts that did show a gain removed work of that kind:
++  `4fe2c185e` took `internal/loomcli`'s tests out of a serial phase,
++  and `fdc4b4775` copied prebuilt hubs in place of building runs.
++- **Another gate run beside a call costs more than any cut measured so far.**
++  The same `internal/loomcli` tests ran 24.5 s alone and 43.9 and 58.9 s beside another worktree's whole-tree tier2 run.
++- Three redesigns carry nearly all of the saving for a task's gate, in this order:
++  `internal/gatecli`'s four farm-rig tests leave the task gate (18 s),
++  `internal/loomcli`'s fixtures end the pusher (7 to 8 s),
++  and `internal/loomcli`'s landing flows start fewer git processes (an estimated 7 to 9 s).
++  See [Ranked redesigns](#ranked-redesigns).
++
++## Method
++
++- Every call: `lym gate test --wait --no-carry --host local --tier <n> ./<pkg> -- -count=1 -v`,
++  from this worktree at `549548d92`, one at a time in the foreground, with bash's `time` in front.
++- **A calls** run a whole package: two per package at tier1, two at tier2 for `internal/gatecli` and `internal/loomcli`,
++  and one at tier2 for `cmd/lym`, which holds no tier2 test.
++- **B calls** add `-run` and run one group of tests.
++  A group that leaves tests out names every other top-level test of the package in its pattern.
++  "The tests a task's gate runs" are the tests with no `//lym:only` marker.
++- Three B calls (B01 to B03) ran with `GIT_TRACE2_EVENT` set to a directory and `GIT_TRACE2_ENV_VARS=LYM_FIXTURE_GIT`,
++  so each git process wrote one trace file, as `cmd/testtiming`'s census does.
++  The trace slows git, so no time in this report comes from a traced call but where it says so.
++  A process counts toward the test whose temporary directory its repository or its arguments name.
++- The fixture marker cannot split these counts into fixture and code under test:
++  `internal/hubforge` sets it in the process environment while any fixture build is in flight,
++  and the tests run 12 at a time.
++- 23 of the 24 calls the study was allowed ran: 11 A calls and 12 B calls.
++- **Test** is the time on go's `ok` line.
++  **Wall** is the gate's wall time of the tier run.
++  **CPU** is the user and system time `time` reported for the call, the build and `go vet` included.
++- **Serial** is the summed time of the top-level tests that never pause for `t.Parallel`.
++  They run one after another before the others.
++  **Parallel** is the summed time of the rest, which run up to 12 at a time under `GOMAXPROCS=4`.
++- **Load** is the 1-minute load average from `/proc/loadavg`, read as the call starts.
++  It was 10.8 to 35.8; the machine has 12 threads and was never quiet.
++- **Other gate runs** are read from the hub's gate run records, by start and end time.
++  Two whole-tree tier2 runs of other worktrees overlapped calls: A04 to A07 and the end of A03, and B08 to B10.
++- The gate starts every tier command at niceness 10, so its tests give way to whatever else runs.
++- What each test builds and checks was read from the code:
++  five readers on `claude-sonnet-5-5` each read a share of the three packages' test files whole and listed,
++  per test, its fixture, its steps, its waits and what it checks.
++  A sixth read the commits that set out to speed these packages up, with the figures their messages give.
++  Counts from those readings are marked "from the code"; nothing in them was timed.
++- One call failed, A01: `TestRunBuild/AFailedBuildIsNotRerun`, a tier0 test of `internal/gatecli`,
++  gives a real shell build 200 ms and read a timeout.
++  Its package time stands in the tables.
++- `TestVitestJUnitContract` skipped in every `internal/gatecli` call, since this machine has no `node`.
++- AMD Ryzen AI 7 445, 12 threads, Go 1.26.8, 08:49 to 09:15 local time.
++
++## Every call
++
++Seconds.
++[calls.tsv](calls.tsv) adds the CPU times, the counts and the longest test of each call.
++
++| Call | Package | Tier | Tests run | Test | Wall | Serial | Parallel | Load | Other gate runs |
++|---|---|---|---|---|---|---|---|---|---|
++| A01 | `internal/gatecli` | 1 | all | 58.5, failed | 62.8 | 0.5 | 327.5 | 16.6 | none |
++| A02 | `internal/loomcli` | 1 | all | 31.5 | 33.4 | 13.1 | 151.5 | 21.7 | none |
++| A03 | `cmd/lym` | 1 | all | 19.9 | 21.7 | 12.5 | 14.9 | 19.6 | tier2 whole tree, last 14 s |
++| A04 | `internal/gatecli` | 2 | all | 61.7 | 63.4 | 0.8 | 508.3 | 19.2 | tier2 whole tree |
++| A05 | `internal/loomcli` | 2 | all | 56.4 | 59.2 | 16.1 | 323.4 | 31.8 | tier2 whole tree |
++| A06 | `cmd/lym` | 2 | all | 27.6 | 30.3 | 13.8 | 25.9 | 32.8 | tier2 whole tree |
++| A07 | `internal/gatecli` | 1 | all | 64.4 | 67.7 | 1.9 | 408.5 | 35.3 | tier2 whole tree |
++| A08 | `internal/loomcli` | 1 | all | 32.6 | 34.1 | 13.0 | 161.5 | 35.8 | none |
++| A09 | `cmd/lym` | 1 | all | 20.0 | 21.8 | 11.5 | 17.7 | 27.0 | none |
++| A10 | `internal/gatecli` | 2 | all | 41.5 | 42.9 | 0.6 | 261.1 | 22.3 | none |
++| A11 | `internal/loomcli` | 2 | all | 46.5 | 48.2 | 14.3 | 225.2 | 19.2 | none |
++| B01 | `internal/gatecli` | 1 | all, traced | 37.9 | 39.8 | 0.9 | 237.0 | 10.8 | none |
++| B02 | `internal/loomcli` | 1 | all, traced | 38.4 | 40.9 | 14.9 | 191.1 | 14.8 | short tier0 runs |
++| B03 | `internal/loomcli` | 2 | its four tier2 tests, traced | 19.8 | 22.4 | 1.6 | 20.5 | 15.8 | short tier0 and tier1 runs |
++| B04 | `internal/gatecli` | 1 | the tests a task's gate runs | 29.7 | 31.6 | 0.8 | 193.8 | 21.5 | none |
++| B05 | `internal/gatecli` | 1 | those less the nine farm tests | 11.5 | 13.6 | 0.8 | 44.6 | 23.1 | none |
++| B06 | `cmd/lym` | 1 | the tests a task's gate runs | 3.5 | 6.3 | 2.2 | 3.0 | 20.1 | none |
++| B07 | `internal/loomcli` | 1 | the eighteen landing flows | 13.8 | 16.5 | 1.3 | 109.9 | 18.0 | none |
++| B08 | `internal/loomcli` | 1 | all but the landing flows | 28.9 | 32.3 | 16.6 | 93.1 | 18.2 | tier2 whole tree |
++| B09 | `internal/loomcli` | 1 | all but `TestHubEvents_…` | 43.9 | 46.9 | 4.8 | 369.5 | 19.6 | tier2 whole tree |
++| B10 | `internal/loomcli` | 1 | as B09 | 58.9 | 63.5 | 6.0 | 424.4 | 29.9 | tier2 whole tree |
++| B11 | `internal/loomcli` | 1 | as B09 | 24.5 | 27.0 | 3.2 | 173.1 | 27.4 | none |
++| B12 | `internal/gatecli` | 1 | the nine farm tests | 25.7 | 27.6 | 0.0 | 79.7 | 20.4 | none |
++
++A06 also waited 28.2 s for a gate slot, which its wall leaves out.
++
++## internal/gatecli
++
++### Where the time goes
++
++`heavytree_test.go` bounds the heavy process trees the package's tests hold at once, because the gate's memory guard
++counts the test binary and every process it starts against one limit.
++The bound is 12 units.
++A test over a farm rig takes 4, a test that starts `lym gate test` processes whose tiers build Go code takes 2,
++and a light one takes 1.
++Tests are served in the order they ask, each getting all its units at once, and a wait of 1 s or more is logged.
++
++The call over the tests a task's gate runs, B04, 29.7 s:
++
++| Test | Units | Waited for units | Ran after the wait |
++|---|---|---|---|
++| `TestFarmWorktreeFlowsOnOneLiveFarm` | 4 | 3.4 | 17.0 |
++| `TestFarmLeaseFlowsOnOneLiveFarm` | 4 | 6.7 | 8.4 |
++| `TestFarmListenerLifeCycle` | 4 | 10.9 | 7.6 |
++| `TestFarmRunOfAPythonFixtureReadsTheJUnitFileTheFarmReturns` | 4 | 15.6 | 5.0 |
++| `TestFallbacksOverAScriptedFarm` | 1 | 14.1 | 1.6 |
++| `TestFarmListenAuthenticatesTheFarm` | 1 | 16.1 | 2.2 |
++| `TestGateTest_DetachedRun_OutsideAHub` | 1 | 15.9 | 0.3 |
++| `TestGateTest_DetachedRun_FrontLifeCycle` | 1 | 15.7 | 9.3 |
++| `TestGateTest_LiveFlowsOverOneHub` | 2 | under 1 | 11.7 |
++| `TestGateTest_ScopeFlows` | 2 | under 1 | 9.0 |
++
++- The package's 29.7 s is the 15.7 s `TestGateTest_DetachedRun_FrontLifeCycle` waits plus the 9.3 s it runs,
++  and the binary's start and end.
++  A light test waits that long because three farm rigs fill the bound and the fourth is ahead of it in the queue.
++- The no-`--gate` calls add the upkeep-only .NET tests.
++  `TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks` takes 4 units and ran 38.1 to 56.2 s,
++  4.8 to 29.2 s of it waiting;
++  `TestGateTest_DotnetFixture` ran 23.3 to 56.7 s, up to 40 s of it waiting.
++  Which test reaches the bound first differs from run to run,
++  so the no-`--gate` package time ran from 37.9 s (B01, traced) to 64.4 s (A07) on the same code.
++- The farm tests alone, B12, ran 25.7 s, and only two of them waited: there the longest test sets the time.
++
++Inside the farm tests, from B12 and from the code:
++
++| Test | Alone | What it does |
++|---|---|---|
++| `TestFarmWorktreeFlowsOnOneLiveFarm` | 25.4 | One farm server; 10 spawned `lym gate test` calls, 8 of which run a real `go test` or `go build`, 3 of them on this machine and the rest on the farm; a spawned `lym gate status` poll loop before each farm call. Its first step ran 15.6 s and the module download step 6.2 s. |
++| `TestFarmRunOfAPythonFixtureReadsTheJUnitFileTheFarmReturns` | 19.0 | One farm server with caches of its own; a local and a farm call, each running the Python hub's build step and pytest. |
++| `TestFarmLeaseFlowsOnOneLiveFarm` | 18.8 | Two farm server starts; about 13 farm runs over a lease, 4 spawned gate calls and 4 real `go test` runs. Its steps ran 5.6, 7.0, 3.0 and 1.4 s; one row waits out a 1 s timeout and a 1 s grace. |
++| `TestFarmListenerLifeCycle` | 7.4 | Three farm server starts, 9 spawned gate calls, two pairings; waits of 1 s on the listener's drain. |
++| `TestFarmPair`, `TestFarmListenAuthenticatesTheFarm`, `TestStartScript`, `TestFallbacksOverAScriptedFarm` | 3.1, 2.7, 1.8, 1.4 | Light: 1 unit each. |
++
++The tests that are no farm test, B05, 11.5 s:
++
++| Test | Seconds | What it does, from the code |
++|---|---|---|
++| `TestGateTest_LiveFlowsOverOneHub` | 10.7 | 33 spawned gate calls over one hub; one step waits out a 3 s tier timeout (3.1 s), one runs a real `go test` (1.9 s). |
++| `TestGateTest_DetachedRun_FrontLifeCycle` | 9.4 | 22 detached-run fronts; one step holds a run for a 4 s join cap (4.5 s). |
++| `TestGateTest_ScopeFlows` | 7.4 | 45 spawned gate calls over stand-in tier commands. |
++| `TestGateTest_FailureAndObserverFlows` | 3.9 | One step waits out a 1 s tier timeout (2.2 s). |
++| `TestGateTest_PackageBudget` | 3.7 | A real `go test` in two rounds. |
++| `TestGateRedFirst` | 3.0 | About six real `go test` runs. |
++
++- Git is no cost here: the whole package started 2,826 git processes in B01, against `internal/loomcli`'s 34,104.
++- CPU follows the farm tests.
++  B05 used 39 CPU seconds, B04 123 and B12 107:
++  the farm tests compile Go on the farm and here, and each rig copies a farm server and `lym`.
++- No non-farm test uses the built `lym`: a gate call there starts the test binary again in a helper role.
++
++### Why the earlier cuts gained little
++
++| Commit | What it did | What it gained | Cause |
++|---|---|---|---|
++| `51fbb0224` | Split the long scenario tests into parallel rows, a hub each | 31.9 and 39.6 s before, 48.0 and 45.9 s after, at higher load | The package's time was that of an upkeep-only .NET test, which the calls ran without `--gate`. |
++| `e088819e9` | Bounded heavy process trees at six units | Not timed | It made the package's time a queue; the bound and its weights were unmeasured choices. |
++| `fae477c70` | Folded narrow farm tests into broad ones | Not timed | It removed rigs, and rigs were at most a third of the tests' time ([test-time-remeasure-2026-12-06](../test-time-remeasure-2026-12-06/report.md)). |
++| `65dc89da1` | Broad flow tests in place of narrow ones | Median 71.9 s before, 81.5 s after | Tier1 tests rose from 50 to 63, and a flow that shares a rig runs its steps one after another. |
++| `efed314ed` | Farm tests share one live farm | Merged flows 145.8 to 61.5 s of test time; package 645.3 to 664.5 s | One farm means one serial flow that holds its units for the whole of it. |
++| `84d4f84c1`, `e7e532502` | Farm and non-farm decisions into `internal/farmcore` and `internal/gatecore` | Not timed | Tier1 tests fell from 64 to 40, but the rows that went were cheap steps over hubs that stayed; the farm rigs stayed. |
++| `741be8244` | Cut farm integration tests | tier1 wall 43.5 and 41.1 s to 37.2 and 34.6 s | A real cut of farm runs; the calls still ran the upkeep-only tests, so the target stayed out of reach. |
++| `34b2b4896` | Split the farm flow over two farms; 12 units, weighted, served in order | tier1 within the spread, tier2 71.2 and 71.4 s to 53.4 and 57.6 s | Two rigs of 4 units each now run side by side, and serving in order makes light tests wait behind rigs. |
++
++- The before-and-after pairs whose command is on record ran without `--gate`.
++  The upkeep-only .NET tests, 23 to 57 s each, so set both sides and hid what the cut did to the tests a gate runs.
++- Tests came back as fast as they went: tier1 tests are 44 now against 40 after `e7e532502`.
++  The Python farm test (`3faabea7f`) is one of them, a fourth rig of 4 units.
++
++### What the tests check
++
++From the code.
++
++| Group | Tests | Where its decisions are | What needs a live rig |
++|---|---|---|---|
++| Scope, markers, carry and guard selection | `TestGateTest_ScopeFlows` | `internal/gatecore`, with 59 tier0 tests; the flow repeats rows of its scope, marker, guard and carry tables | That the verb reads a real hub's diff and config and reaches those rules: a few calls, not 45. |
++| A tier run's life: timeouts, kills, slots, records | `TestGateTest_LiveFlowsOverOneHub`, `TestGateTest_FailureAndObserverFlows`, `TestRunTier…`, the memory cap tests | Mixed with process handling in `tierrun.go` and `run.go` | Real processes: a kill, a timeout and a process group are the behaviour. |
++| Detached runs and their fronts | `TestGateTest_DetachedRun_FrontLifeCycle`, `…_OutsideAHub` | `internal/gatecore`'s detach rules, tested at tier0 | A real detached process and its lease file; one flow. |
++| Red-first | `TestGateRedFirst`, the Python and TypeScript checkout tests | The verdict is a pure function; each row takes a hub | A checkout of the base and a real test run, once per language. |
++| Farm placement, fallback and re-run | `TestFallbacksOverAScriptedFarm`, rows of `TestFarmLeaseFlowsOnOneLiveFarm` | `internal/farmcore` (6 tier0 tests) and `placeRun`, `runFarm` and `rerunAfterFarm` in `farmroute.go`, which mix the choice with slots and shell runs | Nothing for the scripted rows; they need a hub only for paths. |
++| The farm listener's life: start, refuse, drain, replace | `TestFarmListenerLifeCycle`, `TestFarmListenAuthenticatesTheFarm` | `farmcore.ListenRefusal`, `MayStartListener` and `ListenerDrain`, tested at tier0 | Real processes for the listener lock, the handshake and a drain with a run in flight. |
++| A run on the farm matches a local run | `TestFarmWorktreeFlowsOnOneLiveFarm`, the Python test, the two .NET tests | None: the claim is about the real toolchain on a real farm | A farm server, a toolchain and a real test run. |
++| Farm attempts over a lease | `FarmAttempt` rows of `TestFarmLeaseFlowsOnOneLiveFarm` | `farmcore.AttemptEndOf`, tested at tier0, and `TestRunFarmAttemptJudgesOnTheCallersSide` over a scripted lease | The rows where the farm kills, times out or keeps a build. |
++| Pairing and the start script | `TestFarmPair`, `TestStartScript` | Rendering is tested at tier0 | The script run by a real shell. |
++
++The pure cores are built:
++`internal/gatecore` and `internal/farmcore` hold the rules, and their tests take milliseconds.
++What is left at tier1 is wiring and real processes.
++Moving more decisions out would shorten `TestGateTest_ScopeFlows`, which does not set the package's time.
++
++### Farm tests: cost and options
++
++The farm tests cost a task's gate 18.2 s: 29.7 s with them (B04) and 11.5 s without (B05).
++The four rig tests cause all of it:
++the five other farm tests take 1 unit each or none and ran 3.1 s or less alone.
++The same tests run again at every landing whose change reaches the package, in the landing gate's tier2 run.
++
++| Option | Task gate, tier1 | Landing gate | What it loses |
++|---|---|---|---|
++| Keep every farm test in every gate | 29.7 | 29.7 or more | Nothing. Both targets stay missed in a task gate and at their edge at landing. |
++| Mark the four rig tests for the landing key | about 12 | 29.7 or more | A change that breaks a run on a live farm passes its own gate and fails at landing, which costs a landing round. The five light farm tests still run in the task gate. |
++| Mark the four rig tests `upkeep` | about 12 | about 12 | The break lands on `main` and becomes a bug note at the next upkeep run. The gate's farm path then has no check between upkeep runs. |
++| Mark all nine farm tests for the landing key | 11.5 | 29.7 or more | As the second row, and pairing, the start script and the scripted fallbacks lose their task-gate check for a saving under 1 s. |
++
++Recommended: the second row.
++A break of the farm path stops before `main`, the task gate meets its 20 s target with room,
++and the cost is one marker line on four tests.
++The landing gate keeps its 29.7 s until the bound or the rig tests change, which the redesign below takes up.
++
++### Redesign
++
++1. **The four rig tests leave the task gate**, as recommended above.
++   The task gate's tier1 goes from 29.7 to about 12 s; 11.5 s was measured without any farm test.
++   No coverage is lost; the four tests move to the landing gate.
++2. **The bound is sized from measured memory.**
++   Its 12 units and its weights were never measured.
++   A run that records each tree kind's peak memory against the guard's limit would say how many rigs fit.
++   At landing the four rigs and the two gate flows then run side by side,
++   and the package's time falls toward its longest test:
++   about 20 s as B04's holds stand, 25 s as B12's do.
++   Light tests, which start nothing heavy, could also be served past a waiting rig.
++3. **`TestFarmWorktreeFlowsOnOneLiveFarm` is cut.**
++   It runs three local `go test` calls to compare their logs with the farm's,
++   and it polls `lym gate status` in a new process before each farm call.
++   Comparing the farm's log with a recorded one, and waiting on the listener's state file in process, removes both.
++   Its 15.6 s first step is the target; no figure for the saving exists until it is tried.
++   Lost: the check that a local and a farm run of the same commit print the same log today.
++   A recording that can go stale replaces it.
++4. **The non-farm waits shrink.**
++   The 4 s join cap, the 3 s tier timeout and the 1 s timeout are injected values that the tests wait out.
++   Shorter ones cut `TestGateTest_DetachedRun_FrontLifeCycle` and `TestGateTest_LiveFlowsOverOneHub` by up to 4 and 3 s.
++   The package then goes from 11.5 toward 8 s, bounded by `TestGateTest_ScopeFlows`.
++
++With the first step the tier1 target is met.
++The tier2 target of 30 s is at its edge already when read as the landing gate runs it, 29.7 s alone,
++and the second step brings it under.
++
++## internal/loomcli
++
++### Where the time goes
++
++The package's time is its serial tests one after another, then its parallel tests.
++Alone, at tier1: 13.0 and 13.1 s serial, and 18.4 and 19.6 s for the rest (A02, A08).
++
++**The serial phase is one wait.**
++`TestHubEvents_WritingVerbsRecordOneEventEach` ran 10.5 to 10.9 s in every call that held it.
++It is serial because it sets an environment variable.
++It runs three `lym` verbs over a hub, and its fixture's cleanup, `waitForFixtureProcessesToExit`,
++waits up to `fixtureProcessPatience`, 10 s, for the processes under its temporary directories to exit.
++One never does: every call logged `lym loom pusher --worktree … --board` still running after 10 s, and killed it.
++The test's own work is under 1 s.
++Without the test the package ran 24.5 s alone (B11), against 31.5 and 32.6 s.
++In the 2026-12-07 calls the slowest test of one run took 9.0 s, so this test did not take 10 s then;
++the pusher changes of 2026-12-09 (`e49384891`, `549548d92`) came between.
++
++**The parallel phase is git processes.**
++One tier1 run started 34,104 git processes (B02): 25,421 at top level and the rest their children.
++The test binary started 25,171 of them itself.
++A call uses about 102 CPU seconds, 47 of them system time, for 33 to 34 s of wall.
++
++| Tests | Git processes | Share |
++|---|---|---|
++| The fourteen `TestFinalizeQueue_*` and `TestFinalize_IndexRow*` tests | 21,137 | 62% |
++| `TestParentPush_*` (three) and `TestLocalLanding_FlowOverOneHub` | 4,554 | 13% |
++| Processes in no test's directory, most of them the hub templates built once per binary | 3,912 | 11% |
++| The other 73 tests that start git | 4,501 | 13% |
++
++The landing flows, with what each builds, from the code:
++
++| Test | Git processes | Alone (B07) | Runs added | Finalize calls |
++|---|---|---|---|---|
++| `TestFinalizeQueue_LandsABatch` | 3,099 | 11.8 | 17 | 12 |
++| `TestFinalizeQueue_BatchLeavesOutRuns` | 2,213 | 6.7 | 17 | 2 |
++| `TestFinalizeQueue_SingleRunFlow` | 1,819 | 7.9 | 6 | 6 |
++| `TestFinalizeQueue_BatchRecordsAndGuards` | 1,763 | 7.9 | 9 | 7 |
++| `TestFinalizeQueue_BisectsAFailedBatch` | 1,681 | 7.6 | 8 | 4 |
++| `TestFinalizeQueue_BisectionStops` | 1,588 | 7.1 | 11 | 4 |
++| `TestFinalizeQueue_SingleRunLockAndBackstop` | 1,554 | 7.0 | 6 | 5 |
++| `TestFinalizeQueue_ActsOnItsOutcome` | 1,497 | 6.7 | 8 | 6 |
++| `TestParentPush_BeamRunsOnThePrime` | 1,346 | 6.1 | 5 and a template's 2 | 0 |
++| `TestParentPush_PlainRunsOnThePrime` | 1,344 | 8.0 | 1 and a template's 13 | 0 |
++| `TestFinalize_IndexRowOverRealParents` | 1,312 | 5.8 | 4 | 5 |
++| `TestFinalizeQueue_FailureFlow` | 1,184 | 5.3 | 8 | 7 |
++| `TestLocalLanding_FlowOverOneHub` | 1,166 | 6.4 | a template's 4 | 9 |
++| `TestFinalizeQueue_BatchGivenUpForItsLeader` | 1,146 | 4.8 | 4 | 3 |
++| `TestFinalizeQueue_BatchMeetsAMovingParent` | 1,104 | 3.9 | 6 | 3 |
++| `TestFinalize_IndexRowOfHandLandings` | 823 | 3.8 | 4 | 5 |
++| `TestParentPush_ABeamParentsLandings` | 698 | 3.2 | 5 | 0 |
++| `TestFinalizeQueue_AFlakyBatchGateLandsTheBatchWithNoFlakySection` | 354 | 1.3 | 2 | 1 |
++
++- The fourteen queue tests add 115 runs while they run and make 70 Finalize calls.
++  Adding one run is a pair add through fabric, two pushes, a board write and push, and a commit,
++  and each of those verbs starts tens of git processes:
++  [fabric-engine-redesign-2026-12](../fabric-engine-redesign-2026-12.md) counts 28 to 30 for an add
++  and up to 41 for a push.
++- No wait hides in them: lock polls are injected at 10 ms and the batch waits are off.
++- Each of the fourteen also reconciles the stencil registry into a new directory.
++  Another helper of the package caches that reconcile per binary.
++- The parallel phase follows the process count, about 0.5 to 0.6 s per thousand git processes:
++  the landing flows alone, 25,691 processes, took 12.5 s after their serial test (B07),
++  and the whole package, 34,104, took 18.4 to 21.3 s (A02, A08, B11).
++- The other tests copy 85 hubs, from the code, at two git commands and a tree rewrite each.
++  The slowest of them is `TestLoomVerbsOverABadReedPair`, 4.2 and 5.9 s in the two calls alone.
++  They set no floor:
++  without the landing flows the package ran 28.9 s (B08), 16.6 s of it serial, beside another gate run.
++
++**tier2** adds four tests.
++Alone as a group they ran 19.8 s (B03).
++`TestIntegrationParkedRun_DownWaitsForTheMarkThenResumeReopens` took 14.0 to 16.5 s in every call:
++its cleanup waits out the same 10 s patience on two `lym loom pusher` processes.
++The whole package took 46.5 s at tier2 alone (A11) and 56.4 s beside a whole-tree tier2 run (A05).
++
++### Why the earlier cuts gained little
++
++| Commit | What it did | What it gained | Cause |
++|---|---|---|---|
++| `5a63afc8b` | More tests in parallel over copied pairs | 17.8 and 7.4 s before, 5.4 and 8.2 s after | The spread hid it; builder calls fell from 293 to 273. |
++| `4fe2c185e` | Twelve serial tier2 tests made parallel | Package 92.7 to 55.8 s; serial tests 46.8 to 4.0 s | It worked: a serial phase adds its whole length to the package. |
++| `fae477c70` | Folded smoke tests | Not timed | Three tests fewer; the process count stayed. |
++| `fdc4b4775` | Landing tests copy prebuilt hubs and share batch calls | Median 82.8 to 48.7 s | It worked: a copied template replaces the verbs that build runs. |
++| `7a25dac71` | Verb decisions into `internal/loomcore`; one hub per flow | Not timed | Tier1 tests fell from 98 to 83 and builder calls from 526 to 520. `internal/loomcore` took seven decisions in 250 lines, none of them a landing decision, so the flows that start the git processes stayed. |
++| `83b144d63` | Skipped push backoff and lock poll waits; split five flows into ten tests | Package 16.8 to 26.5 s after, 27.2 to 33.3 s before; summed test time unchanged | The backoff cut was real, 7 s off two steps. Each split half got a hub of its own, which added git processes. |
++
++- Since `83b144d63` the package gained 9 tier1 tests and 21 builder calls, and the pusher wait.
++  Its tier1 time alone is now 31.5 and 32.6 s, above every after figure of 2026-12-07.
++- [loomcli-tier1-remeasure-2026-12-07](../loomcli-tier1-remeasure-2026-12-07/report.md)
++  named fixture work as the next cut.
++  The process counts here confirm it and say which fixtures: the runs the queue tests add one by one.
++
++### What the tests check
++
++From the code; the tier1 and tier2 tests in groups.
++
++| Group | Tests | Where its decisions are | What needs a live hub |
++|---|---|---|---|
++| Queued Finalize: batches, leave-out causes, bisection, gate verdicts, guards | The fourteen queue and index-row tests | `internal/landingshed`, whose own tests cover join order, each leave-out cause, verdict routing, bisection steps, the flaky re-run and the owner checks. Thirteen overlaps were found between the two packages' tests. | That `lym loom`'s wiring hands Finalize real deps over a real hub: one single landing, one batch, one failed batch and one index row. |
++| Parent push | `TestParentPush_*` | `internal/runpusher`'s `TestDecideParentPush` | One flow that a landing on a real origin is pushed and a refused one is not. |
++| Local landing and landing seams | `TestLocalLanding_FlowOverOneHub`, `TestLandingDeps_*` | `internal/landingshed` | Real merges and a real origin. |
++| Wiring: one seam reads config or records from a real hub | About 18 tests, 19 hub copies | Three have a decision core left in `internal/loomcli` | The read from real paths; six of them could be steps over one hub. |
++| Records written to the records repository | About 12 tests, 22 hub copies | The row tables of the approve and seed verbs are pure | Real commits; two tests copy 13 hubs for rows that differ in a few files. |
++| Decision, peer and project reads | 8 tests, 13 hub copies | Partly in `internal/loomcore`; `TestRaddleRunFiling` copies 6 hubs to read a board file | A diff against a merge base. |
++| Git history reads | 9 tests, 8 hub copies | Path classification rules are pure and still in `internal/loomcli` | Rename detection and merge bases. |
++| Await and parked rows | 5 tests, 7 hubs | `internal/runfsm` and `internal/loomshed` | Real merges. |
++| Hub events, notices and mail | 4 tests | Text assembly is pure | Three spawned `lym` verbs; a creel daemon. |
++| A run's life over tmux, tier2 | 4 tests | Tested at tier0 already | Live tmux, panes and detached drivers. |
++
++`internal/loomcore` is small because the decisions that cost test time were never in `internal/loomcli`:
++they are in `internal/landingshed`, and `internal/loomcli`'s queue tests prove them a second time through the verb.
++
++### Redesign
++
++1. **The fixtures end the pusher.**
++   A fixture that runs `lym` verbs ends the hub's `lym loom pusher` before it waits for the rest,
++   or the wait kills a process whose arguments name the pusher at once.
++   tier1 goes from 31.5 and 32.6 s to about 24.5 s, as measured without the test.
++   tier2 loses up to 10 s of `TestIntegrationParkedRun_…`, which no call measured.
++   No coverage is lost.
++   Whether a verb should leave a pusher behind in a hub with no run is a separate question this study did not read.
++2. **The queue tests keep the wiring and give the decisions back.**
++   Four flows stay in `internal/loomcli`:
++   one run that lands alone, one batch, one failed batch that bisects, and one index row.
++   Each takes its runs from a registered template, as the landing tests have since `fdc4b4775`,
++   and reconciles the stencils once per binary.
++   The phases that walk every leave-out cause, every bisection stop and every guard go,
++   since `internal/landingshed`'s tests hold those rules.
++   At the present 1,500 git processes per queue test, four flows start about 6,000 where fourteen start 21,137.
++   That is 15,000 fewer, or 7 to 9 s of the parallel phase at the rate measured above.
++   With the first step tier1 reaches about 16 to 17 s.
++   Lost: the proof over real git of each of the eleven leave-out causes and of each bisection stop.
++   Whether `internal/landingshed`'s tests of those rules drive its real collaborators was not read.
++   That decides how much is lost.
++3. **The parent push flows shrink the same way.**
++   `TestParentPush_PlainRunsOnThePrime` copies a template of 13 pairs and uses 12.
++   One flow over a template of three or four pairs, with the decision rows left to `internal/runpusher`,
++   takes about 2,000 more git processes out, or 1 s.
++4. **The single-seam tests share hubs.**
++   Three sets of tests become steps over a few hubs:
++   the seven that copy a hub for one seam check, the three that repeat one merge setup,
++   and the approve and seed rows with their 13 hub copies.
++   From the code this removes about 30 hub copies; their share of the time was not measured and is small.
++
++Steps 1 to 3 together bring tier1 to about 15 to 16 s against its 15 s target, at this load and alone.
++tier2 then reads about 30 s, from 46.5 s less the same 16 to 17 s, at its target's edge.
++The lever under all of it is outside this package: a fabric verb starts tens of git processes,
++and every test that adds a run or lands one pays that.
++
++## cmd/lym
++
++### Where the time goes
++
++A tier1 call with no `--gate`, A09, 20.0 s:
++
++| Tests | Count | Serial | Parallel | Longest parallel test |
++|---|---|---|---|---|
++| No marker: a task's gate runs them | 72 | 1.7 | 5.4 | 2.2 |
++| `//lym:only parent-align finalize` | 27 | 9.8 | 4.8 | 3.0 |
++| `//lym:only upkeep` | 2 | 0 | 7.5 | 7.3 |
++
++- A task's gate runs the first row alone: 3.5 s of test time and 6.3 s of wall (B06).
++- The landing-only guards hold the time.
++  Twenty of them are serial,
++  led by `TestCrossCompileLinux` (3.7 s) and `TestTierPurity_UntaggedTestsSpawnNothing` (2.1 s).
++- From the code, no two guards share a walk or a parse.
++  `scankit.Walk` reads every file again on each call and keeps a parse only within one walk.
++  Fourteen sites walk and parse the whole module, so one run parses each production file about ten times
++  and each test file seven or eight times, and walks the tree 27 times.
++- The call uses 54 to 57 CPU seconds for 22 s of wall:
++  the cross-compile, `go list` and the dead-code analysis run beside the serial guards.
++- The 33.6 to 36.3 s of [test-time-remeasure-2026-12-06](../test-time-remeasure-2026-12-06/report.md)
++  held three tests of 11.6 to 14.5 s.
++  `TestAreaHubRefusal` was one of them and now runs 1.2 to 3.2 s;
++  the other two are the upkeep-only ones, which no task or landing gate runs.
++
++### Why the earlier cuts gained little
++
++Nothing cut this package's tests; its count stayed between 95 and 102.
++
++| Commit | What it did | Effect |
++|---|---|---|
++| `2326ef4da` | Marked the whole-repository guards for the landing keys and the dead-code and .NET tests for `upkeep` | It is why a task's gate now takes 3.5 s. The guards' own cost stayed, paid once per landing. |
++| `f2016b86c` | Watch patterns on guards | A narrowed gate skips guards no changed file concerns. |
++| `687d3580a`, `77320b323` | Moved two guards into small packages of their own | The binary every task builds got smaller. |
++
++A reading without `--gate` shows 20 s, which is the cost of a call no gate makes.
++
++### What the tests check
++
++From the code.
++
++| Group | Tests | Needs |
++|---|---|---|
++| Repository-wide rules: about 40 guards over the module's Go files, stencils and docs | Landing-only, bar 13 watched guards a task's gate also runs | File reads and `go/parser`; three start the Go toolchain and one runs `dotnet build`. |
++| The `lym` binary's wiring: root command, dispatch, exit codes, help | Tier0 tests of `main.go` and the command tree | Nothing. |
++| The built binary over a hub | 12 tier1 tests, 17 spawned `lym` processes, 10 hub fixtures | A built `lym` and a hub; no wait. |
++
++There is no decision to move: the guards are checks over source text, and the wiring tests are already at tier0.
++
++### Redesign
++
++The package needs none for a task's gate.
++At landing, an estimated 15 s of test time, from the serial tests and the longest parallel one above:
++
++1. **One parse serves every guard.**
++   `scankit` keeps the module's files and their parsed form for the life of the test binary, built once on first use.
++   The guards read it and change nothing, so they can call `t.Parallel`.
++2. The landing figure then falls toward the Go toolchain tests, 3 to 4 s, which no parse helps.
++
++The saving is about 10 s per landing and nothing per task gate.
++No coverage is lost.
++No target was set for this package, and none is needed below the default package budget of 60 s.
++
++## Ranked redesigns
++
++By test time saved in a task's own gate when the task touches the package.
++Of the 650 first-parent commits on `main` since 2026-11-26,
++144 touch `internal/gatecli`, 142 `internal/loomcli` and 129 `cmd/lym`.
++
++| Rank | Redesign | Task gate saving | Landing gate saving | Basis | Size |
++|---|---|---|---|---|---|
++| 1 | `internal/gatecli`: the four farm-rig tests run at landing only | 18 s, to about 12 s | none | B04 against B05 | darn |
++| 2 | `internal/loomcli`: fixtures end the pusher | 7 to 8 s, to 24.5 s | 7 to 8 s, and up to 10 s more of the tier2 test | A02 and A08 against B11 | darn |
++| 3 | `internal/loomcli`: four queue flows over run templates, the decisions left to `internal/landingshed` | an estimated 7 to 9 s | the same | 0.5 to 0.6 s per thousand git processes | motif: the templates, the phases that go, and the check of what `internal/landingshed` already proves |
++| 4 | `internal/gatecli`: shorter injected waits in the non-farm flows | up to 3 s, after rank 1 | up to 3 s | step times in B05 | darn |
++| 5 | `internal/loomcli`: one parent push flow; single-seam tests share hubs | an estimated 1 to 2 s | the same | process counts | darn |
++| 6 | `internal/gatecli`: the heavy-tree bound sized from measured memory; `TestFarmWorktreeFlowsOnOneLiveFarm` cut | none after rank 1 | an estimated 5 to 10 s | holds in B04 and B12 | darn |
++| 7 | `cmd/lym`: one parse for every guard, guards in parallel | none | an estimated 10 s | A09's split | darn |
++
++- Ranks 1 and 2 are measured, need no design and together take 25 s off the two packages' task gates.
++- Rank 3 is the only one whose saving is a model, and the only one that gives up coverage at tier1.
++- After ranks 1 to 3: `internal/gatecli` about 12 s against 20,
++  `internal/loomcli` about 16 to 17 s against 15, and `cmd/lym` 3.5 s.
++  Rank 5 takes `internal/loomcli` to about 15 to 16 s.
++- A before-and-after pair for any of them should run with the gate key whose tests it means to cut, alone,
++  with the hub's gate status read before each call:
++  a whole-tree run beside a call raised these figures by up to 2.4 times.
++
++## Limits
++
++- Two calls a side at most, on a machine at a load of 11 to 36; a difference under a few seconds says nothing.
++- B04, B05, B06, B11 and B12 are single calls.
++- The split of a package's time into a serial and a parallel phase is arithmetic over the tests' own times;
++  the binary's start and end are in neither.
++- The landing gate was not run: its figures are tier1 calls over the tests that gate's key would run.
++- The readings of the code were made by other readers and checked only where a figure here rests on them.
++- The saving per thousand git processes rests on three calls, and the traced counts on one run each.
+diff --git a/docs/research/speed/test-speed-deep-analysis-2026-12-10/tests.tsv b/docs/research/speed/test-speed-deep-analysis-2026-12-10/tests.tsv
+new file mode 100644
+index 000000000..70f62deb6
+--- /dev/null
++++ b/docs/research/speed/test-speed-deep-analysis-2026-12-10/tests.tsv
+@@ -0,0 +1,1124 @@
++call	test	seconds	mode
++A01	TestGateTest_CheckoutRootMovesTheBuildAndTierDirs	0.42	serial
++A01	TestRunTierMemoryCapKillsARunawayCommandAndNamesTheCap	0.10	parallel
++A01	TestRunTierStrayFiles	0.36	parallel
++A01	TestFailureReport_ReadsARealRepository	0.69	parallel
++A01	TestGateRunner	0.93	parallel
++A01	TestGateTest_DotnetBuildStep	2.54	parallel
++A01	TestFarmListenAuthenticatesTheFarm	3.18	parallel
++A01	TestGreenRunRecordPass	0.10	parallel
++A01	TestGateTest_UnsetDirFollowsTheAnchor	3.44	parallel
++A01	TestGateTest_PackageBudget	4.02	parallel
++A01	TestGateTest_DetachedRun_OutsideAHub	1.47	parallel
++A01	TestBudgetRerunOnLocalSlots_ARefusedBuildLeavesTheBuildToTheNextSharedBuildTier	0.10	parallel
++A01	TestGateRedFirst	5.33	parallel
++A01	TestGateTest_FailureAndObserverFlows	6.07	parallel
++A01	TestRunTierEndsAVSTestSummaryWithItsInvocation	0.10	parallel
++A01	TestFarmPair	6.31	parallel
++A01	TestGateTest_LiveFlowsOverOneHub	17.39	parallel
++A01	TestGateTest_DetachedRun_FrontLifeCycle	16.30	parallel
++A01	TestStartScript	5.03	parallel
++A01	TestGateTest_DotnetFixture	23.30	parallel
++A01	TestGateTest_ScopeFlows	25.66	parallel
++A01	TestGateRedFirst_Dotnet	2.82	parallel
++A01	TestFarmLeaseFlowsOnOneLiveFarm	29.29	parallel
++A01	TestFarmListenerLifeCycle	29.68	parallel
++A01	TestFarmWorktreeFlowsOnOneLiveFarm	30.65	parallel
++A01	TestFallbacksOverAScriptedFarm	28.46	parallel
++A01	TestFarmRunOfAPythonFixtureReadsTheJUnitFileTheFarmReturns	32.07	parallel
++A01	TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks	51.96	parallel
++A02	TestDecisionAdd_ArrasRunTakesTheRecordSeedPath	0.39	serial
++A02	TestLoomVerbs_StaleStampReconcilesBeforeACirclingVerbLoads	0.19	serial
++A02	TestFinalizeQueue_AFlakyBatchGateLandsTheBatchWithNoFlakySection	0.82	serial
++A02	TestHubEvents_WritingVerbsRecordOneEventEach	10.61	serial
++A02	TestHaltNoticeSeams_CarryTheRunsAutonomy	0.22	serial
++A02	TestNewPrePushCheckSkip	0.28	serial
++A02	TestPRReviewGateFailureMail	0.31	serial
++A02	TestBeamLandingRecordSeams_DropRewritesTheRecordAndCommitsTheLandingDirectory	0.12	parallel
++A02	TestPawlDeps_AutonomousReadsFullAsOn	0.18	parallel
++A02	TestPawlDeps_DrainSeamsReadTheBeamsCommitsAndWork	0.27	parallel
++A02	TestStartRunPusher	0.29	parallel
++A02	TestPawlDeps_MarkBeamDropsTheAccountsTheBeamForkedWith	0.35	parallel
++A02	TestWire_DriftExpectPlanReading	0.38	parallel
++A02	TestGateParity_PlanGate	0.11	parallel
++A02	TestPusherCmd_PushNowWakesAndExitsAtAHeldLock	0.47	parallel
++A02	TestParkedGoto_RefusedByTheRecipeGuardLeavesTheRunParked	0.42	parallel
++A02	TestGoto_FromABlockedDependencyAwaitToPlanWriteSettlesTheRecordSoTheNextAwaitMergesNothing	0.57	parallel
++A02	TestGoDriverDeps_CarryTheConfiguredNetworkWait	0.26	parallel
++A02	TestHubPeersDeps_OverRealHub	0.66	parallel
++A02	TestWriteCarryOver_Real_CommitsTheRecordAlone	0.17	parallel
++A02	TestLandingDeps_VerifyCommandReadsPlanAtCallTime	0.10	parallel
++A02	TestTaskMergeBase_FollowsTheMergedTip	0.10	parallel
++A02	TestDependencyAwait_StuckOnARefusedMergeUnparksHaltsAndMergesOnceTheCauseIsFixed	0.81	parallel
++A02	TestDriftDeps_RunWhereTheStepsDirResolves	1.02	parallel
++A02	TestCodeSubject_Real	0.20	parallel
++A02	TestWiredStartPusher_AsksForThePairsPusher	0.20	parallel
++A02	TestRunDriverSpawnAndWait_MidMerge_SpawnRefusals	0.11	parallel
++A02	TestCommitStatusSeam_Real	0.75	parallel
++A02	TestAheadAwait_OverRealHub	1.40	parallel
++A02	TestRunDriverSpawnAndWait_LLMArm_ReleasesLockOnFailure	0.12	parallel
++A02	TestRunDriverSpawnAndWait_LiveDriverWithoutParkMarker	0.20	parallel
++A02	TestBeamHub_DecisionSeamsAndTheProjectRecordCommit	1.49	parallel
++A02	TestGatherRuns	0.78	parallel
++A02	TestGotoAdmitted_SetsAsideTheJudgeSnapshotOnADriftCheckRow	0.15	parallel
++A02	TestLandingDeps_SeamsOverAPairHub	0.58	parallel
++A02	TestWithRiskBudget_RanksAMovedFileByBothPaths	0.10	parallel
++A02	TestWithRiskBudget_FollowsTheTaskChange	0.13	parallel
++A02	TestReflectFrictionRow_WaitsOnAHeldReflectionLock	0.31	parallel
++A02	TestWaitForFixtureProcessesToExit_KillsAProcessThatOutlivesItsPatience	0.16	parallel
++A02	TestRiskBudget_ReachesEveryReaderOfTheCodeReviewBudget	0.44	parallel
++A02	TestNewShed_WrapsTheRowsNotifyParentOnNames	0.75	parallel
++A02	TestLandingDeps_SeamsOverABeamHub	1.37	parallel
++A02	TestLoomResumeReconcilesThenRefusesWithoutLiveDriver	1.48	parallel
++A02	TestParentPush_ABeamParentsLandings	3.15	parallel
++A02	TestResumeVerb	0.43	parallel
++A02	TestRescueRunTips_KeepsOneRescueBranchUntilTheTipIsRewritten	0.18	parallel
++A02	TestFinalize_IndexRowOfHandLandings	3.24	parallel
++A02	TestLoomVerbsOverABadReedPair	4.17	parallel
++A02	TestFinalizeQueue_FailureFlow	4.31	parallel
++A02	TestFinalize_IndexRowOverRealParents	4.75	parallel
++A02	TestParentPush_BeamRunsOnThePrime	6.25	parallel
++A02	TestRecordHistory_OverRealCommits	0.22	parallel
++A02	TestFinalizeQueue_ActsOnItsOutcome	5.56	parallel
++A02	TestLocalLanding_FlowOverOneHub	7.62	parallel
++A02	TestCirclingVerb_Refusals	0.10	parallel
++A02	TestFinalizeQueue_SingleRunLockAndBackstop	6.19	parallel
++A02	TestSeedAndCommitBootstrap_CommitsAnOriginRecordLeftUntracked	0.35	parallel
++A02	TestBoardNoteFiler	0.21	parallel
++A02	TestDarnTreeScope_ClassifiesAtEachCall	1.88	parallel
++A02	TestArm_WorktreeFileVerbsFromTheRecordsSibling	0.31	parallel
++A02	TestFinalizeQueue_SingleRunFlow	7.56	parallel
++A02	TestDriverChoiceSingleSiteInvariant_OnlyLoomcliReadsTheSeedDriverField	1.57	parallel
++A02	TestRunAutonomy_ForcesTheRunsKeysOverARealHub	1.07	parallel
++A02	TestFinalizeQueue_BisectionStops	6.77	parallel
++A02	TestLandingDeps_DriftVerdict_RendersTheScopeRecord	0.11	parallel
++A02	TestRecordAheadAlignEntries_OverRealHub	0.37	parallel
++A02	TestWire_EverySeamFilled	0.12	parallel
++A02	TestParentPush_PlainRunsOnThePrime	10.21	parallel
++A02	TestWire_DefaultConfig	0.51	parallel
++A02	TestFinalizeQueue_BatchGivenUpForItsLeader	5.24	parallel
++A02	TestWire_HardenerRecipe	0.26	parallel
++A02	TestWire_WebsterParentBranchReadsPairOrigin	0.14	parallel
++A02	TestAheadCheckDeps_OverRealHub	1.19	parallel
++A02	TestWire_Real_PlanReviewSkipFollowsGenerationClass	0.50	parallel
++A02	TestWire_DescribeTableCarriesTheDriftVerdict	0.27	parallel
++A02	TestRecapture_OverRealHub	1.26	parallel
++A02	TestWire_ReviewKeysReachTheEnv	0.41	parallel
++A02	TestParkedGoto_OverRealHub	1.50	parallel
++A02	TestFinalizeQueue_BisectsAFailedBatch	7.72	parallel
++A02	TestWireLanding_FillsTheLandingSeamsPerRecipe	0.79	parallel
++A02	TestFinalizeQueue_BatchMeetsAMovingParent	6.00	parallel
++A02	TestDecisionOrchChain	0.19	parallel
++A02	TestFinalizeQueue_BatchRecordsAndGuards	9.38	parallel
++A02	TestFinalizeQueue_BatchLeavesOutRuns	9.62	parallel
++A02	TestFinalizeQueue_LandsABatch	11.32	parallel
++A03	TestBareTemp_NoCreationInTheBareSystemTempDirectory	0.85	serial
++A03	TestCLITree_EveryCommand	0.56	serial
++A03	TestCrossCompileLinux	3.69	serial
++A03	TestLLMTier_OnlyLLMFilesReachAnLLM	0.56	serial
++A03	TestInstallPauseGate_HoldsOnlyARunsOwnVerbs	0.53	serial
++A03	TestNoDeniedRecovery_ScannedSurfaceHasNone	0.33	serial
++A03	TestRegistration_AllModulesRegistered	0.31	serial
++A03	TestSpawnObservability_ProductionSpawnsAreLogged	0.62	serial
++A03	TestSpawnRole_NoInlineRoleLiteral	0.91	serial
++A03	TestTierPurity_UntaggedTestsSpawnNothing	2.10	serial
++A03	TestTierTags_OneTierPerTestFile	0.74	serial
++A03	TestTmuxIsolation_EveryTestPackageRunsThroughTmuxkitMain	0.51	serial
++A03	TestDriverStencil_IsRecipeBlind	0.13	parallel
++A03	TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet	0.17	parallel
++A03	TestShortcuts_FileAndRootListing	0.23	parallel
++A03	TestNoCgo_NoFileOfTheModuleImportsC	0.36	parallel
++A03	TestBinary_RunsFabricVerbsWithTheSeamsInstalled	0.83	parallel
++A03	TestInteractiveSpawn_NoHeadlessClaude	1.08	parallel
++A03	TestStencilSeeding_HubScenario	1.42	parallel
++A03	TestAreaHubRefusal	1.87	parallel
++A03	TestTreeSitterLink_OnlyAllowedTestBinariesLinkIt	2.24	parallel
++A03	TestCSharpFixtures_CompileWithDotnet	0.21	parallel
++A03	TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain	6.26	parallel
++A04	TestGateTest_CheckoutRootMovesTheBuildAndTierDirs	0.63	serial
++A04	TestRunTierMemoryCapKillsARunawayCommandAndNamesTheCap	0.13	parallel
++A04	TestRunTierStrayFiles	0.42	parallel
++A04	TestGateRunner	1.04	parallel
++A04	TestGateTest_DotnetBuildStep	2.66	parallel
++A04	TestGateTest_UnsetDirFollowsTheAnchor	3.46	parallel
++A04	TestFailureReport_ReadsARealRepository	0.12	parallel
++A04	TestGateTest_PackageBudget	4.05	parallel
++A04	TestRunTierEndsAVSTestSummaryWithItsInvocation	0.12	parallel
++A04	TestGateRedFirst	4.17	parallel
++A04	TestGreenRunRecordPass	0.18	parallel
++A04	TestGateTest_FailureAndObserverFlows	4.93	parallel
++A04	TestFarmPair	6.27	parallel
++A04	TestFarmRunOfAPythonFixtureReadsTheJUnitFileTheFarmReturns	8.18	parallel
++A04	TestGateTest_LiveFlowsOverOneHub	12.70	parallel
++A04	TestGateTest_ScopeFlows	15.30	parallel
++A04	TestFarmListenAuthenticatesTheFarm	13.96	parallel
++A04	TestStartScript	13.05	parallel
++A04	TestGateRedFirst_Dotnet	2.75	parallel
++A04	TestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests	35.32	parallel
++A04	TestFarmLeaseFlowsOnOneLiveFarm	41.75	parallel
++A04	TestGateTest_DetachedRun_OutsideAHub	41.43	parallel
++A04	TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks	47.75	parallel
++A04	TestFallbacksOverAScriptedFarm	37.57	parallel
++A04	TestFarmWorktreeFlowsOnOneLiveFarm	51.91	parallel
++A04	TestFarmListenerLifeCycle	49.21	parallel
++A04	TestGateTest_DetachedRun_FrontLifeCycle	52.85	parallel
++A04	TestGateTest_DotnetFixture	56.73	parallel
++A05	TestDecisionAdd_ArrasRunTakesTheRecordSeedPath	0.86	serial
++A05	TestLoomVerbs_StaleStampReconcilesBeforeACirclingVerbLoads	0.31	serial
++A05	TestFinalizeQueue_AFlakyBatchGateLandsTheBatchWithNoFlakySection	1.57	serial
++A05	TestHubEvents_WritingVerbsRecordOneEventEach	10.61	serial
++A05	TestIntegrationDriverBootstrap_ReturnsWithoutWaitingOnTheDriver	0.82	serial
++A05	TestHaltNoticeSeams_CarryTheRunsAutonomy	0.46	serial
++A05	TestVerifyBudgetNotice_NamesTheRun	0.15	serial
++A05	TestNewPrePushCheckSkip	0.54	serial
++A05	TestPRReviewGateFailureMail	0.55	serial
++A05	TestPusherDeps_BoardPushCommitsTheBoardWrite	0.15	serial
++A05	TestValidatePlanCmd	0.19	parallel
++A05	TestDarnDeps_BranchWorkSeams	0.32	parallel
++A05	TestWriteCarryOver_Real_CommitsTheRecordAlone	0.31	parallel
++A05	TestRunDriverSpawnAndWait_SpawnVouchesForTheResume	0.25	parallel
++A05	TestCreateBeamFromParent	0.10	parallel
++A05	TestStartLLMDriverArm	0.32	parallel
++A05	TestRaddleBoardContext	0.14	parallel
++A05	TestRunDriverSpawnAndWait_LiveDriverWithoutParkMarker	0.45	parallel
++A05	TestRunDriverSpawnAndWait_LLMArm_ReleasesLockOnFailure	0.50	parallel
++A05	TestBeamLandingRecordSeams_DropRewritesTheRecordAndCommitsTheLandingDirectory	0.37	parallel
++A05	TestStartRunPusher	0.60	parallel
++A05	TestPusherCmd_PushNowWakesAndExitsAtAHeldLock	0.63	parallel
++A05	TestPawlDeps_AutonomousReadsFullAsOn	0.23	parallel
++A05	TestPawlDeps_MarkBeamDropsTheAccountsTheBeamForkedWith	0.59	parallel
++A05	TestPawlDeps_DrainSeamsReadTheBeamsCommitsAndWork	0.46	parallel
++A05	TestCommitStatusSeam_Real	1.55	parallel
++A05	TestGateParity_PlanGate	0.11	parallel
++A05	TestParkedGoto_RefusedByTheRecipeGuardLeavesTheRunParked	0.62	parallel
++A05	TestGoto_FromABlockedDependencyAwaitToPlanWriteSettlesTheRecordSoTheNextAwaitMergesNothing	0.87	parallel
++A05	TestHubPeersDeps_OverRealHub	1.53	parallel
++A05	TestDependencyAwait_StuckOnARefusedMergeUnparksHaltsAndMergesOnceTheCauseIsFixed	1.12	parallel
++A05	TestGoDriverDeps_CarryTheConfiguredNetworkWait	0.38	parallel
++A05	TestLintCommentsCmd_OverARepository	0.19	parallel
++A05	TestAheadAwait_OverRealHub	2.48	parallel
++A05	TestLandingDeps_VerifyCommandReadsPlanAtCallTime	0.23	parallel
++A05	TestBeamHub_DecisionSeamsAndTheProjectRecordCommit	2.43	parallel
++A05	TestRecordHistory_OverRealCommits	3.19	parallel
++A05	TestLandingDeps_SeamsOverAPairHub	1.16	parallel
++A05	TestGotoAdmitted_SetsAsideTheJudgeSnapshotOnADriftCheckRow	0.24	parallel
++A05	TestGatherRuns	1.63	parallel
++A05	TestWaitForFixtureProcessesToExit_KillsAProcessThatOutlivesItsPatience	0.15	parallel
++A05	TestReflectFrictionRow_WaitsOnAHeldReflectionLock	0.30	parallel
++A05	TestLandingDeps_SeamsOverABeamHub	2.91	parallel
++A05	TestSmokeDriverStrand_ReentrantAcrossThreeBootstraps	6.07	parallel
++A05	TestParentPush_ABeamParentsLandings	7.38	parallel
++A05	TestLoomVerbsOverABadReedPair	9.82	parallel
++A05	TestFinalize_IndexRowOfHandLandings	9.21	parallel
++A05	TestParentPush_BeamRunsOnThePrime	17.87	parallel
++A05	TestIntegrationParkedRun_DownWaitsForTheMarkThenResumeReopens	16.54	parallel
++A05	TestFinalize_IndexRowOverRealParents	15.40	parallel
++A05	TestFinalizeQueue_FailureFlow	14.14	parallel
++A05	TestFinalizeQueue_ActsOnItsOutcome	16.33	parallel
++A05	TestNewShed_WrapsTheRowsNotifyParentOnNames	0.92	parallel
++A05	TestLocalLanding_FlowOverOneHub	18.92	parallel
++A05	TestCirclingVerb_Refusals	0.12	parallel
++A05	TestFinalizeQueue_SingleRunLockAndBackstop	15.81	parallel
++A05	TestSeedAndCommitBootstrap_CommitsAnOriginRecordLeftUntracked	1.11	parallel
++A05	TestDarnTreeScope_ClassifiesAtEachCall	1.61	parallel
++A05	TestBoardNoteFiler	0.12	parallel
++A05	TestArm_WorktreeFileVerbsFromTheRecordsSibling	0.13	parallel
++A05	TestFinalizeQueue_BisectionStops	14.30	parallel
++A05	TestDriverChoiceSingleSiteInvariant_OnlyLoomcliReadsTheSeedDriverField	1.20	parallel
++A05	TestRunAutonomy_ForcesTheRunsKeysOverARealHub	0.45	parallel
++A05	TestRecordAheadAlignEntries_OverRealHub	0.26	parallel
++A05	TestParentPush_PlainRunsOnThePrime	21.86	parallel
++A05	TestWithRiskBudget_FollowsTheTaskChange	0.12	parallel
++A05	TestRiskBudget_ReachesEveryReaderOfTheCodeReviewBudget	0.40	parallel
++A05	TestAheadCheckDeps_OverRealHub	0.91	parallel
++A05	TestFinalizeQueue_BisectsAFailedBatch	14.07	parallel
++A05	TestFinalizeQueue_SingleRunFlow	16.37	parallel
++A05	TestTaskMergeBase_FollowsTheMergedTip	0.11	parallel
++A05	TestRescueRunTips_KeepsOneRescueBranchUntilTheTipIsRewritten	0.19	parallel
++A05	TestWiredStartPusher_AsksForThePairsPusher	0.23	parallel
++A05	TestRunDriverSpawnAndWait_MidMerge_SpawnRefusals	0.17	parallel
++A05	TestResumeVerb	0.56	parallel
++A05	TestCodeSubject_Real	0.36	parallel
++A05	TestParkedGoto_OverRealHub	1.28	parallel
++A05	TestLoomResumeReconcilesThenRefusesWithoutLiveDriver	0.93	parallel
++A05	TestWire_EverySeamFilled	0.19	parallel
++A05	TestLandingDeps_DriftVerdict_RendersTheScopeRecord	0.11	parallel
++A05	TestRecapture_OverRealHub	1.53	parallel
++A05	TestWire_Real_PlanReviewSkipFollowsGenerationClass	0.42	parallel
++A05	TestWire_DefaultConfig	0.53	parallel
++A05	TestWire_DescribeTableCarriesTheDriftVerdict	0.32	parallel
++A05	TestWire_WebsterParentBranchReadsPairOrigin	0.19	parallel
++A05	TestWire_ReviewKeysReachTheEnv	0.68	parallel
++A05	TestWire_HardenerRecipe	0.27	parallel
++A05	TestWire_DriftExpectPlanReading	0.30	parallel
++A05	TestWireLanding_FillsTheLandingSeamsPerRecipe	0.95	parallel
++A05	TestFinalizeQueue_BatchMeetsAMovingParent	6.33	parallel
++A05	TestDriftDeps_RunWhereTheStepsDirResolves	1.34	parallel
++A05	TestFinalizeQueue_BatchGivenUpForItsLeader	6.40	parallel
++A05	TestFinalizeQueue_BatchRecordsAndGuards	13.48	parallel
++A05	TestDecisionOrchChain	0.27	parallel
++A05	TestFinalizeQueue_BatchLeavesOutRuns	12.99	parallel
++A05	TestFinalizeQueue_LandsABatch	15.82	parallel
++A05	TestSmokeProviderlessHubFlows	7.64	parallel
++A06	TestBareTemp_NoCreationInTheBareSystemTempDirectory	1.61	serial
++A06	TestCheckedCallInvariant_RawSitesMarkedAndPinned	0.12	serial
++A06	TestCLITree_EveryCommand	0.94	serial
++A06	TestCrossCompileLinux	4.78	serial
++A06	TestLLMTier_OnlyLLMFilesReachAnLLM	0.64	serial
++A06	TestInstallPauseGate_HoldsOnlyARunsOwnVerbs	0.38	serial
++A06	TestNoDeniedRecovery_ScannedSurfaceHasNone	0.15	serial
++A06	TestRegistration_AllModulesRegistered	0.34	serial
++A06	TestSpawnObservability_ProductionSpawnsAreLogged	0.43	serial
++A06	TestSpawnRole_NoInlineRoleLiteral	0.60	serial
++A06	TestTierPurity_UntaggedTestsSpawnNothing	1.21	serial
++A06	TestTierTags_OneTierPerTestFile	0.67	serial
++A06	TestTmuxIsolation_EveryTestPackageRunsThroughTmuxkitMain	1.02	serial
++A06	TestDriverStencil_IsRecipeBlind	0.19	parallel
++A06	TestShortcuts_FileAndRootListing	0.24	parallel
++A06	TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet	0.25	parallel
++A06	TestNoCgo_NoFileOfTheModuleImportsC	0.43	parallel
++A06	TestBinary_RunsFabricVerbsWithTheSeamsInstalled	1.29	parallel
++A06	TestInteractiveSpawn_NoHeadlessClaude	1.66	parallel
++A06	TestStencilSeeding_HubScenario	2.34	parallel
++A06	TestAreaHubRefusal	3.20	parallel
++A06	TestTreeSitterLink_OnlyAllowedTestBinariesLinkIt	3.80	parallel
++A06	TestCSharpFixtures_CompileWithDotnet	0.34	parallel
++A06	TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain	11.95	parallel
++A07	TestRunTierCopies_PrebuildsLymOnceWhenATestMayUseIt	0.16	serial
++A07	TestGateTest_CheckoutRootMovesTheBuildAndTierDirs	1.44	serial
++A07	TestTierAndBuildShellsRunAtLowPriorityWithCoreDumpsOff	0.31	serial
++A07	TestNewStrandRig_RunnerIsWired	0.14	parallel
++A07	TestRunTierMemoryCapThatCannotBeSetRefusesWithItsWayForward	0.23	parallel
++A07	TestRunTierMemoryCapKillsARunawayCommandAndNamesTheCap	0.34	parallel
++A07	TestRunTierEndsAVSTestSummaryWithItsInvocation	0.37	parallel
++A07	TestRunTierStrayFiles	1.41	parallel
++A07	TestGateTest_UnsetDirFollowsTheAnchor	1.60	parallel
++A07	TestGreenRunRecordPass	0.19	parallel
++A07	TestGateRunner	2.25	parallel
++A07	TestGateTest_DotnetBuildStep	4.01	parallel
++A07	TestGateTest_PackageBudget	5.72	parallel
++A07	TestFarmListenAuthenticatesTheFarm	5.77	parallel
++A07	TestFailureReport_ReadsARealRepository	0.10	parallel
++A07	TestGateTest_FailureAndObserverFlows	6.48	parallel
++A07	TestGateRedFirst	6.24	parallel
++A07	TestFarmPair	6.96	parallel
++A07	TestGateTest_LiveFlowsOverOneHub	18.10	parallel
++A07	TestGateTest_ScopeFlows	18.36	parallel
++A07	TestStartScript	4.56	parallel
++A07	TestGateRedFirst_Dotnet	3.37	parallel
++A07	TestFarmListenerLifeCycle	26.98	parallel
++A07	TestFallbacksOverAScriptedFarm	29.89	parallel
++A07	TestFarmLeaseFlowsOnOneLiveFarm	32.53	parallel
++A07	TestGateTest_DetachedRun_OutsideAHub	27.99	parallel
++A07	TestFarmWorktreeFlowsOnOneLiveFarm	36.10	parallel
++A07	TestFarmRunOfAPythonFixtureReadsTheJUnitFileTheFarmReturns	34.66	parallel
++A07	TestGateTest_DetachedRun_FrontLifeCycle	37.03	parallel
++A07	TestGateTest_DotnetFixture	40.42	parallel
++A07	TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks	56.24	parallel
++A08	TestDecisionAdd_ArrasRunTakesTheRecordSeedPath	0.40	serial
++A08	TestLoomVerbs_StaleStampReconcilesBeforeACirclingVerbLoads	0.19	serial
++A08	TestFinalizeQueue_AFlakyBatchGateLandsTheBatchWithNoFlakySection	0.75	serial
++A08	TestHubEvents_WritingVerbsRecordOneEventEach	10.52	serial
++A08	TestHaltNoticeSeams_CarryTheRunsAutonomy	0.28	serial
++A08	TestNewPrePushCheckSkip	0.22	serial
++A08	TestPRReviewGateFailureMail	0.35	serial
++A08	TestPusherDeps_BoardPushCommitsTheBoardWrite	0.12	serial
++A08	TestRunDriverSpawnAndWait_MidMerge_ProbeErrorRefuses	0.13	parallel
++A08	TestRunDriverSpawnAndWait_MidMerge_CleanPairProceeds	0.14	parallel
++A08	TestRunDriverSpawnAndWait_SpawnVouchesForTheResume	0.13	parallel
++A08	TestRunDriverSpawnAndWait_MidMerge_SpawnRefusals	0.26	parallel
++A08	TestWire_MissingHubLandingConfigNamesWayForward	0.10	parallel
++A08	TestWiredStartPusher_AsksForThePairsPusher	0.41	parallel
++A08	TestRunDriverSpawnAndWait_LLMArm_ReleasesLockOnFailure	0.25	parallel
++A08	TestWire_DescribeTableCarriesTheDriftVerdict	0.47	parallel
++A08	TestStartLLMDriverArm	0.29	parallel
++A08	TestRunDriverSpawnAndWait_LiveDriverWithoutParkMarker	0.48	parallel
++A08	TestWire_EverySeamFilled	0.32	parallel
++A08	TestWithRiskBudget_FollowsTheTaskChange	0.18	parallel
++A08	TestLandingDeps_DriftVerdict_RendersTheScopeRecord	0.30	parallel
++A08	TestWire_ReviewKeysReachTheEnv	0.88	parallel
++A08	TestWire_DefaultConfig	0.78	parallel
++A08	TestWire_Real_PlanReviewSkipFollowsGenerationClass	0.62	parallel
++A08	TestRaddleBoardContext	0.11	parallel
++A08	TestRescueRunTips_KeepsOneRescueBranchUntilTheTipIsRewritten	0.27	parallel
++A08	TestStartRunPusher	0.40	parallel
++A08	TestPusherCmd_PushNowWakesAndExitsAtAHeldLock	0.36	parallel
++A08	TestDriftDeps_RunWhereTheStepsDirResolves	1.55	parallel
++A08	TestBeamLandingRecordSeams_DropRewritesTheRecordAndCommitsTheLandingDirectory	0.18	parallel
++A08	TestRiskBudget_ReachesEveryReaderOfTheCodeReviewBudget	0.90	parallel
++A08	TestPawlDeps_AutonomousReadsFullAsOn	0.14	parallel
++A08	TestResumeVerb	0.92	parallel
++A08	TestPawlDeps_MarkBeamDropsTheAccountsTheBeamForkedWith	0.41	parallel
++A08	TestAheadAwait_OverRealHub	1.85	parallel
++A08	TestPawlDeps_DrainSeamsReadTheBeamsCommitsAndWork	0.31	parallel
++A08	TestParkedGoto_RefusedByTheRecipeGuardLeavesTheRunParked	0.35	parallel
++A08	TestNewShed_WrapsTheRowsNotifyParentOnNames	1.40	parallel
++A08	TestHubPeersDeps_OverRealHub	0.99	parallel
++A08	TestGoto_FromABlockedDependencyAwaitToPlanWriteSettlesTheRecordSoTheNextAwaitMergesNothing	0.69	parallel
++A08	TestGoDriverDeps_CarryTheConfiguredNetworkWait	0.33	parallel
++A08	TestLintCommentsCmd_OverARepository	0.34	parallel
++A08	TestLandingDeps_VerifyCommandReadsPlanAtCallTime	0.17	parallel
++A08	TestLandingDeps_EveryFieldPopulated	0.12	parallel
++A08	TestDependencyAwait_StuckOnARefusedMergeUnparksHaltsAndMergesOnceTheCauseIsFixed	1.00	parallel
++A08	TestGotoAdmitted_SetsAsideTheJudgeSnapshotOnADriftCheckRow	0.17	parallel
++A08	TestLoomResumeReconcilesThenRefusesWithoutLiveDriver	2.27	parallel
++A08	TestBeamHub_DecisionSeamsAndTheProjectRecordCommit	2.06	parallel
++A08	TestWaitForFixtureProcessesToExit_KillsAProcessThatOutlivesItsPatience	0.13	parallel
++A08	TestLandingDeps_SeamsOverAPairHub	0.72	parallel
++A08	TestReflectFrictionRow_WaitsOnAHeldReflectionLock	0.30	parallel
++A08	TestRecordHistory_OverRealCommits	2.47	parallel
++A08	TestGatherRuns	1.09	parallel
++A08	TestLandingDeps_SeamsOverABeamHub	1.74	parallel
++A08	TestWireLanding_FillsTheLandingSeamsPerRecipe	0.94	parallel
++A08	TestWire_WebsterParentBranchReadsPairOrigin	0.11	parallel
++A08	TestWire_HardenerRecipe	0.31	parallel
++A08	TestParentPush_ABeamParentsLandings	4.15	parallel
++A08	TestLoomVerbsOverABadReedPair	5.89	parallel
++A08	TestFinalize_IndexRowOfHandLandings	3.94	parallel
++A08	TestFinalizeQueue_FailureFlow	5.01	parallel
++A08	TestWire_DriftExpectPlanReading	0.22	parallel
++A08	TestFinalize_IndexRowOverRealParents	5.44	parallel
++A08	TestParentPush_BeamRunsOnThePrime	7.19	parallel
++A08	TestCommitStatusSeam_Real	0.50	parallel
++A08	TestFinalizeQueue_ActsOnItsOutcome	6.27	parallel
++A08	TestFinalizeQueue_SingleRunLockAndBackstop	6.48	parallel
++A08	TestCodeSubject_Real	0.19	parallel
++A08	TestLocalLanding_FlowOverOneHub	8.24	parallel
++A08	TestSeedAndCommitBootstrap_CommitsAnOriginRecordLeftUntracked	0.29	parallel
++A08	TestFinalizeQueue_BisectionStops	6.07	parallel
++A08	TestBoardNoteFiler	0.14	parallel
++A08	TestArm_WorktreeFileVerbsFromTheRecordsSibling	0.20	parallel
++A08	TestDarnTreeScope_ClassifiesAtEachCall	1.44	parallel
++A08	TestRunAutonomy_ForcesTheRunsKeysOverARealHub	0.72	parallel
++A08	TestDriverChoiceSingleSiteInvariant_OnlyLoomcliReadsTheSeedDriverField	1.14	parallel
++A08	TestRecordAheadAlignEntries_OverRealHub	0.36	parallel
++A08	TestFinalizeQueue_BatchGivenUpForItsLeader	4.40	parallel
++A08	TestFinalizeQueue_SingleRunFlow	7.29	parallel
++A08	TestAheadCheckDeps_OverRealHub	1.05	parallel
++A08	TestParkedGoto_OverRealHub	1.13	parallel
++A08	TestParentPush_PlainRunsOnThePrime	10.80	parallel
++A08	TestRecapture_OverRealHub	1.50	parallel
++A08	TestFinalizeQueue_BisectsAFailedBatch	7.33	parallel
++A08	TestDecisionOrchChain	0.24	parallel
++A08	TestFinalizeQueue_BatchRecordsAndGuards	7.71	parallel
++A08	TestFinalizeQueue_BatchMeetsAMovingParent	5.19	parallel
++A08	TestFinalizeQueue_BatchLeavesOutRuns	8.17	parallel
++A08	TestFinalizeQueue_LandsABatch	10.19	parallel
++A09	TestBareTemp_NoCreationInTheBareSystemTempDirectory	0.89	serial
++A09	TestCLITree_EveryCommand	0.69	serial
++A09	TestCrossCompileLinux	3.73	serial
++A09	TestLLMTier_OnlyLLMFilesReachAnLLM	0.63	serial
++A09	TestInstallPauseGate_HoldsOnlyARunsOwnVerbs	0.47	serial
++A09	TestNoDeniedRecovery_ScannedSurfaceHasNone	0.14	serial
++A09	TestRegistration_AllModulesRegistered	0.42	serial
++A09	TestSpawnObservability_ProductionSpawnsAreLogged	0.52	serial
++A09	TestSpawnRole_NoInlineRoleLiteral	0.50	serial
++A09	TestTierPurity_UntaggedTestsSpawnNothing	1.54	serial
++A09	TestTierTags_OneTierPerTestFile	0.49	serial
++A09	TestTmuxIsolation_EveryTestPackageRunsThroughTmuxkitMain	0.54	serial
++A09	TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet	0.12	parallel
++A09	TestShortcuts_FileAndRootListing	0.14	parallel
++A09	TestNoCgo_NoFileOfTheModuleImportsC	0.38	parallel
++A09	TestBinary_RunsFabricVerbsWithTheSeamsInstalled	1.04	parallel
++A09	TestInteractiveSpawn_NoHeadlessClaude	1.33	parallel
++A09	TestStencilSeeding_HubScenario	1.79	parallel
++A09	TestAreaHubRefusal	2.18	parallel
++A09	TestTreeSitterLink_OnlyAllowedTestBinariesLinkIt	2.95	parallel
++A09	TestCSharpFixtures_CompileWithDotnet	0.21	parallel
++A09	TestTestOnlyCode_EveryProductionFunctionIsReachableFromAMain	7.32	parallel
++A10	TestGateTest_CheckoutRootMovesTheBuildAndTierDirs	0.47	serial
++A10	TestTierAndBuildShellsRunAtLowPriorityWithCoreDumpsOff	0.10	serial
++A10	TestRunTierMemoryCapKillsARunawayCommandAndNamesTheCap	0.10	parallel
++A10	TestRunTierStrayFiles	0.30	parallel
++A10	TestGateRunner	0.68	parallel
++A10	TestGateTest_DotnetBuildStep	1.21	parallel
++A10	TestGateTest_UnsetDirFollowsTheAnchor	1.34	parallel
++A10	TestGateRedFirst	2.32	parallel
++A10	TestGateTest_PackageBudget	3.28	parallel
++A10	TestGateTest_FailureAndObserverFlows	3.46	parallel
++A10	TestFarmPair	3.59	parallel
++A10	TestGateTest_ScopeFlows	6.22	parallel
++A10	TestGateTest_LiveFlowsOverOneHub	9.82	parallel
++A10	TestFarmLeaseFlowsOnOneLiveFarm	12.83	parallel
++A10	TestFallbacksOverAScriptedFarm	13.38	parallel
++A10	TestStartScript	2.38	parallel
++A10	TestFarmWorktreeFlowsOnOneLiveFarm	15.81	parallel
++A10	TestGateTest_DetachedRun_OutsideAHub	12.90	parallel
++A10	TestFarmListenAuthenticatesTheFarm	15.01	parallel
++A10	TestFarmRunOfAPythonFixtureReadsTheJUnitFileTheFarmReturns	18.66	parallel
++A10	TestFarmListenerLifeCycle	19.42	parallel
++A10	TestGateRedFirst_Dotnet	1.55	parallel
++A10	TestGateTest_DotnetFixture	24.82	parallel
++A10	TestGateTest_DetachedRun_FrontLifeCycle	23.33	parallel
++A10	TestFarmRunOfADotnetFixtureUnderUmask077PassesItsTests	30.27	parallel
++A10	TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks	38.14	parallel
++A11	TestDecisionAdd_ArrasRunTakesTheRecordSeedPath	0.37	serial
++A11	TestLoomVerbs_StaleStampReconcilesBeforeACirclingVerbLoads	0.19	serial
++A11	TestFinalizeQueue_AFlakyBatchGateLandsTheBatchWithNoFlakySection	0.89	serial
++A11	TestHubEvents_WritingVerbsRecordOneEventEach	10.62	serial
++A11	TestIntegrationDriverBootstrap_ReturnsWithoutWaitingOnTheDriver	1.00	serial
++A11	TestHaltNoticeSeams_CarryTheRunsAutonomy	0.28	serial
++A11	TestNewPrePushCheckSkip	0.27	serial
++A11	TestPRReviewGateFailureMail	0.39	serial
++A11	TestPusherDeps_BoardPushCommitsTheBoardWrite	0.11	serial
++A11	TestWire_MissingHubLandingConfigNamesWayForward	0.18	parallel
++A11	TestWire_WebsterParentBranchReadsPairOrigin	0.25	parallel
++A11	TestLandingDeps_DriftVerdict_RendersTheScopeRecord	0.25	parallel
++A11	TestWire_EverySeamFilled	0.25	parallel
++A11	TestWriteCarryOver_Real_CommitsTheRecordAlone	0.15	parallel
++A11	TestWire_HardenerRecipe	0.40	parallel
++A11	TestTaskMergeBase_FollowsTheMergedTip	0.15	parallel
++A11	TestWire_DescribeTableCarriesTheDriftVerdict	0.43	parallel
++A11	TestDarnDeps_BranchWorkSeams	0.18	parallel
++A11	TestRunDriverSpawnAndWait_MidMerge_CleanPairProceeds	0.16	parallel
++A11	TestWire_DriftExpectPlanReading	0.62	parallel
++A11	TestWire_Real_PlanReviewSkipFollowsGenerationClass	0.64	parallel
++A11	TestCodeSubject_Real	0.38	parallel
++A11	TestRunDriverSpawnAndWait_MidMerge_SpawnRefusals	0.26	parallel
++A11	TestWiredStartPusher_AsksForThePairsPusher	0.36	parallel
++A11	TestStartLLMDriverArm	0.15	parallel
++A11	TestRunDriverSpawnAndWait_LLMArm_ReleasesLockOnFailure	0.21	parallel
++A11	TestRunDriverSpawnAndWait_LiveDriverWithoutParkMarker	0.33	parallel
++A11	TestWithRiskBudget_RanksAMovedFileByBothPaths	0.10	parallel
++A11	TestWithRiskBudget_FollowsTheTaskChange	0.18	parallel
++A11	TestRescueRunTips_KeepsOneRescueBranchUntilTheTipIsRewritten	0.19	parallel
++A11	TestCreateBeamFromParent	0.12	parallel
++A11	TestRaddleBoardContext	0.13	parallel
++A11	TestCommitStatusSeam_Real	1.22	parallel
++A11	TestWireLanding_FillsTheLandingSeamsPerRecipe	1.40	parallel
++A11	TestRiskBudget_ReachesEveryReaderOfTheCodeReviewBudget	0.82	parallel
++A11	TestResumeVerb	0.77	parallel
++A11	TestPusherCmd_PushNowWakesAndExitsAtAHeldLock	0.37	parallel
++A11	TestStartRunPusher	0.46	parallel
++A11	TestAheadAwait_OverRealHub	1.89	parallel
++A11	TestLandingDeps_VerifyCommandReadsPlanAtCallTime	0.17	parallel
++A11	TestBeamLandingRecordSeams_DropRewritesTheRecordAndCommitsTheLandingDirectory	0.22	parallel
++A11	TestNewShed_WrapsTheRowsNotifyParentOnNames	1.48	parallel
++A11	TestPawlDeps_AutonomousReadsFullAsOn	0.15	parallel
++A11	TestPawlDeps_MarkBeamDropsTheAccountsTheBeamForkedWith	0.30	parallel
++A11	TestPawlDeps_DrainSeamsReadTheBeamsCommitsAndWork	0.21	parallel
++A11	TestHubPeersDeps_OverRealHub	0.76	parallel
++A11	TestParkedGoto_RefusedByTheRecipeGuardLeavesTheRunParked	0.32	parallel
++A11	TestGatherRuns	0.83	parallel
++A11	TestGoto_FromABlockedDependencyAwaitToPlanWriteSettlesTheRecordSoTheNextAwaitMergesNothing	0.51	parallel
++A11	TestGoDriverDeps_CarryTheConfiguredNetworkWait	0.25	parallel
++A11	TestBeamHub_DecisionSeamsAndTheProjectRecordCommit	1.31	parallel
++A11	TestDependencyAwait_StuckOnARefusedMergeUnparksHaltsAndMergesOnceTheCauseIsFixed	0.68	parallel
++A11	TestLandingDeps_SeamsOverAPairHub	0.61	parallel
++A11	TestRecordHistory_OverRealCommits	1.98	parallel
++A11	TestLintCommentsCmd_OverARepository	0.16	parallel
++A11	TestLoomResumeReconcilesThenRefusesWithoutLiveDriver	2.30	parallel
++A11	TestGotoAdmitted_SetsAsideTheJudgeSnapshotOnADriftCheckRow	0.21	parallel
++A11	TestWaitForFixtureProcessesToExit_KillsAProcessThatOutlivesItsPatience	0.14	parallel
++A11	TestReflectFrictionRow_WaitsOnAHeldReflectionLock	0.30	parallel
++A11	TestLandingDeps_SeamsOverABeamHub	1.46	parallel
++A11	TestSmokeDriverStrand_ReentrantAcrossThreeBootstraps	4.25	parallel
++A11	TestParentPush_ABeamParentsLandings	3.19	parallel
++A11	TestLoomVerbsOverABadReedPair	5.62	parallel
++A11	TestFinalize_IndexRowOfHandLandings	3.72	parallel
++A11	TestFinalize_IndexRowOverRealParents	5.55	parallel
++A11	TestFinalizeQueue_FailureFlow	5.24	parallel
++A11	TestFinalizeQueue_ActsOnItsOutcome	6.54	parallel
++A11	TestParentPush_BeamRunsOnThePrime	7.17	parallel
++A11	TestFinalizeQueue_SingleRunLockAndBackstop	7.36	parallel
++A11	TestLocalLanding_FlowOverOneHub	8.93	parallel
++A11	TestRecordsCommitsSince_MarksOnlyAReconcileCommitOfConfigFiles	0.12	parallel
++A11	TestFinalizeQueue_BisectionStops	7.68	parallel
++A11	TestDriftDeps_RunWhereTheStepsDirResolves	1.29	parallel
++A11	TestFinalizeQueue_SingleRunFlow	8.80	parallel
++A11	TestWire_ReviewKeysReachTheEnv	0.99	parallel
++A11	TestWire_DefaultConfig	0.96	parallel
++A11	TestDarnTreeScope_ClassifiesAtEachCall	2.61	parallel
++A11	TestSpecFor_ScratchAndFrictionDir	0.12	parallel
++A11	TestCirclingVerb_Records	0.10	parallel
++A11	TestParentPush_PlainRunsOnThePrime	12.03	parallel
++A11	TestCirclingVerb_Refusals	0.25	parallel
++A11	TestBoardNoteFiler	0.39	parallel
++A11	TestSeedAndCommitBootstrap_CommitsAnOriginRecordLeftUntracked	0.56	parallel
++A11	TestArm_WorktreeFileVerbsFromTheRecordsSibling	0.45	parallel
++A11	TestRecordAheadAlignEntries_OverRealHub	0.80	parallel
++A11	TestIntegrationParkedRun_DownWaitsForTheMarkThenResumeReopens	14.05	parallel
++A11	TestRunAutonomy_ForcesTheRunsKeysOverARealHub	1.60	parallel
++A11	TestFinalizeQueue_BisectsAFailedBatch	10.32	parallel
++A11	TestAheadCheckDeps_OverRealHub	1.88	parallel
++A11	TestDriverChoiceSingleSiteInvariant_OnlyLoomcliReadsTheSeedDriverField	2.59	parallel
++A11	TestFinalizeQueue_BatchMeetsAMovingParent	8.38	parallel
++A11	TestParkedGoto_OverRealHub	2.29	parallel
++A11	TestFinalizeQueue_BatchGivenUpForItsLeader	9.08	parallel
++A11	TestFinalizeQueue_BatchRecordsAndGuards	11.79	parallel
++A11	TestRecapture_OverRealHub	2.96	parallel
++A11	TestDecisionOrchChain	0.33	parallel
++A11	TestFinalizeQueue_BatchLeavesOutRuns	15.14	parallel
++A11	TestFinalizeQueue_LandsABatch	17.72	parallel
++A11	TestSmokeProviderlessHubFlows	3.79	parallel
++B01	TestGateTest_CheckoutRootMovesTheBuildAndTierDirs	0.68	serial
++B01	TestTierAndBuildShellsRunAtLowPriorityWithCoreDumpsOff	0.14	serial
++B01	TestRunTierMemoryCapKillsARunawayCommandAndNamesTheCap	0.16	parallel
++B01	TestGateTest_DetachedRun_OutsideAHub	0.36	parallel
++B01	TestRunTierStrayFiles	0.49	parallel
++B01	TestFailureReport_ReadsARealRepository	0.88	parallel
++B01	TestGateRunner	0.96	parallel
++B01	TestGateTest_UnsetDirFollowsTheAnchor	1.23	parallel
++B01	TestFallbacksOverAScriptedFarm	1.88	parallel
++B01	TestGateTest_DotnetBuildStep	2.40	parallel
++B01	TestGateTest_PackageBudget	3.83	parallel
++B01	TestGateRedFirst	2.70	parallel
++B01	TestGateTest_FailureAndObserverFlows	4.45	parallel
++B01	TestFarmRunOfAPythonFixtureReadsTheJUnitFileTheFarmReturns	5.60	parallel
++B01	TestFarmPair	4.48	parallel
++B01	TestStartScript	4.93	parallel
++B01	TestGateTest_ScopeFlows	12.74	parallel
++B01	TestGateTest_LiveFlowsOverOneHub	13.39	parallel
++B01	TestGateTest_DetachedRun_FrontLifeCycle	13.74	parallel
++B01	TestGateRedFirst_Dotnet	2.02	parallel
++B01	TestGateTest_DotnetFixture	16.69	parallel
++B01	TestFarmLeaseFlowsOnOneLiveFarm	21.76	parallel
++B01	TestFarmWorktreeFlowsOnOneLiveFarm	28.11	parallel
++B01	TestFarmListenerLifeCycle	28.45	parallel
++B01	TestFarmListenAuthenticatesTheFarm	28.72	parallel
++B01	TestFarmRunOfADotnetFixtureGetsOnlyThePackagesItLacks	36.68	parallel
++B02	TestDecisionAdd_ArrasRunTakesTheRecordSeedPath	0.86	serial
++B02	TestLoomVerbs_StaleStampReconcilesBeforeACirclingVerbLoads	0.32	serial
++B02	TestFinalizeQueue_AFlakyBatchGateLandsTheBatchWithNoFlakySection	1.52	serial
++B02	TestHubEvents_WritingVerbsRecordOneEventEach	10.94	serial
++B02	TestHaltNoticeSeams_CarryTheRunsAutonomy	0.28	serial
++B02	TestNewPrePushCheckSkip	0.31	serial
++B02	TestPRReviewGateFailureMail	0.41	serial
++B02	TestPusherDeps_BoardPushCommitsTheBoardWrite	0.12	serial
++B02	TestWire_MissingHubLandingConfigNamesWayForward	0.15	parallel
++B02	TestWriteCarryOver_Real_CommitsTheRecordAlone	0.16	parallel
++B02	TestWire_EverySeamFilled	0.24	parallel
++B02	TestWire_WebsterParentBranchReadsPairOrigin	0.24	parallel
++B02	TestLandingDeps_DriftVerdict_RendersTheScopeRecord	0.26	parallel
++B02	TestTaskMergeBase_FollowsTheMergedTip	0.11	parallel
++B02	TestWire_DescribeTableCarriesTheDriftVerdict	0.37	parallel
++B02	TestDarnDeps_BranchWorkSeams	0.14	parallel
++B02	TestRunDriverSpawnAndWait_MidMerge_CleanPairProceeds	0.10	parallel
++B02	TestRunDriverSpawnAndWait_MidMerge_ProbeErrorRefuses	0.10	parallel
++B02	TestWire_HardenerRecipe	0.46	parallel
++B02	TestWire_Real_PlanReviewSkipFollowsGenerationClass	0.52	parallel
++B02	TestRunDriverSpawnAndWait_SpawnVouchesForTheResume	0.12	parallel
++B02	TestCodeSubject_Real	0.45	parallel
++B02	TestWiredStartPusher_AsksForThePairsPusher	0.41	parallel
++B02	TestStartLLMDriverArm	0.15	parallel
++B02	TestRunDriverSpawnAndWait_MidMerge_SpawnRefusals	0.33	parallel
++B02	TestStartRunPusher	0.63	parallel
++B02	TestRunDriverSpawnAndWait_LLMArm_ReleasesLockOnFailure	0.22	parallel
++B02	TestWire_DriftExpectPlanReading	0.79	parallel
++B02	TestWire_DefaultConfig	0.81	parallel
++B02	TestRunDriverSpawnAndWait_LiveDriverWithoutParkMarker	0.40	parallel
++B02	TestWithRiskBudget_RanksAMovedFileByBothPaths	0.12	parallel
++B02	TestWithRiskBudget_FollowsTheTaskChange	0.23	parallel
++B02	TestPusherCmd_PushNowWakesAndExitsAtAHeldLock	0.53	parallel
++B02	TestCommitStatusSeam_Real	1.30	parallel
++B02	TestBeamLandingRecordSeams_DropRewritesTheRecordAndCommitsTheLandingDirectory	0.28	parallel
++B02	TestPawlDeps_AutonomousReadsFullAsOn	0.24	parallel
++B02	TestPawlDeps_MarkBeamDropsTheAccountsTheBeamForkedWith	0.51	parallel
++B02	TestWireLanding_FillsTheLandingSeamsPerRecipe	1.58	parallel
++B02	TestRiskBudget_ReachesEveryReaderOfTheCodeReviewBudget	0.88	parallel
++B02	TestPawlDeps_DrainSeamsReadTheBeamsCommitsAndWork	0.39	parallel
++B02	TestRescueRunTips_KeepsOneRescueBranchUntilTheTipIsRewritten	0.29	parallel
++B02	TestWire_ReviewKeysReachTheEnv	0.68	parallel
++B02	TestHubPeersDeps_OverRealHub	1.13	parallel
++B02	TestGateParity_PlanGate	0.11	parallel
++B02	TestRaddleBoardContext	0.12	parallel
++B02	TestParkedGoto_RefusedByTheRecipeGuardLeavesTheRunParked	0.55	parallel
++B02	TestNewShed_WrapsTheRowsNotifyParentOnNames	1.49	parallel
++B02	TestResumeVerb	0.73	parallel
++B02	TestGoto_FromABlockedDependencyAwaitToPlanWriteSettlesTheRecordSoTheNextAwaitMergesNothing	0.70	parallel
++B02	TestDriftDeps_RunWhereTheStepsDirResolves	1.61	parallel
++B02	TestGoDriverDeps_CarryTheConfiguredNetworkWait	0.28	parallel
++B02	TestAheadAwait_OverRealHub	1.94	parallel
++B02	TestRecordsCommitsSince_MarksOnlyAReconcileCommitOfConfigFiles	0.13	parallel
++B02	TestLintCommentsCmd_OverARepository	0.32	parallel
++B02	TestLandingDeps_VerifyCommandReadsPlanAtCallTime	0.24	parallel
++B02	TestBeamHub_DecisionSeamsAndTheProjectRecordCommit	2.22	parallel
++B02	TestDependencyAwait_StuckOnARefusedMergeUnparksHaltsAndMergesOnceTheCauseIsFixed	1.10	parallel
++B02	TestRecordHistory_OverRealCommits	1.36	parallel
++B02	TestGotoAdmitted_SetsAsideTheJudgeSnapshotOnADriftCheckRow	0.15	parallel
++B02	TestCirclingVerb_Refusals	0.10	parallel
++B02	TestReflectFrictionRow_WaitsOnAHeldReflectionLock	0.31	parallel
++B02	TestLandingDeps_SeamsOverAPairHub	0.76	parallel
++B02	TestGatherRuns	1.10	parallel
++B02	TestWaitForFixtureProcessesToExit_KillsAProcessThatOutlivesItsPatience	0.15	parallel
++B02	TestSeedAndCommitBootstrap_CommitsAnOriginRecordLeftUntracked	0.34	parallel
++B02	TestLoomResumeReconcilesThenRefusesWithoutLiveDriver	2.56	parallel
++B02	TestLandingDeps_SeamsOverABeamHub	1.74	parallel
++B02	TestDarnTreeScope_ClassifiesAtEachCall	1.86	parallel
++B02	TestParentPush_ABeamParentsLandings	4.12	parallel
++B02	TestLoomVerbsOverABadReedPair	6.31	parallel
++B02	TestDriverChoiceSingleSiteInvariant_OnlyLoomcliReadsTheSeedDriverField	1.54	parallel
++B02	TestFinalize_IndexRowOfHandLandings	4.79	parallel
++B02	TestFinalizeQueue_FailureFlow	6.44	parallel
++B02	TestFinalize_IndexRowOverRealParents	7.02	parallel
++B02	TestParentPush_BeamRunsOnThePrime	8.86	parallel
++B02	TestFinalizeQueue_ActsOnItsOutcome	8.03	parallel
++B02	TestBoardNoteFiler	0.16	parallel
++B02	TestFinalizeQueue_SingleRunLockAndBackstop	8.26	parallel
++B02	TestArm_WorktreeFileVerbsFromTheRecordsSibling	0.25	parallel
++B02	TestRunAutonomy_ForcesTheRunsKeysOverARealHub	0.80	parallel
++B02	TestLocalLanding_FlowOverOneHub	10.14	parallel
++B02	TestRecordAheadAlignEntries_OverRealHub	0.39	parallel
++B02	TestFinalizeQueue_BisectionStops	8.31	parallel
++B02	TestAheadCheckDeps_OverRealHub	0.97	parallel
++B02	TestFinalizeQueue_SingleRunFlow	9.24	parallel
++B02	TestFinalizeQueue_BatchGivenUpForItsLeader	5.43	parallel
++B02	TestParkedGoto_OverRealHub	1.22	parallel
++B02	TestRecapture_OverRealHub	1.61	parallel
++B02	TestParentPush_PlainRunsOnThePrime	12.83	parallel
++B02	TestDecisionOrchChain	0.35	parallel
++B02	TestFinalizeQueue_BisectsAFailedBatch	9.26	parallel
++B02	TestFinalizeQueue_BatchMeetsAMovingParent	6.02	parallel
++B02	TestFinalizeQueue_BatchRecordsAndGuards	8.95	parallel
++B02	TestFinalizeQueue_BatchLeavesOutRuns	9.21	parallel
++B02	TestFinalizeQueue_LandsABatch	11.94	parallel
++B03	TestIntegrationDriverBootstrap_ReturnsWithoutWaitingOnTheDriver	1.65	serial
++B03	TestSmokeDriverStrand_ReentrantAcrossThreeBootstraps	3.87	parallel
++B03	TestIntegrationParkedRun_DownWaitsForTheMarkThenResumeReopens	14.04	parallel
++B03	TestSmokeProviderlessHubFlows	2.61	parallel
++B04	TestGateTest_CheckoutRootMovesTheBuildAndTierDirs	0.62	serial
++B04	TestTierAndBuildShellsRunAtLowPriorityWithCoreDumpsOff	0.13	serial
++B04	TestRunTierMemoryCapKillsARunawayCommandAndNamesTheCap	0.10	parallel
++B04	TestRunTierStrayFiles	0.41	parallel
++B04	TestGateRunner	0.80	parallel
++B04	TestGateTest_DotnetBuildStep	1.48	parallel
++B04	TestGateTest_UnsetDirFollowsTheAnchor	1.49	parallel
++B04	TestGateRedFirst	3.11	parallel
++B04	TestGateTest_PackageBudget	3.59	parallel
++B04	TestGateTest_FailureAndObserverFlows	3.96	parallel
++B04	TestFarmPair	4.68	parallel
++B04	TestStartScript	3.26	parallel
++B04	TestGateTest_ScopeFlows	9.04	parallel
++B04	TestGateTest_LiveFlowsOverOneHub	11.69	parallel
++B04	TestFarmLeaseFlowsOnOneLiveFarm	15.14	parallel
++B04	TestFallbacksOverAScriptedFarm	15.66	parallel
++B04	TestFarmListenerLifeCycle	18.47	parallel
++B04	TestGateTest_DetachedRun_OutsideAHub	16.22	parallel
++B04	TestFarmWorktreeFlowsOnOneLiveFarm	20.35	parallel
++B04	TestFarmListenAuthenticatesTheFarm	18.25	parallel
++B04	TestFarmRunOfAPythonFixtureReadsTheJUnitFileTheFarmReturns	20.63	parallel
++B04	TestGateTest_DetachedRun_FrontLifeCycle	24.99	parallel
++B05	TestGateTest_CheckoutRootMovesTheBuildAndTierDirs	0.57	serial
++B05	TestTierAndBuildShellsRunAtLowPriorityWithCoreDumpsOff	0.14	serial
++B05	TestRunTierMemoryCapKillsARunawayCommandAndNamesTheCap	0.13	parallel
++B05	TestGateTest_DetachedRun_OutsideAHub	0.30	parallel
++B05	TestRunTierStrayFiles	0.43	parallel
++B05	TestFailureReport_ReadsARealRepository	0.60	parallel
++B05	TestGateRunner	0.79	parallel
++B05	TestGateTest_DotnetBuildStep	1.61	parallel
++B05	TestGateTest_UnsetDirFollowsTheAnchor	2.34	parallel
++B05	TestGateRedFirst	3.00	parallel
++B05	TestGateTest_PackageBudget	3.65	parallel
++B05	TestGateTest_FailureAndObserverFlows	3.88	parallel
++B05	TestGateTest_ScopeFlows	7.38	parallel
++B05	TestGateTest_DetachedRun_FrontLifeCycle	9.38	parallel
++B05	TestGateTest_LiveFlowsOverOneHub	10.68	parallel
++B06	TestCLITree_EveryCommand	1.00	serial
++B06	TestInstallPauseGate_HoldsOnlyARunsOwnVerbs	0.51	serial
++B06	TestNoDeniedRecovery_ScannedSurfaceHasNone	0.19	serial
++B06	TestBinary_RunsFabricVerbsWithTheSeamsInstalled	0.55	parallel
++B06	TestStencilSeeding_HubScenario	0.94	parallel
++B06	TestAreaHubRefusal	1.23	parallel
++B07	TestFinalizeQueue_AFlakyBatchGateLandsTheBatchWithNoFlakySection	1.26	serial
++B07	TestParentPush_ABeamParentsLandings	3.23	parallel
++B07	TestFinalize_IndexRowOfHandLandings	3.79	parallel
++B07	TestFinalizeQueue_BatchGivenUpForItsLeader	4.83	parallel
++B07	TestFinalizeQueue_FailureFlow	5.26	parallel
++B07	TestFinalize_IndexRowOverRealParents	5.82	parallel
++B07	TestFinalizeQueue_ActsOnItsOutcome	6.70	parallel
++B07	TestFinalizeQueue_SingleRunLockAndBackstop	6.97	parallel
++B07	TestFinalizeQueue_BisectionStops	7.06	parallel
++B07	TestFinalizeQueue_BisectsAFailedBatch	7.56	parallel
++B07	TestFinalizeQueue_BatchRecordsAndGuards	7.88	parallel
++B07	TestFinalizeQueue_SingleRunFlow	7.92	parallel
++B07	TestFinalizeQueue_BatchMeetsAMovingParent	3.93	parallel
++B07	TestParentPush_BeamRunsOnThePrime	6.10	parallel
++B07	TestLocalLanding_FlowOverOneHub	6.44	parallel
++B07	TestParentPush_PlainRunsOnThePrime	7.97	parallel
++B07	TestFinalizeQueue_LandsABatch	11.78	parallel
++B07	TestFinalizeQueue_BatchLeavesOutRuns	6.69	parallel
++B08	TestDecisionAdd_ArrasRunTakesTheRecordSeedPath	0.93	serial
++B08	TestLoomVerbs_StaleStampReconcilesBeforeACirclingVerbLoads	0.38	serial
++B08	TestHubEvents_WritingVerbsRecordOneEventEach	10.92	serial
++B08	TestHaltNoticeSeams_CarryTheRunsAutonomy	0.51	serial
++B08	TestVerifyBudgetNotice_NamesTheRun	0.21	serial
++B08	TestNewPrePushCheckSkip	1.11	serial
++B08	TestPRReviewGateFailureMail	0.96	serial
++B08	TestPusherDeps_BoardPushCommitsTheBoardWrite	1.34	serial
++B08	TestCreateBeamFromParent	0.20	parallel
++B08	TestRaddleBoardContext	0.38	parallel
++B08	TestDarnDeps_BranchWorkSeams	0.48	parallel
++B08	TestBeamLandingRecordSeams_DropRewritesTheRecordAndCommitsTheLandingDirectory	0.59	parallel
++B08	TestRunDriverSpawnAndWait_LiveDriverWithoutParkMarker	0.72	parallel
++B08	TestPawlDeps_AutonomousReadsFullAsOn	0.53	parallel
++B08	TestStartRunPusher	1.16	parallel
++B08	TestPusherCmd_PushNowWakesAndExitsAtAHeldLock	1.36	parallel
++B08	TestGateParity_PlanGate	0.34	parallel
++B08	TestPawlDeps_DrainSeamsReadTheBeamsCommitsAndWork	0.88	parallel
++B08	TestPawlDeps_MarkBeamDropsTheAccountsTheBeamForkedWith	1.20	parallel
++B08	TestLintTiersCmd_OverARepository	0.21	parallel
++B08	TestGoDriverDeps_CarryTheConfiguredNetworkWait	0.60	parallel
++B08	TestParkedGoto_RefusedByTheRecipeGuardLeavesTheRunParked	1.21	parallel
++B08	TestLintCommentsCmd_OverARepository	0.68	parallel
++B08	TestLandingDeps_VerifyCommandReadsPlanAtCallTime	0.51	parallel
++B08	TestGoto_FromABlockedDependencyAwaitToPlanWriteSettlesTheRecordSoTheNextAwaitMergesNothing	1.49	parallel
++B08	TestHubPeersDeps_OverRealHub	2.36	parallel
++B08	TestCommitStatusSeam_Real	2.57	parallel
++B08	TestWaitForFixtureProcessesToExit_KillsAProcessThatOutlivesItsPatience	0.15	parallel
++B08	TestGotoAdmitted_SetsAsideTheJudgeSnapshotOnADriftCheckRow	0.27	parallel
++B08	TestReflectFrictionRow_WaitsOnAHeldReflectionLock	0.30	parallel
++B08	TestRecordsCommitsSince_MarksOnlyAReconcileCommitOfConfigFiles	0.27	parallel
++B08	TestDependencyAwait_StuckOnARefusedMergeUnparksHaltsAndMergesOnceTheCauseIsFixed	1.94	parallel
++B08	TestCirclingVerb_Records	0.10	parallel
++B08	TestCirclingCLI_PreRunResolvesTarget	0.13	parallel
++B08	TestCirclingVerb_Refusals	0.18	parallel
++B08	TestBoardNoteFiler	0.31	parallel
++B08	TestLandingDeps_SeamsOverAPairHub	1.35	parallel
++B08	TestArm_WorktreeFileVerbsFromTheRecordsSibling	0.41	parallel
++B08	TestGatherRuns	2.11	parallel
++B08	TestAheadAwait_OverRealHub	3.89	parallel
++B08	TestRunDriverSpawnAndWait_LLMArm_ReleasesLockOnFailure	0.19	parallel
++B08	TestRunAutonomy_ForcesTheRunsKeysOverARealHub	1.37	parallel
++B08	TestRecordAheadAlignEntries_OverRealHub	0.98	parallel
++B08	TestBeamHub_DecisionSeamsAndTheProjectRecordCommit	4.47	parallel
++B08	TestGateCallSource	0.12	parallel
++B08	TestWithRiskBudget_RanksAMovedFileByBothPaths	0.22	parallel
++B08	TestRecordHistory_OverRealCommits	5.22	parallel
++B08	TestWithRiskBudget_FollowsTheTaskChange	0.31	parallel
++B08	TestSeedAndCommitBootstrap_CommitsAnOriginRecordLeftUntracked	2.51	parallel
++B08	TestAheadCheckDeps_OverRealHub	2.23	parallel
++B08	TestDriverChoiceSingleSiteInvariant_OnlyLoomcliReadsTheSeedDriverField	2.91	parallel
++B08	TestLandingDeps_SeamsOverABeamHub	3.68	parallel
++B08	TestWriteCarryOver_Real_CommitsTheRecordAlone	0.25	parallel
++B08	TestRescueRunTips_KeepsOneRescueBranchUntilTheTipIsRewritten	0.49	parallel
++B08	TestRiskBudget_ReachesEveryReaderOfTheCodeReviewBudget	1.37	parallel
++B08	TestValidateDescriptionCmd	0.10	parallel
++B08	TestValidatePlanCmd	0.12	parallel
++B08	TestTaskMergeBase_FollowsTheMergedTip	0.22	parallel
++B08	TestRunDriverSpawnAndWait_MidMerge_CleanPairProceeds	0.21	parallel
++B08	TestParkedGoto_OverRealHub	2.80	parallel
++B08	TestRunDriverSpawnAndWait_MidMerge_ProbeErrorRefuses	0.19	parallel
++B08	TestRunDriverSpawnAndWait_MidMerge_SpawnRefusals	0.41	parallel
++B08	TestCodeSubject_Real	0.46	parallel
++B08	TestRecapture_OverRealHub	2.75	parallel
++B08	TestWiredStartPusher_AsksForThePairsPusher	0.55	parallel
++B08	TestNewShed_WrapsTheRowsNotifyParentOnNames	2.21	parallel
++B08	TestWire_MissingHubLandingConfigNamesWayForward	0.11	parallel
++B08	TestDarnTreeScope_ClassifiesAtEachCall	3.98	parallel
++B08	TestResumeVerb	1.38	parallel
++B08	TestLoomResumeReconcilesThenRefusesWithoutLiveDriver	1.53	parallel
++B08	TestWire_EverySeamFilled	0.29	parallel
++B08	TestLandingDeps_DriftVerdict_RendersTheScopeRecord	0.28	parallel
++B08	TestWire_WebsterParentBranchReadsPairOrigin	0.32	parallel
++B08	TestWire_HardenerRecipe	0.63	parallel
++B08	TestWire_DescribeTableCarriesTheDriftVerdict	0.71	parallel
++B08	TestWire_Real_PlanReviewSkipFollowsGenerationClass	0.79	parallel
++B08	TestRaddleRunFiling	0.11	parallel
++B08	TestWire_DriftExpectPlanReading	0.62	parallel
++B08	TestWire_ReviewKeysReachTheEnv	1.15	parallel
++B08	TestWire_DefaultConfig	1.36	parallel
++B08	TestDecisionOrchChain	0.49	parallel
++B08	TestDriftDeps_RunWhereTheStepsDirResolves	2.23	parallel
++B08	TestWireLanding_FillsTheLandingSeamsPerRecipe	1.99	parallel
++B08	TestLoomVerbsOverABadReedPair	7.64	parallel
++B09	TestDecisionAdd_ArrasRunTakesTheRecordSeedPath	0.90	serial
++B09	TestLoomVerbs_StaleStampReconcilesBeforeACirclingVerbLoads	0.47	serial
++B09	TestFinalizeQueue_AFlakyBatchGateLandsTheBatchWithNoFlakySection	2.09	serial
++B09	TestHaltNoticeSeams_CarryTheRunsAutonomy	0.32	serial
++B09	TestNewPrePushCheckSkip	0.28	serial
++B09	TestPRReviewGateFailureMail	0.43	serial
++B09	TestPusherDeps_BoardPushCommitsTheBoardWrite	0.12	serial
++B09	TestPawlDeps_AutonomousReadsFullAsOn	0.25	parallel
++B09	TestGateParity_PlanGate	0.14	parallel
++B09	TestBeamLandingRecordSeams_DropRewritesTheRecordAndCommitsTheLandingDirectory	0.26	parallel
++B09	TestPawlDeps_DrainSeamsReadTheBeamsCommitsAndWork	0.61	parallel
++B09	TestParkedGoto_RefusedByTheRecipeGuardLeavesTheRunParked	0.64	parallel
++B09	TestPawlDeps_MarkBeamDropsTheAccountsTheBeamForkedWith	0.68	parallel
++B09	TestWire_DriftExpectPlanReading	0.72	parallel
++B09	TestLintTiersCmd_OverARepository	0.26	parallel
++B09	TestLintCommentsCmd_OverARepository	0.48	parallel
++B09	TestGoto_FromABlockedDependencyAwaitToPlanWriteSettlesTheRecordSoTheNextAwaitMergesNothing	1.30	parallel
++B09	TestGoDriverDeps_CarryTheConfiguredNetworkWait	0.84	parallel
++B09	TestLandingDeps_EveryFieldPopulated	0.20	parallel
++B09	TestLandingDeps_VerifyCommandReadsPlanAtCallTime	0.60	parallel
++B09	TestStep_EscalationHaltSkipsReflectionAndKeepsBothNotes	0.14	parallel
++B09	TestHubPeersDeps_OverRealHub	2.17	parallel
++B09	TestLoomAfterStep_UnwritableFrictionDirectory_StillReturnsAStatus	0.15	parallel
++B09	TestDependencyAwait_StuckOnARefusedMergeUnparksHaltsAndMergesOnceTheCauseIsFixed	2.17	parallel
++B09	TestPairSlugOf	0.12	parallel
++B09	TestGotoAdmitted_SetsAsideTheJudgeSnapshotOnADriftCheckRow	0.29	parallel
++B09	TestReflectFrictionRow_WaitsOnAHeldReflectionLock	0.30	parallel
++B09	TestWaitForFixtureProcessesToExit_KillsAProcessThatOutlivesItsPatience	0.16	parallel
++B09	TestGatherRuns	2.41	parallel
++B09	TestLandingDeps_SeamsOverAPairHub	1.78	parallel
++B09	TestAheadAwait_OverRealHub	3.58	parallel
++B09	TestBeamHub_DecisionSeamsAndTheProjectRecordCommit	4.64	parallel
++B09	TestLandingDeps_SeamsOverABeamHub	4.41	parallel
++B09	TestParentPush_ABeamParentsLandings	12.48	parallel
++B09	TestFinalize_IndexRowOfHandLandings	14.01	parallel
++B09	TestFinalizeQueue_FailureFlow	18.04	parallel
++B09	TestFinalize_IndexRowOverRealParents	19.13	parallel
++B09	TestParentPush_BeamRunsOnThePrime	22.28	parallel
++B09	TestFinalizeQueue_ActsOnItsOutcome	20.42	parallel
++B09	TestRecordsCommitsSince_MarksOnlyAReconcileCommitOfConfigFiles	0.10	parallel
++B09	TestFinalizeQueue_SingleRunLockAndBackstop	20.13	parallel
++B09	TestCirclingVerb_Refusals	0.15	parallel
++B09	TestCirclingCLI_PreRunResolvesTarget	0.10	parallel
++B09	TestFinalizeQueue_BisectionStops	19.45	parallel
++B09	TestLocalLanding_FlowOverOneHub	24.01	parallel
++B09	TestBoardNoteFiler	0.14	parallel
++B09	TestFinalizeQueue_SingleRunFlow	21.68	parallel
++B09	TestSeedAndCommitBootstrap_CommitsAnOriginRecordLeftUntracked	1.53	parallel
++B09	TestArm_WorktreeFileVerbsFromTheRecordsSibling	0.29	parallel
++B09	TestDarnTreeScope_ClassifiesAtEachCall	2.28	parallel
++B09	TestFinalizeQueue_BatchGivenUpForItsLeader	9.18	parallel
++B09	TestDriverChoiceSingleSiteInvariant_OnlyLoomcliReadsTheSeedDriverField	1.74	parallel
++B09	TestRunAutonomy_ForcesTheRunsKeysOverARealHub	0.98	parallel
++B09	TestFinalizeQueue_BisectsAFailedBatch	19.94	parallel
++B09	TestWriteCarryOver_Real_CommitsTheRecordAlone	0.11	parallel
++B09	TestRecordAheadAlignEntries_OverRealHub	0.45	parallel
++B09	TestDarnDeps_BranchWorkSeams	0.11	parallel
++B09	TestTaskMergeBase_FollowsTheMergedTip	0.11	parallel
++B09	TestCodeSubject_Real	0.29	parallel
++B09	TestWiredStartPusher_AsksForThePairsPusher	0.24	parallel
++B09	TestRunDriverSpawnAndWait_MidMerge_SpawnRefusals	0.19	parallel
++B09	TestRunDriverSpawnAndWait_LLMArm_ReleasesLockOnFailure	0.11	parallel
++B09	TestRunDriverSpawnAndWait_LiveDriverWithoutParkMarker	0.30	parallel
++B09	TestCommitStatusSeam_Real	0.88	parallel
++B09	TestAheadCheckDeps_OverRealHub	1.30	parallel
++B09	TestWire_ReviewKeysReachTheEnv	0.65	parallel
++B09	TestWire_Real_PlanReviewSkipFollowsGenerationClass	0.60	parallel
++B09	TestWire_DefaultConfig	0.61	parallel
++B09	TestParkedGoto_OverRealHub	1.74	parallel
++B09	TestWire_EverySeamFilled	0.15	parallel
++B09	TestLandingDeps_DriftVerdict_RendersTheScopeRecord	0.17	parallel
++B09	TestWire_WebsterParentBranchReadsPairOrigin	0.16	parallel
++B09	TestRecapture_OverRealHub	1.91	parallel
++B09	TestWire_DescribeTableCarriesTheDriftVerdict	0.39	parallel
++B09	TestWire_HardenerRecipe	0.39	parallel
++B09	TestWithRiskBudget_RanksAMovedFileByBothPaths	0.19	parallel
++B09	TestParentPush_PlainRunsOnThePrime	27.75	parallel
++B09	TestWithRiskBudget_FollowsTheTaskChange	0.26	parallel
++B09	TestDriftDeps_RunWhereTheStepsDirResolves	1.65	parallel
++B09	TestRescueRunTips_KeepsOneRescueBranchUntilTheTipIsRewritten	0.27	parallel
++B09	TestRiskBudget_ReachesEveryReaderOfTheCodeReviewBudget	0.81	parallel
++B09	TestRaddleBoardContext	0.16	parallel
++B09	TestRecordHistory_OverRealCommits	0.67	parallel
++B09	TestFinalizeQueue_BatchMeetsAMovingParent	7.59	parallel
++B09	TestWireLanding_FillsTheLandingSeamsPerRecipe	1.60	parallel
++B09	TestResumeVerb	0.96	parallel
++B09	TestFinalizeQueue_BatchRecordsAndGuards	16.38	parallel
++B09	TestLoomResumeReconcilesThenRefusesWithoutLiveDriver	1.27	parallel
++B09	TestPusherCmd_PushNowWakesAndExitsAtAHeldLock	0.71	parallel
++B09	TestNewShed_WrapsTheRowsNotifyParentOnNames	1.74	parallel
++B09	TestStartRunPusher	0.84	parallel
++B09	TestDecisionOrchChain	0.33	parallel
++B09	TestLoomVerbsOverABadReedPair	7.00	parallel
++B09	TestFinalizeQueue_BatchLeavesOutRuns	13.62	parallel
++B09	TestFinalizeQueue_LandsABatch	15.69	parallel
++B10	TestDecisionAdd_ArrasRunTakesTheRecordSeedPath	1.16	serial
++B10	TestLoomVerbs_StaleStampReconcilesBeforeACirclingVerbLoads	0.39	serial
++B10	TestFinalizeQueue_AFlakyBatchGateLandsTheBatchWithNoFlakySection	1.87	serial
++B10	TestHaltNoticeSeams_CarryTheRunsAutonomy	0.51	serial
++B10	TestVerifyBudgetNotice_NamesTheRun	0.14	serial
++B10	TestNewPrePushCheckSkip	0.69	serial
++B10	TestPRReviewGateFailureMail	0.80	serial
++B10	TestPusherDeps_BoardPushCommitsTheBoardWrite	0.25	serial
++B10	TestValidateDiscussionCmd	0.16	parallel
++B10	TestValidatePlanCmd_ReworkReportsFindingsForFirstCardMismatch	0.18	parallel
++B10	TestStatusCmd_EnvelopeKeySet	0.14	parallel
++B10	TestRunDriverSpawnAndWait_MidMerge_LiveWorkingDriverNotProbed	0.10	parallel
++B10	TestRunDriverSpawnAndWait_MidMerge_CleanPairProceeds	0.35	parallel
++B10	TestRunDriverSpawnAndWait_ResumeNeverReadyRefusesAndKeepsMarker	0.17	parallel
++B10	TestRunDriverSpawnAndWait_DeadDriverWithStaleMarkerRemovesItAndSpawns	0.11	parallel
++B10	TestTaskMergeBase_FollowsTheMergedTip	0.57	parallel
++B10	TestDarnDeps_BranchWorkSeams	0.59	parallel
++B10	TestRunDriverSpawnAndWait_ARefusedResumeLineCarriesItsKindAndKeepsMarker	0.41	parallel
++B10	TestWriteCarryOver_Real_CommitsTheRecordAlone	0.59	parallel
++B10	TestRunDriverSpawnAndWait_GoArm	0.20	parallel
++B10	TestRunDriverSpawnAndWait_MidMerge_ProbeErrorRefuses	0.64	parallel
++B10	TestGateCallSource	0.31	parallel
++B10	TestRunDriverSpawnAndWait_SpawnVouchesForTheResume	0.58	parallel
++B10	TestCodeSubject_Real	1.22	parallel
++B10	TestStartLLMDriverArm	0.72	parallel
++B10	TestRunDriverSpawnAndWait_LLMArm_ReleasesLockOnFailure	0.78	parallel
++B10	TestRunDriverSpawnAndWait_MidMerge_SpawnRefusals	1.24	parallel
++B10	TestWithRiskBudget_RanksAMovedFileByBothPaths	0.25	parallel
++B10	TestResolveReviewTarget	0.12	parallel
++B10	TestWiredStartPusher_AsksForThePairsPusher	1.49	parallel
++B10	TestRunDriverSpawnAndWait_LiveDriverWithoutParkMarker	1.11	parallel
++B10	TestWithRiskBudget_FollowsTheTaskChange	0.45	parallel
++B10	TestCreateBeamFromParent	0.11	parallel
++B10	TestRaddleBoardContext	0.20	parallel
++B10	TestRescueRunTips_KeepsOneRescueBranchUntilTheTipIsRewritten	0.47	parallel
++B10	TestCommitStatusSeam_Real	2.81	parallel
++B10	TestRiskBudget_ReachesEveryReaderOfTheCodeReviewBudget	1.76	parallel
++B10	TestStartRunPusher	1.12	parallel
++B10	TestPusherCmd_PushNowWakesAndExitsAtAHeldLock	1.01	parallel
++B10	TestPawlDeps_AutonomousReadsFullAsOn	0.21	parallel
++B10	TestBeamLandingRecordSeams_DropRewritesTheRecordAndCommitsTheLandingDirectory	0.26	parallel
++B10	TestResumeVerb	1.71	parallel
++B10	TestPawlDeps_MarkBeamDropsTheAccountsTheBeamForkedWith	0.60	parallel
++B10	TestPawlDeps_DrainSeamsReadTheBeamsCommitsAndWork	0.41	parallel
++B10	TestGateParity_PlanGate	0.10	parallel
++B10	TestParkedGoto_RefusedByTheRecipeGuardLeavesTheRunParked	0.48	parallel
++B10	TestNewShed_WrapsTheRowsNotifyParentOnNames	2.88	parallel
++B10	TestAheadAwait_OverRealHub	3.71	parallel
++B10	TestHubPeersDeps_OverRealHub	0.99	parallel
++B10	TestGoto_FromABlockedDependencyAwaitToPlanWriteSettlesTheRecordSoTheNextAwaitMergesNothing	0.70	parallel
++B10	TestGoDriverDeps_CarryTheConfiguredNetworkWait	0.34	parallel
++B10	TestLintCommentsCmd_OverARepository	0.30	parallel
++B10	TestBeamHub_DecisionSeamsAndTheProjectRecordCommit	2.20	parallel
++B10	TestLandingDeps_VerifyCommandReadsPlanAtCallTime	0.38	parallel
++B10	TestDependencyAwait_StuckOnARefusedMergeUnparksHaltsAndMergesOnceTheCauseIsFixed	1.12	parallel
++B10	TestRecordHistory_OverRealCommits	3.20	parallel
++B10	TestLoomResumeReconcilesThenRefusesWithoutLiveDriver	3.38	parallel
++B10	TestGotoAdmitted_SetsAsideTheJudgeSnapshotOnADriftCheckRow	0.19	parallel
++B10	TestReflectFrictionRow_WaitsOnAHeldReflectionLock	0.30	parallel
++B10	TestLandingDeps_SeamsOverAPairHub	0.79	parallel
++B10	TestWire_DefaultConfig	0.52	parallel
++B10	TestGatherRuns	1.35	parallel
++B10	TestWaitForFixtureProcessesToExit_KillsAProcessThatOutlivesItsPatience	0.16	parallel
++B10	TestWire_ReviewKeysReachTheEnv	0.66	parallel
++B10	TestDriftDeps_RunWhereTheStepsDirResolves	1.41	parallel
++B10	TestLandingDeps_SeamsOverABeamHub	2.30	parallel
++B10	TestParentPush_ABeamParentsLandings	4.77	parallel
++B10	TestLoomVerbsOverABadReedPair	8.30	parallel
++B10	TestFinalize_IndexRowOfHandLandings	5.83	parallel
++B10	TestFinalizeQueue_ActsOnItsOutcome	12.08	parallel
++B10	TestFinalizeQueue_FailureFlow	9.21	parallel
++B10	TestFinalize_IndexRowOverRealParents	13.28	parallel
++B10	TestParentPush_BeamRunsOnThePrime	17.77	parallel
++B10	TestRecordsCommitsSince_MarksOnlyAReconcileCommitOfConfigFiles	0.45	parallel
++B10	TestFinalizeQueue_SingleRunLockAndBackstop	18.53	parallel
++B10	TestSpecFor_ScratchAndFrictionDir	0.15	parallel
++B10	TestVerbRefusals	0.11	parallel
++B10	TestCirclingVerb_Refusals	0.32	parallel
++B10	TestLocalLanding_FlowOverOneHub	21.02	parallel
++B10	TestCirclingVerb_Records	0.12	parallel
++B10	TestCirclingCLI_PreRunResolvesTarget	0.21	parallel
++B10	TestWire_WebsterParentBranchReadsPairOrigin	0.36	parallel
++B10	TestWire_MissingHubLandingConfigNamesWayForward	0.15	parallel
++B10	TestWire_EverySeamFilled	0.37	parallel
++B10	TestSeedAndCommitBootstrap_CommitsAnOriginRecordLeftUntracked	1.06	parallel
++B10	TestLandingDeps_DriftVerdict_RendersTheScopeRecord	0.47	parallel
++B10	TestWire_Real_PlanReviewSkipFollowsGenerationClass	1.17	parallel
++B10	TestWire_DescribeTableCarriesTheDriftVerdict	0.96	parallel
++B10	TestFinalizeQueue_BisectionStops	21.08	parallel
++B10	TestDarnTreeScope_ClassifiesAtEachCall	5.33	parallel
++B10	TestBoardNoteFiler	0.55	parallel
++B10	TestArm_WorktreeFileVerbsFromTheRecordsSibling	0.86	parallel
++B10	TestWireLanding_FillsTheLandingSeamsPerRecipe	2.45	parallel
++B10	TestFinalizeQueue_SingleRunFlow	23.36	parallel
++B10	TestFinalizeQueue_BatchGivenUpForItsLeader	18.95	parallel
++B10	TestRunAutonomy_ForcesTheRunsKeysOverARealHub	2.71	parallel
++B10	TestWire_HardenerRecipe	0.76	parallel
++B10	TestWire_DriftExpectPlanReading	0.82	parallel
++B10	TestRecordAheadAlignEntries_OverRealHub	1.10	parallel
++B10	TestDriverChoiceSingleSiteInvariant_OnlyLoomcliReadsTheSeedDriverField	4.04	parallel
++B10	TestAheadCheckDeps_OverRealHub	2.32	parallel
++B10	TestParentPush_PlainRunsOnThePrime	28.46	parallel
++B10	TestWithProjectDirective	0.11	parallel
++B10	TestFinalizeQueue_BatchMeetsAMovingParent	19.35	parallel
++B10	TestFinalizeQueue_BisectsAFailedBatch	24.72	parallel
++B10	TestParkedGoto_OverRealHub	3.25	parallel
++B10	TestRecapture_OverRealHub	4.00	parallel
++B10	TestFinalizeQueue_BatchRecordsAndGuards	25.80	parallel
++B10	TestDecisionOrchChain	0.79	parallel
++B10	TestFinalizeQueue_BatchLeavesOutRuns	31.32	parallel
++B10	TestFinalizeQueue_LandsABatch	33.57	parallel
++B11	TestDecisionAdd_ArrasRunTakesTheRecordSeedPath	0.53	serial
++B11	TestLoomVerbs_StaleStampReconcilesBeforeACirclingVerbLoads	0.23	serial
++B11	TestFinalizeQueue_AFlakyBatchGateLandsTheBatchWithNoFlakySection	1.21	serial
++B11	TestHaltNoticeSeams_CarryTheRunsAutonomy	0.29	serial
++B11	TestNewPrePushCheckSkip	0.26	serial
++B11	TestPRReviewGateFailureMail	0.38	serial
++B11	TestPusherDeps_BoardPushCommitsTheBoardWrite	0.10	serial
++B11	TestTaskMergeBase_FollowsTheMergedTip	0.16	parallel
++B11	TestDarnDeps_BranchWorkSeams	0.18	parallel
++B11	TestCodeSubject_Real	0.26	parallel
++B11	TestRunDriverSpawnAndWait_LiveDriverWithoutParkMarker	0.23	parallel
++B11	TestBeamLandingRecordSeams_DropRewritesTheRecordAndCommitsTheLandingDirectory	0.16	parallel
++B11	TestStartRunPusher	0.39	parallel
++B11	TestPawlDeps_AutonomousReadsFullAsOn	0.16	parallel
++B11	TestPusherCmd_PushNowWakesAndExitsAtAHeldLock	0.41	parallel
++B11	TestPawlDeps_MarkBeamDropsTheAccountsTheBeamForkedWith	0.32	parallel
++B11	TestPawlDeps_DrainSeamsReadTheBeamsCommitsAndWork	0.29	parallel
++B11	TestParkedGoto_RefusedByTheRecipeGuardLeavesTheRunParked	0.36	parallel
++B11	TestCommitStatusSeam_Real	0.82	parallel
++B11	TestGoDriverDeps_CarryTheConfiguredNetworkWait	0.27	parallel
++B11	TestHubPeersDeps_OverRealHub	0.80	parallel
++B11	TestGoto_FromABlockedDependencyAwaitToPlanWriteSettlesTheRecordSoTheNextAwaitMergesNothing	0.56	parallel
++B11	TestLintCommentsCmd_OverARepository	0.14	parallel
++B11	TestLandingDeps_VerifyCommandReadsPlanAtCallTime	0.17	parallel
++B11	TestDependencyAwait_StuckOnARefusedMergeUnparksHaltsAndMergesOnceTheCauseIsFixed	0.85	parallel
++B11	TestGotoAdmitted_SetsAsideTheJudgeSnapshotOnADriftCheckRow	0.12	parallel
++B11	TestAheadAwait_OverRealHub	1.44	parallel
++B11	TestWaitForFixtureProcessesToExit_KillsAProcessThatOutlivesItsPatience	0.15	parallel
++B11	TestLandingDeps_SeamsOverAPairHub	0.54	parallel
++B11	TestBeamHub_DecisionSeamsAndTheProjectRecordCommit	1.45	parallel
++B11	TestReflectFrictionRow_WaitsOnAHeldReflectionLock	0.31	parallel
++B11	TestGatherRuns	0.82	parallel
++B11	TestRecordHistory_OverRealCommits	1.73	parallel
++B11	TestLandingDeps_SeamsOverABeamHub	1.26	parallel
++B11	TestParentPush_ABeamParentsLandings	3.11	parallel
++B11	TestFinalize_IndexRowOfHandLandings	3.44	parallel
++B11	TestFinalizeQueue_FailureFlow	4.90	parallel
++B11	TestFinalize_IndexRowOverRealParents	5.30	parallel
++B11	TestParentPush_BeamRunsOnThePrime	6.83	parallel
++B11	TestRecordsCommitsSince_MarksOnlyAReconcileCommitOfConfigFiles	0.10	parallel
++B11	TestFinalizeQueue_SingleRunLockAndBackstop	6.31	parallel
++B11	TestFinalizeQueue_BatchGivenUpForItsLeader	4.31	parallel
++B11	TestCirclingVerb_Refusals	0.10	parallel
++B11	TestFinalizeQueue_BisectionStops	6.45	parallel
++B11	TestBoardNoteFiler	0.17	parallel
++B11	TestFinalizeQueue_BisectsAFailedBatch	7.20	parallel
++B11	TestArm_WorktreeFileVerbsFromTheRecordsSibling	0.23	parallel
++B11	TestRunAutonomy_ForcesTheRunsKeysOverARealHub	0.89	parallel
++B11	TestFinalizeQueue_SingleRunFlow	7.80	parallel
++B11	TestDriverChoiceSingleSiteInvariant_OnlyLoomcliReadsTheSeedDriverField	1.43	parallel
++B11	TestLocalLanding_FlowOverOneHub	8.64	parallel
++B11	TestSeedAndCommitBootstrap_CommitsAnOriginRecordLeftUntracked	1.49	parallel
++B11	TestDarnTreeScope_ClassifiesAtEachCall	1.97	parallel
++B11	TestRecordAheadAlignEntries_OverRealHub	0.55	parallel
++B11	TestWithRiskBudget_RanksAMovedFileByBothPaths	0.11	parallel
++B11	TestWithRiskBudget_FollowsTheTaskChange	0.40	parallel
++B11	TestFinalizeQueue_BatchMeetsAMovingParent	5.67	parallel
++B11	TestRiskBudget_ReachesEveryReaderOfTheCodeReviewBudget	1.13	parallel
++B11	TestAheadCheckDeps_OverRealHub	1.70	parallel
++B11	TestRescueRunTips_KeepsOneRescueBranchUntilTheTipIsRewritten	0.29	parallel
++B11	TestNewShed_WrapsTheRowsNotifyParentOnNames	1.70	parallel
++B11	TestParkedGoto_OverRealHub	1.94	parallel
++B11	TestResumeVerb	0.71	parallel
++B11	TestFinalizeQueue_BatchRecordsAndGuards	9.16	parallel
++B11	TestRunDriverSpawnAndWait_MidMerge_CleanPairProceeds	0.10	parallel
++B11	TestRecapture_OverRealHub	2.17	parallel
++B11	TestWiredStartPusher_AsksForThePairsPusher	0.34	parallel
++B11	TestLoomResumeReconcilesThenRefusesWithoutLiveDriver	1.19	parallel
++B11	TestWire_EverySeamFilled	0.28	parallel
++B11	TestLandingDeps_DriftVerdict_RendersTheScopeRecord	0.21	parallel
++B11	TestWire_DefaultConfig	0.54	parallel
++B11	TestWire_WebsterParentBranchReadsPairOrigin	0.16	parallel
++B11	TestWire_ReviewKeysReachTheEnv	0.68	parallel
++B11	TestWire_DescribeTableCarriesTheDriftVerdict	0.39	parallel
++B11	TestWire_Real_PlanReviewSkipFollowsGenerationClass	0.60	parallel
++B11	TestWire_HardenerRecipe	0.34	parallel
++B11	TestParentPush_PlainRunsOnThePrime	11.83	parallel
++B11	TestWire_DriftExpectPlanReading	0.44	parallel
++B11	TestWriteCarryOver_Real_CommitsTheRecordAlone	0.14	parallel
++B11	TestRunDriverSpawnAndWait_MidMerge_SpawnRefusals	0.21	parallel
++B11	TestDriftDeps_RunWhereTheStepsDirResolves	1.76	parallel
++B11	TestWireLanding_FillsTheLandingSeamsPerRecipe	1.27	parallel
++B11	TestDecisionOrchChain	0.20	parallel
++B11	TestLoomVerbsOverABadReedPair	6.93	parallel
++B11	TestFinalizeQueue_ActsOnItsOutcome	7.04	parallel
++B11	TestFinalizeQueue_BatchLeavesOutRuns	11.87	parallel
++B11	TestFinalizeQueue_LandsABatch	14.11	parallel
++B12	TestFallbacksOverAScriptedFarm	1.43	parallel
++B12	TestStartScript	1.83	parallel
++B12	TestFarmListenAuthenticatesTheFarm	2.68	parallel
++B12	TestFarmPair	3.13	parallel
++B12	TestFarmListenerLifeCycle	7.37	parallel
++B12	TestFarmLeaseFlowsOnOneLiveFarm	18.84	parallel
++B12	TestFarmRunOfAPythonFixtureReadsTheJUnitFileTheFarmReturns	19.02	parallel
++B12	TestFarmWorktreeFlowsOnOneLiveFarm	25.43	parallel
