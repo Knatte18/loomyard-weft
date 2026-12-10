@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T09:46:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T10:00:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## setup-context-cu-followup-303c9b
+
+- 12-10 10:00 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the cuts' reach to every non-orch session, opened hub sessions included; it follows the orch/non-orch line the scope already draws for auto-memory, and no opened session's role uses a denied agent type. F2-F4 fixed in round 1 (comments only); no BLOCKING finding open, live gate green.
+- 12-10 09:46 run-start by ly:DOBBY: started the run's first pass
+- 12-10 08:39 board-write by ly:orch: changed T9 setup-context-cu-followup-303c9b: released, status draft → none
+- 12-10 08:39 board-write by ly:orch: changed T9 setup-context-cu-followup-303c9b: body, profile none → light, title
+- 12-10 08:39 board-write by ly:orch: changed T9 setup-context-cu-followup-303c9b: handle E3 → T9, kind note → task, status none → draft
+- 12-10 07:27 board-write by operator: created E3 setup-context-cu-followup-303c9b (note)
 
 ## tier0-refused-rungit
 
@@ -23,14 +32,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 09:07 run-start by ly:DOBBY: started the run's first pass
 - 12-10 08:35 board-write by ly:orch: changed T5 ts-loomcli-pusher: released, status draft → none
 - 12-10 08:35 board-write by ly:orch: created T5 ts-loomcli-pusher (task)
-
-## setup-context-cu-followup-303c9b
-
-- 12-10 09:46 run-start by ly:DOBBY: started the run's first pass
-- 12-10 08:39 board-write by ly:orch: changed T9 setup-context-cu-followup-303c9b: released, status draft → none
-- 12-10 08:39 board-write by ly:orch: changed T9 setup-context-cu-followup-303c9b: body, profile none → light, title
-- 12-10 08:39 board-write by ly:orch: changed T9 setup-context-cu-followup-303c9b: handle E3 → T9, kind note → task, status none → draft
-- 12-10 07:27 board-write by operator: created E3 setup-context-cu-followup-303c9b (note)
 
 ## ts-cmdlym-one-parse
 
@@ -242,10 +243,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 10:00 landing by ly:DOBBY: board-rules-loading: landed as ef04c72ea803
 - 12-09 10:00 board-write by operator: removed T3 board-rules-loading
 
-## heddle-rules-placement
-
-- 12-09 09:47 landing by ly:DOBBY: heddle-rules-placement: landed as a69241cab914
-
 ## Events with no entry
 
 - 12-10 09:42 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
@@ -271,7 +268,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 10:52 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-09 10:45 settle by ly:AUTONOMY: dropped ly:setup-context-cuts:darn's reply #6995, because its forward has no entry in the relay record
 - 12-09 10:41 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-09 09:53 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `tenter-config-dir-in-bolt`, `heddle-rules-pla-followup-cade22`; notes gone: none, because The two notes touch different packages (shuttle/config and heddle/orch), so each is a group of one, and neither is marked due, so no task is made yet.
-- 12-09 09:52 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-09 09:47 board-write by operator: changed T3 board-rules-loading: depends_on; removed T2 heddle-rules-placement
 
