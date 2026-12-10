@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T10:25:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T10:45:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 ts-loomcli-collapse
+
+- 12-10 10:45 board-write by operator: changed T6 ts-loomcli-collapse: discussed, record_body_sha256
+- 12-10 10:06 run-start by ly:DOBBY: started the run's first pass
+- 12-10 08:35 board-write by ly:orch: changed T6 ts-loomcli-collapse: released, status draft → none
+- 12-10 08:35 board-write by ly:orch: changed T6 ts-loomcli-collapse: depends_on
+- 12-10 08:35 board-write by ly:orch: created T6 ts-loomcli-collapse (task)
 
 ## held-notice-during-answerer
 
@@ -60,13 +68,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 08:39 board-write by ly:orch: changed T9 setup-context-cu-followup-303c9b: handle E3 → T9, kind note → task, status none → draft
 - 12-10 07:27 board-write by operator: created E3 setup-context-cu-followup-303c9b (note)
 
-## ts-loomcli-collapse
-
-- 12-10 10:06 run-start by ly:DOBBY: started the run's first pass
-- 12-10 08:35 board-write by ly:orch: changed T6 ts-loomcli-collapse: released, status draft → none
-- 12-10 08:35 board-write by ly:orch: changed T6 ts-loomcli-collapse: depends_on
-- 12-10 08:35 board-write by ly:orch: created T6 ts-loomcli-collapse (task)
-
 ## tier0-refused-rungit
 
 - 12-10 09:46 landing by ly:DOBBY: tier0-refused-rungit: landed as 418276937335
@@ -113,7 +114,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 09:19 board-write by ly:triage: changed E2 tenter-config-dir-in-bolt: triage_skip, because E2 is due but depends on lym-tenter-verb, itself waiting on the tenter hub: the triage_skip rule for work waiting outside this machine's agents.
 - 12-10 07:34 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: depends_on, because Wrap-once builds on lym tenter.
 - 12-10 07:34 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: project none → closed-area, because Part of bringing tenter into lym (P7), operator 2026-12-10.
-- 12-09 10:30 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator 2026-12-09: lym tenter behaves exactly as standalone tenter; lym wraps itself once with a kernel-state check, no loop.
 
 ## heddle-files-per-target
 
@@ -212,14 +212,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 07:27 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 07:27 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 07:26 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F1 revert rank 9 (includeGitInstructions) until one launch checks it, naming it beside rank 3 as waiting on that launch, since the entry forbids relying on an unchecked mechanism and no run agent can launch; F2 accept rank 11 left out, follow-up note for the hub heddle entry; F6 keep the judge directive cut for every Bouncer judge.
-- 12-09 10:44 settle by ly:AUTONOMY: batched the held-turn notice #6993 of ly:setup-context-cuts:darn, because its last question was answered at 2026-12-09T10:44:54Z and it has posted nothing since
-- 12-09 10:44 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6990 to ly:setup-context-cuts:darn, because the orch answered the forward of the question
-- 12-09 10:44 settle by ly:AUTONOMY: handed question #6990 on to ly:orch, because the answerer escalated: The entry asks for one launch check of ranks 3 and 9 before relying on either ("check it in one launch before relying on it"). It does not say who launches the session or how. The answerer only reads and cannot start a Claude session, so the records cannot supply the result of (a) or (b). Running the launch or granting a throwaway session is outside what the entry states: the answer needs the orch. For rank 11, the entry lists rank 11 among the cuts to make ("ranks 2, 3, 4 and 6 to 12"). The record is silent on whether the cut may be a hub config change, `lym heddle set nicknames --targets orch-prompt`, outside the run's worktree. That choice would change hub config and widen the run's scope, and it is a design choice the record leaves open. The orch decides whether to run it or to leave rank 11 out and name it in the change description. The entry does state the fallback for rank 3 and rank 9 if a mechanism fails: leave that cut out and name it in the change description.
-- 12-09 10:44 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-09 10:43 settle by ly:AUTONOMY: started an answerer for question #6990 from ly:setup-context-cuts:darn, because the answerer-start row gives lym the start at the run's level
-- 12-09 10:26 run-start by ly:DOBBY: started the run's first pass
-- 12-09 10:26 board-write by ly:orch: changed T2 setup-context-cuts: released, status draft → none, because Operator go-ahead 2026-12-09.
-- 12-09 10:26 board-write by ly:orch: created T2 setup-context-cuts (task), because Operator 2026-12-09: yes, a darn task with profile solid.
 
 ## E4 setup-context-cu-followup-3e965b
 
@@ -236,23 +228,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-10 07:34 board-write by ly:orch: changed P7 closed-area: order, because Order of P7, operator 2026-12-10.
 - 12-10 07:34 board-write by ly:orch: changed P7 closed-area: body, brief, title, because Operator 2026-12-10: P7 becomes the project of bringing tenter into lym.
-
-## push-fewer-connections
-
-- 12-09 10:43 landing by ly:DOBBY: push-fewer-connections: landed as 549548d9225e
-- 12-09 10:42 board-write by operator: removed T5 push-fewer-connections
-
-## fix-code-three-lenses
-
-- 12-09 10:38 landing by ly:DOBBY: fix-code-three-lenses: landed as eba76683343d
-- 12-09 10:38 board-write by operator: removed T1 fix-code-three-lenses
-- 12-09 10:26 run-start by ly:DOBBY: started the run's first pass
-- 12-09 10:26 board-write by ly:orch: changed T1 fix-code-three-lenses: released, status draft → none, because Operator go-ahead 2026-12-09.
-- 12-09 10:26 board-write by ly:orch: created T1 fix-code-three-lenses (task), because Operator 2026-12-09: yes, cut to three if no noticeable quality loss.
-
-## E3 heddle-rules-pla-followup-cade22
-
-- 12-09 10:26 board-write by ly:orch: removed E3 heddle-rules-pla-followup-cade22, because Done by the orch 2026-12-09: repo-orch-rules and operator-rules applied, orch-operator-rules, operator-profile and motif-threshold removed.
 
 ## Events with no entry
 
@@ -280,6 +255,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 10:54 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `tenter-config-dir-in-bolt`, `purity-guard-matches-runget`; notes gone: none, because The two notes touch different packages (shuttle/config against gate/testkit), so each is a group of one, and neither is marked due, so both wait for a later line.
 - 12-09 10:53 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-09 10:52 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-09 10:45 settle by ly:AUTONOMY: dropped ly:setup-context-cuts:darn's reply #6995, because its forward has no entry in the relay record
-- 12-09 10:41 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
