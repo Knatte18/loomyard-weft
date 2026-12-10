@@ -1,0 +1,16 @@
+{
+  "slug": "held-notice-during-answerer",
+  "handle": "T11",
+  "title": "Hold back the held-agent notice while an answerer works on its question",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "c096833ec300d53fc7d98565150b81a833be4f0d",
+  "landing_time": "2026-12-10T10:18:58Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
