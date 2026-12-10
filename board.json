@@ -295,29 +295,6 @@
       "record_body_sha256": "a6424ae791478b8e6e975a6d980c555b6a9d4bf083f4c2fdf7a5adeef1cd4078"
     },
     {
-      "id": 2579,
-      "handle": "T1",
-      "slug": "perch-cost-followup",
-      "title": "Drop the code-tests lens and run the Code perch for one round",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "lenses",
-        "burler",
-        "profiles"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Decision (operator, 2026-12-10)\n\nAct on the recommendation of `docs/research/arras-code-perch-yield.md`, for every recipe with a Code perch:\n\n- Remove the `code-tests` lens from the Code perch.\n  In the study it found no defect in 209 findings; every one asked for more or stricter tests,\n  and the operator wants fewer, broader tests.\n- Run the Code perch for one round: the study found a second round adds almost nothing.\n\nKeep the reviewer models as they are.\nUpdate the docs and tests that state the lens set or the round count.\n",
-      "status": "done",
-      "created": "2026-12-10T12:24:14Z",
-      "revised": "2026-12-10T13:01:42Z",
-      "released": "2026-12-10T13:01:45Z",
-      "profile": "light"
-    },
-    {
       "id": 2581,
       "handle": "E7",
       "slug": "lym-tenter-verb-followup-53e266",
@@ -371,7 +348,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen\n\nAfter a compact, the orch session got the scribe plugin's `SessionStart:compact` hook text,\n\"Load the scribe:conversation skill now ... Load both.\", as additional context.\nThe orch did not load the skills, and wrote long, padded text until the operator caught it (2026-12-10).\nContext text asking for a load does not work.\nWhat works is the imperative user turn every other lym agent gets from `SkillLoadMessage`\n(`internal/shuttleengine/claudeengine/skillload.go`), sent and verified through `internal/shuttleengine/loadturn.go`.\n\n## Fix\n\nAfter every compact or clear of the orch session, whether `lym orch distill`, `lym orch refresh` or a cycle lym starts,\nlym sends the orch the same skill-load turn other agents get.\nIt names the same skills the orch's launch names, from the same source, never a second list.\nlym verifies the turn as it does for other agents: each skill loaded, and the reply `ok` followed by the skill names in order.\nCover a compact the operator starts by hand with `/compact` too, if lym can see it.\n",
-      "status": "landing · Finalize",
+      "status": "done",
       "created": "2026-12-10T12:44:51Z",
       "revised": "2026-12-10T12:45:30Z",
       "released": "2026-12-10T12:45:35Z",
@@ -419,7 +396,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen\n\nEvery beam today runs its own orch and dobby.\nThe operator uses a beam for every sub-project, as the umbrella branch its tasks land into,\nand must start an extra orch for each, when the prime orch and dobby could drive it.\n\n## Decision (operator, 2026-12-10)\n\n- A beam is either root-driven or self-driven.\n  A root-driven beam has no orch or dobby of its own: the prime's orch and dobby drive its tasks,\n  which still fork from the beam's branch and land back into it.\n- `lym beam create` makes a root-driven beam by default.\n  Existing beams stay self-driven.\n- A root-driven beam is owned by the machine that owns root, and moves with root.\n- `lym adopt \u003cbeam\u003e` from another machine turns a root-driven beam into a self-driven one,\n  with its own orch and dobby on that machine.\n- The prime dobby drives a task only when the nearest self-driven beam above it is root.\n  It skips a self-driven beam and everything under it, as it does today.\n- The board shows which beams are root-driven and which are self-driven, in `lym board list --text`,\n  `lym board get` and the rendered README.\n- The prime's VS Code workspace shows a root-driven beam's worktree.\n- Add both terms to the glossary under **beam**.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-10T13:01:46Z",
       "revised": "2026-12-10T13:01:46Z",
       "released": "2026-12-10T13:01:47Z",
@@ -493,28 +470,6 @@
       "revised": "2026-12-10T14:58:37Z",
       "released": "2026-12-10T14:39:47Z",
       "profile": "light"
-    },
-    {
-      "id": 2589,
-      "handle": "E4",
-      "slug": "config-in-weft",
-      "title": "Keep each beam's config in its weft and drop the hub config layer",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "config",
-        "dobby",
-        "reconcile",
-        "fabric"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Decision (operator, 2026-12-10)\n\nEvery system file specific to one branch lives in that branch's weft.\nA beam's config, P0's included, lives in the beam's own weft, beside the rest of what belongs to it.\nThe hub layer, the per-module files in Bolt's `_lym/config/`, is removed:\nP0 is the root beam, and every beam under it inherits what it sets.\n\n- A worktree's config is the chain from its own weft up through each parent beam's weft to P0, then the machine and local layers.\n  This holds for every module, not only the per-task beam keys that `0ea9c2bf6` moved onto the chain.\n- Move every value the hub layer holds into P0's weft config, as `0ea9c2bf6` moved the per-task beam keys,\n  with a `[reconcile notice]` line, then drop the hub files.\n- Remove `beam.hub_max_runs`: P0's `max_runs` caps the runs of the whole hub, the beams under it included.\n- A self-driven beam on another machine has no parent worktree on disk.\n  It reads each parent's config from that parent's pushed weft branch, fetched as the machine fetches Bolt today;\n  the parent's pusher pushes a config change to its weft at once.\n- Keep config that is about the hub and no branch, such as the board's labels in `board.yaml`, where it is,\n  and list each such module in the change description.\n\n## Seen\n\nThe loomyard prime held `max_runs: 3` in its local layer while the hub file said 6 and the machine layer held `hub_max_runs: 6`:\nsetting the run cap took three layers to find.\n",
-      "created": "2026-12-10T14:48:47Z",
-      "revised": "2026-12-10T14:48:47Z",
-      "profile": "solid"
     },
     {
       "id": 2590,
