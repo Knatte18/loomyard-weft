@@ -50,3 +50,13 @@ Rationale: A gate config inside the worktree is writable by the agent whose code
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-7a481b -->
+- Ruled by arbiter on 2026-12-10, on finding F2, at round 1 at Code-Bouncer of run tenter-wraps-each-agent: Option (b). shuttle.tenting is on when any config layer that sets it sets it true, so a worktree's tracked or local layer can turn it on but never turn off a true set lower down. Do it in shuttleengine.LoadConfig: read each layer's file through configengine.LayerFile and OR their tenting values into cfg.Tenting. Shuttle sessions, gatecli.gateConfinement and claudecli.operatorLaunchInTenter all load through it. Keep the key CategoryNone so the local layer can still turn it on. Add a test where the default layer sets true, the local layer sets false, and the load reads true. State the on-only rule in the Tenting doc comment, the template.yaml comment, the gatecli tenting.go comment and the change description, replacing the description's line that a worktree may turn it off.
+<!-- /lym:ruling arbiter-r1-7a481b -->
+
+<!-- lym:ruling arbiter-r1-6e45ba -->
+- Ruled by arbiter on 2026-12-10, on finding F3, at round 1 at Code-Bouncer of run tenter-wraps-each-agent: Option (a). The gate's tenter policy belongs to the operator. State in internal/gatecli/doc.go's Confinement section, the shuttle template.yaml tenting comment and the docs/overview.md gate paragraph that _tenter-gate/grants.yaml must grant no network access, so a gate's test run has no network. lym does not check the policy.
+<!-- /lym:ruling arbiter-r1-6e45ba -->
