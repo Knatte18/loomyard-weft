@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T07:47:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T07:47:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E7 heddle-files-per-target
 
+- 12-10 07:47 board-write by ly:orch: changed E7 heddle-files-per-target: depends_on
 - 12-10 07:47 board-write by ly:orch: created E7 heddle-files-per-target (note)
 
 ## orch-prompt-in-bolt
