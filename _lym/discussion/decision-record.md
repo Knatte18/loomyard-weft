@@ -60,3 +60,7 @@ Rationale: A gate config inside the worktree is writable by the agent whose code
 <!-- lym:ruling arbiter-r1-6e45ba -->
 - Ruled by arbiter on 2026-12-10, on finding F3, at round 1 at Code-Bouncer of run tenter-wraps-each-agent: Option (a). The gate's tenter policy belongs to the operator. State in internal/gatecli/doc.go's Confinement section, the shuttle template.yaml tenting comment and the docs/overview.md gate paragraph that _tenter-gate/grants.yaml must grant no network access, so a gate's test run has no network. lym does not check the policy.
 <!-- /lym:ruling arbiter-r1-6e45ba -->
+
+<!-- lym:ruling parent-7bb209 -->
+- Ruled by parent on 2026-12-10, on finding F2: Option (a): keep tenting CategoryNone, open both ways per layer. The operator holds that whoever runs the tool is responsible for working safely, and tenting is off by default; the change description names the openness.
+<!-- /lym:ruling parent-7bb209 -->
