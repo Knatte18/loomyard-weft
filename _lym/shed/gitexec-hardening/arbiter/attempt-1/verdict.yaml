@@ -1,0 +1,10 @@
+verdict: resume
+reason: |-
+  Round 1 escalated at cause decision on F4 alone. No BLOCKING finding is open: the verifier closed F1, the live gate is not red, and the refusal is none. The fixer fixed every other finding in round 1. The board entry settles F4. It asks for core.hooksPath set to "a lym-owned directory outside every worktree and grant". Option (b) would add a read and exec area grant on <state>/lym/git-hooks, which contradicts that. So the ruling is option (a): accept the gap and document it. That leaves fixer work, and the round is below the hard cap, so I continued with F4 ruled in scope. A fresh round also re-reviews round 1's contract changes (F2's kept required, F7's process refusal), which the ledger said need a fresh review.
+verbs:
+  - |-
+    lym loom circling continue gitexec-hardening --in-scope F4 --why "Arbiter ruling on F4: option (a). The board entry puts lym's hooks directory outside every worktree and grant, so option (b)'s read and exec grant on <state>/lym/git-hooks contradicts it. Accept that lym's post-checkout drift warning neither installs nor runs inside a closed area; the next fixer documents that in internal/gitexec/doc.go and the PATTERN-gitrepo-client-boundary background, adding no area grant. Continue also lets a fresh round review round 1's contract changes (F2, F7)."
+rulings:
+  - finding: F4
+    call: |-
+      Option (a). The board entry puts lym's hooks directory outside every worktree and grant, so add no area grant on it. Accept that lym's post-checkout drift warning neither installs nor runs inside a closed area. The fixer states this in internal/gitexec/doc.go, next to the hooks-directory paragraph, and in the background of pattern/PATTERN-gitrepo-client-boundary.md. The non-fatal install warning that runHookInstall logs inside an area stays as it is.
