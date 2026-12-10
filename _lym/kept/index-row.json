@@ -1,0 +1,17 @@
+{
+  "slug": "setup-context-cu-followup-303c9b",
+  "handle": "T9",
+  "title": "Deny unused agent types and drop the git status block in run sessions",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "01d66c3f3cf409a878eba684335e9f294f217314",
+  "landing_time": "2026-12-10T10:01:31Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
