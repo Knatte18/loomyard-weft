@@ -32,6 +32,12 @@ the findings each found and missed, by severity and impact, and the cost and tim
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-10): Inputs where an Opus baseline is recorded
+
+Decision: Take the writer's proposal: Discussion and Plan review on push-retry-not-halt and raddle-recipe; Code-Review on two darn runs whose round-1 reviewer was opus[medium] and that had a high- or medium-impact defect, such as sensitive-path-commit-guard and spawn-fits-window. Six Sonnet rounds, no Opus rerun.
+
+Rationale: The arras Code-Review already runs on Sonnet, so the comparison needs Opus baselines from darn runs; the cap of six rounds and no Opus rerun stays.
+
 ## Constraints
 
 ## Auto-mode assumptions
