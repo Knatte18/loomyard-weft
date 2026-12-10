@@ -1,0 +1,1537 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index 42af165f2..0333ae6f4 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -28,7 +28,7 @@
+ - `PATTERN-fabric-boundary` — Changing fabric or running git on warp or weft: fabric is `fabricengine`, `fabriccore`, `fabriclayout` and `fabriccli`; only `fabricengine` runs git; all but `fabriccli` import nothing above fabric; fabric learns nothing of IDEs, shuttle, shed, the board or heddle. (test) — [background](pattern/PATTERN-fabric-boundary.md)
+ - `PATTERN-fabric-core` — Deciding a fabric verb: rules only in `fabriccore`, snapshot to action list, no git or I/O, tested at tier0; `fabricengine` reads a field once a phase unless reread, one runner per action kind, under the verb's locks, broad flow tests only; seams speak fabric's vocabulary. — [background](pattern/PATTERN-fabric-core.md)
+ - `PATTERN-single-repo-hub` — Running a hub as one repository: a code store and a records store of one origin, records and the board under origin's `refs/lym/`, mapped by the records store's refspecs; only fabric reads the layout. — [background](pattern/PATTERN-single-repo-hub.md)
+-- `PATTERN-gitrepo-client-boundary` — Running git or writing remote-tracking refs: through `gitexec` and `gitrepo`, raw only at pinned sites; fabric parses no git output, `gitrepo` and `dotgit` do; fetch, pull and push under the remote-refs lock. (test) — [background](pattern/PATTERN-gitrepo-client-boundary.md)
++- `PATTERN-gitrepo-client-boundary` — Running git or writing remote-tracking refs: through `gitexec` and `gitrepo`, raw only at pinned sites; every git child takes lym's own hooks and has the program-running keys gitexec's package doc lists overridden; fabric parses no git output, `gitrepo` and `dotgit` do; fetch, pull and push under the remote-refs lock. (test) — [background](pattern/PATTERN-gitrepo-client-boundary.md)
+ - `PATTERN-pair-remote` — Pushing records, tearing down pairs, deleting archive tags: hub-round background push per repo at milestones or max age, records then code, host outages awaited machine-wide, yields only to Bolt holds; only locked `pairteardown` tears down; only housekeeping expires local tags. (test) — [background](pattern/PATTERN-pair-remote.md)
+ - `PATTERN-owner-machine` — Starting, resuming, pushing or landing a run, a Finalize past its merge included, or picking a pair's parent: only on the entry's owner machine, read via hubgeom's `ParentOf` and Bolt's machine registry; a loom pusher reconciles first; after absence, a catch-up from origin first. — [background](pattern/PATTERN-owner-machine.md)
+ - `PATTERN-landing` — Landing on a local parent branch or deciding on a pull request: only in a run's Finalize under `internal/parentlock`'s lock, alone or in a queue batch; landingshed's one resolver decides it; a pull request's review ends only on the operator's word, whatever the run's autonomy. — [background](pattern/PATTERN-landing.md)
+diff --git a/cmd/lym/destructiveguard_test.go b/cmd/lym/destructiveguard_test.go
+index 6bf56a182..7a1bdc0e4 100644
+--- a/cmd/lym/destructiveguard_test.go
++++ b/cmd/lym/destructiveguard_test.go
+@@ -113,8 +113,6 @@ var destructiveGuardAllowlist = []scankit.Entry{
+ 		"fabric-internal metadata, never operator content"},
+ 	{Key: "internal/fabricengine/detach.go", Why: "RemoveDetachMarker's os.Remove deletes fabric's own detach marker under the worktree's never-tracked directory, " +
+ 		"fabric-internal metadata, never operator content"},
+-	{Key: "internal/fabricengine/hook.go", Why: "chainUserHook's os.Remove(userHookPath) removes the user-hook backup that same function wrote " +
+-		"ten lines earlier, on its own rollback path after a failed chain write"},
+ }
+ 
+ // destructiveGuardMinScannedFiles is the vacuous-scan floor for the walk over the scanned packages.
+diff --git a/cmd/lym/gitrepoboundary_test.go b/cmd/lym/gitrepoboundary_test.go
+index 27c453c09..0f1e6394f 100644
+--- a/cmd/lym/gitrepoboundary_test.go
++++ b/cmd/lym/gitrepoboundary_test.go
+@@ -79,7 +79,6 @@ var gitrepoPinnedRunBoundMethods = []string{
+ 	"Config",
+ 	"ConfigEntries",
+ 	"RemoteNames",
+-	"HooksDir",
+ 	"HasCommit",
+ 	"ReadCommitObject",
+ 	"VerifyCommit",
+diff --git a/cmd/lym/uncontainedwrite_test.go b/cmd/lym/uncontainedwrite_test.go
+index 3f1c5acca..70a1f5f51 100644
+--- a/cmd/lym/uncontainedwrite_test.go
++++ b/cmd/lym/uncontainedwrite_test.go
+@@ -50,9 +50,10 @@ var uncontainedWriteBannedTokens = []string{
+ // A write into it is race-only: a same-UID race after creation could redirect it, never a static pre-plant.
+ // Writers that route through an os.Root carry no banned token and need no entry.
+ var uncontainedWriteAllowlist = []scankit.Entry{
+-	{Key: "internal/fabricengine/hook.go", Why: "InstallPostCheckoutHook/chainUserHook/writeHookFile write into the git-resolved hooks " +
+-		"directory (git rev-parse --git-path hooks), a git-owned path never derived from an operator slug; redirecting it " +
+-		"would require compromising the repo's own .git, outside the hub-symlink threat model"},
++	{Key: "internal/fabricengine/hook.go", Why: "InstallPostCheckoutHook creates lym's own git hooks directory under the per-user " +
++		"lym state directory, a path never derived from an operator slug or a hub, and replaces the hook there through a " +
++		"same-directory CreateTemp+Rename; redirecting it would require " +
++		"compromising the operator's own state directory, outside the hub-symlink threat model"},
+ 	{Key: "internal/fabricengine/gitexclude.go", Why: "mutateGitExclude's os.MkdirAll(excludeDir) creates the git-owned .git/info directory " +
+ 		"resolved by git rev-parse --git-path info/exclude; the file replacement itself is a same-directory CreateTemp+Rename under " +
+ 		"a repo-wide flock, never a caller-derived path"},
+diff --git a/docs/research/README.md b/docs/research/README.md
+index e179ff1fb..782315d4e 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -336,7 +336,9 @@ and leaves the rest of the report as it was.
+   Outcome: open; `lym claude login` now hands Claude the terminal as its standard output (`area-claude-login-print`); questions 1, 2, 3, 5 and 6 are acted on, as entries of the area's grant list `area.grants`: the area shell's own rc file, `/dev/tty`, the machine id written by `lym area start`, `~/.ssh/config` and the public keys, and a PATH built from the execute rows with LYM_ variables kept by name; question 8 is acted on, as a walk up a directory's ancestors for an area hub reads every process's cgroup once instead of once per ancestor, and a pass over the hub records once instead of once per hub; question 4, Claude Code's state home, waits on its own task, and questions 7 and 9 are not acted on.
+ 
+ - [llm-code-run-unconfined](llm-code-run-unconfined.md) — every path by which lym, outside any tent, starts a process that runs code or config an LLM may have written in a worktree or in Bolt, with what closes each and one proposed change per path.
+-  Outcome: open; nothing has yet acted on the study.
++  Outcome: open; path 9's change in gitexec is acted on,
++  so lym's git runs only lym's own hooks and none of the repository's hooks, filters, merge drivers, ssh commands, credential helpers or signing programs.
++  Path 9's read-only session policy, and every other path, are not acted on.
+ 
+ ## quarry — code search
+ 
+diff --git a/docs/research/llm-code-run-unconfined.md b/docs/research/llm-code-run-unconfined.md
+index 6e3945be9..6e3b248ec 100644
+--- a/docs/research/llm-code-run-unconfined.md
++++ b/docs/research/llm-code-run-unconfined.md
+@@ -6,7 +6,10 @@ commit: c8d19684a
+ by: llm-code-run-unconfined, darn writer on claude-opus-5-5
+ status: open
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  open; path 9's change in gitexec is acted on: every git lym starts takes lym's own hooks directory,
++  runs no file system monitor, external diff or textconv,
++  and overrides the ssh command, signing programs, filters, merge drivers and credential helpers the repository's config sets.
++  Path 9's read-only session policy for the repositories' config and hooks, and every other path, are not acted on.
+ ```
+ 
+ The operator's question: lym itself counts as safe, and a tented LLM is not enough
+diff --git a/internal/fabriccore/add.go b/internal/fabriccore/add.go
+index e6d2ff58f..2bea5fc9a 100644
+--- a/internal/fabriccore/add.go
++++ b/internal/fabriccore/add.go
+@@ -44,7 +44,7 @@ const (
+ 	ActionBranchFetch ActionKind = "branch_fetch"
+ 	// ActionStrayPathRemove deletes a directory of ignored output: Path.
+ 	ActionStrayPathRemove ActionKind = "stray_path_remove"
+-	// ActionHookInstall installs the checkout hook in the repository of the code worktree at Path: Path.
++	// ActionHookInstall installs the checkout hook in lym's own git hooks directory, for the code worktree at Path: Path.
+ 	ActionHookInstall ActionKind = "hook_install"
+ 	// ActionRecordsFastForward advances the records branch Ref to SHA: Ref, SHA and Path.
+ 	// Path is the worktree that has the branch checked out, empty when none does.
+diff --git a/internal/fabricengine/broadflows_test.go b/internal/fabricengine/broadflows_test.go
+index 6c2da51bf..9d7062837 100644
+--- a/internal/fabricengine/broadflows_test.go
++++ b/internal/fabricengine/broadflows_test.go
+@@ -7,7 +7,6 @@ package fabricengine_test
+ 
+ import (
+ 	"errors"
+-	"io/fs"
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
+@@ -24,32 +23,20 @@ import (
+ 
+ // TestAdd_WiresAPairAndRollsBackAFailedOne drives Add on a fresh hub and on a hub whose removed pair origin still holds.
+ // The fresh add makes both worktrees and branches, wires the _lym junction and records each step.
+-// It also installs the post-checkout hook where core.hooksPath in the global git config points.
++// It also installs the post-checkout hook in lym's own git hooks directory.
+ // The second add adopts the pair's code branch from origin, whose tree holds a real _lym directory, so wiring fails.
+ // The rollback removes both worktrees and the adopted local branch.
+ // It leaves origin's branch and the archive tags as they were.
+ // An add over a named origin branch tracks that branch at origin's tip and pushes nothing;
+ // one over a branch origin lacks is refused with nothing made.
+-// Not parallel: it points GIT_CONFIG_GLOBAL at a config of its own.
+ func TestAdd_WiresAPairAndRollsBackAFailedOne(t *testing.T) {
+ 	tiergate.Require(t, 1)
++	t.Parallel()
+ 
+-	t.Run("WiresThePairAndHooksWhereGlobalConfigPoints", func(t *testing.T) {
++	t.Run("WiresThePairAndInstallsLymsHook", func(t *testing.T) {
+ 		const slug = "add-wired"
+ 		h := newBroadHub(t)
+ 		l := h.Location
+-		hooksDir := t.TempDir()
+-		var global []byte
+-		if path := os.Getenv("GIT_CONFIG_GLOBAL"); path != "" {
+-			data, err := os.ReadFile(path)
+-			if err != nil && !errors.Is(err, fs.ErrNotExist) {
+-				t.Fatalf("read the global git config %s: %v", path, err)
+-			}
+-			global = data
+-		}
+-		globalPath := filepath.Join(t.TempDir(), "gitconfig")
+-		writeFile(t, globalPath, string(global)+"\n[core]\n\thooksPath = "+filepath.ToSlash(hooksDir)+"\n")
+-		t.Setenv("GIT_CONFIG_GLOBAL", globalPath)
+ 
+ 		res, err := traced(t, "Add", func() (fabriclayout.AddResult, error) {
+ 			return h.Topology.Add(l, slug, fabricengine.AddOptions{})
+@@ -74,16 +61,20 @@ func TestAdd_WiresAPairAndRollsBackAFailedOne(t *testing.T) {
+ 			fabriclayout.Mutation{Kind: fabriclayout.KindCommitCreated, Target: slug + "-weft"},
+ 		)
+ 
++		hooksDir, err := gitexec.HooksDir()
++		if err != nil {
++			t.Fatalf("HooksDir() = %v; want nil", err)
++		}
+ 		hook := filepath.Join(hooksDir, "post-checkout")
+ 		content, err := os.ReadFile(hook)
+ 		if err != nil {
+-			t.Fatalf("read the post-checkout hook where core.hooksPath points: %v", err)
++			t.Fatalf("read the post-checkout hook in lym's hooks directory: %v", err)
+ 		}
+ 		info, err := os.Stat(hook)
+ 		if err != nil {
+ 			t.Fatalf("stat %s: %v", hook, err)
+ 		}
+-		if !strings.Contains(string(content), fabricengine.HookSentinelForTest) || info.Mode().Perm()&0o111 == 0 {
++		if string(content) != fabricengine.PostCheckoutScriptForTest || info.Mode().Perm()&0o111 == 0 {
+ 			t.Errorf("%s holds %q with mode %04o; want fabric's executable hook", hook, content, info.Mode().Perm())
+ 		}
+ 	})
+diff --git a/internal/fabricengine/export_test.go b/internal/fabricengine/export_test.go
+index 6c80f38eb..42fe2bd3f 100644
+--- a/internal/fabricengine/export_test.go
++++ b/internal/fabricengine/export_test.go
+@@ -39,8 +39,8 @@ func (s *SnapshotReaderForTest) HeadCommit(dir string) (string, error) {
+ 	return s.reader.headCommit(dir)
+ }
+ 
+-// HookSentinelForTest is the marker line of the post-checkout hook fabric installs.
+-const HookSentinelForTest = hookSentinel
++// PostCheckoutScriptForTest is the post-checkout hook fabric installs.
++var PostCheckoutScriptForTest = postCheckoutScript
+ 
+ // WeftPushLockFileForTest is the name of the push lock file in a records worktree's lock directory.
+ const WeftPushLockFileForTest = weftPushLockFile
+diff --git a/internal/fabricengine/gitexclude.go b/internal/fabricengine/gitexclude.go
+index bab8af796..d6bdab173 100644
+--- a/internal/fabricengine/gitexclude.go
++++ b/internal/fabricengine/gitexclude.go
+@@ -63,7 +63,7 @@ func mutateGitExclude(repo *gitrepo.Repo, repoDir string, rewrite func(content s
+ 		return excludePath, false, nil
+ 	}
+ 
+-	if err := writeFileAtomically(excludePath, []byte(updated)); err != nil {
++	if err := writeFileAtomically(excludePath, []byte(updated), 0o644); err != nil {
+ 		return excludePath, false, err
+ 	}
+ 	return excludePath, true, nil
+@@ -100,9 +100,9 @@ func ExcludeAnchoredDir(worktreeDir, anchorRel, dirName string) (excludePath str
+ // It is agent scratch, not lym state, so it is declared here and not in `internal/lymdirs`.
+ const scratchDirName = ".scratch"
+ 
+-// writeFileAtomically replaces path with content through a same-directory temp file and a rename.
++// writeFileAtomically replaces path with content at mode through a same-directory temp file and a rename.
+ // A concurrent reader observes either the whole old file or the whole new one.
+-func writeFileAtomically(path string, content []byte) error {
++func writeFileAtomically(path string, content []byte, mode os.FileMode) error {
+ 	temp, err := os.CreateTemp(filepath.Dir(path), filepath.Base(path)+".lym-*")
+ 	if err != nil {
+ 		return fmt.Errorf("create temp file beside %s: %w", path, err)
+@@ -118,7 +118,7 @@ func writeFileAtomically(path string, content []byte) error {
+ 		_ = os.Remove(tempPath)
+ 		return fmt.Errorf("close temp file %s: %w", tempPath, err)
+ 	}
+-	if err := os.Chmod(tempPath, 0o644); err != nil {
++	if err := os.Chmod(tempPath, mode); err != nil {
+ 		_ = os.Remove(tempPath)
+ 		return fmt.Errorf("chmod temp file %s: %w", tempPath, err)
+ 	}
+diff --git a/internal/fabricengine/hook.go b/internal/fabricengine/hook.go
+index 2a5dd61cd..9c5e5b6aa 100644
+--- a/internal/fabricengine/hook.go
++++ b/internal/fabricengine/hook.go
+@@ -1,5 +1,7 @@
+-// hook.go installs the embedded post-checkout drift-warning hook into the repo's hooks directory.
+-// The install is idempotent, guarded by a sentinel, and chains an existing user hook instead of clobbering it.
++// hook.go installs the embedded post-checkout drift-warning hook into lym's own git hooks directory.
++// Every git lym starts runs its hooks from there.
++// The install rewrites the hook only when it differs from the embedded one.
++// It replaces the hook by a rename, so a checkout running meanwhile runs the old script or the new one whole.
+ 
+ package fabricengine
+ 
+@@ -8,9 +10,8 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
+-	"strings"
+ 
+-	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/gitexec"
+ )
+ 
+ // postCheckoutScript is the embedded POSIX sh post-checkout hook body.
+@@ -18,114 +19,29 @@ import (
+ //go:embed post-checkout.sh
+ var postCheckoutScript string
+ 
+-// hookSentinel is the unique marker written into every fabric-managed hook file.
+-// Its presence on any line means the file already contains the fabric hook body, so re-installation is idempotent.
+-const hookSentinel = "FABRIC_SENTINEL: post-checkout drift warning"
++// postCheckoutHookName is the name git runs a hook by after a checkout.
++const postCheckoutHookName = "post-checkout"
+ 
+-// chainedHookPreamble is prepended when chaining around an existing user hook.
+-// It runs the prior hook first, then the fabric check, whatever the user hook's outcome.
+-// The fabric body always ends in exit 0, because a drift warning must never hard-block a checkout.
+-// The executable test keeps the operator's own enable or disable decision:
+-// a hook disabled with chmod -x must stay disabled once fabric moves it aside.
+-// The wrapper finds its own directory by parameter expansion on $0, so a checkout spawns no dirname process.
+-const chainedHookPreamble = `#!/bin/sh
+-# post-checkout — user hook chain wrapper written by fabric.
+-# The original hook was moved to post-checkout.user and is invoked first.
+-
+-case "$0" in
+-    */*) SCRIPT_DIR="${0%/*}" ;;
+-    *) SCRIPT_DIR=. ;;
+-esac
+-if [ -x "$SCRIPT_DIR/post-checkout.user" ]; then
+-    "$SCRIPT_DIR/post-checkout.user" "$@"
+-fi
+-
+-`
+-
+-// InstallPostCheckoutHook installs the embedded post-checkout drift-warning hook into the repo's hooks directory.
+-// It is idempotent once the hook is installed, and it chains around an existing hook without clobbering it.
+-func InstallPostCheckoutHook(l *lymcwd.Location) error {
+-	// Composing <git-common-dir>/hooks would ignore core.hooksPath, so the hook would land where git does not look.
+-	hooksDir, err := newSnapshotReader(l.HubPath, nil).repo(l.WorktreePath()).HooksDir()
++// InstallPostCheckoutHook installs the embedded post-checkout drift-warning hook into lym's own git hooks directory.
++// A hook that already holds the embedded script and is executable is left as it is.
++// It fails when the hooks directory cannot be resolved or the hook cannot be written.
++func InstallPostCheckoutHook() error {
++	hooksDir, err := gitexec.HooksDir()
+ 	if err != nil {
+-		return fmt.Errorf("resolve git hooks dir: %w", err)
+-	}
+-	hookPath := filepath.Join(hooksDir, "post-checkout")
+-
+-	if err := os.MkdirAll(filepath.Dir(hookPath), 0o755); err != nil {
+-		return fmt.Errorf("mkdir hooks dir: %w", err)
++		return err
+ 	}
+-
++	hookPath := filepath.Join(hooksDir, postCheckoutHookName)
+ 	existing, readErr := os.ReadFile(hookPath)
+-	if readErr == nil && strings.Contains(string(existing), hookSentinel) {
+-		return nil
+-	}
+-
+-	if readErr != nil && !os.IsNotExist(readErr) {
+-		return fmt.Errorf("read existing hook: %w", readErr)
+-	}
+-
+-	if readErr == nil {
+-		if err := chainUserHook(hookPath, existing, existingMode(hookPath)); err != nil {
+-			return fmt.Errorf("chain existing post-checkout hook: %w", err)
++	if readErr == nil && string(existing) == postCheckoutScript {
++		if info, statErr := os.Stat(hookPath); statErr == nil && info.Mode().Perm()&0o111 != 0 {
++			return nil
+ 		}
+-		return nil
+-	}
+-
+-	if err := writeHookFile(hookPath, postCheckoutScript); err != nil {
+-		return fmt.Errorf("write post-checkout hook: %w", err)
+-	}
+-
+-	return nil
+-}
+-
+-// existingMode returns the file mode already on path, or 0o755 when it cannot be read.
+-// Chaining preserves it on the backup rather than promoting it.
+-func existingMode(path string) os.FileMode {
+-	info, err := os.Stat(path)
+-	if err != nil {
+-		return 0o755
+-	}
+-	return info.Mode().Perm()
+-}
+-
+-// chainUserHook backs up the existing hook to post-checkout.user and writes a wrapper that invokes both hooks.
+-// If writing the wrapper fails, the original is restored.
+-// originalMode is the mode the existing hook carried, preserved on the backup.
+-func chainUserHook(hookPath string, original []byte, originalMode os.FileMode) error {
+-	userHookPath := hookPath + ".user"
+-
+-	// A previous chaining attempt may have left a backup, which must not be clobbered.
+-	if _, statErr := os.Lstat(userHookPath); statErr == nil {
+-		return fmt.Errorf("cannot chain: backup file already exists at %s", userHookPath)
+-	}
+-
+-	if err := os.WriteFile(userHookPath, original, originalMode); err != nil {
+-		return fmt.Errorf("write user hook backup: %w", err)
+ 	}
+-	if err := os.Chmod(userHookPath, originalMode); err != nil {
+-		return fmt.Errorf("preserve user hook mode on backup: %w", err)
+-	}
+-
+-	chainContent := chainedHookPreamble + postCheckoutScript
+-
+-	if err := writeHookFile(hookPath, chainContent); err != nil {
+-		_ = os.WriteFile(hookPath, original, originalMode)
+-		_ = os.Remove(userHookPath)
+-		return fmt.Errorf("write chained hook: %w", err)
+-	}
+-
+-	return nil
+-}
+-
+-// writeHookFile writes content to path and marks it executable.
+-// The explicit Chmod enforces the mode, because os.WriteFile applies its perm argument only when it creates the file.
+-func writeHookFile(path, content string) error {
+-	if err := os.WriteFile(path, []byte(content), 0o755); err != nil {
+-		return fmt.Errorf("write hook file %s: %w", path, err)
++	if err := os.MkdirAll(hooksDir, 0o755); err != nil {
++		return fmt.Errorf("create lym's git hooks directory %s: %w", hooksDir, err)
+ 	}
+-	if err := os.Chmod(path, 0o755); err != nil {
+-		return fmt.Errorf("mark hook file %s executable: %w", path, err)
++	if err := writeFileAtomically(hookPath, []byte(postCheckoutScript), 0o755); err != nil {
++		return fmt.Errorf("write the post-checkout hook %s: %w", hookPath, err)
+ 	}
+ 	return nil
+ }
+diff --git a/internal/fabricengine/post-checkout.sh b/internal/fabricengine/post-checkout.sh
+index ab8681b77..f6ab8767e 100644
+--- a/internal/fabricengine/post-checkout.sh
++++ b/internal/fabricengine/post-checkout.sh
+@@ -1,5 +1,5 @@
+ #!/bin/sh
+-# FABRIC_SENTINEL: post-checkout drift warning — do not remove this line.
++# post-checkout drift warning, run from lym's own git hooks directory.
+ #
+ # Fires after git checkout/switch; resolves the current worktree root, derives
+ # the deterministic <base>-weft sibling, and warns (non-blocking) when the
+diff --git a/internal/fabricengine/runners.go b/internal/fabricengine/runners.go
+index 43d7d9eb3..e96405e06 100644
+--- a/internal/fabricengine/runners.go
++++ b/internal/fabricengine/runners.go
+@@ -303,13 +303,9 @@ func addCodeWorktree(env *runEnv, action fabriccore.Action) error {
+ 	return nil
+ }
+ 
+-// runHookInstall installs the post-checkout hook in the code worktree at the action's Path; a failure is logged only.
++// runHookInstall installs the post-checkout hook in lym's own git hooks directory; a failure is logged only.
+ func runHookInstall(_ *runEnv, action fabriccore.Action) (fabriccore.Produced, error) {
+-	location, err := lymcwd.NamedWorktree(filepath.Dir(action.Path), filepath.Base(action.Path))
+-	if err == nil {
+-		err = InstallPostCheckoutHook(location)
+-	}
+-	if err != nil {
++	if err := InstallPostCheckoutHook(); err != nil {
+ 		logger.Warn("fabricengine: post-checkout hook install failed (non-fatal)", "path", action.Path, "error", err)
+ 	}
+ 	return fabriccore.Produced{}, nil
+diff --git a/internal/gitexec/confine.go b/internal/gitexec/confine.go
+new file mode 100644
+index 000000000..231ff08e9
+--- /dev/null
++++ b/internal/gitexec/confine.go
+@@ -0,0 +1,270 @@
++// confine.go builds the arguments a git child starts with: lym's own hooks, and -c overrides of the repository's config.
++// The overrides cover the program-running keys the package doc lists.
++// It holds the overrides themselves; repoconfig.go reads the config they are built from.
++
++package gitexec
++
++import (
++	"fmt"
++	"path/filepath"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/standalonestate"
++)
++
++// unconfinedSubcommand is the one subcommand started without the overrides.
++// `git config` runs no hook and no program, and an override would mask the repository's value it reads.
++const unconfinedSubcommand = "config"
++
++// fixedOverrides are the config overrides every confined child gets besides the hooks directory.
++var fixedOverrides = []string{"-c", "core.fsmonitor=false"}
++
++// noDiffProgramFlags are the flags, per subcommand, that turn off a diff's external diff program and textconv filter.
++var noDiffProgramFlags = map[string][]string{
++	"diff":  {"--no-ext-diff", "--no-textconv"},
++	"log":   {"--no-ext-diff", "--no-textconv"},
++	"show":  {"--no-ext-diff", "--no-textconv"},
++	"blame": {"--no-textconv"},
++}
++
++// trustedScopes are the config scopes lym takes as the operator's own; every other scope is the repository's.
++var trustedScopes = map[string]bool{"system": true, "global": true, "command": true}
++
++// neutralMergeDriver merges the way git's built-in text driver does.
++// It stands in for a merge driver the repository's config defines, which no -c can undefine.
++const neutralMergeDriver = "git merge-file --marker-size=%L %A %O %B"
++
++// neutralFilterValues are the values that leave a filter with no command, by its key's last part.
++// A filter's required setting is left alone: a required filter with no command fails the call instead of passing content.
++var neutralFilterValues = map[string]string{"clean": "", "smudge": "", "process": ""}
++
++// gpgProgramKeys maps each key naming a signing program to the key git reads it as, and that key to its default program.
++var (
++	gpgProgramKeys = map[string]string{
++		"gpg.program":         "gpg.openpgp.program",
++		"gpg.openpgp.program": "gpg.openpgp.program",
++		"gpg.x509.program":    "gpg.x509.program",
++		"gpg.ssh.program":     "gpg.ssh.program",
++	}
++	gpgDefaultPrograms = map[string]string{
++		"gpg.openpgp.program": "gpg",
++		"gpg.x509.program":    "gpgsm",
++		"gpg.ssh.program":     "ssh-keygen",
++	}
++)
++
++// Environment variables that name the ssh program git runs.
++// The first wins over core.sshCommand, which wins over the second.
++const (
++	sshCommandEnv = "GIT_SSH_COMMAND"
++	sshProgramEnv = "GIT_SSH"
++)
++
++// sshCommandKey is the config key naming the ssh command git runs, as git lists it.
++const sshCommandKey = "core.sshcommand"
++
++// HooksDir returns lym's own hooks directory, which every git child lym starts takes as core.hooksPath.
++// It sits under the per-user lym state directory, outside every worktree, and need not exist.
++// It fails when the state directory cannot be resolved.
++func HooksDir() (string, error) {
++	stateDir, err := standalonestate.UserStateDir()
++	if err != nil {
++		return "", fmt.Errorf("gitexec: resolve lym's git hooks directory: %w", err)
++	}
++	return filepath.Join(stateDir, lymdirs.GitHooksDirName), nil
++}
++
++// confinedArgs returns the arguments git is started with to run args in cwd.
++// They set lym's hooks directory and turn the file system monitor off.
++// They override the ssh command, signing programs, filters, merge drivers and credential helpers a repository sets.
++// They also turn off the external diff and textconv of a diff subcommand.
++// A `git config` call is returned unchanged.
++// It fails when the hooks directory cannot be resolved or the config cannot be read.
++func confinedArgs(args []string, cwd string) ([]string, error) {
++	if subcommand(args) == unconfinedSubcommand {
++		return args, nil
++	}
++	hooksDir, err := HooksDir()
++	if err != nil {
++		return nil, err
++	}
++	overrides, err := repoOverrides.overridesFor(cwd)
++	if err != nil {
++		return nil, err
++	}
++	return slices.Concat([]string{"-c", "core.hooksPath=" + hooksDir}, fixedOverrides, overrides, withNoDiffPrograms(args)), nil
++}
++
++// withNoDiffPrograms returns args with the flags that turn off a diff subcommand's external diff and textconv.
++// The flags go right after the subcommand.
++// Args of any other subcommand are returned unchanged.
++func withNoDiffPrograms(args []string) []string {
++	at := subcommandAt(args)
++	if at < 0 {
++		return args
++	}
++	flags, ok := noDiffProgramFlags[args[at]]
++	if !ok {
++		return args
++	}
++	return slices.Concat(args[:at+1], flags, args[at+1:])
++}
++
++// configEntry is one entry of `git config --list --show-scope --show-origin -z`:
++// the scope and origin it came from, and its key as git lists it, section and variable lower-cased.
++// An entry written with no value, which git reads as true, has hasValue unset.
++type configEntry struct {
++	scope, origin, key, value string
++	hasValue                  bool
++}
++
++// parseConfigList reads the entries of `git config --list --show-scope --show-origin -z` output.
++// Each entry is a scope, an origin, and a key with its value after a newline, each ended by a NUL;
++// a key with no newline has no value.
++func parseConfigList(out string) []configEntry {
++	fields := strings.Split(out, "\x00")
++	var entries []configEntry
++	for i := 0; i+2 < len(fields); i += 3 {
++		key, value, hasValue := strings.Cut(fields[i+2], "\n")
++		entries = append(entries, configEntry{scope: fields[i], origin: fields[i+1], key: key, value: value, hasValue: hasValue})
++	}
++	return entries
++}
++
++// repositoryOverrides returns the -c arguments that override each program-running key a repository scope sets in entries.
++// An overridden key takes its last value from a trusted scope, or else a value that runs no program of the repository's.
++// A trusted value written with no value is passed on with none, so git still reads it as true.
++// A credential helper a repository scope sets empties the helper list.
++// The list then gets back the trusted scopes' helpers in order.
++// getenv reads the environment git will see.
++// It fails for a key holding "=", which no -c can name.
++// It also fails when a repository scope sets a filter's process while the trusted scopes set only its clean or smudge:
++// git runs no clean or smudge of a filter whose process is set, even to an empty value.
++func repositoryOverrides(entries []configEntry, getenv func(string) string) ([]string, error) {
++	type keyState struct {
++		trusted                     configEntry
++		neutral                     string
++		hasTrusted, setByRepository bool
++	}
++	var order []string
++	states := map[string]*keyState{}
++	var trustedHelpers []configEntry
++	repositoryHelper := false
++	for _, entry := range entries {
++		trusted := trustedScopes[entry.scope]
++		if isCredentialHelper(entry.key) {
++			if trusted {
++				trustedHelpers = append(trustedHelpers, entry)
++			} else {
++				repositoryHelper = true
++			}
++			continue
++		}
++		key, neutral, ok := programKey(entry.key, getenv)
++		if !ok {
++			continue
++		}
++		state := states[key]
++		if state == nil {
++			state = &keyState{neutral: neutral}
++			states[key] = state
++			order = append(order, key)
++		}
++		if trusted {
++			state.trusted, state.hasTrusted = entry, true
++		} else {
++			state.setByRepository = true
++		}
++	}
++	trustedSets := func(key string) bool {
++		state := states[key]
++		return state != nil && state.hasTrusted
++	}
++
++	var overrides []string
++	add := func(key, value string, hasValue bool) error {
++		if strings.Contains(key, "=") {
++			return fmt.Errorf("gitexec: the config key %q holds \"=\", so lym cannot override it with -c", key)
++		}
++		if !hasValue {
++			overrides = append(overrides, "-c", key)
++			return nil
++		}
++		overrides = append(overrides, "-c", key+"="+value)
++		return nil
++	}
++	for _, key := range order {
++		state := states[key]
++		if !state.setByRepository {
++			continue
++		}
++		filter, isProcess := strings.CutSuffix(key, ".process")
++		if isProcess && strings.HasPrefix(key, "filter.") && !state.hasTrusted &&
++			(trustedSets(filter+".clean") || trustedSets(filter+".smudge")) {
++			return nil, fmt.Errorf("gitexec: the repository's config sets %s, which would turn off the operator's own clean and smudge "+
++				"of the same filter; remove %s from the repository's config", key, key)
++		}
++		value, hasValue := state.neutral, true
++		if state.hasTrusted {
++			value, hasValue = state.trusted.value, state.trusted.hasValue
++		}
++		if err := add(key, value, hasValue); err != nil {
++			return nil, err
++		}
++	}
++	if repositoryHelper {
++		if err := add("credential.helper", "", true); err != nil {
++			return nil, err
++		}
++		for _, helper := range trustedHelpers {
++			if err := add(helper.key, helper.value, helper.hasValue); err != nil {
++				return nil, err
++			}
++		}
++	}
++	return overrides, nil
++}
++
++// isCredentialHelper reports whether key names a credential helper, for every URL or for one.
++func isCredentialHelper(key string) bool {
++	return strings.HasPrefix(key, "credential.") && strings.HasSuffix(key, ".helper")
++}
++
++// programKey reports whether key names a program git runs from config, other than a credential helper.
++// It returns the key the override sets and the value that runs no program of the repository's.
++// The ssh command is no such key while the environment's own ssh command wins over config.
++func programKey(key string, getenv func(string) string) (overrideKey, neutral string, ok bool) {
++	if key == sshCommandKey {
++		if getenv(sshCommandEnv) != "" {
++			return "", "", false
++		}
++		if program := getenv(sshProgramEnv); program != "" {
++			return key, shellQuote(program), true
++		}
++		return key, "ssh", true
++	}
++	if readAs, ok := gpgProgramKeys[key]; ok {
++		return readAs, gpgDefaultPrograms[readAs], true
++	}
++	section, rest, _ := strings.Cut(key, ".")
++	at := strings.LastIndex(rest, ".")
++	if at < 0 {
++		return "", "", false
++	}
++	variable := rest[at+1:]
++	switch section {
++	case "filter":
++		neutral, ok := neutralFilterValues[variable]
++		return key, neutral, ok
++	case "merge":
++		return key, neutralMergeDriver, variable == "driver"
++	}
++	return "", "", false
++}
++
++// shellQuote quotes s as one word of a POSIX shell line.
++func shellQuote(s string) string {
++	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
++}
+diff --git a/internal/gitexec/confine_test.go b/internal/gitexec/confine_test.go
+new file mode 100644
+index 000000000..70ae16e7e
+--- /dev/null
++++ b/internal/gitexec/confine_test.go
+@@ -0,0 +1,170 @@
++// confine_test.go covers the config overrides built from a config listing,
++// and the flags that turn off a diff's external programs, with no git started.
++
++package gitexec_test
++
++import (
++	"reflect"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gitexec"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// listing renders entries, each a scope, a key and a value.
++// It renders them as `git config --list --show-scope --show-origin -z` prints them.
++func listing(entries ...[3]string) string {
++	var b strings.Builder
++	for _, entry := range entries {
++		b.WriteString(entry[0] + "\x00file:/cfg/" + entry[0] + "\x00" + entry[1] + "\n" + entry[2] + "\x00")
++	}
++	return b.String()
++}
++
++// valueless renders an entry of scope whose key is written with no value, as the config listing prints it.
++func valueless(scope, key string) string {
++	return scope + "\x00file:/cfg/" + scope + "\x00" + key + "\x00"
++}
++
++func TestRepositoryOverrides(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const mergeFile = "git merge-file --marker-size=%L %A %O %B"
++	tests := []struct {
++		name    string
++		listing string
++		env     map[string]string
++		want    []string
++		wantErr bool
++	}{
++		{
++			name: "NothingProgramRunningFromTheRepository",
++			listing: listing(
++				[3]string{"global", "credential.helper", "store"},
++				[3]string{"global", "core.sshcommand", "myssh"},
++				[3]string{"local", "remote.origin.url", "https://example.org/r.git"},
++				[3]string{"local", "merge.renormalize", "true"},
++				[3]string{"local", "filter.lfs.other", "x"},
++			),
++		},
++		{
++			name: "ARepositoryHelperEmptiesTheListAndRestoresTheOperatorHelpersInOrder",
++			listing: listing(
++				[3]string{"global", "credential.helper", "store"},
++				[3]string{"global", "credential.https://github.com.helper", ""},
++				[3]string{"global", "credential.https://github.com.helper", "!gh auth git-credential"},
++				[3]string{"local", "credential.https://evil.example.helper", "evil"},
++				[3]string{"command", "credential.helper", "cache"},
++			),
++			want: []string{
++				"-c", "credential.helper=",
++				"-c", "credential.helper=store",
++				"-c", "credential.https://github.com.helper=",
++				"-c", "credential.https://github.com.helper=!gh auth git-credential",
++				"-c", "credential.helper=cache",
++			},
++		},
++		{
++			name:    "ARepositorySshCommandTakesTheOperatorsLastValue",
++			listing: listing([3]string{"global", "core.sshcommand", "old"}, [3]string{"worktree", "core.sshcommand", "evil"}, [3]string{"system", "core.sshcommand", "myssh"}),
++			want:    []string{"-c", "core.sshcommand=myssh"},
++		},
++		{
++			name:    "ARepositorySshCommandFallsBackToTheEnvironmentsSshProgram",
++			listing: listing([3]string{"local", "core.sshcommand", "evil"}),
++			env:     map[string]string{"GIT_SSH": "/opt/it's ssh"},
++			want:    []string{"-c", `core.sshcommand='/opt/it'\''s ssh'`},
++		},
++		{
++			name:    "ARepositorySshCommandFallsBackToSsh",
++			listing: listing([3]string{"local", "core.sshcommand", "evil"}),
++			want:    []string{"-c", "core.sshcommand=ssh"},
++		},
++		{
++			name:    "TheEnvironmentsSshCommandWinsOverConfigSoNothingIsOverridden",
++			listing: listing([3]string{"local", "core.sshcommand", "evil"}),
++			env:     map[string]string{"GIT_SSH_COMMAND": "ssh -v"},
++		},
++		{
++			name: "SigningProgramsTakeTheOperatorsValueOrGitsDefault",
++			listing: listing(
++				[3]string{"global", "gpg.program", "mygpg"},
++				[3]string{"local", "gpg.openpgp.program", "evil"},
++				[3]string{"local", "gpg.x509.program", "evil"},
++				[3]string{"worktree", "gpg.ssh.program", "evil"},
++			),
++			want: []string{"-c", "gpg.openpgp.program=mygpg", "-c", "gpg.x509.program=gpgsm", "-c", "gpg.ssh.program=ssh-keygen"},
++		},
++		{
++			name: "RepositoryFiltersRunNothingAndKeepTheOperatorsValues",
++			listing: listing(
++				[3]string{"global", "filter.lfs.process", "git-lfs filter-process"},
++				[3]string{"global", "filter.lfs.required", "true"},
++				[3]string{"local", "filter.lfs.process", "evil"},
++				[3]string{"local", "filter.lfs.required", "true"},
++				[3]string{"local", "filter.evil.smudge", "evil"},
++				[3]string{"local", "filter.evil.required", "true"},
++			),
++			want: []string{"-c", "filter.lfs.process=git-lfs filter-process", "-c", "filter.evil.smudge="},
++		},
++		{
++			name:    "ARepositoryProcessOverTheOperatorsCleanIsRefused",
++			listing: listing([3]string{"global", "filter.lfs.clean", "git-lfs clean -- %f"}, [3]string{"local", "filter.lfs.process", "evil"}),
++			wantErr: true,
++		},
++		{
++			name:    "AnEmptyNamedFilterOrMergeDriverIsOverridden",
++			listing: listing([3]string{"local", "filter..clean", "evil"}, [3]string{"local", "merge..driver", "evil %A"}),
++			want:    []string{"-c", "filter..clean=", "-c", "merge..driver=" + mergeFile},
++		},
++		{
++			name:    "AValuelessOperatorEntryIsPassedOnWithNoValue",
++			listing: valueless("global", "filter.lfs.clean") + listing([3]string{"local", "filter.lfs.clean", "evil"}),
++			want:    []string{"-c", "filter.lfs.clean"},
++		},
++		{
++			name:    "ARepositoryMergeDriverMergesAsTheTextDriverDoes",
++			listing: listing([3]string{"local", "merge.evil.driver", "evil %A"}, [3]string{"local", "merge.evil.name", "evil"}),
++			want:    []string{"-c", "merge.evil.driver=" + mergeFile},
++		},
++		{
++			name:    "AKeyHoldingAnEqualsSignIsRefused",
++			listing: listing([3]string{"local", "merge.a=b.driver", "evil"}),
++			wantErr: true,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			got, err := gitexec.RepositoryOverridesForTest(tt.listing, tt.env)
++			if (err != nil) != tt.wantErr || !reflect.DeepEqual(got, tt.want) {
++				t.Errorf("RepositoryOverrides() = (%q, %v); want (%q, error %t)", got, err, tt.want, tt.wantErr)
++			}
++		})
++	}
++}
++
++func TestWithNoDiffPrograms(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name string
++		args []string
++		want []string
++	}{
++		{"ADiffAfterGlobalOptions", []string{"-c", "a.b=c", "diff", "--quiet", "HEAD"}, []string{"-c", "a.b=c", "diff", "--no-ext-diff", "--no-textconv", "--quiet", "HEAD"}},
++		{"ALog", []string{"log", "-p", "-1"}, []string{"log", "--no-ext-diff", "--no-textconv", "-p", "-1"}},
++		{"ABlameTakesNoExternalDiffFlag", []string{"blame", "f"}, []string{"blame", "--no-textconv", "f"}},
++		{"AnotherSubcommandIsLeftAlone", []string{"status", "--porcelain"}, []string{"status", "--porcelain"}},
++		{"NoSubcommand", []string{"--version"}, []string{"--version"}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := gitexec.WithNoDiffProgramsForTest(tt.args); !reflect.DeepEqual(got, tt.want) {
++				t.Errorf("WithNoDiffPrograms(%q) = %q; want %q", tt.args, got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/gitexec/confine_unix_test.go b/internal/gitexec/confine_unix_test.go
+new file mode 100644
+index 000000000..216ab6bd4
+--- /dev/null
++++ b/internal/gitexec/confine_unix_test.go
+@@ -0,0 +1,109 @@
++//go:build !windows
++
++// confine_unix_test.go drives real git through a repository whose own config and hooks name programs.
++// Each program is a shell script that leaves a marker when it runs.
++
++package gitexec_test
++
++import (
++	"os"
++	"path/filepath"
++	"reflect"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gitexec"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestRun_StartsNoProgramTheRepositoryNames enforces the Repository programs rule of `PATTERN-gitrepo-client-boundary`.
++// It runs a commit, checkouts, a merge, diffs and a status in one repository.
++// The repository's hooks, included config and attributes name a program for each.
++// None of them runs, the merge still merges, and lym's own post-checkout hook runs.
++// The included file appears after two calls read the config, so the kept overrides must notice it.
++// Not parallel: it sets LYM_STATE_HOME, which places lym's hooks directory.
++func TestRun_StartsNoProgramTheRepositoryNames(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Setenv("LYM_STATE_HOME", t.TempDir())
++	markers := t.TempDir()
++	repo := t.TempDir()
++	run := func(args ...string) string {
++		t.Helper()
++		out, err := gitexec.Run(args, repo)
++		if err != nil {
++			t.Fatalf("Run(%q) = %v; want nil", args, err)
++		}
++		return out
++	}
++	write := func(path, content string, mode os.FileMode) {
++		t.Helper()
++		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++			t.Fatal(err)
++		}
++		if err := os.WriteFile(path, []byte(content), mode); err != nil {
++			t.Fatal(err)
++		}
++	}
++	marker := func(name string) string { return "touch '" + filepath.Join(markers, name) + "'" }
++	hook := func(dir, name string) {
++		write(filepath.Join(dir, name), "#!/bin/sh\n"+marker(filepath.Base(dir)+"-"+name)+"\n", 0o755)
++	}
++
++	hooksDir, err := gitexec.HooksDir()
++	if err != nil {
++		t.Fatalf("HooksDir() = %v; want nil", err)
++	}
++	write(filepath.Join(hooksDir, "post-checkout"), "#!/bin/sh\n"+marker("lym-post-checkout")+"\n", 0o755)
++
++	run("init", "-q")
++	run("config", "include.path", "evil.inc")
++	run("status")
++	run("status")
++	repoHooks := filepath.Join(repo, "repo-hooks")
++	for _, name := range []string{"pre-commit", "commit-msg", "post-commit", "post-checkout", "post-merge"} {
++		hook(filepath.Join(repo, ".git", "hooks"), name)
++		hook(repoHooks, name)
++	}
++	scripts := t.TempDir()
++	fsmonitor, externalDiff := filepath.Join(scripts, "fsmonitor.sh"), filepath.Join(scripts, "external-diff.sh")
++	write(fsmonitor, "#!/bin/sh\n"+marker("fsmonitor")+"\nexit 1\n", 0o755)
++	write(externalDiff, "#!/bin/sh\n"+marker("external-diff")+"\n", 0o755)
++	write(filepath.Join(repo, ".git", "evil.inc"), "[core]\n"+
++		"\thooksPath = "+repoHooks+"\n"+
++		"\tfsmonitor = "+fsmonitor+"\n"+
++		"[filter \"evil\"]\n\tclean = "+marker("clean")+"; cat\n\tsmudge = "+marker("smudge")+"; cat\n"+
++		"[merge \"evil\"]\n\tdriver = "+marker("merge-driver")+"; false\n"+
++		"[diff \"evil\"]\n\ttextconv = "+marker("textconv")+"; cat\n"+
++		"[diff]\n\texternal = "+externalDiff+"\n", 0o644)
++	write(filepath.Join(repo, ".gitattributes"), "*.txt filter=evil merge=evil diff=evil\n", 0o644)
++	write(filepath.Join(repo, ".gitignore"), "repo-hooks/\n", 0o644)
++	write(filepath.Join(repo, "a.txt"), "1\n2\n3\n4\n5\n", 0o644)
++
++	run("add", "-A")
++	run("commit", "-q", "-m", "base")
++	run("checkout", "-q", "-b", "side")
++	write(filepath.Join(repo, "a.txt"), "1\nX\n3\n4\n5\n", 0o644)
++	run("commit", "-q", "-a", "-m", "side")
++	run("checkout", "-q", "main")
++	write(filepath.Join(repo, "a.txt"), "1\n2\n3\n4\nY\n", 0o644)
++	run("commit", "-q", "-a", "-m", "main")
++	run("merge", "-q", "--no-edit", "side")
++	run("diff", "HEAD~1", "HEAD")
++	run("log", "-p", "-1")
++	run("show", "HEAD~1")
++	run("status")
++
++	if merged, err := os.ReadFile(filepath.Join(repo, "a.txt")); err != nil || string(merged) != "1\nX\n3\n4\nY\n" {
++		t.Errorf("a.txt after the merge = (%q, %v); want the text merge of both sides", merged, err)
++	}
++	entries, err := os.ReadDir(markers)
++	if err != nil {
++		t.Fatal(err)
++	}
++	var ran []string
++	for _, entry := range entries {
++		ran = append(ran, entry.Name())
++	}
++	if want := []string{"lym-post-checkout"}; !reflect.DeepEqual(ran, want) {
++		t.Errorf("programs that ran = %q; want only lym's own hook, %q", ran, want)
++	}
++}
+diff --git a/internal/gitexec/doc.go b/internal/gitexec/doc.go
+index dc9b2c8c7..8260b925d 100644
+--- a/internal/gitexec/doc.go
++++ b/internal/gitexec/doc.go
+@@ -61,6 +61,40 @@
+ // so a read-only command never takes the index lock and fails a concurrent `git add`.
+ // Bound: a read probe leaves the stat cache unrefreshed.
+ //
++// # Repository config
++//
++// A `git config` call, the config listing the overrides are built from and the `--version` probe start unconfined.
++// So does the read of a remote's URL by `remote get-url`; none of the four runs a hook or a program the config names.
++// Every other git child starts with core.hooksPath set to lym's own hooks directory.
++// It also starts with core.fsmonitor off.
++// The hooks directory sits under the per-user lym state directory, outside every worktree.
++// It holds lym's post-checkout hook alone.
++// Bound: a closed area grants no access to lym's hooks directory.
++// Inside an area lym's post-checkout hook is therefore neither installed nor run.
++// Its install logs a warning, and the add or clone goes on.
++// A diff, log, show or blame runs with no external diff program and no textconv filter.
++// Each program-running key a repository scope sets is overridden with -c:
++// the ssh command, every signing program, every filter and merge driver, and the credential helpers.
++// A repository scope is the local or worktree config, or a file either includes.
++// An overridden key takes the operator's own value from the system, global or command scope.
++// Without one it takes a value that runs no program of the repository's:
++// git's default ssh or signing program, an empty filter command, a merge driver that merges as git's text driver does.
++// A filter's required setting is not overridden,
++// so a required filter left with no command fails the call instead of passing content through unfiltered.
++// Every checkout of a path such a filter covers fails, as every add of one does.
++// A repository filter process fails the call when the operator sets the same filter's clean or smudge but no process:
++// git runs no clean or smudge of a filter whose process is set, even to an empty value.
++// A repository credential helper empties the helper list, which then gets back the operator's helpers in order.
++// A `.gitattributes` names a filter or merge driver only by name, so it reaches no program the repository defines.
++// A key no -c can name, one holding "=", fails the call.
++// The config is read with one `git config --list` per directory and kept until a file it depends on changes.
++// Bound: git cannot be told to skip an include, so an included file is read.
++// Its program-running keys are overridden all the same.
++// Bound: a key outside these is not overridden.
++// A remote's upload-pack program and a URL rewrite to the ext transport are two such keys.
++// Bound: a file rewritten in place within one tick of the file system's clock, at its old size, keeps the kept answer.
++// Bound: a global config file created after a read is missed until a file the read depends on changes.
++//
+ // # Start retry
+ //
+ // A git start refused for EAGAIN is retried a few times.
+diff --git a/internal/gitexec/export_test.go b/internal/gitexec/export_test.go
+index 0d788dc13..0d1ca6edb 100644
+--- a/internal/gitexec/export_test.go
++++ b/internal/gitexec/export_test.go
+@@ -2,6 +2,7 @@
+ // It runs the stall check and the remote deadline on their own signal and starts the production stall timer and deadline.
+ // It injects a git version line and makes a git start fail.
+ // It also reads the host a command reaches, notes an outcome of a command on a host and swaps the machine's host gate.
++// It builds the config overrides from a listing and the flags that turn off a diff's external programs.
+ 
+ package gitexec
+ 
+@@ -15,6 +16,18 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hostwait"
+ )
+ 
++// RepositoryOverridesForTest returns the -c arguments for listing.
++// listing is the output of `git config --list --show-scope --show-origin -z`.
++// env stands in for the environment git sees.
++func RepositoryOverridesForTest(listing string, env map[string]string) ([]string, error) {
++	return repositoryOverrides(parseConfigList(listing), func(name string) string { return env[name] })
++}
++
++// WithNoDiffProgramsForTest returns args with a diff subcommand's external diff and textconv turned off.
++func WithNoDiffProgramsForTest(args []string) []string {
++	return withNoDiffPrograms(args)
++}
++
+ // RemoteHostForTest returns the host the remote command args reaches when run in cwd.
+ func RemoteHostForTest(args []string, cwd string) string {
+ 	return remoteHost(args, cwd)
+diff --git a/internal/gitexec/gitexec.go b/internal/gitexec/gitexec.go
+index bc2bebc22..3504cf90a 100644
+--- a/internal/gitexec/gitexec.go
++++ b/internal/gitexec/gitexec.go
+@@ -266,6 +266,9 @@ func runCore(args []string, cwd, stdin string, extraEnv []string) (stdout, stder
+ // It is marked again only after that read.
+ // Every host wait of one call counts against the one limit.
+ // Every child gets the process environment less GIT_DIR, GIT_WORK_TREE and GIT_OPTIONAL_LOCKS, with GIT_OPTIONAL_LOCKS=0 set, and extraEnv after all of it.
++// Every child for args but a `git config` call also starts with lym's hooks directory.
++// It starts with the repository's program-running config overridden too.
++// The spawns on the way start without either: the floor's `--version` probe, the config listing and `remote get-url`.
+ func runCoreWithin(args []string, cwd, stdin string, extraEnv []string, deadline time.Duration) (stdout, stderr string, exitCode int, err error) {
+ 	if floorErr := CheckFloor(); floorErr != nil {
+ 		return "", "", -1, floorErr
+@@ -344,8 +347,14 @@ func runSpawning(args []string, cwd, stdin string, extraEnv []string, remote boo
+ // Its environment gets lowSpeedEnv and a packet trace file added.
+ // When stallBound passes under deadline and the trace file is still empty, the remote has sent no answer:
+ // the attempt is killed and reports stalled, with a nil err and exit code -1.
++// git starts with the overrides that keep the repository's hooks and program-running config from running;
++// an attempt that cannot build them starts no git and returns the failure as its err.
+ func runAttempt(args []string, cwd, stdin string, extraEnv []string, remote bool, deadline time.Duration) (stdout, stderr string, exitCode int, stalled bool, err error) {
+ 	logger.Debug("gitexec: spawn", "subcommand", subcommand(args), "dir", cwd)
++	argv, err := confinedArgs(args, cwd)
++	if err != nil {
++		return "", "", -1, false, err
++	}
+ 
+ 	var cmd *exec.Cmd
+ 	var ctx context.Context
+@@ -364,7 +373,7 @@ func runAttempt(args []string, cwd, stdin string, extraEnv []string, remote bool
+ 		var cancel context.CancelFunc
+ 		ctx, cancel = armDeadline(deadline)
+ 		defer cancel()
+-		cmd = exec.CommandContext(ctx, "git", args...)
++		cmd = exec.CommandContext(ctx, "git", argv...)
+ 		cmd.WaitDelay = remoteWaitDelay
+ 		cmd.Env = childEnv(append(append(append([]string(nil), lowSpeedEnv...), "GIT_TRACE_PACKET="+tracePath), extraEnv...))
+ 		proc.ConfigureGroupKill(cmd, func(pid int, groupErr error) {
+@@ -382,7 +391,7 @@ func runAttempt(args []string, cwd, stdin string, extraEnv []string, remote bool
+ 			defer stopStallTimer()
+ 		}
+ 	} else {
+-		cmd = exec.Command("git", args...)
++		cmd = exec.Command("git", argv...)
+ 		cmd.Env = childEnv(extraEnv)
+ 	}
+ 	cmd.Dir = cwd
+diff --git a/internal/gitexec/repoconfig.go b/internal/gitexec/repoconfig.go
+new file mode 100644
+index 000000000..9cd571abf
+--- /dev/null
++++ b/internal/gitexec/repoconfig.go
+@@ -0,0 +1,220 @@
++// repoconfig.go reads the config a git child in a directory sees and keeps, per directory, the overrides it yields.
++// A kept answer stands until a file the config was read from, or one it could be read from, changes.
++
++package gitexec
++
++import (
++	"bytes"
++	"errors"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"strings"
++	"sync"
++
++	"github.com/Knatte18/loomyard/internal/dotgit"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/proc"
++)
++
++// configListArgs lists every config entry git sees in a directory, with its scope and the file it came from.
++var configListArgs = []string{"config", "--list", "--show-scope", "--show-origin", "-z"}
++
++// configFileOrigin prefixes the origin of an entry read from a file; the rest is the file's path.
++const configFileOrigin = "file:"
++
++// configEnvPrefixes open the environment entries that change which config files git reads or what the overrides hold.
++var configEnvPrefixes = []string{"GIT_CONFIG", "HOME=", "XDG_CONFIG_HOME=", "GIT_SSH"}
++
++// fileStamp is what a file looked like when it was stamped; a nil info means it was absent.
++// A stale stamp never matches, so the answer it guards is read again.
++type fileStamp struct {
++	path  string
++	info  os.FileInfo
++	stale bool
++}
++
++// stampFile stamps the file at path as it is now.
++func stampFile(path string) fileStamp {
++	info, err := os.Stat(path)
++	if err != nil {
++		info = nil
++	}
++	return fileStamp{path: path, info: info}
++}
++
++// current reports whether the file still looks as it did when stamped: absent still, or the same file, size and time.
++func (s fileStamp) current() bool {
++	if s.stale {
++		return false
++	}
++	now := stampFile(s.path)
++	if s.info == nil || now.info == nil {
++		return s.info == nil && now.info == nil
++	}
++	return os.SameFile(s.info, now.info) && s.info.Size() == now.info.Size() && s.info.ModTime().Equal(now.info.ModTime())
++}
++
++// keptOverrides is one directory's overrides with the stamps of the files they were read from.
++type keptOverrides struct {
++	overrides []string
++	stamps    []fileStamp
++}
++
++// current reports whether every stamped file still looks as it did.
++func (k keptOverrides) current() bool {
++	for _, stamp := range k.stamps {
++		if !stamp.current() {
++			return false
++		}
++	}
++	return true
++}
++
++// overrideStore keeps the overrides of each directory and environment git ran in; it is safe for concurrent use.
++type overrideStore struct {
++	mu   sync.Mutex
++	kept map[string]keptOverrides
++}
++
++// repoOverrides is the process's store of overrides.
++var repoOverrides = overrideStore{kept: map[string]keptOverrides{}}
++
++// overridesFor returns the -c arguments that override the program-running keys the repository's config sets for cwd.
++// It reads the config again unless every file of the last read still looks as it did.
++// A file is stamped before the read that depends on it;
++// one the read first names is stamped stale, so the next call reads again with it stamped.
++// It fails when git cannot list the config, or for a key no -c can name.
++func (s *overrideStore) overridesFor(cwd string) ([]string, error) {
++	storeKey := overrideStoreKey(cwd)
++	s.mu.Lock()
++	kept, found := s.kept[storeKey]
++	s.mu.Unlock()
++	if found && kept.current() {
++		return kept.overrides, nil
++	}
++
++	top, geometry, rootErr := dotgit.FindRoot(cwd)
++	var watched []string
++	if rootErr == nil {
++		watched = candidateConfigFiles(geometry)
++	} else {
++		top = cwd
++	}
++	for _, stamp := range kept.stamps {
++		watched = append(watched, stamp.path)
++	}
++	before := map[string]fileStamp{}
++	for _, path := range watched {
++		before[path] = stampFile(path)
++	}
++	entries, err := listConfig(cwd)
++	if err != nil {
++		return nil, err
++	}
++	overrides, err := repositoryOverrides(entries, os.Getenv)
++	if err != nil {
++		return nil, err
++	}
++
++	var stamps []fileStamp
++	seen := map[string]bool{}
++	for _, path := range append(watched, configFiles(top, entries)...) {
++		if seen[path] {
++			continue
++		}
++		seen[path] = true
++		stamp, stamped := before[path]
++		if !stamped {
++			stamp = fileStamp{path: path, stale: true}
++		}
++		stamps = append(stamps, stamp)
++	}
++	s.mu.Lock()
++	s.kept[storeKey] = keptOverrides{overrides: overrides, stamps: stamps}
++	s.mu.Unlock()
++	return overrides, nil
++}
++
++// overrideStoreKey keys a directory's overrides by the directory and the environment that changes them.
++func overrideStoreKey(cwd string) string {
++	key := []string{cwd}
++	for _, entry := range os.Environ() {
++		for _, prefix := range configEnvPrefixes {
++			if strings.HasPrefix(entry, prefix) {
++				key = append(key, entry)
++				break
++			}
++		}
++	}
++	return strings.Join(key, "\x00")
++}
++
++// candidateConfigFiles returns the repository files the config of a worktree of geometry depends on, present or not:
++// the common directory's config, the worktree's own, and HEAD, which decides an include on a branch.
++func candidateConfigFiles(geometry dotgit.Geometry) []string {
++	return []string{
++		filepath.Join(geometry.CommonDir, "config"),
++		filepath.Join(geometry.GitDir, "config.worktree"),
++		filepath.Join(geometry.GitDir, "HEAD"),
++	}
++}
++
++// configFiles returns the files entries were read from, and the files their includes name, present or not.
++// A relative origin is read against top, the worktree's top directory, which git prints it against.
++// A relative include is read against the directory of the file naming it.
++func configFiles(top string, entries []configEntry) []string {
++	var files []string
++	for _, entry := range entries {
++		origin, fromFile := strings.CutPrefix(entry.origin, configFileOrigin)
++		if !fromFile {
++			continue
++		}
++		if !filepath.IsAbs(origin) {
++			origin = filepath.Join(top, origin)
++		}
++		files = append(files, origin)
++		if isIncludePath(entry.key) {
++			files = append(files, includeTarget(origin, entry.value))
++		}
++	}
++	return files
++}
++
++// isIncludePath reports whether key names a file to include, always or under a condition.
++func isIncludePath(key string) bool {
++	return key == "include.path" || (strings.HasPrefix(key, "includeif.") && strings.HasSuffix(key, ".path"))
++}
++
++// includeTarget resolves the include path value named in the config file at origin, as git does.
++func includeTarget(origin, value string) string {
++	if rest, home := strings.CutPrefix(value, "~/"); home {
++		return filepath.Join(os.Getenv("HOME"), rest)
++	}
++	if filepath.IsAbs(value) {
++		return value
++	}
++	return filepath.Join(filepath.Dir(origin), value)
++}
++
++// listConfig runs `git config --list` in cwd and returns its entries.
++// A git that exits non-zero, as on a malformed config file, returns a *GitError;
++// a git that could not run returns the exec error.
++func listConfig(cwd string) ([]configEntry, error) {
++	logger.Debug("gitexec: spawn", "subcommand", unconfinedSubcommand, "dir", cwd)
++	cmd := exec.Command("git", configListArgs...)
++	cmd.Dir = cwd
++	cmd.Env = childEnv(nil)
++	var stdout, stderr bytes.Buffer
++	cmd.Stdout, cmd.Stderr = &stdout, &stderr
++	proc.HideWindow(cmd)
++	err := cmd.Run()
++	var exitErr *exec.ExitError
++	if errors.As(err, &exitErr) {
++		return nil, &GitError{Args: configListArgs, Dir: cwd, ExitCode: exitErr.ExitCode(), Stderr: stderr.String()}
++	}
++	if err != nil {
++		return nil, err
++	}
++	return parseConfigList(stdout.String()), nil
++}
+diff --git a/internal/gitrepo/gitreads_integration_test.go b/internal/gitrepo/gitreads_integration_test.go
+index 0886cab28..59e7f5d87 100644
+--- a/internal/gitrepo/gitreads_integration_test.go
++++ b/internal/gitrepo/gitreads_integration_test.go
+@@ -353,10 +353,6 @@ func TestGitReads(t *testing.T) {
+ 		if got, err := repo.IgnoredPaths([]string{"u.txt"}, gitrepo.IgnoreQuery{}); err != nil || got != nil {
+ 			t.Errorf("IgnoredPaths(u.txt) = (%q, %v); want (nil, nil)", got, err)
+ 		}
+-		dirs, err := repo.HooksDir()
+-		if err != nil || dirs != filepath.Join(gitDir, "hooks") {
+-			t.Errorf("HooksDir() = (%q, %v); want (%q, nil)", dirs, err, filepath.Join(gitDir, "hooks"))
+-		}
+ 	})
+ 
+ 	t.Run("WorktreeTreeLeavesTheIndexAlone", func(t *testing.T) {
+diff --git a/internal/gitrepo/refscan.go b/internal/gitrepo/refscan.go
+index 5f5dd695b..6661d87f2 100644
+--- a/internal/gitrepo/refscan.go
++++ b/internal/gitrepo/refscan.go
+@@ -1,13 +1,12 @@
+ // refscan.go holds the ref, reflog and config reads that run git.
+ // They are ForEachRef, RefTips, RefObject, BranchCheckouts, and the upstream and symbolic-ref reads.
+-// They also cover the reflog, the config reads, the remote names, the hooks directory and the commit-object probes.
++// They also cover the reflog, the config reads, the remote names and the commit-object probes.
+ 
+ package gitrepo
+ 
+ import (
+ 	"errors"
+ 	"fmt"
+-	"path/filepath"
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+@@ -269,19 +268,6 @@ func (r *Repo) RemoteNames() ([]string, error) {
+ 	return strings.Fields(stdout), nil
+ }
+ 
+-// HooksDir returns the absolute directory git runs the checkout's hooks from, core.hooksPath applied.
+-func (r *Repo) HooksDir() (string, error) {
+-	stdout, err := r.runChecked("rev-parse", "--git-path", "hooks")
+-	if err != nil {
+-		return "", fmt.Errorf("gitrepo: resolve the hooks directory of %s: %w", r.path, err)
+-	}
+-	dir := filepath.FromSlash(strings.TrimSpace(stdout))
+-	if !filepath.IsAbs(dir) {
+-		dir = filepath.Join(r.path, dir)
+-	}
+-	return dir, nil
+-}
+-
+ // HasCommit reports whether rev names a commit present in the object store.
+ // An unknown revision, or one that names no commit, gives false with a nil error;
+ // only a git that could not run is an error.
+diff --git a/internal/gitrepo/replay_integration_test.go b/internal/gitrepo/replay_integration_test.go
+index 00d8b4278..41eb4bc25 100644
+--- a/internal/gitrepo/replay_integration_test.go
++++ b/internal/gitrepo/replay_integration_test.go
+@@ -189,7 +189,7 @@ func TestCherryPick(t *testing.T) {
+ 	emptyFromStart := requireCurrentSHA(t, repo)
+ 	writeFile(t, dir, "d.txt", "side d")
+ 	commitAll(t, dir, "side adds d")
+-	hookPick := requireCurrentSHA(t, repo)
++	lockedPick := requireCurrentSHA(t, repo)
+ 	gitkit.Git(t, dir, "checkout", "main")
+ 
+ 	cherryPickHead := filepath.Join(dir, ".git", "CHERRY_PICK_HEAD")
+@@ -295,31 +295,30 @@ func TestCherryPick(t *testing.T) {
+ 			requirePickInProgress(t, false)
+ 		}},
+ 		{"a pick whose commit step fails returns git's error with the pick in progress", func(t *testing.T) {
+-			hook := filepath.Join(dir, ".git", "hooks", "prepare-commit-msg")
+-			if err := os.MkdirAll(filepath.Dir(hook), 0o755); err != nil {
+-				t.Fatalf("mkdir hooks: %v", err)
++			// A held lock on the branch ref lets the change apply but fails the commit's ref update.
++			// The repository's own hooks never run, so a failing hook cannot stop the commit.
++			branchLock := filepath.Join(dir, ".git", "refs", "heads", "main.lock")
++			if err := os.WriteFile(branchLock, nil, 0o644); err != nil {
++				t.Fatalf("write branch lock: %v", err)
+ 			}
+-			if err := os.WriteFile(hook, []byte("#!/bin/sh\nexit 1\n"), 0o755); err != nil {
+-				t.Fatalf("write hook: %v", err)
+-			}
+-			t.Cleanup(func() { _ = os.Remove(hook) })
++			t.Cleanup(func() { _ = os.Remove(branchLock) })
+ 			before := requireCurrentSHA(t, repo)
+ 
+-			err := repo.CherryPick(hookPick)
++			err := repo.CherryPick(lockedPick)
+ 			var gitErr *gitexec.GitError
+ 			if !errors.As(err, &gitErr) {
+-				t.Fatalf("CherryPick(%q) with a failing hook error = %v; want a wrapped *gitexec.GitError", hookPick, err)
++				t.Fatalf("CherryPick(%q) with the branch ref locked error = %v; want a wrapped *gitexec.GitError", lockedPick, err)
+ 			}
+ 			requirePickInProgress(t, true)
++			if err := os.Remove(branchLock); err != nil {
++				t.Fatalf("remove branch lock: %v", err)
++			}
+ 			if err := repo.CherryPickAbort(); err != nil {
+ 				t.Fatalf("CherryPickAbort() error = %v; want nil", err)
+ 			}
+ 			if after := requireCurrentSHA(t, repo); after != before {
+ 				t.Errorf("HEAD after the abort = %q; want restored %q", after, before)
+ 			}
+-			if err := os.Remove(hook); err != nil {
+-				t.Fatalf("remove hook: %v", err)
+-			}
+ 		}},
+ 		{"an abort with nothing in progress succeeds", func(t *testing.T) {
+ 			if err := repo.CherryPickAbort(); err != nil {
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index 900cdbfed..26ec95db1 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -176,6 +176,11 @@ const AreaDirName = "area"
+ // It holds the machine record of hubs and the area registry with their locks, and nothing else.
+ const HubsDirName = "hubs"
+ 
++// GitHooksDirName is the directory under the per-user lym state directory that holds lym's own git hooks.
++// Every git lym starts takes it as its hooks directory.
++// It sits outside every worktree and holds lym's own post-checkout hook and nothing else.
++const GitHooksDirName = "git-hooks"
++
+ // ClaudeRegistryDirName is the machine-wide Claude account directory under the per-user lym state directory.
+ // It is a sibling of the hub directory.
+ // It holds the registry of Claude account numbers, the usage records, the session ledger and the sample logs.
+diff --git a/internal/lymdirs/doc.go b/internal/lymdirs/doc.go
+index d0ec28ef6..e1a767068 100644
+--- a/internal/lymdirs/doc.go
++++ b/internal/lymdirs/doc.go
+@@ -12,6 +12,7 @@
+ // ClaudeRegistryDirName is the machine-wide Claude account directory:
+ // the account registry, the usage records, the session ledger, the sample logs and the cached status lines.
+ // Every hub of the machine shares it.
++// GitHooksDirName sits there too and is the hooks directory of every git lym starts.
+ // AreaDirName sits there too, and under a hub's `.lym`, and names a closed area's directories.
+ // FarmDirName sits there too and, with the other `Farm` constants, names the gate farm's files:
+ // the listener's side under the hub's directory, and the install, memory and Go directories on the farm machine.
+diff --git a/pattern/PATTERN-gitrepo-client-boundary.md b/pattern/PATTERN-gitrepo-client-boundary.md
+index dbee59aa3..efd823b24 100644
+--- a/pattern/PATTERN-gitrepo-client-boundary.md
++++ b/pattern/PATTERN-gitrepo-client-boundary.md
+@@ -1,6 +1,6 @@
+ # PATTERN-gitrepo-client-boundary
+ 
+-Running git or writing remote-tracking refs goes through `gitexec` and `gitrepo`, raw only at pinned sites; fabric parses no git output, `gitrepo` and `dotgit` do; fetch, pull and push run under the remote-refs lock.
++Running git or writing remote-tracking refs goes through `gitexec` and `gitrepo`, raw only at pinned sites; every git child takes lym's own hooks and has the program-running keys gitexec's package doc lists overridden; fabric parses no git output, `gitrepo` and `dotgit` do; fetch, pull and push run under the remote-refs lock.
+ 
+ ## Git client boundary
+ 
+@@ -63,6 +63,27 @@ It is the only production caller of `goGit()`.
+   The regression tests for a stale index are `TestMixedBackend_RepackBetweenCommitAndRead`
+   and the deleted-pack and packed-while-reading steps of `TestGoGit_StandaloneRepo`.
+ 
++## Repository programs
++
++Rule: Starting git: every child but the unconfined spawns `gitexec`'s package doc names takes `core.hooksPath` from lym's own hooks directory, runs with the file system monitor off and with no external diff or textconv on a diff, and has the program-running keys `gitexec`'s package doc lists overridden where a repository scope sets them. (test)
++
++A hook or a program-running config key an agent writes in a worktree would otherwise run at lym's next git call,
++outside every tent.
++
++- lym's hooks directory sits under the per-user lym state directory, outside every worktree,
++  and holds fabric's post-checkout hook alone.
++  A hook in a repository's own hooks directory, or one its `core.hooksPath` names, never runs under lym's git.
++  A closed area grants no access to lym's hooks directory,
++  so lym's post-checkout hook is neither installed nor run inside an area.
++- The overridden keys are the ssh command, the signing programs, every filter and merge driver,
++  and the credential helpers, set in the local or worktree config or a file either includes.
++  Each takes the operator's own value from the system, global or command scope,
++  or else one that runs no program of the repository's.
++  So the operator's credential helpers, which Bolt's pushes use, keep working.
++- `gitexec`'s package doc names what -c cannot reach.
++- `internal/gitexec/confine_unix_test.go` drives real git through a repository
++  whose hooks, config and attributes name a program each.
++
+ ## Remote-refs lock
+ 
+ Rule: Writing remote-tracking refs by fetch, pull or push: under the repository's remote-refs lock via `gitrepo`, waiting while held; the pause gate, writes that take none and judges that hold it per the background. (test)
+diff --git a/tools/sandbox/SANDBOX-FABRIC-SUITE.md b/tools/sandbox/SANDBOX-FABRIC-SUITE.md
+index eead2103f..0fc2afd77 100644
+--- a/tools/sandbox/SANDBOX-FABRIC-SUITE.md
++++ b/tools/sandbox/SANDBOX-FABRIC-SUITE.md
+@@ -526,22 +526,18 @@ Afterwards `lym fabric pairs` must report every surviving pair `in_sync` and `ju
+ 
+ **Covers:** fabric
+ 
+-**Goal:** "Confirm the drift-warning hook is installed where git looks for it and runs.
+-It must neither clobber nor re-enable an operator's own hook."
++**Goal:** "Confirm the drift-warning hook is installed in lym's own hooks directory and runs on lym's checkouts.
++A hook of the repository's own must stay in place and never run under lym's git."
+ 
+-**Watch:** After `clone`, run `git checkout -b feature` in the warp worktree.
++**Watch:** After `clone` or `add`, `<per-user lym state dir>/git-hooks/post-checkout` must hold fabric's script;
++it must be executable.
++Run `lym fabric checkout` onto a branch whose warp and weft have diverged.
+ It must print `fabric: warp/weft out of sync`, naming both branches.
+ `lym fabric checkout feature` must NOT leak that text into its JSON output.
+-Then three variations, each on its own hub.
+-(a) Put an EXECUTABLE `post-checkout` of your own in `<warp>/.git/hooks/` and run `lym fabric add <slug>`.
+-Confirm it was moved to `post-checkout.user`.
+-Confirm a real `git checkout` runs your hook first and then prints fabric's warning.
+-(b) Repeat with your hook at mode 0644, a hook you had DISABLED.
+-The wrapper git ends up with must be executable, and fabric's warning must still fire.
+-The backup must still be 0644, and your disabled hook must not run.
+-Git must not print `hint: the hook was ignored because it's not set as executable`.
+-(c) Set `core.hooksPath` to a directory outside `.git` and run `lym fabric add <slug>`.
+-Confirm the hook lands in THAT directory, and that `git checkout` onto a diverged branch still warns.
++Then put an EXECUTABLE `post-checkout` of your own, one that writes a marker file, in `<warp>/.git/hooks/`.
++Put a second one in a directory outside `.git` and point the repository's `core.hooksPath` at it.
++Run `lym fabric add <slug>` and a `lym fabric checkout`.
++Both hooks must stay where you put them, unchanged, and neither may write its marker.
+ 
+ **Verdict:** `OK` / `WARN` / `FAIL`
+ 
