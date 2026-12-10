@@ -215,3 +215,9 @@ and all three edit the same test support files, so they run in order, not side b
 - D9: the four tier2 tests pass and their package time is stated under D1.
 - Review: D10, each task's change updates the study's preamble outcome and its `docs/research/README.md` entry with what it acted on and its figures.
 - Review: D11, each task's change description names which of D1 to D10 it carries.
+
+## Rulings
+
+<!-- lym:ruling parent-48c0b5 -->
+- Ruled by parent on 2026-12-10, on finding F3: The rubric's tooling-names rule wins over D11: the change description names no D-numbers and needs no line mapping changes to decisions; D11 counts as met by the decision record itself.
+<!-- /lym:ruling parent-48c0b5 -->
