@@ -21,4 +21,9 @@ lym mounts tenter's CLI nearly verbatim as `lym tenter`, as `lym quarry` mounts 
 ## Waits on
 
 A tenter release whose CLI is an importable Cobra command that works mounted under a parent binary,
-requested of the tenter hub on 2026-12-10.
+requested of the tenter hub on 2026-12-10, built there as `tenter-cobra-cli`.
+
+## Operator decision (2026-12-10)
+
+When ten:orch posts that release's tag, the orch promotes this note to a darn task with profile `light`, naming the tag in its body,
+and releases it without asking the operator.

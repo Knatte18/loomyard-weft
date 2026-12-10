@@ -175,7 +175,7 @@
       "isolated": false,
       "brief": "Make the setup-context study ranked cuts 2-4 and 6-12, keeping the one-tool-set rule.",
       "body": "## What was seen\n\nThe study `docs/research/tokens/setup-context-2026-12-09/report.md` measured what a run session's setup context holds,\nby source and role, and ranked the cuts by tokens saved per run in its section 6.\nA run's sessions hold about 280k tokens of setup between them.\n\n## The change (operator, 2026-12-09)\n\nMake the cuts of section 6 that keep the one-tool-set rule and lie in lym's hands: ranks 2, 3, 4 and 6 to 12.\n\n- Leave out rank 1 (deny the `Agent` tool) and rank 5 (deny `ListAgents`): both break the one-tool-set rule.\n- Leave out rank 13: scribe's `SessionStart` hook is scribe's own, not lym's.\n- Where the study marks a cut's mechanism as untested, such as a `permissions.deny` entry dropping an agent type from the listing (rank 3)\n  or `includeGitInstructions: false` dropping the git status block (rank 9),\n  check it in one launch before relying on it; a cut whose mechanism does not work is left out and named in the change description.\n- Each cut's \"what a role could lose\" column names its risk.\n  For ranks 2, 4 and 8, keep what the role needs to judge a finding or a constraint:\n  rank 2 keeps the finding classes and a one-line list of the rubric's dimensions,\n  and ranks 4 and 8 leave the reviewer and fixer carrying the PATTERN constraints.\n\nSet the study's `status` and `outcome` to what landed.\n",
-      "status": "landing · Finalize",
+      "status": "done",
       "created": "2026-12-09T10:26:32Z",
       "revised": "2026-12-09T10:26:32Z",
       "released": "2026-12-09T10:26:38Z",
@@ -183,10 +183,10 @@
     },
     {
       "id": 2556,
-      "handle": "B1",
+      "handle": "T5",
       "slug": "purity-guard-matches-runget",
       "title": "Tier-0 purity guard flags gitexec.RunGit as a raw gitexec.Run substring",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "gate",
@@ -200,7 +200,9 @@
       "brief": "",
       "body": "Imported from [issue #428](https://github.com/Knatte18/loomyard/issues/428).\n\nThe tier-0 purity guard bans `gitexec.Run` as a raw substring match.\nIt also matches `gitexec.RunGit`, so a tier-0 test that references `gitexec.RunGit` but spawns no git is flagged as impure.\nThe author had to move such tests to tier 1, in a file of their own, only to satisfy the guard.\n\nThis is abnormal: the guard should flag calls that can spawn a process, not a longer identifier that shares a prefix.\nFix: match `gitexec.Run` as a whole identifier (word boundary after `Run`), or parse the AST for the selector, so `gitexec.RunGit` is judged on its own.\n\nProvenance: task push-fewer-connections, from burler-code-r1.md.",
       "created": "2026-12-09T10:53:13Z",
-      "revised": "2026-12-09T10:53:13Z"
+      "revised": "2026-12-09T10:53:13Z",
+      "released": "2026-12-10T07:46:21Z",
+      "profile": "light"
     },
     {
       "id": 2557,
@@ -218,7 +220,7 @@
       "isolated": false,
       "brief": "lym renders the orch prompt (role, glossary, orch-prompt heddle entries) beside HEDDLE.md in Bolt, for the operator to read.",
       "body": "## What was seen\n\nThe orch's system prompt is assembled from the shipped orch role under `contracts/orchrole/`, the shipped glossary,\nand every heddle entry aimed at the `orch-prompt` target (`internal/orchengine/prompt.go`).\nThe operator can read the heddle entries in Bolt's `HEDDLE.md`,\nbut no file shows the whole prompt an orch session gets, and finding the role means hunting for `orch-role.md` in lym's source.\n\n## The change (operator, 2026-12-09)\n\n- lym renders the orch's whole system prompt, as an orch session of the hub would get it, into one file in the Bolt checkout,\n  beside `HEDDLE.md`, such as `ORCH.md`.\n- It holds the role, the glossary and every `orch-prompt` heddle entry, in the order the orch gets them,\n  with a heading naming the source of each part,\n  and a list of the side files (`role-*.md`) the role points to, each with the event that makes the orch read it.\n- lym renders it again whenever one of its sources changes: at every heddle render, and when a new lym is installed.\n  Bolt's sync commits it as it commits `HEDDLE.md`.\n- The file is for reading only; a header says how each part is changed:\n  `lym heddle set` for heddle entries, a task on lym for the role.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "halted · Code-Bouncer",
       "created": "2026-12-09T10:58:35Z",
       "revised": "2026-12-09T10:58:35Z",
       "released": "2026-12-09T10:58:38Z",
@@ -281,6 +283,7 @@
       "isolated": false,
       "brief": "",
       "body": "Rank 11 of the setup-context study (about 1.7k tokens per run) leaves the nicknames section out of run worktrees' CLAUDE.local.md. That text is a repository-layer heddle entry on the hub, so the setup-context-cuts run could not move it. Moving it off the agents-file target for run worktrees must keep it for the board session, which talks with the operator.\n\nThe arbiter of run setup-context-cuts left this work outside the run when it ruled finding F2 of round 1 at Code-Bouncer: Accept the gap: rank 11 stays left out of this diff, because the nicknames text is a hub heddle entry, not repository code. The change description and the study's outcome already say so, and no fixer work is left.\n",
+      "status": "done",
       "created": "2026-12-10T07:27:03Z",
       "revised": "2026-12-10T07:27:03Z"
     },
@@ -299,9 +302,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "Bump tenter to its Cobra CLI release and mount its root command as lym tenter, adding no behaviour; waits on that tenter release.",
-      "body": "## What was seen\n\nlym calls tenter's library function `Restrict` (`internal/areaengine/launcher_linux.go`), not tenter's CLI,\nso tenter's mount, network namespace and config approval never apply on lym's path.\ntenter's CLI lives in its package main under `cmd/tenter`, on the standard library's `flag`, so lym cannot mount it.\n\n## The change (operator, 2026-12-10)\n\nThe first step toward lym running under tenter:\nlym mounts tenter's CLI nearly verbatim as `lym tenter`, as `lym quarry` mounts quarry.\n\n- Bump `github.com/Knatte18/tenter` in `go.mod` to the release that exports its root command as a `*cobra.Command`.\n- Mount that command under lym's root as `tenter`, every verb and flag as tenter defines them;\n  `lym tenter \u003cverb\u003e` behaves exactly as `tenter \u003cverb\u003e`, and lym adds no behaviour of its own.\n- No change yet to how lym starts its sessions: the area keeps calling `Restrict` until the wrap-once work in the note on `_tenter/` in Bolt.\n\n## Waits on\n\nA tenter release whose CLI is an importable Cobra command that works mounted under a parent binary,\nrequested of the tenter hub on 2026-12-10.\n",
+      "body": "## What was seen\n\nlym calls tenter's library function `Restrict` (`internal/areaengine/launcher_linux.go`), not tenter's CLI,\nso tenter's mount, network namespace and config approval never apply on lym's path.\ntenter's CLI lives in its package main under `cmd/tenter`, on the standard library's `flag`, so lym cannot mount it.\n\n## The change (operator, 2026-12-10)\n\nThe first step toward lym running under tenter:\nlym mounts tenter's CLI nearly verbatim as `lym tenter`, as `lym quarry` mounts quarry.\n\n- Bump `github.com/Knatte18/tenter` in `go.mod` to the release that exports its root command as a `*cobra.Command`.\n- Mount that command under lym's root as `tenter`, every verb and flag as tenter defines them;\n  `lym tenter \u003cverb\u003e` behaves exactly as `tenter \u003cverb\u003e`, and lym adds no behaviour of its own.\n- No change yet to how lym starts its sessions: the area keeps calling `Restrict` until the wrap-once work in the note on `_tenter/` in Bolt.\n\n## Waits on\n\nA tenter release whose CLI is an importable Cobra command that works mounted under a parent binary,\nrequested of the tenter hub on 2026-12-10, built there as `tenter-cobra-cli`.\n\n## Operator decision (2026-12-10)\n\nWhen ten:orch posts that release's tag, the orch promotes this note to a darn task with profile `light`, naming the tag in its body,\nand releases it without asking the operator.\n",
       "created": "2026-12-10T07:33:55Z",
-      "revised": "2026-12-10T07:34:48Z",
+      "revised": "2026-12-10T07:45:07Z",
       "project": "closed-area"
     },
     {
@@ -321,7 +324,7 @@
       "isolated": false,
       "brief": "Research only: where the time goes, why earlier cuts failed, and a fabric-style redesign per package",
       "body": "## Aim\n\nFind out why the slowest test packages stay above their targets after several rounds of cuts,\nand what redesign would bring each under its target, before any run changes their tests.\nThis run changes no code and no test: it lands one report under `docs/research/speed/`.\n\n## What is known\n\n- [test-speed-remeasure-2026-12-07](docs/research/speed/test-speed-remeasure-2026-12-07/report.md):\n  15 of 19 package and tier rows were cut beyond their spread,\n  but `internal/gatecli` misses at tier1 (34 to 35 s against 20 s) and tier2 (38 to 51 s against 30 s),\n  and `internal/loomcli` at tier1.\n- [loomcli-tier1-remeasure-2026-12-07](docs/research/speed/loomcli-tier1-remeasure-2026-12-07/report.md):\n  cutting waits and splitting flows did not meet 15 s;\n  the package is bound by its tests' total work, and the queued-Finalize and Finalize index-row flows hold about half of it.\n- [test-time-remeasure-2026-12-06](docs/research/speed/test-time-remeasure-2026-12-06/report.md):\n  folding gatecli's and loomcli's tests into fewer broad ones (`fae477c70`) showed no gain,\n  and `cmd/lym` took 34 to 36 s at tier1, with no change acted on since.\n- What worked: `internal/fabricengine`'s redesign moved its rules into `internal/fabriccore`, tested at tier0,\n  and left a few broad flow tests over shared rigs\n  ([fabric-engine-redesign-2026-12](docs/research/speed/fabric-engine-redesign-2026-12.md)).\n\n## The packages\n\n`internal/gatecli`, `internal/loomcli` and `cmd/lym`.\n\n## What the report answers, per package\n\n1. Where the time goes now, test by test and inside the slowest tests:\n   hub and pair setup, git processes, `lym` binary builds and starts, farm work, waits, and the test's own checks.\n   Read it from the code and from the calls below, never guessed.\n2. Why each earlier cut on it gained little, naming the commit and the cause.\n3. Which behaviours its tier1 and tier2 tests check, grouped, and for each group whether its decisions could move to a pure core tested at tier0,\n   as fabric's did, and which checks truly need a live hub, pair or farm.\n4. A redesign that meets the target: what moves where, which flows remain and what rig they share,\n   with the saving estimated from the measured times, and what coverage is lost, if any.\n5. For `internal/gatecli`: what its farm tests cost, and the options for them,\n   such as running them only in the landing gate or in an `upkeep` gate, with what each loses.\n   The operator decides between them; the report recommends one.\n\nEnd with a ranked list of the redesigns by time saved per task gate, each sized as darn, or motif when it would split into three or more tasks.\n\n## Limits\n\n- No change outside the report and its data files; no test, test helper or production code is edited.\n- At most 24 gate calls in total, `lym gate test --wait --no-carry --host local --tier \u003cn\u003e ./\u003cpkg\u003e -- -count=1 -v`,\n  from this worktree, one at a time in the foreground:\n  per package at most two tier1 calls and two tier2 calls, plus at most 12 calls that run one test or one group with `-run`.\n- Record the 1-minute load from `/proc/loadavg` before each call, and every call's figures in a `calls.tsv` beside the report.\n- The writer runs every call itself from its pane; no host-shell program, no farm pairing.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-10T07:42:50Z",
       "revised": "2026-12-10T07:42:50Z",
       "released": "2026-12-10T07:43:46Z",
@@ -331,6 +334,26 @@
         }
       },
       "profile": "research"
+    },
+    {
+      "id": 2563,
+      "handle": "E7",
+      "slug": "heddle-files-per-target",
+      "title": "Render heddle into one Bolt file per target, HEDDLE.md an index",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "heddle"
+      ],
+      "issues": [],
+      "depends_on": [
+        "orch-prompt-in-bolt"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## What was seen\n\nBolt's `HEDDLE.md` renders every heddle entry of every target in one file:\nthe agents-file rules, the orch-prompt entries, the board-policy rules and the Claude settings,\nso the operator reading one kind has to pick it out of the others.\n`orch-prompt-in-bolt` adds `ORCH.md`, the orch's whole system prompt, beside it.\n\n## Idea (operator, 2026-12-10)\n\nRender one file per thing a reader looks for, each beside the others in Bolt:\n\n- `ORCH.md`: the orch's system prompt, as `orch-prompt-in-bolt` builds it.\n- One file for what a worktree's `CLAUDE.local.md` and `AGENTS.override.md` receive.\n- One file for the board-policy skill as rendered, lym's text and the hub's rules.\n- One file for the Claude settings entries.\n\n`HEDDLE.md` becomes a short index naming each file and which heddle entries feed it, by slug, layer and order.\nEach file is rendered again whenever its sources change, as `HEDDLE.md` is now.\n",
+      "created": "2026-12-10T07:47:24Z",
+      "revised": "2026-12-10T07:47:25Z"
     }
   ],
   "prime_owner": "neve",

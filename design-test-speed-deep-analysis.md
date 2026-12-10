@@ -1,6 +1,6 @@
 # Deep analysis of why gatecli, loomcli and cmd/lym tests stay slow
 
-`test-speed-deep-analysis` · Task · research, gate, loom, testkit · starting · Worktree-Create
+`test-speed-deep-analysis` · Task · research, gate, loom, testkit · running · Darn-Write
 
 ## Aim
 
