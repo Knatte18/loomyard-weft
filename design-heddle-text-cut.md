@@ -2,7 +2,7 @@
 
 `heddle-text-cut` · Task · enhancement, heddle, orch
 
-Depends on: [`heddle-shared-operator-layer`](design-heddle-shared-operator-layer.md), [`orch-skill-load-after-compact`](design-orch-skill-load-after-compact.md)
+Depends on: [`heddle-shared-operator-layer`](design-heddle-shared-operator-layer.md)
 
 ## What was seen
 

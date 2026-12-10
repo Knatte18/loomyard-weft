@@ -333,28 +333,6 @@
       "project": "closed-area"
     },
     {
-      "id": 2583,
-      "handle": "T7",
-      "slug": "orch-skill-load-after-compact",
-      "title": "Send the orch the skill-load turn after every compact",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "orch",
-        "shuttle"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## What was seen\n\nAfter a compact, the orch session got the scribe plugin's `SessionStart:compact` hook text,\n\"Load the scribe:conversation skill now ... Load both.\", as additional context.\nThe orch did not load the skills, and wrote long, padded text until the operator caught it (2026-12-10).\nContext text asking for a load does not work.\nWhat works is the imperative user turn every other lym agent gets from `SkillLoadMessage`\n(`internal/shuttleengine/claudeengine/skillload.go`), sent and verified through `internal/shuttleengine/loadturn.go`.\n\n## Fix\n\nAfter every compact or clear of the orch session, whether `lym orch distill`, `lym orch refresh` or a cycle lym starts,\nlym sends the orch the same skill-load turn other agents get.\nIt names the same skills the orch's launch names, from the same source, never a second list.\nlym verifies the turn as it does for other agents: each skill loaded, and the reply `ok` followed by the skill names in order.\nCover a compact the operator starts by hand with `/compact` too, if lym can see it.\n",
-      "status": "done",
-      "created": "2026-12-10T12:44:51Z",
-      "revised": "2026-12-10T12:45:30Z",
-      "released": "2026-12-10T12:45:35Z",
-      "profile": "light"
-    },
-    {
       "id": 2584,
       "handle": "T8",
       "slug": "heddle-text-cut",
@@ -367,8 +345,7 @@
       ],
       "issues": [],
       "depends_on": [
-        "heddle-shared-operator-layer",
-        "orch-skill-load-after-compact"
+        "heddle-shared-operator-layer"
       ],
       "isolated": false,
       "brief": "",
@@ -440,7 +417,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Question (operator, 2026-12-10)\n\nA one-hour prompt cache costs more to write than a five-minute one, and a request asking for one lifetime never reads an entry written at the other.\nFind every place a lym session or fork asks for one hour where it does not need it,\nand every place a session switches lifetime midway, so it writes its context again.\n\nThe operator's view, to test: only interactive sessions, such as the orchs, need one hour; every run role and fork needs five minutes.\nAn agent that waits on something slow, such as a gate, keeps its five-minute cache warm through lym's shuttle wait verb instead,\nso a long wait is no reason for one hour: check that every such wait goes through it.\n\n## Scope\n\n- Every launch path that sets a cache lifetime, such as `CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL` and each role's main-conversation lifetime:\n  which roles and forks ask for which lifetime, and why.\n- The transcripts of 2026-12-03 to 2026-12-09 in the three config directories' `projects/`:\n  each request's `promptCacheRequested` and its one-hour and five-minute writes,\n  counting sessions that switch lifetime and the writes the switch causes,\n  and one-hour writes in roles whose gaps between turns stay under five minutes.\n  Reuse `docs/research/tokens/fork-cache-miss-2026-12-09/forkcache.py` where it fits.\n- Price each finding at the API list price over that week, as the spend study did.\n\nRecords and code only: no runs, no sessions started, no code or config changed.\n\n## Report\n\n`docs/research/tokens/` gets the report: each place found, its cost over the week, and the change that removes it.\n",
-      "status": "running · Darn-Write",
+      "status": "done",
       "created": "2026-12-10T14:34:06Z",
       "revised": "2026-12-10T14:35:10Z",
       "released": "2026-12-10T14:34:07Z",
