@@ -1,0 +1,20 @@
+{
+  "number": 2,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 15,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-10T15:49:15.798511295+01:00",
+  "deadline": "2026-12-10T16:19:15.798511295+01:00",
+  "strand_guid": "904637ae4bb0af06d1039e5c13ac69fc",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/orch-skill-load-after-compact/_lym/shed/orch-skill-load-after-compact/drive-reports/drive-envelope-20261210-154915-18c3.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/orch-skill-load-after-compact/_lym/shed/orch-skill-load-after-compact/drive-reports/drive-report-20261210-154915-f417.md",
+  "snapshot": {
+    "head": "3b7b247f0e078f812519bdb15e429adc28361d7c",
+    "branch": "orch-skill-load-after-compact",
+    "dirty": {}
+  }
+}
