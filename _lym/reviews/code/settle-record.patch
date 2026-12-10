@@ -1,0 +1,614 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index fd1e640ee..1ecb7985f 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -408,6 +408,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/configengine/        shared config resolution
+ ├── internal/gitexec/             shared git operations
+ ├── internal/toolfloor/           the git and tmux version floor and its version-line parser, a stdlib-only leaf
++├── internal/gocmdenv/            the `GOTOOLCHAIN=local` and `-mod=readonly` pins of a go command run on a worktree's module, a stdlib-only leaf
+ ├── internal/gitrepo/             typed Repo over one local git checkout: go-git for local reads, gitexec for remote-auth/mutation
+ ├── internal/githubclient/        GitHub token resolution, caching, and authenticated *github.Client construction, and the token's own login — no other per-operation wrappers
+ ├── internal/lock/                shared file locking
+diff --git a/docs/research/README.md b/docs/research/README.md
+index e179ff1fb..c90621c59 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -336,7 +336,7 @@ and leaves the rest of the report as it was.
+   Outcome: open; `lym claude login` now hands Claude the terminal as its standard output (`area-claude-login-print`); questions 1, 2, 3, 5 and 6 are acted on, as entries of the area's grant list `area.grants`: the area shell's own rc file, `/dev/tty`, the machine id written by `lym area start`, `~/.ssh/config` and the public keys, and a PATH built from the execute rows with LYM_ variables kept by name; question 8 is acted on, as a walk up a directory's ancestors for an area hub reads every process's cgroup once instead of once per ancestor, and a pass over the hub records once instead of once per hub; question 4, Claude Code's state home, waits on its own task, and questions 7 and 9 are not acted on.
+ 
+ - [llm-code-run-unconfined](llm-code-run-unconfined.md) — every path by which lym, outside any tent, starts a process that runs code or config an LLM may have written in a worktree or in Bolt, with what closes each and one proposed change per path.
+-  Outcome: open; nothing has yet acted on the study.
++  Outcome: open; proposed changes 2 and 8 are made: `GOTOOLCHAIN=local` and `-mod=readonly` on the gate's prebuild, source key and package expansion and on `impactset`'s `go list` calls, and `GOTOOLCHAIN=local` on the farm's hub-side Go calls; the other proposed changes are not made.
+ 
+ ## quarry — code search
+ 
+diff --git a/docs/research/llm-code-run-unconfined.md b/docs/research/llm-code-run-unconfined.md
+index 6e3945be9..f4bc31a41 100644
+--- a/docs/research/llm-code-run-unconfined.md
++++ b/docs/research/llm-code-run-unconfined.md
+@@ -6,7 +6,10 @@ commit: c8d19684a
+ by: llm-code-run-unconfined, darn writer on claude-opus-5-5
+ status: open
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  open; proposed changes 2 and 8 are made:
++  `GOTOOLCHAIN=local` and `-mod=readonly` on the gate's prebuild, source key and package expansion
++  and on `impactset`'s `go list` calls, and `GOTOOLCHAIN=local` on the farm's hub-side Go calls;
++  the other proposed changes are not made.
+ ```
+ 
+ The operator's question: lym itself counts as safe, and a tented LLM is not enough
+diff --git a/docs/shared-libs/README.md b/docs/shared-libs/README.md
+index 15e399833..f37a79915 100644
+--- a/docs/shared-libs/README.md
++++ b/docs/shared-libs/README.md
+@@ -60,6 +60,8 @@ their mechanics are documented there per the [doc-lifecycle convention](../overv
+ - `internal/dotgit` — the one `.git` parser: git dir, common dir, the repository test and the walk-up to a worktree root;
+   a stdlib-only leaf
+ - `internal/toolfloor` — the git and tmux version floor and its version-line parser, a stdlib-only leaf
++- `internal/gocmdenv` — the `GOTOOLCHAIN=local` and `-mod=readonly` pins of a go command run on a worktree's module,
++  a stdlib-only leaf
+ - `internal/standalonestate` — pure derivation from an absolute target path to a `hash8` and its per-OS state directory;
+   it creates nothing on disk
+ - `internal/fswatch` — the one file-change event source over fsnotify:
+diff --git a/internal/farmlisten/dependencies.go b/internal/farmlisten/dependencies.go
+index 16950da00..a23c3e70d 100644
+--- a/internal/farmlisten/dependencies.go
++++ b/internal/farmlisten/dependencies.go
+@@ -28,6 +28,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/gocmdenv"
+ 	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ )
+@@ -395,7 +396,9 @@ func (s DependencySource) Archive(ctx context.Context, missing []farmwire.Depend
+ }
+ 
+ // moduleArchive returns the stream of the module cache files of missing.
++// Its go runs set `GOTOOLCHAIN=local`, so a go.mod in the worktree makes go start no other release.
+ func (s DependencySource) moduleArchive(ctx context.Context, missing []farmwire.Dependency) (*DependencyArchive, error) {
++	s.Env = gocmdenv.Local(s.Env)
+ 	cache, err := s.run(ctx, "env", "GOMODCACHE")
+ 	if err != nil {
+ 		return nil, err
+diff --git a/internal/farmlisten/doc.go b/internal/farmlisten/doc.go
+index 2af5afff3..d08422237 100644
+--- a/internal/farmlisten/doc.go
++++ b/internal/farmlisten/doc.go
+@@ -21,6 +21,8 @@
+ // The Provision names this machine's toolchain of the hub's language and the hub's packages.
+ // CallerToolchain reads that toolchain.
+ // Go's comes from `go env GOVERSION GOROOT`.
++// Every go run of the hub side sets `GOTOOLCHAIN=local`, so a go.mod's `go` or `toolchain` line starts no other release,
++// and the toolchain read names the go on PATH.
+ // .NET's comes from `dotnet --version` and the directory `dotnet --list-sdks` names for that SDK.
+ // It resolves in a directory the caller names, so a worktree's global.json decides the SDK it reports.
+ // Python's is a uv-managed CPython install, below the directory `uv python dir` prints.
+diff --git a/internal/farmlisten/language.go b/internal/farmlisten/language.go
+index e8a6cbe05..270b2ad11 100644
+--- a/internal/farmlisten/language.go
++++ b/internal/farmlisten/language.go
+@@ -14,6 +14,7 @@ import (
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/gocmdenv"
+ 	"github.com/Knatte18/loomyard/internal/langtable"
+ )
+ 
+@@ -119,9 +120,10 @@ func (l hubLanguage) callerToolchain(ctx context.Context, dir string) (farmwire.
+ // goEnvToolchain is the Go toolchain `go env` describes.
+ type goEnvToolchain struct{}
+ 
+-// callerToolchain implements hubToolchain: the toolchain `go env GOVERSION GOROOT` names.
++// callerToolchain implements hubToolchain: the toolchain `go env GOVERSION GOROOT` names under `GOTOOLCHAIN=local`.
++// A go.mod in dir therefore makes go neither download nor report another release.
+ func (goEnvToolchain) callerToolchain(ctx context.Context, language farmwire.Language, programs []string, dir string) (farmwire.Toolchain, string, error) {
+-	out, err := runToolchain(ctx, dir, programs[0], "env", "GOVERSION", "GOROOT")
++	out, err := runToolchain(ctx, dir, gocmdenv.Local(nil), programs[0], "env", "GOVERSION", "GOROOT")
+ 	if err != nil {
+ 		return farmwire.Toolchain{}, "", err
+ 	}
+@@ -163,12 +165,12 @@ type dotnetSDKToolchain struct{}
+ // callerToolchain implements hubToolchain: the SDK `dotnet --version` names in dir.
+ // Its root is the directory that holds the sdk directory `dotnet --list-sdks` lists.
+ func (dotnetSDKToolchain) callerToolchain(ctx context.Context, language farmwire.Language, programs []string, dir string) (farmwire.Toolchain, string, error) {
+-	version, err := runToolchain(ctx, dir, programs[0], "--version")
++	version, err := runToolchain(ctx, dir, nil, programs[0], "--version")
+ 	if err != nil {
+ 		return farmwire.Toolchain{}, "", err
+ 	}
+ 	version = strings.TrimSpace(version)
+-	sdks, err := runToolchain(ctx, dir, programs[0], "--list-sdks")
++	sdks, err := runToolchain(ctx, dir, nil, programs[0], "--list-sdks")
+ 	if err != nil {
+ 		return farmwire.Toolchain{}, "", err
+ 	}
+@@ -219,11 +221,11 @@ type uvPythonToolchain struct{}
+ // An interpreter outside that directory, such as a system Python, is no toolchain a farm can be sent.
+ func (uvPythonToolchain) callerToolchain(ctx context.Context, language farmwire.Language, programs []string, dir string) (farmwire.Toolchain, string, error) {
+ 	uv := programs[1]
+-	found, err := runToolchain(ctx, dir, uv, "python", "find")
++	found, err := runToolchain(ctx, dir, nil, uv, "python", "find")
+ 	if err != nil {
+ 		return farmwire.Toolchain{}, "", err
+ 	}
+-	installs, err := runToolchain(ctx, dir, uv, "python", "dir")
++	installs, err := runToolchain(ctx, dir, nil, uv, "python", "dir")
+ 	if err != nil {
+ 		return farmwire.Toolchain{}, "", err
+ 	}
+@@ -231,11 +233,11 @@ func (uvPythonToolchain) callerToolchain(ctx context.Context, language farmwire.
+ 	if err != nil {
+ 		return farmwire.Toolchain{}, "", err
+ 	}
+-	pythonVersion, err := runToolchain(ctx, dir, interpreter, "--version")
++	pythonVersion, err := runToolchain(ctx, dir, nil, interpreter, "--version")
+ 	if err != nil {
+ 		return farmwire.Toolchain{}, "", err
+ 	}
+-	uvVersion, err := runToolchain(ctx, dir, uv, "--version")
++	uvVersion, err := runToolchain(ctx, dir, nil, uv, "--version")
+ 	if err != nil {
+ 		return farmwire.Toolchain{}, "", err
+ 	}
+diff --git a/internal/farmlisten/node.go b/internal/farmlisten/node.go
+index 2ce327a7d..3018cdf1d 100644
+--- a/internal/farmlisten/node.go
++++ b/internal/farmlisten/node.go
+@@ -58,7 +58,7 @@ func (nodeDistToolchain) callerToolchain(ctx context.Context, language farmwire.
+ 	if err != nil {
+ 		return farmwire.Toolchain{}, "", err
+ 	}
+-	version, err := runToolchain(ctx, dir, resolved, "--version")
++	version, err := runToolchain(ctx, dir, nil, resolved, "--version")
+ 	if err != nil {
+ 		return farmwire.Toolchain{}, "", err
+ 	}
+diff --git a/internal/farmlisten/provision.go b/internal/farmlisten/provision.go
+index 5aa267429..2feea1214 100644
+--- a/internal/farmlisten/provision.go
++++ b/internal/farmlisten/provision.go
+@@ -57,7 +57,8 @@ func (p Provision) extraToolchains() []farmwire.Toolchain {
+ // language is a farm language of languages.
+ // It also returns the root of the toolchain's distribution.
+ // An empty dir is the directory of this process.
+-// The go-env toolchain is the one `go env GOVERSION GOROOT` names.
++// The go-env toolchain is the one `go env GOVERSION GOROOT` names under `GOTOOLCHAIN=local`:
++// the go on PATH, whatever release a go.mod in dir names.
+ // The dotnet-sdk toolchain is the SDK `dotnet --version` names, which honours the global.json of dir.
+ // Its root is the directory that holds the sdk directory `dotnet --list-sdks` lists.
+ // The uv-python toolchain is a uv-managed CPython install below the directory `uv python dir` prints.
+@@ -105,14 +106,15 @@ func ProbeContext(ctx context.Context) context.Context {
+ 
+ // runToolchain runs the toolchain program with args in the directory dir and returns its standard output.
+ // An empty dir is the directory of this process.
+-func runToolchain(ctx context.Context, dir, program string, args ...string) (string, error) {
++// env is the program's environment; nil means this process's.
++func runToolchain(ctx context.Context, dir string, env []string, program string, args ...string) (string, error) {
+ 	logProgram := logger.Info
+ 	if ctx.Value(probeContextKey{}) != nil {
+ 		logProgram = logger.Debug
+ 	}
+ 	logProgram("farmlisten: spawn toolchain program", "program", program, "args", strings.Join(args, " "))
+ 	cmd := exec.CommandContext(ctx, program, args...)
+-	cmd.Dir = dir
++	cmd.Dir, cmd.Env = dir, env
+ 	out, err := cmd.Output()
+ 	logProgram("farmlisten: toolchain program ended", "program", program, "err", err)
+ 	if err != nil {
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 152250ace..887aad19e 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -722,6 +722,9 @@
+ // Neither the process cap nor that kill then sees its processes;
+ // tenter ends its PID namespace when the shell ends.
+ //
++// The `go list` that expands a tier's package pattern sets `GOTOOLCHAIN=local` and appends `-mod=readonly` to GOFLAGS,
++// so the worktree's go.mod picks no other Go release and the listing rewrites neither go.mod nor go.sum.
++//
+ // A tier's or the build's shell runs at a low CPU priority.
+ // So do the `go build` of a prebuilt `lym` and the `go list` that expands a tier's package pattern.
+ // On Unix the verb sets the nice value of each one's process group to 10 once it runs,
+diff --git a/internal/gatecli/green.go b/internal/gatecli/green.go
+index e54ee7819..56425a27f 100644
+--- a/internal/gatecli/green.go
++++ b/internal/gatecli/green.go
+@@ -28,6 +28,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
++	"github.com/Knatte18/loomyard/internal/gocmdenv"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+@@ -697,6 +698,7 @@ var buildTagsPattern = regexp.MustCompile(`-tags[= ]+"?([A-Za-z0-9_,!.-]+)"?`)
+ // expandPackages returns the targets as sorted, unique, module-relative package arguments of the module at moduleDir.
+ // A target with no `...` is only cleaned;
+ // a pattern is listed with goBinary's `go list`, at a low CPU priority, under the build tags the tier's command names.
++// The listing runs under `GOTOOLCHAIN=local` with `-mod=readonly` appended to its GOFLAGS.
+ func expandPackages(ctx context.Context, goBinary, moduleDir string, tier gateslot.Tier, targets []string, env []string) ([]string, error) {
+ 	if !slices.ContainsFunc(targets, func(target string) bool { return strings.Contains(target, "...") }) {
+ 		packages := make([]string, len(targets))
+@@ -714,7 +716,7 @@ func expandPackages(ctx context.Context, goBinary, moduleDir string, tier gatesl
+ 	args = append(args, targets...)
+ 	cmd := exec.CommandContext(ctx, goBinary, args...)
+ 	cmd.Dir = moduleDir
+-	cmd.Env = slices.Concat(env, renderTierEnv(tier))
++	cmd.Env = gocmdenv.LocalReadOnly(slices.Concat(env, renderTierEnv(tier)))
+ 	proc.ConfigureGroupKill(cmd, func(pid int, groupErr error) {
+ 		logger.Info("gate test: killed the process group of go list", "pid", pid, "error", groupErr)
+ 	})
+diff --git a/internal/gaterun/doc.go b/internal/gaterun/doc.go
+index 0ce026603..06ade3b8f 100644
+--- a/internal/gaterun/doc.go
++++ b/internal/gaterun/doc.go
+@@ -6,6 +6,8 @@
+ // # Prebuilt lym
+ //
+ // PrebuildLym builds `cmd/lym` from the worktree root it is told, at low CPU priority.
++// Its go runs set `GOTOOLCHAIN=local` and append `-mod=readonly` to GOFLAGS,
++// so the worktree's go.mod picks no other Go release and no run rewrites go.mod or go.sum.
+ // With a store directory it keeps the binary there under a name from its content hash.
+ // Two builds of an unchanged tree then give one path, so go test keeps a re-run cached.
+ // Told the VCS stamp the build carries, the store also indexes the binary by a key of the build's source.
+diff --git a/internal/gaterun/prebuild.go b/internal/gaterun/prebuild.go
+index 488700116..413691027 100644
+--- a/internal/gaterun/prebuild.go
++++ b/internal/gaterun/prebuild.go
+@@ -20,6 +20,7 @@ import (
+ 	"strings"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/gocmdenv"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymtemp"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+@@ -46,6 +47,7 @@ type LymBuild struct {
+ 	// PipeWait bounds how long the build's output is still read once the build ended or was killed.
+ 	PipeWait time.Duration
+ 	// Env is the build's whole environment; nil leaves it the process's.
++	// Every go run of the build sets `GOTOOLCHAIN=local` over it and appends `-mod=readonly` to its GOFLAGS.
+ 	Env []string
+ 	// Flags are further flags of `go build`, put after `-trimpath`.
+ 	Flags []string
+@@ -97,7 +99,7 @@ func prebuildLym(ctx context.Context, build LymBuild, spawnTier string) (bin str
+ 		logger.Info("gate test: killed the process group of the go build of lym", "pid", pid, "error", groupErr)
+ 	})
+ 	cmd.WaitDelay = build.PipeWait
+-	cmd.Env = build.Env
++	cmd.Env = gocmdenv.LocalReadOnly(build.Env)
+ 	if spawnTier != "" {
+ 		logger.Info("gate test: spawning go build of lym", "tier", spawnTier)
+ 	} else {
+diff --git a/internal/gaterun/sourcekey.go b/internal/gaterun/sourcekey.go
+index d0c414537..0fb9e3386 100644
+--- a/internal/gaterun/sourcekey.go
++++ b/internal/gaterun/sourcekey.go
+@@ -19,6 +19,7 @@ import (
+ 	"slices"
+ 	"strconv"
+ 
++	"github.com/Knatte18/loomyard/internal/gocmdenv"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ )
+@@ -147,7 +148,7 @@ func hashFile(sum hash.Hash, path string) error {
+ func goOutput(ctx context.Context, build LymBuild, args ...string) ([]byte, error) {
+ 	cmd := exec.CommandContext(ctx, build.GoBinary, args...)
+ 	cmd.Dir = build.Root
+-	cmd.Env = build.Env
++	cmd.Env = gocmdenv.LocalReadOnly(build.Env)
+ 	cmd.WaitDelay = build.PipeWait
+ 	proc.ConfigureGroupKill(cmd, func(pid int, groupErr error) {
+ 		logger.Info("gate test: killed the process group of a go run keying lym's source", "pid", pid, "error", groupErr)
+diff --git a/internal/gocmdenv/doc.go b/internal/gocmdenv/doc.go
+new file mode 100644
+index 000000000..7d66ace71
+--- /dev/null
++++ b/internal/gocmdenv/doc.go
+@@ -0,0 +1,12 @@
++// Package gocmdenv pins the environment of a go command lym runs on a module it does not own,
++// so the module's own files choose neither the Go release that runs nor a rewrite of its go.mod or go.sum.
++//
++// The default `GOTOOLCHAIN=auto` lets a go.mod's `go` or `toolchain` line choose the release that runs.
++// A line naming a release above the running one makes go download that release and run it in its own place.
++// Local sets `GOTOOLCHAIN=local`, which keeps the go command that was started.
++// LocalReadOnly also appends `-mod=readonly` to GOFLAGS,
++// so a go command that would change go.mod or go.sum fails instead of writing either.
++// Both take a whole environment, nil standing for the process's own, as exec.Cmd's Env does.
++//
++// It imports the standard library only.
++package gocmdenv
+diff --git a/internal/gocmdenv/gocmdenv.go b/internal/gocmdenv/gocmdenv.go
+new file mode 100644
+index 000000000..a2aaf245a
+--- /dev/null
++++ b/internal/gocmdenv/gocmdenv.go
+@@ -0,0 +1,54 @@
++// gocmdenv.go holds the two environment pins and the merge of their entries into an environment.
++
++package gocmdenv
++
++import (
++	"os"
++	"strings"
++)
++
++// The variables the pins set, and the values they set.
++const (
++	toolchainEnvName = "GOTOOLCHAIN"
++	toolchainLocal   = "local"
++	goFlagsEnvName   = "GOFLAGS"
++	readOnlyModules  = "-mod=readonly"
++)
++
++// Local returns a copy of env whose one GOTOOLCHAIN entry, last, is `GOTOOLCHAIN=local`.
++// A nil env stands for the process's environment.
++func Local(env []string) []string {
++	return pinned(env, false)
++}
++
++// LocalReadOnly returns Local of env with `-mod=readonly` appended to the GOFLAGS value a child sees.
++// The copy holds one GOFLAGS entry, just before the GOTOOLCHAIN entry:
++// the value of env's last GOFLAGS entry, which a child sees, then `-mod=readonly`.
++// A nil env stands for the process's environment.
++func LocalReadOnly(env []string) []string {
++	return pinned(env, true)
++}
++
++// pinned returns a copy of env, or of the process's environment when env is nil, with the pins applied.
++// readOnly adds the GOFLAGS pin to the GOTOOLCHAIN one.
++func pinned(env []string, readOnly bool) []string {
++	if env == nil {
++		env = os.Environ()
++	}
++	applied := make([]string, 0, len(env)+2)
++	var goFlags []string
++	for _, entry := range env {
++		name, value, _ := strings.Cut(entry, "=")
++		switch {
++		case name == toolchainEnvName:
++		case readOnly && name == goFlagsEnvName:
++			goFlags = strings.Fields(value)
++		default:
++			applied = append(applied, entry)
++		}
++	}
++	if readOnly {
++		applied = append(applied, goFlagsEnvName+"="+strings.Join(append(goFlags, readOnlyModules), " "))
++	}
++	return append(applied, toolchainEnvName+"="+toolchainLocal)
++}
+diff --git a/internal/gocmdenv/gocmdenv_test.go b/internal/gocmdenv/gocmdenv_test.go
+new file mode 100644
+index 000000000..5daaef820
+--- /dev/null
++++ b/internal/gocmdenv/gocmdenv_test.go
+@@ -0,0 +1,59 @@
++// gocmdenv_test.go checks the entries each pin leaves in an environment.
++
++package gocmdenv_test
++
++import (
++	"slices"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gocmdenv"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestPins(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name string
++		pin  func([]string) []string
++		env  []string
++		want []string
++	}{
++		{
++			name: "Local_SetsTheToolchainLast",
++			pin:  gocmdenv.Local,
++			env:  []string{"PATH=/bin", "HOME=/home/u"},
++			want: []string{"PATH=/bin", "HOME=/home/u", "GOTOOLCHAIN=local"},
++		},
++		{
++			name: "Local_ReplacesEveryToolchainEntryAndKeepsGoFlags",
++			pin:  gocmdenv.Local,
++			env:  []string{"GOTOOLCHAIN=auto", "GOFLAGS=-mod=mod", "GOTOOLCHAIN=go1.99.0"},
++			want: []string{"GOFLAGS=-mod=mod", "GOTOOLCHAIN=local"},
++		},
++		{
++			name: "LocalReadOnly_AddsGoFlagsWhenNoneIsSet",
++			pin:  gocmdenv.LocalReadOnly,
++			env:  []string{"PATH=/bin", "GOTOOLCHAIN=auto"},
++			want: []string{"PATH=/bin", "GOFLAGS=-mod=readonly", "GOTOOLCHAIN=local"},
++		},
++		{
++			name: "LocalReadOnly_AppendsToTheLastGoFlagsValue",
++			pin:  gocmdenv.LocalReadOnly,
++			env:  []string{"GOFLAGS=-count=1", "PATH=/bin", "GOFLAGS=-p=4  -trimpath"},
++			want: []string{"PATH=/bin", "GOFLAGS=-p=4 -trimpath -mod=readonly", "GOTOOLCHAIN=local"},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			env := slices.Clone(tt.env)
++			if got := tt.pin(env); !slices.Equal(got, tt.want) {
++				t.Errorf("pin(%q) = %q; want %q", tt.env, got, tt.want)
++			}
++			if !slices.Equal(env, tt.env) {
++				t.Errorf("pin(%q) changed its argument to %q; want it unchanged", tt.env, env)
++			}
++		})
++	}
++}
+diff --git a/internal/gocmdenv/leaf_enforcement_test.go b/internal/gocmdenv/leaf_enforcement_test.go
+new file mode 100644
+index 000000000..78a569436
+--- /dev/null
++++ b/internal/gocmdenv/leaf_enforcement_test.go
+@@ -0,0 +1,16 @@
++// leaf_enforcement_test.go enforces internal/gocmdenv's import cap from PATTERN-leaf-packages:
++// production code in internal/gocmdenv imports the standard library alone.
++
++package gocmdenv_test
++
++import (
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/scankit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestLeafInvariant_StandardLibraryOnly(t *testing.T) {
++	tiergate.Require(t, 0)
++	scankit.AssertImportAllowlist(t, "internal/gocmdenv")
++}
+diff --git a/internal/gocmdenv/testmain_test.go b/internal/gocmdenv/testmain_test.go
+new file mode 100644
+index 000000000..22528bd07
+--- /dev/null
++++ b/internal/gocmdenv/testmain_test.go
+@@ -0,0 +1,15 @@
++// testmain_test.go runs the package's tests under tmuxkit.Main;
++// their temp files live in the process run directory and go with it.
++
++package gocmdenv_test
++
++import (
++	"os"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
++)
++
++func TestMain(m *testing.M) {
++	os.Exit(tmuxkit.Main(m))
++}
+diff --git a/internal/impactset/derive.go b/internal/impactset/derive.go
+index 73868fefa..471da8c64 100644
+--- a/internal/impactset/derive.go
++++ b/internal/impactset/derive.go
+@@ -13,6 +13,7 @@ import (
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
++	"github.com/Knatte18/loomyard/internal/gocmdenv"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ )
+ 
+@@ -58,7 +59,7 @@ func listPackages(ctx context.Context, worktree string) ([]pkg, error) {
+ 		return nil, err
+ 	}
+ 	cmd := exec.CommandContext(ctx, "go", "list", "-tags", "tier0,tier1,tier2,tier3", "-f", goListFormat, "./...")
+-	cmd.Dir = worktree
++	cmd.Dir, cmd.Env = worktree, gocmdenv.LocalReadOnly(nil)
+ 	logger.Info("impactset: spawning go list", "dir", worktree)
+ 	output, err := cmd.Output()
+ 	logger.Info("impactset: go list exited", "dir", worktree, "err", err)
+diff --git a/internal/impactset/doc.go b/internal/impactset/doc.go
+index 362cfc811..db2245994 100644
+--- a/internal/impactset/doc.go
++++ b/internal/impactset/doc.go
+@@ -30,6 +30,8 @@
+ // A diff touching only Markdown files yields no module and no package.
+ // The context is checked before each git read, and cancelling it kills a stalled `go list`;
+ // a local git read already in flight runs to its end.
++// Every `go list` sets `GOTOOLCHAIN=local` and appends `-mod=readonly` to GOFLAGS,
++// so the module's go.mod picks no other Go release and no listing rewrites go.mod or go.sum.
+ //
+ // DeriveChangedTargets derives the same Targets with the set kept to the packages the diff changes.
+ // No package that reaches one of them joins, and a `cmd/lym` change adds no package that builds the binary.
+diff --git a/internal/impactset/guards.go b/internal/impactset/guards.go
+index bd973e647..cceb8e209 100644
+--- a/internal/impactset/guards.go
++++ b/internal/impactset/guards.go
+@@ -19,6 +19,7 @@ import (
+ 	"strconv"
+ 	"strings"
+ 
++	"github.com/Knatte18/loomyard/internal/gocmdenv"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ )
+ 
+@@ -134,7 +135,7 @@ func modulePackageDirs(ctx context.Context, moduleDir string) (string, []string,
+ 		return "", nil, fmt.Errorf("impactset: resolve %s: %w", moduleDir, err)
+ 	}
+ 	cmd := exec.CommandContext(ctx, "go", "list", "-e", "-tags", "tier0,tier1,tier2,tier3", "-f", moduleDirsFormat, "./...")
+-	cmd.Dir = moduleDir
++	cmd.Dir, cmd.Env = moduleDir, gocmdenv.LocalReadOnly(nil)
+ 	logger.Info("impactset: spawning go list", "dir", moduleDir)
+ 	output, err := cmd.Output()
+ 	logger.Info("impactset: go list exited", "dir", moduleDir, "err", err)
+diff --git a/internal/impactset/mains.go b/internal/impactset/mains.go
+index 236b1643d..242d96393 100644
+--- a/internal/impactset/mains.go
++++ b/internal/impactset/mains.go
+@@ -11,6 +11,7 @@ import (
+ 	"sort"
+ 	"strings"
+ 
++	"github.com/Knatte18/loomyard/internal/gocmdenv"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ )
+ 
+@@ -30,7 +31,7 @@ func ModuleMainPackages(ctx context.Context, moduleDir string) ([]string, error)
+ 		return nil, fmt.Errorf("impactset: resolve %s: %w", moduleDir, err)
+ 	}
+ 	cmd := exec.CommandContext(ctx, "go", "list", "-e", "-f", mainPackagesFormat, "./...")
+-	cmd.Dir = moduleDir
++	cmd.Dir, cmd.Env = moduleDir, gocmdenv.LocalReadOnly(nil)
+ 	logger.Info("impactset: spawning go list for the main packages", "dir", moduleDir)
+ 	output, err := cmd.Output()
+ 	logger.Info("impactset: go list for the main packages exited", "dir", moduleDir, "err", err)
+diff --git a/internal/impactset/mains_integration_test.go b/internal/impactset/mains_integration_test.go
+index 34e260044..193289fa7 100644
+--- a/internal/impactset/mains_integration_test.go
++++ b/internal/impactset/mains_integration_test.go
+@@ -68,3 +68,22 @@ func TestModuleMainPackages(t *testing.T) {
+ 		}
+ 	})
+ }
++
++// Not parallel: it sets GOTOOLCHAIN to auto, so an inherited GOTOOLCHAIN=local cannot pass it.
++// It also sets GOPROXY to off, so a switch to the go.mod's release fails at once instead of reaching the network.
++func TestModuleMainPackagesRunsTheStartedGoWhateverTheToolchainLine(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Setenv("GOTOOLCHAIN", "auto")
++	t.Setenv("GOPROXY", "off")
++	moduleDir := t.TempDir()
++	writeRepoFile(t, moduleDir, "go.mod", "module example.com/m\n\ngo 1.26\n\ntoolchain go1.999.0\n")
++	writeRepoFile(t, moduleDir, "main.go", "package main\n\nfunc main() {}\n")
++
++	got, err := ModuleMainPackages(context.Background(), moduleDir)
++	if err != nil {
++		t.Fatalf("ModuleMainPackages() error = %v; want nil", err)
++	}
++	if want := []string{"."}; !slices.Equal(got, want) {
++		t.Errorf("ModuleMainPackages() = %q; want %q", got, want)
++	}
++}
+diff --git a/pattern/PATTERN-leaf-packages.md b/pattern/PATTERN-leaf-packages.md
+index 8f4896dc8..07f17ceac 100644
+--- a/pattern/PATTERN-leaf-packages.md
++++ b/pattern/PATTERN-leaf-packages.md
+@@ -150,6 +150,12 @@ A `lymcwd` import of `gitrepo` would therefore close a cycle.
+ Imports only the standard library.
+ It holds the git and tmux version floor and the version-line parser, and spawns, caches and logs nothing.
+ 
++## `internal/gocmdenv`
++
++Imports only the standard library.
++It holds the environment pins of a go command run on a worktree's module, and spawns and logs nothing,
++so every package that runs such a command can import it.
++
+ ## `internal/pauserecord`
+ 
+ Imports only the standard library and `internal/state`, and `gofrs/flock` through it.
