@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T14:47:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T14:48:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 config-in-weft
+
+- 12-10 14:48 board-write by ly:orch: created E4 config-in-weft (note)
 
 ## orch-skill-load-after-compact
 
