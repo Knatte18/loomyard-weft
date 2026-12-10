@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T13:01:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T13:01:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 perch-cost-followup
 
+- 12-10 13:01 board-write by ly:orch: changed T1 perch-cost-followup: released, status draft → none
 - 12-10 13:01 board-write by ly:orch: changed T1 perch-cost-followup: profile none → light, triage_skip
 - 12-10 13:01 board-write by ly:orch: changed T1 perch-cost-followup: handle E5 → T1, kind note → task, status none → draft
 - 12-10 13:01 board-write by ly:orch: changed E5 perch-cost-followup: body, labels, title
