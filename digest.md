@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## setup-context-cuts
 
+- 12-10 07:37 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 07:37 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-10 07:36 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter rulings: F2 accept rank 11 left out, as ruling arbiter-r1-3e965b says, with no fixer work; F3 keep the judge directive's pointer form for every Bouncer judge, as ruling arbiter-r1-19d61c says, with no fixer work. F1 is closed by 1a1d0e0cb, which the verifier confirmed; no BLOCKING finding is open and the live gate is green.
 - 12-10 07:27 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
