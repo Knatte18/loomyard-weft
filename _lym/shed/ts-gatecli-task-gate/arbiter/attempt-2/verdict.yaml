@@ -1,0 +1,16 @@
+verdict: resume
+reason: |-
+  Round 2 escalated with cause `decision` for one finding, F1 (MEDIUM, decision). It carries round 1's F3: gatecli's task-gate tier1 is not shown under its 20 s aim (23.8 s alone, 26.6 s beside a tier2 run, at a load of 28 to 31).
+  The task's scope is closed and my rulings are open, so I ruled F1 rather than record a decision. I ruled it the way ruling arbiter-r1-10b2e5 in the decision record's Rulings already rules it.
+  The board entry asks for three changes: the farm-rig tests at landing only, the shorter injected waits, and the TestRunBuild bound fix. It also asks for two before and two after calls with the figures in the change description. All of this is done and honestly reported.
+  The run cannot set the machine's load, and the re-measure is already filed as board note ts-gatecli-task-followup-10b2e5, so I add no new follow-up.
+  The reviewer kept F1 open only on a rule of format: a held decision finding needs a listed added entry. It says the rubric otherwise treats F1 as settled.
+  The ruling leaves no fixer work. Round 2 has no open BLOCKING finding, the judge's verdict is CONVERGED, and the live gate is green (live_red false), so I accepted instead of continuing. The accept verb returned ok.
+  I made no commit.
+verbs:
+  - |-
+    lym loom circling accept ts-gatecli-task-gate --why "Arbiter ruling on F1 (decision, carries round 1's F3): accept the gap, as ruling arbiter-r1-10b2e5 already did. Ranks 1 and 4 are built as the board entry asks and the after figures are reported in the change description; the re-measure at a quiet load is board note ts-gatecli-task-followup-10b2e5. The ruling leaves no fixer work, the round holds no open BLOCKING finding, the judge verdict is CONVERGED and the live gate is green, so accept rather than continue."
+rulings:
+  - finding: F1
+    call: |-
+      Accept the gap, as ruling arbiter-r1-10b2e5 does for round 1's F3. Ranks 1 and 4 are built as the board entry asks, and the after figures, taken at a load near 30, stand in the change description as reported. The re-measure at a quiet load is already filed as board note ts-gatecli-task-followup-10b2e5. This leaves no fixer work.
