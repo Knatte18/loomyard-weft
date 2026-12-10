@@ -67,3 +67,7 @@ Set the study's `status` and `outcome` to what landed.
 <!-- lym:ruling arbiter-r2-09b6a9 -->
 - Ruled by arbiter on 2026-12-10, on finding F3, at round 2 at Code-Bouncer of run setup-context-cuts: Keep the judge directive's pointer form for every Bouncer judge, as ruling arbiter-r1-19d61c says. Each judge still reads PATTERN.md for any entry a finding cites, so there is no fixer work.
 <!-- /lym:ruling arbiter-r2-09b6a9 -->
+
+<!-- lym:ruling parent-05bf24 -->
+- Ruled by parent on 2026-12-10, on finding F2: accept the rank 11 gap as ruling arbiter-r1-3e965b does; the follow-up note carries it
+<!-- /lym:ruling parent-05bf24 -->
