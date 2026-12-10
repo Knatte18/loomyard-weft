@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T19:12:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T19:12:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 drop-hub-max-runs
+
+- 12-10 19:12 board-write by ly:orch: changed T11 drop-hub-max-runs: released, status draft → none, because Operator 2026-12-10 go-ahead: gjør alt
+- 12-10 19:12 board-write by ly:orch: changed T11 drop-hub-max-runs: profile light → solid, because Moving the prime config into Bolt carries data risk across modules
+- 12-10 19:12 board-write by ly:orch: changed T11 drop-hub-max-runs: body, because Operator 2026-12-10 chose option 1: Bolt is P0
+- 12-10 15:56 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-10 15:08 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-10 14:58 board-write by ly:orch: changed T11 drop-hub-max-runs: body, title
+- 12-10 14:55 board-write by ly:orch: changed T11 drop-hub-max-runs: status none → draft
+- 12-10 14:39 board-write by ly:orch: changed T11 drop-hub-max-runs: released, status draft → none
+- 12-10 14:39 board-write by ly:orch: created T11 drop-hub-max-runs (task)
 
 ## tenter-config-dir-in-bolt
 
@@ -16,17 +28,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 09:19 board-write by ly:triage: changed E2 tenter-config-dir-in-bolt: triage_skip, because E2 is due but depends on lym-tenter-verb, itself waiting on the tenter hub: the triage_skip rule for work waiting outside this machine's agents.
 - 12-10 07:34 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: depends_on, because Wrap-once builds on lym tenter.
 - 12-10 07:34 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: project none → closed-area, because Part of bringing tenter into lym (P7), operator 2026-12-10.
-
-## T11 drop-hub-max-runs
-
-- 12-10 19:12 board-write by ly:orch: changed T11 drop-hub-max-runs: profile light → solid, because Moving the prime config into Bolt carries data risk across modules
-- 12-10 19:12 board-write by ly:orch: changed T11 drop-hub-max-runs: body, because Operator 2026-12-10 chose option 1: Bolt is P0
-- 12-10 15:56 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-10 15:08 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-10 14:58 board-write by ly:orch: changed T11 drop-hub-max-runs: body, title
-- 12-10 14:55 board-write by ly:orch: changed T11 drop-hub-max-runs: status none → draft
-- 12-10 14:39 board-write by ly:orch: changed T11 drop-hub-max-runs: released, status draft → none
-- 12-10 14:39 board-write by ly:orch: created T11 drop-hub-max-runs (task)
 
 ## llm-code-run-unconfined
 
