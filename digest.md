@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T12:02:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T12:03:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ts-loomcli-collapse
 
+- 12-10 12:03 settle by ly:AUTONOMY: batched the held-turn notice #7054 of ly:ts-loomcli-collapse:raddle, because an answerer works on its question #7053
 - 12-10 12:02 settle by ly:AUTONOMY: started an answerer for question #7053 from ly:ts-loomcli-collapse:raddle, because the answerer-start row gives lym the start at the run's level
 - 12-10 12:01 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-10 10:47 run-start by ly:DOBBY: started the run's first pass
