@@ -1,0 +1,17 @@
+{
+  "slug": "weaver-default-implementer",
+  "handle": "T10",
+  "title": "Make Weaver the default implementer",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "d92d5071905b7639d343a22aacb5ae20e354d017",
+  "landing_time": "2026-12-10T09:26:20Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
