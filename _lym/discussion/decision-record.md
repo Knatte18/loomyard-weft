@@ -71,3 +71,7 @@ Set the study's `status` and `outcome` to what landed.
 <!-- lym:ruling parent-05bf24 -->
 - Ruled by parent on 2026-12-10, on finding F2: accept the rank 11 gap as ruling arbiter-r1-3e965b does; the follow-up note carries it
 <!-- /lym:ruling parent-05bf24 -->
+
+<!-- lym:ruling parent-400dbc -->
+- Ruled by parent on 2026-12-10, on finding F3: keep the pointer directive's reach over every Bouncer judge, as ruling arbiter-r1-19d61c does
+<!-- /lym:ruling parent-400dbc -->
