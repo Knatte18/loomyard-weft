@@ -1,0 +1,14 @@
+---
+round: 1
+focus:
+  - "internal/loomcli/landlocally_integration_test.go (TestLocalLanding_FlowOverOneHub) is not in the diff: settle whether D2's step rule, as the record's Delivers line and D5 apply it to this flow, asks for a step to go or a rule to move, or whether the flow meets it as it stands."
+  - "parentpush_integration_test.go, the three removed scenarios: for each assertion they made (including the removed pair not recorded again, the settle after a rebase, and the beam parent's refusal way forward), settle whether a tier0 row or a kept scenario still holds the decision and shows the git effect, as D5 requires and the commit message claims."
+  - "parentpush_integration_test.go, the four split flows: settle whether every step D5 names as staying and D2's four-kinds step it assigns here are still present, and whether the moved or reordered scenarios (doneRun and doneTip now set from the first scenario, the beam member flow, the flows' preconditions on a clean branch and no standing refusal) still check what their names and doc comments say."
+  - "internal/runpusher/parentpushread.go and landingparentpush.go: settle whether DecideParentPushRead and StandingFailedPush hold the owed-tip decision and record selection the record means (compare parentAheadByOwed and parentPushState with their pure core), whether behaviour is unchanged, and whether the tier0 rows would fail if the rule were broken."
+  - "The four internal/loomcore extractions and their callers (riskbudget.go, decision.go, darnwiring.go, subjects.go): settle whether behaviour is unchanged, whether each function carries the rule D6 names (the risk budget a recipe takes from config, the entry label and tree scope classification, the subject path classification) rather than only its surroundings, and whether the package stays standard library only with no I/O."
+  - "Cut hub steps in riskbudget_integration_test.go, entrylabels_integration_test.go and darntreescope_integration_test.go: settle whether each cut step's rule is the one that moved to a tier0 row (for the pair with no commit, check where the empty-diff decision now has a test), and whether any other property the step proved is now unchecked. subjects_integration_test.go is named by the record but unchanged: settle whether it holds a step to cut."
+  - "docs/research README.md entry and report.md preamble: check the figures and claims against D1, D10 and D11 (git process baseline taken at 314b09edf rather than the change's base, the overlap and load rules, which flows' times are stated, the ranks claimed as acted on) and that the text agrees with itself and with what the diff did."
+---
+
+Seed focus for round 1, set from the decision record (no plan) and the committed diff
+`33f8dbaa321959e67dff83fa103c3e2245d11e8b..HEAD`. The entries name where to look; none is a verdict.
