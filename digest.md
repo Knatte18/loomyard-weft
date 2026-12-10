@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T08:38:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T08:38:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T8 tier0-refused-rungit
 
+- 12-10 08:38 board-write by ly:orch: changed T8 tier0-refused-rungit: released, status draft → none
 - 12-10 08:38 board-write by ly:orch: changed T8 tier0-refused-rungit: body, profile none → docs
 - 12-10 08:38 board-write by ly:orch: changed T8 tier0-refused-rungit: handle E7 → T8, kind note → task, status none → draft
 
