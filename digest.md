@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T08:35:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T08:38:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 tier0-refused-rungit
+
+- 12-10 08:38 board-write by ly:orch: changed T8 tier0-refused-rungit: handle E7 → T8, kind note → task, status none → draft
 
 ## T7 ts-cmdlym-one-parse
 
@@ -227,8 +231,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-09 08:40 board-write by ly:orch: changed E2 heddle-layer-split: body
 - 12-09 08:38 board-write by ly:orch: changed E2 heddle-layer-split: body
-- 12-09 08:37 board-write by ly:orch: changed E2 heddle-layer-split: body
-- 12-09 08:36 board-write by ly:orch: changed E2 heddle-layer-split: body
 
 ## lean-arras-vs-darn-bench-b1
 
