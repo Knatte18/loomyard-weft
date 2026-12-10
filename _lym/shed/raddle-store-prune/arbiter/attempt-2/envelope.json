@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Cause `decision`, round 2. The round is at the perch's hard cap and the extra round is closed. There is no refusal, no open BLOCKING finding, and the live gate is not red. Inputs read: unreadable is false.\nThe one decision finding is F2 (LOW), which carries round-1 F4: offBoard's removal trigger is wider than the goal's wording. The task's scope is closed, so I rule it. Arbiter ruling arbiter-r1-cf7159 already keeps the wider trigger, and the review's own option (a) leaves the fixer no work. Option (b) needs a record of renames that the board does not keep, which would widen the scope. The ruling leaves no fixer work.\nThe judge's CONTINUE rests on F1 (design MEDIUM, gating). I read commit 0ad12a929 against F1. listStoredSketches now gives each store the committer time of the first-parent board commit that added its store.json, and a rewrite sets nothing. ComputeRaddle and runsOfStore bound a store's runs by that time instead of the Sketch's created stamp. That is the code change the round-2 review proposed. The fixer red-checked the test row whose filing order differs from creation order and ran ./internal/reportengine green, 215 of 215. So the fix in place answers F1.\nAt the hard cap, with no BLOCKING finding and no red gate, I accepted the round. The verb took the accept.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept raddle-store-prune --why \"Arbiter ruling F2 (decision LOW, carries round-1 F4): keep offBoard's wider removal trigger, as ruling arbiter-r1-cf7159 already records; the goal's ground is that the done marker and slug guard then guard nothing, and narrowing it needs rename history the board does not keep, so it leaves no fixer work. Round 2 is at the hard cap with no open BLOCKING finding and no red live gate. The one gating finding F1 (design MEDIUM) is answered by the fix in place: commit 0ad12a929 bounds each store's runs by the first-parent board commit that added its store.json, the code change the round-2 review itself proposed, with a red-checked test row whose filing order differs from creation order and reportengine passing 215 of 215.\""
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/raddle-store-prune/_lym/shed/raddle-store-prune/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/raddle-store-prune/_lym/shed/raddle-store-prune/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step raddle-store-prune --until-stop --arbiter-attempt 2",
+  "rulings": [
+    {
+      "finding": "F2",
+      "call": "Keep offBoard's wider trigger, as ruling arbiter-r1-cf7159 says: a store goes once neither its Sketch nor any slug it filed is on the board. That meets the goal's ground that the done marker and the slug guard then guard nothing. Narrowing the trigger needs rename history the board does not keep, which is outside the task's scope. The fixer has no work."
+    }
+  ]
+}
