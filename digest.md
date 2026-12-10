@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T15:58:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T15:59:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## review-spend-remeasure
 
+- 12-10 15:59 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-10 15:58 settle by ly:AUTONOMY: started an answerer for question #7129 from ly:review-spend-remeasure:darn, because the answerer-start row gives lym the start at the run's level
 - 12-10 15:54 run-start by ly:DOBBY: started the run's first pass
 - 12-10 15:54 board-write by ly:orch: changed T7 review-spend-remeasure: released, status draft → none
