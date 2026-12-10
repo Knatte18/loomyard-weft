@@ -3,7 +3,9 @@
 Most of `internal/loomcli`'s tier1 tests outside the landing flows were one top-level test per seam.
 Most copied a hub of their own, and many added pairs at run time.
 They are now one parallel broad test per family and hub shape.
-Each copies a registered hub template once and runs the old tests' steps in order over that copy.
+Most copy a registered hub template and run the old tests' steps in order over that copy;
+a step whose writes or start state would clash with the shared copy takes a copy of its own,
+and the lint family runs over plain repositories with no hub.
 A tier0 test caps the package's test-file call sites into `internal/hubforge` and `internal/gitkit`.
 
 ## What changes
@@ -19,28 +21,29 @@ A tier0 test caps the package's test-file call sites into `internal/hubforge` an
 
   A family whose steps need another hub shape, such as a beam hub, a backend anchor or extra pairs, has one test per shape.
   A step whose writes would break a later step runs last, resets what it wrote, or takes a copy of its own.
-- **Registrations.** Every pair a test used to add with `hubforge.AddPair` or `AddPairWith` now comes with a `hubforge.Registration` of its family.
+- **Registrations.** In the tests this change folds into families,
+  every pair a test used to add with `hubforge.AddPair` or `AddPairWith` now comes with a `hubforge.Registration` of its family.
   The exceptions are the pawl drain step, whose effect is the child pair's add, and the builds of the registrations themselves.
-  The two tier2 driver tests copy a shared stub-provider registration.
-  Its claude config reads the stub's path from `${env:LYM_SHUTTLE_CLAUDE:-}`, which each test sets, so one template serves both.
-- **Stencils.** The local landing flow and the tier2 driver bootstrap take their stencils from the per-binary cache, `seedStencilCopies`.
+  The two tier2 driver tests build their registrations through `verbsStubProviderRegistration`,
+  whose claude config reads the stub's path from `${env:LYM_SHUTTLE_CLAUDE:-}`, which each test sets.
+  Each copies its own template, `loomcli-verbs-driver-bootstrap` and `loomcli-verbs-driver-strand`.
+- **Stencils.** The local landing flow, the run autonomy step, the publish step and the tier2 driver bootstrap
+  take their stencils from the per-binary cache, `seedStencilCopies`, in place of their own `stencilkit.SeedInto` calls.
   `stencilpins_integration_test.go`, which builds no hub, keeps its own seed.
 - **Serial tests.** The tests that set process environment stay serial top-level tests.
   The stale-stamp and entry-label tests now share one test and hub copy,
   and so do the Discussion approve, Motif seed and finished-run entry tests.
 - **Builder call cap.** `scankit.RequireFixtureBuilderCap` holds the call-site count that was in `internal/fabricengine/builderbudget_test.go`,
   and both packages now call it.
-  `internal/loomcli/builderbudget_test.go` caps the package at 325 call sites, the count this change leaves.
+  `internal/loomcli/builderbudget_test.go` caps the package at 324 call sites, the count this change leaves.
   It counts call sites, not calls at run time, so a loop over one site and a helper many tests call each count once.
 - **Docs.** The preamble outcome of `docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md` and its entry in `docs/research/README.md` record the figures below.
 
-## Steps dropped
+## Steps kept
 
-The lint family drops one step: the comment lint over an untouched overview with CRLF line endings.
-Its rule, that the overview is read with CRLF as LF, is held by the `reads CRLF as LF` row in `internal/pattern/projection_test.go`.
-Every other step is kept.
-The risk budget, darn tree-scope, entry-label and subject-path rules already had tier0 rows in `internal/loomcore`,
-so their hub steps keep only what proves the wiring over real git and config.
+Every step of the old tests is kept.
+The hub steps of the risk budget, darn tree-scope, entry-label and subject-path rules are kept whole,
+though those rules already have tier0 rows in `internal/loomcore`.
 
 ## Figures
 
@@ -68,20 +71,36 @@ with no gate slot held at start or end and no other gate call starting in their 
   Their sums are 2.84, 2.82 and 2.76 s.
 - **Git processes.** A traced tier1 call, with `GIT_TRACE2_EVENT` set to a directory, started 16,334 git processes.
   The count at `3e7486a84`, the base this change starts from, is 15,587.
-  6,133 of them build hub templates outside any test.
-  A hub copy starts two git processes, so sharing copies saves few.
-  The pairs the old tests added moved into template builds, and some registrations hold the union of the pairs their steps need.
+  6,133 of the 16,334 build hub templates outside any test.
+  The base's template-build count was not measured, so the cause of the rise is not shown by these figures.
+  The likely cause, unmeasured: the pairs the old tests added at run time moved into template builds,
+  and some registrations hold the union of the pairs their steps need, while a hub copy itself starts few git processes.
   The fold shortens and merges tests; it does not cut the package's git work.
 
 ## Design decisions
 
 - Steps over one hub copy run as ordered, non-parallel subtests.
   A parallel subtest of a parallel test waits for a free slot behind the package's other parallel tests,
-  which made the lint test read 9.9 s in one call. Its rows now run in order.
+  which stretches the parent test's time, so the lint test's rows run in order too.
 - The reads family's chain and project steps reuse the existing beam hub registration.
-  Its beam pair is added without the beam flag, and the board file marks it a beam, which is what the decision chain reads.
+  Its beam pair is added without the beam flag.
+  The decision chain follows the pairs' origin records and the hub's shortname, so the beam flag does not bear on it.
 - The await family stays three tests over one registration rather than one, to stay within 6 s each.
   None of the three read above 4.4 s in the tier1 calls.
+
+## To check by hand
+
+- `pusherfamily_integration_test.go`, `PushNowWakesAndExitsAtAHeldLock`: the step before it on the same copy,
+  `RescueKeepsOneBranchUntilTheTipIsRewritten`, already writes the pair's ledger entry with `Worktree` and `Slug` through `rescueRunTips`.
+  The push-now step's `found`, `Worktree` and `Slug` checks so pass whatever the verb writes; only `PushNow` still tests the verb.
+  At the base the test ran over a hub of its own, where all four checks tested the verb.
+- `recordsfamily_pairhub_test.go`, `recordsCarryOverStep`: the goto snapshot step before it leaves an undecodable plan-ahead record behind,
+  so the check that only the support log is left dirty is looser than at the base.
+- `parkedrun_integration_test.go`, `GotoToItsOwnRowThenAPendingDependencyParksItAgain`: the step before it leaves the status at Dependency-Await,
+  so the step may not start from the Ahead-Await row its name says, unless `parkAtAheadAwait` rewrites the status.
+- The doc comment of `TestWiring_SeamsReadConfigAndRecordsOverAPairHub` says the circling refusals run first,
+  but `PairSlugOfAnswersEachWorktree` runs before them;
+  its claim that no step is parallel because the steps share the repository does not hold for the steps that take their own copy.
 
 ## Merge danger
 
