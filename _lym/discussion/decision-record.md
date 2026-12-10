@@ -40,3 +40,7 @@ Keep what lym itself needs from git config working: the records store, Bolt push
 <!-- lym:ruling arbiter-r1-ddfcbd -->
 - Ruled by arbiter on 2026-12-10, on finding F4, at round 1 at Code-Bouncer of run gitexec-hardening: Option (a). The board entry puts lym's hooks directory outside every worktree and grant, so add no area grant on it. Accept that lym's post-checkout drift warning neither installs nor runs inside a closed area. The fixer states this in internal/gitexec/doc.go, next to the hooks-directory paragraph, and in the background of pattern/PATTERN-gitrepo-client-boundary.md. The non-fatal install warning that runHookInstall logs inside an area stays as it is.
 <!-- /lym:ruling arbiter-r1-ddfcbd -->
+
+<!-- lym:ruling parent-3bbfc9 -->
+- Ruled by parent on 2026-12-10, on finding F4: Choice (a): accept that lym's post-checkout hook does not run inside a closed area, and say so in internal/gitexec/doc.go and the PATTERN background. No new area grant: lym area is being replaced by tenter, and a grant there widens the run.
+<!-- /lym:ruling parent-3bbfc9 -->
