@@ -1,22 +1,22 @@
-# Drop beam.hub_max_runs: the prime's max_runs caps the hub
+# Merge the hub config layer and P0's config into one
 
-`drop-hub-max-runs` · Task · enhancement, dobby, config, reconcile
+`drop-hub-max-runs` · Task · enhancement, dobby, config, reconcile · draft
 
 Depends on: [`root-driven-beam`](design-root-driven-beam.md)
 
-## Decision (operator, 2026-12-10)
+## Open question (operator, 2026-12-10)
 
-The hub keeps no value of its own beside the prime's: the prime is P0, and every beam under it inherits what it sets.
-Remove `beam.hub_max_runs`.
-The prime's `max_runs` caps the runs of the whole hub on its machine, the runs of every beam under it included;
-a beam's own `max_runs` can only narrow that within the beam.
+The hub layer, the per-module files in Bolt's `_lym/config/`, and P0's own config in the prime's weft are two places that both read as hub-wide.
+That is redundant and confuses the prime orch.
+The config chain that resolves a worktree up through its parents stays as it is.
 
-Move a `hub_max_runs` a layer still holds into the prime's `max_runs` where the prime leaves it unset, then drop it,
-as `0ea9c2bf6` did for the per-task beam keys, with a `[reconcile notice]` line.
-Remove every other hub-wide beam key that duplicates a prime value the same way.
-Update the docs, the status views and the tests that name `hub_max_runs`.
+Options weighed:
 
-## Seen
+1. Bolt is P0: the prime's weft config moves into Bolt's `_lym/config/`, and the chain ends there.
+   Every machine has Bolt. The operator leans to this one.
+2. P0's weft holds the config and lym mirrors it to Bolt for other machines.
+3. Keep both stores, and show and write them as one layer in the prime.
 
-The loomyard prime held `max_runs: 3` in its local layer while the hub file said 6 and the machine layer held `hub_max_runs: 6`.
-Setting the run cap took three layers to find.
+Rejected: a full copy per beam with no inheritance.
+
+The operator decides before this task is released.

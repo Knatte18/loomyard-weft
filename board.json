@@ -311,7 +311,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Decision (operator, 2026-12-10)\n\nAct on the recommendation of `docs/research/arras-code-perch-yield.md`, for every recipe with a Code perch:\n\n- Remove the `code-tests` lens from the Code perch.\n  In the study it found no defect in 209 findings; every one asked for more or stricter tests,\n  and the operator wants fewer, broader tests.\n- Run the Code perch for one round: the study found a second round adds almost nothing.\n\nKeep the reviewer models as they are.\nUpdate the docs and tests that state the lens set or the round count.\n",
-      "status": "landing · Finalize",
+      "status": "done",
       "created": "2026-12-10T12:24:14Z",
       "revised": "2026-12-10T13:01:42Z",
       "released": "2026-12-10T13:01:45Z",
@@ -463,7 +463,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Question (operator, 2026-12-10)\n\nA one-hour prompt cache costs more to write than a five-minute one, and a request asking for one lifetime never reads an entry written at the other.\nFind every place a lym session or fork asks for one hour where it does not need it,\nand every place a session switches lifetime midway, so it writes its context again.\n\nThe operator's view, to test: only interactive sessions, such as the orchs, need one hour; every run role and fork needs five minutes.\nAn agent that waits on something slow, such as a gate, keeps its five-minute cache warm through lym's shuttle wait verb instead,\nso a long wait is no reason for one hour: check that every such wait goes through it.\n\n## Scope\n\n- Every launch path that sets a cache lifetime, such as `CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL` and each role's main-conversation lifetime:\n  which roles and forks ask for which lifetime, and why.\n- The transcripts of 2026-12-03 to 2026-12-09 in the three config directories' `projects/`:\n  each request's `promptCacheRequested` and its one-hour and five-minute writes,\n  counting sessions that switch lifetime and the writes the switch causes,\n  and one-hour writes in roles whose gaps between turns stay under five minutes.\n  Reuse `docs/research/tokens/fork-cache-miss-2026-12-09/forkcache.py` where it fits.\n- Price each finding at the API list price over that week, as the spend study did.\n\nRecords and code only: no runs, no sessions started, no code or config changed.\n\n## Report\n\n`docs/research/tokens/` gets the report: each place found, its cost over the week, and the change that removes it.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-10T14:34:06Z",
       "revised": "2026-12-10T14:35:10Z",
       "released": "2026-12-10T14:34:07Z",
@@ -473,7 +473,7 @@
       "id": 2588,
       "handle": "T11",
       "slug": "drop-hub-max-runs",
-      "title": "Drop beam.hub_max_runs: the prime's max_runs caps the hub",
+      "title": "Merge the hub config layer and P0's config into one",
       "kind": "task",
       "labels": [
         "enhancement",
@@ -487,9 +487,10 @@
       ],
       "isolated": false,
       "brief": "",
-      "body": "## Decision (operator, 2026-12-10)\n\nThe hub keeps no value of its own beside the prime's: the prime is P0, and every beam under it inherits what it sets.\nRemove `beam.hub_max_runs`.\nThe prime's `max_runs` caps the runs of the whole hub on its machine, the runs of every beam under it included;\na beam's own `max_runs` can only narrow that within the beam.\n\nMove a `hub_max_runs` a layer still holds into the prime's `max_runs` where the prime leaves it unset, then drop it,\nas `0ea9c2bf6` did for the per-task beam keys, with a `[reconcile notice]` line.\nRemove every other hub-wide beam key that duplicates a prime value the same way.\nUpdate the docs, the status views and the tests that name `hub_max_runs`.\n\n## Seen\n\nThe loomyard prime held `max_runs: 3` in its local layer while the hub file said 6 and the machine layer held `hub_max_runs: 6`.\nSetting the run cap took three layers to find.\n",
+      "body": "## Open question (operator, 2026-12-10)\n\nThe hub layer, the per-module files in Bolt's `_lym/config/`, and P0's own config in the prime's weft are two places that both read as hub-wide.\nThat is redundant and confuses the prime orch.\nThe config chain that resolves a worktree up through its parents stays as it is.\n\nOptions weighed:\n\n1. Bolt is P0: the prime's weft config moves into Bolt's `_lym/config/`, and the chain ends there.\n   Every machine has Bolt. The operator leans to this one.\n2. P0's weft holds the config and lym mirrors it to Bolt for other machines.\n3. Keep both stores, and show and write them as one layer in the prime.\n\nRejected: a full copy per beam with no inheritance.\n\nThe operator decides before this task is released.\n",
+      "status": "draft",
       "created": "2026-12-10T14:39:46Z",
-      "revised": "2026-12-10T14:39:46Z",
+      "revised": "2026-12-10T14:58:37Z",
       "released": "2026-12-10T14:39:47Z",
       "profile": "light"
     },
@@ -514,6 +515,24 @@
       "created": "2026-12-10T14:48:47Z",
       "revised": "2026-12-10T14:48:47Z",
       "profile": "solid"
+    },
+    {
+      "id": 2590,
+      "handle": "E5",
+      "slug": "root-driven-beam-describer",
+      "title": "Rewrite a root-driven beam's description and word its Beam-Await notices for the dobby that drives it",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "dobby"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "A root-driven beam runs no dobby of its own, so no describer agent rewrites its change description after a member lands: only a self-driven beam's dobby wires the describer.\nThe dobby that drives a root-driven beam already asks its landing; it could run the describer for it the same way.\n\nBeam-Await's dobby-down notice for a root-driven beam reads the driving dobby's liveness but still names `lym beam start \u003cbeam\u003e`, which refuses a root-driven beam; it should name the start of the worktree that drives it.",
+      "created": "2026-12-10T14:57:14Z",
+      "revised": "2026-12-10T14:57:14Z"
     }
   ],
   "prime_owner": "neve",
