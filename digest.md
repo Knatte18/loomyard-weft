@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T15:18:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T15:19:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B2 relaunch-gets-no-prompt
+
+- 12-10 15:19 board-write by ly:orch: created B2 relaunch-gets-no-prompt (note)
 
 ## heddle-shared-operator-layer
 
