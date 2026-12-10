@@ -7,5 +7,6 @@
       "title": "No test seam: the defect is in test-only guard code",
       "digest": "25fef4de3f210dc54bb8f598f104c2384d54ddaf028600758da698cb3bd6ffc0"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
