@@ -3842,3 +3842,4 @@
 {"time":"2026-12-10T08:25:44.049534598Z","id":"782350cae22c14de","machine":"neve","actor":"ly:DOBBY","kind":"intake-start","what":"started the intake agent ly:intake over #429","why":""}
 {"time":"2026-12-10T08:25:44.178997453Z","id":"de8a1a9dfd5c0d01","machine":"neve","actor":"ly:orch","handle":"T1","slug":"heddle-files-per-target","kind":"board-write","what":"changed T1 heddle-files-per-target: handle E7 → T1, kind note → task, status none → draft","why":""}
 {"time":"2026-12-10T08:25:45.750006985Z","id":"d7eafcbc362ed7b1","machine":"neve","actor":"ly:orch","handle":"T1","slug":"heddle-files-per-target","kind":"board-write","what":"changed T1 heddle-files-per-target: profile none → light","why":""}
+{"time":"2026-12-10T08:25:47.34570709Z","id":"e98c636957068249","machine":"neve","actor":"ly:orch","handle":"T1","slug":"heddle-files-per-target","kind":"board-write","what":"changed T1 heddle-files-per-target: released, status draft → none","why":""}

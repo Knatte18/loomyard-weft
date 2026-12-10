@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T08:25:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T08:25:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 heddle-files-per-target
 
+- 12-10 08:25 board-write by ly:orch: changed T1 heddle-files-per-target: released, status draft → none
 - 12-10 08:25 board-write by ly:orch: changed T1 heddle-files-per-target: profile none → light
 - 12-10 08:25 board-write by ly:orch: changed T1 heddle-files-per-target: handle E7 → T1, kind note → task, status none → draft
 - 12-10 07:50 board-write by ly:orch: changed E7 heddle-files-per-target: body
