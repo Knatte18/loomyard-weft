@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T19:27:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T19:27:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T7 vscode-restricted
+## vscode-restricted
 
+- 12-10 19:27 run-start by ly:DOBBY: started the run's first pass
 - 12-10 19:27 board-write by ly:orch: changed T7 vscode-restricted: released, status draft → none
 - 12-10 19:27 board-write by ly:orch: created T7 vscode-restricted (task)
 
