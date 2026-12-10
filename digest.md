@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T12:12:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T12:16:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 lym-tenter-verb
+
+- 12-10 12:16 board-write by ly:orch: changed T1 lym-tenter-verb: handle E5 → T1, kind note → task, status none → draft
+- 12-10 08:26 board-write by ly:triage: changed E5 lym-tenter-verb: triage_skip, because Note lym-tenter-verb waits on work outside this hub, and its operator decision gives its promotion to the orch; triage rule 8 skips it.
+- 12-10 07:45 board-write by ly:orch: changed E5 lym-tenter-verb: body
+- 12-10 07:34 board-write by ly:orch: changed E5 lym-tenter-verb: project none → closed-area, because Part of bringing tenter into lym (P7), operator 2026-12-10.
+- 12-10 07:33 board-write by ly:orch: created E5 lym-tenter-verb (note), because Operator 2026-12-10: first embed tenter verbatim as lym tenter.
 
 ## ts-loomcli-queue-flows
 
@@ -197,13 +205,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 07:43 run-start by ly:DOBBY: started the run's first pass
 - 12-10 07:43 board-write by ly:orch: changed T4 test-speed-deep-analysis: released, status draft → none
 - 12-10 07:42 board-write by ly:orch: created T4 test-speed-deep-analysis (task)
-
-## E5 lym-tenter-verb
-
-- 12-10 08:26 board-write by ly:triage: changed E5 lym-tenter-verb: triage_skip, because Note lym-tenter-verb waits on work outside this hub, and its operator decision gives its promotion to the orch; triage rule 8 skips it.
-- 12-10 07:45 board-write by ly:orch: changed E5 lym-tenter-verb: body
-- 12-10 07:34 board-write by ly:orch: changed E5 lym-tenter-verb: project none → closed-area, because Part of bringing tenter into lym (P7), operator 2026-12-10.
-- 12-10 07:33 board-write by ly:orch: created E5 lym-tenter-verb (note), because Operator 2026-12-10: first embed tenter verbatim as lym tenter.
 
 ## purity-guard-matches-runget
 
