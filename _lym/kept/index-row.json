@@ -1,0 +1,17 @@
+{
+  "slug": "ts-loomcli-parent-push",
+  "handle": "T3",
+  "title": "loomcli parent push flows split in parallel, owed-tip and failed-push rules to runpusher, hub-tested rules to loomcore",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "3e7486a844334693e7331704238cc7de32b67a4b",
+  "landing_time": "2026-12-10T16:51:17Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
