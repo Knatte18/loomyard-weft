@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T19:05:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T19:11:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 tenter-config-dir-in-bolt
+
+- 12-10 19:11 board-write by ly:orch: changed T2 tenter-config-dir-in-bolt: body, handle E2 → T2, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title; merged E4 tenting-restarts-sessions into tenter-config-dir-in-bolt, because Operator 2026-12-10: run E2 and E4 as one darn solid task; both change shuttle
+- 12-10 18:56 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator 2026-12-10: only LLMs run under tenter, never code; _tenter/ is the one tenter directory
+- 12-10 18:52 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator 2026-12-10: every agent reads the same _tenter/; no per-worktree config dir; the gate keeps _tenter-gate/
+- 12-10 18:30 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: triage_skip, because E2 no longer waits on lym-tenter-verb or a tenter release; tenter-wraps-each-agent landed
+- 12-10 17:26 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: depends_on
+- 12-10 17:26 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body
+- 12-10 09:19 board-write by ly:triage: changed E2 tenter-config-dir-in-bolt: triage_skip, because E2 is due but depends on lym-tenter-verb, itself waiting on the tenter hub: the triage_skip rule for work waiting outside this machine's agents.
+- 12-10 07:34 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: depends_on, because Wrap-once builds on lym tenter.
+- 12-10 07:34 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: project none → closed-area, because Part of bringing tenter into lym (P7), operator 2026-12-10.
 
 ## llm-code-run-unconfined
 
@@ -26,17 +38,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 15:33 settle by ly:AUTONOMY: offered the draft offer of closed-area in one batched draft-offer item, because its entries stood unchanged for the quiet window
 - 12-10 07:34 board-write by ly:orch: changed P7 closed-area: order, because Order of P7, operator 2026-12-10.
 - 12-10 07:34 board-write by ly:orch: changed P7 closed-area: body, brief, title, because Operator 2026-12-10: P7 becomes the project of bringing tenter into lym.
-
-## E2 tenter-config-dir-in-bolt
-
-- 12-10 18:56 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator 2026-12-10: only LLMs run under tenter, never code; _tenter/ is the one tenter directory
-- 12-10 18:52 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator 2026-12-10: every agent reads the same _tenter/; no per-worktree config dir; the gate keeps _tenter-gate/
-- 12-10 18:30 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: triage_skip, because E2 no longer waits on lym-tenter-verb or a tenter release; tenter-wraps-each-agent landed
-- 12-10 17:26 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: depends_on
-- 12-10 17:26 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body
-- 12-10 09:19 board-write by ly:triage: changed E2 tenter-config-dir-in-bolt: triage_skip, because E2 is due but depends on lym-tenter-verb, itself waiting on the tenter hub: the triage_skip rule for work waiting outside this machine's agents.
-- 12-10 07:34 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: depends_on, because Wrap-once builds on lym tenter.
-- 12-10 07:34 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: project none → closed-area, because Part of bringing tenter into lym (P7), operator 2026-12-10.
 
 ## tenter-wraps-each-agent
 
