@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T12:45:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T12:45:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T7 orch-skill-load-after-compact
 
+- 12-10 12:45 board-write by ly:orch: changed T7 orch-skill-load-after-compact: released, status draft → none
 - 12-10 12:45 board-write by ly:orch: changed T7 orch-skill-load-after-compact: profile none → light
 - 12-10 12:45 board-write by ly:orch: changed T7 orch-skill-load-after-compact: handle B2 → T7, kind note → task, status none → draft
 - 12-10 12:45 board-write by ly:orch: changed B2 orch-skill-load-after-compact: body
