@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T19:11:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T19:12:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 drop-hub-max-runs
+
+- 12-10 19:12 board-write by ly:orch: changed T11 drop-hub-max-runs: body, because Operator 2026-12-10 chose option 1: Bolt is P0
+- 12-10 15:56 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-10 15:08 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-10 14:58 board-write by ly:orch: changed T11 drop-hub-max-runs: body, title
+- 12-10 14:55 board-write by ly:orch: changed T11 drop-hub-max-runs: status none → draft
+- 12-10 14:39 board-write by ly:orch: changed T11 drop-hub-max-runs: released, status draft → none
+- 12-10 14:39 board-write by ly:orch: created T11 drop-hub-max-runs (task)
 
 ## T2 tenter-config-dir-in-bolt
 
@@ -184,15 +194,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 16:04 board-write by ly:triage: changed R3 review-spend-after-cuts: triage_skip, because R3 review-spend-after-cuts: skip rule (not for now), waiting on landed runs and on review-spend-remeasure
 - 12-10 16:04 board-write by ly:orch: changed R3 review-spend-after-cuts: depends_on
 - 12-10 16:04 board-write by ly:orch: created R3 review-spend-after-cuts (note)
-
-## drop-hub-max-runs
-
-- 12-10 15:56 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-10 15:08 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-10 14:58 board-write by ly:orch: changed T11 drop-hub-max-runs: body, title
-- 12-10 14:55 board-write by ly:orch: changed T11 drop-hub-max-runs: status none → draft
-- 12-10 14:39 board-write by ly:orch: changed T11 drop-hub-max-runs: released, status draft → none
-- 12-10 14:39 board-write by ly:orch: created T11 drop-hub-max-runs (task)
 
 ## heddle-text-cut
 
