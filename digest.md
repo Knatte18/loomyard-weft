@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T07:51:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T07:55:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## purity-guard-matches-runget
+
+- 12-10 07:55 settle by ly:AUTONOMY: started an answerer for question #7013 from ly:purity-guard-matches-runget:darn, because the answerer-start row gives lym the start at the run's level
+- 12-10 07:49 run-start by ly:DOBBY: started the run's first pass
+- 12-10 07:46 board-write by ly:orch: changed T5 purity-guard-matches-runget: released, status draft → none
+- 12-10 07:46 board-write by ly:orch: changed T5 purity-guard-matches-runget: profile none → light
+- 12-10 07:46 board-write by ly:orch: changed T5 purity-guard-matches-runget: handle B1 → T5, kind note → task, status none → draft
 
 ## T2 raddle-store-prune
 
@@ -52,13 +60,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 10:58 run-start by ly:DOBBY: started the run's first pass
 - 12-09 10:58 board-write by ly:orch: changed T1 orch-prompt-in-bolt: released, status draft → none, because Operator go-ahead 2026-12-09.
 - 12-09 10:58 board-write by ly:orch: created T1 orch-prompt-in-bolt (task), because Operator 2026-12-09: wants a rendered file in Bolt showing the orch role without hunting for orch-role.md.
-
-## purity-guard-matches-runget
-
-- 12-10 07:49 run-start by ly:DOBBY: started the run's first pass
-- 12-10 07:46 board-write by ly:orch: changed T5 purity-guard-matches-runget: released, status draft → none
-- 12-10 07:46 board-write by ly:orch: changed T5 purity-guard-matches-runget: profile none → light
-- 12-10 07:46 board-write by ly:orch: changed T5 purity-guard-matches-runget: handle B1 → T5, kind note → task, status none → draft
 
 ## test-speed-deep-analysis
 
@@ -225,8 +226,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 08:25 landing by ly:DOBBY: setup-context-cut-study: landed as 9aadc2c40593
 - 12-09 08:25 board-write by operator: removed T3 setup-context-cut-study
 - 12-09 08:05 run-start by ly:DOBBY: started the run's first pass
-- 12-09 07:54 board-write by ly:orch: changed T3 setup-context-cut-study: released, status draft → none
-- 12-09 07:54 board-write by ly:orch: created T3 setup-context-cut-study (task)
 
 ## push-per-hub
 
@@ -245,13 +244,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 08:03 settle by ly:AUTONOMY: handed question #6917 on to ly:orch, because the answerer escalated: The entry's Study section allows at most 2 spike fans of 3 forks each, on Sonnet at medium effort, in the task's worktree. It names no runner, and the decision record has empty Scope, Decisions and Constraints sections that say nothing on who starts the sessions. The asker cannot start an interactive claude session, so naming a runner means choosing one the records leave open. It may also mean starting sessions outside the run. That is a design choice the records leave open, and the answer could widen the run's scope. The orch decides who runs fans A and B, or whether they are left out and the report rests on the transcript evidence.
 - 12-09 08:03 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-09 08:03 settle by ly:AUTONOMY: started an answerer for question #6917 from ly:fork-cache-miss-cause:darn, because the answerer-start row gives lym the start at the run's level
-- 12-09 07:54 run-start by ly:DOBBY: started the run's first pass
-- 12-09 07:54 board-write by ly:orch: changed T2 fork-cache-miss-cause: released, status draft → none
-- 12-09 07:54 board-write by ly:orch: created T2 fork-cache-miss-cause (task)
-
-## E2 merge-parent-fas-followup-df6e54
-
-- 12-09 07:52 board-write by ly:orch: removed E2 merge-parent-fas-followup-df6e54
 
 ## Events with no entry
 
@@ -278,6 +270,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 08:24 board-write by operator: changed E3 push-on-milestones: depends_on; changed E4 push-host-backoff: depends_on; removed T4 push-per-hub
 - 12-09 08:15 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-09 08:11 board-write by operator: removed T1 orch-account-reserve; removed T2 fork-cache-miss-cause
-- 12-09 07:52 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
-- 12-09 07:52 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
