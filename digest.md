@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T19:13:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T19:13:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## llm-code-run-unconfined
+
+- 12-10 19:13 landing by ly:DOBBY: llm-code-run-unconfined: landed as a73845d61da6
+- 12-10 19:05 run-start by ly:DOBBY: started the run's first pass
+- 12-10 19:05 board-write by ly:orch: changed T1 llm-code-run-unconfined: released, status draft → none, because Operator 2026-12-10 go-ahead: darn research that checks
+- 12-10 19:05 board-write by ly:orch: changed T1 llm-code-run-unconfined: profile light → research, because Operator 2026-12-10: darn research
+- 12-10 19:03 board-write by ly:triage: changed T1 llm-code-run-unconfined: handle R4 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage: R4 llm-code-run-unconfined is listed due, so as a group of one it becomes a draft darn task (rule: a group holding a due note becomes one task).
+- 12-10 19:03 board-write by ly:orch: created R4 llm-code-run-unconfined (note), because Operator 2026-12-10: a tented LLM is not enough if code it wrote runs unconfined; lym itself counts as safe; this must be studied
 
 ## drop-hub-max-runs
 
@@ -29,14 +38,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 09:19 board-write by ly:triage: changed E2 tenter-config-dir-in-bolt: triage_skip, because E2 is due but depends on lym-tenter-verb, itself waiting on the tenter hub: the triage_skip rule for work waiting outside this machine's agents.
 - 12-10 07:34 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: depends_on, because Wrap-once builds on lym tenter.
 - 12-10 07:34 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: project none → closed-area, because Part of bringing tenter into lym (P7), operator 2026-12-10.
-
-## llm-code-run-unconfined
-
-- 12-10 19:05 run-start by ly:DOBBY: started the run's first pass
-- 12-10 19:05 board-write by ly:orch: changed T1 llm-code-run-unconfined: released, status draft → none, because Operator 2026-12-10 go-ahead: darn research that checks
-- 12-10 19:05 board-write by ly:orch: changed T1 llm-code-run-unconfined: profile light → research, because Operator 2026-12-10: darn research
-- 12-10 19:03 board-write by ly:triage: changed T1 llm-code-run-unconfined: handle R4 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage: R4 llm-code-run-unconfined is listed due, so as a group of one it becomes a draft darn task (rule: a group holding a due note becomes one task).
-- 12-10 19:03 board-write by ly:orch: created R4 llm-code-run-unconfined (note), because Operator 2026-12-10: a tented LLM is not enough if code it wrote runs unconfined; lym itself counts as safe; this must be studied
 
 ## E5 gate-out-of-tenter
 
