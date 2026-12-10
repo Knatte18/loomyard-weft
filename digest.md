@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T17:02:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T17:02:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 ts-gatecli-task-followup-10b2e5
+
+- 12-10 17:02 board-write by ly:orch: changed T2 ts-gatecli-task-followup-10b2e5: handle E3 → T2, kind note → task, status none → draft
+- 12-10 09:20 board-write by operator: created E3 ts-gatecli-task-followup-10b2e5 (note)
 
 ## T6 hub-events-commits-unpushed
 
@@ -347,10 +352,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 08:56 board-write by ly:orch: changed T10 weaver-default-implementer: released
 - 12-10 08:56 board-write by ly:orch: changed T10 weaver-default-implementer: released, status draft → none
 - 12-10 08:56 board-write by ly:orch: created T10 weaver-default-implementer (task)
-
-## E3 ts-gatecli-task-followup-10b2e5
-
-- 12-10 09:20 board-write by operator: created E3 ts-gatecli-task-followup-10b2e5 (note)
 
 ## E2 tenter-config-dir-in-bolt
 
