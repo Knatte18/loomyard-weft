@@ -9,12 +9,25 @@ lym rewrites this file whole at every heddle write and when a new lym is install
 - **Side files** — the files beside the role, each read on the event the role names. They ship with the role.
 
 The system prompt also carries the entries `SESSION-PROMPTS.md` shows for every session of the orch's engine, and lym's own launch text.
-Each operator's own entries, kept outside every repository, are left out here; `lym heddle list` shows them.
 The role points to every request mail's side file here; one orch's own copy points to one only while that mail can reach it.
 
 ## System prompt
 
 The heddle entries aimed at `orch-prompt`, in the order they are appended.
+
+### `lym-orch-rules` — lym
+
+```markdown
+## Orch rules
+
+- Keep Haiku workers under 100k context.
+- A note is planned or deleted, never left idle.
+- Name an entry by its handle, slug and what it does.
+- Name menus, settings and buttons in English.
+- "Stuck" or "just fix it" at a stop is a go-ahead: settle it with the recommended option.
+- At a review escalation over narrower tests only, accept.
+- Never run a trial or a Python program yourself.
+```
 
 ### `lym-glossary` — lym
 

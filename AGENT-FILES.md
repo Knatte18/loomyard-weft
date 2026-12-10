@@ -72,3 +72,14 @@ Reach another directory through an absolute path, `git -C <dir>` or `env -C <dir
 ```
 
 </details>
+
+<details>
+<summary><code>lym-quotes</code> — Quote word for word</summary>
+
+```markdown
+## Quote word for word
+
+- A quote is word for word, typos included; give other wording as a paraphrase, without quotation marks.
+```
+
+</details>

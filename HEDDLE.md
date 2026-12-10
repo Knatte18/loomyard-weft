@@ -12,7 +12,6 @@ Sources:
 - **lym, overridden** — shipped with lym, its text replaced by this hub's override.
 - **derived** — rendered from this hub's config, such as `agents.yaml`.
 
-Each operator's own entries, kept outside every repository, are left out here; `lym heddle list` shows them.
 An entry marked with a glob renders only where the repository tracks a file matching it.
 
 ## `AGENT-FILES.md`
@@ -25,6 +24,7 @@ What a worktree's `CLAUDE.local.md` and `AGENTS.override.md` receive.
 | 20 | lym | `lym-plan-edits-before-gate` | `CLAUDE.local.md` and `AGENTS.override.md` | Make every round of edits in this order |
 | 30 | lym | `lym-shell-directory` | `CLAUDE.local.md` and `AGENTS.override.md` | Keep the shell where it started |
 | 40 | lym | `lym-notebooks` | `CLAUDE.local.md` and `AGENTS.override.md` | Edit a Jupyter notebook only when your task names it (only where the repository tracks `*.ipynb`) |
+| 50 | lym | `lym-quotes` | `CLAUDE.local.md` and `AGENTS.override.md` | Quote word for word |
 
 ## `SESSION-PROMPTS.md`
 
@@ -38,6 +38,7 @@ What an orch session reads at its launch: the entries aimed at `orch-prompt`, th
 
 | Order | Source | Entry | Lands in | What it does |
 |---|---|---|---|---|
+| 200 | lym | `lym-orch-rules` | System prompt of every orch session | Orch rules |
 | 300 | lym | `lym-glossary` | System prompt of every orch session | lym's core glossary |
 | 900 | **repo** | `nicknames` | System prompt of every orch session | Nicknames |
 | 1000 | **repo** | `orch-rules` | System prompt of every orch session | Orch rules for the loomyard hub |
