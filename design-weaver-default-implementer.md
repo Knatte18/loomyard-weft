@@ -1,6 +1,6 @@
 # Make Weaver the default implementer
 
-`weaver-default-implementer` · Task · enhancement, loom · landing · Finalize
+`weaver-default-implementer` · Task · enhancement, loom · done
 
 ## What
 

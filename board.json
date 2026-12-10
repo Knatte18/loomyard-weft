@@ -154,7 +154,8 @@
       "body": "## What was seen\n\nlym builds tenter's area ruleset at each start from the hub's geometry plus `area-\u003chub key\u003e.grants.yaml` in the user's lym config dir (`internal/areaengine/doc.go`).\nThe grants file is machine-local, so a hub's confinement does not follow it to another machine.\nlym calls tenter's library `Restrict` (`internal/areaengine/launcher_linux.go`), not `tenter run`,\nso tenter's mount, network namespace and config approval never apply on lym's path.\n\n## The layout (operator, 2026-12-09)\n\ntenter's side, owned by the tenter hub:\n\n- tenter reads its config from the directory `TENTER_CONFIG_DIR` names.\n- Without the variable, tenter takes `_tenter/` at the git root of the directory it is started from,\n  or in that directory itself outside a repository.\n  A plain repository thus carries its own `_tenter/`, committed with its code.\n- tenter mounts the config directory read-only inside the confinement.\n  Inside a repository that means git cannot change `_tenter/` from within tenter, as a checkout to a branch with another `_tenter/` would;\n  config is edited outside tenter, and tenter's approval of a changed policy catches config that arrives by a pull.\n- One directory applies; tenter never merges several.\n\nlym's side, this note:\n\n- lym sets `TENTER_CONFIG_DIR` at every tenter start it makes, to one `_tenter/` directory in the hub's Bolt checkout.\n  It lies outside every worktree, so no git work in a task worktree touches it;\n  every session of the hub shares it, and it follows the hub to other machines through Bolt's git.\n- Because lym always sets the variable, a session started at an anchor below the worktree root gets the same config,\n  and a `_tenter/` in the code repository is ignored under lym.\n- A worktree that needs its own config gets a directory of its own, and lym points `TENTER_CONFIG_DIR` there instead.\n- What is machine-specific, such as worktree, Bolt and git common dir paths, lym passes at each start, never through the directory.\n  What is the same for the hub moves from the local grants file into `_tenter/`.\n  A value passed at a start only fills a placeholder `_tenter/` declares, and tenter validates it;\n  it never adds a grant of its own.\n- lym's config module stays lym's own; tenter never loads it.\n\n## How lym runs tenter (operator, 2026-12-09)\n\n- tenter keeps its binary, `cmd/tenter`, for standalone use as a wrapper around any binary,\n  and tenter uses it itself to test tenter in full.\n- tenter also offers a Go module that lym builds into its own binary, as lym does with quarry (`lym quarry`).\n  Every tenter verb is reachable through lym as `lym tenter \u003cverb\u003e`, running tenter's own CLI code:\n  `lym tenter \u003cverb\u003e` behaves exactly as `tenter \u003cverb\u003e`, so tenter's tests of `tenter run` cover lym's path too.\n  lym adds no behaviour of its own; it only fills what a standalone user could pass,\n  `TENTER_CONFIG_DIR` and the values of the placeholders `_tenter/` declares.\n  `lym tenter run` with no binary named runs lym itself, a default binary and no other behaviour.\n- When tenter is on for lym in a repository, `lym` wraps itself once, at the outermost start:\n  - Every `lym \u003ccommand\u003e` checks first whether it already runs confined.\n    If not, it execs itself as `lym tenter run lym \u003ccommand\u003e \u003cargs\u003e`; the inner lym sees it is confined and runs the command.\n  - `lym tenter run` is never wrapped, as it is the wrapper itself.\n  - The check reads the kernel's state, such as the seccomp and `NoNewPrivs` fields of `/proc/self/status`,\n    beside any marker tenter passes, so a confined agent cannot escape by clearing a variable.\n  - Every command thus gets confinement from this one check, with no wrapped variant per command and no loop.\n- Some starts stay outside the confinement:\n  lym's supervisor starts outside and wraps the rest,\n  and the approval, `tenter approve` and `lym tenter approve` alike, refuses to run confined,\n  so an agent can never approve its own config.\n\n## Who changes `_tenter/` (operator, 2026-12-09)\n\n- lym and every agent it runs, the orch included, may read `_tenter/` and never write it.\n  An agent may help the operator work out what the config should hold, as a draft in `.scratch/` or in chat.\n- The operator makes every edit by hand, from their own terminal outside tenter, and commits it to Bolt.\n  lym gets no verb that writes `_tenter/`, and no lym program, dobby included, writes it.\n- The order is: edit, commit, approve, restart lym, so every new tenter start reads the approved config.\n- A changed config is never approved unattended:\n  tenter refuses to start on a config whose hash the operator has not approved from outside tenter,\n  and lym reports that refusal as a stop that waits for the operator.\n  This approval is the lock that matters, since an agent that can write Bolt's git could commit a change to `_tenter/` without touching its files.\n- The approval shows the diff against the last approved content and the commits that changed `_tenter/` since,\n  and stores the approved content, not only its hash.\n- The approval store is per machine and lies outside every write grant of every confinement.\n- A Bolt pull that brings in a change to `_tenter/` is detected, and lym stops cleanly with the approval as the way forward.\n\n## Bolt's git inside the confinement (operator, 2026-12-09)\n\nAn agent that can write Bolt's `.git/hooks` or `.git/config` can plant code that runs unconfined\nwhen the operator commits `_tenter/` from a host shell.\n\n- Bolt's `.git/hooks` and `.git/config` are read-only inside every confinement lym starts.\n- The approval reads the files in `_tenter/` directly, never through git.\n\n## A kernel that cannot enforce the config (operator, 2026-12-09)\n\nThe user of the tool is responsible for working safely; lym offers what is needed and never decides for them.\n\n- tenter reports what it can enforce on the running kernel, such as a missing Landlock, too low an ABI or no mount namespace.\n  On stock Ubuntu, AppArmor blocks unprivileged user namespaces, so the network namespace can be missing.\n- The approval binds the config's hash together with tenter's enforcement report.\n  A start whose report matches the approved one goes on unconfined where enforcement is missing,\n  and lym warns once per start, on its status bar and by mail to the orch, naming what is not enforced.\n  A layer that was enforced at approval and is missing now needs a new approval before the start goes on.\n- The seccomp filter never drops: a start that cannot install it refuses.\n- `required: true` in `_tenter/` makes tenter refuse to start on any missing layer instead,\n  and lym reports the refusal as a stop that waits for the operator.\n  The flag exists for those who want it; the operator does not expect to turn it on.\n",
       "created": "2026-12-09T09:18:44Z",
       "revised": "2026-12-10T07:34:50Z",
-      "project": "closed-area"
+      "project": "closed-area",
+      "triage_skip": "triage agent 2026-12-10: waits on lym-tenter-verb, which waits on a tenter release from the tenter hub; its scope (wrap-once, approval stops, Bolt git read-only, enforcement warnings) likely needs a project or Discussion once that lands."
     },
     {
       "id": 2559,
@@ -217,28 +218,6 @@
       "revised": "2026-12-10T07:50:35Z"
     },
     {
-      "id": 2565,
-      "handle": "T2",
-      "slug": "raddle-store-prune",
-      "title": "Prune a Sketch raddle store from Bolt once every entry it filed is done",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "board",
-        "report"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## What was seen\n\nBolt keeps `raddle/\u003csketch slug\u003e/` for every Sketch a raddle run ever filed:\n`proposal.yaml`, `cold-proposal.yaml`, `decision-record.md` and `store.json`.\n`lym board prune` never touches it (`internal/boardengine/doc.go`, \"Raddle store\"), so the directory grows with every raddle run,\nwhile the rest of Bolt drops an entry's files once it is done and pruned.\n\nThe store serves three readers:\n- `FileRaddle` reads `store.json` as the filing's done marker, so a filing runs once.\n- The board's write critical section refuses a new entry under a slug the store holds.\n- `lym report raddle` compares each Sketch's predicted cost with what its filed parts cost.\n\n## Idea\n\n`lym board prune` removes a Sketch's store once every entry it filed, and the raddle run's own entry, is done and pruned.\nThe done marker and the slug guard then have nothing left to guard.\n`lym report raddle` reads a removed store from Bolt's git history, which it already reads, with the archive tags,\nso a pruned Sketch still shows in the report.\n",
-      "status": "done",
-      "created": "2026-12-10T07:51:25Z",
-      "revised": "2026-12-10T07:51:25Z",
-      "released": "2026-12-10T07:51:59Z",
-      "profile": "light"
-    },
-    {
       "id": 2566,
       "handle": "T8",
       "slug": "tier0-refused-rungit",
@@ -279,7 +258,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Aim\n\nBring `internal/gatecli`'s task-gate tier1 time under its 20 s target,\nas ranks 1 and 4 of `docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md` lay out\n(sections \"internal/gatecli\" and \"Farm tests: cost and options\").\n\n## The change\n\n- Mark the four farm-rig tests for the landing key only, the report's recommended row:\n  they leave every task gate and still run in the landing gate.\n  The five light farm tests stay in the task gate.\n- Shorten the injected waits the non-farm flows wait out, the 4 s join cap and the 3 s and 1 s timeouts,\n  in `TestGateTest_DetachedRun_FrontLifeCycle`, `TestGateTest_LiveFlowsOverOneHub` and the flows like them,\n  keeping every row that must time out on a unit it reaches at once.\n- `TestRunBuild/AFailedBuildIsNotRerun` in `internal/gatecli/tierrun_test.go` failed at a load of 16.6\n  with \"build exceeded timeout_min 200ms\" (call A01 of the report):\n  its rows that must not time out compare real time with a 200 ms bound a loaded machine reaches,\n  which `pattern/PATTERN-test-speed.md` forbids.\n  Give those rows a bound of a minute and keep the short unit only for the row that must time out.\n\n## Measure\n\nBefore and after, per the report's last ranked note: two tier1 calls a side with `--gate` naming the task key,\nthe package alone, the hub's gate status read before each call, figures in the change description.\n",
-      "status": "running · Darn-Write",
+      "status": "landing · Finalize",
       "created": "2026-12-10T08:27:47Z",
       "revised": "2026-12-10T08:35:02Z",
       "released": "2026-12-10T08:35:13Z",
@@ -301,7 +280,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Aim\n\nCut `internal/loomcli`'s tier1 time by the measured waits and repeated setups,\nranks 2 and 5 of `docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md` (section \"internal/loomcli\", Redesign steps 1, 3 and 4).\n\n## The change\n\n- A fixture that runs `lym` verbs ends the hub's `lym loom pusher` before it waits for the rest,\n  so no test waits out the 10 s patience for a pusher a verb left running.\n- `TestParentPush_PlainRunsOnThePrime` and its kin become one flow over a template of three or four pairs,\n  the decision rows left to `internal/runpusher`'s tests.\n- The single-seam tests share hubs: the seven that copy a hub for one seam check,\n  the three that repeat one merge setup, and the approve and seed rows with their hub copies, become steps over a few hubs.\n- Leave the queue and landing flows as they are: a later task redesigns them.\n\n## Measure\n\nBefore and after: two tier1 calls a side, the package alone, the hub's gate status read before each call, figures in the change description.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-10T08:35:03Z",
       "revised": "2026-12-10T08:35:03Z",
       "released": "2026-12-10T08:35:15Z",
@@ -367,7 +346,7 @@
       "isolated": false,
       "brief": "Flip arras.implementer to weaver in the shipped template",
       "body": "## What\n\nMake Weaver the shipped default implementer of the Weave row.\nIn `internal/loomengine/arras.yaml`, set `implementer: weaver` and rewrite the key's comment so it names Weaver as the default.\nFix any test or doc that states Webster is the default.\n\n## Why\n\nThe tuned Weaver beat Webster on time and cost in both benches since its tuning:\n`docs/research/weaver-tuning-bench.md` and `docs/research/weaver-bench-quality-review.md`.\nAdd the outcome of this change to their entries in `docs/research/README.md`.\n\n## Scope\n\nA config flip only. A run keeps the implementer that began its first batch, so runs in flight are unaffected.\n",
-      "status": "landing · Finalize",
+      "status": "done",
       "created": "2026-12-10T08:56:10Z",
       "revised": "2026-12-10T08:56:10Z",
       "released": "2026-12-10T08:35:14Z",
@@ -394,6 +373,47 @@
       "revised": "2026-12-10T08:58:25Z",
       "released": "2026-12-10T08:59:13Z",
       "profile": "light"
+    },
+    {
+      "id": 2573,
+      "handle": "E3",
+      "slug": "ts-gatecli-task-followup-10b2e5",
+      "title": "Re-measure gatecli task-gate tier1 at a quiet load",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "gate",
+        "testkit"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "The run ts-gatecli-task-gate built ranks 1 and 4 (in part) of docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md. Its after calls measured internal/gatecli's task-gate tier1 at 23.8 s alone and 26.6 s beside a tier2 run, at a load of 28 to 31, which is above the 20 s target. The study's estimate of about 12 s was taken at a load of 23. After landing, take two tier1 calls with --gate naming a task key, on the package alone, at a quieter load, with the gate status read before each call. If the package is still above 20 s, pick a further cut from the study's ranked redesigns.\n\nThe arbiter of run ts-gatecli-task-gate left this work outside the run when it ruled finding F3 of round 1 at Code-Bouncer: Accept the gap. Ranks 1 and 4 are built as the board entry asks, with rank 4's 3 s timeout row kept per PATTERN-test-speed. The after figures, measured at a load near 30, are reported in the change description as the Measure section asks. The fixer changes no code for F3, and later rounds do not raise it again.\n",
+      "created": "2026-12-10T09:20:39Z",
+      "revised": "2026-12-10T09:20:39Z"
+    },
+    {
+      "id": 2574,
+      "handle": "B1",
+      "slug": "hub-events-commits-unpushed",
+      "title": "Hub-event commits on the board branch get no pusher, so the dobby's 'not yet on origin' notice repeats every 30 minutes",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "dobby",
+        "board",
+        "fabric"
+      ],
+      "issues": [
+        430
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #430](https://github.com/Knatte18/loomyard/issues/430).\n\nHub pyt (Knatte18/lym-python), prime idle, no runs. The dobby posts 'lym-python: not yet on origin: the board, owed since \u003ctime\u003e (30m), no pusher has tried it yet. lym retries only a branch whose pusher retries it, so each other one needs the step its reason names'. Each time, _bolt main is ahead of origin/main only by 'hub events: append' commits (e.g. d559e3d, daa4eab on 2026-12-10). The notice names no step; lym fabric push pushes nothing for it (mutations []), and lym board sync pushes it. 30 minutes later new 'hub events: append' commits are again unpushed and the notice repeats (09:23 CET after a sync at about 08:50). Expected: whatever appends hub events also pushes or schedules a push, and the notice names lym board sync as its way forward.",
+      "created": "2026-12-10T09:26:22Z",
+      "revised": "2026-12-10T09:26:22Z"
     }
   ],
   "prime_owner": "neve",

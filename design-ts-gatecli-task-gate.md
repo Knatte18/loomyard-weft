@@ -1,6 +1,6 @@
 # gatecli task gate under 20 s: farm-rig tests at landing only, shorter injected waits
 
-`ts-gatecli-task-gate` · Task · enhancement, gate, farm, testkit · running · Darn-Write
+`ts-gatecli-task-gate` · Task · enhancement, gate, farm, testkit · landing · Finalize
 
 ## Aim
 
