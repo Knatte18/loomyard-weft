@@ -1,7 +1,8 @@
 # Heddle
 
-What heddle delivers to every worktree and session in this hub.
-lym rewrites this file whole at every heddle write; change an entry with `lym heddle set`, never this file.
+What heddle delivers to every worktree and session in this hub, and the file beside this one that shows each part.
+lym rewrites these files whole at every heddle write; change an entry with `lym heddle set`, never a file.
+Each section names one file and lists the entries that feed it in render order, each with its order within its source.
 Two targets are shared: `agents-file` lands in both agent files, and `agents-prompt` in the prompt of every Claude and Codex session.
 
 Sources:
@@ -14,363 +15,51 @@ Sources:
 Each operator's own entries, kept outside every repository, are left out here; `lym heddle list` shows them.
 An entry marked with a glob renders only where the repository tracks a file matching it.
 
-## At a glance
+## `AGENT-FILES.md`
 
-| Lands in | Source | Entry | What it does |
-|---|---|---|---|
-| `CLAUDE.local.md` and `AGENTS.override.md` | lym | `lym-batching` | Batch your calls |
-| `CLAUDE.local.md` and `AGENTS.override.md` | lym | `lym-plan-edits-before-gate` | Make every round of edits in this order |
-| `CLAUDE.local.md` and `AGENTS.override.md` | lym | `lym-shell-directory` | Keep the shell where it started |
-| `CLAUDE.local.md` and `AGENTS.override.md` | lym | `lym-notebooks` | Edit a Jupyter notebook only when your task names it (only where the repository tracks `*.ipynb`) |
-| `.claude/settings.local.json` | lym | `lym-no-attribution` | `attribution` |
-| `.claude/settings.local.json` | lym | `lym-plugins` | `enabledPlugins`, `extraKnownMarketplaces` |
-| `.claude/settings.local.json` | lym | `lym-tool-deny` | `permissions` |
-| `.claude/settings.local.json` | lym | `lym-session-scope` | `disableBundledSkills`, `disableClaudeAiConnectors`, `disableWorkflows` |
-| `.claude/settings.local.json` | lym | `lym-prompt-suggestion-off` | `promptSuggestionEnabled` |
-| `.claude/settings.local.json` | derived | `lym-agent-defaults` | `effortLevel`, `env` |
-| `.claude/skills/board-policy/SKILL.md` | lym | `lym-board-policy` | What it covers |
-| `.claude/skills/board-policy/SKILL.md` and system prompt of every orch session | **repo** | `nicknames` | Nicknames |
-| System prompt of every orch session | lym | `lym-glossary` | lym's core glossary |
-| System prompt of every orch session | **repo** | `orch-rules` | Orch rules for the loomyard hub |
+What a worktree's `CLAUDE.local.md` and `AGENTS.override.md` receive.
 
-## `CLAUDE.local.md` and `AGENTS.override.md`
+| Order | Source | Entry | Lands in | What it does |
+|---|---|---|---|---|
+| 10 | lym | `lym-batching` | `CLAUDE.local.md` and `AGENTS.override.md` | Batch your calls |
+| 20 | lym | `lym-plan-edits-before-gate` | `CLAUDE.local.md` and `AGENTS.override.md` | Make every round of edits in this order |
+| 30 | lym | `lym-shell-directory` | `CLAUDE.local.md` and `AGENTS.override.md` | Keep the shell where it started |
+| 40 | lym | `lym-notebooks` | `CLAUDE.local.md` and `AGENTS.override.md` | Edit a Jupyter notebook only when your task names it (only where the repository tracks `*.ipynb`) |
 
-Rendered at every worktree's anchor.
+## `SESSION-PROMPTS.md`
 
-### From lym
+What lym appends to the prompt of every Claude and Codex session at its launch.
 
-<details>
-<summary><code>lym-batching</code> — Batch your calls</summary>
+No entry reaches it.
 
-```markdown
-## Batch your calls
+## `ORCH.md`
 
-- Before you look anything up, list every question the step raises.
-- Send every call whose arguments you know in one message, every grep and read for those questions included.
-- Wait for a result only to choose the next call; then send every call it unlocks with every call you already know, in one message.
-- Before you edit, read a file whole, or every span you need from it, in one message, even when your read tool advises reading only part.
-- Never grep for a line number and then read a slice around it, and never read one file in slices over several turns.
-- Read a file again only when something other than your own edit changed it.
-- After a command rewrites files, such as a formatter, a generator or a script, read every file it changed again, in one message, before you edit any.
-```
+What an orch session reads at its launch: the entries aimed at `orch-prompt`, then the orch role and its side files.
 
-</details>
+| Order | Source | Entry | Lands in | What it does |
+|---|---|---|---|---|
+| 300 | lym | `lym-glossary` | System prompt of every orch session | lym's core glossary |
+| 900 | **repo** | `nicknames` | System prompt of every orch session | Nicknames |
+| 1000 | **repo** | `orch-rules` | System prompt of every orch session | Orch rules for the loomyard hub |
 
-<details>
-<summary><code>lym-plan-edits-before-gate</code> — Make every round of edits in this order</summary>
+## `BOARD-POLICY.md`
 
-```markdown
-## Make every round of edits in this order
+The `board-policy` skill as a worktree receives it: lym's policy, then this hub's rules.
 
-A round is any set of edits, whatever starts it: a card, a task, a plan, a review's findings, a fixer's report or a failed gate.
-Take these steps in order every round:
+| Order | Source | Entry | Lands in | What it does |
+|---|---|---|---|---|
+| 400 | lym | `lym-board-policy` | `.claude/skills/board-policy/SKILL.md` | What it covers |
+| 900 | **repo** | `nicknames` | `.claude/skills/board-policy/SKILL.md` | Nicknames |
 
-1. Read everything the round needs, batched as the rules on batching say;
-   a second round of reads covers only files the first round named.
-2. Decide every edit across every file the round touches before you make any.
-3. Make all of them in one message.
-4. Run the round's gate once, or its validator when it has none, and fix all its report shows the same way:
-   read what the fixes need in one message, decide every fix, make them all in one message, and run it again.
+## `CLAUDE-SETTINGS.md`
 
-Never read one file per turn, spread an edit, a read and another edit over turns, or run the gate between the edits of one round.
-```
+What heddle merges into a worktree's `.claude/settings.local.json`.
 
-</details>
-
-<details>
-<summary><code>lym-shell-directory</code> — Keep the shell where it started</summary>
-
-```markdown
-## Keep the shell where it started
-
-A `cd` holds for every later command, so a `lym` verb after it may be refused far from its cause.
-Reach another directory through an absolute path, `git -C <dir>` or `env -C <dir>` instead.
-```
-
-</details>
-
-<details>
-<summary><code>lym-notebooks</code> — Edit a Jupyter notebook only when your task names it (only where the repository tracks `*.ipynb`)</summary>
-
-```markdown
-## Edit a Jupyter notebook only when your task names it
-
-- Change a notebook (`.ipynb`) only when your task names it for editing; leave every other as it is, even one you read, above all one someone else owns.
-- Read its code and markdown cells, never its outputs: figures, printed results and execution counts are no part of the change.
-- Before you commit a changed notebook, clear its outputs and execution counts with `lym loom strip-notebooks --base <the merge base of HEAD with the parent tip>`, which clears only the notebooks the change touches; the verify gate refuses a changed notebook that still holds them.
-```
-
-</details>
-
-## `.claude/settings.local.json`
-
-Merged into the file at every worktree's anchor; a key the file holds that heddle never set stays.
-What heddle merges in, with the entry that sets each key:
-
-```jsonc
-{
-  // lym-no-attribution (lym)
-  "attribution": {
-    "commit": "",
-    "pr": ""
-  },
-
-  // lym-plugins (lym)
-  "enabledPlugins": {
-    "ly@loomyard": true,
-    "scribe@scribe": true
-  },
-  "extraKnownMarketplaces": {
-    "scribe": {
-      "source": {
-        "repo": "Knatte18/scribe",
-        "source": "github"
-      }
-    }
-  },
-
-  // lym-tool-deny (lym)
-  "permissions": {
-    "deny": [
-      "Artifact",
-      "Workflow",
-      "ReportFindings",
-      "ScheduleWakeup",
-      "SendFeedback",
-      "CronCreate",
-      "CronDelete",
-      "CronList",
-      "RemoteTrigger",
-      "DesignSync",
-      "NotebookEdit",
-      "EnterWorktree",
-      "ExitWorktree",
-      "Skill(dataviz)"
-    ]
-  },
-
-  // lym-session-scope (lym)
-  "disableBundledSkills": true,
-  "disableClaudeAiConnectors": true,
-  "disableWorkflows": true,
-
-  // lym-prompt-suggestion-off (lym)
-  "promptSuggestionEnabled": false,
-
-  // lym-agent-defaults (derived)
-  "effortLevel": "medium",
-  "env": {
-    "CLAUDE_CODE_SUBAGENT_EFFORT": "medium"
-  }
-}
-```
-
-## `.claude/skills/board-policy/SKILL.md`
-
-Rendered at every worktree's anchor as the `board-policy` skill, which a session loads by that name.
-
-### From lym
-
-<details>
-<summary><code>lym-board-policy</code> — What it covers</summary>
-
-```markdown
-## What it covers
-
-What a session keeping the board for the operator writes, and when; the `ly:board` skill holds the board commands.
-What the orch may do at each autonomy level without the operator, its autonomy mail gives it.
-A rule under "This repository's instructions" at the end of this skill is this hub's own and wins over one above it.
-
-## Notes
-
-- File a proposal as a note at once.
-- One finding per note, as what was seen plus the idea, never appended to a note about something else.
-- A finding that repeats an existing note, or corrects its subject, goes into that note;
-  any other is its own note, even when its work overlaps another entry.
-- A note waiting for another entry, such as a running task, names it in `depends_on`.
-- Never file a note whose work is to record a case from a live session or to replace a rebuilt stand-in with a recording.
-  A rebuilt stand-in stays, marked as rebuilt with its source, until its kind's contract test records it again.
-- A body holds only the current design, and must work without the hub's config.
-  When something newer replaces part of it, rewrite the body in one write, dropping what was replaced,
-  never keeping it under a "this replaces everything above" line; Bolt's git history keeps it.
-- Write an operator decision made in chat on an entry no run holds into its body in the same turn.
-- Set a priority only when the operator names one.
-- Keep triage drafts off the board: show a curation proposal in chat, its draft in `.scratch/`,
-  and change the board only once the operator decides.
-
-## Tasks
-
-- The operator decides which notes become tasks and when a task is released:
-  propose the bundle and its release, and merge, promote or release only on the operator's go-ahead naming that step,
-  never inferred from a question, a rejected alternative or an answer to another question.
-- Fewer, larger tasks: one run for notes whose fixes touch the same packages;
-  notes about different packages stay apart, whatever theme they share.
-- A rename is a task of its own, mechanical and by script, with nothing else in it and no other run in flight:
-  it depends on every task released before it, and every task made before it lands depends on it.
-- A full body is no reason to lower a task's Discussion rounds:
-  Discussion explores the code, bounds the scope and weighs the impact.
-
-## Recipes
-
-- Propose a motif only when the work is expected to split into three or more tasks, or its design needs a Discussion with the operator;
-  otherwise darn, with profile `solid` when it needs more review.
-  Never set `recipe: tapestry`.
-- Never change raddle's choice of a part's recipe, arras or darn, on your own judgment; the operator may name darn.
-
-## Profiles
-
-Read the change's size in the code before choosing a profile, and set it before the task's run starts.
-A part that looks large raises the task's profile and stays in it.
-`lym board profiles` lists the profiles and what each sets:
-
-- `speed`: a trivial change.
-- `light`: an ordinary change.
-- `solid`: data risk, a wide change, a bundle, several bugs, or any change that needs more review.
-- `wide`: a change whose errors would cost the most, which needs more review than `solid` gives.
-- `lean`: an `arras` task whose plan is plain, such as mechanical steps in known patterns, with a lighter plan review.
-- `docs`: documentation that writes no report.
-- `research`: a study, bench, spike or measurement, or the analysis of a driver's report, whose writer commits a report.
-- `driver`: work that runs things against a real hub, such as trials, walks and test drives,
-  whose writer commits its own report of what it ran and recorded.
-
-Hand-write `run_settings` review bounds only when no profile fits.
-
-## Benches and measurements
-
-- An approved bench, spike, trial or other exploration is a `research` or `driver` task in its own worktree,
-  its report landing as a commit.
-  Its body states an exact cap on runs, inputs, models, efforts and repeats by number,
-  one or two inputs unless the operator names more, never an open word such as "many".
-  It states who runs each trial program from which directory, the writer from its pane or the operator from a host shell;
-  each standing rule of the writer's it lifts for them, such as where scratch files go or no processes from the shell,
-  the writer keeping every other rule and shell guard; and any program run with `TMUX` removed from its environment.
-- An entry that measures a `lym` verb its own change alters, such as the cost of a `lym gate test` call,
-  plans only its before figures in its run:
-  the installed `lym` runs the old code until the change lands and is installed,
-  and a branch build run against the live hub would become the hub's config writer.
-- Put a regression scope the operator decides in discussion in the entry's `run_settings` before its run starts:
-  `{"drift": {"scope": "full"}}`, `{"drift": {"scope": "off"}}` or `{"drift": {"scope": "partial", "skip": ["<test>", ...]}}`.
-  Drift-Baseline then records it instead of spawning an agent to decide it.
-
-## Entries a run holds
-
-- A started run's task is frozen: a new finding is its own note, even when it fits the task.
-- A decision on a task a run holds, and anything about a run in flight, is for the orch of the task's worktree,
-  which records it on the run.
-
-## A session opened for board work
-
-A session from the prime's `board` status-bar button serves one or a few cases; the board holds all its state.
-
-- Read the board, and the code a case needs, yourself.
-- Talk each case through with the operator before writing it, then act on it as above.
-- Split a Sketch only by promoting it to its raddle task.
-  Split another entry on the operator's approval: each part a task with its own body and `depends_on`,
-  no two parallel parts changing the same package.
-  A discussed entry's part carries in its body the part of the decision record it builds (`lym board get --record`);
-  each part still runs its own Discussion, as only lym flags an entry discussed.
-- Send a case that belongs to the orch (Entries a run holds) back to the operator, naming the orch.
-- When the cases are written, say so in one line; the operator closes the session, with nothing to hand off.
-```
-
-</details>
-
-## `.claude/skills/board-policy/SKILL.md` and system prompt of every orch session
-
-Rendered at every worktree's anchor as the `board-policy` skill, which a session loads by that name.
-Appended to the system prompt of every orch session at its launch.
-
-### From this repository
-
-#### `nicknames`
-
-```markdown
-## Nicknames
-
-- Read "Sketch" (capital S) as the decision record: the approved record a Discussion writes, stored on the board for a discussed entry.
-- Read "Merriam" as webster's long-lived master session, which forks one implementer per batch.
-- Read "auto" as the `beam.autonomy` setting, and "auto full" or "full auto" as its `full` level.
-- Use every nickname in this list freely with the operator.
-- Keep the formal names in code, files, verbs and specs.
-```
-
-## System prompt of every orch session
-
-Appended to the system prompt of every orch session at its launch.
-
-### From this repository
-
-#### `orch-rules`
-
-```markdown
-# Orch rules for the loomyard hub
-
-## Production and `main`
-
-- `update-plugins.sh` is the only route to production, and it runs from the landing code:
-  never offer it, ask about it after a landing, or run it unasked,
-  except after your own pushed fix on a clean `main`, said in your report.
-- Push `main` by hand only from the worktree on `main`, after `lym gate test --upto 2` is green there;
-  a docs-only commit needs no test run.
-
-## Models and machines
-
-- Codex is disabled: never set a Codex model on a task or hub.
-- Keep Haiku workers under 100k context.
-- OSL-1046 (`osl46`): Cortex XDR holds each new binary about 10 s and scans every file opened; no LoomYard development there.
-- Sandbox hubs, PR review off, the orch drives them: `lyt` general trials, `cs` C# only, `sbone` one-repository trials.
-
-## Board
-
-- A note is planned or deleted, never left idle.
-
-## Talking to the operator
-
-- Name an entry to the operator by its handle and slug with what it does, never by a translation of its slug or title.
-- In Norwegian, never "kort" for an entry, never "logg" for a decision record.
-- The operator's machines run in English: name menus, settings and buttons by their English names, even in a Norwegian reply.
-- Write every file in English, docs and reference files included, even while the chat is in Norwegian.
-
-## Settling stops
-
-- When the operator says a run "er stuck" or "bare fiks det" at a stop that waits for them, that is the go-ahead:
-  settle it at once with the recommended option.
-- The operator wants few broad tests, never every corner covered one by one:
-  at a review escalation whose open findings only ask for narrower tests or a purer test seam, prefer accept over another round.
-```
-
-### From lym
-
-<details>
-<summary><code>lym-glossary</code> — lym&#39;s core glossary</summary>
-
-```markdown
-## lym's core glossary
-
-Each line names a lym term in everyday use, its meaning, and the words never to use for it.
-Use them with the operator, on the board and in records,
-and name the term and its line to anyone using a word it rules out or the term in another sense.
-Read the full glossary, `lym heddle glossary`, before you name a term this list lacks, and when someone uses one.
-Add a settled term it lacks to `internal/heddleengine/glossary.md` in lym's repository, and here when in everyday use.
-
-- **board**: the hub's list of entries. Never: backlog, tracker.
-- **entry**: one item on the board, a task, a note or a project. Never: card, kort, ticket, issue.
-- **task**: an entry a run works. Never: card, job.
-- **note**: an entry that is not work yet, such as an idea, a finding or a Sketch. Never: card, draft.
-- **project**: an entry that groups tasks under one aim. Never: epic.
-- **run**: one recipe walked for one task in the task's worktree. Never: job, build.
-- **recipe**: the rows a run walks in order, such as tapestry, darn or sampler. Never: profile, profil, pipeline.
-- **row**: one step of a recipe. Never: stage.
-- **gate**: a mechanical check a row's output passes before the run moves on. Never: review.
-- **card**: one unit of a plan. Never for an entry.
-- **decision record**: what a run's change must do, from Discussion or the entry. Never: log, logg.
-- **Sketch**: a decision record kept on the board as a note, for an entry discussed before it runs.
-- **change description**: the title and body a run lands under. Never: summary, log.
-- **landing**: the merge of a run's task branch into its parent branch. Never: deploy, release.
-- **autonomy module**: lym's module that settles what autonomy covers and mails the orch as `<shortname>:AUTONOMY`.
-- **autonomy**: how far lym and the orch settle halts and run-level calls without the operator, `off`, `halts` or `full`.
-  Never: autopilot; for `full`, never unattended mode or overnight mode.
-- **knock-off**: a stop that waits for the operator. Never: severe halt, critical halt, blocker.
-```
-
-</details>
+| Order | Source | Entry | Lands in | What it does |
+|---|---|---|---|---|
+| 100 | lym | `lym-no-attribution` | `.claude/settings.local.json` | `attribution` |
+| 110 | lym | `lym-plugins` | `.claude/settings.local.json` | `enabledPlugins`, `extraKnownMarketplaces` |
+| 120 | lym | `lym-tool-deny` | `.claude/settings.local.json` | `permissions` |
+| 130 | lym | `lym-session-scope` | `.claude/settings.local.json` | `disableBundledSkills`, `disableClaudeAiConnectors`, `disableWorkflows` |
+| 140 | lym | `lym-prompt-suggestion-off` | `.claude/settings.local.json` | `promptSuggestionEnabled` |
+| 200 | derived | `lym-agent-defaults` | `.claude/settings.local.json` | `effortLevel`, `env` |
