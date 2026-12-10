@@ -18,7 +18,6 @@ An entry marked with a glob renders only where the repository tracks a file matc
 
 | Lands in | Source | Entry | What it does |
 |---|---|---|---|
-| `CLAUDE.local.md` | **repo** | `nicknames` | Nicknames |
 | `CLAUDE.local.md` and `AGENTS.override.md` | lym | `lym-batching` | Batch your calls |
 | `CLAUDE.local.md` and `AGENTS.override.md` | lym | `lym-plan-edits-before-gate` | Make every round of edits in this order |
 | `CLAUDE.local.md` and `AGENTS.override.md` | lym | `lym-shell-directory` | Keep the shell where it started |
@@ -30,27 +29,9 @@ An entry marked with a glob renders only where the repository tracks a file matc
 | `.claude/settings.local.json` | lym | `lym-prompt-suggestion-off` | `promptSuggestionEnabled` |
 | `.claude/settings.local.json` | derived | `lym-agent-defaults` | `effortLevel`, `env` |
 | `.claude/skills/board-policy/SKILL.md` | lym | `lym-board-policy` | What it covers |
+| `.claude/skills/board-policy/SKILL.md` and system prompt of every orch session | **repo** | `nicknames` | Nicknames |
 | System prompt of every orch session | lym | `lym-glossary` | lym's core glossary |
-| System prompt of every orch session | **repo** | `repo-orch-rules` | Orch rules for the loomyard hub |
-| System prompt of every orch session | **repo** | `operator-rules` | The operator's rules |
-
-## `CLAUDE.local.md`
-
-Rendered at every worktree's anchor.
-
-### From this repository
-
-#### `nicknames`
-
-```markdown
-## Nicknames
-
-- Read "Sketch" (capital S) as the decision record: the approved record a Discussion writes, stored on the board for a discussed entry.
-- Read "Merriam" as webster's long-lived master session, which forks one implementer per batch.
-- Read "auto" as the `beam.autonomy` setting, and "auto full" or "full auto" as its `full` level.
-- Use every nickname in this list freely with the operator.
-- Keep the formal names in code, files, verbs and specs.
-```
+| System prompt of every orch session | **repo** | `orch-rules` | Orch rules for the loomyard hub |
 
 ## `CLAUDE.local.md` and `AGENTS.override.md`
 
@@ -294,13 +275,32 @@ A session from the prime's `board` status-bar button serves one or a few cases; 
 
 </details>
 
+## `.claude/skills/board-policy/SKILL.md` and system prompt of every orch session
+
+Rendered at every worktree's anchor as the `board-policy` skill, which a session loads by that name.
+Appended to the system prompt of every orch session at its launch.
+
+### From this repository
+
+#### `nicknames`
+
+```markdown
+## Nicknames
+
+- Read "Sketch" (capital S) as the decision record: the approved record a Discussion writes, stored on the board for a discussed entry.
+- Read "Merriam" as webster's long-lived master session, which forks one implementer per batch.
+- Read "auto" as the `beam.autonomy` setting, and "auto full" or "full auto" as its `full` level.
+- Use every nickname in this list freely with the operator.
+- Keep the formal names in code, files, verbs and specs.
+```
+
 ## System prompt of every orch session
 
 Appended to the system prompt of every orch session at its launch.
 
 ### From this repository
 
-#### `repo-orch-rules`
+#### `orch-rules`
 
 ```markdown
 # Orch rules for the loomyard hub
@@ -323,21 +323,20 @@ Appended to the system prompt of every orch session at its launch.
 ## Board
 
 - A note is planned or deleted, never left idle.
-```
 
-#### `operator-rules`
+## Talking to the operator
 
-```markdown
-## The operator's rules
-
+- Name an entry to the operator by its handle and slug with what it does, never by a translation of its slug or title.
 - In Norwegian, never "kort" for an entry, never "logg" for a decision record.
-- Write every file in English, docs and reference files included, even while the chat is in Norwegian.
 - The operator's machines run in English: name menus, settings and buttons by their English names, even in a Norwegian reply.
+- Write every file in English, docs and reference files included, even while the chat is in Norwegian.
+
+## Settling stops
+
 - When the operator says a run "er stuck" or "bare fiks det" at a stop that waits for them, that is the go-ahead:
   settle it at once with the recommended option.
 - The operator wants few broad tests, never every corner covered one by one:
   at a review escalation whose open findings only ask for narrower tests or a purer test seam, prefer accept over another round.
-- Name an entry to the operator by its handle and slug with what it does, never by a translation of its slug or title.
 ```
 
 ### From lym
