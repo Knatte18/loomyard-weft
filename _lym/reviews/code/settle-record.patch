@@ -1,0 +1,3023 @@
+diff --git a/README.md b/README.md
+index 0cfd8595f..03076b55f 100644
+--- a/README.md
++++ b/README.md
+@@ -123,6 +123,8 @@ and `lym help index` lists every command meant for you.
+   and a lens costs far less than a new review.
+ - **Parallel tasks, beams and machines.** Tasks run in parallel.
+   A project on the board can become a **beam**, a long-lived branch its tasks land into and that lands as one unit.
++  A new beam is root-driven: the prime's orch and dobby drive its tasks.
++  `lym adopt <beam>` makes it self-driven, with an orch and a dobby of its own.
+   A run's state is pushed with the records repository.
+   Each board entry has one owner machine, and `lym adopt` takes a beam, or the prime's work,
+   and its runs over from another of your machines.
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index a6e4db49b..e7c28b996 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -28,8 +28,8 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/battencli/arm.go":               1223,
+ 	"internal/battencli/wire.go":              1778,
+ 	"internal/battenshed/innerrun.go":         1275,
+-	"internal/beamcli/dobbydeps.go":           1341,
+-	"internal/boardcli/cli.go":                1599,
++	"internal/beamcli/dobbydeps.go":           1336,
++	"internal/boardcli/cli.go":                1550,
+ 	"internal/boardengine/render.go":          1110,
+ 	"internal/boardengine/store.go":           1298,
+ 	"internal/burlerengine/cluster.go":        1005,
+diff --git a/docs/overview.md b/docs/overview.md
+index ea73f490d..957e231ea 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -303,7 +303,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/agentconfig/         the hub-wide `agents.yaml` config: the skills each role lym starts loads, and the effort of its Claude sessions and their subagents by role and model, a leaf
+ ├── internal/agentname/           the sole former, parser and validator of agent names (`<shortname>:<slug>:<role>`), a stdlib-only leaf
+ ├── internal/beamcli/             the beam CLI command (`lym beam`, the making and starting of beams from board project entries, and the wiring of their dobby, the prime's carrying the hibernate request and bringing back the Slack relay)
+-├── internal/dobbyengine/         dobby, the daemon of a beam worktree: it starts released tasks, drives their batten runs in passes and spawns the board-tidy agent and a beam's describer agent; the prime's also starts and concludes the intake agent and trims the hub scoper's build cache, and every dobby sends its own orch triage lines for the covered notes under its beam, or at full gives each line to a triage agent
++├── internal/dobbyengine/         dobby, the daemon of a self-driven beam worktree: it starts released tasks, its own and those of each root-driven beam it drives, drives their batten runs in passes, asks those beams' landings and spawns the board-tidy agent and a beam's describer agent; the prime's also starts and concludes the intake agent and trims the hub scoper's build cache, and every dobby sends its own orch triage lines for the covered notes under its beam, or at full gives each line to a triage agent
+ ├── internal/boardcli/            the board CLI command
+ ├── internal/boardengine/         the board domain kernel
+ ├── internal/hubevents/           the hub's event record in Bolt: one JSON line per event, appended under the board's write lock and committed alone with digest.md, the rendered last day of important events, pruned by age, replayed by line id, and read by span; it owns the importance mark, and the web log beside the record, one line per web search or page fetch an agent asked for
+@@ -530,7 +530,8 @@ User-facing modules each get one `lym <module>` namespace:
+   Every project, the root included as `P0` with its file `project-root.md`, renders through one project section.
+   A section nests the projects under it, each with its own slug, age, owner and entries.
+   The README therefore shows every open project's entries split the same way, with the root's section last.
+-  A beam project's heading ends in `BEAM`.
++  A beam project's heading ends in `BEAM`, then `root-driven` or `self-driven`;
++  `lym board list --text` shows the same word in a column of its own, and `lym board get` prints it as `driven`.
+   The README's Settings section shows, as read on the machine it names, the settings an operator acts on:
+   the root's and each open beam's autonomy, pull-request setting, window mode and max runs,
+   beside each the hub's max runs across the prime and every beam on that machine,
+@@ -940,14 +941,14 @@ User-facing modules each get one `lym <module>` namespace:
+   `--take-hold` moves another machine's hold over the same subjects here and is denied to agents.
+   It calls each owning module's function in-process and has no engine package of its own.
+   ✅ Implemented. See the `internal/adoptcli` package documentation.
+-- **beam** — the making, landing, starting and stopping of a beam, a long-lived pair that groups board work, and dobby, the daemon every beam and the prime run (`internal/beamcli` + `internal/dobbyengine`; `lym beam create <slug>`, `lym beam ready <slug>`, which flags the beam ready to merge so its dobby writes the land request once nothing works under it, under `beam.pull_request: review` only after the operator approves or merges the beam's pull request, which the verb opens or updates, and is final: no verb takes the flag back, `lym beam land <slug>`, which writes the land request the beam's pawl run consumes at Beam-Await, so the beam merges into its parent at once and any wait for the operator's review ends, and refuses a beam not flagged ready, `lym beam merge-parent <slug>`, which files a darn task in the beam, its Code-Review perch on only when the merge conflicts, whose run merges the beam's parent branch into the beam, `lym beam start [slug] [--all]`, `lym beam stop [slug] [--all]`, whose `--all` takes the whole hub down on this machine from a detached process, and `lym beam status`, from the prime and from any beam, and the hidden `lym beam dobby` and `lym beam autonomy-step`, which a click on the autonomy toggle on reed's status bar runs).
++- **beam** — the making, landing, starting and stopping of a beam, a long-lived pair that groups board work, and dobby, the daemon every self-driven beam and the prime run (`internal/beamcli` + `internal/dobbyengine`; `lym beam create <slug>`, which makes a root-driven beam, whose tasks and landing the dobby and orch of the nearest self-driven worktree above it drive, the prime's at the top, while `lym adopt <slug>` makes it self-driven with its own, `lym beam ready <slug>`, which flags the beam ready to merge so the dobby that drives it writes the land request once nothing works under it, under `beam.pull_request: review` only after the operator approves or merges the beam's pull request, which the verb opens or updates, and is final: no verb takes the flag back, `lym beam land <slug>`, which writes the land request the beam's pawl run consumes at Beam-Await, so the beam merges into its parent at once and any wait for the operator's review ends, and refuses a beam not flagged ready, `lym beam merge-parent <slug>`, which files a darn task in the beam, its Code-Review perch on only when the merge conflicts, whose run merges the beam's parent branch into the beam, `lym beam start [slug] [--all]`, `lym beam stop [slug] [--all]`, whose `--all` takes the whole hub down on this machine from a detached process, and `lym beam status`, from the prime and from any beam, and the hidden `lym beam dobby` and `lym beam autonomy-step`, which a click on the autonomy toggle on reed's status bar runs).
+   Create runs from the beam's parent worktree, claims the root when none is recorded, records this machine as a board project's owner with the beam flag and the pawl recipe, and starts the beam's pawl run as a detached first pass, whose Worktree-Create makes the pair, forked from the parent beam of a nested beam, whose Record-Write writes the project record from the project entry's body under `_lym/project/<slug>/`, and whose Beam-Up marks it.
+   Before it starts that run, create removes a done batten run under the same slug whose pair is gone and whose child ran motif, reporting `motif_run_cleared`;
+   any other done run is refused, naming `lym batten cleanup --apply`, until the parent's dobby removes it.
+   The dobby does so once its landing is counted, its notice decided, no `[run watch]` line of it is owed and its `beam.run_watch` has been read.
+   The project record binds every member:
+   a member's Discussion-Write lead and darn writer read each enclosing beam's record from that beam's worktree, the board refuses an edit of the project's body once the record exists,
+-  and `lym loom decision add <beam-slug>` or `lym loom decision replace <beam-slug>`, run by the beam's orch, are the only ways its scope changes, its notice reaching every live member run under the beam.
++  and `lym loom decision add <beam-slug>` or `lym loom decision replace <beam-slug>`, run by the orch that drives the beam, are the only ways its scope changes, its notice reaching every live member run under the beam.
+   The pawl recipe is a loom recipe whose rows are Preflight, Record-Write, Beam-Up, Beam-Await, Finalize and Beam-Down, with Beam-Await as its build row and no review round of its own.
+   At Beam-Await the beam's orch works the landing with the operator through `lym beam describe`, which records the change description the orch writes, the end result and every member pull request, never the record's added entries, and updates a recorded pull request, `lym beam pr open`, `update`, `status` and `close`, and `lym beam ready`, which is final;
+   Finalize then merges the beam into its parent, through the pull request the beam's landing record names when one is recorded, and keeps that pull request's text.
+@@ -955,7 +956,7 @@ User-facing modules each get one `lym <module>` namespace:
+   The beam's dobby spawns it and records its draft as `lym beam describe` records the orch's text.
+   An autonomous beam's Beam-Await row posts one `[beam drained]` line to its orch once the beam holds commits beyond its parent and no member, child pair or ready record stands.
+   Land starts a short batten run over the `beam` recipe, after a refusal that stops it while members or forked pairs remain under the beam.
+-  Start brings up a beam's dobby and orch, the one the acting worktree is or the one a slug names, or with `--all` the prime and every beam this machine owns, each part only when it is not live.
++  Start brings up a beam's dobby and orch, the one the acting worktree is or the one a slug names, or with `--all` the prime and every self-driven beam this machine owns, each part only when it is not live.
+   Stop takes a beam's orch and dobby down.
+   Status prints, once, the dobby section a beam's window draws, for the prime and for each local beam:
+   alive or not, the runs it drives with their state, stage, time in stage and last pass, under a run at the implementer row its batches, and each released task it has not started with what the task waits on, and the beam's orch: strand live, watcher live and the recorded session, then the same accounts block the window draws, then one adopt check item per subject, shown only when the hub holds a record of it: the subject, its state, the tier in flight, the tiers done and the paths of its log and output.
+diff --git a/internal/adoptcli/adopt.go b/internal/adoptcli/adopt.go
+index 6249cfc64..d5ca83d09 100644
+--- a/internal/adoptcli/adopt.go
++++ b/internal/adoptcli/adopt.go
+@@ -222,14 +222,14 @@ func validateRequest(deps adoptDeps, req request) (slugs []string, root bool, er
+ 
+ // namedEntries resolves the request to the beam project slugs it adopts and whether it adopts root.
+ // validateRequest calls it over the owners it reads.
+-// --all names root and every beam project that is not done.
++// --all names root and every self-driven beam project that is not done; a root-driven beam moves with root.
+ // It refuses a slug the board does not hold, a note, or a done entry.
+ // It refuses a task and names the beam or `root` that moves its run.
+ // It refuses a grouping project and names the adopt that moves its tasks, and `lym beam create`, which makes it a beam.
+ func namedEntries(deps adoptDeps, owners boardengine.Owners, req request) (slugs []string, root bool, err error) {
+ 	if req.All {
+ 		for slug, entry := range owners.Entries {
+-			if !entry.Done && entry.IsProject && entry.Beam {
++			if !entry.Done && entry.IsProject && entry.Beam && !entry.RootDriven {
+ 				slugs = append(slugs, slug)
+ 			}
+ 		}
+@@ -270,7 +270,7 @@ type openRun struct {
+ 
+ // movedRuns lists, sorted by slug, the open runs under the beams adopted, and under root when rootAdopted.
+ // A run is open when its entry is an open task or beam project and the record read returns for it is not done:
+-// its parent is an adopted beam, or root when root is adopted;
++// it moves with an adopted beam, or with root when root is adopted, as movingParent judges;
+ // the pawl run of each adopted beam is listed with it.
+ // A beam that is a member of an adopted beam, or of root, is listed too, though it keeps its own owner.
+ // read returns a slug's run record given its parent, reporting false when none exists.
+@@ -284,7 +284,11 @@ func movedRuns(deps adoptDeps, owners boardengine.Owners, adopted []string, root
+ 		if err != nil {
+ 			return nil, fmt.Errorf("read the parent of %s: %w", slug, err)
+ 		}
+-		if !slices.Contains(adopted, slug) && !slices.Contains(adopted, parent) && !(parent == "" && rootAdopted) {
++		mover, err := movingParent(deps, owners, slug)
++		if err != nil {
++			return nil, fmt.Errorf("read the parent of %s: %w", slug, err)
++		}
++		if !slices.Contains(adopted, slug) && !slices.Contains(adopted, mover) && !(mover == "" && rootAdopted) {
+ 			continue
+ 		}
+ 		status, found, err := read(slug, parent)
+@@ -310,12 +314,12 @@ func openRunSlugs(runs []openRun) []string {
+ }
+ 
+ // projectOf returns the adopted project that moves slug:
+-// slug itself when it is an adopted beam, else its parent beam, else `root` for a child of the prime.
+-func projectOf(deps adoptDeps, adopted []string, slug string) (string, error) {
++// slug itself when it is an adopted beam, else the beam movingParent answers, else `root` for one moving with the prime.
++func projectOf(deps adoptDeps, owners boardengine.Owners, adopted []string, slug string) (string, error) {
+ 	if slices.Contains(adopted, slug) {
+ 		return slug, nil
+ 	}
+-	parent, err := deps.ParentOf(slug)
++	parent, err := movingParent(deps, owners, slug)
+ 	if err != nil {
+ 		return "", err
+ 	}
+@@ -325,6 +329,23 @@ func projectOf(deps adoptDeps, adopted []string, slug string) (string, error) {
+ 	return parent, nil
+ }
+ 
++// movingParent returns the slug of the parent that slug moves with, "" for the prime.
++// It is the parent deps.ParentOf answers, walked up past each open beam owners marks root-driven:
++// such a beam records no owner, so it and everything under it move with the worktree above it.
++func movingParent(deps adoptDeps, owners boardengine.Owners, slug string) (string, error) {
++	parent, err := deps.ParentOf(slug)
++	visited := map[string]bool{slug: true}
++	for err == nil && parent != "" && !visited[parent] {
++		entry := owners.Entries[parent]
++		if !entry.RootDriven || entry.Done {
++			break
++		}
++		visited[parent] = true
++		parent, err = deps.ParentOf(parent)
++	}
++	return parent, err
++}
++
+ // addError words a refused pair add of slug, whose hold the command rerun adopts again.
+ // A refusal for a leftover local branch is reworded.
+ // Its own way forward would drop this machine's unpushed commits on that branch with no archive.
+diff --git a/internal/adoptcli/adopt_test.go b/internal/adoptcli/adopt_test.go
+index 61aeb7f02..42134a9b2 100644
+--- a/internal/adoptcli/adopt_test.go
++++ b/internal/adoptcli/adopt_test.go
+@@ -453,14 +453,30 @@ func TestAdopt(t *testing.T) {
+ 				t.Errorf("addpair:beta ran %d times; want once", count)
+ 			}
+ 		}},
+-		{name: "AllNamesRootAndEveryOpenBeamProjectAndNoTaskOrGroupingProject", req: request{All: true}, setup: func(w *world) {
++		{name: "AllNamesRootAndEveryOpenSelfDrivenBeamProjectAndNoTaskOrGroupingProject", req: request{All: true}, setup: func(w *world) {
+ 			w.owners.Entries["base"] = boardengine.OwnerEntry{IsProject: true, Beam: true, Owner: there}
+ 			w.owners.Entries["ownerless"] = boardengine.OwnerEntry{IsProject: true, Beam: true}
++			w.owners.Entries["rooted"] = boardengine.OwnerEntry{IsProject: true, Beam: true, RootDriven: true}
+ 			w.owners.Entries["landed"] = boardengine.OwnerEntry{IsProject: true, Beam: true, Owner: there, Done: true}
+ 			w.owners.Entries["grp"] = boardengine.OwnerEntry{IsProject: true}
+ 		}, check: func(t *testing.T, w *world, _ outcome, _ error) {
+ 			if !slices.Equal(w.writeReq.Slugs, []string{"alpha", "base", "beta", "ownerless"}) || !w.writeReq.Prime {
+-				t.Errorf("adopt request = %+v, want root and the open beams alpha, base, beta, ownerless, passing over the idle and done tasks, the done beam and the grouping project", w.writeReq)
++				t.Errorf("adopt request = %+v, want root and the open self-driven beams alpha, base, beta, ownerless, passing over the idle and done tasks, the root-driven and done beams and the grouping project", w.writeReq)
++			}
++		}},
++		{name: "RootMovesTheRunsOfARootDrivenBeamAndItsTasks", req: request{Root: true}, setup: func(w *world) {
++			withoutAlphaAndBeta(w)
++			w.owners.Prime = there
++			w.owners.Entries["rooted"] = boardengine.OwnerEntry{IsProject: true, Beam: true, RootDriven: true, RunHeld: true}
++			w.owners.Entries["kid2"] = boardengine.OwnerEntry{IsTask: true, RunHeld: true}
++			w.parents["kid2"] = "rooted"
++			for _, slug := range []string{"rooted", "kid2"} {
++				w.local[slug], w.origin[slug] = running, running
++				w.pairs[slug] = true
++			}
++		}, check: func(t *testing.T, w *world, _ outcome, _ error) {
++			if w.takenFor["rooted"] != boardengine.RootSubject || w.takenFor["kid2"] != boardengine.RootSubject {
++				t.Errorf("taken for = %v; want the root-driven beam and its task moved with root", w.takenFor)
+ 			}
+ 		}},
+ 		{name: "BeamMovesItsMembersRunAndRecordsItsOwnOwnerAlone", req: request{Slugs: []string{"payments"}}, setup: withBeam, check: func(t *testing.T, w *world, got outcome, _ error) {
+diff --git a/internal/adoptcli/archives.go b/internal/adoptcli/archives.go
+index 8d23dd988..f1795008d 100644
+--- a/internal/adoptcli/archives.go
++++ b/internal/adoptcli/archives.go
+@@ -117,8 +117,10 @@ func checkArchiveSubject(deps archiveDeps, owners boardengine.Owners, subject st
+ 	return fmt.Errorf("lym adopt: %q is not a beam project, so its archives are listed with the subject that moves it: run `lym adopt --archives %s`", subject, mover)
+ }
+ 
+-// archiveSubject returns the subject an archived slug moves with:
+-// the slug itself for `root` and a beam project, else the nearest beam project above it, else `root`.
++// archiveSubject returns the subject an archived slug moves with.
++// That is the slug itself for `root` and a self-driven beam project.
++// Otherwise it is the nearest self-driven beam project above it, else `root`.
++// An open root-driven beam moves with the subject above it.
+ // A slug the board no longer holds moves with the subject of its parent.
+ func archiveSubject(deps archiveDeps, owners boardengine.Owners, slug string) (string, error) {
+ 	if slug == boardengine.RootSubject {
+diff --git a/internal/adoptcli/cli.go b/internal/adoptcli/cli.go
+index efa26af7a..71ff96839 100644
+--- a/internal/adoptcli/cli.go
++++ b/internal/adoptcli/cli.go
+@@ -26,7 +26,7 @@ func Command() *cobra.Command {
+ carries on the runs under it here. A beam is a project entry whose beam flag is set: it
+ moves with its pair and the runs whose parent is its worktree; a nested beam keeps its owner. root moves the prime and the runs whose parent is the prime. A task
+ is never named: it moves with its beam or with root. --all names root and every open
+-beam. It runs from the prime and from any beam.
++self-driven beam. It runs from the prime and from any beam.
+ 
+ It runs every step in this process and prints each as it ends: one pushed Bolt commit writes
+ the hold, the owners and this machine's registry entry; each beam's pair is added from origin and
+@@ -83,7 +83,7 @@ Example:
+ 			return nil
+ 		},
+ 	}
+-	cmd.Flags().BoolVar(&req.All, "all", false, "adopt root and every open beam project")
++	cmd.Flags().BoolVar(&req.All, "all", false, "adopt root and every open self-driven beam project")
+ 	cmd.Flags().BoolVar(&req.TakeHold, "take-hold", false, "move another machine's hold over the same subjects here; the operator's alone")
+ 	cmd.Flags().BoolVar(&req.NoOrch, "no-orch", false, "start each dobby and leave its orch down")
+ 	cmd.Flags().BoolVar(&flags.Here, "here", false, "adopt the subject of the worktree this runs in when another machine owns it")
+diff --git a/internal/adoptcli/doc.go b/internal/adoptcli/doc.go
+index 8a082e685..33126c1d4 100644
+--- a/internal/adoptcli/doc.go
++++ b/internal/adoptcli/doc.go
+@@ -11,7 +11,8 @@
+ // It runs the whole adopt in the caller's process, over tracked state, and prints one envelope at its end.
+ // Nothing is detached, and a re-run goes on from what Bolt and the run records on origin hold.
+ //
+-// The subjects are beam projects and `root`, which names the prime; `--all` names `root` and every beam not done.
++// The subjects are beam projects and `root`, which names the prime.
++// `--all` names `root` and every self-driven beam not done; a root-driven beam moves with root.
+ // An adopt moves the named subjects alone: each one's owner, its pair, and the runs whose parent is its worktree.
+ // `lym adopt root` also moves the tasks of the grouping projects below root, and never a beam's members.
+ // A refusal names the verb that does the job instead.
+diff --git a/internal/adoptcli/foreground.go b/internal/adoptcli/foreground.go
+index 7c65b07a9..7f0cacd79 100644
+--- a/internal/adoptcli/foreground.go
++++ b/internal/adoptcli/foreground.go
+@@ -9,6 +9,7 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"io"
++	"maps"
+ 	"slices"
+ 	"strings"
+ 
+@@ -75,7 +76,16 @@ func runForeground(deps adoptDeps, req request, steps io.Writer) (outcome, error
+ 	if err != nil {
+ 		return result, fmt.Errorf("lym adopt: read the board's owners: %w", err)
+ 	}
+-	local, err := movedRuns(deps, owners, slugs, rootNamed, localRunRead(deps))
++	// The write makes each named root-driven beam self-driven, so its member runs are judged as moving with it.
++	adopting := owners
++	adopting.Entries = maps.Clone(owners.Entries)
++	for _, slug := range slugs {
++		if entry, held := adopting.Entries[slug]; held {
++			entry.RootDriven = false
++			adopting.Entries[slug] = entry
++		}
++	}
++	local, err := movedRuns(deps, adopting, slugs, rootNamed, localRunRead(deps))
+ 	if err != nil {
+ 		return result, stopWith(reentry, "lym adopt: read the runs under the adopted projects, so nothing ran: %w", err)
+ 	}
+@@ -321,7 +331,7 @@ func takeOverRuns(deps adoptDeps, hold boardengine.Hold, owners boardengine.Owne
+ 			out.Run, out.OwnedBy = ownedElsewhereRun, entry.Owner
+ 			continue
+ 		}
+-		subject, err := projectOf(deps, adopted, run.Slug)
++		subject, err := projectOf(deps, owners, adopted, run.Slug)
+ 		if err != nil {
+ 			return stopWith("re-run `"+rerun+"`", "lym adopt: read the parent of %s, so no run moved: %w", run.Slug, err)
+ 		}
+diff --git a/internal/autonomyengine/release.go b/internal/autonomyengine/release.go
+index bd235083e..3d3692d3b 100644
+--- a/internal/autonomyengine/release.go
++++ b/internal/autonomyengine/release.go
+@@ -52,8 +52,8 @@ type offerUnit struct {
+ 	Waits map[string][]string
+ }
+ 
+-// planOffers returns the releases of the draft tasks of tasks under beam that the orch is offered, in store order.
+-// The empty beam is the prime.
++// planOffers returns the releases of the draft tasks of tasks that beam drives that the orch is offered, in store order.
++// The empty beam is the prime, and a beam drives the tasks under it and under each root-driven beam it drives.
+ // A draft task qualifies when it stands under no park and offered answers true for it.
+ // A task in no project, in a done project, in a beam project or in a project the reading lacks is offered on its own.
+ // So is a task in the project bundledFixes names.
+@@ -74,7 +74,7 @@ func planOffers(tasks []boardengine.Task, vocabulary boardengine.Vocabulary, bun
+ 		return parkedBy == ""
+ 	}
+ 	qualifies := func(task boardengine.Task) bool {
+-		return boardengine.ParentBeam(tasks, task.Slug) == beam && unparked(task.Slug) && offered(task.Slug)
++		return boardengine.DrivingBeam(tasks, task.Slug) == beam && unparked(task.Slug) && offered(task.Slug)
+ 	}
+ 
+ 	var units []offerUnit
+diff --git a/internal/battencli/catchup.go b/internal/battencli/catchup.go
+index 7231d172f..6fae87703 100644
+--- a/internal/battencli/catchup.go
++++ b/internal/battencli/catchup.go
+@@ -482,7 +482,7 @@ func handedOverIsDone(err error) error {
+ 	return err
+ }
+ 
+-// DobbyPairSlugs lists the slugs of the runs whose parent is the dobby's worktree and whose pair stands here.
++// DobbyPairSlugs lists the slugs of the runs the dobby's worktree drives and whose pair stands here.
+ // A pair stands when its worktree path exists, as RunView.PairPresent reads it.
+ // The prime's dobby also lists every local pair whose parent beam reads owned elsewhere.
+ // No dobby starts for such a beam, so each local pair is caught up by some dobby.
+@@ -583,7 +583,7 @@ func pairsUnderForeignBeams(prime *lymcwd.Location, geom dobbyengine.Geometry, p
+ 		if parent == "" {
+ 			continue
+ 		}
+-		_, elsewhere, err := readTaskPlacement(prime, parents, owners, here, parent)
++		_, elsewhere, err := readTaskPlacement(prime, parents, nil, owners, here, parent)
+ 		if err != nil {
+ 			logger.Warn("battencli: the owner of a local pair's parent beam is unreadable, so the pair is left out of the catch-up scope", "slug", slug, "error", err)
+ 			continue
+diff --git a/internal/battencli/cli.go b/internal/battencli/cli.go
+index bd8c9d60f..eedeaa77a 100644
+--- a/internal/battencli/cli.go
++++ b/internal/battencli/cli.go
+@@ -701,7 +701,7 @@ func spawnDetachedPass(dir string, args []string) (int, error) {
+ 	return cmd.Process.Pid, nil
+ }
+ 
+-// parentWorktree returns the name of the worktree whose dobby drives slug's run:
++// parentWorktree returns the name of the worktree slug's run is the child of:
+ // the beam slug's pair was forked from, or the prime's name for a run with none.
+ func parentWorktree(prime *lymcwd.Location, slug string) (string, error) {
+ 	parent, err := hubgeom.ParentOf(prime, slug)
+@@ -714,37 +714,53 @@ func parentWorktree(prime *lymcwd.Location, slug string) (string, error) {
+ 	return parent, nil
+ }
+ 
+-// ensureParentDobby makes sure the dobby of slug's parent worktree is running,
++// driverWorktree returns the name of the worktree whose dobby drives slug's run, the prime's name for the prime.
++// It is the parent worktree, or for a run under a root-driven beam the worktree above that beam.
++func driverWorktree(prime *lymcwd.Location, slug string) (string, error) {
++	driver, err := hubgeom.DriverOf(prime, slug)
++	if err != nil {
++		return "", err
++	}
++	if driver == "" {
++		return prime.WorktreeName, nil
++	}
++	return driver, nil
++}
++
++// ensureParentDobby makes sure the dobby that drives slug's run is running,
+ // so a run started by hand or in a first pass is driven on.
++// That dobby is the parent worktree's, or for a run under a root-driven beam the dobby of the worktree above that beam.
+ // A dobby that is down is brought up with its orch, never alone, so its notices have a reader.
+ // When another machine owns the parent worktree on the board's owners, nothing is spawned.
+-// The error names `lym adopt <parent>`, or `lym adopt root` for the prime.
++// The error names `lym adopt <driver>`, or `lym adopt root` for the prime.
+ // Starting that dobby here would exit at once on its owner read and leave the run undriven.
+ // When the parent beam's landing hold stands, nothing is spawned.
+ // The error names `lym batten status <parent>`.
+-// Otherwise live reports whether the dobby runs.
+-// When it does not, start brings the parent worktree up, its dobby with its orch.
+-// A failed geometry, read or start is returned naming `lym beam start <parent>`.
++// Otherwise live reports whether the driving dobby runs.
++// When it does not, start brings the driving worktree up, its dobby with its orch.
++// A failed geometry, read or start is returned naming `lym beam start <driver>`.
+ // For the prime it names `lym beam start root`.
+-func ensureParentDobby(prime *lymcwd.Location, slug string, ownerElsewhere func(parent string) (string, error), landingHeld func(parent string) (bool, error), live func(dobbyengine.Geometry) (bool, error), start func(parent string) error) error {
++func ensureParentDobby(prime *lymcwd.Location, slug string, ownerElsewhere func(parent string) (string, error), landingHeld func(parent string) (bool, error), live func(dobbyengine.Geometry) (bool, error), start func(driver string) error) error {
+ 	parent, err := parentWorktree(prime, slug)
+ 	if err != nil {
+ 		return fmt.Errorf("battencli: resolve the parent worktree of %q: %w; way forward: fix the cause, then run `lym batten run %s` again", slug, err, slug)
+ 	}
+-	startWay := "run `lym beam start " + parent + "` to start it"
+-	if parent == prime.WorktreeName {
++	driver, err := driverWorktree(prime, slug)
++	if err != nil {
++		return fmt.Errorf("battencli: resolve the worktree whose dobby drives %q: %w; way forward: fix the cause, then run `lym batten run %s` again", slug, err, slug)
++	}
++	startWay := "run `lym beam start " + driver + "` to start it"
++	adopt := "lym adopt " + driver
++	if driver == prime.WorktreeName {
+ 		startWay = "run `lym beam start root` to start it"
++		adopt = "lym adopt root"
+ 	}
+ 	owner, err := ownerElsewhere(parent)
+ 	if err != nil {
+ 		return fmt.Errorf("battencli: read the owner of the worktree %q: %w; way forward: %s", parent, err, startWay)
+ 	}
+ 	if owner != "" {
+-		adopt := "lym adopt " + parent
+-		if parent == prime.WorktreeName {
+-			adopt = "lym adopt root"
+-		}
+-		return fmt.Errorf("battencli: machine %q owns the worktree %q whose dobby drives %q, so no dobby is started here and the run stays undriven; way forward: run `%s` from this machine's prime", owner, parent, slug, adopt)
++		return fmt.Errorf("battencli: machine %q owns the worktree %q whose dobby drives %q, so no dobby is started here and the run stays undriven; way forward: run `%s` from this machine's prime", owner, driver, slug, adopt)
+ 	}
+ 	held, err := landingHeld(parent)
+ 	if err != nil {
+@@ -753,24 +769,24 @@ func ensureParentDobby(prime *lymcwd.Location, slug string, ownerElsewhere func(
+ 	if held {
+ 		return fmt.Errorf("battencli: the landing hold of %q stands, so no dobby is started and the run stays undriven; way forward: read the landing with `lym batten status %s`", parent, parent)
+ 	}
+-	geometry, err := hubgeom.DobbyGeometry(prime, parent)
++	geometry, err := hubgeom.DobbyGeometry(prime, driver)
+ 	if err != nil {
+ 		return fmt.Errorf("battencli: %w; way forward: %s", err, startWay)
+ 	}
+ 	running, err := live(geometry)
+ 	if err != nil {
+-		return fmt.Errorf("battencli: read whether the dobby of %q is live: %w; way forward: %s", parent, err, startWay)
++		return fmt.Errorf("battencli: read whether the dobby of %q is live: %w; way forward: %s", driver, err, startWay)
+ 	}
+ 	if running {
+ 		return nil
+ 	}
+-	if err := start(parent); err != nil {
+-		return fmt.Errorf("battencli: start the dobby and orch of %q: %w; way forward: %s", parent, err, startWay)
++	if err := start(driver); err != nil {
++		return fmt.Errorf("battencli: start the dobby and orch of %q: %w; way forward: %s", driver, err, startWay)
+ 	}
+ 	return nil
+ }
+ 
+-// ensureDobby makes sure the dobby of the slug's parent worktree is running.
++// ensureDobby makes sure the dobby that drives the slug's run is running.
+ // Its owner, landing hold, liveness and bring-up come from the receiver's seams,
+ // and each nil seam falls back to the real read or bring-up.
+ func (c *battenCLI) ensureDobby() error {
+@@ -788,7 +804,7 @@ func (c *battenCLI) ensureDobby() error {
+ 	}
+ 	start := c.pairStart
+ 	if start == nil {
+-		start = func(parent string) error { return orchcli.BeamUpWorktree(c.location, parent) }
++		start = func(driver string) error { return orchcli.BeamUpWorktree(c.location, driver) }
+ 	}
+ 	return ensureParentDobby(c.location, c.slug, ownerElsewhere, landingHeld, live, start)
+ }
+diff --git a/internal/battencli/dobbyparents.go b/internal/battencli/dobbyparents.go
+index e04906a80..8ab39dd0e 100644
+--- a/internal/battencli/dobbyparents.go
++++ b/internal/battencli/dobbyparents.go
+@@ -63,6 +63,18 @@ func (c *DobbyParents) Of(slug string) (string, error) {
+ 	return parent, nil
+ }
+ 
++// DriverOf returns the worktree whose dobby drives the run or entry slug, "" for the prime.
++// It is the parent Of answers, walked up past each beam rootDriven holds, since such a beam runs no dobby.
++func (c *DobbyParents) DriverOf(slug string, rootDriven map[string]bool) (string, error) {
++	driver, err := c.Of(slug)
++	visited := map[string]bool{slug: true}
++	for err == nil && driver != "" && rootDriven[driver] && !visited[driver] {
++		visited[driver] = true
++		driver, err = c.Of(driver)
++	}
++	return driver, err
++}
++
+ // ForgetBoardAnswers drops every parent the local board decided, so the next Of of such a slug reads it again.
+ // A long-lived reader calls it once per pass over the hub, so a task moved under a beam leaves the prime's runs.
+ func (c *DobbyParents) ForgetBoardAnswers() {
+diff --git a/internal/battencli/dobbyreads.go b/internal/battencli/dobbyreads.go
+index 2b2cb8c3f..8e89984dd 100644
+--- a/internal/battencli/dobbyreads.go
++++ b/internal/battencli/dobbyreads.go
+@@ -1,5 +1,6 @@
+ // dobbyreads.go reads over the hub what the dobby of a worktree drives and may start:
+-// the batten runs whose parent is that worktree, their landings, and the board's tasks.
++// the batten runs that worktree drives, their landings, and the board's tasks.
++// A worktree drives the runs whose parent it is, and those whose parent is a root-driven beam it drives.
+ // It also builds the dobbyengine.View of that dobby, as a reader outside its process sees it.
+ 
+ package battencli
+@@ -40,29 +41,34 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/summaryparser"
+ )
+ 
+-// dobbyRun is one batten run whose parent worktree is the dobby's own, with its status as last written.
++// dobbyRun is one batten run the dobby's own worktree drives, with its status as last written.
+ type dobbyRun struct {
+ 	slug   string
+ 	status shedengine.Status
+ }
+ 
+-// dobbyParentRuns lists the batten runs of the prime whose parent worktree is geom's, whatever each run's state.
++// dobbyParentRuns lists the batten runs of the prime that geom's worktree drives, whatever each run's state.
++// The root-driven beams are read from the local board at geom.BoardDir.
+ func dobbyParentRuns(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *DobbyParents) ([]dobbyRun, error) {
+ 	slugs, err := shedrun.List(prime)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	return battenRunsWhere(prime, parents, slugs, func(parent string) bool { return parent == geom.Slug })
++	tasks, err := boardengine.ReadTasks(geom.BoardDir)
++	if err != nil {
++		return nil, fmt.Errorf("read the board: %w", err)
++	}
++	return battenRunsWhere(prime, parents, boardengine.RootDrivenBeams(tasks), slugs, func(driver string) bool { return driver == geom.Slug })
+ }
+ 
+-// battenRunsWhere lists the batten runs of the prime among slugs whose parent worktree's slug keep accepts.
+-// The prime's own slug is "".
++// battenRunsWhere lists the batten runs of the prime among slugs whose driving worktree's slug keep accepts.
++// The driving worktree is the one DobbyParents.DriverOf answers over rootDriven, and the prime's slug is "".
+ // It reads them from the prime's local status files, whatever each run's state.
+ // A slug with no batten run in the prime is left out.
+ // A run whose seed or parent cannot be read is left out with one Warn, so one broken run never stops the rest.
+ // An invalid anchor marker in a run's pair is not skipped like a read failure:
+ // the call returns an error naming the pair and wrapping lymcwd.ErrInvalidAnchor.
+-func battenRunsWhere(prime *lymcwd.Location, parents *DobbyParents, slugs []string, keep func(parent string) bool) ([]dobbyRun, error) {
++func battenRunsWhere(prime *lymcwd.Location, parents *DobbyParents, rootDriven map[string]bool, slugs []string, keep func(driver string) bool) ([]dobbyRun, error) {
+ 	var runs []dobbyRun
+ 	for _, slug := range slugs {
+ 		seed, found, err := shedrun.ReadSeed(prime, slug)
+@@ -73,7 +79,7 @@ func battenRunsWhere(prime *lymcwd.Location, parents *DobbyParents, slugs []stri
+ 		if !found || seed.Recipe != shedrun.RecipeBatten {
+ 			continue
+ 		}
+-		parent, err := parents.Of(slug)
++		driver, err := parents.DriverOf(slug, rootDriven)
+ 		if errors.Is(err, lymcwd.ErrInvalidAnchor) {
+ 			return nil, err
+ 		}
+@@ -81,7 +87,7 @@ func battenRunsWhere(prime *lymcwd.Location, parents *DobbyParents, slugs []stri
+ 			logger.Warn("battencli: a run's parent is unreadable and the run is left out", "slug", slug, "error", err)
+ 			continue
+ 		}
+-		if !keep(parent) {
++		if !keep(driver) {
+ 			continue
+ 		}
+ 		status, found, err := readDobbyRunStatus(shedrun.StatusFile(prime, slug))
+@@ -98,7 +104,7 @@ func battenRunsWhere(prime *lymcwd.Location, parents *DobbyParents, slugs []stri
+ 
+ // HubSlots reads beam.hub_max_runs through the prime's config stack.
+ // It also counts the runs the hub's other dobbies drive here.
+-// A counted run is a batten run of the prime whose parent worktree is not geom's and that takes a slot:
++// A counted run is a batten run of the prime that geom's worktree does not drive and that takes a slot:
+ // its entry on the local board at geom.BoardDir is neither done nor gone, it is no pawl run without its landing hold,
+ // and the board reads no other machine as its owner.
+ // A run in state done takes a slot only while its driver lock is held, and one in state cancelled takes none.
+@@ -116,14 +122,14 @@ func HubSlots(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *DobbyP
+ 	if err != nil {
+ 		return dobbyengine.HubSlots{}, err
+ 	}
+-	runs, err := battenRunsWhere(prime, parents, slugs, func(parent string) bool { return parent != geom.Slug })
+-	if err != nil {
+-		return dobbyengine.HubSlots{}, err
+-	}
+ 	entries, err := boardengine.ReadTasks(geom.BoardDir)
+ 	if err != nil {
+ 		return dobbyengine.HubSlots{}, fmt.Errorf("read the board: %w", err)
+ 	}
++	runs, err := battenRunsWhere(prime, parents, boardengine.RootDrivenBeams(entries), slugs, func(driver string) bool { return driver != geom.Slug })
++	if err != nil {
++		return dobbyengine.HubSlots{}, err
++	}
+ 	entryOf := make(map[string]boardengine.Task, len(entries))
+ 	for _, entry := range entries {
+ 		entryOf[entry.Slug] = entry
+@@ -274,7 +280,7 @@ func readDriverWait(view *dobbyengine.RunView, l *lymcwd.Location, runID string)
+ 	return nil
+ }
+ 
+-// DobbyRuns builds the RunView of every batten run whose parent worktree is geom's.
++// DobbyRuns builds the RunView of every batten run geom's worktree drives.
+ // The runs are listed from the prime's run directories and each is read as a run named to DobbyRunsOf is.
+ func DobbyRuns(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *DobbyParents, pauseRecord string, startPusher func(runpusher.Target) (bool, error)) ([]dobbyengine.RunView, error) {
+ 	slugs, err := shedrun.List(prime)
+@@ -284,7 +290,7 @@ func DobbyRuns(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *Dobby
+ 	return DobbyRunsOf(prime, geom, parents, pauseRecord, startPusher, slugs)
+ }
+ 
+-// readDobbyRuns builds the RunView of every batten run whose parent worktree is geom's, as DobbyRuns reads it.
++// readDobbyRuns builds the RunView of every batten run geom's worktree drives, as DobbyRuns reads it.
+ // It starts no pusher and settles no code tip, so it acts on no run.
+ func readDobbyRuns(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *DobbyParents, pauseRecord string) ([]dobbyengine.RunView, error) {
+ 	slugs, err := shedrun.List(prime)
+@@ -301,7 +307,7 @@ type runActs struct {
+ 	codeTip     codeTipDeps
+ }
+ 
+-// DobbyRunsOf builds the RunView of each batten run among slugs whose parent worktree is geom's.
++// DobbyRunsOf builds the RunView of each batten run among slugs that geom's worktree drives.
+ // A slug that names no such run is left out.
+ // The pause coverage is read from the record at pauseRecord.
+ // Each run also carries its FSM state and the act rule's verdict, judged with nothing set aside.
+@@ -336,20 +342,20 @@ func DobbyRunsOf(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *Dob
+ 	return dobbyRunViews(prime, geom, parents, pauseRecord, &runActs{startPusher: startPusher, codeTip: hubCodeTipDeps(prime)}, slugs)
+ }
+ 
+-// dobbyRunViews builds the RunView of each batten run among slugs whose parent worktree is geom's, as DobbyRunsOf does.
++// dobbyRunViews builds the RunView of each batten run among slugs that geom's worktree drives, as DobbyRunsOf does.
+ // A nil acts starts no pusher and settles no code tip, and leaves in every run whose records read.
+ func dobbyRunViews(prime *lymcwd.Location, geom dobbyengine.Geometry, parents *DobbyParents, pauseRecord string, acts *runActs, slugs []string) ([]dobbyengine.RunView, error) {
+-	runs, err := battenRunsWhere(prime, parents, slugs, func(parent string) bool { return parent == geom.Slug })
++	entries, err := boardengine.ReadTasks(geom.BoardDir)
+ 	if err != nil {
+-		return nil, err
++		return nil, fmt.Errorf("read the board: %w", err)
+ 	}
+-	record, err := pauserecord.Read(pauseRecord)
++	runs, err := battenRunsWhere(prime, parents, boardengine.RootDrivenBeams(entries), slugs, func(driver string) bool { return driver == geom.Slug })
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	entries, err := boardengine.ReadTasks(geom.BoardDir)
++	record, err := pauserecord.Read(pauseRecord)
+ 	if err != nil {
+-		return nil, fmt.Errorf("read the board: %w", err)
++		return nil, err
+ 	}
+ 	entryOf := make(map[string]boardengine.Task, len(entries))
+ 	for _, entry := range entries {
+@@ -558,7 +564,7 @@ func lockHeld(path string) (bool, error) {
+ 	return false, held.Release()
+ }
+ 
+-// DobbyLandings lists the slugs of the runs whose parent worktree is geom's.
++// DobbyLandings lists the slugs of the runs geom's worktree drives.
+ // A run is listed when its batten history holds a Land that finished under one of machines.
+ // machines holds this machine's current and former names, none of them empty.
+ // A landing finished just before a rename therefore still reads as this machine's.
+@@ -579,7 +585,7 @@ func MachineLandings(prime *lymcwd.Location, parents *DobbyParents, machines []s
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	runs, err := battenRunsWhere(prime, parents, slugs, func(string) bool { return true })
++	runs, err := battenRunsWhere(prime, parents, nil, slugs, func(string) bool { return true })
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -603,37 +609,39 @@ func landedSlugs(runs []dobbyRun, machines []string) []string {
+ // It keeps one episode per slug, so a persistent failure logs one Warn, not one line per dobby tick.
+ var unreadableDoneRunStart logger.EpisodeSet
+ 
+-// readTaskPlacement reads the parent worktree of slug and whether another machine owns it.
+-// The parent is the prime's own worktree name when slug has no parent.
+-func readTaskPlacement(prime *lymcwd.Location, parents *DobbyParents, owners boardengine.Owners, here machinename.Identity, slug string) (parent string, ownedElsewhere bool, err error) {
+-	parent, err = parents.Of(slug)
++// readTaskPlacement reads the worktree whose dobby drives slug, over rootDriven, and whether another machine owns slug.
++// The driver is the prime's own worktree name when DobbyParents.DriverOf answers the prime.
++func readTaskPlacement(prime *lymcwd.Location, parents *DobbyParents, rootDriven map[string]bool, owners boardengine.Owners, here machinename.Identity, slug string) (driver string, ownedElsewhere bool, err error) {
++	driver, err = parents.DriverOf(slug, rootDriven)
+ 	if err != nil {
+ 		return "", false, fmt.Errorf("read the parent of %s: %w", slug, err)
+ 	}
+-	if parent == "" {
+-		parent = prime.WorktreeName
++	if driver == "" {
++		driver = prime.WorktreeName
+ 	}
+ 	owner, err := owners.Effective(slug, parents.Of)
+ 	if err != nil {
+ 		return "", false, fmt.Errorf("read the owner of %s: %w", slug, err)
+ 	}
+-	return parent, boardengine.OwnedElsewhere(owner, owners.Registry, here), nil
++	return driver, boardengine.OwnedElsewhere(owner, owners.Registry, here), nil
+ }
+ 
+ // laneBeam returns the slug of the beam whose dobby starts project's member tasks, empty for the prime:
+-// project itself while it is an open beam, and otherwise the beam above it.
++// project itself while it is an open self-driven beam, and otherwise the beam that drives it.
+ func laneBeam(tasks []boardengine.Task, project boardengine.Task) string {
+-	if project.Beam && !boardengine.IsDoneStatus(project.Status) {
++	if project.Beam && !project.RootDriven && !boardengine.IsDoneStatus(project.Status) {
+ 		return project.Slug
+ 	}
+-	return boardengine.ParentBeam(tasks, project.Slug)
++	return boardengine.DrivingBeam(tasks, project.Slug)
+ }
+ 
+ // DobbyTasks reads the local board under boardDir as TaskViews.
+ // A released task is a task with an empty status.
+-// Released tasks get their parent worktree and owner read.
++// Released tasks get the worktree whose dobby drives them and their owner read.
++// That worktree is their parent's, or the one driving their parent when the board marks the parent root-driven.
+ // The other entries carry neither.
+-// Every entry carries its board parent: the nearest open beam above it, and the prime's worktree when there is none.
++// Every entry carries its board parent: the nearest open self-driven beam above it, passing root-driven ones,
++// and the prime's worktree when there is none.
+ // A released task also carries the machine of the adopt hold that holds it, none for the fix task of an adopt-fix hold.
+ // It carries the reason of the park it stands under too, its own or its project's.
+ // A parent or owner that does not read fails the whole read.
+@@ -664,6 +672,7 @@ func DobbyTasks(prime *lymcwd.Location, boardDir string, parents *DobbyParents)
+ 	}
+ 	dependencies := boardengine.NewDependencies(tasks)
+ 	parks := boardengine.NewParks(tasks)
++	rootDriven := boardengine.RootDrivenBeams(tasks)
+ 	ahead := &planAheadReader{prime: prime, tasks: tasks, entryOf: make(map[string]boardengine.Task, len(tasks))}
+ 	for _, task := range tasks {
+ 		ahead.entryOf[task.Slug] = task
+@@ -671,7 +680,7 @@ func DobbyTasks(prime *lymcwd.Location, boardDir string, parents *DobbyParents)
+ 	views := make([]dobbyengine.TaskView, 0, len(tasks))
+ 	for _, task := range boardengine.QueueOrder(tasks) {
+ 		view := dobbyengine.TaskView{Slug: task.Slug, Kind: task.Kind, Status: task.Status, Front: task.Front, Project: task.Project}
+-		view.BoardParent = boardengine.ParentBeam(tasks, task.Slug)
++		view.BoardParent = boardengine.DrivingBeam(tasks, task.Slug)
+ 		if view.BoardParent == "" {
+ 			view.BoardParent = prime.WorktreeName
+ 		}
+@@ -681,7 +690,7 @@ func DobbyTasks(prime *lymcwd.Location, boardDir string, parents *DobbyParents)
+ 		view.PendingDependencies = dependencies.Pending(task)
+ 		released := task.Kind == boardengine.KindTask && boardengine.IsEmptyStatus(task.Status)
+ 		if released {
+-			parent, ownedElsewhere, err := readTaskPlacement(prime, parents, owners, here, task.Slug)
++			parent, ownedElsewhere, err := readTaskPlacement(prime, parents, rootDriven, owners, here, task.Slug)
+ 			if err != nil {
+ 				return nil, err
+ 			}
+diff --git a/internal/battencli/wire.go b/internal/battencli/wire.go
+index 112faaf34..b35d424db 100644
+--- a/internal/battencli/wire.go
++++ b/internal/battencli/wire.go
+@@ -821,12 +821,13 @@ func markBattenWatched(prime, taskLocation *lymcwd.Location, scratchDir, produce
+ 	return syncWatchedMarker(shedrun.BattenWatchedMarker(taskLocation, shedrun.SelfRunID), watched, shedrun.BattenWatchedContent(pid, scratchDir, producer))
+ }
+ 
+-// dobbyReading reads the state record of the dobby of the run's parent worktree: its pid and the machine sleeps it recorded.
++// dobbyReading reads the state record of the dobby that drives the run: its pid and the machine sleeps it recorded.
++// That dobby is the parent worktree's, or for a run under a root-driven beam the dobby of the worktree above that beam.
+ // A dead dobby, a missing record and a worktree absent here read as this process's pid and no sleeps,
+ // so a hand pass with no live dobby marks itself and leaves the child's driver to notice for itself.
+ // Any other read error is returned.
+ func dobbyReading(prime *lymcwd.Location, slug string) (pid int, sleeps []pauserecord.Interval, err error) {
+-	parent, err := hubgeom.ParentOf(prime, slug)
++	parent, err := hubgeom.DriverOf(prime, slug)
+ 	if err != nil {
+ 		return 0, nil, err
+ 	}
+diff --git a/internal/battencli/wire_seams_test.go b/internal/battencli/wire_seams_test.go
+index 4a86c45bd..85865156c 100644
+--- a/internal/battencli/wire_seams_test.go
++++ b/internal/battencli/wire_seams_test.go
+@@ -56,6 +56,7 @@ var intentionallyNil = map[string]string{
+ 	"Pawl.RegenerateWorkspace":            "loom-only seam, batten runs no pawl row",
+ 	"Pawl.StopDobby":                      "loom-only seam, batten runs no pawl row",
+ 	"Pawl.StartDobby":                     "loom-only seam, batten runs no pawl row",
++	"Pawl.StartCommand":                   "loom-only seam, batten runs no pawl row",
+ 	"Pawl.DobbyLive":                      "loom-only seam, batten runs no pawl row",
+ 	"Pawl.Recheck":                        "loom-only seam, batten runs no pawl row",
+ 	"Pawl.HandOff":                        "loom-only seam, batten runs no pawl row",
+diff --git a/internal/beamcli/cli.go b/internal/beamcli/cli.go
+index 911a1903b..c52d8b284 100644
+--- a/internal/beamcli/cli.go
++++ b/internal/beamcli/cli.go
+@@ -342,7 +342,7 @@ func startCmd() *cobra.Command {
+ drives their batten runs, and its orch, the session that works the beam with the
+ operator. With no slug it acts on the worktree it runs in, the prime or a beam; the slug
+ "root" names the prime, and any other slug names that beam from anywhere in the hub.
+-With --all it acts on the prime and on every local beam this machine owns.
++With --all it acts on the prime and on every local self-driven beam this machine owns.
+ 
+ The orch resumes the session it recorded, else starts from the last handoff note, else
+ from a fresh prompt. A dobby that is live already is left alone, and so is a live orch
+@@ -392,7 +392,7 @@ Example:
+ 			return finishVerb(cmd, result, err)
+ 		},
+ 	}
+-	cmd.Flags().BoolVar(&all, "all", false, "start the prime and every local beam this machine owns")
++	cmd.Flags().BoolVar(&all, "all", false, "start the prime and every local self-driven beam this machine owns")
+ 	cmd.Flags().BoolVar(&noPrimeClaim, NoPrimeClaimFlag, false, "leave a prime with no recorded owner unclaimed")
+ 	_ = cmd.Flags().MarkHidden(NoPrimeClaimFlag)
+ 	return cmd
+diff --git a/internal/beamcli/create.go b/internal/beamcli/create.go
+index 6f447712c..8e0b06545 100644
+--- a/internal/beamcli/create.go
++++ b/internal/beamcli/create.go
+@@ -1,5 +1,5 @@
+ // create.go holds the `lym beam create` sequence.
+-// It judges the named board entry, then claims the root and records the owner and the beam flag.
++// It judges the named board entry, then claims the root and records the beam flag, root-driven for a new beam.
+ // It starts the beam's pawl run as a detached first pass, and it skips each step whose result already stands.
+ 
+ package beamcli
+@@ -49,6 +49,8 @@ type createResult struct {
+ 	Worktree      string `json:"worktree"`
+ 	RootClaimed   bool   `json:"root_claimed,omitempty"`
+ 	OwnerRecorded bool   `json:"owner_recorded,omitempty"`
++	// RootDriven reports that the beam is root-driven: the dobby and orch above it drive its tasks.
++	RootDriven bool `json:"root_driven,omitempty"`
+ 	// MotifRunCleared reports that the slug's done motif run was removed before the pawl run started.
+ 	MotifRunCleared bool           `json:"motif_run_cleared,omitempty"`
+ 	RunStarted      bool           `json:"run_started,omitempty"`
+@@ -162,9 +164,11 @@ func judgeParentOwner(deps createDeps, owners boardengine.Owners, here, slug str
+ // createSteps runs the three steps in order, each skipped when its result stands, and records what it did on result.
+ // The root is claimed when the board records no root owner;
+ // a claim another machine wins is judged again, so a parent that now reads as theirs refuses.
+-// The owner step records this machine as the beam's owner, with the beam flag and the project recipe, in one write;
+-// the write also picks a colour for the beam's VS Code windows when it has none.
+-// A beam recorded here with no colour runs the step again to get one.
++// The owner step writes the beam flag and the project recipe in one write,
++// and the write also picks a colour for the beam's VS Code windows when it has none.
++// A new beam is marked root-driven and records no owner, so it reads the owner of the worktree above it.
++// A project that is a beam already keeps its mark, and a self-driven one records this machine as its owner.
++// A beam recorded with no colour, or a self-driven one recorded for no owner here, runs the step again.
+ // The run is the last step, so a beam's pair is made by the run's own Worktree-Create and marked by its Beam-Up.
+ // A done run whose pair is gone is first offered to the motif-run clearing step:
+ // a motif run that wrote the project's decision record leaves a done record under the same slug.
+@@ -196,8 +200,10 @@ func createSteps(deps createDeps, owners boardengine.Owners, here, slug, anchor
+ 		return fmt.Errorf("lym beam create: read this machine's identity: %w", err)
+ 	}
+ 	entry := owners.Entries[slug]
+-	if !entry.Beam || !owners.Registry.ReadsAsHere(entry.Owner, identity) || entry.BeamColor == "" {
+-		write, err := deps.SetOwners(boardengine.OwnerRequest{Machine: here, Slugs: []string{slug}, Beam: true, BeamColor: vscode.PickBeamColor, ParentOf: deps.ParentOf})
++	result.RootDriven = entry.RootDriven || !entry.Beam
++	recorded := entry.Beam && entry.BeamColor != "" && (entry.RootDriven || owners.Registry.ReadsAsHere(entry.Owner, identity))
++	if !recorded {
++		write, err := deps.SetOwners(boardengine.OwnerRequest{Machine: here, Slugs: []string{slug}, Beam: true, RootDriven: true, BeamColor: vscode.PickBeamColor, ParentOf: deps.ParentOf})
+ 		if err != nil {
+ 			return fmt.Errorf("lym beam create: record this machine as the owner of %s with the beam flag: %w; way forward: fix the cause it names, then %s", slug, err, rerun)
+ 		}
+diff --git a/internal/beamcli/create_test.go b/internal/beamcli/create_test.go
+index 1d7a28fc5..5fc1364c2 100644
+--- a/internal/beamcli/create_test.go
++++ b/internal/beamcli/create_test.go
+@@ -97,7 +97,13 @@ func (w *createWorld) deps() createDeps {
+ 				return boardengine.OwnerWrite{}, errors.New("the beam owner write carries no colour picker")
+ 			}
+ 			entry := w.owners.Entries[slug]
+-			entry.Owner, entry.Beam = req.Machine, req.Beam
++			if !entry.Beam {
++				entry.RootDriven = req.RootDriven
++			}
++			entry.Beam = req.Beam
++			if !entry.RootDriven {
++				entry.Owner = req.Machine
++			}
+ 			if entry.BeamColor == "" {
+ 				entry.BeamColor = req.BeamColor(nil)
+ 			}
+@@ -145,6 +151,8 @@ func TestCreate(t *testing.T) {
+ 		wantAnchors []string
+ 		// check judges the envelope of a create that finishes.
+ 		check func(t *testing.T, got createResult)
++		// wantEntry, when set, is the owner facts the slug holds after the create.
++		wantEntry *boardengine.OwnerEntry
+ 	}{
+ 		{
+ 			name:    "CreateFromAnotherWorktreeRefusedNamingTheParentsPath",
+@@ -210,10 +218,20 @@ func TestCreate(t *testing.T) {
+ 			// The owner step carries the beam flag and the pawl recipe in the one write.
+ 			wantAnchors: []string{"y"},
+ 			check: func(t *testing.T, got createResult) {
+-				if !got.RootClaimed || !got.OwnerRecorded || !got.RunStarted || got.RunLive || got.FirstPass["pid"] != float64(4242) {
+-					t.Errorf("create envelope = %+v; want the root claimed, the owner recorded and the run started with its first pass", got)
++				if !got.RootClaimed || !got.OwnerRecorded || !got.RootDriven || !got.RunStarted || got.RunLive || got.FirstPass["pid"] != float64(4242) {
++					t.Errorf("create envelope = %+v; want the root claimed, the beam recorded root-driven and the run started with its first pass", got)
+ 				}
+ 			},
++			wantEntry: &boardengine.OwnerEntry{IsProject: true, Beam: true, RootDriven: true},
++		},
++		{
++			name: "RerunOverARootDrivenBeamSkipsTheOwnerStep",
++			slug: "group",
++			setup: func(w *createWorld) {
++				w.owners.Entries["group"] = boardengine.OwnerEntry{IsProject: true, Beam: true, RootDriven: true, BeamColor: "#7d2d6b"}
++			},
++			wantCalls:   []string{"account", "start"},
++			wantAnchors: []string{""},
+ 		},
+ 		{
+ 			name:        "RootAlreadyClaimedSkipsTheClaim",
+@@ -298,8 +316,8 @@ func TestCreate(t *testing.T) {
+ 			wantCalls:   []string{"account", "start"},
+ 			wantAnchors: []string{"y"},
+ 			check: func(t *testing.T, got createResult) {
+-				if got.OwnerRecorded || !got.RunStarted || !strings.Contains(got.WayForward, "lym batten status group") {
+-					t.Errorf("create envelope = %+v; want no owner write, the run started and `lym batten status group` named", got)
++				if got.OwnerRecorded || got.RootDriven || !got.RunStarted || !strings.Contains(got.WayForward, "lym batten status group") {
++					t.Errorf("create envelope = %+v; want no owner write, the beam left self-driven, the run started and `lym batten status group` named", got)
+ 				}
+ 			},
+ 		},
+@@ -399,6 +417,14 @@ func TestCreate(t *testing.T) {
+ 			if tt.check != nil {
+ 				tt.check(t, got)
+ 			}
++			if tt.wantEntry != nil {
++				entry := w.owners.Entries[tt.slug]
++				colored := entry.BeamColor != ""
++				entry.BeamColor = ""
++				if !colored || entry != *tt.wantEntry {
++					t.Errorf("create(%q) left the entry %+v; want %+v with a colour", tt.slug, w.owners.Entries[tt.slug], *tt.wantEntry)
++				}
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/beamcli/dobbybeamland.go b/internal/beamcli/dobbybeamland.go
+new file mode 100644
+index 000000000..1a2adc211
+--- /dev/null
++++ b/internal/beamcli/dobbybeamland.go
+@@ -0,0 +1,51 @@
++// dobbybeamland.go fills the landing seams of a dobby over a hub:
++// the landing reading and land request of a beam, and the root-driven beams whose landing the dobby asks.
++
++package beamcli
++
++import (
++	"fmt"
++	"slices"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++)
++
++// hubLandSeams returns the CanLand, Land and DrivenBeams seams of the dobby of geom over the hub of prime.
++// CanLand and Land read and write the landing of the beam they are asked for, the dobby's own or a driven one.
++func hubLandSeams(prime *lymcwd.Location, geom dobbyengine.Geometry) (func(slug string) (dobbyengine.LandReading, error), func(slug string) error, func() ([]string, error)) {
++	canLand := func(slug string) (dobbyengine.LandReading, error) { return beamLandReading(prime, slug) }
++	askLanding := func(slug string) error {
++		// The dobby asks for the landing only once the review is over, so no agent strand judges the call.
++		_, err := land(hubLandDeps(prime), "", slug)
++		return err
++	}
++	driven := func() ([]string, error) { return drivenBeams(prime, geom) }
++	return canLand, askLanding, driven
++}
++
++// drivenBeams lists, sorted, the open root-driven beams whose tasks the dobby of geom drives and whose pair stands here.
++// The beams are read from the local board at geom.BoardDir, and a beam with no pair here has no land request to write.
++func drivenBeams(prime *lymcwd.Location, geom dobbyengine.Geometry) ([]string, error) {
++	tasks, err := boardengine.ReadTasks(geom.BoardDir)
++	if err != nil {
++		return nil, fmt.Errorf("read the board: %w", err)
++	}
++	var beams []string
++	for slug := range boardengine.RootDrivenBeams(tasks) {
++		if boardengine.DrivingBeam(tasks, slug) != geom.Slug {
++			continue
++		}
++		stands, err := fileExists(fabricengine.WorktreePath(prime, slug))
++		if err != nil {
++			return nil, fmt.Errorf("read whether the pair of %s stands here: %w", slug, err)
++		}
++		if stands {
++			beams = append(beams, slug)
++		}
++	}
++	slices.Sort(beams)
++	return beams, nil
++}
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index 288535aa5..3e54fbf5a 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -647,20 +647,16 @@ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, sta
+ 			deps.Intake = intake
+ 		}
+ 	}
++	deps.CanLand, deps.Land, deps.DrivenBeams = hubLandSeams(prime, geom)
+ 	if geom.Slug != "" {
+ 		// The removed worktree's config is gone by the time this stops a strand, so the runner is built over the prime.
+ 		deps.PrimeTidyShuttle = &runnerAgentShuttle{worktree: prime}
+-		deps.CanLand = func() (dobbyengine.LandReading, error) { return beamLandReading(prime, geom.Slug) }
+-		deps.Land = func() error {
+-			// The dobby asks for the landing only once the review is over, so no agent strand judges the call.
+-			_, err := land(hubLandDeps(prime), "", geom.Slug)
+-			return err
+-		}
+ 		deps.BeamReady = func() (bool, error) { return hubLandDeps(prime).Ready(geom.Slug) }
+ 		deps.PullRequestRecorded = func() (bool, error) {
+ 			record, found, err := pawlengine.ReadLanding(loomengine.BeamLandingPath(worktree), loomengine.BeamLandingLockPath(worktree), geom.Slug)
+ 			return found && record.PullRequest != nil, err
+ 		}
++		deps.RunParent = parents.Of
+ 		if describe, err := beamDescribeDeps(prime, worktree, geom.Slug, dirs); err != nil {
+ 			logger.Warn("beamcli: the describer agent's model or timeout does not resolve; the beam's description rewrite is off", "beam", geom.Slug, "error", err)
+ 		} else {
+diff --git a/internal/beamcli/dobbydeps_integration_test.go b/internal/beamcli/dobbydeps_integration_test.go
+index 1510a2a9a..39dc0a4c2 100644
+--- a/internal/beamcli/dobbydeps_integration_test.go
++++ b/internal/beamcli/dobbydeps_integration_test.go
+@@ -756,11 +756,11 @@ func TestHubDobbyDeps_LandingSeamsOverOneRig(t *testing.T) {
+ 	t.Run("LandsOnlyAFlaggedBeam", func(t *testing.T) {
+ 		requestPath := hubgeom.PawlPaths(beam).LandRequest
+ 
+-		reading, err := deps.CanLand()
++		reading, err := deps.CanLand("b")
+ 		if err != nil || reading.Passes {
+ 			t.Fatalf("CanLand() = %+v, %v for an unflagged beam; want a reading that does not pass", reading, err)
+ 		}
+-		err = deps.Land()
++		err = deps.Land("b")
+ 		if err == nil || !strings.Contains(err.Error(), "lym beam ready b") {
+ 			t.Fatalf("Land() = %v for an unflagged beam; want a refusal naming `lym beam ready b`", err)
+ 		}
+@@ -772,11 +772,11 @@ func TestHubDobbyDeps_LandingSeamsOverOneRig(t *testing.T) {
+ 		if _, err := hubLandDeps(h.Location).MarkReady("b", pawlengine.ReadyRecord{Slug: "b", SetAt: time.Now().UTC()}); err != nil {
+ 			t.Fatalf("MarkReady(b) = %v; want nil", err)
+ 		}
+-		reading, err = deps.CanLand()
++		reading, err = deps.CanLand("b")
+ 		if err != nil || !reading.Passes || reading.ParentOwner != "" {
+ 			t.Fatalf("CanLand() = %+v, %v for a flagged beam; want a passing reading with no foreign parent owner", reading, err)
+ 		}
+-		if err := deps.Land(); err != nil {
++		if err := deps.Land("b"); err != nil {
+ 			t.Fatalf("Land() = %v for a flagged beam; want nil", err)
+ 		}
+ 		if _, statErr := os.Stat(requestPath); statErr != nil {
+diff --git a/internal/beamcli/dobbytriage.go b/internal/beamcli/dobbytriage.go
+index 3e3df6358..5caa5cf1d 100644
+--- a/internal/beamcli/dobbytriage.go
++++ b/internal/beamcli/dobbytriage.go
+@@ -76,7 +76,7 @@ func triageNotes(prime *lymcwd.Location, boardDir string, chainReads *logger.Epi
+ 			Handle:       task.Handle,
+ 			Title:        task.Title,
+ 			Created:      task.Created,
+-			ParentBeam:   boardengine.ParentBeam(tasks, task.Slug),
++			ParentBeam:   boardengine.DrivingBeam(tasks, task.Slug),
+ 			Labels:       slices.Clone(task.Labels),
+ 			Sketch:       boardengine.IsSketch(task.Kind, task.Labels),
+ 			OutsiderText: task.OutsiderText,
+diff --git a/internal/beamcli/doc.go b/internal/beamcli/doc.go
+index 28b4bd7e2..590a9726e 100644
+--- a/internal/beamcli/doc.go
++++ b/internal/beamcli/doc.go
+@@ -17,7 +17,7 @@
+ // The daemon's engine is `internal/dobbyengine`, and this package wires its seams over the hub.
+ // Every dobby is wired with the triage seams.
+ // They read the board's open notes, each with its board chain's autonomy level and its four triage settings.
+-// They also read the beam each note belongs to, its labels and the dobby's own level.
++// They also read the self-driven beam whose dobby each note falls to, its labels and the dobby's own level.
+ // A post sends one line to the dobby's own worktree's orch alone.
+ // A covered note is one whose type label `beam.triage_types` names and whose `beam.triage_cadence` is not `off`.
+ // At `full`, a bug, enhancement or feature note is covered whatever the key names.
+@@ -46,6 +46,13 @@
+ //
+ // The steps skip what is already there, so a re-run finishes a stopped create:
+ // the root claim, the beam's owner record, then the beam's batten run as a detached first pass that records the anchor.
++// A new beam is root-driven: the owner record marks it so and records no owner,
++// so it reads the owner of the worktree above it and moves with that worktree.
++// The dobby and orch of the nearest self-driven worktree above it drive its tasks and ask its landing.
++// That is the prime's at the top, and the beam runs no dobby or orch of its own.
++// A project that is a beam already keeps its mark, so a beam made before the mark existed stays self-driven.
++// `lym adopt <slug>` records an owner for a root-driven beam and makes it self-driven.
++// `lym beam start` and `lym beam status` leave a root-driven beam out, and `lym beam start <slug>` refuses one.
+ // A run in flight is reported live and starts nothing.
+ // Before it starts the run, it resolves the beam's Claude account afresh, dropping any row the slug's worktree left:
+ // a setting that resolves to no account this machine can run on refuses the create before the orch's first launch.
+@@ -206,7 +213,7 @@
+ // A slug and `--all` together are refused.
+ //
+ // `hubreconcile.Ensure` runs once over the first target.
+-// `--all` names the prime and every local beam this machine owns.
++// `--all` names the prime and every local self-driven beam this machine owns.
+ // A beam that fails to come up records its error on its entry, the others still start, and the verb exits non-zero.
+ // Every `BeamUp` refusal applies to the beam it acts on.
+ // Among them are an owner of another machine and a hold of a run other than the beam's own landing.
+diff --git a/internal/beamcli/start.go b/internal/beamcli/start.go
+index 024da8226..96c8e2535 100644
+--- a/internal/beamcli/start.go
++++ b/internal/beamcli/start.go
+@@ -47,7 +47,7 @@ func startBeams(targets []beamTarget, up func(target beamTarget, prepare bool) (
+ 	return result, errors.Join(failures...)
+ }
+ 
+-// ownedTargets lists the targets `--all` starts: the prime and each local beam this machine owns.
++// ownedTargets lists the targets `--all` starts: the prime and each local self-driven beam this machine owns.
+ // The prime is first when it is owned.
+ func ownedTargets(prime *lymcwd.Location, owned []string) ([]beamTarget, error) {
+ 	targets := make([]beamTarget, 0, len(owned))
+diff --git a/internal/beamcli/status.go b/internal/beamcli/status.go
+index 9af848f2a..6a3d3a4aa 100644
+--- a/internal/beamcli/status.go
++++ b/internal/beamcli/status.go
+@@ -91,7 +91,8 @@ Example:
+ 	return cmd
+ }
+ 
+-// dobbyStatus reads the dobby and orch views of the prime and of every local beam at the given time.
++// dobbyStatus reads the dobby and orch views of the prime and of every local self-driven beam at the given time.
++// A root-driven beam runs neither, so it has no entry.
+ // With buildListing every dobby's runs are listed from the run files, a live dobby's saved listing record ignored.
+ // A view that does not read is reported in its entry and joins the returned error, and the others still read.
+ // The refusal of a machine whose identity does not resolve is read first, so it shows while no dobby runs.
+@@ -111,7 +112,9 @@ func dobbyStatus(prime *lymcwd.Location, now time.Time, buildListing bool) (stat
+ 	cells := battencli.NewDobbyRunCells(prime, pause.RecordPath)
+ 	worktrees := []string{prime.WorktreeName}
+ 	for _, beam := range beams {
+-		worktrees = append(worktrees, beam.Slug)
++		if !beam.RootDriven {
++			worktrees = append(worktrees, beam.Slug)
++		}
+ 	}
+ 	result := statusResult{Dobbies: make([]statusEntry, 0, len(worktrees)), MachineRefused: machineRefused}
+ 	var failures []error
+diff --git a/internal/boardcli/cli.go b/internal/boardcli/cli.go
+index f4886e571..01b013ae4 100644
+--- a/internal/boardcli/cli.go
++++ b/internal/boardcli/cli.go
+@@ -1539,55 +1539,6 @@ func outputSuccessWithTask(out io.Writer, task boardengine.Task, notice string)
+ 	return output.Ok(out, envelope)
+ }
+ 
+-// outputGetTask writes {"ok":true,"task":{...},"parent_beam":"..."} with task as a pointer.
+-// A nil task writes null and omits parent_beam.
+-// parentBeam is the slug of the beam the entry belongs to, empty when the prime is its parent;
+-// the envelope prints the prime as boardengine.RootSubject, since an empty value reads as no beam.
+-// The task carries "discussed": true when its run's Discussion was approved, and no discussed key otherwise.
+-// A non-nil members is written as "members", and a nil one writes no members key.
+-func outputGetTask(out io.Writer, task *boardengine.Task, parentBeam string, members *projectMembers) int {
+-	envelope := map[string]any{"task": task}
+-	if task != nil {
+-		if parentBeam == "" {
+-			parentBeam = boardengine.RootSubject
+-		}
+-		envelope["parent_beam"] = parentBeam
+-	}
+-	if members != nil {
+-		envelope["members"] = members
+-	}
+-	return output.Ok(out, envelope)
+-}
+-
+-// projectMember is one member of a project as `get` prints it.
+-type projectMember struct {
+-	Handle string  `json:"handle,omitempty"`
+-	Slug   string  `json:"slug"`
+-	Kind   string  `json:"kind"`
+-	Status *string `json:"status,omitempty"`
+-}
+-
+-// projectMembers is a project's members as `get` prints them, the done ones apart from the open ones.
+-// Both lists print as arrays, empty for none, so an empty project reads as such.
+-type projectMembers struct {
+-	Open []projectMember `json:"open"`
+-	Done []projectMember `json:"done"`
+-}
+-
+-// splitMembers returns members split into the open ones and the done ones, each list keeping the order given.
+-func splitMembers(members []boardengine.BriefTask) *projectMembers {
+-	split := &projectMembers{Open: []projectMember{}, Done: []projectMember{}}
+-	for _, member := range members {
+-		row := projectMember{Handle: member.Handle, Slug: member.Slug, Kind: member.Kind, Status: member.Status}
+-		if boardengine.IsDoneStatus(member.Status) {
+-			split.Done = append(split.Done, row)
+-		} else {
+-			split.Open = append(split.Open, row)
+-		}
+-	}
+-	return split
+-}
+-
+ // outputListBrief writes {"ok":true,"tasks":[...]} with BriefTask objects with exit code 0.
+ func outputListBrief(out io.Writer, tasks []boardengine.BriefTask) int {
+ 	return output.Ok(out, map[string]any{"tasks": tasks})
+diff --git a/internal/boardcli/getoutput.go b/internal/boardcli/getoutput.go
+new file mode 100644
+index 000000000..7e25d7cab
+--- /dev/null
++++ b/internal/boardcli/getoutput.go
+@@ -0,0 +1,64 @@
++// getoutput.go writes the envelope `get` prints.
++// It holds the entry, the beam it belongs to, how a beam project is driven, and a project's members.
++
++package boardcli
++
++import (
++	"io"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/output"
++)
++
++// outputGetTask writes {"ok":true,"task":{...},"parent_beam":"..."} with task as a pointer.
++// A nil task writes null and omits parent_beam.
++// parentBeam is the slug of the beam the entry belongs to, empty when the prime is its parent;
++// the envelope prints the prime as boardengine.RootSubject, since an empty value reads as no beam.
++// The task carries "discussed": true when its run's Discussion was approved, and no discussed key otherwise.
++// A beam project also writes "driven", root-driven or self-driven.
++// A non-nil members is written as "members", and a nil one writes no members key.
++func outputGetTask(out io.Writer, task *boardengine.Task, parentBeam string, members *projectMembers) int {
++	envelope := map[string]any{"task": task}
++	if task != nil {
++		if parentBeam == "" {
++			parentBeam = boardengine.RootSubject
++		}
++		envelope["parent_beam"] = parentBeam
++		if driven := boardengine.DrivenText(*task); driven != "" {
++			envelope["driven"] = driven
++		}
++	}
++	if members != nil {
++		envelope["members"] = members
++	}
++	return output.Ok(out, envelope)
++}
++
++// projectMember is one member of a project as `get` prints it.
++type projectMember struct {
++	Handle string  `json:"handle,omitempty"`
++	Slug   string  `json:"slug"`
++	Kind   string  `json:"kind"`
++	Status *string `json:"status,omitempty"`
++}
++
++// projectMembers is a project's members as `get` prints them, the done ones apart from the open ones.
++// Both lists print as arrays, empty for none, so an empty project reads as such.
++type projectMembers struct {
++	Open []projectMember `json:"open"`
++	Done []projectMember `json:"done"`
++}
++
++// splitMembers returns members split into the open ones and the done ones, each list keeping the order given.
++func splitMembers(members []boardengine.BriefTask) *projectMembers {
++	split := &projectMembers{Open: []projectMember{}, Done: []projectMember{}}
++	for _, member := range members {
++		row := projectMember{Handle: member.Handle, Slug: member.Slug, Kind: member.Kind, Status: member.Status}
++		if boardengine.IsDoneStatus(member.Status) {
++			split.Done = append(split.Done, row)
++		} else {
++			split.Open = append(split.Open, row)
++		}
++	}
++	return split
++}
+diff --git a/internal/boardcli/text.go b/internal/boardcli/text.go
+index e5b3a98bc..249a6fb3d 100644
+--- a/internal/boardcli/text.go
++++ b/internal/boardcli/text.go
+@@ -24,6 +24,7 @@ const sketchesHeading = "sketches:"
+ // the labels follow, joined by commas.
+ // An entry under a project then shows "project" and the project's slug, a column left out when no entry has a project.
+ // A project in a lane then shows "lane" and its lane, a column left out when no entry has a lane.
++// A beam project then shows whether it is root-driven or self-driven, a column left out when no entry is a beam.
+ // An entry that waits on a dependency not yet met then shows "after" and those dependencies' slugs, joined by commas;
+ // the column is left out when no entry waits.
+ // A released task then shows "q" and its place in its release queue, a column left out when no entry is queued.
+@@ -39,7 +40,7 @@ const sketchesHeading = "sketches:"
+ // The ages are as of now, blank for an unknown date, and each age column is left out when no entry has that date.
+ // Empty input renders as the empty string.
+ func RenderCompact(tasks []boardengine.BriefTask, accounts map[string]string, now time.Time) string {
+-	var handleWidth, kindWidth, priorityWidth, ageWidth, revisedWidth, slugWidth, titleWidth, labelsWidth, projectWidth, laneWidth, accountWidth, afterWidth, queueWidth int
++	var handleWidth, kindWidth, priorityWidth, ageWidth, revisedWidth, slugWidth, titleWidth, labelsWidth, projectWidth, laneWidth, drivenWidth, accountWidth, afterWidth, queueWidth int
+ 	for _, t := range tasks {
+ 		handleWidth = max(handleWidth, utf8.RuneCountInString(t.Handle))
+ 		kindWidth = max(kindWidth, utf8.RuneCountInString(t.Kind))
+@@ -51,6 +52,7 @@ func RenderCompact(tasks []boardengine.BriefTask, accounts map[string]string, no
+ 		labelsWidth = max(labelsWidth, utf8.RuneCountInString(strings.Join(t.Labels, ",")))
+ 		projectWidth = max(projectWidth, utf8.RuneCountInString(projectText(t)))
+ 		laneWidth = max(laneWidth, utf8.RuneCountInString(laneText(t)))
++		drivenWidth = max(drivenWidth, utf8.RuneCountInString(t.Driven))
+ 		accountWidth = max(accountWidth, utf8.RuneCountInString(accounts[t.Slug]))
+ 		afterWidth = max(afterWidth, utf8.RuneCountInString(afterText(t)))
+ 		queueWidth = max(queueWidth, len(queueText(t)))
+@@ -81,6 +83,9 @@ func RenderCompact(tasks []boardengine.BriefTask, accounts map[string]string, no
+ 		if laneWidth > 0 {
+ 			line += columnGap + pad(laneText(t), laneWidth)
+ 		}
++		if drivenWidth > 0 {
++			line += columnGap + pad(t.Driven, drivenWidth)
++		}
+ 		if accountWidth > 0 {
+ 			line += columnGap + pad(accounts[t.Slug], accountWidth)
+ 		}
+diff --git a/internal/boardengine/beamend.go b/internal/boardengine/beamend.go
+index d2f4a378a..6ecc7e3f3 100644
+--- a/internal/boardengine/beamend.go
++++ b/internal/boardengine/beamend.go
+@@ -4,7 +4,7 @@ package boardengine
+ 
+ // EndBeam clears the beam flag of the project slug names, under the write lock.
+ // It ends the life of a beam whose pair is gone with no landing, which would otherwise keep a flag no write can clear.
+-// The pawl recipe, the owner machine and the colour that only a beam carries go with the flag.
++// The pawl recipe, the owner machine, the colour and the root-driven mark that only a beam carries go with the flag.
+ // The project keeps its status, its order and its members, whose project field is untouched.
+ // It reports whether it cleared a flag, and it writes nothing for an absent entry or one that is no beam.
+ func (b *Board) EndBeam(slug string) (bool, error) {
+@@ -18,6 +18,7 @@ func (b *Board) EndBeam(slug string) (bool, error) {
+ 		entry.Recipe = ""
+ 		entry.OwnerMachine = ""
+ 		entry.BeamColor = ""
++		entry.RootDriven = false
+ 		return true, nil
+ 	}, nil)
+ 	if err != nil {
+diff --git a/internal/boardengine/brieftask.go b/internal/boardengine/brieftask.go
+index 62ec10c20..2e45971bd 100644
+--- a/internal/boardengine/brieftask.go
++++ b/internal/boardengine/brieftask.go
+@@ -27,6 +27,8 @@ type BriefTask struct {
+ 	Project string `json:"project,omitempty"`
+ 	// Lane is a project's lane, empty for every other entry and for a project in no lane.
+ 	Lane string `json:"lane,omitempty"`
++	// Driven is RootDrivenText or SelfDrivenText for a beam project, and empty for every other entry.
++	Driven string `json:"driven,omitempty"`
+ 	// Queue is a released task's 1-based place in its parent's release queue, the order its parent starts tasks in;
+ 	// zero, stored as no key, for every other entry.
+ 	Queue int `json:"queue,omitempty"`
+diff --git a/internal/boardengine/ownerplan.go b/internal/boardengine/ownerplan.go
+index fbf577d1a..4ee66f965 100644
+--- a/internal/boardengine/ownerplan.go
++++ b/internal/boardengine/ownerplan.go
+@@ -70,6 +70,9 @@ func planOwnerWrite(store *Store, req OwnerRequest, lost map[string]string) (wri
+ 		}
+ 		entry := &store.tasks[index]
+ 		if req.Beam && entry.Kind == KindProject {
++			if !entry.Beam {
++				entry.RootDriven = req.RootDriven
++			}
+ 			entry.Beam = true
+ 			entry.Recipe = ProjectRecipe
+ 			if entry.BeamColor == "" && req.BeamColor != nil {
+@@ -85,8 +88,11 @@ func planOwnerWrite(store *Store, req OwnerRequest, lost map[string]string) (wri
+ 			}
+ 			claim := req.Claim
+ 			entry.Status = &claim
++		// A root-driven beam records no owner of its own, so it reads the owner of the worktree above it.
++		case isBeam && entry.RootDriven && !req.Takeover:
+ 		case isBeam:
+ 			entry.OwnerMachine = req.Machine
++			entry.RootDriven = false
+ 		default:
+ 			continue
+ 		}
+@@ -161,24 +167,31 @@ func ownerWriteMessage(req OwnerRequest) string {
+ 
+ // settleOwnerWrite judges each name an owner write wrote against owners, the board re-read after its push.
+ // A name whose owner reads as req.Machine is recorded, and any other is added to lost with the owner that stands.
+-// A claim records no owner, so it stands while the entry's effective owner is no other machine.
++// A claim records no owner, and neither does a root-driven beam,
++// so each stands while the entry's effective owner reads, through the registry, as no other machine.
+ // lost must not be nil; it is returned as nil when it stays empty.
+ func settleOwnerWrite(owners Owners, req OwnerRequest, written []string, lost map[string]string) (OwnerWrite, error) {
++	here := req.Identity
++	if here.Name == "" {
++		here = machinename.Identity{Name: req.Machine}
++	}
+ 	var recorded []string
+ 	for _, slug := range written {
+ 		standing := owners.Entries[slug].Owner
+ 		switch {
+ 		case slug == OwnerWritePrime:
+ 			standing = owners.Prime
+-		case req.Claim != "":
++		case req.Claim != "" || owners.Entries[slug].RootDriven:
+ 			effective, err := owners.Effective(slug, parentOfOrPrime(req.ParentOf))
+ 			if err != nil {
+ 				return OwnerWrite{}, fmt.Errorf("entry %q: resolve its owner: %w", slug, err)
+ 			}
+-			standing = effective
+-			if standing == "" {
+-				standing = req.Machine
++			if OwnedElsewhere(effective, owners.Registry, here) {
++				lost[slug] = effective
++			} else {
++				recorded = append(recorded, slug)
+ 			}
++			continue
+ 		}
+ 		if standing == req.Machine {
+ 			recorded = append(recorded, slug)
+diff --git a/internal/boardengine/ownerplan_test.go b/internal/boardengine/ownerplan_test.go
+index 623d9fb52..c8d5fe667 100644
+--- a/internal/boardengine/ownerplan_test.go
++++ b/internal/boardengine/ownerplan_test.go
+@@ -115,7 +115,9 @@ func TestOwnerWritePlan(t *testing.T) {
+ 		wantLost     map[string]string
+ 		// wantOwners maps a slug to the owner recorded for it afterwards.
+ 		wantOwners map[string]string
+-		wantPrime  string
++		// wantRootDriven maps a slug to its root-driven mark afterwards.
++		wantRootDriven map[string]bool
++		wantPrime      string
+ 		// wantStatus maps a slug to its status afterwards, "" meaning none.
+ 		wantStatus   map[string]string
+ 		wantRegistry Registry
+@@ -209,6 +211,28 @@ func TestOwnerWritePlan(t *testing.T) {
+ 			req:      OwnerRequest{Machine: "neve", Identity: machinename.Identity{ID: "id-a", Name: "neve"}, Slugs: []string{"beamer"}},
+ 			wantErr:  []string{"machine registration refused", `"neve"`},
+ 		},
++		{
++			name: "ARootDrivenBeamFlagRecordsNoOwnerAndStandsOnThePrimesOwner", primeOwner: "neve",
++			req:          OwnerRequest{Machine: "neve", Slugs: []string{"grouping"}, Beam: true, RootDriven: true},
++			wantRecorded: []string{"grouping"}, wantOwners: map[string]string{"grouping": ""}, wantPrime: "neve",
++			wantRootDriven: map[string]bool{"grouping": true},
++		},
++		{
++			name: "TheRootDrivenFlagLeavesABeamThatIsOneAlreadySelfDriven", primeOwner: "neve",
++			req:          OwnerRequest{Machine: "neve", Slugs: []string{"beamer"}, Beam: true, RootDriven: true},
++			wantRecorded: []string{"beamer"}, wantOwners: map[string]string{"beamer": "neve"}, wantPrime: "neve",
++			wantRootDriven: map[string]bool{"beamer": false},
++		},
++		{
++			name: "ATakeoverOfARootDrivenBeamRecordsItsOwnerAndMakesItSelfDriven", primeOwner: "box",
++			extra: func(t *testing.T, store *Store) {
++				addBeam(t, store, "rooted", "", false)
++				store.tasks[len(store.tasks)-1].RootDriven = true
++			},
++			req:          OwnerRequest{Machine: "neve", Slugs: []string{"rooted"}, Takeover: true},
++			wantRecorded: []string{"rooted"}, wantOwners: map[string]string{"rooted": "neve"}, wantPrime: "box",
++			wantRootDriven: map[string]bool{"rooted": false},
++		},
+ 		{
+ 			name: "TheBeamFlagOverAProjectHoldingAnAccountIsRefused", primeOwner: "neve",
+ 			req:     OwnerRequest{Machine: "neve", Slugs: []string{"accounted"}, Beam: true},
+@@ -264,6 +288,11 @@ func TestOwnerWritePlan(t *testing.T) {
+ 					t.Errorf("owner of %s = %q; want %q", slug, owner, want)
+ 				}
+ 			}
++			for slug, want := range tt.wantRootDriven {
++				if rootDriven := entryOfStore(t, store, slug).RootDriven; rootDriven != want {
++					t.Errorf("root-driven mark of %s = %v; want %v", slug, rootDriven, want)
++				}
++			}
+ 			if store.primeOwner != tt.wantPrime {
+ 				t.Errorf("prime owner = %q; want %q", store.primeOwner, tt.wantPrime)
+ 			}
+diff --git a/internal/boardengine/owners.go b/internal/boardengine/owners.go
+index 0ca4aedc6..7e1e2302f 100644
+--- a/internal/boardengine/owners.go
++++ b/internal/boardengine/owners.go
+@@ -64,6 +64,8 @@ type OwnerEntry struct {
+ 	Beam bool
+ 	// BeamColor is the colour a beam project records, empty when none is recorded and for every other entry.
+ 	BeamColor string
++	// RootDriven reports whether the entry is a beam project marked root-driven, which records no owner of its own.
++	RootDriven bool
+ 	// Done reports whether the entry is marked done.
+ 	Done bool
+ 	// RunHeld reports whether a run status stands on the entry; it does not change whose owner the entry reads.
+@@ -126,6 +128,7 @@ func ownersOf(primeOwner string, tasks []Task) Owners {
+ 		if entry.isBeamProject() {
+ 			entry.Owner = task.OwnerMachine
+ 			entry.BeamColor = task.BeamColor
++			entry.RootDriven = task.RootDriven
+ 		}
+ 		owners.Entries[task.Slug] = entry
+ 	}
+@@ -195,12 +198,14 @@ func (o Owners) Effective(slug string, parentOf func(slug string) (string, error
+ }
+ 
+ // AdoptSubject returns what `lym adopt` takes to move the ownership of the entry slug:
+-// the slug itself for a beam project, else the nearest beam project above it, else RootSubject.
++// the slug itself for a self-driven beam project, else the nearest self-driven beam project above it, else RootSubject.
++// An open root-driven beam records no owner and moves with the worktree above it.
++// So it and every entry under it take the subject above it.
+ // A slug the board does not hold is its own subject.
+ // parentOf names the entry's parent slug, or "" for the root, and an error from it is returned.
+ func (o Owners) AdoptSubject(slug string, parentOf func(slug string) (string, error)) (string, error) {
+ 	entry, held := o.Entries[slug]
+-	if !held || entry.isBeamProject() {
++	if !held || (entry.isBeamProject() && !(entry.RootDriven && !entry.Done)) {
+ 		return slug, nil
+ 	}
+ 	parent, err := parentOf(slug)
+diff --git a/internal/boardengine/owners_test.go b/internal/boardengine/owners_test.go
+index d5fdd78cf..dd67433ff 100644
+--- a/internal/boardengine/owners_test.go
++++ b/internal/boardengine/owners_test.go
+@@ -63,7 +63,7 @@ func TestOwnersEffective(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	errParent := errors.New("parent unreadable")
+-	parents := map[string]string{"child": "", "pair": "", "running": "", "member": "beam", "group": "beam", "grand": "group", "beam": ""}
++	parents := map[string]string{"child": "", "pair": "", "running": "", "member": "beam", "group": "beam", "grand": "group", "beam": "", "rooted": "", "rootedmember": "rooted"}
+ 	parentOf := func(slug string) (string, error) { return parents[slug], nil }
+ 	failingParentOf := func(string) (string, error) { return "", errParent }
+ 
+@@ -74,7 +74,9 @@ func TestOwnersEffective(t *testing.T) {
+ 		`{"id":3,"slug":"member","title":"m","kind":"task","labels":["bug"],"project":"beam"},` +
+ 		`{"id":4,"slug":"group","title":"g","kind":"project","labels":["bug"],"project":"beam"},` +
+ 		`{"id":5,"slug":"grand","title":"gr","kind":"task","labels":["bug"],"project":"group"},` +
+-		`{"id":6,"slug":"running","title":"r","kind":"task","labels":["bug"],"status":"` + RunStatus("running", "Implementer") + `"}]`
++		`{"id":6,"slug":"running","title":"r","kind":"task","labels":["bug"],"status":"` + RunStatus("running", "Implementer") + `"},` +
++		`{"id":7,"slug":"rooted","title":"rd","kind":"project","labels":["bug"],"beam":true,"root_driven":true},` +
++		`{"id":8,"slug":"rootedmember","title":"rm","kind":"task","labels":["bug"],"project":"rooted"}]`
+ 	board := func(prime string) []byte {
+ 		if prime == "" {
+ 			return []byte(`{"version":1,` + entries + `}`)
+@@ -143,6 +145,8 @@ func TestOwnersEffective(t *testing.T) {
+ 			{"BeamIsItsOwnSubject", "beam", parentOf, "beam", nil},
+ 			{"MemberThroughAGroupingProjectTakesItsBeam", "grand", parentOf, "beam", nil},
+ 			{"RootTaskTakesRoot", "child", parentOf, RootSubject, nil},
++			{"RootDrivenBeamUnderThePrimeTakesRoot", "rooted", parentOf, RootSubject, nil},
++			{"TaskUnderARootDrivenBeamTakesRoot", "rootedmember", parentOf, RootSubject, nil},
+ 			{"AbsentSlugIsItsOwnSubject", "ghost", parentOf, "ghost", nil},
+ 			{"ParentErrorIsReturned", "child", failingParentOf, "", errParent},
+ 		}
+diff --git a/internal/boardengine/ownerset.go b/internal/boardengine/ownerset.go
+index dafc16ad0..0562018e7 100644
+--- a/internal/boardengine/ownerset.go
++++ b/internal/boardengine/ownerset.go
+@@ -87,6 +87,11 @@ type OwnerRequest struct {
+ 	Claim string
+ 	// Beam sets the beam flag and the project recipe on each project the write records, in the same commit as the owner.
+ 	Beam bool
++	// RootDriven, with Beam, marks each project the write makes a beam as root-driven, and records no owner on it.
++	// A project that is a beam already keeps its mark.
++	// Without Takeover, a root-driven beam the request names keeps no owner;
++	// with it, the write records the owner and makes the beam self-driven, as `lym adopt` of the beam does.
++	RootDriven bool
+ 	// BeamColor picks the colour of a beam without one, given the colours the other open beams hold; nil records none.
+ 	BeamColor func(held []string) string
+ 	// ParentOf gives an entry's parent slug, "" for the prime, as a read judges it; nil reads every parent as the prime.
+diff --git a/internal/boardengine/parentbeam.go b/internal/boardengine/parentbeam.go
+index e3a61d3cf..b66bfb522 100644
+--- a/internal/boardengine/parentbeam.go
++++ b/internal/boardengine/parentbeam.go
+@@ -1,4 +1,6 @@
+-// parentbeam.go resolves the beam an entry belongs to, read from the project links of the board's entries.
++// parentbeam.go resolves the beam an entry belongs to and the beam whose dobby drives it.
++// Both are read from the project links of the board's entries.
++// It also names how a beam is driven in the board's views.
+ 
+ package boardengine
+ 
+@@ -37,6 +39,47 @@ func ParentBeam(tasks []Task, slug string) string {
+ 	return nearest
+ }
+ 
++// DrivingBeam returns the slug of the beam whose dobby and orch drive the entry slug, the empty slug meaning the prime.
++// It is the nearest open beam above the entry that is self-driven, so a root-driven beam is passed for the one above it.
++// It returns the empty slug wherever ParentBeam does.
++func DrivingBeam(tasks []Task, slug string) string {
++	rootDriven := RootDrivenBeams(tasks)
++	beam := ParentBeam(tasks, slug)
++	for beam != "" && rootDriven[beam] {
++		beam = ParentBeam(tasks, beam)
++	}
++	return beam
++}
++
++// RootDrivenBeams returns the set of the open beam projects among tasks that are root-driven.
++func RootDrivenBeams(tasks []Task) map[string]bool {
++	beams := map[string]bool{}
++	for _, task := range tasks {
++		if task.Kind == KindProject && task.Beam && task.RootDriven && !isDone(task) {
++			beams[task.Slug] = true
++		}
++	}
++	return beams
++}
++
++const (
++	// RootDrivenText names a root-driven beam in the board's views.
++	RootDrivenText = "root-driven"
++	// SelfDrivenText names a self-driven beam in the board's views.
++	SelfDrivenText = "self-driven"
++)
++
++// DrivenText returns RootDrivenText or SelfDrivenText for the beam project t, and "" for any other entry.
++func DrivenText(t Task) string {
++	switch {
++	case t.Kind != KindProject || !t.Beam:
++		return ""
++	case t.RootDriven:
++		return RootDrivenText
++	}
++	return SelfDrivenText
++}
++
+ // ReadTasks returns the entries the local board.json under boardDir holds, for callers that hold no open board.
+ // It reads under the swap lock and writes nothing.
+ // An absent board file is an empty list.
+diff --git a/internal/boardengine/parentbeam_test.go b/internal/boardengine/parentbeam_test.go
+index 8a5aa1ff7..862a6cb4c 100644
+--- a/internal/boardengine/parentbeam_test.go
++++ b/internal/boardengine/parentbeam_test.go
+@@ -71,6 +71,36 @@ func TestParentBeam(t *testing.T) {
+ 		})
+ 	}
+ 
++	t.Run("DrivingBeamPassesRootDrivenBeams", func(t *testing.T) {
++		t.Parallel()
++		beam := func(slug, project string, rootDriven bool, status *string) boardengine.Task {
++			return boardengine.Task{Slug: slug, Kind: boardengine.KindProject, Project: project, Beam: true, RootDriven: rootDriven, Status: status}
++		}
++		task := func(slug, project string) boardengine.Task {
++			return boardengine.Task{Slug: slug, Kind: boardengine.KindTask, Project: project}
++		}
++		tasks := []boardengine.Task{
++			beam("selfdriven", "", false, nil),
++			beam("rooted", "", true, nil),
++			beam("nested", "selfdriven", true, nil),
++			beam("deep", "rooted", true, nil),
++			beam("landed", "", true, &done),
++			task("underself", "selfdriven"),
++			task("underroot", "rooted"),
++			task("undernested", "nested"),
++			task("underdeep", "deep"),
++			task("underlanded", "landed"),
++		}
++		for slug, want := range map[string]string{
++			"underself": "selfdriven", "underroot": "", "undernested": "selfdriven", "underdeep": "", "underlanded": "",
++			"rooted": "", "nested": "selfdriven",
++		} {
++			if got := boardengine.DrivingBeam(tasks, slug); got != want {
++				t.Errorf("DrivingBeam(%q) = %q; want %q", slug, got, want)
++			}
++		}
++	})
++
+ 	t.Run("BoardCarriesTheParentBeamTheSeamAnswers", func(t *testing.T) {
+ 		t.Parallel()
+ 		answers := map[string]string{"a": "beam"}
+diff --git a/internal/boardengine/render.go b/internal/boardengine/render.go
+index 07f0d5905..d3b617513 100644
+--- a/internal/boardengine/render.go
++++ b/internal/boardengine/render.go
+@@ -234,10 +234,10 @@ const laneLabel = "Lane"
+ // beamMarker ends a beam project's heading and its Done row, so a reader tells a beam from a plain project.
+ const beamMarker = " · BEAM"
+ 
+-// beamSuffix is the marker that ends a beam's heading and Done row, and empty for any other entry.
++// beamSuffix ends a beam's heading and Done row: the beam marker and how it is driven, empty for any other entry.
+ func beamSuffix(t Task) string {
+ 	if t.Beam {
+-		return beamMarker
++		return beamMarker + " · " + DrivenText(t)
+ 	}
+ 	return ""
+ }
+diff --git a/internal/boardengine/replay.go b/internal/boardengine/replay.go
+index fa551e43b..8f41251f5 100644
+--- a/internal/boardengine/replay.go
++++ b/internal/boardengine/replay.go
+@@ -219,6 +219,7 @@ var replayFields = entrymerge.Table[Task]{
+ 		{Name: "discussed", Get: func(t Task) any { return t.Discussed }, Set: func(dst *Task, src Task) { dst.Discussed = src.Discussed }},
+ 		{Name: "record_body_sha256", Get: func(t Task) any { return t.RecordBodySHA256 }, Set: func(dst *Task, src Task) { dst.RecordBodySHA256 = src.RecordBodySHA256 }},
+ 		{Name: "beam_color", Get: func(t Task) any { return t.BeamColor }, Set: func(dst *Task, src Task) { dst.BeamColor = src.BeamColor }},
++		{Name: rootDrivenKey, Get: func(t Task) any { return t.RootDriven }, Set: func(dst *Task, src Task) { dst.RootDriven = src.RootDriven }},
+ 		{Name: "released", Get: func(t Task) any { return t.Released }, Set: func(dst *Task, src Task) { dst.Released = src.Released }},
+ 		{Name: parkedKey, Get: func(t Task) any { return t.Parked }, Set: func(dst *Task, src Task) { dst.Parked = src.Parked }},
+ 		{Name: TriageSkipKey, Get: func(t Task) any { return t.TriageSkip }, Set: func(dst *Task, src Task) { dst.TriageSkip = src.TriageSkip }},
+diff --git a/internal/boardengine/runlock.go b/internal/boardengine/runlock.go
+index 3cd14fa63..bcc131a57 100644
+--- a/internal/boardengine/runlock.go
++++ b/internal/boardengine/runlock.go
+@@ -141,7 +141,7 @@ type ProjectRecordLockedError struct {
+ // Error names the entry, its status and the verb that records a change of the project's scope.
+ func (e *ProjectRecordLockedError) Error() string {
+ 	return fmt.Sprintf("beam project %q has a project record (status %q), so its body takes no edit: "+
+-		"record the scope change with `lym loom decision add %s` from the beam's own orch, "+
++		"record the scope change with `lym loom decision add %s` from the orch that drives the beam, "+
+ 		"which appends it to the project record and tells the live agents of every member run under the beam",
+ 		e.Slug, e.Status, e.Slug)
+ }
+diff --git a/internal/boardengine/store.go b/internal/boardengine/store.go
+index 77b485308..f38445a54 100644
+--- a/internal/boardengine/store.go
++++ b/internal/boardengine/store.go
+@@ -570,8 +570,8 @@ type MergeStatusUpdate struct {
+ // "owner_machine" is accepted only as the entry's effective owner, a no-op, and "beam" only as the entry's stored flag.
+ // "front" and "on_land" are accepted only as the entry's stored values, as "beam" is.
+ // "discussed" is accepted only as the entry's stored value too.
+-// "beam_color" is output only: a beam carries it in what is read back, the owner setter records it,
+-// and an upsert naming it is refused as an unknown field.
++// "beam_color" and "root_driven" are output only: a beam carries them, and only the owner setter records them.
++// An upsert naming either is refused as an unknown field.
+ // "record_body_sha256" is output only in the same way: a write that stores the entry's decision record stamps it.
+ // "released" is output only too: a write that releases a task stamps it, and `lym board queue` moves it.
+ // "ahead_of" is output only as well: only SetAheadOf writes it, and an upsert naming it is refused as an unknown field.
+@@ -922,7 +922,7 @@ func (s *Store) ListTasksBrief(labels []string) []BriefTask {
+ 			ParentBeam:   parentBeam,
+ 		}
+ 		brief.Parked, brief.ParkedBy = parks.Of(t.Slug)
+-		brief.TriageSkip = t.TriageSkip
++		brief.TriageSkip, brief.Driven = t.TriageSkip, DrivenText(t)
+ 		result = append(result, brief)
+ 	}
+ 	return result
+diff --git a/internal/boardengine/task.go b/internal/boardengine/task.go
+index eb345770e..b4ad95997 100644
+--- a/internal/boardengine/task.go
++++ b/internal/boardengine/task.go
+@@ -71,6 +71,13 @@ type Task struct {
+ 	// BeamColor is the #rrggbb colour a beam project's VS Code windows show, recorded once by the owner setter;
+ 	// only a beam project carries it.
+ 	BeamColor string `json:"beam_color,omitempty"`
++	// RootDriven marks a beam project whose tasks are driven from above it.
++	// The dobby and orch of the nearest self-driven worktree above it drive them, the prime's at the top.
++	// False marks a self-driven beam, which runs a dobby and an orch of its own.
++	// A root-driven beam records no owner, so it reads the owner of the worktree above it and moves with it.
++	// Only the owner setter writes it: `lym beam create` sets it on a new beam, and `lym adopt` of the beam clears it.
++	// Only a beam project carries it.
++	RootDriven bool `json:"root_driven,omitempty"`
+ 	// Lane names the lane a project's tasks start in, LaneFast or empty for the plain release queue;
+ 	// only a project carries it.
+ 	Lane string `json:"lane,omitempty"`
+@@ -106,6 +113,9 @@ type Task struct {
+ // onLandKey is the board.json key of Task.OnLand.
+ const onLandKey = "on_land"
+ 
++// rootDrivenKey is the board.json key of Task.RootDriven.
++const rootDrivenKey = "root_driven"
++
+ // TriageSkipKey is the board.json and upsert payload key of Task.TriageSkip.
+ const TriageSkipKey = "triage_skip"
+ 
+@@ -375,6 +385,7 @@ func normalizeTask(t *Task) error {
+ 	if t.Kind != KindProject || !t.Beam {
+ 		t.OwnerMachine = ""
+ 		t.BeamColor = ""
++		t.RootDriven = false
+ 	}
+ 	t.Created = entryTime(t.Created)
+ 	t.Revised = entryTime(t.Revised)
+diff --git a/internal/dobbyengine/describe.go b/internal/dobbyengine/describe.go
+index 504ea97d1..195389062 100644
+--- a/internal/dobbyengine/describe.go
++++ b/internal/dobbyengine/describe.go
+@@ -139,7 +139,7 @@ func BeamDescribeSpec(prompt, draftPath, engine string, model shuttleengine.Mode
+ 
+ // describes reports whether this dobby rewrites its beam's description: a beam's dobby whose rewrite seams are set.
+ func (d *daemon) describes() bool {
+-	return d.geom.Slug != "" && d.deps.BeamDescribe.Record != nil && d.deps.PullRequestRecorded != nil
++	return d.geom.Slug != "" && d.deps.BeamDescribe.Record != nil && d.deps.PullRequestRecorded != nil && d.deps.RunParent != nil
+ }
+ 
+ // describeStep spawns the describer agent over the member landings not yet described, unless one is in flight.
+diff --git a/internal/dobbyengine/describe_test.go b/internal/dobbyengine/describe_test.go
+index 44be2d1ac..27bdd81b1 100644
+--- a/internal/dobbyengine/describe_test.go
++++ b/internal/dobbyengine/describe_test.go
+@@ -34,6 +34,10 @@ type describeHarness struct {
+ 	// logged holds the dobby log lines written, without their timestamps.
+ 	logged []string
+ 	landed []string
++	// parents maps a landed run to the beam it landed into, and a run it lacks landed into the dobby's own beam b.
++	// parentErr is what the RunParent seam fails with.
++	parents   map[string]string
++	parentErr error
+ 	// pullRequest and pullRequestErr are what the PullRequestRecorded seam answers.
+ 	pullRequest    bool
+ 	pullRequestErr error
+@@ -108,8 +112,14 @@ func newDescribeHarness(t *testing.T) *describeHarness {
+ 		deps: Deps{
+ 			Landings:            func() ([]string, error) { return slices.Clone(h.landed), nil },
+ 			PullRequestRecorded: func() (bool, error) { return h.pullRequest, h.pullRequestErr },
+-			StencilsDir:         stencils,
+-			NearestOrch:         func() (string, error) { return "ly:orch", nil },
++			RunParent: func(slug string) (string, error) {
++				if parent, ok := h.parents[slug]; ok {
++					return parent, h.parentErr
++				}
++				return "b", h.parentErr
++			},
++			StencilsDir: stencils,
++			NearestOrch: func() (string, error) { return "ly:orch", nil },
+ 			Log: func(_, line string, _ bool) {
+ 				_, text, _ := strings.Cut(line, " ")
+ 				h.logged = append(h.logged, text)
+@@ -360,6 +370,35 @@ func TestDescribeStep(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("a landing into another beam, or whose run's parent does not read, counts for the tidy and is not described", func(t *testing.T) {
++		t.Parallel()
++		tests := []struct {
++			name      string
++			parents   map[string]string
++			parentErr error
++			want      []string
++		}{
++			{name: "IntoDrivenBeam", parents: map[string]string{"r1": "r"}, want: []string{"m1"}},
++			{name: "ParentUnreadable", parentErr: errors.New("no origin record")},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				h := newDescribeHarness(t)
++				h.step()
++				h.parents, h.parentErr = tt.parents, tt.parentErr
++				h.landed = []string{"m1", "r1"}
++				if err := h.d.countLandings(h.now); err != nil {
++					t.Fatalf("countLandings() = %v; want nil", err)
++				}
++				got := h.state()
++				if !slices.Equal(got.LandedSinceTidy, []string{"m1", "r1"}) || !slices.Equal(got.LandedSinceDescribe, tt.want) {
++					t.Errorf("landings since the tidy, to describe = %v, %v; want [m1 r1], %v", got.LandedSinceTidy, got.LandedSinceDescribe, tt.want)
++				}
++			})
++		}
++	})
++
+ 	t.Run("a passing draft is recorded once and ends the agent, and a landing meanwhile gets a rewrite of its own", func(t *testing.T) {
+ 		t.Parallel()
+ 		h := newDescribeHarness(t)
+@@ -603,6 +642,7 @@ func TestRun_DescribeFailureLeavesTheTidyRunning(t *testing.T) {
+ 	h.deps.NearestOrch = func() (string, error) { return "ly:orch", nil }
+ 	h.deps.PullRequestRecorded = func() (bool, error) { return true, nil }
+ 	h.deps.BeamDescribe = fakeBeamDescribeDeps(&tidyShuttleFake{})
++	h.deps.RunParent = func(string) (string, error) { return h.geom.Slug, nil }
+ 	h.deps.BeamDescribe.Findings = func(string) ([]string, error) { return nil, errors.New("the draft is unreadable") }
+ 
+ 	// Tick 2 starts both agents; the draft and the report written after it make tick 3 settle both.
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 14241d47e..fa2cb9396 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -214,9 +214,12 @@
+ //
+ // The landing step:
+ //
+-//   - Each tick of a beam's dobby reads Deps.CanLand: the beam is flagged ready with nothing working under it.
+-//     The prime's dobby and a nil CanLand take no step.
+-//   - A passing reading with no closed episode in State.Land asks for the landing through Deps.Land,
++//   - Each tick reads Deps.CanLand for the dobby's own beam, none for the prime,
++//     and for each root-driven beam whose tasks it drives, which Deps.DrivenBeams lists:
++//     the beam is flagged ready with nothing working under it.
++//     A nil CanLand takes no step.
++//   - A passing reading with no closed episode asks for the landing through Deps.Land,
++//     the own beam's episode kept in State.Land and each driven beam's in State.DrivenLands.
+ //     which writes the land request the beam's pawl run consumes.
+ //     A refusal leaves the episode open and Land is asked again each tick.
+ //     A reading that does not pass clears the episode.
+@@ -604,7 +607,9 @@
+ //
+ // The description rewrite:
+ //
+-//   - A beam's dobby whose Deps.BeamDescribe.Record is set records each landing it counts as one to describe.
++//   - A beam's dobby whose Deps.BeamDescribe.Record is set records each landing into its own beam as one to describe.
++//     Deps.RunParent names the beam a run landed into.
++//     A landing into a root-driven beam it drives is not described, so no dobby rewrites such a beam's description.
+ //     A landing that waits on a board-tidy agent in flight is described once the tidy settles.
+ //   - While Deps.PullRequestRecorded reads a pull request recorded for the beam,
+ //     dobby spawns the describer agent over the landings to describe, unless one is in flight.
+diff --git a/internal/dobbyengine/handover_test.go b/internal/dobbyengine/handover_test.go
+index b5b13f9d3..15eea06df 100644
+--- a/internal/dobbyengine/handover_test.go
++++ b/internal/dobbyengine/handover_test.go
+@@ -195,11 +195,11 @@ func runAnAdoptHold(t *testing.T, ownerAfterLift string, stopAt int) adoptHoldRu
+ 	h.deps.TidyModel = shuttleengine.ModelChoice{Engine: "b", Model: "sonnet"}
+ 	h.deps.StencilsDir = stencils
+ 	h.deps.NearestOrch = func() (string, error) { return "ly:orch", nil }
+-	h.deps.CanLand = func() (LandReading, error) {
++	h.deps.CanLand = func(string) (LandReading, error) {
+ 		landReads++
+ 		return LandReading{}, nil
+ 	}
+-	h.deps.Land = func() error {
++	h.deps.Land = func(string) error {
+ 		landings++
+ 		return nil
+ 	}
+diff --git a/internal/dobbyengine/land.go b/internal/dobbyengine/land.go
+index acc7ca23b..098c63d49 100644
+--- a/internal/dobbyengine/land.go
++++ b/internal/dobbyengine/land.go
+@@ -1,12 +1,13 @@
+-// land.go is the landing step of a beam's dobby.
+-// When the beam is flagged ready and nothing works under it, the step asks the beam's pawl run to land.
+-// It posts a notice to the beam's orch when it cannot, and when the landing waits for the operator's review.
++// land.go is the landing step of a dobby: of its own beam, and of each root-driven beam whose tasks it drives.
++// When such a beam is flagged ready and nothing works under it, the step asks the beam's pawl run to land.
++// It posts a notice to the nearest live orch when it cannot, and when the landing waits for the operator's review.
+ 
+ package dobbyengine
+ 
+ import (
+ 	"context"
+ 	"fmt"
++	"slices"
+ 
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ )
+@@ -25,84 +26,168 @@ type LandReading struct {
+ 	AwaitsReview  string
+ }
+ 
+-// landBeam acts once per episode, where an episode runs from a passing reading to the next reading that does not pass.
+-// It asks the beam's pawl run to land, and posts a notice to the beam's own orch only when it cannot:
++// landBeams takes the landing step of each beam this dobby lands.
++// Those are its own beam, none for the prime, and each root-driven beam Deps.DrivenBeams lists.
++// A list that does not read is logged once per episode, and the own beam's step still runs.
++// Once the list reads, the record of a driven beam no longer on it is dropped.
++// A dobby without a landing reader does nothing.
++func (d *daemon) landBeams(ctx context.Context) error {
++	if d.deps.CanLand == nil {
++		return nil
++	}
++	var beams []string
++	if d.geom.Slug != "" {
++		beams = append(beams, d.geom.Slug)
++	}
++	if d.deps.DrivenBeams != nil {
++		driven, err := d.deps.DrivenBeams()
++		if err != nil {
++			d.drivenRead.Fail("dobbyengine: the root-driven beams this dobby lands are unreadable; none of them is landed", "worktree", d.geom.WorktreeName, "error", err)
++		} else {
++			d.drivenRead.Recover("dobbyengine: the root-driven beams this dobby lands read again", "worktree", d.geom.WorktreeName)
++			d.dropDrivenLands(driven)
++			beams = append(beams, driven...)
++		}
++	}
++	for _, slug := range beams {
++		if err := d.landBeam(ctx, slug); err != nil {
++			return err
++		}
++	}
++	return nil
++}
++
++// dropDrivenLands removes from the state record the landing step of each driven beam that driven does not list.
++// A failed write is logged, and the next tick drops it again.
++func (d *daemon) dropDrivenLands(driven []string) {
++	record, _, err := ReadState(d.geom.StatePath)
++	if err != nil {
++		return
++	}
++	stale := false
++	for slug := range record.DrivenLands {
++		stale = stale || !slices.Contains(driven, slug)
++	}
++	if !stale {
++		return
++	}
++	err = UpdateState(d.geom.StatePath, func(s *State) error {
++		for slug := range s.DrivenLands {
++			if !slices.Contains(driven, slug) {
++				delete(s.DrivenLands, slug)
++			}
++		}
++		return nil
++	})
++	if err != nil {
++		logger.Warn("dobbyengine: the landing step of a beam this dobby no longer lands could not be dropped", "worktree", d.geom.WorktreeName, "error", err)
++	}
++}
++
++// landBeam acts on the beam slug once per episode.
++// An episode runs from a passing reading to the next reading that does not pass.
++// It asks the beam's pawl run to land, and posts a notice to the nearest live orch only when it cannot:
+ // another machine owns the parent, or the landing was refused.
+ // A refusal is posted once, and the landing is asked again each tick.
+ // It may only wait on the run, so it is asked until it succeeds or the reading stops passing.
+ // A reading that awaits the operator's review posts one notice naming the pull request and asks for no landing;
+ // the landing is asked once a later reading passes.
+ // Such a reading after the landing was asked for changes nothing, since that episode is closed.
+-// The prime's dobby, and a dobby without a landing reader, do nothing.
+ // A failed read or post is logged once per episode and changes nothing, so the next tick tries again.
+-func (d *daemon) landBeam(ctx context.Context) error {
+-	if d.deps.CanLand == nil || d.geom.Slug == "" {
+-		return nil
+-	}
+-	reading, err := d.deps.CanLand()
++func (d *daemon) landBeam(ctx context.Context, slug string) error {
++	reading, err := d.deps.CanLand(slug)
+ 	if err != nil {
+-		d.landRead.Fail("dobbyengine: the beam's landing state is unreadable; the beam is not landed", "worktree", d.geom.WorktreeName, "error", err)
++		d.landRead.Fail(slug, "dobbyengine: the beam's landing state is unreadable; the beam is not landed", "worktree", d.geom.WorktreeName, "beam", slug, "error", err)
+ 		return nil
+ 	}
+-	d.landRead.Recover("dobbyengine: the beam's landing state reads again", "worktree", d.geom.WorktreeName)
++	d.landRead.Recover(slug, "dobbyengine: the beam's landing state reads again", "worktree", d.geom.WorktreeName, "beam", slug)
+ 
+ 	record, _, err := ReadState(d.geom.StatePath)
+ 	if err != nil {
+ 		return err
+ 	}
++	step := d.landStepOf(record, slug)
+ 	if reading.AwaitsReview != "" {
+-		if record.Land != nil && (record.Land.ReviewWait || !record.Land.Refused) {
++		if step != nil && (step.ReviewWait || !step.Refused) {
+ 			return nil
+ 		}
+-		return d.postLandNotice(ctx, fmt.Sprintf("%s: the beam is flagged ready and nothing works under it, and it waits at its pull request %s for the operator's review; it lands once the operator approves or merges the pull request on GitHub, or on the operator's word through `lym beam land %s`", d.geom.Slug, reading.AwaitsReview, d.geom.Slug), LandState{ReviewWait: true})
++		return d.postLandNotice(ctx, slug, fmt.Sprintf("%s: the beam is flagged ready and nothing works under it, and it waits at its pull request %s for the operator's review; it lands once the operator approves or merges the pull request on GitHub, or on the operator's word through `lym beam land %s`", slug, reading.AwaitsReview, slug), LandState{ReviewWait: true})
+ 	}
+ 	if !reading.Passes {
+-		if record.Land == nil {
++		if step == nil {
+ 			return nil
+ 		}
+ 		return UpdateState(d.geom.StatePath, func(s *State) error {
+-			s.Land = nil
++			d.setLandStep(s, slug, nil)
+ 			return nil
+ 		})
+ 	}
+-	if record.Land != nil && !record.Land.Refused && !record.Land.ReviewWait {
++	if step != nil && !step.Refused && !step.ReviewWait {
+ 		return nil
+ 	}
+ 
+ 	if reading.ParentOwner != "" {
+-		return d.postLandNotice(ctx, fmt.Sprintf("%s: the beam is flagged ready and nothing works under it, but machine %s owns its parent, so it cannot land here; run `lym adopt %s` to take the parent over", d.geom.Slug, reading.ParentOwner, reading.ParentSubject), LandState{})
++		return d.postLandNotice(ctx, slug, fmt.Sprintf("%s: the beam is flagged ready and nothing works under it, but machine %s owns its parent, so it cannot land here; run `lym adopt %s` to take the parent over", slug, reading.ParentOwner, reading.ParentSubject), LandState{})
+ 	}
+-	if err := d.deps.Land(); err != nil {
+-		if record.Land != nil && record.Land.Refused {
++	if err := d.deps.Land(slug); err != nil {
++		if step != nil && step.Refused {
+ 			return nil
+ 		}
+-		return d.postLandNotice(ctx, fmt.Sprintf("%s: the beam is flagged ready and nothing works under it, but its dobby could not ask for the landing: %v", d.geom.Slug, err), LandState{Refused: true})
++		return d.postLandNotice(ctx, slug, fmt.Sprintf("%s: the beam is flagged ready and nothing works under it, but its dobby could not ask for the landing: %v", slug, err), LandState{Refused: true})
++	}
++	d.logOwn(d.deps.Now(), "dobby: asked the pawl run to land the beam "+slug)
++	d.recordLand(slug, LandState{})
++	return nil
++}
++
++// landStepOf returns the landing step record holds for the beam slug, nil when none.
++// The dobby's own beam keeps its step in State.Land, and a driven beam in State.DrivenLands.
++func (d *daemon) landStepOf(record State, slug string) *LandState {
++	if slug == d.geom.Slug {
++		return record.Land
++	}
++	if step, found := record.DrivenLands[slug]; found {
++		return &step
+ 	}
+-	d.logOwn(d.deps.Now(), "dobby: asked the pawl run to land the beam")
+-	d.recordLand(LandState{})
+ 	return nil
+ }
+ 
+-// postLandNotice posts line to the beam's own orch and, once it went out, records the episode as step.
+-func (d *daemon) postLandNotice(ctx context.Context, line string, step LandState) error {
++// setLandStep records step as the landing step of the beam slug in s, nil clearing it.
++func (d *daemon) setLandStep(s *State, slug string, step *LandState) {
++	if slug == d.geom.Slug {
++		s.Land = step
++		return
++	}
++	if step == nil {
++		delete(s.DrivenLands, slug)
++		return
++	}
++	if s.DrivenLands == nil {
++		s.DrivenLands = map[string]LandState{}
++	}
++	s.DrivenLands[slug] = *step
++}
++
++// postLandNotice posts line to the nearest live orch and, once it went out, records the episode of the beam slug as step.
++func (d *daemon) postLandNotice(ctx context.Context, slug, line string, step LandState) error {
+ 	if err := d.deps.Notice(ctx, line); err != nil {
+-		d.landPost.Fail("dobbyengine: the landing notice did not go out; the next tick tries again", "worktree", d.geom.WorktreeName, "error", err)
++		d.landPost.Fail(slug, "dobbyengine: the landing notice did not go out; the next tick tries again", "worktree", d.geom.WorktreeName, "beam", slug, "error", err)
+ 		return nil
+ 	}
+-	d.landPost.Recover("dobbyengine: the landing notice goes out again", "worktree", d.geom.WorktreeName)
+-	d.recordLand(step)
++	d.landPost.Recover(slug, "dobbyengine: the landing notice goes out again", "worktree", d.geom.WorktreeName, "beam", slug)
++	d.recordLand(slug, step)
+ 	return nil
+ }
+ 
+-// recordLand records step, stamped with the dobby's clock, as the step taken in the episode.
++// recordLand records step, stamped with the dobby's clock, as the step taken in the episode of the beam slug.
+ // A step that is neither a refusal nor a review wait closes the episode:
+ // neither this dobby nor a restarted one then acts on it again.
+-func (d *daemon) recordLand(step LandState) {
++func (d *daemon) recordLand(slug string, step LandState) {
+ 	step.At = d.deps.Now()
+ 	if err := UpdateState(d.geom.StatePath, func(s *State) error {
+-		s.Land = &step
++		d.setLandStep(s, slug, &step)
+ 		return nil
+ 	}); err != nil {
+-		logger.Warn("dobbyengine: the landing step could not be recorded; the next tick acts again", "worktree", d.geom.WorktreeName, "error", err)
++		logger.Warn("dobbyengine: the landing step could not be recorded; the next tick acts again", "worktree", d.geom.WorktreeName, "beam", slug, "error", err)
+ 	}
+ }
+diff --git a/internal/dobbyengine/land_test.go b/internal/dobbyengine/land_test.go
+index 9ff361fe8..1a6c2fd73 100644
+--- a/internal/dobbyengine/land_test.go
++++ b/internal/dobbyengine/land_test.go
+@@ -7,6 +7,7 @@ package dobbyengine
+ import (
+ 	"context"
+ 	"errors"
++	"slices"
+ 	"strings"
+ 	"testing"
+ 	"time"
+@@ -25,6 +26,8 @@ type landHarness struct {
+ 	*passHarness
+ 	// reads counts the CanLand calls and lands the Land calls.
+ 	reads, lands int
++	// landed lists the beam of each Land call.
++	landed []string
+ 	// refusal is what the fake Land seam returns.
+ 	refusal error
+ }
+@@ -34,13 +37,14 @@ func newLandHarness(t *testing.T, script ...landStep) *landHarness {
+ 	t.Helper()
+ 	h := &landHarness{passHarness: newPassHarness(t)}
+ 	h.d.geom.Slug = "b"
+-	h.d.deps.CanLand = func() (LandReading, error) {
++	h.d.deps.CanLand = func(string) (LandReading, error) {
+ 		step := script[min(h.reads, len(script)-1)]
+ 		h.reads++
+ 		return step.reading, step.err
+ 	}
+-	h.d.deps.Land = func() error {
++	h.d.deps.Land = func(slug string) error {
+ 		h.lands++
++		h.landed = append(h.landed, slug)
+ 		return h.refusal
+ 	}
+ 	return h
+@@ -197,6 +201,27 @@ func TestLandBeam(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("the prime's dobby lands each root-driven beam it drives and drops the record of one it no longer drives", func(t *testing.T) {
++		t.Parallel()
++		h := newLandHarness(t, passing)
++		h.d.geom.Slug = ""
++		driven := []string{"r1", "r2"}
++		h.d.deps.DrivenBeams = func() ([]string, error) { return driven, nil }
++		h.tick(false)
++		h.tick(false)
++		if !slices.Equal(h.landed, []string{"r1", "r2"}) || len(h.fake.notices) != 0 {
++			t.Fatalf("landed, notices = %q, %q; want r1 and r2 landed once each and no notice", h.landed, h.fake.notices)
++		}
++		if record := h.stateRecord(); record.Land != nil || len(record.DrivenLands) != 2 {
++			t.Fatalf("state Land, DrivenLands = %+v, %+v; want no own step and one step for each driven beam", record.Land, record.DrivenLands)
++		}
++		driven = []string{"r1"}
++		h.tick(false)
++		if record := h.stateRecord(); len(record.DrivenLands) != 1 || record.DrivenLands["r1"].At.IsZero() {
++			t.Errorf("state DrivenLands = %+v; want the step of r1 alone", record.DrivenLands)
++		}
++	})
++
+ 	t.Run("a failed post of a refusal leaves the episode open and the next tick retries", func(t *testing.T) {
+ 		t.Parallel()
+ 		h := newLandHarness(t, passing)
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index 7d026ab1d..e58763b3e 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -217,13 +217,17 @@ type Deps struct {
+ 	// Piecer are the seams of the piecer, which takes a run notice or a chase in place of the orch where the table lets it.
+ 	// A nil Piecer.Shuttle starts none.
+ 	Piecer PiecerDeps
+-	// CanLand reads whether the beam of this dobby is flagged ready with nothing working under it, and who owns its parent.
++	// CanLand reads whether the beam slug is flagged ready with nothing working under it, and who owns its parent.
+ 	// It also reads whether the landing waits at the beam's pull request for the operator's review.
+-	// A nil CanLand takes no landing step; the prime's dobby takes none whatever it returns.
+-	CanLand func() (LandReading, error)
+-	// Land asks the beam's pawl run to land the beam by writing its land request.
++	// It is asked for the dobby's own beam, none for the prime, and for each beam DrivenBeams lists.
++	// A nil CanLand takes no landing step.
++	CanLand func(slug string) (LandReading, error)
++	// Land asks the pawl run of the beam slug to land the beam by writing its land request.
+ 	// It returns the refusal that kept it from writing one; it is set whenever CanLand is.
+-	Land func() error
++	Land func(slug string) error
++	// DrivenBeams lists the open root-driven beams whose tasks this dobby drives, each landed as the own beam is.
++	// A nil DrivenBeams lists none.
++	DrivenBeams func() ([]string, error)
+ 	// BeamReady reads whether the beam of this dobby is flagged ready to land, from the beam's ready record.
+ 	// While it reports true the dobby starts no task and notices each open member once; an error changes nothing.
+ 	// A nil BeamReady, as on the prime, holds nothing.
+@@ -234,6 +238,9 @@ type Deps struct {
+ 	PullRequestRecorded func() (bool, error)
+ 	// BeamDescribe are the seams of the beam's description rewrite after a member landing; a nil Record rewrites nothing.
+ 	BeamDescribe BeamDescribeDeps
++	// RunParent returns the slug of the worktree the run slug was forked from and lands into, "" for the prime.
++	// The description rewrite describes only the landings into the dobby's own beam; a nil RunParent rewrites nothing.
++	RunParent func(slug string) (string, error)
+ 	// LandNotice reports whether beam.land_notice is on for the run slug.
+ 	// It reads through the per-task lookup up the board's project chain from the run's entry.
+ 	// A nil LandNotice reads every run as off.
+@@ -460,8 +467,11 @@ type daemon struct {
+ 	// frontFailures is the failure episode of the front settle step; frontNoticed reports whether its notice went out.
+ 	frontFailures logger.Episode
+ 	frontNoticed  bool
+-	landRead      logger.Episode
+-	landPost      logger.Episode
++	// landRead and landPost are the failure episodes of each beam's landing reading and landing notice, keyed by beam.
++	landRead logger.EpisodeSet
++	landPost logger.EpisodeSet
++	// drivenRead is the failure episode of the list of the root-driven beams this dobby lands.
++	drivenRead logger.Episode
+ 	// readyRead and readyPost are the failure episodes of the ready record's read and of the member notices a beam owes.
+ 	readyRead logger.Episode
+ 	readyPost logger.Episode
+@@ -908,7 +918,7 @@ func (d *daemon) tick(ctx context.Context, now time.Time) error {
+ 	}
+ 	defer d.runTriage(ctx, now)
+ 	if !d.adoptHolds && !catchingUp {
+-		if err := d.landBeam(ctx); err != nil {
++		if err := d.landBeams(ctx); err != nil {
+ 			return err
+ 		}
+ 	}
+diff --git a/internal/dobbyengine/loop_move_test.go b/internal/dobbyengine/loop_move_test.go
+index 977bc34ce..576fdb8fd 100644
+--- a/internal/dobbyengine/loop_move_test.go
++++ b/internal/dobbyengine/loop_move_test.go
+@@ -38,6 +38,7 @@ func TestRun_NoPassWhileAMoveStands(t *testing.T) {
+ 	describeShuttle := &tidyShuttleFake{}
+ 	h.deps.PullRequestRecorded = func() (bool, error) { return true, nil }
+ 	h.deps.BeamDescribe = fakeBeamDescribeDeps(describeShuttle)
++	h.deps.RunParent = func(string) (string, error) { return h.geom.Slug, nil }
+ 	landingReads := 0
+ 	h.deps.Runs = func() ([]RunView, error) { return []RunView{runningRun("due")}, nil }
+ 	h.deps.SpawnPass = func(slug string, continuePass, _ bool) (<-chan PassExit, error) {
+diff --git a/internal/dobbyengine/start.go b/internal/dobbyengine/start.go
+index a79931d10..66d2936de 100644
+--- a/internal/dobbyengine/start.go
++++ b/internal/dobbyengine/start.go
+@@ -46,6 +46,8 @@ type BeamPair struct {
+ 	Owner string
+ 	// Elsewhere reports whether Owner reads as a machine other than this one, which the hub wiring judges.
+ 	Elsewhere bool
++	// RootDriven reports whether the beam is root-driven, so the dobby above it drives its tasks and it runs none.
++	RootDriven bool
+ }
+ 
+ // StartDeps holds every seam a start reads and writes through.
+@@ -93,7 +95,7 @@ type StartReport struct {
+ 
+ // OwnedWorktrees lists the worktrees this machine may start a dobby for.
+ // The prime's name leads when its owner does not read elsewhere or none is recorded.
+-// Every local beam pair whose owner does not read elsewhere follows.
++// Every local beam pair whose owner does not read elsewhere follows, but a root-driven one, which runs no dobby.
+ func OwnedWorktrees(deps StartDeps) ([]string, error) {
+ 	primeOwner, primeElsewhere, err := deps.PrimeOwner()
+ 	if err != nil {
+@@ -108,7 +110,7 @@ func OwnedWorktrees(deps StartDeps) ([]string, error) {
+ 		worktrees = append(worktrees, deps.PrimeName)
+ 	}
+ 	for _, beam := range beams {
+-		if !beam.Elsewhere {
++		if !beam.Elsewhere && !beam.RootDriven {
+ 			worktrees = append(worktrees, beam.Slug)
+ 		}
+ 	}
+diff --git a/internal/dobbyengine/start_test.go b/internal/dobbyengine/start_test.go
+index 6fbffc357..24071cfc9 100644
+--- a/internal/dobbyengine/start_test.go
++++ b/internal/dobbyengine/start_test.go
+@@ -305,6 +305,11 @@ func TestOwnedWorktrees(t *testing.T) {
+ 			fake: fakeStart{beams: []BeamPair{{Slug: "b1"}, {Slug: "b2", Owner: "here"}}},
+ 			want: []string{"hub-prime", "b1", "b2"},
+ 		},
++		{
++			name: "ARootDrivenBeamIsLeftOut",
++			fake: fakeStart{beams: []BeamPair{{Slug: "b1", RootDriven: true}, {Slug: "b2", Owner: "here"}}},
++			want: []string{"hub-prime", "b2"},
++		},
+ 		{
+ 			name: "APrimeAndABeamOwnedElsewhereAreLeftOut",
+ 			fake: fakeStart{primeOwner: "there", primeElsewhere: true, beams: []BeamPair{{Slug: "b1", Owner: "there", Elsewhere: true}, {Slug: "b2", Owner: "here"}}},
+diff --git a/internal/dobbyengine/starts.go b/internal/dobbyengine/starts.go
+index d9db73ed8..52a0d4b51 100644
+--- a/internal/dobbyengine/starts.go
++++ b/internal/dobbyengine/starts.go
+@@ -42,10 +42,11 @@ type TaskView struct {
+ 	// its beam.plan_ahead must also be on, and each pending dependency must count as planned.
+ 	// It is read for released tasks with a dependency pending.
+ 	PlanAhead bool
+-	// Parent names the parent worktree, the prime's name for the prime; read for released tasks.
++	// Parent names the worktree whose dobby drives the task, the prime's name for the prime; read for released tasks.
++	// It is the task's parent worktree, or the worktree that drives the parent when the parent is a root-driven beam.
+ 	Parent string
+-	// BoardParent is the worktree of the entry's nearest open parent beam on the board; read for every entry.
+-	// With no such beam it is the prime's name.
++	// BoardParent is the worktree of the entry's nearest open self-driven beam on the board; read for every entry.
++	// A root-driven beam is passed for the one above it, and with no such beam it is the prime's name.
+ 	BoardParent string
+ 	// OwnedElsewhere reports whether another machine owns the entry; read for released tasks.
+ 	OwnedElsewhere bool
+diff --git a/internal/dobbyengine/state.go b/internal/dobbyengine/state.go
+index b496c8273..6f3643470 100644
+--- a/internal/dobbyengine/state.go
++++ b/internal/dobbyengine/state.go
+@@ -54,6 +54,9 @@ type State struct {
+ 	// It is nil when none was taken or the beam can no longer land.
+ 	// It stays open to a retry when it holds only a posted refusal of Land.
+ 	Land *LandState `json:"land,omitempty"`
++	// DrivenLands is the landing step taken in the current episode of each root-driven beam this dobby lands, keyed by slug.
++	// Each entry is kept and cleared as Land is for the dobby's own beam.
++	DrivenLands map[string]LandState `json:"driven_lands,omitempty"`
+ 	// ReadyHold is the episode in which the beam is flagged ready and the dobby starts no task, nil when the beam is not flagged ready.
+ 	ReadyHold *ReadyHoldState `json:"ready_hold,omitempty"`
+ 	// CatchUp is the catch-up from origin the dobby waits on, nil while none is owed or the last one succeeded.
+diff --git a/internal/dobbyengine/tidy.go b/internal/dobbyengine/tidy.go
+index bb73f8443..aeda4ad23 100644
+--- a/internal/dobbyengine/tidy.go
++++ b/internal/dobbyengine/tidy.go
+@@ -169,7 +169,9 @@ func TidySpec(prompt, reportPath, engine string, model shuttleengine.ModelChoice
+ // So run records left from before the dobby, or a record rewritten fresh, trigger no tidy.
+ // While a board-tidy agent is in flight nothing is counted,
+ // so the record's slugs since the last tidy are exactly the agent's.
+-// A dobby that rewrites its beam's description also records each landing it counts as one to describe.
++// A dobby that rewrites its beam's description also records each landing into its own beam as one to describe.
++// A landing into a root-driven beam it drives counts for the tidy alone.
++// So does a landing whose run's parent does not read, which is logged.
+ // Deps.MachineLandings also marks a landing into any beam on this machine as one since the last build cache trim started.
+ // A baselined record not yet marked machine-only has its landed-since-tidy list emptied once, ahead of the count.
+ // The list may hold other machines' landings.
+@@ -215,7 +217,7 @@ func (d *daemon) countLandings(now time.Time) error {
+ 		for _, slug := range fresh {
+ 			s.CountedLandings[slug] = true
+ 			s.LandedSinceTidy = append(s.LandedSinceTidy, slug)
+-			if d.describes() {
++			if d.describes() && d.landedIntoOwnBeam(slug) {
+ 				s.LandedSinceDescribe = append(s.LandedSinceDescribe, slug)
+ 			}
+ 		}
+@@ -223,6 +225,17 @@ func (d *daemon) countLandings(now time.Time) error {
+ 	})
+ }
+ 
++// landedIntoOwnBeam reports whether the run slug landed into this dobby's own beam.
++// A parent that does not read is logged and reads as another beam, so the landing is not described.
++func (d *daemon) landedIntoOwnBeam(slug string) bool {
++	parent, err := d.deps.RunParent(slug)
++	if err != nil {
++		logger.Warn("dobbyengine: a landed run's parent is unreadable; its landing is not described", "worktree", d.geom.WorktreeName, "slug", slug, "error", err)
++		return false
++	}
++	return parent == d.geom.Slug
++}
++
+ // tidyStep spawns the board-tidy agent at every beam.board_tidy_every landings unless one is in flight.
+ // It also settles the agent in flight.
+ // A report the agent wrote is posted to the nearest live orch by path and ends the agent;
+diff --git a/internal/dobbyengine/triage.go b/internal/dobbyengine/triage.go
+index 41e81129a..44e3a1704 100644
+--- a/internal/dobbyengine/triage.go
++++ b/internal/dobbyengine/triage.go
+@@ -52,7 +52,8 @@ type NoteView struct {
+ 	Title  string
+ 	// Created is when the note was added to the board.
+ 	Created time.Time
+-	// ParentBeam is the slug of the beam the note belongs to, empty for the prime.
++	// ParentBeam is the slug of the self-driven beam whose dobby triages the note, empty for the prime.
++	// A root-driven beam the note belongs to is passed for the beam that drives it.
+ 	ParentBeam string
+ 	// Labels are all of the note's labels, its type label and its module labels.
+ 	Labels []string
+diff --git a/internal/heddleengine/glossary.md b/internal/heddleengine/glossary.md
+index 849c230be..a9d06c878 100644
+--- a/internal/heddleengine/glossary.md
++++ b/internal/heddleengine/glossary.md
+@@ -46,6 +46,11 @@ A term in everyday use also has a one-clause line in the core every orch prompt
+ - **triage cadence**: when a beam's notes reach its orch for triage, at once or in batches, set by beam.triage_cadence. Never: triage interval.
+ - **strand**: one agent's pane, holding one session. Never: tab, window.
+ - **beam**: a long-lived branch that groups board work; its tasks fork from it and land back into it.
++  A **root-driven** beam has no orch or dobby of its own.
++  The orch and dobby of the nearest self-driven worktree above it, the prime's at the top, drive its tasks.
++  It moves with that worktree's owner machine, and `lym beam create` makes one.
++  A **self-driven** beam runs its own orch and dobby on its owner machine.
++  `lym adopt <beam>` makes a root-driven beam self-driven.
+ - **pair**: a task's code worktree together with its records worktree.
+ - **farm**: a machine outside the hub that runs the hub's gate tier runs, through a farm server paired with the hub. Never: worker, build server.
+ - **pusher**: the background process that brings one worktree's run commits to origin in order.
+diff --git a/internal/hubgeom/dobbygeom.go b/internal/hubgeom/dobbygeom.go
+index ca8a8848d..2710f4286 100644
+--- a/internal/hubgeom/dobbygeom.go
++++ b/internal/hubgeom/dobbygeom.go
+@@ -264,6 +264,7 @@ func localBeams(prime *lymcwd.Location, boardDir string) ([]dobbyengine.BeamPair
+ }
+ 
+ // beamPair returns the pair of the beam slug with the owner it effectively reads as through parentOf.
++// The pair also carries whether the board marks the beam root-driven.
+ // Elsewhere is set when the board's registry reads that owner as a machine other than here,
+ // so an owner recorded under a former name of here's registry entry reads as here.
+ func beamPair(slug string, owners boardengine.Owners, here machinename.Identity, parentOf func(slug string) (string, error)) (dobbyengine.BeamPair, error) {
+@@ -271,5 +272,10 @@ func beamPair(slug string, owners boardengine.Owners, here machinename.Identity,
+ 	if err != nil {
+ 		return dobbyengine.BeamPair{}, fmt.Errorf("hubgeom: resolve the owner of %q: %w", slug, err)
+ 	}
+-	return dobbyengine.BeamPair{Slug: slug, Owner: owner, Elsewhere: boardengine.OwnedElsewhere(owner, owners.Registry, here)}, nil
++	return dobbyengine.BeamPair{
++		Slug:       slug,
++		Owner:      owner,
++		Elsewhere:  boardengine.OwnedElsewhere(owner, owners.Registry, here),
++		RootDriven: owners.Entries[slug].RootDriven,
++	}, nil
+ }
+diff --git a/internal/hubgeom/doc.go b/internal/hubgeom/doc.go
+index 36d466bdc..a80beace9 100644
+--- a/internal/hubgeom/doc.go
++++ b/internal/hubgeom/doc.go
+@@ -58,7 +58,9 @@
+ // It reads as the prime when the record names the prime's checked-out branch or the prime's worktree.
+ // It is never derived by matching the recorded branch against the pairs present here.
+ // So a member whose beam pair is absent on this machine still reads the beam as its parent.
+-// ParentOrchName names the orch of that parent, for a run driven from the prime, whose own worktree tells no parent.
++// DriverOf answers the pair whose dobby and orch drive the entry.
++// It walks up from that parent past each beam the local board marks root-driven, since such a beam runs neither.
++// ParentOrchName names the orch of that driver, for a run driven from the prime, whose own worktree tells no parent.
+ // ResolveParent answers the parent pair's orch name for a reader that needs the pair itself:
+ // the parent names the driver's prompts carry.
+ //
+diff --git a/internal/hubgeom/parentof.go b/internal/hubgeom/parentof.go
+index f01f14dfe..3a7007ea1 100644
+--- a/internal/hubgeom/parentof.go
++++ b/internal/hubgeom/parentof.go
+@@ -1,4 +1,5 @@
+ // parentof.go implements ParentOf, the one resolver of the parent every owner reader is handed.
++// It also implements DriverOf, the pair whose dobby and orch drive an entry.
+ 
+ package hubgeom
+ 
+@@ -15,21 +16,54 @@ import (
+ )
+ 
+ // ParentOrchName returns the agent name of the orch that parents the entry slug:
+-// the orch of the pair ParentOf answers, or the prime's orch when it answers the prime.
++// the orch of the pair DriverOf answers, or the prime's orch when it answers the prime.
+ // It serves a run driven from the prime, whose own worktree tells no parent.
+ // A hub with no recorded shortname yields "" and a warning, since no name can be formed.
+-// A read error from ParentOf is returned.
++// A read error from DriverOf is returned.
+ func ParentOrchName(prime *lymcwd.Location, slug string) (string, error) {
+ 	shortname, found := fabricengine.ReadShortname(fabriclayout.BoltDir(prime.HubPath))
+ 	if !found {
+ 		logger.Warn("hubgeom: hub has no recorded shortname; the run's prompts name no parent", "slug", slug)
+ 		return "", nil
+ 	}
+-	parent, err := ParentOf(prime, slug)
++	driver, err := DriverOf(prime, slug)
+ 	if err != nil {
+ 		return "", err
+ 	}
+-	return agentname.Format(shortname, parent, agentname.RoleOrch)
++	return agentname.Format(shortname, driver, agentname.RoleOrch)
++}
++
++// DriverOf returns the slug of the pair whose dobby and orch drive the entry slug, "" meaning the prime.
++// It is the parent ParentOf answers, unless the local board marks that parent a root-driven beam:
++// such a beam runs neither, so the answer is the parent above it, walked up the same way.
++// A read error from ParentOf or the board is returned.
++func DriverOf(prime *lymcwd.Location, slug string) (string, error) {
++	driver, err := ParentOf(prime, slug)
++	if err != nil || driver == "" {
++		return driver, err
++	}
++	tasks, err := boardengine.ReadTasks(fabriclayout.BoardDir(prime.HubPath))
++	if err != nil {
++		return "", fmt.Errorf("hubgeom: read the board for the driver of %q: %w", slug, err)
++	}
++	rootDriven := boardengine.RootDrivenBeams(tasks)
++	visited := map[string]bool{slug: true}
++	for driver != "" && rootDriven[driver] && !visited[driver] {
++		visited[driver] = true
++		if driver, err = ParentOf(prime, driver); err != nil {
++			return "", err
++		}
++	}
++	return driver, nil
++}
++
++// RootDriven reports whether the local board marks the beam slug root-driven, open and not landed.
++func RootDriven(prime *lymcwd.Location, slug string) (bool, error) {
++	tasks, err := boardengine.ReadTasks(fabriclayout.BoardDir(prime.HubPath))
++	if err != nil {
++		return false, fmt.Errorf("hubgeom: read the board for whether %q is root-driven: %w", slug, err)
++	}
++	return boardengine.RootDrivenBeams(tasks)[slug], nil
+ }
+ 
+ // ParentOf returns the slug of the pair that is the parent of the entry slug, "" meaning the prime.
+diff --git a/internal/loomcli/decisioncmd.go b/internal/loomcli/decisioncmd.go
+index 8c55ba1d2..a78206590 100644
+--- a/internal/loomcli/decisioncmd.go
++++ b/internal/loomcli/decisioncmd.go
+@@ -23,8 +23,8 @@ re-copies the committed record onto the run's board entry.
+ The verb takes an optional slug naming the task worktree. A task worktree
+ addresses itself; from the prime the slug is required. On a beam,
+ "decision add <beam-slug>" or "decision replace <beam-slug>" records a change
+-of the project's scope in the beam's project record; the beam's own orch runs
+-it, and its notice reaches
++of the project's scope in the beam's project record; the orch that drives the
++beam runs it, and its notice reaches
+ the live agents of every member run under the beam. It refuses a task
+ session's label: a named caller that is no orch on the run's beam chain is
+ refused, and the operator's own unnamed shell always passes.
+diff --git a/internal/loomcli/pawlwiring.go b/internal/loomcli/pawlwiring.go
+index 84136766f..3b9e8abca 100644
+--- a/internal/loomcli/pawlwiring.go
++++ b/internal/loomcli/pawlwiring.go
+@@ -116,9 +116,17 @@ func pawlDeps(location *lymcwd.Location, slug string) (pawlengine.Deps, error) {
+ 			_, err = fabricengine.RegenerateHubWorkspace(fabricengine.NewMutations(""), hub)
+ 			return err
+ 		},
++		// A root-driven beam runs no dobby or orch of its own: the dobby that drives its tasks asks its landing.
++		// StopDobby leaves that dobby running, since it drives the work of the worktree above the beam as well.
++		// The beam's ready flag keeps a member from starting in the beam during the landing re-check.
++		// StartDobby and DobbyLive act on the driving dobby.
++		// StartDobby brings it up only while it is down, so an orch the operator left down above the beam stays down.
+ 		Steps: []pawlengine.Step{{
+ 			Name: "bring up the beam's dobby and orch",
+ 			Run: func() error {
++				if rootDriven, err := rootDrivenBeam(prime, slug); err != nil || rootDriven {
++					return err
++				}
+ 				return runBeamUpStep(func() (orchcli.BeamUpReport, error) {
+ 					return orchcli.BeamUp(location, orchcli.BeamUpOptions{Prepare: false})
+ 				}, notify, slug)
+@@ -129,6 +137,9 @@ func pawlDeps(location *lymcwd.Location, slug string) (pawlengine.Deps, error) {
+ 			if err != nil {
+ 				return err
+ 			}
++			if rootDriven, err := hubgeom.RootDriven(hub, slug); err != nil || rootDriven {
++				return err
++			}
+ 			return stopBeamDobby(hub, slug)
+ 		},
+ 		StartDobby: func() error {
+@@ -136,14 +147,39 @@ func pawlDeps(location *lymcwd.Location, slug string) (pawlengine.Deps, error) {
+ 			if err != nil {
+ 				return err
+ 			}
+-			return orchcli.BeamUpWorktree(hub, slug)
++			worktree, err := landingDobbyWorktree(hub, slug)
++			if err != nil {
++				return err
++			}
++			if worktree != slug {
++				geometry, err := hubgeom.DobbyGeometry(hub, worktree)
++				if err != nil {
++					return err
++				}
++				if live, err := dobbyengine.Live(geometry); err != nil || live {
++					return err
++				}
++			}
++			return orchcli.BeamUpWorktree(hub, worktree)
++		},
++		StartCommand: func() string {
++			hub, err := prime()
++			if err != nil {
++				logger.Warn("loom: the prime did not resolve, so a notice names the beam's own start", "slug", slug, "error", err)
++				return "lym beam start " + slug
++			}
++			return landingDobbyStartCommand(hub, slug)
+ 		},
+ 		DobbyLive: func() (bool, error) {
+ 			hub, err := prime()
+ 			if err != nil {
+ 				return false, err
+ 			}
+-			geometry, err := hubgeom.DobbyGeometry(hub, slug)
++			worktree, err := landingDobbyWorktree(hub, slug)
++			if err != nil {
++				return false, err
++			}
++			geometry, err := hubgeom.DobbyGeometry(hub, worktree)
+ 			if err != nil {
+ 				return false, err
+ 			}
+@@ -199,6 +235,44 @@ func pawlDeps(location *lymcwd.Location, slug string) (pawlengine.Deps, error) {
+ 	}, nil
+ }
+ 
++// rootDrivenBeam reports whether the local board of the hub prime resolves marks the beam slug root-driven.
++func rootDrivenBeam(prime func() (*lymcwd.Location, error), slug string) (bool, error) {
++	hub, err := prime()
++	if err != nil {
++		return false, err
++	}
++	return hubgeom.RootDriven(hub, slug)
++}
++
++// landingDobbyWorktree names the worktree whose dobby asks the landing of the beam slug in the hub of prime:
++// the beam's own, or for a root-driven beam the worktree that drives its tasks.
++func landingDobbyWorktree(prime *lymcwd.Location, slug string) (string, error) {
++	rootDriven, err := hubgeom.RootDriven(prime, slug)
++	if err != nil || !rootDriven {
++		return slug, err
++	}
++	driver, err := hubgeom.DriverOf(prime, slug)
++	if err != nil || driver != "" {
++		return driver, err
++	}
++	return prime.WorktreeName, nil
++}
++
++// landingDobbyStartCommand returns the command that starts the dobby landingDobbyWorktree names for the beam slug:
++// `lym beam start root` for the prime's, else `lym beam start <worktree>`.
++// A worktree that does not resolve is logged, and the command names the beam itself.
++func landingDobbyStartCommand(prime *lymcwd.Location, slug string) string {
++	worktree, err := landingDobbyWorktree(prime, slug)
++	switch {
++	case err != nil:
++		logger.Warn("loom: the worktree whose dobby lands the beam did not resolve, so a notice names the beam's own start", "slug", slug, "error", err)
++		return "lym beam start " + slug
++	case worktree == prime.WorktreeName:
++		return "lym beam start root"
++	}
++	return "lym beam start " + worktree
++}
++
+ // dropForkedAccounts removes beam.account and beam.task_account from a new beam's worktree beam.yaml.
+ // It acts on the beam slug at location while the pair is not yet marked a beam,
+ // and it commits the removal on its records branch.
+@@ -357,7 +431,7 @@ func pawlRecheck(location *lymcwd.Location, slug string) ([]string, error) {
+ 		return nil, err
+ 	}
+ 	refusal := battencli.BeamLandRefusal(prime, slug)
+-	beamOwner, _, err := ownerOfSubject(location, slug)
++	beamOwner, beamSubject, err := ownerOfSubject(location, slug)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -373,15 +447,16 @@ func pawlRecheck(location *lymcwd.Location, slug string) ([]string, error) {
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	return pawlRecheckLines(slug, ready, blockers, refusal, registry, here, beamOwner, parentOwner, parentSubject), nil
++	return pawlRecheckLines(slug, ready, blockers, refusal, registry, here, beamOwner, beamSubject, parentOwner, parentSubject), nil
+ }
+ 
+ // pawlRecheckLines words the failed landing re-check of the beam slug as lines, empty when every check passes.
+ // Each way forward in a refusal is a line of its own; without a refusal, remaining work under the beam is one line.
+-// A beam this machine does not own names `lym adopt <slug>`.
++// A beam this machine does not own names `lym adopt <beamSubject>`.
++// That subject is the beam itself, or what a root-driven beam moves with.
+ // A parent another machine owns names `lym adopt <parentSubject>`, where the subject is `root` for the prime.
+ // A beam not flagged ready names `lym beam ready <slug>`.
+-func pawlRecheckLines(slug string, ready bool, blockers battencli.BeamLandBlockers, refusal error, registry boardengine.Registry, here machinename.Identity, beamOwner, parentOwner, parentSubject string) []string {
++func pawlRecheckLines(slug string, ready bool, blockers battencli.BeamLandBlockers, refusal error, registry boardengine.Registry, here machinename.Identity, beamOwner, beamSubject, parentOwner, parentSubject string) []string {
+ 	var lines []string
+ 	switch {
+ 	case refusal != nil:
+@@ -390,7 +465,7 @@ func pawlRecheckLines(slug string, ready bool, blockers battencli.BeamLandBlocke
+ 		lines = append(lines, fmt.Sprintf("work remains under the beam %s; run `lym beam land %s` again once it is gone", slug, slug))
+ 	}
+ 	if boardengine.OwnedElsewhere(beamOwner, registry, here) {
+-		lines = append(lines, fmt.Sprintf("the beam %s is owned by %s, not this machine (%s): run `lym adopt %s` to take it", slug, beamOwner, here.Name, slug))
++		lines = append(lines, fmt.Sprintf("the beam %s is owned by %s, not this machine (%s): run `lym adopt %s` to take it", slug, beamOwner, here.Name, beamSubject))
+ 	}
+ 	if boardengine.OwnedElsewhere(parentOwner, registry, here) {
+ 		lines = append(lines, fmt.Sprintf("the beam's parent is owned by %s, not this machine (%s): run `lym adopt %s` to take it", parentOwner, here.Name, parentSubject))
+diff --git a/internal/loomcli/pawlwiring_test.go b/internal/loomcli/pawlwiring_test.go
+index 7a5f1fe1a..9071d94c3 100644
+--- a/internal/loomcli/pawlwiring_test.go
++++ b/internal/loomcli/pawlwiring_test.go
+@@ -129,6 +129,7 @@ func TestPawlRecheckLines(t *testing.T) {
+ 		blockers      battencli.BeamLandBlockers
+ 		refusal       error
+ 		beamOwner     string
++		beamSubject   string
+ 		parentOwner   string
+ 		parentSubject string
+ 		// unflagged says the beam's ready record does not flag it.
+@@ -149,10 +150,19 @@ func TestPawlRecheckLines(t *testing.T) {
+ 		{
+ 			name:          "ABeamAnotherMachineOwnsNamesAdoptOfTheBeam",
+ 			beamOwner:     "other",
++			beamSubject:   "b",
+ 			parentOwner:   "here",
+ 			parentSubject: "root",
+ 			want:          []string{"the beam b is owned by other, not this machine (here): run `lym adopt b` to take it"},
+ 		},
++		{
++			name:          "ARootDrivenBeamAnotherMachineOwnsNamesAdoptOfWhatItMovesWith",
++			beamOwner:     "other",
++			beamSubject:   "root",
++			parentOwner:   "here",
++			parentSubject: "root",
++			want:          []string{"the beam b is owned by other, not this machine (here): run `lym adopt root` to take it"},
++		},
+ 		{
+ 			name:          "AParentAnotherMachineOwnsNamesAdoptOfItsSubject",
+ 			beamOwner:     "here",
+@@ -180,6 +190,7 @@ func TestPawlRecheckLines(t *testing.T) {
+ 			blockers:      member,
+ 			refusal:       errors.New("battencli: the beam b cannot land while work remains under it; way forward: end m"),
+ 			beamOwner:     "other",
++			beamSubject:   "b",
+ 			parentOwner:   "third",
+ 			parentSubject: "root",
+ 			unflagged:     true,
+@@ -194,7 +205,7 @@ func TestPawlRecheckLines(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			got := pawlRecheckLines("b", !tt.unflagged, tt.blockers, tt.refusal, nil, machinename.Identity{Name: "here"}, tt.beamOwner, tt.parentOwner, tt.parentSubject)
++			got := pawlRecheckLines("b", !tt.unflagged, tt.blockers, tt.refusal, nil, machinename.Identity{Name: "here"}, tt.beamOwner, tt.beamSubject, tt.parentOwner, tt.parentSubject)
+ 			if strings.Join(got, "\n") != strings.Join(tt.want, "\n") {
+ 				t.Errorf("pawlRecheckLines() = %q; want %q", got, tt.want)
+ 			}
+diff --git a/internal/loomcli/wiring_seams_test.go b/internal/loomcli/wiring_seams_test.go
+index 7f0e2a530..d82328f3f 100644
+--- a/internal/loomcli/wiring_seams_test.go
++++ b/internal/loomcli/wiring_seams_test.go
+@@ -133,6 +133,7 @@ var intentionallyNil = map[string]string{
+ 	"Pawl.RegenerateWorkspace":            "pawl-only seam, filled by wire for a pawl seed",
+ 	"Pawl.StopDobby":                      "pawl-only seam, filled by wire for a pawl seed",
+ 	"Pawl.StartDobby":                     "pawl-only seam, filled by wire for a pawl seed",
++	"Pawl.StartCommand":                   "pawl-only seam, filled by wire for a pawl seed",
+ 	"Pawl.DobbyLive":                      "pawl-only seam, filled by wire for a pawl seed",
+ 	"Pawl.Recheck":                        "pawl-only seam, filled by wire for a pawl seed",
+ 	"Pawl.HandOff":                        "pawl-only seam, filled by wire for a pawl seed",
+diff --git a/internal/orchcli/cli_test.go b/internal/orchcli/cli_test.go
+index c32c83fbe..d1e9fff98 100644
+--- a/internal/orchcli/cli_test.go
++++ b/internal/orchcli/cli_test.go
+@@ -177,22 +177,24 @@ func TestBeamUpRefusal(t *testing.T) {
+ 		move      string
+ 		held      bool
+ 		own       bool
++		rooted    bool
+ 		want      []string
+ 	}{
+-		{"No owner, no move and no hold passes", "b", "", false, "", false, false, nil},
+-		{"This machine's own beam passes", "b", "desktop", false, "", false, false, nil},
+-		{"The prime of no other machine passes", "", "", false, "", false, false, nil},
+-		{"Another machine's beam names the owner and the takeover", "b", "laptop", true, "", false, false, []string{`"laptop"`, "lym adopt b", "lym beam start"}},
+-		{"The prime another machine owns names the root takeover", "", "laptop", true, "", false, false, []string{`"laptop"`, "lym adopt root"}},
+-		{"A standing anchor change names its way forward", "b", "", false, move, false, false, []string{move}},
+-		{"A beam held by something else than its own landing names the landing", "b", "", false, "", true, false, []string{"landing", "lym batten status b"}},
+-		{"A beam held by its own landing passes", "b", "", false, "", true, true, nil},
+-		{"A beam held by its own landing still names the owner of another machine", "b", "laptop", true, "", true, true, []string{`"laptop"`, "lym adopt b"}},
++		{"No owner, no move and no hold passes", "b", "", false, "", false, false, false, nil},
++		{"This machine's own beam passes", "b", "desktop", false, "", false, false, false, nil},
++		{"The prime of no other machine passes", "", "", false, "", false, false, false, nil},
++		{"Another machine's beam names the owner and the takeover", "b", "laptop", true, "", false, false, false, []string{`"laptop"`, "lym adopt b", "lym beam start"}},
++		{"The prime another machine owns names the root takeover", "", "laptop", true, "", false, false, false, []string{`"laptop"`, "lym adopt root"}},
++		{"A standing anchor change names its way forward", "b", "", false, move, false, false, false, []string{move}},
++		{"A beam held by something else than its own landing names the landing", "b", "", false, "", true, false, false, []string{"landing", "lym batten status b"}},
++		{"A beam held by its own landing passes", "b", "", false, "", true, true, false, nil},
++		{"A beam held by its own landing still names the owner of another machine", "b", "laptop", true, "", true, true, false, []string{`"laptop"`, "lym adopt b"}},
++		{"A root-driven beam names the prime's start and the adopt that makes it self-driven", "b", "", false, "", false, false, true, []string{"root-driven", "lym beam start", "lym adopt b"}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			err := beamUpRefusal(tt.slug, "desktop", tt.owner, tt.elsewhere, tt.move, tt.held, tt.own, "running · Land")
++			err := beamUpRefusal(tt.slug, "desktop", tt.owner, tt.elsewhere, tt.move, tt.held, tt.own, "running · Land", tt.rooted)
+ 			if tt.want == nil {
+ 				if err != nil {
+ 					t.Errorf("beamUpRefusal(%q) = %v; want nil", tt.slug, err)
+diff --git a/internal/orchcli/ownerpause.go b/internal/orchcli/ownerpause.go
+index 561f2e75a..c5ae5414c 100644
+--- a/internal/orchcli/ownerpause.go
++++ b/internal/orchcli/ownerpause.go
+@@ -26,7 +26,7 @@ import (
+ // The owner of a beam is the effective owner of its slug, resolved up the parent chain of its prime.
+ // The prime's owner is the board's prime owner.
+ // A standing anchor change is read from the prime's move in progress for the worktree's name.
+-// Only a beam's entry is held by a run.
++// Only a beam's entry is held by a run, and only a beam's is marked root-driven.
+ func readBeamFacts(location *lymcwd.Location, beam bool) (beamFacts, error) {
+ 	prime, err := resolvePrime(location)
+ 	if err != nil {
+@@ -53,6 +53,7 @@ func readBeamFacts(location *lymcwd.Location, beam bool) (beamFacts, error) {
+ 		if err != nil {
+ 			return beamFacts{}, err
+ 		}
++		facts.rootDriven = boardengine.RootDrivenBeams(tasks)[slug]
+ 		for _, task := range tasks {
+ 			if task.Slug != slug {
+ 				continue
+diff --git a/internal/orchcli/refusal.go b/internal/orchcli/refusal.go
+index 2f4a60b78..d13965bad 100644
+--- a/internal/orchcli/refusal.go
++++ b/internal/orchcli/refusal.go
+@@ -33,6 +33,8 @@ type beamFacts struct {
+ 	status string
+ 	// ownLanding is whether a held entry's hold is the beam's own pawl run's landing.
+ 	ownLanding bool
++	// rootDriven is whether the board marks the beam root-driven, so it runs no dobby or orch of its own.
++	rootDriven bool
+ }
+ 
+ // ownLandingHold reports whether a held beam's hold is its own pawl run's:
+@@ -48,15 +50,19 @@ func ownLandingHold(boardStatus *string, run shedengine.Status, runFound bool) b
+ // owner is the machine the worktree reads as owned by, empty for none.
+ // elsewhere says owner is another machine than here.
+ // moveWayForward is the way forward of a standing anchor change, empty for none.
+-// A worktree another machine owns is refused naming the owner and the takeover;
++// A root-driven beam, rootDriven, is refused naming where its tasks are driven and the adopt that makes it self-driven;
++// a worktree another machine owns is refused naming the owner and the takeover;
+ // a standing anchor change is refused naming its way forward;
+ // and a beam whose entry a run other than its own landing holds is refused naming that run's status verb.
+ // A beam held by its own landing, ownLanding, is no refusal.
+-func beamUpRefusal(slug, here, owner string, elsewhere bool, moveWayForward string, held, ownLanding bool, status string) error {
++func beamUpRefusal(slug, here, owner string, elsewhere bool, moveWayForward string, held, ownLanding bool, status string, rootDriven bool) error {
+ 	subject, adopted := fmt.Sprintf("beam %q", slug), slug
+ 	if slug == "" {
+ 		subject, adopted = "the prime", "root"
+ 	}
++	if rootDriven {
++		return fmt.Errorf("orch: %s is root-driven: the dobby and orch of the worktree above it drive its tasks, so it runs neither of its own; way forward: run `lym beam start` in the prime or in the beam above it, or run `lym adopt %s` to make the beam self-driven with a dobby and orch of its own", subject, adopted)
++	}
+ 	if elsewhere {
+ 		return fmt.Errorf("orch: %s is owned by machine %q, not this machine (%q); way forward: run `lym adopt %s` from this machine's prime to take it over, then run `lym beam start` again", subject, owner, here, adopted)
+ 	}
+diff --git a/internal/orchcli/rolerequests.go b/internal/orchcli/rolerequests.go
+index d88c44f88..3f9a5a201 100644
+--- a/internal/orchcli/rolerequests.go
++++ b/internal/orchcli/rolerequests.go
+@@ -1,5 +1,5 @@
+ // rolerequests.go reads which request mails can reach the orch:
+-// from the orch worktree's config, and from the run settings of each released task the orch's worktree parents.
++// from the orch worktree's config, and from the run settings of each released task the orch's worktree drives.
+ // The role render reads the answer to point only to the on-demand files of those mails.
+ 
+ package orchcli
+@@ -46,7 +46,7 @@ type runSettings struct {
+ 
+ // roleRequests reports, per request mail, whether it can reach the orch of the worktree at location.
+ // A mail can when its key is on in the worktree's resolved config.
+-// It can too when the run settings of a released task whose parent beam is this worktree turn it on.
++// It can too when the run settings of a released task this worktree's orch drives turn it on.
+ // A key that does not read counts as on, and so does every key when the board or the run profiles do not read,
+ // so a failed read never drops a pointer the orch may need.
+ func roleRequests(location *lymcwd.Location) map[orchengine.RoleRequest]bool {
+@@ -65,7 +65,7 @@ func roleRequests(location *lymcwd.Location) map[orchengine.RoleRequest]bool {
+ 	return requests
+ }
+ 
+-// releasedRunSettingsAt returns the run settings of each released task whose parent beam is the worktree at location.
++// releasedRunSettingsAt returns the run settings of each released task the orch of the worktree at location drives.
+ // It reads them from the board and the hub's run profiles.
+ // A recipe-less task takes the recipe board.default_recipe names, read through lookup.
+ func releasedRunSettingsAt(location *lymcwd.Location, lookup func(module, key string) (any, error)) ([]runSettings, error) {
+@@ -90,34 +90,35 @@ func releasedRunSettingsAt(location *lymcwd.Location, lookup func(module, key st
+ 		return nil, err
+ 	}
+ 	defaultRecipe, _ := value.(string)
+-	parentOf := func(slug string) (string, error) { return hubgeom.ParentOf(prime, slug) }
+-	return releasedRunSettings(tasks, beam, defaultRecipe, profiles, parentOf)
++	driverOf := func(slug string) (string, error) { return hubgeom.DriverOf(prime, slug) }
++	return releasedRunSettings(tasks, beam, defaultRecipe, profiles, driverOf)
+ }
+ 
+-// releasedRunSettings returns the run settings of each task in tasks that is released and whose parent beam is beam.
++// releasedRunSettings returns the run settings of each task in tasks that is released and whose orch is beam's.
++// A task's orch is that of the beam or prime that drives it, past each root-driven beam above it.
+ // The empty beam names the prime.
+ // A released task is one past draft that is neither done nor abandoned, so its run may still send mail.
+ // Its profile is the one it names, else the one profiles name as the default of its recipe.
+ // A recipe-less task runs defaultRecipe.
+ // The old key names of both settings are moved to their current names.
+-// A task's parent beam is parentOf's answer, "" for the prime, for a task with a status, since its run has a pair.
+-// A task with no status has no pair yet, so the board's project links give its parent beam.
++// A task's driver is driverOf's answer, "" for the prime, for a task with a status, since its run has a pair.
++// A task with no status has no pair yet, so the board's project links give its driver.
+ // A profile that does not resolve, settings whose names do not move,
+-// or a parent that does not read is an error naming the task.
+-func releasedRunSettings(tasks []boardengine.Task, beam, defaultRecipe string, profiles runprofile.Profiles, parentOf func(slug string) (string, error)) ([]runSettings, error) {
++// or a driver that does not read is an error naming the task.
++func releasedRunSettings(tasks []boardengine.Task, beam, defaultRecipe string, profiles runprofile.Profiles, driverOf func(slug string) (string, error)) ([]runSettings, error) {
+ 	var released []runSettings
+ 	for _, task := range tasks {
+ 		if !mayStillSendMail(task) {
+ 			continue
+ 		}
+-		parent := boardengine.ParentBeam(tasks, task.Slug)
++		driver := boardengine.DrivingBeam(tasks, task.Slug)
+ 		if task.Status != nil {
+ 			var err error
+-			if parent, err = parentOf(task.Slug); err != nil {
++			if driver, err = driverOf(task.Slug); err != nil {
+ 				return nil, fmt.Errorf("task %q: %w", task.Slug, err)
+ 			}
+ 		}
+-		if parent != beam {
++		if driver != beam {
+ 			continue
+ 		}
+ 		own, _, err := configreg.MoveRunSettings(task.RunSettings)
+diff --git a/internal/orchcli/start.go b/internal/orchcli/start.go
+index 9f64cf8e1..50ea3dbb5 100644
+--- a/internal/orchcli/start.go
++++ b/internal/orchcli/start.go
+@@ -544,7 +544,7 @@ func (c *orchCLI) beamUp(opts BeamUpOptions) (report BeamUpReport, err error) {
+ 		if opts.Here != "" {
+ 			here = opts.Here
+ 		}
+-		if err := beamUpRefusal(facts.slug, here, facts.owner, facts.elsewhere, facts.moveWayForward, facts.held, facts.ownLanding, facts.status); err != nil {
++		if err := beamUpRefusal(facts.slug, here, facts.owner, facts.elsewhere, facts.moveWayForward, facts.held, facts.ownLanding, facts.status, facts.rootDriven); err != nil {
+ 			return report, archiveBeforeOwnerRefusal(err, facts.owner, facts.elsewhere, opts.ArchiveOwned)
+ 		}
+ 		if facts.held && facts.ownLanding {
+diff --git a/internal/orchroute/runpost.go b/internal/orchroute/runpost.go
+index bca27cede..f6485c374 100644
+--- a/internal/orchroute/runpost.go
++++ b/internal/orchroute/runpost.go
+@@ -71,7 +71,7 @@ func moduleOfRun(location *lymcwd.Location, run string, now time.Time) (module s
+ 		return "", false, nil
+ 	}
+ 
+-	parentSlug, err := hubgeom.ParentOf(prime, run)
++	parentSlug, err := hubgeom.DriverOf(prime, run)
+ 	if err != nil {
+ 		return "", false, err
+ 	}
+diff --git a/internal/pawlengine/beamawait.go b/internal/pawlengine/beamawait.go
+index d4b6d26c5..3a9f9f646 100644
+--- a/internal/pawlengine/beamawait.go
++++ b/internal/pawlengine/beamawait.go
+@@ -47,6 +47,7 @@ func NewBeamAwait(name string, deps Deps) (*BeamAwait, error) {
+ 		seam{"StopDobby", deps.StopDobby != nil},
+ 		seam{"StartDobby", deps.StartDobby != nil},
+ 		seam{"DobbyLive", deps.DobbyLive != nil},
++		seam{"StartCommand", deps.StartCommand != nil},
+ 		seam{"Recheck", deps.Recheck != nil},
+ 		seam{"ReadyStands", deps.ReadyStands != nil},
+ 		seam{"StampWake", deps.StampWake != nil},
+@@ -222,7 +223,7 @@ func (r *awaitRun) enter() bool {
+ 		}
+ 		line := fmt.Sprintf("the beam's landing was interrupted: its hold is lifted and its dobby restarted; run `lym beam ready %s` to land once you are satisfied", r.deps.Slug)
+ 		if err := r.deps.StartDobby(); err != nil {
+-			line = fmt.Sprintf("the beam's landing was interrupted and its hold is lifted, but its dobby could not be restarted (%v); run `lym beam start %s`, then `lym beam ready %s` to land once you are satisfied", err, r.deps.Slug, r.deps.Slug)
++			line = fmt.Sprintf("the beam's landing was interrupted and its hold is lifted, but its dobby could not be restarted (%v); run `%s`, then `lym beam ready %s` to land once you are satisfied", err, r.deps.StartCommand(), r.deps.Slug)
+ 		}
+ 		r.notify(line)
+ 	}
+@@ -263,7 +264,7 @@ func (r *awaitRun) noticeDownDobby() {
+ 	if recorded {
+ 		return
+ 	}
+-	if !r.notify(fmt.Sprintf("the beam's dobby is down; run `lym beam start %s` to start it, then `lym beam land %s` to land", r.deps.Slug, r.deps.Slug)) {
++	if !r.notify(fmt.Sprintf("the beam's dobby is down; run `%s` to start it, then `lym beam land %s` to land", r.deps.StartCommand(), r.deps.Slug)) {
+ 		return
+ 	}
+ 	if err := recordDownNotice(r.deps.Paths.AwaitMarker, r.deps.Now()); err != nil {
+@@ -483,7 +484,7 @@ func (r *awaitRun) refuse(blockers []string) awaitWake {
+ 
+ 	line := fmt.Sprintf("the beam cannot land yet: %s; fix them, then run `lym beam land %s` to ask again", strings.Join(blockers, "; "), r.deps.Slug)
+ 	if restartErr != nil {
+-		line = fmt.Sprintf("%s; the beam's dobby could not be restarted (%v), so run `lym beam start %s`", line, restartErr, r.deps.Slug)
++		line = fmt.Sprintf("%s; the beam's dobby could not be restarted (%v), so run `%s`", line, restartErr, r.deps.StartCommand())
+ 	}
+ 	r.notify(line)
+ 	return awaitWake{acted: true}
+diff --git a/internal/pawlengine/deps.go b/internal/pawlengine/deps.go
+index 41fd08d28..27c7f63a1 100644
+--- a/internal/pawlengine/deps.go
++++ b/internal/pawlengine/deps.go
+@@ -42,10 +42,13 @@ type Deps struct {
+ 	Steps []Step
+ 	// StopDobby stops the beam's dobby so it starts no new member.
+ 	StopDobby func() error
+-	// StartDobby starts the beam's dobby again, with its orch.
++	// StartDobby starts the dobby that lands the beam again, with its orch.
+ 	StartDobby func() error
+-	// DobbyLive reports whether the beam's dobby runs.
++	// DobbyLive reports whether the dobby that lands the beam runs.
+ 	DobbyLive func() (bool, error)
++	// StartCommand returns the command that starts the dobby DobbyLive reads.
++	// A notice names it when that dobby is down or did not restart.
++	StartCommand func() string
+ 	// Recheck returns the blockers the landing re-check finds, empty when it passes.
+ 	Recheck func() ([]string, error)
+ 	// HandOff returns the line that hands the beam's Sketch and proposal to its orch, with found false when the beam has none.
+diff --git a/internal/pawlengine/world_test.go b/internal/pawlengine/world_test.go
+index 2c9cd768a..e4e27563e 100644
+--- a/internal/pawlengine/world_test.go
++++ b/internal/pawlengine/world_test.go
+@@ -187,7 +187,8 @@ func (w *world) deps() pawlengine.Deps {
+ 			w.record(fmt.Sprintf("stop marker=%t", exists(w.paths.DobbyStopMarker)))
+ 			return w.stopErr
+ 		},
+-		StartDobby: func() error { w.record("start"); return w.startErr },
++		StartDobby:   func() error { w.record("start"); return w.startErr },
++		StartCommand: func() string { return "lym beam start " + testSlug },
+ 		DobbyLive: func() (bool, error) {
+ 			w.mu.Lock()
+ 			defer w.mu.Unlock()
+diff --git a/internal/shedrecipe/entries_pawl.go b/internal/shedrecipe/entries_pawl.go
+index ac813e87e..ea783c271 100644
+--- a/internal/shedrecipe/entries_pawl.go
++++ b/internal/shedrecipe/entries_pawl.go
+@@ -37,6 +37,7 @@ func requirePawl(entry string, deps pawlengine.Deps, fields ...string) error {
+ 		"StopDobby":             deps.StopDobby,
+ 		"StartDobby":            deps.StartDobby,
+ 		"DobbyLive":             deps.DobbyLive,
++		"StartCommand":          deps.StartCommand,
+ 		"Recheck":               deps.Recheck,
+ 		"ReadyStands":           deps.ReadyStands,
+ 		"StampWake":             deps.StampWake,
+@@ -90,7 +91,7 @@ func beamAwaitEntry(row RowIdentity, cfg Config, env Env) (shedengine.ShedProduc
+ 	}
+ 	fields := append(append([]string{}, pawlPathFields...),
+ 		"Slug", "RunID", "SetStatus", "EntryProducer", "OwnedElsewhere", "StopDobby", "StartDobby",
+-		"DobbyLive", "Recheck", "ReadyStands", "StampWake", "Notify", "Autonomous", "HoldsCommits", "WorkRemains", "Paths.DrainMarker", "Now", "Sleep")
++		"DobbyLive", "StartCommand", "Recheck", "ReadyStands", "StampWake", "Notify", "Autonomous", "HoldsCommits", "WorkRemains", "Paths.DrainMarker", "Now", "Sleep")
+ 	if err := requirePawl("BeamAwait", env.Pawl, fields...); err != nil {
+ 		return nil, err
+ 	}
+diff --git a/internal/shedrecipe/fixture_test.go b/internal/shedrecipe/fixture_test.go
+index 2424d41bf..c54e0f2ef 100644
+--- a/internal/shedrecipe/fixture_test.go
++++ b/internal/shedrecipe/fixture_test.go
+@@ -86,6 +86,7 @@ func validPawlDeps(dir string) pawlengine.Deps {
+ 		HandOff:             func() (string, bool, error) { return "", false, nil },
+ 		StopDobby:           noop,
+ 		StartDobby:          noop,
++		StartCommand:        func() string { return "lym beam start" },
+ 		DobbyLive:           func() (bool, error) { return false, nil },
+ 		Recheck:             func() ([]string, error) { return nil, nil },
+ 		ReadyStands:         func() (bool, error) { return false, nil },
+diff --git a/internal/testkit/envkit/envkit.go b/internal/testkit/envkit/envkit.go
+index b7f1e8515..8ff694bce 100644
+--- a/internal/testkit/envkit/envkit.go
++++ b/internal/testkit/envkit/envkit.go
+@@ -564,6 +564,7 @@ func FullEnv(t testing.TB) shedrecipe.Env {
+ 			HandOff:             func() (string, bool, error) { return "", false, nil },
+ 			StopDobby:           func() error { return nil },
+ 			StartDobby:          func() error { return nil },
++			StartCommand:        func() string { return "lym beam start" },
+ 			DobbyLive:           func() (bool, error) { return false, nil },
+ 			Recheck:             func() ([]string, error) { return nil, nil },
+ 			ReadyStands:         func() (bool, error) { return false, nil },
