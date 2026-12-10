@@ -37,6 +37,12 @@ Decision: A config key named tenting, off by default, chooses whether lym starts
 
 Rationale: The operator wants confinement to be a choice, not a side effect of what is installed, and wants to try it on single test runs inside lym before a whole hub.
 
+### Added after Discussion (parent, 2026-12-10): The gate under tenter: config dir, missing dir, scope, process tags, operator session
+
+Decision: 1. The gate starts tenter with TENTER_CONFIG_DIR set to _tenter-gate/ in the hub's Bolt checkout, named by one constant; never a directory inside a worktree, where an agent could edit its own gate's grants. 2. With tenting on and no gate config dir, the gate runs the tier without tenter and warns once per call, as a missing tenter binary does; lym never writes the dir. 3. Wrap every shell the gate starts locally: each tier command and the hub's build step, in gate test and the red-first checkout, through gaterun.NewShellChild. Farm runs stay as they are. 4. Accepted as a risk: under tenter the per-run LYM_GATE_CHILD_ tag is not kept, so the process cap and the leftover sweep do not see the tier's processes; tenter ends the PID namespace when the tier's shell ends. Record it in the change description. 5. Yes: with tenting on, the operator's own session from lym claude also starts under tenter. Every wrap follows the tenting switch from the decision 'A tenting switch chooses tenter, not PATH', never the presence of tenter on PATH alone.
+
+Rationale: A gate config inside the worktree is writable by the agent whose code it confines. The operator's rule for a missing binary is to warn and go on, and the same holds for a missing config dir. Code an agent wrote must not run unconfined locally, while the farm already isolates its runs. The operator wants every LLM under tenter.
+
 ## Constraints
 
 ## Auto-mode assumptions
