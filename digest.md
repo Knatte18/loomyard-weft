@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T19:30:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T19:30:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## vscode-restricted
 
+- 12-10 19:30 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-10 19:30 settle by ly:AUTONOMY: handed question #7199 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open. The board entry states only "Open task worktrees in VS Code's restricted mode, never marking them trusted (`ideengine`, `vscode`). The prime and Bolt keep today's behaviour." The decision record's Scope, Decisions and Constraints sections are empty, and the run has no plan. Nothing in either picks among option A (a lym-owned --user-data-dir), B (a per-task --user-data-dir) or C (no launch change, documentation only), or allows the user-data-dir and settings.json changes A and B bring. Options A and B also go past the entry's wording into managing a separate VS Code instance and its state, which may widen the run's scope. The asker also asks for a decision record through lym loom decision add, which an answerer never does.
 - 12-10 19:30 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-10 19:29 settle by ly:AUTONOMY: started an answerer for question #7199 from ly:vscode-restricted:darn, because the answerer-start row gives lym the start at the run's level
