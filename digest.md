@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T09:40:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T09:40:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ts-cmdlym-one-parse
 
+- 12-10 09:40 settle by ly:AUTONOMY: relayed the answerer's answer to question #7043 to ly:ts-cmdlym-one-parse:darn, because the answerer answered within the run's records
 - 12-10 09:40 settle by ly:AUTONOMY: started an answerer for question #7043 from ly:ts-cmdlym-one-parse:darn, because the answerer-start row gives lym the start at the run's level
 - 12-10 09:26 run-start by ly:DOBBY: started the run's first pass
 - 12-10 08:35 board-write by ly:orch: changed T7 ts-cmdlym-one-parse: released, status draft → none
