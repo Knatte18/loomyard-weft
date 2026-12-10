@@ -7,5 +7,6 @@
       "title": "Keep the session restart on a tenting switch change in this run",
       "digest": "7edb1d5a7b57a95d74ea79328d4978d7791ac390f82c7674ea966df2483fa4da"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
