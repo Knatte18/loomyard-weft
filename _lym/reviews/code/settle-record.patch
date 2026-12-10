@@ -1,0 +1,272 @@
+diff --git a/docs/dotnet-hub.md b/docs/dotnet-hub.md
+index c5a6cbb14..ebf3e1b88 100644
+--- a/docs/dotnet-hub.md
++++ b/docs/dotnet-hub.md
+@@ -243,7 +243,6 @@ fans:
+   review-code:
+     - code-correctness
+     - code-affected-set
+-    - code-tests
+     - code-scope
+     - models-rules
+ ```
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 9a68f8add..d8075b433 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -58,7 +58,7 @@ and leaves the rest of the report as it was.
+ ## burler — review rounds, lenses and fixers
+ 
+ - [arras-code-perch-yield](arras-code-perch-yield.md) — what the Code-Review perch found on 35 plan-reviewed arras runs and 40 darn runs of the same weeks: defects against test, docs, convention and scope findings, by round and lens, its cost, and a cheaper perch per recipe.
+-  Outcome: open; nothing has yet acted on the study.
++  Outcome: the code-tests lens left the review-code fans (`492ad0530`), and every starting profile runs the Code-Review perch for one round (`324ef1cda`); the reviewer models are unchanged.
+ - [burler-fan-tuning-bench-2026-10-16](burler/burler-fan-tuning-bench-2026-10-16/report.md) — whether a tuned lens fan broadens a Burler review.
+   Outcome: the tuned fan landed as `review-discussion`, with a walkthrough lens, a wider `existing-paths` and no off-lens escape (`005be19f8`); round one of Discussion-Review runs it by default (`118da09e9`).
+ - [burler-fork-review-audit-2026-10-16](burler/burler-fork-review-audit-2026-10-16/report.md) — a reviewer master that forks its review, fixes, and reviews its own fix.
+diff --git a/docs/research/arras-code-perch-yield.md b/docs/research/arras-code-perch-yield.md
+index 88c98ae84..d41ad0209 100644
+--- a/docs/research/arras-code-perch-yield.md
++++ b/docs/research/arras-code-perch-yield.md
+@@ -4,9 +4,10 @@
+ date: 2026-12-10
+ commit: c096833ec
+ by: arras-code-perch-yield, darn writer on claude-opus-5-5
+-status: open
++status: acted-on
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  the code-tests lens left the review-code fans (`492ad0530`), and every starting profile
++  runs the Code-Review perch for one round (`324ef1cda`); the reviewer models are unchanged.
+ ```
+ 
+ Can the Code-Review perch be dropped, or made cheaper, on arras runs whose plan was reviewed,
+diff --git a/internal/configcli/configcli_integration_test.go b/internal/configcli/configcli_integration_test.go
+index 3d5497389..2fcc4d10a 100644
+--- a/internal/configcli/configcli_integration_test.go
++++ b/internal/configcli/configcli_integration_test.go
+@@ -438,8 +438,9 @@ func TestConfigOverRealHub(t *testing.T) {
+ 		baseOriginal, baseErr := os.ReadFile(baseFile)
+ 		const lightDarn = "  darn:\n    loom: {code: {max_bounces: 1, hard_max_bounces: 2, reviewer_model: \"opus[medium]\"}}\n"
+ 		const lightDarnSolo = "  darn:\n    loom: {code: {max_bounces: 1, hard_max_bounces: 2, reviewer_fan: \"\", reviewer_model: \"opus[medium]\"}}\n"
+-		const solidDarn = "  darn:\n    loom: {code: {max_bounces: 2, hard_max_bounces: 3, reviewer_model: \"opus[medium]\"}}\n"
+-		const solidDarnBase = "  darn:\n    loom: {code: {max_bounces: 1, hard_max_bounces: 4, reviewer_model: \"opus[medium]\"}}\n"
++		// solid's darn block reads as light's, so the replace below finds it once light's block is made solo.
++		const solidDarn = lightDarn
++		const solidDarnBase = "  darn:\n    loom: {code: {max_bounces: 3, hard_max_bounces: 4, reviewer_model: \"opus[medium]\"}}\n"
+ 		const solidDarnTuned = "  darn:\n    loom: {code: {max_bounces: 5, hard_max_bounces: 4, reviewer_model: \"opus[medium]\"}}\n"
+ 		olderTemplate := strings.Replace(runprofile.ConfigTemplate(), lightDarn, lightDarnSolo, 1)
+ 		basePlanted := strings.Replace(olderTemplate, solidDarn, solidDarnBase, 1)
+@@ -473,8 +474,8 @@ func TestConfigOverRealHub(t *testing.T) {
+ 		restoreProfiles()
+ 		for key, want := range map[string]string{
+ 			"removed": "[light.darn.loom.code.reviewer_fan]",
+-			"updated": "[solid.darn.loom.code.hard_max_bounces: 4 -> 3]",
+-			"differs": "[solid.darn.loom.code.max_bounces: file 5, template 2]",
++			"updated": "[solid.darn.loom.code.hard_max_bounces: 4 -> 2]",
++			"differs": "[solid.darn.loom.code.max_bounces: file 5, template 1]",
+ 		} {
+ 			if got := fmt.Sprint(reconcileModule(t, result, "profiles")[key]); got != want {
+ 				t.Errorf("dry-run profiles %s = %s; want %s", key, got, want)
+diff --git a/internal/hubreconcile/ensure_integration_test.go b/internal/hubreconcile/ensure_integration_test.go
+index d731a3dea..874f5a8df 100644
+--- a/internal/hubreconcile/ensure_integration_test.go
++++ b/internal/hubreconcile/ensure_integration_test.go
+@@ -460,10 +460,11 @@ func TestEnsure_StaleWalk(t *testing.T) {
+ 	unmarkReinterpretation(t, board)
+ 	const lightDarn = "  darn:\n    loom: {code: {max_bounces: 1, hard_max_bounces: 2, reviewer_model: \"opus[medium]\"}}\n"
+ 	const lightDarnSolo = "  darn:\n    loom: {code: {max_bounces: 1, hard_max_bounces: 2, reviewer_fan: \"\", reviewer_model: \"opus[medium]\"}}\n"
+-	const solidDarn = "  darn:\n    loom: {code: {max_bounces: 2, hard_max_bounces: 3, reviewer_model: \"opus[medium]\"}}\n"
++	// solid's darn block reads as light's, so the replace below finds it once light's block is made solo.
++	const solidDarn = lightDarn
+ 	const solidDarnBase = "  darn:\n    loom: {code: {max_bounces: 3, hard_max_bounces: 4, reviewer_model: \"opus[medium]\"}}\n"
+ 	const solidDarnTuned = "  darn:\n    loom: {code: {max_bounces: 5, hard_max_bounces: 4, reviewer_model: \"opus[medium]\"}}\n"
+-	const solidDarnFollowed = "  darn:\n    loom: {code: {max_bounces: 5, hard_max_bounces: 3, reviewer_model: \"opus[medium]\"}}\n"
++	const solidDarnFollowed = "  darn:\n    loom: {code: {max_bounces: 5, hard_max_bounces: 2, reviewer_model: \"opus[medium]\"}}\n"
+ 	olderTemplate := strings.Replace(strings.Replace(runprofile.ConfigTemplate(), lightDarn, lightDarnSolo, 1), solidDarn, solidDarnBase, 1)
+ 	hubProfiles := strings.Replace(olderTemplate, solidDarnBase, solidDarnTuned, 1) + "mine:\n  darn:\n    loom: {code_max_bounces: 3}\n    beam: {autonomy: true}\n"
+ 	gitkit.CommitFile(t, board, configengine.ConfigFileRel("profiles"), hubProfiles, "fixture: profiles seeded from an older template, with solid's darn rounds tuned")
+@@ -581,8 +582,8 @@ func TestEnsure_StaleWalk(t *testing.T) {
+ 		configengine.ConfigFile(pair, "beam")+" beam.autonomy: false is retired; it now reads off",
+ 		pairBeamLocal+" beam.autonomy: true is retired; it now reads halts",
+ 		"profiles.yaml removed light.darn.loom.code.reviewer_fan",
+-		"profiles.yaml updated solid.darn.loom.code.hard_max_bounces: 4 -> 3",
+-		"profiles.yaml kept the hub's solid.darn.loom.code.max_bounces: file 5, template 2",
++		"profiles.yaml updated solid.darn.loom.code.hard_max_bounces: 4 -> 2",
++		"profiles.yaml kept the hub's solid.darn.loom.code.max_bounces: file 5, template 1",
+ 		"profiles.yaml mine.darn moved loom.code_max_bounces to loom.code.max_bounces",
+ 	)
+ 	if moves := linesHolding(board, "moved config keys to their new names"); len(moves) != 1 {
+diff --git a/internal/lenses/config_test.go b/internal/lenses/config_test.go
+index a2686486d..dde5989ee 100644
+--- a/internal/lenses/config_test.go
++++ b/internal/lenses/config_test.go
+@@ -371,7 +371,7 @@ func TestConfigTemplate_DecodesAndIsSelfConsistent(t *testing.T) {
+ 			}
+ 		}
+ 	}
+-	for fanName, wantEntries := range map[string]int{"standard": 5, "full": 8, "discussion": 5, "plan": 5, "twill-discussion": 6, "twill-plan": 5, "review-discussion": 4, "review-plan": 3, "fix-discussion": 4, "fix-plan": 4, "review-code": 4, "fix-code": 3} {
++	for fanName, wantEntries := range map[string]int{"standard": 5, "full": 8, "discussion": 5, "plan": 5, "twill-discussion": 6, "twill-plan": 5, "review-discussion": 4, "review-plan": 3, "fix-discussion": 4, "fix-plan": 4, "review-code": 3, "fix-code": 3} {
+ 		entries, ok := cfg.Fans[fanName]
+ 		if !ok {
+ 			t.Errorf("seeded template is missing fan %q", fanName)
+@@ -389,7 +389,7 @@ func TestConfigTemplate_DecodesAndIsSelfConsistent(t *testing.T) {
+ 		"review-plan":       {"affected-set", "guard-reach", "repo-invariants"},
+ 		"fix-discussion":    {"fix-consistency", "fix-claims", "fix-proposal", "fix-way-forward"},
+ 		"fix-plan":          {"fix-consistency", "fix-claims", "fix-proposal", "fix-affected-set"},
+-		"review-code":       {"code-correctness", "code-affected-set", "code-tests", "code-scope"},
++		"review-code":       {"code-correctness", "code-affected-set", "code-scope"},
+ 		"fix-code":          {"fix-code-correctness", "fix-code-consistency", "fix-proposal"},
+ 	}
+ 	procedureLenses := map[string]bool{}
+@@ -415,6 +415,8 @@ func TestConfigTemplate_DecodesAndIsSelfConsistent(t *testing.T) {
+ 	}
+ 
+ 	procedureLenses["board-scope"] = true
++	// code-tests is a procedure lens no seeded fan names; it stays defined so a fan that names it still loads.
++	procedureLenses["code-tests"] = true
+ 
+ 	// A perch's writer runs every procedure its reviewer judges it by.
+ 	// It runs each one itself, or through the writer lens that absorbed it.
+diff --git a/internal/lenses/sets/csharp.yaml b/internal/lenses/sets/csharp.yaml
+index 2b9463c26..7cf227077 100644
+--- a/internal/lenses/sets/csharp.yaml
++++ b/internal/lenses/sets/csharp.yaml
+@@ -51,7 +51,6 @@ fans:
+   review-code:
+     - code-correctness
+     - code-affected-set
+-    - code-tests
+     - code-scope
+     - numerics
+   full:
+diff --git a/internal/lenses/template.yaml b/internal/lenses/template.yaml
+index 25659807c..b23834590 100644
+--- a/internal/lenses/template.yaml
++++ b/internal/lenses/template.yaml
+@@ -443,7 +443,6 @@ fans:
+   review-code:
+     - code-correctness
+     - code-affected-set
+-    - code-tests
+     - code-scope
+   fix-code:
+     - fix-code-correctness
+diff --git a/internal/loomcli/riskbudget_integration_test.go b/internal/loomcli/riskbudget_integration_test.go
+index 0421062de..0900f6a6f 100644
+--- a/internal/loomcli/riskbudget_integration_test.go
++++ b/internal/loomcli/riskbudget_integration_test.go
+@@ -20,7 +20,7 @@ import (
+ )
+ 
+ // riskTestGate ranks core/ high and Markdown low.
+-// The profiles are the template's: speed's darn block sets 0 and 1 rounds, wide's 3 and 4.
++// The profiles are the template's: speed's darn block sets 0 and 1 rounds, wide's 1 and 2.
+ var riskTestGate = gateslot.Config{Risk: gateslot.RiskConfig{HighPaths: []string{"core/*"}, LowPaths: []string{"*.md"}, HighProfile: "wide", LowProfile: "speed"}}
+ 
+ // layeredCodeBudget returns a config whose Code-Review budget, 2 rounds under a hard cap of 3, no profile above holds.
+@@ -69,7 +69,7 @@ func TestWithRiskBudget_FollowsTheTaskChange(t *testing.T) {
+ 	}{
+ 		{"an empty change keeps the layered budget", "", shedrun.RecipeDarn, 2, 3},
+ 		{"a Markdown-only change takes the low-risk profile's budget", "notes.md", shedrun.RecipeDarn, 0, 1},
+-		{"a change touching a high-risk path takes the high-risk profile's budget", "core/c.go", shedrun.RecipeDarn, 3, 4},
++		{"a change touching a high-risk path takes the high-risk profile's budget", "core/c.go", shedrun.RecipeDarn, 1, 2},
+ 		{"a profile with no block for the recipe keeps the layered budget", "", shedrun.RecipePawl, 2, 3},
+ 	}
+ 	for _, step := range steps {
+@@ -131,7 +131,7 @@ func TestWithRiskBudget_RanksAMovedFileByBothPaths(t *testing.T) {
+ 	gitkit.Git(t, pair, "mv", "core/c.go", "moved.md")
+ 	gitkit.Git(t, pair, "commit", "-q", "-m", "move core/c.go")
+ 
+-	wantRiskBudget(t, "a file moved out of a high-risk path", location, shedrun.RecipeDarn, 3, 4)
++	wantRiskBudget(t, "a file moved out of a high-risk path", location, shedrun.RecipeDarn, 1, 2)
+ }
+ 
+ // TestRiskBudget_ReachesEveryReaderOfTheCodeReviewBudget pins that the run reads one budget under gate.risk.
+@@ -178,11 +178,11 @@ func TestRiskBudget_ReachesEveryReaderOfTheCodeReviewBudget(t *testing.T) {
+ 	if err := c.wire(location, location.AnchorPath()); err != nil {
+ 		t.Fatalf("wire() = %v; want nil", err)
+ 	}
+-	if segment := c.env.Segments["Code-Review"]; segment.MaxBounces != 3 || segment.HardMaxBounces != 4 {
+-		t.Errorf("Segments[Code-Review] over a high-risk change = %+v; want budget 3 and hard cap 4", segment)
++	if segment := c.env.Segments["Code-Review"]; segment.MaxBounces != 1 || segment.HardMaxBounces != 2 {
++		t.Errorf("Segments[Code-Review] over a high-risk change = %+v; want budget 1 and hard cap 2", segment)
+ 	}
+ 	hard, raise, err := perchHardCap(location, shedrun.RecipeDarn, loomshed.NameCodeBouncer)
+-	if want := "lym config profiles --set wide.darn.loom.code.hard_max_bounces=<n>"; err != nil || hard != 4 || !strings.Contains(raise, want) {
+-		t.Errorf("perchHardCap() over a high-risk change = %d, %q, %v; want 4, a route holding %q, nil", hard, raise, err, want)
++	if want := "lym config profiles --set wide.darn.loom.code.hard_max_bounces=<n>"; err != nil || hard != 2 || !strings.Contains(raise, want) {
++		t.Errorf("perchHardCap() over a high-risk change = %d, %q, %v; want 2, a route holding %q, nil", hard, raise, err, want)
+ 	}
+ }
+diff --git a/internal/runprofile/doc.go b/internal/runprofile/doc.go
+index b21e0fc32..dd34f6e1d 100644
+--- a/internal/runprofile/doc.go
++++ b/internal/runprofile/doc.go
+@@ -24,6 +24,7 @@
+ //
+ // The template's starting profiles are a ladder of review rounds per perch, `speed`, `light`, `solid` and `wide`.
+ // Each perch's hard cap is its rounds plus one.
++// The Code-Review perch runs at most one round in every starting profile.
+ // `docs` is a darn-only profile for documentation changes and config value edits that write no report.
+ // `research` is a darn-only profile for studies, benches and spikes:
+ // an Opus writer commits the study's report under `docs/research`.
+diff --git a/internal/runprofile/runprofile_test.go b/internal/runprofile/runprofile_test.go
+index 9ee429459..8c6e9d9de 100644
+--- a/internal/runprofile/runprofile_test.go
++++ b/internal/runprofile/runprofile_test.go
+@@ -95,7 +95,7 @@ func TestLoad(t *testing.T) {
+ }
+ 
+ // TestTemplateLadder pins the template's ladder: each profile's review rounds and hard caps per perch for loom;
+-// the Code perch's for darn, every hard cap its rounds plus one.
++// the Code perch's for darn, every hard cap its rounds plus one and no Code perch past one round.
+ // It also pins that each profile's sampler block carries its darn block's rounds;
+ // sampler.code_review is on from light up, and sampler has no default profile.
+ // Only the darn block sets the Code-Review reviewer, to opus[medium].
+@@ -131,8 +131,8 @@ func TestTemplateLadder(t *testing.T) {
+ 	}{
+ 		{"speed", 0, 0, 1, 0, []string{"tapestry", "arras"}},
+ 		{"light", 1, 1, 1, 1, nil},
+-		{"solid", 2, 2, 1, 2, nil},
+-		{"wide", 3, 2, 1, 3, nil},
++		{"solid", 2, 2, 1, 1, nil},
++		{"wide", 3, 2, 1, 1, nil},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.profile, func(t *testing.T) {
+diff --git a/internal/runprofile/template.yaml b/internal/runprofile/template.yaml
+index 214901f9d..b0f5b4b86 100644
+--- a/internal/runprofile/template.yaml
++++ b/internal/runprofile/template.yaml
+@@ -7,6 +7,7 @@
+ # A task names a profile in its board entry's profile field, or takes its recipe's entry under defaults when it names none;
+ # batten's Seed-Child writes the block of the recipe the task runs into the pair's local config, with the task's own run_settings layered on top.
+ # Each perch's hard cap is its rounds plus one, so `lym loom circling continue` can grant one more round.
++# The Code-Review perch runs at most one round in every profile, since a second round found almost no defect.
+ # Every darn block sets loom.code.reviewer_model to an Opus model-spec:
+ # a darn run's Code-Review perch is its only review,
+ # so it judges the entry's work items, decisions and acceptance steps as well as the diff.
+@@ -70,9 +71,9 @@ solid:
+   motif:
+     motif: {discussion: {max_bounces: 2, hard_max_bounces: 3}}
+   darn:
+-    loom: {code: {max_bounces: 2, hard_max_bounces: 3, reviewer_model: "opus[medium]"}}
++    loom: {code: {max_bounces: 1, hard_max_bounces: 2, reviewer_model: "opus[medium]"}}
+   sampler:
+-    loom: {code: {max_bounces: 2, hard_max_bounces: 3}}
++    loom: {code: {max_bounces: 1, hard_max_bounces: 2}}
+     sampler: {code_review: true}
+   raddle:
+     loom: {raddle: {auto_approve: false}}
+@@ -87,9 +88,9 @@ wide:
+   motif:
+     motif: {discussion: {max_bounces: 3, hard_max_bounces: 4}}
+   darn:
+-    loom: {code: {max_bounces: 3, hard_max_bounces: 4, reviewer_model: "opus[medium]"}}
++    loom: {code: {max_bounces: 1, hard_max_bounces: 2, reviewer_model: "opus[medium]"}}
+   sampler:
+-    loom: {code: {max_bounces: 3, hard_max_bounces: 4}}
++    loom: {code: {max_bounces: 1, hard_max_bounces: 2}}
+     sampler: {code_review: true}
+   raddle:
+     loom: {raddle: {auto_approve: false}}
