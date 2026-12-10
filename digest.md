@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## vscode-restricted
 
+- 12-10 19:31 settle by ly:AUTONOMY: handed question #7205 on to ly:orch, because the answerer escalated: The asker wants a decision recorded under a title opening 'No bug fixed', which waives the red-first check. The answerer may not record a decision or grant what the record does not state. The record's 'Added after Discussion (parent, 2026-12-10)' entry, Option C, implies the test pins existing behaviour: its rationale says "task windows already open restricted". It does not say the run fixes no bug, though, and it does not exempt the run from the red-first check, while the board entry still carries the `bug` label. Whether to record 'No bug fixed' or to relabel the entry is a design choice the record leaves open, so the orch decides it.
 - 12-10 19:31 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-10 19:31 settle by ly:AUTONOMY: started an answerer for question #7205 from ly:vscode-restricted:darn, because the answerer-start row gives lym the start at the run's level
 - 12-10 19:31 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7199 to ly:vscode-restricted:darn, because the orch answered the forward of the question
