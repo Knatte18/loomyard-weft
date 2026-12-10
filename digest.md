@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## ts-loomcli-families
 
+- 12-10 17:49 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 17:49 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-10 17:49 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 at the hard cap holds one MEDIUM decision finding, F1 (d11-decision-numbers-vs-tooling-names-rule), no BLOCKING finding and a green live gate. Arbiter ruling on F1: the change description stays without D-numbers, as the parent's recorded ruling on round 1's F3 already settles; no fixer work is left.
 - 12-10 17:40 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
