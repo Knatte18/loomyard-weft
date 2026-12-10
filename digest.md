@@ -1,15 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T16:04:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T16:04:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## R3 review-spend-after-cuts
-
-- 12-10 16:04 board-write by ly:orch: changed R3 review-spend-after-cuts: depends_on
-- 12-10 16:04 board-write by ly:orch: created R3 review-spend-after-cuts (note)
 
 ## review-spend-remeasure
 
+- 12-10 16:04 settle by ly:orch: hold lift
 - 12-10 16:04 settle by ly:orch: decision add: Run now on last week's transcripts, because The fixer has not changed, so last week's transcripts serve; only the cost after the cuts needs new runs.
 - 12-10 16:03 settle by ly:orch: decision add: Fixer context and split estimate, because The operator suspects one fixer doing everything carries a large context into every turn and fork.
 - 12-10 16:01 settle by ly:orch: decision add: Input window and fixer forks, because Two tenter runs do not compare with the 2026-12-02 week. The fixer's forks check its fixes and stay; the figures show whether their inherited context is large enough that a cold checker would cost less.
@@ -22,6 +18,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 15:54 run-start by ly:DOBBY: started the run's first pass
 - 12-10 15:54 board-write by ly:orch: changed T7 review-spend-remeasure: released, status draft → none
 - 12-10 15:54 board-write by ly:orch: created T7 review-spend-remeasure (task)
+
+## R3 review-spend-after-cuts
+
+- 12-10 16:04 board-write by ly:orch: changed R3 review-spend-after-cuts: depends_on
+- 12-10 16:04 board-write by ly:orch: created R3 review-spend-after-cuts (note)
 
 ## role-cache-ttl-at-launch
 

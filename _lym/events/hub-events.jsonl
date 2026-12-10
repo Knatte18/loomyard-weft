@@ -4171,3 +4171,4 @@
 {"time":"2026-12-10T16:04:08.524017523Z","id":"571dc30df41ff484","machine":"neve","actor":"ly:orch","slug":"review-spend-remeasure","kind":"settle","what":"decision add: Run now on last week's transcripts","why":"The fixer has not changed, so last week's transcripts serve; only the cost after the cuts needs new runs."}
 {"time":"2026-12-10T16:04:11.627671362Z","id":"e3c8cd8e04bb9555","machine":"neve","actor":"ly:orch","handle":"R3","slug":"review-spend-after-cuts","kind":"board-write","what":"created R3 review-spend-after-cuts (note)","why":""}
 {"time":"2026-12-10T16:04:12.649685253Z","id":"f22d57910bf6f86a","machine":"neve","actor":"ly:orch","handle":"R3","slug":"review-spend-after-cuts","kind":"board-write","what":"changed R3 review-spend-after-cuts: depends_on","why":""}
+{"time":"2026-12-10T16:04:14.63501971Z","id":"3e4ed4cdc205c0dc","machine":"neve","actor":"ly:orch","slug":"review-spend-remeasure","kind":"settle","what":"hold lift","why":""}
