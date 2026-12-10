@@ -1,6 +1,6 @@
 # Drop the code-tests lens and run the Code perch for one round
 
-`perch-cost-followup` · Task · enhancement, lenses, burler, profiles
+`perch-cost-followup` · Task · enhancement, lenses, burler, profiles · starting · Worktree-Create
 
 ## Decision (operator, 2026-12-10)
 
