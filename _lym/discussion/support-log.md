@@ -46,7 +46,7 @@ Every fork returned a report. Extra research: `internal/hostwait/hostwait.go`'s 
 - interactions 5, dirtied parent both kept and lost: fixed; the step left the lone-landing flow as a second case of the "nothing moves" kind.
 - interactions 6, miss under load undefined: fixed; a call overlapped by another gate run is made again.
 - interactions 7, template size against registrations: fixed; D4 names one registration per flow start state, and D1's trace count covers template builds.
-- bound-breaker 1, loss claims tier0 rows that do not exist: fixed; D4 names the rules D3 extracts and the two I/O failures lost outright.
+- bound-breaker 1, loss claims tier0 rows that do not exist: fixed; D4 names the rules D3 extracts and the I/O failure lost outright; the failed entry removal is a step of the lone landing flow (round-1 review F9).
 - bound-breaker 2, 6 s bound not measurable: fixed; a `-run` call alone per test above 6 s.
 - bound-breaker 3, baseline "no other test above 12 s" false: fixed; the per-test figures moved here, corrected.
 - bound-breaker 4, D10 status clause: fixed; the status stays as the parent branch has it.
@@ -60,13 +60,13 @@ Every fork returned a report. Extra research: `internal/hostwait/hostwait.go`'s 
 - walkthrough 5, D3 bound: fixed with interactions 4.
 - walkthrough 6, stencil path: fixed; D7 names `stencilkit.Seed` in the queue hub as the path replaced.
 - walkthrough 7, D6 env-var mechanism: fixed with existing-paths 1.
-- existing-paths 1, most `t.Setenv` variables are read in process: fixed; D6 states the 1 s bound and leaves the mechanism to Plan.
+- existing-paths 1, most `t.Setenv` variables are read in process: fixed; D6 states the 1 s bound and settles the mechanism: each `t.Setenv` step stays a serial test of its own, never folded with another.
 - existing-paths 2, D10 status: fixed with bound-breaker 4.
 - existing-paths 3, stencil path: fixed with walkthrough 6.
 - existing-paths 4, machine-wide backoff coupling: fixed; researched, local origins have no host, recorded in D5.
 - board-scope 1, D10 status against landed `74d48ec`: fixed with bound-breaker 4.
 - board-scope 2, stale peer risk: fixed; the line is gone, `ts-cmdlym-one-parse` landed.
-- board-scope 3, D5 and D6 state no loss: fixed; D5 names the steps cut and kept and its loss, D6 says the fold cuts no step.
+- board-scope 3, D5 and D6 state no loss: fixed; D5 names the steps cut and kept and its loss, D6 says the fold cuts only the steps whose rules move to `internal/loomcore` under D3 (round-1 review F8).
 - leanness 1, leave-out causes bullet: fixed; cut, `relevant.md` holds the pointer.
 - leanness 2, "alone" against "same calls": fixed with bound-breaker 2.
 - leanness 3, PATTERN restating bullets: fixed; cut, D3 cites the stand-in rule.
