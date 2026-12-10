@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T19:27:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T19:27:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 worktree-config-no-exec
+
+- 12-10 19:27 board-write by ly:orch: created T5 worktree-config-no-exec (task)
 
 ## T4 gitexec-hardening
 
