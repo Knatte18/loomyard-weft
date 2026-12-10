@@ -1,0 +1,632 @@
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index a537f8553..f67bcc791 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -29,6 +29,8 @@ type Board struct {
+ 	now       func() time.Time
+ 	// backoffSleep sleeps one delay of the push backoff of a pushed write; nil sleeps for real.
+ 	backoffSleep func(time.Duration)
++	// pushLockWait bounds the background pusher's wait for the board's push lock; zero is the default wait.
++	pushLockWait time.Duration
+ 	parentOf     func(slug string) (string, error)
+ 	// pairExists is copied onto every store the board builds.
+ 	pairExists func(slug string) bool
+@@ -64,6 +66,7 @@ func New(cfg Config) *Board {
+ 		skipPush:      cfg.SkipPush,
+ 		now:           now,
+ 		backoffSleep:  cfg.BackoffSleep,
++		pushLockWait:  cfg.PushLockWait,
+ 		parentOf:      cfg.ParentOf,
+ 		pairExists:    cfg.PairExists,
+ 		validateSlug:  cfg.ValidateSlug,
+diff --git a/internal/boardengine/config.go b/internal/boardengine/config.go
+index 116288f33..2180b67ee 100644
+--- a/internal/boardengine/config.go
++++ b/internal/boardengine/config.go
+@@ -50,6 +50,10 @@ type Config struct {
+ 	// BackoffSleep sleeps one delay of the push backoff between the retries of a write's push to origin;
+ 	// nil sleeps for real.
+ 	BackoffSleep func(time.Duration) `yaml:"-"`
++	// PushLockWait bounds the board's background pusher's wait for the board's push lock and for its write lock.
++	// A lock still held after it leaves the push owed;
++	// zero waits fabriclayout.StatusPushLockWait.
++	PushLockWait time.Duration `yaml:"-"`
+ 	// ParentOf names the slug of an entry's parent pair, "" for the prime.
+ 	// Reads and writes both resolve an effective owner from it;
+ 	// nil reads every parent as the prime.
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index f1a44c10b..a0d1a8983 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -492,8 +492,13 @@
+ //
+ // The push path talks to git through fabricengine.Bolt, never hand-rolled gitexec calls.
+ // The write starts `lym loom pusher --board`, whose Board.PusherSync commits and pushes once per interval in force.
++// It waits for the board's push lock only for a bounded time,
++// and a lock still held leaves the push owed for its next attempt.
+ // Its network gate is held under the hub scope, and under a pause it yields, leaving the change for the next start.
+ // `lym board sync` is the operator's verb for a synchronous backup.
++// The board's owed push ends once the board is level with origin after a push of its checkout.
++// Such a push is one by that verb, a pushed write, a hub-wide config commit or the shortname record.
++// It removes the board's entry from the hub's push ledger, so the hub's sync age counts only what is still unpushed.
+ //
+ // # Event record
+ //
+diff --git a/internal/boardengine/ownerset.go b/internal/boardengine/ownerset.go
+index 567c98da0..dafc16ad0 100644
+--- a/internal/boardengine/ownerset.go
++++ b/internal/boardengine/ownerset.go
+@@ -253,6 +253,7 @@ func renderOwnerWrite(boardDir string, store *Store) ([]string, error) {
+ // An unreachable origin is ErrOwnerOriginUnreachable wrapped with the push's error,
+ // and any other failed push is returned wrapped with its way forward.
+ // For a claim, a push rejected over a moved ref also wraps ErrClaimPushRefused.
++// A push that leaves the board level with origin removes the board's entry from the hub's push ledger.
+ func pushOwnerCommit(boardDir string, bolt *fabricengine.Bolt, opts fabricengine.SyncOptions, rec *fabricengine.Mutations, sleep func(time.Duration), claim bool) error {
+ 	for attempt := 1; ; attempt++ {
+ 		if err := bolt.PushRecorded(opts, rec); err != nil {
+@@ -265,6 +266,9 @@ func pushOwnerCommit(boardDir string, bolt *fabricengine.Bolt, opts fabricengine
+ 		if err != nil {
+ 			return fmt.Errorf("board: read whether the owner commit was pushed: %w", err)
+ 		}
++		if !ahead {
++			SettleOwedPush(boardDir)
++		}
+ 		retry, startPusher, err := afterOwnerPush(attempt, ahead, claim)
+ 		if startPusher {
+ 			logger.Info("boardengine: the claim's push stays deferred after its retry, so the board pusher is started", "path", boardDir)
+diff --git a/internal/boardengine/sync.go b/internal/boardengine/sync.go
+index 8c84072a6..fa330e394 100644
+--- a/internal/boardengine/sync.go
++++ b/internal/boardengine/sync.go
+@@ -3,7 +3,8 @@
+ // Concurrent syncs coalesce in the absorbing-lock loop of the fabricengine package;
+ // this file supplies the commit and push step.
+ // A top-level push lock serializes pushers across processes;
+-// concurrent sync processes block, then exit quickly once there is nothing to do.
++// concurrent sync processes block, then exit quickly once there is nothing to do,
++// and the background pusher waits on the push lock and the board write lock only for a bounded time.
+ // The write path starts the board's background pusher detached (see spawn.go) so it never waits.
+ package boardengine
+ 
+@@ -12,10 +13,13 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"strings"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	flock "github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/pushledger"
+ )
+ 
+ // writeLockFile aliases fabriclayout.BoardWriteLockFile, which declares the literal.
+@@ -23,23 +27,73 @@ import (
+ const writeLockFile = fabriclayout.BoardWriteLockFile
+ 
+ // Sync commits pending changes and pushes to the remote, looping until clean and unpushed changes are gone.
++// It waits for the board's push lock as long as another push holds it.
+ // Each local change a push's replay lost or refused is recorded in the hub's event record, the push's error or not.
+ // skipGit disables it entirely;
+ // skipPush commits locally but skips the push.
++// A push that leaves the board level with origin removes the board's entry from the hub's push ledger,
++// and a failure to remove it is logged, since the push already landed.
+ func Sync(boardPath string, skipGit, skipPush bool) error {
+-	return syncBoard(boardPath, skipGit, skipPush, fabricengine.SyncOptions{})
++	if err := syncBoard(boardPath, skipGit, skipPush, fabriclayout.LockWaitUnbounded, fabricengine.SyncOptions{}); err != nil || skipGit || skipPush {
++		return err
++	}
++	SettleOwedPush(boardPath)
++	return nil
++}
++
++// SettleOwedPush removes the board's entry from the hub's push ledger once the board at boardPath is level with origin.
++// A caller runs it after each push of the board's checkout,
++// so a push by any path ends the owed period the hub's sync age counts, not only a push of the board's pusher.
++// A board holding an uncommitted change or a commit origin lacks keeps its entry.
++// A failure is logged and not returned: the push already landed, so it leaves only a stale sync age.
++func SettleOwedPush(boardPath string) {
++	if err := settleOwedPush(boardPath); err != nil {
++		logger.Warn("boardengine: the board's owed push stays in the push ledger", "path", boardPath, "error", err)
++	}
++}
++
++// settleOwedPush removes the board's entry from the hub's push ledger when the board at boardPath is level with origin.
++// It removes the entry only while the entry holds the owed start and last attempt read before the level check,
++// so an entry a pusher rewrote for a commit made after that check stands.
++func settleOwedPush(boardPath string) error {
++	hubPath := filepath.Dir(boardPath)
++	owed, found, err := pushledger.Read(hubPath, pushledger.BoardKey)
++	if err != nil || !found {
++		return err
++	}
++	bolt := fabricengine.NewBolt(boardPath)
++	uncommitted, err := bolt.HasUncommitted()
++	if err != nil || uncommitted {
++		return err
++	}
++	unpushed, err := bolt.HasUnpushed()
++	if err != nil || unpushed {
++		return err
++	}
++	return pushledger.Update(hubPath, pushledger.BoardKey, time.Now(), func(cur pushledger.Entry, found bool) (pushledger.Entry, bool, error) {
++		if found && (!cur.FirstOwed.Equal(owed.FirstOwed) || !cur.LastAttempt.Equal(owed.LastAttempt)) {
++			return cur, true, nil
++		}
++		return pushledger.Entry{}, false, nil
++	})
+ }
+ 
+ // PusherSync commits the board's uncommitted files and pushes the board once.
+-// It serves a caller that retries on its own schedule.
++// It serves a caller that retries on its own schedule, so it never waits without bound.
++// A push lock or board write lock still held once the board's push lock wait runs out is an owed failure.
++// That failure wraps fabricengine.ErrPushLockBusy.
+ // An owed failure is returned, leaving the commit for the next push, with no failed-push record and no notice.
+ // With pushes off it commits and does not push, and with git off it does nothing.
+ func (b *Board) PusherSync() error {
+-	return syncBoard(b.boardPath, b.skipGit, b.skipPush, fabricengine.SyncOptions{OwedUnrecorded: true, SingleAttempt: true})
++	lockWait := b.pushLockWait
++	if lockWait == 0 {
++		lockWait = fabriclayout.StatusPushLockWait
++	}
++	return syncBoard(b.boardPath, b.skipGit, b.skipPush, lockWait, fabricengine.SyncOptions{OwedUnrecorded: true, SingleAttempt: true})
+ }
+ 
+-// syncBoard is Sync with the options of its push.
+-func syncBoard(boardPath string, skipGit, skipPush bool, push fabricengine.SyncOptions) error {
++// syncBoard is Sync with the wait for the push lock and the board write lock, and the options of its push.
++func syncBoard(boardPath string, skipGit, skipPush bool, lockWait time.Duration, push fabricengine.SyncOptions) error {
+ 	if skipGit {
+ 		return nil
+ 	}
+@@ -51,7 +105,7 @@ func syncBoard(boardPath string, skipGit, skipPush bool, push fabricengine.SyncO
+ 			return false, err
+ 		}
+ 
+-		committed, err := commitDirty(boardPath, bolt)
++		committed, err := commitDirty(boardPath, bolt, lockWait)
+ 		if err != nil {
+ 			return false, err
+ 		}
+@@ -67,19 +121,21 @@ func syncBoard(boardPath string, skipGit, skipPush bool, push fabricengine.SyncO
+ 		return committed || len(losses) > 0, nil
+ 	}
+ 
+-	return bolt.Sync(step)
++	return bolt.Sync(lockWait, step)
+ }
+ 
+ // commitDirty stages and commits the working tree when it has changes, holding the board's write lock.
+ // It reports whether a commit was made.
+-func commitDirty(boardPath string, bolt *fabricengine.Bolt) (bool, error) {
++// It waits for the write lock up to lockWait, and without bound when lockWait is fabriclayout.LockWaitUnbounded;
++// a lock still held after the wait is an error wrapping fabricengine.ErrPushLockBusy.
++func commitDirty(boardPath string, bolt *fabricengine.Bolt, lockWait time.Duration) (bool, error) {
+ 	lockPath, err := fabricengine.BoltLockPath(boardPath, writeLockFile)
+ 	if err != nil {
+ 		return false, err
+ 	}
+-	lock, err := flock.AcquireWriteLock(lockPath)
++	lock, err := acquireBoardWriteLock(lockPath, lockWait)
+ 	if err != nil {
+-		return false, fmt.Errorf("acquire write lock: %w", err)
++		return false, err
+ 	}
+ 	defer lock.Release()
+ 
+@@ -90,6 +146,28 @@ func commitDirty(boardPath string, bolt *fabricengine.Bolt) (bool, error) {
+ 	return committed, nil
+ }
+ 
++// acquireBoardWriteLock takes the board write lock at lockPath.
++// It waits up to lockWait, and without bound when lockWait is fabriclayout.LockWaitUnbounded.
++// A lock still held after the wait is an error wrapping fabricengine.ErrPushLockBusy,
++// so a retrying caller reads it as owed.
++func acquireBoardWriteLock(lockPath string, lockWait time.Duration) (*flock.FileLock, error) {
++	if lockWait == fabriclayout.LockWaitUnbounded {
++		lock, err := flock.AcquireWriteLock(lockPath)
++		if err != nil {
++			return nil, fmt.Errorf("acquire write lock: %w", err)
++		}
++		return lock, nil
++	}
++	lock, acquired, err := flock.AcquireWriteLockWithin(lockPath, lockWait)
++	if err != nil {
++		return nil, fmt.Errorf("acquire write lock: %w", err)
++	}
++	if !acquired {
++		return nil, fmt.Errorf("%w: board write lock %s is still held after %s", fabricengine.ErrPushLockBusy, lockPath, lockWait)
++	}
++	return lock, nil
++}
++
+ // ensureBoardIgnores keeps the render manifest ignored in the board's .gitignore.
+ // It writes the file only when the manifest line is missing.
+ func ensureBoardIgnores(boardPath string) error {
+diff --git a/internal/boardengine/sync_integration_test.go b/internal/boardengine/sync_integration_test.go
+index 8b6a0aaf1..8a0de791a 100644
+--- a/internal/boardengine/sync_integration_test.go
++++ b/internal/boardengine/sync_integration_test.go
+@@ -1,16 +1,19 @@
+ // sync_integration_test.go covers Sync.
+ // Sync pushes through Bolt.Push, whose absorbing-lock coalescing loop lives in fabricengine.
+ // A dirty board still commits and pushes.
++// A sync that leaves the board level removes the board's owed push from the hub's push ledger.
+ // .gitignore ignores the render manifest.
+ // The absorbing push lock lives in the board checkout's lock directory.
+ // No lock file is left beside the board's files.
+ // skipPush still commits locally without advancing the remote.
++// The background pusher's sync waits on a held push lock or board write lock only for a bounded time.
+ // The board and bare-origin fixture is built inline with gitkit.MustRun.
+ // Test helpers in another package cannot be imported, so the fixture is local.
+ 
+ package boardengine
+ 
+ import (
++	"errors"
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
+@@ -23,6 +26,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/pushledger"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -100,6 +104,8 @@ func TestSync_Scenario(t *testing.T) {
+ 		{"DirtyBoard_CommitsAndPushes", stepSyncDirtyBoardCommitsAndPushes},
+ 		{"GitignoreIgnoresManifest", stepSyncGitignoreIgnoresManifest},
+ 		{"ConcurrentCallSerializesOnBoardPushLock", stepSyncConcurrentCallSerializesOnBoardPushLock},
++		{"PusherSyncLeavesThePushOwedWhileThePushLockStaysHeld", stepPusherSyncLeavesThePushOwedWhileThePushLockStaysHeld},
++		{"PusherSyncLeavesThePushOwedWhileTheWriteLockStaysHeld", stepPusherSyncLeavesThePushOwedWhileTheWriteLockStaysHeld},
+ 		{"BoardWrite_CommitsBoardJSONWithNoLockFile", stepSyncBoardWriteCommitsBoardJSONWithNoLockFile},
+ 	}
+ 	for _, step := range steps {
+@@ -158,7 +164,17 @@ func stepSyncSkipPushCommitsLocallyButDoesNotPush(t *testing.T, f *syncFixture)
+ }
+ 
+ // stepSyncDirtyBoardCommitsAndPushes asserts a dirty board commits and pushes.
++// The push leaves the board level, so it also removes the board's entry from the hub's push ledger.
++// The entry stands as a pusher that never pushed leaves it.
+ func stepSyncDirtyBoardCommitsAndPushes(t *testing.T, f *syncFixture) {
++	hubPath := filepath.Dir(f.boardPath)
++	owedSince := time.Date(2026, 12, 9, 9, 13, 0, 0, time.UTC)
++	err := pushledger.Update(hubPath, pushledger.BoardKey, owedSince, func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
++		return pushledger.Entry{FirstOwed: owedSince, IntervalS: 60}, true, nil
++	})
++	if err != nil {
++		t.Fatalf("seed the board's ledger entry: %v", err)
++	}
+ 	writeBoardFile(t, f.boardPath, "tasks.json", `{"tasks":["dirty"]}`)
+ 
+ 	if err := Sync(f.boardPath, false, false); err != nil {
+@@ -168,6 +184,9 @@ func stepSyncDirtyBoardCommitsAndPushes(t *testing.T, f *syncFixture) {
+ 	if got := bareRemoteHead(t, f.bareRemote); got == "" {
+ 		t.Fatal("bare remote main after Sync() = \"\"; want the dirty commit pushed")
+ 	}
++	if entry, found, err := pushledger.Read(hubPath, pushledger.BoardKey); err != nil || found {
++		t.Errorf("board ledger entry after Sync() = %+v, %v, %v; want none", entry, found, err)
++	}
+ }
+ 
+ // stepSyncGitignoreIgnoresManifest asserts Sync appends the render manifest entry to a .gitignore that lacks it.
+@@ -221,6 +240,56 @@ func stepSyncConcurrentCallSerializesOnBoardPushLock(t *testing.T, f *syncFixtur
+ 	}
+ }
+ 
++// stepPusherSyncLeavesThePushOwedWhileThePushLockStaysHeld asserts the background pusher's sync waits on a held lock.
++// It waits only for its bounded wait, then returns an owed failure with nothing pushed.
++func stepPusherSyncLeavesThePushOwedWhileThePushLockStaysHeld(t *testing.T, f *syncFixture) {
++	pushLockPath, err := fabricengine.BoltLockPath(f.boardPath, fabriclayout.BoardPushLockFile)
++	if err != nil {
++		t.Fatalf("BoltLockPath() error = %v", err)
++	}
++	held, err := lock.AcquireWriteLock(pushLockPath)
++	if err != nil {
++		t.Fatalf("AcquireWriteLock() error = %v", err)
++	}
++	t.Cleanup(func() { _ = held.Release() })
++	writeBoardFile(t, f.boardPath, "tasks.json", `{"tasks":["held"]}`)
++	remoteBefore := bareRemoteHead(t, f.bareRemote)
++
++	err = New(Config{Path: f.boardPath, PushLockWait: 50 * time.Millisecond}).PusherSync()
++
++	if !errors.Is(err, fabricengine.ErrPushLockBusy) || !fabricengine.IsPushOwed(err) {
++		t.Errorf("PusherSync() with the push lock held = %v; want an owed failure wrapping ErrPushLockBusy", err)
++	}
++	if got := bareRemoteHead(t, f.bareRemote); got != remoteBefore {
++		t.Errorf("bare remote main after PusherSync() = %q; want it unchanged at %q", got, remoteBefore)
++	}
++}
++
++// stepPusherSyncLeavesThePushOwedWhileTheWriteLockStaysHeld asserts the pusher's sync waits on a held board write lock.
++// It waits only for its bounded wait, then returns an owed failure with nothing pushed.
++func stepPusherSyncLeavesThePushOwedWhileTheWriteLockStaysHeld(t *testing.T, f *syncFixture) {
++	writeLockPath, err := fabricengine.BoltLockPath(f.boardPath, writeLockFile)
++	if err != nil {
++		t.Fatalf("BoltLockPath() error = %v", err)
++	}
++	held, err := lock.AcquireWriteLock(writeLockPath)
++	if err != nil {
++		t.Fatalf("AcquireWriteLock() error = %v", err)
++	}
++	t.Cleanup(func() { _ = held.Release() })
++	writeBoardFile(t, f.boardPath, "tasks.json", `{"tasks":["write lock held"]}`)
++	remoteBefore := bareRemoteHead(t, f.bareRemote)
++
++	err = New(Config{Path: f.boardPath, PushLockWait: 50 * time.Millisecond}).PusherSync()
++
++	if !errors.Is(err, fabricengine.ErrPushLockBusy) || !fabricengine.IsPushOwed(err) {
++		t.Errorf("PusherSync() with the board write lock held = %v; want an owed failure wrapping ErrPushLockBusy", err)
++	}
++	if got := bareRemoteHead(t, f.bareRemote); got != remoteBefore {
++		t.Errorf("bare remote main after PusherSync() = %q; want it unchanged at %q", got, remoteBefore)
++	}
++}
++
+ // stepSyncBoardWriteCommitsBoardJSONWithNoLockFile asserts Sync commits the board.json a board write made.
+ // It then checks the tree is clean, with no lock file beside the board's files.
+ func stepSyncBoardWriteCommitsBoardJSONWithNoLockFile(t *testing.T, f *syncFixture) {
+diff --git a/internal/configcli/hubwide.go b/internal/configcli/hubwide.go
+index c31092a44..4509407cd 100644
+--- a/internal/configcli/hubwide.go
++++ b/internal/configcli/hubwide.go
+@@ -19,6 +19,7 @@ import (
+ 	"gopkg.in/yaml.v3"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/configreg"
+ 	"github.com/Knatte18/loomyard/internal/configsync"
+@@ -173,8 +174,11 @@ func newHubCommit(boardDir string) hubCommitFunc {
+ 		if err != nil {
+ 			return err
+ 		}
+-		_, err = bolt.Push(opts)
+-		return err
++		if _, err := bolt.Push(opts); err != nil {
++			return err
++		}
++		boardengine.SettleOwedPush(boardDir)
++		return nil
+ 	}
+ }
+ 
+@@ -256,6 +260,7 @@ func reconcileDefaultLayer(l *lymcwd.Location, out io.Writer, apply bool, guard
+ 		if _, pushErr := bolt.Push(syncOpts); pushErr != nil {
+ 			return output.Err(out, fmt.Sprintf("reconciled %s in %s and committed them in %s but did not push: %v; the next board push carries them", strings.Join(written, ", "), board, fabriclayout.BoltDirName, pushErr))
+ 		}
++		boardengine.SettleOwedPush(board)
+ 	}
+ 	refreshBoardAfterReconcile(l, results)
+ 	return output.Ok(out, reconcileEnvelope(true, results))
+diff --git a/internal/fabriccli/fabric.go b/internal/fabriccli/fabric.go
+index 10d386020..28433a995 100644
+--- a/internal/fabriccli/fabric.go
++++ b/internal/fabriccli/fabric.go
+@@ -17,6 +17,7 @@ import (
+ 	"path/filepath"
+ 	"strings"
+ 
++	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/configsync"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+@@ -724,6 +725,9 @@ func runReconcile(ctx context.Context, out io.Writer, _ []string) int {
+ 		heal.skipDetail = healed.SkipDetail
+ 	} else if commitErr == nil {
+ 		heal.pushErr = hubConfigBolt.PushRecorded(fabricengine.SyncOptions{}, rec)
++		if heal.pushErr == nil {
++			boardengine.SettleOwedPush(boltDir)
++		}
+ 	}
+ 
+ 	// A failure past the heal still reports why the heal did not run:
+diff --git a/internal/fabriccli/shortname.go b/internal/fabriccli/shortname.go
+index eb0f12c93..7e575b7df 100644
+--- a/internal/fabriccli/shortname.go
++++ b/internal/fabriccli/shortname.go
+@@ -9,6 +9,7 @@ import (
+ 	"io"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/output"
+@@ -55,5 +56,6 @@ func runShortname(ctx context.Context, out io.Writer, args []string) int {
+ 	if err := fabricengine.NewBolt(boltDir).PushRecorded(fabricengine.SyncOptions{}, rec); err != nil {
+ 		return errWithRecord(out, rec.Snapshot(), err)
+ 	}
++	boardengine.SettleOwedPush(boltDir)
+ 	return okWithRecord(out, rec.Snapshot(), map[string]any{"shortname": shortname})
+ }
+diff --git a/internal/fabricengine/bolt.go b/internal/fabricengine/bolt.go
+index d28bec5a0..b928b1d8a 100644
+--- a/internal/fabricengine/bolt.go
++++ b/internal/fabricengine/bolt.go
+@@ -10,6 +10,7 @@ import (
+ 	"path/filepath"
+ 	"slices"
+ 	"strings"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabriccore"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+@@ -154,12 +155,14 @@ func (b *Bolt) PushRecorded(opts SyncOptions, rec *Mutations) error {
+ }
+ 
+ // Sync drives step to completion under an absorbing push lock, looping while step reports progress.
+-func (b *Bolt) Sync(step func() (progressed bool, err error)) error {
++// It waits at most lockWait for the lock, and fabriclayout.LockWaitUnbounded waits until the lock is free.
++// A lock still held once the wait runs out returns an error wrapping ErrPushLockBusy, with step never run.
++func (b *Bolt) Sync(lockWait time.Duration, step func() (progressed bool, err error)) error {
+ 	lockPath, err := BoltLockPath(b.path, fabriclayout.BoardPushLockFile)
+ 	if err != nil {
+ 		return err
+ 	}
+-	return coalescePush(lockPath, step)
++	return coalescePush(lockPath, lockWait, step)
+ }
+ 
+ // HasUnpushed reports whether the Bolt's current branch is ahead of its upstream as last fetched.
+diff --git a/internal/fabricengine/coalesce.go b/internal/fabricengine/coalesce.go
+index e345ed703..f40d338ef 100644
+--- a/internal/fabricengine/coalesce.go
++++ b/internal/fabricengine/coalesce.go
+@@ -7,6 +7,7 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"path/filepath"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabriccore"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+@@ -22,14 +23,19 @@ import (
+ const pushLockGateOp = "push-lock"
+ 
+ // coalescePush runs step under one absorbing lock, looping while step reports progressed=true.
++// It waits at most lockWait for the lock, and fabriclayout.LockWaitUnbounded waits until the lock is free.
++// A lock still held once the wait runs out returns an error wrapping ErrPushLockBusy, with step never run.
+ // It returns on the first false or error from step and releases the lock.
+ // It stays admitted through the process's pause gate until the release.
+-func coalescePush(lockPath string, step func() (progressed bool, err error)) error {
++func coalescePush(lockPath string, lockWait time.Duration, step func() (progressed bool, err error)) error {
+ 	leaveGate := pauserecord.Admit(pushLockGateOp)
+ 	defer leaveGate()
+-	l, err := lock.AcquireWriteLock(lockPath)
++	l, acquired, err := acquirePushLock(lockWait)(lockPath)
+ 	if err != nil {
+-		return fmt.Errorf("fabricengine: acquire push lock: %w", err)
++		return err
++	}
++	if !acquired {
++		return fmt.Errorf("%w: %s is still held after %s", ErrPushLockBusy, lockPath, lockWait)
+ 	}
+ 	defer func() { _ = l.Release() }()
+ 
+diff --git a/internal/fabricengine/pushanchored.go b/internal/fabricengine/pushanchored.go
+index dd8f604b0..7584aa3a6 100644
+--- a/internal/fabricengine/pushanchored.go
++++ b/internal/fabricengine/pushanchored.go
+@@ -23,7 +23,8 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/pushledger"
+ )
+ 
+-// ErrPushLockBusy is wrapped by the error a bounded push returns when the push lock is still held once its wait ran out.
++// ErrPushLockBusy is wrapped by the error a bounded push returns when a lock it waits for is still held after the wait.
++// That lock is the push lock or one its push step takes.
+ // Nothing was pushed.
+ var ErrPushLockBusy = errors.New("fabricengine: push lock busy")
+ 
+diff --git a/internal/fabriclayout/pushtypes.go b/internal/fabriclayout/pushtypes.go
+index a5cb00019..b2f2717d1 100644
+--- a/internal/fabriclayout/pushtypes.go
++++ b/internal/fabriclayout/pushtypes.go
+@@ -131,7 +131,7 @@ type PushNotice struct {
+ }
+ 
+ // StatusPushLockWait is the wait for the push lock and for the pair's teardown lock.
+-// A worktree's pusher and Worktree-Teardown pass it.
++// A worktree's pusher, the board's pusher and Worktree-Teardown pass it.
+ // It is also the default for a pair's teardown lock.
+ // It is long enough to ride out a detached push child, and short enough that a stuck holder never stalls a run.
+ const StatusPushLockWait = 30 * time.Second
+diff --git a/internal/runpusher/run.go b/internal/runpusher/run.go
+index c6ae31a55..62629cb43 100644
+--- a/internal/runpusher/run.go
++++ b/internal/runpusher/run.go
+@@ -523,7 +523,7 @@ func awaitDue(ctx context.Context, t Target, deps Deps) (time.Time, error) {
+ 		if err != nil {
+ 			return time.Time{}, err
+ 		}
+-		due, marks := nextDue(entry, milestone, deps)
++		due, marks := nextDue(entry, milestone, now, deps)
+ 		if now.Before(due) {
+ 			if err := deps.Wait(ctx, due.Sub(now), nil); err != nil {
+ 				return time.Time{}, err
+@@ -539,14 +539,15 @@ func awaitDue(ctx context.Context, t Target, deps Deps) (time.Time, error) {
+ 	}
+ }
+ 
+-// nextDue returns when the entry's next attempt falls due, and whether that attempt marks a milestone of the hub.
++// nextDue returns when the entry's next attempt falls due as read at now, and whether it marks a milestone of the hub.
++// An attempt due at once falls due at now itself, never at a later read of the clock, so the caller finds it due.
+ // No attempt falls due before the last one plus the interval in force, and a retry of a failed attempt falls due then.
+ // So does an attempt of the board or the landing target, which other machines need at once, and it marks a milestone.
+ // A records target's attempt falls due at a milestone marked since it became owed and since its last attempt.
+ // With none, it falls due once its work reaches the max age, counted from when it became owed or from its last attempt,
+ // and it marks a milestone.
+-func nextDue(entry pushledger.Entry, milestone time.Time, deps Deps) (due time.Time, marks bool) {
+-	due = deps.Now()
++func nextDue(entry pushledger.Entry, milestone, now time.Time, deps Deps) (due time.Time, marks bool) {
++	due = now
+ 	if !entry.LastAttempt.IsZero() {
+ 		interval := baseInterval(deps)
+ 		if entry.IntervalS > 0 {
+diff --git a/internal/runpusher/run_test.go b/internal/runpusher/run_test.go
+index 7a2bfe2da..1d8f5ef35 100644
+--- a/internal/runpusher/run_test.go
++++ b/internal/runpusher/run_test.go
+@@ -67,6 +67,8 @@ type runFake struct {
+ 	wokenEarly bool
+ 	// pushTakes is how long each push advances the clock.
+ 	pushTakes time.Duration
++	// tick is how far the clock moves at each read, as a real clock moves between two reads.
++	tick time.Duration
+ 
+ 	hub        string
+ 	now        time.Time
+@@ -143,7 +145,10 @@ func (f *runFake) deps(pair bool) runpusher.Deps {
+ 		NetworkFailure: func(err error) bool { return errors.Is(err, errNetwork) },
+ 		HubPath:        f.hub,
+ 		Key:            f.targetKey(),
+-		Now:            func() time.Time { return f.now },
++		Now: func() time.Time {
++			f.now = f.now.Add(f.tick)
++			return f.now
++		},
+ 		Wait: func(ctx context.Context, d time.Duration, _ <-chan struct{}) error {
+ 			f.waits = append(f.waits, d)
+ 			if f.onWait != nil {
+@@ -403,6 +408,21 @@ func TestRun(t *testing.T) {
+ 				}
+ 			},
+ 		},
++		{
++			// The clock moves at each read, so a due time taken from a second read lies past the first and is waited on;
++			// the wait cancels the context after a few rounds, so such a defect pushes nothing.
++			name: "TheBoardPushesAtOnceWhileTheClockMovesBetweenReads", wantPushes: 1, wantLocks: 1,
++			setup: func(_ *testing.T, f *runFake, cancel context.CancelFunc) {
++				f.key = pushledger.BoardKey
++				f.ahead = aheadTimes(1)
++				f.tick = time.Millisecond
++				f.onWait = func() {
++					if len(f.waits) > 3 {
++						cancel()
++					}
++				}
++			},
++		},
+ 		{
+ 			name: "TheMaxAgeCountsFromWhenTheAttemptFellDueNotFromThePushEnd", wantPushes: 2, wantLocks: 1, wantWaits: seconds(595),
+ 			setup: func(_ *testing.T, f *runFake, _ context.CancelFunc) {
+diff --git a/pattern/PATTERN-pair-remote.md b/pattern/PATTERN-pair-remote.md
+index c57340053..2d41a2425 100644
+--- a/pattern/PATTERN-pair-remote.md
++++ b/pattern/PATTERN-pair-remote.md
+@@ -44,7 +44,8 @@ Go pushes a run's records side, and in a task pair the code branch goes after it
+   one git push per remote carries every branch queued for it, and each push gets its own ref's outcome.
+   A ref the remote refused in a push of several is pushed again alone, so it holds back no other.
+   A push made outside the pushers, as a landing's or a teardown's, joins the round open on its repository or starts one.
+-- An owed push, on an unreachable origin or a held teardown lock, is retried in the pusher with no record and no notice.
++- An owed push is retried in the pusher with no record and no notice:
++  one on an unreachable origin, a held teardown lock or a push lock still held after its bounded wait.
+   A refused push leaves its record and notice and stops the pusher until the record's way forward clears it.
+ - Nothing stops a run's commits from reaching origin.
+   A pair's pusher never forces the run's branch and never pauses the run for what origin did to it.
