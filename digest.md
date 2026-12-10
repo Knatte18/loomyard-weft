@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T17:32:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T17:32:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenter-wraps-each-agent
 
+- 12-10 17:32 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-10 17:32 settle by ly:AUTONOMY: started an answerer for question #7160 from ly:tenter-wraps-each-agent:darn, because the answerer-start row gives lym the start at the run's level
 - 12-10 17:32 settle by ly:orch: decision add: A tenting switch chooses tenter, not PATH, because The operator wants confinement to be a choice, not a side effect of what is installed, and wants to try it on single test runs inside lym before a whole hub.
 - 12-10 17:28 settle by ly:orch: decision add: Every LLM and every gate test run under tenter, because Code an agent wrote must never run unconfined: a test can read secrets and send them out if lym gate test runs it outside tenter. The orch is an LLM that reads agents' text, so an agent could steer an unconfined orch with bypass permissions.
