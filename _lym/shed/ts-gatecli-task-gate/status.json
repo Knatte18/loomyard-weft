@@ -1,12 +1,13 @@
 {
   "current_producer": "Code-Bouncer",
-  "state": "running",
-  "error": "",
+  "state": "awaiting",
+  "error": "bouncer Code-Bouncer: round 2 escalated to the parent (cause: decision); brief at /home/knatte/Code/loomyard-LYMHUB/ts-gatecli-task-gate/_lym/reviews/code/round-2-escalation.md; record a finding that asks only for a bug entry's `No test seam` or `No bug fixed` entry with `lym loom decision add ts-gatecli-task-gate --by parent`, since the task's scope is closed, record every other call on the run with \"lym loom decision rule ts-gatecli-task-gate --by parent\", file only work the run does not do as a board note in the task's project, then decide with `lym loom circling accept ts-gatecli-task-gate` or `lym loom circling continue ts-gatecli-task-gate`, then run `lym loom resume` in the task worktree to resume",
+  "parent_notice": "Review segment of task `ts-gatecli-task-gate` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/ts-gatecli-task-gate/_lym/reviews/code/round-2-escalation.md` with a one-shot fork. Way forward: the task's scope is closed, so only a bug entry's \"No test seam\" or \"No bug fixed\" entry is still recorded, with \"lym loom decision add ts-gatecli-task-gate --by parent\": rule each finding the record already asks for in scope with \"lym loom circling continue ts-gatecli-task-gate --in-scope \u003cfinding-id\u003e\", which hands it to the next round's fixer, record every other call on the run with \"lym loom decision rule ts-gatecli-task-gate --by parent\", file only work the run does not do as a board note in the task's project, and decide with \"lym loom circling accept ts-gatecli-task-gate\" or \"lym loom circling continue ts-gatecli-task-gate\".",
   "pause_requested": false,
   "activity": {
     "now": "Code-Bouncer",
-    "last": "Code-Burler-Fix → bounced to Code-Bouncer",
-    "wait": ""
+    "last": "Code-Bouncer → awaiting",
+    "wait": "bouncer Code-Bouncer: round 2 escalated to the parent (cause: decision); brief at /home/knatte/Code/loomyard-LYMHUB/ts-gatecli-task-gate/_lym/reviews/code/round-2-escalation.md; record a finding that asks only for a bug entry's `No test seam` or `No bug fixed` entry with `lym loom decision add ts-gatecli-task-gate --by parent`, since the task's scope is closed, record every other call on the run with \"lym loom decision rule ts-gatecli-task-gate --by parent\", file only work the run does not do as a board note in the task's project, then decide with `lym loom circling accept ts-gatecli-task-gate` or `lym loom circling continue ts-gatecli-task-gate`, then run `lym loom resume` in the task worktree to resume"
   },
   "history": [
     {
@@ -201,6 +202,13 @@
       "started_at": "2026-12-10T09:22:25Z",
       "budget_exempt": true,
       "routed_to": "Code-Bouncer"
+    },
+    {
+      "producer": "Code-Bouncer",
+      "outcome": "awaiting",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/ts-gatecli-task-gate/_lym/reviews/code/round-2-bouncer-ledger.md",
+      "at": "2026-12-10T09:22:47Z",
+      "started_at": "2026-12-10T09:22:27Z"
     }
   ],
   "product": {
