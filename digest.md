@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T08:25:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T08:26:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 heddle-files-per-target
@@ -189,7 +189,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 08:31 settle by ly:AUTONOMY: handed question #6936 on to ly:orch, because the answerer escalated: The record leaves this open and both options go beyond it. Its "Added after Discussion (parent, 2026-12-09): Who runs the bench arms" entry says the task's agent makes the pairs with lym fabric add and starts each arm with lym loom start paused after its implementer row. It says nothing on filing board entries (option a) or hand-writing a status.json to pass the start gate (option b). Option a adds board entries and stored records outside the run, which widens its scope. Option b works around a start gate by hand, which is a design choice the record does not make. Both are cases for the orch: a design choice the record leaves open, and a scope widening.
 - 12-09 08:31 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-09 08:31 settle by ly:AUTONOMY: started an answerer for question #6936 from ly:lean-arras-vs-darn-bench:darn, because the answerer-start row gives lym the start at the run's level
-- 12-09 08:25 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6927 to ly:lean-arras-vs-darn-bench:darn, because the orch answered the forward of the question
 
 ## fork-cache-ttl-fix
 
@@ -217,12 +216,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 08:39 settle by arbiter: decision add: The bench record is this run's record, because lym loom validate-discussion now accepts the record, so the stop's cause is gone. Re-adding the bench entry would tell this run to build bench arms, outside its goal, and the record's decision 'This branch's base is the entry's base' already settles the branch question.
 - 12-09 08:38 settle by tackler: driver spawn at blocked of Darn-Write: tackler spawned, to attempt-1
 
-## T5 lens-fan-overlap
-
-- 12-09 08:26 board-write by operator: removed T5 lens-fan-overlap
-
 ## Events with no entry
 
+- 12-10 08:26 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-10 08:25 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-10 07:59 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-10 07:58 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
