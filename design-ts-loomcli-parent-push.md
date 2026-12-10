@@ -1,6 +1,6 @@
 # loomcli parent push flows split in parallel, owed-tip and failed-push rules to runpusher, hub-tested rules to loomcore
 
-`ts-loomcli-parent-push` · Task · enhancement, loom, docs
+`ts-loomcli-parent-push` · Task · enhancement, loom, docs · starting · Worktree-Create
 
 Decision record: [Sketch](decision-ts-loomcli-parent-push.md)
 
