@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T14:34:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T14:35:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 cache-ttl-audit
+
+- 12-10 14:35 board-write by ly:orch: changed T6 cache-ttl-audit: body
+- 12-10 14:34 board-write by ly:orch: changed T6 cache-ttl-audit: body
+- 12-10 14:34 board-write by ly:orch: changed T6 cache-ttl-audit: released, status draft → none
+- 12-10 14:34 board-write by ly:orch: created T6 cache-ttl-audit (task)
 
 ## orch-skill-load-after-compact
 
@@ -11,12 +18,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 12:45 board-write by ly:orch: changed T7 orch-skill-load-after-compact: handle B2 → T7, kind note → task, status none → draft
 - 12-10 12:45 board-write by ly:orch: changed B2 orch-skill-load-after-compact: body
 - 12-10 12:44 board-write by ly:orch: created B2 orch-skill-load-after-compact (note)
-
-## T6 cache-ttl-audit
-
-- 12-10 14:34 board-write by ly:orch: changed T6 cache-ttl-audit: body
-- 12-10 14:34 board-write by ly:orch: changed T6 cache-ttl-audit: released, status draft → none
-- 12-10 14:34 board-write by ly:orch: created T6 cache-ttl-audit (task)
 
 ## board-pusher-never-pushes
 
