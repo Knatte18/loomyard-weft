@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T08:38:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T08:39:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 setup-context-cu-followup-303c9b
+
+- 12-10 08:39 board-write by ly:orch: changed T9 setup-context-cu-followup-303c9b: handle E3 → T9, kind note → task, status none → draft
+- 12-10 07:27 board-write by operator: created E3 setup-context-cu-followup-303c9b (note)
 
 ## T8 tier0-refused-rungit
 
@@ -159,10 +164,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 09:25 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, brief, because Operator settled the _tenter layout in chat 2026-12-09, anchors included.
 - 12-09 09:18 board-write by ly:orch: created E2 tenter-config-dir-in-bolt (note), because Operator design in chat 2026-12-09 for the tenter config directory.
 
-## E3 setup-context-cu-followup-303c9b
-
-- 12-10 07:27 board-write by operator: created E3 setup-context-cu-followup-303c9b (note)
-
 ## push-fewer-connections
 
 - 12-09 10:43 landing by ly:DOBBY: push-fewer-connections: landed as 549548d9225e
@@ -232,14 +233,12 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E2 heddle-layer-split
 
 - 12-09 08:40 board-write by ly:orch: changed E2 heddle-layer-split: body
-- 12-09 08:38 board-write by ly:orch: changed E2 heddle-layer-split: body
 
 ## lean-arras-vs-darn-bench-b1
 
 - 12-09 08:39 settle by arbiter: driver restep at blocked of Darn-Write: arbiter resume of the tackler's hand-back, to Darn-Write
 - 12-09 08:39 settle by arbiter: driver spawn at blocked of Darn-Write: arbiter spawned, to attempt-1
 - 12-09 08:39 settle by arbiter: decision add: The bench record is this run's record, because lym loom validate-discussion now accepts the record, so the stop's cause is gone. Re-adding the bench entry would tell this run to build bench arms, outside its goal, and the record's decision 'This branch's base is the entry's base' already settles the branch question.
-- 12-09 08:38 settle by tackler: driver spawn at blocked of Darn-Write: tackler spawned, to attempt-1
 
 ## Events with no entry
 
