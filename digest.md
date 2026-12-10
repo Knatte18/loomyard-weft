@@ -1,19 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T19:13:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T19:14:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## llm-code-run-unconfined
-
-- 12-10 19:13 landing by ly:DOBBY: llm-code-run-unconfined: landed as a73845d61da6
-- 12-10 19:05 run-start by ly:DOBBY: started the run's first pass
-- 12-10 19:05 board-write by ly:orch: changed T1 llm-code-run-unconfined: released, status draft → none, because Operator 2026-12-10 go-ahead: darn research that checks
-- 12-10 19:05 board-write by ly:orch: changed T1 llm-code-run-unconfined: profile light → research, because Operator 2026-12-10: darn research
-- 12-10 19:03 board-write by ly:triage: changed T1 llm-code-run-unconfined: handle R4 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage: R4 llm-code-run-unconfined is listed due, so as a group of one it becomes a draft darn task (rule: a group holding a due note becomes one task).
-- 12-10 19:03 board-write by ly:orch: created R4 llm-code-run-unconfined (note), because Operator 2026-12-10: a tented LLM is not enough if code it wrote runs unconfined; lym itself counts as safe; this must be studied
 
 ## drop-hub-max-runs
 
+- 12-10 19:14 settle by ly:AUTONOMY: started an answerer for question #7178 from ly:drop-hub-max-runs:darn, because the answerer-start row gives lym the start at the run's level
 - 12-10 19:12 run-start by ly:DOBBY: started the run's first pass
 - 12-10 19:12 board-write by ly:orch: changed T11 drop-hub-max-runs: released, status draft → none, because Operator 2026-12-10 go-ahead: gjør alt
 - 12-10 19:12 board-write by ly:orch: changed T11 drop-hub-max-runs: profile light → solid, because Moving the prime config into Bolt carries data risk across modules
@@ -24,6 +16,15 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 14:55 board-write by ly:orch: changed T11 drop-hub-max-runs: status none → draft
 - 12-10 14:39 board-write by ly:orch: changed T11 drop-hub-max-runs: released, status draft → none
 - 12-10 14:39 board-write by ly:orch: created T11 drop-hub-max-runs (task)
+
+## llm-code-run-unconfined
+
+- 12-10 19:13 landing by ly:DOBBY: llm-code-run-unconfined: landed as a73845d61da6
+- 12-10 19:05 run-start by ly:DOBBY: started the run's first pass
+- 12-10 19:05 board-write by ly:orch: changed T1 llm-code-run-unconfined: released, status draft → none, because Operator 2026-12-10 go-ahead: darn research that checks
+- 12-10 19:05 board-write by ly:orch: changed T1 llm-code-run-unconfined: profile light → research, because Operator 2026-12-10: darn research
+- 12-10 19:03 board-write by ly:triage: changed T1 llm-code-run-unconfined: handle R4 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage: R4 llm-code-run-unconfined is listed due, so as a group of one it becomes a draft darn task (rule: a group holding a due note becomes one task).
+- 12-10 19:03 board-write by ly:orch: created R4 llm-code-run-unconfined (note), because Operator 2026-12-10: a tented LLM is not enough if code it wrote runs unconfined; lym itself counts as safe; this must be studied
 
 ## tenter-config-dir-in-bolt
 
