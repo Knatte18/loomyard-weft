@@ -18,6 +18,12 @@ The prime and Bolt keep today's behaviour.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-10): Keep task windows untrusted, with no separate VS Code instance
+
+Decision: Option C: keep the operator's own VS Code instance and change no user-data-dir. Pin with a test that lym launches task worktrees with no trust-granting flag (no --disable-workspace-trust) and writes no trust state, and document in the ide docs that a task window opens in restricted mode until the operator trusts it, which the operator should decline for task worktrees.
+
+Rationale: VS Code offers no way to force restricted mode from the CLI or from workspace settings, and task windows already open restricted. A separate instance would change the operator's editor setup, which goes past the entry, so the narrower reading applies.
+
 ## Constraints
 
 ## Auto-mode assumptions
