@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T07:42:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T07:42:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E1 area-network-policy
 
+- 12-10 07:42 board-write by ly:orch: changed E1 area-network-policy: depends_on
 - 12-10 07:42 board-write by ly:orch: changed E1 area-network-policy: body, title
 
 ## setup-context-cuts
