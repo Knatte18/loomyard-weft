@@ -32,3 +32,15 @@ lym mounts tenter's CLI nearly verbatim as `lym tenter`, as `lym quarry` mounts 
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-53e266 -->
+- Ruled by arbiter on 2026-12-10, on finding F1, at round 1 at Code-Bouncer of run lym-tenter-verb: Option (a), accept the inherited root flags: the fixer rewrites the \`Mounted tenter command\` section of pattern/PATTERN-cli-cobra.md and the \`Design decisions\` bullet of _lym/landing/summary.md, dropping "with every verb and flag as tenter defines them" and stating that lym's root persistent flags -v/--verbose, --envelope, --json and -h/--help reach the subtree (-v and --envelope are accepted and do nothing there; --json prints cobra's plain help and exits 0 instead of tenter's 125 refusal), as tenter's cli package doc lets a host accept; no code change to the mount.
+  Follow-up work outside the run, filed as the board note lym-tenter-verb-followup-53e266 (Keep lym's root flags out of the lym tenter subtree).
+<!-- /lym:ruling arbiter-r1-53e266 -->
+
+<!-- lym:ruling arbiter-r1-50513b -->
+- Ruled by arbiter on 2026-12-10, on finding F3, at round 1 at Code-Bouncer of run lym-tenter-verb: Option (a), accept the gap: the fixer adds one line to the \`Mounted tenter command\` section of pattern/PATTERN-cli-cobra.md stating that lym's package initialisers still run in the subtree's processes, the hidden role processes included, among them the logger opening and creating LYM_LOG_FILE when it is set; internal/logger is not changed in this run.
+  Follow-up work outside the run, filed as the board note lym-tenter-verb-followup-50513b (Open LYM_LOG_FILE lazily in the logger).
+<!-- /lym:ruling arbiter-r1-50513b -->
