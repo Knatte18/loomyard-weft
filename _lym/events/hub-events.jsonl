@@ -4058,3 +4058,4 @@
 {"time":"2026-12-10T14:30:38.843684765Z","id":"3b1777ae1844852b","machine":"neve","actor":"ly:orch","handle":"T10","slug":"sonnet-fan-bench","kind":"board-write","what":"changed T10 sonnet-fan-bench: released, status draft → none","why":""}
 {"time":"2026-12-10T14:30:54.434960792Z","id":"025d7dfc9c2a64e8","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.hub_max_runs 7 → 6 in the worktree layer","why":"operator: 6 runs with the septim farm's 3 slots"}
 {"time":"2026-12-10T14:30:54.434960793Z","id":"d2729f84a0090b3a","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.max_runs 7 → 6 in the worktree layer","why":"operator: 6 runs with the septim farm's 3 slots"}
+{"time":"2026-12-10T14:31:15.560116233Z","id":"11be875f72d0fbbd","machine":"neve","actor":"operator","handle":"T6","slug":"board-pusher-never-pushes","kind":"board-write","what":"removed T6 board-pusher-never-pushes","why":""}
