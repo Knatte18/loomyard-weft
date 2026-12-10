@@ -157,30 +157,6 @@
       "project": "closed-area"
     },
     {
-      "id": 2556,
-      "handle": "T5",
-      "slug": "purity-guard-matches-runget",
-      "title": "Tier-0 purity guard flags gitexec.RunGit as a raw gitexec.Run substring",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "gate",
-        "testkit"
-      ],
-      "issues": [
-        428
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #428](https://github.com/Knatte18/loomyard/issues/428).\n\nThe tier-0 purity guard bans `gitexec.Run` as a raw substring match.\nIt also matches `gitexec.RunGit`, so a tier-0 test that references `gitexec.RunGit` but spawns no git is flagged as impure.\nThe author had to move such tests to tier 1, in a file of their own, only to satisfy the guard.\n\nThis is abnormal: the guard should flag calls that can spawn a process, not a longer identifier that shares a prefix.\nFix: match `gitexec.Run` as a whole identifier (word boundary after `Run`), or parse the AST for the selector, so `gitexec.RunGit` is judged on its own.\n\nProvenance: task push-fewer-connections, from burler-code-r1.md.",
-      "status": "done",
-      "created": "2026-12-09T10:53:13Z",
-      "revised": "2026-12-09T10:53:13Z",
-      "released": "2026-12-10T07:46:21Z",
-      "profile": "light"
-    },
-    {
       "id": 2558,
       "handle": "T3",
       "slug": "orch-role-trim",
@@ -239,7 +215,8 @@
       "body": "## What was seen\n\nlym calls tenter's library function `Restrict` (`internal/areaengine/launcher_linux.go`), not tenter's CLI,\nso tenter's mount, network namespace and config approval never apply on lym's path.\ntenter's CLI lives in its package main under `cmd/tenter`, on the standard library's `flag`, so lym cannot mount it.\n\n## The change (operator, 2026-12-10)\n\nThe first step toward lym running under tenter:\nlym mounts tenter's CLI nearly verbatim as `lym tenter`, as `lym quarry` mounts quarry.\n\n- Bump `github.com/Knatte18/tenter` in `go.mod` to the release that exports its root command as a `*cobra.Command`.\n- Mount that command under lym's root as `tenter`, every verb and flag as tenter defines them;\n  `lym tenter \u003cverb\u003e` behaves exactly as `tenter \u003cverb\u003e`, and lym adds no behaviour of its own.\n- No change yet to how lym starts its sessions: the area keeps calling `Restrict` until the wrap-once work in the note on `_tenter/` in Bolt.\n\n## Waits on\n\nA tenter release whose CLI is an importable Cobra command that works mounted under a parent binary,\nrequested of the tenter hub on 2026-12-10, built there as `tenter-cobra-cli`.\n\n## Operator decision (2026-12-10)\n\nWhen ten:orch posts that release's tag, the orch promotes this note to a darn task with profile `light`, naming the tag in its body,\nand releases it without asking the operator.\n",
       "created": "2026-12-10T07:33:55Z",
       "revised": "2026-12-10T07:45:07Z",
-      "project": "closed-area"
+      "project": "closed-area",
+      "triage_skip": "triage agent 2026-12-10: waits on a tenter release from the tenter hub; the operator decided the orch promotes and releases this note when ten:orch posts its tag."
     },
     {
       "id": 2562,
@@ -258,7 +235,7 @@
       "isolated": false,
       "brief": "Research only: where the time goes, why earlier cuts failed, and a fabric-style redesign per package",
       "body": "## Aim\n\nFind out why the slowest test packages stay above their targets after several rounds of cuts,\nand what redesign would bring each under its target, before any run changes their tests.\nThis run changes no code and no test: it lands one report under `docs/research/speed/`.\n\n## What is known\n\n- [test-speed-remeasure-2026-12-07](docs/research/speed/test-speed-remeasure-2026-12-07/report.md):\n  15 of 19 package and tier rows were cut beyond their spread,\n  but `internal/gatecli` misses at tier1 (34 to 35 s against 20 s) and tier2 (38 to 51 s against 30 s),\n  and `internal/loomcli` at tier1.\n- [loomcli-tier1-remeasure-2026-12-07](docs/research/speed/loomcli-tier1-remeasure-2026-12-07/report.md):\n  cutting waits and splitting flows did not meet 15 s;\n  the package is bound by its tests' total work, and the queued-Finalize and Finalize index-row flows hold about half of it.\n- [test-time-remeasure-2026-12-06](docs/research/speed/test-time-remeasure-2026-12-06/report.md):\n  folding gatecli's and loomcli's tests into fewer broad ones (`fae477c70`) showed no gain,\n  and `cmd/lym` took 34 to 36 s at tier1, with no change acted on since.\n- What worked: `internal/fabricengine`'s redesign moved its rules into `internal/fabriccore`, tested at tier0,\n  and left a few broad flow tests over shared rigs\n  ([fabric-engine-redesign-2026-12](docs/research/speed/fabric-engine-redesign-2026-12.md)).\n\n## The packages\n\n`internal/gatecli`, `internal/loomcli` and `cmd/lym`.\n\n## What the report answers, per package\n\n1. Where the time goes now, test by test and inside the slowest tests:\n   hub and pair setup, git processes, `lym` binary builds and starts, farm work, waits, and the test's own checks.\n   Read it from the code and from the calls below, never guessed.\n2. Why each earlier cut on it gained little, naming the commit and the cause.\n3. Which behaviours its tier1 and tier2 tests check, grouped, and for each group whether its decisions could move to a pure core tested at tier0,\n   as fabric's did, and which checks truly need a live hub, pair or farm.\n4. A redesign that meets the target: what moves where, which flows remain and what rig they share,\n   with the saving estimated from the measured times, and what coverage is lost, if any.\n5. For `internal/gatecli`: what its farm tests cost, and the options for them,\n   such as running them only in the landing gate or in an `upkeep` gate, with what each loses.\n   The operator decides between them; the report recommends one.\n\nEnd with a ranked list of the redesigns by time saved per task gate, each sized as darn, or motif when it would split into three or more tasks.\n\n## Limits\n\n- No change outside the report and its data files; no test, test helper or production code is edited.\n- At most 24 gate calls in total, `lym gate test --wait --no-carry --host local --tier \u003cn\u003e ./\u003cpkg\u003e -- -count=1 -v`,\n  from this worktree, one at a time in the foreground:\n  per package at most two tier1 calls and two tier2 calls, plus at most 12 calls that run one test or one group with `-run`.\n- Record the 1-minute load from `/proc/loadavg` before each call, and every call's figures in a `calls.tsv` beside the report.\n- The writer runs every call itself from its pane; no host-shell program, no farm pairing.\n",
-      "status": "running · Darn-Write",
+      "status": "done",
       "created": "2026-12-10T07:42:50Z",
       "revised": "2026-12-10T07:42:50Z",
       "released": "2026-12-10T07:43:46Z",
@@ -271,10 +248,10 @@
     },
     {
       "id": 2563,
-      "handle": "E7",
+      "handle": "T1",
       "slug": "heddle-files-per-target",
       "title": "Render heddle into one Bolt file per target, HEDDLE.md an index",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "heddle"
@@ -285,7 +262,9 @@
       "brief": "",
       "body": "## What was seen\n\nBolt's `HEDDLE.md` renders every heddle entry of every target in one file:\nthe agents-file rules, the orch-prompt entries, the board-policy rules and the Claude settings,\nso the operator reading one kind has to pick it out of the others.\n`orch-prompt-in-bolt` adds `ORCH.md`, the orch's whole system prompt, beside it.\n\n## Idea (operator, 2026-12-10)\n\nRender one file per thing a reader looks for, each beside the others in Bolt:\n\n- `ORCH.md`: the orch's system prompt, as `orch-prompt-in-bolt` builds it.\n- One file for what a worktree's `CLAUDE.local.md` and `AGENTS.override.md` receive.\n- One file for the board-policy skill as rendered, lym's text and the hub's rules.\n- One file for the Claude settings entries.\n\n`HEDDLE.md` becomes a short index naming each file and which heddle entries feed it, by slug, layer and order.\nEach file is rendered again whenever its sources change, as `HEDDLE.md` is now.\n\n## Operator decision (2026-12-10)\n\nOnce `orch-prompt-in-bolt` lands, the orch promotes this note to a darn task with profile `light` and releases it without asking.\n",
       "created": "2026-12-10T07:47:24Z",
-      "revised": "2026-12-10T07:50:34Z"
+      "revised": "2026-12-10T07:50:34Z",
+      "released": "2026-12-10T08:25:47Z",
+      "profile": "light"
     },
     {
       "id": 2564,
@@ -321,11 +300,52 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen\n\nBolt keeps `raddle/\u003csketch slug\u003e/` for every Sketch a raddle run ever filed:\n`proposal.yaml`, `cold-proposal.yaml`, `decision-record.md` and `store.json`.\n`lym board prune` never touches it (`internal/boardengine/doc.go`, \"Raddle store\"), so the directory grows with every raddle run,\nwhile the rest of Bolt drops an entry's files once it is done and pruned.\n\nThe store serves three readers:\n- `FileRaddle` reads `store.json` as the filing's done marker, so a filing runs once.\n- The board's write critical section refuses a new entry under a slug the store holds.\n- `lym report raddle` compares each Sketch's predicted cost with what its filed parts cost.\n\n## Idea\n\n`lym board prune` removes a Sketch's store once every entry it filed, and the raddle run's own entry, is done and pruned.\nThe done marker and the slug guard then have nothing left to guard.\n`lym report raddle` reads a removed store from Bolt's git history, which it already reads, with the archive tags,\nso a pruned Sketch still shows in the report.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-10T07:51:25Z",
       "revised": "2026-12-10T07:51:25Z",
       "released": "2026-12-10T07:51:59Z",
       "profile": "light"
+    },
+    {
+      "id": 2566,
+      "handle": "E7",
+      "slug": "tier0-refused-rungit",
+      "title": "Tier-0 purity guard still forces a refused RunGit call into tier 1",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "pattern",
+        "gate",
+        "git"
+      ],
+      "issues": [
+        429
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #429](https://github.com/Knatte18/loomyard/issues/429).\n\n## What happened\n\nIssue #428 asked that the tier-0 purity guard stop flagging a tier-0 test that references `gitexec.RunGit`, since that test's call is refused before git is spawned.\nThe fix made the guard match banned tokens as whole names, so `RunGit` no longer fails as a substring of `gitexec.Run`.\nBut `pattern/PATTERN-test-speed.md` bars `RunGit` by name in tier-0 files, because `RunGit` spawns git on every call that is not refused first.\nThe fix therefore changes only which token a failure names, not which files fail.\n\n## Why it is abnormal\n\nThe original complaint still stands: a tier-0 test whose `RunGit` call is refused, and so never spawns git, is still forced into tier 1.\nThe guard cannot tell a refused call from a spawning one, and #428 is closed with that part unresolved.\n\n## What to do\n\nDecide whether a refused `RunGit` call belongs in tier 0.\nIf it does, change `pattern/PATTERN-test-speed.md` to allow it,\nand give the guard a way to tell a refused call from a spawning one, such as a named refusal seam the guard allows.\nIf it does not, state the reason in the pattern so the next author does not file #428 again.\n\nProvenance: task `purity-guard-matches-runget`, note `Darn-Write.md`.\n",
+      "created": "2026-12-10T08:25:53Z",
+      "revised": "2026-12-10T08:25:53Z"
+    },
+    {
+      "id": 2567,
+      "handle": "B1",
+      "slug": "runbuild-test-200ms-bound",
+      "title": "TestRunBuild/AFailedBuildIsNotRerun fails under load on a 200 ms build bound",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "gate",
+        "testkit"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "A tier0 test of internal/gatecli gives a real shell build 200 ms and reads a timeout on a loaded machine.",
+      "body": "## What happened\n\n`TestRunBuild/AFailedBuildIsNotRerun` in `internal/gatecli/tierrun_test.go` failed one of seven whole-package calls of the test-speed study of 2026-12-10 (call A01 of `docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md`), at a 1-minute load of 16.6:\n\n```\ntierrun_test.go:309: runBuild() stderr = \"lym gate test: build timeout: build exceeded timeout_min 200ms; ...\n```\n\nThe row expects a build that fails, not one that times out. Its timeout unit is 200 ms of real time around a real shell, which a loaded machine reaches.\n\n## Why it matters\n\n`pattern/PATTERN-test-speed.md` says no test compares a measured real time to a bound a loaded machine can reach. The test is tier0, so every gate that touches `internal/gatecli` runs it.\n\n## Way forward\n\nGive the rows that must not time out a bound far past what load adds, a minute, and keep the short unit only for the row that must time out.",
+      "created": "2026-12-10T08:27:47Z",
+      "revised": "2026-12-10T08:27:47Z"
     }
   ],
   "prime_owner": "neve",

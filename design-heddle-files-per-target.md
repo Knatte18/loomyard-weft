@@ -1,6 +1,6 @@
 # Render heddle into one Bolt file per target, HEDDLE.md an index
 
-`heddle-files-per-target` · Note · enhancement, heddle
+`heddle-files-per-target` · Task · enhancement, heddle
 
 ## What was seen
 
