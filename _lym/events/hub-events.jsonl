@@ -3796,3 +3796,4 @@
 {"time":"2026-12-10T07:42:55.600161233Z","id":"6073172e5598f87f","machine":"neve","actor":"ly:orch","handle":"E1","slug":"area-network-policy","kind":"board-write","what":"changed E1 area-network-policy: brief","why":""}
 {"time":"2026-12-10T07:43:46.169660441Z","id":"2ecb9ee545dd6138","machine":"neve","actor":"ly:orch","handle":"T4","slug":"test-speed-deep-analysis","kind":"board-write","what":"changed T4 test-speed-deep-analysis: released, status draft → none","why":""}
 {"time":"2026-12-10T07:43:47.544396493Z","id":"05ace376f665da1d","machine":"neve","actor":"ly:DOBBY","slug":"test-speed-deep-analysis","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-10T07:45:07.456003507Z","id":"3091e883254bb5b7","machine":"neve","actor":"ly:orch","handle":"E5","slug":"lym-tenter-verb","kind":"board-write","what":"changed E5 lym-tenter-verb: body","why":""}
