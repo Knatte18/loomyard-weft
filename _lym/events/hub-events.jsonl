@@ -4108,3 +4108,4 @@
 {"time":"2026-12-10T14:56:22.947011201Z","id":"0993a5dcc7f590f8","machine":"neve","actor":"ly:sonnet-fan-bench:darn","kind":"config-change","what":"motif.discussion.reviewer_model changed in the local layer; its value is not recorded","why":""}
 {"time":"2026-12-10T14:56:27.948313555Z","id":"cd0e8a3cccad304f","machine":"neve","actor":"ly:sonnet-fan-bench:darn","kind":"config-change","what":"motif.discussion.reviewer_model changed in the local layer; its value is not recorded","why":""}
 {"time":"2026-12-10T14:56:28.211857967Z","id":"0509318e8fa23a5f","machine":"neve","actor":"ly:sonnet-fan-bench:darn","kind":"config-change","what":"arras.plan.reviewer_model changed in the local layer; its value is not recorded","why":""}
+{"time":"2026-12-10T14:56:28.447165496Z","id":"46254b27b4c96081","machine":"neve","actor":"ly:sonnet-fan-bench:darn","kind":"config-change","what":"arras.plan.reviewer_model changed in the local layer; its value is not recorded","why":""}
