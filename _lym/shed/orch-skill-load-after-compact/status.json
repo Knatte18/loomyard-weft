@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-10T14:35:12Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/orch-skill-load-after-compact/_lym/landing/summary.md",
+      "at": "2026-12-10T14:39:16Z",
+      "started_at": "2026-12-10T14:35:12Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-10T14:38:42.395271471Z",
+          "end": "2026-12-10T14:38:42.411570996Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-10T14:38:42.485877085Z",
+          "end": "2026-12-10T14:39:12.457592039Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-10T14:39:12.543747295Z",
+          "end": "2026-12-10T14:39:14.842580367Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-10T14:39:14.924184436Z",
+          "end": "2026-12-10T14:39:15.09039122Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-10T14:39:15.191321731Z",
+          "end": "2026-12-10T14:39:15.191536232Z"
+        }
+      ]
     }
   ],
   "product": {
