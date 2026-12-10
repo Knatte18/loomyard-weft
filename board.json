@@ -235,7 +235,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen\n\nBolt's `HEDDLE.md` renders every heddle entry of every target in one file:\nthe agents-file rules, the orch-prompt entries, the board-policy rules and the Claude settings,\nso the operator reading one kind has to pick it out of the others.\n`orch-prompt-in-bolt` adds `ORCH.md`, the orch's whole system prompt, beside it.\n\n## Idea (operator, 2026-12-10)\n\nRender one file per thing a reader looks for, each beside the others in Bolt:\n\n- `ORCH.md`: the orch's system prompt, as `orch-prompt-in-bolt` builds it.\n- One file for what a worktree's `CLAUDE.local.md` and `AGENTS.override.md` receive.\n- One file for the board-policy skill as rendered, lym's text and the hub's rules.\n- One file for the Claude settings entries.\n\n`HEDDLE.md` becomes a short index naming each file and which heddle entries feed it, by slug, layer and order.\nEach file is rendered again whenever its sources change, as `HEDDLE.md` is now.\n\n## Operator decision (2026-12-10)\n\nOnce `orch-prompt-in-bolt` lands, the orch promotes this note to a darn task with profile `light` and releases it without asking.\n",
-      "status": "landing · Finalize",
+      "status": "done",
       "created": "2026-12-10T07:47:24Z",
       "revised": "2026-12-10T07:50:34Z",
       "released": "2026-12-10T08:25:47Z",
