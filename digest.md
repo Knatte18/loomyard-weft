@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T17:07:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T17:09:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 tenter-wraps-each-agent
+
+- 12-10 17:09 board-write by ly:orch: changed T1 tenter-wraps-each-agent: body, title
+- 12-10 17:05 board-write by ly:orch: changed T1 tenter-wraps-each-agent: body, title
+- 12-10 15:22 board-write by ly:orch: created T1 tenter-wraps-each-agent (task); merged E7 lym-tenter-verb-followup-53e266 into tenter-wraps-each-agent; merged E8 lym-tenter-verb-followup-50513b into tenter-wraps-each-agent
 
 ## ts-gatecli-task-followup-10b2e5
 
@@ -15,11 +21,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 17:02 board-write by ly:orch: changed T2 ts-gatecli-task-followup-10b2e5: profile none → research, recipe none → darn
 - 12-10 17:02 board-write by ly:orch: changed T2 ts-gatecli-task-followup-10b2e5: handle E3 → T2, kind note → task, status none → draft
 - 12-10 09:20 board-write by operator: created E3 ts-gatecli-task-followup-10b2e5 (note)
-
-## T1 tenter-wraps-each-agent
-
-- 12-10 17:05 board-write by ly:orch: changed T1 tenter-wraps-each-agent: body, title
-- 12-10 15:22 board-write by ly:orch: created T1 tenter-wraps-each-agent (task); merged E7 lym-tenter-verb-followup-53e266 into tenter-wraps-each-agent; merged E8 lym-tenter-verb-followup-50513b into tenter-wraps-each-agent
 
 ## ts-loomcli-families
 
