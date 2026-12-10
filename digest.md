@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T08:31:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T08:32:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## raddle-store-prune
@@ -190,8 +190,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 09:25 landing by ly:DOBBY: lean-arras-vs-darn-bench: landed as 18f45e926785
 - 12-09 09:21 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-09 08:40 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-09 08:32 settle by ly:AUTONOMY: relayed ly:orch's answer to question #6936 to ly:lean-arras-vs-darn-bench:darn, because the orch answered the forward of the question
-- 12-09 08:32 settle by ly:orch: decision add: Arras arms start from a hand-written status, because lym board upsert --record-file refuses an entry with no stored record, and board entries for throwaway pairs widen the run's scope; the 2026-11 plan-split bench seeded its pairs the same way.
 
 ## fork-cache-ttl-fix
 
@@ -209,8 +207,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 08:36 board-write by ly:orch: changed E2 heddle-layer-split: body
 - 12-09 08:34 board-write by ly:orch: changed E2 heddle-layer-split: body
 - 12-09 08:33 board-write by ly:orch: changed E2 heddle-layer-split: body
-- 12-09 08:32 board-write by ly:orch: changed E2 heddle-layer-split: body
-- 12-09 08:31 board-write by ly:orch: changed E2 heddle-layer-split: body
 
 ## lean-arras-vs-darn-bench-b1
 
@@ -221,6 +217,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-10 08:32 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-10 08:29 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-10 08:26 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `lym-tenter-verb`; notes waiting: `tenter-config-dir-in-bolt`, `heddle-shared-operator-layer`, `tier0-refused-rungit`; notes gone: none, because Each note is alone in its package group and none is due, so none becomes a task yet; lym-tenter-verb is skipped because it waits on a tenter release and its operator decision gives its promotion to the orch.
 - 12-10 08:26 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
@@ -243,5 +240,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 09:25 board-write by operator: changed T2 heddle-rules-placement: depends_on; removed T6 lean-arras-vs-darn-bench; removed T1 heddle-operator-layer
 - 12-09 09:13 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-09 08:52 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-09 08:32 settle by ly:AUTONOMY: dropped ly:lean-arras-vs-darn-bench:darn's reply #6949, because its forward has no entry in the relay record
 
