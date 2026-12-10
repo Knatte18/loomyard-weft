@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T10:46:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T10:47:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 ts-loomcli-collapse
+## ts-loomcli-collapse
 
+- 12-10 10:47 run-start by ly:DOBBY: started the run's first pass
 - 12-10 10:46 board-write by ly:orch: changed T1 ts-loomcli-collapse: handle S1 → T1, kind note → task, recipe none → raddle, released
 - 12-10 10:46 landing by ly:DOBBY: ts-loomcli-collapse: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get ts-loomcli-collapse shows it
 - 12-10 10:45 board-write by operator: changed S1 ts-loomcli-collapse: handle T6 → S1, kind task → note, labels, profile solid → none, recipe motif → none, status running · Discussion-Bouncer → none
