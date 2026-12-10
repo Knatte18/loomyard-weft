@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T09:01:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T09:01:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## orch-role-trim
+
+- 12-10 09:01 landing by ly:DOBBY: orch-role-trim: landed as 829d169ff843
+- 12-10 07:56 run-start by ly:DOBBY: started the run's first pass
+- 12-10 07:56 run-start by ly:DOBBY: started the run's first pass
+- 12-09 10:58 board-write by ly:orch: changed T3 orch-role-trim: released, status draft → none, because Operator go-ahead 2026-12-09.
+- 12-09 10:58 board-write by ly:orch: changed T3 orch-role-trim: depends_on, because Both change the orch prompt assembly in internal/orchengine.
+- 12-09 10:58 board-write by ly:orch: created T3 orch-role-trim (task), because Operator 2026-12-09: orch-role.md is far too long; study then edit it.
 
 ## weaver-default-implementer
 
@@ -114,14 +123,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 07:46 board-write by ly:orch: changed T5 purity-guard-matches-runget: released, status draft → none
 - 12-10 07:46 board-write by ly:orch: changed T5 purity-guard-matches-runget: profile none → light
 - 12-10 07:46 board-write by ly:orch: changed T5 purity-guard-matches-runget: handle B1 → T5, kind note → task, status none → draft
-
-## orch-role-trim
-
-- 12-10 07:56 run-start by ly:DOBBY: started the run's first pass
-- 12-10 07:56 run-start by ly:DOBBY: started the run's first pass
-- 12-09 10:58 board-write by ly:orch: changed T3 orch-role-trim: released, status draft → none, because Operator go-ahead 2026-12-09.
-- 12-09 10:58 board-write by ly:orch: changed T3 orch-role-trim: depends_on, because Both change the orch prompt assembly in internal/orchengine.
-- 12-09 10:58 board-write by ly:orch: created T3 orch-role-trim (task), because Operator 2026-12-09: orch-role.md is far too long; study then edit it.
 
 ## orch-prompt-in-bolt
 
