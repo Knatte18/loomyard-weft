@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T12:03:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T12:04:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ts-loomcli-collapse
 
+- 12-10 12:04 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7053 to ly:ts-loomcli-collapse:raddle, because the orch answered the forward of the question
 - 12-10 12:03 settle by ly:AUTONOMY: handed question #7053 on to ly:orch, because the answerer escalated: The question asks for approval of the raddle proposal at /home/knatte/Code/loomyard-LYMHUB/ts-loomcli-collapse/_lym/raddle/proposal.yaml, or for what to change in it. Approving a raddle split, or naming changes to it, is the orch's decision alone. The proposal also departs from the order D11 records: it moves D6's internal/loomcore extractions into ts-loomcli-parent-push. Judging that departure is a design choice the record does not settle.
 - 12-10 12:03 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-10 12:03 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
