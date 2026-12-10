@@ -3896,3 +3896,4 @@
 {"time":"2026-12-10T09:01:44.004193827Z","id":"d8275e4148d67e1d","machine":"neve","actor":"ly:DOBBY","slug":"orch-role-trim","kind":"landing","what":"orch-role-trim: landed as 829d169ff843","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-10T09:07:33.72481879Z","id":"5d1f11e489613dda","machine":"neve","actor":"ly:DOBBY","slug":"ts-loomcli-pusher","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-10T09:08:26.530342216Z","id":"a9f7cae58cb5aa0f","machine":"neve","actor":"operator","handle":"T2","slug":"raddle-store-prune","kind":"board-write","what":"removed T2 raddle-store-prune","why":""}
+{"time":"2026-12-10T09:08:27.447714042Z","id":"18e02fa650afeabb","machine":"neve","actor":"ly:DOBBY","slug":"raddle-store-prune","kind":"landing","what":"raddle-store-prune: landed as c771b88eee50","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
