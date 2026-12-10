@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T10:13:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T10:13:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 heddle-shared-operator-layer
+
+- 12-10 10:13 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
+- 12-10 10:11 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
+- 12-10 10:11 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body, title
+- 12-10 07:50 board-write by ly:orch: created E4 heddle-shared-operator-layer (note)
 
 ## ts-cmdlym-one-parse
 
@@ -16,12 +23,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 09:26 run-start by ly:DOBBY: started the run's first pass
 - 12-10 08:35 board-write by ly:orch: changed T7 ts-cmdlym-one-parse: released, status draft → none
 - 12-10 08:35 board-write by ly:orch: created T7 ts-cmdlym-one-parse (task)
-
-## E4 heddle-shared-operator-layer
-
-- 12-10 10:11 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
-- 12-10 10:11 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body, title
-- 12-10 07:50 board-write by ly:orch: created E4 heddle-shared-operator-layer (note)
 
 ## ts-loomcli-pusher
 
