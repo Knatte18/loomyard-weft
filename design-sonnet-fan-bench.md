@@ -1,6 +1,6 @@
 # Bench the Discussion, Plan and Code-Review fans on Sonnet against Opus
 
-`sonnet-fan-bench` · Task · research, burler, lenses · running · Friction-Reflect
+`sonnet-fan-bench` · Task · research, burler, lenses · done
 
 ## Question
 
