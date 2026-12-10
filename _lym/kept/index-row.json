@@ -1,0 +1,18 @@
+{
+  "slug": "tenter-wraps-each-agent",
+  "handle": "T1",
+  "title": "Run tenter as its own binary around each agent spawn, when it is installed",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "c8d19684a7608fbe54d4da1cf8de879906062bb1",
+  "landing_time": "2026-12-10T18:26:31Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
