@@ -34,16 +34,13 @@ Rendered at every worktree's anchor.
 ## Make every round of edits in this order
 
 A round is any set of edits, whatever starts it: a card, a task, a plan, a review's findings, a fixer's report or a failed gate.
-Take these steps in order every round:
 
-1. Read everything the round needs, batched as the rules on batching say;
+1. Read everything the round needs, batched;
    a second round of reads covers only files the first round named.
 2. Decide every edit across every file the round touches before you make any.
 3. Make all of them in one message.
 4. Run the round's gate once, or its validator when it has none, and fix all its report shows the same way:
    read what the fixes need in one message, decide every fix, make them all in one message, and run it again.
-
-Never read one file per turn, spread an edit, a read and another edit over turns, or run the gate between the edits of one round.
 ```
 
 </details>
@@ -54,8 +51,7 @@ Never read one file per turn, spread an edit, a read and another edit over turns
 ```markdown
 ## Keep the shell where it started
 
-A `cd` holds for every later command, so a `lym` verb after it may be refused far from its cause.
-Reach another directory through an absolute path, `git -C <dir>` or `env -C <dir>` instead.
+Never `cd`: reach another directory through an absolute path, `git -C <dir>` or `env -C <dir>`.
 ```
 
 </details>
@@ -66,9 +62,9 @@ Reach another directory through an absolute path, `git -C <dir>` or `env -C <dir
 ```markdown
 ## Edit a Jupyter notebook only when your task names it
 
-- Change a notebook (`.ipynb`) only when your task names it for editing; leave every other as it is, even one you read, above all one someone else owns.
-- Read its code and markdown cells, never its outputs: figures, printed results and execution counts are no part of the change.
-- Before you commit a changed notebook, clear its outputs and execution counts with `lym loom strip-notebooks --base <the merge base of HEAD with the parent tip>`, which clears only the notebooks the change touches; the verify gate refuses a changed notebook that still holds them.
+- Change a notebook (`.ipynb`) only when your task names it for editing.
+- Read its code and markdown cells, never its outputs.
+- Before you commit a changed notebook, clear its outputs and execution counts with `lym loom strip-notebooks --base <the merge base of HEAD with the parent tip>`.
 ```
 
 </details>
