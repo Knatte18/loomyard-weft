@@ -74,9 +74,7 @@ Add a settled term it lacks to `internal/heddleengine/glossary.md` in lym's repo
 
 ## Models and machines
 
-- Codex is disabled: never set a Codex model on a task or hub.
 - Keep Haiku workers under 100k context.
-- OSL-1046 (`osl46`): Cortex XDR holds each new binary about 10 s and scans every file opened; no LoomYard development there.
 - Sandbox hubs, PR review off, the orch drives them: `lyt` general trials, `cs` C# only, `sbone` one-repository trials.
 
 ## Board

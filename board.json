@@ -173,7 +173,7 @@
       "isolated": false,
       "brief": "Bump tenter to its Cobra CLI release and mount its root command as lym tenter, adding no behaviour; waits on that tenter release.",
       "body": "## What was seen\n\nlym calls tenter's library function `Restrict` (`internal/areaengine/launcher_linux.go`), not tenter's CLI,\nso tenter's mount, network namespace and config approval never apply on lym's path.\n\n## The change (operator, 2026-12-10)\n\nThe first step toward lym running under tenter:\nlym mounts tenter's CLI nearly verbatim as `lym tenter`, as `lym quarry` mounts quarry.\n\n- Bump `github.com/Knatte18/tenter` in `go.mod` to `v0.2.0` (commit `fef73e1`).\n  Its package `github.com/Knatte18/tenter/cli` exports the CLI as a mountable Cobra command, `cli.Command`;\n  a verb's exit status comes back as `*cli.ExitError`, and only `cmd/tenter` calls `os.Exit`.\n- Mount that command under lym's root as `tenter`, every verb and flag as tenter defines them;\n  `lym tenter \u003cverb\u003e` behaves exactly as `tenter \u003cverb\u003e`, and lym adds no behaviour of its own,\n  except mapping a `*cli.ExitError` to lym's exit status.\n- No change yet to how lym starts its sessions: the area keeps calling `Restrict` until the wrap-once work in the note on `_tenter/` in Bolt.\n  If `v0.2.0` changed `Restrict` or its config types, keep the area building and behaving as before.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-10T07:33:55Z",
       "revised": "2026-12-10T12:16:51Z",
       "released": "2026-12-10T12:16:39Z",
@@ -332,11 +332,31 @@
       "isolated": false,
       "brief": "Can Code-Review be dropped for arras runs whose plan was reviewed",
       "body": "## Question (operator, 2026-12-10)\n\nCan the Code perch be dropped for arras runs whose plan was reviewed?\nIn such a run Discussion and Plan have both been reviewed and the implementer's gates have passed\nbefore Code-Review starts.\n\n## Study\n\nRead every archived landed run of the arras and tapestry recipes whose Plan row ran a plan review,\nwith `lym report landed` and the kept records it extracts.\nFor each run, from its Code-Review rounds:\n\n- the findings per round, by severity, and how many the Code-Bouncer kept as blocking;\n- what each blocking or fixed finding was:\n  a real defect the plan review and gates missed, a test-shape or style request, or a scope question;\n- the cost in dollars and the wall time of the Code perch, reviewers, fixers and bouncer together,\n  against the whole run, from `lym report cost` and `lym report timing`.\n\nCompare with the same figures for darn runs of the same weeks, which have no plan review.\n\n## Answer it gives\n\nWhether the Code perch on a plan-reviewed arras run finds defects the plan review and gates do not,\nhow often, and at what cost;\nand a recommendation: keep it, drop it, or narrow it, such as one round or one lens.\n\n## Cap\n\nRecords only: no runs, no trials, no gate calls.\nEvery archived arras and tapestry run with a plan review, and the darn runs of the same weeks, up to 40 darn runs.\nThe writer commits its report under `docs/research/` and its index entry.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-10T12:20:56Z",
       "revised": "2026-12-10T12:20:56Z",
       "released": "2026-12-10T12:20:59Z",
       "profile": "research"
+    },
+    {
+      "id": 2579,
+      "handle": "E5",
+      "slug": "perch-cost-followup",
+      "title": "Act on the Code perch study: cheaper or no Code perch per recipe",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "loom"
+      ],
+      "issues": [],
+      "depends_on": [
+        "arras-code-perch-yield"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## What\n\nAct on the recommendation of the study `arras-code-perch-yield` once its report lands under `docs/research/`:\nwhat the Code perch finds on plan-reviewed arras runs and on darn runs, and what a narrower perch would lose.\n\n## Why (operator, 2026-12-10)\n\nThe perch is strong but slow and very expensive:\ncode review and its fixer cost about 2,260 USD in the week of the 2026-12-02 spend study, more than the darn writer.\nThe operator asks whether the Code perch can be dropped for arras runs whose Discussion and plan were reviewed,\nand how it can be made cheaper elsewhere.\n\n## Next\n\nRead the report's recommendation per recipe with the operator, and turn what they approve into tasks:\ndropping or narrowing the arras Code perch, and fewer rounds, fewer lenses or a cheaper reviewer where the report shows little loss.\n",
+      "created": "2026-12-10T12:24:14Z",
+      "revised": "2026-12-10T12:24:14Z"
     }
   ],
   "prime_owner": "neve",
