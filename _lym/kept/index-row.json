@@ -1,0 +1,16 @@
+{
+  "slug": "heddle-files-per-target",
+  "handle": "",
+  "title": "",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "910bfd48c6731ca16f0b642056cbed1d6e78669c",
+  "landing_time": "2026-12-10T08:54:30Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
