@@ -3892,3 +3892,4 @@
 {"time":"2026-12-10T08:59:10.39061721Z","id":"7f9875080e264a3c","machine":"neve","actor":"ly:orch","handle":"T11","slug":"held-notice-during-answerer","kind":"board-write","what":"changed T11 held-notice-during-answerer: profile none → light","why":""}
 {"time":"2026-12-10T08:59:13.26976744Z","id":"967fe5042590ae23","machine":"neve","actor":"ly:orch","handle":"T11","slug":"held-notice-during-answerer","kind":"board-write","what":"changed T11 held-notice-during-answerer: released, status draft → none","why":""}
 {"time":"2026-12-10T09:01:08.206265957Z","id":"f8f1e7a4a69cf60e","machine":"neve","actor":"ly:DOBBY","slug":"weaver-default-implementer","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-10T09:01:39.700742198Z","id":"9d3a671a76af6eea","machine":"neve","actor":"operator","kind":"board-write","what":"removed T3 orch-role-trim; removed T1 heddle-files-per-target","why":""}
