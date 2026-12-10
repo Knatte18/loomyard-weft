@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T12:04:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T12:04:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 ts-loomcli-families
+
+- 12-10 12:04 board-write by ly:orch: changed T4 ts-loomcli-families: released, status draft → none
 
 ## T3 ts-loomcli-parent-push
 
