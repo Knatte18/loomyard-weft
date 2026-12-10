@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "42e33fdacbd89e30e07a20e9eefb669397a5d1a4",
+  "added_decisions": [
+    {
+      "title": "Every prime weft config file moves into Bolt; the prime keeps no tracked worktree layer",
+      "digest": "57c486154a805f9f45f95952d625ba9d6e23ce6b98e7757b503d0e393ba20317"
+    }
+  ]
+}
