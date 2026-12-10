@@ -1,7 +1,23 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T17:54:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T18:12:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 ts-loomcli-families
+
+- 12-10 18:12 board-write by operator: removed T4 ts-loomcli-families
+- 12-10 17:49 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-10 17:49 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-10 17:49 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-10 17:49 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 at the hard cap holds one MEDIUM decision finding, F1 (d11-decision-numbers-vs-tooling-names-rule), no BLOCKING finding and a green live gate. Arbiter ruling on F1: the change description stays without D-numbers, as the parent's recorded ruling on round 1's F3 already settles; no fixer work is left.
+- 12-10 17:40 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-10 17:40 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-10 17:40 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-10 17:40 settle by arbiter: circling continue: Code-Bouncer round 1, because Budget escalation at round 1, below the hard cap: the one open BLOCKING finding F9 (lym-shuttle-claude-literal-beside-constant) is not deferred, so the accept is closed and the continue is open. The fixer's commit 5f4045785 already builds binaryValue from verbsStubClaudeEnv; round 2 checks it.
+- 12-10 17:05 settle by ly:AUTONOMY: relayed the answerer's answer to question #7153 to ly:ts-loomcli-families:darn, because the answerer answered within the run's records
+- 12-10 17:04 settle by ly:AUTONOMY: started an answerer for question #7153 from ly:ts-loomcli-families:darn, because the answerer-start row gives lym the start at the run's level
+- 12-10 16:51 run-start by ly:DOBBY: started the run's first pass
+- 12-10 12:04 board-write by ly:orch: changed T4 ts-loomcli-families: released, status draft → none
 
 ## tenter-wraps-each-agent
 
@@ -36,21 +52,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 17:02 board-write by ly:orch: changed T6 hub-events-commits-unpushed: body, issues, labels, title; merged B1 bolt-lym-commits-unpushed into hub-events-commits-unpushed
 - 12-10 15:33 settle by ly:AUTONOMY: offered the draft offer of hub-events-commits-unpushed in one batched draft-offer item, because its entries stood unchanged for the quiet window
 - 12-10 15:23 board-write by ly:triage: changed T6 hub-events-commits-unpushed: body, handle B1 → T6, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E5 root-driven-beam-describer into hub-events-commits-unpushed, because triage: B1 hub-events-commits-unpushed and E5 root-driven-beam-describer both change internal/dobbyengine, so one group becomes one darn task, profile solid as a bundle
-
-## ts-loomcli-families
-
-- 12-10 17:49 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-10 17:49 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-10 17:49 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-10 17:49 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 at the hard cap holds one MEDIUM decision finding, F1 (d11-decision-numbers-vs-tooling-names-rule), no BLOCKING finding and a green live gate. Arbiter ruling on F1: the change description stays without D-numbers, as the parent's recorded ruling on round 1's F3 already settles; no fixer work is left.
-- 12-10 17:40 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-10 17:40 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-10 17:40 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-10 17:40 settle by arbiter: circling continue: Code-Bouncer round 1, because Budget escalation at round 1, below the hard cap: the one open BLOCKING finding F9 (lym-shuttle-claude-literal-beside-constant) is not deferred, so the accept is closed and the continue is open. The fixer's commit 5f4045785 already builds binaryValue from verbsStubClaudeEnv; round 2 checks it.
-- 12-10 17:05 settle by ly:AUTONOMY: relayed the answerer's answer to question #7153 to ly:ts-loomcli-families:darn, because the answerer answered within the run's records
-- 12-10 17:04 settle by ly:AUTONOMY: started an answerer for question #7153 from ly:ts-loomcli-families:darn, because the answerer-start row gives lym the start at the run's level
-- 12-10 16:51 run-start by ly:DOBBY: started the run's first pass
-- 12-10 12:04 board-write by ly:orch: changed T4 ts-loomcli-families: released, status draft → none
 
 ## E4 tenting-restarts-sessions
 
