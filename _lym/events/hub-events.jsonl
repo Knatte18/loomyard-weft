@@ -4100,3 +4100,4 @@
 {"time":"2026-12-10T14:51:16.195535159Z","id":"1a3249b84acf98c7","machine":"neve","actor":"ly:DOBBY","slug":"cache-ttl-audit","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-10T14:55:28.187209229Z","id":"aedbd994ab92fbb9","machine":"neve","actor":"ly:orch","handle":"T11","slug":"drop-hub-max-runs","kind":"board-write","what":"changed T11 drop-hub-max-runs: status none → draft","why":""}
 {"time":"2026-12-10T14:56:05.829644269Z","id":"77893715c6ac82d8","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-10T14:56:06.622569912Z","id":"8fe77a581111010e","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
