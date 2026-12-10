@@ -3865,3 +3865,4 @@
 {"time":"2026-12-10T08:35:04.018758185Z","id":"e5855ad17f3d00aa","machine":"neve","actor":"ly:orch","handle":"T5","slug":"ts-loomcli-pusher","kind":"board-write","what":"created T5 ts-loomcli-pusher (task)","why":""}
 {"time":"2026-12-10T08:35:05.81043148Z","id":"a70567e6ea13c9e9","machine":"neve","actor":"ly:orch","handle":"T6","slug":"ts-loomcli-collapse","kind":"board-write","what":"created T6 ts-loomcli-collapse (task)","why":""}
 {"time":"2026-12-10T08:35:08.285383414Z","id":"db7056c615a922ac","machine":"neve","actor":"ly:orch","handle":"T7","slug":"ts-cmdlym-one-parse","kind":"board-write","what":"created T7 ts-cmdlym-one-parse (task)","why":""}
+{"time":"2026-12-10T08:35:10.85427218Z","id":"043ac3f33b6766e6","machine":"neve","actor":"ly:orch","handle":"T6","slug":"ts-loomcli-collapse","kind":"board-write","what":"changed T6 ts-loomcli-collapse: depends_on","why":""}
