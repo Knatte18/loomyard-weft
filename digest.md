@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T19:54:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T19:59:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenter-config-dir-in-bolt
 
+- 12-10 19:59 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter, round 2 at the hard cap, cause decision, no BLOCKING finding, live gate not red. Ruling F2: the board entry settles it (lym and every agent never write _tenter/, the operator edits it by hand), so the move of hub-wide config into _tenter/ is the operator's hand edit and the closed area keeps its machine-local grants file, as ruling arbiter-r1-9cd3e7 states; no fixer work. Ruling F1: the gap is accepted for this run; a pulled _tenter/ change stops at the next launch's or restart's tenter check with tenter approve as the way forward, as the summary's Limits states, and detection at the Bolt pull is filed as follow-up work.
 - 12-10 19:54 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-10 19:54 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 19:54 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
