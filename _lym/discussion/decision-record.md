@@ -24,6 +24,12 @@ Decision: Option C: keep the operator's own VS Code instance and change no user-
 
 Rationale: VS Code offers no way to force restricted mode from the CLI or from workspace settings, and task windows already open restricted. A separate instance would change the operator's editor setup, which goes past the entry, so the narrower reading applies.
 
+### Added after Discussion (parent, 2026-12-10): No bug fixed: the test pins existing untrusted launches
+
+Decision: Under Option C the run adds a test that pins today's behaviour, no trust-granting flag and no trust state written, plus docs; it fixes no bug, so red-first does not apply.
+
+Rationale: lym already launches task windows untrusted; the run guards that against regression and documents it.
+
 ## Constraints
 
 ## Auto-mode assumptions
