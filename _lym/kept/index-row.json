@@ -1,0 +1,16 @@
+{
+  "slug": "go-toolchain-local",
+  "handle": "T1",
+  "title": "GOTOOLCHAIN=local and -mod=readonly on lym Go calls around the gate and the farm hub side",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "fd20459bfbefdb6e3e5c7eea88eb844b7cb2ad32",
+  "landing_time": "2026-12-10T19:49:54Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
