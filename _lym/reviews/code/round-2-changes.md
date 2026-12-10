@@ -1,0 +1,13 @@
+docs/research/README.md
+docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md
+internal/loomcli/aheadawait_integration_test.go
+internal/loomcli/builderbudget_test.go
+internal/loomcli/export_test.go
+internal/loomcli/lintfamily_integration_test.go
+internal/loomcli/pusherfamily_integration_test.go
+internal/loomcli/readsfamily_pairhub_test.go
+internal/loomcli/smoke_driverstrand_test.go
+internal/loomcli/smoke_helpers_test.go
+internal/loomcli/smoke_prebootstrap_integration_test.go
+internal/loomcli/smoke_test.go
+internal/loomcli/wiringfamily_pairhub_test.go
