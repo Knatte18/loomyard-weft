@@ -198,6 +198,13 @@ and all three edit the same test support files, so they run in order, not side b
 - The machine ran at a load of 11 to 36 through the study and 28.9 at this writer's call; D1's figures may take several attempts to find calls no other gate run overlaps.
 - D1's load rule may turn away most calls, since the machine's load ran above its core count through the study.
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-2-review.md; fixer report: _lym/reviews/code/round-2-fixer-report.md.
+  - F1 (class decision, severity MEDIUM, open in rounds 2)
+  - d11-decision-numbers-vs-tooling-names-rule (class decision, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D1: the change states the median tier1 and tier2 package time of three calls each with no overlapping gate run, with the load of each call, at most 12 s and 25 s.
