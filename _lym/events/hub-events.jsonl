@@ -3947,3 +3947,4 @@
 {"time":"2026-12-10T10:01:03.397518698Z","id":"1099efb7a9763798","machine":"neve","actor":"arbiter","slug":"ts-cmdlym-one-parse","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-10T10:01:04.466247019Z","id":"1d558c3efd34da52","machine":"neve","actor":"ly:AUTONOMY","slug":"ts-cmdlym-one-parse","kind":"settle","what":"mailed ly:orch the run-watch item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-10T10:01:34.293980248Z","id":"9550e5ea1351dfb6","machine":"neve","actor":"ly:DOBBY","slug":"held-notice-during-answerer","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-10T10:06:24.127275118Z","id":"94da851086a77df6","machine":"neve","actor":"ly:DOBBY","slug":"ts-loomcli-collapse","kind":"run-start","what":"started the run's first pass","why":""}

@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T10:01:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T10:06:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-loomcli-collapse
+
+- 12-10 10:06 run-start by ly:DOBBY: started the run's first pass
+- 12-10 08:35 board-write by ly:orch: changed T6 ts-loomcli-collapse: released, status draft → none
+- 12-10 08:35 board-write by ly:orch: changed T6 ts-loomcli-collapse: depends_on
+- 12-10 08:35 board-write by ly:orch: created T6 ts-loomcli-collapse (task)
 
 ## held-notice-during-answerer
 
@@ -134,12 +141,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-09 10:58 board-write by ly:orch: changed T3 orch-role-trim: released, status draft → none, because Operator go-ahead 2026-12-09.
 - 12-09 10:58 board-write by ly:orch: changed T3 orch-role-trim: depends_on, because Both change the orch prompt assembly in internal/orchengine.
 - 12-09 10:58 board-write by ly:orch: created T3 orch-role-trim (task), because Operator 2026-12-09: orch-role.md is far too long; study then edit it.
-
-## T6 ts-loomcli-collapse
-
-- 12-10 08:35 board-write by ly:orch: changed T6 ts-loomcli-collapse: released, status draft → none
-- 12-10 08:35 board-write by ly:orch: changed T6 ts-loomcli-collapse: depends_on
-- 12-10 08:35 board-write by ly:orch: created T6 ts-loomcli-collapse (task)
 
 ## test-speed-deep-analysis
 
