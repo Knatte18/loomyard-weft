@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T17:05:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T17:05:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 tenter-wraps-each-agent
+
+- 12-10 17:05 board-write by ly:orch: changed T1 tenter-wraps-each-agent: body, title
+- 12-10 15:22 board-write by ly:orch: created T1 tenter-wraps-each-agent (task); merged E7 lym-tenter-verb-followup-53e266 into tenter-wraps-each-agent; merged E8 lym-tenter-verb-followup-50513b into tenter-wraps-each-agent
 
 ## ts-loomcli-families
 
@@ -150,10 +155,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 15:33 settle by ly:AUTONOMY: offered the draft offer of closed-area in one batched draft-offer item, because its entries stood unchanged for the quiet window
 - 12-10 07:34 board-write by ly:orch: changed P7 closed-area: order, because Order of P7, operator 2026-12-10.
 - 12-10 07:34 board-write by ly:orch: changed P7 closed-area: body, brief, title, because Operator 2026-12-10: P7 becomes the project of bringing tenter into lym.
-
-## T1 tenter-wraps-each-agent
-
-- 12-10 15:22 board-write by ly:orch: created T1 tenter-wraps-each-agent (task); merged E7 lym-tenter-verb-followup-53e266 into tenter-wraps-each-agent; merged E8 lym-tenter-verb-followup-50513b into tenter-wraps-each-agent
 
 ## B2 relaunch-gets-no-prompt
 
