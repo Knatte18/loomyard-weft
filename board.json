@@ -357,6 +357,28 @@
       "body": "## What\n\nAct on the recommendation of the study `arras-code-perch-yield` once its report lands under `docs/research/`:\nwhat the Code perch finds on plan-reviewed arras runs and on darn runs, and what a narrower perch would lose.\n\n## Why (operator, 2026-12-10)\n\nThe perch is strong but slow and very expensive:\ncode review and its fixer cost about 2,260 USD in the week of the 2026-12-02 spend study, more than the darn writer.\nThe operator asks whether the Code perch can be dropped for arras runs whose Discussion and plan were reviewed,\nand how it can be made cheaper elsewhere.\n\n## Next\n\nRead the report's recommendation per recipe with the operator, and turn what they approve into tasks:\ndropping or narrowing the arras Code perch, and fewer rounds, fewer lenses or a cheaper reviewer where the report shows little loss.\n",
       "created": "2026-12-10T12:24:14Z",
       "revised": "2026-12-10T12:24:14Z"
+    },
+    {
+      "id": 2580,
+      "handle": "T6",
+      "slug": "board-pusher-never-pushes",
+      "title": "Board pusher holds its lock and never pushes; board sync leaves the owed age standing",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "loom",
+        "board",
+        "fabric"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## What was seen (2026-12-10)\n\nOn OSL-1046, after deploying main `c096833ec` (which carries `e49384891` push per hub and `549548d92` milestones and per-host backoff),\nthe board pusher of three hubs, `lym loom pusher --worktree \u003chub\u003e/_bolt --board`, one with `--round-window`,\nstarted right after the deploy, holds `_bolt/.lym/pusher/board.lock`, sleeps in futex with no git child, and never pushes.\n`_bolt` stood 2 to 31 commits ahead of origin for over 30 minutes.\n`_bolt/.lym/push-ledger/board.json` held only `first_owed`, set when the pusher started, and no attempt record.\nNo per-host backoff records existed.\n\nOn this machine the loomyard hub's board pusher, started 2026-12-09, showed the same:\na ledger with only `first_owed` 09:13 and no attempt for over four hours, its threads in futex and one in a sleep,\nholding only `.lym/pusher/board.lock`, with no pause waiters.\nThe prime's status bar read `sync: 270m`.\n`lym board sync` pushed the board at once, but left the ledger's `first_owed` standing, so the status bar kept its age.\n\n## Where the code points\n\nA read of the code (not confirmed on a live process):\nthe board's `nextDue` (`internal/runpusher/run.go`) returns `due = now`, so the pusher never waits on a timer, milestone or max age;\nwith `first_owed` written and no attempt recorded, it is parked inside `attemptPush` → `deps.Push`,\nwhich for the board is `Board.PusherSync` (`internal/loomcli/pusher.go`) → `boardengine` sync → `fabricengine` `coalescePush`.\nCandidates: the pause gate's `pauserecord.Admit`, which the board pusher is not exempt from;\na blocking flock on `board.push.lock` or the board write lock;\nor the per-repository push-round lock `lym-push-round.lock` added by `e49384891`.\n\n## The fix\n\n- Find where the board pusher parks, reproduce it in a test, and fix it so a board pusher pushes owed commits at once,\n  and never waits unbounded on a lock or gate: a bounded wait reports the push as still owed and retries.\n- A push of the board by any path, `lym board sync` included, clears the board's owed record in the push ledger,\n  so the status bar's sync age shows what is unpushed, not when a stuck pusher started.\n",
+      "created": "2026-12-10T12:30:57Z",
+      "revised": "2026-12-10T12:30:57Z",
+      "released": "2026-12-10T12:04:16Z",
+      "profile": "solid"
     }
   ],
   "prime_owner": "neve",
