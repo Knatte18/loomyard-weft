@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-10 19:27 UTC; every age below is as of then.
+Rendered 2026-12-10 19:28 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -28,19 +28,19 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; next the sessions config dir in Bolt, restarts on a switch change, the network policy and the lyt trial.
 
-### Running (2)
+### Running (3)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **One shared _tenter in Bolt for every LLM session, and restart sessions when tenting changes**<br>• lym sets TENTER_CONFIG_DIR at each tenter start to one shared _tenter/ directory in the hub Bolt checkout; standalone tenter falls back to _tenter/ at the git root of its start directory. | [`tenter-config-dir-in-bolt`](design-tenter-config-dir-in-bolt.md) | darn · solid | Darn-Write | neve | `A [1]` | 1d<br>15m | shuttle, config, reed |
-| T7 | **Open task worktrees in VS Code restricted mode** | [`vscode-restricted`](design-vscode-restricted.md) | darn · speed | starting · Worktree-Create | neve |  | 0m<br>0m | ide |
+| T2 | **One shared _tenter in Bolt for every LLM session, and restart sessions when tenting changes**<br>• lym sets TENTER_CONFIG_DIR at each tenter start to one shared _tenter/ directory in the hub Bolt checkout; standalone tenter falls back to _tenter/ at the git root of its start directory. | [`tenter-config-dir-in-bolt`](design-tenter-config-dir-in-bolt.md) | darn · solid | Darn-Write | neve | `A [1]` | 1d<br>16m | shuttle, config, reed |
+| T4 | **lym git calls ignore repository hooks and program-running git config** | [`gitexec-hardening`](design-gitexec-hardening.md) | darn · solid | starting · Worktree-Create | neve |  | 0m<br>0m | git, fabric |
+| T7 | **Open task worktrees in VS Code restricted mode** | [`vscode-restricted`](design-vscode-restricted.md) | darn · speed | Darn-Write | neve | `A [1]` | 0m<br>0m | ide |
 
-### Ready (2)
+### Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **GOTOOLCHAIN=local and -mod=readonly on lym Go calls around the gate and the farm hub side** | [`go-toolchain-local`](design-go-toolchain-local.md) | darn · light |  | 1 |  | 0m<br>0m | gate, farm |
-| T4 | **lym git calls ignore repository hooks and program-running git config** | [`gitexec-hardening`](design-gitexec-hardening.md) | darn · solid |  | 2 |  | 0m<br>0m | git, fabric |
 
 ### Layer A (2)
 
@@ -76,7 +76,7 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T11 | **Merge the hub config layer and P0's config into one** | [`drop-hub-max-runs`](design-drop-hub-max-runs.md) | darn · solid | Darn-Write | neve | `A [1]` | 4h<br>15m | dobby, config, reconcile |
+| T11 | **Merge the hub config layer and P0's config into one** | [`drop-hub-max-runs`](design-drop-hub-max-runs.md) | darn · solid | Darn-Write | neve | `A [1]` | 4h<br>16m | dobby, config, reconcile |
 
 ### Research (2)
 
