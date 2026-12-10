@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T19:31:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T19:31:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## vscode-restricted
@@ -606,6 +606,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-10 19:31 settle by ly:AUTONOMY: dropped ly:vscode-restricted:darn's reply #7207, because its forward has no entry in the relay record
 - 12-10 19:26 settle by ly:AUTONOMY: dropped ly:tenter-config-dir-in-bolt:darn's reply #7198, because its forward has no entry in the relay record
 - 12-10 19:24 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `gate-out-of-tenter`; notes gone: none, because gate-out-of-tenter is the line's only note, alone in its gate group and marked new rather than due, so it waits for a later line instead of becoming a task.
 - 12-10 19:24 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
