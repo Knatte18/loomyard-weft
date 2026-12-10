@@ -1,77 +1,84 @@
-# One _tenter policy in Bolt for every session, and restarts on a switch
+# Share one _tenter/ policy in Bolt and restart sessions on tenting change
 
-While `shuttle.tenting` is on, every LLM session now reads one tenter policy, `_tenter/` in the hub's Bolt checkout.
-Before each launch, a check start of tenter turns a refusal into a stop with the operator's approval as the way forward.
-Layers tenter cannot enforce on the machine are reported in the log, to the run's parent and on the strand's status bar button.
-A running session follows a change of the switch: once idle, it is resumed inside tenter or outside it, the orch's session included.
-The gate's own tenter setup and `_tenter-gate/` are unchanged.
+With `shuttle.tenting` on, every LLM session a hub starts now reads one tenter policy, `_tenter/` in the hub's Bolt checkout.
+The orch's session and `lym claude run`/`login` read it too.
+Before this change sessions got no `TENTER_CONFIG_DIR`, so tenter fell back to whatever `_tenter/` it found from the session's start directory.
+The policy now follows the hub to other machines through Bolt's git, and a `_tenter/` in a code repository is ignored in a hub.
+A change of `shuttle.tenting` now also reaches sessions that are already running, instead of only sessions started after it.
 
 ## What changes
 
 - **One config directory.**
-  Every session a shuttle runner launches, started, relaunched or opened, and `lym claude run` and `lym claude login` in a hub, get `TENTER_CONFIG_DIR` set to `_tenter/` in the Bolt checkout (`lymdirs.TenterConfigDirName`).
-  No worktree, task or role has a policy of its own, and a `_tenter/` in a worktree is never read.
-  The runner learns the Bolt checkout from the config it was loaded with (`shuttleengine.Config.BoltDir`, taken from the config directories' board directory).
-- **Machine-specific paths as placeholder values.**
-  `tenting.ForAgent` passes the worktree root, the Bolt checkout and the worktree's git common directory as `tenter run --set` values for the placeholders `worktree`, `bolt` and `git_common_dir`.
-  A value is passed only when `_tenter/grants.yaml` declares that placeholder, so a value fills what the policy names and never adds a grant.
-  `tenting.DeclaredPlaceholders` reads the `placeholders` section alone; `PATTERN-sole-parsers` lists it as that section's sole parser.
+  `tenting.ForAgent` sets the confinement's config directory to `<bolt>/_tenter` (`lymdirs.TenterConfigDirName`) for every agent.
+  No worktree, task or role gets its own.
+  Outside a hub (empty Bolt dir) tenter still finds its own config directory.
+  The gate's `_tenter-gate/` wrapping is unchanged.
+- **Machine-specific placeholders.**
+  The worktree root, the Bolt checkout and the git common directory of each differ between machines.
+  lym passes them as `tenter run --set name=value` for the placeholders `worktree`, `bolt`, `git_common_dir` and `bolt_git_common_dir`.
+  It passes each one only when the policy's `grants.yaml` declares it under `placeholders`.
+  A value fills a slot the policy names and grants nothing of its own.
+  `tenting.DeclaredPlaceholders` reads only that section and leaves all other validation to tenter;
+  `pattern/PATTERN-sole-parsers.md` lists it as the sole parser of that section.
 - **A check start before each launch.**
-  `tenting.Confinement.Check` runs `tenter run [--set ...] -- sh -c :` from the pane's working directory with the same config directory.
-  A refusal (exit 125, or a shell that cannot run) fails the launch, and no session starts.
-  This covers a config not approved, a layer missing since the approval, and a config a Bolt pull changed.
-  The error names `TENTER_CONFIG_DIR=<dir> tenter approve` as the operator's way forward.
-- **Missing layers.**
-  When tenter's `tenter: not enforced: ...` line names layers, the launch logs a warning, sends a `[tenter]` notice through the runner's notifier, and sets a warning on the strand.
-  The notifier is the orch mail of the loom, batten, burler and webster runners.
-  reed stores the warning (`Strand.Warning`), sets it as the display-only pane option `@lym_warn`, and the status bar draws it on the strand's button as `⚠tenter lacks <layers>`.
+  `Confinement.Check` runs tenter once with an empty shell line (`:`) from the pane's directory, with a 30-second timeout.
+  It does this before every launch and relaunch in `shuttleengine` and before `lym claude`'s operator session.
+  - Exit status 125 is a refusal, for example a policy not yet approved with `tenter approve`, or a layer that was enforced at approval and is missing now.
+    The launch fails with an error that gives `TENTER_CONFIG_DIR=<dir> tenter approve`, run from outside tenter, as the way forward.
+    So a pull that changes `_tenter/` stops the next launch until the operator approves the policy.
+  - A start that goes on with a `tenter: not enforced: …` line is logged at Warn and sent to the run's parent through the runner's notifier.
+    The new `@lym_warn` pane option shows the missing layer names on the strand's status bar button.
+    The strand record stores the warning as `Strand.Warning`, and each relaunch sets it from that launch's own check, or clears it.
+  - The check removes any inherited `TENTER_CONFIG_DIR` from its environment, so it tests the directory lym passes.
 - **Restart on a switch change.**
-  The runner reads `shuttle.tenting` again at each launch from the layers its config came from, so a long-lived runner launches under the switch's current value.
-  The run record keeps whether the session's latest launch ran inside tenter (`RunState.Tented`).
-  A waiting run compares that with the switch at most once per half minute, away from a pause and a gated boundary.
-  When they differ and the session reads idle, it resumes the session in its strand through the in-run relaunch (`relaunchTenting`).
-  The resumed session's first turn says nothing else changed.
-  The orch's watcher asks `Runner.TentingChanged` on idle ticks at the same cadence and restarts the orch through its `Resume` restart once the session is idle.
-  A failed orch restart ends the watcher with `lym beam start` as the way forward, as the other restarts do.
+  The switch is now read again from the config layers at each launch (`Config.tentingNow`).
+  The run record keeps `Tented`, which says whether the session's latest launch ran inside tenter.
+  - A waiting run (`Run.restartOnTentingChange`, called from `Wait`) compares `Tented` with the switch at most once every 30 seconds.
+    When they differ and the session is idle, it resumes the session in its strand under the new value.
+    The restarted session's first turn says that nothing else changed.
+    Runs under a pause or at a gated boundary are skipped.
+    Sessions with no recorded session id, or on an engine that cannot resume, are logged once and never restarted.
+  - The orch's watcher compares the orch's session through `Session.TentingChanged` every 30 seconds while the orch is idle.
+    When they differ it restarts the session through `OrchRestart.Resume`.
+    It checks no pause, and a refusal from tenter is only logged, once per episode, with no notice sent.
+  - A restart into tenter first runs the check start, before anything is stopped.
+    If tenter refuses, the session keeps running as it is and the comparison repeats.
+    A waiting run logs the refusal and sends it to the parent once per episode.
+
+Smaller moves: `checkResume` moves from `run.go` to `crashresume.go`, `strandAddSpec` from `run.go` to `reed.go`, `heldTurnEnd` from `wait.go` to `hold.go`, and `creelFailed` from `watcher.go` to `creel.go`.
+`prepareLaunch` gathers code that was repeated across launch paths.
+`docs/overview.md`, the package docs and the `tenting` key's comment in `template.yaml` describe the new behaviour.
 
 ## Design decisions
 
-- **The check runs a real start.**
-  The approval check tenter exports as a Go function probes through the caller's own binary and needs a newer tenter module than the one this repository builds with.
-  A start of the standalone `tenter` with an empty shell line reports the same refusal and the same `not enforced` line, at the cost of one extra start per launch.
-  A pulled config change is therefore caught at the next launch or restart; a session already running keeps the config it started with.
-- **The switch is reread, not the whole config.**
-  `Config.tentingNow` resolves the layers again and reads the `tenting` key alone, so the reread runs no validation and logs nothing in a wait loop.
-  A config built in code keeps the value it holds.
-- **Idle only.**
-  Both restart paths probe `SessionIdle` and act only on an idle session, so a turn in progress ends first.
-  A busy session is compared again half a minute later.
-- **Bolt's git files.**
-  Keeping Bolt's `.git/hooks` and `.git/config` read-only is a `read_only` entry the operator writes in `_tenter/`, through the `bolt` placeholder.
-  Nothing in this change writes `_tenter/`.
-- **File-length entries.**
-  `checkResume` moves to `crashresume.go`, `heldTurnEnd` to `hold.go`, `strandAddSpec` to `reed.go` and the orch watcher's `creelFailed` to `creel.go`.
-  So `run.go`, `wait.go` and `watcher.go` stay within their file-length entries, which drop to the new lengths.
-
-## Limits
-
-- A session opened with no run record (`Runner.Open`) is not compared, since nothing records how it launched.
-- A session that started under tenter before this change has no `Tented` in its record.
-  With the switch on, it is restarted once under tenter.
-- A restart that tenter refuses ends a waiting run as a strand that died, and ends the orch's watcher; the log carries the approval way forward.
+- lym only reads `_tenter/`; it never writes it.
+  The operator edits, commits and approves the policy from outside tenter, and no lym verb or program writes it.
+  The approval checks a changed policy, so lym adds no approval logic of its own; it reports tenter's refusal and names the command that clears it.
+- The closed area still builds its rules from the machine-local `area-<hub key>.grants.yaml`, and `internal/areaengine` is unchanged.
+  Moving the hub-wide grants into `_tenter/` is the operator's own edit of that directory.
+  Whether the closed area should read its hub-wide grants from Bolt is left as follow-up work.
+- lym does not detect a `_tenter/` change at the Bolt pull itself.
+  The next launch's or restart's check start catches it and stops with `tenter approve` as the way forward.
+  Running sessions keep the policy approved when they started.
+  Detection at the pull is left as follow-up work.
 
 ## Check by hand
 
-- No automated test runs tenter for real: the tests check the rendered lines, the placeholder values, the reading of tenter's exit status and output, the status bar option and the restart decisions against fakes.
-- On Linux with tenter installed, put a `_tenter/` in a hub's Bolt checkout and leave it unapproved.
-  Turn the switch on and start a session: the launch must refuse with `tenter approve` as its way forward.
-  Approve it and start again; on a machine missing a layer, the strand's button must show the warning.
-- With a session and the orch running unconfined, turn the switch on: each must resume inside tenter once idle, and the other way when it is turned off.
+- With a real `tenter` on PATH and `shuttle.tenting` on, start a hub session and confirm the following.
+  The unit tests replace tenter with stubs.
+  - It runs with `TENTER_CONFIG_DIR=<bolt>/_tenter` and the `--set` values its `grants.yaml` declares.
+  - An unapproved policy fails the launch with the approve line.
+  - A kernel that is missing a layer shows `⚠tenter lacks …` on the strand's button.
+- Confirm that tenter's refusal status (125) and its `tenter: not enforced: ` stderr prefix match what `internal/tenting` parses.
+  A mismatch would turn every refusal into a refusal with a "shell exited" message, or drop the missing-layer warning.
+- Flip `shuttle.tenting` while a task run and the orch are idle, and confirm both resume inside or outside tenter within about 30 seconds.
+  Confirm that a session in the middle of a turn waits for the turn to end.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** launches
+**Blast radius:** sessions
 
-A wrong change stops sessions from starting, or restarts them, while `shuttle.tenting` is on.
-With the switch off, the only change on a launch path is a reread of the switch.
+A mistake reaches every LLM session launch with `shuttle.tenting` on.
+That covers shuttle's launches and relaunches, the orch watcher's idle restart, and reed's status bar button.
+It also covers `lym claude run`/`login`, which now refuse to start when the policy cannot be resolved.
