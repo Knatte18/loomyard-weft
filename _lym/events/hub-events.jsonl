@@ -4003,3 +4003,4 @@
 {"time":"2026-12-10T12:24:14.884171134Z","id":"da6a8073c91fabb5","machine":"neve","actor":"ly:orch","handle":"E5","slug":"perch-cost-followup","kind":"board-write","what":"created E5 perch-cost-followup (note)","why":""}
 {"time":"2026-12-10T12:30:57.192646502Z","id":"1127daee0f2ed496","machine":"neve","actor":"ly:orch","handle":"T6","slug":"board-pusher-never-pushes","kind":"board-write","what":"created T6 board-pusher-never-pushes (task)","why":""}
 {"time":"2026-12-10T12:30:58.350251916Z","id":"137995619dfdf4a7","machine":"neve","actor":"ly:orch","handle":"T6","slug":"board-pusher-never-pushes","kind":"board-write","what":"changed T6 board-pusher-never-pushes: released, status draft → none","why":""}
+{"time":"2026-12-10T12:30:59.386775861Z","id":"b5908f07e3f8acf5","machine":"neve","actor":"ly:orch","handle":"T6","slug":"board-pusher-never-pushes","kind":"board-write","what":"changed T6 board-pusher-never-pushes: released","why":""}
