@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-10T19:27:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-10T19:27:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 vscode-restricted
+
+- 12-10 19:27 board-write by ly:orch: changed T7 vscode-restricted: released, status draft → none
+- 12-10 19:27 board-write by ly:orch: created T7 vscode-restricted (task)
 
 ## T6 tent-policy-probe
 
@@ -36,10 +41,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 19:27 board-write by ly:orch: removed E5 gate-out-of-tenter
 - 12-10 19:03 board-write by ly:orch: changed E5 gate-out-of-tenter: depends_on, because Operator 2026-12-10: whether the gate leaves tenter waits on the study of where LLM-written code runs unconfined
 - 12-10 18:56 board-write by ly:orch: created E5 gate-out-of-tenter (note), because Operator 2026-12-10: only LLMs run under tenter; c8d19684a wrapped the gate tiers, which breaks the llm tier
-
-## T7 vscode-restricted
-
-- 12-10 19:27 board-write by ly:orch: created T7 vscode-restricted (task)
 
 ## tenter-config-dir-in-bolt
 
