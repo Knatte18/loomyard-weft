@@ -1,0 +1,47 @@
+# Mount tenter's own CLI as lym tenter
+
+lym called tenter's library function `Restrict` alone, so tenter's mount namespace, network namespace and config approval never applied on lym's path.
+This change mounts tenter's own command under lym's root as `lym tenter`, the first step toward lym running under tenter.
+How lym starts its sessions does not change: the area still calls `Restrict`.
+
+## What changes
+
+- `go.mod` takes `github.com/Knatte18/tenter` at `v0.2.0`.
+  Its package `cli` exports the tenter command as `cli.Command`.
+  A verb's failure comes back as a `*cli.ExitError`, and `cli.ExitStatus` maps an error to the exit status.
+- `cmd/lym/tentermount.go` mounts `cli.Command()` under the root as `tenter`, with every verb and flag as tenter defines them, and marks it with an annotation.
+  `lym tenter <verb>` behaves as `tenter <verb>`:
+  - the root's `PersistentPreRunE` returns at once for the subtree;
+  - `run` finds the target first and executes a tenter invocation outside `clihelp.RunRoot`, so tenter's lines get no JSON error envelope and no exit sweep;
+  - the exit status is the one `cli.ExitStatus` answers.
+- `lym area show` keeps stating the area's network as open.
+  In v0.2.0, `tenter.ContractOf` takes a `NetworkPolicy` and states the network of a program confined in a network namespace of its own.
+  The area restricts its processes in place with no such namespace.
+  `areaContract` in `internal/areacli/show.go` passes a valid closed policy and replaces the network line with the open-network statement that v0.1.0 printed.
+  The rest of the contract is what tenter v0.2.0 renders.
+
+## Design decisions
+
+- **The root hook steps aside for the subtree, and the root keeps its global `cobra.EnableTraverseRunHooks`.**
+  tenter's package doc asks a host to keep its persistent hooks, and the code before and after `Execute`, out of the subtree.
+  Its hidden roles re-run the binary as `lym tenter <role>` before the confinement, and they take their arguments unparsed.
+  An early return in the root's hook keeps the global untouched, since tests call `run` concurrently.
+  Routing in `run` on the `Find` target also covers a root flag before the mount, such as `lym -v tenter …`.
+- **The mount is marked by an annotation instead of by its name**, so the subtree check does not depend on what tenter calls its command.
+- **lym's CLI form guards skip the subtree.**
+  tenter's commands keep their own `Short`, `Use`, audience-free annotations, usage errors and exit 125.
+  `walkCommands` in `cmd/lym/clitree_test.go` skips the mount as it skips cobra's completion.
+  `tenter` joins the root's `Available modules` list.
+  The sandbox coverage allowlist names it with a reason, since its `run` confines a program in namespaces on the host.
+- **lym's global `--json` and `--help` reach the subtree** and print tenter's plain help, which tenter's package doc allows a host to accept.
+- `pattern/PATTERN-cli-cobra.md` gains a `Mounted tenter command` section stating these rules.
+
+## Tests
+
+`cmd/lym/tentermount_test.go` drives `run` with `tenter` and with `-v tenter bogus`.
+It pins tenter's own usage line under the name `lym tenter`, exit status 125, and an empty stdout, so no envelope is written.
+
+## Merge danger
+
+**Door:** two-way
+**Blast radius:** cli
