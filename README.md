@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-11 06:40 UTC; every age below is as of then.
+Rendered 2026-12-11 06:58 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -22,19 +22,18 @@ As read on `neve`.
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (12)
+## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (11)
 
 [`closed-area`](design-closed-area.md) · Age 2w · Owner `neve`
 
 tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; next the sessions config dir in Bolt, restarts on a switch change, the network policy and the lyt trial.
 
-### Running (3)
+### Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Run gate tiers, raw Verify lines, Drift, the hardener deploy and rename checks under the hub _tenter** | [`tent-gate-family`](design-tent-gate-family.md) | darn · solid | Darn-Write | neve | `A [1]` | 11h<br>11h | gate, drift, webster, profiles |
-| T4 | **lym git calls ignore repository hooks and program-running git config** | [`gitexec-hardening`](design-gitexec-hardening.md) | darn · solid | landing · Finalize | neve | `A [1]` | 11h<br>11h | git, fabric |
-| T5 | **Worktree config layer refuses executable keys and shuttle.tenting** | [`worktree-config-no-exec`](design-worktree-config-no-exec.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 11h<br>11h | config, reed, shuttle |
+| T3 | **Run gate tiers, raw Verify lines, Drift, the hardener deploy and rename checks under the hub _tenter** | [`tent-gate-family`](design-tent-gate-family.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 11h<br>11h | gate, drift, webster, profiles |
+| T5 | **Worktree config layer refuses executable keys and shuttle.tenting** | [`worktree-config-no-exec`](design-worktree-config-no-exec.md) | darn · solid | landing · Finalize | neve | `B [2]` | 11h<br>11h | config, reed, shuttle |
 
 ### Layer A (1)
 
@@ -50,22 +49,28 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 ### Bugs (3)
 
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **Reed rebuilds the tenter wrap at every strand revival instead of replaying reed.json** | [`reed-replay-rewrap`](design-reed-replay-rewrap.md) |  | 10h<br>10h | reed, shuttle |
-| B2 |  | **A lym verb inside a tent never starts a hub daemon that dies with the tent** | [`daemon-in-tent`](design-daemon-in-tent.md) |  | 10h<br>10h | shuttle, creel, farm |
-| B3 |  | **A shuttle config that fails to load leaves gate runs and lym claude outside tenter**<br>• gateConfinement and operatorLaunchInTenter run unconfined when shuttle.yaml fails to load | [`tenting-read-fails-closed`](design-tenting-read-fails-closed.md) |  | 10h<br>10h |  |
+| # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| B1 |  | **Reed rebuilds the tenter wrap at every strand revival instead of replaying reed.json** | [`reed-replay-rewrap`](design-reed-replay-rewrap.md) |  |  | 10h<br>10h | reed, shuttle |
+| B2 |  | **A lym verb inside a tent never starts a hub daemon that dies with the tent** | [`daemon-in-tent`](design-daemon-in-tent.md) |  |  | 10h<br>10h | shuttle, creel, farm |
+| B3 |  | **A shuttle config that fails to load leaves gate runs and lym claude outside tenter**<br>• gateConfinement and operatorLaunchInTenter run unconfined when shuttle.yaml fails to load | [`tenting-read-fails-closed`](design-tenting-read-fails-closed.md) | T5 |  | 10h<br>8m |  |
 
 ### Enhancements (4)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Network policy for lym under tenter: starting _tenter section, account placeholder, alerts and outside channels**<br>• A starting _tenter network section, the account placeholder, tenter alerts to the orch, and the exfil channels outside the network. | [`area-network-policy`](design-area-network-policy.md) |  | 2d<br>12h | shuttle, claude |
-| E2 |  | **Decide whether the closed area reads its hub-wide grants from Bolt** | [`tenter-config-di-followup-9cd3e7`](design-tenter-config-di-followup-9cd3e7.md) |  | 10h<br>10h | config |
+| E1 |  | **Network policy for lym under tenter: starting _tenter section, account placeholder, alerts and outside channels**<br>• A starting _tenter network section, the account placeholder, tenter alerts to the orch, and the exfil channels outside the network. | [`area-network-policy`](design-area-network-policy.md) |  | 2d<br>16m | shuttle, claude |
+| E2 |  | **Decide whether the closed area reads its hub-wide grants from Bolt** | [`tenter-config-di-followup-9cd3e7`](design-tenter-config-di-followup-9cd3e7.md) |  | 11h<br>11h | config |
 | E3 | L | **Build tenter into the lym binary, used only around agent launch** | [`tenter-in-lym-binary`](design-tenter-in-lym-binary.md) |  | 13h<br>13h | shuttle, cli |
 | E4 |  | **Detect a _tenter/ change at the Bolt pull** | [`tenter-config-di-followup-606710`](design-tenter-config-di-followup-606710.md) |  | 10h<br>10h | shuttle, config |
 
-## [P0 Root: entries under no project](project-root.md) (3)
+### Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T4 | **lym git calls ignore repository hooks and program-running git config** | [`gitexec-hardening`](design-gitexec-hardening.md) |  | 11h<br>11h | git, fabric |
+
+## [P0 Root: entries under no project](project-root.md) (4)
 
 Owner `neve`
 
@@ -76,14 +81,14 @@ Owner `neve`
 | R1 | L | `parked` **Probe a Codex session web call before a Codex web hook**<br>• **Parked**: Operator hold (2026-12-07): waits until Claude account A2 has run out; Codex is to be looked at then | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) |  | 4d<br>3d | codex, claude |
 | R3 |  | **Measure Code-Review cost per run after the cache and lens cuts, once loomyard runs have landed**<br>• Re-run reviewspend.py over runs started after 9f3c9b021 once enough loomyard runs have a Code-Review. | [`review-spend-after-cuts`](design-review-spend-after-cuts.md) |  | 14h<br>14h |  |
 
+### Bugs (1)
+
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| B4 |  | **The gate prebuilt store prunes a binary a live gate run still uses** | [`prebuilt-prune-live`](design-prebuilt-prune-live.md) |  | 15m<br>15m | gate |
+
 ### Enhancements (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  | 3d<br>21h | gate |
-
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T11 | **Merge the hub config layer and P0's config into one** | [`drop-hub-max-runs`](design-drop-hub-max-runs.md) |  | 16h<br>11h | dobby, config, reconcile |

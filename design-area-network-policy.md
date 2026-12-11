@@ -17,8 +17,13 @@ and runs each local gate tier command inside it too (c8d19684a).
 lym's programs that run no LLM and no agent-written code, such as the dobby and creel's daemon, run outside it.
 The policy is tenter's own config in the hub's `_tenter/` directory in Bolt, which the operator edits by hand
 and lym's agents may read but never edit.
-lym fills only `TENTER_CONFIG_DIR` and the config's placeholders, such as the agent's account, at each agent start.
+lym fills only `TENTER_CONFIG_DIR` and the config's placeholders at each agent start.
 So lym writes no grant list and no `env` or `network` section.
+
+Built (523033968): every agent start sets `TENTER_CONFIG_DIR=<bolt>/_tenter`,
+and passes the placeholders `worktree`, `bolt`, `git_common_dir` and `bolt_git_common_dir` as `tenter run --set`,
+each only when the policy's `grants.yaml` declares it under `placeholders`.
+The account placeholder below is not built yet.
 
 ## Idea
 

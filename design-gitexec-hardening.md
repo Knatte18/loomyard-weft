@@ -1,6 +1,6 @@
 # lym git calls ignore repository hooks and program-running git config
 
-`gitexec-hardening` · Task · bug, git, fabric · landing · Finalize
+`gitexec-hardening` · Task · bug, git, fabric · done
 
 ## Why
 

@@ -1,14 +1,17 @@
 # P7 Bring tenter into lym: the agents lym spawns run confined by tenter
 
-Rendered 2026-12-11 06:40 UTC; every age below is as of then.
+Rendered 2026-12-11 06:58 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`closed-area`](design-closed-area.md) · Age 2w · Owner `neve`
 
 tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; next the sessions config dir in Bolt, restarts on a switch change, the network policy and the lyt trial.
 
-Brings tenter into lym, so the LLM sessions lym spawns run confined by tenter.
-Only LLMs run under tenter, never code: the gate, deterministic code lym's own work writes, runs unconfined (operator, 2026-12-10).
+Brings tenter into lym, so the LLM sessions lym spawns, and the code those LLMs write that lym runs, run confined by tenter.
+Confining the LLM alone is not enough when an unconfined lym process runs the code it wrote:
+gate tiers, raw Verify lines, Drift, the hardener's dev deploy and rename checks a driver runs also run under tenter (operator, 2026-12-10).
+lym itself, built from reviewed and landed code, runs unconfined.
+The study `docs/research/llm-code-run-unconfined.md` maps every such path.
 
 ## Design (operator, 2026-12-10)
 
@@ -16,21 +19,21 @@ Only LLMs run under tenter, never code: the gate, deterministic code lym's own w
   lym's own Landlock and seccomp code is gone (662f724f2).
 - tenter stays a standalone binary, installed on its own; building it into lym comes later, at low priority.
 - The layered switch `shuttle.tenting`, off by default, decides whether lym confines; a `tenter` on PATH never turns it on.
-  A worktree's local layer can turn it on alone, so a single test task can run under tenter.
-- While it is on, every LLM session lym starts, the orch's included, runs inside tenter, and so do `lym claude run` and `login`.
-  With the switch on and no `tenter` found, each warns and starts unconfined.
+- While it is on, every LLM session lym starts, the orch's included, runs inside tenter, and so do `lym claude run` and `login`,
+  all reading one `_tenter/` in Bolt.
 - lym's programs that run no LLM and no agent-written code, such as the dobby and creel's daemon, run outside tenter,
   and lym never wraps itself.
 - lym inside a confinement can never widen its own grants; only the operator does, from a host shell.
 
 ## Order
 
-1. tenter around each LLM spawn, behind the switch: built in c8d19684a, which also wrapped the gate tiers.
-2. tenter's one config directory `_tenter/` in Bolt for every LLM session, and the gate tiers out of tenter again.
-3. Restarting running sessions when the switch changes.
-4. The network policy.
-5. The trial on the sandbox hub `lyt`, before any real hub runs with tenting on.
-6. tenter built into the lym binary, at low priority.
+1. tenter around each LLM spawn, behind the switch: built in c8d19684a.
+2. One `_tenter/` in Bolt for every LLM session: built in 523033968.
+3. Restarting running sessions when the switch changes: built in 523033968.
+4. Closing the paths where lym runs LLM-written code unconfined, per the study: the tasks of this project.
+5. The network policy.
+6. The trial on the sandbox hub `lyt`, before any real hub runs with tenting on.
+7. tenter built into the lym binary, at low priority.
 
 ## Aim (operator, 2026-12-05 and 2026-12-08)
 
@@ -47,13 +50,12 @@ Only LLMs run under tenter, never code: the gate, deterministic code lym's own w
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (3)
+## Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Run gate tiers, raw Verify lines, Drift, the hardener deploy and rename checks under the hub _tenter** | [`tent-gate-family`](design-tent-gate-family.md) | darn · solid | Darn-Write | neve | `A [1]` | 11h<br>11h | gate, drift, webster, profiles |
-| T4 | **lym git calls ignore repository hooks and program-running git config** | [`gitexec-hardening`](design-gitexec-hardening.md) | darn · solid | landing · Finalize | neve | `A [1]` | 11h<br>11h | git, fabric |
-| T5 | **Worktree config layer refuses executable keys and shuttle.tenting** | [`worktree-config-no-exec`](design-worktree-config-no-exec.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 11h<br>11h | config, reed, shuttle |
+| T3 | **Run gate tiers, raw Verify lines, Drift, the hardener deploy and rename checks under the hub _tenter** | [`tent-gate-family`](design-tent-gate-family.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 11h<br>11h | gate, drift, webster, profiles |
+| T5 | **Worktree config layer refuses executable keys and shuttle.tenting** | [`worktree-config-no-exec`](design-worktree-config-no-exec.md) | darn · solid | landing · Finalize | neve | `B [2]` | 11h<br>11h | config, reed, shuttle |
 
 ## Layer A (1)
 
@@ -69,17 +71,23 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## Bugs (3)
 
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **Reed rebuilds the tenter wrap at every strand revival instead of replaying reed.json** | [`reed-replay-rewrap`](design-reed-replay-rewrap.md) |  | 10h<br>10h | reed, shuttle |
-| B2 |  | **A lym verb inside a tent never starts a hub daemon that dies with the tent** | [`daemon-in-tent`](design-daemon-in-tent.md) |  | 10h<br>10h | shuttle, creel, farm |
-| B3 |  | **A shuttle config that fails to load leaves gate runs and lym claude outside tenter**<br>• gateConfinement and operatorLaunchInTenter run unconfined when shuttle.yaml fails to load | [`tenting-read-fails-closed`](design-tenting-read-fails-closed.md) |  | 10h<br>10h |  |
+| # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| B1 |  | **Reed rebuilds the tenter wrap at every strand revival instead of replaying reed.json** | [`reed-replay-rewrap`](design-reed-replay-rewrap.md) |  |  | 10h<br>10h | reed, shuttle |
+| B2 |  | **A lym verb inside a tent never starts a hub daemon that dies with the tent** | [`daemon-in-tent`](design-daemon-in-tent.md) |  |  | 10h<br>10h | shuttle, creel, farm |
+| B3 |  | **A shuttle config that fails to load leaves gate runs and lym claude outside tenter**<br>• gateConfinement and operatorLaunchInTenter run unconfined when shuttle.yaml fails to load | [`tenting-read-fails-closed`](design-tenting-read-fails-closed.md) | T5 |  | 10h<br>8m |  |
 
 ## Enhancements (4)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Network policy for lym under tenter: starting _tenter section, account placeholder, alerts and outside channels**<br>• A starting _tenter network section, the account placeholder, tenter alerts to the orch, and the exfil channels outside the network. | [`area-network-policy`](design-area-network-policy.md) |  | 2d<br>12h | shuttle, claude |
-| E2 |  | **Decide whether the closed area reads its hub-wide grants from Bolt** | [`tenter-config-di-followup-9cd3e7`](design-tenter-config-di-followup-9cd3e7.md) |  | 10h<br>10h | config |
+| E1 |  | **Network policy for lym under tenter: starting _tenter section, account placeholder, alerts and outside channels**<br>• A starting _tenter network section, the account placeholder, tenter alerts to the orch, and the exfil channels outside the network. | [`area-network-policy`](design-area-network-policy.md) |  | 2d<br>16m | shuttle, claude |
+| E2 |  | **Decide whether the closed area reads its hub-wide grants from Bolt** | [`tenter-config-di-followup-9cd3e7`](design-tenter-config-di-followup-9cd3e7.md) |  | 11h<br>11h | config |
 | E3 | L | **Build tenter into the lym binary, used only around agent launch** | [`tenter-in-lym-binary`](design-tenter-in-lym-binary.md) |  | 13h<br>13h | shuttle, cli |
 | E4 |  | **Detect a _tenter/ change at the Bolt pull** | [`tenter-config-di-followup-606710`](design-tenter-config-di-followup-606710.md) |  | 10h<br>10h | shuttle, config |
+
+## Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T4 | **lym git calls ignore repository hooks and program-running git config** | [`gitexec-hardening`](design-gitexec-hardening.md) |  | 11h<br>11h | git, fabric |

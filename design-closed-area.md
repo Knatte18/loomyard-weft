@@ -4,8 +4,11 @@
 
 Decision record: [Sketch](decision-closed-area.md)
 
-Brings tenter into lym, so the LLM sessions lym spawns run confined by tenter.
-Only LLMs run under tenter, never code: the gate, deterministic code lym's own work writes, runs unconfined (operator, 2026-12-10).
+Brings tenter into lym, so the LLM sessions lym spawns, and the code those LLMs write that lym runs, run confined by tenter.
+Confining the LLM alone is not enough when an unconfined lym process runs the code it wrote:
+gate tiers, raw Verify lines, Drift, the hardener's dev deploy and rename checks a driver runs also run under tenter (operator, 2026-12-10).
+lym itself, built from reviewed and landed code, runs unconfined.
+The study `docs/research/llm-code-run-unconfined.md` maps every such path.
 
 ## Design (operator, 2026-12-10)
 
@@ -13,21 +16,21 @@ Only LLMs run under tenter, never code: the gate, deterministic code lym's own w
   lym's own Landlock and seccomp code is gone (662f724f2).
 - tenter stays a standalone binary, installed on its own; building it into lym comes later, at low priority.
 - The layered switch `shuttle.tenting`, off by default, decides whether lym confines; a `tenter` on PATH never turns it on.
-  A worktree's local layer can turn it on alone, so a single test task can run under tenter.
-- While it is on, every LLM session lym starts, the orch's included, runs inside tenter, and so do `lym claude run` and `login`.
-  With the switch on and no `tenter` found, each warns and starts unconfined.
+- While it is on, every LLM session lym starts, the orch's included, runs inside tenter, and so do `lym claude run` and `login`,
+  all reading one `_tenter/` in Bolt.
 - lym's programs that run no LLM and no agent-written code, such as the dobby and creel's daemon, run outside tenter,
   and lym never wraps itself.
 - lym inside a confinement can never widen its own grants; only the operator does, from a host shell.
 
 ## Order
 
-1. tenter around each LLM spawn, behind the switch: built in c8d19684a, which also wrapped the gate tiers.
-2. tenter's one config directory `_tenter/` in Bolt for every LLM session, and the gate tiers out of tenter again.
-3. Restarting running sessions when the switch changes.
-4. The network policy.
-5. The trial on the sandbox hub `lyt`, before any real hub runs with tenting on.
-6. tenter built into the lym binary, at low priority.
+1. tenter around each LLM spawn, behind the switch: built in c8d19684a.
+2. One `_tenter/` in Bolt for every LLM session: built in 523033968.
+3. Restarting running sessions when the switch changes: built in 523033968.
+4. Closing the paths where lym runs LLM-written code unconfined, per the study: the tasks of this project.
+5. The network policy.
+6. The trial on the sandbox hub `lyt`, before any real hub runs with tenting on.
+7. tenter built into the lym binary, at low priority.
 
 ## Aim (operator, 2026-12-05 and 2026-12-08)
 
