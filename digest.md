@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T13:18:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T13:18:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gatefixer-await-error-kills
+
+- 12-11 13:18 landing by ly:DOBBY: gatefixer-await-error-kills: landed as b47df9c946ac
+- 12-11 12:56 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:44 board-write by ly:orch: changed T27 gatefixer-await-error-kills: released, status draft → none
+- 12-11 10:43 board-write by ly:orch: changed T27 gatefixer-await-error-kills: profile none → light
+- 12-11 10:43 board-write by ly:orch: changed T27 gatefixer-await-error-kills: handle B9 → T27, kind note → task, status none → draft
 
 ## dag-batcher-run-stops
 
@@ -65,13 +73,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:50 board-write by ly:orch: changed T15 weaver-stops-after-parent-step: body, issues, labels, title; merged B1 intended-drift-reprompts-halt into weaver-stops-after-parent-step
 - 12-11 10:44 board-write by ly:orch: changed T15 weaver-stops-after-parent-step: released, status draft → none
 - 12-11 10:43 board-write by ly:orch: created T15 weaver-stops-after-parent-step (task); merged B1 weaver-reset-no-run-transition into weaver-stops-after-parent-step; merged B3 weaver-reentry-skips-parent-step into weaver-stops-after-parent-step
-
-## gatefixer-await-error-kills
-
-- 12-11 12:56 run-start by ly:DOBBY: started the run's first pass
-- 12-11 10:44 board-write by ly:orch: changed T27 gatefixer-await-error-kills: released, status draft → none
-- 12-11 10:43 board-write by ly:orch: changed T27 gatefixer-await-error-kills: profile none → light
-- 12-11 10:43 board-write by ly:orch: changed T27 gatefixer-await-error-kills: handle B9 → T27, kind note → task, status none → draft
 
 ## tented-token-expiry-restart
 
