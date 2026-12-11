@@ -1,6 +1,6 @@
 # Add gate_host farm-first and show it in the Bolt README Farm row
 
-`gate-farm-first` · Task · enhancement, gate, farm, board
+`gate-farm-first` · Task · enhancement, gate, farm, board · starting · Worktree-Create
 
 ## What the operator decided
 
