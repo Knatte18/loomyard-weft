@@ -1,6 +1,6 @@
 # Reflect friction at hub level, after the run lands
 
-`close-window-after-run-shed` · Task · enhancement, batten, loom · starting · Open-Window
+`close-window-after-run-shed` · Task · enhancement, batten, loom · starting · Seed-IDE
 
 ## Seen
 
