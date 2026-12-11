@@ -232,7 +232,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen\n\n`\u003cwt\u003e/.lym/reed.json` stores each strand's `cmd` and `resumeCmd`,\nand reed replays them in a pane shell outside every tent on resume or relaunch\n(`reedengine/state.go`, `reedengine/lock.go`).\nA tented agent can edit the file and drop the tenter wrap at the strand's next revival.\nThe file cannot be read-only to the agent, since lym verbs the agent calls write it.\n\n## Idea\n\nAt every revival or relaunch, reed rebuilds the tenter wrap from `shuttle.tenting` and the hub's `_tenter/`,\nnever trusting a wrap read from `reed.json`;\nor reed stores the unwrapped line and always wraps it at start.\n",
-      "status": "running · Code-Bouncer",
+      "status": "halted · Code-Bouncer",
       "created": "2026-12-10T20:16:09Z",
       "revised": "2026-12-11T08:00:46Z",
       "released": "2026-12-11T08:00:57Z",
@@ -288,29 +288,6 @@
       "created": "2026-12-11T06:43:30Z",
       "revised": "2026-12-11T07:58:18Z",
       "released": "2026-12-11T08:00:56Z",
-      "profile": "solid"
-    },
-    {
-      "id": 2610,
-      "handle": "T9",
-      "slug": "sync-field-never-clears",
-      "title": "The sync field counts from the last empty ledger, not the oldest unpushed work",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "fabric",
-        "cli"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Board pushes succeed but the board ledger entry never clears while runs go, so sync shows a day",
-      "body": "## Seen\n\nOn 2026-12-11 at 08:20 the loomyard hub's status bar read `sync: 1401m`, though Bolt was one commit ahead of origin\nand origin's `main` held board commits from 08:13.\nThe hub's push ledger held a `board` entry with `first_owed` 2026-12-10T13:33:20+01:00,\nand `clear.json` held 2026-12-10T08:59:25+01:00, which is the 1401 minutes the field showed.\nOne long-lived `lym loom pusher --board --round-window` process held the board push;\nevery other board pusher logged that it exits and leaves the push to the pusher holding the lock.\n\nThe board's pushes succeed, but its ledger entry never clears.\nWhile runs are going, Bolt gains a commit every few seconds, so the board is owed again at once,\nand the hub never reaches a moment with no owed target that `clear.json` records.\n\n## Idea\n\nThe sync field measures how long the oldest owed work has waited,\nso a push that carries a target's commits resets that target's `first_owed` to the first commit it did not carry, or clears it.\n`clear.json` then never holds the field at a time all later pushes moved past.\nCheck first whether the round-window pusher settles its entry after a push that succeeded while new commits came in.\n",
-      "status": "done",
-      "created": "2026-12-11T07:22:07Z",
-      "revised": "2026-12-11T08:00:49Z",
-      "released": "2026-12-11T08:00:54Z",
       "profile": "solid"
     },
     {
@@ -490,6 +467,7 @@
       "isolated": false,
       "brief": "",
       "body": "Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.\n\n`lym fabric clone` of two empty-of-lym repositories logged two warnings from hubreconcile: a reinterpretation flagged loom.code.auto_accept and the unset orch.remote_control, then that no notifier is installed so the orch is not mailed. The hub had no earlier values whose meaning could change. A hub that writes its config for the first time should record the reinterpretations as applied and say nothing.",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-11T07:57:15Z",
       "revised": "2026-12-11T08:00:54Z",
       "released": "2026-12-11T08:01:04Z",
