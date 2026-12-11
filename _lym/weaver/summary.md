@@ -1,0 +1,43 @@
+# Plan: Move the halts and full cells, add cell overrides every Decide caller resolves, and show the resolved table
+
+## Batches
+
+- `01-cells-key-name`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `03-bouncer-hooks-split`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/shedadapters/bouncer.go`, `internal/shedadapters/bouncer_escalation_test.go`, `internal/shedadapters/escalationfacts_test.go`
+  - Pattern departures: none
+- `04-decide-takes-a-reading`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/stopclass/cells.go`
+  - Pattern departures: none
+- `05-drop-slack-operator-only`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/slackcli/hook.go`
+  - Pattern departures: none
+- `06-autonomy-cells-config`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/configcli/configcli.go`, `internal/configreg/configreg_test.go`, `internal/dobbyengine/autonomycells.go`, `internal/dobbyengine/config.go`
+  - Pattern departures: none
+- `07-autonomy-cells-resolver`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/dobbyengine/autonomycells.go`, `internal/dobbyengine/autonomycells_test.go`, `internal/hubgeom/tasksetting.go`
+  - Pattern departures: none
+- `08-readers-carry-the-reading`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/hubgeom/autonomy.go`, `internal/hubgeom/autonomy_integration_test.go`
+  - Pattern departures: none
+- `09-cells-move`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/loomcli/circling_test.go`, `internal/shedadapters/bouncer.go`
+  - Pattern departures: none
+- `10-row-enforcement`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/loomcli/circling.go`, `internal/loomcli/circling_test.go`, `internal/stopclass/levelscan_enforcement_test.go`
+  - Pattern departures: none
+- `13-resolved-autonomy-table`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/beamcli/autonomytable.go`, `internal/stopclass/actions.go`
+  - Pattern departures: none
+- `14-autonomy-page`: done after 1 attempt(s)
+  - Files changed outside its targets: `internal/boardengine/autonomypage.go`, `internal/configcli/configcli_integration_test.go`, `internal/hubgeom/beammodes_integration_test.go`
+  - Pattern departures: none
+- `15-prose-names-rows`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
+- `16-glossary-docs-pattern`: done after 1 attempt(s)
+  - Files changed outside its targets: none
+  - Pattern departures: none
