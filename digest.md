@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:10:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:10:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 tenter-in-lym-binary
+
+- 12-11 09:10 board-write by ly:orch: changed T8 tenter-in-lym-binary: handle E3 → T8, kind note → task, priority, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-10 18:24 board-write by ly:orch: changed E3 tenter-in-lym-binary: triage_skip, because Triage of E3 tenter-in-lym-binary: the operator already ruled it low priority and later, so it is no task now; E4 waits for T1
+- 12-10 17:28 board-write by ly:orch: changed E3 tenter-in-lym-binary: priority
+- 12-10 17:09 board-write by ly:orch: changed E3 tenter-in-lym-binary: depends_on
+- 12-10 17:09 board-write by ly:orch: created E3 tenter-in-lym-binary (note)
 
 ## T7 tent-policy-prob-followup-5959d9
 
@@ -379,13 +387,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 17:09 board-write by ly:orch: changed T1 tenter-wraps-each-agent: body, title
 - 12-10 17:05 board-write by ly:orch: changed T1 tenter-wraps-each-agent: body, title
 - 12-10 15:22 board-write by ly:orch: created T1 tenter-wraps-each-agent (task); merged E7 lym-tenter-verb-followup-53e266 into tenter-wraps-each-agent; merged E8 lym-tenter-verb-followup-50513b into tenter-wraps-each-agent
-
-## E3 tenter-in-lym-binary
-
-- 12-10 18:24 board-write by ly:orch: changed E3 tenter-in-lym-binary: triage_skip, because Triage of E3 tenter-in-lym-binary: the operator already ruled it low priority and later, so it is no task now; E4 waits for T1
-- 12-10 17:28 board-write by ly:orch: changed E3 tenter-in-lym-binary: priority
-- 12-10 17:09 board-write by ly:orch: changed E3 tenter-in-lym-binary: depends_on
-- 12-10 17:09 board-write by ly:orch: created E3 tenter-in-lym-binary (note)
 
 ## ts-loomcli-families
 
