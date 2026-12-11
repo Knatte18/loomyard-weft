@@ -1,25 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T07:57:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T07:57:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## tent-policy-probe
-
-- 12-11 07:56 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-11 07:56 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-11 07:56 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F5: accept the gap; a directory stays probed at its own path, and the next round's fixer states in the study's outcome (docs/research/llm-code-run-unconfined.md), its docs/research/README.md entry, the internal/shuttleengine package doc and the tenting Check/probeScript doc that a write grant on a subdirectory or file beneath a guarded directory is not detected. Building the walk is filed as follow-up work, since its cost on a real account's plugin tree must be measured against checkTimeout. BLOCKING F1 and F2 are verified closed; round 2 re-reviews the F3, F4, F6, F7 and F8 fixes.
-- 12-11 07:13 run-start by ly:DOBBY: started the run's first pass
-- 12-10 20:16 board-write by ly:orch: changed T6 tent-policy-probe: body
-- 12-10 19:27 board-write by ly:orch: changed T6 tent-policy-probe: released, status draft → none
-- 12-10 19:27 board-write by ly:orch: changed T6 tent-policy-probe: depends_on
-- 12-10 19:27 board-write by ly:orch: created T6 tent-policy-probe (task)
-
-## E5 tent-policy-prob-followup-5959d9
-
-- 12-11 07:56 board-write by operator: created E5 tent-policy-prob-followup-5959d9 (note)
 
 ## typescript-hub-trial
 
+- 12-11 07:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 07:49 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7243 to ly:typescript-hub-trial:darn, because the orch answered the forward of the question
 - 12-11 07:49 settle by ly:orch: decision add: The orch wires and starts the ts hub, because lym refuses lym fabric clone, hub config writes and task creation on another board from a task session; the trial's aim is unchanged.
 - 12-11 07:48 settle by ly:AUTONOMY: handed question #7243 on to ly:orch, because the answerer escalated: The entry's Setup and The trial sections name the writer as the one who wires the hub ("The writer wires a sandbox hub with shortname `ts` ... with `lym fabric clone --shortname ts <weft-url> <warp-url>`") and starts the run ("The writer starts the run from its pane with `lym` in the `ts` hub's prime"). The question reports that the task session's sandbox refuses `lym fabric clone` outside a hub under its worktree's .lym/harden-sandbox, and proposes moving the clone, the hub config writes and the task filing and start to the orch or the operator, recorded with lym loom decision add. Neither the entry nor the decision record covers that change of runner or a fallback when the writer is refused, and the record's Decisions section is empty. Cases that hold: a design choice the record leaves open; the answer needs actions outside the run (a new hub under ~/Code, its config and board, and the start queue); and recording a decision is the orch's alone.
@@ -35,6 +21,21 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 07:41 board-write by ly:orch: changed F2 typescript-hub-trial: body
 - 12-11 07:34 board-write by ly:orch: changed F2 typescript-hub-trial: body
 - 12-11 07:30 board-write by ly:orch: created F2 typescript-hub-trial (note)
+
+## tent-policy-probe
+
+- 12-11 07:56 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-11 07:56 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-11 07:56 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F5: accept the gap; a directory stays probed at its own path, and the next round's fixer states in the study's outcome (docs/research/llm-code-run-unconfined.md), its docs/research/README.md entry, the internal/shuttleengine package doc and the tenting Check/probeScript doc that a write grant on a subdirectory or file beneath a guarded directory is not detected. Building the walk is filed as follow-up work, since its cost on a real account's plugin tree must be measured against checkTimeout. BLOCKING F1 and F2 are verified closed; round 2 re-reviews the F3, F4, F6, F7 and F8 fixes.
+- 12-11 07:13 run-start by ly:DOBBY: started the run's first pass
+- 12-10 20:16 board-write by ly:orch: changed T6 tent-policy-probe: body
+- 12-10 19:27 board-write by ly:orch: changed T6 tent-policy-probe: released, status draft → none
+- 12-10 19:27 board-write by ly:orch: changed T6 tent-policy-probe: depends_on
+- 12-10 19:27 board-write by ly:orch: created T6 tent-policy-probe (task)
+
+## E5 tent-policy-prob-followup-5959d9
+
+- 12-11 07:56 board-write by operator: created E5 tent-policy-prob-followup-5959d9 (note)
 
 ## E5 heddle-ignore-vs-exclude
 
