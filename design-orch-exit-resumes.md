@@ -1,6 +1,6 @@
 # An orch left with Ctrl+C comes back as the same session
 
-`orch-exit-resumes` · Task · bug, orch · running · Friction-Reflect
+`orch-exit-resumes` · Task · bug, orch · done
 
 ## Seen
 
