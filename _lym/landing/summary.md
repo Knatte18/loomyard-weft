@@ -1,58 +1,66 @@
 # A command inside a tent never starts a hub daemon
 
-When no daemon answered, a command an agent ran started a detached hub daemon itself:
+When no daemon answered, a command an agent ran started a detached one itself:
 creel's daemon, the dobby, the board pusher, the run pusher, the farm listener or a background farm start.
-Inside a tenter confinement that daemon lives in the tent's PID namespace and ends with the agent's session.
+Inside a tenter confinement such a process lives in the tent's PID namespace and ends with the agent's session.
 A farm listener started there also sits behind the tent's network, where the farm cannot reach it.
 
 ## What changes
 
-- Every agent session started inside tenter carries `LYM_TENTED=1` inside the confinement:
-  sessions the runner starts, and the operator's `lym claude` session.
-  `tenting.Inside` reads the mark.
-  `Confinement.Session` asks a start to set it, and only those two session launches set it.
-- Inside a tent:
-  - the creel daemon and the dobby are refused through `RefuseSpawnOutsideArea`;
-  - the farm listener is refused at each of its starts (`lym gate farm pair`, `lym gate farm start` with no live listener, and a gate call);
-  - each refusal names `lym beam start` from a host shell as the way forward;
-  - a gate call's background farm start is refused, so the call logs a warning and goes on;
-    a refused listener already makes the call print a line and run its tiers on this machine.
-  - the board and run pushers start none and read nothing.
-    The dobby's tick, which already restarts the prime, board, landing and pair targets, starts them unconfined.
-- `hubgeom.RefuseHubDaemonFromSession` runs the existing narrowed-session check, then the new tent check (`RefuseHubDaemonInTent`).
-  The farm listener sites and `RefuseSpawnOutsideArea` call it.
+- Every agent session started inside tenter now carries `LYM_TENTED=1`:
+  sessions the shuttle runner starts, and the operator's `lym claude` session.
+  `Confinement.Session` asks a start to set the mark, and `tenting.Inside` reads it.
+- Inside a tent, the creel daemon and the dobby are refused through `RefuseSpawnOutsideArea`,
+  with `lym beam start` from a host shell as the way forward.
+- The farm listener is refused at each of its starts.
+  `lym gate farm pair` names its own re-run from a host shell, and the other sites name `lym gate farm start`.
+  A gate call whose listener is refused prints a line and runs its tiers on this machine.
+- A gate call's background farm start is refused when a start is due, so the call logs a warning and goes on.
+- The board pusher, the run pusher and the push a fabric commit starts are skipped, and each skip is logged.
+  `lym fabric add`, `SpawnStatusPush` and the anchor change then record no spawned push.
+- `hubgeom.RefuseHubDaemonFromSession` runs the existing narrowed-session check, then the new `RefuseHubDaemonInTent`.
 - `PATTERN-closed-area` now says a process inside a tent starts no hub-wide daemon, and its background records how.
 
 ## Design decisions
 
 - lym sets the mark itself, because tenter marks no process it confines.
-  Its only test for confinement is a kernel probe, and lym holds no Landlock code.
-- Only session launches are marked, not code runs such as gate tiers, card Verify lines or Drift steps.
-  Those runs share the session's policy, but their tests start real `lym creel daemon` processes from built binaries.
-  A mark there would make those tests refuse their own daemons.
-- The mark is set inside the confinement through `env`, as tenter passes on only the variables its policy keeps.
-- The refusal is used everywhere, with no relay to an unconfined process.
-  The dobby already restarts every pusher target on its tick, so a pusher left unstarted costs only a delay.
-  A creel or farm caller gets a refusal with its way forward.
-- The detached pusher that a fabric commit starts (`fabricengine.SpawnDetachedPush`) is not covered.
-  It is a further spawn of the same kind, and a follow-up note records it.
+  The mark is set inside the confinement through `env`, as tenter passes on only the variables its policy keeps.
+- Only session launches set the mark; code runs such as gate tiers, card Verify lines or Drift steps are not marked.
+- Nothing relays a start request to an unconfined process.
+  A creel or farm caller gets a refusal or a warning, and a pusher is left to a later start outside the tent.
+- The dobby's tick starts the pushers for the prime, board and landing targets, the parent targets
+  and the pairs of the runs it drives.
+  A pair outside those keeps commits made inside a tent local until a push of it starts outside a tent.
 
 ## Tests
 
-- `TestRefuseHubDaemonInTent` (hubgeom) checks two things.
-  With the mark set, `RefuseHubDaemonFromSession` and `RefuseSpawnOutsideArea` refuse and name the way forward.
-  Without the mark, neither refuses.
-- `TestStart` (runpusher) gains rows: inside a tent, neither a pair's nor the board's pusher starts or reads anything.
-- `TestSpawnSync_RegistersUnderTheHubOwner` (boardengine) gains a row: inside a tent, no child starts.
-- `TestConfinement_Line`, `TestConfinement_Argv` and `TestRunner_StartsSessionsInTenter` pin the mark in session launch lines.
+- `TestRefuseHubDaemonInTent` (hubgeom) covers the refusal and its way forward, with and without the mark.
+- `TestStart` (runpusher) and `TestSpawnSync_RegistersUnderTheHubOwner` (boardengine) gain rows for a skipped pusher.
+- `TestConfinement_Line`, `TestConfinement_Argv` and `TestRunner_StartsSessionsInTenter` pin the mark in launch lines.
+- `tmuxkit` clears the mark, so tests that expect a spawn do not inherit it.
+- The skip in `SpawnDetachedPush` has no test.
 
 ## To check by hand
 
-On a Linux hub with `shuttle.tenting` on and an approved `_tenter/` policy, stop the creel daemon.
-Then run `lym creel post` from an agent pane: it is refused and names `lym beam start`.
-Next, make a board write from the pane: no pusher process starts, and the dobby's next tick pushes the board.
+- On a Linux hub with `shuttle.tenting` on and an approved `_tenter/` policy, stop the creel daemon
+  and run `lym creel post` from an agent pane: it should be refused and name `lym beam start`.
+- From the same pane, make a board write: no pusher process should start,
+  and a running dobby should push the board at its next tick.
+- The push a fabric commit starts (`SpawnDetachedPush` in `internal/fabricengine/spawn.go`) is now skipped in a tent.
+  Check that leaving the commits of a pair the dobby's tick does not reach unpushed is acceptable.
+- The farm refusals (`RefuseHubDaemonInTent` and its callers in `internal/gatecli`) must name a step that starts the farm.
+  Check that `lym gate farm start` from a host shell does so for a refused listener and a refused background start.
+- Confirm the `**Blast radius:**` line under `## Merge danger`: a radius of shuttle alone would be too narrow,
+  since the diff also changes what creel, the dobby, the gate's farm, the pushers and fabric do inside a tent.
+- Some reports still claim a spawned push inside a tent, though none starts:
+  the `push_spawned` mutations of `lym fabric sync` (`internal/fabriccli/weft_verbs.go`),
+  and the `push_spawned` field of `lym batten cancel`, `lym batten cleanup` and `lym cleanup`.
+- Whether a gate tier run from a marked session inherits `LYM_TENTED` depends on the tenter policy's kept variables,
+  which was not checked.
+- Detached starts other than those named above, such as the Slack relay or the board server,
+  were not each checked for reachability from a tent.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** shuttle
+**Blast radius:** hub
