@@ -1,0 +1,28 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated with cause decision on one finding, F1 (MEDIUM, class decision): farmPrograms judges a language as carried from the dependency read, not from the toolchains the listener actually provisioned on the farm run's PATH.\nThe board entry's Idea, which is the decision record's Goal, prescribes exactly that signal (\"farmPrograms counts a toolchain's programs as carried only when farmDependencies carries that toolchain\"), and the diff follows it, with the requested test for a hub listing typescript without package-lock.json.\nSo the record settles F1 as option (a), keep the code. Option (b), reading the provisioned toolchains, may need a farmwire field, and the reviewer did not verify whether one exists. That would widen the scope, so it is filed as follow-up work and not done in this run.\nThe scope is closed, so decision add would refuse; my rulings are open, so I ruled F1 and accepted.\nF2 and F3 (MEDIUM consistency, doc lines) were already fixed in round 1 by commits 7b57016f1, 6ebc550a8 and 0f0bbcdb6, which I read in the diff.\nThe round holds no BLOCKING finding, the brief reports live_red false and unreadable false, and the accept verb succeeded.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept farm-node-carried-without-lock --why \"Arbiter ruling F1: keep the dependency-read signal the board entry's Idea prescribes; judging carried programs from the provisioned toolchains is filed as follow-up work. F2 and F3 were fixed in round 1 (7b57016f1, 6ebc550a8, 0f0bbcdb6). No BLOCKING finding, live gate not red.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/farm-node-carried-without-lock/_lym/shed/farm-node-carried-without-lock/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/farm-node-carried-without-lock/_lym/shed/farm-node-carried-without-lock/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step farm-node-carried-without-lock --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Keep the code: the board entry's Idea prescribes the dependency read as the carried-toolchain signal, and the gap it leaves (a readable lock with no provisioned toolchain, or a missing lock hiding a lost toolchain) is accepted for this task.",
+      "follow_up": {
+        "title": "Judge farm-carried programs from provisioned toolchains",
+        "body": "farmPrograms in internal/gatecli/farmroute.go counts a configured language's programs as carried when farmDependencies read its dependencies. But the farm run's PATH comes from RunRequest.ExtraToolchains, which internal/farmlisten/socket.go sets from the listener's Provision.Extras (built in internal/gatecli/farm.go farmExtraToolchains). That leaves two wrong cases. A hub with a readable package-lock.json whose listener provisioned no node still fails a pass on a node skip. And a hub with no lock no longer catches a provisioned toolchain that went missing on the farm. Judging carried programs from the toolchains the run actually got would close both. That may need the lease grant or run result in farmwire to carry the list back to internal/gatecli. The run farm-node-carried-without-lock kept the dependency-read signal its board entry prescribed.",
+        "labels": [
+          "farm",
+          "gate"
+        ]
+      }
+    }
+  ]
+}

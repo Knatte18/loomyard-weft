@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-11T15:22:59.511527842+01:00",
+  "deadline": "2026-12-11T15:52:59.511527842+01:00",
+  "strand_guid": "aeb32c750ed810703226d4a3ddbb93c2",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/farm-node-carried-without-lock/_lym/shed/farm-node-carried-without-lock/drive-reports/drive-envelope-20261211-152259-06ca.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/farm-node-carried-without-lock/_lym/shed/farm-node-carried-without-lock/drive-reports/drive-report-20261211-152259-3460.md",
+  "snapshot": {
+    "head": "0f0bbcdb6d27d130e0b234e8f0dbf71bba1c6fb3",
+    "branch": "farm-node-carried-without-lock",
+    "dirty": {}
+  }
+}
