@@ -140,3 +140,13 @@ such a process finds no token to read (D4), so its own calls to GitHub's hosts g
   a revival through `RevivalWrap` whose policy's grants reach the new directory refuses and replays nothing (D4).
 - A tier0 test in githubclient holds that a marked call with `LYM_GITHUB_API_URL` set reaches that base URL
   with no `Authorization` header, and that one with it unset refuses (D5).
+
+## Rulings
+
+<!-- lym:ruling arbiter-r2-7c8190 -->
+- Ruled by arbiter on 2026-12-11, on finding F12, at round 2 at Code-Bouncer of run tent-credentials-out: Accept the gap. docs/tenter-network.md is already on main (c9dc0a4cc) and names LYM_GITHUB_API_URL and the github-api route, so the refusal's reference resolves when this branch lands. No copy is added in this part.
+<!-- /lym:ruling arbiter-r2-7c8190 -->
+
+<!-- lym:ruling arbiter-r2-54c91b -->
+- Ruled by arbiter on 2026-12-11, on finding F13, at round 2 at Code-Bouncer of run tent-credentials-out: Accept revivalLine as the tested seam for acceptance criterion 2. RevivalWrap only loads the config layers and the account, then calls revivalLine with tenterSeams{}, so the test's refusal and no-replay cover the revival check.
+<!-- /lym:ruling arbiter-r2-54c91b -->
