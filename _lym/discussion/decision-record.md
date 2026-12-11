@@ -371,3 +371,13 @@ Rationale: The operator asked the orch to write something to Slack and the narro
 ## PATTERN changes
 
 - `PATTERN-autonomy-table` — changes: Deciding what an autonomy level lets lym or the orch do without the operator: only `stopclass`'s settlement table and the cell overrides it allows; Go asks the resolved cell, the overviews render it, the orch reads it through `lym beam autonomy`. (test)
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-d8bb06 -->
+- Ruled by arbiter on 2026-12-11, on finding F2, at round 1 at Code-Bouncer of run autonomy-cells-overrides: Keep as built. D8's config check is the post-write stack check (CheckResult), which also refuses a write over a file holding a disallowed override. A hand edit is read as unset, with a warning, and shown as refused. No stand-alone check verb is added.
+<!-- /lym:ruling arbiter-r1-d8bb06 -->
+
+<!-- lym:ruling arbiter-r1-8bd3c6 -->
+- Ruled by arbiter on 2026-12-11, on finding F3, at round 1 at Code-Bouncer of run autonomy-cells-overrides: Accept the gap. An off-board head cannot be told from a task worktree, whose files D8 never reads, so it stays unread. A beam's own beam.yaml is read through its board entry by TaskSettingChainFromBoard.
+<!-- /lym:ruling arbiter-r1-8bd3c6 -->
