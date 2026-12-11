@@ -1,11 +1,11 @@
 {
-  "current_producer": "Raddle-Write",
+  "current_producer": "Raddle-File",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Raddle-Write",
-    "last": "Record-Write → done",
+    "now": "Raddle-File",
+    "last": "Raddle-Write → done",
     "wait": ""
   },
   "history": [
@@ -15,6 +15,22 @@
       "output": "/home/knatte/Code/loomyard-LYMHUB/tmux-verbs-outside-tent/_lym/discussion/decision-record.md",
       "at": "2026-12-11T13:59:15Z",
       "started_at": "2026-12-11T13:59:15Z"
+    },
+    {
+      "producer": "Raddle-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/tmux-verbs-outside-tent/_lym/raddle/approval.json",
+      "at": "2026-12-11T14:08:31Z",
+      "started_at": "2026-12-11T13:59:16Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "raddle",
+          "kind": "gate",
+          "start": "2026-12-11T14:08:30.904611817Z",
+          "end": "2026-12-11T14:08:30.937907723Z"
+        }
+      ]
     }
   ],
   "product": {
