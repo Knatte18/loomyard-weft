@@ -1,0 +1,16 @@
+{
+  "slug": "gatefixer-await-error-kills",
+  "handle": "T27",
+  "title": "One failed status or events read kills a working cold fixer and spends an attempt",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "b47df9c946ac775a8252d2379aca12ebf73ac9dc",
+  "landing_time": "2026-12-11T13:13:03Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
