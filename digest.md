@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T20:08:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T20:09:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tented-verbs-via-broker
+
+- 12-11 20:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 20:05 board-write by operator: replaced the decision record of T9 tented-verbs-via-broker
+- 12-11 20:05 settle by ly:orch: decision add: Brokered attach joins only running runs, because The overview's Shared Decision on joining a run already states running-only matching. Harvesting a finished run needs a consumed mark the broker does not record, which is new scope for the broker task.
+- 12-11 20:05 board-write by operator: replaced the decision record of T9 tented-verbs-via-broker
+- 12-11 20:05 settle by ly:orch: decision add: Tented list, status and remove go through the broker, because D6 and the Scope license refusing only the attach, window and follow verbs. The orch stencil, row notices, creel's way forward and help texts send tented agents to these verbs, so refusing them would point those texts at refusals.
+- 12-11 20:05 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 19:25 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:10 board-write by ly:orch: changed T9 tented-verbs-via-broker: released, status draft → none
 
 ## finalize-gate-reruns-on-move
 
@@ -34,16 +45,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 19:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 18:35 run-start by ly:DOBBY: started the run's first pass
 - 12-11 14:10 board-write by ly:orch: changed T8 strand-broker-daemon: released, status draft → none
-
-## T9 tented-verbs-via-broker
-
-- 12-11 20:05 board-write by operator: replaced the decision record of T9 tented-verbs-via-broker
-- 12-11 20:05 settle by ly:orch: decision add: Brokered attach joins only running runs, because The overview's Shared Decision on joining a run already states running-only matching. Harvesting a finished run needs a consumed mark the broker does not record, which is new scope for the broker task.
-- 12-11 20:05 board-write by operator: replaced the decision record of T9 tented-verbs-via-broker
-- 12-11 20:05 settle by ly:orch: decision add: Tented list, status and remove go through the broker, because D6 and the Scope license refusing only the attach, window and follow verbs. The orch stencil, row notices, creel's way forward and help texts send tented agents to these verbs, so refusing them would point those texts at refusals.
-- 12-11 20:05 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 19:25 run-start by ly:DOBBY: started the run's first pass
-- 12-11 14:10 board-write by ly:orch: changed T9 tented-verbs-via-broker: released, status draft → none
 
 ## E4 git-under-tent-freeze
 
