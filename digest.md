@@ -1,14 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:42:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:42:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## E6 describe-beside-finalize
-
-- 12-11 17:42 board-write by ly:orch: created E6 describe-beside-finalize (note)
 
 ## finalize-narrow-tiers
 
+- 12-11 17:42 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7483 to ly:finalize-narrow-tiers:darn, because the orch answered the forward of the question
 - 12-11 17:42 settle by ly:orch: decision add: Narrow the tiers only; Describe beside Finalize goes back to its own note, because PR-Review builds the pull request's text from the change description, so Describe must finish before it; and a Describe session beside Finalize would race Finalize's merge-in, merge fixer and clean checks in the same worktree. Both need their own design, not a change inside a Finalize producer already over the file-length cap.
 - 12-11 17:41 settle by ly:AUTONOMY: handed question #7483 on to ly:orch, because the answerer escalated: The asker proposes dropping the entry's second half, "Write the change description while Finalize merges and gates", which the board entry and the decision record's Goal both state as part of the run ("Change: start Describe when Finalize starts, and read the description just before the landing commit"). The record's Scope, Decisions, Constraints and Open risks sections are empty, so nothing in the record settles the PR-Review order, the shared-worktree race with Finalize's merge-in, or a split of the Describe half back to its own note. Cutting stated scope and choosing that design is a design choice the record leaves open, and the asker asks for a decision to be recorded, which an answerer may not do; this is the orch's call.
 - 12-11 17:41 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
@@ -19,6 +16,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 17:37 board-write by ly:orch: changed T5 finalize-narrow-tiers: depends_on
 - 12-11 17:36 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-11 17:26 board-write by ly:triage: changed T5 finalize-narrow-tiers: body, handle E6 → T5, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E8 describe-beside-finalize into finalize-narrow-tiers, because triage: E6 finalize-narrow-tiers and E8 describe-beside-finalize both change internal/landingshed Finalize, one package group, so one bundled darn task
+
+## E6 describe-beside-finalize
+
+- 12-11 17:42 board-write by ly:orch: created E6 describe-beside-finalize (note)
 
 ## E2 drop-friction-reflect-row
 
