@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-11 19:20 UTC; every age below is as of then.
+Rendered 2026-12-11 19:21 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -48,31 +48,26 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | `parked` **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• **Parked**: Operator 2026-12-11: runs once everything for tenter and the area in lym is in place<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | T8<br>T9<br>T19<br>T20 |  | 5d<br>37m | shed, creel, slack, farm |
+| R2 |  | `parked` **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• **Parked**: Operator 2026-12-11: runs once everything for tenter and the area in lym is in place<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | T8<br>T9<br>T19<br>T20 |  | 5d<br>38m | shed, creel, slack, farm |
 
 ### Enhancements (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | `parked` **Give a tented Codex session a chatgpt trusted route**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• chatgpt route, base URL on the command line, pinned token file under a placeholder lym fills | [`tented-codex-route`](design-tented-codex-route.md) |  | 5h<br>5h | codex, shuttle |
-| E3 |  | **Check the farm socket peer's worktree and render its tier commands in the listener**<br>• the listener trusts a lease request's worktree label and relays the caller's own command lines | [`farm-socket-peer-checks`](design-farm-socket-peer-checks.md) |  | 15m<br>15m |  |
+| E3 |  | **Check the farm socket peer's worktree and render its tier commands in the listener**<br>• the listener trusts a lease request's worktree label and relays the caller's own command lines | [`farm-socket-peer-checks`](design-farm-socket-peer-checks.md) |  | 16m<br>16m |  |
 
 ## [P0 Root: entries under no project](project-root.md) (7)
 
 Owner `neve`
 
-### Running (2)
+### Running (3)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | **Run Finalize over the whole tree again**<br>• Revert 5199821a0: Finalize gates the whole tree at every landing. | [`finalize-whole-tree-again`](design-finalize-whole-tree-again.md) | darn · light | starting · Worktree-Create | neve |  | 37m<br>37m | landing, gate |
 | T5 | **Realign every Bolt onto a squashed board branch from its last-held tip** | [`bolt-squash-realign`](design-bolt-squash-realign.md)<br>[Sketch](decision-bolt-squash-realign.md) | darn · solid | Darn-Write | neve | `A [1]` | 9m<br>9m | fabric, git |
 | T6 | **Move the halts and full cells, add cell overrides every Decide caller resolves, and show the resolved table** | [`autonomy-cells-overrides`](design-autonomy-cells-overrides.md)<br>[Sketch](decision-autonomy-cells-overrides.md) | arras · solid | Plan-Burler-Review | neve | `B [2]` | 1h<br>1h | orch, config, dobby, loom, shed, arbiter, board, landing, drift, cwd, slack, heddle, stencil, pattern, docs |
-
-### Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Run Finalize over the whole tree again**<br>• Revert 5199821a0: Finalize gates the whole tree at every landing. | [`finalize-whole-tree-again`](design-finalize-whole-tree-again.md) | darn · light |  | 1 |  | 37m<br>37m | landing, gate |
 
 ### Layer A (1)
 
@@ -96,7 +91,7 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Prove the kwinplace session-bus back channel live** | [`kwinplace-no-use-followup-7ae50c`](design-kwinplace-no-use-followup-7ae50c.md) |  | 22m<br>22m | reed |
+| E2 |  | **Prove the kwinplace session-bus back channel live** | [`kwinplace-no-use-followup-7ae50c`](design-kwinplace-no-use-followup-7ae50c.md) |  | 23m<br>23m | reed |
 
 ### Done (1)
 

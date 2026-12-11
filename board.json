@@ -337,6 +337,7 @@
       "isolated": false,
       "brief": "Revert 5199821a0: Finalize gates the whole tree at every landing.",
       "body": "## Seen\n\nCommit 5199821a0 narrowed Finalize's landing gate to the packages the change reaches from its merge base and their dependents, at every tier,\nand moved the whole-tree run to the periodic board-tidy upkeep.\n\n## Operator decision (2026-12-11)\n\nFinalize runs every tier over the whole tree at each landing, as before 5199821a0.\nWhat a change impacts is hard to know, so the last step runs everything;\na failure the reach analysis misses must stop the landing, not surface later on main.\n\n## Change\n\nRevert the narrowing of 5199821a0 in `internal/landingshed`, `internal/gatecli`, `internal/gatecore`, `internal/gateslot`, `internal/verifytree` and the patterns it changed,\nso Finalize's tiers 1 and 2 run over the whole tree again, with tier 0's narrowing as it stood before.\nKeep the board-tidy run's upkeep step only where it does not stand in for the landing gate; drop what was added as that stand-in.\nWork done on top of 5199821a0 since it landed stays; resolve each conflict in favour of it.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-11T18:43:10Z",
       "revised": "2026-12-11T18:43:14Z",
       "released": "2026-12-11T18:43:17Z",

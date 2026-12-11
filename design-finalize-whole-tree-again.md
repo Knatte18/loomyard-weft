@@ -1,6 +1,6 @@
 # Run Finalize over the whole tree again
 
-`finalize-whole-tree-again` · Task · enhancement, landing, gate
+`finalize-whole-tree-again` · Task · enhancement, landing, gate · starting · Worktree-Create
 
 Depends on: [`writer-gate-runs-guards`](design-writer-gate-runs-guards.md)
 
