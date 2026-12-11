@@ -5291,3 +5291,4 @@
 {"time":"2026-12-11T15:08:53.126036655Z","id":"df5999a1b4b226d3","machine":"neve","actor":"ly:orch","handle":"T17","slug":"close-window-after-run-shed","kind":"board-write","what":"changed T17 close-window-after-run-shed: released, status draft → none","why":""}
 {"time":"2026-12-11T15:08:55.643186855Z","id":"cc0cb09545eb1853","machine":"neve","actor":"ly:orch","handle":"T18","slug":"creel-cross-hub-followup-1d10bf","kind":"board-write","what":"changed T18 creel-cross-hub-followup-1d10bf: released, status draft → none","why":""}
 {"time":"2026-12-11T15:08:56.040331318Z","id":"c65857c5e786b0db","machine":"neve","actor":"ly:DOBBY","slug":"autonomy-levels-matrix","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-11T15:08:56.939375995Z","id":"c3b2c7f793ffa43c","machine":"neve","actor":"ly:DOBBY","slug":"close-window-after-run-shed","kind":"run-start","what":"started the run's first pass","why":""}
