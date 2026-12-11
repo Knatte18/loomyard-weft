@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## kwinplace-no-user-journal
 
+- 12-11 19:04 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 19:04 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-11 19:04 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F1 (round 2, carries round-1 F3): accept the gap of no live tier-3 run, as ruling arbiter-r1-7ae50c already does, relying on the journal fallback the decision record keeps; board note kwinplace-no-use-followup-7ae50c already carries the live run. No fixer work, no BLOCKING finding, live gate not red, round at the hard cap with judge verdict CONVERGED.
 - 12-11 18:57 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
