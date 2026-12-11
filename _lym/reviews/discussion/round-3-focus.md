@@ -1,0 +1,9 @@
+---
+round: 3
+focus:
+  - "D1 (GitHub routes): the intake agent's stencil `_bolt/_lym/stencils/beam/beam-template-intake.md` has a tented session run `lym board intake close`, which comments and closes through `internal/hubissues`. Settle whether D1 now names that caller and states a single outcome for it: either intake closes are left to a host-side actor, with the stencil change in Scope, or a host-side carrier outside every tent performs them. Settle too whether D1 states, citing the code it rests on, whether Finalize's `lym loom land` runs inside a tent, and whether Scope and the acceptance criteria cover the new refusals in `internal/boardcli/intake.go` and `internal/loomcli/landingdeps.go`."
+  - "D4 (credential move and launch check): the declared PATTERN-tent-exits text reads `no lym credential readable in a tent but one an older lym writes mid-session`. Settle whether the launch and code-run checks refuse a tent that can read the new credential directory itself, not only the token files present at start. Settle also whether any remaining readable window, such as an old-place token cache an older lym binary writes mid-session, is stated as a bounded departure that cites the declared text, or is closed."
+  - "D2 and D8 (revival): reed installs one revival rewrite per engine (`SetRevival`), and `revivalCmd` in `internal/reedengine/lock.go` holds the revived `Strand` but passes the rewrite only the stored line. Settle whether the record gives `RevivalWrap` a real per-strand input, such as the strand GUID resolved through shuttle's `findRunByStrand` in `internal/shuttleengine/rundir.go`, from which it takes the account and to which it writes `RunState.Tented`. Include the case where a revival starts without tenter and must record `Tented` false."
+---
+
+These three focus areas cover the round's two BLOCKING keys and the two MEDIUM revival keys still open from round 1. D6's alert-line count bound is LOW and gets no entry of its own.
