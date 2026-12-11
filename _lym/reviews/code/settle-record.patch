@@ -1,0 +1,1316 @@
+diff --git a/internal/boardcli/cli.go b/internal/boardcli/cli.go
+index 3be5f6f28..793010c18 100644
+--- a/internal/boardcli/cli.go
++++ b/internal/boardcli/cli.go
+@@ -233,7 +233,8 @@ Such a task takes no depends_on, since its run only splits the record and reads
+ stands: a promote that leaves it one is refused, and the parts the run files carry the waits.
+ On an entry that is already a task, a "depends_on" other than its own is refused; change it with
+ "lym board set-deps". An --account other than its own is refused too; change it with "lym board upsert".
+-The "notice" names siblings sharing a new depends_on and a label; a "warning" names steps left to the operator or orch.
++The "notice" names siblings sharing a new depends_on and a label; a "warning" names steps left to the operator or orch,
++or board files the saved write failed to write.
+ Demotion goes through "lym board upsert" with "kind":"note".
+ 
+ Fields:
+@@ -285,7 +286,7 @@ Examples:
+ 				return outputError(out, err.Error())
+ 			}
+ 			return outputOkWithNoticeAndWarning(out, map[string]any{"task": result.Task},
+-				joinNotices(accountNotice, siblingNotice(result.Siblings)), joinNotices(result.RecordWarning, result.StepsWarning))
++				joinNotices(accountNotice, siblingNotice(result.Siblings)), joinNotices(result.RecordWarning, result.StepsWarning, result.RenderWarning))
+ 		}),
+ 	}
+ 	promoteCmd.Flags().StringVar(&promoteRecipe, "recipe", "", "set the promoted task's recipe in the same write; a Sketch takes raddle when none is given, and no other")
+@@ -307,6 +308,7 @@ is renamed and the verb reports the error beside "task" and "mentions": "rename
+ record file left at the old slug's name, which the entry's next Discussion approval stores again under the
+ new slug; "rename saved the entry, but the orphaned decision record ... could not be removed" names the file
+ at the new slug's name, to remove by hand.
++A "warning" names board files the saved write failed to write.
+ 
+ Fields:
+   "slug"   string  — current slug (one of slug, id or handle)
+@@ -338,12 +340,16 @@ Example:
+ 			result, err := b.WithWhy(why).Rename(selector, to)
+ 			var recordErr *boardengine.DecisionRecordError
+ 			if errors.As(err, &recordErr) {
+-				return output.ErrFields(out, err.Error(), map[string]any{"task": result.Task, "mentions": result.Mentions})
++				fields := map[string]any{"task": result.Task, "mentions": result.Mentions}
++				if result.RenderWarning != "" {
++					fields["warning"] = result.RenderWarning
++				}
++				return output.ErrFields(out, err.Error(), fields)
+ 			}
+ 			if err != nil {
+ 				return outputError(out, err.Error())
+ 			}
+-			return output.Ok(out, map[string]any{"task": result.Task, "mentions": result.Mentions})
++			return outputOkWithNoticeAndWarning(out, map[string]any{"task": result.Task, "mentions": result.Mentions}, "", result.RenderWarning)
+ 		}),
+ 	}
+ 
+@@ -356,6 +362,7 @@ Example:
+ With --apply it removes every task whose status is done, strips the removed slugs from the remaining tasks' depends_on, and prints the removed slugs.
+ It also removes the raddle store of every Sketch whose own entry and filed entries are all off the board, and prints those Sketches as "raddle_stores".
+ Takes no payload. The output carries "applied": true or false.
++With --apply, a "warning" names board files the saved prune failed to write.
+ 
+ Example:
+   lym board prune
+@@ -369,7 +376,8 @@ Example:
+ 			if pruned.Removed == nil {
+ 				pruned.Removed = []string{}
+ 			}
+-			return output.Ok(out, map[string]any{"removed": pruned.Removed, "raddle_stores": pruned.RaddleStores, "applied": pruneApply})
++			return outputOkWithNoticeAndWarning(out, map[string]any{"removed": pruned.Removed, "raddle_stores": pruned.RaddleStores, "applied": pruneApply},
++				"", pruned.RenderWarning)
+ 		}),
+ 	}
+ 	pruneCmd.Flags().BoolVar(&pruneApply, "apply", false, "remove the done tasks (default is dry-run/report)")
+@@ -529,6 +537,7 @@ A task a dependency, an owner or a hold keeps waiting keeps its place, and start
+ The move rewrites release stamps alone, so no entry's scope or dates change, and a move that changes nothing writes nothing.
+ Refused for an entry that is not released, a front task, an anchor outside the task's queue,
+ and every agent session but the orch's: only the operator, or the orch on the operator's word, orders the queue.
++A "warning" names board files the saved move failed to write.
+ 
+ Fields:
+   "slug"   string        — task slug (one of slug, id or handle)
+@@ -560,11 +569,11 @@ Examples:
+ 			if err != nil {
+ 				return outputError(out, err.Error())
+ 			}
+-			queue, err := b.WithWhy(why).MoveInQueue(selector, place)
++			queue, renderWarning, err := b.WithWhy(why).MoveInQueue(selector, place)
+ 			if err != nil {
+ 				return outputError(out, err.Error())
+ 			}
+-			return output.Ok(out, map[string]any{"queue": queue})
++			return outputOkWithNoticeAndWarning(out, map[string]any{"queue": queue}, "", renderWarning)
+ 		}),
+ 	}
+ 
+@@ -703,7 +712,8 @@ func storeVerbs(board func() *boardengine.Board, checks entrySettingsChecks, rec
+ 		Short:       "create or update a single task",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Create or update the task its slug names.
+-The "notice" names siblings sharing a new depends_on and a label; a "warning" names steps left to the operator or orch.
++The "notice" names siblings sharing a new depends_on and a label; a "warning" names steps left to the operator or orch,
++or board files the saved write failed to write.
+ 
+ Required field:
+   "slug"       string — unique task identifier
+@@ -776,7 +786,7 @@ Example:
+ 				if recordFile != "" {
+ 					var report boardengine.WriteReport
+ 					result.Task, report, err = board().WithWhy(why).UpsertTaskWithRecord(fields, record, recordsBranchLive)
+-					result.Siblings, result.StepsWarning = report.Siblings, report.StepsWarning
++					result.Siblings, result.StepsWarning, result.RenderWarning = report.Siblings, report.StepsWarning, report.RenderWarning
+ 				} else {
+ 					result, err = board().WithWhy(why).UpsertTaskReporting(fields)
+ 				}
+@@ -784,7 +794,7 @@ Example:
+ 					return outputError(out, err.Error())
+ 				}
+ 				return outputOkWithNoticeAndWarning(out, map[string]any{"task": result.Task},
+-					joinNotices(notice, siblingNotice(result.Siblings)), joinNotices(result.RecordWarning, result.StepsWarning))
++					joinNotices(notice, siblingNotice(result.Siblings)), joinNotices(result.RecordWarning, result.StepsWarning, result.RenderWarning))
+ 			})(cmd, args)
+ 		},
+ 	}
+@@ -801,7 +811,8 @@ Example:
+ 		Long: `Create or update multiple tasks in one atomic write.
+ An absent or empty "tasks" array is an error. Each task element uses the same fields as
+ "lym board upsert" ("slug" required per element).
+-The "notice" names siblings sharing a new depends_on and a label; a "warning" names, per task, steps left to the operator or orch.
++The "notice" names siblings sharing a new depends_on and a label; a "warning" names, per task, steps left to the operator or orch,
++or board files the saved write failed to write.
+ 
+ Required wrapper field:
+   "tasks" array — one or more task objects (each with "slug" required)
+@@ -861,7 +872,7 @@ Example:
+ 				return outputError(out, err.Error())
+ 			}
+ 			return outputOkWithNoticeAndWarning(out, map[string]any{"count": len(tasks)},
+-				joinNotices(append(notices, siblingNotice(report.Siblings))...), report.StepsWarning)
++				joinNotices(append(notices, siblingNotice(report.Siblings))...), joinNotices(report.StepsWarning, report.RenderWarning))
+ 		}),
+ 	}
+ 
+@@ -873,6 +884,7 @@ Example:
+ 		Long: `Set the lifecycle status of a task. A new task is "draft"; null releases it, leaving it with no status, and an empty string on a task gives "draft" again.
+ Null on a project with no status also releases its draft member tasks in the same write, and the notice names them.
+ Null on a project with a run status or done is refused, naming the release of each draft member.
++A "warning" names board files the saved write failed to write.
+ 
+ Fields:
+   "slug"   string      — task slug (one of slug, id or handle)
+@@ -905,14 +917,15 @@ Examples:
+ 				status = &s
+ 			}
+ 
+-			released, err := board().WithWhy(why).SetStatusReleasingProject(selector, status)
++			released, renderWarning, err := board().WithWhy(why).SetStatusReleasingProject(selector, status)
+ 			if err != nil {
+ 				return outputError(out, err.Error())
+ 			}
+-			if len(released) == 0 {
+-				return outputSuccess(out)
++			notice := ""
++			if len(released) > 0 {
++				notice = "released the project's draft member tasks with it: " + strings.Join(released, ", ")
+ 			}
+-			return outputSuccessWithNotice(out, "released the project's draft member tasks with it: "+strings.Join(released, ", "))
++			return outputOkWithNoticeAndWarning(out, map[string]any{}, notice, renderWarning)
+ 		}),
+ 	}
+ 
+@@ -924,6 +937,7 @@ Examples:
+ Its handle's number is free for the next entry of its letter.
+ A project is refused while a member that is not done names it, and the refusal names each such member.
+ A change of its kind away from project, by upsert, is judged the same way.
++A "warning" names board files the saved write failed to write.
+ 
+ Fields:
+   "slug"   string  — task slug (one of slug, id or handle)
+@@ -945,10 +959,11 @@ Examples:
+ 			if err != nil {
+ 				return outputError(out, err.Error())
+ 			}
+-			if err := board().WithWhy(why).RemoveTask(selector); err != nil {
++			renderWarning, err := board().WithWhy(why).RemoveTaskReporting(selector)
++			if err != nil {
+ 				return outputError(out, err.Error())
+ 			}
+-			return outputSuccess(out)
++			return outputOkWithNoticeAndWarning(out, map[string]any{}, "", renderWarning)
+ 		}),
+ 	}
+ 
+@@ -1151,7 +1166,8 @@ Examples:
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Remove tasks, upsert a task, and optionally set status in one atomic write.
+ The inner "set_status" object takes what the standalone "set-status" command takes.
+-The "notice" names siblings sharing a new depends_on and a label; a "warning" names steps left to the operator or orch.
++The "notice" names siblings sharing a new depends_on and a label; a "warning" names steps left to the operator or orch,
++or board files the saved write failed to write.
+ 
+ Fields:
+   "remove_slugs" array  — slug strings to remove (optional; omit to skip)
+@@ -1262,7 +1278,7 @@ Example:
+ 					return outputError(out, err.Error())
+ 				}
+ 				return outputOkWithNoticeAndWarning(out, map[string]any{"task": task},
+-					joinNotices(notice, siblingNotice(report.Siblings)), report.StepsWarning)
++					joinNotices(notice, siblingNotice(report.Siblings)), joinNotices(report.StepsWarning, report.RenderWarning))
+ 			})(cmd, args)
+ 		},
+ 	}
+@@ -1278,7 +1294,7 @@ Example:
+ 		Long: `Replace the full depends_on list for a task or a note wholesale.
+ A note's depends_on names what it waits for on the board; promote keeps it.
+ An absent "depends_on" is an error; an explicit [] clears the list.
+-The "notice" names siblings sharing a new depends_on and a label.
++The "notice" names siblings sharing a new depends_on and a label; a "warning" names board files the saved write failed to write.
+ 
+ Fields:
+   "slug"       string  — task slug (one of slug, id or handle)
+@@ -1308,11 +1324,11 @@ Example:
+ 				return outputError(out, err.Error())
+ 			}
+ 
+-			siblings, err := board().WithWhy(why).SetDeps(selector, dependsOn)
++			report, err := board().WithWhy(why).SetDeps(selector, dependsOn)
+ 			if err != nil {
+ 				return outputError(out, err.Error())
+ 			}
+-			return outputSuccessWithNotice(out, siblingNotice(siblings))
++			return outputOkWithNoticeAndWarning(out, map[string]any{}, siblingNotice(report.Siblings), report.RenderWarning)
+ 		}),
+ 	}
+ 
+@@ -1475,15 +1491,6 @@ func outputSuccess(out io.Writer) int {
+ 	return output.Ok(out, map[string]any{})
+ }
+ 
+-// outputSuccessWithNotice writes {"ok":true} with exit code 0, plus a "notice" field when notice is not empty.
+-func outputSuccessWithNotice(out io.Writer, notice string) int {
+-	envelope := map[string]any{}
+-	if notice != "" {
+-		envelope["notice"] = notice
+-	}
+-	return output.Ok(out, envelope)
+-}
+-
+ // siblingNotice formats siblings as one line per pair, joined by newlines, and is empty when there are none.
+ // Each line names the written task, the dependencies it newly waits on, and the sibling that waits on them too.
+ // The line also names the module labels the two share.
+diff --git a/internal/boardcli/cli_test.go b/internal/boardcli/cli_test.go
+index 8028a64dd..df93a06e7 100644
+--- a/internal/boardcli/cli_test.go
++++ b/internal/boardcli/cli_test.go
+@@ -150,6 +150,7 @@ func TestCLI(t *testing.T) {
+ 		{"ProjectRunSettings", stepProjectRunSettings},
+ 		{"Profiles", stepProfiles},
+ 		{"SiblingWarning", stepSiblingWarning},
++		{"RenderFailureWarning", stepRenderFailureWarning},
+ 		{"Projects", stepProjects},
+ 		{"ProjectMembers", stepProjectMembers},
+ 		{"ProjectRelease", stepProjectRelease},
+@@ -243,6 +244,51 @@ func stepSiblingWarning(t *testing.T, f *cliFixture) {
+ 	})
+ }
+ 
++// stepRenderFailureWarning tests each reporting write verb whose save lands while its board files fail to write.
++// The verb exits 0 and carries the render warning, naming `lym board rerender`, under the envelope's "warning".
++func stepRenderFailureWarning(t *testing.T, f *cliFixture) {
++	tests := []struct {
++		name    string
++		args    []string
++		wantKey string
++	}{
++		{"upsert", []string{"upsert", `{"slug":"X","title":"Retitled"}`}, "task"},
++		{"upsert-batch", []string{"upsert-batch", `{"tasks":[{"slug":"X","title":"Retitled"}]}`}, "count"},
++		{"merge", []string{"merge", `{"upsert":{"slug":"X","title":"Retitled"}}`}, "task"},
++		{"set-deps", []string{"set-deps", `{"slug":"X","depends_on":["D"]}`}, ""},
++		{"promote", []string{"promote", `{"slug":"N"}`}, "task"},
++		{"set-status", []string{"set-status", `{"slug":"X","status":null}`}, ""},
++		{"remove", []string{"remove", `{"slug":"X"}`}, ""},
++		{"rename", []string{"rename", `{"slug":"X","to":"renamed"}`}, "task"},
++		{"prune", []string{"prune", "--apply"}, "removed"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			f.reset(t)
++			mustUpsert(t, `{"slug":"D","title":"D","kind":"task","labels":["bug"]}`)
++			mustUpsert(t, `{"slug":"X","title":"X","kind":"task","labels":["bug"]}`)
++			mustUpsert(t, `{"slug":"N","title":"N","kind":"note","labels":["bug"]}`)
++			// A directory where the README goes fails the render's file write after the save.
++			readme := filepath.Join(fabriclayout.BoardDir(filepath.Dir(f.cwd)), "Home.md")
++			if err := os.Remove(readme); err != nil {
++				t.Fatalf("remove the rendered README: %v", err)
++			}
++			if err := os.Mkdir(readme, 0o755); err != nil {
++				t.Fatalf("make the README path a directory: %v", err)
++			}
++
++			result := runJSON(t, 0, tt.args...)
++			warning, _ := result["warning"].(string)
++			if !strings.Contains(warning, "writing the board files failed") || !strings.Contains(warning, "`lym board rerender`") {
++				t.Errorf("%s warning = %q; want the render warning naming `lym board rerender`", tt.name, warning)
++			}
++			if _, has := result[tt.wantKey]; tt.wantKey != "" && !has {
++				t.Errorf("%s envelope = %v; want its %q field beside the warning", tt.name, result, tt.wantKey)
++			}
++		})
++	}
++}
++
+ // stepContract tests the JSON envelope shape and exit code behavior for each happy-path verb:
+ // upsert, list, get, set-status, rerender.
+ // Each case asserts exit 0 + ok=true + the verb's distinctive field.
+diff --git a/internal/boardcli/doc.go b/internal/boardcli/doc.go
+index 488ff3e81..a22984489 100644
+--- a/internal/boardcli/doc.go
++++ b/internal/boardcli/doc.go
+@@ -51,6 +51,9 @@
+ // The same four verbs add a `warning` naming each step a task's body names that a run's session is refused:
+ // cloning a hub, writing hub-wide config or creating tasks on another hub.
+ // Only the operator or the hub orch takes such a step, before the task's run starts.
++// A saved write whose board files failed to write adds a `warning`.
++// Those four verbs, `set-deps`, `set-status`, `remove`, `rename`, `queue`, `intake import` and `prune --apply` add it.
++// It names the cause and `lym board rerender`.
+ //
+ // A payload's `run_settings` is validated by `configreg.PrepareRunSettings` before the store write.
+ // A payload's `profile` must name a run profile in the hub's `profiles.yaml`, and `""` clears it.
+diff --git a/internal/boardcli/intake.go b/internal/boardcli/intake.go
+index be594adca..7fc1f8528 100644
+--- a/internal/boardcli/intake.go
++++ b/internal/boardcli/intake.go
+@@ -126,6 +126,7 @@ search for them: only what the entry body quotes or attaches of them is availabl
+ An issue that the issue's author or a commenter other than the hub's own GitHub account wrote to marks the entry
+ "outsider_text", judged from the same read that fetched the text; a read that cannot judge it writes nothing.
+ From the intake agent's strand only an issue of the strand's listing is imported, into a note.
++A "warning" names board files the saved import failed to write.
+ 
+ Examples:
+   lym board intake import '{"issue":12,"slug":"retry-backoff"}'
+@@ -495,6 +496,9 @@ func intakeImport(out io.Writer, b *boardengine.Board, repo *hubissues.Repo, pay
+ 	if len(result.LocalPaths) > 0 {
+ 		short["local_paths"] = result.LocalPaths
+ 	}
++	if result.RenderWarning != "" {
++		short["warning"] = result.RenderWarning
++	}
+ 	comment := importPointer(result.Entry.Slug)
+ 	closePayload := map[string]any{"issue": number, "reason": comment, "completed": true}
+ 	if caller.tented {
+diff --git a/internal/boardengine/beamend.go b/internal/boardengine/beamend.go
+index 6ecc7e3f3..70ceddeef 100644
+--- a/internal/boardengine/beamend.go
++++ b/internal/boardengine/beamend.go
+@@ -8,7 +8,7 @@ package boardengine
+ // The project keeps its status, its order and its members, whose project field is untouched.
+ // It reports whether it cleared a flag, and it writes nothing for an absent entry or one that is no beam.
+ func (b *Board) EndBeam(slug string) (bool, error) {
+-	result, err := b.boardCriticalSection(func(store *Store) (any, error) {
++	result, _, err := b.boardCriticalSection(func(store *Store) (any, error) {
+ 		i, found := store.index(slug)
+ 		if !found || store.tasks[i].Kind != KindProject || !store.tasks[i].Beam {
+ 			return noWrite{result: false}, nil
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index 2fdfc62c3..0daba0419 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -94,8 +94,11 @@ type rerenderOnly struct{}
+ // the write unwraps it, and the promotion keeps the note's dates.
+ type promoted struct{ task Task }
+ 
++// renderFailedWarning names a render that failed after the write's save, and the command that writes the files again.
++const renderFailedWarning = "the write is saved, but writing the board files failed; `lym board rerender` writes them again"
++
+ // boardCriticalSection runs the locked write of boardCriticalSectionRollingBack with no rollback.
+-func (b *Board) boardCriticalSection(fn func(store *Store) (any, error), afterSave func() error) (any, error) {
++func (b *Board) boardCriticalSection(fn func(store *Store) (any, error), afterSave func() error) (any, string, error) {
+ 	return b.boardCriticalSectionRollingBack(fn, afterSave, nil)
+ }
+ 
+@@ -123,32 +126,33 @@ func (b *Board) boardCriticalSection(fn func(store *Store) (any, error), afterSa
+ // When afterSave fails, a non-nil rollback runs before the lock is released,
+ // and its own failure is joined to the returned error.
+ // A render that fails after the save fails nothing, since board.json and the decision records already hold the write:
+-// the write returns its result and logs a warning naming `lym board rerender`.
++// the write returns its result and logs a warning naming `lym board rerender`,
++// and it returns that warning with the render's cause, empty when the render wrote the files.
+ // A fn returning a rerenderOnly changed nothing, so its failed render is returned as the write's error.
+ // A *DecisionRecordError does not stop the render or the sync;
+ // it is returned last, with the write saved and the mutation's result.
+ // A fn returning a noWrite skips every step after the mutation.
+-func (b *Board) boardCriticalSectionRollingBack(fn func(store *Store) (any, error), afterSave, rollback func() error) (any, error) {
++func (b *Board) boardCriticalSectionRollingBack(fn func(store *Store) (any, error), afterSave, rollback func() error) (any, string, error) {
+ 	// Guard before any disk mutation.
+ 	// A Board built without output filenames, the --board-path shape, carries only the data dir;
+ 	// it can sync and read but must not write.
+ 	// Otherwise the store would be saved and then the render would fail on an empty filename;
+ 	// that would leave a half-applied write that is never synced.
+ 	if b.out.Readme == "" {
+-		return nil, fmt.Errorf("board outputs not configured; write commands require board config (not --board-path)")
++		return nil, "", fmt.Errorf("board outputs not configured; write commands require board config (not --board-path)")
+ 	}
+ 
+ 	if err := os.MkdirAll(b.boardPath, 0o755); err != nil {
+-		return nil, fmt.Errorf("mkdir board: %w", err)
++		return nil, "", fmt.Errorf("mkdir board: %w", err)
+ 	}
+ 
+ 	lockPath, err := fabricengine.BoltLockPath(b.boardPath, writeLockFile)
+ 	if err != nil {
+-		return nil, err
++		return nil, "", err
+ 	}
+ 	lock, err := flock.AcquireWriteLock(lockPath)
+ 	if err != nil {
+-		return nil, fmt.Errorf("acquire lock: %w", err)
++		return nil, "", fmt.Errorf("acquire lock: %w", err)
+ 	}
+ 	defer lock.Release()
+ 
+@@ -157,22 +161,22 @@ func (b *Board) boardCriticalSectionRollingBack(fn func(store *Store) (any, erro
+ 	store.parentOf = b.parentOf
+ 	store.pairExists = b.pairExists
+ 	if err := store.Load(); err != nil {
+-		return nil, err
++		return nil, "", err
+ 	}
+ 
+ 	loaded := cloneTasks(store.Tasks())
+ 	if err := b.checkExpected(loaded, store.primeOwner); err != nil {
+-		return nil, err
++		return nil, "", err
+ 	}
+ 	// Read before fn mutates, so the slug rule judges the raddle store as it stood before the write.
+ 	raddleStore, raddleStoreErr := ReadRaddleStore(b.boardPath)
+ 
+ 	result, err := fn(store)
+ 	if err != nil {
+-		return nil, err
++		return nil, "", err
+ 	}
+ 	if skipped, ok := result.(noWrite); ok {
+-		return skipped.result, nil
++		return skipped.result, "", nil
+ 	}
+ 
+ 	now := b.now()
+@@ -202,11 +206,11 @@ func (b *Board) boardCriticalSectionRollingBack(fn func(store *Store) (any, erro
+ 		importedIssue = r.issue
+ 	}
+ 	if err := b.checkIntakeStrand(loaded, store, importedIssue, renamedFrom); err != nil {
+-		return nil, err
++		return nil, "", err
+ 	}
+ 	triageStrand, err := b.checkTriageStrand(loaded, store.tasks, renamedFrom)
+ 	if err != nil {
+-		return nil, err
++		return nil, "", err
+ 	}
+ 	// A returned entry was copied before the stamp, so it is read again to carry its dates and handle.
+ 	switch r := result.(type) {
+@@ -224,36 +228,36 @@ func (b *Board) boardCriticalSectionRollingBack(fn func(store *Store) (any, erro
+ 	}
+ 
+ 	if err := checkRunLocks(loaded, store.Tasks(), b.vocab, isOperatorOrOrchSession(b.strandName)); err != nil {
+-		return nil, err
++		return nil, "", err
+ 	}
+ 	if err := checkProjectRules(loaded, store.Tasks(), store.pairExists); err != nil {
+-		return nil, err
++		return nil, "", err
+ 	}
+ 	if err := checkDiscussedPromotion(loaded, store.Tasks(), b.recordStored); err != nil {
+-		return nil, err
++		return nil, "", err
+ 	}
+ 	if err := checkRaddleWaits(loaded, store.Tasks()); err != nil {
+-		return nil, err
++		return nil, "", err
+ 	}
+ 	if err := checkNewSlugs(loaded, store.Tasks(), renamedTo, b.validateSlug, raddleStore, raddleStoreErr); err != nil {
+-		return nil, err
++		return nil, "", err
+ 	}
+ 	if err := checkTaskCreation(b.strandName, triageStrand, loaded, store.Tasks()); err != nil {
+-		return nil, err
++		return nil, "", err
+ 	}
+ 	if err := checkParkChanges(b.strandName, loaded, store.Tasks()); err != nil {
+-		return nil, err
++		return nil, "", err
+ 	}
+ 	if err := checkParkedReleases(loaded, store.Tasks()); err != nil {
+-		return nil, err
++		return nil, "", err
+ 	}
+ 	if err := checkRenders(store.Tasks(), store.primeOwner, store.holds, b.out, now); err != nil {
+-		return nil, err
++		return nil, "", err
+ 	}
+ 
+ 	// Save before the derived .md view (JSON is authoritative).
+ 	if err := store.Save(); err != nil {
+-		return nil, fmt.Errorf("save store: %w", err)
++		return nil, "", fmt.Errorf("save store: %w", err)
+ 	}
+ 
+ 	rolledBack := func(failure error) error {
+@@ -267,19 +271,21 @@ func (b *Board) boardCriticalSectionRollingBack(fn func(store *Store) (any, erro
+ 	}
+ 	if afterSave != nil {
+ 		if err := afterSave(); err != nil {
+-			return nil, rolledBack(err)
++			return nil, "", rolledBack(err)
+ 		}
+ 	}
+ 
+ 	recordErr := followDecisionRecords(b.boardPath, loaded, store.Tasks(), renamedFrom, renamedTo)
+ 
++	renderWarning := ""
+ 	if err := RenderToDisk(b.boardPath, store.Tasks(), store.primeOwner, store.holds, b.out, now); err != nil {
+ 		if _, ok := result.(rerenderOnly); ok {
+-			return nil, fmt.Errorf("render: %w", err)
++			return nil, "", fmt.Errorf("render: %w", err)
+ 		}
+ 		// An error here would send the caller to retry a write that already landed,
+ 		// and the retry would meet the saved entry as already there or already gone.
+-		logger.Warn("boardengine: the write is saved, but writing the board files failed; `lym board rerender` writes them again", "cause", err)
++		logger.Warn("boardengine: "+renderFailedWarning, "cause", err)
++		renderWarning = fmt.Sprintf("%s (cause: %v)", renderFailedWarning, err)
+ 	}
+ 
+ 	if !b.noEvent {
+@@ -293,7 +299,7 @@ func (b *Board) boardCriticalSectionRollingBack(fn func(store *Store) (any, erro
+ 		_ = spawnSync(b.boardPath)
+ 	}
+ 
+-	return result, recordErr
++	return result, renderWarning, recordErr
+ }
+ 
+ // checkRenders refuses entries the board cannot render into files in its directory:
+@@ -322,7 +328,7 @@ func (b *Board) UpsertTask(fields map[string]any) (Task, error) {
+ // SetStatus sets or clears the status field of the task identified by idOrSlug.
+ // It acquires the write lock, mutates the store, and triggers a render.
+ func (b *Board) SetStatus(idOrSlug any, status *string) error {
+-	_, err := b.boardCriticalSection(func(store *Store) (any, error) {
++	_, _, err := b.boardCriticalSection(func(store *Store) (any, error) {
+ 		return nil, store.SetStatus(idOrSlug, status)
+ 	}, nil)
+ 	return err
+@@ -413,7 +419,7 @@ func (b *Board) writePushed(message, what string, mutate func(store *Store) (cha
+ func (b *Board) SetRunStatus(slug, status string) error {
+ 	silent := *b
+ 	silent.noEvent = true
+-	_, err := silent.boardCriticalSection(func(store *Store) (any, error) {
++	_, _, err := silent.boardCriticalSection(func(store *Store) (any, error) {
+ 		task, found := store.GetTask(slug)
+ 		if !found || isDone(task) || (task.Status != nil && *task.Status == status) {
+ 			return noWrite{}, nil
+@@ -425,10 +431,18 @@ func (b *Board) SetRunStatus(slug, status string) error {
+ 
+ // RemoveTask removes the entry that idOrSlug names under the write lock, and renders the outputs.
+ func (b *Board) RemoveTask(idOrSlug any) error {
+-	_, err := b.boardCriticalSection(func(store *Store) (any, error) {
++	_, err := b.RemoveTaskReporting(idOrSlug)
++	return err
++}
++
++// RemoveTaskReporting removes the entry that idOrSlug names under the write lock, and renders the outputs.
++// It returns the warning of a render that failed after the save, which names the cause and `lym board rerender`,
++// and it is empty when the render wrote the files.
++func (b *Board) RemoveTaskReporting(idOrSlug any) (string, error) {
++	_, renderWarning, err := b.boardCriticalSection(func(store *Store) (any, error) {
+ 		return nil, store.RemoveTask(idOrSlug)
+ 	}, nil)
+-	return err
++	return renderWarning, err
+ }
+ 
+ // RemoveCommand returns the `lym board remove` command line that removes the entry slug names.
+@@ -445,6 +459,7 @@ func RemoveCommand(slug string) string {
+ // A status update that targets a missing task fails the entire merge, and the in-memory mutation is discarded.
+ // A merge that would leave a decision id of a removed raddle part in no part's record is refused.
+ // It also returns the merge's report: the siblings it created and the steps warning of the task it upserted.
++// The report also carries the warning of a render that failed after the save.
+ func (b *Board) MergeTasks(removeSlugs []string, upsert map[string]any, setStatus *MergeStatusUpdate) (Task, WriteReport, error) {
+ 	result, report, err := b.writeReporting(func(store *Store) (any, error) {
+ 		if kept, ok := upsert["slug"].(string); ok {
+@@ -466,16 +481,17 @@ func (b *Board) MergeTasks(removeSlugs []string, upsert map[string]any, setStatu
+ type mergeResult struct{ task Task }
+ 
+ // SetDeps replaces the depends_on of the task identified by selector under the write lock.
+-// It returns the siblings the write created.
+-func (b *Board) SetDeps(selector any, dependsOn []string) ([]Sibling, error) {
++// It returns the write's report: the siblings it created and the warning of a render that failed after its save.
++func (b *Board) SetDeps(selector any, dependsOn []string) (WriteReport, error) {
+ 	_, report, err := b.writeReporting(func(store *Store) (any, error) {
+ 		return nil, store.SetDeps(selector, dependsOn)
+ 	})
+-	return report.Siblings, err
++	return report, err
+ }
+ 
+ // UpsertTasksBatch upserts every task in tasks in one write under the write lock.
+ // It returns the write's report: the siblings it created and the steps warning of each task it left warning.
++// The report also carries the warning of a render that failed after the save.
+ func (b *Board) UpsertTasksBatch(tasks []map[string]any) (WriteReport, error) {
+ 	_, report, err := b.writeReporting(func(store *Store) (any, error) {
+ 		return nil, store.UpsertTasksBatch(tasks)
+@@ -486,7 +502,7 @@ func (b *Board) UpsertTasksBatch(tasks []map[string]any) (WriteReport, error) {
+ // Rerender re-renders the board's output files under the write lock, without changing any entry.
+ // It returns the render's error, so a caller learns the files were not written.
+ func (b *Board) Rerender() error {
+-	_, err := b.boardCriticalSection(func(*Store) (any, error) {
++	_, _, err := b.boardCriticalSection(func(*Store) (any, error) {
+ 		return rerenderOnly{}, nil
+ 	}, nil)
+ 	return err
+@@ -664,6 +680,9 @@ type PromoteResult struct {
+ 	// StepsWarning is set when the promote made an entry a task whose body names steps a run's session is refused;
+ 	// it names those steps as the operator's or the hub orch's.
+ 	StepsWarning string
++	// RenderWarning is set when the promote is saved but writing the board files failed;
++	// it names the cause and `lym board rerender`.
++	RenderWarning string
+ }
+ 
+ // PromoteTo makes the entry identified by idOrSlug a task under the write lock.
+@@ -671,7 +690,8 @@ type PromoteResult struct {
+ // It also returns a warning for a Sketch whose decision record was stored against a different body.
+ // The body compared is the one loaded before the write.
+ // It also warns when the new task's body names a step a run's session is refused, such as cloning a hub.
+-// Neither warning refuses the promote.
++// It warns too when the promote is saved and writing the board files failed.
++// No warning refuses the promote.
+ // When recipe is not empty, the same write sets the task's recipe to recipe.
+ // When account is not empty, the same write sets the task's account; with none the task keeps the note's.
+ // A non-nil dependsOn replaces the task's depends_on in the same write,
+@@ -703,7 +723,10 @@ func (b *Board) PromoteTo(idOrSlug any, recipe, account string, dependsOn []stri
+ 	if err != nil {
+ 		return PromoteResult{}, err
+ 	}
+-	return PromoteResult{Task: result.(Task), Siblings: report.Siblings, RecordWarning: warning, StepsWarning: report.StepsWarning}, nil
++	return PromoteResult{
++		Task: result.(Task), Siblings: report.Siblings,
++		RecordWarning: warning, StepsWarning: report.StepsWarning, RenderWarning: report.RenderWarning,
++	}, nil
+ }
+ 
+ // PruneResult is what a prune removed or, in a dry run, would remove.
+@@ -712,6 +735,9 @@ type PruneResult struct {
+ 	Removed []string
+ 	// RaddleStores holds the Sketch slug of each removed raddle store directory.
+ 	RaddleStores []string
++	// RenderWarning is set when the prune is saved but writing the board files failed;
++	// it names the cause and `lym board rerender`.
++	RenderWarning string
+ }
+ 
+ // Prune removes every done entry under the write lock, except an abandoned entry and a project a kept entry names.
+@@ -725,7 +751,7 @@ type PruneResult struct {
+ // A dry run still takes the board write lock, creating the board directory and the lock file when they are absent.
+ func (b *Board) Prune(apply bool) (PruneResult, error) {
+ 	var result PruneResult
+-	_, err := b.boardCriticalSection(func(store *Store) (any, error) {
++	_, renderWarning, err := b.boardCriticalSection(func(store *Store) (any, error) {
+ 		result.Removed = store.Prune()
+ 		raddleStore, err := ReadRaddleStore(b.boardPath)
+ 		if err != nil {
+@@ -754,6 +780,7 @@ func (b *Board) Prune(apply bool) (PruneResult, error) {
+ 	if err != nil {
+ 		return PruneResult{}, err
+ 	}
++	result.RenderWarning = renderWarning
+ 	return result, nil
+ }
+ 
+diff --git a/internal/boardengine/board_test.go b/internal/boardengine/board_test.go
+index 4376e2c45..0408ae8f4 100644
+--- a/internal/boardengine/board_test.go
++++ b/internal/boardengine/board_test.go
+@@ -133,23 +133,36 @@ func TestRerender(t *testing.T) {
+ 
+ // TestRenderFailureAfterTheSaveKeepsTheWrite asserts that a write whose board files cannot be written still succeeds:
+ // board.json already holds the write when the render runs, so the write returns its entry and the entry stays saved.
++// The write's result carries a render warning naming the rerender, and a write whose render succeeds carries none.
+ // A rerender changes nothing, so the same failed render fails it.
+ func TestRenderFailureAfterTheSaveKeepsTheWrite(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	var boardPath string
+ 	b := newProjectBoard(t, func(cfg *boardengine.Config) { boardPath = cfg.Path })
++	rendered, err := b.UpsertTaskReporting(map[string]any{"slug": "rendered", "title": "Rendered", "kind": "note", "labels": bugLabels})
++	if err != nil || rendered.RenderWarning != "" {
++		t.Fatalf("UpsertTaskReporting() on a renderable board = render warning %q, error %v; want no warning and no error", rendered.RenderWarning, err)
++	}
+ 	// A directory where the README goes fails the render's file write, and no check before the save reads the disk.
+-	if err := os.Mkdir(filepath.Join(boardPath, "Home.md"), 0o755); err != nil {
++	readme := filepath.Join(boardPath, "Home.md")
++	if err := os.Remove(readme); err != nil {
++		t.Fatalf("remove the rendered README: %v", err)
++	}
++	if err := os.Mkdir(readme, 0o755); err != nil {
+ 		t.Fatalf("make the README path a directory: %v", err)
+ 	}
+ 
+-	task, err := b.UpsertTask(map[string]any{"slug": "fresh", "title": "Fresh", "kind": "note", "labels": bugLabels})
++	result, err := b.UpsertTaskReporting(map[string]any{"slug": "fresh", "title": "Fresh", "kind": "note", "labels": bugLabels})
+ 	if err != nil {
+-		t.Fatalf("UpsertTask() error = %v; want nil, since board.json holds the write before the render", err)
++		t.Fatalf("UpsertTaskReporting() error = %v; want nil, since board.json holds the write before the render", err)
++	}
++	if result.Task.Slug != "fresh" || result.Task.Title != "Fresh" {
++		t.Errorf("UpsertTaskReporting() = slug %q, title %q; want fresh, Fresh", result.Task.Slug, result.Task.Title)
+ 	}
+-	if task.Slug != "fresh" || task.Title != "Fresh" {
+-		t.Errorf("UpsertTask() = slug %q, title %q; want fresh, Fresh", task.Slug, task.Title)
++	wantPrefix := "the write is saved, but writing the board files failed; `lym board rerender` writes them again (cause: "
++	if !strings.HasPrefix(result.RenderWarning, wantPrefix) || !strings.Contains(result.RenderWarning, "Home.md") {
++		t.Errorf("UpsertTaskReporting() render warning = %q; want it to open %q and name Home.md", result.RenderWarning, wantPrefix)
+ 	}
+ 	if got, found, err := b.GetTask("fresh"); err != nil || !found || got.Title != "Fresh" {
+ 		t.Errorf("GetTask(fresh) = %+v, %t, %v; want the saved entry titled Fresh", got, found, err)
+diff --git a/internal/boardengine/decision.go b/internal/boardengine/decision.go
+index 37c7462af..ecfc477e9 100644
+--- a/internal/boardengine/decision.go
++++ b/internal/boardengine/decision.go
+@@ -46,7 +46,7 @@ func DecisionFileName(slug string) string {
+ // It refuses an absent entry, and a done entry with an error that matches ErrRecordEntryDone.
+ func (b *Board) StoreDecisionRecord(slug string, record []byte) error {
+ 	recording := *b
+-	_, err := recording.boardCriticalSection(func(store *Store) (any, error) {
++	_, _, err := recording.boardCriticalSection(func(store *Store) (any, error) {
+ 		i, found := store.index(slug)
+ 		if !found {
+ 			return nil, fmt.Errorf("no board entry %q to store the decision record on: restore the entry with `lym board upsert`, then re-run the step that stored", slug)
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 246d149cb..ba4c34f7d 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -508,6 +508,9 @@
+ // lock → load → mutate → save board.json → move or remove decision record files → render → write files.
+ // A render that fails after the save fails no write, since board.json already holds it:
+ // the write returns its result and logs a warning naming `lym board rerender`.
++// The writes the board CLI and the web server report on return that warning with the render's cause.
++// Those are the upserts, the batch upsert, the merge, the promote and SetDeps;
++// so are SetStatusReleasingProject, RemoveTaskReporting, Rename, Prune, ImportIssue and MoveInQueue.
+ // The run claim, the owner write, a landing's `done` and the plan-ahead mark are exceptions to the background push.
+ // After every other write, spawn.go starts the board's pusher.
+ // That process commits and pushes the changes to the remote, and the write returns without waiting for it.
+diff --git a/internal/boardengine/expect_test.go b/internal/boardengine/expect_test.go
+index 35b14246e..5407012d8 100644
+--- a/internal/boardengine/expect_test.go
++++ b/internal/boardengine/expect_test.go
+@@ -78,7 +78,7 @@ func TestExpectingRevision(t *testing.T) {
+ 		t.Parallel()
+ 		board, boardPath := newExpectingBoard(t)
+ 		stale := entryRevision(t, board, "alpha")
+-		if _, err := board.SetStatusReleasingProject("alpha", nil); err != nil {
++		if _, _, err := board.SetStatusReleasingProject("alpha", nil); err != nil {
+ 			t.Fatalf("release alpha: %v", err)
+ 		}
+ 		before := dataFiles(t, boardPath)
+diff --git a/internal/boardengine/intake.go b/internal/boardengine/intake.go
+index 4bb23394c..772638226 100644
+--- a/internal/boardengine/intake.go
++++ b/internal/boardengine/intake.go
+@@ -62,6 +62,9 @@ type ImportResult struct {
+ 	Dropped    []string
+ 	EmptyBody  bool
+ 	LocalPaths []string
++	// RenderWarning is set when the import is saved but writing the board files failed;
++	// it names the cause and `lym board rerender`.
++	RenderWarning string
+ 	// issue is the number of the issue the import wrote, which the write section judges an intake strand's import by.
+ 	issue int
+ }
+@@ -100,7 +103,7 @@ func (b *Board) RecordedIssues() (map[int][]string, error) {
+ // ImportIssue records req.Issue on the board under the write lock.
+ // An issue that an entry already records is a no-op that returns the recording slugs.
+ func (b *Board) ImportIssue(req ImportRequest) (ImportResult, error) {
+-	result, err := b.boardCriticalSection(func(store *Store) (any, error) {
++	result, renderWarning, err := b.boardCriticalSection(func(store *Store) (any, error) {
+ 		res, err := store.importIssue(req)
+ 		if err != nil {
+ 			return nil, err
+@@ -113,7 +116,9 @@ func (b *Board) ImportIssue(req ImportRequest) (ImportResult, error) {
+ 	if err != nil {
+ 		return ImportResult{}, err
+ 	}
+-	return result.(ImportResult), nil
++	imported := result.(ImportResult)
++	imported.RenderWarning = renderWarning
++	return imported, nil
+ }
+ 
+ // importIssue applies req to the store and checks it in a fixed order.
+diff --git a/internal/boardengine/park_test.go b/internal/boardengine/park_test.go
+index bce949467..dc64bcd6d 100644
+--- a/internal/boardengine/park_test.go
++++ b/internal/boardengine/park_test.go
+@@ -116,7 +116,7 @@ func TestParkGuards(t *testing.T) {
+ 		{name: "the operator releases a parked project's members",
+ 			refusal: []string{`task "member" belongs to project "area", which is parked: waits for a kernel`, `"slug":"area"`},
+ 			act: func(b *boardengine.Board) error {
+-				_, err := b.SetStatusReleasingProject("area", nil)
++				_, _, err := b.SetStatusReleasingProject("area", nil)
+ 				return err
+ 			}},
+ 		{name: "the orch releases a parked task", strandName: orch, refusal: []string{`task "solo" is parked`},
+diff --git a/internal/boardengine/projectrelease.go b/internal/boardengine/projectrelease.go
+index 56ee1c64a..0b870b7c8 100644
+--- a/internal/boardengine/projectrelease.go
++++ b/internal/boardengine/projectrelease.go
+@@ -16,14 +16,16 @@ import (
+ // A null status on a project whose status is a run status or done is refused.
+ // The refusal names the release of each draft member as the way forward.
+ // It returns the slugs of the released members in store order, empty for any other write.
+-func (b *Board) SetStatusReleasingProject(idOrSlug any, status *string) ([]string, error) {
++// It also returns the warning of a render that failed after the save, which names the cause and `lym board rerender`,
++// and it is empty when the render wrote the files.
++func (b *Board) SetStatusReleasingProject(idOrSlug any, status *string) ([]string, string, error) {
+ 	var released []string
+-	_, err := b.boardCriticalSection(func(store *Store) (any, error) {
++	_, renderWarning, err := b.boardCriticalSection(func(store *Store) (any, error) {
+ 		var err error
+ 		released, err = store.setStatusReleasingProject(idOrSlug, status)
+ 		return nil, err
+ 	}, nil)
+-	return released, err
++	return released, renderWarning, err
+ }
+ 
+ // setStatusReleasingProject applies the write SetStatusReleasingProject describes to the store, in memory.
+diff --git a/internal/boardengine/projectrelease_test.go b/internal/boardengine/projectrelease_test.go
+index a229414d7..65acf2236 100644
+--- a/internal/boardengine/projectrelease_test.go
++++ b/internal/boardengine/projectrelease_test.go
+@@ -57,7 +57,7 @@ func TestSetStatusReleasingProject_ReleasesDraftMembers(t *testing.T) {
+ 		`{"id":8,"slug":"d2","title":"D2","kind":"task","labels":["bug"],"project":"p","status":"draft"}`,
+ 	)
+ 
+-	released, err := b.SetStatusReleasingProject("p", nil)
++	released, _, err := b.SetStatusReleasingProject("p", nil)
+ 	if err != nil {
+ 		t.Fatalf("SetStatusReleasingProject(p, nil) error = %v; want nil", err)
+ 	}
+@@ -134,7 +134,7 @@ func TestSetStatusReleasingProject_Refusals(t *testing.T) {
+ 			}
+ 			b := newReleaseBoard(t, append(entries, tt.extra...)...)
+ 			wantProjectStatus := statusOf(t, b, "p")
+-			released, err := b.SetStatusReleasingProject("p", nil)
++			released, _, err := b.SetStatusReleasingProject("p", nil)
+ 			if err == nil {
+ 				t.Fatalf("SetStatusReleasingProject(p, nil) = %v, nil; want a refusal", released)
+ 			}
+@@ -177,17 +177,21 @@ func TestSetStatusReleasingProject_OtherWritesReleaseNoMember(t *testing.T) {
+ 			return nil, err
+ 		}, "<none>", "draft", "done"},
+ 		{"ProjectWithAHandSetStatus", `"paused"`, func(b *boardengine.Board) ([]string, error) {
+-			return b.SetStatusReleasingProject("p", nil)
++			released, _, err := b.SetStatusReleasingProject("p", nil)
++			return released, err
+ 		}, "<none>", "draft", "done"},
+ 		{"NonNullStatusOnProject", `""`, func(b *boardengine.Board) ([]string, error) {
+-			return b.SetStatusReleasingProject("p", &paused)
++			released, _, err := b.SetStatusReleasingProject("p", &paused)
++			return released, err
+ 		}, "paused", "draft", "done"},
+ 		{"NullStatusOnTask", `""`, func(b *boardengine.Board) ([]string, error) {
+-			return b.SetStatusReleasingProject("d1", nil)
++			released, _, err := b.SetStatusReleasingProject("d1", nil)
++			return released, err
+ 		}, "", "<none>", "done"},
+ 		// A done task is not refused as a done project is: only a project takes the refusal.
+ 		{"NullStatusOnDoneTask", `""`, func(b *boardengine.Board) ([]string, error) {
+-			return b.SetStatusReleasingProject("d3", nil)
++			released, _, err := b.SetStatusReleasingProject("d3", nil)
++			return released, err
+ 		}, "", "draft", "<none>"},
+ 	}
+ 	for _, tt := range writes {
+diff --git a/internal/boardengine/queue.go b/internal/boardengine/queue.go
+index 80535ea84..f83e7b3ec 100644
+--- a/internal/boardengine/queue.go
++++ b/internal/boardengine/queue.go
+@@ -123,8 +123,10 @@ type QueueSlot struct {
+ // It refuses every agent session but the orch's, an entry that is not queued and a front task.
+ // It also refuses an anchor that is the task itself, a front task or a task outside the same queue.
+ // A move that leaves the order as it was writes nothing.
+-func (b *Board) MoveInQueue(selector any, place QueuePlace) ([]QueueSlot, error) {
+-	result, err := b.boardCriticalSection(func(store *Store) (any, error) {
++// It also returns the warning of a render that failed after the save, which names the cause and `lym board rerender`,
++// and it is empty when the render wrote the files.
++func (b *Board) MoveInQueue(selector any, place QueuePlace) ([]QueueSlot, string, error) {
++	result, renderWarning, err := b.boardCriticalSection(func(store *Store) (any, error) {
+ 		if !isOperatorOrOrchSession(b.strandName) {
+ 			return nil, fmt.Errorf("the agent session %s cannot move a task in the release queue: only the operator, or the orch on the operator's word, orders the queue; "+
+ 				"way forward: name the move to the orch", b.strandName)
+@@ -155,9 +157,9 @@ func (b *Board) MoveInQueue(selector any, place QueuePlace) ([]QueueSlot, error)
+ 		return queueSlots(store.tasks, parent), nil
+ 	}, nil)
+ 	if err != nil {
+-		return nil, err
++		return nil, "", err
+ 	}
+-	return result.([]QueueSlot), nil
++	return result.([]QueueSlot), renderWarning, nil
+ }
+ 
+ // checkMovable refuses a task MoveInQueue cannot move: one that is not queued, or a front task.
+diff --git a/internal/boardengine/queue_test.go b/internal/boardengine/queue_test.go
+index efa2a30ff..e59fe0a11 100644
+--- a/internal/boardengine/queue_test.go
++++ b/internal/boardengine/queue_test.go
+@@ -257,7 +257,7 @@ func TestMoveInQueue(t *testing.T) {
+ 				t.Fatalf("read board.json: %v", err)
+ 			}
+ 
+-			slots, err := b.MoveInQueue(tt.selector, tt.place)
++			slots, _, err := b.MoveInQueue(tt.selector, tt.place)
+ 
+ 			unchanged := func() {
+ 				t.Helper()
+@@ -336,11 +336,11 @@ func TestMoveInQueue(t *testing.T) {
+ 			`{"id":2,"slug":"m1","title":"M1","kind":"task","labels":["bug"],"project":"beam","released":"2026-11-02T08:00:01Z"}`,
+ 			`{"id":3,"slug":"m2","title":"M2","kind":"task","labels":["bug"],"project":"beam","released":"2026-11-02T08:00:02Z"}`,
+ 		)
+-		slots, err := b.MoveInQueue("m2", boardengine.QueuePlace{})
++		slots, _, err := b.MoveInQueue("m2", boardengine.QueuePlace{})
+ 		if want := []string{"m2", "m1"}; err != nil || !slices.Equal(slugsOf(slots), want) {
+ 			t.Errorf("MoveInQueue(m2, first) = %v, %v; want %v", slugsOf(slots), err, want)
+ 		}
+-		if _, err := b.MoveInQueue("prime", boardengine.QueuePlace{Anchor: "m1"}); err == nil || !strings.Contains(err.Error(), "does not stand in the release queue") {
++		if _, _, err := b.MoveInQueue("prime", boardengine.QueuePlace{Anchor: "m1"}); err == nil || !strings.Contains(err.Error(), "does not stand in the release queue") {
+ 			t.Errorf("MoveInQueue(prime, before m1) = %v; want the refusal of an anchor outside the queue", err)
+ 		}
+ 	})
+@@ -352,7 +352,7 @@ func TestMoveInQueue(t *testing.T) {
+ 			`{"id":1,"slug":"u1","title":"U1","kind":"task","labels":["bug"]}`,
+ 			`{"id":2,"slug":"u2","title":"U2","kind":"task","labels":["bug"]}`,
+ 		)
+-		slots, err := b.MoveInQueue("dated", boardengine.QueuePlace{Anchor: "u1", After: true})
++		slots, _, err := b.MoveInQueue("dated", boardengine.QueuePlace{Anchor: "u1", After: true})
+ 		if want := []string{"u1", "dated", "u2"}; err != nil || !slices.Equal(slugsOf(slots), want) {
+ 			t.Fatalf("MoveInQueue(dated, after u1) = %v, %v; want %v", slugsOf(slots), err, want)
+ 		}
+diff --git a/internal/boardengine/raddlefile.go b/internal/boardengine/raddlefile.go
+index 1af8ceb83..6501462e8 100644
+--- a/internal/boardengine/raddlefile.go
++++ b/internal/boardengine/raddlefile.go
+@@ -104,7 +104,7 @@ func (b *Board) FileRaddle(f RaddleFiling) (string, error) {
+ 	var filed []string
+ 	var stepsWarning string
+ 	saved := false
+-	_, err := b.boardCriticalSection(func(store *Store) (any, error) {
++	_, _, err := b.boardCriticalSection(func(store *Store) (any, error) {
+ 		held, err := ReadRaddleStore(b.boardPath)
+ 		if err != nil {
+ 			return nil, err
+@@ -359,7 +359,7 @@ func (b *Board) HoldsRaddleFiling(sketch string, slugs []string) (bool, error) {
+ // The run lock admits the write since status is no scope.
+ // It writes nothing for an absent or done entry.
+ func (b *Board) EndRaddleEntry(slug string) error {
+-	_, err := b.boardCriticalSection(func(store *Store) (any, error) {
++	_, _, err := b.boardCriticalSection(func(store *Store) (any, error) {
+ 		i, found := store.index(slug)
+ 		if !found || isDone(store.tasks[i]) {
+ 			return noWrite{}, nil
+diff --git a/internal/boardengine/recordupsert.go b/internal/boardengine/recordupsert.go
+index 5caec9ce8..647ed9b16 100644
+--- a/internal/boardengine/recordupsert.go
++++ b/internal/boardengine/recordupsert.go
+@@ -14,7 +14,8 @@ import (
+ // UpsertTaskWithRecord upserts fields onto the existing entry fields["slug"] names.
+ // It replaces the entry's stored decision record with record.
+ // Both land in one write under the board lock.
+-// It returns the written entry and the write's report: the siblings it created and the entry's steps warning.
++// It returns the written entry and the write's report:
++// the siblings it created, the entry's steps warning and the warning of a render that failed after the save.
+ // It refuses, with nothing written and each refusal naming its way forward:
+ // a run agent's session, as the board's strand name classifies it;
+ // a slug the board does not hold, an entry with no stored record and a done entry;
+@@ -49,7 +50,7 @@ func (b *Board) UpsertTaskWithRecord(fields map[string]any, record []byte, weftL
+ 	var report WriteReport
+ 	recordWritten, saved := false, false
+ 	recording := *b
+-	result, err := recording.boardCriticalSection(func(store *Store) (any, error) {
++	result, renderWarning, err := recording.boardCriticalSectionRollingBack(func(store *Store) (any, error) {
+ 		if err := b.judgeRecordReplaceIn(store, slug); err != nil {
+ 			return nil, err
+ 		}
+@@ -75,13 +76,14 @@ func (b *Board) UpsertTaskWithRecord(fields map[string]any, record []byte, weftL
+ 	}, func() error {
+ 		saved = true
+ 		return nil
+-	})
++	}, nil)
+ 	if err != nil {
+ 		if recordWritten && !saved {
+ 			_ = fsx.AtomicWriteBytes(path, former)
+ 		}
+ 		return Task{}, WriteReport{}, err
+ 	}
++	report.RenderWarning = renderWarning
+ 	return result.(Task), report, nil
+ }
+ 
+diff --git a/internal/boardengine/rename.go b/internal/boardengine/rename.go
+index b6689663a..28afeb929 100644
+--- a/internal/boardengine/rename.go
++++ b/internal/boardengine/rename.go
+@@ -19,6 +19,9 @@ type RenameResult struct {
+ 	Task     Task
+ 	From     string
+ 	Mentions []string
++	// RenderWarning is set when the rename is saved but writing the board files failed;
++	// it names the cause and `lym board rerender`.
++	RenderWarning string
+ }
+ 
+ // Rename changes the slug of the entry that selector names to the slug to, under the write lock.
+@@ -36,14 +39,16 @@ type RenameResult struct {
+ // That error comes after the entry is saved under the new slug, and the result accompanies it.
+ // Any other error returns an empty result.
+ func (b *Board) Rename(selector any, to string) (RenameResult, error) {
+-	result, err := b.boardCriticalSection(func(store *Store) (any, error) {
++	result, renderWarning, err := b.boardCriticalSection(func(store *Store) (any, error) {
+ 		return store.Rename(selector, to)
+ 	}, nil)
+ 	var recordErr *DecisionRecordError
+ 	if err != nil && !errors.As(err, &recordErr) {
+ 		return RenameResult{}, err
+ 	}
+-	return result.(RenameResult), err
++	renamed := result.(RenameResult)
++	renamed.RenderWarning = renderWarning
++	return renamed, err
+ }
+ 
+ // Rename changes the slug of the entry that selector names to the slug to.
+diff --git a/internal/boardengine/runsettings.go b/internal/boardengine/runsettings.go
+index 44354b7c9..5280fd068 100644
+--- a/internal/boardengine/runsettings.go
++++ b/internal/boardengine/runsettings.go
+@@ -41,7 +41,7 @@ func RewriteEntrySettings(boardDir string, rewrite func(slug string, entry Entry
+ 	path := filepath.Join(boardDir, boardFile)
+ 	var before []byte
+ 	var lines []string
+-	_, err = board.boardCriticalSectionRollingBack(func(store *Store) (any, error) {
++	_, _, err = board.boardCriticalSectionRollingBack(func(store *Store) (any, error) {
+ 		data, err := os.ReadFile(path)
+ 		if err != nil && !errors.Is(err, fs.ErrNotExist) {
+ 			return nil, err
+diff --git a/internal/boardengine/siblings.go b/internal/boardengine/siblings.go
+index 7940eb19e..503f054af 100644
+--- a/internal/boardengine/siblings.go
++++ b/internal/boardengine/siblings.go
+@@ -120,6 +120,9 @@ type WriteReport struct {
+ 	// and it is new, its body changed or it did not warn before.
+ 	// Each line names those steps as the operator's or the hub orch's.
+ 	StepsWarning string
++	// RenderWarning is set when the write is saved but writing the board files failed;
++	// it names the cause and `lym board rerender`.
++	RenderWarning string
+ }
+ 
+ // report returns the report of one write, from the entries as loaded and as the write left them.
+@@ -131,10 +134,11 @@ func (b *Board) report(before, after []Task) WriteReport {
+ // It returns fn's result with the write's report.
+ // The report is computed inside the locked mutation from the entries as loaded and as fn left them,
+ // so it describes the board the write saves.
++// The report also carries the warning of a render that failed after the save.
+ // A refused write returns its error and an empty report; the report's checks themselves never refuse.
+ func (b *Board) writeReporting(fn func(store *Store) (any, error)) (any, WriteReport, error) {
+ 	var report WriteReport
+-	result, err := b.boardCriticalSection(func(store *Store) (any, error) {
++	result, renderWarning, err := b.boardCriticalSectionRollingBack(func(store *Store) (any, error) {
+ 		loaded := cloneTasks(store.Tasks())
+ 		result, err := fn(store)
+ 		if err != nil {
+@@ -142,10 +146,11 @@ func (b *Board) writeReporting(fn func(store *Store) (any, error)) (any, WriteRe
+ 		}
+ 		report = b.report(loaded, store.Tasks())
+ 		return result, nil
+-	}, nil)
++	}, nil, nil)
+ 	if err != nil {
+ 		return nil, WriteReport{}, err
+ 	}
++	report.RenderWarning = renderWarning
+ 	return result, report, nil
+ }
+ 
+@@ -164,6 +169,9 @@ type UpsertResult struct {
+ 	// and the task is new, its body changed or it did not warn before;
+ 	// it names those steps as the operator's or the hub orch's.
+ 	StepsWarning string
++	// RenderWarning is set when the write is saved but writing the board files failed;
++	// it names the cause and `lym board rerender`.
++	RenderWarning string
+ }
+ 
+ // UpsertTaskReporting creates or updates the task identified by fields["slug"] under the write lock.
+@@ -174,7 +182,8 @@ type UpsertResult struct {
+ // It also warns when the task's body names a step a run's session is refused,
+ // and the task is new, its body changed or it did not warn before.
+ // Such a step, cloning a hub for one, belongs among the steps taken before the run starts.
+-// Neither warning refuses the write.
++// It also warns when the write is saved but writing the board files failed.
++// No warning refuses the write.
+ // Field validation (allowlist, slug shape) is the store's job.
+ func (b *Board) UpsertTaskReporting(fields map[string]any) (UpsertResult, error) {
+ 	var warning string
+@@ -192,5 +201,8 @@ func (b *Board) UpsertTaskReporting(fields map[string]any) (UpsertResult, error)
+ 	if err != nil {
+ 		return UpsertResult{}, err
+ 	}
+-	return UpsertResult{Task: result.(Task), Siblings: report.Siblings, RecordWarning: warning, StepsWarning: report.StepsWarning}, nil
++	return UpsertResult{
++		Task: result.(Task), Siblings: report.Siblings,
++		RecordWarning: warning, StepsWarning: report.StepsWarning, RenderWarning: report.RenderWarning,
++	}, nil
+ }
+diff --git a/internal/boardengine/siblings_test.go b/internal/boardengine/siblings_test.go
+index cb6ef9fc9..2e75bdf36 100644
+--- a/internal/boardengine/siblings_test.go
++++ b/internal/boardengine/siblings_test.go
+@@ -34,7 +34,10 @@ func TestWriteSiblings(t *testing.T) {
+ 	pair := boardengine.Sibling{Task: "X", Sibling: "Y", Deps: []string{"D"}, Labels: []string{"board"}}
+ 
+ 	setDeps := func(selector string, deps ...string) func(b *boardengine.Board) ([]boardengine.Sibling, error) {
+-		return func(b *boardengine.Board) ([]boardengine.Sibling, error) { return b.SetDeps(selector, deps) }
++		return func(b *boardengine.Board) ([]boardengine.Sibling, error) {
++			report, err := b.SetDeps(selector, deps)
++			return report.Siblings, err
++		}
+ 	}
+ 	upsert := func(fields map[string]any) func(b *boardengine.Board) ([]boardengine.Sibling, error) {
+ 		return func(b *boardengine.Board) ([]boardengine.Sibling, error) {
+diff --git a/internal/boardengine/sketch.go b/internal/boardengine/sketch.go
+index c18552c75..d3f472dbd 100644
+--- a/internal/boardengine/sketch.go
++++ b/internal/boardengine/sketch.go
+@@ -84,7 +84,7 @@ func endsAsSketch(before, now Task, vocab Vocabulary, removedDone map[string]boo
+ // An entry that another depends on becomes a Sketch too, and its dependents keep waiting.
+ // A refusal of the write matches ErrSketchRefused.
+ func (b *Board) MakeSketch(slug string) error {
+-	_, err := b.boardCriticalSection(func(store *Store) (any, error) {
++	_, _, err := b.boardCriticalSection(func(store *Store) (any, error) {
+ 		i, found := store.index(slug)
+ 		if !found || isDone(store.tasks[i]) || IsSketch(store.tasks[i].Kind, store.tasks[i].Labels) {
+ 			return noWrite{}, nil
+diff --git a/internal/boardengine/triageguard_test.go b/internal/boardengine/triageguard_test.go
+index 3fbb51c76..a7bbeba12 100644
+--- a/internal/boardengine/triageguard_test.go
++++ b/internal/boardengine/triageguard_test.go
+@@ -149,7 +149,7 @@ func TestTriageStrandGuard(t *testing.T) {
+ 		{name: "ReleaseOfATaskTheWriteDidNotCreate", act: func(b *boardengine.Board) error { return b.SetStatus("waiting", nil) },
+ 			wayForward: "lym board merge"},
+ 		{name: "ProjectRelease", act: func(b *boardengine.Board) error {
+-			_, err := b.SetStatusReleasingProject("proj", nil)
++			_, _, err := b.SetStatusReleasingProject("proj", nil)
+ 			return err
+ 		}, wayForward: "lym board merge"},
+ 		{name: "ClearedProject", act: upsert(darn("member", map[string]any{"project": ""})), wayForward: "the project of"},
+diff --git a/internal/boardserve/doc.go b/internal/boardserve/doc.go
+index b815cb88a..a361fcad0 100644
+--- a/internal/boardserve/doc.go
++++ b/internal/boardserve/doc.go
+@@ -28,8 +28,9 @@
+ // the refusal to release a task a run holds; and the rule that release, draft and undraft take a task.
+ // A refusal that the entry changed or vanished answers 409 with the fresh entry, and any other refusal answers 422.
+ // A write that landed answers 200 with the entry as the board holds it.
+-// A create, edit or promote that lands answers its warnings under "warning" beside the entry, one per line.
++// Every write that lands answers its warnings under "warning" beside the entry, one per line.
+ // A warning names, for one, steps the body names that a run's session is refused; the page shows it on the entry.
++// Another names board files the saved write failed to write.
+ // The 200 carries a warning in the entry's place when the board cannot be read back.
+ // It does too when the board lists the entry apart from its entries, as it does a project.
+ //
+diff --git a/internal/boardserve/server_test.go b/internal/boardserve/server_test.go
+index 6d4c6fa0b..57c5f81b8 100644
+--- a/internal/boardserve/server_test.go
++++ b/internal/boardserve/server_test.go
+@@ -53,11 +53,11 @@ func newTestBoard(t *testing.T) (*boardengine.Board, string) {
+ 	seed(map[string]any{"slug": "status-task", "kind": "task", "title": "Status task", "labels": []any{"bug"}})
+ 	seed(map[string]any{"slug": "run-task", "kind": "task", "title": "Run task", "labels": []any{"bug"}})
+ 	seed(map[string]any{"slug": "a-note", "kind": "note", "title": "A note", "labels": []any{"bug"}})
+-	if _, err := board.SetStatusReleasingProject("ready-task", nil); err != nil {
++	if _, _, err := board.SetStatusReleasingProject("ready-task", nil); err != nil {
+ 		t.Fatalf("release ready-task: %v", err)
+ 	}
+ 	handStatus := "waiting"
+-	if _, err := board.SetStatusReleasingProject("status-task", &handStatus); err != nil {
++	if _, _, err := board.SetStatusReleasingProject("status-task", &handStatus); err != nil {
+ 		t.Fatalf("set status-task: %v", err)
+ 	}
+ 	if err := board.SetRunStatus("run-task", boardengine.RunStatus("running", "loom")); err != nil {
+@@ -305,7 +305,7 @@ func TestServer(t *testing.T) {
+ 			{"Release", func(revision string) map[string]any {
+ 				return map[string]any{"op": "release", "slug": "draft-task", "revision": revision}
+ 			}, "draft-task", func(b *boardengine.Board) error {
+-				_, err := b.SetStatusReleasingProject("draft-task", nil)
++				_, _, err := b.SetStatusReleasingProject("draft-task", nil)
+ 				return err
+ 			}},
+ 			{"Promote", func(revision string) map[string]any {
+@@ -317,13 +317,13 @@ func TestServer(t *testing.T) {
+ 			{"Draft", func(revision string) map[string]any {
+ 				return map[string]any{"op": "draft", "slug": "ready-task", "revision": revision}
+ 			}, "ready-task", func(b *boardengine.Board) error {
+-				_, err := b.SetStatusReleasingProject("ready-task", &draftStatus)
++				_, _, err := b.SetStatusReleasingProject("ready-task", &draftStatus)
+ 				return err
+ 			}},
+ 			{"Undraft", func(revision string) map[string]any {
+ 				return map[string]any{"op": "undraft", "slug": "draft-task", "revision": revision}
+ 			}, "draft-task", func(b *boardengine.Board) error {
+-				_, err := b.SetStatusReleasingProject("draft-task", nil)
++				_, _, err := b.SetStatusReleasingProject("draft-task", nil)
+ 				return err
+ 			}},
+ 		}
+@@ -463,7 +463,7 @@ func TestServer(t *testing.T) {
+ 		t.Parallel()
+ 		server, board, boardPath := newTestServer(t, time.Minute)
+ 		old := viewEntry(t, board, "draft-task").Revision
+-		if _, err := board.SetStatusReleasingProject("draft-task", nil); err != nil {
++		if _, _, err := board.SetStatusReleasingProject("draft-task", nil); err != nil {
+ 			t.Fatalf("release draft-task: %v", err)
+ 		}
+ 		before := boardJSON(t, boardPath)
+diff --git a/internal/boardserve/write.go b/internal/boardserve/write.go
+index 3e7a644bc..c839b006e 100644
+--- a/internal/boardserve/write.go
++++ b/internal/boardserve/write.go
+@@ -136,11 +136,11 @@ func (s *Server) applyWrite(request writeRequest) (entry *boardengine.ViewEntry,
+ 		}
+ 		var result boardengine.UpsertResult
+ 		result, err = expecting.UpsertTaskReporting(fields)
+-		warning = joinWarnings(result.RecordWarning, result.StepsWarning)
++		warning = joinWarnings(result.RecordWarning, result.StepsWarning, result.RenderWarning)
+ 	case opPromote:
+ 		warning, err = s.promote(expecting, request)
+ 	default:
+-		err = s.setStatus(expecting, request)
++		warning, err = s.setStatus(expecting, request)
+ 	}
+ 	if err != nil {
+ 		return nil, "", err
+@@ -191,29 +191,30 @@ func (s *Server) promote(expecting *boardengine.Board, request writeRequest) (st
+ 	if err != nil {
+ 		return "", err
+ 	}
+-	return joinWarnings(result.RecordWarning, result.StepsWarning), nil
++	return joinWarnings(result.RecordWarning, result.StepsWarning, result.RenderWarning), nil
+ }
+ 
+ // setStatus runs release, draft or undraft of the task request.Slug.
+ // Their rule reads the entry's kind and status, so it reads them from the current view,
+ // and the write section re-checks the revision of the entry the rule judged.
+-func (s *Server) setStatus(expecting *boardengine.Board, request writeRequest) error {
++// It returns the warning of a render that failed after the save, empty when the render wrote the files.
++func (s *Server) setStatus(expecting *boardengine.Board, request writeRequest) (string, error) {
+ 	view, err := s.cfg.Board.View()
+ 	if err != nil {
+-		return fmt.Errorf("read the board: %w", err)
++		return "", fmt.Errorf("read the board: %w", err)
+ 	}
+ 	entry, found := entryOf(view, request.Slug)
+ 	if !found {
+-		return &staleView{message: fmt.Sprintf("entry %q was removed since the page read it, so nothing was written: way forward: reload the board and act on what it holds now", request.Slug)}
++		return "", &staleView{message: fmt.Sprintf("entry %q was removed since the page read it, so nothing was written: way forward: reload the board and act on what it holds now", request.Slug)}
+ 	}
+ 	if entry.Revision != request.Revision {
+-		return &staleView{
++		return "", &staleView{
+ 			message: fmt.Sprintf("entry %q changed since the page read it, so nothing was written: way forward: compare the fresh entry and send the edit again", request.Slug),
+ 			fresh:   &entry,
+ 		}
+ 	}
+ 	if entry.Kind != boardengine.KindTask {
+-		return fmt.Errorf("entry %q is a %s, and the page's %s takes a task: way forward: set a note's or project's status with lym board set-status", request.Slug, entry.Kind, request.Op)
++		return "", fmt.Errorf("entry %q is a %s, and the page's %s takes a task: way forward: set a note's or project's status with lym board set-status", request.Slug, entry.Kind, request.Op)
+ 	}
+ 	status := entry.Status
+ 	held := boardengine.IsRunStatus(&status)
+@@ -222,24 +223,24 @@ func (s *Server) setStatus(expecting *boardengine.Board, request writeRequest) e
+ 	switch request.Op {
+ 	case opRelease:
+ 		if held {
+-			return fmt.Errorf("entry %q is held by a run (status %q), and a release from the page would let its parent's dobby start it while the run holds its pair: way forward: release it with lym board set-status", request.Slug, status)
++			return "", fmt.Errorf("entry %q is held by a run (status %q), and a release from the page would let its parent's dobby start it while the run holds its pair: way forward: release it with lym board set-status", request.Slug, status)
+ 		}
+ 	case opDraft:
+ 		if status != "" {
+-			return fmt.Errorf("draft takes a task with no status; entry %q has status %q: way forward: release it first, or leave it", request.Slug, status)
++			return "", fmt.Errorf("draft takes a task with no status; entry %q has status %q: way forward: release it first, or leave it", request.Slug, status)
+ 		}
+ 		draft := boardengine.StatusDraft
+ 		target = &draft
+ 	case opUndraft:
+ 		switch {
+ 		case status == "":
+-			return fmt.Errorf("entry %q has no status, so it is released already and nothing was written", request.Slug)
++			return "", fmt.Errorf("entry %q has no status, so it is released already and nothing was written", request.Slug)
+ 		case held:
+-			return fmt.Errorf("entry %q is held by a run (status %q): way forward: clear it with lym board set-status", request.Slug, status)
++			return "", fmt.Errorf("entry %q is held by a run (status %q): way forward: clear it with lym board set-status", request.Slug, status)
+ 		case status != boardengine.StatusDraft:
+-			return fmt.Errorf("undraft takes a draft task; entry %q has status %q: way forward: release it with the page's release", request.Slug, status)
++			return "", fmt.Errorf("undraft takes a draft task; entry %q has status %q: way forward: release it with the page's release", request.Slug, status)
+ 		}
+ 	}
+-	_, err = expecting.SetStatusReleasingProject(request.Slug, target)
+-	return err
++	_, renderWarning, err := expecting.SetStatusReleasingProject(request.Slug, target)
++	return renderWarning, err
+ }
