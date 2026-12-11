@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:08:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:08:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T15 raddle-files-released
+## raddle-files-released
 
+- 12-11 15:08 run-start by ly:DOBBY: started the run's first pass
 - 12-11 15:08 board-write by ly:orch: changed T15 raddle-files-released: released, status draft → none
 - 12-11 15:07 board-write by ly:orch: created T15 raddle-files-released (task)
 
