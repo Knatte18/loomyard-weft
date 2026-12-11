@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:55:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:55:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## close-window-after-run-shed
@@ -1290,6 +1290,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 15:55 board-write by operator: created T6 friction-handoff-close-window (task); created T10 friction-reflect-stub (task); created T13 dobby-friction-reflection (task)
 - 12-11 15:47 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 15:45 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 15:40 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `escalation-forward-settled`, `autonomy-levels-followup-952e81`, `raddle-files-rel-followup-772b50`; notes gone: none, because Each note touches its own packages (E2 the dobby review forward and circling accept, E3 the orch autonomy table, E4 the raddle release on a park lift), so each is a group of one, and none is marked due, so all wait for a later line.
