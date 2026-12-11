@@ -1,6 +1,6 @@
 # Fold the board branch's history daily from the prime dobby, verified and pushed leased
 
-`bolt-squash-daily` · Task · feature, fabric, git, dobby, pattern, docs
+`bolt-squash-daily` · Task · feature, fabric, git, dobby, pattern, docs · starting · Worktree-Create
 
 Decision record: [Sketch](decision-bolt-squash-daily.md)
 
