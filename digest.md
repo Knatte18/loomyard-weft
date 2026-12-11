@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:52:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:52:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E5 deploy-needs-operator-approval
 
+- 12-11 10:52 board-write by ly:orch: changed E5 deploy-needs-operator-approval: project none → closed-area
 - 12-11 10:52 board-write by ly:orch: created E5 deploy-needs-operator-approval (note)
 
 ## T15 weaver-stops-after-parent-step
