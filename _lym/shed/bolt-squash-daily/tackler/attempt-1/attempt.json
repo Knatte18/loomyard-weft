@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Run-Shed",
+    "history_length": 5,
+    "state": "failed"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "snapshot": {
+    "head": "",
+    "branch": "",
+    "dirty": null
+  },
+  "spawned_at": "2026-12-11T22:01:22.884336525+01:00",
+  "deadline": "2026-12-11T22:11:22.884336525+01:00",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/loomyard/_lym/shed/bolt-squash-daily/drive-reports/drive-envelope-20261211-220122-6333.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/loomyard/_lym/shed/bolt-squash-daily/drive-reports/drive-report-20261211-220122-4a25.md",
+  "strand_guid": "943b664525dd5e9d39d73115b8b9e9fd"
+}

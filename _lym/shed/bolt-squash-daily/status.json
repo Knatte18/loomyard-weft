@@ -1,12 +1,12 @@
 {
   "current_producer": "Run-Shed",
-  "state": "running",
-  "error": "",
+  "state": "failed",
+  "error": "run \"bolt-squash-daily\" cannot act: the run is parked at Dependency-Await until its dependencies land; way forward: wait for the owner machine's dobby to resume it once its dependencies land, or run `lym loom goto --to \u003crow\u003e` in the task worktree to move it, then `lym loom resume`, or run `lym batten cancel bolt-squash-daily` to cancel it",
   "pause_requested": false,
   "activity": {
     "now": "Run-Shed",
     "last": "Open-IDE → skipped",
-    "wait": ""
+    "wait": "run \"bolt-squash-daily\" cannot act: the run is parked at Dependency-Await until its dependencies land; way forward: wait for the owner machine's dobby to resume it once its dependencies land, or run `lym loom goto --to \u003crow\u003e` in the task worktree to move it, then `lym loom resume`, or run `lym batten cancel bolt-squash-daily` to cancel it"
   },
   "history": [
     {

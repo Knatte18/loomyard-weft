@@ -1,0 +1,11 @@
+{
+  "verdict": "hand-back",
+  "reason": "The run bolt-squash-daily (board task T7) is parked at Dependency-Await, and the park is correct. Its board entry depends on autonomy-cells-overrides (T6), which is still pending; `lym board list` shows T7 with \"pending\": [\"autonomy-cells-overrides\"] and T6 at \"status\": \"running · Weave · Weaver\", so it has not landed. The shed step was refused as kind=bootstrap because the run cannot act while parked (trace f169a6a64577a6ca, stderr log line 3; status.json \"error\"). Re-launching the step or moving the run with goto and resume would only be refused again while T6 is pending, so a plain resume does not settle it. No fix exists on the tackler's side: the run is waiting on work that is not finished, not on a broken row. Owner machine is neve, which matches this host, so neve's dobby resumes the run once T6 lands.",
+  "question": "bolt-squash-daily (T7) is parked at Dependency-Await on autonomy-cells-overrides (T6), which is still running in Weave. Which do you want? (1) Recommended: leave it parked; no action needed, and neve's dobby resumes it once T6 lands, so the shed driver should stop re-stepping it until then. Why: the park is the intended state and nothing is broken. (2) Cancel it with `lym batten cancel bolt-squash-daily`, if T7 is no longer wanted. One answer settles this stop.",
+  "goto": "",
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/loomyard/_lym/shed/bolt-squash-daily/tackler/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/loomyard/_lym/shed/bolt-squash-daily/tackler/attempt-1/verdict.yaml",
+  "case_brief_path": ""
+}
