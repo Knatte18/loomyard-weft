@@ -34,6 +34,12 @@ Size: medium: row order in the darn recipe and Finalize's read of the descriptio
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-11): Narrow the tiers only; Describe beside Finalize goes back to its own note
+
+Decision: This run narrows Finalize's tiers 1 and 2 to the task diff and its dependents, with the whole tree on a schedule, and keeps the refusals that force a whole run. It does not move Describe: Describe stays a row before PR-Review and Finalize as today. The Describe half returns to the board as its own note.
+
+Rationale: PR-Review builds the pull request's text from the change description, so Describe must finish before it; and a Describe session beside Finalize would race Finalize's merge-in, merge fixer and clean checks in the same worktree. Both need their own design, not a change inside a Finalize producer already over the file-length cap.
+
 ## Constraints
 
 ## Auto-mode assumptions
