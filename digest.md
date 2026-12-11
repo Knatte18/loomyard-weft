@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## drop-friction-reflect-row
 
+- 12-11 18:52 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 18:52 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 18:51 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 keep the legacyFrictionReflectRow mapping in reportengine's timing-span maps, since dropping it makes every landed run's history count its last stretch under other with a names-no-phase finding, and the goal's loom constant is gone; F3 accept the gap: no status on this machine's hubs names Friction-Reflect and no run stands at Finalize, a Finalize run resumes and ends there under the new recipes, and a run stranded at Friction-Reflect elsewhere gets the goto shedengine names. No fixer work from either; continue so round 2 re-reviews the F1 fix the judge gated on.
 - 12-11 18:28 run-start by ly:DOBBY: started the run's first pass
