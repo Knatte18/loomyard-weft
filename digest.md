@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:08:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:08:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tmux-verbs-outside-tent
 
+- 12-11 14:08 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-11 14:08 settle by ly:AUTONOMY: started an answerer for question #7392 from ly:tmux-verbs-outside-tent:raddle, because the answerer-start row gives lym the start at the run's level
 - 12-11 14:07 settle by ly:AUTONOMY: batched the held-turn notice #7391 of ly:tmux-verbs-outside-tent:raddle, because its last question was answered at 2026-12-11T14:07:43Z and it has posted nothing since
 - 12-11 14:07 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7386 to ly:tmux-verbs-outside-tent:raddle, because the orch answered the forward of the question
