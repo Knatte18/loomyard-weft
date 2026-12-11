@@ -169,3 +169,15 @@ Reads:
 - `internal/hubgeom/beammodes.go` lines 37-93: BoardSettingKeys and BeamModes, which fills the modes.
 - `internal/stopclass/actions.go` lines 589-674: RenderActions and the cell renderer that shows an override's source.
 - `internal/configcli/boardrefresh_integration_test.go`: TestConfigWriteRerendersTheBoard, the config-write re-render cases.
+
+## Batch 15-prose-names-rows, attempt 1
+
+Card 15 passed its gate on the first run, with no fixer.
+The orch role, role-run-calls, role-intake, role-beams, role-triage, board-policy and the two autonomy stencils name rows by id.
+orch-role.md's table section now holds the cell rules, the `held` cell, the same-at-every-level sentence and the note-approval rule.
+Of the autonomy stencils only run-notice and chase changed; gate-hold and answerer still name `beam.autonomy` or full autonomy on purpose.
+
+Reads:
+- `contracts/orchrole/orch-role.md`: the orch role, whose table section, run loop, knock-off and working rules named levels
+- `contracts/orchrole/role-run-calls.md` lines 66-75: the hard-cap review-loop case with the drop-to-halts accept step
+- `internal/heddleengine/board-policy.md` lines 6-37: the Autonomy section and the level-named note and task rules

@@ -1,0 +1,16 @@
+status: OK
+head_sha: d8f88e04e088797ebfba293186f25b2b95cc9c74
+journal: |
+  Card 15 passed its gate on the first run, with no fixer.
+  The orch role, role-run-calls, role-intake, role-beams, role-triage, board-policy and the two autonomy stencils name rows by id.
+  orch-role.md's table section now holds the cell rules, the `held` cell, the same-at-every-level sentence and the note-approval rule.
+  Of the autonomy stencils only run-notice and chase changed; gate-hold and answerer still name `beam.autonomy` or full autonomy on purpose.
+reads:
+  - path: contracts/orchrole/orch-role.md
+    holds: "the orch role, whose table section, run loop, knock-off and working rules named levels"
+  - path: contracts/orchrole/role-run-calls.md
+    lines: 66-75
+    holds: "the hard-cap review-loop case with the drop-to-halts accept step"
+  - path: internal/heddleengine/board-policy.md
+    lines: 6-37
+    holds: "the Autonomy section and the level-named note and task rules"

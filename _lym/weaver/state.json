@@ -817,6 +817,30 @@
         "7ec9b6912fac0f77daebf6ae724ac28279ccb115"
       ]
     },
+    "15": {
+      "slug": "prose-names-rows",
+      "cards": [
+        "15-prose-names-rows"
+      ],
+      "cardHashes": {
+        "15-prose-names-rows": "8ec6221cbbd0922405170c012e419faf9269176fc634c217d8d5517e00ed4ee3"
+      },
+      "startSha": "7ec9b6912fac0f77daebf6ae724ac28279ccb115",
+      "kind": "strand",
+      "spawnedAt": "2026-12-11T21:23:22Z",
+      "begunAt": "2026-12-11T21:23:22Z",
+      "endedAt": "2026-12-11T21:25:29Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "15-prose-names-rows",
+        "status": "done",
+        "head_sha": "d8f88e04e088797ebfba293186f25b2b95cc9c74"
+      },
+      "cardShas": [
+        "d8f88e04e088797ebfba293186f25b2b95cc9c74"
+      ]
+    },
     "3": {
       "slug": "bouncer-hooks-split",
       "cards": [
@@ -1128,6 +1152,16 @@
       "strandName": "ly:autonomy-cells-overrides:weaver",
       "outcome": "done",
       "beganAt": "2026-12-11T21:13:53Z"
+    },
+    {
+      "batch": 15,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/autonomy-cells-overrides/_lym/weaver/reports/15-prose-names-rows-a1.yaml",
+      "strandGuid": "5dbf99dd4c77d11c341d2b6e2aea0e7f",
+      "strandName": "ly:autonomy-cells-overrides:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-11T21:23:22Z"
     }
   ],
   "batchEnds": {
@@ -1135,6 +1169,7 @@
     "10": "e5cda055fe153eb83b8fdf95a120aa38a60ed21b",
     "13": "1299ec6df5af8e594198bce78d625c6379e5cd39",
     "14": "7ec9b6912fac0f77daebf6ae724ac28279ccb115",
+    "15": "d8f88e04e088797ebfba293186f25b2b95cc9c74",
     "3": "f61a170b33d11ca26f3f5a067f49a8c5d00b89b6",
     "4": "185425e4940d1c169ce66e92298d033f3f3829c8",
     "5": "3d54ffbd704a2ab829045095b9e8364adc446020",
@@ -1143,5 +1178,5 @@
     "8": "e62a0047476b077cb500a70d326ccc673d4ec209",
     "9": "87d329e81b08602dcae6d5f3b5b205c699a6ea92"
   },
-  "lastEnd": "7ec9b6912fac0f77daebf6ae724ac28279ccb115"
+  "lastEnd": "d8f88e04e088797ebfba293186f25b2b95cc9c74"
 }
