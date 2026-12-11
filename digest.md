@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:59:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:59:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 pane-scope-delegate
+## pane-scope-delegate
 
+- 12-11 19:59 run-start by ly:DOBBY: started the run's first pass
 - 12-11 19:59 board-write by ly:orch: changed T1 pane-scope-delegate: released, status draft → none
 - 12-11 19:59 board-write by ly:orch: changed T1 pane-scope-delegate: profile none → light, recipe none → darn
 - 12-11 19:58 board-write by ly:orch: changed T1 pane-scope-delegate: handle E4 → T1, kind note → task, status none → draft
