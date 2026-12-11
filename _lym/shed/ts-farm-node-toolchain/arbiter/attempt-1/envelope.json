@@ -1,0 +1,28 @@
+{
+  "verdict": "resume",
+  "reason": "Cause decision at round 1, below the hard cap. The only open decision finding, F1, asks whether the trial\nstands without the node-dist send being shown, or whether one more farm run should force it. Forcing it\nneeds a second Node installed on the caller or v22.24.0 removed from the farm's toolchain store, which the\nboard entry's trial bounds keep from the writer (lym verbs only; a step on the farm machine goes to the\nparent), so no run agent can take it. I rule it an accepted gap: the report states the gap honestly\n(docs/research/ts-farm-node-toolchain.md:15 and :60), and the trial's core aim, the hub paired and a\nvitest tier run on the farm with fnm's official Node distribution provisioned as the typescript toolchain,\nis shown done. The ruling leaves no fixer work. F2 and F3 were fixed by the round-1 fixer (af8c185a8,\n56c008351). The review holds no BLOCKING finding, the live gate is not red, and the brief names no refusal,\nso I accepted the round. Exercising the send is filed as a follow-up.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept ts-farm-node-toolchain --why \"Arbiter ruling F1: accept the gap that the node-dist send was not exercised, since the farm already held v22.24.0 and forcing a send needs installing another Node or touching the farm, outside the trial bounds and no run agent's action; the report states the gap at docs/research/ts-farm-node-toolchain.md:15 and :60. F2 and F3 were fixed in round 1 (af8c185a8, 56c008351); no BLOCKING finding is open and the live gate is green.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/ts-farm-node-toolchain/_lym/shed/ts-farm-node-toolchain/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/ts-farm-node-toolchain/_lym/shed/ts-farm-node-toolchain/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step ts-farm-node-toolchain --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Accept the gap. The node-dist send was not exercised because the farm already held v22.24.0, and the report already says so at lines 15 and 60. There is no wording change and no further farm run.",
+      "follow_up": {
+        "title": "Exercise the Node distribution send to a farm that lacks it",
+        "body": "The ts-farm-node-toolchain trial ran a TypeScript hub's vitest tier on the farm, but the farm\nalready held Node v22.24.0, so the listener never sent a node-dist toolchain (no\n\"farmlisten: sending a farm this machine's toolchain distribution\" line). Showing the send\ntakes a Node version the farm does not hold on the caller's PATH, or that version removed from the\nfarm's toolchain store. Either step falls outside that trial's bounds, so the run accepted the gap.",
+        "labels": [
+          "gate",
+          "farm"
+        ]
+      }
+    }
+  ]
+}
