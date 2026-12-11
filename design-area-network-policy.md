@@ -1,6 +1,10 @@
 # Network policy for lym under tenter: starting _tenter section, account placeholder, alerts and outside channels
 
-`area-network-policy` · Task · enhancement, shuttle, claude · running · Discussion-Burler-Fix
+`area-network-policy` · Task · sketch, shuttle, claude
+
+Decision record: [Sketch](decision-area-network-policy.md)
+
+Depends on: [`tenter-placeholders-state-probe`](design-tenter-placeholders-state-probe.md), [`tented-token-expiry-restart`](design-tented-token-expiry-restart.md), [`creel-cross-hub-reply-sender`](design-creel-cross-hub-reply-sender.md), [`shuttle-run-record-stale-save`](design-shuttle-run-record-stale-save.md), [`reed-down-kills-shared-server`](design-reed-down-kills-shared-server.md), [`dobby-tidy-notice-stalls-tick`](design-dobby-tidy-notice-stalls-tick.md)
 
 ## What was decided (operator, 2026-12-08)
 
