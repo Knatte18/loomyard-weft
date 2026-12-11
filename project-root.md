@@ -15,21 +15,21 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T12 | **lym beam ready, describe and merge-parent act on a beam another machine owns** | [`beam-ready-skips-owner-check`](design-beam-ready-skips-owner-check.md) | darn · solid | landing · Finalize | neve | `B [2]` | 2h<br>2h | landing, cli |
-| T15 | **Weaver stops again on a step only the parent can take: reset, needs-parent re-entry, intended drift** | [`weaver-stops-after-parent-step`](design-weaver-stops-after-parent-step.md) | darn · solid | Drift-Recheck | neve | `B [2]` | 2h<br>1h | weaver, loom, stencil, drift |
-| T23 | **Whole-record run.json saves revert a stop, a set-aside and usage waits written by other processes** | [`shuttle-run-record-stale-save`](design-shuttle-run-record-stale-save.md) | darn · light | Darn-Write | neve | `B [2]` | 2h<br>2h | shuttle |
+| T15 | **Weaver stops again on a step only the parent can take: reset, needs-parent re-entry, intended drift** | [`weaver-stops-after-parent-step`](design-weaver-stops-after-parent-step.md) | darn · solid | Describe | neve | `B [2]` | 2h<br>1h | weaver, loom, stencil, drift |
+| T23 | **Whole-record run.json saves revert a stop, a set-aside and usage waits written by other processes** | [`shuttle-run-record-stale-save`](design-shuttle-run-record-stale-save.md) | darn · light | Code-Bouncer | neve | `B [2]` | 2h<br>2h | shuttle |
 
 ## Ready (8)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Agents and read-only subagents cd away from the worktree root despite the no-cd rule** | [`subagents-cd-despite-rule`](design-subagents-cd-despite-rule.md) | darn · light |  | 6 |  | 2h<br>2h | shuttle, stencil |
-| T24 | **reed Down kills the hub-shared tmux server on an unlocked empty check** | [`reed-down-kills-shared-server`](design-reed-down-kills-shared-server.md) | darn · light |  | 1 |  | 2h<br>2h | reed |
-| T25 | **One autonomy mail that fails to forward blocks the mailbox and lets the module go stale** | [`autonomy-mailbox-head-blocks`](design-autonomy-mailbox-head-blocks.md) | darn · light |  | 2 |  | 2h<br>2h | orch, dobby |
-| T26 | **The orch watcher loses a usage limit when the tick that read it fails to save** | [`orch-usage-limit-lost-on-save`](design-orch-usage-limit-lost-on-save.md) | darn · light |  | 3 |  | 2h<br>2h | orch |
-| T27 | **One failed status or events read kills a working cold fixer and spends an attempt** | [`gatefixer-await-error-kills`](design-gatefixer-await-error-kills.md) | darn · light |  | 4 |  | 2h<br>2h | gate |
-| T28 | **A drift capture waiting for a gate slot reads as idle, so its step can be killed** | [`drift-active-skips-slot-wait`](design-drift-active-skips-slot-wait.md) | darn · light |  | 5 |  | 2h<br>2h | drift |
-| T29 | **A running beam project's body cannot be corrected by anyone** | [`running-project-body-uneditable`](design-running-project-body-uneditable.md) | darn · light |  | 7 |  | 2h<br>2h | board |
-| T30 | **Dag batcher: a card batched before its dependencies, and a code-symbol path failing the estimate** | [`dag-batcher-run-stops`](design-dag-batcher-run-stops.md) | darn · light |  | 8 |  | 1h<br>1h | webster |
+| T9 | **Agents and read-only subagents cd away from the worktree root despite the no-cd rule** | [`subagents-cd-despite-rule`](design-subagents-cd-despite-rule.md) | darn · light |  | 7 |  | 2h<br>2h | shuttle, stencil |
+| T24 | **reed Down kills the hub-shared tmux server on an unlocked empty check** | [`reed-down-kills-shared-server`](design-reed-down-kills-shared-server.md) | darn · light |  | 2 |  | 2h<br>2h | reed |
+| T25 | **One autonomy mail that fails to forward blocks the mailbox and lets the module go stale** | [`autonomy-mailbox-head-blocks`](design-autonomy-mailbox-head-blocks.md) | darn · light |  | 3 |  | 2h<br>2h | orch, dobby |
+| T26 | **The orch watcher loses a usage limit when the tick that read it fails to save** | [`orch-usage-limit-lost-on-save`](design-orch-usage-limit-lost-on-save.md) | darn · light |  | 4 |  | 2h<br>2h | orch |
+| T27 | **One failed status or events read kills a working cold fixer and spends an attempt** | [`gatefixer-await-error-kills`](design-gatefixer-await-error-kills.md) | darn · light |  | 5 |  | 2h<br>2h | gate |
+| T28 | **A drift capture waiting for a gate slot reads as idle, so its step can be killed** | [`drift-active-skips-slot-wait`](design-drift-active-skips-slot-wait.md) | darn · light |  | 6 |  | 2h<br>2h | drift |
+| T29 | **A running beam project's body cannot be corrected by anyone** | [`running-project-body-uneditable`](design-running-project-body-uneditable.md) | darn · light |  | 8 |  | 2h<br>2h | board |
+| T30 | **Dag batcher: a card batched before its dependencies, and a code-symbol path failing the estimate** | [`dag-batcher-run-stops`](design-dag-batcher-run-stops.md) | darn · light |  | 9 |  | 1h<br>1h | webster |
 
 ## Draft (1)
 

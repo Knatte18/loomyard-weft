@@ -1,6 +1,6 @@
 # Weaver stops again on a step only the parent can take: reset, needs-parent re-entry, intended drift
 
-`weaver-stops-after-parent-step` · Task · bug, weaver, loom, stencil, drift · running · Drift-Recheck
+`weaver-stops-after-parent-step` · Task · bug, weaver, loom, stencil, drift · running · Describe
 
 Three Weaver bugs that leave a run stopped, or stopping again, on a step only the parent can take.
 
