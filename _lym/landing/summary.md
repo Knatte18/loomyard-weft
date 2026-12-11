@@ -1,34 +1,38 @@
-# Drop the stub Friction-Reflect row: Finalize ends every loom run
+# Drop the stub Friction-Reflect row from every loom recipe
 
-The `Friction-Reflect` row was a stub that returned Done at once and spawned no agent.
-It stayed after `Finalize` in every loom recipe only so that a status naming it could still resume to the run's end.
-No run's status on this machine names `Friction-Reflect` now, so the row goes and `Finalize` ends the run.
+The `Friction-Reflect` row was a stub: its producer returned Done at once and spawned no agent.
+It stayed as the sole terminal after `Finalize` only because row names are durable on-disk identities.
+This change removes it, so `Finalize` is the sole terminal of every loom recipe.
 
 ## What changes
 
-- `contracts/recipes/`: the arras, tapestry, darn, hardener and sampler recipes declare `Finalize` as their sole terminal.
-  `Finalize` carries an empty `on_done`, and the `Friction-Reflect` row and its header comments are gone.
-- `internal/loomshed`: `NameFrictionReflect`, `NewFrictionReflect` (with `frictionreflect.go` and its test) and the row's `InterruptPolicies` entry are deleted.
-- `internal/shedrecipe`: the `FrictionReflect` registry row and `frictionReflectEntry` are deleted, along with their rows in the registry, conformance and simple-entry tests.
-- `internal/reportengine`: the timing-span maps no longer name a loom constant for the row.
-  A local `legacyFrictionReflectRow` constant maps the old name to publish-finalize instead (see below).
-- `internal/loomrecipe` tests: `frictionreflect_test.go` is deleted.
-  The shape, darn, sampler, hardener, arras-alone, progress, entry-number and closed-scope tests now expect `Finalize` as the last row, with an empty `on_done`.
-- `internal/loomcli`: the command's long help, the package doc, the checklist test and the commit-status test drop the row.
-- `docs/overview.md` and `docs/loomyard-overview.svg` no longer mention the row.
+- `arras`, `tapestry`, `darn`, `hardener` and `sampler` recipes: `Finalize` has an empty `on_done` and is the only entry in `terminals`.
+  The recipe header comments no longer mention the row.
+- `loomshed`: `NameFrictionReflect`, `NewFrictionReflect` and the row's `InterruptPolicies` entry are gone.
+- `shedrecipe`: the `FrictionReflect` registry row and its constructor `frictionReflectEntry` are gone.
+- `reportengine`: the timing-span maps keep the row under a report-local `legacyFrictionReflectRow`, counted as publish-finalize.
+  Histories of runs that landed before this change still name the row, and this keeps their last stretch in a phase.
+  It mirrors `legacyImplementerRow`.
+- Tests that named the row are updated, and `frictionreflect_test.go` in `loomrecipe` and `loomshed` is deleted with the producer.
+- `docs/overview.md`, its diagram and the `loomcli` help and doc text drop the row.
 
-## Design decisions
+## Pre-push check follows the run state
 
-- Every hub on the owner machine was checked for a run that stands at `Friction-Reflect`, or at `Finalize` with it next.
-  None stands at `Friction-Reflect`.
-  The only `Finalize` runs in flight run on the installed binary, which takes them through the stub to their end.
-  Under the new recipes, a run that stands at `Finalize` resumes and ends there.
-  A status that is done at `Finalize` short-circuits as it did before the row existed.
-- The timing report reads the history of runs that have already landed, and every one of those ends with a `Friction-Reflect` entry.
-  If the name were dropped from its phase tables, each such run would count its last stretch under `other` and report a "names no phase" finding.
-  The report therefore keeps the name as `legacyFrictionReflectRow`, the same way `legacyImplementerRow` keeps the implementer row's old name.
-  This departs from dropping the row from the timing-span maps outright.
-  The loom constant is gone; only the report's reading of old histories keeps the string.
+The pre-push check used to skip whenever the run's current producer was `Finalize`.
+With `Finalize` now the last row, a finished run's status still names `Finalize`, so that rule would skip the check after the run ended.
+`skipsCheck` in `internal/loomcli/prepush.go` now skips only while the producer is `Finalize` and the run's state is not `StateDone`.
+Its `currentProducer` callback also returns the status state, and `prepush_test.go` gains a `DoneAtFinalize` case.
+
+## Resume behaviour
+
+- A status at `Finalize` resumes to its end under the new recipes.
+- A status that still names `Friction-Reflect` no longer resumes, since no recipe holds the row.
+- The change was not checked against hubs on other machines.
+  A run stranded at `Friction-Reflect` there is the one case left.
+
+## To check by hand
+
+- Confirm no other machine's hub holds a run whose status names `Friction-Reflect`, or `Finalize` with it next.
 
 ## Merge danger
 
