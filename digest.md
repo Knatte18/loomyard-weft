@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:42:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:43:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## language-format-lint
+
+- 12-11 15:43 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter rulings at the hard cap, cause decision: F12 ruled as arbiter-r1-fb5b4b already holds, keep the removal of TestGofmt_ModuleFilesAreFormatted and its Loosened-Check trailer as they are, since the operator decision (2026-12-11) that the gate never checks formatting is the removal's cause and no measured cause exists, so no fixer work is left. F11, the round's one gating finding, is answered by the fix in place: commits c0df1439c and a6dcfa9e1 make formattedCarries keep RanOnTree from the copied entry, with the green_test subtest asserting both the carried pass and the excluded inert carry, red-checked by the fixer. The round holds no BLOCKING finding and its live gate is not red.
+- 12-11 15:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-11 15:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-11 15:33 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F5 in scope, since the operator decision (2026-12-11) says a tree that differs from a green tree only by the step's formatting keeps that green result with no tier run again, and names no exception for Finalize: formattedCarries keeps RanOnTree from the entry it copies so Finalize's exact-tree lookup takes a pass carried over a format commit, while an inert carry stays excluded; F6 accepted as is, since the operator decision that the gate never checks formatting is the cause of the gofmt test's removal and no measurement can add to it. F1, the round's only BLOCKING finding, is closed by the verifier.
+- 12-11 14:54 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:48 board-write by ly:orch: changed T11 language-format-lint: body, brief, labels, profile none → solid, recipe motif → darn, title
+- 12-11 14:45 board-write by ly:orch: changed T11 language-format-lint: body
+- 12-11 14:35 board-write by ly:orch: changed T11 language-format-lint: body
+- 12-11 14:35 board-write by ly:orch: changed T11 language-format-lint: released, status draft → none
+- 12-11 14:34 board-write by ly:orch: created T11 language-format-lint (task)
 
 ## E6 verify-auth-status-renew-lead
 
@@ -75,18 +88,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 15:08 board-write by ly:orch: changed T21 board-raddle-wai-followup-38217f: profile none → solid
 - 12-11 15:08 board-write by ly:orch: changed T21 board-raddle-wai-followup-38217f: depends_on, handle E8 → T21, kind note → task, status none → draft
 - 12-11 14:31 board-write by operator: created E8 board-raddle-wai-followup-38217f (note)
-
-## language-format-lint
-
-- 12-11 15:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-11 15:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-11 15:33 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F5 in scope, since the operator decision (2026-12-11) says a tree that differs from a green tree only by the step's formatting keeps that green result with no tier run again, and names no exception for Finalize: formattedCarries keeps RanOnTree from the entry it copies so Finalize's exact-tree lookup takes a pass carried over a format commit, while an inert carry stays excluded; F6 accepted as is, since the operator decision that the gate never checks formatting is the cause of the gofmt test's removal and no measurement can add to it. F1, the round's only BLOCKING finding, is closed by the verifier.
-- 12-11 14:54 run-start by ly:DOBBY: started the run's first pass
-- 12-11 14:48 board-write by ly:orch: changed T11 language-format-lint: body, brief, labels, profile none → solid, recipe motif → darn, title
-- 12-11 14:45 board-write by ly:orch: changed T11 language-format-lint: body
-- 12-11 14:35 board-write by ly:orch: changed T11 language-format-lint: body
-- 12-11 14:35 board-write by ly:orch: changed T11 language-format-lint: released, status draft → none
-- 12-11 14:34 board-write by ly:orch: created T11 language-format-lint (task)
 
 ## gate-farm-first
 
