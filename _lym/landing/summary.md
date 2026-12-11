@@ -1,50 +1,59 @@
-# Send KWin script reports over the session bus, journal as fallback
+# kwinplace: send script reports over the session bus, not the journal
 
-Window placement and the retile never placed a window for a user who has no readable user journal.
-`internal/kwinplace` read every KWin script's marker lines only through `journalctl --user -u plasma-kwin_wayland.service`.
-journald files the messages of a user whose UID it counts as a container's in the system journal.
-SSSD/AD ID mapping hands out such UIDs (issue #445: UID 1856216086, inside systemd's default container range 0x00080000..0x6FFFFFFF).
-Such a user cannot read that journal, so no script report ever arrived, and every run timed out or failed with no stated cause.
+Window placement and `lym reed retile` never placed windows into tiles for a user whose messages journald files in the system journal.
+`internal/kwinplace` read its KWin script's marker lines only from the user journal of `plasma-kwin_wayland.service`.
+journald files the messages of a UID it counts as a container's, such as an AD/SSSD domain UID, in the system journal.
+That user cannot read the system journal, so every script run waited for an end marker that never came and timed out.
+
+Each script run now has a second channel back that does not go through the journal.
+A run also fails at once with a named cause when the user journal is unreadable and no second channel is open.
+
+Closes #445
 
 ## What changes
 
-- **A back channel on the session bus.**
-  For each script run the runner opens a private session-bus connection (`github.com/godbus/dbus/v5`, a new dependency).
-  It exports `org.loomyard.KWinPlace.Report(s)` at `/org/loomyard/KWinPlace` on that connection (`busreport.go`).
-  The connection's unique name, path, interface and method go into the script's input as `report`.
-  Each script (`query.js`, `apply.js`, `arm.js`) still logs every line to the journal.
-  With its `end` line it also sends the whole report in one `callDBus` call to that target.
-  Sending the report in one call keeps its lines in order, whatever order the bus would deliver several calls in.
-- **Either channel ends the wait.**
-  `readReport` polls the bus inbox and the journal, and takes the first that holds the run's end marker.
-  On a machine where the journal works today, a report that never comes over the bus still arrives through the journal.
-  With a bus channel up, a journal read that fails, or a journal the user may not read, stops the journal reads for that run, and the run waits on the bus alone.
-- **The journal alone when the bus is unavailable.**
-  When the connection cannot be opened, the run is logged as reading the journal alone, as before.
-  The connection never starts a bus: an absent session bus fails the open, and the run falls back to the journal.
-  A journalctl whose standard error says `No journal files were opened due to insufficient permissions` then fails the run at once with `ErrJournalUnreadable`.
-  The error carries journalctl's message and why the bus channel failed, so the timeout no longer hides the cause.
-- The runner's exec seam now returns standard error too, since journalctl may print that message whether it exits 0 or not.
+- `internal/kwinplace/busreport.go` is new.
+  The running process opens a private session-bus connection per script run and exports one method on it, `org.loomyard.KWinPlace.Report`.
+  It never starts a bus.
+  The wait for the connection is bounded by the per-call timeout.
+- Each script (`query.js`, `apply.js`, `arm.js`) still logs every marker line to the journal.
+  It also collects the lines, and with the `end` line it calls the method over the bus with the whole report as one newline-joined string.
+  The script learns the destination (the connection's unique name), path, interface and method through a new `report` object in its JSON input.
+  A zero `ReportTarget` leaves `destination` empty, and the script then reports to the journal alone.
+- `readReport` polls both channels on every pass, and the first that holds the end marker ends the wait.
+  It stops reading the journal for the rest of a run once `journalctl` fails or reports the journal unreadable while a bus channel is open.
+- `execLogged` and the `Runner.exec` hook now also return standard error, so `journalctl`'s complaint can be read.
+- `github.com/godbus/dbus/v5` v5.2.4 is a new dependency.
+  `go.sum` also drops the older `tenter` v0.2.0 hashes, which nothing requires.
 
 ## Design decisions
 
-- The journal stays as a fallback instead of being replaced.
-  The bus path can be proven against a live Plasma session only by the hand-run contract test.
-  Keeping the journal limits the risk on machines where it works today.
-- Each run uses its own connection, addressed by its unique name, instead of a well-known name.
-  No name can then be held by a stale process, and runs need not coordinate any name between them.
-- `journalctl` stays among the pre-launch checks, since it is still the fallback channel.
+- The journal read stays when the bus connection or export fails, so machines where the journal works today behave as before.
+  The failure to open the bus is logged as a warning.
+- An unreadable user journal is recognised by `journalctl --user` writing `No journal files were opened due to insufficient permissions` to standard error.
+  - With no bus channel, the run fails at once with the new `ErrJournalUnreadable`, which carries `journalctl`'s own text and why the bus channel is missing.
+  - With a bus channel, the journal is dropped from that run's wait and the run waits on the bus.
+    If the report then never arrives, the error joins `ErrScriptTimeout` with `ErrJournalUnreadable`, so the timeout names its cause.
+- The method receives the whole report once, with the end marker, rather than line by line, so one call carries a run's report and the end marker can never arrive ahead of earlier lines.
+- Lines from the bus and from the journal are parsed by the same `ReportLines`.
 
 ## Tests
 
-- `TestRunner_ScriptRuns` gains three cases:
-  - A run whose journal answers the recorded permission error and whose bus channel holds the recorded report succeeds from the bus, and the script carries the report target.
-  - A run with a bus channel that stays empty still ends from the journal.
-  - A run with no bus channel and the unreadable journal fails at once with `ErrJournalUnreadable`, after one journal read.
-- The journalctl message is a new recording, `testdata/recordings/domain-user-journal`, quoted from issue #445.
-- `TestContract_TheRealKWinAnswersAsRecorded` now refuses every journal read, so its query report must come over the session bus.
-  It needs a Plasma 6 Wayland desktop and is run by hand; its doc comment holds the command.
-  It is the one check that the real KWin's `callDBus` reaches the exported method, and it has not been run against a live session for this change.
+- `runner_test.go` covers four cases:
+  - an unreadable journal with the report on the bus;
+  - a journal-only report ending a run that has a bus channel;
+  - no report on the bus with an unreadable journal, which times out naming the journal;
+  - an unreadable journal with no bus channel, which fails at once after one journal read.
+- `scripts_test.go` pins the `report` object in the apply script's input with a target and in the arm script's input with none.
+  `runner_test.go` pins the query script's target.
+- A recording of the `journalctl` standard error from issue #445 is added under `testdata/recordings/domain-user-journal`.
+
+## To check by hand
+
+- The session-bus back channel has not been run against a real KWin on a machine whose user has no readable journal.
+  The only test that does is `TestContract_TheRealKWinAnswersAsRecorded`, which now leaves the journal unread so the query report must arrive over the bus.
+  Run it where KWin runs: `lym gate test --tier 3 ./internal/kwinplace -- -run TestContract_TheRealKWinAnswersAsRecorded`.
+  The journal read remains for machines where the bus channel fails.
 
 ## Merge danger
 
