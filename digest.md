@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:49:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:49:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## reed-replay-rewrap
+
+- 12-11 08:49 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: keep every revived line inside tenter, since the board entry's goal says a wrap read from reed.json is never trusted and no stored field can exempt a strand; the fixer corrects the landing summary's sentence that the status and runs strands stay tented until their owners replace them, to say they stay tented until the lym build changes (statuspane.StrandCurrent keeps a live strand whose GUID and build match), and states that an opened session's end steps run inside tenter after a revival. Round 1's fixes to F1, F2, F4-F7 are unreviewed, so another round verifies them.
+- 12-11 08:17 run-start by ly:DOBBY: started the run's first pass
+- 12-11 08:00 run-start by ly:DOBBY: started the run's first pass
+- 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: released, status draft → none
+- 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: profile none → solid, recipe none → darn
+- 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: handle B1 → T5, kind note → task, status none → draft
+- 12-10 20:16 board-write by ly:orch: created B1 reed-replay-rewrap (note)
 
 ## sync-field-never-clears
 
@@ -94,15 +104,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 08:00 board-write by ly:orch: changed T8 orch-exit-resumes: profile none → light, recipe none → darn
 - 12-11 08:00 board-write by ly:orch: changed T8 orch-exit-resumes: handle B3 → T8, kind note → task, status none → draft
 - 12-11 07:59 board-write by ly:orch: created B3 orch-exit-resumes (note)
-
-## reed-replay-rewrap
-
-- 12-11 08:17 run-start by ly:DOBBY: started the run's first pass
-- 12-11 08:00 run-start by ly:DOBBY: started the run's first pass
-- 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: released, status draft → none
-- 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: profile none → solid, recipe none → darn
-- 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: handle B1 → T5, kind note → task, status none → draft
-- 12-10 20:16 board-write by ly:orch: created B1 reed-replay-rewrap (note)
 
 ## E13 orch-exit-resume-followup-299ff4
 
