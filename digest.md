@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:59:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:59:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## autonomy-levels-matrix
@@ -1287,8 +1287,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 16:03 settle by ly:orch: decision add: Fixer context and split estimate, because The operator suspects one fixer doing everything carries a large context into every turn and fork.
 - 12-10 16:01 settle by ly:orch: decision add: Input window and fixer forks, because Two tenter runs do not compare with the 2026-12-02 week. The fixer's forks check its fixes and stay; the figures show whether their inherited context is large enough that a cold checker would cost less.
 - 12-10 16:00 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7129 to ly:review-spend-remeasure:darn, because the orch answered the forward of the question
-- 12-10 15:59 settle by ly:orch: hold: too few Code-Review runs since the cuts; rerun after more land
-- 12-10 15:59 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 
 ## ts-loomcli-queue-flows
 
@@ -1304,6 +1302,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 15:59 board-write by operator: changed E5 tented-token-ren-followup-53dc8a: depends_on; changed T13 dobby-friction-reflection: depends_on; removed T12 tented-token-renew-ahead
 - 12-11 15:59 board-write by operator: changed T22 farm-over-ssh-only: depends_on; changed T6 friction-handoff-close-window: depends_on; changed T13 dobby-friction-reflection: depends_on; removed T16 autonomy-levels-matrix; removed T19 farm-node-carrie-followup-8a4e8d; removed T15 raddle-files-released
 - 12-11 15:55 board-write by operator: created T6 friction-handoff-close-window (task); created T10 friction-reflect-stub (task); created T13 dobby-friction-reflection (task)
 - 12-11 15:47 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
