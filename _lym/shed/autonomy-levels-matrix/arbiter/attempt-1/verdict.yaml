@@ -1,0 +1,26 @@
+verdict: resume
+reason: |-
+  Cause decision at round 1, below the hard cap; no BLOCKING finding, live gate not red, every input read, no refusal named.
+  The one decision finding, F12, asks whether the accept-over-a-BLOCKING-finding row (ActionAcceptHeld) stays held at full.
+  The board entry and record do not settle it word for word, so I rule it under open rulings by reading how far the operator decision reaches:
+  "full is full" gives the orch every cell the table hands it and bars it from stopping to ask; a held round is no ask but a knock-off,
+  and docs/overview.md's Autonomy section already states that at full "only a knock-off, a stop that waits for the operator, reaches them".
+  Turning the cell to orch would change what the accept verb enforces in Go, which the change description promises not to do
+  ("Decide is unchanged for every row Go asks") and which lies outside the entry's goal of one table plus levelled rules.
+  The ruling leaves no fixer work. I closed with continue rather than accept because the Bouncer's own verdict for the round is CONTINUE:
+  F1 and F5 are gating design findings whose round-1 fixes still need the round-2 review (round-2-focus.md already targets them).
+verbs:
+  - |-
+    lym loom circling continue autonomy-levels-matrix --why "Arbiter ruling F12: keep accept-held at full. The operator decision gives the orch every cell the table hands it, and the overview's Autonomy section already says only a knock-off reaches the operator at full; making the accept verb pass a BLOCKING finding or red gate at full would change Go enforcement, outside this task's goal. No fixer work from the ruling; continue because the Bouncer's own verdict is CONTINUE, so round 2 re-reviews the round-1 fixes of the gating design findings F1 and F5."
+rulings:
+  - finding: F12
+    call: Keep ActionAcceptHeld's full cell held; a held round is a knock-off, which the overview's Autonomy section already says is the only thing reaching the operator at full, and changing the accept verb's enforcement is outside this task.
+    follow_up:
+      title: Decide whether accepting over a BLOCKING finding stays held at full
+      body: |-
+        The autonomy table keeps "accept a review round over an open BLOCKING finding, a red gate or an input that could not be read" held at full,
+        so such a round holds the run for the operator as a knock-off, while the operator decision of 2026-12-11 says the orch decides every cell at full.
+        The autonomy-levels-matrix run kept the cell held, because changing it would change what the accept verb enforces, outside that task.
+        Whether the orch should take this cell at full, with a report, is a question for the operator.
+      labels:
+        - orch
