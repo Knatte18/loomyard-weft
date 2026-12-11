@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-11 09:56 UTC; every age below is as of then.
+Rendered 2026-12-11 09:57 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -10,21 +10,21 @@ Autonomy **full** · Triage cadence _batch_ (default) · Triage types _bug_ (def
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (1)
+## Running (4)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T12 | **Bug hunt: fabric, the board and pushes** | [`bug-hunt-fabric`](design-bug-hunt-fabric.md) | darn · research | starting · Worktree-Create | neve |  | 0m<br>0m | fabric, board |
+| T3 | **Measure Code-Review cost per run after the cache and lens cuts, once loomyard runs have landed**<br>• Re-run reviewspend.py over runs started after 9f3c9b021 once enough loomyard runs have a Code-Review. | [`review-spend-after-cuts`](design-review-spend-after-cuts.md) | darn · research | starting · Worktree-Create | neve |  | 17h<br>1m |  |
+| T5 | **A task that asks its writer to wire a sandbox hub is refused at the clone** | [`trial-writer-cannot-wire-hub`](design-trial-writer-cannot-wire-hub.md) | darn · light | starting · Worktree-Create | neve |  | 2h<br>1m | fabric, loom |
+| T12 | **Bug hunt: fabric, the board and pushes** | [`bug-hunt-fabric`](design-bug-hunt-fabric.md) | darn · research | Darn-Write | neve |  | 1m<br>1m | fabric, board |
+| T13 | **Bug hunt: the run engine** | [`bug-hunt-runs`](design-bug-hunt-runs.md) | darn · research | starting · Worktree-Create | neve |  | 1m<br>1m | batten, loom, shed |
 
-## Ready (5)
+## Ready (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Measure Code-Review cost per run after the cache and lens cuts, once loomyard runs have landed**<br>• Re-run reviewspend.py over runs started after 9f3c9b021 once enough loomyard runs have a Code-Review. | [`review-spend-after-cuts`](design-review-spend-after-cuts.md) | darn · research |  | 2 |  | 17h<br>1m |  |
-| T5 | **A task that asks its writer to wire a sandbox hub is refused at the clone** | [`trial-writer-cannot-wire-hub`](design-trial-writer-cannot-wire-hub.md) | darn · light |  | 3 |  | 1h<br>0m | fabric, loom |
-| T13 | **Bug hunt: the run engine** | [`bug-hunt-runs`](design-bug-hunt-runs.md) | darn · research |  | 4 |  | 0m<br>0m | batten, loom, shed |
-| T14 | **Bug hunt: sessions, mail and the dobby** | [`bug-hunt-sessions`](design-bug-hunt-sessions.md) | darn · research |  | 5 |  | 0m<br>0m | reed, shuttle, creel, dobby |
-| T15 | **Bug hunt: the gate and the farm** | [`bug-hunt-gate`](design-bug-hunt-gate.md) | darn · research |  | 6 |  | 0m<br>0m | gate, farm |
+| T14 | **Bug hunt: sessions, mail and the dobby** | [`bug-hunt-sessions`](design-bug-hunt-sessions.md) | darn · research |  | 2 |  | 1m<br>1m | reed, shuttle, creel, dobby |
+| T15 | **Bug hunt: the gate and the farm** | [`bug-hunt-gate`](design-bug-hunt-gate.md) | darn · research |  | 3 |  | 1m<br>1m | gate, farm |
 
 ## Research (1)
 

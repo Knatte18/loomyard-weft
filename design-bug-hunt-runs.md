@@ -1,6 +1,6 @@
 # Bug hunt: the run engine
 
-`bug-hunt-runs` · Task · research, batten, loom, shed
+`bug-hunt-runs` · Task · research, batten, loom, shed · starting · Worktree-Create
 
 A read-only bug hunt in one area of lym's code, approved by the operator on 2026-12-11.
 Several of the day's bug fixes, such as the sync field that never cleared and the run watch that posted halted for running runs,

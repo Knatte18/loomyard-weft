@@ -1,6 +1,6 @@
 # Measure Code-Review cost per run after the cache and lens cuts, once loomyard runs have landed
 
-`review-spend-after-cuts` · Task · research
+`review-spend-after-cuts` · Task · research · starting · Worktree-Create
 
 The study docs/research/tokens/review-spend-2026-12-10/report.md found only two Code-Review runs, both on the tenter hub, after 9f3c9b021 landed, too few to compare with the per-run figures of the runs of 2026-12-03 to 2026-12-08 ($6.09 a run).
 
