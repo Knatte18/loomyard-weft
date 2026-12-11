@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:00:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:00:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 sandbox-doc-wiki-stale
+
+- 12-11 08:00 board-write by ly:orch: changed T11 sandbox-doc-wiki-stale: profile none → docs, recipe none → darn
+- 12-11 08:00 board-write by ly:orch: changed T11 sandbox-doc-wiki-stale: handle B8 → T11, kind note → task, status none → draft
+- 12-11 07:44 board-write by ly:orch: created B8 sandbox-doc-wiki-stale (note)
 
 ## T10 halt-note-repeat-history
 
@@ -39,11 +45,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T12 ts-worktree-no-node-modules
 
 - 12-11 08:00 board-write by ly:orch: changed T12 ts-worktree-no-node-modules: handle B9 → T12, kind note → task, priority, status none → draft
-
-## T11 sandbox-doc-wiki-stale
-
-- 12-11 08:00 board-write by ly:orch: changed T11 sandbox-doc-wiki-stale: handle B8 → T11, kind note → task, status none → draft
-- 12-11 07:44 board-write by ly:orch: created B8 sandbox-doc-wiki-stale (note)
 
 ## T4 prebuilt-prune-live
 
