@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T13:39:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T13:39:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dag-batcher-run-stops
 
+- 12-11 13:39 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 13:39 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F1: accept the gap — the batcher infers the dependencies a card's refs signal, including the new edge around an unparsed glyph ref; a dependency no ref expresses cannot be inferred, and a declared-dependency plan check needs a plan-format change outside this task's scope, filed as a follow-up board note. The ruling leaves no fixer work; continuing because the judge's verdict is CONTINUE on gating F2 and the round-1 fixer commits for F2, F3 (fixed differently, RefCovers) and F4 still need a review round.
 - 12-11 13:35 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 13:18 run-start by ly:DOBBY: started the run's first pass
