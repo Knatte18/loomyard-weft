@@ -91,3 +91,4 @@ farm:
     tier_parallel:
         septim:
             tier1: 2
+            tier2: 2
