@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T16:44:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T16:44:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 gate-tier-refusal-pointer
+
+- 12-11 16:44 board-write by ly:orch: changed T4 gate-tier-refusal-pointer: handle E2 → T4, kind note → task, status none → draft
 
 ## escalation-forward-settled
 
