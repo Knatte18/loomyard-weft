@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T13:39:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T13:39:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dag-batcher-run-stops
+
+- 12-11 13:39 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F1: accept the gap — the batcher infers the dependencies a card's refs signal, including the new edge around an unparsed glyph ref; a dependency no ref expresses cannot be inferred, and a declared-dependency plan check needs a plan-format change outside this task's scope, filed as a follow-up board note. The ruling leaves no fixer work; continuing because the judge's verdict is CONTINUE on gating F2 and the round-1 fixer commits for F2, F3 (fixed differently, RefCovers) and F4 still need a review round.
+- 12-11 13:35 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 13:18 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:50 board-write by ly:orch: changed T30 dag-batcher-run-stops: released, status draft → none
+- 12-11 10:50 board-write by ly:orch: created T30 dag-batcher-run-stops (task); merged B2 dag-batcher-ignores-card-deps into dag-batcher-run-stops; merged B3 dag-estimate-code-symbol-path into dag-batcher-run-stops
 
 ## running-project-body-uneditable
 
@@ -26,13 +34,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 13:35 board-write by ly:orch: changed B4 edit-loop-notice-fires-on-fixers: body
 - 12-11 13:30 board-write by ly:orch: created B4 edit-loop-notice-fires-on-fixers (note)
-
-## dag-batcher-run-stops
-
-- 12-11 13:35 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 13:18 run-start by ly:DOBBY: started the run's first pass
-- 12-11 10:50 board-write by ly:orch: changed T30 dag-batcher-run-stops: released, status draft → none
-- 12-11 10:50 board-write by ly:orch: created T30 dag-batcher-run-stops (task); merged B2 dag-batcher-ignores-card-deps into dag-batcher-run-stops; merged B3 dag-estimate-code-symbol-path into dag-batcher-run-stops
 
 ## reed-down-kills-shared-server
 
