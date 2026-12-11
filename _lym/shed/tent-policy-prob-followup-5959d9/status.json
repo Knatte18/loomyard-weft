@@ -86,7 +86,11 @@
       "budget_exempt": true,
       "repeats": 1,
       "last_at": "2026-12-11T11:10:43Z",
-      "machine": "neve"
+      "machine": "neve",
+      "class": "unnamed",
+      "settle": "orch",
+      "halts_at_row": 2,
+      "halt": "Worktree-Teardown/20261211T111046.267984095Z-2"
     }
   ]
 }
