@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:09:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:09:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## raddle-files-rel-followup-772b50
 
+- 12-11 17:09 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 17:09 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: option (a), accept the gap for a park lift and a raddle filing that meet only in a cross-machine replay, since the replay runs the park and raddle store rules only on a direct write (internal/boardengine/doc.go:587); the fixer states the gap in the park-release paragraph of internal/boardengine/doc.go (lines 315-319). F1 is resolved and verified; round 2 also re-reviews F2's fixed-differently disposition.
 - 12-11 16:46 run-start by ly:DOBBY: started the run's first pass
 - 12-11 16:46 board-write by ly:orch: changed T12 raddle-files-rel-followup-772b50: released, status draft → none
