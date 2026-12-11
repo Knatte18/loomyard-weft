@@ -1,15 +1,20 @@
 {
   "stop": {
-    "id": "20261210T200527.527567525Z-1",
+    "id": "20261211T064123.052953990Z-2",
     "stop_key": {
-      "current_producer": "Code-Bouncer",
-      "history_length": 11,
-      "state": "awaiting"
+      "current_producer": "Finalize",
+      "history_length": 19,
+      "state": "blocked"
     },
-    "history_index": 10,
-    "class": "review-escalation",
-    "facts": {}
+    "history_index": 18,
+    "class": "landing",
+    "facts": {
+      "class": "landing",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Finalize/20261211T064123.052953990Z-2"
+    }
   },
   "open": true,
-  "opened": 1
+  "opened": 2
 }
