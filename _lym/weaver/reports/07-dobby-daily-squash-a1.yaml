@@ -1,0 +1,20 @@
+status: OK
+head_sha: 1669fc4c1c7d0dc88dae44b446c7f0d6cffd9a98
+journal: |
+  Card 7 is committed and the card gate passed (tier0 and guards; the cold fixer only re-split two comments).
+  boltSquashOutcome carries report, err and started, so finishBoltSquash takes the attempt's UTC day from started.
+  DoneDay and OutcomeDay are date strings (time.DateOnly, UTC); nil Enabled, Owner or PauseCovers read as off, not elsewhere, not paused.
+  The event what reads "board squash: <outcome>; folded <value> (<n> commits), ...; old tip X; new tip Y; error: text".
+  No Go comment names the switch key in full, to stay clear of the key-name rule; docs/overview.md names fabric.bolt_squash.
+  Hub wiring of Deps.BoltSquash for the prime's dobby is not done by this card; loop.go is now 993 lines, under the 1000 cap.
+reads:
+  - path: internal/dobbyengine/cachetrim.go
+    holds: "the build cache trim job this card's job mirrors: due check, goroutine, outcome channel"
+  - path: internal/dobbyengine/loop.go
+    lines: 56-280
+    holds: "Deps with the seams Owner and PauseCovers, and the daemon struct's trim fields; tick at ~870-990 and the binary check in loop"
+  - path: internal/dobbyengine/cachetrim_test.go
+    holds: "newCacheTrimHarness, the model for the squash test harness"
+  - path: internal/dobbyengine/events.go
+    lines: 14-30
+    holds: "EventRecorder and daemon.recordEvent"

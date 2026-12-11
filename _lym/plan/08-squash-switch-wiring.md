@@ -17,7 +17,7 @@
 - `internal/fabricengine_test#newBroadHub`
 - `internal/configengine#ConfigFile`
 - `internal/fabriclayout#BoltDir`
-- `plan:internal/dobbyengine#BoltSquashDeps`
+- `internal/dobbyengine#BoltSquashDeps`
 - `internal/beamcli#hubCacheTrim`
 - `internal/beamcli#dobbyActor`
 - `internal/fabricengine/doc.go`

@@ -1,7 +1,7 @@
 {
   "runGuid": "a324086ed72489fa12f5a1c6902cde1d",
   "planRecordsCommit": "5376f02c90a9a174856fb0e144ee2f6fb852c43b",
-  "planFingerprint": "0eb454300b833065675d833dc78a617b2d1aac949961418ba21b2c8b3893ef81",
+  "planFingerprint": "cb22fd0439aec525c5124f3a42b426286dd8b56f49001ceae4b05f7e0954c09e",
   "planFileHashes": {
     "00-overview.md": "c7a9dcb5893ee3ce33efb27ad5da89baa4571ea31fd9d864a39fdf2442097aa4",
     "01-chain-committer-identity.md": "ef948910aeb90c66c1b54628656673c72c9895b83d64f4b12d575b237752c73a",
@@ -10,8 +10,8 @@
     "04-realign-reflog-expiry.md": "bd56c2da1fb86aa2f14e5bc469ddd616e806d95d34d4464c11328d7c78f93282",
     "05-bolt-squash-verb.md": "09cfc7750db1bd096d5f068e890cc1728f4a914681279b6cc3bbd948b6de4807",
     "06-squash-event-kind.md": "df737e666918dcd36fe6573107c67b88cf9767a04ae1848fd262564dd5475c13",
-    "07-dobby-daily-squash.md": "d8d02a695994481f26a7a502efa319e52578917d86f1794a40a14a95e21c2217",
-    "08-squash-switch-wiring.md": "24e4a2de1729f7b5fcb66e14353e564b5982b69684593040342d5f9861afcf41",
+    "07-dobby-daily-squash.md": "0c55fdd4382e7f2267e8989ae818f38633b6b322b127b6107f2143e9e09db4f4",
+    "08-squash-switch-wiring.md": "6acb7c757d56ab8445121d63db77d8c887e9fc572904f6f45b1a05c7c0ad9dc4",
     "09-pattern-docs-note.md": "ad93e8ccdfbd4fc7d0f7db4f6325fa52cfe92830a3c252ceb107fa073a049d0a"
   },
   "planOverviewFrameHash": "48962f56ce3ca3871e7d64eb2d30f502ae65e532c84ca1403fbd4c4b61277800",
@@ -219,7 +219,7 @@
         "09-pattern-docs-note"
       ],
       "profile": "dag",
-      "estimate": 144340,
+      "estimate": 144436,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -235,14 +235,14 @@
         },
         "position": 5,
         "startup": 78600,
-        "read_union": 27148,
+        "read_union": 27244,
         "cards": [
           {
             "card": 8,
             "card_text": 672,
             "reads": {
               "file:internal/beamcli/doc.go": 4200,
-              "file:internal/fabricengine/doc.go": 1188,
+              "file:internal/fabricengine/doc.go": 1284,
               "file:internal/fabricengine/template.yaml": 108,
               "package:internal/beamcli": 2000,
               "package:internal/fabricengine": 2000,
@@ -362,6 +362,33 @@
       "cardShas": [
         "dda5c929ee14435684c30030da632077ea23871d"
       ]
+    },
+    "7": {
+      "slug": "dobby-daily-squash",
+      "cards": [
+        "07-dobby-daily-squash"
+      ],
+      "cardHashes": {
+        "07-dobby-daily-squash": "0c55fdd4382e7f2267e8989ae818f38633b6b322b127b6107f2143e9e09db4f4"
+      },
+      "startSha": "dda5c929ee14435684c30030da632077ea23871d",
+      "kind": "strand",
+      "spawnedAt": "2026-12-11T23:12:04Z",
+      "begunAt": "2026-12-11T23:12:04Z",
+      "endedAt": "2026-12-11T23:15:24Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "07-dobby-daily-squash",
+        "status": "done",
+        "head_sha": "1669fc4c1c7d0dc88dae44b446c7f0d6cffd9a98",
+        "deviations": [
+          "internal/dobbyengine/boltsquash.go"
+        ]
+      },
+      "cardShas": [
+        "1669fc4c1c7d0dc88dae44b446c7f0d6cffd9a98"
+      ]
     }
   },
   "attempts": [
@@ -394,12 +421,23 @@
       "strandName": "ly:bolt-squash-daily:weaver",
       "outcome": "done",
       "beganAt": "2026-12-11T22:58:46Z"
+    },
+    {
+      "batch": 7,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/bolt-squash-daily/_lym/weaver/reports/07-dobby-daily-squash-a1.yaml",
+      "strandGuid": "2cf7844119d7815b26ac3217e31f387f",
+      "strandName": "ly:bolt-squash-daily:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-11T23:12:04Z"
     }
   ],
   "batchEnds": {
     "1": "a2fe92a7d4113e17534f0b20edba97c68d8dc1fd",
     "2": "c3881c85324f577f507d93f4d52cf37f362a2e34",
-    "5": "dda5c929ee14435684c30030da632077ea23871d"
+    "5": "dda5c929ee14435684c30030da632077ea23871d",
+    "7": "1669fc4c1c7d0dc88dae44b446c7f0d6cffd9a98"
   },
-  "lastEnd": "dda5c929ee14435684c30030da632077ea23871d"
+  "lastEnd": "1669fc4c1c7d0dc88dae44b446c7f0d6cffd9a98"
 }

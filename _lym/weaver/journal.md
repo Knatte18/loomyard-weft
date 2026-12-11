@@ -57,3 +57,18 @@ Reads:
 - `internal/fabricengine/executor.go` lines 180-218: outcomeClassOf, where the lease rejection class sits before the push rejection
 - `internal/fabricengine/boltsquash.go`: the squash verb, its result types, field reads and three runners
 - `internal/fabricengine/broadsquash_test.go`: the two-layout flow test, boardChain and commitFileAt
+
+## Batch 07-dobby-daily-squash, attempt 1
+
+Card 7 is committed and the card gate passed (tier0 and guards; the cold fixer only re-split two comments).
+boltSquashOutcome carries report, err and started, so finishBoltSquash takes the attempt's UTC day from started.
+DoneDay and OutcomeDay are date strings (time.DateOnly, UTC); nil Enabled, Owner or PauseCovers read as off, not elsewhere, not paused.
+The event what reads "board squash: <outcome>; folded <value> (<n> commits), ...; old tip X; new tip Y; error: text".
+No Go comment names the switch key in full, to stay clear of the key-name rule; docs/overview.md names fabric.bolt_squash.
+Hub wiring of Deps.BoltSquash for the prime's dobby is not done by this card; loop.go is now 993 lines, under the 1000 cap.
+
+Reads:
+- `internal/dobbyengine/cachetrim.go`: the build cache trim job this card's job mirrors: due check, goroutine, outcome channel
+- `internal/dobbyengine/loop.go` lines 56-280: Deps with the seams Owner and PauseCovers, and the daemon struct's trim fields; tick at ~870-990 and the binary check in loop
+- `internal/dobbyengine/cachetrim_test.go`: newCacheTrimHarness, the model for the squash test harness
+- `internal/dobbyengine/events.go` lines 14-30: EventRecorder and daemon.recordEvent

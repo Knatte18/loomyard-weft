@@ -1,23 +1,23 @@
 # Card 7 — dobby-daily-squash
 
 **Create:**
-- `plan:internal/dobbyengine#BoltSquashDeps` -> `type BoltSquashDeps struct`
-- `plan:internal/dobbyengine#BoltSquashReport` -> `type BoltSquashReport struct`
-- `plan:internal/dobbyengine#BoltSquashFold` -> `type BoltSquashFold struct`
-- `plan:internal/dobbyengine#BoltSquashState` -> `type BoltSquashState struct`
-- `plan:internal/dobbyengine#BoltSquashSquashed` -> `const BoltSquashSquashed = "squashed"`
-- `plan:internal/dobbyengine#BoltSquashNothing` -> `const BoltSquashNothing = "nothing to fold"`
-- `plan:internal/dobbyengine#BoltSquashLeaseRefused` -> `const BoltSquashLeaseRefused = "lease refused"`
-- `plan:internal/dobbyengine#BoltSquashRefused` -> `const BoltSquashRefused = "refused"`
-- `plan:internal/dobbyengine#BoltSquashFailed` -> `const BoltSquashFailed = "failed"`
-- `plan:internal/dobbyengine#boltSquashRetry` -> `const boltSquashRetry = time.Hour`
-- `plan:internal/dobbyengine#boltSquashOutcome` -> `type boltSquashOutcome struct`
-- `plan:internal/dobbyengine#boltSquashDue` -> `func boltSquashDue(squash BoltSquashState, now time.Time) bool`
-- `plan:internal/dobbyengine#daemon.squashBoard` -> `func (d *daemon) squashBoard(ctx context.Context, now time.Time) error`
-- `plan:internal/dobbyengine#daemon.finishBoltSquash` -> `func (d *daemon) finishBoltSquash(outcome boltSquashOutcome) error`
-- `plan:internal/dobbyengine#boltSquashHarness` -> `type boltSquashHarness struct`
-- `plan:internal/dobbyengine#newBoltSquashHarness` -> `func newBoltSquashHarness(t *testing.T) *boltSquashHarness`
-- `plan:internal/dobbyengine#TestSquashBoardDaily` -> `func TestSquashBoardDaily(t *testing.T)`
+- `internal/dobbyengine#BoltSquashDeps`
+- `internal/dobbyengine#BoltSquashReport`
+- `internal/dobbyengine#BoltSquashFold`
+- `internal/dobbyengine#BoltSquashState`
+- `internal/dobbyengine#BoltSquashSquashed`
+- `internal/dobbyengine#BoltSquashNothing`
+- `internal/dobbyengine#BoltSquashLeaseRefused`
+- `internal/dobbyengine#BoltSquashRefused`
+- `internal/dobbyengine#BoltSquashFailed`
+- `internal/dobbyengine#boltSquashRetry`
+- `internal/dobbyengine#boltSquashOutcome`
+- `internal/dobbyengine#boltSquashDue`
+- `internal/dobbyengine#daemon.squashBoard`
+- `internal/dobbyengine#daemon.finishBoltSquash`
+- `internal/dobbyengine#boltSquashHarness`
+- `internal/dobbyengine#newBoltSquashHarness`
+- `internal/dobbyengine#TestSquashBoardDaily`
 - `internal/dobbyengine/boltsquash_test.go`
 
 **Edit:**
