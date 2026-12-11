@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:48:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:48:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenter-config-di-followup-606710
 
+- 12-11 09:48 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 09:48 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: option (a). The decision posts when the content differs from the state the dobby last saw; a first read has nothing to differ from, so it sets the baseline silently. The fixer adds one sentence to watchTenterPolicy's doc comment and to the tenter policy watch section of internal/dobbyengine/doc.go saying a change made before a machine's first read shows only at the next launch's or restart's refusal. F1 is resolved; F2, F4 and F5 fixes still need the next round's review.
 - 12-11 09:31 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7279 to ly:tenter-config-di-followup-606710:darn, because the orch answered the forward of the question
 - 12-11 09:30 settle by ly:orch: decision add: Detect a _tenter/ change in the dobby tick, not in every Bolt pull caller, because One check in one place sees a _tenter/ change whichever pull brought it, board writes included, without threading a result through every caller or crossing the fabric and orchroute boundaries; this is the narrowest cut that still covers every real case.
