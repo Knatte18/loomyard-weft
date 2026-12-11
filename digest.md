@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:08:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:08:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T16 autonomy-levels-matrix
+
+- 12-11 15:08 board-write by ly:orch: changed T16 autonomy-levels-matrix: handle E3 → T16, kind note → task, status none → draft
+- 12-11 15:07 board-write by ly:orch: changed E3 autonomy-levels-matrix: body
+- 12-11 14:12 board-write by ly:orch: changed E3 autonomy-levels-matrix: body
+- 12-11 11:59 board-write by ly:orch: changed E3 autonomy-levels-matrix: body
+- 12-11 11:59 board-write by ly:orch: created E3 autonomy-levels-matrix (note)
 
 ## R1 codex-web-hook-probe
 
@@ -15,13 +23,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T15 raddle-files-released
 
 - 12-11 15:07 board-write by ly:orch: created T15 raddle-files-released (task)
-
-## E3 autonomy-levels-matrix
-
-- 12-11 15:07 board-write by ly:orch: changed E3 autonomy-levels-matrix: body
-- 12-11 14:12 board-write by ly:orch: changed E3 autonomy-levels-matrix: body
-- 12-11 11:59 board-write by ly:orch: changed E3 autonomy-levels-matrix: body
-- 12-11 11:59 board-write by ly:orch: created E3 autonomy-levels-matrix (note)
 
 ## T14 tenter-config-di-followup-9cd3e7
 
