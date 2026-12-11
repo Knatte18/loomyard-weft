@@ -115,30 +115,6 @@
       "project": "closed-area"
     },
     {
-      "id": 2691,
-      "handle": "T12",
-      "slug": "tented-token-renew-ahead",
-      "title": "Renew tented tokens ahead of expiry and show time left to re-login",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "shuttle",
-        "claude",
-        "board"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "renew an idle tented session token near expiresAt, outside the tent",
-      "body": "## Seen\n\nA tented session that renews its token in memory but cannot save it may already have rotated the refresh token stored in `.credentials.json`.\nThen only an operator `/login` recovers the account.\nThe tented-token-expiry-restart run renews only after an authentication failure (decision by parent, 2026-12-11).\n\nThat run renews an expired login by running Claude Code from the process that waits on the run.\nWhen that process runs inside a tent, as a loom-driven producer run does, the renewal cannot store a token,\nso such a run gets only the detection and the one notice naming `lym claude login` (ruling by parent, 2026-12-11).\n\n## Operator decision (2026-12-11)\n\nRenew ahead of expiry, and show the operator how long each account has before it needs a new login,\nso the operator logs in before it runs out.\n\n## The change\n\n- When a tented session's access token is within about 15 minutes of `claudeAiOauth.expiresAt` and the session is idle,\n  lym renews it outside the tent through Claude Code and resumes the session, as the tenting-switch restart does.\n- A process outside every tent, such as the hub dobby, runs the renewal for a run whose waiting process is tented,\n  both for the ahead-of-expiry renewal and for the renewal after an authentication failure.\n- Each registered account's `.credentials.json` holds `claudeAiOauth.refreshTokenExpiresAt`, the moment the account needs a new `/login`.\n  Show the time left until then, per account letter:\n  - in `lym claude account` output;\n  - in the Bolt README's Settings section, beside the account settings;\n  - as one notice to the orch, which tells the operator, when an account has less than two days left,\n    naming `lym claude login` for that account.\n- A credentials file that does not read or lacks the field shows as unknown, never as expired.\n",
-      "status": "done",
-      "created": "2026-12-11T12:53:53Z",
-      "revised": "2026-12-11T14:50:37Z",
-      "released": "2026-12-11T14:50:40Z",
-      "profile": "solid"
-    },
-    {
       "id": 2698,
       "handle": "T5",
       "slug": "tent-credentials-out",
@@ -425,6 +401,7 @@
       "isolated": false,
       "brief": "Carry the farm-to-listener connection in an ssh -R forward, for callers that take no inbound connection",
       "body": "## Seen\n\nThe farm server on the farm machine dials the hub's listener on the caller's machine (`internal/farmserve`, `docs/gate-farm.md`),\nso the caller must take an inbound TCP connection on the listener's port.\nA managed work laptop whose firewall the operator cannot open, such as OSL-1046, can reach the farm machine over SSH on the same LAN,\nbut never takes that inbound connection, so it cannot use the farm at all.\nThe caller already opens SSH to the farm machine to start the server, so a route from the caller to the farm exists.\n\n## Operator decision (2026-12-11)\n\nThe SSH transport is an option beside the direct dial, never a replacement.\nA machine that takes inbound connections, such as one on a tailnet, keeps the direct dial and is used from anywhere as today;\na machine that takes none, such as a managed work laptop on the farm's LAN, chooses the SSH transport.\n\n## Idea\n\nCarry the farm's connection to the listener inside the caller's SSH session, so the caller needs only outbound SSH:\nthe caller keeps an SSH session to the farm machine with a reverse forward (`ssh -R`) of a port on the farm's loopback to the listener,\nand tells the farm server to dial that loopback port.\nA hub opts in per machine, such as with a `gate.farm.transport: ssh` key on the machine layer; the direct dial stays the default.\nThe SSH session's life follows the listener's, and a dropped session reconnects as the farm's dial loop does today.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-11T14:58:05Z",
       "revised": "2026-12-11T15:14:10Z",
       "released": "2026-12-11T15:14:14Z",
@@ -499,9 +476,7 @@
         "claude"
       ],
       "issues": [],
-      "depends_on": [
-        "tented-token-renew-ahead"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "The renewal ahead of expiry, in internal/shuttleengine/loginrestart.go and internal/dobbyengine/logins.go (loginRenewAhead, 15 minutes), runs `claude auth status` on the account's config directory and judges by the credentials file afterwards.\nNothing shows that Claude Code replaces an access token that is still valid but expires within 15 minutes.\nOn a real account whose token is within 15 minutes of claudeAiOauth.expiresAt, run the command and check whether .credentials.json then holds a new token.\nIf it does not, find the margin Claude Code honours and set loginRenewAhead in both files to fit inside it.\nThe run's ruling left this open because every test uses a stand-in for Claude Code, and no run agent can use a live account.\n\nThe arbiter of run tented-token-renew-ahead left this work outside the run when it ruled finding F2 of round 1 at Code-Bouncer: Keep loginRenewAhead at the 15 minutes the board entry names, and accept that Claude Code's refresh margin for `claude auth status` is unverified; the summary keeps it under To check by hand, and the fixer changes no code for it.\n",
@@ -585,8 +560,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "friction-reflect-stub",
-        "tented-token-renew-ahead"
+        "friction-reflect-stub"
       ],
       "isolated": false,
       "brief": "",

@@ -2,8 +2,6 @@
 
 `tented-token-ren-followup-53dc8a` · Note · enhancement, shuttle, claude
 
-Depends on: [`tented-token-renew-ahead`](design-tented-token-renew-ahead.md)
-
 The renewal ahead of expiry, in internal/shuttleengine/loginrestart.go and internal/dobbyengine/logins.go (loginRenewAhead, 15 minutes), runs `claude auth status` on the account's config directory and judges by the credentials file afterwards.
 Nothing shows that Claude Code replaces an access token that is still valid but expires within 15 minutes.
 On a real account whose token is within 15 minutes of claudeAiOauth.expiresAt, run the command and check whether .credentials.json then holds a new token.
