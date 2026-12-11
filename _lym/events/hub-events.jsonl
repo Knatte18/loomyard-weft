@@ -4471,3 +4471,4 @@
 {"time":"2026-12-11T07:40:45.654313923Z","id":"f7c28eb986d3c46e","machine":"neve","actor":"ly:orch","handle":"T1","slug":"window-home-follows-move","kind":"board-write","what":"changed T1 window-home-follows-move: released, status draft → none","why":""}
 {"time":"2026-12-11T07:40:45.886858144Z","id":"558e23602c66951b","machine":"neve","actor":"ly:DOBBY","slug":"window-home-follows-move","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T07:41:16.518577205Z","id":"f331d9534b459974","machine":"neve","actor":"ly:orch","handle":"F2","slug":"typescript-hub-trial","kind":"board-write","what":"changed F2 typescript-hub-trial: body","why":""}
+{"time":"2026-12-11T07:41:17.680061527Z","id":"d73e6034388b0067","machine":"neve","actor":"ly:orch","handle":"T2","slug":"typescript-hub-trial","kind":"board-write","what":"changed T2 typescript-hub-trial: handle F2 → T2, kind note → task, status none → draft","why":""}
