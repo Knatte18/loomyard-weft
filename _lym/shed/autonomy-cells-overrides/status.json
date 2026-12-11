@@ -1,11 +1,11 @@
 {
-  "current_producer": "Dependency-Await",
+  "current_producer": "Drift-Await",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Dependency-Await",
-    "last": "Plan-Bouncer → done",
+    "now": "Drift-Await",
+    "last": "Dependency-Await → done",
     "wait": ""
   },
   "history": [
@@ -227,6 +227,13 @@
       "output": "/home/knatte/Code/loomyard-LYMHUB/autonomy-cells-overrides/_lym/reviews/plan/round-2-bouncer-ledger.md",
       "at": "2026-12-11T20:10:52Z",
       "started_at": "2026-12-11T20:10:09Z"
+    },
+    {
+      "producer": "Dependency-Await",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-12-11T20:11:07Z",
+      "started_at": "2026-12-11T20:10:53Z"
     }
   ],
   "product": {
