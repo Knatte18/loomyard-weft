@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:07:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:07:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T15 writer-gate-runs-guards
+
+- 12-11 18:07 board-write by ly:orch: changed T15 writer-gate-runs-guards: depends_on, handle E5 → T15, kind note → task, status none → draft
 
 ## T14 tenter-policy-drift-check
 
