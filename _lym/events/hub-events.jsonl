@@ -5409,3 +5409,4 @@
 {"time":"2026-12-11T16:26:01.471545201Z","id":"d921e979ddc7f0c0","machine":"neve","actor":"ly:orch","handle":"T11","slug":"autonomy-presence-levels","kind":"board-write","what":"created T11 autonomy-presence-levels (task); merged E3 autonomy-levels-followup-952e81 into autonomy-presence-levels","why":""}
 {"time":"2026-12-11T16:26:03.051669631Z","id":"23e3cbb45a6ae1ef","machine":"neve","actor":"ly:orch","handle":"T11","slug":"autonomy-presence-levels","kind":"board-write","what":"changed T11 autonomy-presence-levels: released, status draft → none","why":""}
 {"time":"2026-12-11T16:26:03.336120981Z","id":"9c84bfd17b3e986d","machine":"neve","actor":"ly:DOBBY","slug":"autonomy-presence-levels","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-11T16:27:24.543080625Z","id":"dcd0f68d289c6e9f","machine":"neve","actor":"ly:DOBBY","slug":"tent-creel-dobby","kind":"run-start","what":"started the run's first pass","why":""}

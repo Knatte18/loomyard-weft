@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T16:26:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T16:27:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-creel-dobby
+
+- 12-11 16:27 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:10 board-write by ly:orch: changed T7 tent-creel-dobby: depends_on
+- 12-11 14:07 board-write by ly:orch: changed T7 tent-creel-dobby: released, status draft → none
 
 ## autonomy-presence-levels
 
@@ -395,11 +401,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T8 strand-broker-daemon
 
 - 12-11 14:10 board-write by ly:orch: changed T8 strand-broker-daemon: released, status draft → none
-
-## T7 tent-creel-dobby
-
-- 12-11 14:10 board-write by ly:orch: changed T7 tent-creel-dobby: depends_on
-- 12-11 14:07 board-write by ly:orch: changed T7 tent-creel-dobby: released, status draft → none
 
 ## tmux-verbs-outside-tent
 
