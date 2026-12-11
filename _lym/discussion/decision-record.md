@@ -84,3 +84,14 @@ Fix: drain and shut down before releasing the lock, and give `Shutdown` and the 
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-0e5a9d -->
+- Ruled by arbiter on 2026-12-11, on finding F3, at round 1 at Code-Bouncer of run board-note-slug-path-escape: Keep the diff's narrowing: the replay runs the kind, label, dependency, run lock, slug file-name and project removal rules, and the promotion, park, task-creation and raddle store rules stay a direct write's alone, as the replay header and doc.go now say.
+<!-- /lym:ruling arbiter-r1-0e5a9d -->
+
+<!-- lym:ruling arbiter-r1-c3fbd1 -->
+- Ruled by arbiter on 2026-12-11, on finding F7, at round 1 at Code-Bouncer of run board-note-slug-path-escape: Accept the gap: the diff takes the board entry's first fix option, checking the render before the save, so a file write that fails after the save still returns an error.
+  Follow-up work outside the run, filed as the board note board-note-slug-followup-c3fbd1 (Report a board write whose post-save render file write fails as saved with a warning).
+<!-- /lym:ruling arbiter-r1-c3fbd1 -->
