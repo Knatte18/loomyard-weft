@@ -1,27 +1,41 @@
-# Pin what the farm listener's socket answers a peer in its own namespaces
+# Test what the farm listener accepts from a tented session
 
-A confined session runs in a user and network namespace of its own, and its policy lets it connect to the farm listener's unix socket.
-`TestSocket_TentedPeer` in `internal/farmlisten` connects from such a peer and pins what the listener answers it:
+A tented session reaches the farm listener's unix socket like any other process of the user.
+This change pins, with a test, what the listener answers such a peer today.
+No listener code changes.
 
-- a lease request of this build's protocol is answered, with no farm connected a refusal naming that;
-- a lease request of another protocol is refused, naming both protocol versions;
-- a first message of any other kind is closed with no answer: a run request carrying its own command line,
-  a provision, an update request, a lease request with no request, an unknown kind and a line that is no JSON.
+## What changes
 
-The peer is the test binary run again in a fresh user and network namespace.
-It dials the socket and hands the connection back over an inherited socket pair, so the test drives a connection the listener accepted from the namespaced process.
-A host that refuses an unprivileged network namespace skips the test.
+`internal/farmlisten/tentpeer_linux_test.go` adds `TestSocket_TentedPeer`.
+Each case dials the socket from a child process in its own user and network namespace, the clone a tented session runs in.
+The child is the test binary run again, started from `TestMain` through `runTentPeerWhenAsked`.
+It dials the socket and hands the connection back over descriptor 3, so the test writes and reads on the peer's own connection.
+The cases pin these answers:
+
+- A lease request with the current protocol gets an answer; with no farm connected it is a refusal naming that.
+- A lease request of another protocol is refused with a refusal naming both protocols.
+- A run request with no lease, a provision frame, an update request, a lease request with no body, an unknown frame kind
+  and a line that is no JSON, such as a config-change text, each close the connection with no answer.
+
+The protocol-refusal test moves out of `socket_test.go` into this table, with the same assertions.
+`tentpeer_other_test.go` stubs `runTentPeerWhenAsked` off Linux.
+The test skips on a host that refuses an unprivileged network namespace.
+
+`internal/farmlisten/doc.go` now states these closing rules and the gap below.
 
 ## Design decisions
 
-- The test pins today's behaviour and adds no enforcement.
-  The listener does not check the worktree a lease request names against the connecting process, and it relays the caller's own command lines.
-  Refusing those would change the socket protocol and the lease client.
-  A confined session can already run any code on the farm through its own tree's tests, so a command check would bound little beside the farm's sandbox.
-  The peer-worktree check and listener-rendered commands are filed as a follow-up.
-- The protocol case moves out of `TestSocket` into the new test, so one test holds it.
-- The package doc's gate-call section now states that a first message that is no lease request closes the connection,
-  and that the listener checks neither the worktree a request names nor the commands of a run.
+The listener does not refuse a lease request that names another worktree, and it does not render a run's commands itself.
+A run request is accepted after a grant whatever commands it carries.
+The test pins what the listener refuses today and builds no enforcement.
+A check of the peer's credentials (`SO_PEERCRED`) against the worktree in the lease request,
+and commands rendered by the listener rather than sent by the caller, are not in this change.
+The `doc.go` text records both as not done.
+
+## To check by hand
+
+- Run `TestSocket_TentedPeer` on a host that allows unprivileged user namespaces, and confirm no case skips.
+  On a host that refuses them every case skips, so a green run there pins nothing.
 
 ## Merge danger
 
