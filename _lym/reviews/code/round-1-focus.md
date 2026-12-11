@@ -1,0 +1,17 @@
+---
+round: 1
+focus:
+  - "Hook point (internal/shedrecipe/entries_gate.go, internal/loomshed/formatgate.go, internal/loomcli/wiring.go): the record says the step runs where a row ends, before that row's gate and before the row's commit. Settle whether wrapping every `verify` gate arrival fits that: which rows and engines reach this gate, whether any other row-ending gate is skipped, and whether a re-arrival after a red gate formats and commits again."
+  - "Skip cases the record leaves to the run (temp checkout, red-first on the base's code, an `-overlay` call): check whether each one is kept away from the step by design or only by accident, and whether an agent's own `lym gate test` really never reaches it."
+  - "`sourceformat.Step.Run` (internal/sourceformat/step.go) formats nothing on a dirty worktree. Settle whether a row normally ends with a clean tree when its verify gate arrives, or whether this guard quietly turns the step off in the common case."
+  - "'Formatting never fails the gate' (internal/loomshed/formatgate.go): a merge-base read error fails the arrival, and a tree the step leaves dirty (rewritten but not committed, or a tool that writes files outside the list) then fails the clean-tree check. Settle whether these paths go against the operator's rule."
+  - "'A missing tool says so in the row's output': the step's notes go only to logger.Warn, and the Report is thrown away in formatStepOf (internal/loomcli/fmtverb.go). Settle whether a log line counts as the row's output."
+  - "Green carry (internal/gatecli/green.go `formattedCarries`, internal/sourceformat/formatted.go `TreesFormattedInto`): check whether carried entries can end up in green.json when the record is written back, whether the hub green record and package-level entries carry correctly, whether walking a chain of formatted trees can carry a pass across a pair that was not formatting-only, and whether excluding Finalize matches the record's intent."
+  - "Formatter commands (internal/sourceformat/format.go, nodepackage.go): check that each one matches the record. That means `ruff format` from `.venv` (including a non-POSIX venv layout), prettier/biome chosen by package.json only, and `dotnet format whitespace --folder --include` taking the file list and staying whitespace-only. Also check `dotnet` taken from PATH against the rule that each tool comes from the worktree's own environment, and that confinement and line quoting are right."
+  - "Deleting internal/testkit/gofmt_test.go and the edit-directive line: check that nothing still points to the old gofmt check or tells an agent to run `lym loom fmt` (stencils, doc comments, docs, PATTERN files), and that the `lym loom fmt` help text and its error wording are consistent with each other."
+  - "Tests (internal/sourceformat/*_test.go, internal/gatecli/green_test.go, internal/loomcli/fmtverb_test.go): settle whether they cover the step's commit and record path, the skip notes and the WithFormatStep wrapper, and whether any test that changed still checks what its name says."
+---
+
+The record's `## Rulings`, `## Scope` and `## Decisions` sections are empty, so the operator's goal text is the only answer key.
+The diff adds a new `internal/sourceformat` package, hooks it into the shedrecipe verify gate, and lets the green record carry a pass across format commits.
+Most of the risk sits in three places: where the step hooks in, the 'never fails' and 'says so in the row's output' rules, and the soundness of the carry.
