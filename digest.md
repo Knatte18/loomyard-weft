@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:56:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:04:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T15 bug-hunt-gate
@@ -785,16 +785,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-10 10:19 landing by ly:DOBBY: held-notice-during-answerer: landed as c096833ec300
 - 12-10 10:19 board-write by operator: removed T11 held-notice-during-answerer
-- 12-10 10:01 run-start by ly:DOBBY: started the run's first pass
 
 ## ts-cmdlym-one-parse
 
 - 12-10 10:13 landing by ly:DOBBY: ts-cmdlym-one-parse: landed as 74d48ecc1106
 - 12-10 10:13 board-write by operator: removed T7 ts-cmdlym-one-parse
-- 12-10 10:01 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-10 10:01 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-10 10:01 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-10 10:00 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2: option (a). The board entry's Measure asks only for two tier1 calls a side with figures in the change description, and the description already states the load gap; retaking base runs at d92d50719 is not asked for. The fixer keeps the figures and adds, next to them, that the two before runs ran beside other test runs and the two after runs ran alone, so part of the fall is load: in the outcome of docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md and in the cmd/lym figure of the entry in docs/research/README.md (or, if that entry carries no figure, leaves it unchanged). F1, F3, F4, F5 fixes go to round 2's fresh review.
 
 ## ts-loomcli-pusher
 
@@ -803,10 +798,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## setup-context-cu-followup-303c9b
 
 - 12-10 10:06 landing by ly:DOBBY: setup-context-cu-followup-303c9b: landed as 01d66c3f3cf4
-- 12-10 10:00 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-10 10:00 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-10 10:00 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-10 10:00 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the cuts' reach to every non-orch session, opened hub sessions included; it follows the orch/non-orch line the scope already draws for auto-memory, and no opened session's role uses a denied agent type. F2-F4 fixed in round 1 (comments only); no BLOCKING finding open, live gate green.
 
 ## Events with no entry
 
