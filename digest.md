@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## gitexec-hardening
 
+- 12-11 06:51 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-11 06:51 knock-off by ly:DOBBY: knock-off gitexec-hardening Finalize/20261211T065155.971858555Z-4: blocked at Finalize, class landing, halt 3 at this row; lym settled what its bounds allow and handed the halt back; waiting: landing stop: the fixer spent every attempt of Finalize and the landing gate still fails; log: .lym/verify/verify-15.log; fixer commits: cf7a1686472621def02b7d211cf518f38bb70ea3..c4b36aceed5d4bccf77d5; way forward: reply here with how to settle it
 - 12-11 06:49 settle by ly:orch: resume
 - 12-11 06:49 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
