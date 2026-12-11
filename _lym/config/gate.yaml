@@ -83,4 +83,4 @@ memory_quit_mb: 4096
 package_budget_exempt: [{package: github.com/Knatte18/loomyard/internal/fabricengine, budget_sec: 345}, {package: github.com/Knatte18/loomyard/internal/gatecli, budget_sec: 110}, {package: github.com/Knatte18/loomyard/internal/loomcli, budget_sec: 150}, {package: github.com/Knatte18/loomyard/internal/fabriccli, budget_sec: 80}]
 farm:
     enabled: true
-    toolchains: [dotnet, python, typescript]
+    toolchains: [dotnet, python]
