@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## reed-replay-rewr-followup-f23a98
 
+- 12-11 09:47 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 09:47 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-11 09:47 settle by arbiter: circling continue: Code-Bouncer round 2, its segment's extra round past the hard cap granted, because Arbiter grants the extra round: the one open BLOCKING finding (launch-scripts-placement-against-pattern-lym-files, round-2 F1) asks only for the Pattern-Departure trailer that ruling arbiter-r1-c11ede requires; the round-2 fixer added commit 75d7d0e5f, an ancestor of HEAD, whose message ends with that trailer exactly as the ruling words it, and PATTERN.md and the rule lines stay unchanged. Round 3's reviewers confirm it; no other finding is open and the live gate is green.
 - 12-11 09:43 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
