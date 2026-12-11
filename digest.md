@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:10:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:10:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T10 end-session-kills-shared-server
+
+- 12-11 14:10 board-write by ly:orch: changed T10 end-session-kills-shared-server: depends_on
+- 12-11 14:10 board-write by ly:orch: changed T10 end-session-kills-shared-server: profile none → light, recipe none → darn
+- 12-11 14:10 board-write by ly:orch: changed T10 end-session-kills-shared-server: handle B3 → T10, kind note → task, status none → draft
 
 ## T14 creel-cross-hub-followup-213ce0
 
@@ -28,11 +34,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 14:10 board-write by ly:orch: changed T11 farm-node-carried-without-lock: profile none → light, recipe none → darn
 - 12-11 14:10 board-write by ly:orch: changed T11 farm-node-carried-without-lock: handle B2 → T11, kind note → task, status none → draft
 - 12-11 12:11 board-write by ly:orch: created B2 farm-node-carried-without-lock (note)
-
-## T10 end-session-kills-shared-server
-
-- 12-11 14:10 board-write by ly:orch: changed T10 end-session-kills-shared-server: profile none → light, recipe none → darn
-- 12-11 14:10 board-write by ly:orch: changed T10 end-session-kills-shared-server: handle B3 → T10, kind note → task, status none → draft
 
 ## T2 board-raddle-wait-render-warn
 
