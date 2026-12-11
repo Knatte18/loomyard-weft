@@ -1,0 +1,17 @@
+{
+  "slug": "autonomy-slack-knockoffs",
+  "handle": "T4",
+  "title": "Send Slack only knock-offs, their reminders and replies to the operator's messages, and tie a thread answer to its knock-off",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "e7648c29b3d90ba117469d65ffa7cea328db10df",
+  "landing_time": "2026-12-11T18:35:34Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
