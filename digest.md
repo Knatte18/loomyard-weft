@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:43:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:43:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T26 orch-usage-limit-lost-on-save
+
+- 12-11 10:43 board-write by ly:orch: changed T26 orch-usage-limit-lost-on-save: handle B8 → T26, kind note → task, status none → draft
 
 ## T25 autonomy-mailbox-head-blocks
 
