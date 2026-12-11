@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:30:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:31:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenter-config-di-followup-606710
 
+- 12-11 09:31 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7279 to ly:tenter-config-di-followup-606710:darn, because the orch answered the forward of the question
 - 12-11 09:30 settle by ly:orch: decision add: Detect a _tenter/ change in the dobby tick, not in every Bolt pull caller, because One check in one place sees a _tenter/ change whichever pull brought it, board writes included, without threading a result through every caller or crossing the fabric and orchroute boundaries; this is the narrowest cut that still covers every real case.
 - 12-11 09:30 settle by ly:AUTONOMY: handed question #7279 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open. The entry's body says "Each pull caller reads it above fabric and, when the `_tenter/` directory changed, tells the orch the tenter approve line", which points at every caller, as plan (a) does. It does not say how callers below creelcli/orchroute (boardengine, hubreconcile) or inside the fabric boundary (fabriccli) reach the orch: the notice seam, the PulledPaths field in the Bolt pull rule, and the tenting helper are new design. Cut (b) would drop callers the body names as in scope, a scope call only the orch can make. The decision record's Scope, Decisions and Constraints sections are empty, and the run has no plan, so nothing settles either option. Part (1), the fabricengine test for SpawnDetachedPush under tenting.Inside, follows the body's "the test fits a fabric broad flow test" and needs no call.
 - 12-11 09:30 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
