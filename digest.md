@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:11:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:11:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## run-watch-halted-while-running
+
+- 12-11 09:11 run-start by ly:DOBBY: started the run's first pass
+- 12-11 09:10 run-start by ly:DOBBY: started the run's first pass
+- 12-11 09:10 board-write by ly:orch: changed T2 run-watch-halted-while-running: released, status draft → none, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 09:10 board-write by ly:orch: changed T2 run-watch-halted-while-running: profile none → light, recipe none → darn, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 09:10 board-write by ly:orch: changed T2 run-watch-halted-while-running: handle B1 → T2, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 08:59 board-write by ly:orch: created B1 run-watch-halted-while-running (note), because three false run-watch stop lines on 2026-12-11 for runs that batten status read as running
 
 ## reed-replay-rewrap
 
@@ -72,14 +81,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 09:10 board-write by ly:orch: changed T3 orch-exit-resume-followup-299ff4: profile none → light, recipe none → darn, because operator 2026-12-11 triage go-ahead on items 1-7
 - 12-11 09:10 board-write by ly:orch: changed T3 orch-exit-resume-followup-299ff4: handle E13 → T3, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
 - 12-11 08:16 board-write by operator: created E13 orch-exit-resume-followup-299ff4 (note)
-
-## run-watch-halted-while-running
-
-- 12-11 09:10 run-start by ly:DOBBY: started the run's first pass
-- 12-11 09:10 board-write by ly:orch: changed T2 run-watch-halted-while-running: released, status draft → none, because operator 2026-12-11 triage go-ahead on items 1-7
-- 12-11 09:10 board-write by ly:orch: changed T2 run-watch-halted-while-running: profile none → light, recipe none → darn, because operator 2026-12-11 triage go-ahead on items 1-7
-- 12-11 09:10 board-write by ly:orch: changed T2 run-watch-halted-while-running: handle B1 → T2, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
-- 12-11 08:59 board-write by ly:orch: created B1 run-watch-halted-while-running (note), because three false run-watch stop lines on 2026-12-11 for runs that batten status read as running
 
 ## E8 ts-language-skills-missing
 
