@@ -2,8 +2,6 @@
 
 `tenting-read-fails-closed` · Note · bug
 
-Depends on: [`worktree-config-no-exec`](design-worktree-config-no-exec.md)
-
 ## Why
 
 `gatecli`'s `gateConfinement` and `claudecli`'s `operatorLaunchInTenter` read `shuttle.tenting` through `shuttleengine.LoadConfig`.

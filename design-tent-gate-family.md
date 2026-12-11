@@ -1,6 +1,6 @@
 # Run gate tiers, raw Verify lines, Drift, the hardener deploy and rename checks under the hub _tenter
 
-`tent-gate-family` · Task · bug, gate, drift, webster, profiles · running · Code-Burler-Fix
+`tent-gate-family` · Task · bug, gate, drift, webster, profiles · done
 
 ## Why
 

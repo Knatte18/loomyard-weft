@@ -191,35 +191,10 @@
       "isolated": false,
       "brief": "",
       "body": "## Why\n\nThe study `docs/research/llm-code-run-unconfined.md` (paths 1, 3, 4, 5 and 6) maps where a run's driver,\noutside every tent, runs code an LLM wrote in the task worktree.\nThe operator decided on 2026-12-10 that all of it runs under tenter: confining the LLM alone is not enough\nwhen lym's driver runs the code that LLM wrote.\n\n## What to build\n\nRun each of these under tenter with the hub's one `_tenter/` in Bolt, the same `TENTER_CONFIG_DIR` the LLM sessions use:\n\n- every local gate tier command and the build step (`gaterun.NewShellChild`), replacing the `_tenter-gate/` wrap from c8d19684a;\n  `_tenter-gate/` goes away, and the llm tier gets the network the `_tenter/` policy grants;\n- each raw plan card Verify line that is not a single gate call (`cardverify/runner.go`, `verifyrun/run.go`);\n- Drift's capture and compare steps (`driftengine/steprun.go`);\n- the hardener's dev deploy, `go run ./tools/deploy -dev` (`hardencli/cli.go`);\n- the language rename checks (`languageconfig/renamecheck.go`).\n\nAll follow `shuttle.tenting` as the LLM sessions do.\nWhen tenting is on and tenter is missing or refuses, the step fails with the same way forward the session launch names,\nnever falls back to running unconfined.\nFarm runs stay out: the farm isolates them itself.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "done",
       "created": "2026-12-10T19:27:20Z",
       "revised": "2026-12-10T19:27:20Z",
       "released": "2026-12-10T19:27:32Z",
-      "profile": "solid",
-      "project": "closed-area"
-    },
-    {
-      "id": 2601,
-      "handle": "T5",
-      "slug": "worktree-config-no-exec",
-      "title": "Worktree config layer refuses executable keys and shuttle.tenting",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "config",
-        "reed",
-        "shuttle"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Why\n\nThe study `docs/research/llm-code-run-unconfined.md` (paths 10 and 11):\nthe worktree's tracked config layer `_lym/config/\u003cmodule\u003e.yaml` gets no category check.\nAn agent can set there what lym runs outside every tent,\nand can turn tenting off for its own worktree, which lands with the task.\n\n## What to build\n\n- The worktree layer refuses `CategoryExecutable` and `CategorySourcedFile` keys, as the local layer does,\n  both on load and in `lym config --layer worktree --set`.\n  This covers `reed.tmux`, `reed.shell`, `reed.tmux_conf` and `reed.buttons`.\n- `shuttle.tenting` is settable only in the hub's default layer in Bolt and the template;\n  a worktree, machine or local layer that sets it is refused.\n",
-      "status": "done",
-      "created": "2026-12-10T19:27:22Z",
-      "revised": "2026-12-10T19:27:22Z",
-      "released": "2026-12-10T19:27:34Z",
       "profile": "solid",
       "project": "closed-area"
     },
@@ -236,13 +211,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "worktree-config-no-exec"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Why\n\nThe study `docs/research/llm-code-run-unconfined.md` (paths 9, 12, 13 and 14):\nsome paths lym runs outside a tent are closed only when the tent's policy keeps their files read-only.\nlym agents never edit `_tenter/`, so lym cannot write that policy; it can check it.\n\n## What to build\n\nAt the check start before each LLM session launch, probe through tenter, with the session's own config,\nwhether the session can write any of:\n\n- the account's Claude plugin tree, whose SessionStart hooks lym runs;\n- Bolt's `_lym/config/` and `.lym/config/`;\n- the account's `settings.json` and `.credentials.json`;\n- lym's install directory, which the daemons re-execute;\n- the prebuilt `lym` binaries under Bolt's `.lym/gate/`, which other strands' gate runs execute (`gateslot/pool.go`);\n- the `.git/config`, `config.worktree` and `hooks/` of the code repository, the records store and Bolt.\n\nA writable path refuses the launch with an error naming the path and the policy file to change,\nthe same way the launch reports a tenter refusal.\nOnly while `shuttle.tenting` is on.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-10T19:27:23Z",
       "revised": "2026-12-10T20:16:08Z",
       "released": "2026-12-10T19:27:35Z",
@@ -339,9 +312,7 @@
         "bug"
       ],
       "issues": [],
-      "depends_on": [
-        "worktree-config-no-exec"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "gateConfinement and operatorLaunchInTenter run unconfined when shuttle.yaml fails to load",
       "body": "## Why\n\n`gatecli`'s `gateConfinement` and `claudecli`'s `operatorLaunchInTenter` read `shuttle.tenting` through `shuttleengine.LoadConfig`.\nWhen that load fails they warn and run the gate's shells, or the operator session, outside tenter.\nA worktree file the load refuses, such as one that sets `shuttle.tenting` or holds a YAML error, so turns confinement off for that worktree's gate calls run by an unconfined driver.\n\n## What to build\n\n- With the hub's default layer saying the switch is on, a load that fails on an upper layer still confines, or refuses the call naming the way forward, instead of running outside tenter.",
@@ -366,6 +337,80 @@
       "body": "## What was seen\n\nA landing gate's tier2 run of `gitexec-hardening` stalled for about 10 hours while the hub machine, and likely the farm machine, were hibernated.\nMeanwhile gates in other worktrees stored a new prebuilt `lym`, and the store pruned the run's own binary,\nso about 40 tests failed with `fork/exec .../_bolt/.lym/gate/prebuilt/lym-\u003ckey\u003e: no such file`.\n\n`storePrebuilt` (`internal/gaterun/prebuild.go`) marks a binary used once, when the run starts,\nand `pruneStore` deletes every entry but the caller's own once it is older than `prebuiltRetention` (2h),\nwithout knowing which binaries live runs still hold.\n\n## Idea\n\nPrune only binaries no live gate run holds, such as by a hold file per run that the prune reads,\nor re-mark the binary as used while the run lives.\n",
       "created": "2026-12-11T06:43:30Z",
       "revised": "2026-12-11T06:43:40Z"
+    },
+    {
+      "id": 2609,
+      "handle": "F1",
+      "slug": "window-home-follows-move",
+      "title": "Record a window moved by hand as its new home",
+      "kind": "note",
+      "labels": [
+        "feature",
+        "termwindow",
+        "dobby"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Read where the hub windows stand now and then, so a window the operator moved opens there at the next start",
+      "body": "## Seen\n\nOn OSL-1046 the operator started hub `mo` again from its desktop launcher after a restart.\nThe prime's window opened on its home desktop B3, but so did the window of beam P2 and the window of P2's task,\nthough both had stood on B4 before the restart.\nThe operator had moved P2's window to B4 by hand.\n\nA home is recorded only when lym places a window, and nothing watches a window once its placement ends (`internal/kwinplace`).\nA move by hand is therefore never recorded, so P2's home stayed B3.\nA task window without a home counts from its parent orch's desktop, so it followed P2 to B3.\n\n## Idea\n\nlym reads now and then where the hub's open windows stand, and records a window that sits on another desktop than its home as homed there.\nThe next `lym machine start` or retile then puts it back where the operator left it.\n\n- Read the windows on a timer, every few minutes, and on nothing else.\n  Operator decision (2026-12-11): no hook before a hibernate or a stop;\n  the operator hibernates the machine itself, which keeps the windows where they stand.\n- Find each window as the placement finds a parent orch's window: through its tmux clients' process trees, never by title.\n- Skip a window while its placement runs, a minimized window, and a worktree whose placement mode is off.\n- Record the desktop by id, name and position, as a placement does.\n  Each read is one locked write to the hub's places file, so it never races a placement.\n- A window that is on no desktop's tile, or on all desktops, keeps its home.\n",
+      "created": "2026-12-11T07:19:14Z",
+      "revised": "2026-12-11T07:22:11Z"
+    },
+    {
+      "id": 2610,
+      "handle": "B5",
+      "slug": "sync-field-never-clears",
+      "title": "The sync field counts from the last empty ledger, not the oldest unpushed work",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "fabric",
+        "cli"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Board pushes succeed but the board ledger entry never clears while runs go, so sync shows a day",
+      "body": "## Seen\n\nOn 2026-12-11 at 08:20 the loomyard hub's status bar read `sync: 1401m`, though Bolt was one commit ahead of origin\nand origin's `main` held board commits from 08:13.\nThe hub's push ledger held a `board` entry with `first_owed` 2026-12-10T13:33:20+01:00,\nand `clear.json` held 2026-12-10T08:59:25+01:00, which is the 1401 minutes the field showed.\nOne long-lived `lym loom pusher --board --round-window` process held the board push;\nevery other board pusher logged that it exits and leaves the push to the pusher holding the lock.\n\nThe board's pushes succeed, but its ledger entry never clears.\nWhile runs are going, Bolt gains a commit every few seconds, so the board is owed again at once,\nand the hub never reaches a moment with no owed target that `clear.json` records.\n\n## Idea\n\nThe sync field measures how long the oldest owed work has waited,\nso a push that carries a target's commits resets that target's `first_owed` to the first commit it did not carry, or clears it.\n`clear.json` then never holds the field at a time all later pushes moved past.\nCheck first whether the round-window pusher settles its entry after a push that succeeded while new commits came in.\n",
+      "created": "2026-12-11T07:22:07Z",
+      "revised": "2026-12-11T07:22:07Z"
+    },
+    {
+      "id": 2611,
+      "handle": "F2",
+      "slug": "typescript-hub-trial",
+      "title": "Trial a darn run on a TypeScript sandbox hub",
+      "kind": "note",
+      "labels": [
+        "feature",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Find what lym lacks for Node and TypeScript hubs by running one task on a small TS repository",
+      "body": "## Aim\n\nlym is to support Node and TypeScript hubs as it supports Go, Python and C# ones (operator, 2026-12-11).\nlym already has a `typescript` toolchain for the gate farm and reads vitest's JUnit report,\nbut no hub has run a task on a TypeScript repository.\n\n## Idea\n\nA `driver` trial on a sandbox hub for TypeScript only, as `cs` is for C#:\none small TypeScript repository with vitest tests, and one darn run on one small task in it.\nThe writer records each place lym fails or falls back, such as the gate's tiers, test reach, red-first, drift,\n`node_modules` in worktrees and the gate farm, and files one note per finding.\nNode and npm are on neve since 2026-12-11.\nThe sandbox repository's committed `.gitignore` holds `node_modules/`;\nonly what would show that lym was used goes in `.git/info/exclude` (operator, 2026-12-11).\n",
+      "created": "2026-12-11T07:30:57Z",
+      "revised": "2026-12-11T07:34:55Z"
+    },
+    {
+      "id": 2612,
+      "handle": "E5",
+      "slug": "heddle-ignore-vs-exclude",
+      "title": "Ship the gitignore-or-exclude rule to every hub",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "heddle"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Build-tool ignores go in .gitignore, anything showing lym was used goes in info/exclude",
+      "body": "## Operator decision (2026-12-11)\n\nWhat would show that lym or LoomYard was used to develop a repository goes in the repository's `.git/info/exclude`.\nWhat every developer of the repository needs ignored, with or without lym, goes in its committed `.gitignore`,\nsuch as `node_modules/`, a build's output or a virtual environment.\n\n## Idea\n\nlym ships this as a heddle entry to the agents file of every hub, so a writer on any hub adds an ignore in the right file.\nlym's own code already keeps its paths in `info/exclude` (`docs/overview.md`); this entry covers what a writer adds.\n",
+      "created": "2026-12-11T07:34:56Z",
+      "revised": "2026-12-11T07:34:56Z"
     }
   ],
   "prime_owner": "neve",
