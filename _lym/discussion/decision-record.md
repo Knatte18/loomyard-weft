@@ -18,4 +18,13 @@ Fix in one line: drop a message that fails permanently or after a bounded count,
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - attempt-bound-per-message-not-per-read (class design, severity MEDIUM, open in rounds 1)
+  - cadence-claims-mismatch-dobby-loop (class consistency, severity MEDIUM, open in rounds 1)
+  - drop-leaves-asker-waiting (class design, severity MEDIUM, open in rounds 1)
+  - transient-faults-dropped-immediately (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
