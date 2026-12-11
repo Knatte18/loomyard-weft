@@ -1,0 +1,1 @@
+Review segment of task `tent-credentials-out` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/tent-credentials-out/_lym/reviews/code/round-1-escalation.md` with a one-shot fork. Way forward: decide with "lym loom circling accept tent-credentials-out" or "lym loom circling continue tent-credentials-out".
