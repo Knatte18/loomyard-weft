@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:22:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:34:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenting-read-fails-closed
+
+- 12-11 08:34 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep operatorLaunchInTenter's refusal on any failed shuttle config load; the board entry's goal says lym claude stays confined when the shuttle config fails to load, the gate's CodeRunConfinement already refuses on any failed load, and the default layer cannot be told on from off once the stack fails. F2 and F3 were fixed by the round's fixer; no BLOCKING finding, live gate not red, so the ruling leaves no fixer work.
+- 12-11 08:11 run-start by ly:DOBBY: started the run's first pass
+- 12-11 08:00 run-start by ly:DOBBY: started the run's first pass
+- 12-11 08:00 board-write by ly:orch: changed T3 tenting-read-fails-closed: released, status draft → none
+- 12-11 07:58 board-write by ly:triage: changed T3 tenting-read-fails-closed: body, handle B3 → T3, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B10 ts-tier-go-notices into tenting-read-fails-closed, because triage: tenting-read-fails-closed (B3) and ts-tier-go-notices (B10) both change internal/gatecli, so they bundle into one darn task by the same-package rule
+- 12-11 06:49 board-write by ly:orch: changed B3 tenting-read-fails-closed: depends_on
 
 ## halt-note-repeat-history
 
@@ -79,14 +88,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 07:40 board-write by ly:orch: changed T1 window-home-follows-move: handle F1 → T1, kind note → task, status none → draft
 - 12-11 07:22 board-write by ly:orch: changed F1 window-home-follows-move: body
 - 12-11 07:19 board-write by ly:orch: created F1 window-home-follows-move (note)
-
-## tenting-read-fails-closed
-
-- 12-11 08:11 run-start by ly:DOBBY: started the run's first pass
-- 12-11 08:00 run-start by ly:DOBBY: started the run's first pass
-- 12-11 08:00 board-write by ly:orch: changed T3 tenting-read-fails-closed: released, status draft → none
-- 12-11 07:58 board-write by ly:triage: changed T3 tenting-read-fails-closed: body, handle B3 → T3, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B10 ts-tier-go-notices into tenting-read-fails-closed, because triage: tenting-read-fails-closed (B3) and ts-tier-go-notices (B10) both change internal/gatecli, so they bundle into one darn task by the same-package rule
-- 12-11 06:49 board-write by ly:orch: changed B3 tenting-read-fails-closed: depends_on
 
 ## sync-field-never-clears
 
@@ -571,7 +572,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 12:16 board-write by ly:orch: changed T1 lym-tenter-verb: released, status draft → none
 - 12-10 12:16 board-write by ly:orch: changed T1 lym-tenter-verb: profile none → light, triage_skip
 - 12-10 12:16 board-write by ly:orch: changed T1 lym-tenter-verb: handle E5 → T1, kind note → task, status none → draft
-- 12-10 08:26 board-write by ly:triage: changed E5 lym-tenter-verb: triage_skip, because Note lym-tenter-verb waits on work outside this hub, and its operator decision gives its promotion to the orch; triage rule 8 skips it.
 
 ## E8 lym-tenter-verb-followup-50513b
 
@@ -701,11 +701,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## heddle-files-per-target
 
 - 12-10 09:10 landing by ly:DOBBY: heddle-files-per-target: landed as 910bfd48c673
-- 12-10 08:29 run-start by ly:DOBBY: started the run's first pass
-- 12-10 08:29 run-start by ly:DOBBY: started the run's first pass
-- 12-10 08:25 board-write by ly:orch: changed T1 heddle-files-per-target: released, status draft → none
-- 12-10 08:25 board-write by ly:orch: changed T1 heddle-files-per-target: profile none → light
-- 12-10 08:25 board-write by ly:orch: changed T1 heddle-files-per-target: handle E7 → T1, kind note → task, status none → draft
 
 ## raddle-store-prune
 
@@ -715,19 +710,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 08:42 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 08:42 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-10 08:42 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F2 (decision LOW, carries round-1 F4): keep offBoard's wider removal trigger, as ruling arbiter-r1-cf7159 already records; the goal's ground is that the done marker and slug guard then guard nothing, and narrowing it needs rename history the board does not keep, so it leaves no fixer work. Round 2 is at the hard cap with no open BLOCKING finding and no red live gate. The one gating finding F1 (design MEDIUM) is answered by the fix in place: commit 0ad12a929 bounds each store's runs by the first-parent board commit that added its store.json, the code change the round-2 review itself proposed, with a red-checked test row whose filing order differs from creation order and reportengine passing 215 of 215.
-- 12-10 08:34 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-10 08:34 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-10 08:34 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F4: keep offBoard's wider removal trigger (no slug the store names left on the board), since the goal's own ground is that the done marker and slug guard then guard nothing, and narrowing it needs rename history the board does not keep. F4 leaves no fixer work. Continue rather than accept because the judge's CONTINUE stands on F1, whose fix (fixed differently: a store's runs end at the next store's created stamp) plus the F2, F3 and F5 fixes are unreviewed; round 2's focus already covers them.
-- 12-10 08:31 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 
 ## orch-role-trim
 
 - 12-10 09:01 landing by ly:DOBBY: orch-role-trim: landed as 829d169ff843
-
-## test-speed-deep-analysis
-
-- 12-10 08:29 landing by ly:DOBBY: test-speed-deep-analysis: landed as 8697eb69880b
-- 12-10 08:29 board-write by operator: removed T4 test-speed-deep-analysis
 
 ## Events with no entry
 
@@ -801,9 +787,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 09:25 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-10 09:19 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `tenter-config-dir-in-bolt`; notes waiting: `heddle-shared-operator-layer`; notes gone: none, because tenter-config-dir-in-bolt depends on lym-tenter-verb, which waits on a tenter release from the tenter hub, so it got a triage_skip; heddle-shared-operator-layer is a group of one not yet due, so it waits for a later line.
 - 12-10 09:01 board-write by operator: removed T3 orch-role-trim; removed T1 heddle-files-per-target
-- 12-10 08:32 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-10 08:29 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-10 08:26 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `lym-tenter-verb`; notes waiting: `tenter-config-dir-in-bolt`, `heddle-shared-operator-layer`, `tier0-refused-rungit`; notes gone: none, because Each note is alone in its package group and none is due, so none becomes a task yet; lym-tenter-verb is skipped because it waits on a tenter release and its operator decision gives its promotion to the orch.
-- 12-10 08:26 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
-- 12-10 08:25 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
