@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:16:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:16:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T19 board-note-slug-path-escape
+## board-note-slug-path-escape
 
+- 12-11 12:16 landing by ly:DOBBY: board-note-slug-path-escape: landed as 6eadb4a3eeff
 - 12-11 12:16 board-write by operator: removed T19 board-note-slug-path-escape
 - 12-11 12:11 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7318 to ly:board-note-slug-path-escape:fixer, because the orch answered the forward of the question
 - 12-11 12:10 settle by ly:AUTONOMY: handed question #7318 on to ly:orch, because the answerer escalated: The board entry for board-note-slug-path-escape covers only the five board bugs and their fixes. It says nothing about the landing gate, the farm, gate.farm.toolchains or running a gate with --host. The run's decision record (_lym/discussion/decision-record.md) does not mention the farm, the gate host, toolchains, node or typescript. The fixer is asking how to handle a gate failure that comes from the hub's config (commit aff0597c0a set farm: true on tier2) and from the installed lym gate (farmPrograms counts node as carried while farmDependencies carries no typescript dependency). It does not come from the task's code. Each option needs the orch. Option (a), re-running with --host local, is a gate-policy choice the record leaves open. Option (b) changes hub config, which affects every run. Option (c) files new work, which widens the run's scope. The question is a design choice the record leaves open, it needs a view across runs, and an answer would widen the scope.
@@ -1003,8 +1004,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 12:38 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 12:38 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at a decision escalation, round 1. F1: accept lym's inherited root persistent flags in the tenter subtree, as tenter's cli package doc lets a host do, and have the fixer correct the PATTERN section and landing summary that claim every flag is tenter's. F3: accept that lym's package initialisers run in the subtree's processes, since Go cannot skip an imported init, and have the fixer state it in the PATTERN section; the lazy logger open is filed as follow-up work.
 - 12-10 12:16 board-write by ly:orch: changed T1 lym-tenter-verb: body
-- 12-10 12:16 run-start by ly:DOBBY: started the run's first pass
-- 12-10 12:16 board-write by ly:orch: changed T1 lym-tenter-verb: released, status draft → none
 
 ## E8 lym-tenter-verb-followup-50513b
 
