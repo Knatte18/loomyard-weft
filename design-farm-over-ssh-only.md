@@ -1,6 +1,8 @@
 # Reach the farm over outbound SSH alone
 
-`farm-over-ssh-only` · Note · enhancement, farm, gate
+`farm-over-ssh-only` · Task · enhancement, farm, gate
+
+Depends on: [`farm-node-carrie-followup-8a4e8d`](design-farm-node-carrie-followup-8a4e8d.md)
 
 ## Seen
 
@@ -9,6 +11,12 @@ so the caller must take an inbound TCP connection on the listener's port.
 A managed work laptop whose firewall the operator cannot open, such as OSL-1046, can reach the farm machine over SSH on the same LAN,
 but never takes that inbound connection, so it cannot use the farm at all.
 The caller already opens SSH to the farm machine to start the server, so a route from the caller to the farm exists.
+
+## Operator decision (2026-12-11)
+
+The SSH transport is an option beside the direct dial, never a replacement.
+A machine that takes inbound connections, such as one on a tailnet, keeps the direct dial and is used from anywhere as today;
+a machine that takes none, such as a managed work laptop on the farm's LAN, chooses the SSH transport.
 
 ## Idea
 

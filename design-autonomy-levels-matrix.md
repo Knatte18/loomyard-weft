@@ -1,6 +1,6 @@
 # One table of what each autonomy level lets the orch decide
 
-`autonomy-levels-matrix` · Task · enhancement, orch, heddle, docs · starting · Worktree-Create
+`autonomy-levels-matrix` · Task · enhancement, orch, heddle, docs · running · Darn-Write
 
 ## Seen
 

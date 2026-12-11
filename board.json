@@ -116,27 +116,6 @@
       "project": "closed-area"
     },
     {
-      "id": 2630,
-      "handle": "P1",
-      "slug": "typescript-hubs",
-      "title": "Node and TypeScript hubs",
-      "kind": "project",
-      "labels": [
-        "feature",
-        "gate",
-        "shuttle",
-        "config",
-        "farm"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "lym supports hubs whose repository is Node and TypeScript: gate, farm, worktrees, skills and setup.",
-      "body": "",
-      "created": "2026-12-11T09:07:42Z",
-      "revised": "2026-12-11T09:07:42Z"
-    },
-    {
       "id": 2654,
       "handle": "T17",
       "slug": "close-window-after-run-shed",
@@ -159,26 +138,6 @@
       "released": "2026-12-11T15:08:53Z"
     },
     {
-      "id": 2680,
-      "handle": "E5",
-      "slug": "deploy-needs-operator-approval",
-      "title": "A hub can make each deploy wait for the operator to approve its diff",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "landing",
-        "batten"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nA hub that builds a tool it then runs, such as lym's own hub or tenter's, deploys each landing through `landing.deploy`\n(`internal/battencli/land.go`, batten's `Land` row).\nCode an LLM wrote becomes the next installed binary with no step between the landing and the deploy,\nso review is the only boundary.\nFor tenter it matters most: a deployed tenter is what confines every other session.\n\n## Idea\n\n- A hub-level setting makes `landing.deploy` wait for the operator's approval.\n  It is off by default; lym's own hub and tenter's hub turn it on.\n- With it on, `Land` does every step but the deploy, and records the landed commit as awaiting deploy.\n  The rest of the landing goes on: board prune, the ready notice and the worktree teardown.\n- Awaiting deploys pile up rather than block: the operator sees the diff from the last deployed commit to the newest landed one,\n  and approves it with one lym verb, which runs the deploy for that commit.\n- The wait is a knock-off: no autonomy level settles it, and the orch never approves it.\n- `update-plugins.sh` and any other deploy route go through the same approval while the setting is on.\n\n## Open points\n\n- How the operator reads the diff: a lym verb printing the range, or the commit list with the files each changes.\n- Whether a hub's own config can turn the setting off, or only a layer no run writes.\n",
-      "created": "2026-12-11T10:52:06Z",
-      "revised": "2026-12-11T10:52:10Z",
-      "project": "closed-area"
-    },
-    {
       "id": 2683,
       "handle": "T16",
       "slug": "autonomy-levels-matrix",
@@ -195,7 +154,7 @@
       "isolated": false,
       "brief": "off, halts and full per kind of decision, in one place the orch prompt and board-policy point at",
       "body": "## Seen\n\nOn 2026-12-11 the loomyard hub ran at `beam.autonomy` full.\nThe orch still asked the operator to move a task first in its queue, to change gate and beam capacity, and to add a heddle rule.\nLater the same day, still at full, the orch:\n\n- left notes unbundled when the autonomy module's triage forward told it to bundle them into draft tasks,\n  citing the board-policy rule that the operator decides which notes become tasks;\n- proposed a triage of root notes in chat and waited for the operator's go-ahead before making the tasks;\n- asked the operator before releasing raddle's filed drafts, where the module's draft offer let it release them.\n\nThe operator's verdict: the orch does not run full auto (operator, 2026-12-11).\nThe orch rules and the board-policy skill say that tasks are made, released and moved only on the operator's go-ahead.\ndocs/overview.md (Autonomy) says the orch at `full` builds every buildable note itself and never stops to ask.\nThe autonomy module's forwards follow the overview, so the orch meets two rule sets that disagree and takes the stricter one.\nNeither says which decisions each level hands the orch.\n\nThree times on 2026-12-11 a review escalation forwarded to the orch had already been accepted by the time the orch's `circling accept` ran,\nwhich refused with \"not awaiting\".\nThe forward asked the orch to settle a round that something else settled first.\n\n## Operator decisions (2026-12-11)\n\n- Only the operator sets the autonomy level, by hand; lym never changes it on its own, such as from the operator's presence.\n- `full` is full: at `full` the orch decides every cell of the table itself and never stops to ask the operator,\n  reporting afterwards where the table says so.\n\n## Idea\n\nWrite one overview of the autonomy levels as a table: one row per kind of decision, and one column each for `off`, `halts` and `full`.\nEach cell says who decides, the orch or the operator, and whether the orch reports afterwards.\nRows to cover, at least:\n\n- halts and run-level calls, Discussion approvals and review escalations\n- making a task from a note, releasing it, and its place in the queue\n- deleting or merging notes, and triage\n- intake of GitHub issues\n- capacity settings, such as `beam.max_runs`, `beam.gate_host` and a tier's `farm`\n- heddle rules and other hub config\n- deploy, adopt, and mail to other hubs\n\nThe table lives in one place, and both the orch prompt and the board-policy skill point at it instead of restating it.\nThe rules that say \"only on the operator's go-ahead\" name the level they apply to, so at `full` they give way to the table.\nThe orch prompt states the hub's current level, so the orch reads its powers from the table, not from memory.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-11T11:59:16Z",
       "revised": "2026-12-11T15:07:49Z",
       "released": "2026-12-11T15:08:50Z",
@@ -243,7 +202,7 @@
       "isolated": false,
       "brief": "renew an idle tented session token near expiresAt, outside the tent",
       "body": "## Seen\n\nA tented session that renews its token in memory but cannot save it may already have rotated the refresh token stored in `.credentials.json`.\nThen only an operator `/login` recovers the account.\nThe tented-token-expiry-restart run renews only after an authentication failure (decision by parent, 2026-12-11).\n\nThat run renews an expired login by running Claude Code from the process that waits on the run.\nWhen that process runs inside a tent, as a loom-driven producer run does, the renewal cannot store a token,\nso such a run gets only the detection and the one notice naming `lym claude login` (ruling by parent, 2026-12-11).\n\n## Operator decision (2026-12-11)\n\nRenew ahead of expiry, and show the operator how long each account has before it needs a new login,\nso the operator logs in before it runs out.\n\n## The change\n\n- When a tented session's access token is within about 15 minutes of `claudeAiOauth.expiresAt` and the session is idle,\n  lym renews it outside the tent through Claude Code and resumes the session, as the tenting-switch restart does.\n- A process outside every tent, such as the hub dobby, runs the renewal for a run whose waiting process is tented,\n  both for the ahead-of-expiry renewal and for the renewal after an authentication failure.\n- Each registered account's `.credentials.json` holds `claudeAiOauth.refreshTokenExpiresAt`, the moment the account needs a new `/login`.\n  Show the time left until then, per account letter:\n  - in `lym claude account` output;\n  - in the Bolt README's Settings section, beside the account settings;\n  - as one notice to the orch, which tells the operator, when an account has less than two days left,\n    naming `lym claude login` for that account.\n- A credentials file that does not read or lacks the field shows as unknown, never as expired.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-11T12:53:53Z",
       "revised": "2026-12-11T14:50:37Z",
       "released": "2026-12-11T14:50:40Z",
@@ -265,7 +224,7 @@
       "isolated": false,
       "brief": "EndSessionByName and endServerWithoutReedSessionLocked still run kill-server on a failed listing, and EndSessionByName takes no server lock",
       "body": "`internal/reedengine/overlay.go` `endSessionByNameVia`, which pair teardown calls, ends a session by name, lists the server and runs `kill-server` on an empty or failed listing. It takes no lock, so a sibling worktree booting its session at that moment loses it, and a transient listing error ends every live sibling. `internal/reedengine/tmuxconf.go` `endServerWithoutReedSessionLocked` runs under a boot (so under the hub server lock) but still treats any listing error as no session.\n\nThe reed-down-kills-shared-server fix (68aec13a6) gave `Down` the hub server lock (`acquireServerLock`, `reed-server.lock` in `Geometry.LogsDir`) and a listing rule in `endSessionAndEmptyServerLocked` (`internal/reedengine/serverlock.go`): an empty listing or an `IsNoServer` error ends the server; any other listing error scans the socket's processes with `socketProcesses`, ending the server only when none is found and leaving it up with a Warn on a found process or a failed scan. Apply the same lock and listing rule here: `EndSessionByName` has no Geometry, so its caller needs to hand it the hub logs dir or the lock path.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "landing · Finalize",
       "created": "2026-12-11T12:55:06Z",
       "revised": "2026-12-11T14:10:47Z",
       "released": "2026-12-11T14:10:51Z",
@@ -312,7 +271,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `area-network-policy`.\n\nTakes: D2 and D3 whole. The placeholders are built in `forAgent` and `DeclaredPlaceholders` (internal/tenting/tenting.go), reached through `shuttleengine.AgentConfinement` from `codeRunConfinement`, `revivalLine`, `checkTenterStart` (internal/shuttleengine/tenter.go) and `claudecli/machine.go` (`lym claude run` and `login`). The launched-account record is claudeengine's unexported `account.json` (`readLaunchedAccount`, accountenv.go) and the registry is accountregistry.go. A code run carries `LYM_STRAND_NAME` and the `LYM_TENTED` mark but no run directory or strand GUID, so the code run reaches its session's run record through the strand's GUID and `FindRun` (rundir.go), which open risk 3 names. Reed's `revivalCmd` (internal/reedengine/lock.go) hands the rewrite the strand GUID; reedcli, battencli and areacli pass `RevivalWrap` by name.\nDelivers: `--set account_dir=\u003cdir\u003e` at every session launch, relaunch, tenting-switch restart, `lym claude run`, `lym claude login`, revival and code run whose policy declares it; the refusals for an unregistered account and for no account to name; `CLAUDE_CONFIG_DIR` set or unset by name on a tented code run's env list; `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` on every tented Claude line and tented code run.\nExports: `tenting.PlaceholderAccountDir`, whose production callers are `shuttleengine.AgentConfinement` and `claudecli`'s operator launch in this part; an exported claudeengine accessor of the launched account, whose production caller is shuttleengine's revival and code-run paths in this part; the revival hook's strand GUID argument, whose production caller is reedengine's `revivalCmd` in this part.\n\nThe part changes these packages:\n\n- internal/tenting (about 40 changed lines)\n- internal/shuttleengine (about 220 changed lines)\n- internal/shuttleengine/claudeengine (about 90 changed lines)\n- internal/claudecli (about 60 changed lines)\n- internal/reedengine (about 40 changed lines)\n- internal/gatecli (about 30 changed lines)\n- internal/hubgeom (about 20 changed lines)\n",
-      "status": "landing · Finalize",
+      "status": "done",
       "created": "2026-12-11T13:53:53Z",
       "revised": "2026-12-11T13:53:53Z",
       "released": "2026-12-11T14:07:43Z",
@@ -648,7 +607,7 @@
       "isolated": false,
       "brief": "ruff format, gofmt, prettier/biome, dotnet format whitespace run by lym before the row gate; formatters only, green carry kept",
       "body": "## What the operator decided (2026-12-11)\n\nlym formats the source files a run changed in every language it supports, with no agent turn, as Go formatting is today.\nOnly formatters, never linters or lint fixes:\na formatter keeps the code's behaviour, while a lint fix such as import sorting can change it.\n\n- lym formats as its own step where a row ends, before the gate lym runs for that row and before the row's commit.\n- An agent's own `lym gate test` calls do not format, so no file changes under an agent mid-work\n  and no agent spends a turn or a read on a formatted file.\n- The step rewrites only the files the worktree changed.\n- Formatting never fails the gate, and the gate never checks formatting.\n- A tree that differs from a green tree only by the step's formatting keeps that green result, with no tier run again,\n  since a formatter keeps behaviour.\n\n## The formatters\n\n- Python: `ruff format`.\n- Go: `gofmt`, as `lym loom fmt` does in-process today; never `goimports`.\n- TypeScript: prettier or `biome format`, whichever the repository's `package.json` declares; none when it declares neither.\n- C#: `dotnet format whitespace` only, never `style` or `analyzers`.\n\nEach tool comes from the worktree's own environment, such as `.venv` through uv or `node_modules`, never a tool lym downloads.\nA missing tool skips that language's formatting and says so in the row's output.\nThe repository's own tool config, such as `pyproject.toml` or `.prettierrc`, decides the style.\n\n## What lym has now\n\n- `langtable.FormatterKind` names one formatter, `go-format`, run in-process by `lym loom fmt \u003cfile\u003e` (`internal/loomcli/fmtverb.go`).\n  Every other language row names `none`.\n- The engines' edit directive tells an agent to fix a Go file's formatting with `lym loom fmt`.\n- The green carry (`.lym/gate/green.json` in a worktree) keys on the tree, so any rewrite after a green gate drops the carry today.\n\n## Left to the run\n\n- Where the step hooks into the rows' gate and commit, and how the carry recognises a formatting-only difference.\n- Calls that skip the step, such as a temp checkout, red-first on the base's code and an `-overlay` call.\n- Whether the edit directive still names `lym loom fmt` once lym formats on its own.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-11T14:34:59Z",
       "revised": "2026-12-11T14:48:57Z",
       "released": "2026-12-11T14:35:00Z",
@@ -678,22 +637,26 @@
     },
     {
       "id": 2713,
-      "handle": "E10",
+      "handle": "T22",
       "slug": "farm-over-ssh-only",
       "title": "Reach the farm over outbound SSH alone",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "farm",
         "gate"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "farm-node-carrie-followup-8a4e8d"
+      ],
       "isolated": false,
       "brief": "Carry the farm-to-listener connection in an ssh -R forward, for callers that take no inbound connection",
-      "body": "## Seen\n\nThe farm server on the farm machine dials the hub's listener on the caller's machine (`internal/farmserve`, `docs/gate-farm.md`),\nso the caller must take an inbound TCP connection on the listener's port.\nA managed work laptop whose firewall the operator cannot open, such as OSL-1046, can reach the farm machine over SSH on the same LAN,\nbut never takes that inbound connection, so it cannot use the farm at all.\nThe caller already opens SSH to the farm machine to start the server, so a route from the caller to the farm exists.\n\n## Idea\n\nCarry the farm's connection to the listener inside the caller's SSH session, so the caller needs only outbound SSH:\nthe caller keeps an SSH session to the farm machine with a reverse forward (`ssh -R`) of a port on the farm's loopback to the listener,\nand tells the farm server to dial that loopback port.\nA hub opts in per machine, such as with a `gate.farm.transport: ssh` key on the machine layer; the direct dial stays the default.\nThe SSH session's life follows the listener's, and a dropped session reconnects as the farm's dial loop does today.\n",
+      "body": "## Seen\n\nThe farm server on the farm machine dials the hub's listener on the caller's machine (`internal/farmserve`, `docs/gate-farm.md`),\nso the caller must take an inbound TCP connection on the listener's port.\nA managed work laptop whose firewall the operator cannot open, such as OSL-1046, can reach the farm machine over SSH on the same LAN,\nbut never takes that inbound connection, so it cannot use the farm at all.\nThe caller already opens SSH to the farm machine to start the server, so a route from the caller to the farm exists.\n\n## Operator decision (2026-12-11)\n\nThe SSH transport is an option beside the direct dial, never a replacement.\nA machine that takes inbound connections, such as one on a tailnet, keeps the direct dial and is used from anywhere as today;\na machine that takes none, such as a managed work laptop on the farm's LAN, chooses the SSH transport.\n\n## Idea\n\nCarry the farm's connection to the listener inside the caller's SSH session, so the caller needs only outbound SSH:\nthe caller keeps an SSH session to the farm machine with a reverse forward (`ssh -R`) of a port on the farm's loopback to the listener,\nand tells the farm server to dial that loopback port.\nA hub opts in per machine, such as with a `gate.farm.transport: ssh` key on the machine layer; the direct dial stays the default.\nThe SSH session's life follows the listener's, and a dropped session reconnects as the farm's dial loop does today.\n",
       "created": "2026-12-11T14:58:05Z",
-      "revised": "2026-12-11T14:58:05Z"
+      "revised": "2026-12-11T15:14:10Z",
+      "released": "2026-12-11T15:14:14Z",
+      "profile": "solid"
     },
     {
       "id": 2714,
@@ -712,7 +675,7 @@
       "isolated": false,
       "brief": "Approved raddle proposals put their tasks straight into the queue",
       "body": "## Operator decision (2026-12-11)\n\nRaddle files its tasks released, never as drafts.\nRaddle's splits are tuned well enough that its tasks go straight into the parent's queue once its proposal is approved.\n\n## What happens now\n\n`internal/loomshed/raddlefile.go` files every task as a draft, \"so a release stays the operator's\",\nand its closing line tells the reader that every filed task is draft until the operator releases it with `lym board set-status`.\n`internal/loomshed/doc.go` says the same.\nThe autonomy module then forwards a draft offer for each filed task, and the orch or the operator releases each one by hand.\n\n## The change\n\n- Raddle files each task released, in the order of its proposal, with the `depends_on` the proposal gives it,\n  so the parent's dobby starts each task once the tasks it depends on have landed.\n- The proposal's approval stays as it is: nothing is filed before it.\n- The closing line names the filed tasks as released.\n- No draft offer is forwarded for a task raddle filed.\n- The raddle stencil, `docs/` and the board skill drop every statement that raddle's tasks wait as drafts.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-11T15:07:53Z",
       "revised": "2026-12-11T15:07:53Z",
       "released": "2026-12-11T15:08:47Z",
