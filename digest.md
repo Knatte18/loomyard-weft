@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:44:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:44:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T14 gate-slot-inherit-any-holder
+
+- 12-11 10:44 board-write by ly:orch: changed T14 gate-slot-inherit-any-holder: released, status draft → none
+- 12-11 10:34 board-write by ly:triage: changed T14 gate-slot-inherit-any-holder: body, handle B10 → T14, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B4 card-line-kill-reused-pgid into gate-slot-inherit-any-holder; merged B16 gate-run-record-name-collision into gate-slot-inherit-any-holder; merged B17 gate-slot-hold-bound-doc into gate-slot-inherit-any-holder; merged B18 card-verify-plan-edit-doc into gate-slot-inherit-any-holder, because triage: B10, B4, B16, B17 and B18 all touch internal/gatecli and internal/gateslot (label gate), so they bundle into one darn task
 
 ## T21 creel-cross-hub-reply-sender
 
@@ -80,10 +85,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T22 farm-tree-store-wipe-sibling
 
 - 12-11 10:34 board-write by ly:triage: changed T22 farm-tree-store-wipe-sibling: body, handle B14 → T22, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged B5 farm-junit-fifo-hangs-run into farm-tree-store-wipe-sibling; merged B13 farm-dep-fetch-no-deadline into farm-tree-store-wipe-sibling; merged B15 farm-results-over-relay-buffer into farm-tree-store-wipe-sibling, because triage: B14, B5, B13 and B15 all touch the gate farm packages (label farm), so they bundle into one darn task
-
-## T14 gate-slot-inherit-any-holder
-
-- 12-11 10:34 board-write by ly:triage: changed T14 gate-slot-inherit-any-holder: body, handle B10 → T14, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B4 card-line-kill-reused-pgid into gate-slot-inherit-any-holder; merged B16 gate-run-record-name-collision into gate-slot-inherit-any-holder; merged B17 gate-slot-hold-bound-doc into gate-slot-inherit-any-holder; merged B18 card-verify-plan-edit-doc into gate-slot-inherit-any-holder, because triage: B10, B4, B16, B17 and B18 all touch internal/gatecli and internal/gateslot (label gate), so they bundle into one darn task
 
 ## circling-decision-torn-wedge
 
