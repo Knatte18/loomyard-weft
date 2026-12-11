@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T13:56:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T13:56:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## area-network-policy
@@ -1089,6 +1089,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 13:56 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 13:54 board-write by operator: changed P7 closed-area: order; removed T1 area-network-policy
 - 12-11 13:53 board-write by operator: changed R2 area-trial-lyt: depends_on; changed T2 tmux-verbs-outside-tent: depends_on; created T4 tent-account-dir (task); created T5 tent-credentials-out (task); created T6 tent-github-writes (task); created T7 tent-creel-dobby (task)
 - 12-11 13:45 board-write by operator: changed T1 area-network-policy: depends_on; changed T2 tmux-verbs-outside-tent: depends_on; changed E6 tented-token-renew-ahead: depends_on; changed E12 tented-renew-host-route: depends_on; removed T11 tented-token-expiry-restart
