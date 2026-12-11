@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:10:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:12:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenter-config-di-followup-606710
@@ -682,8 +682,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 12:42 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
 - 12-10 12:38 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
 - 12-10 10:13 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
-- 12-10 10:11 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
-- 12-10 10:11 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body, title
 
 ## B2 relaunch-gets-no-prompt
 
@@ -810,6 +808,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 10:12 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 10:10 board-write by operator: changed T8 tenter-in-lym-binary: depends_on; changed T7 tent-policy-prob-followup-5959d9: depends_on; changed T9 hub-language-setup-by-hand: depends_on; changed T10 tenter-placeholders-state-probe: depends_on; removed T1 tenter-config-di-followup-606710
 - 12-11 10:07 settle by ly:triage: the triage agent settled its line: tasks made: `board-note-slug-path-escape` (`board-note-slug-path-escape`, `board-write-error-after-save`, `board-replay-skips-write-checks`, `boardserve-refuses-landed-write`, `boardserve-exit-skips-drain`), `anchor-resume-drops-edits` (`anchor-resume-drops-edits`, `droplocal-resets-unread-tip`, `pull-replays-ended-runs`, `prune-failed-probe-reads-clean`, `remove-any-error-reads-no-origin`, `ledger-prune-drops-handovers`, `archive-tag-noop-recorded`); notes skipped: none; notes waiting: `tenter-config-di-followup-9cd3e7`, `ts-farm-node-toolchain`, `parentlock-zombie-holder`, `tender-resume-hold-unlocked`, `seedchild-override-record-torn`, `loop-failed-stop-dropped`; notes gone: none, because Grouped the notes by module label: the seven fabric bugs and the five board bugs each became one draft darn task with profile solid. Every other note is the only one in its group and none is due, so each waits for a later line.
 - 12-11 10:05 settle by ly:triage: the triage agent settled its line: tasks made: `circling-decision-torn-wedge` (`circling-decision-torn-wedge`, `tackler-attempt-torn-record`, `aligntip-drops-task-base`, `step-envelope-torn-finished`, `arbiter-applied-before-goto`, `shedengine-doc-states-yield`), `arbiter-attempt-torn-record` (`arbiter-attempt-torn-record`, `decision-record-inplace-write`); notes skipped: none; notes waiting: `tenter-config-di-followup-9cd3e7`, `ts-farm-node-toolchain`, `parentlock-zombie-holder`, `tender-resume-hold-unlocked`, `seedchild-override-record-torn`; notes gone: none, because The six shed-package bugs (B1, B3, B4, B5, B7, B11) became one draft darn task and the two loom-package bugs (B2, B6) another, both profile solid as bundles; the board kept each task's original title because triage may not change a title. The other notes stand alone in their packages and none is due, so they wait for a later line.
