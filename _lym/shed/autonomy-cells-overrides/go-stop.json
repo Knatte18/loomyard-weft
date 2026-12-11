@@ -1,14 +1,15 @@
 {
   "stop": {
-    "id": "20261211T194942.702392507Z-2",
+    "id": "20261211T214430.435651900Z-3",
     "stop_key": {
-      "current_producer": "Plan-Write",
-      "history_length": 15,
-      "state": "paused"
+      "current_producer": "Code-Bouncer",
+      "history_length": 27,
+      "state": "awaiting"
     },
-    "class": "pause",
+    "history_index": 26,
+    "class": "review-escalation",
     "facts": {}
   },
-  "open": false,
-  "opened": 2
+  "open": true,
+  "opened": 3
 }

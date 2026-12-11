@@ -1,0 +1,14 @@
+verdict: resume
+reason: |-
+  Decision escalation at Code-Review round 1, below the hard cap. The round holds no BLOCKING finding and the live gate is not red (live_red false, unreadable false). The task's scope is closed, so the two decision findings are ruled under the open rulings, and both stay inside the board entry's goal.
+  F2: D8's "config check on a file holding one" is the check lym config runs over the stack a write leaves (CheckResult in setChecked and writeHubWide). That check refuses a write over a file that already holds a disallowed override. lym config has no stand-alone check verb; the plan's coverage lens confirmed this, and the reviewer did not find one either. Building such a verb would widen the scope. D8's own runtime answer for a hand edit is already built: the lookup reads a refused cell as unset, logs a warning, and lym beam autonomy shows the cell as refused. So the change is kept as it is.
+  F3: when the board lacks the slug, parentOfChain marks the head as an entry, because from the worktree alone it cannot tell a beam from a task. D8 never reads a task worktree's files, so treating an unknown head as a task keeps D8's bound. In the normal flow a beam has a board project entry, and TaskSettingChainFromBoard reads its file. The gap is accepted.
+  Neither ruling leaves work for the fixer. I recorded a bare continue rather than an accept. The judge's verdict was CONTINUE on F1, which is gating, and the escalation came only from the decision findings. The round-1 fixer then changed shedadapters, arbiterstop, stopclass and boardengine for F1, F4 and F5, and round 2's focus already targets those changes. Accepting would let those fixes land without review.
+verbs:
+  - |-
+    lym loom circling continue autonomy-cells-overrides --why "Arbiter rulings: F2 kept as built (D8's config check is the post-write stack check, CheckResult; lym config has no stand-alone check verb, and the lookup reads a refused cell as unset with a warning and lym beam autonomy shows it refused). F3 kept as built (an off-board head cannot be told from a task worktree, whose files D8 never reads; a beam is read through its board entry). Neither leaves fixer work. Continue because the judge's verdict was CONTINUE on gating F1, and round 2 reviews the round-1 fixes of F1, F4 and F5."
+rulings:
+  - finding: F2
+    call: Keep as built. D8's config check is the post-write stack check (CheckResult), which also refuses a write over a file holding a disallowed override. A hand edit is read as unset, with a warning, and shown as refused. No stand-alone check verb is added.
+  - finding: F3
+    call: Accept the gap. An off-board head cannot be told from a task worktree, whose files D8 never reads, so it stays unread. A beam's own beam.yaml is read through its board entry by TaskSettingChainFromBoard.
