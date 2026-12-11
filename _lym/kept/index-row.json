@@ -1,0 +1,17 @@
+{
+  "slug": "parentlock-zombie-holder",
+  "handle": "T1",
+  "title": "A zombie parent-lock holder reads as live and stalls the queue",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "95776c9ad03c895cb0e15eaf07bad3ffb0e947c0",
+  "landing_time": "2026-12-11T11:57:57Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
