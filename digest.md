@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:45:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:45:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T17 close-window-after-run-shed
+## S1 close-window-after-run-shed
 
+- 12-11 15:45 board-write by operator: changed S1 close-window-after-run-shed: handle T17 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-11 15:45 board-write by operator: changed T17 close-window-after-run-shed: discussed, record_body_sha256
 - 12-11 15:08 run-start by ly:DOBBY: started the run's first pass
 - 12-11 15:08 board-write by ly:orch: changed T17 close-window-after-run-shed: released, status draft → none
