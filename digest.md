@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:10:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:10:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 run-watch-halted-while-running
+
+- 12-11 09:10 board-write by ly:orch: changed T2 run-watch-halted-while-running: profile none → light, recipe none → darn, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 09:10 board-write by ly:orch: changed T2 run-watch-halted-while-running: handle B1 → T2, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 08:59 board-write by ly:orch: created B1 run-watch-halted-while-running (note), because three false run-watch stop lines on 2026-12-11 for runs that batten status read as running
 
 ## T9 hub-language-setup-by-hand
 
@@ -35,11 +41,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 09:10 board-write by ly:orch: changed T3 orch-exit-resume-followup-299ff4: handle E13 → T3, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
 - 12-11 08:16 board-write by operator: created E13 orch-exit-resume-followup-299ff4 (note)
-
-## T2 run-watch-halted-while-running
-
-- 12-11 09:10 board-write by ly:orch: changed T2 run-watch-halted-while-running: handle B1 → T2, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
-- 12-11 08:59 board-write by ly:orch: created B1 run-watch-halted-while-running (note), because three false run-watch stop lines on 2026-12-11 for runs that batten status read as running
 
 ## E8 ts-language-skills-missing
 
@@ -693,8 +694,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 09:46 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 09:46 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 09:46 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: the board entry's Measure asks for before and after figures with the gate status read before each call, not a quiet machine; keep the figures' account, take the after figures again at the final tip since the restored parent push steps postdate fa47543c2, cite the per-test drops as the cut's evidence, and replace 'run alone on this machine' with wording that another worktree's tier2 run shared the machine. F1 is open BLOCKING with fixer commits 8cbbc96cb and 5f14396b7 no fresh reviewer has seen, so round 2 reviews them.
-- 12-10 09:10 settle by ly:AUTONOMY: relayed the answerer's answer to question #7034 to ly:ts-loomcli-pusher:darn, because the answerer answered within the run's records
-- 12-10 09:10 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 
 ## setup-context-cu-followup-303c9b
 
@@ -728,10 +727,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-10 09:27 landing by ly:DOBBY: weaver-default-implementer: landed as d92d5071905b
 - 12-10 09:27 board-write by operator: removed T10 weaver-default-implementer
-
-## heddle-files-per-target
-
-- 12-10 09:10 landing by ly:DOBBY: heddle-files-per-target: landed as 910bfd48c673
 
 ## Events with no entry
 
