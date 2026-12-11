@@ -3,6 +3,14 @@
 The important events of the 24 hours up to 2026-12-11T09:27:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## ts-worktree-no-node-modules
+
+- 12-11 09:27 landing by ly:DOBBY: ts-worktree-no-node-modules: landed as 6ee098806221
+- 12-11 08:43 run-start by ly:DOBBY: started the run's first pass
+- 12-11 08:01 board-write by ly:orch: changed T12 ts-worktree-no-node-modules: released, status draft → none
+- 12-11 08:00 board-write by ly:orch: changed T12 ts-worktree-no-node-modules: profile none → solid, recipe none → darn
+- 12-11 08:00 board-write by ly:orch: changed T12 ts-worktree-no-node-modules: handle B9 → T12, kind note → task, priority, status none → draft
+
 ## tenter-config-di-followup-606710
 
 - 12-11 09:26 run-start by ly:DOBBY: started the run's first pass
@@ -197,13 +205,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 08:00 board-write by ly:orch: changed T3 tenting-read-fails-closed: released, status draft → none
 - 12-11 07:58 board-write by ly:triage: changed T3 tenting-read-fails-closed: body, handle B3 → T3, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B10 ts-tier-go-notices into tenting-read-fails-closed, because triage: tenting-read-fails-closed (B3) and ts-tier-go-notices (B10) both change internal/gatecli, so they bundle into one darn task by the same-package rule
 - 12-11 06:49 board-write by ly:orch: changed B3 tenting-read-fails-closed: depends_on
-
-## ts-worktree-no-node-modules
-
-- 12-11 08:43 run-start by ly:DOBBY: started the run's first pass
-- 12-11 08:01 board-write by ly:orch: changed T12 ts-worktree-no-node-modules: released, status draft → none
-- 12-11 08:00 board-write by ly:orch: changed T12 ts-worktree-no-node-modules: profile none → solid, recipe none → darn
-- 12-11 08:00 board-write by ly:orch: changed T12 ts-worktree-no-node-modules: handle B9 → T12, kind note → task, priority, status none → draft
 
 ## tent-policy-probe
 
