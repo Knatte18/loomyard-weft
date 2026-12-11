@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T11:44:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T11:45:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## board-note-slug-path-escape
 
+- 12-11 11:45 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 11:44 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings at a decision escalation, round 1: F3 keep the replay narrowing (the promotion, park, task-creation and raddle store rules judge the writing session or were already documented as never run by the replayer; the goal's harm, dangling project/order/ahead_of references from a replayed removal, is fixed); F7 accept the post-save disk-write gap (the board entry offers render-before-save as one of its two fixes, and the diff takes it). F1, the round's one BLOCKING finding, is verified closed; the live gate is green; the rulings leave no fixer work.
 - 12-11 10:53 run-start by ly:DOBBY: started the run's first pass
 - 12-11 10:15 board-write by ly:orch: changed T19 board-note-slug-path-escape: released, status draft → none
