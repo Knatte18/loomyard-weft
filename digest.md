@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:26:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:27:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenter-config-di-followup-606710
@@ -746,13 +746,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 09:39 landing by ly:DOBBY: ts-gatecli-task-gate: landed as 2aebe620f266
 - 12-10 09:39 board-write by operator: removed T4 ts-gatecli-task-gate
 
-## weaver-default-implementer
-
-- 12-10 09:27 landing by ly:DOBBY: weaver-default-implementer: landed as d92d5071905b
-- 12-10 09:27 board-write by operator: removed T10 weaver-default-implementer
-
 ## Events with no entry
 
+- 12-11 09:27 board-write by operator: changed T8 tenter-in-lym-binary: depends_on; changed T1 tenter-config-di-followup-606710: depends_on; changed T7 tent-policy-prob-followup-5959d9: depends_on; changed T9 hub-language-setup-by-hand: depends_on; removed T12 ts-worktree-no-node-modules
 - 12-11 09:23 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 09:21 board-write by operator: changed T1 tenter-config-di-followup-606710: depends_on; changed T9 hub-language-setup-by-hand: depends_on; removed T4 new-board-no-feature-type; removed T13 fresh-hub-reconcile-notice
 - 12-11 09:20 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `tenter-config-di-followup-9cd3e7`, `trial-writer-cannot-wire-hub`, `ts-farm-node-toolchain`; notes gone: none, because The three notes touch different packages (config for the closed area, the gate farm, fabric and loom), so each is a group of one, and none is marked due, so each waits for a later line; no write was made.
@@ -830,5 +826,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 10:22 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-10 10:06 board-write by operator: changed T6 ts-loomcli-collapse: depends_on; removed T9 setup-context-cu-followup-303c9b; removed T5 ts-loomcli-pusher
 - 12-10 09:42 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-10 09:26 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `heddle-shared-operator-layer`, `ts-gatecli-task-followup-10b2e5`, `hub-events-commits-unpushed`; notes gone: none, because The three notes touch different packages (heddle; gatecli and testkit; dobby, board and fabric), so each is a group of one, and none is marked due, so all three wait for a later line and no write was made.
 
