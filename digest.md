@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:10:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:10:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 tent-creel-dobby
+
+- 12-11 14:10 board-write by ly:orch: changed T7 tent-creel-dobby: depends_on
+- 12-11 14:07 board-write by ly:orch: changed T7 tent-creel-dobby: released, status draft → none
 
 ## T10 end-session-kills-shared-server
 
@@ -65,10 +70,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 09:56 run-start by ly:DOBBY: started the run's first pass
 - 12-11 09:56 board-write by ly:orch: changed T2 tmux-verbs-outside-tent: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
 - 12-11 09:55 board-write by ly:orch: created T2 tmux-verbs-outside-tent (task), because operator 2026-12-11 go-ahead item 1 (tenter answers): design open, motif
-
-## T7 tent-creel-dobby
-
-- 12-11 14:07 board-write by ly:orch: changed T7 tent-creel-dobby: released, status draft → none
 
 ## tent-github-writes
 
