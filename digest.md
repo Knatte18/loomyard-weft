@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T20:07:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T20:08:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## strand-broker-daemon
 
+- 12-11 20:08 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 20:07 settle by ly:AUTONOMY: batched the held-turn notice #7609 of ly:strand-broker-daemon:weaver, because an answerer works on its question #7608
 - 12-11 20:07 settle by ly:AUTONOMY: started an answerer for question #7608 from ly:strand-broker-daemon:weaver, because the answerer-start row gives lym the start at the run's level
 - 12-11 19:09 board-write by operator: replaced the decision record of T8 strand-broker-daemon
