@@ -1,6 +1,6 @@
 # Delegate the pane scopes and refuse git_check tents without one
 
-`pane-scope-delegate` · Task · enhancement, reed, shuttle · running · Code-Burler-Review
+`pane-scope-delegate` · Task · enhancement, reed, shuttle · done
 
 ## Seen
 
