@@ -1,0 +1,18 @@
+{
+  "slug": "tent-github-writes",
+  "handle": "T6",
+  "title": "Ship the starting tenter network section and refuse GitHub writes from a tent",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "c9dc0a4cc796384cffd4dd702a90bd2f0c983e67",
+  "landing_time": "2026-12-11T15:18:18Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
