@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:23:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:23:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## weaver-stops-after-parent-step
+
+- 12-11 12:23 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:50 board-write by ly:orch: changed T15 weaver-stops-after-parent-step: profile light → solid
+- 12-11 10:50 board-write by ly:orch: changed T15 weaver-stops-after-parent-step: body, issues, labels, title; merged B1 intended-drift-reprompts-halt into weaver-stops-after-parent-step
+- 12-11 10:44 board-write by ly:orch: changed T15 weaver-stops-after-parent-step: released, status draft → none
+- 12-11 10:43 board-write by ly:orch: created T15 weaver-stops-after-parent-step (task); merged B1 weaver-reset-no-run-transition into weaver-stops-after-parent-step; merged B3 weaver-reentry-skips-parent-step into weaver-stops-after-parent-step
 
 ## farm-tree-store-wipe-sibling
 
@@ -253,13 +261,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 10:52 board-write by ly:orch: changed E5 deploy-needs-operator-approval: project none → closed-area
 - 12-11 10:52 board-write by ly:orch: created E5 deploy-needs-operator-approval (note)
-
-## T15 weaver-stops-after-parent-step
-
-- 12-11 10:50 board-write by ly:orch: changed T15 weaver-stops-after-parent-step: profile light → solid
-- 12-11 10:50 board-write by ly:orch: changed T15 weaver-stops-after-parent-step: body, issues, labels, title; merged B1 intended-drift-reprompts-halt into weaver-stops-after-parent-step
-- 12-11 10:44 board-write by ly:orch: changed T15 weaver-stops-after-parent-step: released, status draft → none
-- 12-11 10:43 board-write by ly:orch: created T15 weaver-stops-after-parent-step (task); merged B1 weaver-reset-no-run-transition into weaver-stops-after-parent-step; merged B3 weaver-reentry-skips-parent-step into weaver-stops-after-parent-step
 
 ## T30 dag-batcher-run-stops
 
