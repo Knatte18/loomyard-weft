@@ -61,6 +61,13 @@ The stub costs no time, so the run's agent work still ends at `Finalize`.
 - A run whose old-binary reflection was live or killed after filing when the new binary landed can have the same notes copied by its `Land` and filed twice, once.
 - An old-binary batten pass that walks into `Land` after its child ran the stub hands no notes on; they stay only in the run's records archive.
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - buildreflectionspec-shape-assertions-lost (class design, severity MEDIUM, open in rounds 1)
+  - overview-stale-reflection-lines (class scope, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - A tier 0 test drives a loom recipe run from `Finalize` Done through `Friction-Reflect` to its end with no agent spawned, and resumes a status whose current row is `Friction-Reflect` to its end (D1).
