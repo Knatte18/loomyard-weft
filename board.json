@@ -133,7 +133,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `area-network-policy`.\n\nTakes: D4 and D5 whole, and the revival path tent-account-dir lands. The token cache is githubclient/cache.go (`cacheDir`, `CredentialDir`), resolved through `standalonestate.UserConfigDir`; `hubgeom.SlackMachine` (slackgeom.go) builds `slack.json`'s path from `githubclient.CredentialDir`, and its lock, presence and peers files stay put; `areaengine.TokenFile` (file.go) and areacli's `places.tokenDir` feed `Geometry.TokenDir`, which areaengine/ruleset.go grants, as open risk 4 names. `Confinement.Check` (tenting.go) reports writable paths only; `checkStart` in shuttleengine/tenter.go serves the launch, code-run and revival checks. githubclient's leaf import allowlist (leaf_enforcement_test.go) gains what the move and the mark need, with no import cycle through tenting.\nDelivers: a credential directory beside lym's per-user config directory, named in internal/lymdirs and resolved in standalonestate; the migration under a lock from internal/lock; githubclient, hubgeom and areaengine resolving token files there; the read probe in the three checks with its refusal; githubclient inside a tent calling `LYM_GITHUB_API_URL` with no `Authorization`, no token read and no `gh`, refusing when the variable is unset.\nExports: the credential directory resolver, whose production callers are githubclient's cache, `hubgeom.SlackMachine` and areacli's `places.tokenDir` in this part; the read field of `tenting.Check`, whose production caller is shuttleengine's `checkStart` in this part.\n\nThe part changes these packages:\n\n- internal/lymdirs (about 5 changed lines)\n- internal/standalonestate (about 40 changed lines)\n- internal/githubclient (about 450 changed lines)\n- internal/hubgeom (about 30 changed lines)\n- internal/areaengine (about 40 changed lines)\n- internal/areacli (about 40 changed lines)\n- internal/tenting (about 200 changed lines)\n- internal/shuttleengine (about 150 changed lines)\n- internal/slackengine (about 5 changed lines)\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "landing · Finalize",
       "created": "2026-12-11T13:53:53Z",
       "revised": "2026-12-11T13:53:53Z",
       "released": "2026-12-11T14:07:45Z",
@@ -296,27 +296,6 @@
       "triage_skip": "triage agent 2026-12-11: waits on the operator hold on Codex (codex-web-hook-probe); no hub runs Codex under tenter yet."
     },
     {
-      "id": 2709,
-      "handle": "T21",
-      "slug": "board-raddle-wai-followup-38217f",
-      "title": "Carry the board's post-save render warning in write results",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "board"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "When RenderToDisk fails after a board write has saved, boardCriticalSectionRollingBack now logs a warning through logger.Warn and returns the result. A lym board caller reading JSON output gets no `warning` key, and Go callers such as the web server get nothing. Carrying the warning in the write reports (for example WriteReport and PromoteResult) and printing it under the board CLI's existing `warning` key would change every write method's return path. That is wider than the task that added the warning, so the ruling left it out.\n\nThe arbiter of run board-raddle-wait-render-warn left this work outside the run when it ruled finding F3 of round 1 at Code-Bouncer: Accept the gap: the logger.Warn on stderr and in the trace for a saved write whose render failed meets the goal's render warning. The run's next round keeps it as it stands and does not build the warning into write reports.\n",
-      "status": "done",
-      "created": "2026-12-11T14:31:59Z",
-      "revised": "2026-12-11T15:08:26Z",
-      "released": "2026-12-11T15:09:00Z",
-      "profile": "solid"
-    },
-    {
       "id": 2710,
       "handle": "T2",
       "slug": "tent-github-writ-followup-63b137",
@@ -378,7 +357,7 @@
       "isolated": false,
       "brief": "Carry the farm-to-listener connection in an ssh -R forward, for callers that take no inbound connection",
       "body": "## Seen\n\nThe farm server on the farm machine dials the hub's listener on the caller's machine (`internal/farmserve`, `docs/gate-farm.md`),\nso the caller must take an inbound TCP connection on the listener's port.\nA managed work laptop whose firewall the operator cannot open, such as OSL-1046, can reach the farm machine over SSH on the same LAN,\nbut never takes that inbound connection, so it cannot use the farm at all.\nThe caller already opens SSH to the farm machine to start the server, so a route from the caller to the farm exists.\n\n## Operator decision (2026-12-11)\n\nThe SSH transport is an option beside the direct dial, never a replacement.\nA machine that takes inbound connections, such as one on a tailnet, keeps the direct dial and is used from anywhere as today;\na machine that takes none, such as a managed work laptop on the farm's LAN, chooses the SSH transport.\n\n## Idea\n\nCarry the farm's connection to the listener inside the caller's SSH session, so the caller needs only outbound SSH:\nthe caller keeps an SSH session to the farm machine with a reverse forward (`ssh -R`) of a port on the farm's loopback to the listener,\nand tells the farm server to dial that loopback port.\nA hub opts in per machine, such as with a `gate.farm.transport: ssh` key on the machine layer; the direct dial stays the default.\nThe SSH session's life follows the listener's, and a dropped session reconnects as the farm's dial loop does today.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-11T14:58:05Z",
       "revised": "2026-12-11T15:14:10Z",
       "released": "2026-12-11T15:14:14Z",
@@ -400,29 +379,11 @@
       "isolated": false,
       "brief": "circling accept refuses with not awaiting when the round was accepted first",
       "body": "## Seen\n\nOn 2026-12-11 a review escalation reached the orch five times after its round was already settled:\nthe orch's `lym loom circling accept` refused with \"not awaiting\", or the run-watch line named a halt the run had left.\nThe forward asked the orch to settle a round that something else settled first.\n\n## Operator decision (2026-12-11)\n\nThe orch must not get such a forward at all.\n\n## The change\n\n- Before the autonomy module forwards a review escalation or a run-watch halt line to the orch, it reads the run's state again.\n  When the round is no longer awaiting, or the run is no longer halted, it drops the item and forwards nothing.\n- A forward that still races a settle and arrives late is answered by `circling accept` on a round already accepted with an ok\n  that says the round is settled and needs nothing, in place of the not-awaiting refusal.\n\n## Tests\n\nOne test of the forward with a run that left the awaiting state before the forward, expecting no item;\none of `circling accept` on an accepted round, expecting the settled answer.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-11T15:19:47Z",
       "revised": "2026-12-11T16:13:24Z",
       "released": "2026-12-11T16:13:19Z",
       "profile": "light"
-    },
-    {
-      "id": 2716,
-      "handle": "E3",
-      "slug": "autonomy-levels-followup-952e81",
-      "title": "Decide whether accepting over a BLOCKING finding stays held at full",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "orch"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "The autonomy table keeps \"accept a review round over an open BLOCKING finding, a red gate or an input that could not be read\" held at full,\nso such a round holds the run for the operator as a knock-off, while the operator decision of 2026-12-11 says the orch decides every cell at full.\nThe autonomy-levels-matrix run kept the cell held, because changing it would change what the accept verb enforces, outside that task.\nWhether the orch should take this cell at full, with a report, is a question for the operator.\n\nThe arbiter of run autonomy-levels-matrix left this work outside the run when it ruled finding F12 of round 1 at Code-Bouncer: Keep ActionAcceptHeld's full cell held; a held round is a knock-off, which the overview's Autonomy section already says is the only thing reaching the operator at full, and changing the accept verb's enforcement is outside this task.\n",
-      "created": "2026-12-11T15:36:59Z",
-      "revised": "2026-12-11T15:36:59Z"
     },
     {
       "id": 2717,
@@ -550,6 +511,31 @@
       "profile": "light",
       "discussed": true,
       "record_body_sha256": "39cc87f1303fdd19025bdd247d6c982e4ccb7e03529cb0d48d8f052b8a02475e"
+    },
+    {
+      "id": 2722,
+      "handle": "T11",
+      "slug": "autonomy-presence-levels",
+      "title": "Autonomy levels by presence, one overview, and cells the operator can change",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "orch",
+        "slack",
+        "loom",
+        "heddle",
+        "docs"
+      ],
+      "issues": [],
+      "recipe": "motif",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "halts for the operator at the machine, full for away with Slack knock-offs that wait; one resolved table with config overrides",
+      "body": "## Seen\n\n`lym beam autonomy` prints what each level lets the orch decide.\n`halts` and `full` both let the orch settle every run-level call;\nthey differ mostly in board work, hub config and deploy, which is not what the operator feels at the screen.\nUnder `halts` the operator still releases raddle's tasks, removes or merges notes and makes tasks.\nUnder `full` four cells stay with the operator:\nsetting `beam.autonomy`, ending a pull request's review or landing a beam,\ngiving an entry a profile or project whose chain sets `beam.autonomy`,\nand accepting a review round over an open BLOCKING finding, a red gate or an unreadable input, which holds the run as a knock-off.\nThe Slack relay posts the orch's replies that open with `[operator]`, and in practice those carry far more than what needs the operator.\n\n## Operator decisions (2026-12-11)\n\n- The levels mean presence.\n  `halts` is the level for when the operator sits at the machine, and it must be enough there.\n  `full` is only for when the operator is away.\n- Only the operator sets the level, by hand; lym never changes it.\n- At `halts` the orch settles every run-level call, accepting a review round over an open BLOCKING finding included, and reports it in short afterwards.\n  It also does routine board work by standing rules: releasing the tasks raddle filed, filing follow-up notes,\n  and making tasks of notes the operator approved.\n  The operator is asked, in chat, only about scope, new directions, hub config, heddle and deploy.\n- At `full` the orch decides everything it can.\n  What neither lym nor the orch can decide goes to Slack, and that item waits for the operator's answer, however many hours that takes;\n  everything else goes on meanwhile.\n  A Slack post at `full` therefore means the item is urgent.\n- At `full` the operator can talk with the orch over Slack or Remote Control, and the level stays `full`;\n  a message from the operator is never read as presence.\n  Slack carries the operator's messages in to the orch and the orch's replies to them out.\n- Slack gets only what needs the operator: the knock-offs and the orch's direct replies to the operator's own messages.\n  Today's `[operator]` replies carry much more than that; the change narrows what reaches Slack to those two kinds.\n\n## One overview, and rules the operator can change\n\nThe table already has one source: `internal/stopclass/actions.go`.\nCode that enforces a cell reads it through `stopclass.Decide`, and `lym beam autonomy` prints it.\nNot every cell is enforced in code: some live only as text in the orch's role and the stencils, so the table and the behaviour can drift apart.\n\n- Every cell the table lists is enforced in code through `stopclass.Decide`, or the table says it is enforced by text only and names that text.\n- The operator changes a cell through config, never by editing code or text:\n  a per-cell override in `beam.yaml`, for example `beam.autonomy_cells.\u003caction\u003e.\u003clevel\u003e: orch`.\n  The code marks which cells may be overridden and to which deciders; an override outside that is refused.\n  The orch's role and stencils render their autonomy lines from the resolved table, so an override reaches them too.\n- The overview shows the resolved table, with each overridden cell and the layer it comes from:\n  in `lym beam autonomy` and as a readable page the operator can open, such as a section in the Bolt README.\n\n## Open for Discussion\n\n- Which cells of the table move from the operator to the orch at `halts`, cell by cell.\n- How much the orch reports of what it settles itself, at `halts` in chat and at `full` afterwards.\n- Whether an item waiting on the operator at `full` holds only itself or also the run it concerns.\n- How Slack tells a knock-off apart from a reply, and how an operator answer on Slack reaches the waiting item.\n- Which cells may be overridden, the shape of the override key, and where the readable overview lives.\n\nThe accept over an open BLOCKING finding at `full`, held today, moves to the orch at both `halts` and `full`.\n",
+      "status": "starting · Worktree-Create",
+      "created": "2026-12-11T15:36:59Z",
+      "revised": "2026-12-11T16:26:01Z",
+      "released": "2026-12-11T16:26:02Z"
     }
   ],
   "prime_owner": "neve",
