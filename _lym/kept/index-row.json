@@ -1,0 +1,18 @@
+{
+  "slug": "strand-broker-daemon",
+  "handle": "T8",
+  "title": "Serve the strand broker from creel's daemon with detached host runners, and keep the daemon up while tenting is on",
+  "recipe": "arras",
+  "parent_branch": "main",
+  "landing_commit": "7cca62129f7814523158133dcbf8c9cf43068d6a",
+  "landing_time": "2026-12-11T20:51:35Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
