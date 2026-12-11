@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:07:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:07:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F1 autonomy-follows-presence
+
+- 12-11 15:07 board-write by ly:orch: removed F1 autonomy-follows-presence
+- 12-11 11:59 board-write by ly:orch: created F1 autonomy-follows-presence (note)
 
 ## T15 raddle-files-released
 
@@ -579,10 +584,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E6 autonomy-buttons-per-level
 
 - 12-11 12:01 board-write by ly:orch: created E6 autonomy-buttons-per-level (note)
-
-## F1 autonomy-follows-presence
-
-- 12-11 11:59 board-write by ly:orch: created F1 autonomy-follows-presence (note)
 
 ## parentlock-zombie-holder
 
