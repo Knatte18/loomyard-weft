@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Decision escalation at round 1, below the hard cap, with the task's scope closed and rulings open at autonomy full.\nF1 (decision, BLOCKING) asks which of the board entry's two clauses holds: \"as before 5199821a0\", whose state already held the up-to-date --diff branch (checked: 5199821a0^ internal/landingshed/finalize.go sets overDiff from mergedUpToDate and passedByAnotherCall), or \"Finalize runs every tier over the whole tree at each landing\" with tiers 1 and 2 whole.\nThe dated operator decision settles the reading. Its rationale is that what a change impacts is hard to know, so a failure the reach analysis misses must stop the landing. Its Change excepts only tier 0's narrowing.\nThe up-to-date branch narrows tiers 1, 2 and 4 to the diff's reach whenever any other verify passed the tree. That verify can be darn-write's scope-own call, which runs tiers 0 and 1. So the decision reaches the branch, and it goes (choice b). This keeps the task within the entry's goal (\"Finalize gates the whole tree at every landing\").\nF2 (design, BLOCKING) is fixed in 050323adb and was confirmed closed by the round's verification. F3 (MEDIUM) applies only under choice (a), so it needs no change under (b).\nI ruled F1 in scope with the continue verb so the next round's fixer makes the change.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue finalize-whole-tree-again --in-scope F1 --why \"Arbiter ruling on F1: choice (b). ...\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/finalize-whole-tree-again/_lym/shed/finalize-whole-tree-again/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/finalize-whole-tree-again/_lym/shed/finalize-whole-tree-again/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step finalize-whole-tree-again --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Choice (b): tiers 1 and 2 always run over the whole tree at Finalize's landing gate, and tier 0 keeps its narrowing. In internal/landingshed/finalize_narrowing.go#narrowedGate, drop the fz.mergedUpToDate case and set gate.tier0Base = fz.mergeInBase whenever fz.mergeInBase != \"\" \u0026\u0026 gate.keyRunsWhole(finalizeName) \u0026\u0026 fz.changeTrustsNarrowing(). Delete what then has no production caller: verifyGate.passedByAnotherCall, verifyGate.treePasses and its wiring in newVerifyGate, verifytree.PassesOnTree and its doc.go line, the overDiff field and its gateCall case, and gateslot.DiffCall if a grep finds no other production caller. Rewrite the up-to-date rows of TestFinalize_NarrowsTheGateToTheDiff to want tier0Narrowed, drop the PassesOnTree assertions in TestVerify_PerCommandRecord, and reword the docs that describe the --diff landing path (internal/landingshed/doc.go, finalize_narrowing.go's doc, pattern/PATTERN-gate-slot.md's Finalize bullet, the gate template's finalize text, the gatecli doc.go line). Under this ruling F3's claims hold and F3 needs no change."
+    }
+  ]
+}
