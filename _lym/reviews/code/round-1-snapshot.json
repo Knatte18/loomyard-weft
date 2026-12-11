@@ -7,5 +7,6 @@
       "title": "No test seam: launch lines already name every session; the reported title is not reproducible from lym's launch or transcript",
       "digest": "b712f66bc7201c6e91d51351a5c155fa8cd34e2eb8a9f4a6bdefd122bd7e8eae"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
