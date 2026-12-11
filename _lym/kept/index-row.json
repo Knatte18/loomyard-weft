@@ -1,0 +1,16 @@
+{
+  "slug": "finalize-whole-tree-again",
+  "handle": "T1",
+  "title": "Run Finalize over the whole tree again",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "0e2c544898cfc59e05d8a48147642f47738f1a32",
+  "landing_time": "2026-12-11T19:49:05Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
