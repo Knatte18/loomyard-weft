@@ -1,0 +1,17 @@
+verdict: resume
+reason: |-
+  Decision escalation at round 1, below the hard cap. No BLOCKING finding is open and the live gate is not red. The one decision finding, F2, asks to choose between (a) narrowing the claims and (b) guarding PR-Review, the lym beam pr verbs and pair teardown. The board entry's Delivers line and record D1 name only four tented refusals (intake close, import's skipped close, Finalize's landing, selfreport create), so (b) would widen the task's scope. I ruled (a). That leaves doc and comment rewording for the fixer, so I ran continue with F2 in scope. Guarding the other writers is filed as follow-up work. The round-1 fixer already fixed the other seven findings.
+verbs:
+  - |-
+    lym loom circling continue tent-github-writes --in-scope F2 --why "<ruling on F2: option (a), narrow the claims; guarding the other writers is follow-up work>"
+rulings:
+  - finding: F2
+    call: |-
+      Option (a), narrow the claims. The fixer rewords docs/tenter-network.md: the "writes none" bullet, the "routes allow no GitHub write" line and "What tenting disables". After the change they claim only the four refusals, and they say that PR-Review's task push and pull-request writes, lym beam pr, lym beam ready, lym beam pr close and pair teardown's pull-request close are not refused inside a tent: the github route refuses their push, and their REST calls do not go through the github-api route. It also drops the blanket clause "a tent makes no GitHub write" from the doc comments that carry it (landingshed deps.go Tented, handback.go's tented HaltKind, boardcli doc.go, intake.go and intakestart.go). No new guard is built in this task.
+    follow_up:
+      title: Refuse PR-Review, beam pr verbs and pair teardown GitHub writes inside a tent
+      body: |-
+        Only the intake close, the intake import's close, Finalize's landing and lym selfreport create refuse inside a tent. Four writers attempt GitHub writes inside a tent with no tent check: PR-Review (internal/landingshed/prreview.go pushTask, findOrOpenPullRequest, Edit, SetDraft, closeIfOpen), lym beam pr, ready and pr close (internal/beamcli/pr.go), and pair teardown's pull-request close (internal/pairteardown/pullrequest.go). Their push fails at the github route, with a way forward that does not apply, and their REST calls bypass the github-api route. Each should refuse before its first GitHub write and name the host-shell step, as Finalize's halting refusal does. Task tent-github-writes left this out because its board entry delivers only the four refusals.
+      labels:
+        - landing
+        - git
