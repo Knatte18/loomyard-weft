@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-11T16:47:00Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/raddle-files-rel-followup-772b50/_lym/landing/summary.md",
+      "at": "2026-12-11T16:56:14Z",
+      "started_at": "2026-12-11T16:47:00Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-11T16:51:22.492252089Z",
+          "end": "2026-12-11T16:51:22.507680256Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-11T16:51:22.573798462Z",
+          "end": "2026-12-11T16:56:12.337011378Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-11T16:56:12.398963121Z",
+          "end": "2026-12-11T16:56:12.401424284Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-11T16:56:12.455223279Z",
+          "end": "2026-12-11T16:56:12.584017171Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-11T16:56:12.649938379Z",
+          "end": "2026-12-11T16:56:12.651515819Z"
+        }
+      ]
     }
   ],
   "product": {
