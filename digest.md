@@ -1,15 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T13:40:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T13:42:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## E7 tented-token-exp-followup-260d78
-
-- 12-11 13:40 board-write by ly:orch: removed E7 tented-token-exp-followup-260d78
-- 12-11 13:24 board-write by operator: created E7 tented-token-exp-followup-260d78 (note)
 
 ## dag-batcher-run-stops
 
+- 12-11 13:42 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 at the hard cap, cause decision: no BLOCKING finding, live gate not red, every input read. The one open finding, F1 (LOW, decision; the issue #440 gap for dependencies no ref expresses), is already settled by ruling arbiter-r1-963d71 in the decision record, which accepts the gap and files follow-up board note dag-batcher-run-followup-963d71; the review asks only that the parent close it on that ruling. F2, F3 and F4 are resolved; the judge's verdict is CONVERGED.
 - 12-11 13:39 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 13:39 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 13:39 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F1: accept the gap — the batcher infers the dependencies a card's refs signal, including the new edge around an unparsed glyph ref; a dependency no ref expresses cannot be inferred, and a declared-dependency plan check needs a plan-format change outside this task's scope, filed as a follow-up board note. The ruling leaves no fixer work; continuing because the judge's verdict is CONTINUE on gating F2 and the round-1 fixer commits for F2, F3 (fixed differently, RefCovers) and F4 still need a review round.
@@ -17,6 +13,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 13:18 run-start by ly:DOBBY: started the run's first pass
 - 12-11 10:50 board-write by ly:orch: changed T30 dag-batcher-run-stops: released, status draft → none
 - 12-11 10:50 board-write by ly:orch: created T30 dag-batcher-run-stops (task); merged B2 dag-batcher-ignores-card-deps into dag-batcher-run-stops; merged B3 dag-estimate-code-symbol-path into dag-batcher-run-stops
+
+## E7 tented-token-exp-followup-260d78
+
+- 12-11 13:40 board-write by ly:orch: removed E7 tented-token-exp-followup-260d78
+- 12-11 13:24 board-write by operator: created E7 tented-token-exp-followup-260d78 (note)
 
 ## E13 dag-batcher-run-followup-963d71
 
