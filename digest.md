@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:10:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:10:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 tent-policy-prob-followup-5959d9
+
+- 12-11 09:10 board-write by ly:orch: changed T7 tent-policy-prob-followup-5959d9: profile none → solid, recipe none → darn, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 09:10 board-write by ly:orch: changed T7 tent-policy-prob-followup-5959d9: handle E5 → T7, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 07:56 board-write by operator: created E5 tent-policy-prob-followup-5959d9 (note)
 
 ## T6 reed-replay-rewr-followup-f23a98
 
@@ -39,11 +45,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 17:28 board-write by ly:orch: changed E3 tenter-in-lym-binary: priority
 - 12-10 17:09 board-write by ly:orch: changed E3 tenter-in-lym-binary: depends_on
 - 12-10 17:09 board-write by ly:orch: created E3 tenter-in-lym-binary (note)
-
-## T7 tent-policy-prob-followup-5959d9
-
-- 12-11 09:10 board-write by ly:orch: changed T7 tent-policy-prob-followup-5959d9: handle E5 → T7, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
-- 12-11 07:56 board-write by operator: created E5 tent-policy-prob-followup-5959d9 (note)
 
 ## E8 ts-language-skills-missing
 
