@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:06:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:06:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 drop-friction-reflect-row
+
+- 12-11 18:06 board-write by ly:orch: changed T11 drop-friction-reflect-row: depends_on, handle E2 → T11, kind note → task, status none → draft
+- 12-11 17:40 board-write by ly:triage: changed E2 drop-friction-reflect-row: triage_skip, because E2 drop-friction-reflect-row: triage_skip rule, work waits on runs in other hubs and machines draining
 
 ## T10 pr-record-committer-doc
 
@@ -54,10 +59,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E6 describe-beside-finalize
 
 - 12-11 17:42 board-write by ly:orch: created E6 describe-beside-finalize (note)
-
-## E2 drop-friction-reflect-row
-
-- 12-11 17:40 board-write by ly:triage: changed E2 drop-friction-reflect-row: triage_skip, because E2 drop-friction-reflect-row: triage_skip rule, work waits on runs in other hubs and machines draining
 
 ## autonomy-presence-levels
 
