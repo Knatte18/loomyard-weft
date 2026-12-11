@@ -19,5 +19,6 @@
       "title": "Guards exempt the broker's spec forwarder by file",
       "digest": "f06b302c4e232350026976ebb00c6294a7c239fa79eb43f3a2e6ed87d59be1b8"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
