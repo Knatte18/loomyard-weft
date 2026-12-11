@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T20:32:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T20:33:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## kwinplace-no-use-followup-7ae50c
 
+- 12-11 20:33 settle by ly:AUTONOMY: batched the held-turn notice #7638 of ly:kwinplace-no-use-followup-7ae50c:darn, because its last question was answered at 2026-12-11T20:32:55Z and it has posted nothing since
 - 12-11 20:32 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7632 to ly:kwinplace-no-use-followup-7ae50c:darn, because the orch answered the forward of the question
 - 12-11 20:32 settle by ly:AUTONOMY: handed question #7632 on to ly:orch, because the answerer escalated: The entry's "Who runs what" section has the operator run trial 2 (`lym reed retile` on the domain-user machine) and the writer wait for the pasted output. Neither the entry nor the decision record says whether trial 2 will run or when its output will arrive. Only the operator can say that, and the record holds no waiver of the wait. Relaying "it will not run" would grant what the records do not state, and I am in doubt.
 - 12-11 20:32 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
