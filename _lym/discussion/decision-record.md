@@ -60,3 +60,10 @@ Rationale: Only a back channel off the journal makes tiling work for a domain us
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-7ae50c -->
+- Ruled by arbiter on 2026-12-11, on finding F3, at round 1 at Code-Bouncer of run kwinplace-no-user-journal: Accept the gap; the change lands without a live tier-3 run, relying on the journal fallback the decision record keeps for exactly this reason.
+  Follow-up work outside the run, filed as the board note kwinplace-no-use-followup-7ae50c (Prove the kwinplace session-bus back channel live).
+<!-- /lym:ruling arbiter-r1-7ae50c -->
