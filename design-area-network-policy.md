@@ -1,6 +1,6 @@
 # Network policy for lym under tenter: starting _tenter section, account placeholder, alerts and outside channels
 
-`area-network-policy` · Task · sketch, shuttle, claude · starting · Worktree-Create
+`area-network-policy` · Task · sketch, shuttle, claude · running · Raddle-Write
 
 Decision record: [Sketch](decision-area-network-policy.md)
 
