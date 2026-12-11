@@ -1,6 +1,6 @@
 # Write reed's strand identity records and refuse a tent that can reach a tmux socket or lym's guarded state
 
-`strand-identity-tent-check` · Task · feature, reed, shuttle, cwd · landing · Finalize
+`strand-identity-tent-check` · Task · feature, reed, shuttle, cwd · done
 
 Decision record: [Sketch](decision-strand-identity-tent-check.md)
 

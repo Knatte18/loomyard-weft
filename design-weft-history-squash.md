@@ -1,6 +1,6 @@
 # Squash old weft history periodically
 
-`weft-history-squash` · Task · enhancement, fabric, git · running · Discussion-Burler-Fix
+`weft-history-squash` · Task · enhancement, fabric, git · halted · Discussion-Bouncer
 
 ## Seen
 

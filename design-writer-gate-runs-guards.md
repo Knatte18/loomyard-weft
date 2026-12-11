@@ -1,6 +1,6 @@
 # Run the whole-repository guards after the writer, fixed by a gate fixer
 
-`writer-gate-runs-guards` · Task · enhancement, gate, darn, landing · starting · Worktree-Create
+`writer-gate-runs-guards` · Task · enhancement, gate, darn, landing · running · Darn-Write
 
 From `docs/research/run-time-savings-study.md`, rank 1.
 

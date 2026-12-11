@@ -1,6 +1,6 @@
 # Drop the stub Friction-Reflect row once no run can stand at it
 
-`drop-friction-reflect-row` · Task · enhancement, loom, shed, friction · starting · Seed-Child
+`drop-friction-reflect-row` · Task · enhancement, loom, shed, friction · running · Darn-Write
 
 loom's `Friction-Reflect` row is a stub: its producer returns Done at once and spawns no agent.
 It stays in every loom recipe (arras, tapestry through arras, darn, hardener, sampler) as the sole terminal after `Finalize`,
