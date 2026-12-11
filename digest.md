@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:20:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:20:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## finalize-whole-tree-again
+
+- 12-11 19:20 run-start by ly:DOBBY: started the run's first pass
+- 12-11 18:43 board-write by ly:orch: changed T1 finalize-whole-tree-again: released, status draft → none
+- 12-11 18:43 board-write by ly:orch: changed T1 finalize-whole-tree-again: depends_on
+- 12-11 18:43 board-write by ly:orch: created T1 finalize-whole-tree-again (task)
 
 ## finalize-recurring-flakes
 
@@ -154,12 +161,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## autonomy-cells-overrides
 
 - 12-11 18:47 run-start by ly:DOBBY: started the run's first pass
-
-## T1 finalize-whole-tree-again
-
-- 12-11 18:43 board-write by ly:orch: changed T1 finalize-whole-tree-again: released, status draft → none
-- 12-11 18:43 board-write by ly:orch: changed T1 finalize-whole-tree-again: depends_on
-- 12-11 18:43 board-write by ly:orch: created T1 finalize-whole-tree-again (task)
 
 ## R2 area-trial-lyt
 
