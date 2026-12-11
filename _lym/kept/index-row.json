@@ -1,0 +1,17 @@
+{
+  "slug": "tender-resume-hold-unlocked",
+  "handle": "T3",
+  "title": "Tender resume reads the adopt hold outside the pause record lock",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "e37d23d92c8b28f455eed9b539ee838438f165be",
+  "landing_time": "2026-12-11T11:17:19Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
