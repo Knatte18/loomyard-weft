@@ -3,22 +3,9 @@
 The important events of the 24 hours up to 2026-12-11T06:51:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## B3 tenting-read-fails-closed
-
-- 12-11 06:49 board-write by ly:orch: changed B3 tenting-read-fails-closed: depends_on
-
-## worktree-config-no-exec
-
-- 12-11 06:49 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-11 06:49 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-11 06:49 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-11 06:49 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2: fail closed (option a). The board entry's goal names the worktree turning tenting off for itself, which study path 11 says reaches every gate call and lym claude start. So gateConfinement and operatorLaunchInTenter refuse on a shuttle config ErrInvalid instead of running unconfined, and one gatecli test row proves it. F1 is resolved and verified green.
-- 12-10 20:16 run-start by ly:DOBBY: started the run's first pass
-- 12-10 19:27 board-write by ly:orch: changed T5 worktree-config-no-exec: released, status draft → none
-- 12-10 19:27 board-write by ly:orch: created T5 worktree-config-no-exec (task)
-
 ## gitexec-hardening
 
+- 12-11 06:51 knock-off by ly:DOBBY: knock-off gitexec-hardening Finalize/20261211T065155.971858555Z-4: blocked at Finalize, class landing, halt 3 at this row; lym settled what its bounds allow and handed the halt back; waiting: landing stop: the fixer spent every attempt of Finalize and the landing gate still fails; log: .lym/verify/verify-15.log; fixer commits: cf7a1686472621def02b7d211cf518f38bb70ea3..c4b36aceed5d4bccf77d5; way forward: reply here with how to settle it
 - 12-11 06:49 settle by ly:orch: resume
 - 12-11 06:49 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 06:49 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
@@ -32,6 +19,20 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 19:27 run-start by ly:DOBBY: started the run's first pass
 - 12-10 19:27 board-write by ly:orch: changed T4 gitexec-hardening: released, status draft → none
 - 12-10 19:27 board-write by ly:orch: created T4 gitexec-hardening (task)
+
+## B3 tenting-read-fails-closed
+
+- 12-11 06:49 board-write by ly:orch: changed B3 tenting-read-fails-closed: depends_on
+
+## worktree-config-no-exec
+
+- 12-11 06:49 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-11 06:49 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-11 06:49 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-11 06:49 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2: fail closed (option a). The board entry's goal names the worktree turning tenting off for itself, which study path 11 says reaches every gate call and lym claude start. So gateConfinement and operatorLaunchInTenter refuse on a shuttle config ErrInvalid instead of running unconfined, and one gatecli test row proves it. F1 is resolved and verified green.
+- 12-10 20:16 run-start by ly:DOBBY: started the run's first pass
+- 12-10 19:27 board-write by ly:orch: changed T5 worktree-config-no-exec: released, status draft → none
+- 12-10 19:27 board-write by ly:orch: created T5 worktree-config-no-exec (task)
 
 ## P7 closed-area
 
