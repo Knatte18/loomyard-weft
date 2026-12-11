@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:31:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:31:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## end-session-kills-shared-server
+
+- 12-11 15:31 landing by ly:DOBBY: end-session-kills-shared-server: landed as cd0e192ab2c1
+- 12-11 14:47 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:10 board-write by ly:orch: changed T10 end-session-kills-shared-server: released, status draft → none
+- 12-11 14:10 board-write by ly:orch: changed T10 end-session-kills-shared-server: depends_on
+- 12-11 14:10 board-write by ly:orch: changed T10 end-session-kills-shared-server: profile none → light, recipe none → darn
+- 12-11 14:10 board-write by ly:orch: changed T10 end-session-kills-shared-server: handle B3 → T10, kind note → task, status none → draft
 
 ## farm-node-carrie-followup-8a4e8d
 
@@ -197,14 +206,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 14:48 board-write by ly:orch: changed E1 tented-codex-route: parked
 - 12-11 14:40 board-write by ly:triage: changed E1 tented-codex-route: triage_skip, because E1 tented-codex-route: its work waits on the operator lifting the Codex hold, outside this machine's agents (triage rule 8).
-
-## end-session-kills-shared-server
-
-- 12-11 14:47 run-start by ly:DOBBY: started the run's first pass
-- 12-11 14:10 board-write by ly:orch: changed T10 end-session-kills-shared-server: released, status draft → none
-- 12-11 14:10 board-write by ly:orch: changed T10 end-session-kills-shared-server: depends_on
-- 12-11 14:10 board-write by ly:orch: changed T10 end-session-kills-shared-server: profile none → light, recipe none → darn
-- 12-11 14:10 board-write by ly:orch: changed T10 end-session-kills-shared-server: handle B3 → T10, kind note → task, status none → draft
 
 ## reed-status-bar-two-rows
 
