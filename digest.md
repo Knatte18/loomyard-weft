@@ -1,16 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:39:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:39:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## friction-reflect-stub
-
-- 12-11 17:39 landing by ly:DOBBY: friction-reflect-stub: landed as 12af0938e685
-- 12-11 16:55 run-start by ly:DOBBY: started the run's first pass
-- 12-11 15:55 board-write by ly:orch: changed T10 friction-reflect-stub: released, status draft → none
 
 ## autonomy-presence-levels
 
+- 12-11 17:39 landing by ly:DOBBY: autonomy-presence-levels: landed, commit unknown
 - 12-11 17:39 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 17:39 board-write by operator: changed T2 autonomy-presence-levels: status running · Raddle-File → done
 - 12-11 17:39 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7474 to ly:autonomy-presence-levels:raddle, because the orch answered the forward of the question
@@ -42,6 +37,12 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 16:26 run-start by ly:DOBBY: started the run's first pass
 - 12-11 16:26 board-write by ly:orch: changed T11 autonomy-presence-levels: released, status draft → none
 - 12-11 16:26 board-write by ly:orch: created T11 autonomy-presence-levels (task); merged E3 autonomy-levels-followup-952e81 into autonomy-presence-levels
+
+## friction-reflect-stub
+
+- 12-11 17:39 landing by ly:DOBBY: friction-reflect-stub: landed as 12af0938e685
+- 12-11 16:55 run-start by ly:DOBBY: started the run's first pass
+- 12-11 15:55 board-write by ly:orch: changed T10 friction-reflect-stub: released, status draft → none
 
 ## finalize-narrow-tiers
 
