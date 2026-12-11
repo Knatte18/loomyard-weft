@@ -1,0 +1,16 @@
+{
+  "slug": "raddle-files-rel-followup-51b9b4",
+  "handle": "T12",
+  "title": "Release raddle-filed drafts when a park lift meets their filing in the board replay",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "e9bbbbcf24a9502d7e33aaff5708bf668d2ea125",
+  "landing_time": "2026-12-11T18:35:34Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
