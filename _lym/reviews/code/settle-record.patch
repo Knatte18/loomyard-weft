@@ -1,0 +1,30 @@
+diff --git a/docs/area-contract.md b/docs/area-contract.md
+index d239e2ca7..67aff6cb6 100644
+--- a/docs/area-contract.md
++++ b/docs/area-contract.md
+@@ -63,6 +63,13 @@ so no process inside an area widens what its area reaches.
+ The area takes the list at its next start, from a shell outside it.
+ The hub-wide `area.yaml` once held the list as `area.grants`; that key is retired, and no start reads it.
+ 
++The list stays on each machine, never in the hub's `_tenter/` folder in the Bolt checkout beside the agents' policy.
++A process inside the area writes the whole hub, the Bolt checkout included,
++and a pull brings in what another machine committed there.
++A list kept there would let either widen what the area reaches at its next start,
++and the area has no approval step like the one that holds back a changed agents' policy.
++A hub that wants the same grants on several machines sets them with `lym config area` on each.
++
+ A grant has a `kind`:
+ 
+ - `path` gives its `access`, some of `read`, `write`, `exec`, `ioctl` and `connect`, on its `path`.
+diff --git a/pattern/PATTERN-config-layers.md b/pattern/PATTERN-config-layers.md
+index caf276c63..e2bfb5182 100644
+--- a/pattern/PATTERN-config-layers.md
++++ b/pattern/PATTERN-config-layers.md
+@@ -81,6 +81,7 @@ A key meeting no category is `CategoryNone` and the local layer may hold it.
+   which `internal/areaengine` reads with no symbolic link followed.
+   The area's grant list lies outside every layer too, in `~/.config/lym/area-<hub key>.grants.yaml`:
+   only `internal/areaengine` reads it, and only `lym config area` from a host shell writes it.
++  No part of it is read from the hub's `_tenter/` in the Bolt checkout, which processes inside the area write.
+   The module's former `area.grants` is a retired key, never moved into that file, since agents could write it.
+   The area is on only while the area file exists and the switch is on.
+ 
