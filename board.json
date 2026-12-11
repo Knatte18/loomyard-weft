@@ -335,7 +335,7 @@
       "isolated": false,
       "brief": "",
       "body": "Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.\n\nThe first `lym board upsert` on the new hub carried the label `feature` and was refused:\nthe board template lym ships (`internal/boardengine/template.yaml`) holds the types `bug` and `enhancement` only.\n\n## Decision (operator, 2026-12-11)\n\nEvery new hub's board ships with all four types: `bug`, `enhancement`, `feature` and `research`.\n\n- `bug`: something is broken or behaves wrongly.\n- `enhancement`: something the tool already does gets cheaper, clearer or sturdier, with no new capability.\n- `feature`: the tool gains something it cannot do today.\n- `research`: a measurement, bench or study.\n\nThe descriptions name no hub, since every new hub gets them.\n`enhancement` narrows from the template's present \"a new capability or an improvement\", since `feature` now holds new capabilities.\n",
-      "status": "running · Friction-Reflect",
+      "status": "done",
       "created": "2026-12-11T07:57:01Z",
       "revised": "2026-12-11T09:10:33Z",
       "released": "2026-12-11T09:10:54Z",
