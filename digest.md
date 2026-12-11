@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:47:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:48:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E1 tented-codex-route
+
+- 12-11 14:48 board-write by ly:orch: changed E1 tented-codex-route: parked
+- 12-11 14:40 board-write by ly:triage: changed E1 tented-codex-route: triage_skip, because E1 tented-codex-route: its work waits on the operator lifting the Codex hold, outside this machine's agents (triage rule 8).
 
 ## end-session-kills-shared-server
 
@@ -60,10 +65,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 14:39 settle by arbiter: circling continue: Code-Bouncer round 1, because F2 is settled by the decision record's Goal, which names reaching a code run's session record through the strand's GUID and FindRun (rundir.go): ruled in scope as choice (a). The fixer resolves LYM_STRAND_NAME to the live strand's GUID through reedengine.LoadState of the worktree's .lym (as sweepOrphansOpportunistic reads it), looks the run up with FindRun/findRunByStrand, matches an opened session's strand.json by that GUID, and drops findRunningRunByStrandName's newest-running-record pick, so a stale running record under a reused role name is never chosen; TestTentAccount gains a stale-record row. Round 1 holds no BLOCKING finding and the live gate is not red.
 - 12-11 14:07 run-start by ly:DOBBY: started the run's first pass
 - 12-11 14:07 board-write by ly:orch: changed T4 tent-account-dir: released, status draft → none
-
-## E1 tented-codex-route
-
-- 12-11 14:40 board-write by ly:triage: changed E1 tented-codex-route: triage_skip, because E1 tented-codex-route: its work waits on the operator lifting the Codex hold, outside this machine's agents (triage rule 8).
 
 ## gate-farm-first
 
@@ -1210,14 +1211,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 14:49 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 14:49 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-10 14:49 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F2 at round 2 (hard cap): keep the code. The shared ClassifySkillLoad check is how lym verifies every agent's load turn, which meets the goal's 'as it does for other agents', as rulings arbiter-r1-e5befa and parent-61f304 already state; a reply-text check for every agent is outside this task. No BLOCKING finding is open, the live gate is not red, and the ruling leaves the fixer no work.
-- 12-10 14:47 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-10 14:47 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-10 14:47 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 
 ## E4 config-in-weft
 
 - 12-10 15:01 board-write by ly:orch: removed E4 config-in-weft
-- 12-10 14:48 board-write by ly:orch: created E4 config-in-weft (note)
 
 ## perch-cost-followup
 
