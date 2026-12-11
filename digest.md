@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T21:47:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T21:53:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 farm-socket-peer-checks
+
+- 12-11 21:53 board-write by ly:orch: changed T2 farm-socket-peer-checks: handle E3 → T2, kind note → task, status none → draft
 
 ## autonomy-cells-overrides
 
