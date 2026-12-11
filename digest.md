@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:32:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:33:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## language-format-lint
+
+- 12-11 15:33 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F5 in scope, since the operator decision (2026-12-11) says a tree that differs from a green tree only by the step's formatting keeps that green result with no tier run again, and names no exception for Finalize: formattedCarries keeps RanOnTree from the entry it copies so Finalize's exact-tree lookup takes a pass carried over a format commit, while an inert carry stays excluded; F6 accepted as is, since the operator decision that the gate never checks formatting is the cause of the gofmt test's removal and no measurement can add to it. F1, the round's only BLOCKING finding, is closed by the verifier.
+- 12-11 14:54 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:48 board-write by ly:orch: changed T11 language-format-lint: body, brief, labels, profile none → solid, recipe motif → darn, title
+- 12-11 14:45 board-write by ly:orch: changed T11 language-format-lint: body
+- 12-11 14:35 board-write by ly:orch: changed T11 language-format-lint: body
+- 12-11 14:35 board-write by ly:orch: changed T11 language-format-lint: released, status draft → none
+- 12-11 14:34 board-write by ly:orch: created T11 language-format-lint (task)
 
 ## gate-farm-first
 
@@ -189,15 +199,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 14:40 board-write by ly:triage: changed T12 tented-token-renew-ahead: body, handle E6 → T12, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged E12 tented-renew-host-route into tented-token-renew-ahead, because E6 tented-token-renew-ahead and E12 tented-renew-host-route both change tented login renewal in internal/shuttleengine: one group of two notes becomes one darn task, profile solid for a bundle (triage rules 2-3).
 - 12-11 12:53 board-write by ly:orch: changed E6 tented-token-renew-ahead: depends_on
 - 12-11 12:53 board-write by ly:orch: created E6 tented-token-renew-ahead (note)
-
-## language-format-lint
-
-- 12-11 14:54 run-start by ly:DOBBY: started the run's first pass
-- 12-11 14:48 board-write by ly:orch: changed T11 language-format-lint: body, brief, labels, profile none → solid, recipe motif → darn, title
-- 12-11 14:45 board-write by ly:orch: changed T11 language-format-lint: body
-- 12-11 14:35 board-write by ly:orch: changed T11 language-format-lint: body
-- 12-11 14:35 board-write by ly:orch: changed T11 language-format-lint: released, status draft → none
-- 12-11 14:34 board-write by ly:orch: created T11 language-format-lint (task)
 
 ## ts-farm-node-too-followup-f07ee1
 
