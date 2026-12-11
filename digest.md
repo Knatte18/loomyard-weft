@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:25:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:26:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## bug-hunt-runs
@@ -856,6 +856,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 10:26 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `tenter-config-di-followup-9cd3e7`, `close-window-after-run-shed`, `shuttle-run-record-stale-save`, `reed-down-kills-shared-server`, `autonomy-mailbox-head-blocks`, `orch-usage-limit-lost-on-save`, `creel-machine-dedup-loses-mail`; notes gone: none, because Each note touches a different package and none is marked due, so no group of two forms and every note waits for a later line; B7 (internal/autonomyengine) and B8 (internal/orchengine) share the orch label but change different packages, so they stay apart.
 - 12-11 10:25 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-11 10:22 settle by ly:triage: the triage agent settled its line: tasks made: `dobby-tidy-notice-stalls-tick` (`dobby-tidy-notice-stalls-tick`, `dobby-land-notice-ends-episode`, `dobby-watch-drop-hides-stop`), `creel-cross-hub-reply-sender` (`creel-cross-hub-reply-sender`, `creel-journal-torn-mid-file`), `beam-ready-skips-owner-check` (`beam-ready-skips-owner-check`, `beam-merge-parent-after-ready`); notes skipped: `ts-farm-node-toolchain`; notes waiting: `tenter-config-di-followup-9cd3e7`, `close-window-after-run-shed`, `shuttle-run-record-stale-save`, `reed-down-kills-shared-server`, `autonomy-mailbox-head-blocks`, `orch-usage-limit-lost-on-save`; notes gone: none, because Grouped the bug notes by the package their fix changes: dobbyengine (B1, B4, B11), beamcli (B5, B10) and creelengine (B3, B9) each became one draft darn task with profile solid; the single-package notes B2, B6, B7, B8 wait for a partner or the triage wait. E2 and E4 need a Discussion and are not due, so they wait; E3 needs the operator to pair and run a real TypeScript hub, so it is skipped.
 - 12-11 10:20 board-write by operator: changed T8 tenter-in-lym-binary: depends_on; changed T4 pattern-lym-files-confined-state: depends_on; changed T10 tenter-placeholders-state-probe: depends_on; removed T6 reed-replay-rewr-followup-f23a98; removed T12 bug-hunt-fabric
@@ -940,5 +941,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 12:07 settle by ly:AUTONOMY: dropped ly:ts-loomcli-queue-flows:darn's reply #7067, because its forward has no entry in the relay record
 - 12-10 12:04 board-write by operator: created T2 ts-loomcli-queue-flows (task); created T3 ts-loomcli-parent-push (task); created T4 ts-loomcli-families (task)
 - 12-10 10:46 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-10 10:25 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
