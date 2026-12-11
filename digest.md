@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:04:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:06:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## anchor-resume-drops-edits
@@ -850,7 +850,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 12:06 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-10 12:06 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-10 12:06 settle by ly:AUTONOMY: batched the held-turn notice #7062 of ly:ts-loomcli-queue-flows:darn, because an answerer works on its question #7061
-- 12-10 12:06 settle by ly:AUTONOMY: started an answerer for question #7061 from ly:ts-loomcli-queue-flows:darn, because the answerer-start row gives lym the start at the run's level
 
 ## role-cache-ttl-at-launch
 
@@ -1003,13 +1002,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 12:20 board-write by ly:orch: changed T5 arras-code-perch-yield: released, status draft → none
 - 12-10 12:20 board-write by ly:orch: created T5 arras-code-perch-yield (task)
 
-## ts-loomcli-collapse
-
-- 12-10 12:05 landing by ly:DOBBY: ts-loomcli-collapse: landed, commit unknown
-- 12-10 12:04 board-write by operator: removed T1 ts-loomcli-collapse
-
 ## Events with no entry
 
+- 12-11 12:06 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 11:52 board-write by operator: changed T17 arbiter-attempt-torn-record: depends_on; changed T20 loop-failed-stop-dropped: depends_on; removed T16 circling-decision-torn-wedge
 - 12-11 11:40 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `tenter-config-di-followup-9cd3e7`, `close-window-after-run-shed`, `deploy-needs-operator-approval`, `teardown-readonly-scratch`; notes gone: none, because No two notes share a group and none is marked due, so each waits for a later line. E2, E4 and E5 each need a Discussion before code and so form groups of their own; E4 may need a project because its work spans loom recipes, batten's Land and the dobby; B1 is a lone teardown fix with no other note in its package.
 - 12-11 11:39 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
