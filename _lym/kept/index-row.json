@@ -1,0 +1,17 @@
+{
+  "slug": "board-note-slug-path-escape",
+  "handle": "T19",
+  "title": "A note slug with / or .. reaches files outside the board directory",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "6eadb4a3eeffca5b6a821fc59399ed2fc44ef3d5",
+  "landing_time": "2026-12-11T12:16:09Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
