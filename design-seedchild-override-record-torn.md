@@ -1,6 +1,6 @@
 # A torn Seed-Child override record leaves stale run settings
 
-`seedchild-override-record-torn` · Task · bug, batten, config
+`seedchild-override-record-torn` · Task · bug, batten, config · starting · Worktree-Create
 
 The Seed-Child row keeps two records of the local config overrides it wrote: which files it made and which keys it added to another writer's file (`internal/battenshed/seamchild.go`).
 `writeRecord` (`seamchild.go:295-304`) writes them with a truncating `os.WriteFile`, and `readRecord` (`seamchild.go:279-292`) treats a record that is not valid JSON as empty with one Warn.
