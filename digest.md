@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T20:03:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T20:03:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## finalize-gate-reruns-on-move
 
+- 12-11 20:03 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 20:03 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F3: Expected item 1 is met by the existing parent lock and landing queue, which hold the parent still during the locked Finalize gate and batch siblings; the lock-free pre-verify is deliberately lockless and its rerun over a non-inert parent move is an accepted gap, while inert-only moves now carry. F1 and F2 fixed; no BLOCKING finding; live gate green.
 - 12-11 19:49 run-start by ly:DOBBY: started the run's first pass
 - 12-11 19:26 board-write by ly:orch: changed T2 finalize-gate-reruns-on-move: released, status draft → none
