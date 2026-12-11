@@ -33,5 +33,8 @@ It sits in the run only because the notes live in the task worktree, which teard
 - Whether batten also gains `Close-Window` and `Close-IDE` rows right after `Run-Shed`:
   with the reflection gone, the window stands only through `Land`, so their worth depends on how long `Land` takes.
 - Check where the dobby frees a run's slot against where the window closes.
-- Row names are durable on-disk identities: removing `Friction-Reflect` must keep resume working
-  for a run in flight at the old recipe shape.
+- Row names are durable on-disk identities, and a deploy gives every hub on the machine the new binary at once,
+  whatever repository it serves.
+  A run in flight in any hub, with `Friction-Reflect` as its current or next row, must still resume and end:
+  for example, the loom recipes keep a `Friction-Reflect` row that only hands its run's notes on and reports done,
+  until no run of the old shape can remain.

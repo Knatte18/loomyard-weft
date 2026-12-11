@@ -236,7 +236,7 @@
       "isolated": false,
       "brief": "",
       "body": "Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.\n\n`lym fabric clone` of a repository holding package.json, package-lock.json and vitest tests leaves gate.scoper none and no tiers. The operator then sets, from docs/typescript-hub.md, the scoper, the build command, a whole tier0 block, inert paths, refuse_raw, the farm keys and lenses.lens_set. A preset per language row, applied on request, would replace the copying.",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-11T07:57:01Z",
       "revised": "2026-12-11T09:10:46Z",
       "released": "2026-12-11T09:11:04Z",
@@ -324,7 +324,7 @@
       "isolated": false,
       "brief": "",
       "body": "PATTERN-lym-files says a worktree's never-tracked state lives under `.lym`,\nand the machine-wide section takes only facts of the machine.\nRun `reed-replay-rewr-followup-f23a98` put reed's launch scripts in a lymdirs directory outside `.lym`,\nbecause a confined session is granted the worktree's `.lym` and must not reach the scripts;\nit landed with a Pattern-Departure trailer naming PATTERN-lym-files.\n\n## Idea\n\nAmend PATTERN-lym-files to admit per-worktree state that a confined session must not reach,\nkept under the per-user lym state directory in a named lymdirs directory.\nUpdate PATTERN.md's entry line and the Durable and ephemeral state and Machine-wide state rules in `pattern/PATTERN-lym-files.md`,\nand drop the departure once the rule covers it.\n",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-11T09:44:12Z",
       "revised": "2026-12-11T09:55:46Z",
       "released": "2026-12-11T09:56:31Z",
@@ -407,31 +407,6 @@
       "project": "closed-area"
     },
     {
-      "id": 2638,
-      "handle": "T14",
-      "slug": "bug-hunt-sessions",
-      "title": "Bug hunt: sessions, mail and the dobby",
-      "kind": "task",
-      "labels": [
-        "research",
-        "reed",
-        "shuttle",
-        "creel",
-        "dobby"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "A read-only bug hunt in one area of lym's code, approved by the operator on 2026-12-11.\nSeveral of the day's bug fixes, such as the sync field that never cleared and the run watch that posted halted for running runs,\nwere faults no test caught; this hunt looks for more of them before they show.\n\n## Area\n\nSessions, mail and the dobby: `internal/reedengine`, `shuttleengine`, `shuttlecli`, `creelengine`, `creelcli`, `orchengine`, `orchcli`, `dobbyengine`, `autonomyengine` and `beamcli`.\n\n## What the writer does\n\n- Read the area's packages and the callers that drive them, looking for faults that break a run or lose data:\n  races and missed locks, errors swallowed or logged and dropped, state files written without an atomic replace,\n  a stale record read as current, a retry or wait with no bound, a path built from session-writable input without a check,\n  and a doc comment or package doc that says something the code does not do.\n- Confirm each fault in the code by reading it, citing file and line; run no test, bench, model session or lym verb that writes.\n- File each confirmed fault as its own bug note with `lym board upsert`, `\"kind\":\"note\"`, the label `bug` and the module labels it touches,\n  its body stating what the code does, where, and what goes wrong, with no fix design beyond one line.\n  File at most 12 notes; rank by harm and drop the rest into the report.\n  Before filing, run `lym board find --text` for the fault and skip one an open entry already holds.\n- Commit a report at `docs/research/bug-hunt-sessions.md`: the packages read, each filed note's slug with one line, the faults left unfiled and why,\n  and the places read and found sound.\n\n## Caps\n\nOne writer session, reading code only.\nNo measurements, no model runs, no repeats.\n",
-      "status": "done",
-      "created": "2026-12-11T09:56:15Z",
-      "revised": "2026-12-11T09:56:15Z",
-      "released": "2026-12-11T09:56:37Z",
-      "profile": "research"
-    },
-    {
       "id": 2639,
       "handle": "T15",
       "slug": "bug-hunt-gate",
@@ -448,6 +423,7 @@
       "isolated": false,
       "brief": "",
       "body": "A read-only bug hunt in one area of lym's code, approved by the operator on 2026-12-11.\nSeveral of the day's bug fixes, such as the sync field that never cleared and the run watch that posted halted for running runs,\nwere faults no test caught; this hunt looks for more of them before they show.\n\n## Area\n\nThe gate and the farm: `internal/gatecli`, `gaterun`, `gatecore`, `gatefixer`, `gateslot`, `farmlisten`, `farmserve`, `farmwire`, `farmcore`, `cardverify`, `verifyrun` and `driftengine`.\n\n## What the writer does\n\n- Read the area's packages and the callers that drive them, looking for faults that break a run or lose data:\n  races and missed locks, errors swallowed or logged and dropped, state files written without an atomic replace,\n  a stale record read as current, a retry or wait with no bound, a path built from session-writable input without a check,\n  and a doc comment or package doc that says something the code does not do.\n- Confirm each fault in the code by reading it, citing file and line; run no test, bench, model session or lym verb that writes.\n- File each confirmed fault as its own bug note with `lym board upsert`, `\"kind\":\"note\"`, the label `bug` and the module labels it touches,\n  its body stating what the code does, where, and what goes wrong, with no fix design beyond one line.\n  File at most 12 notes; rank by harm and drop the rest into the report.\n  Before filing, run `lym board find --text` for the fault and skip one an open entry already holds.\n- Commit a report at `docs/research/bug-hunt-gate.md`: the packages read, each filed note's slug with one line, the faults left unfiled and why,\n  and the places read and found sound.\n\n## Caps\n\nOne writer session, reading code only.\nNo measurements, no model runs, no repeats.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-11T09:56:17Z",
       "revised": "2026-12-11T09:56:17Z",
       "released": "2026-12-11T09:56:38Z",
@@ -642,9 +618,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## Seen\n\nWith `beam.max_runs` 3 and the window tiling set to 3, four task windows can stand at once.\nA landing run keeps its window open for a while, and the next run's window opens beside it.\n\nThe window lives until batten's `Worktree-Teardown` kills the pair's session.\nBefore that, the run walks loom's `Finalize`, which merges the task branch into its parent,\nthen loom's `Friction-Reflect`, an agent session,\nthen batten's `Land`: pull into the prime, deploy, board prune and the ready notice.\n\n`Friction-Reflect` has nothing to do with the task's own change.\nIt reads the friction notes the run's agents left about lym and files lym problems through `lym selfreport create`;\nit never changes the run's outcome.\nIt sits in the run only because the notes live in the task worktree, which teardown deletes.\n\n## Idea\n\n- `Friction-Reflect` leaves the loom recipes, so a run ends at `Finalize`.\n- Batten's `Land` moves the run's friction notes out of the task worktree into a hub-level friction directory,\n  each run's notes under its slug, before `Worktree-Teardown` deletes the worktree.\n- The dobby runs the reflection at hub level over the collected notes of several runs, batched like the board tidy:\n  one agent, so one friction seen in several runs is filed once.\n- Once a reflection has covered notes and written its report, it deletes them, rather than archiving them as today,\n  so the hub-level directory does not grow.\n  Notes that reached the directory after the reflection began stay for the next one.\n\n## Open points\n\n- Whether batten also gains `Close-Window` and `Close-IDE` rows right after `Run-Shed`:\n  with the reflection gone, the window stands only through `Land`, so their worth depends on how long `Land` takes.\n- Check where the dobby frees a run's slot against where the window closes.\n- Row names are durable on-disk identities: removing `Friction-Reflect` must keep resume working\n  for a run in flight at the old recipe shape.\n",
+      "body": "## Seen\n\nWith `beam.max_runs` 3 and the window tiling set to 3, four task windows can stand at once.\nA landing run keeps its window open for a while, and the next run's window opens beside it.\n\nThe window lives until batten's `Worktree-Teardown` kills the pair's session.\nBefore that, the run walks loom's `Finalize`, which merges the task branch into its parent,\nthen loom's `Friction-Reflect`, an agent session,\nthen batten's `Land`: pull into the prime, deploy, board prune and the ready notice.\n\n`Friction-Reflect` has nothing to do with the task's own change.\nIt reads the friction notes the run's agents left about lym and files lym problems through `lym selfreport create`;\nit never changes the run's outcome.\nIt sits in the run only because the notes live in the task worktree, which teardown deletes.\n\n## Idea\n\n- `Friction-Reflect` leaves the loom recipes, so a run ends at `Finalize`.\n- Batten's `Land` moves the run's friction notes out of the task worktree into a hub-level friction directory,\n  each run's notes under its slug, before `Worktree-Teardown` deletes the worktree.\n- The dobby runs the reflection at hub level over the collected notes of several runs, batched like the board tidy:\n  one agent, so one friction seen in several runs is filed once.\n- Once a reflection has covered notes and written its report, it deletes them, rather than archiving them as today,\n  so the hub-level directory does not grow.\n  Notes that reached the directory after the reflection began stay for the next one.\n\n## Open points\n\n- Whether batten also gains `Close-Window` and `Close-IDE` rows right after `Run-Shed`:\n  with the reflection gone, the window stands only through `Land`, so their worth depends on how long `Land` takes.\n- Check where the dobby frees a run's slot against where the window closes.\n- Row names are durable on-disk identities, and a deploy gives every hub on the machine the new binary at once,\n  whatever repository it serves.\n  A run in flight in any hub, with `Friction-Reflect` as its current or next row, must still resume and end:\n  for example, the loom recipes keep a `Friction-Reflect` row that only hands its run's notes on and reports done,\n  until no run of the old shape can remain.\n",
       "created": "2026-12-11T10:13:57Z",
-      "revised": "2026-12-11T10:18:49Z"
+      "revised": "2026-12-11T10:24:07Z"
     },
     {
       "id": 2655,
