@@ -1,10 +1,8 @@
 # Reflect friction notes of several runs in one dobby agent
 
-`dobby-friction-reflection` · Task · enhancement, dobby, friction, loom, cwd, stencil, pattern, docs · starting · Seed-Child
+`dobby-friction-reflection` · Task · enhancement, dobby, friction, loom, cwd, stencil, pattern, docs · running · Darn-Write
 
 Decision record: [Sketch](decision-dobby-friction-reflection.md)
-
-Depends on: [`friction-reflect-stub`](design-friction-reflect-stub.md)
 
 Filed from the Sketch `close-window-after-run-shed`.
 

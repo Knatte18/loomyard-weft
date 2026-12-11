@@ -1,8 +1,6 @@
 # Narrow Finalize's tier 1 and tier 2 to the task diff and its dependents
 
-`finalize-narrow-tiers` · Task · enhancement, landing, gate, loom, shed · starting · Worktree-Create
-
-Depends on: [`friction-reflect-stub`](design-friction-reflect-stub.md)
+`finalize-narrow-tiers` · Task · enhancement, landing, gate, loom, shed · running · Darn-Write
 
 Two Finalize time savings from `docs/research/run-time-savings-study.md`, ranks 2 and 4.
 Both change `internal/landingshed`'s Finalize.

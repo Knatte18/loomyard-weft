@@ -247,38 +247,11 @@
       "isolated": false,
       "brief": "",
       "body": "Mail across machines still accepts a reply only from the orch the asking machine sent the message to (machineinbound.go's reply guard compares sent.To with mail.Sender). When the receiving hub forwards machine mail to another orch, that orch's reply is refused, so the asker's wait never ends with the answer. Closing this needs the delivered-to strand carried on the machine-outbound reply record (replyAcrossMachinesLocked), through the Slack relay's envelope, and checked in the machine-inbound reply guard, like HubMail.DeliveredTo on the hub path. The run that built the hub path left this out because it needs a new field on the relay envelope.\n\nThe arbiter of run creel-cross-hub-followup-213ce0 left this work outside the run when it ruled finding F4 of round 1 at Code-Bouncer: Accept the machine-path gap. machineinbound.go's reply guard (sent.To != mail.Sender) and replyAcrossMachinesLocked stay unchanged in this run. The fixer rewrites the Mail across machines bullet in the change description to say that the machine path keeps the old check, so a reply from a forwardee that is an orch (forward.go lets machine mail be forwarded to any strand, and requireOrchSender admits any orch) is still refused by the asking machine. The bullet also says why: the Slack relay's envelope carries no holder field. The old reason, that a forwardee that is no orch cannot reply across machines in any case, comes out.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "done",
       "created": "2026-12-11T14:41:01Z",
       "revised": "2026-12-11T15:08:10Z",
       "released": "2026-12-11T15:08:55Z",
       "profile": "light"
-    },
-    {
-      "id": 2720,
-      "handle": "T10",
-      "slug": "friction-reflect-stub",
-      "title": "Turn loom's Friction-Reflect row into a stub that reflects nothing",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "loom",
-        "friction",
-        "shed",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `close-window-after-run-shed`.\n\nTakes: D1 whole. The `Friction-Reflect` row keeps its name and engine name `FrictionReflect` in every loom recipe (contracts/recipes arras, tapestry, darn, hardener, sampler), the sole terminal after `Finalize`, with its recipe comments reworded. `loomshed.NewFrictionReflect` (internal/loomshed/frictionreflect.go) returns Done at once and spawns no agent, taking no closure; `ReflectFriction` leaves shedrecipe's Env. loomcli's reflection closure (internal/loomcli/run.go), its `reflectionShuttle` and `rowFrictionStatus` fields and wiring, the call of `frictionengine.Reflect`, `frictionengine.Reflect` and `archiveCovered` with the `Deps` only they read, `loomengine.LoomFrictionLock` and `LoomFrictionArchivePrefix` go, with their tests (loomcli/friction_test.go but `TestEnsureFrictionDirAfterSeed`, loomengine/friction_test.go, cmd/lym/pathrules_test.go's lock entry). frictionengine keeps its status constants, `buildReflectionSpec`, `RenderReflectionPrompt` and the stencil for the dobby part. The step envelope's `friction` key reports `skipped` for every run (internal/loomcli/arm.go `loomPostRun`, halt.go). The run files the board note asking to drop the stub row once no run whose status names `Friction-Reflect` can remain in any hub. docs/overview.md's lines on the per-run reflection that this change makes stale are reworded to the stub.\nDelivers: A loom run whose agent work ends at `Finalize`, walking `Friction-Reflect` as a stub with no agent, and a status standing at `Friction-Reflect` resuming to its end through the stub; the board note on dropping the stub row.\nExports: No new symbol, field or flag: the stub producer replaces the reflecting one under the same constructor, called by shedrecipe's engine builder in this part.\n\nThe part changes these packages:\n\n- internal/loomshed (about 30 changed lines)\n- internal/loomcli (about 10 changed lines)\n- internal/loomengine (about 2 changed lines)\n- internal/frictionengine (about 10 changed lines)\n- internal/loomrecipe (about 60 changed lines)\n- internal/shedrecipe (about 5 changed lines)\n- internal/shuttleparity (about 5 changed lines)\n- cmd/lym (about 2 changed lines)\n- contracts/recipes (about 8 changed lines)\n- docs (about 10 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-11T15:55:35Z",
-      "revised": "2026-12-11T15:55:35Z",
-      "released": "2026-12-11T15:55:48Z",
-      "profile": "light",
-      "discussed": true,
-      "record_body_sha256": "4750e41885dc94887b27f12a940cefe6b90ab8d2b0d86f37ad020469f7f4b07d"
     },
     {
       "id": 2721,
@@ -298,46 +271,17 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "friction-reflect-stub"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `close-window-after-run-shed`.\n\nTakes: D4 and D5 whole, the PATTERN background wording of the record's Constraints, and the docs on the split's work as a whole. From friction-handoff-close-window: the hub friction directory constant, its `runs/\u003cslug\u003e/` layout and lock, and the `internal/friction` copy function (source directory, destination run subdirectory, names to skip, rename callback) with its temp-name test. D4: a reflection step in internal/dobbyengine beside `tidyStep` (tidy.go), called from the tick in loop.go; it takes the hub friction lock without waiting, keeps the covered-notes record (starter worktree, covered note paths, attempt directory, report path, deadline, strand GUID) and the retry state (failed-attempt count, next start) beside `runs/` through `internal/state`, settles in the starter's own dobby as `settleTidy` does with `agentDeadline`'s usage-limit extension, stops the strand on a failed record update as `spawnTidy` does, clears a record whose starter worktree is gone or whose deadline passed more than 24 hours ago keeping every note, and stops its agent from `exitWorktreeGone` beside `keptTidy` and `keptDescribe`. The attempt directory under the dobby worktree's `.lym` beside the tidy's comes from new internal/hubgeom geometry fields, named in internal/lymdirs; the hub friction directory path reaches the engine through geometry too, and seam_enforcement_test.go's allowlist gains each new import. internal/beamcli wires the step with `runnerAgentShuttle` and the dobby worktree's `loom.friction.model`, `loom.friction.timeout_min` and the new `loom.friction.reflect_every` (internal/loomengine template.yaml and `FrictionConfig`, a positive integer, 5 by default). frictionengine gains the `runs/\u003cslug\u003e/` scan returning each note with its slug (skipping temp names), which the count, the covered-notes list and the prompt's grouped note list all read; its spec drops the single-run fields (row name, task slug) and starts with `agentconfig.RoleFriction`, its parent directive naming the nearest live orch as the board tidy's does. D5: contracts/stencils/friction/friction-template-reflection.md groups notes by slug, gives each issue a provenance line naming every slug and note file, keeps the tent board-note path `tent-github-writes` landed, and quotes from the notes in place of evidence from a run directory. pattern/PATTERN-run-records.md says no friction note is deleted before a reflection covers it and names the `internal/friction` copy function as the writer of the hub copies and the attempt copies; pattern/PATTERN-lym-files.md lists the hub friction directory, its record and retry state, and the attempt directories among `.lym` caches. docs/overview.md's frictionengine line and reflection paragraphs describe the hub-level reflection.\nDelivers: One dobby agent per hub and machine reflecting the handed-on notes of at least `loom.friction.reflect_every` runs, filing each distinct lym problem once, deleting only the covered notes after its report, and backing off after a failed attempt; the reworded stencil, PATTERN backgrounds and overview.\nExports: frictionengine's `runs/\u003cslug\u003e/` scan: production caller the dobby reflection step in this part. `loom.friction.reflect_every` and its `FrictionConfig` field: read by beamcli's dobby wiring in this part. The new geometry fields and lymdirs names: read by the dobby reflection step in this part. The dobby step's Deps fields: wired by beamcli in this part.\n\nThe part changes these packages:\n\n- internal/dobbyengine (about 750 changed lines)\n- internal/beamcli (about 100 changed lines)\n- internal/frictionengine (about 270 changed lines)\n- internal/loomengine (about 55 changed lines)\n- internal/hubgeom (about 25 changed lines)\n- internal/lymdirs (about 5 changed lines)\n- contracts/stencils/friction (about 60 changed lines)\n- pattern (about 15 changed lines)\n- docs (about 20 changed lines)\n",
-      "status": "starting · Seed-Child",
+      "status": "running · Darn-Write",
       "created": "2026-12-11T15:55:35Z",
       "revised": "2026-12-11T15:55:35Z",
       "released": "2026-12-11T15:55:50Z",
       "profile": "light",
       "discussed": true,
       "record_body_sha256": "39cc87f1303fdd19025bdd247d6c982e4ccb7e03529cb0d48d8f052b8a02475e"
-    },
-    {
-      "id": 2722,
-      "handle": "T2",
-      "slug": "autonomy-presence-levels",
-      "title": "Autonomy levels by presence, one overview, and cells the operator can change",
-      "kind": "task",
-      "labels": [
-        "sketch",
-        "orch",
-        "slack",
-        "loom",
-        "heddle",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "raddle",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "halts for the operator at the machine, full for away with Slack knock-offs that wait; one resolved table with config overrides",
-      "body": "## Seen\n\n`lym beam autonomy` prints what each level lets the orch decide.\n`halts` and `full` both let the orch settle every run-level call;\nthey differ mostly in board work, hub config and deploy, which is not what the operator feels at the screen.\nUnder `halts` the operator still releases raddle's tasks, removes or merges notes and makes tasks.\nUnder `full` four cells stay with the operator:\nsetting `beam.autonomy`, ending a pull request's review or landing a beam,\ngiving an entry a profile or project whose chain sets `beam.autonomy`,\nand accepting a review round over an open BLOCKING finding, a red gate or an unreadable input, which holds the run as a knock-off.\nThe Slack relay posts the orch's replies that open with `[operator]`, and in practice those carry far more than what needs the operator.\n\n## Operator decisions (2026-12-11)\n\n- The levels mean presence.\n  `halts` is the level for when the operator sits at the machine, and it must be enough there.\n  `full` is only for when the operator is away.\n- Only the operator sets the level, by hand; lym never changes it.\n- At `halts` the orch settles every run-level call, accepting a review round over an open BLOCKING finding included, and reports it in short afterwards.\n  It also does routine board work by standing rules: releasing the tasks raddle filed, filing follow-up notes,\n  and making tasks of notes the operator approved.\n  The operator is asked, in chat, only about scope, new directions, hub config, heddle and deploy.\n- At `full` the orch decides everything it can.\n  What neither lym nor the orch can decide goes to Slack, and that item waits for the operator's answer, however many hours that takes;\n  everything else goes on meanwhile.\n  A Slack post at `full` therefore means the item is urgent.\n- At `full` the operator can talk with the orch over Slack or Remote Control, and the level stays `full`;\n  a message from the operator is never read as presence.\n  Slack carries the operator's messages in to the orch and the orch's replies to them out.\n- Slack gets only what needs the operator: the knock-offs and the orch's direct replies to the operator's own messages.\n  Today's `[operator]` replies carry much more than that; the change narrows what reaches Slack to those two kinds.\n\n## One overview, and rules the operator can change\n\nThe table already has one source: `internal/stopclass/actions.go`.\nCode that enforces a cell reads it through `stopclass.Decide`, and `lym beam autonomy` prints it.\nNot every cell is enforced in code: some live only as text in the orch's role and the stencils, so the table and the behaviour can drift apart.\n\n- Every cell the table lists is enforced in code through `stopclass.Decide`, or the table says it is enforced by text only and names that text.\n- The operator changes a cell through config, never by editing code or text:\n  a per-cell override in `beam.yaml`, for example `beam.autonomy_cells.\u003caction\u003e.\u003clevel\u003e: orch`.\n  The code marks which cells may be overridden and to which deciders; an override outside that is refused.\n  The orch's role and stencils render their autonomy lines from the resolved table, so an override reaches them too.\n- The overview shows the resolved table, with each overridden cell and the layer it comes from:\n  in `lym beam autonomy` and as a readable page the operator can open, such as a section in the Bolt README.\n\n## Open for Discussion\n\n- Which cells of the table move from the operator to the orch at `halts`, cell by cell.\n- How much the orch reports of what it settles itself, at `halts` in chat and at `full` afterwards.\n- Whether an item waiting on the operator at `full` holds only itself or also the run it concerns.\n- How Slack tells a knock-off apart from a reply, and how an operator answer on Slack reaches the waiting item.\n- Which cells may be overridden, the shape of the override key, and where the readable overview lives.\n\nThe accept over an open BLOCKING finding at `full`, held today, moves to the orch at both `halts` and `full`.\n",
-      "status": "running · Raddle-Write",
-      "created": "2026-12-11T15:36:59Z",
-      "revised": "2026-12-11T17:25:37Z",
-      "released": "2026-12-11T17:25:37Z",
-      "discussed": true,
-      "record_body_sha256": "f514aa2962a052f657acf091aef868f7e9d04ac7a6dab6886223d9218c56b85f"
     },
     {
       "id": 2723,
@@ -357,7 +301,8 @@
       "brief": "the stub row stays only so a status naming it resumes; drop it once no hub holds such a run",
       "body": "loom's `Friction-Reflect` row is a stub: its producer returns Done at once and spawns no agent.\nIt stays in every loom recipe (arras, tapestry through arras, darn, hardener, sampler) as the sole terminal after `Finalize`,\nonly because row names are durable on-disk identities and shed maps no renamed or removed row:\na status that names `Friction-Reflect`, or `Finalize` with it next, must still resume to the run's end.\n\nOnce no run whose status names `Friction-Reflect` can remain in any hub, drop the row:\n\n- make `Finalize` the sole terminal with an empty `on_done` in each loom recipe, and drop the row from `terminals`;\n- drop `loomshed.NameFrictionReflect`, `loomshed.NewFrictionReflect` and its `InterruptPolicies` entry, and shedrecipe's `FrictionReflect` registry row;\n- drop the row from reportengine's timing-span maps and from the recipe, shape, progress and checklist tests that name it.\n\nFirst check that no hub holds a run whose status names `Friction-Reflect`, or names `Finalize` with it next.\n",
       "created": "2026-12-11T17:05:26Z",
-      "revised": "2026-12-11T17:05:26Z"
+      "revised": "2026-12-11T17:05:26Z",
+      "triage_skip": "triage agent 2026-12-11: not for now; it waits until no hub on any machine holds a run whose status names Friction-Reflect, a check outside this machine's agents"
     },
     {
       "id": 2725,
@@ -472,13 +417,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "friction-reflect-stub"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "511 of 565 Finalize calls ran tier 2 over the whole tree, 2 calls a run; narrowing saves 0.4 to 3.3 min a run by host",
       "body": "Two Finalize time savings from `docs/research/run-time-savings-study.md`, ranks 2 and 4.\nBoth change `internal/landingshed`'s Finalize.\n\n## Narrow tiers 1 and 2 to the task diff and its dependents\n\nIn the week of 2026-12-05 to 2026-12-11, 511 of 565 Finalize gate calls ran tier 2 over the whole tree, about 40,800 tests, at 2.0 calls a run (183 after a failed call, 101 after a passed one).\nWhole-tree tier 2 took a median of 259 s on this machine and 97 s on the farm; the 25 narrowed runs took 127 s and 84 s.\n`internal/landingshed/finalize.go:1223-1232` narrows the whole call only when the merge-in brought no parent commits and another key passed the same tree;\nwith parent commits only tier 0 is narrowed to the task's merge base, and tiers 1 and 2 run whole.\n\nChange: narrow tiers 1 and 2 in Finalize as tier 0 is narrowed, to the packages the task's diff from its merge base changes and their dependents,\nkeeping the refusals that force a whole run (beam landing, high-risk path, untrusted file), and run the whole tree on a schedule instead.\nSaving: about 3.3 minutes a run at last week's host mix, about 0.4 when every tier 2 run reaches the farm; it also shortens the parent lock hold.\nOnly 25 narrowed tier 2 runs are on record, so the ratio is rough.\nIf `writer-gate-runs-guards` lands first, fewer second calls remain and the saving sits nearer the low end.\nSize: medium.\n\n## Write the change description while Finalize merges and gates\n\nIn the same week, Describe ran in 297 of 334 landed darn runs at a median of 69 s (p90 108 s), between the Code-Review segment and Finalize.\nFinalize parses the description first (`internal/landingshed/finalize.go:324-407`) but needs it only for the landing commit and the pull request,\nwhile its merge-in, queue entry and pre-verify gate run unlocked for minutes.\n\nChange: start Describe when Finalize starts, and read the description just before the landing commit, before the parent lock is taken;\na failed Describe holds the run there as it does today.\nSaving: about 1.0 minute a run.\nSize: medium: row order in the darn recipe and Finalize's read of the description.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-11T17:26:15Z",
       "revised": "2026-12-11T17:37:04Z",
       "released": "2026-12-11T17:37:06Z",
@@ -541,6 +484,96 @@
       "body": "## Seen\n\nThe doc comment on `pullRequestRecordCommitter` in `internal/loomcli/landingdeps.go` says the function commits and pushes nothing inside a tent.\nThe function commits there and skips only the push (598567aa0, its To check by hand section).\n\n## Idea\n\nRewrite the comment to say what the function does inside a tent.",
       "created": "2026-12-11T17:35:24Z",
       "revised": "2026-12-11T17:35:24Z"
+    },
+    {
+      "id": 2735,
+      "handle": "T4",
+      "slug": "autonomy-slack-knockoffs",
+      "title": "Send Slack only knock-offs, their reminders and replies to the operator's messages, and tie a thread answer to its knock-off",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "slack",
+        "creel",
+        "dobby",
+        "report",
+        "orch",
+        "stencil",
+        "docs"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "creel-cross-hub-followup-1d10bf"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `autonomy-presence-levels`.\n\nTakes: The record's D4, D5 and D6 whole. Of D5 it builds every step, the `slack-operator-only` row's new text in `internal/stopclass/actions.go` included; that row's enforcement field and every other table change are the later part `autonomy-cells-overrides`'s. Of D10 it builds the one step D5 rests on: the \"Reaching Slack\" section of `contracts/orchrole/orch-role.md` drops \"open that turn's reply with it\" and keeps the `lym creel post`, so the role never asks for a marker the hook no longer reads. The hook and the relay read the level the way `internal/slackcli/wiring.go:155` reads it today, through `stopclass.Decide` with the level alone; the later part moves that call to the resolved cell. The reply mark is a creel message field set only through the Go client's post tags (`creelengine.PostTags`), never by `lym creel post`. The relay reads the open knock-off set from the dobby's record through a seam its wiring injects, since `internal/dobbyengine` imports `internal/slackengine`.\nDelivers: At `halts` and `full` the turn-end hook posts a turn's final text only when creel's log holds a `read` event by the orch strand of a `\u003cshortname\u003e:SLACK` message whose subject does not open with the relay notice prefix since the last recorded turn end, marked as the hook's reply; the relay refuses an orch strand's post that is neither a knock-off nor a marked reply, with a `[slack relay]` notice naming the way forward. A thread reply under a knock-off or a dobby reminder line reaches the orch with that header or line quoted first, and the threads of open knock-offs are read past `threadRetention` until their end event. The dobby records and reminds of every knock-off posted to `\u003cshortname\u003e:SLACK`, keyed by its header and ended at the event that settles it. The orch role and autonomy stencils say a knock-off at `full` holds only its item and waits with no time-out, and that the orch posts to the relay only knock-offs.\nExports: The exported knock-off header parser in `internal/creelengine`: production callers `creelengine.openingSlug`, `slackengine.knockOffHeader`, the digest in `internal/reportengine` and the dobby's creel-log scan, all in this part. `slackengine.RelayNoticePrefix`: production caller the turn-end hook in `internal/slackcli`, this part. The reminder-line formatter and parser in `internal/slackengine`: production callers `internal/dobbyengine/waitreminder.go` and `readThread`, this part. The reply-mark message field: set by the `internal/slackcli` turn-end hook and read by the relay in `internal/slackengine/outbound.go`, this part. The open-knock-off seam: read by `scanThreads`, wired from the dobby's record in this part.\n\nThe part changes these packages:\n\n- internal/creelengine (about 160 changed lines)\n- internal/slackengine (about 500 changed lines)\n- internal/slackcli (about 280 changed lines)\n- internal/dobbyengine (about 280 changed lines)\n- internal/reportengine (about 60 changed lines)\n- internal/stopclass (about 5 changed lines)\n- contracts/orchrole (about 30 changed lines)\n- contracts/stencils/autonomy (about 15 changed lines)\n- docs (about 50 changed lines)\n",
+      "created": "2026-12-11T17:39:13Z",
+      "revised": "2026-12-11T17:39:13Z",
+      "released": "2026-12-11T17:39:13Z",
+      "profile": "solid",
+      "discussed": true,
+      "record_body_sha256": "cf7063a3b4b7d0896ddec2807e9cd108b6798929a5e3d534ae5eeed14e31a5e2"
+    },
+    {
+      "id": 2736,
+      "handle": "T6",
+      "slug": "autonomy-cells-overrides",
+      "title": "Move the halts and full cells, add cell overrides every Decide caller resolves, and show the resolved table",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "orch",
+        "config",
+        "dobby",
+        "loom",
+        "shed",
+        "arbiter",
+        "board",
+        "landing",
+        "drift",
+        "cwd",
+        "slack",
+        "heddle",
+        "stencil",
+        "pattern",
+        "docs"
+      ],
+      "issues": [],
+      "recipe": "arras",
+      "depends_on": [
+        "autonomy-slack-knockoffs"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `autonomy-presence-levels`.\n\nTakes: The record's D1, D2, D3, D7, D8, D9, D11 and D12 whole, and D10 but for the \"Reaching Slack\" step, which `autonomy-slack-knockoffs` built. It finds the `slack-operator-only` row's text already changed by that part and gives the row its D7 enforcement, `text` naming `contracts/orchrole/orch-role.md`, while `internal/slackcli/wiring.go` moves to the resolved cell like every other caller. Of D3 it builds the `reports` flags and the orch-role report rule; the rule that a report line reaches Slack only inside a reply rests on the hook and relay the earlier part built.\nDelivers: The moved cells, the `blocking-escalate` row, the `reports` flags, a per-row unread verdict and enforcement field in `internal/stopclass`; per-cell overrides under `beam.autonomy_cells`, resolved per cell over the beam chain and the prime's Bolt file, refused outside each row's allowed verdicts and from a task strand's worktree-layer write; `stopclass.Decide` answering the resolved cell for every caller; the Bouncer's one `FullAutonomy` hook split into the spent-budget escalation asking `blocking-escalate` and the hard-cap operator-alone mark asking `accept-held`, with `ExtraRoundOpen` no longer reading the mark; the circling refusal naming an override, an unread place or an unread level, never a change of level; the resolved table in `lym beam autonomy` and its JSON, in the `docs/overview.md` block and in the Bolt page `AUTONOMY.md` the board render writes and the README links; orch role, board-policy and autonomy-stencil prose that names rows and drops every step where the orch changes the level; D12's glossary lines; and `PATTERN-autonomy-table`'s new text and background.\nExports: The one interface the plan fixes is the reading `stopclass.Decide` takes: the level, whether it read, the overrides read with it and whether an override place was unread; its production callers are every current `Decide` site in `internal/sheddriver`, `internal/arbiterstop`, `internal/slackcli`, `internal/loomcli`, `internal/driftengine`, `internal/dobbyengine`, `internal/shedarbiter`, `internal/orchroute`, `internal/autonomyengine`, `internal/loomengine` and `internal/boardengine`, all moved in this part. The per-cell resolver in `internal/dobbyengine` beside `LookupAutonomy`: production caller the `hubgeom.Autonomy*` readers, this part. The `beamsetting` key constant for `autonomy_cells`: production callers `dobbyengine.ConfigSpec`, `configChangeNotice` in `internal/landingshed` and `hubgeom.BoardSettingKeys`, this part. The `blocking-escalate` action and the two Bouncer hooks: set by the wiring in `internal/loomcli` and read by `internal/shedadapters`, this part. `stopclass.RenderActions` over resolved cells and the enforcement: production callers `internal/beamcli/autonomytable.go` and the `AUTONOMY.md` render in `internal/boardengine`, this part.\n\nThe part changes these packages:\n\n- internal/stopclass (about 450 changed lines)\n- internal/beamsetting (about 40 changed lines)\n- internal/dobbyengine (about 380 changed lines)\n- internal/hubgeom (about 60 changed lines)\n- internal/configcli (about 160 changed lines)\n- internal/configreg (about 20 changed lines)\n- internal/landingshed (about 20 changed lines)\n- internal/boardengine (about 260 changed lines)\n- internal/beamcli (about 220 changed lines)\n- internal/sheddriver (about 40 changed lines)\n- internal/arbiterstop (about 50 changed lines)\n- internal/slackcli (about 15 changed lines)\n- internal/loomcli (about 200 changed lines)\n- internal/driftengine (about 15 changed lines)\n- internal/shedarbiter (about 15 changed lines)\n- internal/orchroute (about 10 changed lines)\n- internal/autonomyengine (about 60 changed lines)\n- internal/loomengine (about 20 changed lines)\n- internal/shedadapters (about 150 changed lines)\n- internal/shedrecipe (about 15 changed lines)\n- internal/testkit/envkit (about 5 changed lines)\n- contracts/orchrole (about 90 changed lines)\n- internal/heddleengine (about 25 changed lines)\n- contracts/stencils/autonomy (about 25 changed lines)\n- docs (about 80 changed lines)\n- pattern (about 15 changed lines)\n",
+      "created": "2026-12-11T17:39:13Z",
+      "revised": "2026-12-11T17:39:13Z",
+      "released": "2026-12-11T17:39:13Z",
+      "profile": "solid",
+      "discussed": true,
+      "record_body_sha256": "a389ccb5eb814dbd19bf6b786dce6ee618300aa3bc22267126dc26293256e6e2"
+    },
+    {
+      "id": 2737,
+      "handle": "E6",
+      "slug": "describe-beside-finalize",
+      "title": "Write the change description while Finalize merges and gates",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "landing",
+        "loom",
+        "shed"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nThe run-time savings study (`docs/research/run-time-savings-study.md`, rank 4) found Describe running alone before Finalize, a median of 69 s a run,\nwhile Finalize's merge-in, queue entry and pre-verify gate run unlocked for minutes. Overlapping them saves about 1 minute a run.\n\nThe finalize-narrow-tiers run found three obstacles:\n\n- PR-Review sits between Describe and Finalize and builds the pull request's title and body from the change description (`internal/landingshed/prreview.go` `pullRequestText`), so Describe must finish before a PR landing's review.\n- Shed runs one row at a time; a Describe session beside Finalize would share the task worktree with Finalize's merge-in, merge fixer and conflict session, and Describe's clean gate and merge-base diff race those merges.\n- Finalize's producer is already over the file-length cap.\n\n## Idea\n\nDesign the overlap so it settles the PR-Review order (for example, overlap only on direct landings, or run Describe beside the pre-verify gate on a frozen tree) and the shared worktree, then build it.",
+      "created": "2026-12-11T17:42:08Z",
+      "revised": "2026-12-11T17:42:08Z"
     }
   ],
   "prime_owner": "neve",
