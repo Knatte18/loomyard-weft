@@ -1,0 +1,16 @@
+verdict: resume
+reason: |-
+  Cause decision at round 2, the perch's hard cap. The extra round is closed.
+  The round's one BLOCKING finding, F11 (old-place-listing-denied-inside-closed-area), is closed: round-2-verification.md confirms it fixed in 29e658924 and b6ee27dea, and the ledger marks it resolved. No BLOCKING entry is open, the live gate is not red, and every input reads.
+  Two findings remain open, F12 and F13. Both are decision-class MEDIUMs, and neither the board entry nor the decision record settles them, so I ruled on both. Neither ruling leaves fixer work and neither widens scope.
+  F12: D5 marks docs/tenter-network.md as new. The doc is already on origin/main in commit c9dc0a4cc, and that doc names LYM_GITHUB_API_URL and the github-api route. The reference in internal/githubclient/transport.go therefore resolves once this branch lands on main. Writing a second copy here would only conflict with the one on main.
+  F13: RevivalWrap (internal/shuttleengine/tenter.go:224) is a closure. It loads the config layers and the account, then calls revivalLine with tenterSeams{}. Every refusal path of acceptance criterion 2 runs in revivalLine, so testing revivalLine covers the criterion. A RevivalWrap-level test would need a real tenter start, and the change description already names this as a departure.
+  Because the round is at the hard cap with no open BLOCKING finding and a green gate, I accepted it. The accept verb returned ok.
+verbs:
+  - |-
+    lym loom circling accept tent-credentials-out --why "Round 2 at the hard cap; F11 closed by the verifier, no open BLOCKING finding, gate green. Arbiter rulings: F12 accepted, docs/tenter-network.md is on main (c9dc0a4cc) and names LYM_GITHUB_API_URL and the github-api route, so the reference resolves when this branch lands; F13 accepted, revivalLine is the tested seam since RevivalWrap only loads config and the account and calls it with tenterSeams{}."
+rulings:
+  - finding: F12
+    call: Accept the gap. docs/tenter-network.md is already on main (c9dc0a4cc) and names LYM_GITHUB_API_URL and the github-api route, so the refusal's reference resolves when this branch lands. No copy is added in this part.
+  - finding: F13
+    call: Accept revivalLine as the tested seam for acceptance criterion 2. RevivalWrap only loads the config layers and the account, then calls revivalLine with tenterSeams{}, so the test's refusal and no-replay cover the revival check.
