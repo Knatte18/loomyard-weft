@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:11:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:11:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E9 ts-farm-node-too-followup-f07ee1
+
+- 12-11 14:11 board-write by ly:orch: changed E9 ts-farm-node-too-followup-f07ee1: body, triage_skip
+- 12-11 12:40 board-write by ly:triage: changed E9 ts-farm-node-too-followup-f07ee1: triage_skip, because E9: skip rule, its work waits on another machine (the farm)
+- 12-11 12:02 board-write by operator: created E9 ts-farm-node-too-followup-f07ee1 (note)
 
 ## T15 ts-language-skills-missing
 
@@ -357,11 +363,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:43 board-write by ly:orch: changed T21 creel-cross-hub-reply-sender: body, title; merged B12 creel-machine-dedup-loses-mail into creel-cross-hub-reply-sender
 - 12-11 10:32 settle by ly:AUTONOMY: offered the draft offer of creel-cross-hub-reply-sender in one batched draft-offer item, because its entries stood unchanged for the quiet window
 - 12-11 10:22 board-write by ly:triage: changed T21 creel-cross-hub-reply-sender: body, handle B3 → T21, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged B9 creel-journal-torn-mid-file into creel-cross-hub-reply-sender, because triage: notes B3 and B9 both change internal/creelengine, so one group becomes one darn task, profile solid for a bundle
-
-## E9 ts-farm-node-too-followup-f07ee1
-
-- 12-11 12:40 board-write by ly:triage: changed E9 ts-farm-node-too-followup-f07ee1: triage_skip, because E9: skip rule, its work waits on another machine (the farm)
-- 12-11 12:02 board-write by operator: created E9 ts-farm-node-too-followup-f07ee1 (note)
 
 ## E11 tented-tmpdir-per-session
 
