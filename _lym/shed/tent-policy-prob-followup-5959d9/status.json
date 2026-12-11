@@ -1,12 +1,12 @@
 {
   "current_producer": "Worktree-Teardown",
-  "state": "running",
-  "error": "",
+  "state": "blocked",
+  "error": "worktree removal failed (session shutdown already succeeded): warp worktree removed, but weft teardown failed and the weft worktree remains at /home/knatte/Code/loomyard-LYMHUB/tent-policy-prob-followup-5959d9-weft: git worktree remove /home/knatte/Code/loomyard-LYMHUB/tent-policy-prob-followup-5959d9-weft deregistered it and failed (git worktree remove /home/knatte/Code/loomyard-LYMHUB/tent-policy-prob-followup-5959d9-weft: exit 255: error: failed to delete '/home/knatte/Code/loomyard-LYMHUB/tent-policy-prob-followup-5959d9-weft': Permission denied), and finishing the directory's removal failed: remove /home/knatte/Code/loomyard-LYMHUB/tent-policy-prob-followup-5959d9-weft: RemoveAll tent-policy-prob-followup-5959d9-weft: permission denied",
   "pause_requested": false,
   "activity": {
     "now": "Worktree-Teardown",
-    "last": "Land → done",
-    "wait": ""
+    "last": "Worktree-Teardown → stuck",
+    "wait": "worktree removal failed (session shutdown already succeeded): warp worktree removed, but weft teardown failed and the weft worktree remains at /home/knatte/Code/loomyard-LYMHUB/tent-policy-prob-followup-5959d9-weft: git worktree remove /home/knatte/Code/loomyard-LYMHUB/tent-policy-prob-followup-5959d9-weft deregistered it and failed (git worktree remove /home/knatte/Code/loomyard-LYMHUB/tent-policy-prob-followup-5959d9-weft: exit 255: error: failed to delete '/home/knatte/Code/loomyard-LYMHUB/tent-policy-prob-followup-5959d9-weft': Permission denied), and finishing the directory's removal failed: remove /home/knatte/Code/loomyard-LYMHUB/tent-policy-prob-followup-5959d9-weft: RemoveAll tent-policy-prob-followup-5959d9-weft: permission denied"
   },
   "history": [
     {
@@ -74,6 +74,15 @@
       "output": "",
       "at": "2026-12-11T11:09:18Z",
       "started_at": "2026-12-11T11:08:55Z",
+      "machine": "neve"
+    },
+    {
+      "producer": "Worktree-Teardown",
+      "outcome": "stuck",
+      "output": "",
+      "at": "2026-12-11T11:09:42Z",
+      "started_at": "2026-12-11T11:09:39Z",
+      "budget_exempt": true,
       "machine": "neve"
     }
   ]
