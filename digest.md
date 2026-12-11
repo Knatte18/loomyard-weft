@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:04:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:05:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gate-tier-refusal-pointer
@@ -1287,7 +1287,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 17:24 run-start by ly:DOBBY: started the run's first pass
 - 12-10 17:24 board-write by ly:orch: changed T1 tenter-wraps-each-agent: released, status draft → none
 - 12-10 17:09 board-write by ly:orch: changed T1 tenter-wraps-each-agent: body, title
-- 12-10 17:05 board-write by ly:orch: changed T1 tenter-wraps-each-agent: body, title
 
 ## ts-loomcli-families
 
@@ -1301,8 +1300,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 17:40 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 17:40 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 17:40 settle by arbiter: circling continue: Code-Bouncer round 1, because Budget escalation at round 1, below the hard cap: the one open BLOCKING finding F9 (lym-shuttle-claude-literal-beside-constant) is not deferred, so the accept is closed and the continue is open. The fixer's commit 5f4045785 already builds binaryValue from verbsStubClaudeEnv; round 2 checks it.
-- 12-10 17:05 settle by ly:AUTONOMY: relayed the answerer's answer to question #7153 to ly:ts-loomcli-families:darn, because the answerer answered within the run's records
-- 12-10 17:04 settle by ly:AUTONOMY: started an answerer for question #7153 from ly:ts-loomcli-families:darn, because the answerer-start row gives lym the start at the run's level
 
 ## hub-events-commits-unpushed
 
@@ -1329,9 +1326,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-10 17:07 landing by ly:DOBBY: ts-gatecli-task-followup-10b2e5: landed as 5d260dfc8a75
 - 12-10 17:07 board-write by operator: removed T2 ts-gatecli-task-followup-10b2e5
-- 12-10 17:05 settle by ly:AUTONOMY: relayed the answerer's answer to question #7152 to ly:ts-gatecli-task-followup-10b2e5:darn, because the answerer answered within the run's records
-- 12-10 17:05 settle by ly:AUTONOMY: batched the held-turn notice #7154 of ly:ts-gatecli-task-followup-10b2e5:darn, because an answerer works on its question #7152
-- 12-10 17:04 settle by ly:AUTONOMY: started an answerer for question #7152 from ly:ts-gatecli-task-followup-10b2e5:darn, because the answerer-start row gives lym the start at the run's level
 
 ## Events with no entry
 
