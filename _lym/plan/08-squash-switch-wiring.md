@@ -11,8 +11,8 @@
 - `internal/beamcli#hubDobbyDepsStarting`
 
 **Uses:**
-- `plan:internal/fabricengine#Bolt.Squash`
-- `plan:internal/fabricengine#BoltSquashKey`
+- `internal/fabricengine#Bolt.Squash`
+- `internal/fabricengine#BoltSquashKey`
 - `internal/fabricengine#EnvSyncOptions`
 - `internal/fabricengine_test#newBroadHub`
 - `internal/configengine#ConfigFile`

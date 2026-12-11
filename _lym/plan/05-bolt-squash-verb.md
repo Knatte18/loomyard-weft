@@ -1,24 +1,24 @@
 # Card 5 — bolt-squash-verb
 
 **Create:**
-- `plan:internal/fabricengine#BoltSquashOutcome` -> `type BoltSquashOutcome string`
-- `plan:internal/fabricengine#BoltSquashed` -> `const BoltSquashed BoltSquashOutcome = "squashed"`
-- `plan:internal/fabricengine#BoltSquashNothing` -> `const BoltSquashNothing BoltSquashOutcome = "nothing to fold"`
-- `plan:internal/fabricengine#BoltSquashLeaseRefused` -> `const BoltSquashLeaseRefused BoltSquashOutcome = "lease refused"`
-- `plan:internal/fabricengine#BoltSquashRefused` -> `const BoltSquashRefused BoltSquashOutcome = "refused"`
-- `plan:internal/fabricengine#BoltSquashFailed` -> `const BoltSquashFailed BoltSquashOutcome = "failed"`
-- `plan:internal/fabricengine#BoltSquashFold` -> `type BoltSquashFold struct`
-- `plan:internal/fabricengine#BoltSquashResult` -> `type BoltSquashResult struct`
-- `plan:internal/fabricengine#Bolt.Squash` -> `func (b *Bolt) Squash(now time.Time, opts SyncOptions) (BoltSquashResult, error)`
-- `plan:internal/fabricengine#BoltSquashKey` -> `const BoltSquashKey = "bolt_squash"`
-- `plan:internal/fabricengine#boltSquashRead` -> `type boltSquashRead struct`
-- `plan:internal/fabricengine#runBoltSquashOwedPush` -> `func runBoltSquashOwedPush(env *runEnv, action fabriccore.Action) (fabriccore.Produced, error)`
-- `plan:internal/fabricengine#runBoltSquashImport` -> `func runBoltSquashImport(env *runEnv, action fabriccore.Action) (fabriccore.Produced, error)`
-- `plan:internal/fabricengine#runBoltSquashPush` -> `func runBoltSquashPush(env *runEnv, action fabriccore.Action) (fabriccore.Produced, error)`
-- `plan:internal/fabricengine#squashHooks` -> `type squashHooks struct`
-- `plan:internal/fabricengine#SetSquashHooks` -> `func SetSquashHooks(b *Bolt, afterPull func(), beforeImport func([]fabriccore.ChainCommit) []fabriccore.ChainCommit, beforePush func())`
-- `plan:internal/fabricengine_test#TestBoltSquash_FoldsOriginAndRealignsBothClones` -> `func TestBoltSquash_FoldsOriginAndRealignsBothClones(t *testing.T)`
-- `plan:internal/fabricengine_test#commitFileAt` -> `func commitFileAt(t *testing.T, dir, rel, content string, at time.Time) string`
+- `internal/fabricengine#BoltSquashOutcome`
+- `internal/fabricengine#BoltSquashed`
+- `internal/fabricengine#BoltSquashNothing`
+- `internal/fabricengine#BoltSquashLeaseRefused`
+- `internal/fabricengine#BoltSquashRefused`
+- `internal/fabricengine#BoltSquashFailed`
+- `internal/fabricengine#BoltSquashFold`
+- `internal/fabricengine#BoltSquashResult`
+- `internal/fabricengine#Bolt.Squash`
+- `internal/fabricengine#BoltSquashKey`
+- `internal/fabricengine#boltSquashRead`
+- `internal/fabricengine#runBoltSquashOwedPush`
+- `internal/fabricengine#runBoltSquashImport`
+- `internal/fabricengine#runBoltSquashPush`
+- `internal/fabricengine#squashHooks`
+- `internal/fabricengine#SetSquashHooks`
+- `internal/fabricengine_test#TestBoltSquash_FoldsOriginAndRealignsBothClones`
+- `internal/fabricengine_test#commitFileAt`
 - `internal/fabricengine/broadsquash_test.go`
 
 **Edit:**

@@ -1,17 +1,17 @@
 {
   "runGuid": "a324086ed72489fa12f5a1c6902cde1d",
   "planRecordsCommit": "5376f02c90a9a174856fb0e144ee2f6fb852c43b",
-  "planFingerprint": "7cda338e0502f4fd37bbf57366c6c9f595926674277c29f1d89125bbbc753b6e",
+  "planFingerprint": "0eb454300b833065675d833dc78a617b2d1aac949961418ba21b2c8b3893ef81",
   "planFileHashes": {
     "00-overview.md": "c7a9dcb5893ee3ce33efb27ad5da89baa4571ea31fd9d864a39fdf2442097aa4",
     "01-chain-committer-identity.md": "ef948910aeb90c66c1b54628656673c72c9895b83d64f4b12d575b237752c73a",
     "02-squash-fold-rule.md": "f351a413c54b733658f1eaf836aa5bdefdadd8342468cdf1b3036179a79f29a0",
     "03-history-rewrite-writes.md": "d8ec8451743e6726212115b40735bd7e2b0b4f2633596f9db632dd4ef930ec95",
     "04-realign-reflog-expiry.md": "bd56c2da1fb86aa2f14e5bc469ddd616e806d95d34d4464c11328d7c78f93282",
-    "05-bolt-squash-verb.md": "1a5cb0d090e576c0ea4b588a3f47c761ece4b913aae83eb0d8c1fa851b6df7f2",
+    "05-bolt-squash-verb.md": "09cfc7750db1bd096d5f068e890cc1728f4a914681279b6cc3bbd948b6de4807",
     "06-squash-event-kind.md": "df737e666918dcd36fe6573107c67b88cf9767a04ae1848fd262564dd5475c13",
     "07-dobby-daily-squash.md": "d8d02a695994481f26a7a502efa319e52578917d86f1794a40a14a95e21c2217",
-    "08-squash-switch-wiring.md": "546dd93877bfcfeabd8e66b7e3e7ed540af03b6244edb718dab667a7a7d15587",
+    "08-squash-switch-wiring.md": "24e4a2de1729f7b5fcb66e14353e564b5982b69684593040342d5f9861afcf41",
     "09-pattern-docs-note.md": "ad93e8ccdfbd4fc7d0f7db4f6325fa52cfe92830a3c252ceb107fa073a049d0a"
   },
   "planOverviewFrameHash": "48962f56ce3ca3871e7d64eb2d30f502ae65e532c84ca1403fbd4c4b61277800",
@@ -333,6 +333,35 @@
       "cardShas": [
         "c3881c85324f577f507d93f4d52cf37f362a2e34"
       ]
+    },
+    "5": {
+      "slug": "bolt-squash-verb",
+      "cards": [
+        "05-bolt-squash-verb"
+      ],
+      "cardHashes": {
+        "05-bolt-squash-verb": "09cfc7750db1bd096d5f068e890cc1728f4a914681279b6cc3bbd948b6de4807"
+      },
+      "startSha": "c3881c85324f577f507d93f4d52cf37f362a2e34",
+      "kind": "strand",
+      "spawnedAt": "2026-12-11T22:58:46Z",
+      "begunAt": "2026-12-11T22:58:46Z",
+      "endedAt": "2026-12-11T23:12:03Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "05-bolt-squash-verb",
+        "status": "done",
+        "head_sha": "dda5c929ee14435684c30030da632077ea23871d",
+        "deviations": [
+          "internal/fabricengine/boltsquash.go",
+          "internal/fabricengine/runners.go",
+          "internal/gitrepo/historywrites.go"
+        ]
+      },
+      "cardShas": [
+        "dda5c929ee14435684c30030da632077ea23871d"
+      ]
     }
   },
   "attempts": [
@@ -355,11 +384,22 @@
       "strandName": "ly:bolt-squash-daily:weaver",
       "outcome": "done",
       "beganAt": "2026-12-11T22:51:56Z"
+    },
+    {
+      "batch": 5,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/bolt-squash-daily/_lym/weaver/reports/05-bolt-squash-verb-a1.yaml",
+      "strandGuid": "1936d0dc8394742c047c33eda02a249d",
+      "strandName": "ly:bolt-squash-daily:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-11T22:58:46Z"
     }
   ],
   "batchEnds": {
     "1": "a2fe92a7d4113e17534f0b20edba97c68d8dc1fd",
-    "2": "c3881c85324f577f507d93f4d52cf37f362a2e34"
+    "2": "c3881c85324f577f507d93f4d52cf37f362a2e34",
+    "5": "dda5c929ee14435684c30030da632077ea23871d"
   },
-  "lastEnd": "c3881c85324f577f507d93f4d52cf37f362a2e34"
+  "lastEnd": "dda5c929ee14435684c30030da632077ea23871d"
 }

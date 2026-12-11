@@ -34,3 +34,26 @@ Reads:
 - `internal/fabriccore/boltsquash.go`: the squash verb's rule, verdict, facts, action kinds, fields and wording
 - `internal/fabriccore/boltpull.go` lines 78-171: BoltPullRule and BoltPullVerdict, the model for a rule and verdict over ranKind
 - `internal/fabriccore/hubpull.go` lines 20-26: ActionBoardPull, which the squash lists for its first and closing pull
+
+## Batch 05-bolt-squash-verb, attempt 1
+
+Card 5 is committed and the card gate passed.
+Bolt.Squash starts runRule with an empty UnderLock phase request, not BoltSquashRule(Snapshot{}):
+the rule's first answer on an empty snapshot lists the owed push with no board path, so the request publishes the facts first.
+Hooks reach the runners through runEnv.squash, set from Bolt.squash, since runBoardPull-style runners build a fresh Bolt.
+The import runner produces the new tip in Produced.Commit, and the FieldBoltSquashNewTip reader takes it from snapshot.Outcomes.
+builderCallCap rose 64 to 66: hubforge.NewOneRepoHub and hubforge.CloneSecond in the flow test.
+The gate's cold fixer changed gitrepo.ExpireUnreachableReflog (card 3) to pass --rewrite:
+without it a kept reflog entry still named a dropped predecessor as its old value, and rev-list --reflog listed it.
+The flow test's expiry check lists replaced commits only a reflog holds: in the two-repository layout the second clone's
+main-weft branch is cut from the board, so the oldest reference commits stay reachable from a ref; the card's "none of" is narrowed.
+The test pulls the first clone before it commits, so the dated commits push without a replay that re-stamps their dates.
+The test's base is noon UTC today, not time.Now(), so no commit crosses a UTC day edge.
+The board branch's KindRemoteBranchUpdated entry has Target origin/<branch> and Detail the new tip.
+
+Reads:
+- `internal/fabricengine/bolt.go` lines 24-32: the Bolt struct and NewBolt; Pull at 257-281 and runPull at 301-343 are what the closing pull and boltPullRead build on
+- `internal/fabricengine/runners.go` lines 24-131: runnerRegistry init and the runEnv struct that carries the squash hooks
+- `internal/fabricengine/executor.go` lines 180-218: outcomeClassOf, where the lease rejection class sits before the push rejection
+- `internal/fabricengine/boltsquash.go`: the squash verb, its result types, field reads and three runners
+- `internal/fabricengine/broadsquash_test.go`: the two-layout flow test, boardChain and commitFileAt
