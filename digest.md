@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:44:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:44:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenting-read-fails-closed
+
+- 12-11 08:44 landing by ly:DOBBY: tenting-read-fails-closed: landed as a6db4747060b
+- 12-11 08:35 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-11 08:35 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-11 08:34 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep operatorLaunchInTenter's refusal on any failed shuttle config load; the board entry's goal says lym claude stays confined when the shuttle config fails to load, the gate's CodeRunConfinement already refuses on any failed load, and the default layer cannot be told on from off once the stack fails. F2 and F3 were fixed by the round's fixer; no BLOCKING finding, live gate not red, so the ruling leaves no fixer work.
+- 12-11 08:11 run-start by ly:DOBBY: started the run's first pass
+- 12-11 08:00 run-start by ly:DOBBY: started the run's first pass
+- 12-11 08:00 board-write by ly:orch: changed T3 tenting-read-fails-closed: released, status draft → none
+- 12-11 07:58 board-write by ly:triage: changed T3 tenting-read-fails-closed: body, handle B3 → T3, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B10 ts-tier-go-notices into tenting-read-fails-closed, because triage: tenting-read-fails-closed (B3) and ts-tier-go-notices (B10) both change internal/gatecli, so they bundle into one darn task by the same-package rule
+- 12-11 06:49 board-write by ly:orch: changed B3 tenting-read-fails-closed: depends_on
 
 ## ts-worktree-no-node-modules
 
@@ -29,17 +41,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 08:39 board-write by ly:triage: changed T1 tenter-config-di-followup-606710: body, handle E4 → T1, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E12 fabric-push-in-tent into tenter-config-di-followup-606710, because triage agent: E4 and E12 both change internal/fabricengine (Bolt pull paths and SpawnDetachedPush), so the same-package rule bundles them into one darn task with profile solid
 - 12-10 20:00 board-write by operator: created E4 tenter-config-di-followup-606710 (note)
-
-## tenting-read-fails-closed
-
-- 12-11 08:35 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-11 08:35 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-11 08:34 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep operatorLaunchInTenter's refusal on any failed shuttle config load; the board entry's goal says lym claude stays confined when the shuttle config fails to load, the gate's CodeRunConfinement already refuses on any failed load, and the default layer cannot be told on from off once the stack fails. F2 and F3 were fixed by the round's fixer; no BLOCKING finding, live gate not red, so the ruling leaves no fixer work.
-- 12-11 08:11 run-start by ly:DOBBY: started the run's first pass
-- 12-11 08:00 run-start by ly:DOBBY: started the run's first pass
-- 12-11 08:00 board-write by ly:orch: changed T3 tenting-read-fails-closed: released, status draft → none
-- 12-11 07:58 board-write by ly:triage: changed T3 tenting-read-fails-closed: body, handle B3 → T3, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B10 ts-tier-go-notices into tenting-read-fails-closed, because triage: tenting-read-fails-closed (B3) and ts-tier-go-notices (B10) both change internal/gatecli, so they bundle into one darn task by the same-package rule
-- 12-11 06:49 board-write by ly:orch: changed B3 tenting-read-fails-closed: depends_on
 
 ## halt-note-repeat-history
 

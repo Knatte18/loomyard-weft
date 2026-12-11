@@ -4580,3 +4580,4 @@
 {"time":"2026-12-11T08:40:31.045228298Z","id":"347f4d5cb08da501","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"dropped ly:sandbox-doc-wiki-stale:darn's reply #7273","why":"its forward has no entry in the relay record","class":"lym-settle"}
 {"time":"2026-12-11T08:43:30.581825138Z","id":"be714c06ae1ecb8a","machine":"neve","actor":"ly:DOBBY","slug":"ts-worktree-no-node-modules","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T08:44:45.361523738Z","id":"3011ee82899b6c70","machine":"neve","actor":"operator","kind":"board-write","what":"removed T3 tenting-read-fails-closed; removed T10 halt-note-repeat-history","why":""}
+{"time":"2026-12-11T08:44:53.803980857Z","id":"3daca57995dfd872","machine":"neve","actor":"ly:DOBBY","slug":"tenting-read-fails-closed","kind":"landing","what":"tenting-read-fails-closed: landed as a6db4747060b","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
