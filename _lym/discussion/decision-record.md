@@ -53,3 +53,8 @@ Rationale: Two runs filling one placeholder would conflict, and area-network-pol
 <!-- lym:ruling parent-696837 -->
 - Ruled by parent on 2026-12-11, on finding F2: Admit the session directory in PATTERN-lym-files § Temp root as a declared PATTERN change, landed in this diff: a session directory is created 0700 with an s prefix, is never swept, is taken as its root's like a run directory, and may be handed to a child that outlives its starter as that child's TMPDIR. Why: the board entry and tenter's lym-agent policy require the tmpdir placeholder, tenter refuses a declared placeholder with no value, and a run directory is swept under the live session.
 <!-- /lym:ruling parent-696837 -->
+
+<!-- lym:ruling parent-dfbf2b -->
+- Ruled by parent on 2026-12-11, on finding F3: Keep the per-worktree session directory: a revival rebuilds its line from a stored line and has no session identity to key on.
+  Follow-up work outside the run, filed as the board note tented-tmpdir-per-session.
+<!-- /lym:ruling parent-dfbf2b -->
