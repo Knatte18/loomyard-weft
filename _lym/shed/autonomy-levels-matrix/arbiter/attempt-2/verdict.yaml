@@ -1,0 +1,14 @@
+verdict: resume
+reason: |-
+  Cause decision at round 2, at the perch's hard cap; refusal none, live gate not red, every input read.
+  The round's one BLOCKING finding, F13, is fixed in commits 1c67c359f and 3781ec0ba: the run-notice and chase stencils now class an owner halt or takeover, a scope change and giving a run up as knock-offs only where the matching row of the table `lym beam autonomy` prints reads operator, which matches actions.go (operator at off and halts, orch, reports at full).
+  The verifier closed it (round-2-verification.md) and the ledger marks it resolved, so no BLOCKING entry is open.
+  The one remaining finding, F14 (LOW, decision, carries F12), asks again whether the accept-over-BLOCKING cell stays held at full.
+  The record's ruling arbiter-r1-952e81 already settles it: keep the cell held, with follow-up note autonomy-levels-followup-952e81 already filed.
+  I re-rule it the same way. That leaves no fixer work, and with no open BLOCKING finding and a green gate I closed the segment with accept.
+verbs:
+  - |-
+    lym loom circling accept autonomy-levels-matrix --why "Arbiter ruling F14 (carries F12): keep ActionAcceptHeld's full cell held, as the record's ruling arbiter-r1-952e81 already rules, with follow-up note autonomy-levels-followup-952e81 tracking it; no fixer work. F13, the round's one BLOCKING finding, is fixed in 1c67c359f and 3781ec0ba and closed by the verifier; no BLOCKING entry open, live gate not red, round at the hard cap."
+rulings:
+  - finding: F14
+    call: Keep ActionAcceptHeld's full cell held, as ruling arbiter-r1-952e81 already rules; the follow-up note autonomy-levels-followup-952e81 already tracks the operator question, so no target change and no new note.
