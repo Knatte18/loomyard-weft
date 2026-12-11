@@ -52,7 +52,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Refuse PR-Review, beam pr verbs and pair teardown GitHub writes inside a tent** | [`tent-github-writ-followup-63b137`](design-tent-github-writ-followup-63b137.md) | darn · light | T6<br>T5 |  |  | 36m<br>3m | landing, git |
+| T2 | **Refuse PR-Review, beam pr verbs and pair teardown GitHub writes inside a tent** | [`tent-github-writ-followup-63b137`](design-tent-github-writ-followup-63b137.md) | darn · light | T6<br>T5 |  |  | 37m<br>3m | landing, git |
 | T7 | **Alert on tenter budgets, budget tented Slack posts, and refuse tented-to-untented creel mail** | [`tent-creel-dobby`](design-tent-creel-dobby.md)<br>[Sketch](decision-tent-creel-dobby.md) | darn · light | T5<br>T6 |  |  | 1h<br>58m | creel, dobby, slack, shuttle, docs, pattern |
 
 ### Layer C (1)
@@ -100,7 +100,7 @@ Owner `neve`
 | T12 | **Renew tented tokens ahead of expiry and show time left to re-login**<br>• renew an idle tented session token near expiresAt, outside the tent | [`tented-token-renew-ahead`](design-tented-token-renew-ahead.md) | darn · solid | Darn-Write | neve | `A [1]` | 2h<br>19m | shuttle, claude, board |
 | T13 | **Add gate_host farm-first and show it in the Bolt README Farm row**<br>• New beam.gate_host value farm-first: tier1+ to a free farm slot, this machine as reserve; README shows the setting | [`gate-farm-first`](design-gate-farm-first.md) | darn · light | landing · Finalize | neve | `B [2]` | 43m<br>35m | gate, farm, board |
 | T15 | **Raddle files its tasks released, not as drafts**<br>• Approved raddle proposals put their tasks straight into the queue | [`raddle-files-released`](design-raddle-files-released.md) | darn · light | starting · Seed-IDE | neve |  | 1m<br>1m | loom, shed |
-| T20 | **Declared card dependencies in the plan format** | [`dag-batcher-run-followup-963d71`](design-dag-batcher-run-followup-963d71.md) | darn · solid | starting · Seed-Child | neve |  | 1h<br>1h | webster |
+| T20 | **Declared card dependencies in the plan format** | [`dag-batcher-run-followup-963d71`](design-dag-batcher-run-followup-963d71.md) | darn · solid | starting · Open-Window | neve |  | 1h<br>1h | webster |
 
 ### Ready (2)
 
