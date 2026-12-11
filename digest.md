@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:14:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:14:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E5 deploy-needs-operator-approval
+
+- 12-11 15:14 board-write by ly:orch: removed E5 deploy-needs-operator-approval
+- 12-11 10:52 board-write by ly:orch: changed E5 deploy-needs-operator-approval: project none → closed-area
+- 12-11 10:52 board-write by ly:orch: created E5 deploy-needs-operator-approval (note)
 
 ## T22 farm-over-ssh-only
 
@@ -686,11 +692,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 09:55 board-write by ly:orch: changed T4 pattern-lym-files-confined-state: profile none → light, recipe none → darn, because operator 2026-12-11 go-ahead item 4
 - 12-11 09:55 board-write by ly:orch: changed T4 pattern-lym-files-confined-state: depends_on, handle E4 → T4, kind note → task, status none → draft, because operator 2026-12-11 go-ahead item 4
 - 12-11 09:44 board-write by ly:orch: created E4 pattern-lym-files-confined-state (note), because F2 ruling on reed-replay-rewr-followup-f23a98: the pattern change is work the run does not do
-
-## E5 deploy-needs-operator-approval
-
-- 12-11 10:52 board-write by ly:orch: changed E5 deploy-needs-operator-approval: project none → closed-area
-- 12-11 10:52 board-write by ly:orch: created E5 deploy-needs-operator-approval (note)
 
 ## E6 farm-uv-go-tiers-followup-1e9e5f
 
