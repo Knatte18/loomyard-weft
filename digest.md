@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:47:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:47:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T9 hub-language-setup-by-hand
+## hub-language-setup-by-hand
 
+- 12-11 10:47 landing by ly:DOBBY: hub-language-setup-by-hand: landed as 2a554112b1cf
 - 12-11 10:47 board-write by operator: removed T9 hub-language-setup-by-hand
 - 12-11 10:37 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 10:37 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
