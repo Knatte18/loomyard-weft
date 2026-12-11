@@ -1,0 +1,16 @@
+{
+  "slug": "run-time-savings-study",
+  "handle": "T4",
+  "title": "Find where arras and darn runs can save more time",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "764fd4141e9953c80800c88ecb8713fd5a2397f6",
+  "landing_time": "2026-12-11T17:29:27Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
