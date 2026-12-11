@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T16:55:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T16:55:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## friction-reflect-stub
@@ -1338,6 +1338,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 16:55 board-write by operator: changed T10 friction-reflect-stub: depends_on; removed T6 friction-handoff-close-window
 - 12-11 16:44 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-11 16:41 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 16:40 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `tented-token-ren-followup-53dc8a`; notes waiting: `raddle-files-rel-followup-772b50`; notes gone: none, because E4 is a group of one in the board/loom packages and not due, so it waits for a later line. E5 needs a live Claude account near token expiry, which no run agent can use, so it got triage_skip.
