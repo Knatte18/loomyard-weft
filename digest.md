@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## reed-status-bar-two-rows
 
+- 12-11 14:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 14:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 14:33 settle by arbiter: circling continue: Code-Bouncer round 1
 - 12-11 14:07 run-start by ly:DOBBY: started the run's first pass
