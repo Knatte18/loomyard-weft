@@ -1,1 +1,2 @@
 {"stop_key":{"current_producer":"Plan-Bouncer","history_length":14,"state":"paused"},"settler":"parent","action":"hand-back","outcome":"the run is paused: hold and hand back","at":"2026-12-11T20:49:33.690764974+01:00","stop_id":"20261211T194933.689047822Z-1","class":"pause"}
+{"stop_key":{"current_producer":"Plan-Write","history_length":15,"state":"paused"},"settler":"go-rule","action":"opened","outcome":"a stop an earlier driver left unrecorded","at":"2026-12-11T20:49:42.702734998+01:00","stop_id":"20261211T194942.702392507Z-2","class":"pause"}
