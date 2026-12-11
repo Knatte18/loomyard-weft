@@ -114,3 +114,17 @@ Reads:
 - `internal/creelcli/cli.go` lines 331-470: postCmd, where the parent routing and the ToParent request are built
 - `internal/creelengine/server.go` lines 408-430: daemon.dispatch's post case
 - `internal/creelcli/cli_test.go` lines 310-440: the rig struct and rig.startDaemon
+
+## Batch 10-tented-reed-orch-verbs, attempt 1
+
+Reed's tented wiring and brokeredStrandOps are in internal/reedcli/tented.go, with tentedRefusedVerbs and tentedRemoveRefusal.
+reedCLI gained tentedRunner and tentedReed; a non-nil tentedReed is what list and remove read as "tented".
+Orch's wireTented, brokeredOrchStrands, tentedRefusedVerbs and tentedRestartHint are in internal/orchcli/tented.go.
+areacli's attach-client and place-window refuse inside a tent at the start of their verb function.
+The comment lint splits long comment lines, so keep each line short.
+
+Reads:
+- `internal/reedcli/cli.go` lines 153-254: Command's persistent pre-run, where the tented refusal and wireTented sit
+- `internal/orchcli/cli.go` lines 189-231: commandOf's persistent pre-run, where the tented refusal and wireTented sit
+- `internal/orchcli/status.go` lines 196-246: statusCmd's RunE, where the restart hint branch sits
+- `internal/shuttleengines/access.go`: Access, AccessSpec and ReedAccess, the seam both wireTented functions build through

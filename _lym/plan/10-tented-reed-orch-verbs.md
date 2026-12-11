@@ -1,20 +1,20 @@
 # Card 10 — Reed's and orch's list, status, remove and stop go through the broker in a tent; their other verbs refuse
 
 **Create:**
-- `plan:internal/reedcli#reedCLI.wireTented` -> `func (c *reedCLI) wireTented(location *lymcwd.Location) error`
-- `plan:internal/reedcli#brokeredStrandOps` -> `type brokeredStrandOps struct`
-- `plan:internal/reedcli#brokeredStrandOps.Status` -> `func (o brokeredStrandOps) Status() (reedengine.StatusResult, error)`
-- `plan:internal/reedcli#brokeredStrandOps.ResolveStrandGUID` -> `func (o brokeredStrandOps) ResolveStrandGUID(name string) (string, error)`
-- `plan:internal/reedcli#brokeredStrandOps.RemoveStrand` -> `func (o brokeredStrandOps) RemoveStrand(guid string, recursive bool) (reedengine.Removed, error)`
-- `plan:internal/reedcli#brokeredStrandOps.MarkRetiring` -> `func (o brokeredStrandOps) MarkRetiring(guid string, retiring bool) error`
-- `plan:internal/reedcli#brokeredStrandOps.Down` -> `func (o brokeredStrandOps) Down() (reedengine.DownResult, error)`
-- `plan:internal/orchcli#wireTented` -> `func wireTented(c *orchCLI, location *lymcwd.Location) error`
-- `plan:internal/orchcli#brokeredOrchStrands` -> `type brokeredOrchStrands struct`
-- `plan:internal/orchcli#brokeredOrchStrands.Strands` -> `func (o brokeredOrchStrands) Strands() ([]reedengine.StrandStatus, error)`
-- `plan:internal/orchcli#brokeredOrchStrands.RemoveStrand` -> `func (o brokeredOrchStrands) RemoveStrand(guid string) error`
-- `plan:internal/orchcli#brokeredOrchStrands.AddStrand` -> `func (o brokeredOrchStrands) AddStrand(spec reedengine.AddSpec) (reedengine.Strand, error)`
-- `plan:internal/orchcli#brokeredOrchStrands.ReplaceStrand` -> `func (o brokeredOrchStrands) ReplaceStrand(guid string, spec reedengine.AddSpec) (reedengine.Strand, error)`
-- `plan:internal/orchcli#tentedRestartHint` -> `const tentedRestartHint = "the watcher is dead and a tented status cannot restart it; run lym beam start from a host shell"`
+- `internal/reedcli#reedCLI.wireTented`
+- `internal/reedcli#brokeredStrandOps`
+- `internal/reedcli#brokeredStrandOps.Status`
+- `internal/reedcli#brokeredStrandOps.ResolveStrandGUID`
+- `internal/reedcli#brokeredStrandOps.RemoveStrand`
+- `internal/reedcli#brokeredStrandOps.MarkRetiring`
+- `internal/reedcli#brokeredStrandOps.Down`
+- `internal/orchcli#wireTented`
+- `internal/orchcli#brokeredOrchStrands`
+- `internal/orchcli#brokeredOrchStrands.Strands`
+- `internal/orchcli#brokeredOrchStrands.RemoveStrand`
+- `internal/orchcli#brokeredOrchStrands.AddStrand`
+- `internal/orchcli#brokeredOrchStrands.ReplaceStrand`
+- `internal/orchcli#tentedRestartHint`
 
 **Edit:**
 - `internal/reedcli#reedCLI`

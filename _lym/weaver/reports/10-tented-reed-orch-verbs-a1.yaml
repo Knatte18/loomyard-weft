@@ -1,0 +1,20 @@
+status: OK
+head_sha: 4e0ca09b5df27b5001e2da6dd9a8545dd2dd7ff3
+journal: |
+  Reed's tented wiring and brokeredStrandOps are in internal/reedcli/tented.go, with tentedRefusedVerbs and tentedRemoveRefusal.
+  reedCLI gained tentedRunner and tentedReed; a non-nil tentedReed is what list and remove read as "tented".
+  Orch's wireTented, brokeredOrchStrands, tentedRefusedVerbs and tentedRestartHint are in internal/orchcli/tented.go.
+  areacli's attach-client and place-window refuse inside a tent at the start of their verb function.
+  The comment lint splits long comment lines, so keep each line short.
+reads:
+  - path: internal/reedcli/cli.go
+    lines: 153-254
+    holds: "Command's persistent pre-run, where the tented refusal and wireTented sit"
+  - path: internal/orchcli/cli.go
+    lines: 189-231
+    holds: "commandOf's persistent pre-run, where the tented refusal and wireTented sit"
+  - path: internal/orchcli/status.go
+    lines: 196-246
+    holds: "statusCmd's RunE, where the restart hint branch sits"
+  - path: internal/shuttleengines/access.go
+    holds: "Access, AccessSpec and ReedAccess, the seam both wireTented functions build through"

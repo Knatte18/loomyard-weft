@@ -1,7 +1,7 @@
 {
   "runGuid": "9d867e07bd1d5dac475a0cb970ff655b",
   "planRecordsCommit": "54e9e2c58814ee72a305936aebde730ce87d6c7c",
-  "planFingerprint": "72dc39043c49f32713983a90cdc2de1b2b3c5d0d10232245322e19750cf55d67",
+  "planFingerprint": "87513c7d68de3e2b9152b522e74e02df6d8bc35057602f3a40b59dfe1f8b17cb",
   "planFileHashes": {
     "00-overview.md": "141857034f7bdabd854442262d449fc2b7a60bd3dd89c1599e30f90e9b72c2b6",
     "01-creel-broker-call.md": "4f9a088e6c8d80bb7aa2a11f25a9d3beb3823020838a43f64e17c04e59b9d792",
@@ -13,7 +13,7 @@
     "07-webster-through-broker.md": "4303dd67a68ad55d2981bc2f8254cbd74cfed09a0c1e83e35a9ebc6248ab472c",
     "08-loom-through-broker.md": "b93f64209f62958e321dc1816dfaedb831d49774e708f6f9341fd3d4e97a80e9",
     "09-creel-parent-from-daemon.md": "6be6402b21120c1e60934b95be61dab82af82107a1d8e4517d4da382686ea522",
-    "10-tented-reed-orch-verbs.md": "f57e9d10fc94a846e57183c1865bf20260aa988ae37ac627da53a69ad51df2b1",
+    "10-tented-reed-orch-verbs.md": "3626f55c3b856763399cc6ffa46c671168d101ac48db23fad7dfb29a2b200849",
     "11-broker-docs-pattern-tmux.md": "5612f9a6e1dfe26de2a5d94a0b770f39a8c3a6442ec6bd776e8e4ebf527eb3c1"
   },
   "planOverviewFrameHash": "1bf15fab7600364d3e7d09cf8e08970e92f47af92c7762c5277dc973752344b3",
@@ -373,7 +373,7 @@
         "11-broker-docs-pattern-tmux"
       ],
       "profile": "dag",
-      "estimate": 166414,
+      "estimate": 166474,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -389,7 +389,7 @@
         },
         "position": 9,
         "startup": 78600,
-        "read_union": 53020,
+        "read_union": 53080,
         "cards": [
           {
             "card": 11,
@@ -397,7 +397,7 @@
             "reads": {
               "file:PATTERN.md": 888,
               "file:docs/overview.md": 33504,
-              "file:internal/creelcli/doc.go": 1368,
+              "file:internal/creelcli/doc.go": 1428,
               "package:.": 2000,
               "package:docs": 2000,
               "package:internal/creelcli": 2000,
@@ -454,6 +454,34 @@
       },
       "cardShas": [
         "422b4940f9503680507a277fd3458b919a52f70f"
+      ]
+    },
+    "10": {
+      "slug": "tented-reed-orch-verbs",
+      "cards": [
+        "10-tented-reed-orch-verbs"
+      ],
+      "cardHashes": {
+        "10-tented-reed-orch-verbs": "3626f55c3b856763399cc6ffa46c671168d101ac48db23fad7dfb29a2b200849"
+      },
+      "startSha": "e2dba8865b3f732c0316b21b8a9ddb18555a5a96",
+      "kind": "strand",
+      "spawnedAt": "2026-12-11T21:44:32Z",
+      "begunAt": "2026-12-11T21:44:32Z",
+      "endedAt": "2026-12-11T21:48:12Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "10-tented-reed-orch-verbs",
+        "status": "done",
+        "head_sha": "4e0ca09b5df27b5001e2da6dd9a8545dd2dd7ff3",
+        "deviations": [
+          "internal/orchcli/tented.go",
+          "internal/reedcli/tented.go"
+        ]
+      },
+      "cardShas": [
+        "4e0ca09b5df27b5001e2da6dd9a8545dd2dd7ff3"
       ]
     },
     "2": {
@@ -721,10 +749,21 @@
       "strandName": "ly:tented-verbs-via-broker:weaver",
       "outcome": "done",
       "beganAt": "2026-12-11T21:34:48Z"
+    },
+    {
+      "batch": 10,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tented-verbs-via-broker/_lym/weaver/reports/10-tented-reed-orch-verbs-a1.yaml",
+      "strandGuid": "56c176d967ea8381add597c2841eebf1",
+      "strandName": "ly:tented-verbs-via-broker:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-11T21:44:32Z"
     }
   ],
   "batchEnds": {
     "1": "422b4940f9503680507a277fd3458b919a52f70f",
+    "10": "4e0ca09b5df27b5001e2da6dd9a8545dd2dd7ff3",
     "2": "b5ce0d7e65b5a337f82f7475003a5b3ae5fcef91",
     "3": "e8ed9e278e3fc44322886fa1276a44d3e3fbaf26",
     "4": "bd44a3af8d0df52eb1c0b9e4f8ea0350cf37472b",
@@ -732,5 +771,5 @@
     "8": "d8a75241ea54f3564b6bd0f15a044b031024b6ec",
     "9": "e2dba8865b3f732c0316b21b8a9ddb18555a5a96"
   },
-  "lastEnd": "e2dba8865b3f732c0316b21b8a9ddb18555a5a96"
+  "lastEnd": "4e0ca09b5df27b5001e2da6dd9a8545dd2dd7ff3"
 }
