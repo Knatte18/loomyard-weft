@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T21:35:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T21:35:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## bolt-squash-daily
+
+- 12-11 21:35 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-11 21:22 knock-off by ly:DOBBY: knock-off bolt-squash-daily Run-Shed/20261211T210122.855744805Z-1: failed at Run-Shed with settle: orch for 20 minutes; nothing settled it since its chase fell due at 2026-12-11T21:11:47Z; way forward: reply here with how to settle it
+- 12-11 21:11 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
+- 12-11 21:01 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 21:01 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-11 21:01 settle by tackler: driver spawn at failed of Run-Shed: tackler spawned, to attempt-1
+- 12-11 20:10 run-start by ly:DOBBY: started the run's first pass
 
 ## tented-verbs-via-broker
 
@@ -67,15 +77,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 18:07 board-write by ly:orch: changed T19 creel-sender-spoof-check: handle F1 → T19, kind note → task, status none → draft
 - 12-11 17:15 board-write by ly:orch: changed F1 creel-sender-spoof-check: depends_on
 - 12-11 17:15 board-write by ly:orch: created F1 creel-sender-spoof-check (note)
-
-## bolt-squash-daily
-
-- 12-11 21:22 knock-off by ly:DOBBY: knock-off bolt-squash-daily Run-Shed/20261211T210122.855744805Z-1: failed at Run-Shed with settle: orch for 20 minutes; nothing settled it since its chase fell due at 2026-12-11T21:11:47Z; way forward: reply here with how to settle it
-- 12-11 21:11 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
-- 12-11 21:01 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 21:01 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-11 21:01 settle by tackler: driver spawn at failed of Run-Shed: tackler spawned, to attempt-1
-- 12-11 20:10 run-start by ly:DOBBY: started the run's first pass
 
 ## E5 creel-mail-sender-identity
 
