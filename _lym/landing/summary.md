@@ -1,46 +1,40 @@
-# Refuse raddle task waits; warn on a board render failure after the save
+# Refuse depends_on on raddle tasks; keep a write whose render fails
 
-Two fixes to the board's write section.
+Two board fixes.
 
-## A raddle task never waits
+**A raddle task waits on nothing.**
+A raddle run only splits a decision record into tasks and reads the board as it stands,
+yet the `ly:board` skill and the autonomy kind notice told the orch to promote a Sketch with `depends_on`,
+so a raddle task sat waiting on unrelated tasks.
+Now the board refuses any write that gives an open raddle task a `depends_on` slug it did not hold before the write:
+a promote, `set-deps` or upsert alike.
+The parts the raddle run files carry the waits instead.
 
-A raddle run only splits a decision record into tasks and reads the board as it stands, so it has nothing to wait for.
-Raddle tasks still stood waiting on unrelated tasks, because the board accepted `depends_on` on them,
-and the board skill and the autonomy Sketch notice told the orch to give every Sketch promotion its dependencies.
+- `checkRaddleWaits` (`internal/boardengine/sketch.go`) runs in `boardCriticalSectionRollingBack` beside the other pre-save checks.
+  A wait the task already held is left alone, so an existing raddle task with a wait is not stuck: a write adding none passes.
+  Its refusal names the way forward, `"depends_on":[]`, for a Sketch whose note carries a `depends_on`.
+- `repointDependents` drops an open raddle task's wait on the filed run entry instead of moving it onto the sink parts,
+  so filing a raddle run is not refused by the new check.
+- The web promote passes an empty `depends_on` for a discussed note whose record is stored or that carries the sketch label,
+  so the note's own waits do not trip the refusal.
+- `sketchRefusedNotice`'s raddle upsert now carries `"depends_on":[]`.
+- The promote help in `internal/boardcli/cli.go`, the board skill, `orch-role.md` and `autonomy-kind-notice.md`
+  now say to promote a Sketch with no `depends_on`; the texts that asked for one are gone.
 
-- `checkRaddleWaits` (`internal/boardengine/sketch.go`) runs in `boardCriticalSectionRollingBack` beside the other board-wide rules.
-  It refuses a write that gives an open raddle task a `depends_on` slug the task did not already hold,
-  so promote, `set-deps`, upsert and merge are all covered.
-  The refusal names the way forward: give it no `depends_on`, and promote a Sketch whose note carries one with `"depends_on":[]`.
-- The board skill, the `lym board promote` help, the orch role and the autonomy Sketch notice no longer ask for a Sketch's dependencies.
-  The notice now says to promote the Sketch with no `depends_on`, since the parts its run files carry the waits.
+**A render failure after the save returns the saved write.**
+`RenderToDisk` writes the board files after `store.Save`, so a disk failure there used to return an error for a write whose board.json and decision records had already changed;
+a retry then met "already exists" or "not found".
+Now such a write returns its result and logs a warning naming `lym board rerender`.
+`Rerender` returns a `rerenderOnly` marker from its mutation, so its own failed render is still returned as an error:
+it changed nothing, and its caller must learn the files were not written.
+This also changes `RewriteEntrySettings`: only an `afterSave` failure puts board.json back now, not a render failure.
+`TestRenderFailureAfterTheSaveKeepsTheWrite` makes the README path a directory and asserts the upsert succeeds, the entry stays saved, and `Rerender` fails.
 
-## A render failure after the save is a saved write with a warning
+## To check by hand
 
-`boardCriticalSectionRollingBack` checks the render and its file names before `store.Save`, but `RenderToDisk` writes the files after the save.
-A disk failure there returned an error for a write that board.json and the decision records already held,
-and a retry then failed with "already exists" or "not found".
-Now the write returns its result, logs a warning naming `lym board rerender`, and still records its event and starts the sync.
-The rollback hook passed in by `RewriteEntrySettings` still runs when `afterSave` fails, and no longer runs on a render failure.
-
-## Design decisions
-
-- The rule refuses only a wait the write adds.
-  An open raddle task stored with a wait from before the rule is not refused on an unrelated write,
-  such as a removal that strips one of its dependencies.
-  Done raddle tasks are not checked.
-- The orch role (`contracts/orchrole/orch-role.md`) told the orch to promote a Sketch with `depends_on` and to `set-deps` it while it waits.
-  That text asked for the same wait, so it changes with the other two:
-  the orch promotes with no `depends_on` once what the Sketch waits for has landed.
-- The warning goes to the logger, which reaches stderr at default verbosity, so no write method's return type changes.
-
-## Tests
-
-- `TestDiscussedPromotion` (`internal/boardengine/sketch_test.go`): a Sketch promotion with `depends_on`, and `set-deps` on a raddle task, are refused.
-  On the merge base the promotion was admitted with its dependency.
-  The rows that pin promote's already-a-task `depends_on` handling now use a darn task, since a raddle task can no longer hold one.
-- `TestRenderFailureAfterTheSaveKeepsTheWrite` (`internal/boardengine/board_test.go`) puts a directory where the README goes, so the render's file write fails after the save.
-  The upsert returns its entry and the entry stays saved; on the merge base the upsert returned a render error.
+- The post-save render warning reaches only stderr and the trace through `logger.Warn` (`internal/boardengine/board.go`, the `RenderToDisk` branch).
+  No `WriteReport`, `PromoteResult` or JSON `warning` key carries it, so a caller reading only the write's output sees success with stale board files.
+  This is accepted for now; carrying the warning in write results is filed as the follow-up note `board-raddle-wai-followup-38217f`.
 
 ## Merge danger
 
