@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T13:35:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T13:35:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 subagents-cd-despite-rule
+
+- 12-11 13:35 board-write by operator: removed T9 subagents-cd-despite-rule
+- 12-11 13:07 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:48 board-write by ly:orch: changed T9 subagents-cd-despite-rule: released, status draft → none
+- 12-11 10:48 board-write by ly:orch: changed T9 subagents-cd-despite-rule: profile none → light
+- 12-11 10:48 board-write by ly:orch: changed T9 subagents-cd-despite-rule: handle E5 → T9, kind note → task, status none → draft
 
 ## B4 edit-loop-notice-fires-on-fixers
 
@@ -88,13 +96,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:44 board-write by ly:orch: changed T26 orch-usage-limit-lost-on-save: released, status draft → none
 - 12-11 10:43 board-write by ly:orch: changed T26 orch-usage-limit-lost-on-save: profile none → light
 - 12-11 10:43 board-write by ly:orch: changed T26 orch-usage-limit-lost-on-save: handle B8 → T26, kind note → task, status none → draft
-
-## subagents-cd-despite-rule
-
-- 12-11 13:07 run-start by ly:DOBBY: started the run's first pass
-- 12-11 10:48 board-write by ly:orch: changed T9 subagents-cd-despite-rule: released, status draft → none
-- 12-11 10:48 board-write by ly:orch: changed T9 subagents-cd-despite-rule: profile none → light
-- 12-11 10:48 board-write by ly:orch: changed T9 subagents-cd-despite-rule: handle E5 → T9, kind note → task, status none → draft
 
 ## shuttle-run-record-stale-save
 
