@@ -1,0 +1,2994 @@
+diff --git a/cmd/lym/pathrules_test.go b/cmd/lym/pathrules_test.go
+index 78ecfbc6d..5db1255bf 100644
+--- a/cmd/lym/pathrules_test.go
++++ b/cmd/lym/pathrules_test.go
+@@ -90,7 +90,6 @@ var pathRules = []pathRule{
+ 	{name: "shedrun.RunLock", class: classTransient, path: func(l *lymcwd.Location) string { return shedrun.RunLock(l, shedrun.SelfRunID) }},
+ 	{name: "loomengine.LoomDriverLog", class: classTransient, path: loomengine.LoomDriverLog},
+ 	{name: "loomengine.LoomBootstrapLock", class: classTransient, path: loomengine.LoomBootstrapLock},
+-	{name: "loomengine.LoomFrictionLock", class: classTransient, path: loomengine.LoomFrictionLock},
+ 	{name: "logger.LogsDir", class: classTransient, path: logger.LogsDir},
+ 	{name: "battencli.BattenDir", class: classTransient, path: func(l *lymcwd.Location) string { return battencli.BattenDir(l, "slug") }},
+ 	{name: "battencli.RunLock", class: classTransient, path: func(l *lymcwd.Location) string { return battencli.RunLock(l, "slug") }},
+diff --git a/cmd/lym/testonlycode_linux_test.go b/cmd/lym/testonlycode_linux_test.go
+index 2117ebaea..b5edf11fe 100644
+--- a/cmd/lym/testonlycode_linux_test.go
++++ b/cmd/lym/testonlycode_linux_test.go
+@@ -45,7 +45,6 @@ var testSupportPackages = []scankit.Entry{
+ // A kit cannot hold it because it reads its package's own state or writes a record its package alone writes.
+ // The reason names the tests that use it.
+ // A second, temporary kind of entry is a function that only tests reach so far.
+-// It belongs to a farm part: farm-core-connect, farm-tier-run or farm-pair-bootstrap.
+ // A named later part adds its first production caller.
+ // Its reason names that part's slug, and that part removes the entry in the change that adds the caller.
+ var testOnlyCodeAllowed = []scankit.Entry{
+@@ -63,6 +62,9 @@ var testOnlyCodeAllowed = []scankit.Entry{
+ 	{Key: "internal/proc.MemoryCapCoversTree", Why: "reads the package's memory scope probe for the scope-only tests of internal/proc, internal/gatecli and internal/reedengine"},
+ 	{Key: "internal/proc.memoryCapCoversTreePlatform", Why: "the per-platform half of internal/proc.MemoryCapCoversTree, for the same tests"},
+ 	{Key: "internal/gitrepo.SetRemoteRefsWaitHook", Why: "installs gitrepo's own remote-refs lock wait hook for internal/fabricengine's lock interleaving tests"},
++	{Key: "internal/frictionengine.buildReflectionSpec", Why: "the friction reflection agent's spec; part dobby-friction-reflection adds its first production caller"},
++	{Key: "internal/frictionengine.RenderReflectionPrompt", Why: "the friction reflection prompt internal/shuttleparity's producer test renders; part dobby-friction-reflection adds its first production caller"},
++	{Key: "internal/frictionengine.renderNoteList", Why: "the note list of the friction reflection prompt; part dobby-friction-reflection adds its first production caller"},
+ }
+ 
+ // testOnlyCodeMinFunctions is the vacuous-scan floor for the functions of production files the guard examines.
+diff --git a/contracts/recipes/arras-recipe.yaml b/contracts/recipes/arras-recipe.yaml
+index 1be655e82..e18904e87 100644
+--- a/contracts/recipes/arras-recipe.yaml
++++ b/contracts/recipes/arras-recipe.yaml
+@@ -588,13 +588,12 @@ producers:
+   # reroutes, and a conflict or a large merge lands through the gate.
+   - name: Finalize
+     engine: Finalize
+-    # Hands off to the reflection row rather than ending the run.
++    # Hands off to the Friction-Reflect stub rather than ending the run.
+     on_done: Friction-Reflect
+ 
+-  # Friction-Reflect runs the Tier 2 friction reflection under the run lock and is the recipe's
+-  # sole terminal, so the engine persists state: done only after the reflection returns (batten's
+-  # Run-Shed row reads that done as "finished" and tears the worktree down, deleting the friction
+-  # notes). It always returns Done, and reflects under step as under run.
++  # Friction-Reflect is a stub that returns Done at once and spawns no agent.
++  # It stays the recipe's sole terminal, so the engine persists state,
++  # and a status naming it resumes to the run's end.
+   - name: Friction-Reflect
+     engine: FrictionReflect
+     # on_done is explicitly empty: the empty value is load-bearing and is what ends the whole run
+diff --git a/contracts/recipes/darn-recipe.yaml b/contracts/recipes/darn-recipe.yaml
+index 88908a301..1245bb8e9 100644
+--- a/contracts/recipes/darn-recipe.yaml
++++ b/contracts/recipes/darn-recipe.yaml
+@@ -323,11 +323,12 @@ producers:
+   # reroutes, and a conflict or a large merge lands through the gate.
+   - name: Finalize
+     engine: Finalize
+-    # Hands off to the reflection row rather than ending the run.
++    # Hands off to the Friction-Reflect stub rather than ending the run.
+     on_done: Friction-Reflect
+ 
+-  # Friction-Reflect runs the Tier 2 friction reflection under the run lock and is the recipe's
+-  # sole terminal, so the engine persists state.
++  # Friction-Reflect is a stub that returns Done at once and spawns no agent.
++  # It stays the recipe's sole terminal, so the engine persists state,
++  # and a status naming it resumes to the run's end.
+   - name: Friction-Reflect
+     engine: FrictionReflect
+     # on_done is explicitly empty: the empty value is load-bearing and is what ends the whole run
+diff --git a/contracts/recipes/hardener-recipe.yaml b/contracts/recipes/hardener-recipe.yaml
+index e4369f389..991578299 100644
+--- a/contracts/recipes/hardener-recipe.yaml
++++ b/contracts/recipes/hardener-recipe.yaml
+@@ -188,11 +188,12 @@ producers:
+   # The lock is released on every way out.
+   - name: Finalize
+     engine: Finalize
+-    # Hands off to the reflection row rather than ending the run.
++    # Hands off to the Friction-Reflect stub rather than ending the run.
+     on_done: Friction-Reflect
+ 
+-  # Friction-Reflect runs the Tier 2 friction reflection under the run lock and is the recipe's
+-  # sole terminal, so the engine persists state.
++  # Friction-Reflect is a stub that returns Done at once and spawns no agent.
++  # It stays the recipe's sole terminal, so the engine persists state,
++  # and a status naming it resumes to the run's end.
+   - name: Friction-Reflect
+     engine: FrictionReflect
+     # on_done is explicitly empty: the empty value is load-bearing and is what ends the whole run
+diff --git a/contracts/recipes/sampler-recipe.yaml b/contracts/recipes/sampler-recipe.yaml
+index aeb0e5e25..c1fc8f7e9 100644
+--- a/contracts/recipes/sampler-recipe.yaml
++++ b/contracts/recipes/sampler-recipe.yaml
+@@ -276,11 +276,12 @@ producers:
+   # reroutes, and a conflict or a large merge lands through the gate.
+   - name: Finalize
+     engine: Finalize
+-    # Hands off to the reflection row rather than ending the run.
++    # Hands off to the Friction-Reflect stub rather than ending the run.
+     on_done: Friction-Reflect
+ 
+-  # Friction-Reflect runs the Tier 2 friction reflection under the run lock and is the recipe's
+-  # sole terminal, so the engine persists state.
++  # Friction-Reflect is a stub that returns Done at once and spawns no agent.
++  # It stays the recipe's sole terminal, so the engine persists state,
++  # and a status naming it resumes to the run's end.
+   - name: Friction-Reflect
+     engine: FrictionReflect
+     # on_done is explicitly empty: the empty value is load-bearing and is what ends the whole run
+diff --git a/contracts/stencils/shed/shed-template-driver.md b/contracts/stencils/shed/shed-template-driver.md
+index ad11d49b1..af8c8346e 100644
+--- a/contracts/stencils/shed/shed-template-driver.md
++++ b/contracts/stencils/shed/shed-template-driver.md
+@@ -185,4 +185,4 @@ The one move the driver's loop makes on an arbiter's verdict is the re-launch's
+ ## Filing
+ 
+ You draft and file no issue.
+-The run's reflection reads `friction_dir`, repair records included, and files what it finds.
++Your notes and repair records in `friction_dir` stay in the run's records.
+diff --git a/docs/overview.md b/docs/overview.md
+index 2ba98fe9f..d25318eb7 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -384,7 +384,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/langtable/           lym's shipped language table: one row per language with its files and gate facts and the adapter kinds behind them, the closed set of kinds per concern, and the sole parser of the embedded table file
+ ├── internal/lenses/              the `lenses.yaml` config: the lens and fan library burler, tapestry and darn read, holding only the names a repo tuned while the template, with the language layer a hub picks laid over it, supplies the rest, and the fan key grammar tapestry and darn share
+ ├── internal/mergeresolve/        the merge-in and LLM conflict-resolution engine that the producers of `internal/landingshed` call
+-├── internal/frictionengine/      the aggregation-and-reflection step loom's terminal Friction-Reflect row runs, covering every note a halt left in the friction directory; no halt or stop runs a reflection of its own, and the step is re-entrant across a killed driving process
++├── internal/frictionengine/      the friction reflection agent's launch spec and prompt over a set of friction notes, and the statuses a reflection reports; loom's terminal Friction-Reflect row is a stub that runs no reflection, and no halt or stop runs one
+ ├── internal/hubgeom/             the hub-mode told-geometry teller that converts a resolved `lymcwd.Location` into each engine's geometry struct
+ ├── internal/standalonegeom/      the told-mode geometry teller that builds each engine's geometry struct from told absolute path strings
+ ├── internal/cliwire/             the shared standalone/hub wiring resolver for the standalone-capable CLIs, the layer that runs after `preflight.ResolveMode` has chosen a mode
+@@ -710,7 +710,8 @@ User-facing modules each get one `lym <module>` namespace:
+   Batten does not open it: VS Code opens only when the operator runs `lym ide`. ✅ Implemented.
+ - **selfreport** — files bugs and enhancements against `Knatte18/loomyard` via go-github through `internal/githubclient`.
+   `lym selfreport create <title>` files one, run by the operator or by an agent;
+-  the friction reflection is its only automatic caller, and no Go code files an issue itself.
++  it has no automatic caller now that loom's Friction-Reflect row is a stub that reflects nothing,
++  and no Go code files an issue itself.
+   It files LoomYard bugs only, from whatever hub lym runs in;
+   an issue about another repository is filed to that repository's own issues.
+   Credentials resolve from `GH_TOKEN`/`GITHUB_TOKEN` first.
+@@ -1049,7 +1050,7 @@ User-facing modules each get one `lym <module>` namespace:
+   reads at most a fixed number of moments the figures point at,
+   and writes a report under `docs/research/retro/<slug>/` of proposals, most severe first, each routed to a check, a rubric line or a deletion.
+   The run files nothing on the board: the operator picks which proposals become notes.
+-  Friction-Reflect stays as it is, a per-run step that files lym issues from the notes agents chose to write.
++  No run files lym issues from the notes agents chose to write: loom's Friction-Reflect row is a stub that reflects nothing.
+   ✅ Implemented. See the `internal/retrocli` package documentation.
+ - **tender** — the one ordered pause that makes the hub safe to suspend within seconds (`internal/tendercli` + `internal/tenderengine`; `lym tender pause [<slug>] [--grace <seconds>] [--hold <reason>]`, `lym tender resume [<slug>]`, `lym tender revive [<slug>]`, `lym tender status` and `lym tender reap`, from any worktree of the hub; `lym p` and `lym r` are shortcuts for the first two verbs).
+   `lym tender pause` records an entry, waits a short grace for busy agent sessions and network operations to finish, interrupts every covered session still in a running turn with Esc and holds every path that would start agent or network work;
+@@ -1637,7 +1638,7 @@ User-facing modules each get one `lym <module>` namespace:
+   it behaves like `blocked` for resume.
+   It spends no bounce budget, triggers no friction reflection and raises no anomaly.
+   A `blocked` or `failed` halt writes a Go halt note and starts no reflection;
+-  the run's Friction-Reflect row runs the reflection over every note.
++  the run's Friction-Reflect row is a stub that runs none either.
+   A review segment settles a spent bounce budget by the soft-cap rule.
+   The rule reads the judge's per-finding `mechanical` or `design-wrong` fix tags.
+   It escalates to the run's parent, also `awaiting`, for a circling design-wrong finding, a stalemate or at the hard cap.
+@@ -1672,7 +1673,7 @@ User-facing modules each get one `lym <module>` namespace:
+   Both are committed with the run.
+   Every `lym loom start` or `step` commits whatever the friction directory holds along with the seed.
+   A task's first one clears the directory first.
+-  Notes inherited from the fabric it branched from thus never reach its reflection or dirty its Preflight.
++  Notes inherited from the fabric it branched from thus never dirty its Preflight.
+   Besides the agents' notes, the friction directory holds the Go-written halt notes, which name their anomaly kind.
+   It holds the crash-resume notes written at a `run` or `step` entry too.
+   `lym webster` refusal notes and the driver's repair records are there as well.
+@@ -1990,7 +1991,8 @@ User-facing modules each get one `lym <module>` namespace:
+   The generic `step` envelope printed on stdout names the durable `trace_file` the invocation wrote.
+   It also names the `envelope_path` of the full envelope.
+   The full envelope holds the run's `friction_dir` and `scratch_dir`.
+-  It also holds the reflection's `friction` status when non-empty.
++  It also holds the `friction` key when non-empty, which every loom step reports as `skipped`,
++  since no run reflects its friction notes.
+   `status` names `trace_dir`, and fabric writes every recorded mutation to that trace.
+   The driver stencil is `contracts/stencils/shed/shed-template-driver.md`.
+   It launches a session that drives any seeded run recipe-blind.
+diff --git a/internal/battencli/wire_seams_test.go b/internal/battencli/wire_seams_test.go
+index f0818be9a..8aeac476b 100644
+--- a/internal/battencli/wire_seams_test.go
++++ b/internal/battencli/wire_seams_test.go
+@@ -176,7 +176,6 @@ var intentionallyNil = map[string]string{
+ 	"SkipPlanReview":                      "loom-only seam, batten has no plan segment",
+ 	"CarryOver":                           "loom-only seam, batten runs no review segment",
+ 	"FullAutonomy":                        "loom-only seam, batten runs no review segment",
+-	"ReflectFriction":                     "loom-only seam, batten has no reflect segment",
+ 	"Rework.ReadCommitted":                "loom-only seam, batten has no rework segment",
+ 	"Rework.ArchiveWebster":               "loom-only seam, batten has no rework segment",
+ 	"DarnTable":                           "darn-only seam, batten has no darn segment",
+diff --git a/internal/frictionengine/deps.go b/internal/frictionengine/deps.go
+index 20c2d8836..9080790ff 100644
+--- a/internal/frictionengine/deps.go
++++ b/internal/frictionengine/deps.go
+@@ -1,5 +1,5 @@
+-// deps.go declares the seams Reflect drives: Shuttle over one shuttle run, and Clock over the archive timestamp.
+-// It also declares Deps, whose every value the caller tells, and Report, the value Reflect returns.
++// deps.go declares Shuttle, the seam a reflection session runs through, and Deps, whose every value the caller tells.
++// It also names the statuses a reflection reports.
+ 
+ package frictionengine
+ 
+@@ -10,7 +10,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ )
+ 
+-// Shuttle is the seam this package drives.
++// Shuttle is the seam a reflection session runs through.
+ // Run spawns the reflection agent, and Attach finds one that a killed driving process left alive.
+ type Shuttle interface {
+ 	shuttleengine.EngineNamer
+@@ -20,32 +20,15 @@ type Shuttle interface {
+ 
+ var _ Shuttle = (*shuttleengine.Runner)(nil)
+ 
+-// Clock is the seam the archive timestamp is read through,
+-// so a test can assert an exact archive directory name rather than a pattern.
+-type Clock interface {
+-	Now() time.Time
+-}
+-
+-// realClock is the package-local Clock a nil Deps.Clock selects, wrapping time.Now.
+-type realClock struct{}
+-
+-// Now implements Clock by returning time.Now().
+-func (realClock) Now() time.Time {
+-	return time.Now()
+-}
+-
+-// Deps carries every value a reflection run needs.
++// Deps carries every value a reflection session's spec needs.
+ // The caller tells all of them, and this package derives none.
+ type Deps struct {
+-	// Shuttle is the seam this package spawns the reflection agent through. Told by the caller.
++	// Shuttle is the seam the reflection agent runs through; its engine choice picks the prompt's engine.
++	// Told by the caller.
+ 	Shuttle Shuttle
+-	// FrictionDir is the absolute friction directory Reflect scans and archives covered files out of.
+-	// It is never renamed or removed.
++	// FrictionDir is the absolute friction directory the notes sit in, named in the prompt.
+ 	// Told by the caller.
+ 	FrictionDir string
+-	// ArchivePrefix is the absolute prefix an archive sibling's timestamp is appended to.
+-	// Told by the caller.
+-	ArchivePrefix string
+ 	// StencilsDir is the absolute directory the reflection prompt is read from. Told by the caller.
+ 	StencilsDir string
+ 	// ParentName is the name of the session the reflection agent escalates to, rendered into its parent directive.
+@@ -64,37 +47,20 @@ type Deps struct {
+ 	// The reflection agent writes it into each issue's provenance line.
+ 	// Told by the caller.
+ 	TaskSlug string
+-	// Timeout bounds one Reflect call's wall-clock budget, attach wait and spawn together.
+-	// Zero defers to shuttle.run_timeout_min for each spec, with no budget across them.
++	// Timeout bounds the reflection session's run.
++	// Zero defers to shuttle.run_timeout_min.
+ 	// Told by the caller.
+ 	Timeout time.Duration
+-	// Clock is the archive timestamp's seam.
+-	// A nil Clock selects a package-local realClock, which wraps time.Now.
+-	Clock Clock
+-}
+-
+-// Report is Reflect's return value.
+-type Report struct {
+-	// Status is one of StatusSkipped, StatusReflected, or StatusFailed.
+-	Status string
+-	// ReportPath is the post-archive path of the reflection agent's report file, set only for StatusReflected.
+-	ReportPath string
+-	// NoteCount is the number of friction notes the last archive covered;
+-	// on a failure, the notes the failed step concerned.
+-	NoteCount int
+ }
+ 
+-// The three outcomes Reflect can report.
++// The three statuses a reflection reports.
+ // There is no "filed" status: nothing in Go parses the agent's report file,
+ // so this package cannot tell whether an issue was created.
+ const (
+-	// StatusSkipped reports that the scan found no notes worth reflecting on,
+-	// so no reflection agent was spawned.
++	// StatusSkipped reports that no reflection agent was spawned.
+ 	StatusSkipped = "skipped"
+-	// StatusReflected reports that a reflection agent ran to completion and its covered files were archived.
++	// StatusReflected reports that a reflection agent ran to completion.
+ 	StatusReflected = "reflected"
+-	// StatusFailed reports a runtime failure below the validation line.
+-	// A Deps validation failure returns a non-nil error instead.
+-	// This status therefore covers only failures that come after validation.
++	// StatusFailed reports a reflection that did not complete.
+ 	StatusFailed = "failed"
+ )
+diff --git a/internal/frictionengine/doc.go b/internal/frictionengine/doc.go
+index a67261652..8c48df5e3 100644
+--- a/internal/frictionengine/doc.go
++++ b/internal/frictionengine/doc.go
+@@ -1,34 +1,7 @@
+-// Package frictionengine implements the Tier 2 aggregation-and-reflection step.
+-// It scans a task's friction directory for notes left behind by the agents that ran before it.
+-// When there is something to reflect on, it spawns exactly one autonomous reflection agent over the aggregated notes.
+-// The spawn goes through a narrow Shuttle seam.
+-//
+-// Zero notes means no agent is spawned at all.
+-//
+-// Reflect is re-entrant across a killed driving process.
+-// Before it spawns, it writes a covered-notes record naming the notes that reflection covers.
+-// A later call settles a prior reflection first, when a record exists:
+-// it waits on a live agent;
+-// with no live agent and the report present it archives the covered files without spawning;
+-// with no live agent and no report it discards the record, and the notes are reflected again.
+-// The agent writes the report only after filing succeeded, so a report is what licenses an archive without a spawn.
+-// A probe error, an attached run that does not finish and a spawn that does not finish are failures:
+-// the notes, the record and the report stay in place, and the next trigger settles or reflects again.
+-// One call spends at most one positive Deps.Timeout, attach wait and spawn together, measured through Deps.Clock;
+-// a zero Timeout defers each spec to shuttle.run_timeout_min.
+-//
+-// A successful reflection archives only covered files into a timestamped sibling directory.
+-// The friction directory itself is never renamed or removed,
+-// so a note written after the record stays behind for the next reflection.
+-//
+-// The agent's own report file (internal/friction.ReportFileName) is excluded from the note scan.
+-// With no record, a leftover report is stale and is deleted before a new spec is composed,
+-// so the rule of shuttleengine.Spec that OutputFiles must not already exist cannot reject the run meant to replace it.
++// Package frictionengine builds the launch spec and prompt of the Tier 2 friction reflection agent.
++// The agent reflects on a set of friction notes, file names in a friction directory the caller tells.
++// The package spawns nothing itself; it also names the statuses a reflection reports.
+ //
+ // The reflection agent's stencil carries the parent directive.
+ // internal/parentdirective renders it from the told Deps.ParentName.
+-//
+-// Every runtime failure below Deps validation returns a nil error:
+-// this step never changes the run's own outcome.
+-// The one exception is a malformed Deps, which is a wiring bug at the one call site and is surfaced as a non-nil error.
+ package frictionengine
+diff --git a/internal/frictionengine/reflect.go b/internal/frictionengine/reflect.go
+deleted file mode 100644
+index a0063b511..000000000
+--- a/internal/frictionengine/reflect.go
++++ /dev/null
+@@ -1,338 +0,0 @@
+-// reflect.go implements Reflect, which scans friction notes and spawns one reflection agent over them.
+-// It archives the covered files after a clean return.
+-
+-package frictionengine
+-
+-import (
+-	"encoding/json"
+-	"fmt"
+-	"os"
+-	"path/filepath"
+-	"sort"
+-	"strings"
+-	"time"
+-
+-	"github.com/Knatte18/loomyard/internal/friction"
+-	"github.com/Knatte18/loomyard/internal/logger"
+-	"github.com/Knatte18/loomyard/internal/shuttleengine"
+-)
+-
+-// archiveTimestampFormat is the compact UTC timestamp layout the archive directory's suffix is
+-// rendered with.
+-const archiveTimestampFormat = "20060102-150405"
+-
+-// coveredRecordFileName names the covered-notes record, a non-.md file kept beside the report.
+-// It sits in the friction directory and holds the sorted note file names one reflection covers.
+-// scanNotes never reads it, because it reads only .md entries.
+-const coveredRecordFileName = "reflection-covered.json"
+-
+-// coveredRecord is the covered-notes record's on-disk shape.
+-type coveredRecord struct {
+-	Notes []string `json:"notes"`
+-}
+-
+-// recordState says what readRecord found.
+-type recordState int
+-
+-const (
+-	// recordAbsent: no record file exists.
+-	recordAbsent recordState = iota
+-	// recordValid: the record parsed.
+-	recordValid
+-	// recordCorrupt: the record reads but does not parse.
+-	recordCorrupt
+-)
+-
+-// Reflect scans deps.FrictionDir for friction notes.
+-// When it finds any, it spawns one reflection agent over them through deps.Shuttle.
+-// It archives the covered files only after a clean return.
+-//
+-// Reflect is re-entrant across a killed driving process.
+-// A covered-notes record, written before the spawn, lets a re-invocation settle the prior reflection first:
+-// it attaches to a live agent or archives a finished one's files without spawning.
+-// One call spends at most one positive deps.Timeout, measured from entry through deps.Clock.
+-//
+-// Deps validation is Reflect's first act, and the only source of a non-nil error:
+-// a missing value on Deps is a wiring bug at the one call site, so it is surfaced loudly rather than failing later.
+-// Every failure below the validation line returns a nil error and a Report instead:
+-// the reflection step must never change the run's own outcome.
+-func Reflect(deps Deps) (Report, error) {
+-	if err := validateDeps(deps); err != nil {
+-		return Report{}, err
+-	}
+-
+-	clock := deps.Clock
+-	if clock == nil {
+-		clock = realClock{}
+-	}
+-	// A non-positive Timeout carries no budget: it reaches every spec unchanged,
+-	// so a zero one defers to shuttle.run_timeout_min.
+-	budgeted := deps.Timeout > 0
+-	entered := clock.Now()
+-	remaining := func() time.Duration {
+-		if !budgeted {
+-			return deps.Timeout
+-		}
+-		return deps.Timeout - clock.Now().Sub(entered)
+-	}
+-
+-	reportPath := filepath.Join(deps.FrictionDir, friction.ReportFileName)
+-	recordPath := filepath.Join(deps.FrictionDir, coveredRecordFileName)
+-
+-	var archived Report
+-	didArchive := false
+-
+-	covered, state, err := readRecord(recordPath)
+-	if err != nil {
+-		logger.Warn("frictionengine: could not read covered-notes record", "path", recordPath, "error", err)
+-		return Report{Status: StatusFailed}, nil
+-	}
+-	if state == recordCorrupt {
+-		logger.Warn("frictionengine: discarding unparsable covered-notes record", "path", recordPath)
+-		if err := removeIfExists(recordPath); err != nil {
+-			logger.Warn("frictionengine: could not delete covered-notes record", "path", recordPath, "error", err)
+-			return Report{Status: StatusFailed}, nil
+-		}
+-		state = recordAbsent
+-	}
+-
+-	if state == recordValid {
+-		spec, err := buildReflectionSpec(withTimeout(deps, remaining()), covered, reportPath)
+-		if err != nil {
+-			logger.Warn("frictionengine: could not build reflection spec", "dir", deps.FrictionDir, "error", err)
+-			return Report{Status: StatusFailed, NoteCount: len(covered)}, nil
+-		}
+-		result, found, err := deps.Shuttle.Attach(spec)
+-		if err != nil {
+-			// A probe that cannot answer may be hiding a live agent, so nothing is spawned.
+-			logger.Warn("frictionengine: could not probe for a live reflection agent", "dir", deps.FrictionDir, "error", err)
+-			return Report{Status: StatusFailed, NoteCount: len(covered)}, nil
+-		}
+-		switch {
+-		case found:
+-			if result.Outcome != shuttleengine.OutcomeDone {
+-				logger.Warn("frictionengine: attached reflection run did not complete", "dir", deps.FrictionDir, "outcome", result.Outcome)
+-				return Report{Status: StatusFailed, NoteCount: len(covered)}, nil
+-			}
+-			logger.Info("frictionengine: attached reflection run complete", "dir", deps.FrictionDir)
+-		case fileExists(reportPath):
+-			logger.Info("frictionengine: prior reflection already reported; archiving without a spawn", "dir", deps.FrictionDir)
+-		default:
+-			// No live agent and no report: the covered notes are reflected again below.
+-			if err := removeIfExists(recordPath); err != nil {
+-				logger.Warn("frictionengine: could not delete covered-notes record", "path", recordPath, "error", err)
+-				return Report{Status: StatusFailed, NoteCount: len(covered)}, nil
+-			}
+-			state = recordAbsent
+-		}
+-		if state == recordValid {
+-			archived, err = archiveCovered(deps, clock, covered)
+-			if err != nil {
+-				logger.Warn("frictionengine: could not archive covered notes", "dir", deps.FrictionDir, "error", err)
+-				return Report{Status: StatusFailed, NoteCount: len(covered)}, nil
+-			}
+-			didArchive = true
+-		}
+-	}
+-
+-	// With no record a leftover report is stale.
+-	// A timed-out prior run can leave one behind,
+-	// and shuttleengine.Spec.validate rejects an OutputFiles entry that already exists, so this delete is not optional.
+-	if err := removeIfExists(reportPath); err != nil {
+-		logger.Warn("frictionengine: could not delete stale reflection report", "path", reportPath, "error", err)
+-		return Report{Status: StatusFailed}, nil
+-	}
+-
+-	notes, ok, err := scanNotes(deps.FrictionDir)
+-	if err != nil {
+-		logger.Warn("frictionengine: could not read friction directory", "dir", deps.FrictionDir, "error", err)
+-		return Report{Status: StatusFailed}, nil
+-	}
+-	if !ok {
+-		if didArchive {
+-			return archived, nil
+-		}
+-		logger.Info("frictionengine: nothing to reflect on", "dir", deps.FrictionDir)
+-		return Report{Status: StatusSkipped, NoteCount: 0}, nil
+-	}
+-
+-	budget := remaining()
+-	if budgeted && budget <= 0 {
+-		logger.Warn("frictionengine: reflection budget spent before the spawn; notes left for the next reflection", "dir", deps.FrictionDir)
+-		return Report{Status: StatusFailed, NoteCount: len(notes)}, nil
+-	}
+-
+-	if err := writeRecord(recordPath, notes); err != nil {
+-		logger.Warn("frictionengine: could not write covered-notes record", "path", recordPath, "error", err)
+-		return Report{Status: StatusFailed, NoteCount: len(notes)}, nil
+-	}
+-
+-	spec, err := buildReflectionSpec(withTimeout(deps, budget), notes, reportPath)
+-	if err != nil {
+-		logger.Warn("frictionengine: could not build reflection spec", "dir", deps.FrictionDir, "error", err)
+-		return Report{Status: StatusFailed, NoteCount: len(notes)}, nil
+-	}
+-
+-	logger.Info("frictionengine: spawning reflection agent", "dir", deps.FrictionDir, "noteCount", len(notes))
+-	result, err := deps.Shuttle.Run(spec)
+-	if err != nil {
+-		logger.Warn("frictionengine: reflection run failed", "dir", deps.FrictionDir, "error", err)
+-		return Report{Status: StatusFailed, NoteCount: len(notes)}, nil
+-	}
+-	if result.Outcome != shuttleengine.OutcomeDone {
+-		// died, timeout, or any outcome this package does not recognize: the notes and the record stay as they are,
+-		// so the next trigger in the same task settles or reflects on the same notes again.
+-		logger.Warn("frictionengine: reflection run did not complete", "dir", deps.FrictionDir, "outcome", result.Outcome)
+-		return Report{Status: StatusFailed, NoteCount: len(notes)}, nil
+-	}
+-
+-	archived, err = archiveCovered(deps, clock, notes)
+-	if err != nil {
+-		logger.Warn("frictionengine: could not archive covered notes", "dir", deps.FrictionDir, "error", err)
+-		return Report{Status: StatusFailed, NoteCount: len(notes)}, nil
+-	}
+-	logger.Info("frictionengine: reflection complete", "dir", deps.FrictionDir, "reportPath", archived.ReportPath)
+-	return archived, nil
+-}
+-
+-// withTimeout returns deps with its Timeout replaced, so a spec carries the budget left rather than the whole one.
+-func withTimeout(deps Deps, timeout time.Duration) Deps {
+-	deps.Timeout = timeout
+-	return deps
+-}
+-
+-// validateDeps rejects a malformed Deps with a distinct error per field, in order:
+-// a nil Shuttle, a FrictionDir that is empty or relative, or an empty ArchivePrefix, StencilsDir or TaskSlug.
+-func validateDeps(deps Deps) error {
+-	if deps.Shuttle == nil {
+-		return fmt.Errorf("frictionengine: Reflect: Deps.Shuttle must not be nil")
+-	}
+-	if deps.FrictionDir == "" || !filepath.IsAbs(deps.FrictionDir) {
+-		return fmt.Errorf("frictionengine: Reflect: Deps.FrictionDir must be an absolute path")
+-	}
+-	if deps.ArchivePrefix == "" {
+-		return fmt.Errorf("frictionengine: Reflect: Deps.ArchivePrefix must not be empty")
+-	}
+-	if deps.StencilsDir == "" {
+-		return fmt.Errorf("frictionengine: Reflect: Deps.StencilsDir must not be empty")
+-	}
+-	if deps.TaskSlug == "" {
+-		return fmt.Errorf("frictionengine: Reflect: Deps.TaskSlug must not be empty")
+-	}
+-	return nil
+-}
+-
+-// scanNotes returns the sorted friction note file names in dir: every *.md entry except friction.ReportFileName.
+-// Its second return value reports whether there is anything to reflect on.
+-// A missing directory, or one with no *.md entry besides the report, has nothing to reflect on.
+-func scanNotes(dir string) ([]string, bool, error) {
+-	entries, err := os.ReadDir(dir)
+-	if err != nil {
+-		if os.IsNotExist(err) {
+-			return nil, false, nil
+-		}
+-		return nil, false, fmt.Errorf("read friction directory: %w", err)
+-	}
+-
+-	var notes []string
+-	for _, entry := range entries {
+-		if entry.IsDir() {
+-			continue
+-		}
+-		name := entry.Name()
+-		if !strings.HasSuffix(name, ".md") {
+-			continue
+-		}
+-		if name == friction.ReportFileName {
+-			continue
+-		}
+-		notes = append(notes, name)
+-	}
+-	sort.Strings(notes)
+-
+-	if len(notes) == 0 {
+-		return nil, false, nil
+-	}
+-	return notes, true, nil
+-}
+-
+-// removeIfExists removes path, treating "does not exist" as success rather than an error.
+-func removeIfExists(path string) error {
+-	if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
+-		return fmt.Errorf("delete %s: %w", filepath.Base(path), err)
+-	}
+-	return nil
+-}
+-
+-// fileExists reports whether path names an existing entry.
+-func fileExists(path string) bool {
+-	_, err := os.Stat(path)
+-	return err == nil
+-}
+-
+-// readRecord reads the covered-notes record at path.
+-// An absent record is recordAbsent with a nil error;
+-// a record that reads but does not parse is recordCorrupt with a nil error;
+-// any other read failure is an error.
+-func readRecord(path string) ([]string, recordState, error) {
+-	data, err := os.ReadFile(path)
+-	if err != nil {
+-		if os.IsNotExist(err) {
+-			return nil, recordAbsent, nil
+-		}
+-		return nil, recordAbsent, fmt.Errorf("read covered-notes record: %w", err)
+-	}
+-	var rec coveredRecord
+-	if err := json.Unmarshal(data, &rec); err != nil || len(rec.Notes) == 0 {
+-		return nil, recordCorrupt, nil
+-	}
+-	sort.Strings(rec.Notes)
+-	return rec.Notes, recordValid, nil
+-}
+-
+-// writeRecord writes the covered-notes record naming notes.
+-func writeRecord(path string, notes []string) error {
+-	data, err := json.Marshal(coveredRecord{Notes: notes})
+-	if err != nil {
+-		return fmt.Errorf("encode covered-notes record: %w", err)
+-	}
+-	if err := os.WriteFile(path, data, 0o644); err != nil {
+-		return fmt.Errorf("write covered-notes record: %w", err)
+-	}
+-	return nil
+-}
+-
+-// archiveCovered moves the covered notes, the report and then the record into a new archive directory.
+-// The directory is named deps.ArchivePrefix plus a timestamp, with -2, -3 and so on appended when that name is taken.
+-// It returns a StatusReflected Report for that directory.
+-// A covered file already gone is skipped.
+-// The friction directory itself is never renamed or removed,
+-// so a note written after the record stays behind for the next reflection.
+-func archiveCovered(deps Deps, clock Clock, covered []string) (Report, error) {
+-	base := deps.ArchivePrefix + clock.Now().UTC().Format(archiveTimestampFormat)
+-	archiveDir := base
+-	for n := 2; ; n++ {
+-		err := os.Mkdir(archiveDir, 0o755)
+-		if err == nil {
+-			break
+-		}
+-		if !os.IsExist(err) {
+-			return Report{}, fmt.Errorf("create archive directory: %w", err)
+-		}
+-		archiveDir = fmt.Sprintf("%s-%d", base, n)
+-	}
+-
+-	// The record moves last, so a failure part-way leaves it beside whatever is left to settle.
+-	names := append(append([]string{}, covered...), friction.ReportFileName, coveredRecordFileName)
+-	for _, name := range names {
+-		err := os.Rename(filepath.Join(deps.FrictionDir, name), filepath.Join(archiveDir, name))
+-		if err != nil && !os.IsNotExist(err) {
+-			return Report{}, fmt.Errorf("archive %s: %w", name, err)
+-		}
+-	}
+-	return Report{
+-		Status:     StatusReflected,
+-		NoteCount:  len(covered),
+-		ReportPath: filepath.Join(archiveDir, friction.ReportFileName),
+-	}, nil
+-}
+diff --git a/internal/frictionengine/reflect_test.go b/internal/frictionengine/reflect_test.go
+deleted file mode 100644
+index 75c7cb62f..000000000
+--- a/internal/frictionengine/reflect_test.go
++++ /dev/null
+@@ -1,713 +0,0 @@
+-package frictionengine
+-
+-import (
+-	"errors"
+-	"os"
+-	"path/filepath"
+-	"strings"
+-	"testing"
+-	"time"
+-
+-	"github.com/Knatte18/loomyard/internal/agentconfig"
+-	"github.com/Knatte18/loomyard/internal/friction"
+-	"github.com/Knatte18/loomyard/internal/modelspec"
+-	"github.com/Knatte18/loomyard/internal/segmentcolor"
+-	"github.com/Knatte18/loomyard/internal/shuttleengine"
+-	"github.com/Knatte18/loomyard/internal/testkit/shedfake"
+-	"github.com/Knatte18/loomyard/internal/testkit/stencilkit"
+-	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+-)
+-
+-// reflectionStencilFixture is a minimal, valid reflection stencil that carries every marker the reflection spec fills.
+-const reflectionStencilFixture = "# Reflection\n\n{{.parent_directive}}\n{{.edit_directive}}\n\nDir: {{.friction_dir}}\n\nReport: {{.report_path}}\n\nTask: {{.task_slug}}\n\nNotes:\n{{.note_list}}\n"
+-
+-// fakeClock is the Clock seam a test injects to assert an exact archive directory name, not a pattern.
+-// It also lets a test advance time mid-run.
+-type fakeClock struct {
+-	now time.Time
+-}
+-
+-func (f *fakeClock) Now() time.Time {
+-	return f.now
+-}
+-
+-func (f *fakeClock) advance(d time.Duration) {
+-	f.now = f.now.Add(d)
+-}
+-
+-// fixedClock returns a fakeClock at a fixed instant, whose archive directory suffix is 20260912-103000.
+-func fixedClock() *fakeClock {
+-	return &fakeClock{now: time.Date(2026, 9, 12, 10, 30, 0, 0, time.UTC)}
+-}
+-
+-// doneShuttle returns a fake whose Run completes cleanly and whose Attach finds nothing.
+-func doneShuttle() *shedfake.Shuttle {
+-	return &shedfake.Shuttle{Result: shuttleengine.Result{Outcome: shuttleengine.OutcomeDone}}
+-}
+-
+-// requireExists fails the test when path does not exist.
+-func requireExists(t *testing.T, path string) {
+-	t.Helper()
+-	if _, err := os.Stat(path); err != nil {
+-		t.Errorf("%s does not exist: %v", path, err)
+-	}
+-}
+-
+-// requireAbsent fails the test when path exists.
+-func requireAbsent(t *testing.T, path string) {
+-	t.Helper()
+-	if _, err := os.Stat(path); err == nil {
+-		t.Errorf("%s exists; want it gone", path)
+-	}
+-}
+-
+-// entryNames returns the sorted entry names of dir.
+-func entryNames(t *testing.T, dir string) []string {
+-	t.Helper()
+-	entries, err := os.ReadDir(dir)
+-	if err != nil {
+-		t.Fatalf("ReadDir(%s): %v", dir, err)
+-	}
+-	names := make([]string, len(entries))
+-	for i, e := range entries {
+-		names[i] = e.Name()
+-	}
+-	return names
+-}
+-
+-// writeRecordFor writes the covered-notes record naming the given bare note stems.
+-func writeRecordFor(t *testing.T, deps Deps, stems ...string) {
+-	t.Helper()
+-	notes := make([]string, len(stems))
+-	for i, s := range stems {
+-		notes[i] = s + ".md"
+-	}
+-	if err := writeRecord(filepath.Join(deps.FrictionDir, coveredRecordFileName), notes); err != nil {
+-		t.Fatalf("writeRecord: %v", err)
+-	}
+-}
+-
+-// writeReport writes a reflection report into deps.FrictionDir.
+-func writeReport(t *testing.T, deps Deps) {
+-	t.Helper()
+-	if err := os.WriteFile(filepath.Join(deps.FrictionDir, friction.ReportFileName), []byte("report"), 0o644); err != nil {
+-		t.Fatalf("WriteFile(report): %v", err)
+-	}
+-}
+-
+-// newTestDeps returns a Deps wired against shuttle and clock.
+-// The friction directory starts empty, and the stencils hold the seeded reflection fixture, both under t.TempDir().
+-func newTestDeps(t *testing.T, shuttle Shuttle, clock Clock) Deps {
+-	t.Helper()
+-
+-	root := t.TempDir()
+-	frictionDir := filepath.Join(root, "friction")
+-	stencilsDir := filepath.Join(root, "stencils")
+-
+-	if err := os.MkdirAll(frictionDir, 0o755); err != nil {
+-		t.Fatalf("MkdirAll(frictionDir): %v", err)
+-	}
+-	stencilkit.SeedInto(t, stencilsDir)
+-	if err := os.WriteFile(filepath.Join(stencilsDir, "friction", "friction-template-reflection.md"), []byte(reflectionStencilFixture), 0o644); err != nil {
+-		t.Fatalf("WriteFile(reflection stencil): %v", err)
+-	}
+-
+-	return Deps{
+-		Shuttle:       shuttle,
+-		FrictionDir:   frictionDir,
+-		ArchivePrefix: filepath.Join(root, "friction-"),
+-		StencilsDir:   stencilsDir,
+-		FrictionSpec:  "claude:sonnet[effort=high]",
+-		Registry:      modelspec.Registry{},
+-		TaskSlug:      "test-task",
+-		Timeout:       time.Minute,
+-		Clock:         clock,
+-	}
+-}
+-
+-// writeNote writes content to the friction note name in deps.FrictionDir.
+-// name is a bare stem; the .md extension is appended.
+-func writeNote(t *testing.T, deps Deps, name, content string) {
+-	t.Helper()
+-	full := filepath.Join(deps.FrictionDir, name+".md")
+-	if err := os.WriteFile(full, []byte(content), 0o644); err != nil {
+-		t.Fatalf("WriteFile(%s): %v", full, err)
+-	}
+-}
+-
+-// TestBuildReflectionSpec_SkillsAndParentDirective covers the composed Spec's reflection skill and its parent directive.
+-// It runs with and without a recorded parent.
+-func TestBuildReflectionSpec_SkillsAndParentDirective(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-	tests := []struct {
+-		name       string
+-		parentName string
+-		want       string
+-		// frictionSpec replaces the deps' friction model when set.
+-		frictionSpec string
+-		engine       string
+-		otherEngine  string
+-	}{
+-		{"with parent", "ab:cd:webster", "ab:cd:webster", "", "claude", "codex"},
+-		{"no parent", "", "No parent is recorded", "", "claude", "codex"},
+-		{"on codex", "", "No parent is recorded", "codex:sonnet[effort=high]", "codex", "claude"},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-			deps := newTestDeps(t, doneShuttle(), fixedClock())
+-			deps.ParentName = tt.parentName
+-			if tt.frictionSpec != "" {
+-				deps.FrictionSpec = tt.frictionSpec
+-			}
+-
+-			spec, err := buildReflectionSpec(deps, []string{"note-1.md"}, "/x/report.md")
+-			if err != nil {
+-				t.Fatalf("buildReflectionSpec error = %v; want nil", err)
+-			}
+-			if !strings.Contains(spec.Prompt, tt.want) {
+-				t.Errorf("Prompt = %q; want it to contain %q", spec.Prompt, tt.want)
+-			}
+-			stencilkit.RequireEditDirectiveOf(t, deps.StencilsDir, spec.Prompt, tt.engine, tt.otherEngine)
+-			if spec.PromptEngine != tt.engine {
+-				t.Errorf("PromptEngine = %q; want %q, the engine the friction choice resolves to", spec.PromptEngine, tt.engine)
+-			}
+-			if tt.parentName == "" && strings.Contains(spec.Prompt, "Your parent is") {
+-				t.Errorf("Prompt = %q; want the no-parent variant", spec.Prompt)
+-			}
+-			if spec.ConfigRole != agentconfig.RoleFriction || len(spec.Skills) != 0 {
+-				t.Errorf("ConfigRole, Skills = %q, %v; want %q and no skills", spec.ConfigRole, spec.Skills, agentconfig.RoleFriction)
+-			}
+-		})
+-	}
+-}
+-
+-// TestReflect_OneNote_SpawnsAndArchives covers the full happy path.
+-// It checks that exactly one spawn runs with the composed Spec's shape and a prompt naming the friction directory,
+-// and that the archive-and-recreate happens.
+-func TestReflect_OneNote_SpawnsAndArchives(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-	shuttle := doneShuttle()
+-	deps := newTestDeps(t, shuttle, fixedClock())
+-	writeNote(t, deps, "note-1", "something went wrong")
+-
+-	report, err := Reflect(deps)
+-	if err != nil {
+-		t.Fatalf("Reflect() error = %v; want nil", err)
+-	}
+-	if report.Status != StatusReflected {
+-		t.Errorf("Reflect() status = %q; want %q", report.Status, StatusReflected)
+-	}
+-	if report.NoteCount != 1 {
+-		t.Errorf("Reflect() NoteCount = %d; want 1", report.NoteCount)
+-	}
+-
+-	if len(shuttle.Specs) != 1 {
+-		t.Fatalf("Shuttle.Run called %d times; want 1", len(shuttle.Specs))
+-	}
+-	spec := shuttle.Specs[0]
+-	if spec.Engine != "claude" {
+-		t.Errorf("Spec.Engine = %q; want %q", spec.Engine, "claude")
+-	}
+-	if spec.Model != "sonnet" {
+-		t.Errorf("Spec.Model = %q; want %q", spec.Model, "sonnet")
+-	}
+-	if spec.Effort != "high" {
+-		t.Errorf("Spec.Effort = %q; want %q", spec.Effort, "high")
+-	}
+-	if spec.Timeout != deps.Timeout {
+-		t.Errorf("Spec.Timeout = %s; want %s", spec.Timeout, deps.Timeout)
+-	}
+-	if spec.Interactive {
+-		t.Error("Spec.Interactive = true; want false")
+-	}
+-	if spec.ForkSubagents {
+-		t.Error("Spec.ForkSubagents = true; want false")
+-	}
+-	if spec.Role != "friction" {
+-		t.Errorf("Spec.Role = %q; want %q", spec.Role, "friction")
+-	}
+-	if spec.Segment != segmentcolor.Landing {
+-		t.Errorf("Spec.Segment = %q; want %q", spec.Segment, segmentcolor.Landing)
+-	}
+-	if len(spec.OutputFiles) == 0 {
+-		t.Error("Spec.OutputFiles is empty; want at least one entry")
+-	}
+-	if len(spec.Requires) != 0 {
+-		t.Errorf("Spec.Requires = %v; want none", spec.Requires)
+-	}
+-	if !strings.Contains(spec.Prompt, deps.FrictionDir) {
+-		t.Errorf("Spec.Prompt does not name the friction directory %q", deps.FrictionDir)
+-	}
+-
+-	archiveDir := deps.ArchivePrefix + "20260912-103000"
+-	if _, err := os.Stat(archiveDir); err != nil {
+-		t.Errorf("archive directory %q does not exist: %v", archiveDir, err)
+-	}
+-	archivedNote := filepath.Join(archiveDir, "note-1.md")
+-	if _, err := os.Stat(archivedNote); err != nil {
+-		t.Errorf("archived note %q does not exist: %v", archivedNote, err)
+-	}
+-
+-	wantReportPath := filepath.Join(archiveDir, friction.ReportFileName)
+-	if report.ReportPath != wantReportPath {
+-		t.Errorf("Reflect() ReportPath = %q; want %q", report.ReportPath, wantReportPath)
+-	}
+-
+-	requireExists(t, filepath.Join(archiveDir, coveredRecordFileName))
+-
+-	// The friction directory is never renamed away; it holds no covered entry afterwards.
+-	if names := entryNames(t, deps.FrictionDir); len(names) != 0 {
+-		t.Errorf("friction directory holds %v after archive; want no entries", names)
+-	}
+-	if len(shuttle.Specs) != 1 || shuttle.AttachCalled {
+-		t.Errorf("Run called %d times, Attach called = %v; want 1 and false", len(shuttle.Specs), shuttle.AttachCalled)
+-	}
+-
+-	// A second Reflect against the same location reports skipped rather than re-spawning.
+-	report2, err := Reflect(deps)
+-	if err != nil {
+-		t.Fatalf("second Reflect() error = %v; want nil", err)
+-	}
+-	if report2.Status != StatusSkipped {
+-		t.Errorf("second Reflect() status = %q; want %q", report2.Status, StatusSkipped)
+-	}
+-	if len(shuttle.Specs) != 1 {
+-		t.Errorf("Shuttle.Run called %d times after second Reflect; want still 1", len(shuttle.Specs))
+-	}
+-}
+-
+-// TestReflect_StaleReportDeletedBeforeSpec covers the stale-report delete.
+-// A stale friction.ReportFileName present beside a real note before Reflect runs is deleted.
+-// The delete happens before the spec is composed, so the composed Spec.OutputFiles entry does not already exist.
+-func TestReflect_StaleReportDeletedBeforeSpec(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-	shuttle := doneShuttle()
+-	deps := newTestDeps(t, shuttle, fixedClock())
+-	writeNote(t, deps, "note-1", "something went wrong")
+-	stalePath := filepath.Join(deps.FrictionDir, friction.ReportFileName)
+-	if err := os.WriteFile(stalePath, []byte("stale"), 0o644); err != nil {
+-		t.Fatalf("WriteFile(stale report): %v", err)
+-	}
+-
+-	report, err := Reflect(deps)
+-	if err != nil {
+-		t.Fatalf("Reflect() error = %v; want nil", err)
+-	}
+-	if report.Status != StatusReflected {
+-		t.Fatalf("Reflect() status = %q; want %q", report.Status, StatusReflected)
+-	}
+-	if len(shuttle.Specs) != 1 {
+-		t.Fatalf("Shuttle.Run called %d times; want 1", len(shuttle.Specs))
+-	}
+-	if len(shuttle.Specs[0].OutputFiles) == 0 {
+-		t.Fatal("Spec.OutputFiles is empty")
+-	}
+-}
+-
+-// archiveDirFor returns the archive directory for the fixed clock's instant, with an optional -N suffix.
+-func archiveDirFor(deps Deps, suffix string) string {
+-	return deps.ArchivePrefix + "20260912-103000" + suffix
+-}
+-
+-// TestReflect_LiveAgentAttached_WaitsAndArchives covers a record whose agent is still live:
+-// Attach finds it, nothing is spawned, and the covered files are archived once it is done.
+-func TestReflect_LiveAgentAttached_WaitsAndArchives(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-	shuttle := &shedfake.Shuttle{AttachFound: true, AttachResult: shuttleengine.Result{Outcome: shuttleengine.OutcomeDone}}
+-	deps := newTestDeps(t, shuttle, fixedClock())
+-	writeNote(t, deps, "note-1", "x")
+-	writeRecordFor(t, deps, "note-1")
+-
+-	report, err := Reflect(deps)
+-	if err != nil {
+-		t.Fatalf("Reflect() error = %v; want nil", err)
+-	}
+-	if report.Status != StatusReflected || report.NoteCount != 1 {
+-		t.Errorf("Reflect() = %+v; want reflected over 1 note", report)
+-	}
+-	if !shuttle.AttachCalled || shuttle.Called {
+-		t.Errorf("Attach called = %v, Run called = %v; want true and false", shuttle.AttachCalled, shuttle.Called)
+-	}
+-	if !strings.Contains(shuttle.GotAttachSpec.Prompt, "note-1.md") {
+-		t.Errorf("Attach spec prompt does not list the covered note: %q", shuttle.GotAttachSpec.Prompt)
+-	}
+-	requireExists(t, filepath.Join(archiveDirFor(deps, ""), "note-1.md"))
+-	requireExists(t, filepath.Join(archiveDirFor(deps, ""), coveredRecordFileName))
+-	if names := entryNames(t, deps.FrictionDir); len(names) != 0 {
+-		t.Errorf("friction directory holds %v; want no entries", names)
+-	}
+-}
+-
+-// TestReflect_RecordAndReport_ArchivesWithoutSpawn covers a finished prior reflection:
+-// no live agent, the report present, so the covered files are archived and nothing is spawned.
+-func TestReflect_RecordAndReport_ArchivesWithoutSpawn(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-	shuttle := doneShuttle()
+-	deps := newTestDeps(t, shuttle, fixedClock())
+-	writeNote(t, deps, "note-1", "x")
+-	writeRecordFor(t, deps, "note-1")
+-	writeReport(t, deps)
+-
+-	report, err := Reflect(deps)
+-	if err != nil {
+-		t.Fatalf("Reflect() error = %v; want nil", err)
+-	}
+-	if report.Status != StatusReflected || report.NoteCount != 1 {
+-		t.Errorf("Reflect() = %+v; want reflected over 1 note", report)
+-	}
+-	if shuttle.Called {
+-		t.Error("Run called; want no spawn")
+-	}
+-	if want := filepath.Join(archiveDirFor(deps, ""), friction.ReportFileName); report.ReportPath != want {
+-		t.Errorf("ReportPath = %q; want %q", report.ReportPath, want)
+-	}
+-	for _, name := range []string{"note-1.md", coveredRecordFileName, friction.ReportFileName} {
+-		requireExists(t, filepath.Join(archiveDirFor(deps, ""), name))
+-	}
+-	if names := entryNames(t, deps.FrictionDir); len(names) != 0 {
+-		t.Errorf("friction directory holds %v; want no entries", names)
+-	}
+-}
+-
+-// TestReflect_NoteAfterRecord_LeftForNextSpawn covers a note written after the record:
+-// the archive leaves it behind and it is the only note the next spawn's prompt lists.
+-// The two archives of one call share a clock second, so they also land in distinct directories.
+-func TestReflect_NoteAfterRecord_LeftForNextSpawn(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-	shuttle := doneShuttle()
+-	deps := newTestDeps(t, shuttle, fixedClock())
+-	writeNote(t, deps, "note-1", "x")
+-	writeRecordFor(t, deps, "note-1")
+-	writeReport(t, deps)
+-	writeNote(t, deps, "note-2", "y")
+-
+-	report, err := Reflect(deps)
+-	if err != nil {
+-		t.Fatalf("Reflect() error = %v; want nil", err)
+-	}
+-	if report.Status != StatusReflected || report.NoteCount != 1 {
+-		t.Errorf("Reflect() = %+v; want reflected over the 1 note of the last archive", report)
+-	}
+-	if len(shuttle.Specs) != 1 {
+-		t.Fatalf("Run called %d times; want 1", len(shuttle.Specs))
+-	}
+-	prompt := shuttle.Specs[0].Prompt
+-	if !strings.Contains(prompt, "note-2.md") || strings.Contains(prompt, "note-1.md") {
+-		t.Errorf("spawn prompt lists the wrong notes: %q", prompt)
+-	}
+-	requireExists(t, filepath.Join(archiveDirFor(deps, ""), "note-1.md"))
+-	requireExists(t, filepath.Join(archiveDirFor(deps, "-2"), "note-2.md"))
+-	if want := filepath.Join(archiveDirFor(deps, "-2"), friction.ReportFileName); report.ReportPath != want {
+-		t.Errorf("ReportPath = %q; want %q", report.ReportPath, want)
+-	}
+-}
+-
+-// TestReflect_NoteWrittenDuringSpawn_StaysAfterArchive covers a note written while the agent runs:
+-// the archive covers only the recorded notes, so the new one stays for the next reflection.
+-func TestReflect_NoteWrittenDuringSpawn_StaysAfterArchive(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-	shuttle := doneShuttle()
+-	deps := newTestDeps(t, shuttle, fixedClock())
+-	writeNote(t, deps, "note-1", "x")
+-	shuttle.DuringRun = func() { writeNote(t, deps, "note-2", "y") }
+-
+-	report, err := Reflect(deps)
+-	if err != nil {
+-		t.Fatalf("Reflect() error = %v; want nil", err)
+-	}
+-	if report.Status != StatusReflected || report.NoteCount != 1 {
+-		t.Errorf("Reflect() = %+v; want reflected over 1 note", report)
+-	}
+-	requireExists(t, filepath.Join(archiveDirFor(deps, ""), "note-1.md"))
+-	requireAbsent(t, filepath.Join(archiveDirFor(deps, ""), "note-2.md"))
+-	if got := entryNames(t, deps.FrictionDir); strings.Join(got, ",") != "note-2.md" {
+-		t.Errorf("friction directory holds %v; want only note-2.md", got)
+-	}
+-}
+-
+-// TestReflect_Skipped covers every friction directory with nothing to reflect:
+-// Reflect reports skipped and spawns nothing.
+-// Those are a missing directory, an empty one, and one holding only a non-markdown file.
+-// One whose only .md entry is the stale friction.ReportFileName a timed-out run leaves must not be mistaken for a note.
+-func TestReflect_Skipped(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-	tests := []struct {
+-		name  string
+-		setup func(t *testing.T, deps Deps)
+-	}{
+-		{"missing directory", func(t *testing.T, deps Deps) {
+-			if err := os.RemoveAll(deps.FrictionDir); err != nil {
+-				t.Fatalf("RemoveAll(frictionDir): %v", err)
+-			}
+-		}},
+-		{"empty directory", func(t *testing.T, deps Deps) {}},
+-		{"only non-markdown files", func(t *testing.T, deps Deps) {
+-			if err := os.WriteFile(filepath.Join(deps.FrictionDir, "notes.txt"), []byte("hello"), 0o644); err != nil {
+-				t.Fatalf("WriteFile: %v", err)
+-			}
+-		}},
+-		{"only stale report", func(t *testing.T, deps Deps) {
+-			if err := os.WriteFile(filepath.Join(deps.FrictionDir, friction.ReportFileName), []byte("stale"), 0o644); err != nil {
+-				t.Fatalf("WriteFile: %v", err)
+-			}
+-		}},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-			shuttle := &shedfake.Shuttle{}
+-			deps := newTestDeps(t, shuttle, nil)
+-			tt.setup(t, deps)
+-
+-			report, err := Reflect(deps)
+-			if err != nil {
+-				t.Fatalf("Reflect() error = %v; want nil", err)
+-			}
+-			if report.Status != StatusSkipped {
+-				t.Errorf("Reflect() status = %q; want %q", report.Status, StatusSkipped)
+-			}
+-			if len(shuttle.Specs) != 0 {
+-				t.Errorf("Shuttle.Run called %d times; want 0", len(shuttle.Specs))
+-			}
+-		})
+-	}
+-}
+-
+-// TestReflect_ShuttleFailures_FailedNoArchive covers every way a spawned run fails to finish:
+-// the three non-done outcomes and a plain Shuttle.Run error.
+-// Each yields StatusFailed with a nil Reflect error.
+-// The friction directory is left exactly as it was: the note and the covered record stay in place.
+-// No archive sibling is created.
+-func TestReflect_ShuttleFailures_FailedNoArchive(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-	tests := []struct {
+-		name    string
+-		shuttle *shedfake.Shuttle
+-	}{
+-		{"Died", &shedfake.Shuttle{Result: shuttleengine.Result{Outcome: shuttleengine.OutcomeDied}}},
+-		{"Timeout", &shedfake.Shuttle{Result: shuttleengine.Result{Outcome: shuttleengine.OutcomeTimeout}}},
+-		{"RunError", &shedfake.Shuttle{Err: errors.New("run failed")}},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-			deps := newTestDeps(t, tt.shuttle, nil)
+-			writeNote(t, deps, "note-1", "something went wrong")
+-
+-			report, err := Reflect(deps)
+-			if err != nil {
+-				t.Fatalf("Reflect() error = %v; want nil", err)
+-			}
+-			if report.Status != StatusFailed {
+-				t.Errorf("Reflect() status = %q; want %q", report.Status, StatusFailed)
+-			}
+-
+-			requireExists(t, deps.FrictionDir)
+-			requireExists(t, filepath.Join(deps.FrictionDir, "note-1.md"))
+-			requireExists(t, filepath.Join(deps.FrictionDir, coveredRecordFileName))
+-
+-			matches, err := filepath.Glob(deps.ArchivePrefix + "*")
+-			if err != nil {
+-				t.Fatalf("Glob: %v", err)
+-			}
+-			if len(matches) != 0 {
+-				t.Errorf("archive sibling(s) created: %v; want none", matches)
+-			}
+-		})
+-	}
+-}
+-
+-// TestReflect_AttachFailures_FailedNoSpawn covers a record whose attach probe leaves the reflection unfinished:
+-// an attached run that does not finish, or a probe that cannot answer and so may be hiding a live agent.
+-// Each yields StatusFailed, and nothing is spawned.
+-// The friction directory is left exactly as it was: the notes, record and report stay in place.
+-func TestReflect_AttachFailures_FailedNoSpawn(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-	tests := []struct {
+-		name       string
+-		shuttle    *shedfake.Shuttle
+-		withReport bool
+-	}{
+-		{"attached run not done", &shedfake.Shuttle{AttachFound: true, AttachResult: shuttleengine.Result{Outcome: shuttleengine.OutcomeTimeout}}, true},
+-		{"probe error", &shedfake.Shuttle{AttachErr: errors.New("probe failed")}, false},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-			deps := newTestDeps(t, tt.shuttle, fixedClock())
+-			writeNote(t, deps, "note-1", "x")
+-			writeRecordFor(t, deps, "note-1")
+-			if tt.withReport {
+-				writeReport(t, deps)
+-			}
+-			before := entryNames(t, deps.FrictionDir)
+-
+-			report, err := Reflect(deps)
+-			if err != nil {
+-				t.Fatalf("Reflect() error = %v; want nil", err)
+-			}
+-			if report.Status != StatusFailed {
+-				t.Errorf("Reflect() status = %q; want %q", report.Status, StatusFailed)
+-			}
+-			if tt.shuttle.Called {
+-				t.Error("Run called; want no spawn")
+-			}
+-			if got := entryNames(t, deps.FrictionDir); strings.Join(got, ",") != strings.Join(before, ",") {
+-				t.Errorf("friction directory holds %v; want it unchanged at %v", got, before)
+-			}
+-		})
+-	}
+-}
+-
+-// TestReflect_UnusableRecord_DiscardedAndReflectedAgain covers a record that cannot block a later reflection,
+-// so its note is reflected by a new spawn.
+-// The two such records are one whose agent is gone with no report, and one that reads but does not parse.
+-// The unparsable record is discarded without an attach probe.
+-func TestReflect_UnusableRecord_DiscardedAndReflectedAgain(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-	tests := []struct {
+-		name             string
+-		writeRecord      func(t *testing.T, deps Deps)
+-		wantAttachCalled bool
+-	}{
+-		{"agent gone without report", func(t *testing.T, deps Deps) { writeRecordFor(t, deps, "note-1") }, true},
+-		{"unparsable record", func(t *testing.T, deps Deps) {
+-			if err := os.WriteFile(filepath.Join(deps.FrictionDir, coveredRecordFileName), []byte("not json"), 0o644); err != nil {
+-				t.Fatalf("WriteFile(record): %v", err)
+-			}
+-		}, false},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-			shuttle := doneShuttle()
+-			deps := newTestDeps(t, shuttle, fixedClock())
+-			writeNote(t, deps, "note-1", "x")
+-			tt.writeRecord(t, deps)
+-
+-			report, err := Reflect(deps)
+-			if err != nil {
+-				t.Fatalf("Reflect() error = %v; want nil", err)
+-			}
+-			if report.Status != StatusReflected {
+-				t.Errorf("Reflect() status = %q; want %q", report.Status, StatusReflected)
+-			}
+-			if shuttle.AttachCalled != tt.wantAttachCalled || len(shuttle.Specs) != 1 {
+-				t.Errorf("Attach called = %v, Run called %d times; want %v and 1", shuttle.AttachCalled, len(shuttle.Specs), tt.wantAttachCalled)
+-			}
+-			if !strings.Contains(shuttle.Specs[0].Prompt, "note-1.md") {
+-				t.Errorf("spawn prompt does not list the reflected-again note: %q", shuttle.Specs[0].Prompt)
+-			}
+-			requireExists(t, filepath.Join(archiveDirFor(deps, ""), "note-1.md"))
+-		})
+-	}
+-}
+-
+-// TestReflect_AttachBudget covers how a reflection's timeout budget is spent after the attach wait.
+-// note-1 is recorded and note-2 is newer.
+-// A wait that spends the whole budget archives the settled set, leaves the newer note unspawned and fails.
+-// A partial spend gives the spawn the budget left as its Spec.Timeout.
+-// A zero Deps.Timeout, which defers to shuttle.run_timeout_min, carries no budget:
+-// the attach probe and the spawn both receive a zero Spec.Timeout.
+-func TestReflect_AttachBudget(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-	tests := []struct {
+-		name    string
+-		timeout time.Duration
+-		advance time.Duration
+-		// wantRunTimeout is the Spec.Timeout of the one spawn; ignored when wantStatus is failed, which spawns nothing.
+-		wantRunTimeout time.Duration
+-		wantStatus     string
+-	}{
+-		{"whole budget spent", time.Minute, time.Minute, 0, StatusFailed},
+-		{"part of budget spent", time.Minute, 20 * time.Second, 40 * time.Second, StatusReflected},
+-		{"zero timeout defers to shuttle", 0, 0, 0, StatusReflected},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-			clock := fixedClock()
+-			shuttle := &shedfake.Shuttle{
+-				Result:       shuttleengine.Result{Outcome: shuttleengine.OutcomeDone},
+-				AttachFound:  true,
+-				AttachResult: shuttleengine.Result{Outcome: shuttleengine.OutcomeDone},
+-			}
+-			deps := newTestDeps(t, shuttle, clock)
+-			deps.Timeout = tt.timeout
+-			shuttle.DuringAttach = func() { clock.advance(tt.advance) }
+-			writeNote(t, deps, "note-1", "x")
+-			writeRecordFor(t, deps, "note-1")
+-			writeNote(t, deps, "note-2", "y")
+-
+-			report, err := Reflect(deps)
+-			if err != nil {
+-				t.Fatalf("Reflect() error = %v; want nil", err)
+-			}
+-			if report.Status != tt.wantStatus {
+-				t.Errorf("Reflect() status = %q; want %q", report.Status, tt.wantStatus)
+-			}
+-
+-			if tt.wantStatus == StatusFailed {
+-				if shuttle.Called {
+-					t.Error("Run called; want no spawn with the budget spent")
+-				}
+-				// The archive is stamped after the clock advanced a whole timeout.
+-				requireExists(t, filepath.Join(deps.ArchivePrefix+"20260912-103100", "note-1.md"))
+-				if got := entryNames(t, deps.FrictionDir); strings.Join(got, ",") != "note-2.md" {
+-					t.Errorf("friction directory holds %v; want only note-2.md", got)
+-				}
+-				return
+-			}
+-			if len(shuttle.Specs) != 1 {
+-				t.Fatalf("Run called %d times; want 1", len(shuttle.Specs))
+-			}
+-			if shuttle.Specs[0].Timeout != tt.wantRunTimeout {
+-				t.Errorf("Spec.Timeout = %s; want %s", shuttle.Specs[0].Timeout, tt.wantRunTimeout)
+-			}
+-			if tt.timeout == 0 && (!shuttle.AttachCalled || shuttle.GotAttachSpec.Timeout != 0) {
+-				t.Errorf("Attach called = %v with Timeout %s; want called with a zero Timeout", shuttle.AttachCalled, shuttle.GotAttachSpec.Timeout)
+-			}
+-		})
+-	}
+-}
+-
+-// TestReflect_DepsValidation covers each Deps field Reflect refuses:
+-// a nil Shuttle, an empty or relative FrictionDir, and an empty ArchivePrefix, StencilsDir or TaskSlug.
+-func TestReflect_DepsValidation(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-	tests := []struct {
+-		name   string
+-		mutate func(deps *Deps)
+-	}{
+-		{"NilShuttle", func(deps *Deps) { deps.Shuttle = nil }},
+-		{"EmptyFrictionDir", func(deps *Deps) { deps.FrictionDir = "" }},
+-		{"RelativeFrictionDir", func(deps *Deps) { deps.FrictionDir = "relative/friction" }},
+-		{"EmptyArchivePrefix", func(deps *Deps) { deps.ArchivePrefix = "" }},
+-		{"EmptyStencilsDir", func(deps *Deps) { deps.StencilsDir = "" }},
+-		{"EmptyTaskSlug", func(deps *Deps) { deps.TaskSlug = "" }},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-			deps := newTestDeps(t, &shedfake.Shuttle{}, nil)
+-			tt.mutate(&deps)
+-			if _, err := Reflect(deps); err == nil {
+-				t.Errorf("Reflect() error = nil; want non-nil for %s", tt.name)
+-			}
+-		})
+-	}
+-}
+diff --git a/internal/frictionengine/reflect_unix_test.go b/internal/frictionengine/reflect_unix_test.go
+deleted file mode 100644
+index 13ac8d5db..000000000
+--- a/internal/frictionengine/reflect_unix_test.go
++++ /dev/null
+@@ -1,39 +0,0 @@
+-//go:build !windows
+-
+-// reflect_unix_test.go holds the reflection tests that rest on directory mode bits, which Windows does not enforce.
+-
+-package frictionengine
+-
+-import (
+-	"os"
+-	"path/filepath"
+-	"testing"
+-
+-	"github.com/Knatte18/loomyard/internal/testkit/permkit"
+-	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+-)
+-
+-// TestReflect_UnwritableRecord_FailedNoSpawn covers a record write that fails before the spawn.
+-func TestReflect_UnwritableRecord_FailedNoSpawn(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-	if os.Geteuid() == 0 {
+-		t.Skip("directory permissions do not bar writes to root")
+-	}
+-	shuttle := doneShuttle()
+-	deps := newTestDeps(t, shuttle, fixedClock())
+-	writeNote(t, deps, "note-1", "x")
+-	permkit.Chmod(t, deps.FrictionDir, 0o555)
+-
+-	report, err := Reflect(deps)
+-	if err != nil {
+-		t.Fatalf("Reflect() error = %v; want nil", err)
+-	}
+-	if report.Status != StatusFailed {
+-		t.Errorf("Reflect() status = %q; want %q", report.Status, StatusFailed)
+-	}
+-	if shuttle.Called {
+-		t.Error("Run called; want no spawn")
+-	}
+-	requireExists(t, filepath.Join(deps.FrictionDir, "note-1.md"))
+-}
+diff --git a/internal/frictionengine/seam_enforcement_test.go b/internal/frictionengine/seam_enforcement_test.go
+index 9ded2f630..3fec65985 100644
+--- a/internal/frictionengine/seam_enforcement_test.go
++++ b/internal/frictionengine/seam_enforcement_test.go
+@@ -17,17 +17,14 @@ import (
+ )
+ 
+ // frictionengineAllowedImports lists the only non-stdlib import paths production code in this package may use.
+-// internal/friction supplies ReportFileName and EnsureDir;
+-// the model-spec package resolves the reflection session's model;
++// The model-spec package resolves the reflection session's model;
+ // the shuttle engine is the reflection session's seam;
+ // the stencil store reads the reflection prompt off disk;
+-// the stencil filler renders it; the logger handles logging.
++// the stencil filler renders it.
+ // The segment vocabulary names the reflection session's segment.
+ // The agents config leaf names the session's config role.
+ var frictionengineAllowedImports = []string{
+ 	"github.com/Knatte18/loomyard/internal/agentconfig",
+-	"github.com/Knatte18/loomyard/internal/friction",
+-	"github.com/Knatte18/loomyard/internal/logger",
+ 	"github.com/Knatte18/loomyard/internal/modelspec",
+ 	"github.com/Knatte18/loomyard/internal/editdirective",
+ 	"github.com/Knatte18/loomyard/internal/parentdirective",
+diff --git a/internal/frictionengine/spec_test.go b/internal/frictionengine/spec_test.go
+new file mode 100644
+index 000000000..cac92b52e
+--- /dev/null
++++ b/internal/frictionengine/spec_test.go
+@@ -0,0 +1,115 @@
++package frictionengine
++
++import (
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/agentconfig"
++	"github.com/Knatte18/loomyard/internal/modelspec"
++	"github.com/Knatte18/loomyard/internal/segmentcolor"
++	"github.com/Knatte18/loomyard/internal/testkit/shedfake"
++	"github.com/Knatte18/loomyard/internal/testkit/stencilkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// reflectionStencilFixture is a minimal, valid reflection stencil that carries every marker the reflection spec fills.
++const reflectionStencilFixture = "# Reflection\n\n{{.parent_directive}}\n{{.edit_directive}}\n\nDir: {{.friction_dir}}\n\nReport: {{.report_path}}\n\nTask: {{.task_slug}}\n\nNotes:\n{{.note_list}}\n"
++
++// newTestDeps returns a Deps over a fake shuttle and stencils holding the seeded reflection fixture under t.TempDir().
++func newTestDeps(t *testing.T) Deps {
++	t.Helper()
++
++	root := t.TempDir()
++	stencilsDir := filepath.Join(root, "stencils")
++	stencilkit.SeedInto(t, stencilsDir)
++	if err := os.WriteFile(filepath.Join(stencilsDir, "friction", "friction-template-reflection.md"), []byte(reflectionStencilFixture), 0o644); err != nil {
++		t.Fatalf("WriteFile(reflection stencil): %v", err)
++	}
++
++	return Deps{
++		Shuttle:      &shedfake.Shuttle{},
++		FrictionDir:  filepath.Join(root, "friction"),
++		StencilsDir:  stencilsDir,
++		FrictionSpec: "claude:sonnet[effort=high]",
++		Registry:     modelspec.Registry{},
++		TaskSlug:     "test-task",
++		Timeout:      time.Minute,
++	}
++}
++
++// TestBuildReflectionSpec_SkillsAndParentDirective covers the composed Spec's reflection skill and its parent directive.
++// It also covers the Spec's model, run settings, output file and the prompt's friction directory and note list.
++// It runs with and without a recorded parent.
++func TestBuildReflectionSpec_SkillsAndParentDirective(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name       string
++		parentName string
++		want       string
++		// frictionSpec replaces the deps' friction model when set.
++		frictionSpec string
++		engine       string
++		otherEngine  string
++	}{
++		{"with parent", "ab:cd:webster", "ab:cd:webster", "", "claude", "codex"},
++		{"no parent", "", "No parent is recorded", "", "claude", "codex"},
++		{"on codex", "", "No parent is recorded", "codex:sonnet[effort=high]", "codex", "claude"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			deps := newTestDeps(t)
++			deps.ParentName = tt.parentName
++			if tt.frictionSpec != "" {
++				deps.FrictionSpec = tt.frictionSpec
++			}
++
++			spec, err := buildReflectionSpec(deps, []string{"note-1.md"}, "/x/report.md")
++			if err != nil {
++				t.Fatalf("buildReflectionSpec error = %v; want nil", err)
++			}
++			if !strings.Contains(spec.Prompt, tt.want) {
++				t.Errorf("Prompt = %q; want it to contain %q", spec.Prompt, tt.want)
++			}
++			stencilkit.RequireEditDirectiveOf(t, deps.StencilsDir, spec.Prompt, tt.engine, tt.otherEngine)
++			if spec.PromptEngine != tt.engine {
++				t.Errorf("PromptEngine = %q; want %q, the engine the friction choice resolves to", spec.PromptEngine, tt.engine)
++			}
++			if tt.parentName == "" && strings.Contains(spec.Prompt, "Your parent is") {
++				t.Errorf("Prompt = %q; want the no-parent variant", spec.Prompt)
++			}
++			if spec.ConfigRole != agentconfig.RoleFriction || len(spec.Skills) != 0 {
++				t.Errorf("ConfigRole, Skills = %q, %v; want %q and no skills", spec.ConfigRole, spec.Skills, agentconfig.RoleFriction)
++			}
++			if spec.Engine != tt.engine || spec.Model != "sonnet" || spec.Effort != "high" {
++				t.Errorf("Engine, Model, Effort = %q, %q, %q; want %q, %q, %q", spec.Engine, spec.Model, spec.Effort, tt.engine, "sonnet", "high")
++			}
++			if spec.Timeout != time.Minute {
++				t.Errorf("Timeout = %s; want %s", spec.Timeout, time.Minute)
++			}
++			if spec.Interactive || spec.ForkSubagents {
++				t.Errorf("Interactive, ForkSubagents = %t, %t; want false, false", spec.Interactive, spec.ForkSubagents)
++			}
++			if spec.Role != "friction" {
++				t.Errorf("Role = %q; want %q", spec.Role, "friction")
++			}
++			if spec.Segment != segmentcolor.Landing {
++				t.Errorf("Segment = %q; want %q", spec.Segment, segmentcolor.Landing)
++			}
++			if want := []string{"/x/report.md"}; !slices.Equal(spec.OutputFiles, want) {
++				t.Errorf("OutputFiles = %v; want %v", spec.OutputFiles, want)
++			}
++			if len(spec.Requires) != 0 {
++				t.Errorf("Requires = %v; want none", spec.Requires)
++			}
++			if !strings.Contains(spec.Prompt, deps.FrictionDir) || !strings.Contains(spec.Prompt, "- note-1.md") {
++				t.Errorf("Prompt = %q; want it to name %q and list %q", spec.Prompt, deps.FrictionDir, "- note-1.md")
++			}
++		})
++	}
++}
+diff --git a/internal/loomcli/arm.go b/internal/loomcli/arm.go
+index 7bdeb04d9..12a3feb78 100644
+--- a/internal/loomcli/arm.go
++++ b/internal/loomcli/arm.go
+@@ -619,14 +619,9 @@ func (c *loomCLI) noteCrashResumeAtEntry(verb string) {
+ // It returns the envelope's "friction" key on every outcome, including the hard-error arm.
+ // PostRun therefore runs unconditionally, and the key is never silently dropped from a RunPaused envelope.
+ // `run` merges the key onto both its error envelope and its success envelope.
+-// This function never reflects a RunDone run:
+-// the Friction-Reflect row does that under the run lock, before done is persisted.
+-// It reports the row's status, or skipped when the row did not run in this process.
+-// The engine's done short-circuit on an already-done status file is one such case.
+-// A RunBlocked run, and a non-nil runErr behind a `failed` status, each write a halt note here and report skipped;
+-// leaving the reflection to the Friction-Reflect row.
+-// Any other runErr reports skipped.
+-// RunAwaiting and RunPaused write nothing.
++// The key reports skipped on every outcome, since no run reflects its friction notes.
++// A RunBlocked run, and a non-nil runErr behind a `failed` status, each write a halt note here.
++// RunDone, RunAwaiting, RunPaused and any other runErr write nothing.
+ func (c *loomCLI) loomPostRun(ctx context.Context, result shedengine.Result, runErr error) map[string]any {
+ 	frictionStatus := frictionengine.StatusSkipped
+ 	switch {
+@@ -634,8 +629,6 @@ func (c *loomCLI) loomPostRun(ctx context.Context, result shedengine.Result, run
+ 		if n, ok := c.failedHalt(runErr); ok {
+ 			frictionStatus = c.reflectHalt(n)
+ 		}
+-	case result.Outcome == shedengine.RunDone && c.rowFrictionStatus != "":
+-		frictionStatus = c.rowFrictionStatus
+ 	case result.Outcome == shedengine.RunBlocked:
+ 		frictionStatus = c.reflectHalt(haltNote{
+ 			Producer:  result.HaltedProducer,
+diff --git a/internal/loomcli/cli.go b/internal/loomcli/cli.go
+index fe15c4f80..c59794923 100644
+--- a/internal/loomcli/cli.go
++++ b/internal/loomcli/cli.go
+@@ -12,7 +12,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+-	"github.com/Knatte18/loomyard/internal/frictionengine"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/landingshed"
+ 	"github.com/Knatte18/loomyard/internal/languageconfig"
+@@ -180,13 +179,6 @@ type loomCLI struct {
+ 	// bouncerSubdir is the seam through which `resume` reads a row's run subdirectory and whether it is a Bouncer row.
+ 	// It is loomrecipe.BouncerRunSubdir in production and a test substitutes a canned answer.
+ 	bouncerSubdir func(row string) (subdir string, isBouncer bool, err error)
+-	// reflectionShuttle is the shuttle every friction reflection goes through, wired to the shuttle runner in production.
+-	// It is the seam through which tests fake the reflection agent and its filing.
+-	// It stays nil on the lightweight wiring path, where a reflection reports a missing shuttle as a failure.
+-	reflectionShuttle frictionengine.Shuttle
+-	// rowFrictionStatus is the status the Friction-Reflect row's closure recorded in this process.
+-	// It is empty when the row did not run here, and loomPostRun reports it on RunDone.
+-	rowFrictionStatus string
+ 	// spawnGoDriver is the seam through which a Go-driver spawn starts a detached `lym loom drive` and returns its pid.
+ 	// A test substitutes a counting fake, because the Test Tier Purity Invariant bars a real spawn from an untagged file.
+ 	spawnGoDriver func() (int, error)
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index 1f1ec1b04..8762fbe42 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -6,7 +6,7 @@
+ // A run's shed and routing come from one recipe-keyed builder in `internal/loomrecipe`, pawl's recipe included.
+ // The wiring branches on the recipe's rows and keys, never its name, and an empty recipe reads as tapestry.
+ //
+-// Friction-Reflect runs the Tier 2 friction reflection before the run records done.
++// No run reflects its friction notes: the terminal Friction-Reflect row is a stub that spawns no agent.
+ // A `blocked` or `failed` halt and an interrupted stop write their Go halt note and spawn no reflection,
+ // so no stop holds the driver lock for a friction session and `lym loom resume` never waits on one.
+ // An interrupted stop's note carries the `interrupted-stop` anomaly kind, never `producer-hard-failure`.
+diff --git a/internal/loomcli/friction_test.go b/internal/loomcli/friction_test.go
+index 35d051c58..d5382e59f 100644
+--- a/internal/loomcli/friction_test.go
++++ b/internal/loomcli/friction_test.go
+@@ -1,8 +1,7 @@
+ // friction_test.go covers the Tier 2 friction wiring that the runCmd and startCmd call sites own.
+ // It tests the once-per-task clear-and-create split of ensureFrictionDirAfterSeed for the shared bootstrap.
+-// It also tests run's own unconditional ensure and the reflection that reflectFriction implements.
+-// The reflection runs only inside the Friction-Reflect row.
+-// A halt's note without a reflection is covered by halt_test.go.
++// It also tests run's own unconditional ensure.
++// A halt's note is covered by halt_test.go.
+ // Every test here is untagged Tier 1.
+ // It spawns no subprocess and drives no real git operation.
+ // It builds no real hub fixture and contains no time.Sleep at or above one second.
+@@ -10,27 +9,13 @@
+ package loomcli
+ 
+ import (
+-	"context"
+ 	"os"
+ 	"path/filepath"
+-	"strings"
+ 	"testing"
+-	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/friction"
+-	"github.com/Knatte18/loomyard/internal/frictionengine"
+-	"github.com/Knatte18/loomyard/internal/lock"
+-	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+-	"github.com/Knatte18/loomyard/internal/lymcwd"
+-	"github.com/Knatte18/loomyard/internal/shedengine"
+-	"github.com/Knatte18/loomyard/internal/shuttleengine"
+-	"github.com/Knatte18/loomyard/internal/state"
+-	"github.com/Knatte18/loomyard/internal/testkit/locationkit"
+-	"github.com/Knatte18/loomyard/internal/testkit/shedfake"
+-	"github.com/Knatte18/loomyard/internal/testkit/stencilkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+-	"github.com/Knatte18/loomyard/internal/websterengine"
+ )
+ 
+ // TestEnsureFrictionDirAfterSeed asserts the once-per-task clear-and-create split.
+@@ -106,7 +91,7 @@ func TestEnsureFrictionDirAfterSeed(t *testing.T) {
+ 		ensureFrictionDirAfterSeed(filepath.Join(blocker, "friction"), nil)
+ 	})
+ 
+-	// The friction.EnsureDir call that run.go makes at startup creates an absent friction directory.
++	// The friction.EnsureDir call that run makes at startup creates an absent friction directory.
+ 	// This test mirrors that call directly, since run's RunE is not invocable on its own without a real Shed.
+ 	t.Run("run's ensure creates an absent directory", func(t *testing.T) {
+ 		t.Parallel()
+@@ -122,252 +107,3 @@ func TestEnsureFrictionDirAfterSeed(t *testing.T) {
+ 		}
+ 	})
+ }
+-
+-// TestReflectFriction_DepsValidationFailureReportsFailed asserts that a malformed Deps is reported as failed:
+-// c.reflectFriction returns frictionengine.StatusFailed, and the failure is never surfaced as an error.
+-// A relative frictionDir is the malformed value here, and frictionengine.Reflect's validateDeps rejects it.
+-// The status is never "filed":
+-// frictionengine has no such status, since nothing in Go parses the agent's own report file.
+-//
+-//testtiming:keep pins a malformed deps value reporting failed rather than an error or a filed status, and the reflection lock being released for the next call; the covering tests reflect through other paths
+-func TestReflectFriction_DepsValidationFailureReportsFailed(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-
+-	loc := &lymcwd.Location{HubPath: t.TempDir(), WorktreeName: "pair", AnchorRel: "."}
+-
+-	c := &loomCLI{
+-		location:    loc,
+-		frictionDir: "relative-friction-dir", // not absolute: fails Deps validation deliberately
+-		runDeps:     websterengine.RunDeps{Geom: websterengine.Geometry{StencilsDir: "stencils"}},
+-	}
+-
+-	got := c.reflectFriction()
+-
+-	if got != frictionengine.StatusFailed {
+-		t.Errorf("c.reflectFriction() = %q; want %q", got, frictionengine.StatusFailed)
+-	}
+-	if got == "filed" {
+-		t.Error("c.reflectFriction() = \"filed\"; that status must never exist")
+-	}
+-	// The lock is not leaked: once a reflection returns, a later one against the same task must be able to take it,
+-	// or the call would wait on the first one's lock for the process's life.
+-	if got := c.reflectFriction(); got != frictionengine.StatusFailed {
+-		t.Errorf("second c.reflectFriction() = %q; want %q -- the first call must have released the reflection lock, not held it for the process's life", got, frictionengine.StatusFailed)
+-	}
+-}
+-
+-// newRelativeFrictionCLI builds a receiver whose relative frictionDir makes frictionengine.Reflect fail Deps validation.
+-// StatusFailed shows a reflection was attempted; StatusSkipped shows it was not.
+-func newRelativeFrictionCLI(t *testing.T) *loomCLI {
+-	t.Helper()
+-	return &loomCLI{
+-		location:    &lymcwd.Location{HubPath: t.TempDir(), WorktreeName: "pair", AnchorRel: "."},
+-		frictionDir: "relative-friction-dir",
+-		runDeps:     websterengine.RunDeps{Geom: websterengine.Geometry{StencilsDir: "stencils"}},
+-	}
+-}
+-
+-// TestReflectFrictionRow asserts an empty frictionDir never reflects.
+-// It also asserts the row attempts the reflection whenever Tier 2 is on, whichever verb drives the run.
+-//
+-//testtiming:keep pins an empty friction directory never reflecting and a set one attempting the reflection, recorded on the receiver; the covering test waits on the lock rather than asserting the skip
+-func TestReflectFrictionRow(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-
+-	tests := []struct {
+-		name        string
+-		frictionDir string
+-		want        string
+-	}{
+-		{"tier two off skips", "", frictionengine.StatusSkipped},
+-		{"tier two on reflects", "relative-friction-dir", frictionengine.StatusFailed},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-
+-			c := newRelativeFrictionCLI(t)
+-			c.frictionDir = tt.frictionDir
+-
+-			if got := c.reflectFrictionRow(); got != tt.want {
+-				t.Errorf("reflectFrictionRow() = %q; want %q", got, tt.want)
+-			}
+-			if c.rowFrictionStatus != tt.want {
+-				t.Errorf("rowFrictionStatus = %q; want %q", c.rowFrictionStatus, tt.want)
+-			}
+-		})
+-	}
+-}
+-
+-// TestReflectFrictionRow_SpawnsThroughTheReflectionShuttle asserts the row reflects through reflectionShuttle:
+-// one spawn whose prompt names the note, the note archived and the status reported as reflected.
+-//
+-//testtiming:keep pins the row reflecting through the reflection shuttle: one spawn whose prompt names the note, the note archived out of the friction directory and the status reported as reflected; the covering tests reflect over a deps failure that never spawns
+-func TestReflectFrictionRow_SpawnsThroughTheReflectionShuttle(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-
+-	root := t.TempDir()
+-	stencilsDir := filepath.Join(root, "stencils")
+-	stencilkit.SeedInto(t, stencilsDir)
+-	frictionDir := filepath.Join(root, "friction")
+-	if err := os.MkdirAll(frictionDir, 0o755); err != nil {
+-		t.Fatalf("MkdirAll(%q) = %v; want nil", frictionDir, err)
+-	}
+-	note := filepath.Join(frictionDir, "note-1.md")
+-	if err := os.WriteFile(note, []byte("something went wrong"), 0o644); err != nil {
+-		t.Fatalf("WriteFile(%q) = %v; want nil", note, err)
+-	}
+-
+-	loc := locationkit.Location(root, "pair", ".")
+-	archiveParent := filepath.Dir(loomengine.LoomFrictionArchivePrefix(loc))
+-	if err := os.MkdirAll(archiveParent, 0o755); err != nil {
+-		t.Fatalf("MkdirAll(%q) = %v; want nil", archiveParent, err)
+-	}
+-
+-	shuttle := &shedfake.Shuttle{Result: shuttleengine.Result{Outcome: shuttleengine.OutcomeDone}}
+-	c := &loomCLI{
+-		location:          loc,
+-		frictionDir:       frictionDir,
+-		cfg:               loomengine.Config{Friction: loomengine.FrictionConfig{Model: "claude:sonnet[effort=high]", TimeoutMin: 1}},
+-		runDeps:           websterengine.RunDeps{Geom: websterengine.Geometry{StencilsDir: stencilsDir}},
+-		reflectionShuttle: shuttle,
+-	}
+-
+-	if got := c.reflectFrictionRow(); got != frictionengine.StatusReflected {
+-		t.Fatalf("reflectFrictionRow() = %q; want %q", got, frictionengine.StatusReflected)
+-	}
+-	if c.rowFrictionStatus != frictionengine.StatusReflected {
+-		t.Errorf("rowFrictionStatus = %q; want %q", c.rowFrictionStatus, frictionengine.StatusReflected)
+-	}
+-	if len(shuttle.Specs) != 1 {
+-		t.Fatalf("reflection shuttle ran %d times; want 1", len(shuttle.Specs))
+-	}
+-	if !strings.Contains(shuttle.Specs[0].Prompt, "note-1.md") {
+-		t.Errorf("reflection prompt does not name the note: %q", shuttle.Specs[0].Prompt)
+-	}
+-	if _, err := os.Stat(note); !os.IsNotExist(err) {
+-		t.Errorf("Stat(%q) = %v; want the note archived out of the friction directory", note, err)
+-	}
+-}
+-
+-// TestReflectFrictionRow_WaitsOnAHeldReflectionLock asserts the row holds done back while another
+-// reflection holds the lock, then completes once it is released.
+-func TestReflectFrictionRow_WaitsOnAHeldReflectionLock(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-
+-	c := newRelativeFrictionCLI(t)
+-
+-	dir := t.TempDir()
+-	statusPath := filepath.Join(dir, "status.json")
+-	statusLockPath := filepath.Join(dir, "status.lock")
+-	runLockPath := filepath.Join(dir, "run.lock")
+-	if err := loomshed.Seed(statusPath, statusLockPath, "pair", "main"); err != nil {
+-		t.Fatalf("Seed() = %v; want nil", err)
+-	}
+-	err := state.UpdateJSON[shedengine.Status](statusPath, statusLockPath, func(cur shedengine.Status, found bool) (shedengine.Status, error) {
+-		cur.CurrentProducer = loomshed.NameFrictionReflect
+-		cur.State = shedengine.StateRunning
+-		return cur, nil
+-	})
+-	if err != nil {
+-		t.Fatalf("UpdateJSON() = %v; want nil", err)
+-	}
+-
+-	p, err := loomshed.NewFrictionReflect(loomshed.NameFrictionReflect, c.reflectFrictionRow)
+-	if err != nil {
+-		t.Fatalf("NewFrictionReflect() = %v; want nil", err)
+-	}
+-	shed := &shedengine.Shed{
+-		Producers:      []shedengine.ProducerDef{{Name: loomshed.NameFrictionReflect, Producer: p}},
+-		StatusPath:     statusPath,
+-		LockPath:       runLockPath,
+-		StatusLockPath: statusLockPath,
+-	}
+-
+-	frictionLock := loomengine.LoomFrictionLock(c.location)
+-	if err := os.MkdirAll(filepath.Dir(frictionLock), 0o755); err != nil {
+-		t.Fatalf("MkdirAll() = %v; want nil", err)
+-	}
+-	held, acquired, err := lock.TryAcquireWriteLock(frictionLock)
+-	if err != nil || !acquired {
+-		t.Fatalf("TryAcquireWriteLock(%q) = acquired %v, err %v; want acquired", frictionLock, acquired, err)
+-	}
+-	released := false
+-	t.Cleanup(func() {
+-		if !released {
+-			_ = held.Release()
+-		}
+-	})
+-
+-	type runOutcome struct {
+-		result shedengine.Result
+-		err    error
+-	}
+-	done := make(chan runOutcome, 1)
+-	go func() {
+-		res, err := shed.Run(context.Background())
+-		done <- runOutcome{res, err}
+-	}()
+-
+-	select {
+-	case got := <-done:
+-		t.Fatalf("Run returned %+v while the reflection lock was held; want it to wait", got)
+-	case <-time.After(300 * time.Millisecond):
+-	}
+-	st, _, err := state.ReadJSON[shedengine.Status](statusPath, statusLockPath)
+-	if err != nil {
+-		t.Fatalf("ReadJSON() = %v; want nil", err)
+-	}
+-	if st.State != shedengine.StateRunning || st.CurrentProducer != loomshed.NameFrictionReflect {
+-		t.Errorf("status = %s at %s while waiting; want running at %s", st.State, st.CurrentProducer, loomshed.NameFrictionReflect)
+-	}
+-
+-	released = true
+-	_ = held.Release()
+-
+-	select {
+-	case got := <-done:
+-		if got.err != nil {
+-			t.Fatalf("Run() error = %v; want nil", got.err)
+-		}
+-		if got.result.Outcome != shedengine.RunDone {
+-			t.Errorf("Run outcome = %q; want %q", got.result.Outcome, shedengine.RunDone)
+-		}
+-	case <-time.After(5 * time.Second):
+-		t.Fatal("Run did not finish after the reflection lock was released")
+-	}
+-	st, _, err = state.ReadJSON[shedengine.Status](statusPath, statusLockPath)
+-	if err != nil {
+-		t.Fatalf("ReadJSON() = %v; want nil", err)
+-	}
+-	if st.State != shedengine.StateDone {
+-		t.Errorf("persisted state = %s; want %s", st.State, shedengine.StateDone)
+-	}
+-	if c.rowFrictionStatus != frictionengine.StatusFailed {
+-		t.Errorf("rowFrictionStatus = %q; want %q", c.rowFrictionStatus, frictionengine.StatusFailed)
+-	}
+-}
+-
+-// TestLoomPostRun_DoneReportsTheRowStatusWithoutReflecting asserts RunDone reports what the row
+-// recorded and never reflects itself.
+-func TestLoomPostRun_DoneReportsTheRowStatusWithoutReflecting(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-
+-	c := newRelativeFrictionCLI(t)
+-	c.rowFrictionStatus = "reflected"
+-	done := shedengine.Result{Outcome: shedengine.RunDone}
+-
+-	if got := c.loomPostRun(context.Background(), done, nil)["friction"]; got != "reflected" {
+-		t.Errorf("friction = %v; want %q", got, "reflected")
+-	}
+-
+-	c.rowFrictionStatus = ""
+-	if got := c.loomPostRun(context.Background(), done, nil)["friction"]; got != frictionengine.StatusSkipped {
+-		t.Errorf("friction = %v; want %q (a reflection attempt would report %q)", got, frictionengine.StatusSkipped, frictionengine.StatusFailed)
+-	}
+-}
+diff --git a/internal/loomcli/halt.go b/internal/loomcli/halt.go
+index 7c30831a4..a3e90fffd 100644
+--- a/internal/loomcli/halt.go
++++ b/internal/loomcli/halt.go
+@@ -2,7 +2,7 @@
+ // The hooks that write it are loomAfterStep, under step, and loomPostRun, under run.
+ //
+ // A halt writes its note and spawns no reflection:
+-// the note waits for the run's Friction-Reflect row, which reflects every note in the friction directory.
++// the note stays in the friction directory, among the run's records.
+ 
+ package loomcli
+ 
+@@ -87,8 +87,7 @@ func writeHaltNote(frictionDir string, n haltNote) error {
+ }
+ 
+ // reflectHalt writes n as a halt note and returns the envelope's "friction" status, always skipped.
+-// It spawns no reflection, so no stop holds the driver lock for a friction session:
+-// the note stays on disk unarchived until the run's Friction-Reflect row reflects it.
++// It spawns no reflection, so no stop holds the driver lock for a friction session.
+ // A note write failure only logs.
+ func (c *loomCLI) reflectHalt(n haltNote) string {
+ 	if c.frictionDir == "" {
+@@ -143,10 +142,9 @@ func (c *loomCLI) failedHalt(err error) (haltNote, bool) {
+ }
+ 
+ // loomAfterStep is loom's AfterStep hook and returns the envelope's "friction" key.
+-// A `failed` halt behind stepErr and a `blocked` result each write a halt note and report skipped.
+-// Both leave the reflection to the Friction-Reflect row.
+-// `done` reports what the Friction-Reflect row recorded, or skipped when the row did not run in this process.
+-// Every other state, awaiting and paused included, writes nothing and reports skipped.
++// It reports skipped for every step, since no run reflects its friction notes.
++// A `failed` halt behind stepErr and a `blocked` result each write a halt note.
++// Every other state, done, awaiting and paused included, writes nothing.
+ // Every step that returns, with or without an error, vouches for what it left on disk:
+ // a step error records the handoff voucher from the status file before the halt check.
+ // A busy refusal is the exception: its driver vouches on its own exit.
+@@ -160,8 +158,7 @@ func (c *loomCLI) loomAfterStep(ctx context.Context, res shedengine.StepResult,
+ 		}
+ 		return frictionengine.StatusSkipped
+ 	}
+-	switch res.State {
+-	case shedengine.StateBlocked:
++	if res.State == shedengine.StateBlocked {
+ 		return c.reflectHalt(haltNote{
+ 			Producer:  res.Producer,
+ 			State:     shedengine.StateBlocked,
+@@ -169,10 +166,6 @@ func (c *loomCLI) loomAfterStep(ctx context.Context, res shedengine.StepResult,
+ 			History:   res.History,
+ 			TraceFile: logger.TraceFile(),
+ 		})
+-	case shedengine.StateDone:
+-		if c.rowFrictionStatus != "" {
+-			return c.rowFrictionStatus
+-		}
+ 	}
+ 	return frictionengine.StatusSkipped
+ }
+diff --git a/internal/loomcli/halt_test.go b/internal/loomcli/halt_test.go
+index 347c8fae6..99563b72d 100644
+--- a/internal/loomcli/halt_test.go
++++ b/internal/loomcli/halt_test.go
+@@ -1,7 +1,5 @@
+ // halt_test.go covers loom's halt friction: the halt note, loomAfterStep under step and loomPostRun under run.
+ // Every test is untagged Tier 1.
+-// The reflection agent is a shedfake.Shuttle, which also stands in for its `lym selfreport create` filing.
+-// So nothing spawns an agent or files an issue.
+ 
+ package loomcli
+ 
+@@ -30,20 +28,17 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/shedverbs"
+-	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/state"
+ 	"github.com/Knatte18/loomyard/internal/stencilstore"
+ 	"github.com/Knatte18/loomyard/internal/testkit/locationkit"
+-	"github.com/Knatte18/loomyard/internal/testkit/shedfake"
+ 	"github.com/Knatte18/loomyard/internal/testkit/stencilkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/websterengine"
+ )
+ 
+-// haltFixture holds a loomCLI with Tier 2 on, seeded stencils and a shuttle answering done.
++// haltFixture holds a loomCLI with Tier 2 on and seeded stencils.
+ type haltFixture struct {
+ 	c           *loomCLI
+-	shuttle     *shedfake.Shuttle
+ 	frictionDir string
+ 	// commitStatus is the shed's CommitStatus seam;
+ 	// nil leaves it unset.
+@@ -62,27 +57,22 @@ func newHaltFixture(t *testing.T) *haltFixture {
+ 	}
+ 
+ 	loc := locationkit.Location(root, "pair", ".")
+-	// The handoff voucher keeps its lock file in this directory too.
+-	for _, dir := range []string{filepath.Dir(loomengine.LoomFrictionArchivePrefix(loc)), filepath.Dir(loomengine.LoomHandoffVoucherLock(loc))} {
+-		if err := os.MkdirAll(dir, 0o755); err != nil {
+-			t.Fatalf("MkdirAll(%q) = %v; want nil", dir, err)
+-		}
++	voucherDir := filepath.Dir(loomengine.LoomHandoffVoucherLock(loc))
++	if err := os.MkdirAll(voucherDir, 0o755); err != nil {
++		t.Fatalf("MkdirAll(%q) = %v; want nil", voucherDir, err)
+ 	}
+ 
+-	shuttle := &shedfake.Shuttle{Result: shuttleengine.Result{Outcome: shuttleengine.OutcomeDone}}
+ 	c := &loomCLI{
+ 		location:    loc,
+ 		frictionDir: frictionDir,
+-		cfg:         loomengine.Config{Friction: loomengine.FrictionConfig{Model: "claude:sonnet[effort=high]", TimeoutMin: 1}},
+ 		runDeps:     websterengine.RunDeps{Geom: websterengine.Geometry{StencilsDir: stencilsDir}},
+ 		shedPaths: shedbuild.ShedPaths{
+ 			LockPath:       filepath.Join(root, "run.lock"),
+ 			StatusPath:     filepath.Join(root, "status.json"),
+ 			StatusLockPath: filepath.Join(root, "status.json.lock"),
+ 		},
+-		reflectionShuttle: shuttle,
+ 	}
+-	return &haltFixture{c: c, shuttle: shuttle, frictionDir: frictionDir}
++	return &haltFixture{c: c, frictionDir: frictionDir}
+ }
+ 
+ // seedStatus seeds the status file and sets its producer, state and error.
+@@ -115,15 +105,12 @@ func (f *haltFixture) notes(t *testing.T) []string {
+ 	return matches
+ }
+ 
+-func (f *haltFixture) requireNoNotesNoSpawn(t *testing.T) {
++func (f *haltFixture) requireNoNotes(t *testing.T) {
+ 	t.Helper()
+ 
+ 	if got := f.notes(t); len(got) != 0 {
+ 		t.Errorf("friction directory holds %v; want no notes", got)
+ 	}
+-	if len(f.shuttle.Specs) != 0 {
+-		t.Errorf("reflection shuttle ran %d times; want 0", len(f.shuttle.Specs))
+-	}
+ }
+ 
+ func readNote(t *testing.T, path string) string {
+@@ -241,9 +228,8 @@ func TestWriteHaltNote_EmptyDirectoryWritesNothing(t *testing.T) {
+ 	}
+ }
+ 
+-// TestLoomAfterStep_WritesNothing asserts that each state skips reflection:
+-// a busy shed, a stale failed status carrying a different error, and an awaiting or paused hand-off.
+-// No halt note is written and no reflection spawns.
++// TestLoomAfterStep_WritesNothing asserts that each state writes no halt note and reports skipped:
++// a busy shed, a stale failed status carrying a different error, an awaiting or paused hand-off, and a done run.
+ func TestLoomAfterStep_WritesNothing(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -257,6 +243,7 @@ func TestLoomAfterStep_WritesNothing(t *testing.T) {
+ 		{name: "StaleFailedWithADifferentError", err: errors.New("a newer failure")},
+ 		{name: "Awaiting", res: shedengine.StepResult{State: shedengine.StateAwaiting, Reason: "hand-off"}},
+ 		{name: "Paused", res: shedengine.StepResult{State: shedengine.StatePaused, Reason: "hand-off"}},
++		{name: "Done", res: shedengine.StepResult{State: shedengine.StateDone}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -268,30 +255,11 @@ func TestLoomAfterStep_WritesNothing(t *testing.T) {
+ 			if got := f.c.loomAfterStep(context.Background(), tt.res, tt.err); got != frictionengine.StatusSkipped {
+ 				t.Errorf("loomAfterStep() = %q; want %q", got, frictionengine.StatusSkipped)
+ 			}
+-			f.requireNoNotesNoSpawn(t)
++			f.requireNoNotes(t)
+ 		})
+ 	}
+ }
+ 
+-func TestLoomAfterStep_Done_ReportsTheRowStatus(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-
+-	f := newHaltFixture(t)
+-	done := shedengine.StepResult{State: shedengine.StateDone}
+-
+-	f.c.rowFrictionStatus = frictionengine.StatusFailed
+-	if got := f.c.loomAfterStep(context.Background(), done, nil); got != frictionengine.StatusFailed {
+-		t.Errorf("loomAfterStep() = %q; want %q", got, frictionengine.StatusFailed)
+-	}
+-
+-	f.c.rowFrictionStatus = ""
+-	if got := f.c.loomAfterStep(context.Background(), done, nil); got != frictionengine.StatusSkipped {
+-		t.Errorf("loomAfterStep() with no row run = %q; want %q", got, frictionengine.StatusSkipped)
+-	}
+-	f.requireNoNotesNoSpawn(t)
+-}
+-
+ func TestLoomAfterStep_UnwritableFrictionDirectory_StillReturnsAStatus(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -335,9 +303,6 @@ func TestLoomPostRun_HaltNotes(t *testing.T) {
+ 				if got := f.c.loomPostRun(context.Background(), res, nil)["friction"]; got != frictionengine.StatusSkipped {
+ 					t.Fatalf("friction = %v; want %q", got, frictionengine.StatusSkipped)
+ 				}
+-				if len(f.shuttle.Specs) != 0 {
+-					t.Errorf("reflection shuttle ran %d times; want 0", len(f.shuttle.Specs))
+-				}
+ 				note := readNote(t, filepath.Join(f.frictionDir, "loom-halt.md"))
+ 				if tt.wantAnomaly != "" && !strings.Contains(note, "anomaly: "+string(tt.wantAnomaly)) {
+ 					t.Errorf("loom-halt.md = %q; want it to carry the %s anomaly", note, tt.wantAnomaly)
+@@ -355,9 +320,6 @@ func TestLoomPostRun_HaltNotes(t *testing.T) {
+ 		if got := f.c.loomPostRun(context.Background(), shedengine.Result{}, errors.New("producer exploded"))["friction"]; got != frictionengine.StatusSkipped {
+ 			t.Fatalf("friction = %v; want %q", got, frictionengine.StatusSkipped)
+ 		}
+-		if len(f.shuttle.Specs) != 0 {
+-			t.Errorf("reflection shuttle ran %d times; want 0", len(f.shuttle.Specs))
+-		}
+ 		readNote(t, filepath.Join(f.frictionDir, "loom-halt.md"))
+ 	})
+ 
+@@ -370,19 +332,30 @@ func TestLoomPostRun_HaltNotes(t *testing.T) {
+ 		if got := f.c.loomPostRun(context.Background(), shedengine.Result{}, errors.New("a newer failure"))["friction"]; got != frictionengine.StatusSkipped {
+ 			t.Errorf("friction = %v; want %q", got, frictionengine.StatusSkipped)
+ 		}
+-		f.requireNoNotesNoSpawn(t)
++		f.requireNoNotes(t)
+ 	})
+ 
+-	t.Run("Awaiting", func(t *testing.T) {
++	t.Run("OutcomeWritesNothing", func(t *testing.T) {
+ 		t.Parallel()
+ 
+-		f := newHaltFixture(t)
+-		res := shedengine.Result{Outcome: shedengine.RunAwaiting, HaltedProducer: loomshed.NameCodeBouncer, Reason: "circling"}
++		tests := []struct {
++			name string
++			res  shedengine.Result
++		}{
++			{"Awaiting", shedengine.Result{Outcome: shedengine.RunAwaiting, HaltedProducer: loomshed.NameCodeBouncer, Reason: "circling"}},
++			{"Done", shedengine.Result{Outcome: shedengine.RunDone}},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
+ 
+-		if got := f.c.loomPostRun(context.Background(), res, nil)["friction"]; got != frictionengine.StatusSkipped {
+-			t.Errorf("friction = %v; want %q", got, frictionengine.StatusSkipped)
++				f := newHaltFixture(t)
++				if got := f.c.loomPostRun(context.Background(), tt.res, nil)["friction"]; got != frictionengine.StatusSkipped {
++					t.Errorf("friction = %v; want %q", got, frictionengine.StatusSkipped)
++				}
++				f.requireNoNotes(t)
++			})
+ 		}
+-		f.requireNoNotesNoSpawn(t)
+ 	})
+ 
+ 	t.Run("NetworkStop", func(t *testing.T) {
+@@ -419,7 +392,7 @@ func TestLoomPostRun_HaltNotes(t *testing.T) {
+ 				f.c.loomPostRun(context.Background(), shedengine.Result{}, errors.New("fetch failed"))
+ 
+ 				if !tt.wantNote {
+-					f.requireNoNotesNoSpawn(t)
++					f.requireNoNotes(t)
+ 					return
+ 				}
+ 				if note := readNote(t, filepath.Join(f.frictionDir, "loom-halt.md")); !strings.Contains(note, "anomaly: transient-stop\n") {
+@@ -552,9 +525,6 @@ func TestStep_EscalationHaltSkipsReflectionAndKeepsBothNotes(t *testing.T) {
+ 	if envelope["friction"] != frictionengine.StatusSkipped {
+ 		t.Errorf("envelope friction = %v; want %q", envelope["friction"], frictionengine.StatusSkipped)
+ 	}
+-	if len(f.shuttle.Specs) != 0 {
+-		t.Errorf("reflection shuttle ran %d times; want 0", len(f.shuttle.Specs))
+-	}
+ 	if note := readNote(t, filepath.Join(f.frictionDir, "loom-halt.md")); !strings.Contains(note, "anomaly: "+string(loomengine.AnomalyEscalation)) {
+ 		t.Errorf("loom-halt.md = %q; want it to carry the escalation anomaly", note)
+ 	}
+@@ -564,7 +534,7 @@ func TestStep_EscalationHaltSkipsReflectionAndKeepsBothNotes(t *testing.T) {
+ }
+ 
+ // TestStep_ProducerErrorWritesTheHaltNoteAndNoReflection drives step with a producer that returns an error.
+-// The error envelope reports friction skipped, the halt note is on disk and no reflection ran.
++// The error envelope reports friction skipped and the halt note is on disk.
+ // The note's anomaly kind is a build skew for a board stencil a newer lym build wrote.
+ // It is also a build skew for a config refusal of a hub such a build reconciled.
+ // It is a transient stop for an error marked transient, and a producer failure otherwise.
+@@ -614,9 +584,6 @@ func TestStep_ProducerErrorWritesTheHaltNoteAndNoReflection(t *testing.T) {
+ 			if envelope["friction"] != frictionengine.StatusSkipped {
+ 				t.Errorf("envelope friction = %v; want %q", envelope["friction"], frictionengine.StatusSkipped)
+ 			}
+-			if len(f.shuttle.Specs) != 0 {
+-				t.Errorf("reflection shuttle ran %d times; want 0", len(f.shuttle.Specs))
+-			}
+ 			note := readNote(t, filepath.Join(f.frictionDir, "loom-halt.md"))
+ 			for _, want := range []string{tt.err.Error(), tt.wantAnomaly + "\n"} {
+ 				if !strings.Contains(note, want) {
+@@ -629,7 +596,7 @@ func TestStep_ProducerErrorWritesTheHaltNoteAndNoReflection(t *testing.T) {
+ 
+ // TestLoomAfterInterrupt_WritesTheHaltNoteAndNoReflection asserts the interrupt hook writes the `loom-halt` note.
+ // The note is an interrupted stop with the cause as reason.
+-// The envelope reports skipped and the reflection shuttle runs zero times.
++// The envelope reports skipped.
+ // The note records the status file's state after the stop: `failed` when there is none.
+ // It also keeps any error in that file that the stop did not write.
+ func TestLoomAfterInterrupt_WritesTheHaltNoteAndNoReflection(t *testing.T) {
+@@ -684,9 +651,6 @@ func TestLoomAfterInterrupt_WritesTheHaltNoteAndNoReflection(t *testing.T) {
+ 			if got != frictionengine.StatusSkipped {
+ 				t.Errorf("AfterInterrupt() = %q; want %q", got, frictionengine.StatusSkipped)
+ 			}
+-			if len(f.shuttle.Specs) != 0 {
+-				t.Errorf("reflection shuttle ran %d times; want 0", len(f.shuttle.Specs))
+-			}
+ 			note := readNote(t, filepath.Join(f.frictionDir, "loom-halt.md"))
+ 			for _, want := range append(tt.want, "anomaly: "+string(loomengine.AnomalyInterrupted), "watchdog", "trace_file: /logs/child.log") {
+ 				if !strings.Contains(note, want) {
+diff --git a/internal/loomcli/looparm.go b/internal/loomcli/looparm.go
+index 6f2aaa2c2..13daf69fc 100644
+--- a/internal/loomcli/looparm.go
++++ b/internal/loomcli/looparm.go
+@@ -310,7 +310,7 @@ func runWaitsOnOperator(loc *lymcwd.Location, runID string) bool {
+ 
+ // loomAfterInterrupt is loom's AfterInterrupt hook and returns the envelope's "friction" key.
+ // It writes a halt note classified as an interrupted stop, with the cause as the reason;
+-// it spawns no reflection, so an interrupted stop leaves a note the run's Friction-Reflect row covers.
++// it spawns no reflection, and the note stays in the run's friction directory.
+ // The note records the state the status file holds after the stop, or `failed` when the file is unreadable.
+ // When the file holds an error the stop did not write, such as the child's own producer failure;
+ // the reason carries it on a `status error:` line, so the two halts of one step are linked.
+diff --git a/internal/loomcli/run.go b/internal/loomcli/run.go
+deleted file mode 100644
+index c239322cf..000000000
+--- a/internal/loomcli/run.go
++++ /dev/null
+@@ -1,83 +0,0 @@
+-// run.go holds the friction-reflection calls.
+-// reflectFriction is the call itself, and reflectFrictionRow is the closure the terminal Friction-Reflect row runs.
+-// The halt hooks in halt.go write a note and spawn no reflection.
+-
+-package loomcli
+-
+-import (
+-	"os"
+-	"path/filepath"
+-	"time"
+-
+-	"github.com/Knatte18/loomyard/internal/frictionengine"
+-	"github.com/Knatte18/loomyard/internal/lock"
+-	"github.com/Knatte18/loomyard/internal/logger"
+-	"github.com/Knatte18/loomyard/internal/loomengine"
+-	"github.com/Knatte18/loomyard/internal/loomshed"
+-)
+-
+-// reflectFriction builds Deps from c's resolved fields and calls frictionengine.Reflect.
+-// It returns the envelope's "friction" status.
+-// A non-nil error from Reflect is a Deps-validation failure, which is a wiring bug.
+-// It is logged rather than surfaced:
+-// failing an already-merged run over an optional bookkeeping agent is worse than filing nothing.
+-//
+-// The whole call runs under a write lock on loomengine.LoomFrictionLock.
+-// The lock orders the reflections of two drivers over one friction directory:
+-// an operator can resume a halted task and reach a new driver's row while an earlier driver's row still reflects.
+-// Otherwise the second would archive notes out from under the first one's live agent,
+-// and both would hold reflection-report.md as a declared output.
+-// The call waits for the lock: the row holds done back until every reflection over these notes has finished.
+-// The wait is bounded by the holder's loom.friction.timeout_min.
+-// An advisory lock is released on process death.
+-// The holder never waits on anything the row holds, so the wait cannot deadlock.
+-// The wait is not cancellable.
+-func (c *loomCLI) reflectFriction() string {
+-	// The logged "dir" is the lock's own parent: the directory this MkdirAll creates.
+-	// It is not c.frictionDir, which this call never touches.
+-	lockDir := filepath.Dir(loomengine.LoomFrictionLock(c.location))
+-	if err := os.MkdirAll(lockDir, 0o755); err != nil {
+-		logger.Warn("loom: could not create the friction lock's directory; skipping the reflection", "dir", lockDir, "error", err)
+-		return frictionengine.StatusFailed
+-	}
+-	reflectionLock, err := lock.AcquireWriteLock(loomengine.LoomFrictionLock(c.location))
+-	if err != nil {
+-		logger.Warn("loom: could not take the friction reflection lock; skipping the reflection", "dir", c.frictionDir, "error", err)
+-		return frictionengine.StatusFailed
+-	}
+-	defer func() { _ = reflectionLock.Release() }()
+-
+-	report, err := frictionengine.Reflect(frictionengine.Deps{
+-		Shuttle:       c.reflectionShuttle,
+-		FrictionDir:   c.frictionDir,
+-		ArchivePrefix: loomengine.LoomFrictionArchivePrefix(c.location),
+-		StencilsDir:   c.runDeps.Geom.StencilsDir,
+-		ParentName:    c.parentName,
+-		RowName:       loomshed.NameFrictionReflect,
+-		FrictionSpec:  c.cfg.Friction.Model,
+-		Registry:      c.registry,
+-		TaskSlug:      seedSlug(c.location.WorktreeName),
+-		Timeout:       time.Duration(c.cfg.Friction.TimeoutMin) * time.Minute,
+-	})
+-	if err != nil {
+-		logger.Warn("loom: friction reflection failed", "dir", c.frictionDir, "error", err)
+-		return frictionengine.StatusFailed
+-	}
+-	return report.Status
+-}
+-
+-// reflectFrictionRow is the closure the terminal Friction-Reflect row runs.
+-// Its status is frictionengine.StatusSkipped unless Tier 2 is on; otherwise it is the status of reflectFriction.
+-// It records the status on c.rowFrictionStatus and returns it.
+-// The row reflects under step (`lym loom step`, `lym shed step --recipe tapestry`) as under run:
+-// every driven run uses step.
+-// The reflection agent files public issues during the step with no operator in the loop.
+-// The step blocks for at most loom.friction.timeout_min.
+-func (c *loomCLI) reflectFrictionRow() string {
+-	status := frictionengine.StatusSkipped
+-	if c.frictionDir != "" {
+-		status = c.reflectFriction()
+-	}
+-	c.rowFrictionStatus = status
+-	return status
+-}
+diff --git a/internal/loomcli/wiring.go b/internal/loomcli/wiring.go
+index c699786b0..c137d8bb4 100644
+--- a/internal/loomcli/wiring.go
++++ b/internal/loomcli/wiring.go
+@@ -1010,8 +1010,6 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
+ 		},
+ 		WebsterDeps: runDeps,
+ 		PlanIndex:   websterGeom.Index,
+-		// ReflectFriction is a method value over the receiver, so frictionDir is read when the row runs, not when wire runs.
+-		ReflectFriction: c.reflectFrictionRow,
+ 		// WebsterRun is filled explicitly, since websterEntry fails on a nil WebsterRun rather than defaulting it.
+ 		WebsterRun: websterengine.Run,
+ 		// CommitWebster commits webster's whole durable directory, so nothing in it stays untracked.
+@@ -1421,7 +1419,6 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
+ 	c.runDeps = runDeps
+ 	c.registry = registry
+ 	c.runner = runner
+-	c.reflectionShuttle = runner
+ 	c.landingCfg = landingCfg
+ 	c.frictionDir = frictionDir
+ 	// driverStarter and driverPaneProbe wrap the runner and reed engine built above.
+diff --git a/internal/loomengine/config.go b/internal/loomengine/config.go
+index d70406160..c5201b426 100644
+--- a/internal/loomengine/config.go
++++ b/internal/loomengine/config.go
+@@ -71,7 +71,6 @@ const amendmentRecordFileName = "amendment.yaml"
+ 
+ // frictionDirName is the relative-path segment loomengine joins onto LoomDurableDir.
+ // The joined path is the Tier 2 friction leaf's directory.
+-// Joined onto LoomScratchDir with a .lock suffix, the same segment names the lock.
+ // loomengine is this segment's sole declarer.
+ const frictionDirName = "friction"
+ 
+@@ -355,15 +354,6 @@ func LoomFrictionDir(l *lymcwd.Location) string {
+ 	return filepath.Join(LoomDurableDir(l), frictionDirName)
+ }
+ 
+-// LoomFrictionArchivePrefix returns the absolute path prefix from which the friction archive names are built.
+-// internal/frictionengine appends its own compact timestamp to this prefix;
+-// it then moves the covered friction files into the directory that results.
+-// The accessor exists so internal/frictionengine is told the prefix rather than deriving it;
+-// the "friction" segment is still named in one place.
+-func LoomFrictionArchivePrefix(l *lymcwd.Location) string {
+-	return LoomFrictionDir(l) + "-"
+-}
+-
+ // LoomFrictionDirRel returns the path of the friction directory relative to the worktree anchor:
+ // the join of the durable directory's relative path and the friction segment.
+ // A reader of a git tree applies filepath.ToSlash to it.
+@@ -405,19 +395,6 @@ func LandingCheckpointSlug(subject string) (string, bool) {
+ 	return slug, true
+ }
+ 
+-// LoomFrictionLock returns the path to the advisory lock against concurrent reflections over one friction directory.
+-//
+-// The reflection runs only inside the terminal Friction-Reflect row,
+-// so the lock orders the rows' reflections of two drivers over one friction directory.
+-// An operator can resume a halted task and reach a new driver's row while an earlier driver's row still reflects,
+-// and the second reflection would archive covered files out from under the first one's agent.
+-// Both would also have declared the same reflection-report.md as an output.
+-// The lock file is not inside the friction directory, which holds only reflection inputs and outputs.
+-// It sits at the ephemeral subpath that mirrors the durable friction directory, under the scratch directory.
+-func LoomFrictionLock(l *lymcwd.Location) string {
+-	return filepath.Join(LoomScratchDir(l), frictionDirName+".lock")
+-}
+-
+ // Config represents the resolved loom.yaml configuration, one nested struct per area of the file.
+ // Its Plan and Parts areas hold the plan perch's values, which arras.yaml owns;
+ // they stay at their zero value until arras.yaml is applied to the config.
+diff --git a/internal/loomengine/friction_test.go b/internal/loomengine/friction_test.go
+index a2d0e53a1..bb932c659 100644
+--- a/internal/loomengine/friction_test.go
++++ b/internal/loomengine/friction_test.go
+@@ -1,4 +1,4 @@
+-// friction_test.go — untagged Tier-1 unit tests for LoomDurableDir, LoomFrictionDir, LoomFrictionArchivePrefix and LoomFrictionLock.
++// friction_test.go — untagged Tier-1 unit tests for LoomDurableDir, LoomFrictionDir and the friction archive names.
+ // Pure path arithmetic over a hand-built lymcwd.Location, no live hub, reed, or network involved.
+ 
+ package loomengine
+@@ -17,9 +17,6 @@ import (
+ // The accessors must follow the anchored subpath, not the bare worktree root.
+ // LoomDurableDir sits under the durable _lym tree, and LoomDurableDirRel is its anchor-relative suffix.
+ // LoomFrictionDir sits beneath LoomDurableDir.
+-// LoomFrictionArchivePrefix is LoomFrictionDir's return value with a trailing hyphen,
+-// and the test asserts against that value so the two cannot drift.
+-// The reflection lock stays ephemeral, under .lym/loom, with its parent equal to LoomScratchDir.
+ func TestLoomFrictionPaths(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -48,10 +45,6 @@ func TestLoomFrictionPaths(t *testing.T) {
+ 		t.Errorf("LoomFrictionDir() = %q; want its parent to equal LoomDurableDir() = %q", got, LoomDurableDir(l))
+ 	}
+ 
+-	if got, want := LoomFrictionArchivePrefix(l), LoomFrictionDir(l)+"-"; got != want {
+-		t.Errorf("LoomFrictionArchivePrefix() = %q; want %q", got, want)
+-	}
+-
+ 	if got, want := LoomFrictionDirRel(), filepath.Join(LoomDurableDirRel(), "friction"); got != want {
+ 		t.Errorf("LoomFrictionDirRel() = %q; want %q", got, want)
+ 	}
+@@ -69,12 +62,4 @@ func TestLoomFrictionPaths(t *testing.T) {
+ 			t.Errorf("IsLoomFrictionArchive(%q) = %v; want %v", name, got, want)
+ 		}
+ 	}
+-
+-	wantLock := filepath.Join(l.AnchorPath(), lymdirs.DotLymDirName, "loom", "friction.lock")
+-	if got := LoomFrictionLock(l); got != wantLock {
+-		t.Errorf("LoomFrictionLock() = %q; want %q", got, wantLock)
+-	}
+-	if got := LoomFrictionLock(l); filepath.Dir(got) != LoomScratchDir(l) {
+-		t.Errorf("LoomFrictionLock() = %q; want its parent to equal LoomScratchDir() = %q", got, LoomScratchDir(l))
+-	}
+ }
+diff --git a/internal/loomrecipe/frictionreflect_test.go b/internal/loomrecipe/frictionreflect_test.go
+index 4d146920b..3f9e94788 100644
+--- a/internal/loomrecipe/frictionreflect_test.go
++++ b/internal/loomrecipe/frictionreflect_test.go
+@@ -10,6 +10,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedrecipe"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/state"
++	"github.com/Knatte18/loomyard/internal/testkit/shedfake"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -55,51 +56,53 @@ func readStatus(t *testing.T, paths shedbuild.ShedPaths) shedengine.Status {
+ 	return st
+ }
+ 
+-func TestFrictionReflect_DonePersistsOnlyAfterReflection(t *testing.T) {
++// TestFrictionReflect_StubEndsTheRun covers the two ways a run reaches the stub row:
++// from a Finalize that reports Done, and resumed from a status whose current row is Friction-Reflect.
++// Each ends the run done at Friction-Reflect, and no agent is spawned.
++func TestFrictionReflect_StubEndsTheRun(t *testing.T) {
+ 	tiergate.Require(t, 0)
+-	_, env, paths := buildSequenceFixture(t)
+-	var observed shedengine.Status
+-	reflectCalls := 0
+-	env.ReflectFriction = func() string {
+-		reflectCalls++
+-		observed = readStatus(t, paths)
+-		return "reflected"
+-	}
+-	finalize := &funcProducer{}
+-	shed := buildFrictionShed(t, env, paths, finalize)
+-	resetCurrentProducer(t, paths.StatusPath, paths.StatusLockPath, loomshed.NameFinalize, false)
++	tests := []struct {
++		name          string
++		startAt       string
++		wantFinalized int
++	}{
++		{"FromFinalizeDone", loomshed.NameFinalize, 1},
++		{"ResumeAtTheRow", loomshed.NameFrictionReflect, 0},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			_, env, paths := buildSequenceFixture(t)
++			finalize := &funcProducer{}
++			shed := buildFrictionShed(t, env, paths, finalize)
++			resetCurrentProducer(t, paths.StatusPath, paths.StatusLockPath, tt.startAt, false)
+ 
+-	result, err := shed.Run(context.Background())
+-	if err != nil {
+-		t.Fatalf("Run() error = %v; want nil", err)
+-	}
+-	if result.Outcome != shedengine.RunDone {
+-		t.Fatalf("Run() outcome = %q; want %q (reason: %s)", result.Outcome, shedengine.RunDone, result.Reason)
+-	}
+-	if observed.CurrentProducer != loomshed.NameFrictionReflect || observed.State != shedengine.StateRunning {
+-		t.Errorf("status during reflection = %q/%q; want %q/%q", observed.CurrentProducer, observed.State, loomshed.NameFrictionReflect, shedengine.StateRunning)
+-	}
+-	final := readStatus(t, paths)
+-	if final.State != shedengine.StateDone || final.CurrentProducer != loomshed.NameFrictionReflect {
+-		t.Errorf("final status = %q/%q; want %q/%q", final.CurrentProducer, final.State, loomshed.NameFrictionReflect, shedengine.StateDone)
+-	}
+-	if reflectCalls != 1 {
+-		t.Errorf("reflect closure calls = %d; want 1", reflectCalls)
+-	}
+-	n := len(final.History)
+-	if n < 2 || final.History[n-2].Producer != loomshed.NameFinalize || final.History[n-1].Producer != loomshed.NameFrictionReflect {
+-		t.Errorf("history tail = %+v; want Finalize then Friction-Reflect", final.History)
++			result, err := shed.Run(context.Background())
++			if err != nil {
++				t.Fatalf("Run() error = %v; want nil", err)
++			}
++			if result.Outcome != shedengine.RunDone {
++				t.Fatalf("Run() outcome = %q; want %q (reason: %s)", result.Outcome, shedengine.RunDone, result.Reason)
++			}
++			final := readStatus(t, paths)
++			if final.State != shedengine.StateDone || final.CurrentProducer != loomshed.NameFrictionReflect {
++				t.Errorf("final status = %q/%q; want %q/%q", final.CurrentProducer, final.State, loomshed.NameFrictionReflect, shedengine.StateDone)
++			}
++			if n := len(final.History); n == 0 || final.History[n-1].Producer != loomshed.NameFrictionReflect {
++				t.Errorf("history = %+v; want it to end with %s", final.History, loomshed.NameFrictionReflect)
++			}
++			if finalize.calls != tt.wantFinalized {
++				t.Errorf("Finalize fake calls = %d; want %d", finalize.calls, tt.wantFinalized)
++			}
++			if specs := env.Shuttle.(*shedfake.Shuttle).Specs; len(specs) != 0 {
++				t.Errorf("shuttle ran %d agents; want none", len(specs))
++			}
++		})
+ 	}
+ }
+ 
+ func TestFrictionReflect_PauseDuringFinalizeHaltsAtTheRow(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	_, env, paths := buildSequenceFixture(t)
+-	reflectCalls := 0
+-	env.ReflectFriction = func() string {
+-		reflectCalls++
+-		return "reflected"
+-	}
+ 	finalize := &funcProducer{}
+ 	finalize.hook = func() {
+ 		err := state.UpdateJSON(paths.StatusPath, paths.StatusLockPath, func(cur shedengine.Status, _ bool) (shedengine.Status, error) {
+@@ -127,9 +130,6 @@ func TestFrictionReflect_PauseDuringFinalizeHaltsAtTheRow(t *testing.T) {
+ 	if last := st.History[len(st.History)-1].Producer; last != loomshed.NameFinalize {
+ 		t.Errorf("history last producer = %q; want %q", last, loomshed.NameFinalize)
+ 	}
+-	if reflectCalls != 0 {
+-		t.Errorf("reflect closure calls after pause = %d; want 0", reflectCalls)
+-	}
+ 
+ 	shed2 := buildFrictionShed(t, env, paths, finalize)
+ 	result2, err := shed2.Run(context.Background())
+@@ -139,49 +139,14 @@ func TestFrictionReflect_PauseDuringFinalizeHaltsAtTheRow(t *testing.T) {
+ 	if result2.Outcome != shedengine.RunDone {
+ 		t.Fatalf("second Run() outcome = %q; want %q (reason: %s)", result2.Outcome, shedengine.RunDone, result2.Reason)
+ 	}
+-	if reflectCalls != 1 {
+-		t.Errorf("reflect closure calls = %d; want 1", reflectCalls)
+-	}
+ 	if finalize.calls != 1 {
+ 		t.Errorf("Finalize fake calls = %d; want 1 in total", finalize.calls)
+ 	}
+ }
+ 
+-func TestFrictionReflect_ResumeAtTheRowCallsOnlyTheRow(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	_, env, paths := buildSequenceFixture(t)
+-	reflectCalls := 0
+-	env.ReflectFriction = func() string {
+-		reflectCalls++
+-		return "reflected"
+-	}
+-	finalize := &funcProducer{}
+-	shed := buildFrictionShed(t, env, paths, finalize)
+-	resetCurrentProducer(t, paths.StatusPath, paths.StatusLockPath, loomshed.NameFrictionReflect, false)
+-
+-	result, err := shed.Run(context.Background())
+-	if err != nil {
+-		t.Fatalf("Run() error = %v; want nil", err)
+-	}
+-	if result.Outcome != shedengine.RunDone {
+-		t.Fatalf("Run() outcome = %q; want %q (reason: %s)", result.Outcome, shedengine.RunDone, result.Reason)
+-	}
+-	if reflectCalls != 1 {
+-		t.Errorf("reflect closure calls = %d; want 1", reflectCalls)
+-	}
+-	if finalize.calls != 0 {
+-		t.Errorf("Finalize fake calls = %d; want 0", finalize.calls)
+-	}
+-}
+-
+ func TestFrictionReflect_PreChangeDoneAtFinalizeShortCircuits(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	_, env, paths := buildSequenceFixture(t)
+-	reflectCalls := 0
+-	env.ReflectFriction = func() string {
+-		reflectCalls++
+-		return "reflected"
+-	}
+ 	finalize := &funcProducer{}
+ 	shed := buildFrictionShed(t, env, paths, finalize)
+ 	err := state.UpdateJSON(paths.StatusPath, paths.StatusLockPath, func(cur shedengine.Status, _ bool) (shedengine.Status, error) {
+@@ -200,7 +165,7 @@ func TestFrictionReflect_PreChangeDoneAtFinalizeShortCircuits(t *testing.T) {
+ 	if result.Outcome != shedengine.RunDone {
+ 		t.Fatalf("Run() outcome = %q; want %q (reason: %s)", result.Outcome, shedengine.RunDone, result.Reason)
+ 	}
+-	if finalize.calls != 0 || reflectCalls != 0 {
+-		t.Errorf("Finalize calls = %d, reflect calls = %d; want 0 and 0", finalize.calls, reflectCalls)
++	if finalize.calls != 0 {
++		t.Errorf("Finalize calls = %d; want 0", finalize.calls)
+ 	}
+ }
+diff --git a/internal/loomrecipe/shape_test.go b/internal/loomrecipe/shape_test.go
+index b334ede15..1c7cce58d 100644
+--- a/internal/loomrecipe/shape_test.go
++++ b/internal/loomrecipe/shape_test.go
+@@ -76,11 +76,7 @@ func blockProducerType() reflect.Type {
+ 
+ // frictionReflectProducerType returns the dynamic type of the producer that loomshed.NewFrictionReflect builds.
+ func frictionReflectProducerType() reflect.Type {
+-	p, err := loomshed.NewFrictionReflect("", func() string { return "" })
+-	if err != nil {
+-		panic(err)
+-	}
+-	return reflect.TypeOf(p)
++	return reflect.TypeOf(loomshed.NewFrictionReflect(""))
+ }
+ 
+ var wantProducerTable = []wantProducerRow{
+diff --git a/internal/loomshed/frictionreflect.go b/internal/loomshed/frictionreflect.go
+index c57f88125..0b1c38e8e 100644
+--- a/internal/loomshed/frictionreflect.go
++++ b/internal/loomshed/frictionreflect.go
+@@ -1,50 +1,35 @@
+ // frictionreflect.go implements frictionReflect, loom's terminal producer:
+-// it runs the injected friction-reflection closure once and always reports Done.
++// a stub that reflects nothing, spawns no agent and reports Done.
+ 
+ package loomshed
+ 
+ import (
+ 	"context"
+-	"fmt"
+ 
+-	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ )
+ 
+ // frictionReflect is loom's terminal row, placed last so the engine persists state once the row reports done.
+-// The row reports done only after the reflection returns:
+-// the process that watches the run's status file for done tears the worktree down right after.
+-// It returns Done on every closure result.
+-// Failing or blocking a run that has already landed over an optional bookkeeping agent is worse than filing nothing.
+-// It derives no path and imports nothing friction-specific.
+-// Whether to reflect is the injected closure's decision, for example when Tier 2 is off or the run is armed for step.
+-// The row does not check for cancellation after the closure returns:
+-// once the reflection has run, the row's work is done, and done must persist.
++// It does no work: the row stays in the recipes because row names are durable on-disk identities,
++// so a status that names it, or names Finalize with it next, resumes to the run's end through it.
+ type frictionReflect struct {
+-	name    string
+-	reflect func() string
++	name string
+ }
+ 
+ var _ shedengine.ShedProducer = (*frictionReflect)(nil)
+ 
+-// NewFrictionReflect returns a producer identified as name that calls reflectFriction once per Call.
+-// The return type is an interface.
+-// Callers outside the package can therefore use the constructor while the implementation stays unexported.
+-// Nil reflectFriction is rejected here, so callers need not check for it.
+-func NewFrictionReflect(name string, reflectFriction func() string) (shedengine.ShedProducer, error) {
+-	if reflectFriction == nil {
+-		return nil, fmt.Errorf("loomshed: %s: reflect closure must not be nil", name)
+-	}
+-	return &frictionReflect{name: name, reflect: reflectFriction}, nil
++// NewFrictionReflect returns the stub producer identified as name.
++// The return type is an interface,
++// so callers outside the package can use the constructor while the implementation stays unexported.
++func NewFrictionReflect(name string) shedengine.ShedProducer {
++	return &frictionReflect{name: name}
+ }
+ 
+ // Call runs the entry check and returns its error if it fails.
+-// Otherwise it calls the reflection closure exactly once, logs the status it returns, and reports Done.
++// Otherwise it reports Done at once.
+ func (p *frictionReflect) Call(ctx context.Context) (shedengine.Outcome, shedengine.OutputPointer, error) {
+ 	if err := entryErr(ctx, p.name); err != nil {
+ 		return "", shedengine.OutputPointer{}, err
+ 	}
+-	status := p.reflect()
+-	logger.Info("loomshed: friction reflection row finished", "producer", p.name, "status", status)
+ 	return shedengine.Done, shedengine.OutputPointer{}, nil
+ }
+diff --git a/internal/loomshed/frictionreflect_test.go b/internal/loomshed/frictionreflect_test.go
+index c935c1868..686536e35 100644
+--- a/internal/loomshed/frictionreflect_test.go
++++ b/internal/loomshed/frictionreflect_test.go
+@@ -9,70 +9,35 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-func TestFrictionReflect_CallReturnsDoneForEveryStatus(t *testing.T) {
++// TestFrictionReflect_Call covers the stub's two answers:
++// Done with an empty pointer on a live context, and an error on a cancelled one.
++func TestFrictionReflect_Call(t *testing.T) {
+ 	tiergate.Require(t, 0)
++	t.Parallel()
++	cancelled, cancel := context.WithCancel(context.Background())
++	cancel()
+ 	tests := []struct {
+-		name   string
+-		status string
++		name        string
++		ctx         context.Context
++		wantOutcome shedengine.Outcome
++		wantErr     bool
+ 	}{
+-		{"reflected", "reflected"},
+-		{"skipped", "skipped"},
+-		{"failed", "failed"},
++		{"LiveContextReportsDone", context.Background(), shedengine.Done, false},
++		{"CancelledContextFails", cancelled, "", true},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+-			calls := 0
+-			p, err := NewFrictionReflect("Friction-Reflect", func() string {
+-				calls++
+-				return tt.status
+-			})
+-			if err != nil {
+-				t.Fatalf("NewFrictionReflect error = %v; want nil", err)
+-			}
+-			outcome, pointer, err := p.Call(context.Background())
+-			if err != nil {
+-				t.Fatalf("Call error = %v; want nil", err)
++			t.Parallel()
++			outcome, pointer, err := NewFrictionReflect("Friction-Reflect").Call(tt.ctx)
++			if (err != nil) != tt.wantErr {
++				t.Fatalf("Call error = %v; want error %t", err, tt.wantErr)
+ 			}
+-			if outcome != shedengine.Done {
+-				t.Errorf("Call outcome = %q; want %q", outcome, shedengine.Done)
++			if outcome != tt.wantOutcome {
++				t.Errorf("Call outcome = %q; want %q", outcome, tt.wantOutcome)
+ 			}
+ 			if !reflect.DeepEqual(pointer, shedengine.OutputPointer{}) {
+ 				t.Errorf("Call pointer = %+v; want empty", pointer)
+ 			}
+-			if calls != 1 {
+-				t.Errorf("closure calls = %d; want 1", calls)
+-			}
+ 		})
+ 	}
+ }
+-
+-func TestNewFrictionReflect_NilClosureRejected(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	p, err := NewFrictionReflect("Friction-Reflect", nil)
+-	if err == nil {
+-		t.Fatal("NewFrictionReflect(nil) error = nil; want non-nil")
+-	}
+-	if p != nil {
+-		t.Errorf("NewFrictionReflect(nil) producer = %v; want nil", p)
+-	}
+-}
+-
+-func TestFrictionReflect_CancelledContextSkipsClosure(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	calls := 0
+-	p, err := NewFrictionReflect("Friction-Reflect", func() string {
+-		calls++
+-		return "reflected"
+-	})
+-	if err != nil {
+-		t.Fatalf("NewFrictionReflect error = %v; want nil", err)
+-	}
+-	ctx, cancel := context.WithCancel(context.Background())
+-	cancel()
+-	if _, _, err := p.Call(ctx); err == nil {
+-		t.Error("Call(cancelled) error = nil; want non-nil")
+-	}
+-	if calls != 0 {
+-		t.Errorf("closure calls = %d; want 0", calls)
+-	}
+-}
+diff --git a/internal/loomshed/interruptpolicy.go b/internal/loomshed/interruptpolicy.go
+index 81b67b64c..8e2d04d0e 100644
+--- a/internal/loomshed/interruptpolicy.go
++++ b/internal/loomshed/interruptpolicy.go
+@@ -15,12 +15,11 @@ import (
+ // The constants are each row's durable on-disk identity; renaming one would silently desynchronize this table.
+ //
+ // Every row maps to shedverbs.InterruptPolicyReinvoke except Weave, which maps to shedverbs.InterruptPolicyHandback.
+-// On every row but Weave and Friction-Reflect, re-invoking an interrupted row does not double-spawn.
++// On every spawning row but Weave, re-invoking an interrupted row does not double-spawn.
+ // Each spawning adapter probes for a live agent with the step's own output files first.
+ // So a re-invocation reattaches to the live agent rather than spawning a second one.
+ //
+-// Friction-Reflect probes for a live reflection agent and archives a finished reflection's notes instead of spawning.
+-// So re-invoking an interrupted step never double-files.
++// Friction-Reflect spawns nothing, so re-invoking it costs nothing.
+ //
+ // Weave is the exception: its entry-time reclaim stops a leftover Master rather than attaching to it;
+ // so re-invoking an interrupted Weave step kills the in-flight Master and restarts the batch run from state.json.
+diff --git a/internal/preflight/preflight.go b/internal/preflight/preflight.go
+index 6419945a4..8e2a67871 100644
+--- a/internal/preflight/preflight.go
++++ b/internal/preflight/preflight.go
+@@ -19,7 +19,7 @@ import (
+ // The run-records root holds what lym writes while a run handles a stop:
+ // settle records, tackler and arbiter attempts, and stop markers.
+ // The friction directory holds the halt and crash-resume notes lym writes and the notes agents write.
+-// A reflection moves the notes it covered into a timestamped archive sibling.
++// Archives that earlier reflections moved covered notes into stay beside it as timestamped siblings.
+ // The usage directory holds the usage record lym writes when each agent session ends,
+ // and a session can end between the run's records commit and the check.
+ // The kept directory holds the copies of reports, asks and landing records lym writes at the same points.
+diff --git a/internal/preflight/preflight_integration_test.go b/internal/preflight/preflight_integration_test.go
+index ed136f695..47dd6e5f3 100644
+--- a/internal/preflight/preflight_integration_test.go
++++ b/internal/preflight/preflight_integration_test.go
+@@ -457,7 +457,7 @@ func TestCheckResolved_LymOwnStateIsExempt(t *testing.T) {
+ 			if err := os.Remove(haltNote); err != nil {
+ 				t.Fatalf("remove %s: %v", haltNote, err)
+ 			}
+-			writeFile(t, filepath.Join(loomengine.LoomFrictionArchivePrefix(l)+"20261103-120000", "loom-halt.md"))
++			writeFile(t, filepath.Join(loomengine.LoomFrictionDir(l)+"-20261103-120000", "loom-halt.md"))
+ 			writeFile(t, filepath.Join(frictionDir, "Darn-Write.md"))
+ 
+ 			runID := shedrun.SelfRunID
+diff --git a/internal/shedrecipe/entries_simple.go b/internal/shedrecipe/entries_simple.go
+index 5e187590a..a24c66ce4 100644
+--- a/internal/shedrecipe/entries_simple.go
++++ b/internal/shedrecipe/entries_simple.go
+@@ -101,20 +101,14 @@ func finalizeEntry(row RowIdentity, cfg Config, env Env) (shedengine.ShedProduce
+ 	return fz, nil
+ }
+ 
+-// frictionReflectEntry is the Constructor for the "FrictionReflect" registry row.
+-// It returns loomshed.NewFrictionReflect(name, env.ReflectFriction),
+-// and it wraps that constructor's own error with this package's error-text prefix.
+-//
+-// It validates no Env field of its own and inherits loomshed.NewFrictionReflect's nil-closure refusal.
+-func frictionReflectEntry(row RowIdentity, cfg Config, env Env) (shedengine.ShedProducer, error) {
++// frictionReflectEntry is the Constructor for the "FrictionReflect" registry row:
++// the stub producer that reports Done at once.
++// It reads no Env field.
++func frictionReflectEntry(row RowIdentity, cfg Config, _ Env) (shedengine.ShedProducer, error) {
+ 	if err := configRejectUnknown(cfg); err != nil {
+ 		return nil, err
+ 	}
+-	p, err := loomshed.NewFrictionReflect(row.Name, env.ReflectFriction)
+-	if err != nil {
+-		return nil, fmt.Errorf("shedrecipe: FrictionReflect: %w", err)
+-	}
+-	return p, nil
++	return loomshed.NewFrictionReflect(row.Name), nil
+ }
+ 
+ // stubEntry is the Constructor for the "Stub" registry row.
+diff --git a/internal/shedrecipe/entries_simple_test.go b/internal/shedrecipe/entries_simple_test.go
+index 76906af40..25b638415 100644
+--- a/internal/shedrecipe/entries_simple_test.go
++++ b/internal/shedrecipe/entries_simple_test.go
+@@ -488,19 +488,3 @@ func TestFinalizeEntry_LandingRejected(t *testing.T) {
+ 		t.Errorf("finalizeEntry() error = %v; want it to carry this package's own %q prefix, not a raw pass-through", err, "shedrecipe: Finalize: ")
+ 	}
+ }
+-
+-func TestFrictionReflectEntry_NilClosureRejected(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	env := newTestEnv(t)
+-	env.ReflectFriction = nil
+-	producer, err := frictionReflectEntry(RowIdentity{Name: "Friction-Reflect"}, Config{}, env)
+-	if err == nil {
+-		t.Fatal("frictionReflectEntry(nil closure) error = nil; want non-nil")
+-	}
+-	if !strings.Contains(err.Error(), "FrictionReflect") {
+-		t.Errorf("frictionReflectEntry(nil closure) error = %v; want it to name %q", err, "FrictionReflect")
+-	}
+-	if producer != nil {
+-		t.Errorf("frictionReflectEntry(nil closure) producer = %v; want nil", producer)
+-	}
+-}
+diff --git a/internal/shedrecipe/fixture_test.go b/internal/shedrecipe/fixture_test.go
+index eea0d7780..46fa4a0fd 100644
+--- a/internal/shedrecipe/fixture_test.go
++++ b/internal/shedrecipe/fixture_test.go
+@@ -295,14 +295,13 @@ func newTestEnv(t *testing.T) Env {
+ 			"opus":   {Engine: "claude", Model: "claude-opus-test"},
+ 			"sonnet": {Engine: "claude", Model: "claude-sonnet-test"},
+ 		},
+-		Segments:        map[string]SegmentSettings{testReviewSegment: {}},
+-		WebsterRun:      fakeWebsterRun,
+-		WeaverRun:       fakeWeaverRun,
+-		WeaverDeps:      shedfake.WeaverSeams(),
+-		CommitWebster:   func() error { return nil },
+-		ReflectFriction: func() string { return "skipped" },
+-		WebsterDeps:     shedfake.WebsterSeams(),
+-		PlanIndex:       placeholderIndex{},
++		Segments:      map[string]SegmentSettings{testReviewSegment: {}},
++		WebsterRun:    fakeWebsterRun,
++		WeaverRun:     fakeWeaverRun,
++		WeaverDeps:    shedfake.WeaverSeams(),
++		CommitWebster: func() error { return nil },
++		WebsterDeps:   shedfake.WebsterSeams(),
++		PlanIndex:     placeholderIndex{},
+ 		Drift: driftengine.Deps{
+ 			Config: func() (driftengine.Config, error) { return driftengine.Config{}, nil },
+ 			Status: func() (shedengine.Status, error) { return shedengine.Status{}, nil },
+diff --git a/internal/shedrecipe/recipe.go b/internal/shedrecipe/recipe.go
+index 08adc740c..7515bce29 100644
+--- a/internal/shedrecipe/recipe.go
++++ b/internal/shedrecipe/recipe.go
+@@ -345,11 +345,6 @@ type Env struct {
+ 	// Nil is legal and renders the marker as `none`.
+ 	// The Code-Review rubric reads `none` as an unknown range.
+ 	ReviewBase func() (string, error)
+-	// ReflectFriction is the injected closure the FrictionReflect entry's producer calls once per Call.
+-	// It returns the reflection's status string.
+-	// It arrives as a closure because its dependencies are already resolved in internal/loomcli.
+-	// Building them in this package would pull the friction, lock and loom-config imports into it.
+-	ReflectFriction func() string
+ 	// Rework carries the told values and seams of the rework rounds a run recorded earlier.
+ 	// The plan-review skip, the plan archive and the committed-plan reads all take it,
+ 	// and the Plan-Write rotation takes its ArchiveWebster.
+diff --git a/internal/testkit/envkit/envkit.go b/internal/testkit/envkit/envkit.go
+index 2c50efadb..606acde49 100644
+--- a/internal/testkit/envkit/envkit.go
++++ b/internal/testkit/envkit/envkit.go
+@@ -634,7 +634,6 @@ func FullEnv(t testing.TB) shedrecipe.Env {
+ 		ReviewBase:         func() (string, error) { return "review-base", nil },
+ 		ReviewTreeID:       func() (string, error) { return "review-tree", nil },
+ 		ReviewTreeChanges:  func(string, string) ([]string, error) { return nil, nil },
+-		ReflectFriction:    func() string { return "skipped" },
+ 		Rework:             ReworkDeps(t, dir),
+ 		DarnVerifyAttempts: 3,
+ 		DarnTable: func(loomshed.DarnTold) (seatengine.Table, error) {
