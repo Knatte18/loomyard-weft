@@ -1,7 +1,22 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T13:42:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T13:45:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## area-network-policy
+
+- 12-11 13:45 run-start by ly:DOBBY: started the run's first pass
+- 12-11 12:51 board-write by ly:orch: changed T1 area-network-policy: body
+- 12-11 12:20 board-write by ly:orch: changed T1 area-network-policy: depends_on, handle S1 → T1, kind note → task, recipe none → raddle, released
+- 12-11 12:20 landing by ly:DOBBY: area-network-policy: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get area-network-policy shows it
+- 12-11 12:19 board-write by operator: changed S1 area-network-policy: handle T4 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
+- 12-11 12:19 board-write by operator: changed T4 area-network-policy: discussed, record_body_sha256
+- 12-11 11:09 run-start by ly:DOBBY: started the run's first pass
+- 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: released
+- 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: released, status draft → none
+- 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: recipe none → motif, triage_skip
+- 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: handle E1 → T4, kind note → task, status none → draft
+- 12-10 17:26 board-write by ly:orch: changed E1 area-network-policy: body
 
 ## dag-batcher-run-stops
 
@@ -145,20 +160,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:44 board-write by ly:orch: changed T12 beam-ready-skips-owner-check: depends_on
 - 12-11 10:32 settle by ly:AUTONOMY: offered the draft offer of beam-ready-skips-owner-check in one batched draft-offer item, because its entries stood unchanged for the quiet window
 - 12-11 10:22 board-write by ly:triage: changed T12 beam-ready-skips-owner-check: body, handle B5 → T12, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged B10 beam-merge-parent-after-ready into beam-ready-skips-owner-check, because triage: notes B5 and B10 both change internal/beamcli (mergeparent.go), so one group becomes one darn task, profile solid for a bundle
-
-## T1 area-network-policy
-
-- 12-11 12:51 board-write by ly:orch: changed T1 area-network-policy: body
-- 12-11 12:20 board-write by ly:orch: changed T1 area-network-policy: depends_on, handle S1 → T1, kind note → task, recipe none → raddle, released
-- 12-11 12:20 landing by ly:DOBBY: area-network-policy: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get area-network-policy shows it
-- 12-11 12:19 board-write by operator: changed S1 area-network-policy: handle T4 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-11 12:19 board-write by operator: changed T4 area-network-policy: discussed, record_body_sha256
-- 12-11 11:09 run-start by ly:DOBBY: started the run's first pass
-- 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: released
-- 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: released, status draft → none
-- 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: recipe none → motif, triage_skip
-- 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: handle E1 → T4, kind note → task, status none → draft
-- 12-10 17:26 board-write by ly:orch: changed E1 area-network-policy: body
 
 ## T3 reed-status-bar-two-rows
 

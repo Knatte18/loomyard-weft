@@ -5107,3 +5107,4 @@
 {"time":"2026-12-11T13:42:17.522659185Z","id":"0b79919e21291b9c","machine":"neve","actor":"arbiter","slug":"dag-batcher-run-stops","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2","why":""}
 {"time":"2026-12-11T13:42:17.643375069Z","id":"e6278bac6f27e648","machine":"neve","actor":"arbiter","slug":"dag-batcher-run-stops","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-11T13:42:18.286546791Z","id":"6a28a2daaf3e926e","machine":"neve","actor":"ly:AUTONOMY","slug":"dag-batcher-run-stops","kind":"settle","what":"mailed ly:orch the run-watch item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-11T13:45:01.914710712Z","id":"c39f0293d81bec74","machine":"neve","actor":"ly:DOBBY","slug":"area-network-policy","kind":"run-start","what":"started the run's first pass","why":""}
