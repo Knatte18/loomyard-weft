@@ -1,0 +1,16 @@
+verdict: resume
+reason: |-
+  Decision escalation at round 1, below the hard cap, with no BLOCKING finding, no refusal and a readable round. The one decision finding is F4, the machine path. The board entry only notes that the machine path has the same limit. The fix it prescribes names only HubMail, ReplyWith and the hub deliver request. Building the machine path would need a holder field on the Slack relay's envelope, which is a separate wire change. So I ruled F4 as an accepted gap and filed the machine path as follow-up work. The rest of F4 is fixer work: the change description's Mail across machines bullet still gives a false reason, because it says a forwardee that is no orch cannot reply and leaves out an orch forwardee, which requireOrchSender admits and machineinbound.go's guard refuses. That bullet has to be corrected, so I continued with F4 in scope. The round-1 fixer already committed fixes for F1, F5 and F6 and edited the summary for F2 and F3. Round 2 re-reviews those, including the design-class F1 fix.
+verbs:
+  - |-
+    lym loom circling continue creel-cross-hub-followup-213ce0 --in-scope F4 --why "<ruling on F4: machine path out of scope as follow-up; fixer corrects the change description's Mail across machines bullet>"
+rulings:
+  - finding: F4
+    call: |-
+      Accept the machine-path gap. machineinbound.go's reply guard (sent.To != mail.Sender) and replyAcrossMachinesLocked stay unchanged in this run. The fixer rewrites the Mail across machines bullet in the change description to say that the machine path keeps the old check, so a reply from a forwardee that is an orch (forward.go lets machine mail be forwarded to any strand, and requireOrchSender admits any orch) is still refused by the asking machine. The bullet also says why: the Slack relay's envelope carries no holder field. The old reason, that a forwardee that is no orch cannot reply across machines in any case, comes out.
+    follow_up:
+      title: Accept a cross-machine reply from the orch a message was forwarded to
+      body: |-
+        Mail across machines still accepts a reply only from the orch the asking machine sent the message to (machineinbound.go's reply guard compares sent.To with mail.Sender). When the receiving hub forwards machine mail to another orch, that orch's reply is refused, so the asker's wait never ends with the answer. Closing this needs the delivered-to strand carried on the machine-outbound reply record (replyAcrossMachinesLocked), through the Slack relay's envelope, and checked in the machine-inbound reply guard, like HubMail.DeliveredTo on the hub path. The run that built the hub path left this out because it needs a new field on the relay envelope.
+      labels:
+        - creel
