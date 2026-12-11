@@ -5069,3 +5069,4 @@
 {"time":"2026-12-11T13:16:44.032964788Z","id":"3dbaa3e259305ba4","machine":"neve","actor":"ly:DOBBY","slug":"running-project-body-uneditable","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T13:16:53.880334063Z","id":"582c33f55786d59a","machine":"neve","actor":"operator","kind":"board-write","what":"removed T26 orch-usage-limit-lost-on-save; removed T27 gatefixer-await-error-kills","why":""}
 {"time":"2026-12-11T13:16:58.528046527Z","id":"ab68c9b5af6be824","machine":"neve","actor":"ly:DOBBY","slug":"orch-usage-limit-lost-on-save","kind":"landing","what":"orch-usage-limit-lost-on-save: landed as 0453cbfdddae","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-11T13:18:07.425626237Z","id":"a272aeccb58635a2","machine":"neve","actor":"ly:DOBBY","slug":"dag-batcher-run-stops","kind":"run-start","what":"started the run's first pass","why":""}

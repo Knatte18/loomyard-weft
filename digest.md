@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T13:16:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T13:18:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dag-batcher-run-stops
+
+- 12-11 13:18 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:50 board-write by ly:orch: changed T30 dag-batcher-run-stops: released, status draft → none
+- 12-11 10:50 board-write by ly:orch: created T30 dag-batcher-run-stops (task); merged B2 dag-batcher-ignores-card-deps into dag-batcher-run-stops; merged B3 dag-estimate-code-symbol-path into dag-batcher-run-stops
 
 ## orch-usage-limit-lost-on-save
 
@@ -387,11 +393,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 10:52 board-write by ly:orch: changed E5 deploy-needs-operator-approval: project none → closed-area
 - 12-11 10:52 board-write by ly:orch: created E5 deploy-needs-operator-approval (note)
-
-## T30 dag-batcher-run-stops
-
-- 12-11 10:50 board-write by ly:orch: changed T30 dag-batcher-run-stops: released, status draft → none
-- 12-11 10:50 board-write by ly:orch: created T30 dag-batcher-run-stops (task); merged B2 dag-batcher-ignores-card-deps into dag-batcher-run-stops; merged B3 dag-estimate-code-symbol-path into dag-batcher-run-stops
 
 ## E6 farm-uv-go-tiers-followup-1e9e5f
 
