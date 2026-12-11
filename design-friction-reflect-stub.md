@@ -1,10 +1,8 @@
 # Turn loom's Friction-Reflect row into a stub that reflects nothing
 
-`friction-reflect-stub` · Task · enhancement, loom, friction, shed, docs · starting · Worktree-Create
+`friction-reflect-stub` · Task · enhancement, loom, friction, shed, docs · running · Darn-Write
 
 Decision record: [Sketch](decision-friction-reflect-stub.md)
-
-Depends on: [`friction-handoff-close-window`](design-friction-handoff-close-window.md)
 
 Filed from the Sketch `close-window-after-run-shed`.
 
