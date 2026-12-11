@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-11T13:35:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T9 subagents-cd-despite-rule
+## subagents-cd-despite-rule
 
+- 12-11 13:35 landing by ly:DOBBY: subagents-cd-despite-rule: landed as 03b0bf3798f2
 - 12-11 13:35 board-write by operator: removed T9 subagents-cd-despite-rule
 - 12-11 13:07 run-start by ly:DOBBY: started the run's first pass
 - 12-11 10:48 board-write by ly:orch: changed T9 subagents-cd-despite-rule: released, status draft → none
