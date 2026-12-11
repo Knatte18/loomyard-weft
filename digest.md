@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:27:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:27:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## kwinplace-no-user-journal
 
+- 12-11 18:27 settle by ly:AUTONOMY: handed question #7510 on to ly:orch, because the answerer escalated: The question is a design choice the records leave open, and it would add a third-party dependency. The decision record's Scope, Decisions, Constraints and Open risks sections are empty, with no "Added after Discussion" entries. The entry's Idea section (lines 36-43 of the record) lists the D-Bus back channel and the journal-readability check as options, not a choice. It says only that the second is worth doing either way. Nothing in the entry or the record allows the godbus/dbus/v5 dependency or says whether the journal stays as a fallback. Adding the dependency widens the run's scope, so the orch decides.
 - 12-11 18:27 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-11 18:27 settle by ly:AUTONOMY: started an answerer for question #7510 from ly:kwinplace-no-user-journal:darn, because the answerer-start row gives lym the start at the run's level
 - 12-11 18:24 board-write by ly:orch: changed T13 kwinplace-no-user-journal: body
