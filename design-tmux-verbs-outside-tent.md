@@ -1,6 +1,6 @@
 # Route the verbs that need reed's tmux server through a lym daemon outside the tent
 
-`tmux-verbs-outside-tent` · Task · feature, reed, shuttle, creel · running · Discussion-Write
+`tmux-verbs-outside-tent` · Task · feature, reed, shuttle, creel · running · Discussion-Burler-Review
 
 lym verbs a session runs reach reed's tmux server directly, through `$TMUX_TMPDIR` or `/tmp/tmux-<uid>` (`internal/reedengine/socketfile.go`):
 `lym shuttle await-forks`, `shuttle run`, `agent` and `open`, loom's agent steps, burler, webster,
