@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:56:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:57:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## shuttle-run-record-stale-save
+
+- 12-11 12:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 12:42 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:44 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: released, status draft → none
+- 12-11 10:43 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: profile none → light
+- 12-11 10:43 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: handle B2 → T23, kind note → task, status none → draft
 
 ## gatefixer-await-error-kills
 
@@ -128,13 +136,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:44 board-write by ly:orch: changed T24 reed-down-kills-shared-server: released, status draft → none
 - 12-11 10:43 board-write by ly:orch: changed T24 reed-down-kills-shared-server: profile none → light
 - 12-11 10:43 board-write by ly:orch: changed T24 reed-down-kills-shared-server: handle B6 → T24, kind note → task, status none → draft
-
-## shuttle-run-record-stale-save
-
-- 12-11 12:42 run-start by ly:DOBBY: started the run's first pass
-- 12-11 10:44 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: released, status draft → none
-- 12-11 10:43 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: profile none → light
-- 12-11 10:43 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: handle B2 → T23, kind note → task, status none → draft
 
 ## E9 ts-farm-node-too-followup-f07ee1
 
@@ -1030,16 +1031,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 13:01 board-write by ly:orch: changed T1 perch-cost-followup: profile none → light, triage_skip
 - 12-10 13:01 board-write by ly:orch: changed T1 perch-cost-followup: handle E5 → T1, kind note → task, status none → draft
 - 12-10 13:01 board-write by ly:orch: changed E5 perch-cost-followup: body, labels, title
-- 12-10 12:56 board-write by ly:triage: changed E5 perch-cost-followup: triage_skip, because E5 left out of triage under rule 8: its work is the operator deciding on a study report, much manual input from the operator
 
 ## board-pusher-never-pushes
 
 - 12-10 14:31 landing by ly:DOBBY: board-pusher-never-pushes: landed as 0db4cff39579
 - 12-10 14:31 board-write by operator: removed T6 board-pusher-never-pushes
-- 12-10 12:57 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-10 12:57 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-10 12:57 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-10 12:56 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: the board entry asks that the board pusher never wait unbounded on a lock or gate. The board write lock in commitDirty is the one wait still unbounded in practice and lock.AcquireWriteLockWithin already exists, so PusherSync bounds it and a timeout reads as owed (ErrPushLockBusy). The gap is accepted for pauserecord.Admit (a pause is the operator's hold, attemptPush checks it first, and the wait ends with the pause) and for the push-round lock (its holder's git push runs under gitexec's timeout and stall bound).
 
 ## Events with no entry
 
@@ -1146,5 +1142,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 14:34 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-10 14:25 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-10 12:57 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `perch-cost-followup`; notes waiting: `ts-gatecli-task-followup-10b2e5`, `hub-events-commits-unpushed`, `lym-tenter-verb-followup-53e266`, `lym-tenter-verb-followup-50513b`; notes gone: none, because Each note touches a different package (gate, dobby/board, loom, cli, logger), so every group holds one note, and none is marked due, so none becomes a task yet; E5 got triage_skip because its work is the operator deciding on the perch study's report.
-- 12-10 12:56 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
