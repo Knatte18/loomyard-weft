@@ -3,53 +3,29 @@ lens: forced-edits
 outcome: reported
 ```
 
-Task: forced-edits lens review of the 11-card plan.
+Task: forced-edits review of the plan in `/home/knatte/Code/loomyard-LYMHUB/tented-verbs-via-broker/_lym/plan`.
 
-Every existing glyph the cards list resolved through `lym quarry resolve`, so none of the findings below is about a misspelled glyph.
+**Findings**
 
-1. **MEDIUM — Card 2, completion-signal tripwire.** Card 2 adds negative-verdict exits in a file the tripwire does not scan, and adds brokered branches to functions it does scan; no card lists the tripwire's audited sets.
-   - The new exits are the join's failures: "ended with no result", "absent from the listing" and `ErrJoinCapPassed`, plus `resultOfBrokered` mapping a recorded failure. They go in the new `internal/shuttleengine/brokered.go`.
-   - The scanned branches are in `Run.Wait` (wait.go), `Run.Stop` and `Runner.StopStrand` (stop.go) and `Runner.attach` (attach.go).
-   - `internal/shuttleengine/completionsignal_enforcement_test.go:35` limits `completionSignalScannedFiles` to wait.go, attach.go, stop.go, apierrorretry.go and accountrelaunch.go. Its header says a file that grows a verdict belongs in that list.
-   - `auditedNegativeVerdictReturns` is keyed by function and marker, with `Errorf` as a marker. Any new `fmt.Errorf` return on the brokered `Stop`, `StopStrand` or `attach` path changes the counts and fails `TestCompletionSignal_NegativeVerdictReturnSites`.
-   - Card 2 lists neither `internal/shuttleengine#completionSignalScannedFiles` nor `internal/shuttleengine#auditedNegativeVerdictReturns`.
-   - Fix: add both under Edit, with the join's exits audited and their justification.
+- **MEDIUM — card 10 (and cards 2 and 8): self-removal lines that tented agents run hit card 10's new `--detach` refusal, and no card handles them.**
+  Card 10's `removeCmd` refuses `--detach` inside a tent. Two commands that lym itself composes run exactly that verb from inside a tented strand:
+  - `lym shuttle open`'s self-remove line, `internal/shuttleengine/open.go:115`: `lym reed remove --name $LYM_STRAND_NAME --detach`.
+  - Loom's driver teardown, `internal/loomcli/driverprompt.go:160` (`driverTeardownCommand` ends in `lym reed remove --name <driver> --detach`).
+  Inside a tent both now refuse, naming the host shell, which an agent can't reach. Card 2's `Open` and card 8's driver start leave them as they are, and no card says how such a strand ends instead. Under D4, a strand ending itself is outside a task strand's `end` scope.
+  Fix: a card (2 for the open line, 8 for the driver teardown) names the tented way to end the strand, or states that the strand is left to its starter's `end` or the orch's. The refusal's message should name that same way forward, not the host shell.
+- **LOW — card 10: `orchCLI.statusCmd` is listed under `Uses`, but the Intent changes its text.**
+  The Intent says the restart failure's way forward, `lym beam start`, is "now named as a host-shell step". That message is the literal inside `internal/orchcli#orchCLI.statusCmd`'s RunE (`internal/orchcli/status.go`, the "the watcher is dead and could not be restarted" text).
+  Fix: move `internal/orchcli#orchCLI.statusCmd` to `Edit`, or drop the wording claim and let the `NoBrokerRequest` error carry the host shell.
+- **LOW — card 10: `orchcli.BeamUp` and `BeamDown` call `wireCLI` directly, not `commandOf`, so they never reach `wireTented`.**
+  Their callers are `internal/beamcli/cli.go:428` and `:533`. Inside a tent, `lym beam start` and `lym beam stop` still build an in-process reed. Card 11's note on unrouted sites leaves out these two and beamcli's `reedcli.DownReport` path (`internal/beamcli/hubstop.go:66`).
+  Fix: add them to card 11's note.
+- **LOW — card 11: the `docs/overview.md` reed rows card 11 rewrites keep a sentence card 10 makes wrong inside a tent.**
+  `docs/overview.md:2647` says `lym reed remove --name <name> --detach` removes a strand from inside itself, and card 10 refuses that in a tent. Card 11 should state the tented refusal there, or the routed form.
+- **LOW — card 10: `internal/reedcli/cli.go`'s file header comment (lines 1-7) describes the pre-run's skip list only.**
+  Card 10 adds an in-tent refusal ahead of that early return and an in-tent `wireTented` path, so the header goes stale. Card 10 lists only `internal/reedcli#Command`; it should name the header comment in its Intent.
+- **LOW — card 10: way-forward texts that name `lym reed remove --name <strand>` for a strand the caller did not start now get the broker's scope refusal from a tented task.**
+  Sites: `internal/seatengine/engine.go:391`, `internal/reedengine/strand.go:97/100/103/239`, `internal/loomengine/partsplan.go:41`. Card 10 says a scope refusal comes back from the broker, but it doesn't name these texts. Most run on the host inside a step runner; `partsplan.go:41` is the one most likely read by a tented agent.
 
-2. **MEDIUM — Card 2, PATTERN fit.** The join's rule contradicts `PATTERN-shuttle-provider-seam`, and the card records no departure.
-   - Card 2's join takes a run as finished only on its recorded result, "whatever its output files show", and its test row asserts a failed verdict over present files.
-   - `PATTERN-shuttle-provider-seam` (PATTERN.md, "Agents and prompts") requires "a negative finish after `allOutputFilesExist`". The tripwire's message at completionsignal_enforcement_test.go:257 names that entry.
-   - D5 licenses the rule, but the plan records no `Pattern-Departure` and no Shared Decision citing the entry's text.
-   - Fix: add a Shared Decision citing the entry, plus a commit trailer on card 2.
-
-3. **LOW — Card 4, stale header comment.** Card 4 adds `tenting` to `internal/shuttleengines#allowedImports`, but the file's header comment would still list the old set.
-   - `internal/shuttleengines/seam_enforcement_test.go:2` says production code "imports only the engine packages it registers, reed's name seam and the agent-name parser".
-   - That sentence goes wrong once `tenting` is allowed, and no card lists it. It is a comment in the test file the card already edits through the `allowedImports` member.
-
-4. **LOW — Card 2, stale file doc comment.** Card 2 moves `Runner.Inject` and `Runner.AcceptStartupGate` out of run.go, but run.go's file doc comment still says it holds the Run handle's public surface.
-   - The comment at `internal/shuttleengine/run.go:1-5` names Start, Wait, Interrupt and Send.
-   - `shuttleengine/doc.go` is listed, but the moved members' new files need their own file doc comments.
-   - The moves don't make the comment wrong today, so this is only a note.
-
-5. **LOW — Card 6, set coverage.** Card 6 covers the two battencli sites the decision record names, but battencli still builds reed and the runner inline elsewhere, with no in-tent route or refusal:
-   - `internal/battencli#IntakeShuttle` (dobbywire.go:50-65), reached from `boardcli/intakestart.go:151`;
-   - `childDriverAlive` (wire.go:118);
-   - `ArbiterStrandLive` (dobbynotice.go:217);
-   - wire.go:1008, :1319, :1375-1385 and :1661, all inside `battenCLI.wire`.
-   - The scope list caps battencli at the two sites, so this is a note. A tented `lym board intake start` would still reach a socket. The plan never says these sites are host-only.
-
-6. **LOW — Card 5, empty owner.** Card 5 hands `gatefixer.Registrar` an empty owner inside a tent, and the card's account of that matches the code; there is no forced edit here.
-   - `internal/gatefixer/registrar.go:18-21` returns nil for an empty owner.
-   - The fixer's `Deps.Register` is then nil on that path, and `gatefixer/spawn.go` treats a nil `Register` as "no registration".
-
-No finding from these checks:
-- **Test environment:** tmuxkit.Main unsets the tent mark (`tmuxkit.go:620`), so an existing test can't inherit it from a tented gate run.
-- **Import cycles:** creelcli's dependencies include shuttleengines and areacli but none of the caller packages that import `creelcli.BrokerDial`, and tenting does not depend on shuttleengines.
-- **Daemon-wakeups scan:** the join and the retry are capped waits, so they do not need to join `unboundedWaitFiles`.
-
-Tool calls made:
-1. `lym quarry resolve` on the plan's existing glyphs; my context had no confirmation they resolve.
-2. The same resolve filtered for unresolved glyphs, plus the unknown-verb text tests and gatecli's rig `reed` field; the first output was too verbose to read.
-3. The `gatefixer.Registrar` body, the daemon-wakeups file list, the shedarbiter and sheddriver seam allowlists, and `go list -deps` cycle checks; my context had none of these.
-4. The tent mark in testkit and the gate, gatefixer's `Deps.Reed` type, the daemon-wakeups mechanism and the completion-signal scan; I needed to know whether tests inherit the mark and which files are tripwired.
-5. tmuxkit's handling of the tent mark and the completion-signal audited set; my context lacked the scanned-file list and the marker rules.
-6. The moved shell-nudge members' markers and the strandrig test; I needed to confirm whether the moves change the tripwire's counts.
+**Tool calls**
+1. `go list -deps` of creelcli, shuttleengines and strandbroker, the import allowlist tests, the `reedengine.StrandStatus` fields and `orchroute.ReadingOf`: to confirm reedcli can import creelcli without a cycle and that `DownPaneDead` in `Down` feeds `ReadingOf`. My context lacked these. No finding came of it.
+2. A grep for `reed remove --name` / `--detach` callers and beamcli's orchcli/reedcli calls: to find the callers card 10's new `--detach` refusal and `wireTented` placement force edits on. My context lacked them.

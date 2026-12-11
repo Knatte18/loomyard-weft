@@ -65,7 +65,8 @@ Each method builds a strandbroker `Request` and sends it through `call`, which m
 so a tented caller's `Start` and `Stop` find the strand of their own run without matching strands to runs by guesswork.
 The record is written outside every tent, in the broker run directory D7 guards.
 
-`creelcli.BrokerDial` answers the dial a tented verb hands the reed-access seam: it resolves the location's hub geometry through `hubGeometry`,
+`creelcli.BrokerDial` lives in the new file `internal/creelcli/brokerdial.go`, since `internal/creelcli/cli.go` sits near `PATTERN-file-length`'s cap.
+It answers the dial a tented verb hands the reed-access seam: it resolves the location's hub geometry through `hubGeometry`,
 builds a creel client with an empty claim and a nil spawn, so the client never starts a daemon from a tent (`hubgeom.RefuseHubDaemonFromSession`), on the seam's clock,
 and answers `strandbroker.NewClient` over it with the cap `shuttleengines.KeepWarm` resolves for the caller's strand name from `LYM_STRAND_NAME` over the location's config layers (`PATTERN-daemon-wakeups`).
 The claim is empty since the broker places the caller from its peer and identity record alone and refuses a program claim.

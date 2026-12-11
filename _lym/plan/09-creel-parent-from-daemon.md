@@ -2,6 +2,7 @@
 
 **Create:**
 - `plan:internal/orchroute#ParentOf` -> `func ParentOf(location *lymcwd.Location, strand string, live func(worktree *lymcwd.Location) (bool, error), now time.Time) (Receiver, error)`
+- `plan:internal/creelcli#parentPostRouting` -> `func parentPostRouting(ctx context.Context) (receiver, fallback string, daemonResolves bool, err error)`
 - `plan:internal/creelcli#daemonParentReceiver` -> `func daemonParentReceiver(hubPath string, live func(worktree *lymcwd.Location) (bool, error)) func(sender creelengine.Sender) (string, string, error)`
 
 **Edit:**
@@ -51,6 +52,7 @@ It then answers `ParentOf` over live, the sender's name as the strand, and the c
 `daemonOptions` fills `ParentReceiver` with it over `orchroute.Live`; the daemon runs outside every tent, so its reed read is the host's.
 
 `postCmd` with `--parent`, inside a tent (`tenting.Inside`), sends the post with `ToParent` set and no receiver or fallback, and prints `Response.Receiver` as the receiver field; outside a tent it resolves the receiver through `parentReceiver` as today.
+`internal/creelcli/cli.go` sits near `PATTERN-file-length`'s cap, so the tented branch there is one call of `parentPostRouting`, in `internal/creelcli/parentreceiver.go`, which answers no receiver and no fallback with `daemonResolves` true inside a tent and `parentReceiver`'s answer with it false outside.
 What it lets through: a tented post reaches the parent its sender's worktree resolves to on the daemon's side; bounded by the daemon's own sender placement, the same mail placement strand-broker-daemon's D9 note names.
 
 `orchroute.Live` is also read inside a tent by loom's `decision` and `parent-review` verbs, through `orchcli.OrchLive` in `decisionParent` (`internal/loomcli/decision.go:1788`, `internal/loomcli/parentreview.go:321`), which a tented task agent runs to post to its parent.

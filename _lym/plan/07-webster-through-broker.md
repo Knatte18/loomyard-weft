@@ -34,6 +34,7 @@ D5's `webster` kind from the tented side and D6 for webstercli/wiring.go:201 and
 
 `runCmd` inside a tent, on a runner whose `Brokered` is true, skips the standalone reed bring-up and the in-process `websterengine.Run`, and calls `RunKind(string(strandbroker.KindWebster), the worktree's name, 0)`.
 The host runner runs `websterengine.Run` and its fabric sync for the worktree whole (strand-broker-daemon) and records webster's `RunResult` as the kind's answer.
+The webster kind carries no option, so `runCmd` first refuses `--fresh` inside a tent, before `RunKind`, through `NoBrokerRequest` naming `lym webster run --fresh` and the host shell; the reaching input is `lym webster run --fresh` from a tented pane (`internal/webstercli/run.go:107`, `:146`).
 The verb decodes that answer as `websterengine.RunResult` and writes the envelope fields RunE writes today for a run's result, and a recorded error as RunE writes a run's error, so a tented caller reads the same envelope.
 A join past its keep-warm cap prints the run id and exits 1; calling `lym webster run` again is answered with the same running run by the broker, so it joins (D5).
 

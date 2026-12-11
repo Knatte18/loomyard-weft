@@ -3,50 +3,27 @@ lens: coverage
 outcome: reported
 ```
 
-Coverage lens: every decision and acceptance criterion, the card that carries it and the test that reaches it.
+Coverage lens: whether each decision and acceptance criterion has a planned test that would fail if it broke.
 
-**BLOCKING — Acceptance criterion 1 (tmux test), card 11 steps 2, 6, 7 and 8: no tented verb can issue `list`, `relaunch replay` or a named `end`.**
-- The broker places a caller from its peer's pane and identity record. A request from the test process comes from no pane, so it is refused.
-- Card 11 has the test act through `plan:internal/strandbroker#NewClient` (listed in its Uses):
-  - the caller's own `list` ("shuttle await-forks-style list read, through the broker client");
-  - the `replay` of step 6;
-  - the brokered `end` of step 7;
-  - the placement checks of steps 7 and 8.
-- No lym verb the cards wire exposes a raw `list`, a `replay` or `account` relaunch, or an `end` by strand name:
-  - card 8's `tentedResume` is the only `Relaunch` caller, and it sends `loom-resume` only;
-  - `StopStrand` is reached only through gate, loom and batten internals.
-- `brokerHub.tented` types only `lym <args>` lines into the pane. As planned, these steps cannot run from inside a pane, so the criterion's D3 relaunch and the D2 placement half go unheld.
-- Fix: card 11 names the in-pane entry point for each request, or the plan creates one. An example is a hidden test-support verb, which `PATTERN-test-only-code` would then have to admit.
+**Findings**
 
-**MEDIUM — Acceptance criterion 1, "the caller's wait passes its cap, and a later call joins the run by its id", card 11 step 3 and card 2's join row: the plan holds a near operand.**
-- Step 3 re-joins "by its output-file set and sends no second start". Card 2's row does the same ("a second `Run` with the same output files … joins that run").
-- Card 2 states that an ungated re-call joins by output-file set and a gated one by the broker's dedup answer. No path joins by the run id that the cap-exit error names.
-- The record names joining by id, and D5 says a later call "joins by its id". No card carries a join by id, and no test reaches one.
+1. MEDIUM — Acceptance criterion 1, the gated output-exists/gate-fails case. The criterion asks the tmux-tier test to show that a gated run whose outputs exist while its gate fails is not taken as done, with the failed verdict read from `list`. The plan does not do this end to end. Card 11 step 5 drives `lym loom step` in a pair with no loom run. That run writes no outputs, so the case where outputs exist never arises. The overview's Tests decision and step 5 hand the case to card 2's tier0 `RunKind` row, which uses `fakeBroker`. Evidence: `11-broker-docs-pattern-tmux.md` step 5 and the overview's Tests bullet. The broker's real `list` mapping (card 3) and the host runner's recorded verdict for a gated kind never meet that case in one test.
 
-**MEDIUM — Acceptance criterion 1, "A gated run whose output files exist while its gate fails is not taken as done by the tented caller, which reads the failed verdict from `list`": deferred out of the tmux test.**
-- Overview, Shared Decisions "Tests", admits the tmux test does not hold it ("a stub provider never runs a gated kind to written outputs") and leaves it to card 2's tier0 rows over `fakeBroker`.
-- Card 11 step 5 asserts a `loom-step` arm refusal. That is a recorded error with no output files and no gate verdict, so it is not this criterion.
-- The criterion places this case in the end-to-end test over the real broker's `list`. The real `RunResult` to `BrokeredResult` mapping of a gate verdict is reached only through card 3's recorder with fixed bytes.
+2. MEDIUM — Acceptance criterion 1, the killed runner. The record names a gated run whose runner is killed before it records a result. Card 11 step 4 kills an ungated `lym shuttle run` runner instead, and hands the gated path to card 2's `RunKind` row over `fakeBroker`. The case the record names, the gated run, is replaced by a nearby one end to end. Evidence: card 11 step 4, which says "The gated path's ended-run failure … is held by card 2's `RunKind` row". The real broker's "runner gone with no result → `Ended`" mapping for a gated kind is never exercised.
 
-**MEDIUM — Acceptance criterion 1, "A gated run whose runner is killed before it records a result is answered … as ended with no result": operand mismatch, card 11 step 4.**
-- Step 4 kills the host runner of the ungated `shuttle run` from step 2. The record names a gated run.
-- A gated kind's caller re-joins through the broker's kind/target answer (card 2, the `RunKind` path), which differs from the ungated output-file join. That path's ended-run failure is reached only by card 2's fake rows.
-- Step 5's `loom step` run is gated and could carry the kill instead.
+3. MEDIUM — Acceptance criterion 1, "Creel's client, posting from the caller, makes no reed read." The criterion places this check in the tmux test. Card 11 step 9 asserts only the receiver and defers the no-read half to card 9's tier1 subtest (`internal/creelcli#TestCreelCLI`, whose `seam.live` fails the test when called). That subtest checks only `seam.live`. A reed read on any other path of the tented client, such as `parentPostRouting` or claim resolution, goes unchecked, and the tmux step's empty `TMUX_TMPDIR` is never asserted unused. Evidence: card 11 step 9; card 9's test bullet.
 
-**MEDIUM — D6 "Each verb that reaches reed takes its reed access through one seam" and the criterion "Review: a verb with no broker request refuses inside a tent, naming the host shell": production reed sites outside the listed ones stay unrouted and unrefused.**
-- The Delivers line reads: "every lym verb a tented session runs reaching reed only through creel's broker or refusing with the host shell as the way forward".
-- Sites still building `reedengine.New` inline, which no card routes through `shuttleengines.Access` or refuses:
-  - `internal/battencli/dobbywire.go:64` (`IntakeShuttle`, reached from `boardcli/intakestart.go:151`);
-  - `internal/battencli/dobbynotice.go:217`;
-  - `internal/reedcli/list.go:93` and the reedcli verbs `list`, `status`, `add`, `remove`, `up`, `resume` and `down`. Card 10 refuses only attach, window, follow, place-window, arm-window, retile, switch and detach.
-  - `internal/tendercli/deps.go:422`;
-  - `orchroute.Live` through `orchcli.OrchLive`, called from loomcli's `parentreview.go:321` and `decision.go:1788`. A tented loom `decision` or `parent-review` verb then reads reed's socket.
-- Inside a tent each of these fails on the refused socket grant, not with a refusal naming the host shell.
-- No card's Intent names the repository search that would prove its caller list complete. The search is the `reedengine.New(` grep in the exploration.
+4. MEDIUM — Added-after-Discussion decision "Tented list, status and remove go through the broker", for `lym orch status` and `stop`. Card 10 routes them through `wireTented` and `brokeredOrchStrands`. It argues they are held by card 2's `TestRunner_Brokered` rows. Those rows test `Runner.StopStrand` and `BrokerReed.Status`, not orchcli's wiring. Nothing tests:
+   - the pre-run's choice between `wireCLI` and `wireTented`;
+   - `brokeredOrchStrands.Strands`'s `DownPaneDead` mapping that `status`'s `strand_down` reads;
+   - `stop` ending the orch strand through the broker.
 
-**LOW — Acceptance criterion 1, "Creel's client, posting from the caller, makes no reed read", card 11 step 9: the assertion would pass even if the client did read reed.**
-- With `TMUX_TMPDIR` empty, `orchroute.Live` (`internal/orchroute/live.go:39-74`) reads `ErrNoSession` as a down reading, not an error.
-- `Destination` (`internal/orchroute/walk.go`) keeps the start worktree's orch whenever reed.json holds its strand, and that is a file read.
-- So a client that still called `seam.live` would land the same receiver. Only card 9's tier1 subtest, whose `seam.live` fails the test when called, holds this criterion.
+   `stop` ending the wrong strand, or falling back to in-process reed in a tent, would pass every planned test. Evidence: card 10, which says "The routed verbs forward to card 2's brokered `Status` and `StopStrand`, whose rows `TestRunner_Brokered` holds"; card 11 step 10 drives only reed verbs.
 
-No tool calls made.
+5. LOW — Same added decision, `lym reed list`. Card 10 gives tented `list` its own branch (rows from `Reed.Status`, empty worktree, pane and title fields). Card 11 step 10 drives only `lym reed status` and `remove`. The decision names list first, and the orch stencil and help texts send agents to it. A one-line addition to step 10 would reach it. Evidence: card 10's `listCmd` bullet; card 11 step 10.
+
+6. LOW — Acceptance criterion 1, the cross-slug check (card 11 step 7). The criterion's operand is a process in another slug's pane tree. Step 7 uses "a shell strand of the prime", and `newBrokerHub` records the pair's parent orch strand in the prime. If that prime strand's identity record carries the orch role, D4 lets it list and end the pair's strands, so the step would fail for the right reason. If its role is unstated, the step does not prove the task-scope rule. Evidence: card 11 `newBrokerHub` ("records the pair's parent orch strand") and step 7. Card 11 should name the prime strand's role as a non-orch task role, or use a second pair's strand.
+
+7. LOW — D3's `loom-resume` relaunch. Card 8's `tentedResume` relaunches through `Relaunch(RelaunchLoomResume, name)`. It picks the driver strand from the listing by `loomengine.IsDriverStrand` and task slug. No planned test reaches that branch. Card 3's test covers `Relaunch` reaching the recorder, card 11 drives only `replay`, and card 8's test case covers only the arbiter. A wrong pick would retype loom's composed resume line into the wrong live strand, through the host runner's guarded send. The broker's scope bounds it, so this is not critical. Evidence: card 8, whose test bullet says only "The step, driver-start and resume branches forward to card 2's `RunKind` and `Relaunch`".
+
+Tool calls: none; my context held everything this lens needed.

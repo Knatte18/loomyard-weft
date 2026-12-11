@@ -112,6 +112,7 @@ The branches, all of which the zero broker skips:
   It removes nothing: the host runner runs shuttle's attach probe, superseded-strand removal included, before it starts (D5).
 - `Run.Wait` hands a brokered handle to `waitBrokered`, which joins the run by its id until its result is recorded and maps it through `resultOfBrokered`.
 - `Run.Stop` and `StopStrand` of a brokered runner send `End` with the strand's full name from the listing.
+  The listing holds only the caller's scope, so a GUID it lacks sends no `End` and fails naming the GUID as outside the caller's scope or gone, with the way forward of a host shell for a strand outside it.
 - `Open` of a brokered runner sends an ungated `Start` of the session's role, model choice, segment, permission mode and skills with `Unawaited` set and no prompt, joins until its strand is listed, and answers its GUID, name and run directory.
 `RunKind` sends `StartKind` and joins by the answered id until the result is recorded, answering it; `Relaunch` does the same through `Relaunch`.
 `JoinRun` joins the run of id, any kind, until its result is recorded, answering it; it is the join by id that D5 names for a later call after the cap, and `lym shuttle join` (card 5) exposes it.
@@ -148,6 +149,7 @@ D8: every existing constructor leaves the broker unset, so every in-process path
 - `AttachIfLive` and `ProbeGated` find a running listed run by its output-file set, and answer not found with no `Start` sent when none matches;
 - `StartGated` with gate entries and `Send` each fail matching `ErrNoBrokerRequest`, and the fake records no `Start`, `StartKind`, `End` or `Relaunch` for either;
 - `StopStrand` of a listed GUID sends `End` with its strand's name;
+- `NewBrokerReed(fakeBroker).Status()` answers each listed strand's GUID, name and liveness as a `StrandStatus`, and `ResolveStrandGUID` finds a listed strand by its full name and fails for a name the listing lacks;
 - `RunKind` sends `StartKind` with its kind, target and attempt and answers the recorded answer bytes.
 The join's rules guard against landing a failed run as done and against joining a stale run's result, so they carry their rows.
 

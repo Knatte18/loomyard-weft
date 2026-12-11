@@ -3,30 +3,37 @@ lens: guard-reach
 outcome: reported
 ```
 
-Guard-reach review of the plan: for each guard, refusal or branch a card adds, can it be reached, and does the guarded site recur unguarded elsewhere?
+Guard-reach review of the plan's guards, refusals and branches. The archived cards were reviewed earlier, so this pass weighs card 10's new routing and refusals most heavily.
 
-1. **MEDIUM, D6 / card 10: reedcli's other verbs that reach the socket still recur unguarded.** Card 10 refuses only attach, window, follow, place-window, arm-window, retile, switch and detach. `lym reed up`, `down`, `add`, `remove`, `status`, `resume`, `list`, `watchdog` and `button` still build `reedengine.New` and reach the tmux socket from a tent. The registration is at `internal/reedcli/cli.go:251`. `list.go:93` calls `.Directory()`. `watchdog.go:370` and `cli.go:137` build the engine through `internal/reedcli#reedCLI.wireLocation`. These verbs fail on D7's refused grant instead of refusing with the host shell as the way forward. `lym reed list` and `status` could also be answered from `list`. Either refuse them or serve them through the brokered `Reed`. The socket-probe verb (`tenting.SocketProbeVerb`, cli.go:189) must stay unrefused.
+**Findings**
 
-2. **MEDIUM, D6 "every lym verb a tented session runs": in-process reed and runner builders outside the cards' enumeration recur unguarded in a tent.** None of them takes `shuttleengines.Access` or refuses:
-   - `internal/tendercli/deps.go:422-427`
-   - `internal/pairteardown/cancel.go:272` and `reedsession.go:76`
-   - `internal/battencli/dobbywire.go:64`, the `IntakeShuttle` that `internal/boardcli/intakestart.go:151` reaches
-   - `internal/adoptcli/check.go:486`
-   - `internal/hubgeom/spawnorder.go:113`
-   - the `internal/battencli/wire.go` sites (:118, :1008, :1319, :1375-1385, :1661)
-   - `creelcli.HubStrands`, which builds a delivery over reed (`goclient.go:189`), called from `internal/orchcli/remotecontrol.go:360` and `internal/slackcli/wiring.go:206`
+1. **MEDIUM — card 10 (orchcli routing) and card 6 (batten cancel): `wireCLI`'s in-process reed is still reachable on paths that skip `commandOf`.**
+   - Card 10 routes only `commandOf`'s persistent pre-run through `wireTented`.
+   - `BeamDown` and `BeamUp` call `wireCLI` directly, which builds `reedengine.New` (`internal/orchcli/cli.go:273`). Neither function passes through that pre-run.
+   - They are called from:
+     - `internal/battencli/cancelcmd.go:433` (`BeamDown`), inside the same cancel verb that card 6 says becomes a broker `end`.
+     - `internal/loomcli/pawlwiring.go:131` (`BeamUp`) and `:230` (`BeamDown`). loomcli is a Scope package.
+     - `internal/beamcli/cli.go:428` and `:533`.
+     - `internal/adoptcli/deps.go:143` and `holdcheck.go:342`.
+   - A tented caller on any of these paths reaches the socket and fails on D7's refused grant, instead of going through the broker or refusing with the host shell named.
+   - Card 11's note counts `orchcli/cli.go:273` as routed, so it names none of these paths.
 
-   Card 9's claim that creel's other client verbs read no reed holds only for creelcli's own verbs. Several of these packages lie outside the decision record's Scope list. Each one a tented verb reaches is either a refusal to plan or an `Added after Discussion` scope call for the parent.
+2. **LOW — card 10 (reedcli `remove`): the broker's scope refusal that the card describes cannot occur on this path.**
+   - The card says a tented remove of another slug's strand "comes back as the broker's refusal naming the scope rule".
+   - But `brokeredStrandOps.RemoveStrand` first looks the GUID up in the broker's listing, and that listing already holds only the caller's scope (D4).
+   - So an out-of-scope GUID is never found, `StopStrand` and the broker's `end` are never called, and the error the caller sees is the adapter's own not-found.
+   - The card's description of that error, and its way forward, describe a refusal the caller never gets.
 
-3. **MEDIUM, card 2 + card 3: join by output-file set may never match.** `startBrokered` and `attachBrokered` compare the normalized spec, whose files `normalizeAttachSpec` resolves to absolute paths, with the listed run's `OutputFiles` through `outputFilesSetEqual`. Card 3's `specOf` copies `spec.OutputFiles` as the caller gave them, and card 2 does not say that `Start` sends the normalized spec. A relative `--output` then lists as relative and never equals the absolute set. That breaks the "second `Run` … joins that run" row and tmux step 3. The state the join guards cannot occur for a relative path. Card 2 should send the normalized spec, or normalize listed files against the worktree root before comparing.
+**Guards checked and reachable**
 
-4. **LOW, card 10 (orchcli): the refusal sits in a function every orch verb passes through.** It is placed in `wireCLI`, which `PersistentPreRunE` calls for every orch verb (`internal/orchcli/cli.go:221`). The card names only `status`, `stop`, `watch` and `move-account`. Unless the branch checks the verb name, it also refuses `resume-context`, `rules`, `refresh`, `distill`, `withdraw` and `remote-control-on` inside a tent. `resume-context` is a hook run in the orch's own, possibly tented, session. The card must say the refusal is limited to the verbs that reach reed's server.
+- reedcli pre-run refusal of attach, window, server and button verbs: reachable from a tented pane.
+- reedcli `remove --detach` and `--recursive` refusals: reachable.
+- `MarkRetiring` and `Down`: fail-loud wiring guards. `down` is refused in the pre-run and `--detach` in `removeCmd`, so neither is reached.
+- areacli `attach-client` and `place-window` refusals: reachable.
+- orchcli pre-run refusal of `watch`, `move-account` and `remote-control-on`: reachable.
+- orch tented `spawnWatcher` refusal: reachable through `status` → `restartWatcher` when a strand is tracked and live but its watcher is dead.
+- `brokeredOrchStrands.AddStrand` and `ReplaceStrand` wiring guard: holds. Their only callers are `ensureRunsStrand` (`internal/orchcli/runs.go:105`, `:109`), which only the bring-up calls (`start.go:565`), and the other `spawnWatcher` site (`moveaccount.go:172`) sits behind the refused `move-account`.
 
-5. **LOW, card 9: `daemonParentReceiver`'s program-sender refusal can never be reached.** Only `postCmd` sets `ToParent`. Its claim comes from `claimFor`, which "names no program" (`internal/creelcli/cli.go`, `claimFor`). `GoClient` builds no `ToParent` request. So a program sender never reaches this branch. Drop it, or write it as a fail-loud wiring guard.
-
-6. **LOW, card 6: the batten arbiter's gated refusal may have no tented caller.** `primeShuttle` serves batten's tackler and arbiter driver verbs (`internal/battencli/drive.go:527`, `:615`). No card shows those verbs running from a tent; loom's own arbiter goes through `arbiterDepsFor` (card 8). The claimed refusal may guard a state that cannot occur, so the card should name the tented entry point that reaches it.
-
-Tool calls beyond my inherited context:
-- grep for `HubStrands(` and `OrchLive(` callers and reedcli's verb list: needed to find unguarded recurrences.
-- grep of `internal/creelengine/server.go`, then a read of lines 269-368: to confirm the old daemon reaches the unknown-verb refusal, so card 1's retry is reachable.
-- read of `internal/gatefixer/registrar.go` and grep of its callers: to confirm card 5's and card 7's empty-owner skip is reachable.
+**Tool calls**
+- Grepped orchcli for `strands.AddStrand`/`ReplaceStrand`/`spawnWatcher` callers and the repository for `orchcli.BeamDown`/`BeamUp` callers: my context did not show who reaches `wireCLI` outside `commandOf`.
+- Read the caller of `ensureRunsStrand` and `internal/loomcli/pawlwiring.go:120-135`: needed to confirm that the AddStrand guard is reached only from the bring-up, and to see where the pawl reaches `BeamUp`.

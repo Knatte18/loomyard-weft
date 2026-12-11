@@ -3,55 +3,32 @@ lens: way-forward
 outcome: reported
 ```
 
-Lens: way-forward. For each refusal, stop or recovery step the cards add, I checked whether the next step it names can succeed from the state the refusal leaves.
+Way-forward lens on the plan: for each refusal, stop or recovery a card adds, does the next step it names succeed from the state the refusal leaves.
 
 **Findings**
 
-1. **BLOCKING** — card 10, orchcli refusal. The refusal sits in `wireCLI`, so it stops every orch verb inside a tent, and its next step, the host shell, cannot help some of them.
-   - Evidence: `internal/orchcli/cli.go:188-231`. `commandOf`'s `PersistentPreRunE` calls `wireCLI` for every subcommand but the bare group. The subcommands include `resume-context`, `refresh`, `distill`, `rules`, `withdraw` and `remote-control-on` (cli.go:228). `resume-context` prints hook JSON per phase (`internal/orchcli#TestResumeContext_PrintsHookJSONPerPhaseAndFailsWithoutMark`). Card 10 itself says the refusal is meant only for `status`, `stop`, `watch` and `move-account`.
-   - Why it does not progress: the orch's own session runs these verbs from its hooks, inside its tent, while `shuttle.tenting` is on. A host shell cannot run another session's hook, so that session loses its compaction and resume context.
-   - Fix: put the refusal on the verbs that reach reed's server, or before the strands, runner or reed-up build that only those verbs read. Leave the hook and record verbs wired.
+1. MEDIUM. Card 10, reed `remove --detach`. The tented refusal breaks lym's own self-removal lines, and their next step cannot run where those lines run.
+   - Lines affected: `internal/shuttleengine/open.go:115` builds every `lym shuttle open` session's exit line as `lym reed remove --name $LYM_STRAND_NAME --detach`. `internal/loomcli/driverprompt.go:160` gives the LLM driver the teardown `lym reed remove --name driver --detach`.
+   - Both run inside the tented session. Card 10 refuses `--detach` there through `NoBrokerRequest`, naming the host shell. A self-removal is also outside D4's scope, since no strand is its own starter.
+   - Nothing in the session's own pane can take the host-shell step, so the strand stays as a dead pane, and no card says what clears it. For the driver, the next `lym loom start` removes a dead driver strand. For an open session's strand, nothing does.
+   - Fix: card 10 should name what clears a tented strand's self-removal, for example the orch's brokered `end`, which D4 admits for a strand of a run the orch parents. Or it should state the dead-pane outcome and its cleanup. It should also list the two composed lines as covered.
 
-2. **BLOCKING** — card 2 `startBrokered` against card 11 step 4.
-   - Card 2's start joins "a run that has not ended" with the same output-file set, else it sends `Start`. A run whose runner died is listed as `Ended`, so the next tented `shuttle run` with the same output file sends a fresh `Start` instead of failing.
-   - Card 11 step 4 asserts that this "next tented `shuttle run` … fails naming the run as ended with no result". As written, the tmux test cannot pass.
-   - The criterion holds only for a join that is already in flight when the runner dies. Step 4 must keep a join open (or rejoin by id) across the kill, or card 2's start must report an `Ended` match.
+2. MEDIUM. Card 10, orch `status` with a live strand and a dead watcher. Inside a tent the verb now fails as a whole, and the next step it names cannot succeed from the tent.
+   - `wireTented` sets `spawnWatcher` to return `NoBrokerRequest`. `statusCmd` then takes its failure branch (`internal/orchcli/status.go:232`): no envelope, exit 1, and the text "way forward: run `lym beam start`".
+   - The card says that step is "now named as a host-shell step", but `orchCLI.statusCmd` is only under `**Uses:**`, so the text stays as it is. The message then carries two ways forward, and one of them, `lym beam start` run in the tent, reaches reed inline from beamcli. That site is outside this part's packages, and card 11's note does not list it.
+   - The tented orch loses its health check whenever its watcher dies.
+   - Fix: inside a tent, treat the refused restart the way `errStartLockHeld` is treated. Report the envelope with `watcher_restarted: false` and a hint naming `lym beam start` from a host shell, with `statusCmd` moved to `**Edit:**`.
 
-3. **BLOCKING** — card 2, rejoin by output-file set ("the same call again joins the run … an ungated start by its output-file set").
-   - Card 2 defines "not ended" only as not `Ended`. A run with a recorded result is therefore joinable, and the broker run directory keeps past runs; no card prunes them or limits `list` to recent runs.
-   - Effect: any later ungated start with the same output files joins an old finished run and returns its stale result instead of starting. This covers a re-run `shuttle run`, a fixer re-spawn and the tackler's next turn. A fresh start after one finished run is impossible.
-   - Today's attach treats a terminal record as respawn-eligible and harvests only a still-running record whose files exist (`attach.go:506 dispositionCandidate`, `:591 leftoverThenAgeVerdict`).
-   - Fix: the join must exclude runs whose result was already read, or runs older than the caller's own attempt, or join only runs still running.
+3. LOW. Card 10, `brokeredStrandOps.RemoveStrand`, and card 2, brokered `StopStrand` and `Run.Stop`. A GUID missing from the broker's listing gets no stated error and no next step.
+   - Both look the strand's name up in the scoped listing before they send `end`. A strand outside the caller's scope, or one already gone, is never listed, so the broker never sees the request.
+   - That contradicts card 10's claim that "a remove the broker refuses for scope … comes back as the broker's refusal naming the scope rule".
+   - Fix: name the local error, which should say the strand is outside the caller's scope or gone, with `lym reed status` to see the scope and the host shell for anything outside it.
 
-4. **MEDIUM** — D5, "exits naming the run, which a later call joins by its id" (cards 2, 7 and 8).
-   - The cap error names a run id, but no tented verb takes an id: `shuttle run`, `webster run`, `loom step` and `loom start` all rejoin by output set or by kind and target.
-   - For a gated kind, the broker answers `Join` only for a run with `RunnerLive` and no result (snapshot card 6 `Decide`). If the run finished between the cap and the second call, the second call starts a whole new webster run or loom step, and the first run's recorded result is never read.
-   - The named way forward ("the same call again joins the run") does not hold once the run has finished. The decision record's join by id is carried by no card.
+4. LOW. Card 10, `remove --recursive`. Its only way forward is the host shell, although the tented caller can reach the same result itself by removing each child it started, one `lym reed remove <guid>` at a time.
+   - Fix: name the per-strand removes as the in-tent next step, besides the host shell.
 
-5. **MEDIUM** — card 1, the unknown-verb retry's way forward.
-   - The failure names the dobby's tick or a host-shell `lym creel inbox`. For a daemon still on the old binary, `lym creel inbox` reaches the live old daemon and starts nothing.
-   - creel has no stop or restart verb (`internal/creelcli/cli.go`: post, inject, interrupt, forward, read, inbox, log, hold, release, daemon). The dobby restarts it only after the binary check exits it.
-   - So the host-shell step does not progress in this case. The message for this case should name waiting for the binary check, or what actually ends the old daemon.
-
-6. **MEDIUM** — card 2, rejoin of an ungated start with an empty output-file set.
-   - `Open` and `StartSession` (`Unawaited`, no outputs) and any `Run` with no output files match every other output-less run in scope on set equality. Card 2 states no multiplicity refusal, though today's attach refuses more than one match (`attach.go` "refusing to pick one").
-   - A re-call after the cap may join another caller's session, so the named way forward ("the same call again joins the run") is not determinate.
-
-7. **LOW** — card 2, a run absent from the listing. It fails naming the run id and "outside the caller's scope or its record is gone", but names no next step, for instance starting it again or running from the host shell.
-
-8. **LOW** — card 8, `tentedResume`'s refusal "no driver strand listed → `lym loom start`". In a tent, `start` goes through `runDriverSpawnAndWait`'s broker `loom-driver` branch only after `start`'s own restart checks, and the card does not say whether `retryStart`/`refuseRestart` refuses a parked run. The named step may be refused for the parked run that `resume` exists to serve.
-
-Refusals whose next step progresses (listed per lens, no finding):
-- Card 1, absent daemon: the dobby tick or a host `lym creel inbox` progresses.
-- Card 2 `NoBrokerRequest`, gated start, `Send` or `Inject`: host shell progresses.
-- Card 4, nil dial: fail-loud wiring guard.
-- Card 6, burler run: host shell progresses.
-- Card 6, batten arbiter gated start: host shell progresses.
-- Card 7, standalone webster: host shell progresses.
-- Card 8, tented step error: exit 1 with the recorded way forward.
-- Card 9, program sender: "post to a strand by name" progresses.
-- Card 9, nil `ParentReceiver`: fail-loud wiring guard.
-- Card 10, reedcli and areacli window verbs: host shell progresses.
+Every other refusal's next step can succeed from the state it leaves. That covers reed's pre-run refusals, area's two verbs, orch's `watch`, `move-account` and `remote-control-on`, and the refusals and recovery steps of cards 1, 2, 5, 6, 7 and 8.
 
 Tool calls:
-- One Bash call. I read `internal/orchcli/cli.go:188-232` to see which orch verbs pass through `wireCLI`, and grepped creelcli's `Use:` lines for a creel stop or restart verb. My context held neither.
+- grep for `reed remove` in non-test code and specs: to find composed lines and way forwards that send a tented session to the verb card 10 now refuses. The exploration had not searched callers of the verb.
+- grep for the callers of `startAccountMove` and `startAccountCheck`: to check whether a tented hook reaches `move-account`, which card 10 refuses. The exploration had not read `moveaccount.go`.
