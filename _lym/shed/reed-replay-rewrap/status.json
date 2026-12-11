@@ -1,12 +1,13 @@
 {
   "current_producer": "Code-Bouncer",
-  "state": "running",
-  "error": "",
+  "state": "awaiting",
+  "error": "bouncer Code-Bouncer: round 2 escalated to the parent (cause: decision); brief at /home/knatte/Code/loomyard-LYMHUB/reed-replay-rewrap/_lym/reviews/code/round-2-escalation.md; the round is at or past the perch's hard cap and holds what no accept passes while beam.autonomy is full or cannot be read, so only the operator settles it: set beam.autonomy for the task to a readable level other than full for this one accept and run `lym loom circling accept reed-replay-rewrap`, or raise the perch's hard cap and run `lym loom circling continue reed-replay-rewrap`; record a finding that asks only for a bug entry's `No test seam` or `No bug fixed` entry with `lym loom decision add reed-replay-rewrap --by parent`, since the task's scope is closed, record every other call on the run with \"lym loom decision rule reed-replay-rewrap --by parent\", file only work the run does not do as a board note in the task's project, then run `lym loom resume` in the task worktree to resume",
+  "parent_notice": "Review segment of task `reed-replay-rewrap` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/reed-replay-rewrap/_lym/reviews/code/round-2-escalation.md` with a one-shot fork. Way forward: the round is at or past the perch's hard cap and holds what no accept passes while beam.autonomy is full or cannot be read, so only the operator settles it: set beam.autonomy for the task to a readable level other than full for this one accept and run \"lym loom circling accept reed-replay-rewrap\", or raise the perch's hard cap and run \"lym loom circling continue reed-replay-rewrap\".",
   "pause_requested": false,
   "activity": {
     "now": "Code-Bouncer",
-    "last": "Code-Burler-Fix → bounced to Code-Bouncer",
-    "wait": ""
+    "last": "Code-Bouncer → awaiting",
+    "wait": "bouncer Code-Bouncer: round 2 escalated to the parent (cause: decision); brief at /home/knatte/Code/loomyard-LYMHUB/reed-replay-rewrap/_lym/reviews/code/round-2-escalation.md; the round is at or past the perch's hard cap and holds what no accept passes while beam.autonomy is full or cannot be read, so only the operator settles it: set beam.autonomy for the task to a readable level other than full for this one accept and run `lym loom circling accept reed-replay-rewrap`, or raise the perch's hard cap and run `lym loom circling continue reed-replay-rewrap`; record a finding that asks only for a bug entry's `No test seam` or `No bug fixed` entry with `lym loom decision add reed-replay-rewrap --by parent`, since the task's scope is closed, record every other call on the run with \"lym loom decision rule reed-replay-rewrap --by parent\", file only work the run does not do as a board note in the task's project, then run `lym loom resume` in the task worktree to resume"
   },
   "history": [
     {
@@ -223,6 +224,13 @@
       ],
       "budget_exempt": true,
       "routed_to": "Code-Bouncer"
+    },
+    {
+      "producer": "Code-Bouncer",
+      "outcome": "awaiting",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/reed-replay-rewrap/_lym/reviews/code/round-2-bouncer-ledger.md",
+      "at": "2026-12-11T08:58:30Z",
+      "started_at": "2026-12-11T08:58:00Z"
     }
   ],
   "product": {

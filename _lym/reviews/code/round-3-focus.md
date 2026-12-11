@@ -1,0 +1,7 @@
+---
+round: 3
+focus:
+  - "`internal/reedengine/spawn.go` (launchStrandLocked) and `internal/reedengine/panebin.go` (stageLaunchScript): the composed line of a revived strand is written to `<anchor>/.lym/reed/launch/<guid>.sh`, and the pane's shell, outside every tent, sources it after its login shell boots. Can a tented process of the worktree replace that file before it is sourced? Check the decision record's `## Rulings` for what was decided about this. If the code was changed to close it, does the new path hold for both resume and relaunch, and for a failed script write? If the gap was accepted, does `_lym/landing/summary.md` state it accurately?"
+  - "`_lym/landing/summary.md` against the code: how long a revived status or runs strand stays inside tenter (`internal/statuspane/build.go` StrandCurrent, `internal/loomcli/bootstrap.go`, `internal/orchcli/runs.go`); the signatures of `shuttleengine.RevivalWrap` and `reedengine.Engine.SetRevival` and the order of filtering, unwrapping and wrapping; what a rewrite error does; the refusal of a typed line holding a control character when the launch script cannot be written; and what the listed tests assert. Is each claim true of the code?"
+  - "`internal/reedengine/spawn.go` (launchStrandLocked) refuses a typed line holding a control character when the launch script cannot be written. Does any engine's launch or resume line builder other than claudeengine's put a tab, newline or other control character into a legitimate line?"
+---
