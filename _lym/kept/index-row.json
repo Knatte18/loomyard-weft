@@ -1,0 +1,16 @@
+{
+  "slug": "finalize-gate-reruns-on-move",
+  "handle": "T2",
+  "title": "Finalize gate reruns every time the parent branch moves, docs-only moves included",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "aab74a8da414e0f2721a0cea6fc968d7f09d5fd5",
+  "landing_time": "2026-12-11T20:07:57Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
