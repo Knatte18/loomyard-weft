@@ -1,0 +1,3414 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index 641af10fa..8392429ca 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -54,7 +54,7 @@
+ - `PATTERN-stencil-ownership` — Reading or writing a prompt, spec or stencil: read at call time via `stencilstore`; one engine's wording only in its engine blocks, rendered for the launch's engine; a spawned role's stencil renders the parent and edit directives. (test) — [background](pattern/PATTERN-stencil-ownership.md)
+ - `PATTERN-heddle-instructions` — Rendering or writing agent instructions: heddle entries only via `heddleengine`; lym's own instructions in its code, stencils, specs or heddle's shipped layer; each instruction placed by heddle's placement rules. — [background](pattern/PATTERN-heddle-instructions.md)
+ - `PATTERN-reed-panes` — Spawning an agent or touching its pane: an interactive tmux session through reed, never headless; text typed only via guarded paths; the wait mark is display only. (test) — [background](pattern/PATTERN-reed-panes.md)
+-- `PATTERN-agent-addressing` — Naming or messaging an agent: names only via `internal/agentname`; only through creel; across hubs with the sender confirmed, across machines orch to orch via the Slack relay; authority only for a trusted hub's or approved machine's orch. (test) — [background](pattern/PATTERN-agent-addressing.md)
++- `PATTERN-agent-addressing` — Naming or messaging an agent: names only via `internal/agentname`; only through creel; across hubs with the sender confirmed, across machines orch to orch via the Slack relay; authority only for a trusted hub's or approved machine's orch; never tented to untented. (test) — [background](pattern/PATTERN-agent-addressing.md)
+ - `PATTERN-shuttle-provider-seam` — Touching a provider or shuttle run: specifics only under `internal/shuttleengine/<engine>`, model-specs via `NewModelChoice`, a spec's prompt rendered for its launch's engine, a strand stopped via the stop verb, a negative finish after `allOutputFilesExist`. (test) — [background](pattern/PATTERN-shuttle-provider-seam.md)
+ - `PATTERN-engine-parity` — Launching a role on an engine: the session gets every skill, standing passage, instruction file, guard, hook and directive a session of that role gets on another engine, through its own channel; each engine's launch manifest is compared by test. (test) — [background](pattern/PATTERN-engine-parity.md)
+ - `PATTERN-shell-guard-table` — Guarding a shell command or building a pane-shell string: only `internal/shellguard`'s table, every engine rendering every row, and `internal/shell`, importing only stdlib.
+@@ -63,6 +63,7 @@
+ 
+ - `PATTERN-child-processes` — Starting or ending a process: logged via `internal/logger`; its starter waits on it, bar a double fork's middle; a run's processes register in and end only via `internal/runproc`, orphans via `EndProcess`; lym named via `selfexec.LymBinary`; only an area supervisor subreaps. — [background](pattern/PATTERN-child-processes.md)
+ - `PATTERN-closed-area` — Running a hub in an area: supervisor-booted; tenter confines, lym handing it its whole grant list as rules and holding no Landlock or seccomp code; grants set by `areaengine`; a narrowed task session or tented process starts no hub-wide daemon; host exits are supervisor verbs. — [background](pattern/PATTERN-closed-area.md)
++- `PATTERN-tent-exits` — Reaching outside from a tent: network only via tenter's proxy, routes holding the credentials; no lym credential readable in a tent but one an older lym writes mid-session; Slack posts within creel's daily budget and no mail to an untented strand; no GitHub write from a tent. (test) — [background](pattern/PATTERN-tent-exits.md)
+ - `PATTERN-daemon-wakeups` — Waiting: an unbounded wait wakes at most once a second and backs off while idle; a wait an agent blocks on takes its cap from the keep-warm resolver. (test) — [background](pattern/PATTERN-daemon-wakeups.md)
+ 
+ ## Testing
+diff --git a/docs/overview.md b/docs/overview.md
+index 441947cbb..b6a066139 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -304,8 +304,8 @@ github.com/Knatte18/loomyard/
+ ├── internal/agentconfig/         the hub-wide `agents.yaml` config: the skills each role lym starts loads, and the effort of its Claude sessions and their subagents by role and model, a leaf
+ ├── internal/agentname/           the sole former, parser and validator of agent names (`<shortname>:<slug>:<role>`), a stdlib-only leaf
+ ├── internal/beamcli/             the beam CLI command (`lym beam`, the making and starting of beams from board project entries, and the wiring of their dobby, the prime's carrying the hibernate request and bringing back the Slack relay)
+-├── internal/dobbyengine/         dobby, the daemon of a self-driven beam worktree: it starts released tasks, its own and those of each root-driven beam it drives, drives their batten runs in passes, asks those beams' landings and spawns the board-tidy agent and a beam's describer agent; the prime's also starts and concludes the intake agent and trims the hub scoper's build cache, and tells the orch when the hub's tenter policy changes, renews the hub's account logins near their token's expiry while `shuttle.tenting` is on and tells the orch of an account whose login runs out within two days, and every dobby sends its own orch triage lines for the covered notes under its beam, or at full gives each line to a triage agent
+-├── internal/boardcli/            the board CLI command
++├── internal/dobbyengine/         dobby, the daemon of a self-driven beam worktree: it starts released tasks, its own and those of each root-driven beam it drives, drives their batten runs in passes, asks those beams' landings and spawns the board-tidy agent and a beam's describer agent; the prime's also starts and concludes the intake agent and trims the hub scoper's build cache, and tells the orch when the hub's tenter policy changes, renews the hub's account logins near their token's expiry while `shuttle.tenting` is on and tells the orch of an account whose login runs out within two days, alerts the orch and Slack on tenter's budget events, and every dobby sends its own orch triage lines for the covered notes under its beam, or at full gives each line to a triage agent
++├── internal/boardcli/            the board CLI command, whose `intake close` refuses inside a tent
+ ├── internal/boardengine/         the board domain kernel
+ ├── internal/hubevents/           the hub's event record in Bolt: one JSON line per event, appended under the board's write lock and committed alone with digest.md, the rendered last day of important events, pruned by age, replayed by line id, and read by span; it owns the importance mark, and the web log beside the record, one line per web search or page fetch an agent asked for
+ ├── internal/boardserve/          the board's loopback server: the viewer page, the board's view projection, its live changes and the page's writes
+@@ -343,7 +343,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/orchroute/           the orch lookups below `orchcli`: the orch paths, the liveness of a worktree's orch, its strand name and the walk to the orch a notice goes to (`Destination`, `Asker`)
+ ├── internal/ghissuescli/         the ghissues CLI command
+ ├── internal/ghissuesengine/      the ghissues domain kernel
+-├── internal/selfreportcli/       the selfreport CLI command
++├── internal/selfreportcli/       the selfreport CLI command, which refuses inside a tent
+ ├── internal/selfreportengine/    the selfreport domain kernel, filing LoomYard bugs to LoomYard's own repository only
+ ├── internal/shuttleengines/      the engine registry: the named engines a shuttle config builds into a set, and the only production importer of a concrete engine
+ ├── internal/operatoragent/       the spec and opening prompt of the agent session a status-bar agent button starts through `lym shuttle agent`
+@@ -366,7 +366,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/pushledger/          the machine-local ledger of owed pushes and unpushed landings, one entry per push target
+ ├── internal/statuscommit/        the shared per-transition status commit core (skip while mid-merge, commit hard-errors, start the worktree's pusher) that `loomcli` and `battencli` wrap
+ ├── internal/statuspane/          the pane mechanics the runs overview and the gate checklist share: a redraw-in-place pane loop and a lock-free status-file reader
+-├── internal/landingshed/         landing's general ShedProducers, Parent-Align, the PR-Review row and Finalize, shared by reference across producer lists
++├── internal/landingshed/         landing's general ShedProducers, Parent-Align, the PR-Review row and Finalize, which halts inside a tent before a push or pull-request write, shared by reference across producer lists
+ ├── internal/landingqueue/        the landing queue of one parent branch: its entries, their outcomes, the move mark and the gate mark
+ ├── internal/landingwait/         a run's landing wait record: each batch wait and parent lock wait stretch its Finalize spent on other runs, by kind
+ ├── internal/pawlengine/          the pawl recipe's own producers, Beam-Up, Beam-Await and Beam-Down, the land request Beam-Await consumes and the beam's ready record, told their geometry and seams by their caller
+@@ -411,7 +411,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/toolfloor/           the git and tmux version floor and its version-line parser, a stdlib-only leaf
+ ├── internal/gocmdenv/            the `GOTOOLCHAIN=local` and `-mod=readonly` pins of a go command run on a worktree's module, a stdlib-only leaf
+ ├── internal/gitrepo/             typed Repo over one local git checkout: go-git for local reads, gitexec for remote-auth/mutation
+-├── internal/githubclient/        GitHub token resolution, caching, and authenticated *github.Client construction, and the token's own login — no other per-operation wrappers
++├── internal/githubclient/        GitHub token resolution, caching, and authenticated *github.Client construction, the token's own login, the credential directory outside every tent and the proxy route a tented call takes — no other per-operation wrappers
+ ├── internal/lock/                shared file locking
+ ├── internal/lymtemp/             lym's per-user temp root in the system temp directory, one locked run directory per process and the sweep of dead owners' run directories, a per-key session directory, which no sweep takes, for a process that outlives its starter, a leaf over the standard library and `internal/lock`
+ ├── internal/gateslot/            the hub-wide pool of gate slots: file-lock slots, holder records, the inherited-slot environment and wait records
+@@ -427,9 +427,9 @@ github.com/Knatte18/loomyard/
+ ├── internal/tenting/             finding the lym binary that runs tenter as its `lym tenter` verb, resolving an agent's config directory and placeholder values, checking a start, and rendering the shell line or argument list that runs a program under `lym tenter run`
+ ├── internal/areaengine/          a hub's closed area: its hub key, area file and scope names, the hub-wide `area.yaml` config with its switch `area.enabled`, the grant list file beside the area file, the rules it hands tenter, the inside test over `/proc`, the start's write checks, and the supervisor, its launcher and its client
+ ├── internal/areacli/             the `lym area` commands (`init`, `show`, `start`, `stop` and the hidden `supervise`, `exec`, `boot-session`, `attach-client`, `git-credential` and `place-window`), their hub wiring, the area attach and the refusals over an area hub from outside
+-├── internal/creelconfig/         the hub-wide `creel.yaml` config: the shortnames of the hubs whose orch this hub obeys
++├── internal/creelconfig/         the hub-wide `creel.yaml` config: the shortnames of the hubs whose orch this hub obeys, and the daily Slack byte budget of the hub's tented senders
+ ├── internal/creelcli/            the `lym creel` commands (`post`, `inject`, `interrupt`, `forward`, `read`, `inbox`, `log`, `hold`, `release`, `hubs` and the hidden `daemon`, `hook-read` and `hook-wait`), their hub wiring, the delivery adapter over reed and shuttle, and the Go client with its reply probe
+-├── internal/creelengine/         the per-hub message daemon: the journal-folded pool of mail and queued injects, sender identity, reminders for a strand without hook delivery, the per-strand mail flags, the tool-boundary and Stop claim, the idle waiter and bell, injects, holds, the removed-holder sweep and the socket protocol, over a delivery seam
++├── internal/creelengine/         the per-hub message daemon: the journal-folded pool of mail and queued injects, sender identity, reminders for a strand without hook delivery, the per-strand mail flags, the tool-boundary and Stop claim, the idle waiter and bell, injects, holds, the removed-holder sweep, the refusal of a tented sender's mail to an untented strand, the tented Slack byte budget and the socket protocol, over a delivery seam
+ ├── internal/slackcli/            the `lym slack` commands (`login`, `setup`, `start`, `stop`, `away`, `back`, `status` and the hidden `relay`, `hook`, `bar` and `toggle`), their pane check and hub wiring
+ ├── internal/slackengine/         the per-hub Slack relay: the Web API client, the Socket Mode connection, the machine's credential and presence files and the hub's setup, forwarding, channel-map and relay-state files, the push-woken inbound read of each orch's channel with its presence commands, the outbound read of mail for SLACK, and the relay's run loop and double-fork start
+ ├── internal/output/              shared JSON output
+@@ -519,6 +519,7 @@ User-facing modules each get one `lym <module>` namespace:
+   The hub's repository is the one its recorded binding names, else its origin remote,
+   so only the loomyard hub's intake reads LoomYard's issues.
+   Intake never goes through selfreport.
++  Inside a tent `lym board intake close` refuses, and `import` writes the board and leaves the issue's comment and close to a host shell.
+   `lym board intake start` starts the intake agent, which triages every open issue in its own window.
+   The board bounds that agent's strand to its listing's four outcomes,
+   and marks `outsider_text` on an entry holding text from an issue an outsider wrote to.
+@@ -713,6 +714,7 @@ User-facing modules each get one `lym <module>` namespace:
+   the friction reflection is its only automatic caller, and no Go code files an issue itself.
+   It files LoomYard bugs only, from whatever hub lym runs in;
+   an issue about another repository is filed to that repository's own issues.
++  Inside a tent it refuses before it reads anything, and the report goes as a board note.
+   Credentials resolve from `GH_TOKEN`/`GITHUB_TOKEN` first.
+   The `gh` CLI (`gh auth token`) is a bounded, non-blocking fallback token source, not a hard prerequisite.
+   Target repo is hardcoded;
+@@ -789,6 +791,11 @@ User-facing modules each get one `lym <module>` namespace:
+   With the switch on and no lym binary to run tenter, as off Linux, or a start tenter refuses,
+   such a step fails with its way forward and never runs outside tenter;
+   a farm run is never wrapped, since the farm isolates it.
++  A tent reaches the network through tenter's proxy alone, and [tenter-network.md](tenter-network.md) holds the starting `network` section of the policy.
++  Its trusted routes hold the credentials, and none allows a GitHub write.
++  lym's tokens live in `lym-credentials` under its per-user state directory, which no tent may read, and a start whose tent can read it is refused.
++  A tented process sends its GitHub API calls to the policy's route and holds no token.
++  A tented strand's mail to an untented strand is refused by creel, and its Slack posts spend creel's daily byte budget.
+   `lym shuttle run --advisor <model>` gives that one run Claude Code's advisor tool with the named model, an alias such as `opus` or a full model id;
+   no lym config key sets an advisor, and the codex engine refuses one.
+   A launch spec's context cap bounds the session's context in tokens:
+@@ -1014,6 +1021,9 @@ User-facing modules each get one `lym <module>` namespace:
+   While `shuttle.tenting` is on, the prime's dobby also renews the hub's account logins from outside every tent:
+   at most once a minute, the one whose access token expires first within fifteen minutes.
+   An account whose renewal keeps failing is left alone for a delay that doubles from a minute up to an hour.
++  While `shuttle.tenting` is on, the prime's dobby also sends each budget event of tenter's proxy to the orch and, with the orch's slack button on, to Slack:
++  one line for each session or daily budget event,
++  and for the budgets that name a host at most one line a UTC day for each kind, which the next day's line counts up.
+   Whatever the switch, it tells the orch once per account whose login runs out within two days,
+   with a `[login]` line naming `lym claude login` for it.
+   Every dobby sends its own orch `[dobby triage]` lines on its beam's cadence, listing the covered notes under its beam, one line per level:
+@@ -1113,6 +1123,9 @@ User-facing modules each get one `lym <module>` namespace:
+   it names the session's own hub and the stamps of mail from another hub.
+   The first verb of a hub starts its daemon, which folds its pool from an append-only journal, names a sender from the connecting process's ancestry, and delivers through shuttle only into a pane that reads idle.
+   A process inside a tent starts none, so a verb that finds no daemon there is refused with the way forward.
++  The daemon refuses a post, reply, inject or forward from a tented strand to an untented one, in a hub,
++  and a post or reply across hubs and across machines,
++  and a tented strand's Slack posts spend `creel.tented_slack_daily_bytes` a day.
+   A post that expects a reply (`post --expect-reply`, or `--wait-reply`) is chased when its holder read it and did not answer:
+   two content-free `CREEL` chases a quarter of an hour of the holder's running time apart, then a journaled `unanswered` outcome that answers a waiting `--wait-reply` and, for a sender that will read it, a notice.
+   Notices and the orch's typed lines go through creel: batten, loom, burler, webster and hibernate post their notices as mail to the orch strand, signed as their own program.
+@@ -1140,6 +1153,7 @@ User-facing modules each get one `lym <module>` namespace:
+   The operator's message in Slack sets the presence to `slack`, and a line the operator types in an orch's pane sets it back to `terminal`, through the orch's prompt hook (`lym slack hook`), which tells those lines from the ones lym types.
+   While the presence is `slack`, the turn-end hook of an orch whose button is on posts each turn's final reply to its channel.
+   While the orch's autonomy is `halts` or `full`, the hook posts only a reply that opens with `[operator]`.
++  A reply creel refuses because the day's Slack budget of the hub's tented senders is spent is dropped, and the hook logs a warning on the day's first such refusal.
+   reed's status bar shows the session orch's button and the presence as the `slack` and `away` toggles; a click on `slack` flips that orch's button, and on `away` switches the presence; a click that fails shows why on the bar, and in the trace log when the click runs in a lym worktree.
+   Beside them, in a prime's or a beam's session, the bar shows one button per `beam.autonomy` level, `off`, `halts` and `full`, after the label `auto`, with the current level lit, and a click on a button sets that level through `lym config beam`.
+   While the presence is `slack`, each worktree's dobby leaves `SLACK` one line for a run waiting at PR-Review or Sampler-Session, every `slack.remind_after_min` minutes of the wait.
+@@ -1710,6 +1724,8 @@ User-facing modules each get one `lym <module>` namespace:
+   When the resolver does not say so, the row passes.
+   The wait takes no parent lock.
+   `beam.pull_request: review` waits for the operator; `trail` passes, and `Finalize` opens the pull request and merges it at once.
++  Inside a tent a `Finalize` that would push the task branch or write a pull request halts the run `blocked`,
++  and `lym loom step --until-stop` from a host shell in the task worktree carries it on.
+   Under `review` the row keeps one interactive PR-Review session in the task's window, whatever the run's autonomy,
+   on `landing.pr_reviewer`'s model and under the publish shell guard.
+   The operator works the pull request with its agent, which answers comments and commits fixes.
+diff --git a/docs/slack-app.md b/docs/slack-app.md
+index 02a8d56fe..82ee84c0d 100644
+--- a/docs/slack-app.md
++++ b/docs/slack-app.md
+@@ -48,9 +48,12 @@ The app-level token's scope is not part of a manifest; it is chosen when the tok
+ 6. Run `lym slack setup --operator <user-id>` in each hub with the operator's Slack member id.
+ 
+ `lym slack login` stores both tokens in `slack.json` in lym's credential directory, `lym-credentials` under lym's per-user state directory:
+-`~/.local/state/lym/lym-credentials`, or `$XDG_STATE_HOME/lym/lym-credentials`, or `%LOCALAPPDATA%\lym\lym-credentials` on Windows.
++`$LYM_STATE_HOME/lym/lym-credentials` when `LYM_STATE_HOME` is absolute, else `$XDG_STATE_HOME/lym/lym-credentials` when that is absolute,
++else `~/.local/state/lym/lym-credentials`, or `%LOCALAPPDATA%\lym\lym-credentials` on Windows.
+ No agent session's tent may read that directory, and an agent's start is refused while its policy grants it.
+ A `slack.json` an older lym left in lym's config directory moves there the next time lym resolves the directory outside a tent.
++An older lym on another hub of the machine can write `slack.json` into the config directory while a tent runs;
++a tent whose policy grants that directory for reading can read it until the next start's check moves or refuses it.
+ `lym slack login` refuses a token of any other prefix, and tokens of two different apps.
+ Replacing a stored token ends the relay of each live hub of the machine; run `lym slack start` in each to bring it back.
+ 
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index d49229b17..896f35df0 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -663,7 +663,7 @@ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, sta
+ 	}
+ 	if geom.Slug == "" {
+ 		deps.UpkeepCall = hubUpkeepCall(prime)
+-		deps.TrimBuildCache, deps.TenterPolicy, deps.Logins = hubCacheTrim(prime), hubTenterPolicy(prime), hubLogins(prime)
++		deps.TrimBuildCache, deps.TenterPolicy, deps.TenterBudget, deps.Logins = hubCacheTrim(prime), hubTenterPolicy(prime), hubTenterBudget(prime), hubLogins(prime)
+ 		deps.MachineLandings = machineLandings(thisMachineNames(prime.HubPath), func(machines []string) ([]string, error) {
+ 			return battencli.MachineLandings(prime, parents, machines)
+ 		})
+diff --git a/internal/beamcli/dobbyprime.go b/internal/beamcli/dobbyprime.go
+index 692427415..8748c3310 100644
+--- a/internal/beamcli/dobbyprime.go
++++ b/internal/beamcli/dobbyprime.go
+@@ -1,6 +1,7 @@
+ // dobbyprime.go fills seams the hub wiring gives the prime's dobby alone.
+ // They are its Tick, and the upkeep checks' gate call and the build cache trim, which read the hub's gate config.
+-// They are also the watch of the hub's tenter policy and the keep of the hub's account logins.
++// They are also the watch of the hub's tenter policy and the alerts on its budget events.
++// The last is the keep of the hub's account logins.
+ 
+ package beamcli
+ 
+@@ -80,6 +81,25 @@ func hubTenterPolicy(prime *lymcwd.Location) dobbyengine.TenterPolicyDeps {
+ 	}
+ }
+ 
++// hubTenterBudget returns the alerts on the budget events of the tenter policy in the Bolt checkout of prime's hub.
++// It reads the tenting switch at each read and alerts on nothing while the switch is off.
++// tenter then runs no proxy for the hub's sessions.
++func hubTenterBudget(prime *lymcwd.Location) dobbyengine.TenterBudgetDeps {
++	configDir := tenting.ConfigDirOf(fabriclayout.BoltDir(prime.HubPath))
++	return dobbyengine.TenterBudgetDeps{
++		EventsPath: func() (string, error) {
++			cfg, err := shuttleengine.LoadConfig(fabricengine.ConfigDirs(prime), shuttleengine.ConfigSpec().Name)
++			if err != nil {
++				return "", shuttleengine.TentingUnreadable(err)
++			}
++			if !cfg.Tenting {
++				return "", nil
++			}
++			return tenting.EventsPath(configDir)
++		},
++	}
++}
++
+ // primeTick returns the prime dobby's Tick.
+ // It restarts the hub's pushers through startPusher and settles a parent target whose push is refused.
+ // It runs the autonomy module's tick.
+diff --git a/internal/creelcli/daemon.go b/internal/creelcli/daemon.go
+index ca973b559..1896b7d76 100644
+--- a/internal/creelcli/daemon.go
++++ b/internal/creelcli/daemon.go
+@@ -96,6 +96,7 @@ func daemonOptions(geometry creelengine.Geometry, hubPath, tempRoot, hubKey stri
+ 		Delivery: NewHubDelivery(hubPath, reedengine.Outside{}),
+ 		Hubs:     daemonHubs(geometry, tempRoot),
+ 		Bridge:   newSlackBridge(hubPath),
++		Tenting:  newHubTenting(geometry, hubPath),
+ 		RecordEvent: func(draft hubevents.Draft) {
+ 			boardengine.RecordEvents(fabriclayout.BoardDir(hubPath), draft)
+ 		},
+diff --git a/internal/creelcli/doc.go b/internal/creelcli/doc.go
+index 2ecbbc6f6..14b002a94 100644
+--- a/internal/creelcli/doc.go
++++ b/internal/creelcli/doc.go
+@@ -96,4 +96,9 @@
+ // The strand listing reads every strand's liveness from one listing of the hub's tmux server.
+ // It lists no server when no worktree persists a strand.
+ // The strand listing skips a worktree that no longer resolves, so its strands get no delivery until it does.
++//
++// The daemon is also wired with the engine's tenting seam, which reads the hub's shuttle.tenting switch at each call.
++// It reads whether a strand's last launch ran inside tenter from its shuttle run record.
++// For an orch it reads the run directory its orch state names.
++// It places the hub's Slack budget file under the per-user state directory, outside every tent.
+ package creelcli
+diff --git a/internal/creelcli/tenting.go b/internal/creelcli/tenting.go
+new file mode 100644
+index 000000000..7cb0e53a6
+--- /dev/null
++++ b/internal/creelcli/tenting.go
+@@ -0,0 +1,142 @@
++// tenting.go implements creelengine's Tenting seam over the hub's shuttle and creel configs and its run records.
++// It reads the hub's tenting switch, a strand's last launch record and the tented senders' Slack budget settings.
++
++package creelcli
++
++import (
++	"errors"
++	"fmt"
++	"path/filepath"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/creelconfig"
++	"github.com/Knatte18/loomyard/internal/creelengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/orchengine"
++	"github.com/Knatte18/loomyard/internal/orchroute"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/standalonestate"
++)
++
++var _ creelengine.Tenting = (*hubTenting)(nil)
++
++// hubTenting is creelengine.Tenting over one hub.
++// It reads the hub's configs and run records at each call and caches nothing.
++type hubTenting struct {
++	hubPath string
++	// budgetPath is the Slack budget file of the hub, empty when stateErr is set.
++	budgetPath string
++	// stateErr is why the per-user state directory could not be resolved, or nil.
++	stateErr error
++}
++
++// newHubTenting returns the Tenting of the hub at hubPath whose geometry is geometry.
++// It resolves the per-user state directory that holds the hub's Slack budget file once.
++func newHubTenting(geometry creelengine.Geometry, hubPath string) *hubTenting {
++	stateDir, err := standalonestate.UserStateDir()
++	if err != nil {
++		return &hubTenting{hubPath: hubPath, stateErr: err}
++	}
++	budgetPath := filepath.Join(stateDir, lymdirs.CreelSlackBudgetDirName, creelengine.SocketDirName(geometry.Shortname, hubPath)+".json")
++	return &hubTenting{hubPath: hubPath, budgetPath: budgetPath}
++}
++
++// primeName is the directory name of the hub's prime worktree, named for the repository the hub holds.
++func (t *hubTenting) primeName() string {
++	return strings.TrimSuffix(filepath.Base(t.hubPath), fabriclayout.HubSuffix)
++}
++
++// HubTenting reports whether the shuttle config of the hub's prime has the tenting switch on.
++func (t *hubTenting) HubTenting() (bool, error) {
++	prime, err := lymcwd.NamedWorktree(t.hubPath, t.primeName())
++	if err != nil {
++		return false, err
++	}
++	cfg, err := shuttleengine.LoadConfig(fabricengine.ConfigDirs(prime), shuttleengine.ConfigSpec().Name)
++	if err != nil {
++		return false, shuttleengine.TentingUnreadable(err)
++	}
++	return cfg.Tenting, nil
++}
++
++// StrandTented reports whether the run record of the last launch of strand's session says it ran inside tenter.
++// An orch is read from the run directory its orch state names, resolved from the orch's name alone.
++// Any other strand is found by its guid among the runs of its worktree.
++// A strand with no run record reads untented.
++func (t *hubTenting) StrandTented(strand creelengine.Strand) (bool, error) {
++	if creelengine.IsOrchStrand(strand.Name) {
++		return t.orchTented(strand.Name)
++	}
++	location, err := lymcwd.ResolveWorktree(strand.Worktree)
++	if err != nil {
++		return false, fmt.Errorf("creel: resolve worktree %s: %w", strand.Worktree, err)
++	}
++	cfg, err := shuttleengine.LoadConfig(fabricengine.ConfigDirs(location), shuttleengine.ConfigSpec().Name)
++	if err != nil {
++		return false, err
++	}
++	run, _, err := shuttleengine.FindRun(cfg, location.AnchorPath(), strand.GUID)
++	if errors.Is(err, shuttleengine.ErrNoRunRecord) {
++		return false, nil
++	}
++	if err != nil {
++		return false, err
++	}
++	return run.Tented, nil
++}
++
++// orchTented reports whether the run directory that the orch state of the orch called name records ran inside tenter.
++// The orch's worktree is the prime for a name with no slug and the beam of that slug otherwise.
++// An orch state with no run directory reads untented.
++func (t *hubTenting) orchTented(name string) (bool, error) {
++	parsed, err := agentname.Parse(name)
++	if err != nil {
++		return false, err
++	}
++	worktreeName := parsed.Slug
++	if worktreeName == "" {
++		worktreeName = t.primeName()
++	}
++	location, err := lymcwd.NamedWorktree(t.hubPath, worktreeName)
++	if err != nil {
++		return false, err
++	}
++	orchState, _, err := orchengine.PeekState(orchroute.Paths(location))
++	if err != nil {
++		return false, err
++	}
++	if orchState.RunDir == "" {
++		return false, nil
++	}
++	return shuttleengine.LaunchTented(orchState.RunDir)
++}
++
++// SlackDailyBytes reads creel.tented_slack_daily_bytes from the hub's board config.
++// It returns the error that kept the per-user state directory from resolving, so a post is refused with it.
++func (t *hubTenting) SlackDailyBytes() (int64, error) {
++	if t.stateErr != nil {
++		return 0, t.stateErr
++	}
++	cfg, err := creelconfig.LoadConfig(configengine.Dirs{Board: fabriclayout.BoltDir(t.hubPath)})
++	if err != nil {
++		return 0, err
++	}
++	return cfg.TentedSlackDailyBytes, nil
++}
++
++// SlackBudgetPath is the hub's Slack budget file under the per-user state directory.
++// It is empty when that directory is unreadable.
++func (t *hubTenting) SlackBudgetPath() string {
++	return t.budgetPath
++}
++
++// RelaunchWayForward names the hub's tenting switch and the relaunch of receiver that bring it under tenter.
++func (t *hubTenting) RelaunchWayForward(receiver string) string {
++	return fmt.Sprintf("turn %s on in the receiver's hub while it is off, and relaunch %s under tenter, with tenter on its PATH",
++		configengine.KeyName(shuttleengine.ConfigSpec().Name, shuttleengine.TentingKey), receiver)
++}
+diff --git a/internal/creelcli/tenting_test.go b/internal/creelcli/tenting_test.go
+new file mode 100644
+index 000000000..e929120ec
+--- /dev/null
++++ b/internal/creelcli/tenting_test.go
+@@ -0,0 +1,61 @@
++// tenting_test.go covers the hub's Tenting seam where it needs no hub:
++// what it reads of an orch from the orch's state and the launch record that state names.
++
++package creelcli
++
++import (
++	"os"
++	"path/filepath"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/creelengine"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/orchengine"
++	"github.com/Knatte18/loomyard/internal/orchroute"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestHubTenting_ReadsTheOrchsLaunchRecord(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name string
++		orch string
++		// record is the run.json of the run the prime orch's state names; empty writes no orch state.
++		record string
++		want   bool
++	}{
++		{"APrimeOrchWithNoStateIsUntented", "repo:orch", "", false},
++		{"ABeamOrchWithNoStateIsUntented", "repo:beam:orch", "", false},
++		{"AnOrchWhoseLaunchRanInATentIsTented", "repo:orch", `{"tented":true}`, true},
++		{"AnOrchWhoseLaunchRanOutsideEveryTentIsUntented", "repo:orch", `{}`, false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			hubPath := filepath.Join(t.TempDir(), "repo-LYMHUB")
++			if err := os.MkdirAll(filepath.Join(hubPath, "repo"), 0o755); err != nil {
++				t.Fatalf("MkdirAll() = %v", err)
++			}
++			if tt.record != "" {
++				location, err := lymcwd.NamedWorktree(hubPath, "repo")
++				if err != nil {
++					t.Fatalf("NamedWorktree() = %v", err)
++				}
++				runDir := t.TempDir()
++				if err := os.WriteFile(filepath.Join(runDir, "run.json"), []byte(tt.record), 0o644); err != nil {
++					t.Fatalf("WriteFile() = %v", err)
++				}
++				if err := orchengine.SaveState(orchroute.Paths(location), orchengine.State{RunDir: runDir}); err != nil {
++					t.Fatalf("SaveState() = %v", err)
++				}
++			}
++			seam := newHubTenting(creelengine.Geometry{HubPath: hubPath, Shortname: "repo"}, hubPath)
++
++			tented, err := seam.StrandTented(creelengine.Strand{Name: tt.orch})
++			if err != nil || tented != tt.want {
++				t.Errorf("StrandTented(%q) = %v, %v; want %v, nil", tt.orch, tented, err, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/creelconfig/config.go b/internal/creelconfig/config.go
+index fe45acfe5..b9accefd7 100644
+--- a/internal/creelconfig/config.go
++++ b/internal/creelconfig/config.go
+@@ -24,11 +24,21 @@ const configModule = "creel"
+ // trustedHubsKey is the creel.yaml key listing the hubs whose orch this hub obeys.
+ const trustedHubsKey = "trusted_hubs"
+ 
++// TentedSlackDailyBytesKey is the creel.yaml key of the body bytes a hub's tented senders may post to Slack in a UTC day.
++const TentedSlackDailyBytesKey = "tented_slack_daily_bytes"
++
++// KeyName renders key, a key of creel.yaml, in full, as a message names it.
++func KeyName(key string) string {
++	return configengine.KeyName(configModule, key)
++}
++
+ // Config represents the resolved creel.yaml configuration.
+ type Config struct {
+ 	// TrustedHubs lists the repository names, owner/repo, of the hubs whose orch this hub obeys.
+ 	// No entry is validated: a malformed one matches no sender.
+ 	TrustedHubs []string `yaml:"trusted_hubs"`
++	// TentedSlackDailyBytes is how many body bytes the hub's tented senders may post to Slack in one UTC day.
++	TentedSlackDailyBytes int64 `yaml:"tented_slack_daily_bytes"`
+ }
+ 
+ // ConfigSpec returns the creel module's layered-load spec.
+@@ -39,7 +49,8 @@ func ConfigSpec() configengine.Spec {
+ 		Template: []byte(ConfigTemplate()),
+ 		HubWide:  true,
+ 		Categories: map[string]configengine.Category{
+-			trustedHubsKey: configengine.CategoryGuard,
++			trustedHubsKey:           configengine.CategoryGuard,
++			TentedSlackDailyBytesKey: configengine.CategoryConfinement,
+ 		},
+ 	}
+ }
+diff --git a/internal/creelconfig/config_test.go b/internal/creelconfig/config_test.go
+index f0e700dd1..7609ac464 100644
+--- a/internal/creelconfig/config_test.go
++++ b/internal/creelconfig/config_test.go
+@@ -18,13 +18,14 @@ func TestLoadConfig(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	tests := []struct {
+-		name    string
+-		hub     string
+-		want    []string
+-		wantErr bool
++		name           string
++		hub            string
++		want           []string
++		wantDailyBytes int64
++		wantErr        bool
+ 	}{
+-		{name: "TemplateValue", hub: "", want: []string{}},
+-		{name: "HubValue", hub: "trusted_hubs:\n  - Knatte18/loomyard\n  - Knatte18/other\n", want: []string{"Knatte18/loomyard", "Knatte18/other"}},
++		{name: "TemplateValue", hub: "", want: []string{}, wantDailyBytes: 1048576},
++		{name: "HubValue", hub: "trusted_hubs:\n  - Knatte18/loomyard\n  - Knatte18/other\ntented_slack_daily_bytes: 4096\n", want: []string{"Knatte18/loomyard", "Knatte18/other"}, wantDailyBytes: 4096},
+ 		{name: "MalformedYAML", hub: "trusted_hubs: [ly\n", wantErr: true},
+ 	}
+ 	for _, tt := range tests {
+@@ -53,6 +54,9 @@ func TestLoadConfig(t *testing.T) {
+ 			if len(got.TrustedHubs) != len(tt.want) || (len(tt.want) > 0 && !reflect.DeepEqual(got.TrustedHubs, tt.want)) {
+ 				t.Errorf("LoadConfig().TrustedHubs = %v; want %v", got.TrustedHubs, tt.want)
+ 			}
++			if got.TentedSlackDailyBytes != tt.wantDailyBytes {
++				t.Errorf("LoadConfig().TentedSlackDailyBytes = %d; want %d", got.TentedSlackDailyBytes, tt.wantDailyBytes)
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/creelconfig/doc.go b/internal/creelconfig/doc.go
+index 62ecc10f7..01f2b711b 100644
+--- a/internal/creelconfig/doc.go
++++ b/internal/creelconfig/doc.go
+@@ -1,12 +1,18 @@
+ // doc.go carries the package godoc for creelconfig.
+ 
+-// Package creelconfig owns the hub-wide creel.yaml: which other hubs' orch this hub obeys.
++// Package creelconfig owns the hub-wide creel.yaml.
++// It names which other hubs' orch this hub obeys, and how many bytes the hub's tented senders may post to Slack a day.
+ //
+-// The module's one key, creel.trusted_hubs, lists the trusted hubs by repository name, owner/repo.
++// creel.trusted_hubs lists the trusted hubs by repository name, owner/repo.
+ // Each name is read from the hub's origin remote.
+ // The key is classified guard, since it grants authority over this hub's agents.
+ // A worktree's local override therefore cannot set it.
+ //
++// creel.tented_slack_daily_bytes bounds the body bytes the hub's tented senders post to Slack in one UTC day.
++// It counts their posts through the relay and to another machine.
++// It is classified confinement, so only the hub's default layer sets it.
++// KeyName renders a key in full for the messages that name it.
++//
+ // LoadConfig degrades to the template when the hub holds no creel.yaml, so a hub with no file trusts no hub.
+ // The module sits apart from the creel engine because configreg registers its template,
+ // and the engine would otherwise import configreg's dependencies.
+diff --git a/internal/creelconfig/template.yaml b/internal/creelconfig/template.yaml
+index f23a71411..e32c220be 100644
+--- a/internal/creelconfig/template.yaml
++++ b/internal/creelconfig/template.yaml
+@@ -1,2 +1,4 @@
+ # repository names, owner/repo, of the hubs whose orch this hub obeys; mail from any other hub is data to weigh
+ trusted_hubs: []
++# body bytes the hub's tented senders may post to Slack, through the relay or to another machine, in one UTC day; a post that would pass it is refused
++tented_slack_daily_bytes: 1048576
+diff --git a/internal/creelengine/client.go b/internal/creelengine/client.go
+index c2c94a42d..04922195a 100644
+--- a/internal/creelengine/client.go
++++ b/internal/creelengine/client.go
+@@ -295,6 +295,10 @@ func (c *Client) exchange(conn net.Conn, req Request, timer <-chan time.Time, st
+ 					return Response{}, &daemonRefusal{&codedRefusal{message: resp.Error, sentinel: ErrStrandClaimOutsidePane}}
+ 				case CodeProgramClaimInStrandPane:
+ 					return Response{}, &daemonRefusal{&codedRefusal{message: resp.Error, sentinel: ErrProgramClaimInStrandPane}}
++				case CodeTentedSlackBudget:
++					return Response{}, &daemonRefusal{&codedRefusal{message: resp.Error, sentinel: ErrTentedSlackBudget}}
++				case CodeTentedSlackBudgetRepeat:
++					return Response{}, &daemonRefusal{&codedRefusal{message: resp.Error, sentinel: ErrTentedSlackBudgetRepeat}}
+ 				}
+ 				return Response{}, &daemonRefusal{errors.New(resp.Error)}
+ 			}
+diff --git a/internal/creelengine/crosshub.go b/internal/creelengine/crosshub.go
+index 6f6fce777..f91fc065e 100644
+--- a/internal/creelengine/crosshub.go
++++ b/internal/creelengine/crosshub.go
+@@ -61,6 +61,7 @@ func validateStampedLine(from, body string) error {
+ }
+ 
+ // postOtherHub journals a strand's post to a strand of the hub shortname as an outbound message in this hub's journal.
++// The message carries whether the sender runs inside a tent, which the receiving hub judges.
+ // It answers the id of that message.
+ // It refuses a non-strand sender or receiver, a shortname that does not resolve to one hub, and a line over the cap.
+ // Nothing is delivered here.
+@@ -86,7 +87,7 @@ func (s *Store) postOtherHub(sender Sender, receiver, shortname, body string, op
+ 		id = s.state.newID()
+ 		if err := s.writer.append(record{
+ 			Event: eventOutbound, ID: id, From: sender.Name, To: receiver, ReceivingHub: hubPath,
+-			Kind: kindMail, Body: body, ExpectReply: opts.ExpectReply || opts.Wait,
++			Kind: kindMail, Body: body, ExpectReply: opts.ExpectReply || opts.Wait, Tented: sender.Tented,
+ 		}); err != nil {
+ 			return err
+ 		}
+@@ -117,7 +118,7 @@ func (s *Store) replyOtherHubLocked(sender Sender, original *Message, answers in
+ 	id := s.state.newID()
+ 	if err := s.writer.append(record{
+ 		Event: eventOutbound, ID: id, From: sender.Name, To: original.From, ReceivingHub: original.SendingHub,
+-		Kind: kindReply, Body: text, ReplyTo: original.SendingID, Answers: answers, DeliveredTo: deliveredTo,
++		Kind: kindReply, Body: text, ReplyTo: original.SendingID, Answers: answers, DeliveredTo: deliveredTo, Tented: sender.Tented,
+ 	}); err != nil {
+ 		return 0, err
+ 	}
+diff --git a/internal/creelengine/crossmachine.go b/internal/creelengine/crossmachine.go
+index b0cf7dd57..812ac05fe 100644
+--- a/internal/creelengine/crossmachine.go
++++ b/internal/creelengine/crossmachine.go
+@@ -49,13 +49,16 @@ const (
+ // MachineEnvelopeLead opens the envelope line the Slack relay posts for a message to another machine.
+ const MachineEnvelopeLead = "[lym-bridge]"
+ 
++// MachineEnvelopeTented is the field that ends the envelope line of a message whose sender ran inside a tent.
++const MachineEnvelopeTented = "tented=1"
++
+ // MachineEnvelopeWidth returns the byte length of the longest envelope line a post from the local orch from to to takes.
+-// The line is "[lym-bridge] from=<machine>::<from> to=<to> id=<id> reply-to=<id>".
++// The line is "[lym-bridge] from=<machine>::<from> to=<to> id=<id> reply-to=<id> tented=1".
+ // It takes a machine name of the longest length and the widest ids.
+ func MachineEnvelopeWidth(from, to string) int {
+ 	machine := strings.Repeat("m", machinename.MaxNameLength)
+-	line := fmt.Sprintf("%s from=%s to=%s id=%d reply-to=%d",
+-		MachineEnvelopeLead, agentname.FormatMachineAddress(machine, from), to, int64(math.MaxInt64), int64(math.MaxInt64))
++	line := fmt.Sprintf("%s from=%s to=%s id=%d reply-to=%d %s",
++		MachineEnvelopeLead, agentname.FormatMachineAddress(machine, from), to, int64(math.MaxInt64), int64(math.MaxInt64), MachineEnvelopeTented)
+ 	return len(line)
+ }
+ 
+@@ -79,7 +82,8 @@ func widestMachineLine(from, to, body string) string {
+ // It refuses a sender the bridge finds not ready to send.
+ // It refuses an empty body.
+ // It refuses a line over the cap once the bridge envelope and stamp are counted.
+-// Nothing is delivered here: the Slack relay alone carries the message.
++// It refuses a tented sender's post that would pass the hub's daily Slack budget, and counts one it journals.
++// Nothing is delivered here: the Slack relay alone carries the message, with whether its sender ran inside a tent.
+ // The post arms the machine hour timer.
+ func (s *Store) postMachine(sender Sender, receiver, body string, opts PostOptions) (int64, *Waiter, error) {
+ 	bridge := s.bridge
+@@ -108,6 +112,9 @@ func (s *Store) postMachine(sender Sender, receiver, body string, opts PostOptio
+ 	if err := validateMachineLine(sender.Name, address.Name.String(), body); err != nil {
+ 		return 0, nil, err
+ 	}
++	if err := s.spendSlackBudget(sender, body); err != nil {
++		return 0, nil, err
++	}
+ 	var (
+ 		id     int64
+ 		waiter *Waiter
+@@ -116,8 +123,9 @@ func (s *Store) postMachine(sender Sender, receiver, body string, opts PostOptio
+ 		id = s.state.newID()
+ 		if err := s.writer.append(record{
+ 			Event: eventMachineOutbound, ID: id, From: sender.Name, To: receiver, ReceivingMachine: address.Machine,
+-			Kind: kindMail, Body: body, ExpectReply: opts.ExpectReply || opts.Wait,
++			Kind: kindMail, Body: body, ExpectReply: opts.ExpectReply || opts.Wait, Tented: sender.Tented,
+ 		}); err != nil {
++			s.refundSlackBudget(sender, body)
+ 			return err
+ 		}
+ 		s.machineWake = true
+@@ -163,6 +171,7 @@ func errNoBridge() error {
+ // original is a message from another machine.
+ // answers is the local id the reply answers.
+ // It runs the sender checks of a post to another machine first, and journals nothing when one refuses.
++// The daily Slack budget of tented senders is among them.
+ // It arms the machine hour timer and answers the id of the new message.
+ func (s *Store) replyAcrossMachinesLocked(sender Sender, original *Message, answers int64, text string) (int64, error) {
+ 	bridge := s.bridge
+@@ -182,11 +191,15 @@ func (s *Store) replyAcrossMachinesLocked(sender Sender, original *Message, answ
+ 	if err := validateMachineLine(sender.Name, address.Name.String(), text); err != nil {
+ 		return 0, err
+ 	}
++	if err := s.spendSlackBudget(sender, text); err != nil {
++		return 0, err
++	}
+ 	id := s.state.newID()
+ 	if err := s.writer.append(record{
+ 		Event: eventMachineOutbound, ID: id, From: sender.Name, To: original.From, ReceivingMachine: original.SendingMachine,
+-		Kind: kindReply, Body: text, ReplyTo: original.SendingID, Answers: answers,
++		Kind: kindReply, Body: text, ReplyTo: original.SendingID, Answers: answers, Tented: sender.Tented,
+ 	}); err != nil {
++		s.refundSlackBudget(sender, text)
+ 		return 0, err
+ 	}
+ 	s.machineWake = true
+diff --git a/internal/creelengine/doc.go b/internal/creelengine/doc.go
+index 0bfbc2b8a..7ca7e8f67 100644
+--- a/internal/creelengine/doc.go
++++ b/internal/creelengine/doc.go
+@@ -54,8 +54,9 @@
+ // A read's response is acknowledged on the same connection,
+ // and the daemon answers the acknowledgement with one confirming line once it is journaled.
+ // A replaced binary ends the daemon after its sends in flight settle, and the next verb starts the new binary.
+-// The one config is the hub-wide creel.trusted_hubs, which `internal/creelconfig` loads.
+-// It lists repository names, owner/repo, never shortnames.
++// The config is the hub-wide creel.yaml, which `internal/creelconfig` loads.
++// creel.trusted_hubs lists repository names, owner/repo, never shortnames.
++// creel.tented_slack_daily_bytes bounds the tented senders' Slack bytes a day.
+ //
+ // # Sender identity
+ //
+@@ -71,6 +72,34 @@
+ // Through the Go client only, it can post as a program; the CLI has no program flag.
+ // The 0700 lymtemp root is the boundary.
+ //
++// # Tented senders
++//
++// The daemon judges at each request whether its sender runs inside a tent, and stamps Sender.Tented.
++// Options.Tenting tells it the hub's tenting switch and each launch's record; creelcli wires it.
++// A sender whose process lives in another network namespace than the daemon is tented, read beside SO_PEERCRED.
++// A strand is also tented while its hub's switch is on.
++// A program or EXTERNAL sender is tented when it runs in a strand's pane whose last launch was tented.
++// One in no pane is judged by its namespace alone, so a program claim exempts nothing.
++// What cannot be read counts as tented, and off Linux no sender is.
++// A receiver strand is tented when the record of its session's last launch says so, an orch by its orch state's run.
++// A receiver whose record cannot be read counts as untented.
++//
++// creel carries no mail from a tented sender to an untented strand.
++// In one hub a post, reply, inject or forward is refused at once, naming the relaunch under tenter as the way forward.
++// A strand's remote-control command into its own session is outside the rule.
++// Mail to one of the hub's programs is outside the rule.
++// Across hubs the outbound message carries the sender's tenting, which the confirm checks with the rest of the tuple.
++// The receiving daemon journals such mail as a drop and answers codeTentedReceiver,
++// and the sending daemon posts the refusal back to its sender from the CREEL program with the same way forward.
++// Across machines the envelope carries the tenting, and the receiving creel drops the mail and journals the drop.
++//
++// A tented sender's posts to the hub's Slack relay program and to another machine spend a daily byte budget.
++// The budget is creel.tented_slack_daily_bytes, counted per hub and UTC day in a record outside every tent.
++// A post that would pass it is refused.
++// A post or reply that is refused or fails unstored spends nothing.
++// The day's first refusal matches ErrTentedSlackBudget and each later one ErrTentedSlackBudgetRepeat,
++// so a hook warns once a day.
++//
+ // # Receivers
+ //
+ // A receiver is a strand name, the name of a program that has read once, or the fixed name of an orch of this hub.
+diff --git a/internal/creelengine/fold.go b/internal/creelengine/fold.go
+index dd94261c3..b5ed6e061 100644
+--- a/internal/creelengine/fold.go
++++ b/internal/creelengine/fold.go
+@@ -155,6 +155,8 @@ type outboundEntry struct {
+ 	DeliveredTo string
+ 	// RemoteID is the id the receiving hub gave the message once delivered.
+ 	RemoteID int64
++	// Tented says the sender ran inside a tent.
++	Tented bool
+ 	// Reason is why the message returned.
+ 	Reason string
+ 	// Replied says a reply to the message came back.
+@@ -198,6 +200,8 @@ type machineOutboundEntry struct {
+ 	State       outboundState
+ 	// HoldReason is the last reason the relay held the message, empty while none.
+ 	HoldReason string
++	// Tented says the sender ran inside a tent.
++	Tented bool
+ 	// Reason is why the message returned.
+ 	Reason string
+ 	// SlackTS is the Slack timestamp of the delivered post.
+@@ -537,7 +541,8 @@ func (p *pool) applyOutbound(rec record, day string) {
+ 	if entry == nil {
+ 		entry = &outboundEntry{
+ 			ID: rec.ID, From: rec.From, To: rec.To, ReceivingHub: rec.ReceivingHub, Kind: cmp.Or(rec.Kind, kindMail), Body: rec.Body,
+-			ReplyTo: rec.ReplyTo, Answers: rec.Answers, ExpectReply: rec.ExpectReply, Posted: rec.At, State: outboundPending, DeliveredTo: rec.DeliveredTo, origin: day,
++			ReplyTo: rec.ReplyTo, Answers: rec.Answers, ExpectReply: rec.ExpectReply, Posted: rec.At, State: outboundPending, DeliveredTo: rec.DeliveredTo,
++			Tented: rec.Tented, origin: day,
+ 		}
+ 		p.outbound[rec.ID] = entry
+ 	}
+@@ -579,7 +584,8 @@ func (p *pool) applyMachineOutbound(rec record, day string) {
+ 	if entry == nil {
+ 		entry = &machineOutboundEntry{
+ 			ID: rec.ID, From: rec.From, To: rec.To, ReceivingMachine: rec.ReceivingMachine, Kind: cmp.Or(rec.Kind, kindMail), Body: rec.Body,
+-			ReplyTo: rec.ReplyTo, Answers: rec.Answers, ExpectReply: rec.ExpectReply, Posted: rec.At, State: outboundPending, origin: day,
++			ReplyTo: rec.ReplyTo, Answers: rec.Answers, ExpectReply: rec.ExpectReply, Posted: rec.At, State: outboundPending,
++			Tented: rec.Tented, origin: day,
+ 		}
+ 		p.machineOutbound[rec.ID] = entry
+ 	}
+@@ -662,7 +668,8 @@ func (p *pool) applyCarried(rec record, day string) bool {
+ 		if p.outbound[rec.ID] == nil {
+ 			p.outbound[rec.ID] = &outboundEntry{
+ 				ID: rec.ID, From: rec.From, To: rec.To, ReceivingHub: rec.ReceivingHub, Kind: cmp.Or(rec.Kind, kindMail), Body: rec.Body,
+-				ReplyTo: rec.ReplyTo, Answers: rec.Answers, ExpectReply: rec.ExpectReply, Posted: rec.OrigAt, State: outboundPending, DeliveredTo: rec.DeliveredTo, origin: day,
++				ReplyTo: rec.ReplyTo, Answers: rec.Answers, ExpectReply: rec.ExpectReply, Posted: rec.OrigAt, State: outboundPending, DeliveredTo: rec.DeliveredTo,
++				Tented: rec.Tented, origin: day,
+ 			}
+ 		}
+ 		p.markAnswered(p.outbound[rec.ID])
+@@ -672,7 +679,7 @@ func (p *pool) applyCarried(rec record, day string) bool {
+ 			entry = &machineOutboundEntry{
+ 				ID: rec.ID, From: rec.From, To: rec.To, ReceivingMachine: rec.ReceivingMachine, Kind: cmp.Or(rec.Kind, kindMail), Body: rec.Body,
+ 				ReplyTo: rec.ReplyTo, Answers: rec.Answers, ExpectReply: rec.ExpectReply, Posted: rec.OrigAt, State: outboundPending,
+-				HoldReason: rec.Reason, origin: day,
++				HoldReason: rec.Reason, Tented: rec.Tented, origin: day,
+ 			}
+ 			p.machineOutbound[rec.ID] = entry
+ 		}
+@@ -826,7 +833,7 @@ func (p *pool) carryRecords(cutoffDay string, now time.Time) []record {
+ 			carried = append(carried, record{
+ 				Event: eventCarried, At: now, Of: eventOutbound, ID: entry.ID, From: entry.From, To: entry.To, ReceivingHub: entry.ReceivingHub,
+ 				Kind: entry.Kind, Body: entry.Body, ReplyTo: entry.ReplyTo, Answers: entry.Answers, ExpectReply: entry.ExpectReply, OrigAt: entry.Posted,
+-				DeliveredTo: entry.DeliveredTo,
++				DeliveredTo: entry.DeliveredTo, Tented: entry.Tented,
+ 			})
+ 		}
+ 	}
+@@ -835,7 +842,7 @@ func (p *pool) carryRecords(cutoffDay string, now time.Time) []record {
+ 			carried = append(carried, record{
+ 				Event: eventCarried, At: now, Of: eventMachineOutbound, ID: entry.ID, From: entry.From, To: entry.To, ReceivingMachine: entry.ReceivingMachine,
+ 				Kind: entry.Kind, Body: entry.Body, ReplyTo: entry.ReplyTo, Answers: entry.Answers, ExpectReply: entry.ExpectReply, OrigAt: entry.Posted,
+-				Reason: entry.HoldReason,
++				Reason: entry.HoldReason, Tented: entry.Tented,
+ 			})
+ 		}
+ 	}
+diff --git a/internal/creelengine/forward.go b/internal/creelengine/forward.go
+index 6de7637b9..358ea5084 100644
+--- a/internal/creelengine/forward.go
++++ b/internal/creelengine/forward.go
+@@ -8,10 +8,14 @@ import "fmt"
+ // The holder changes, From stays, and the caller joins the message's path.
+ // A message from another hub or machine is forwarded only to a strand of this hub.
+ // A receiver that is a name of another machine is refused.
++// So is a tented caller's forward to an untented strand, whoever wrote the message.
+ func (s *Store) Forward(sender Sender, id int64, receiver string) error {
+ 	if err := refuseMachineAddress(receiver, "forward"); err != nil {
+ 		return err
+ 	}
++	if err := s.refuseTentedReceiver(sender, receiver); err != nil {
++		return err
++	}
+ 	strands, err := s.readStrands()
+ 	if err != nil {
+ 		return err
+diff --git a/internal/creelengine/journal.go b/internal/creelengine/journal.go
+index f3d0b1054..d1d2ada00 100644
+--- a/internal/creelengine/journal.go
++++ b/internal/creelengine/journal.go
+@@ -148,6 +148,8 @@ type record struct {
+ 	RemoteID int64 `json:"remote_id,omitempty"`
+ 	// Trusted marks an inbound message from the orch of a hub this hub trusts.
+ 	Trusted bool `json:"trusted,omitempty"`
++	// Tented marks an outbound or machine-outbound message whose sender ran inside a tent.
++	Tented bool `json:"tented,omitempty"`
+ 	// RemotePosted is when the sending hub posted an inbound message.
+ 	RemotePosted time.Time `json:"remote_posted,omitzero"`
+ 	// DeliveredTo is the receiver the delivery of an inbound message named; it never changes.
+diff --git a/internal/creelengine/machineinbound.go b/internal/creelengine/machineinbound.go
+index 296225d01..3c7ec84c7 100644
+--- a/internal/creelengine/machineinbound.go
++++ b/internal/creelengine/machineinbound.go
+@@ -33,6 +33,8 @@ type MachineMail struct {
+ 	Body    string `json:"body"`
+ 	// Posted is when the sending machine posted the message.
+ 	Posted time.Time `json:"posted"`
++	// Tented marks a message whose envelope says its sender ran inside a tent.
++	Tented bool `json:"tented,omitempty"`
+ }
+ 
+ // DeliverMachine stores one message from an orch of another machine as unread mail for an orch of this hub.
+@@ -45,6 +47,8 @@ type MachineMail struct {
+ // A reply-to must name a message this hub sent to the sender address from the receiver.
+ // A reply then ends the wait on that message.
+ // The mail is stamped trusted when the sender is an orch.
++// Mail a tented sender sent to an orch whose last launch was untented is dropped:
++// the drop is journaled and the refusal names the relaunch that clears it.
+ func (s *Store) DeliverMachine(sender Sender, mail MachineMail) (int64, error) {
+ 	if err := s.requireBridgeProgram(sender, "deliver"); err != nil {
+ 		return 0, err
+@@ -68,7 +72,19 @@ func (s *Store) DeliverMachine(sender Sender, mail MachineMail) (int64, error) {
+ 	if err := validateMachineLine(address.Name.String(), mail.Receiver, mail.Body); err != nil {
+ 		return 0, err
+ 	}
+-	var id int64
++	refuseTented := false
++	if mail.Tented {
++		strands, err := s.readStrands()
++		if err != nil {
++			return 0, err
++		}
++		isStrand, tented := s.judgeReceiver(strands, mail.Receiver)
++		refuseTented = isStrand && !tented
++	}
++	var (
++		id      int64
++		dropped bool
++	)
+ 	err = s.do(func() error {
+ 		for _, held := range s.state.messages {
+ 			if held.SendingMachine == "" || held.From != mail.Sender || held.SendingID != mail.SendingID {
+@@ -87,6 +103,12 @@ func (s *Store) DeliverMachine(sender Sender, mail MachineMail) (int64, error) {
+ 			id = held.ID
+ 			return nil
+ 		}
++		if refuseTented {
++			dropped = true
++			return s.writer.append(record{
++				Event: eventDropped, ID: s.state.newID(), From: mail.Sender, To: mail.Receiver, SendingMachine: address.Machine, Reason: tentedDropReason,
++			})
++		}
+ 		kind := kindMail
+ 		if mail.ReplyTo != 0 {
+ 			kind = kindReply
+@@ -111,5 +133,9 @@ func (s *Store) DeliverMachine(sender Sender, mail MachineMail) (int64, error) {
+ 	if err != nil {
+ 		return 0, err
+ 	}
++	if dropped {
++		return 0, fmt.Errorf("creel: %s sent this message from inside a tent and %s runs outside one, so creel dropped it and journaled the drop; way forward: on the receiving machine, %s",
++			mail.Sender, mail.Receiver, s.relaunchWayForward(mail.Receiver))
++	}
+ 	return id, nil
+ }
+diff --git a/internal/creelengine/machinemail.go b/internal/creelengine/machinemail.go
+index 91606a263..1e7a5f529 100644
+--- a/internal/creelengine/machinemail.go
++++ b/internal/creelengine/machinemail.go
+@@ -54,6 +54,8 @@ type MachineOutbound struct {
+ 	ReplyTo     int64     `json:"reply_to,omitempty"`
+ 	ExpectReply bool      `json:"expect_reply,omitempty"`
+ 	Posted      time.Time `json:"posted"`
++	// Tented marks a message whose sender ran inside a tent, which the envelope carries to the receiving machine.
++	Tented bool `json:"tented,omitempty"`
+ }
+ 
+ // requireBridgeProgram refuses a sender other than this hub's relay program, `<shortname>:SLACK`.
+@@ -127,7 +129,7 @@ func (s *Store) TakeMachineOutbound(sender Sender) ([]MachineOutbound, error) {
+ 		for _, entry := range remaining {
+ 			taken = append(taken, MachineOutbound{
+ 				ID: entry.ID, From: entry.From, To: entry.To, ReceivingMachine: entry.ReceivingMachine, Body: entry.Body,
+-				ReplyTo: entry.ReplyTo, ExpectReply: entry.ExpectReply, Posted: entry.Posted,
++				ReplyTo: entry.ReplyTo, ExpectReply: entry.ExpectReply, Posted: entry.Posted, Tented: entry.Tented,
+ 			})
+ 		}
+ 		return nil
+diff --git a/internal/creelengine/outbound.go b/internal/creelengine/outbound.go
+index 87c6ae7b9..39835aed9 100644
+--- a/internal/creelengine/outbound.go
++++ b/internal/creelengine/outbound.go
+@@ -157,9 +157,14 @@ func (s *Store) settleReturned(id int64, reason string) error {
+ // noticeReturnedLocked posts the sender of the message id a notice naming the receiver to and the reason it came back.
+ // receivingMachine is the machine of a message to another machine, and empty for a message inside one machine.
+ // A message to another machine also gets what clears the reason in its way forward.
++// One refused as a tented sender's mail to an untented strand gets the relaunch that clears it.
+ func (s *Store) noticeReturnedLocked(id int64, from, to, receivingMachine, reason string, listing strandListing) error {
+ 	body := fmt.Sprintf("Message #%d to %s came back undelivered, reason: %s; way forward: lym creel log --id %d shows its path, then post it again or decide without the answer", id, to, reason, id)
+-	if receivingMachine != "" {
++	switch {
++	case reason == codeTentedReceiver:
++		body = fmt.Sprintf("Message #%d to %s came back undelivered: you run inside a tent and %s does not, and its hub carries no mail from a tented sender to it; way forward: the receiving hub's operator or orch must %s, then post it again; lym creel log --id %d shows its path",
++			id, to, to, s.relaunchWayForward(to), id)
++	case receivingMachine != "":
+ 		body = fmt.Sprintf("Message #%d to %s came back undelivered, reason: %s; way forward: %s, then post it again or decide without the answer; lym creel log --id %d shows its path",
+ 			id, to, reason, machineHoldWayForward(reason, receivingMachine), id)
+ 	}
+@@ -354,7 +359,7 @@ func (w *outboundWorker) attempt(entry outboundEntry) (answer deliverOutcome) {
+ 	}
+ 	mail := HubMail{
+ 		SendingID: entry.ID, Sender: entry.From, Receiver: entry.To, ReplyTo: entry.ReplyTo,
+-		ExpectReply: entry.ExpectReply, Posted: entry.Posted, Body: entry.Body, DeliveredTo: entry.DeliveredTo,
++		ExpectReply: entry.ExpectReply, Posted: entry.Posted, Body: entry.Body, DeliveredTo: entry.DeliveredTo, Tented: entry.Tented,
+ 	}
+ 	resp, err := NewClient(geometry, Claim{}, spawn, scheduler.clock).Call(Request{Verb: VerbDeliver, Mail: &mail}, outboundCallTimeout, nil)
+ 	var (
+@@ -385,6 +390,9 @@ func (w *outboundWorker) attempt(entry outboundEntry) (answer deliverOutcome) {
+ 	case deliveryAccepted:
+ 		return deliverOutcome{delivery: deliveryAccepted, remoteID: resp.ID}
+ 	case deliveryRefused:
++		if resp.Reason == codeTentedReceiver {
++			return deliverOutcome{delivery: deliveryRefused, reason: codeTentedReceiver}
++		}
+ 		return deliverOutcome{delivery: deliveryRefused, reason: quoteAnswer(resp.Reason)}
+ 	}
+ 	return deliverOutcome{reason: codeBadAnswer}
+diff --git a/internal/creelengine/peer_linux.go b/internal/creelengine/peer_linux.go
+index 717e3e9ac..6264de1dc 100644
+--- a/internal/creelengine/peer_linux.go
++++ b/internal/creelengine/peer_linux.go
+@@ -1,4 +1,5 @@
+ // peer_linux.go reads the process of a unix-socket peer with SO_PEERCRED and holds it by its SO_PEERPIDFD.
++// It also reads whether the peer lives in another network namespace than the daemon.
+ 
+ package creelengine
+ 
+@@ -6,6 +7,9 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"net"
++	"os"
++	"path/filepath"
++	"strconv"
+ 
+ 	"golang.org/x/sys/unix"
+ )
+@@ -78,6 +82,25 @@ func (p peerProcess) gone() (bool, error) {
+ 	}
+ }
+ 
++// otherNetNamespace reports whether the peer's process lives in another network namespace than this process.
++// It compares the two namespace links under /proc; a link that cannot be read is an error.
++func (p peerProcess) otherNetNamespace() (bool, error) {
++	own, err := os.Readlink(netNamespaceLink("self"))
++	if err != nil {
++		return false, fmt.Errorf("creel: read the daemon's network namespace: %w", err)
++	}
++	peer, err := os.Readlink(netNamespaceLink(strconv.Itoa(p.pid)))
++	if err != nil {
++		return false, fmt.Errorf("creel: read the network namespace of process %d: %w", p.pid, err)
++	}
++	return peer != own, nil
++}
++
++// netNamespaceLink returns the /proc link that names the network namespace of the process process names.
++func netNamespaceLink(process string) string {
++	return filepath.Join("/proc", process, "ns", "net")
++}
++
+ // close releases the peer's pidfd.
+ func (p peerProcess) close() {
+ 	if p.pidfd >= 0 {
+diff --git a/internal/creelengine/peer_netns_linux_test.go b/internal/creelengine/peer_netns_linux_test.go
+new file mode 100644
+index 000000000..c09bca7ff
+--- /dev/null
++++ b/internal/creelengine/peer_netns_linux_test.go
+@@ -0,0 +1,53 @@
++// peer_netns_linux_test.go pins the daemon's read of a peer's network namespace against a real namespace.
++// The peer is started in a network namespace of its own, as tenter starts the program it confines.
++
++package creelengine
++
++import (
++	"errors"
++	"os"
++	"os/exec"
++	"syscall"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestPeerProcess_OtherNetNamespace(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	// The peer sleeps in a user and network namespace of its own, the clone tenter makes for the program it starts.
++	peer := exec.Command("sleep", "60")
++	peer.SysProcAttr = &syscall.SysProcAttr{
++		Cloneflags:  syscall.CLONE_NEWUSER | syscall.CLONE_NEWNET,
++		UidMappings: []syscall.SysProcIDMap{{ContainerID: 0, HostID: os.Getuid(), Size: 1}},
++		GidMappings: []syscall.SysProcIDMap{{ContainerID: 0, HostID: os.Getgid(), Size: 1}},
++	}
++	if err := peer.Start(); err != nil {
++		if errors.Is(err, syscall.EPERM) || errors.Is(err, syscall.EACCES) {
++			t.Skipf("this host refuses an unprivileged network namespace, which a tented start needs: %v", err)
++		}
++		t.Fatalf("start the peer in a network namespace of its own: %v", err)
++	}
++	t.Cleanup(func() {
++		_ = peer.Process.Kill()
++		_ = peer.Wait()
++	})
++	tests := []struct {
++		name      string
++		pid       int
++		wantOther bool
++	}{
++		{"APeerInANetworkNamespaceOfItsOwnReadsAsAnother", peer.Process.Pid, true},
++		{"APeerInTheDaemonsNamespaceReadsAsTheSame", os.Getpid(), false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			other, err := peerProcess{pid: tt.pid}.otherNetNamespace()
++			if err != nil || other != tt.wantOther {
++				t.Errorf("otherNetNamespace() of pid %d = %v, %v; want %v", tt.pid, other, err, tt.wantOther)
++			}
++		})
++	}
++}
+diff --git a/internal/creelengine/peer_other.go b/internal/creelengine/peer_other.go
+index a9d7ee6b1..04eb3b8a2 100644
+--- a/internal/creelengine/peer_other.go
++++ b/internal/creelengine/peer_other.go
+@@ -17,5 +17,8 @@ func readPeer(*net.UnixConn) (peerProcess, error) { return peerProcess{}, nil }
+ // gone reports no exit, since the platform cannot tell one.
+ func (peerProcess) gone() (bool, error) { return false, nil }
+ 
++// otherNetNamespace reports no other namespace, since the platform cannot tell one.
++func (peerProcess) otherNetNamespace() (bool, error) { return false, nil }
++
+ // close has nothing to release.
+ func (peerProcess) close() {}
+diff --git a/internal/creelengine/pool.go b/internal/creelengine/pool.go
+index f82d1a0f4..5c572a361 100644
+--- a/internal/creelengine/pool.go
++++ b/internal/creelengine/pool.go
+@@ -74,6 +74,8 @@ type Store struct {
+ 	// bridge tells the store this machine's names and whether an orch may post to another machine.
+ 	// It is nil without the Slack bridge.
+ 	bridge MachineBridge
++	// tenting tells the store what it cannot read itself about tenting; nil judges every launch untented.
++	tenting Tenting
+ 	// machineHook is called when a message to another machine was journaled; machineWake holds that signal until it runs.
+ 	machineHook func()
+ 	machineWake bool
+diff --git a/internal/creelengine/protocol.go b/internal/creelengine/protocol.go
+index 9094df2e9..9c6c8ad4b 100644
+--- a/internal/creelengine/protocol.go
++++ b/internal/creelengine/protocol.go
+@@ -59,6 +59,12 @@ const CodeStrandClaimOutsidePane = "strand-claim-outside-pane"
+ // CodeProgramClaimInStrandPane is the Response.Code of a program claim refused from a non-orch strand's pane.
+ const CodeProgramClaimInStrandPane = "program-claim-in-strand-pane"
+ 
++// CodeTentedSlackBudget is the Response.Code of a tented sender's Slack post refused first on the day's spent budget.
++const CodeTentedSlackBudget = "tented-slack-budget"
++
++// CodeTentedSlackBudgetRepeat is the Response.Code of each later such refusal of the same UTC day.
++const CodeTentedSlackBudgetRepeat = "tented-slack-budget-repeat"
++
+ // maxRequestBytes bounds one request line: a 64 KiB body whose every byte is escaped fits.
+ const maxRequestBytes = 1 << 20
+ 
+diff --git a/internal/creelengine/receive.go b/internal/creelengine/receive.go
+index 91127fd86..a9c5f87c6 100644
+--- a/internal/creelengine/receive.go
++++ b/internal/creelengine/receive.go
+@@ -60,6 +60,10 @@ type HubMail struct {
+ 	DeliveredTo string `json:"delivered_to,omitempty"`
+ 	// ExpectReply marks a message whose sender expects a reply.
+ 	ExpectReply bool `json:"expect_reply,omitempty"`
++	// Tented marks a message whose sender ran inside a tent.
++	// A receiving hub that does not know the field confirms without it,
++	// so the sending hub answers no for tented mail and it is dropped.
++	Tented bool `json:"tented,omitempty"`
+ 	// Posted is when the sending hub posted the message.
+ 	Posted time.Time `json:"posted"`
+ 	// Body is the message body, and BodyHash its SHA-256 in hex.
+@@ -119,7 +123,8 @@ func (s *Store) Confirm(mail HubMail) bool {
+ 	_ = s.do(func() error {
+ 		sent := s.state.outbound[mail.SendingID]
+ 		confirmed = sent != nil && sent.State == outboundPending && sent.From == mail.Sender && sent.To == mail.Receiver &&
+-			sent.ReplyTo == mail.ReplyTo && sent.DeliveredTo == mail.DeliveredTo && sent.ExpectReply == mail.ExpectReply && sent.Posted.Equal(mail.Posted) && bodyHash(sent.Body) == mail.BodyHash
++			sent.ReplyTo == mail.ReplyTo && sent.DeliveredTo == mail.DeliveredTo && sent.ExpectReply == mail.ExpectReply && sent.Tented == mail.Tented &&
++			sent.Posted.Equal(mail.Posted) && bodyHash(sent.Body) == mail.BodyHash
+ 		return nil
+ 	})
+ 	return confirmed
+@@ -134,6 +139,8 @@ func (s *Store) Confirm(mail HubMail) bool {
+ // A sending hub that does not know the field confirms without it;
+ // there only its rule that the replier holds the message bounds the holder.
+ // Mail it does not confirm is journaled as a drop.
++// Confirmed mail a tented sender sent to an untented strand is journaled as a drop too, a confirm that answers no.
++// Its refusal answers codeTentedReceiver, from which the sending daemon tells its sender the way forward.
+ // A refusal is an answer; an error is transient, so the sending daemon retries.
+ func (s *Store) Deliver(mail HubMail) (DeliverAnswer, error) {
+ 	mail.BodyHash = bodyHash(mail.Body)
+@@ -183,6 +190,11 @@ func (s *Store) Deliver(mail HubMail) (DeliverAnswer, error) {
+ 	if err != nil {
+ 		return DeliverAnswer{}, err
+ 	}
++	refuseTented := false
++	if mail.Tented {
++		isStrand, tented := s.judgeReceiver(strands, mail.Receiver)
++		refuseTented = isStrand && !tented
++	}
+ 	var repository string
+ 	if confirmed {
+ 		repository = s.sendingRepository(sendingHub)
+@@ -195,6 +207,11 @@ func (s *Store) Deliver(mail HubMail) (DeliverAnswer, error) {
+ 			answer = &DeliverAnswer{Delivery: deliveryRefused, Reason: clash}
+ 		case held != nil:
+ 			answer = &DeliverAnswer{Delivery: deliveryAccepted, ID: held.ID}
++		case confirmed && refuseTented:
++			if err := s.dropLocked(senderName.Shortname, sendingHub, mail, tentedDropReason); err != nil {
++				return err
++			}
++			answer = &DeliverAnswer{Delivery: deliveryRefused, Reason: codeTentedReceiver}
+ 		case confirmed:
+ 			id, err := s.storeInboundLocked(sendingHub, repository, mail, trusted)
+ 			if err != nil {
+diff --git a/internal/creelengine/seam.go b/internal/creelengine/seam.go
+index 56d2a2703..8fb75bd2f 100644
+--- a/internal/creelengine/seam.go
++++ b/internal/creelengine/seam.go
+@@ -137,6 +137,8 @@ type Sender struct {
+ 	Terminal      string
+ 	ParentProcess string
+ 	WorkingDir    string
++	// Tented reports whether the daemon judged the sender to run inside a tent; only a daemon on Linux sets it.
++	Tented bool
+ }
+ 
+ // StrandSender returns the sender for the strand with the given full name.
+diff --git a/internal/creelengine/server.go b/internal/creelengine/server.go
+index f1df085ef..f54dc1d01 100644
+--- a/internal/creelengine/server.go
++++ b/internal/creelengine/server.go
+@@ -61,6 +61,9 @@ type Options struct {
+ 	Bridge MachineBridge
+ 	// RecordEvent receives one hub event draft for each post stored to the hub's Slack relay program; nil records none.
+ 	RecordEvent func(hubevents.Draft)
++	// Tenting tells the daemon the hub's tenting switch, each launch's tenting and the tented senders' Slack budget.
++	// When nil, every launch is untented and no Slack budget is spent.
++	Tenting Tenting
+ 	// FallbackAfter is how long a program may leave mail that carries a fallback untended.
+ 	// The sweep then moves the mail to that strand.
+ 	// Zero moves none.
+@@ -111,6 +114,7 @@ func Run(ctx context.Context, opts Options) error {
+ 	store.SetHubs(opts.Hubs, opts.GOOS)
+ 	store.SetMachineBridge(opts.Bridge)
+ 	store.SetEventRecorder(opts.RecordEvent)
++	store.SetTenting(opts.Tenting)
+ 	store.SetFallbackAfter(opts.FallbackAfter)
+ 	srv.store = store
+ 	if err := store.ReconcileFlags(); err != nil {
+@@ -293,7 +297,7 @@ func (d *daemon) serve(conn *net.UnixConn) {
+ 	}
+ }
+ 
+-// resolve decides who sent the request from the connecting peer and its claim.
++// resolve decides who sent the request from the connecting peer and its claim, and whether it runs inside a tent.
+ // It refuses a peer inside another hub's area and one whose process cannot be read.
+ // It also refuses one whose process exited before the daemon read it, reaped or not.
+ // The exit is polled after every read of the peer's process, so a pid reused since never stands for the peer.
+@@ -311,6 +315,7 @@ func (d *daemon) resolve(conn *net.UnixConn, req Request) (Sender, error) {
+ 	if err != nil {
+ 		return Sender{}, err
+ 	}
++	sender.Tented = d.senderTented(peer, sender, strands, strandsErr)
+ 	gone, err := peer.gone()
+ 	if err != nil {
+ 		return Sender{}, fmt.Errorf("creel: the calling process %d cannot be told alive (%w), so only %s and %s are served to it; nothing was done", peer.pid, err, VerbDeliver, VerbConfirm)
+@@ -355,6 +360,10 @@ func (d *daemon) fail(conn net.Conn, err error) {
+ 		resp.Code = CodeStrandClaimOutsidePane
+ 	} else if errors.Is(err, ErrProgramClaimInStrandPane) {
+ 		resp.Code = CodeProgramClaimInStrandPane
++	} else if errors.Is(err, ErrTentedSlackBudgetRepeat) {
++		resp.Code = CodeTentedSlackBudgetRepeat
++	} else if errors.Is(err, ErrTentedSlackBudget) {
++		resp.Code = CodeTentedSlackBudget
+ 	}
+ 	_ = d.write(conn, resp)
+ }
+diff --git a/internal/creelengine/server_test.go b/internal/creelengine/server_test.go
+index 6d5bc7a4d..b0694fc10 100644
+--- a/internal/creelengine/server_test.go
++++ b/internal/creelengine/server_test.go
+@@ -51,6 +51,8 @@ type rig struct {
+ 	goos string
+ 	// otherArea, when set before start, is the daemon's answer to whether a peer is inside another hub's area.
+ 	otherArea func(pid int) (bool, error)
++	// tenting, when set before start, is the daemon's seam to the hub's tenting; nil judges every launch untented.
++	tenting creelengine.Tenting
+ }
+ 
+ // newRig returns a rig over a socket in the process run directory.
+@@ -108,6 +110,9 @@ func (r *rig) options(ready func()) creelengine.Options {
+ 	if r.otherArea != nil {
+ 		opts.OtherArea = r.otherArea
+ 	}
++	if r.tenting != nil {
++		opts.Tenting = r.tenting
++	}
+ 	return opts
+ }
+ 
+diff --git a/internal/creelengine/tenting.go b/internal/creelengine/tenting.go
+new file mode 100644
+index 000000000..c60bb684a
+--- /dev/null
++++ b/internal/creelengine/tenting.go
+@@ -0,0 +1,257 @@
++// tenting.go judges whether a sender or a receiver of mail runs inside a tent.
++// It refuses mail from a tented sender to an untented strand.
++// It holds the body bytes a hub's tented senders post to Slack to a daily budget.
++
++package creelengine
++
++import (
++	"errors"
++	"fmt"
++
++	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/creelconfig"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/state"
++)
++
++// Tenting is the seam through which the daemon learns what it cannot read itself about tenting.
++// A nil Tenting reads the hub's switch off and every launch untented, and spends no Slack budget.
++type Tenting interface {
++	// HubTenting reports whether this hub has the tenting switch on, under which each strand it launches runs in a tent.
++	HubTenting() (bool, error)
++	// StrandTented reports whether the record of the last launch of strand's session says it ran inside tenter.
++	// An orch is read from the run directory its orch state names.
++	// A strand whose launch left no record reads untented.
++	StrandTented(strand Strand) (bool, error)
++	// SlackDailyBytes reads how many body bytes the hub's tented senders may post to Slack in one UTC day.
++	SlackDailyBytes() (int64, error)
++	// SlackBudgetPath is the state file, outside every tent, that counts those bytes.
++	SlackBudgetPath() string
++	// RelaunchWayForward names what brings receiver under tenter: the hub's switch and a relaunch of its session.
++	RelaunchWayForward(receiver string) string
++}
++
++// ErrTentedSlackBudget marks the refusal of a tented sender's post to Slack that would pass the day's byte budget.
++// errors.Is matches the refusal against it.
++// The Go client returns it for that refusal, with the daemon's message as its text.
++var ErrTentedSlackBudget = errors.New("creel: the tented senders' Slack budget of the day is spent")
++
++// ErrTentedSlackBudgetRepeat marks such a refusal after the first of its UTC day; it matches ErrTentedSlackBudget too.
++var ErrTentedSlackBudgetRepeat = fmt.Errorf("%w, and a post was refused on it before", ErrTentedSlackBudget)
++
++// codeTentedReceiver is the reason a receiving hub answers for mail a tented strand sent to an untented one.
++// The sending daemon reads it and tells its sender the way forward.
++const codeTentedReceiver = "tented-receiver"
++
++// tentedDropReason is the journaled reason of mail from another hub or machine dropped by the tented-mail rule.
++// A tented sender sent it to an untented strand.
++const tentedDropReason = "the sender ran inside a tent and the receiver does not, and creel carries no mail from a tented sender to an untented strand"
++
++// slackBudget is the state file's count of the body bytes the hub's tented senders posted to Slack on Day, a UTC day.
++type slackBudget struct {
++	Day   string `json:"day"`
++	Bytes int64  `json:"bytes"`
++	// Refused reports whether a post was refused on Day.
++	Refused bool `json:"refused,omitempty"`
++}
++
++// SetTenting sets the seam to what the daemon learns about tenting.
++// It is called once, before the scheduler starts, and a nil seam judges every launch untented.
++func (s *Store) SetTenting(tenting Tenting) {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	s.tenting = tenting
++}
++
++// senderTented judges whether sender, resolved from peer, runs inside a tent.
++// Off Linux no sender is tented.
++// A sender whose process lives in another network namespace than the daemon is tented.
++// A strand is also tented while this hub has the tenting switch on.
++// A program or EXTERNAL sender in a strand's pane is tented when that strand's last launch was;
++// one in no pane is judged by its namespace alone.
++// strands and strandsErr are the hub's strand listing and the error that came with it.
++// A namespace, switch or launch record that cannot be read counts as tented.
++func (d *daemon) senderTented(peer peerProcess, sender Sender, strands []Strand, strandsErr error) bool {
++	if d.opts.GOOS != "linux" {
++		return false
++	}
++	other, err := peer.otherNetNamespace()
++	if err != nil {
++		logger.Warn("creel daemon: the network namespace of a caller cannot be read, so it counts as tented", "pid", peer.pid, "sender", sender.Name, "error", err)
++		return true
++	}
++	if other {
++		return true
++	}
++	tenting := d.opts.Tenting
++	if sender.Kind == KindStrand {
++		if tenting == nil {
++			return false
++		}
++		on, err := tenting.HubTenting()
++		if err != nil {
++			logger.Warn("creel daemon: the hub's tenting switch cannot be read, so its strands count as tented", "sender", sender.Name, "error", err)
++			return true
++		}
++		return on
++	}
++	pane, unreadable := paneOfPeer(peer.pid, strands, strandsErr, d.opts.ParentPID)
++	if pane == nil {
++		return unreadable != ""
++	}
++	if tenting == nil {
++		return false
++	}
++	tented, err := tenting.StrandTented(*pane)
++	if err != nil {
++		logger.Warn("creel daemon: the launch record of the pane a caller runs in cannot be read, so it counts as tented", "pane", pane.Name, "sender", sender.Name, "error", err)
++		return true
++	}
++	return tented
++}
++
++// judgeReceiver reports whether receiver is a strand of this hub, and whether the record of its last launch says tented.
++// A listed strand is one, and so is an orch of this hub that no strand lists; a program's name is none.
++// A record that cannot be read reads untented.
++func (s *Store) judgeReceiver(strands []Strand, receiver string) (isStrand, tented bool) {
++	strand, listed := findStrand(strands, receiver)
++	if !listed {
++		if !s.isHubOrchName(receiver) {
++			return false, false
++		}
++		strand = Strand{Name: receiver}
++	}
++	if s.tenting == nil {
++		return true, false
++	}
++	tented, err := s.tenting.StrandTented(strand)
++	if err != nil {
++		logger.Warn("creel: the launch record of a receiver cannot be read, so it counts as untented", "receiver", receiver, "error", err)
++		return true, false
++	}
++	return true, tented
++}
++
++// relaunchWayForward names what brings receiver under tenter.
++func (s *Store) relaunchWayForward(receiver string) string {
++	if s.tenting == nil {
++		return fmt.Sprintf("relaunch %s under tenter, with tenter on its PATH", receiver)
++	}
++	return s.tenting.RelaunchWayForward(receiver)
++}
++
++// refuseTentedReceiver refuses mail from a tented sender to receiver when receiver is an untented strand of this hub.
++// A program of the hub is no strand, so mail to it passes.
++func (s *Store) refuseTentedReceiver(sender Sender, receiver string) error {
++	if !sender.Tented {
++		return nil
++	}
++	strands, err := s.readStrands()
++	if err != nil {
++		return err
++	}
++	if isStrand, tented := s.judgeReceiver(strands, receiver); !isStrand || tented {
++		return nil
++	}
++	return fmt.Errorf("creel: %s runs inside a tent and %s does not, and creel carries no mail from a tented sender to an untented strand; nothing was posted; way forward: %s",
++		sender.Name, receiver, s.relaunchWayForward(receiver))
++}
++
++// checkLocalSend runs the checks of a post or reply from sender to receiver, a name of this hub.
++// They run before anything is stored.
++// It refuses a tented sender's mail to an untented strand and runs the Slack relay check.
++// Last it counts a tented sender's mail to the relay's program against the hub's daily Slack budget;
++// a caller whose mail is then not stored gives the count back.
++// It answers the relay's state as the relay check does.
++func (s *Store) checkLocalSend(sender Sender, receiver, body string) (*bool, error) {
++	if err := s.refuseTentedReceiver(sender, receiver); err != nil {
++		return nil, err
++	}
++	relayLive, err := s.slackRelayCheck(sender, receiver)
++	if err != nil {
++		return nil, err
++	}
++	if s.isSlackRelay(receiver) {
++		if err := s.spendSlackBudget(sender, body); err != nil {
++			return nil, err
++		}
++	}
++	return relayLive, nil
++}
++
++// isSlackRelay reports whether receiver is the program of this hub's Slack relay.
++func (s *Store) isSlackRelay(receiver string) bool {
++	relay, err := agentname.FormatProgram(s.geom.Shortname, BridgeProgram)
++	return err == nil && receiver == relay
++}
++
++// refundRelayPost gives back what was counted for body, a send to receiver that was refused or failed unstored.
++// Only a send to this hub's Slack relay program was counted.
++func (s *Store) refundRelayPost(sender Sender, receiver, body string) {
++	if s.isSlackRelay(receiver) {
++		s.refundSlackBudget(sender, body)
++	}
++}
++
++// refundSlackBudget takes body, which was counted and then not stored, off the budget's count of the current UTC day.
++// A count of an earlier day stays as it is.
++// A refund that cannot be written is logged at Warn and leaves the bytes counted.
++func (s *Store) refundSlackBudget(sender Sender, body string) {
++	if !sender.Tented || s.tenting == nil {
++		return
++	}
++	path := s.tenting.SlackBudgetPath()
++	day := journalDay(s.clock.Now())
++	err := state.UpdateJSON(path, path+".lock", func(budget slackBudget, _ bool) (slackBudget, error) {
++		if budget.Day == day {
++			budget.Bytes = max(budget.Bytes-int64(len(body)), 0)
++		}
++		return budget, nil
++	})
++	if err != nil {
++		logger.Warn("creel: the bytes of a post that was not stored could not be taken off the tented senders' Slack budget", "sender", sender.Name, "path", path, "error", err)
++	}
++}
++
++// spendSlackBudget counts body, which a tented sender posts to Slack, against the hub's budget of the UTC day.
++// It refuses a post that would pass the budget, counting none of it.
++// The first refusal of a day matches ErrTentedSlackBudget, and each later one ErrTentedSlackBudgetRepeat.
++// An untented sender, and a store without the tenting seam, count nothing.
++func (s *Store) spendSlackBudget(sender Sender, body string) error {
++	if !sender.Tented || s.tenting == nil {
++		return nil
++	}
++	key := creelconfig.KeyName(creelconfig.TentedSlackDailyBytesKey)
++	limit, err := s.tenting.SlackDailyBytes()
++	if err != nil {
++		return fmt.Errorf("creel: read %s: %w; nothing was posted", key, err)
++	}
++	path := s.tenting.SlackBudgetPath()
++	day := journalDay(s.clock.Now())
++	size := int64(len(body))
++	var refusal error
++	err = state.UpdateJSON(path, path+".lock", func(budget slackBudget, _ bool) (slackBudget, error) {
++		if budget.Day != day {
++			budget = slackBudget{Day: day}
++		}
++		if budget.Bytes+size <= limit {
++			budget.Bytes += size
++			return budget, nil
++		}
++		sentinel := ErrTentedSlackBudget
++		if budget.Refused {
++			sentinel = ErrTentedSlackBudgetRepeat
++		}
++		budget.Refused = true
++		refusal = &codedRefusal{
++			message: fmt.Sprintf("creel: this post's %d bytes would bring the hub's tented senders past the %d bytes %s lets them post to Slack on %s, of which %d are spent; nothing was posted; way forward: the operator raises %s, or the hub waits for the next UTC day",
++				size, limit, key, day, budget.Bytes, key),
++			sentinel: sentinel,
++		}
++		return budget, nil
++	})
++	if err != nil {
++		return fmt.Errorf("creel: count the post against the tented senders' Slack budget in %s: %w; nothing was posted", path, err)
++	}
++	return refusal
++}
+diff --git a/internal/creelengine/tenting_test.go b/internal/creelengine/tenting_test.go
+new file mode 100644
+index 000000000..87da86680
+--- /dev/null
++++ b/internal/creelengine/tenting_test.go
+@@ -0,0 +1,347 @@
++// tenting_test.go pins how creel treats mail from a sender inside a tent.
++// It covers the refusal of a tented sender's mail to an untented strand, in one hub, across hubs and across machines,
++// and the daily byte budget of the tented senders' posts to Slack.
++
++package creelengine_test
++
++import (
++	"errors"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/creelengine"
++	"github.com/Knatte18/loomyard/internal/testkit/creelfake"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// tentingFake answers the daemon's tenting seam from fixed values set before use.
++type tentingFake struct {
++	hubOn  bool
++	hubErr error
++	// tented names the strands whose last launch ran inside tenter, and unreadable those whose record cannot be read.
++	tented, unreadable map[string]bool
++	dailyBytes         int64
++	budgetPath         string
++}
++
++func (f *tentingFake) HubTenting() (bool, error) { return f.hubOn, f.hubErr }
++
++func (f *tentingFake) StrandTented(strand creelengine.Strand) (bool, error) {
++	if f.unreadable[strand.Name] {
++		return false, errors.New("run.json does not decode")
++	}
++	return f.tented[strand.Name], nil
++}
++
++func (f *tentingFake) SlackDailyBytes() (int64, error) { return f.dailyBytes, nil }
++
++func (f *tentingFake) SlackBudgetPath() string { return f.budgetPath }
++
++func (f *tentingFake) RelaunchWayForward(receiver string) string {
++	return "relaunch " + receiver + " under tenter"
++}
++
++// tented returns sender as the daemon judges a sender inside a tent.
++func tented(sender creelengine.Sender) creelengine.Sender {
++	sender.Tented = true
++	return sender
++}
++
++func TestDaemon_TentedSenderMail(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name string
++		// pane is the strand whose pane the test process sits in, empty for none.
++		pane        string
++		claim       creelengine.Claim
++		tenting     *tentingFake
++		wantRefused bool
++	}{
++		{"AStrandOfATentedHubIsRefusedMailToAnUntentedStrand", alpha, strandClaim(alpha), &tentingFake{hubOn: true}, true},
++		{"AStrandOfATentedHubReachesATentedStrand", alpha, strandClaim(alpha), &tentingFake{hubOn: true, tented: map[string]bool{beta: true}}, false},
++		{"AStrandWhoseHubSwitchCannotBeReadCountsAsTented", alpha, strandClaim(alpha), &tentingFake{hubErr: errors.New("shuttle.yaml does not parse")}, true},
++		{"AStrandOfAnUntentedHubReachesAnUntentedStrand", alpha, strandClaim(alpha), &tentingFake{}, false},
++		{"GuardsTheGoal_AProgramClaimFromATentedOrchsPaneIsRefusedMailToAnUntentedRun", orch, programClaim("ly:LOOM"), &tentingFake{tented: map[string]bool{orch: true}}, true},
++		{"AProgramClaimFromAPaneWhoseLaunchRecordCannotBeReadCountsAsTented", orch, programClaim("ly:LOOM"), &tentingFake{unreadable: map[string]bool{orch: true}}, true},
++		{"AProgramSenderInNoPaneOutsideEveryTentIsDelivered", "", programClaim("ly:LOOM"), &tentingFake{hubOn: true}, false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			r := newRig(t, false)
++			var strands []creelengine.Strand
++			for _, name := range []string{alpha, beta, orch, orch2} {
++				strand := creelfake.LiveStrand(name)
++				if name == tt.pane {
++					strand.PanePID = os.Getpid()
++				}
++				strands = append(strands, strand)
++			}
++			r.del.SetStrands(strands...)
++			r.tenting = tt.tenting
++			r.start()
++			client := r.client(tt.claim, nil, creelfake.NewClock(epoch))
++			got := result(t, callAsync(client, creelengine.Request{Verb: creelengine.VerbPost, Receiver: beta, Text: "push the tree"}, 0))
++			if tt.wantRefused {
++				if got.err == nil || !strings.Contains(got.err.Error(), "relaunch "+beta+" under tenter") {
++					t.Errorf("post to %s error = %v; want a refusal naming the relaunch of %s", beta, got.err, beta)
++				}
++			} else if got.err != nil {
++				t.Errorf("post to %s error = %v; want it delivered", beta, got.err)
++			}
++			posted := 0
++			for _, entry := range mustCall(t, client, creelengine.Request{Verb: creelengine.VerbLog, Receiver: beta}).Log {
++				if entry.Event == "posted" {
++					posted++
++				}
++			}
++			if want := map[bool]int{true: 0, false: 1}[tt.wantRefused]; posted != want {
++				t.Errorf("posts journaled to %s = %d; want %d", beta, posted, want)
++			}
++		})
++	}
++}
++
++func TestStore_TentedSenderMail(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name     string
++		sender   creelengine.Sender
++		receiver string
++		// verb is how the sender reaches the receiver: post, reply, inject, remote-control or forward.
++		// A reply answers mail the receiver posted to the sender, and a forward moves mail the sender holds.
++		verb        string
++		tenting     *tentingFake
++		wantRefused bool
++	}{
++		{"GuardsTheGoal_AnExternalSenderInATentIsRefusedMailToAnUntentedStrand", tented(external()), beta, "post", &tentingFake{}, true},
++		{"ATentedStrandReachesAProgramOfTheHub", tented(strand(alpha)), batten, "post", &tentingFake{}, false},
++		{"ATentedStrandsReplyToAnUntentedStrandIsRefused", tented(strand(alpha)), beta, "reply", &tentingFake{}, true},
++		{"ATentedStrandsReplyToATentedStrandIsDelivered", tented(strand(alpha)), beta, "reply", &tentingFake{tented: map[string]bool{beta: true}}, false},
++		{"AReceiverWhoseLaunchRecordCannotBeReadCountsAsUntented", tented(strand(alpha)), beta, "post", &tentingFake{unreadable: map[string]bool{beta: true}}, true},
++		{"ATentedOrchsInjectIntoAnUntentedStrandIsRefused", tented(strand(orch)), beta, "inject", &tentingFake{}, true},
++		{"ATentedProcesssTextInjectIntoItsOwnUntentedSessionIsRefused", tented(strand(alpha)), alpha, "inject", &tentingFake{}, true},
++		{"ATentedStrandQueuesRemoteControlIntoItsOwnSession", tented(strand(alpha)), alpha, "remote-control", &tentingFake{}, false},
++		{"ATentedStrandsForwardToAnUntentedStrandIsRefused", tented(strand(alpha)), beta, "forward", &tentingFake{}, true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			e := newEnv(t)
++			reading, err := e.store.Read(program(batten), "")
++			must(t, err)
++			reading.Release()
++			e.store.SetTenting(tt.tenting)
++			switch tt.verb {
++			case "post":
++				_, err = e.store.PostWith(tt.sender, tt.receiver, "push the tree", creelengine.PostOptions{})
++			case "reply":
++				asked := e.post(t, strand(tt.receiver), tt.sender.Name, "which branch?")
++				_, err = e.store.ReplyWith(tt.sender, asked, "main")
++			case "inject":
++				_, err = e.store.Inject(tt.sender, tt.receiver, "push the tree", 0, false)
++			case "remote-control":
++				command := creelengine.Command{Name: creelengine.CommandRemoteControl, Argument: "alpha"}
++				_, err = e.store.InjectCommand(tt.sender, tt.receiver, command, 0)
++			case "forward":
++				held := e.post(t, strand(orch), tt.sender.Name, "push the tree")
++				err = e.store.Forward(tt.sender, held, tt.receiver)
++			}
++			if tt.wantRefused {
++				if err == nil || !strings.Contains(err.Error(), "relaunch "+tt.receiver+" under tenter") {
++					t.Errorf("mail from %s to %s error = %v; want a refusal naming the relaunch", tt.sender.Name, tt.receiver, err)
++				}
++			} else if err != nil {
++				t.Errorf("mail from %s to %s error = %v; want it delivered", tt.sender.Name, tt.receiver, err)
++			}
++			stored := 0
++			for _, entry := range e.store.Log(creelengine.LogFilter{To: tt.receiver}) {
++				if entry.Event == "posted" || entry.Event == "forwarded" {
++					stored++
++				}
++			}
++			if want := map[bool]int{true: 0, false: 1}[tt.wantRefused]; stored != want {
++				t.Errorf("mail journaled to %s = %d; want %d", tt.receiver, stored, want)
++			}
++		})
++	}
++}
++
++func TestDaemon_CrossHubTentedMail(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	for _, receiverTented := range []bool{false, true} {
++		name := map[bool]string{
++			false: "MailToAnUntentedStrandIsRefusedAtTheConfirmAndTheRefusalIsPostedBack",
++			true:  "MailToATentedStrandIsDelivered",
++		}[receiverTented]
++		t.Run(name, func(t *testing.T) {
++			t.Parallel()
++			p := newHubPair(t)
++			p.sending.tenting = &tentingFake{hubOn: true}
++			p.receiving.tenting = &tentingFake{tented: map[string]bool{rcvAlpha: receiverTented}}
++			p.unpark()
++			p.startSending()
++			p.startReceiving()
++			p.pending("push the tree")
++			if receiverTented {
++				p.awaitEvents(p.receiving, "inbound", 1)
++				return
++			}
++			returned := p.awaitEvents(p.sending, "outbound-returned", 1)
++			if returned[0].Reason != "tented-receiver" {
++				t.Errorf("the returned message's reason = %q; want tented-receiver", returned[0].Reason)
++			}
++			var notices []string
++			for _, entry := range p.logOf(p.sending, "ly:CREEL") {
++				if entry.Event == "posted" && entry.To == alpha {
++					notices = append(notices, entry.Subject)
++				}
++			}
++			if len(notices) != 1 || !strings.Contains(notices[0], "relaunch "+rcvAlpha+" under tenter") {
++				t.Errorf("notices to %s = %q; want one naming the relaunch of %s", alpha, notices, rcvAlpha)
++			}
++			if inbound, dropped := p.count(p.receiving, "inbound"), p.count(p.receiving, "dropped"); inbound != 0 || dropped != 1 {
++				t.Errorf("the receiving hub stored %d and dropped %d; want none stored and one drop", inbound, dropped)
++			}
++		})
++	}
++}
++
++func TestStore_TentedMachineMail(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	for _, orchTented := range []bool{false, true} {
++		name := map[bool]string{false: "MailToAnUntentedOrchIsDroppedAndJournaled", true: "MailToATentedOrchIsStored"}[orchTented]
++		t.Run(name, func(t *testing.T) {
++			t.Parallel()
++			e := newEnv(t).withBridge(creelfake.NewBridge("neve"))
++			e.store.SetTenting(&tentingFake{tented: map[string]bool{orch: orchTented}})
++			mail := creelengine.MachineMail{Sender: "osl::zz:orch", Receiver: orch, SendingID: 1, Body: "push the tree", Posted: epoch, Tented: true}
++			_, err := e.store.DeliverMachine(program(slack), mail)
++			if (err != nil) == orchTented {
++				t.Errorf("DeliverMachine() error = %v; want a refusal: %v", err, !orchTented)
++			}
++			dropped := 0
++			for _, entry := range e.store.Log(creelengine.LogFilter{From: mail.Sender}) {
++				if entry.Event == "dropped" {
++					dropped++
++				}
++			}
++			unread := len(e.unreadOf(t, orch))
++			if want := map[bool]int{false: 1, true: 0}[orchTented]; dropped != want || unread != 1-want {
++				t.Errorf("drops = %d and unread mail of %s = %d; want %d drops and %d unread", dropped, orch, unread, want, 1-want)
++			}
++		})
++	}
++}
++
++func TestStore_TentedSlackBudget(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	// budgetEnv returns a store whose tented senders may post limit bytes to Slack a day.
++	budgetEnv := func(t *testing.T, limit int64) *env {
++		t.Helper()
++		e := newEnv(t)
++		reading, err := e.store.Read(program(slack), "")
++		must(t, err)
++		reading.Release()
++		e.store.SetTenting(&tentingFake{dailyBytes: limit, budgetPath: filepath.Join(t.TempDir(), "budget.json")})
++		return e
++	}
++	postToSlack := func(e *env, sender creelengine.Sender, body string) error {
++		_, err := e.store.PostWith(sender, slack, body, creelengine.PostOptions{})
++		return err
++	}
++
++	t.Run("ATentedSendersPostsAreRefusedOnceTheDaysBytesWouldPassTheBudget", func(t *testing.T) {
++		t.Parallel()
++		e := budgetEnv(t, 10)
++		tentedAlpha := tented(strand(alpha))
++		must(t, postToSlack(e, tentedAlpha, "123456"))
++		err := postToSlack(e, tentedAlpha, "12345")
++		if !errors.Is(err, creelengine.ErrTentedSlackBudget) || errors.Is(err, creelengine.ErrTentedSlackBudgetRepeat) {
++			t.Errorf("the post past the budget error = %v; want the day's first budget refusal", err)
++		}
++		if err == nil || !strings.Contains(err.Error(), "creel.tented_slack_daily_bytes") {
++			t.Errorf("the budget refusal %v names no key; want creel.tented_slack_daily_bytes", err)
++		}
++		// The refused post spent nothing, so a post within what is left goes through.
++		must(t, postToSlack(e, tentedAlpha, "1234"))
++		if err := postToSlack(e, tentedAlpha, "1"); !errors.Is(err, creelengine.ErrTentedSlackBudgetRepeat) {
++			t.Errorf("a later refusal of the day error = %v; want the repeat refusal", err)
++		}
++		e.clock.Advance(24 * time.Hour)
++		must(t, postToSlack(e, tentedAlpha, "1234567890"))
++	})
++
++	t.Run("ARefusedSendSpendsNothing", func(t *testing.T) {
++		t.Parallel()
++		// overTheLineCap is a reply too long for one message line.
++		overTheLineCap := strings.Repeat("x", 9000)
++		tests := []struct {
++			name  string
++			limit int64
++			// send is refused after, or instead of, being counted.
++			send func(t *testing.T, e *env) error
++		}{
++			{"AReplyToMailTheSenderDoesNotHold", 10, func(t *testing.T, e *env) error {
++				asked := e.post(t, program(slack), alpha, "which branch?")
++				_, err := e.store.ReplyWith(tented(strand(beta)), asked, "12345678")
++				return err
++			}},
++			{"AnInterruptingPostTheRelayCannotTake", 10, func(_ *testing.T, e *env) error {
++				_, err := e.store.PostWith(tented(strand(alpha)), slack, "12345678", creelengine.PostOptions{Interrupt: true})
++				return err
++			}},
++			{"AHoldersReplyOverTheLineCap", int64(len(overTheLineCap)), func(t *testing.T, e *env) error {
++				asked := e.post(t, program(slack), alpha, "which branch?")
++				_, err := e.store.ReplyWith(tented(strand(alpha)), asked, overTheLineCap)
++				return err
++			}},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				e := budgetEnv(t, tt.limit)
++				if err := tt.send(t, e); err == nil || errors.Is(err, creelengine.ErrTentedSlackBudget) {
++					t.Fatalf("the send error = %v; want a refusal other than the budget's", err)
++				}
++				// These 5 bytes fit each row's limit only while the refused send counts nothing.
++				if err := postToSlack(e, tented(strand(alpha)), "12345"); err != nil {
++					t.Errorf("a post of 5 bytes after the refused send error = %v; want it posted", err)
++				}
++			})
++		}
++	})
++
++	t.Run("OnlyTentedSendersAreCounted", func(t *testing.T) {
++		t.Parallel()
++		tests := []struct {
++			name        string
++			sender      creelengine.Sender
++			wantCounted bool
++		}{
++			{"AnUntentedStrandIsNotCounted", strand(alpha), false},
++			{"AProgramOutsideEveryTentIsNotCounted", program(batten), false},
++			{"GuardsTheGoal_AProgramSignedPostFromATentedPeerIsCounted", tented(program(batten)), true},
++			{"GuardsTheGoal_AnExternalPostFromATentedPeerIsCounted", tented(external()), true},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				e := budgetEnv(t, 10)
++				must(t, postToSlack(e, tt.sender, "12345678"))
++				err := postToSlack(e, tented(strand(beta)), "12345")
++				if counted := errors.Is(err, creelengine.ErrTentedSlackBudget); counted != tt.wantCounted {
++					t.Errorf("a tented post of 5 bytes after %s's 8 error = %v; want a budget refusal: %v", tt.sender.Name, err, tt.wantCounted)
++				}
++			})
++		}
++	})
++}
+diff --git a/internal/creelengine/verbs.go b/internal/creelengine/verbs.go
+index f9a78f545..c75f66d1b 100644
+--- a/internal/creelengine/verbs.go
++++ b/internal/creelengine/verbs.go
+@@ -199,7 +199,7 @@ func (s *Store) post(sender Sender, receiver, body string, opts PostOptions) (Po
+ 	if err := validateLine(sender.Name, body); err != nil {
+ 		return PostResult{}, err
+ 	}
+-	relayLive, err := s.slackRelayCheck(sender, receiver)
++	relayLive, err := s.checkLocalSend(sender, receiver, body)
+ 	if err != nil {
+ 		return PostResult{}, err
+ 	}
+@@ -207,6 +207,7 @@ func (s *Store) post(sender Sender, receiver, body string, opts PostOptions) (Po
+ 	if opts.Interrupt {
+ 		interrupted, err = s.interruptBeforePost(sender, receiver)
+ 		if err != nil && !interrupted {
++			s.refundRelayPost(sender, receiver, body)
+ 			return PostResult{}, err
+ 		}
+ 		if err != nil {
+@@ -214,6 +215,9 @@ func (s *Store) post(sender Sender, receiver, body string, opts PostOptions) (Po
+ 		}
+ 	}
+ 	posted, err := s.storePost(sender, receiver, body, opts.Wait, opts.ExpectReply || opts.Wait, opts.Tags)
++	if err != nil && posted.ID == 0 {
++		s.refundRelayPost(sender, receiver, body)
++	}
+ 	if err != nil && interrupted {
+ 		return PostResult{Interrupted: true}, storedAfterInterrupt(receiver, err)
+ 	}
+@@ -236,6 +240,7 @@ func storedAfterInterrupt(receiver string, cause error) error {
+ // With wait, it also registers the wait for the reply.
+ // The new message supersedes the sender's unread mail to receiver under the same topic.
+ // A stored post answers its receiver's liveness from the same strand listing the receiver check read.
++// A failure answers a zero ID when the message was not journaled.
+ func (s *Store) storePost(sender Sender, receiver, body string, wait, expect bool, tags PostTags) (PostResult, error) {
+ 	strands, err := s.readStrands()
+ 	if err != nil {
+@@ -246,14 +251,15 @@ func (s *Store) storePost(sender Sender, receiver, body string, wait, expect boo
+ 		if err := s.checkReceiverLocked(strands, receiver); err != nil {
+ 			return err
+ 		}
+-		var err error
+ 		rec := record{
+ 			To: receiver, Kind: kindMail, Body: body, ExpectReply: expect,
+ 			Topic: tags.Topic, Run: tags.Run, Fallback: storedFallback(receiver, tags.Fallback),
+ 		}
+-		if posted.ID, err = s.appendPostedLocked(sender, rec); err != nil {
++		id, err := s.appendPostedLocked(sender, rec)
++		if err != nil {
+ 			return err
+ 		}
++		posted.ID = id
+ 		if err := s.supersedeLocked(sender.Name, receiver, tags.Topic, posted.ID); err != nil {
+ 			return err
+ 		}
+@@ -338,31 +344,17 @@ func notLiveWarning(receiver, worktree string) string {
+ // A reply to mail from this hub's Slack relay program runs the check of a post to that program,
+ // so it is refused with nothing stored when the relay would drop it, and its result carries the relay's state.
+ func (s *Store) ReplyWith(sender Sender, id int64, text string) (PostResult, error) {
+-	repliedTo, relayLive, err := s.relayReplyCheck(sender, id)
++	repliedTo, relayLive, err := s.relayReplyCheck(sender, id, text)
+ 	if err != nil {
+ 		return PostResult{}, err
+ 	}
+ 	var replyID int64
+ 	err = s.do(func() error {
+-		original := s.state.messages[id]
+-		if original == nil {
+-			return fmt.Errorf("creel: message #%d is no longer in the pool", id)
+-		}
+-		if original.Holder != sender.Name {
+-			return fmt.Errorf("creel: message #%d is not yours to reply to: you neither hold nor have read it", id)
+-		}
+-		if original.ChaseOf != 0 {
+-			chased := s.state.messages[original.ChaseOf]
+-			if chased == nil {
+-				return fmt.Errorf("creel: message #%d chases #%d, which is no longer in the pool", id, original.ChaseOf)
+-			}
+-			if chased.Holder != sender.Name {
+-				return fmt.Errorf("creel: message #%d chases #%d, which %s holds now; way forward: the strand that holds #%d answers it, as lym creel log --id %d shows", id, chased.ID, chased.Holder, chased.ID, chased.ID)
+-			}
+-			original, id = chased, chased.ID
+-		} else if isChaserName(original.From) {
+-			return fmt.Errorf("creel: message #%d is a creel notice and takes no reply; way forward: post to the strand it names with lym creel post <strand> \"<text>\"", id)
++		original, err := s.repliedMessageLocked(sender, id)
++		if err != nil {
++			return err
+ 		}
++		id := original.ID
+ 		if original.SendingHub != "" {
+ 			var err error
+ 			replyID, err = s.replyOtherHubLocked(sender, original, id, text)
+@@ -380,7 +372,6 @@ func (s *Store) ReplyWith(sender Sender, id int64, text string) (PostResult, err
+ 		if err := validate(text); err != nil {
+ 			return err
+ 		}
+-		var err error
+ 		if replyID, err = s.appendPostedLocked(sender, record{To: original.From, Kind: kindReply, Body: text, ReplyTo: id}); err != nil {
+ 			return err
+ 		}
+@@ -395,6 +386,9 @@ func (s *Store) ReplyWith(sender Sender, id int64, text string) (PostResult, err
+ 		}
+ 		return s.writer.append(record{Event: eventUndelivered, ID: replyID})
+ 	})
++	if err != nil {
++		s.refundRelayPost(sender, repliedTo, text)
++	}
+ 	replied := PostResult{ID: replyID}
+ 	if err == nil && relayLive != nil {
+ 		replied.noteRelay(repliedTo, *relayLive)
+@@ -402,24 +396,52 @@ func (s *Store) ReplyWith(sender Sender, id int64, text string) (PostResult, err
+ 	return replied, err
+ }
+ 
+-// relayReplyCheck runs the Slack relay check for a reply by sender to message id.
++// repliedMessageLocked returns the message a reply by sender to message id answers.
++// That is the message itself, or for a chase the message the chase chases.
++// It refuses a message that is gone, one sender does not hold, and a creel notice.
++func (s *Store) repliedMessageLocked(sender Sender, id int64) (*Message, error) {
++	original := s.state.messages[id]
++	if original == nil {
++		return nil, fmt.Errorf("creel: message #%d is no longer in the pool", id)
++	}
++	if original.Holder != sender.Name {
++		return nil, fmt.Errorf("creel: message #%d is not yours to reply to: you neither hold nor have read it", id)
++	}
++	if original.ChaseOf != 0 {
++		chased := s.state.messages[original.ChaseOf]
++		if chased == nil {
++			return nil, fmt.Errorf("creel: message #%d chases #%d, which is no longer in the pool", id, original.ChaseOf)
++		}
++		if chased.Holder != sender.Name {
++			return nil, fmt.Errorf("creel: message #%d chases #%d, which %s holds now; way forward: the strand that holds #%d answers it, as lym creel log --id %d shows", id, chased.ID, chased.Holder, chased.ID, chased.ID)
++		}
++		return chased, nil
++	}
++	if isChaserName(original.From) {
++		return nil, fmt.Errorf("creel: message #%d is a creel notice and takes no reply; way forward: post to the strand it names with lym creel post <strand> \"<text>\"", id)
++	}
++	return original, nil
++}
++
++// relayReplyCheck runs the checks of a post to the receiver for a reply by sender to message id, whose text is text.
+ // It runs before the reply takes the store's lock.
+-// The bridge reads files, so the check runs with no lock held.
++// The checks read files, so they run with no lock held.
+ // It answers the receiver the reply goes to and the relay's state, nil unless that receiver is this hub's relay program.
+ // The receiver is the original sender, or for a chase the sender of the message the chase chases.
+-// A message already gone, or one from another hub or machine, answers nil, and the reply itself refuses or routes it.
+-func (s *Store) relayReplyCheck(sender Sender, id int64) (string, *bool, error) {
++// A reply to a message that takes none from sender is refused here, before anything is counted for it.
++// A message from another hub or machine answers nil, and the reply itself routes it.
++func (s *Store) relayReplyCheck(sender Sender, id int64, text string) (string, *bool, error) {
+ 	s.mu.Lock()
+-	original := s.state.messages[id]
+-	if original != nil && original.ChaseOf != 0 {
+-		original = s.state.messages[original.ChaseOf]
+-	}
++	original, err := s.repliedMessageLocked(sender, id)
+ 	receiver := ""
+-	if original != nil && original.SendingHub == "" && original.SendingMachine == "" {
++	if err == nil && original.SendingHub == "" && original.SendingMachine == "" {
+ 		receiver = original.From
+ 	}
+ 	s.mu.Unlock()
+-	live, err := s.slackRelayCheck(sender, receiver)
++	if err != nil {
++		return "", nil, err
++	}
++	live, err := s.checkLocalSend(sender, receiver, text)
+ 	return receiver, live, err
+ }
+ 
+@@ -1107,6 +1129,7 @@ type InjectResult struct {
+ 
+ // Inject queues text to be typed into receiver's pane at its next idle, behind earlier injects.
+ // A zero ttl takes the default; interrupt first sends the guarded interrupt and queues the text at the head.
++// A tented sender's inject into an untented strand is refused, its own included.
+ func (s *Store) Inject(sender Sender, receiver, text string, ttl time.Duration, interrupt bool) (InjectResult, error) {
+ 	result, _, err := s.inject(sender, receiver, text, Command{}, ttl, interrupt, false)
+ 	return result, err
+@@ -1119,7 +1142,8 @@ func (s *Store) InjectWait(sender Sender, receiver, text string, ttl time.Durati
+ }
+ 
+ // InjectCommand queues a command to run in a strand's session at its next idle, behind earlier injects.
+-// It follows every rule that applies to a text inject.
++// It follows every rule that applies to a text inject,
++// but a strand's command into its own session is not refused for the sender being tented.
+ // A program sender may queue any command into an orch strand, and the remote-control command into any strand.
+ // A strand sender may queue the remote-control command into its own session alone.
+ // Any other sender, any other receiver and an invalid command are refused.
+@@ -1159,6 +1183,13 @@ func (s *Store) inject(sender Sender, receiver, text string, command Command, tt
+ 	if err := s.checkMayAct(sender, target.Name, "inject into"); err != nil {
+ 		return InjectResult{}, nil, err
+ 	}
++	// A strand's command into its own session carries no text of the sender's choosing into the session's turns.
++	// Its text inject there is checked: a tented process the session started bears the session's own name.
++	if sender.Name != target.Name || command.Name == "" {
++		if err := s.refuseTentedReceiver(sender, target.Name); err != nil {
++			return InjectResult{}, nil, err
++		}
++	}
+ 	var result InjectResult
+ 	if interrupt {
+ 		if result.Interrupted, err = s.interruptTarget(sender, target); err != nil {
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index c101a82ab..8f48b4110 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -621,9 +621,26 @@
+ //     the line names the operator's approval.
+ //     Without it the next launch or restart stops, unless this machine already approved that content.
+ //
++// The tenter budget alerts:
++//
++//   - Only the dobby wired with Deps.TenterBudget.EventsPath, the prime's, runs them, right after the tenter policy watch.
++//   - They read the events file the hub's tenter policy names under network.proxy.events at most once every ten seconds.
++//     A read while sessions start outside tenter, or under a policy that names no events file, alerts on nothing.
++//   - Each budget event sends one line to the orch through Deps.Notice,
++//     and one to Slack through Deps.KnockOff.Slack while Deps.KnockOff.Reach reads the orch's slack button on.
++//     The line names the budget, its limit, the amount, the host when the event has one, whether tenter enforced it,
++//     and the event's time; the host is text the tented program chose, so it is cut to 253 bytes.
++//   - A destination gets one line for each session_bytes and daily_bytes event,
++//     and at most one line of host_bytes and of new_hosts each UTC day.
++//     It counts the later events of such a kind in the dobby's log, and the kind's next line names that count.
++//   - State.TenterBudget keeps each destination's offset, advanced only past what it got,
++//     so a failed send is retried for that destination alone and a restarted dobby sends nothing twice.
++//     The first read, and one after the events path changes, start at the file's end;
++//     a file shorter than an offset is read from its start, and a last line without its newline waits.
++//
+ // The login keep:
+ //
+-//   - Only the dobby wired with Deps.Logins.Accounts, the prime's, runs it, right after the tenter policy watch,
++//   - Only the dobby wired with Deps.Logins.Accounts, the prime's, runs it, right after the tenter budget alerts,
+ //     at most once a minute.
+ //   - Deps.Logins.Renew renews, from the dobby outside every tent, the login whose access token expires first.
+ //     It renews one account per keep, and only one whose token expires within fifteen minutes.
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index cc7a88c1c..8a0c1c8b0 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -267,6 +267,9 @@ type Deps struct {
+ 	// TenterPolicy watches the hub's tenter policy and posts the operator's approval once it changed.
+ 	// The hub wiring gives it to the prime's dobby alone; a nil TenterPolicy.Fingerprint watches nothing.
+ 	TenterPolicy TenterPolicyDeps
++	// TenterBudget reads tenter's events file and alerts the orch and Slack on each budget event.
++	// The hub wiring gives it to the prime's dobby alone; a nil TenterBudget.EventsPath alerts on nothing.
++	TenterBudget TenterBudgetDeps
+ 	// Logins renews the hub's logins that run out soon and reads when each account needs a new login.
+ 	// The hub wiring gives it to the prime's dobby alone; a nil Logins.Accounts keeps nothing.
+ 	Logins LoginDeps
+@@ -605,6 +608,9 @@ type daemon struct {
+ 	// lastTenterPolicyRead is when the tenter policy was last read, and tenterPolicyFailures guards that step.
+ 	lastTenterPolicyRead time.Time
+ 	tenterPolicyFailures logger.Episode
++	// lastTenterBudgetRead is when tenter's events file was last read, and tenterBudgetFailures guards that step.
++	lastTenterBudgetRead time.Time
++	tenterBudgetFailures logger.Episode
+ 	// lastLoginKeep is when the hub's logins were last kept, and loginKeepFailures guards that step.
+ 	lastLoginKeep     time.Time
+ 	loginKeepFailures logger.Episode
+@@ -926,6 +932,7 @@ func (d *daemon) tick(ctx context.Context, now time.Time) error {
+ 	}
+ 	stepFailed(&d.cacheTrimFailures, d.geom.WorktreeName, "trim the build cache", d.trimBuildCache(ctx, now))
+ 	stepFailed(&d.tenterPolicyFailures, d.geom.WorktreeName, "watch the tenter policy", d.watchTenterPolicy(ctx, now))
++	stepFailed(&d.tenterBudgetFailures, d.geom.WorktreeName, "alert on tenter's budget events", d.alertTenterBudgets(ctx, now))
+ 	stepFailed(&d.loginKeepFailures, d.geom.WorktreeName, "keep the hub's logins", d.keepLogins(ctx, now))
+ 	if scheduling {
+ 		d.clearDoneRuns(now)
+diff --git a/internal/dobbyengine/state.go b/internal/dobbyengine/state.go
+index 1e69fe5b8..11899ed6a 100644
+--- a/internal/dobbyengine/state.go
++++ b/internal/dobbyengine/state.go
+@@ -82,6 +82,8 @@ type State struct {
+ 	CacheTrim CacheTrimState `json:"cache_trim,omitzero"`
+ 	// TenterPolicy is the prime's dobby's memory of the hub's tenter policy it last saw.
+ 	TenterPolicy TenterPolicyState `json:"tenter_policy,omitzero"`
++	// TenterBudget is the prime's dobby's memory of its reads of tenter's events file.
++	TenterBudget TenterBudgetState `json:"tenter_budget,omitzero"`
+ 	// Logins is the prime's dobby's memory of the login notices it posted.
+ 	Logins LoginsState `json:"logins,omitzero"`
+ }
+diff --git a/internal/dobbyengine/tenterbudget.go b/internal/dobbyengine/tenterbudget.go
+new file mode 100644
+index 000000000..8816e62e2
+--- /dev/null
++++ b/internal/dobbyengine/tenterbudget.go
+@@ -0,0 +1,284 @@
++// tenterbudget.go implements the prime dobby's alerts on tenter's budget events.
++// It reads the events file the hub's tenter policy names and sends each budget event to the orch and to Slack.
++
++package dobbyengine
++
++import (
++	"bytes"
++	"context"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"io"
++	"io/fs"
++	"os"
++	"strings"
++	"time"
++	"unicode"
++)
++
++// tenterBudgetInterval is the shortest time the dobby lets pass between two reads of tenter's events file.
++const tenterBudgetInterval = 10 * time.Second
++
++// maxHostLength is the length in bytes of the longest DNS name, to which an alert cuts the host a tented program chose.
++const maxHostLength = 253
++
++// budgetEvent is the name of tenter's event for a budget an amount passed.
++const budgetEvent = "budget"
++
++// The budgets whose events name a host; a destination gets at most one line of each a UTC day.
++const (
++	budgetHostBytes = "host_bytes"
++	budgetNewHosts  = "new_hosts"
++)
++
++// TenterBudgetDeps are the seams of the alerts on tenter's budget events.
++// Each alert goes to the orch through Deps.Notice.
++// It also goes to Slack through Deps.KnockOff.Slack while Deps.KnockOff.Reach reads the orch's slack button on.
++type TenterBudgetDeps struct {
++	// EventsPath reads the path of the events file tenter's proxy appends to.
++	// It answers "" while sessions start outside tenter or the policy names no events file, which alerts on nothing.
++	EventsPath func() (string, error)
++}
++
++// TenterBudgetState is the memory of the alerts on tenter's budget events, which a restarted dobby reads.
++type TenterBudgetState struct {
++	// Path is the events file the offsets belong to, empty before the first read.
++	Path string `json:"path,omitempty"`
++	// Orch and Slack are each destination's read of the file.
++	Orch  TenterBudgetCursor `json:"orch,omitzero"`
++	Slack TenterBudgetCursor `json:"slack,omitzero"`
++}
++
++// TenterBudgetCursor is one destination's read of tenter's events file.
++type TenterBudgetCursor struct {
++	// Offset is the byte offset past the last event the destination got or passed over.
++	Offset int64 `json:"offset,omitempty"`
++	// HostKinds holds, by host-naming budget, the day of the destination's last line of it and the events counted since.
++	HostKinds map[string]TenterBudgetDay `json:"host_kinds,omitempty"`
++}
++
++// TenterBudgetDay is the UTC day of a destination's last line of a host-naming budget.
++// Counted holds the events of that budget counted after the line on that day.
++type TenterBudgetDay struct {
++	Day     string `json:"day"`
++	Counted int    `json:"counted,omitempty"`
++}
++
++// tenterEvent is the part of one tenter event the alerts read.
++type tenterEvent struct {
++	Event    string `json:"event"`
++	Time     string `json:"time"`
++	Budget   string `json:"budget"`
++	Limit    int64  `json:"limit"`
++	Amount   int64  `json:"amount"`
++	Enforced bool   `json:"enforced"`
++	Host     string `json:"host"`
++}
++
++// budgetDestination is one place the alerts go, named as the dobby's log names it.
++// A nil send passes over every event without sending it.
++type budgetDestination struct {
++	name   string
++	send   func(ctx context.Context, line string) error
++	cursor *TenterBudgetCursor
++}
++
++// alertTenterBudgets reads tenter's events file at most once every tenterBudgetInterval.
++// It sends one line for each budget event to the orch and, while the orch's slack button is on, to Slack.
++// The first read, and a read after the events path changes, start at the file's end and send nothing.
++// A file shorter than an offset is read from its start, and a last line without its newline waits for the next read.
++// Each destination keeps its own offset in State.TenterBudget, advanced only past what it got,
++// so a failed send is retried at the next read for that destination alone.
++// A destination gets at most one line of each host-naming budget a UTC day, by the event's time;
++// it counts the later events of that budget in the dobby's log, and the next day's first line names that count.
++// It runs only on the dobby wired with Deps.TenterBudget.EventsPath.
++func (d *daemon) alertTenterBudgets(ctx context.Context, now time.Time) error {
++	watch := d.deps.TenterBudget
++	if watch.EventsPath == nil || (!d.lastTenterBudgetRead.IsZero() && now.Sub(d.lastTenterBudgetRead) < tenterBudgetInterval) {
++		return nil
++	}
++	d.lastTenterBudgetRead = now
++	path, err := watch.EventsPath()
++	if err != nil || path == "" {
++		return err
++	}
++	current, _, err := ReadState(d.geom.StatePath)
++	if err != nil {
++		return err
++	}
++	memory := current.TenterBudget
++	size, err := eventsFileSize(path)
++	if err != nil {
++		return err
++	}
++	if memory.Path != path {
++		return UpdateState(d.geom.StatePath, func(s *State) error {
++			s.TenterBudget = TenterBudgetState{Path: path, Orch: TenterBudgetCursor{Offset: size}, Slack: TenterBudgetCursor{Offset: size}}
++			return nil
++		})
++	}
++	destinations, reachErr := d.budgetDestinations(&memory)
++	start := size
++	for _, dest := range destinations {
++		if dest.cursor.Offset > size {
++			dest.cursor.Offset = 0
++		}
++		start = min(start, dest.cursor.Offset)
++	}
++	data, err := readEventsSpan(path, start, size)
++	if err != nil {
++		return err
++	}
++	sendErrs := []error{reachErr}
++	for _, dest := range destinations {
++		sendErrs = append(sendErrs, d.alertDestination(ctx, now, dest, data, start))
++	}
++	recordErr := UpdateState(d.geom.StatePath, func(s *State) error {
++		s.TenterBudget = memory
++		return nil
++	})
++	return errors.Join(append(sendErrs, recordErr)...)
++}
++
++// budgetDestinations answers the destinations of this read over the cursors in memory.
++// The orch is one while Deps.Notice is set, and Slack one while Deps.KnockOff.Slack is.
++// Slack passes over every event while the orch's slack button is off, so turning it on sends no backlog.
++// A failed read of the button leaves Slack out of this read and is answered.
++func (d *daemon) budgetDestinations(memory *TenterBudgetState) ([]budgetDestination, error) {
++	var destinations []budgetDestination
++	if d.deps.Notice != nil {
++		destinations = append(destinations, budgetDestination{name: "orch", send: d.deps.Notice, cursor: &memory.Orch})
++	}
++	knockOff := d.deps.KnockOff
++	if knockOff.Slack == nil {
++		return destinations, nil
++	}
++	slack := budgetDestination{name: "Slack", cursor: &memory.Slack}
++	if knockOff.Reach != nil {
++		reach, err := knockOff.Reach()
++		if err != nil {
++			return destinations, fmt.Errorf("read the orch's slack button for the tenter budget alerts: %w", err)
++		}
++		if reach.ButtonOn {
++			slack.send = knockOff.Slack
++		}
++	}
++	return append(destinations, slack), nil
++}
++
++// alertDestination sends dest each budget event past its cursor in data, the events file's bytes from offset start on.
++// It stops at the first failed send, leaving the cursor at the event that failed.
++func (d *daemon) alertDestination(ctx context.Context, now time.Time, dest budgetDestination, data []byte, start int64) error {
++	cursor := dest.cursor
++	// A file that shrank between its size read and its byte read can leave the cursor past data.
++	// The cursor stays, and a later read finds the file shorter than it and starts over.
++	if cursor.Offset-start > int64(len(data)) {
++		return nil
++	}
++	for {
++		rest := data[cursor.Offset-start:]
++		end := bytes.IndexByte(rest, '\n')
++		if end < 0 {
++			return nil
++		}
++		next := cursor.Offset + int64(end) + 1
++		var event tenterEvent
++		if json.Unmarshal(rest[:end], &event) != nil || event.Event != budgetEvent || dest.send == nil {
++			cursor.Offset = next
++			continue
++		}
++		at, err := time.Parse(time.RFC3339Nano, event.Time)
++		if err != nil {
++			at = now
++		}
++		line := tenterBudgetLine(event, at)
++		if event.Budget == budgetHostBytes || event.Budget == budgetNewHosts {
++			day := at.UTC().Format(time.DateOnly)
++			last := cursor.HostKinds[event.Budget]
++			if last.Day == day {
++				last.Counted++
++				cursor.HostKinds[event.Budget] = last
++				d.logLine(now, fmt.Sprintf("tenter budget event counted, not sent to the %s: %s", dest.name, line))
++				cursor.Offset = next
++				continue
++			}
++			if last.Counted > 0 {
++				line += fmt.Sprintf("; %d more %s events on %s are in the dobby's log", last.Counted, event.Budget, last.Day)
++			}
++			if err := dest.send(ctx, line); err != nil {
++				return fmt.Errorf("send a tenter budget alert to the %s: %w", dest.name, err)
++			}
++			if cursor.HostKinds == nil {
++				cursor.HostKinds = map[string]TenterBudgetDay{}
++			}
++			cursor.HostKinds[event.Budget] = TenterBudgetDay{Day: day}
++			cursor.Offset = next
++			continue
++		}
++		if err := dest.send(ctx, line); err != nil {
++			return fmt.Errorf("send a tenter budget alert to the %s: %w", dest.name, err)
++		}
++		cursor.Offset = next
++	}
++}
++
++// tenterBudgetLine renders the alert of event, which tenter wrote at at.
++// It names the budget, its limit, the amount, the host when the event has one, and whether tenter enforced it.
++// The host is text the tented program chose, so it loses its control characters and is cut to maxHostLength bytes.
++func tenterBudgetLine(event tenterEvent, at time.Time) string {
++	host := ""
++	if event.Host != "" {
++		host = ", host " + cutHost(event.Host)
++	}
++	enforced := "enforced"
++	if !event.Enforced {
++		enforced = "logged, not enforced"
++	}
++	return fmt.Sprintf("[tenter] a tented program passed its %s budget of %d with %d%s; %s; at %s",
++		event.Budget, event.Limit, event.Amount, host, enforced, at.UTC().Format(time.RFC3339))
++}
++
++// cutHost drops host's control characters and cuts it to maxHostLength bytes, ending on a whole character.
++func cutHost(host string) string {
++	host = strings.Map(func(r rune) rune {
++		if unicode.IsControl(r) {
++			return -1
++		}
++		return r
++	}, host)
++	if len(host) <= maxHostLength {
++		return host
++	}
++	return strings.ToValidUTF8(host[:maxHostLength], "")
++}
++
++// eventsFileSize answers the size of the events file at path, 0 when it does not exist yet.
++func eventsFileSize(path string) (int64, error) {
++	info, err := os.Stat(path)
++	if errors.Is(err, fs.ErrNotExist) {
++		return 0, nil
++	}
++	if err != nil {
++		return 0, fmt.Errorf("read tenter's events file %s: %w", path, err)
++	}
++	return info.Size(), nil
++}
++
++// readEventsSpan reads the bytes of the events file at path from offset start up to offset end.
++func readEventsSpan(path string, start, end int64) ([]byte, error) {
++	if start >= end {
++		return nil, nil
++	}
++	file, err := os.Open(path)
++	if err != nil {
++		return nil, fmt.Errorf("read tenter's events file %s: %w", path, err)
++	}
++	defer file.Close()
++	data := make([]byte, end-start)
++	read, err := file.ReadAt(data, start)
++	if err != nil && !errors.Is(err, io.EOF) {
++		return nil, fmt.Errorf("read tenter's events file %s: %w", path, err)
++	}
++	return data[:read], nil
++}
+diff --git a/internal/dobbyengine/tenterbudget_test.go b/internal/dobbyengine/tenterbudget_test.go
+new file mode 100644
+index 000000000..8063bdd08
+--- /dev/null
++++ b/internal/dobbyengine/tenterbudget_test.go
+@@ -0,0 +1,219 @@
++// tenterbudget_test.go pins the prime dobby's alerts on tenter's budget events over a temp events file and state record.
++// It pins which events reach the orch and Slack, the offsets each destination keeps, and the daily cap of the host kinds.
++
++package dobbyengine
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// tenterBudgetHarness drives a daemon's tenter budget alerts over a temp events file and recording destinations.
++type tenterBudgetHarness struct {
++	statePath, eventsPath string
++	// buttonOn is what the slack button reads, and slackErr what each Slack send returns.
++	buttonOn bool
++	slackErr error
++	// orch and slack hold the lines each destination got, slackTries every Slack send, and logged the dobby's log lines.
++	orch, slack, logged []string
++	slackTries          int
++	// now is the time of the next read, ten seconds past the last.
++	now time.Time
++}
++
++func newTenterBudgetHarness(t *testing.T) *tenterBudgetHarness {
++	t.Helper()
++	dir := t.TempDir()
++	return &tenterBudgetHarness{
++		statePath:  filepath.Join(dir, StateFileName),
++		eventsPath: filepath.Join(dir, "hub-events.jsonl"),
++		buttonOn:   true,
++		now:        time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC),
++	}
++}
++
++// read runs one read of a fresh daemon over the harness's state record, as a restarted dobby would.
++func (h *tenterBudgetHarness) read(t *testing.T) error {
++	t.Helper()
++	d := &daemon{
++		geom: Geometry{WorktreeName: "prime", StatePath: h.statePath},
++		deps: Deps{
++			TenterBudget: TenterBudgetDeps{EventsPath: func() (string, error) { return h.eventsPath, nil }},
++			Notice: func(_ context.Context, line string) error {
++				h.orch = append(h.orch, line)
++				return nil
++			},
++			KnockOff: KnockOffDeps{
++				Slack: func(_ context.Context, line string) error {
++					h.slackTries++
++					if h.slackErr != nil {
++						return h.slackErr
++					}
++					h.slack = append(h.slack, line)
++					return nil
++				},
++				Reach: func() (SlackReach, error) { return SlackReach{ButtonOn: h.buttonOn}, nil },
++			},
++			Log: func(_, line string, _ bool) { h.logged = append(h.logged, line) },
++		},
++	}
++	h.now = h.now.Add(tenterBudgetInterval)
++	return d.alertTenterBudgets(context.Background(), h.now)
++}
++
++// mustRead runs read and fails the test on its error.
++func (h *tenterBudgetHarness) mustRead(t *testing.T) {
++	t.Helper()
++	if err := h.read(t); err != nil {
++		t.Fatalf("alertTenterBudgets() = %v; want nil", err)
++	}
++}
++
++// appendEvents appends lines, each ended by a newline, to the events file.
++func (h *tenterBudgetHarness) appendEvents(t *testing.T, lines ...string) {
++	t.Helper()
++	file, err := os.OpenFile(h.eventsPath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
++	if err != nil {
++		t.Fatalf("open the events file: %v", err)
++	}
++	defer file.Close()
++	for _, line := range lines {
++		if _, err := file.WriteString(line + "\n"); err != nil {
++			t.Fatalf("append to the events file: %v", err)
++		}
++	}
++}
++
++// budgetEventLine renders a tenter budget event at at, naming host when it is not empty.
++func budgetEventLine(at, budget, host string, limit, amount int64) string {
++	hostField := ""
++	if host != "" {
++		hostField = fmt.Sprintf(`,"host":%q`, host)
++	}
++	return fmt.Sprintf(`{"time":%q,"start":"S1","event":"budget","conn":3,"budget":%q,"limit":%d,"amount":%d,"enforced":true%s}`,
++		at, budget, limit, amount, hostField)
++}
++
++func TestAlertTenterBudgets(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const sessionAlert = "[tenter] a tented program passed its session_bytes budget of 1048576 with 1048600; enforced; at 2026-12-11T12:00:01Z"
++	sessionEvent := budgetEventLine("2026-12-11T12:00:01Z", "session_bytes", "", 1048576, 1048600)
++
++	t.Run("TheFirstReadStartsAtTheEndAndEachLaterEventReachesBoth", func(t *testing.T) {
++		t.Parallel()
++		h := newTenterBudgetHarness(t)
++		h.appendEvents(t, budgetEventLine("2026-12-11T11:00:00Z", "daily_bytes", "", 16, 17))
++		h.mustRead(t)
++		h.appendEvents(t, `{"time":"2026-12-11T12:00:00Z","start":"S1","event":"connect","host":"example.com"}`, sessionEvent)
++		// A last line without its newline waits for the next read.
++		file, err := os.OpenFile(h.eventsPath, os.O_APPEND|os.O_WRONLY, 0o644)
++		if err != nil {
++			t.Fatalf("open the events file: %v", err)
++		}
++		if _, err := file.WriteString(budgetEventLine("2026-12-11T12:00:02Z", "daily_bytes", "", 16, 18)); err != nil {
++			t.Fatalf("append a partial line: %v", err)
++		}
++		file.Close()
++		h.mustRead(t)
++		want := []string{sessionAlert}
++		if !slices.Equal(h.orch, want) || !slices.Equal(h.slack, want) {
++			t.Errorf("orch = %q, slack = %q; want %q at each", h.orch, h.slack, want)
++		}
++	})
++
++	t.Run("TheOffsetsSurviveARestart", func(t *testing.T) {
++		t.Parallel()
++		h := newTenterBudgetHarness(t)
++		h.mustRead(t)
++		h.appendEvents(t, sessionEvent)
++		h.mustRead(t)
++		// Each read builds a fresh daemon, so this one reads only the state record the last one left.
++		h.mustRead(t)
++		if len(h.orch) != 1 || len(h.slack) != 1 {
++			t.Errorf("orch = %q, slack = %q; want one line at each", h.orch, h.slack)
++		}
++	})
++
++	t.Run("AFailedSlackSendIsRetriedWithoutASecondOrchLine", func(t *testing.T) {
++		t.Parallel()
++		h := newTenterBudgetHarness(t)
++		h.mustRead(t)
++		h.appendEvents(t, sessionEvent)
++		h.slackErr = errors.New("creel down")
++		if err := h.read(t); err == nil {
++			t.Fatalf("alertTenterBudgets() = nil; want the failed Slack send")
++		}
++		h.slackErr = nil
++		h.mustRead(t)
++		if len(h.orch) != 1 || !slices.Equal(h.slack, []string{sessionAlert}) || h.slackTries != 2 {
++			t.Errorf("orch = %q, slack = %q after %d tries; want one line at each after 2 Slack tries", h.orch, h.slack, h.slackTries)
++		}
++	})
++
++	t.Run("AButtonOffSendsSlackNoBacklog", func(t *testing.T) {
++		t.Parallel()
++		h := newTenterBudgetHarness(t)
++		h.mustRead(t)
++		h.buttonOn = false
++		h.appendEvents(t, sessionEvent)
++		h.mustRead(t)
++		h.buttonOn = true
++		h.mustRead(t)
++		if len(h.orch) != 1 || len(h.slack) != 0 {
++			t.Errorf("orch = %q, slack = %q; want one orch line and none at Slack", h.orch, h.slack)
++		}
++	})
++
++	t.Run("TheHostKindsSendOneLineEachADayAndTheNextNamesTheCount", func(t *testing.T) {
++		t.Parallel()
++		h := newTenterBudgetHarness(t)
++		h.mustRead(t)
++		var events []string
++		for i := range 5 {
++			events = append(events, budgetEventLine("2026-12-11T12:00:00Z", "host_bytes", fmt.Sprintf("h%d.example", i), 262144, 262200))
++			events = append(events, budgetEventLine("2026-12-11T12:00:00Z", "new_hosts", fmt.Sprintf("n%d.example", i), 100, 101))
++		}
++		// A second start's session_bytes event that day sends its own line.
++		events = append(events, sessionEvent, strings.Replace(sessionEvent, `"S1"`, `"S2"`, 1))
++		h.appendEvents(t, events...)
++		h.mustRead(t)
++		h.appendEvents(t, budgetEventLine("2026-12-12T08:00:00Z", "host_bytes", "next.example", 262144, 262300))
++		h.mustRead(t)
++		want := []string{
++			"[tenter] a tented program passed its host_bytes budget of 262144 with 262200, host h0.example; enforced; at 2026-12-11T12:00:00Z",
++			"[tenter] a tented program passed its new_hosts budget of 100 with 101, host n0.example; enforced; at 2026-12-11T12:00:00Z",
++			sessionAlert,
++			sessionAlert,
++			"[tenter] a tented program passed its host_bytes budget of 262144 with 262300, host next.example; enforced; at 2026-12-12T08:00:00Z; 4 more host_bytes events on 2026-12-11 are in the dobby's log",
++		}
++		if !slices.Equal(h.orch, want) || !slices.Equal(h.slack, want) {
++			t.Errorf("orch = %q\nslack = %q\nwant %q at each", h.orch, h.slack, want)
++		}
++		// Each destination counts the four later events of each host kind.
++		if len(h.logged) != 16 {
++			t.Errorf("logged %d lines %q; want 16 counted events", len(h.logged), h.logged)
++		}
++	})
++
++	t.Run("AHostPastTheLongestDNSNameIsCut", func(t *testing.T) {
++		t.Parallel()
++		h := newTenterBudgetHarness(t)
++		h.mustRead(t)
++		h.appendEvents(t, budgetEventLine("2026-12-11T12:00:00Z", "host_bytes", strings.Repeat("a", 300), 262144, 262200))
++		h.mustRead(t)
++		want := "[tenter] a tented program passed its host_bytes budget of 262144 with 262200, host " + strings.Repeat("a", 253) + "; enforced; at 2026-12-11T12:00:00Z"
++		if !slices.Equal(h.orch, []string{want}) {
++			t.Errorf("orch = %q; want %q", h.orch, want)
++		}
++	})
++}
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index ea450923d..bb5445ca3 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -236,6 +236,11 @@ const ClaudeStatusLineDirName = "statusline"
+ // It sits under the machine-wide Claude account directory, which no tented session writes.
+ const ClaudeLoginRenewalDirName = "login-renewal"
+ 
++// CreelSlackBudgetDirName is the directory under the per-user lym state directory that holds creel's Slack budgets.
++// It holds one record per hub, with its lock, counting the bytes the hub's tented senders posted to Slack that UTC day.
++// It sits outside every tent, so no tented sender resets its own count.
++const CreelSlackBudgetDirName = "creel-slack-budget"
++
+ // HostWaitDirName is the machine-wide directory of host waits under the per-user lym state directory.
+ // It holds one wait record per remote host, which a network failure against the host starts.
+ // Every git network call of the machine to that host waits it out.
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index e536ebf05..571837eaa 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -120,6 +120,11 @@
+ // While the switch is on, the whole replayed line runs inside tenter.
+ // That includes the lines that end an opened session's strand; only a trailing exit of the pane's shell stays outside.
+ // A shuttle config that does not load, or a check start tenter refuses, replays nothing.
++// A revival that starts a session also records in the strand's run record whether that session runs inside tenter.
++// A strand with no run record records nothing.
++// A record that cannot be found is logged at Warn and the revival goes on.
++// A record that cannot be written fails the revival when the session starts without tenter.
++// It is logged at Warn when the session starts inside tenter.
+ //
+ // A policy may declare the `account_dir` placeholder.
+ // A start inside tenter then fills it with the config directory of the account it runs on.
+diff --git a/internal/shuttleengine/rundir.go b/internal/shuttleengine/rundir.go
+index 5adc4aefb..fdb5e3b13 100644
+--- a/internal/shuttleengine/rundir.go
++++ b/internal/shuttleengine/rundir.go
+@@ -277,6 +277,13 @@ func updateRunState(runDir string, mutate func(rs RunState, found bool) (RunStat
+ 	return err
+ }
+ 
++// LaunchTented reports whether the run record in runDir says its session's latest launch ran inside tenter.
++// A directory with no record reads untented; a record that cannot be read is an error.
++func LaunchTented(runDir string) (bool, error) {
++	rs, _, err := loadRunState(runDir)
++	return rs.Tented, err
++}
++
+ // loadRunState reads the RunState persisted at <runDir>/run.json.
+ // Returns (zero, false, nil) if the file is absent.
+ // Scans over many run directories skip an unreadable or absent record rather than abort on it,
+diff --git a/internal/shuttleengine/tentcredentials_test.go b/internal/shuttleengine/tentcredentials_test.go
+index 9e5ca22de..e4e81e773 100644
+--- a/internal/shuttleengine/tentcredentials_test.go
++++ b/internal/shuttleengine/tentcredentials_test.go
+@@ -145,7 +145,7 @@ func TestCheckStart_RefusesATentThatCanReadCredentials(t *testing.T) {
+ 			if tt.revive {
+ 				paneDir := t.TempDir()
+ 				seams := tenterSeams{find: func() string { return tenter }, check: probeWithOwnReach}
+-				line, err = revivalLine(shell.Posix(), Config{Tenting: true}, paneDir, paneDir, "claude --resume s1", nil, nil, nil, seams)
++				line, _, err = reviveLine(shell.Posix(), Config{Tenting: true}, paneDir, paneDir, "claude --resume s1", nil, nil, nil, seams)
+ 			} else {
+ 				engine := &fakeEngine{PrepareLaunch: Launch{Cmd: "launch-cmd", ResumeCmd: "resume-cmd", SessionID: "s1"}}
+ 				fx := newFixture(t, reed, engine, withConfig(tentingCfg), withTenter(tenter))
+diff --git a/internal/shuttleengine/tenter.go b/internal/shuttleengine/tenter.go
+index a87fe7115..0236e94d1 100644
+--- a/internal/shuttleengine/tenter.go
++++ b/internal/shuttleengine/tenter.go
+@@ -221,47 +221,112 @@ func (s tenterSeams) look() string {
+ // A check start of tenter from paneDir comes first, and a start tenter lets go on without some layers is logged at Warn.
+ // With the switch off, or on with no lym binary to run tenter, the line runs without tenter, as a fresh launch's does.
+ // A config that does not load, or a start tenter refuses, is an error with the way forward, and nothing is replayed.
++// The revival also records in the strand's run record whether the session it starts runs inside tenter.
++// A strand with no run record records nothing, and a record that cannot be found is logged at Warn.
++// A record that cannot be written is an error with the way forward when the session starts without tenter,
++// so a stale tented mark never lets a tented sender's mail reach an unconfined session;
++// when the session starts inside tenter it is logged at Warn and the revival goes on.
+ func RevivalWrap(dirs configengine.Dirs, worktreeRoot, paneDir string, filter func(line string) string, accounts TentAccountReader) func(strandGUID, line string) (string, error) {
+ 	return func(strandGUID, line string) (string, error) {
+ 		cfg, err := loadTentingConfig(dirs)
+ 		if err != nil {
+ 			return "", err
+ 		}
+-		account := revivalTentAccount(accounts, runDirRoot(cfg, paneDir), paneDir, strandGUID)
+-		return revivalLine(shell.ForGOOS(), cfg, worktreeRoot, paneDir, line, filter, accounts, account, tenterSeams{})
++		runRoot := runDirRoot(cfg, paneDir)
++		account := revivalTentAccount(accounts, runRoot, paneDir, strandGUID)
++		return reviveRecordingTented(shell.ForGOOS(), cfg, worktreeRoot, paneDir, line, filter, accounts, account, tenterSeams{}, runRoot, strandGUID)
+ 	}
+ }
+ 
+-// revivalLine answers RevivalWrap's rewrite of line in sh's dialect.
++// reviveRecordingTented answers reviveLine's rewrite of line.
++// It then records whether the session the line starts runs inside tenter.
++// The record is the run record of the strand strandGUID, found among the run records under runRoot.
++// A line that starts no session, and a strand whose run record is not found, record nothing.
++// A record that cannot be written is an error with the way forward when the session starts without tenter.
++// It is a warning when the session starts inside tenter.
++func reviveRecordingTented(sh shell.Shell, cfg Config, worktreeRoot, paneDir, line string, filter func(string) string, reader TentAccountReader, account func() (TentAccount, error), seams tenterSeams, runRoot, strandGUID string) (string, error) {
++	revived, outcome, err := reviveLine(sh, cfg, worktreeRoot, paneDir, line, filter, reader, account, seams)
++	if err != nil || outcome == revivalStartsNothing {
++		return revived, err
++	}
++	tented := outcome == revivalTented
++	if err := recordRevivalTented(runRoot, strandGUID, tented); err != nil {
++		if tented {
++			logger.Warn("shuttle: the run record of the revived strand could not be marked tented", "strand", strandGUID, "error", err)
++			return revived, nil
++		}
++		return "", fmt.Errorf("shuttle: mark the run record of strand %s untented, so no mail of a tented sender reaches its unconfined session: %w; way forward: fix the run record the error names, or remove its run directory, and revive the strand again", strandGUID, err)
++	}
++	return revived, nil
++}
++
++// recordRevivalTented sets Tented in the run record of the strand strandGUID, found among the run records under runRoot.
++// A strand with no run record records nothing and is no error.
++// So is a lookup that fails, such as one that meets an unreadable record, which is logged at Warn:
++// a strand whose own record cannot be read counts as untented.
++func recordRevivalTented(runRoot, strandGUID string, tented bool) error {
++	_, runDir, err := findRunByStrand(runRoot, strandGUID)
++	if errors.Is(err, ErrNoRunRecord) {
++		return nil
++	}
++	if err != nil {
++		logger.Warn("shuttle: the run record of the revived strand could not be found to mark its tenting", "strand", strandGUID, "error", err)
++		return nil
++	}
++	return updateRunState(runDir, func(rs RunState, found bool) (RunState, error) {
++		if !found || rs.Tented == tented {
++			return rs, errLeaveRunRecord
++		}
++		rs.Tented = tented
++		return rs, nil
++	})
++}
++
++// revivalOutcome tells what a revival's line starts.
++type revivalOutcome int
++
++const (
++	// revivalStartsNothing is a line that starts no session.
++	revivalStartsNothing revivalOutcome = iota
++	// revivalUntented is a line whose session starts outside tenter.
++	revivalUntented
++	// revivalTented is a line whose session starts inside tenter.
++	revivalTented
++)
++
++// reviveLine answers RevivalWrap's rewrite of line in sh's dialect, and what the rewritten line starts.
+ // cfg holds the switch's value, the Bolt checkout that holds the policy and the records worktree.
+ // The session runs on the account account names, nil for none, with the variables reader's engine gives every start.
+ // seams replace how tenter is found and a start checked; a nil field keeps the real one.
+-func revivalLine(sh shell.Shell, cfg Config, worktreeRoot, paneDir, line string, filter func(string) string, reader TentAccountReader, account func() (TentAccount, error), seams tenterSeams) (string, error) {
++func reviveLine(sh shell.Shell, cfg Config, worktreeRoot, paneDir, line string, filter func(string) string, reader TentAccountReader, account func() (TentAccount, error), seams tenterSeams) (string, revivalOutcome, error) {
+ 	unwrapped, _ := tenting.Unwrap(line)
+ 	// The filter reads the unwrapped line: inside a wrap the line is quoted, and an edit there can break the quoting.
+ 	if filter != nil {
+ 		unwrapped = filter(unwrapped)
+ 	}
+-	if !cfg.Tenting || unwrapped == "" || unwrapped == sh.Exit() {
+-		return unwrapped, nil
++	if unwrapped == "" || unwrapped == sh.Exit() {
++		return unwrapped, revivalStartsNothing, nil
++	}
++	if !cfg.Tenting {
++		return unwrapped, revivalUntented, nil
+ 	}
+ 	tenterPath := seams.look()
+ 	if tenterPath == "" {
+ 		logger.Warn("shuttle: "+keyName(TentingKey)+" is on but "+tenting.Absence()+", so the revived session starts without tenter", "key", TentingKey, "program", tenting.Program)
+-		return unwrapped, nil
++		return unwrapped, revivalUntented, nil
+ 	}
+ 	confinement, err := tentConfinement(tenterPath, cfg, worktreeRoot, reader, account)
+ 	if err != nil {
+-		return "", fmt.Errorf("shuttle: resolve the tenter a revived session starts in: %w", err)
++		return "", revivalStartsNothing, fmt.Errorf("shuttle: resolve the tenter a revived session starts in: %w", err)
+ 	}
+ 	report, err := checkStart(confinement, paneDir, nil, seams.check, sessionStartRefused)
+ 	if err != nil {
+-		return "", err
++		return "", revivalStartsNothing, err
+ 	}
+ 	if report.NotEnforced != "" {
+ 		logger.Warn("shuttle: a revived session starts under "+tenting.Program+", which does not enforce: "+report.NotEnforced, "worktree", worktreeRoot, "layers", report.NotEnforced)
+ 	}
+-	return lineInTenter(sh, confinement, unwrapped), nil
++	return lineInTenter(sh, confinement, unwrapped), revivalTented, nil
+ }
+ 
+ // prepareLaunch prepares engine's launch of spec in runDir and runs it inside tenter while the tenting switch is on.
+diff --git a/internal/shuttleengine/tenter_test.go b/internal/shuttleengine/tenter_test.go
+index 4acc65dc2..b179da4ec 100644
+--- a/internal/shuttleengine/tenter_test.go
++++ b/internal/shuttleengine/tenter_test.go
+@@ -349,6 +349,13 @@ func TestRevivalLine(t *testing.T) {
+ 		startsNothing bool
+ 		// wantErr is a part of the error's text, which names its way forward; empty wants no error.
+ 		wantErr string
++		// record seeds the strand's run record, whose Tented starts as startTented; without it the strand has none.
++		record      bool
++		startTented bool
++		// wantTented is the Tented the seeded record ends with.
++		wantTented bool
++		// damagedSibling adds a run directory whose record does not parse.
++		damagedSibling bool
+ 	}{
+ 		{
+ 			name:   "TheFilterReadsTheLineInsideTheStoredWrap",
+@@ -360,6 +367,9 @@ func TestRevivalLine(t *testing.T) {
+ 		},
+ 		{name: "ALineThatStartsNothingNeedsNoStart", on: true, tenter: tenter, checkErr: refusal, line: "exit", want: "exit", startsNothing: true},
+ 		{name: "AStoredLineWithItsWrapDroppedRunsInTenter", on: true, tenter: tenter, line: "claude --resume s1", want: wrapped},
++		{name: "AWrappedLineMarksTheRunTented", on: true, tenter: tenter, line: "claude --resume s1", want: wrapped, record: true, wantTented: true},
++		{name: "ALineThatStartsNothingLeavesTheRunRecord", on: true, tenter: tenter, line: "exit", want: "exit", startsNothing: true, record: true, startTented: true, wantTented: true},
++		{name: "AStrandWithNoRunRecordRecordsNothing", on: true, tenter: tenter, line: "claude --resume s1", want: wrapped},
+ 		{
+ 			name:   "AStoredWrapIsReplacedNotNested",
+ 			on:     true,
+@@ -383,7 +393,10 @@ func TestRevivalLine(t *testing.T) {
+ 			want:   "TENTER_CONFIG_DIR='" + filepath.Join(bolt, lymdirs.TenterConfigDirName) + "' '/opt/bin/lym' tenter run --set 'records=" + records + "' -- 'sh' -c 'claude --resume s1'",
+ 		},
+ 		{name: "SwitchOffRunsTheLineWithoutItsWrap", tenter: tenter, line: wrapped, want: "claude --resume s1"},
++		{name: "SwitchOffMarksTheTentedRunUntented", tenter: tenter, line: wrapped, want: "claude --resume s1", record: true, startTented: true},
++		{name: "SwitchOffRevivesBesideAnUnreadableRunRecord", tenter: tenter, line: wrapped, want: "claude --resume s1", damagedSibling: true},
+ 		{name: "SwitchOnWithNoTenterRunsTheLineWithoutItsWrap", on: true, line: wrapped, want: "claude --resume s1"},
++		{name: "SwitchOnWithNoTenterMarksTheTentedRunUntented", on: true, line: wrapped, want: "claude --resume s1", record: true, startTented: true},
+ 		{name: "ARefusedStartReplaysNothing", on: true, tenter: tenter, checkErr: refusal, line: wrapped, wantErr: "tenter approve"},
+ 	}
+ 	for _, tt := range tests {
+@@ -402,22 +415,46 @@ func TestRevivalLine(t *testing.T) {
+ 			if tt.inHub {
+ 				cfg.BoltDir, cfg.RecordsDir = bolt, records
+ 			}
+-			got, err := revivalLine(shell.Posix(), cfg, paneDir, paneDir, tt.line, tt.filter, nil, nil, seams)
++			runRoot := t.TempDir()
++			runDir := filepath.Join(runRoot, "run-1")
++			if tt.record {
++				if err := os.MkdirAll(runDir, 0o755); err != nil {
++					t.Fatalf("create %s: %v", runDir, err)
++				}
++				if err := saveRunState(runDir, RunState{StrandGUID: "strand-1", Tented: tt.startTented}); err != nil {
++					t.Fatalf("save the run record: %v", err)
++				}
++			}
++			if tt.damagedSibling {
++				damaged := filepath.Join(runRoot, "run-2")
++				if err := os.MkdirAll(damaged, 0o755); err != nil {
++					t.Fatalf("create %s: %v", damaged, err)
++				}
++				if err := os.WriteFile(filepath.Join(damaged, runStateFileName), []byte("{"), 0o644); err != nil {
++					t.Fatalf("write the damaged run record: %v", err)
++				}
++			}
++			got, err := reviveRecordingTented(shell.Posix(), cfg, paneDir, paneDir, tt.line, tt.filter, nil, nil, seams, runRoot, "strand-1")
+ 
+ 			if tt.wantErr != "" {
+ 				if err == nil || !strings.Contains(err.Error(), tt.wantErr) || got != "" {
+-					t.Errorf("revivalLine(%q) = %q, %v; want no line and an error holding %q", tt.line, got, err, tt.wantErr)
++					t.Errorf("reviveRecordingTented(%q) = %q, %v; want no line and an error holding %q", tt.line, got, err, tt.wantErr)
+ 				}
+ 				return
+ 			}
+ 			if err != nil {
+-				t.Fatalf("revivalLine(%q) error = %v", tt.line, err)
++				t.Fatalf("reviveRecordingTented(%q) error = %v", tt.line, err)
+ 			}
+ 			if got != tt.want {
+-				t.Errorf("revivalLine(%q) = %q; want %q", tt.line, got, tt.want)
++				t.Errorf("reviveRecordingTented(%q) = %q; want %q", tt.line, got, tt.want)
+ 			}
+ 			if wantChecked := tt.on && tt.tenter != "" && !tt.startsNothing; wantChecked != (checkedFrom == paneDir) {
+-				t.Errorf("revivalLine(%q) checked a start from %q; want a check from %q: %v", tt.line, checkedFrom, paneDir, wantChecked)
++				t.Errorf("reviveRecordingTented(%q) checked a start from %q; want a check from %q: %v", tt.line, checkedFrom, paneDir, wantChecked)
++			}
++			if tt.record {
++				if tented, err := LaunchTented(runDir); err != nil || tented != tt.wantTented {
++					t.Errorf("reviveRecordingTented(%q) left the run record's Tented = %v, %v; want %v", tt.line, tented, err, tt.wantTented)
++				}
+ 			}
+ 		})
+ 	}
+@@ -621,7 +658,7 @@ func TestTentAccount(t *testing.T) {
+ 			case session:
+ 				got, err = startTentSession(t, cfg, tenter, tt.accounts)
+ 			case revival:
+-				got, err = revivalLine(shell.Posix(), cfg, root, root, inner[revival], nil, reader, revivalTentAccount(reader, root, anchor, tt.strand), seams)
++				got, _, err = reviveLine(shell.Posix(), cfg, root, root, inner[revival], nil, reader, revivalTentAccount(reader, root, anchor, tt.strand), seams)
+ 			case codeRun:
+ 				var confinement tenting.Confinement
+ 				confinement, err = codeRunConfinement(cfg, root, reader, codeRunTentAccount(reader, root, anchor, tt.strand), seams)
+diff --git a/internal/slackcli/hook.go b/internal/slackcli/hook.go
+index a9a65a554..4b4aa2b67 100644
+--- a/internal/slackcli/hook.go
++++ b/internal/slackcli/hook.go
+@@ -5,6 +5,7 @@
+ package slackcli
+ 
+ import (
++	"errors"
+ 	"fmt"
+ 	"io"
+ 	"strings"
+@@ -46,6 +47,8 @@ const (
+ 	hookActionButtonOff = "button-off"
+ 	hookActionSubagent  = "subagent"
+ 	hookActionUnmarked  = "unmarked"
++
++	hookActionBudgetSpent = "slack-budget-spent"
+ )
+ 
+ // strandClient is the creel client of the orch strand a hook runs in.
+@@ -79,6 +82,7 @@ and the orch's slack button is on, it posts the turn's final reply to the relay
+ as the orch, so it reaches the orch's own Slack channel. A turn that ended with
+ no text sends nothing, and a reply over 7000 bytes is cut.
+ While the orch's autonomy is halts or full, only a reply that opens with [operator] is posted.
++A reply refused because the day's Slack budget of the hub's tented sessions is spent is warned of once a day and dropped.
+ 
+ It runs only in an orch's pane, and its output is the hook's to discard.`,
+ 		Args: cobra.ExactArgs(1),
+@@ -161,6 +165,8 @@ func (c *slackCLI) promptHook(prompt string) (map[string]any, error) {
+ // The relay posts it to that orch's own channel.
+ // An empty reply, any presence but slack, and an orch whose slack button is off send nothing.
+ // While the orch's autonomy is halts or full, a reply that does not open with the operator marker sends nothing either.
++// A post creel refuses because the day's Slack budget of the hub's tented sessions is spent is dropped, with no error.
++// The first such refusal of a UTC day is logged as a warning with creel's text, and each later one is silent.
+ func (c *slackCLI) replyHook(reply string) (map[string]any, error) {
+ 	if reply == "" {
+ 		return hookAction(hookActionNone), nil
+@@ -195,6 +201,14 @@ func (c *slackCLI) replyHook(reply string) (map[string]any, error) {
+ 		return nil, err
+ 	}
+ 	if _, err := client.Post(receiver, fitReply(reply)); err != nil {
++		if errors.Is(err, creelengine.ErrTentedSlackBudgetRepeat) {
++			return hookAction(hookActionBudgetSpent), nil
++		}
++		if errors.Is(err, creelengine.ErrTentedSlackBudget) {
++			logger.Warn("slack: hook: the day's Slack budget of the hub's tented sessions is spent; the reply is dropped",
++				"strand", strand, "refusal", err.Error())
++			return hookAction(hookActionBudgetSpent), nil
++		}
+ 		logger.Warn("slack: hook: posting the turn's reply failed; the reply is lost to Slack", "strand", strand, "error", err)
+ 		return nil, fmt.Errorf("slack: post the turn's reply to %s: %w", receiver, err)
+ 	}
+diff --git a/internal/slackcli/hook_test.go b/internal/slackcli/hook_test.go
+index ee95f3ea6..aaefbdf43 100644
+--- a/internal/slackcli/hook_test.go
++++ b/internal/slackcli/hook_test.go
+@@ -6,6 +6,7 @@ package slackcli
+ import (
+ 	"encoding/json"
+ 	"errors"
++	"fmt"
+ 	"strings"
+ 	"testing"
+ 	"time"
+@@ -118,6 +119,12 @@ func TestHook(t *testing.T) {
+ 		{name: "StopWhosePostFailsIsRefusedNamingTheReceiver", stdin: stopInput("done"), presence: slackengine.PresenceSlack,
+ 			postErr: errors.New("creel refused"), wantRefusal: []string{"hub:SLACK", "creel refused"},
+ 			wantPresence: slackengine.PresenceSlack, wantPosts: []sentPost{{"hub:SLACK", "done"}}},
++		{name: "StopWhoseFirstPostOfTheDayPassesTheBudgetIsDroppedWithoutError", stdin: stopInput("done"), presence: slackengine.PresenceSlack,
++			postErr:    fmt.Errorf("post refused: %w", creelengine.ErrTentedSlackBudget),
++			wantAction: "slack-budget-spent", wantPresence: slackengine.PresenceSlack, wantPosts: []sentPost{{"hub:SLACK", "done"}}},
++		{name: "StopWhosePostRepeatsAPassedBudgetIsDroppedWithoutError", stdin: stopInput("done"), presence: slackengine.PresenceSlack,
++			postErr:    fmt.Errorf("post refused: %w", creelengine.ErrTentedSlackBudgetRepeat),
++			wantAction: "slack-budget-spent", wantPresence: slackengine.PresenceSlack, wantPosts: []sentPost{{"hub:SLACK", "done"}}},
+ 		{name: "SubagentPromptDoesNothingButNameItself",
+ 			stdin:    hookJSON(map[string]any{"hook_event_name": "UserPromptSubmit", "prompt": "hello", "agent_id": "a1"}),
+ 			presence: slackengine.PresenceSlack, wantAction: "subagent", wantPresence: slackengine.PresenceSlack},
+diff --git a/internal/slackengine/bridgein.go b/internal/slackengine/bridgein.go
+index 4023b113d..69f42e200 100644
+--- a/internal/slackengine/bridgein.go
++++ b/internal/slackengine/bridgein.go
+@@ -351,6 +351,7 @@ func (r *bridgeReader) deliver(ctx context.Context, channelID string, entry Brid
+ 		Receiver:  entry.LocalOrch,
+ 		SendingID: envelope.ID,
+ 		ReplyTo:   envelope.ReplyTo,
++		Tented:    envelope.Tented,
+ 		Body:      body,
+ 		Posted:    posted,
+ 	})
+diff --git a/internal/slackengine/bridgemessage.go b/internal/slackengine/bridgemessage.go
+index 01cf4712a..f643e70ab 100644
+--- a/internal/slackengine/bridgemessage.go
++++ b/internal/slackengine/bridgemessage.go
+@@ -33,11 +33,14 @@ type BridgeEnvelope struct {
+ 	ID int64
+ 	// ReplyTo is the id the receiving machine gave the message this one answers, 0 for mail.
+ 	ReplyTo int64
++	// Tented reports whether the sender ran inside a tent.
++	Tented bool
+ }
+ 
+ // FormatBridgeMessage returns the text of a bridge message: the envelope line, a newline and body as given.
+ // The line reads `[lym-bridge] from=<machine>::<name> to=<machine>::<name> id=<id>`.
+ // When ReplyTo is set, ` reply-to=<id>` follows the id.
++// When Tented is set, ` tented=1` ends the line, after any reply-to.
+ // The caller escapes body for Slack.
+ func FormatBridgeMessage(envelope BridgeEnvelope, body string) string {
+ 	line := strings.Join([]string{
+@@ -49,6 +52,9 @@ func FormatBridgeMessage(envelope BridgeEnvelope, body string) string {
+ 	if envelope.ReplyTo != 0 {
+ 		line += " " + bridgeReplyToKey + strconv.FormatInt(envelope.ReplyTo, 10)
+ 	}
++	if envelope.Tented {
++		line += " " + creelengine.MachineEnvelopeTented
++	}
+ 	return line + "\n" + body
+ }
+ 
+@@ -60,13 +66,13 @@ func formatBridgeAddress(address agentname.MachineAddress) string {
+ // ParseBridgeMessage reads text, a message as Slack delivers it.
+ // It answers the envelope, the body after the first line and true.
+ // It answers false for a first line that is not exactly the envelope FormatBridgeMessage writes:
+-// the prefix, then `from=`, `to=` and `id=` in that order, and an optional `reply-to=` last.
++// the prefix, then `from=`, `to=` and `id=` in that order, an optional `reply-to=`, and an optional `tented=1` last.
+ // Each id is a positive integer, and each address parses as a cross-machine address under the machine name rule.
+ // It judges no machine as this one's.
+ func ParseBridgeMessage(text string) (BridgeEnvelope, string, bool) {
+ 	line, body, _ := strings.Cut(text, "\n")
+ 	fields := strings.Split(line, " ")
+-	if len(fields) < 4 || len(fields) > 5 || fields[0] != bridgeEnvelopePrefix {
++	if len(fields) < 4 || len(fields) > 6 || fields[0] != bridgeEnvelopePrefix {
+ 		return BridgeEnvelope{}, "", false
+ 	}
+ 	from, fromOK := parseBridgeAddress(fields[1], bridgeFromKey)
+@@ -76,12 +82,24 @@ func ParseBridgeMessage(text string) (BridgeEnvelope, string, bool) {
+ 		return BridgeEnvelope{}, "", false
+ 	}
+ 	envelope := BridgeEnvelope{From: from, To: to, ID: id}
+-	if len(fields) == 5 {
+-		replyTo, replyToOK := parseBridgeID(fields[4], bridgeReplyToKey)
++	optional := fields[4:]
++	if len(optional) > 0 && strings.HasPrefix(optional[0], bridgeReplyToKey) {
++		replyTo, replyToOK := parseBridgeID(optional[0], bridgeReplyToKey)
+ 		if !replyToOK {
+ 			return BridgeEnvelope{}, "", false
+ 		}
+ 		envelope.ReplyTo = replyTo
++		optional = optional[1:]
++	}
++	if len(optional) > 0 {
++		if optional[0] != creelengine.MachineEnvelopeTented {
++			return BridgeEnvelope{}, "", false
++		}
++		envelope.Tented = true
++		optional = optional[1:]
++	}
++	if len(optional) > 0 {
++		return BridgeEnvelope{}, "", false
+ 	}
+ 	return envelope, body, true
+ }
+diff --git a/internal/slackengine/bridgemessage_test.go b/internal/slackengine/bridgemessage_test.go
+index e2b6207eb..900425485 100644
+--- a/internal/slackengine/bridgemessage_test.go
++++ b/internal/slackengine/bridgemessage_test.go
+@@ -42,6 +42,18 @@ func TestBridgeMessage(t *testing.T) {
+ 			"the answer",
+ 			"[lym-bridge] from=osl-1046::ly:orch to=neve::zz:pay:orch id=13 reply-to=7",
+ 		},
++		{
++			"TentedMailEndsWithTented",
++			slackengine.BridgeEnvelope{From: from, To: to, ID: 15, Tented: true},
++			"from a tent",
++			"[lym-bridge] from=osl-1046::ly:orch to=neve::zz:pay:orch id=15 tented=1",
++		},
++		{
++			"TentedReplyPutsTentedAfterReplyTo",
++			slackengine.BridgeEnvelope{From: from, To: to, ID: 16, ReplyTo: 9, Tented: true},
++			"answer from a tent",
++			"[lym-bridge] from=osl-1046::ly:orch to=neve::zz:pay:orch id=16 reply-to=9 tented=1",
++		},
+ 		{
+ 			"SeveralLineBodyComesBackWhole",
+ 			slackengine.BridgeEnvelope{From: from, To: to, ID: 14},
+@@ -77,6 +89,10 @@ func TestBridgeMessage(t *testing.T) {
+ 		{"FromWithoutMachinePart", "[lym-bridge] from=ly:orch to=neve::zz:orch id=3\nbody"},
+ 		{"ToWithAMachineFailingTheRule", "[lym-bridge] from=osl::ly:orch to=Neve_1::zz:orch id=3\nbody"},
+ 		{"FromNamingAProgram", "[lym-bridge] from=osl::ly:SLACK to=neve::zz:orch id=3\nbody"},
++		{"TentedBeforeReplyTo", "[lym-bridge] from=osl::ly:orch to=neve::zz:orch id=3 tented=1 reply-to=2\nbody"},
++		{"TentedBeforeID", "[lym-bridge] from=osl::ly:orch to=neve::zz:orch tented=1 id=3\nbody"},
++		{"TentedWithAnotherValue", "[lym-bridge] from=osl::ly:orch to=neve::zz:orch id=3 tented=0\nbody"},
++		{"FieldAfterTented", "[lym-bridge] from=osl::ly:orch to=neve::zz:orch id=3 tented=1 more=1\nbody"},
+ 		{"ExtraField", "[lym-bridge] from=osl::ly:orch to=neve::zz:orch id=3 reply-to=2 more=1\nbody"},
+ 	}
+ 	for _, tt := range refused {
+@@ -92,7 +108,7 @@ func TestBridgeMessage(t *testing.T) {
+ 		t.Parallel()
+ 		sender := bridgeAddress(strings.Repeat("m", 63), "ly", "", "orch")
+ 		receiver := bridgeAddress("osl", "zz", "", "orch")
+-		text := slackengine.FormatBridgeMessage(slackengine.BridgeEnvelope{From: sender, To: receiver, ID: math.MaxInt64, ReplyTo: math.MaxInt64}, "body")
++		text := slackengine.FormatBridgeMessage(slackengine.BridgeEnvelope{From: sender, To: receiver, ID: math.MaxInt64, ReplyTo: math.MaxInt64, Tented: true}, "body")
+ 		line, _, _ := strings.Cut(text, "\n")
+ 		if bound := creelengine.MachineEnvelopeWidth("ly:orch", "osl::zz:orch"); len(line) > bound {
+ 			t.Errorf("the widest envelope line is %d bytes; want at most creel's bound of %d", len(line), bound)
+diff --git a/internal/slackengine/bridgeout.go b/internal/slackengine/bridgeout.go
+index 90b6c8329..f3a6e51c1 100644
+--- a/internal/slackengine/bridgeout.go
++++ b/internal/slackengine/bridgeout.go
+@@ -233,7 +233,7 @@ func (s *bridgeSender) sendOne(ctx context.Context, message creelengine.MachineO
+ 		}
+ 	}
+ 
+-	envelope := BridgeEnvelope{From: local, To: peer, ID: message.ID, ReplyTo: message.ReplyTo}
++	envelope := BridgeEnvelope{From: local, To: peer, ID: message.ID, ReplyTo: message.ReplyTo, Tented: message.Tented}
+ 	text := FormatBridgeMessage(envelope, slackEscape.Replace(message.Body))
+ 	timestamp, err := s.slack.PostTimestamped(ctx, channelID, text, Sender{Username: formatBridgeAddress(local), IconEmoji: orchIcon})
+ 	if err != nil {
+diff --git a/internal/tenting/export_test.go b/internal/tenting/export_test.go
+index 8bffab844..44aedd740 100644
+--- a/internal/tenting/export_test.go
++++ b/internal/tenting/export_test.go
+@@ -1,8 +1,13 @@
+ // export_test.go exposes to the external tests the reading of a check start's exit status and output,
+-// and the resolving of an agent's confinement under a temp root of the test's own.
++// and the resolving of an agent's confinement and of the events path under a temp root and a home of the test's own.
+ 
+ package tenting
+ 
++// EventsPathUnder answers EventsPath's file with the user's home directory at home.
++func EventsPathUnder(configDir, home string) (string, error) {
++	return eventsPath(configDir, func() (string, error) { return home, nil })
++}
++
+ // CheckOf reads a check start's exit status and standard error.
+ var CheckOf = checkOf
+ 
+diff --git a/internal/tenting/tenting.go b/internal/tenting/tenting.go
+index aaf067261..d43254813 100644
+--- a/internal/tenting/tenting.go
++++ b/internal/tenting/tenting.go
+@@ -8,6 +8,7 @@
+ // The check also probes, from inside tenter, which of the paths it is given the started program can write or read.
+ // It marks an agent session's start, so a lym verb the session runs can tell it runs inside the tent.
+ // It fingerprints a config directory's content, so a change to the policy can be told from the last one seen.
++// It reads the path of the events file the policy's proxy appends to.
+ // It decides nothing about when to confine: each caller reads its own switch and hands a Confinement on.
+ package tenting
+ 
+@@ -532,6 +533,54 @@ func DeclaredPlaceholders(configDir string) (map[string]bool, error) {
+ 	return declared, nil
+ }
+ 
++// homeOpening is the opening of an events path that stands for the user's home directory.
++const homeOpening = "~"
++
++// EventsPath answers the file tenter's proxy appends its events to, as the grants file in configDir names it.
++// The file is named under `network.proxy.events`, and an opening `~` stands for the user's home directory.
++// It reads that key alone and leaves every other check of the file to tenter.
++// A missing config directory, grants file or events key answers "", since no proxy then writes events.
++func EventsPath(configDir string) (string, error) {
++	return eventsPath(configDir, os.UserHomeDir)
++}
++
++// eventsPath answers EventsPath's file, reading the user's home directory through home.
++func eventsPath(configDir string, home func() (string, error)) (string, error) {
++	path := filepath.Join(configDir, grantsFileName)
++	data, err := os.ReadFile(path)
++	if errors.Is(err, os.ErrNotExist) {
++		return "", nil
++	}
++	if err != nil {
++		return "", fmt.Errorf("tenting: read %s: %w; way forward: make the file readable", path, err)
++	}
++	var file struct {
++		Network struct {
++			Proxy struct {
++				Events string `yaml:"events"`
++			} `yaml:"proxy"`
++		} `yaml:"network"`
++	}
++	if err := yaml.Unmarshal(data, &file); err != nil {
++		return "", fmt.Errorf("tenting: parse the events path of %s: %w; way forward: fix the file, then approve it with %s", path, err, Confinement{ConfigDir: configDir}.ApproveLine())
++	}
++	events := file.Network.Proxy.Events
++	if events == "" {
++		return "", nil
++	}
++	if opening, rest, _ := strings.Cut(events, "/"); opening == homeOpening {
++		dir, err := home()
++		if err != nil {
++			return "", fmt.Errorf("tenting: find the home directory the events path %s of %s opens with: %w", events, path, err)
++		}
++		return filepath.Join(dir, rest), nil
++	}
++	if !filepath.IsAbs(events) {
++		return "", fmt.Errorf("tenting: %s names the events path %s, which is neither absolute nor opens with %s; way forward: fix the file, then approve it with %s", path, events, homeOpening, Confinement{ConfigDir: configDir}.ApproveLine())
++	}
++	return filepath.Clean(events), nil
++}
++
+ // Line returns the line, in sh's dialect, that runs line through a POSIX shell inside c.
+ // A non-empty ConfigDir is set for tenter alone, as a command-scoped assignment.
+ // The zero Confinement returns line unchanged.
+diff --git a/internal/tenting/tenting_test.go b/internal/tenting/tenting_test.go
+index eb3e4272e..9ee2a3571 100644
+--- a/internal/tenting/tenting_test.go
++++ b/internal/tenting/tenting_test.go
+@@ -440,6 +440,41 @@ func TestForAgent(t *testing.T) {
+ 	}
+ }
+ 
++func TestEventsPath(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name string
++		// grants is the grants file's content, and noGrants leaves the config directory without one.
++		grants   string
++		noGrants bool
++		want     string
++		wantErr  bool
++	}{
++		{name: "NoGrantsFileNamesNone", noGrants: true},
++		{name: "NoProxyNamesNone", grants: "network:\n  access: none\n"},
++		{name: "AnAbsolutePathIsNamed", grants: "network:\n  proxy:\n    events: /var/tenter/hub-events.jsonl\n", want: "/var/tenter/hub-events.jsonl"},
++		{name: "AnOpeningTildeIsTheHome", grants: "network:\n  proxy:\n    events: ~/.local/state/tenter/hub-events.jsonl\n", want: "/home/u/.local/state/tenter/hub-events.jsonl"},
++		{name: "ARelativePathFails", grants: "network:\n  proxy:\n    events: events.jsonl\n", wantErr: true},
++		{name: "AnUnparsableGrantsFileFails", grants: "network: [\n", wantErr: true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			configDir := t.TempDir()
++			if !tt.noGrants {
++				if err := os.WriteFile(filepath.Join(configDir, "grants.yaml"), []byte(tt.grants), 0o644); err != nil {
++					t.Fatalf("write the grants file: %v", err)
++				}
++			}
++			got, err := tenting.EventsPathUnder(configDir, "/home/u")
++			if (err != nil) != tt.wantErr || got != tt.want {
++				t.Errorf("EventsPath() = %q, %v; want %q and an error: %v", got, err, tt.want, tt.wantErr)
++			}
++		})
++	}
++}
++
+ // linkToCommonDir makes dir a worktree of a repository in a directory of its own, through a .git file.
+ // It returns that repository's git common directory.
+ func linkToCommonDir(t *testing.T, dir string) string {
+diff --git a/pattern/PATTERN-agent-addressing.md b/pattern/PATTERN-agent-addressing.md
+index 1eaef1697..57b1fdc54 100644
+--- a/pattern/PATTERN-agent-addressing.md
++++ b/pattern/PATTERN-agent-addressing.md
+@@ -19,6 +19,22 @@ Rule: Messaging an orch of another machine: only an orch with a slack button pos
+ 
+ Held by the tests in `internal/creelengine` and `internal/slackengine`.
+ 
++## Tented to untented
++
++Rule: Mail from a tented strand to an untented one: creel carries none, as a post, a reply, an inject or a forward, in one hub, across hubs or across machines;
++a sender is tented when its hub has `shuttle.tenting` on or its process lives in another network namespace than creel's daemon, read beside `SO_PEERCRED`,
++and a program or EXTERNAL sender is tented when its peer process is or it runs in a pane whose session's last launch was tented, so a program claim exempts nothing;
++a sender whose tenting cannot be read counts as tented, and a receiver whose launch record cannot be read counts as untented.
++
++- In one hub: the send is refused at once, naming the relaunch of the receiver under tenter as the way forward;
++  a strand's remote-control command into its own session passes.
++- Across hubs: the sending daemon stamps the sender's tenting, the receiving daemon refuses it at the confirm and journals the refusal,
++  and the sending daemon posts the refusal back to the sender.
++- Across machines: the envelope carries the sender's tenting, and the receiving creel drops the mail and journals the drop.
++
++Held by `TestDaemon_TentedSenderMail`, `TestStore_TentedSenderMail`, `TestDaemon_CrossHubTentedMail` and `TestStore_TentedMachineMail` in `internal/creelengine/tenting_test.go`,
++and `TestPeerProcess_OtherNetNamespace` in `internal/creelengine/peer_netns_linux_test.go`.
++
+ ## Agent name
+ 
+ Rule: Forming, parsing or matching an agent name: only `internal/agentname`, a strand's full name formed once by reed; a spawned role is its module's constant.
+diff --git a/pattern/PATTERN-tent-exits.md b/pattern/PATTERN-tent-exits.md
+new file mode 100644
+index 000000000..e7915ecc2
+--- /dev/null
++++ b/pattern/PATTERN-tent-exits.md
+@@ -0,0 +1,64 @@
++# PATTERN-tent-exits
++
++A tented program reaches outside only through tenter's proxy, holds no lym credential, spends a budget on what it posts to Slack,
++and writes to no GitHub repository.
++
++## Network
++
++Rule: Reaching the network from a tent: only through tenter's proxy, over the policy's `network` section in `docs/tenter-network.md`;
++the credentials sit in the proxy's trusted routes, never in the tent's files or environment.
++
++- The section's trusted routes are `anthropic`, `github` and `github-api`; the tent's `ANTHROPIC_BASE_URL`, git rewrite and `LYM_GITHUB_API_URL` point at them.
++- A tented `githubclient` sends its calls to the base URL `LYM_GITHUB_API_URL` names, sets no `Authorization` header and never runs `gh`.
++- The `anthropic` route's `deny_body` refuses `mcp_servers`, `web_fetch` tools and URL-sourced image and document blocks.
++
++Held by `TestDocPolicyLoads` and `TestAnthropicRouteBodyGuard` in `internal/tenternetdoc/tenternetdoc_test.go`,
++and `TestNew_InsideATentUsesThePolicyRoute` in `internal/githubclient/githubclient_test.go`.
++
++## Credentials
++
++Rule: lym's credentials in a tent: none readable;
++GitHub's token cache, the Slack token file and each area's token live only in `lym-credentials` under lym's per-user state directory, which a start refuses a tent able to read;
++the one window is an older lym on the machine writing a token file into the config directory mid-session,
++which a tent granted that directory reads until the next start's check moves it or refuses.
++
++- Outside a tent, resolving the credential directory moves the token files an older lym left in the config directory:
++  a file the new place lacks moves, a newer old-place file replaces the new one, and an older one is removed.
++- Inside a tent, resolving it reads neither place and creates nothing.
++- Each start's check probes the credential directory, the token files still at the old place and gh's `hosts.yml` for reading, and any readable path refuses the start.
++  A file a failed move leaves at the old place is probed at every start.
++
++Held by `TestCredentialDir_MovesOldPlaceTokens`, `TestCredentialDir_UnreadableOldPlace` and `TestCredentialDir_LinkedOldPlaceTokens`
++in `internal/githubclient/credentialdir_test.go`,
++and `TestCheckStart_RefusesATentThatCanReadCredentials` in `internal/shuttleengine/tentcredentials_test.go`.
++
++## Slack and mail
++
++Rule: What a tent sends through creel: a tented strand's posts to `<shortname>:SLACK` or `<machine>::<name>` stay within `creel.tented_slack_daily_bytes` a hub and UTC day,
++and no mail reaches an untented strand.
++
++- A post that would pass the budget is refused, naming the key; the orch's reply hook warns once a day.
++- A post signed as a program, or from EXTERNAL, counts as a tented strand's when its sender is tented; a program sender outside every tent counts for nothing.
++- The prime's dobby sends each tenter budget event to the orch and, with its slack button on, to Slack, and cuts the host a line names to 253 bytes.
++- The rule for mail to an untented strand, and how tented is judged, is in `PATTERN-agent-addressing`.
++
++Held by `TestStore_TentedSlackBudget` in `internal/creelengine/tenting_test.go`,
++`TestAlertTenterBudgets` in `internal/dobbyengine/tenterbudget_test.go`,
++and the tests `PATTERN-agent-addressing` names for mail to an untented strand.
++
++## GitHub writes
++
++Rule: Writing to GitHub from a tent: none;
++the `github` route allows no `git-receive-pack` and the `github-api` route allows only `GET`,
++and the verbs that would push or write refuse inside a tent: `lym board intake close`, the close of `lym board intake import`, Finalize's push and pull-request writes, and `lym selfreport create`.
++
++- `lym board intake close` refuses before any GitHub call; `import` writes the board and leaves the comment and close to a host shell, with the `close` payload in its error.
++- Finalize halts the run `blocked` before it pushes or writes a pull request; a local landing with no GitHub call still lands.
++- `lym selfreport create` refuses before it reads anything, and the report goes as a board note.
++- PR-Review's push and pull-request writes, `lym beam pr`, `lym beam ready`, `lym beam pr close` and pair teardown's pull-request close have no guard of their own;
++  the `github` route refuses their push, and their REST calls do not go through the `github-api` route.
++
++Held by `TestDocPolicyLoads` in `internal/tenternetdoc/tenternetdoc_test.go`,
++`TestIntakeClose` and `TestIntakeImport_UnclosedIssueReportsShortResultAndClosePayload` in `internal/boardcli/intake_test.go`,
++`TestFinalize_PullRequest` in `internal/landingshed/finalize_pr_test.go`,
++and `TestCommand_RefusedBeforeTransport` in `internal/selfreportcli/cli_test.go`.
