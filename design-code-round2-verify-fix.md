@@ -1,6 +1,6 @@
 # Check a continued BLOCKING fix with the Bouncer's verify, not a full second round
 
-`code-round2-verify-fix` · Task · enhancement, burler, loom, arbiter · running · Friction-Reflect
+`code-round2-verify-fix` · Task · enhancement, burler, loom, arbiter · done
 
 From `docs/research/run-time-savings-study.md`, rank 3.
 
