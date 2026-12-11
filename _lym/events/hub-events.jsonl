@@ -5489,3 +5489,4 @@
 {"time":"2026-12-11T17:29:32.68359403Z","id":"40081e7239b66a6f","machine":"neve","actor":"ly:DOBBY","slug":"strand-identity-tent-check","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T17:29:33.471028119Z","id":"d2b516a16187a3be","machine":"neve","actor":"ly:DOBBY","slug":"creel-cross-hub-followup-1d10bf","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T17:30:31.345230102Z","id":"493aabb8cba8b85d","machine":"neve","actor":"tackler","slug":"tent-creel-dobby","kind":"settle","what":"driver spawn at blocked of Land: tackler spawned, to attempt-1","why":""}
+{"time":"2026-12-11T17:30:31.790012267Z","id":"9d796e29e232e058","machine":"neve","actor":"tackler","slug":"tent-creel-dobby","kind":"settle","what":"driver restep at blocked of Land: tackler resume, to Land","why":""}

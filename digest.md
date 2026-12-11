@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## tent-creel-dobby
 
+- 12-11 17:30 settle by tackler: driver restep at blocked of Land: tackler resume, to Land
 - 12-11 17:30 settle by tackler: driver spawn at blocked of Land: tackler spawned, to attempt-1
 - 12-11 16:27 run-start by ly:DOBBY: started the run's first pass
 - 12-11 14:10 board-write by ly:orch: changed T7 tent-creel-dobby: depends_on
