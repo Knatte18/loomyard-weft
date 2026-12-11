@@ -2,8 +2,6 @@
 
 `tented-tmpdir-per-session` · Note · enhancement, shuttle
 
-Depends on: [`tenter-placeholders-state-probe`](design-tenter-placeholders-state-probe.md)
-
 ## Seen
 
 Run `tenter-placeholders-state-probe` (2026-12-11) gives each tented start the TMPDIR placeholder as a session directory under lym's temp root.
