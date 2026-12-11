@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:26:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:30:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## circling-decision-torn-wedge
+
+- 12-11 10:30 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:14 board-write by ly:orch: changed T16 circling-decision-torn-wedge: released, status draft → none
+- 12-11 10:05 board-write by ly:triage: changed T16 circling-decision-torn-wedge: body, handle B1 → T16, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B3 tackler-attempt-torn-record into circling-decision-torn-wedge; merged B4 aligntip-drops-task-base into circling-decision-torn-wedge; merged B5 step-envelope-torn-finished into circling-decision-torn-wedge; merged B7 arbiter-applied-before-goto into circling-decision-torn-wedge; merged B11 shedengine-doc-states-yield into circling-decision-torn-wedge, because triage: B1, B3, B4, B5, B7 and B11 all change the shed packages (shed label), so they bundle into one darn task, profile solid for a bundle
 
 ## bug-hunt-runs
 
@@ -123,11 +129,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:15 board-write by ly:orch: changed T17 arbiter-attempt-torn-record: released, status draft → none
 - 12-11 10:14 board-write by ly:orch: changed T17 arbiter-attempt-torn-record: depends_on
 - 12-11 10:05 board-write by ly:triage: changed T17 arbiter-attempt-torn-record: body, handle B2 → T17, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B6 decision-record-inplace-write into arbiter-attempt-torn-record, because triage: B2 and B6 both change the loom packages (loom label), so they bundle into one darn task, profile solid for a bundle
-
-## T16 circling-decision-torn-wedge
-
-- 12-11 10:14 board-write by ly:orch: changed T16 circling-decision-torn-wedge: released, status draft → none
-- 12-11 10:05 board-write by ly:triage: changed T16 circling-decision-torn-wedge: body, handle B1 → T16, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B3 tackler-attempt-torn-record into circling-decision-torn-wedge; merged B4 aligntip-drops-task-base into circling-decision-torn-wedge; merged B5 step-envelope-torn-finished into circling-decision-torn-wedge; merged B7 arbiter-applied-before-goto into circling-decision-torn-wedge; merged B11 shedengine-doc-states-yield into circling-decision-torn-wedge, because triage: B1, B3, B4, B5, B7 and B11 all change the shed packages (shed label), so they bundle into one darn task, profile solid for a bundle
 
 ## review-spend-after-cuts
 
