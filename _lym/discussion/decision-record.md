@@ -127,3 +127,9 @@ Rationale: lym sets it rather than the policy, so a policy that drops it still n
   and a policy that does not declare it gets no `--set account_dir` (D2).
 - The same test, or the claudeengine launch-line test, holds that a tented Claude line carries
   `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` and an untented one does not (D3).
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-07d47a -->
+- Ruled by arbiter on 2026-12-11, on finding F2, at round 1 at Code-Bouncer of run tent-account-dir: The Goal settles it as choice (a): resolve LYM_STRAND_NAME to the live strand's GUID through reedengine.LoadState of the worktree's .lym, look the session's run up by that GUID with FindRun/findRunByStrand, match an opened session's strand.json by that GUID too, and drop the newest-running-record pick by name. Add a TestTentAccount row where a stale running record under the same strand name is not chosen.
+<!-- /lym:ruling arbiter-r1-07d47a -->
