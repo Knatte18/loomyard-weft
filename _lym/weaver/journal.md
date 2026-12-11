@@ -65,3 +65,22 @@ Reads:
 - `internal/landingshed/finalize.go` lines 897-960: configChangeNotice and its unnamedBeamKeys skip
 - `internal/configcli/configcli_integration_test.go` lines 160-216: TestConfigOverRealHub's guardRows and their loop
 - `internal/dobbyengine/autonomycells.go`: ConfigPerNameMaps, checkAutonomyCell and CheckAutonomyCells
+
+## Batch 07-autonomy-cells-resolver, attempt 1
+
+Card 7 adds LookupAutonomyCells and AutonomyCells in internal/dobbyengine/autonomycells.go, with no production caller until card 8.
+TaskSettingChain gains AbsentParents, which parentOfChain fills and only LookupAutonomyCells reads.
+The lookup reads a beam place's tracked file, the prime's Bolt file (hubFile set), and never an entry place, a local file or run_settings.
+A refused entry's WayForward is checkAutonomyCell's whole error text, so it names the allowed verdicts and the write that lands in its own file.
+Card 12 adds refuseTaskStrandCellWrite in internal/configcli/hubwide.go, called in dispatch before setModule on --set and --unset.
+The tier1 row that allows a beam orch's worktree-layer write needs FABRIC_SKIP_PUSH=1, which the cold fixer set in the test's worktree-layer branch.
+Keep comment lines under 120 characters and one sentence per line; the cold fixer re-broke comments in autonomycells.go and hubwide.go.
+
+Reads:
+- `internal/dobbyengine/tasksetting.go`: TaskSettingChain, TaskSettingPlace, isBeamMergeTask and the per-task lookups
+- `internal/dobbyengine/autonomycells.go`: ConfigPerNameMaps, checkAutonomyCell and CheckAutonomyCells, now with AutonomyCells and LookupAutonomyCells
+- `internal/hubgeom/tasksetting.go` lines 86-110: parentOfChain, the ParentOf walk that now records AbsentParents
+- `internal/dobbyengine/tasksetting_test.go` lines 334-370: placeSpec and buildChain, with the new board field
+- `internal/configcli/configcli.go` lines 535-575: dispatch, where the --set and --unset paths call the cell write guard
+- `internal/configcli/hubwide.go` lines 60-100: hubWriteRefusal and refuseHubWrite, beside which refuseTaskStrandCellWrite sits
+- `internal/configcli/configcli_integration_test.go` lines 160-240: TestConfigOverRealHub's guardRows and their loop, with the worktree-layer rows

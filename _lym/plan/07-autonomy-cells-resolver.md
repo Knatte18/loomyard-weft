@@ -1,10 +1,10 @@
 # Card 7 — autonomy-cells-resolver
 
 **Create:**
-- `plan:internal/dobbyengine#AutonomyCells` -> `type AutonomyCells struct`
-- `plan:internal/dobbyengine#LookupAutonomyCells` -> `func LookupAutonomyCells(chain TaskSettingChain) AutonomyCells`
-- `plan:internal/dobbyengine#AutonomyCells.Reading` -> `func (c AutonomyCells) Reading(level AutonomyLevel, read bool) stopclass.Reading`
-- `plan:internal/dobbyengine#TestLookupAutonomyCells` -> `func TestLookupAutonomyCells(t *testing.T)`
+- `internal/dobbyengine#AutonomyCells`
+- `internal/dobbyengine#LookupAutonomyCells`
+- `internal/dobbyengine#AutonomyCells.Reading`
+- `internal/dobbyengine#TestLookupAutonomyCells`
 
 **Edit:**
 - `internal/dobbyengine#TaskSettingChain`

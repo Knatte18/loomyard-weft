@@ -1,7 +1,7 @@
 # Card 12 — cells-write-guard
 
 **Create:**
-- `plan:internal/configcli#refuseTaskStrandCellWrite` -> `func refuseTaskStrandCellWrite(dirs configDirs, module string, keys []string) error`
+- `internal/configcli#refuseTaskStrandCellWrite`
 
 **Edit:**
 - `internal/configcli#dispatch`

@@ -1,7 +1,7 @@
 {
   "runGuid": "148a1bcc70e63ef8999e2ae3f7cf89fb",
   "planRecordsCommit": "b1cbc9c0f1c0f629e3b445e03738161ba9a956a9",
-  "planFingerprint": "fd0d676dfc8382afd1553e4b6ed3db596dcba0ea8e7746e25cf564e79e161818",
+  "planFingerprint": "8b098bba8d9ec8d888d501693a143f7da69329900e7f265b839d1a0dae7a8bc9",
   "planFileHashes": {
     "00-overview.md": "ab27753dc9d243fbc13f1bbf4ebb0d5d4eaf5e3c0b18413a2cc34899aef8cd16",
     "01-cells-key-name.md": "c5987ca689faa9aa2c060af541757bfe642c474c0c36990ba499efd8221f8830",
@@ -10,12 +10,12 @@
     "04-decide-takes-a-reading.md": "0a97cf8780dc02c81c8cc7f0cb327cd753dc1987e1fc51b6af629468e3b382ae",
     "05-drop-slack-operator-only.md": "2fea2d4175653c52da5b635800e32132a0846421c3fd7a21c223b3e3f2854f7b",
     "06-autonomy-cells-config.md": "146d69582e654bffc0484afd622bd710c65c308fb8b2445ff9e478548a4b77fd",
-    "07-autonomy-cells-resolver.md": "07ac39084352dd9059b4cb273e4316a6822ee8f70f3f8a16331282dd00377c98",
-    "08-readers-carry-the-reading.md": "2c4ae5a0a48cb3bcd231868359f5f70b5ea599700f38e97c7f05d8cbf71c6060",
+    "07-autonomy-cells-resolver.md": "279f0dcbea07be67a9888caea1b244d06c992d70387d1a02108915e1ea20c1e7",
+    "08-readers-carry-the-reading.md": "59af1a791ce9d4255f9b5aca86a096b286cadf511de4a3eec1d4703dac3fd8e9",
     "09-cells-move.md": "4e73401b534f29606c8bd05e0f52d97b94a9620f6b5a311e939f9aca65dd989a",
     "10-row-enforcement.md": "db1ecfbc7f276c223a73879c54f4e4864ec5575561b2361a88e3633d1f892428",
     "11-circling-ways-forward.md": "c84b19e792e1509757bb284826c045cac7ec10f8944a9e00d6b3c9e83cc3e0be",
-    "12-cells-write-guard.md": "ee514574ea10a1155d65ec726af68d18051d4320a270083e75ed9ca07c880f6f",
+    "12-cells-write-guard.md": "a9a53e46aa6f6fb2f7bee297f561dae0a569decaa3f9f27c3a9431fe0bd9df28",
     "13-resolved-autonomy-table.md": "d2b78504853444df1e6122bdf02691ae765c128da5fe80f9a63dec8c8d2ab466",
     "14-autonomy-page.md": "6ee2f8c615652c99e76f1f1f5d8328a5950fb340ed9af1b7ba700db5ff760587",
     "15-prose-names-rows.md": "8ec6221cbbd0922405170c012e419faf9269176fc634c217d8d5517e00ed4ee3",
@@ -308,7 +308,7 @@
         "12-cells-write-guard"
       ],
       "profile": "dag",
-      "estimate": 154110,
+      "estimate": 154218,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -324,13 +324,13 @@
         },
         "position": 6,
         "startup": 78600,
-        "read_union": 25860,
+        "read_union": 25968,
         "cards": [
           {
             "card": 7,
             "card_text": 744,
             "reads": {
-              "file:internal/dobbyengine/doc.go": 11052,
+              "file:internal/dobbyengine/doc.go": 11100,
               "package:internal/dobbyengine": 2000,
               "package:internal/hubgeom": 2000,
               "tests:internal/dobbyengine": 2000,
@@ -343,7 +343,7 @@
             "card": 12,
             "card_text": 468,
             "reads": {
-              "file:internal/configcli/doc.go": 1596,
+              "file:internal/configcli/doc.go": 1656,
               "package:internal/configcli": 2000,
               "tests:internal/configcli": 2000
             },
@@ -841,6 +841,37 @@
       "cardShas": [
         "291b5c39c571efc4ca849e14c311ed87bbcea711"
       ]
+    },
+    "7": {
+      "slug": "autonomy-cells-resolver",
+      "cards": [
+        "07-autonomy-cells-resolver",
+        "12-cells-write-guard"
+      ],
+      "cardHashes": {
+        "07-autonomy-cells-resolver": "279f0dcbea07be67a9888caea1b244d06c992d70387d1a02108915e1ea20c1e7",
+        "12-cells-write-guard": "a9a53e46aa6f6fb2f7bee297f561dae0a569decaa3f9f27c3a9431fe0bd9df28"
+      },
+      "startSha": "291b5c39c571efc4ca849e14c311ed87bbcea711",
+      "kind": "strand",
+      "spawnedAt": "2026-12-11T20:39:19Z",
+      "begunAt": "2026-12-11T20:39:19Z",
+      "endedAt": "2026-12-11T20:44:28Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "07-autonomy-cells-resolver",
+        "status": "done",
+        "head_sha": "992fd56967acc27ac90dbbbbb495dcfa2ed5ff3a",
+        "deviations": [
+          "internal/dobbyengine/autonomycells.go",
+          "internal/dobbyengine/autonomycells_test.go",
+          "internal/hubgeom/tasksetting.go"
+        ]
+      },
+      "cardShas": [
+        "992fd56967acc27ac90dbbbbb495dcfa2ed5ff3a"
+      ]
     }
   },
   "attempts": [
@@ -893,6 +924,16 @@
       "strandName": "ly:autonomy-cells-overrides:weaver",
       "outcome": "done",
       "beganAt": "2026-12-11T20:34:03Z"
+    },
+    {
+      "batch": 7,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/autonomy-cells-overrides/_lym/weaver/reports/07-autonomy-cells-resolver-a1.yaml",
+      "strandGuid": "f1d04cab81bf60f59dc95e8b6984817f",
+      "strandName": "ly:autonomy-cells-overrides:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-11T20:39:19Z"
     }
   ],
   "batchEnds": {
@@ -900,7 +941,8 @@
     "3": "f61a170b33d11ca26f3f5a067f49a8c5d00b89b6",
     "4": "185425e4940d1c169ce66e92298d033f3f3829c8",
     "5": "3d54ffbd704a2ab829045095b9e8364adc446020",
-    "6": "291b5c39c571efc4ca849e14c311ed87bbcea711"
+    "6": "291b5c39c571efc4ca849e14c311ed87bbcea711",
+    "7": "992fd56967acc27ac90dbbbbb495dcfa2ed5ff3a"
   },
-  "lastEnd": "291b5c39c571efc4ca849e14c311ed87bbcea711"
+  "lastEnd": "992fd56967acc27ac90dbbbbb495dcfa2ed5ff3a"
 }

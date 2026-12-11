@@ -52,8 +52,8 @@
 - `cmd/lym#fileLengthRatchet`
 
 **Uses:**
-- `plan:internal/dobbyengine#LookupAutonomyCells`
-- `plan:internal/dobbyengine#AutonomyCells.Reading`
+- `internal/dobbyengine#LookupAutonomyCells`
+- `internal/dobbyengine#AutonomyCells.Reading`
 - `internal/stopclass#Reading`
 - `internal/arbiterstop/doc.go`
 - `internal/autonomyengine/doc.go`
