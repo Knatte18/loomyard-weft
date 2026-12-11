@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:31:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:33:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## autonomy-presence-levels
+
+- 12-11 17:33 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 17:25 run-start by ly:DOBBY: started the run's first pass
+- 12-11 17:25 board-write by ly:orch: changed T2 autonomy-presence-levels: handle S1 → T2, kind note → task, recipe none → raddle, released
+- 12-11 17:25 board-write by ly:orch: replaced the decision record of S1 autonomy-presence-levels
+- 12-11 17:19 landing by ly:DOBBY: autonomy-presence-levels: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get autonomy-presence-levels shows it
+- 12-11 17:18 board-write by operator: changed S1 autonomy-presence-levels: handle T11 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
+- 12-11 17:18 board-write by operator: changed T11 autonomy-presence-levels: discussed, record_body_sha256
+- 12-11 16:26 run-start by ly:DOBBY: started the run's first pass
+- 12-11 16:26 board-write by ly:orch: changed T11 autonomy-presence-levels: released, status draft → none
+- 12-11 16:26 board-write by ly:orch: created T11 autonomy-presence-levels (task); merged E3 autonomy-levels-followup-952e81 into autonomy-presence-levels
 
 ## tent-creel-dobby
 
@@ -36,18 +49,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T5 finalize-narrow-tiers
 
 - 12-11 17:26 board-write by ly:triage: changed T5 finalize-narrow-tiers: body, handle E6 → T5, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E8 describe-beside-finalize into finalize-narrow-tiers, because triage: E6 finalize-narrow-tiers and E8 describe-beside-finalize both change internal/landingshed Finalize, one package group, so one bundled darn task
-
-## autonomy-presence-levels
-
-- 12-11 17:25 run-start by ly:DOBBY: started the run's first pass
-- 12-11 17:25 board-write by ly:orch: changed T2 autonomy-presence-levels: handle S1 → T2, kind note → task, recipe none → raddle, released
-- 12-11 17:25 board-write by ly:orch: replaced the decision record of S1 autonomy-presence-levels
-- 12-11 17:19 landing by ly:DOBBY: autonomy-presence-levels: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get autonomy-presence-levels shows it
-- 12-11 17:18 board-write by operator: changed S1 autonomy-presence-levels: handle T11 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-11 17:18 board-write by operator: changed T11 autonomy-presence-levels: discussed, record_body_sha256
-- 12-11 16:26 run-start by ly:DOBBY: started the run's first pass
-- 12-11 16:26 board-write by ly:orch: changed T11 autonomy-presence-levels: released, status draft → none
-- 12-11 16:26 board-write by ly:orch: created T11 autonomy-presence-levels (task); merged E3 autonomy-levels-followup-952e81 into autonomy-presence-levels
 
 ## raddle-files-rel-followup-772b50
 
@@ -1315,12 +1316,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 17:54 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 17:54 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 17:54 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 - the tenting switch is on when any config layer sets it true, so a worktree's layers may turn it on but never off where the hub turned it on (the record's 'a hub turns it on for all its sessions' and 'code an agent wrote must never run unconfined'); F3 - the gate policy is the operator's: document that _tenter-gate/grants.yaml must grant no network access. Both go to the next round's fixer; F1 was verified fixed.
-- 12-10 17:33 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7160 to ly:tenter-wraps-each-agent:darn, because the orch answered the forward of the question
-- 12-10 17:33 settle by ly:orch: decision add: The gate under tenter: config dir, missing dir, scope, process tags, operator session, because A gate config inside the worktree is writable by the agent whose code it confines. The operator's rule for a missing binary is to warn and go on, and the same holds for a missing config dir. Code an agent wrote must not run unconfined locally, while the farm already isolates its runs. The operator wants every LLM under tenter.
-- 12-10 17:32 settle by ly:AUTONOMY: handed question #7160 on to ly:orch, because the answerer escalated: The question asks design choices the record leaves open, and the agent asks for recorded decisions, which only the orch may add. Point 1 (where the gate's no-network grants file lives, and whether to wait for the E2 note) is open: the record says only "A gate's test run also runs under tenter, in a confinement with no network". Point 2 (missing gate config dir: refuse with exit 125 or run unconfined with a warning) is open; the record covers only a missing tenter binary ("With tenting on and no tenter on PATH, lym starts the session without tenter and warns"), not a missing gate config dir. Point 3 (whether the hub's build step and red-first checkout are wrapped, and leaving farm runs as they are) is open: the record names only "A gate's test run". Point 4 (accepting the loss of the process cap and leftover sweep under tenter) is a risk acceptance the record does not state. Point 5 leans on "Every LLM session lym starts runs under tenter, the orch and webster included", which reads as yes for the operator's own lym claude session, but the record names no operator session, so the orch should confirm it with the rest. Note for the orch: the agent's summary says sessions start under tenter "when tenter is on PATH", while the record's later entry "A tenting switch chooses tenter, not PATH" makes a tenting config key, off by default, the switch; the committed work may not yet follow that entry.
-- 12-10 17:32 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-10 17:32 settle by ly:AUTONOMY: started an answerer for question #7160 from ly:tenter-wraps-each-agent:darn, because the answerer-start row gives lym the start at the run's level
-- 12-10 17:32 settle by ly:orch: decision add: A tenting switch chooses tenter, not PATH, because The operator wants confinement to be a choice, not a side effect of what is installed, and wants to try it on single test runs inside lym before a whole hub.
 
 ## ts-loomcli-families
 
@@ -1343,12 +1338,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 17:33 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-10 17:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 17:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-10 17:33 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F7: accept the one-time manual end of old-build board pushers that summary.md's To check by hand section describes; every pusher of this build and later exits on a replaced binary, so the step is needed once per hub at this deploy and leaves no lasting work. F1-F6 were fixed in round 1, no BLOCKING finding is open and the gate is green.
-
-## E4 tenting-restarts-sessions
-
-- 12-10 17:32 board-write by ly:orch: changed E4 tenting-restarts-sessions: depends_on
-- 12-10 17:32 board-write by ly:orch: created E4 tenting-restarts-sessions (note)
 
 ## Events with no entry
 
