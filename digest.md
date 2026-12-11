@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:37:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:37:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## writer-gate-runs-guards
 
+- 12-11 18:37 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7523 to ly:writer-gate-runs-guards:darn, because the orch answered the forward of the question
 - 12-11 18:37 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 18:36 settle by ly:AUTONOMY: handed question #7523 on to ly:orch, because the answerer escalated: The record leaves the design open, and the request widens the run's scope. The entry's Change section says only to run the cmd/lym and internal/pattern guard tests after the writer, before Code-Review, to hand a failure to a gate fixer and never back to the writer, and to find where a gate fixer already runs in darn and reuse it. The decision record's Scope, Decisions and Constraints sections are empty. Nothing in either states the new darn-guards gate key, the renamed //lym:only markers on TestCLIForm_EveryCommand and TestOverview_RealFilePassesCheck, the guards: element on Darn-Write's verify, or the fixer budget and the leave-to-Finalize rule. Nothing authorises declaring darn-guards in this hub's gate config with lym config gate --set either. That is a hub config change outside the entry, and it needs the orch's ruling. Cases: a design choice the record leaves open, and an answer that would widen the run's scope.
 - 12-11 18:36 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
