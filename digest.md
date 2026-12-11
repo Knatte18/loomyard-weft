@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:07:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:10:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E10 new-board-no-feature-type
+
+- 12-11 09:10 board-write by ly:orch: changed E10 new-board-no-feature-type: body, priority, because operator 2026-12-11: ship all four types with lym
 
 ## E9 hub-language-setup-by-hand
 
@@ -684,7 +688,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 09:46 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: the board entry's Measure asks for before and after figures with the gate status read before each call, not a quiet machine; keep the figures' account, take the after figures again at the final tip since the restored parent push steps postdate fa47543c2, cite the per-test drops as the cut's evidence, and replace 'run alone on this machine' with wording that another worktree's tier2 run shared the machine. F1 is open BLOCKING with fixer commits 8cbbc96cb and 5f14396b7 no fresh reviewer has seen, so round 2 reviews them.
 - 12-10 09:10 settle by ly:AUTONOMY: relayed the answerer's answer to question #7034 to ly:ts-loomcli-pusher:darn, because the answerer answered within the run's records
 - 12-10 09:10 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-10 09:09 settle by ly:AUTONOMY: started an answerer for question #7034 from ly:ts-loomcli-pusher:darn, because the answerer-start row gives lym the start at the run's level
 
 ## setup-context-cu-followup-303c9b
 
@@ -722,11 +725,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## heddle-files-per-target
 
 - 12-10 09:10 landing by ly:DOBBY: heddle-files-per-target: landed as 910bfd48c673
-
-## raddle-store-prune
-
-- 12-10 09:08 landing by ly:DOBBY: raddle-store-prune: landed as c771b88eee50
-- 12-10 09:08 board-write by operator: removed T2 raddle-store-prune
 
 ## Events with no entry
 
