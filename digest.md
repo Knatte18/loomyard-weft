@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T16:55:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T16:56:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## friction-handoff-close-window
+
+- 12-11 16:56 landing by ly:DOBBY: friction-handoff-close-window: landed as ca5e33f6a16c
+- 12-11 16:08 run-start by ly:DOBBY: started the run's first pass
+- 12-11 15:55 board-write by ly:orch: changed T6 friction-handoff-close-window: released, status draft → none
 
 ## friction-reflect-stub
 
@@ -129,11 +135,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 14:35 board-write by ly:orch: changed T11 language-format-lint: body
 - 12-11 14:35 board-write by ly:orch: changed T11 language-format-lint: released, status draft → none
 - 12-11 14:34 board-write by ly:orch: created T11 language-format-lint (task)
-
-## friction-handoff-close-window
-
-- 12-11 16:08 run-start by ly:DOBBY: started the run's first pass
-- 12-11 15:55 board-write by ly:orch: changed T6 friction-handoff-close-window: released, status draft → none
 
 ## raddle-files-released
 
