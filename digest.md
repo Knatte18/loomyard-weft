@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:56:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:56:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T10 tenter-placeholders-state-probe
+
+- 12-11 09:56 board-write by ly:orch: changed T10 tenter-placeholders-state-probe: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
+- 12-11 09:56 board-write by ly:orch: created T10 tenter-placeholders-state-probe (task), because operator 2026-12-11 go-ahead item 1 (tenter answers)
 
 ## T15 bug-hunt-gate
 
@@ -22,10 +27,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T11 tented-token-expiry-restart
 
 - 12-11 09:56 board-write by ly:orch: created T11 tented-token-expiry-restart (task), because operator 2026-12-11 go-ahead item 1 (tenter answers)
-
-## T10 tenter-placeholders-state-probe
-
-- 12-11 09:56 board-write by ly:orch: created T10 tenter-placeholders-state-probe (task), because operator 2026-12-11 go-ahead item 1 (tenter answers)
 
 ## T5 trial-writer-cannot-wire-hub
 
