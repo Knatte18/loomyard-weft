@@ -1,0 +1,11 @@
+verdict: resume
+reason: |-
+  Cause budget at round 1. Every input reads and the live gate is green.
+  Two BLOCKING ledger entries are still open: read-probe-misses-unlistable-or-symlinked-credential-files (F1) and credential-dir-placement-breaks-lym-files-pattern (F2).
+  The fixer report defers neither one. It reports both fixed, in commits 6fd725ba0 and e8a51d8eb, with red-then-green checks.
+  The accept is closed and the continue is open, so the budget rules call for a continue. That buys the round that re-reviews the fixes.
+  The automatic check of the fixed findings failed because of a lym build mismatch: the edit-directive stencil was written by a newer build (1ab8c53b5) than the running one (948061549). That says nothing about the code. The driver should re-launch on the current lym binary.
+  F4 (docs/tenter-network.md) and F5 (the RevivalWrap test seam) are decision findings. They get no ruling here, because at cause budget my rulings are not open and --in-scope is refused. The next review round carries them, and a decision escalation can bring them to a ruling.
+verbs:
+  - |-
+    lym loom circling continue tent-credentials-out
