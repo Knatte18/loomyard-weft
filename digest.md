@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T07:58:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T07:59:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B3 orch-exit-resumes
+
+- 12-11 07:59 board-write by ly:orch: created B3 orch-exit-resumes (note)
 
 ## T4 prebuilt-prune-live
 
@@ -744,5 +748,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 08:26 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `lym-tenter-verb`; notes waiting: `tenter-config-dir-in-bolt`, `heddle-shared-operator-layer`, `tier0-refused-rungit`; notes gone: none, because Each note is alone in its package group and none is due, so none becomes a task yet; lym-tenter-verb is skipped because it waits on a tenter release and its operator decision gives its promotion to the orch.
 - 12-10 08:26 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-10 08:25 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-10 07:59 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
