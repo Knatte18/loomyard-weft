@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:26:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:26:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 kwinplace-no-use-followup-7ae50c
+
+- 12-11 19:26 board-write by ly:orch: changed E2 kwinplace-no-use-followup-7ae50c: body, profile none → driver, recipe none → darn
+- 12-11 18:57 board-write by operator: created E2 kwinplace-no-use-followup-7ae50c (note)
 
 ## T2 finalize-gate-reruns-on-move
 
@@ -174,10 +179,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 18:07 board-write by ly:orch: changed T11 drop-friction-reflect-row: profile none → light, recipe none → darn, triage_skip
 - 12-11 18:06 board-write by ly:orch: changed T11 drop-friction-reflect-row: depends_on, handle E2 → T11, kind note → task, status none → draft
 - 12-11 17:40 board-write by ly:triage: changed E2 drop-friction-reflect-row: triage_skip, because E2 drop-friction-reflect-row: triage_skip rule, work waits on runs in other hubs and machines draining
-
-## E2 kwinplace-no-use-followup-7ae50c
-
-- 12-11 18:57 board-write by operator: created E2 kwinplace-no-use-followup-7ae50c (note)
 
 ## raddle-files-rel-followup-51b9b4
 
