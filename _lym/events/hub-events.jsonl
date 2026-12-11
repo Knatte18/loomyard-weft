@@ -5783,3 +5783,4 @@
 {"time":"2026-12-11T19:49:42.503699475Z","id":"53693886bf81a353","machine":"neve","actor":"ly:orch","slug":"autonomy-cells-overrides","kind":"settle","what":"resume","why":""}
 {"time":"2026-12-11T19:49:42.702820939Z","id":"a67a33817b70a275","machine":"neve","actor":"go-rule","slug":"autonomy-cells-overrides","kind":"settle","what":"driver opened at paused of Plan-Write: a stop an earlier driver left unrecorded","why":""}
 {"time":"2026-12-11T19:49:46.668408148Z","id":"c1ab16431c7753eb","machine":"neve","actor":"operator","kind":"board-write","what":"changed T2 finalize-gate-reruns-on-move: depends_on; removed T1 finalize-whole-tree-again","why":""}
+{"time":"2026-12-11T19:49:50.269187877Z","id":"715aec904e59641c","machine":"neve","actor":"ly:DOBBY","slug":"finalize-whole-tree-again","kind":"landing","what":"finalize-whole-tree-again: landed as 0e2c544898cf","why":"","class":"landing","beam":"loomyard","delivery":"batched"}

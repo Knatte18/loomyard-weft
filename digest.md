@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:49:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:49:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## finalize-whole-tree-again
+
+- 12-11 19:49 landing by ly:DOBBY: finalize-whole-tree-again: landed as 0e2c544898cf
+- 12-11 19:37 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-11 19:37 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-11 19:37 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: choice (b). The board entry's dated operator decision says Finalize runs every tier over the whole tree at each landing, because a failure the reach analysis misses must stop the landing; its Change excepts tier 0's narrowing alone. The up-to-date --diff branch narrows tiers 1 and 2 on the strength of another verify's pass, which can be the scope-own darn-write call, so the decision reaches it and the branch goes. F2 is fixed and verified; F3 needs no change under (b).
+- 12-11 19:20 run-start by ly:DOBBY: started the run's first pass
+- 12-11 18:43 board-write by ly:orch: changed T1 finalize-whole-tree-again: released, status draft → none
+- 12-11 18:43 board-write by ly:orch: changed T1 finalize-whole-tree-again: depends_on
+- 12-11 18:43 board-write by ly:orch: created T1 finalize-whole-tree-again (task)
 
 ## autonomy-cells-overrides
 
@@ -25,16 +36,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 19:40 board-write by ly:orch: changed E2 farm-cpu-cap: body
 - 12-11 19:39 board-write by ly:orch: created E2 farm-cpu-cap (note)
-
-## finalize-whole-tree-again
-
-- 12-11 19:37 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-11 19:37 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-11 19:37 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: choice (b). The board entry's dated operator decision says Finalize runs every tier over the whole tree at each landing, because a failure the reach analysis misses must stop the landing; its Change excepts tier 0's narrowing alone. The up-to-date --diff branch narrows tiers 1 and 2 on the strength of another verify's pass, which can be the scope-own darn-write call, so the decision reaches it and the branch goes. F2 is fixed and verified; F3 needs no change under (b).
-- 12-11 19:20 run-start by ly:DOBBY: started the run's first pass
-- 12-11 18:43 board-write by ly:orch: changed T1 finalize-whole-tree-again: released, status draft → none
-- 12-11 18:43 board-write by ly:orch: changed T1 finalize-whole-tree-again: depends_on
-- 12-11 18:43 board-write by ly:orch: created T1 finalize-whole-tree-again (task)
 
 ## gitexec-submodule-bare-guards
 
