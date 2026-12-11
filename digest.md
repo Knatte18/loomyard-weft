@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:07:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:07:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T20 farm-listener-tent-test
+
+- 12-11 18:07 board-write by ly:orch: changed T20 farm-listener-tent-test: profile none → light, recipe none → darn
+- 12-11 18:07 board-write by ly:orch: changed T20 farm-listener-tent-test: depends_on, handle F2 → T20, kind note → task, status none → draft
+- 12-11 17:15 board-write by ly:orch: created F2 farm-listener-tent-test (note)
 
 ## T19 creel-sender-spoof-check
 
@@ -54,11 +60,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 18:07 board-write by ly:orch: changed T10 pr-record-committer-doc: profile none → speed, recipe none → darn
 - 12-11 18:06 board-write by ly:orch: changed T10 pr-record-committer-doc: handle B1 → T10, kind note → task, status none → draft
 - 12-11 17:35 board-write by ly:orch: created B1 pr-record-committer-doc (note)
-
-## T20 farm-listener-tent-test
-
-- 12-11 18:07 board-write by ly:orch: changed T20 farm-listener-tent-test: depends_on, handle F2 → T20, kind note → task, status none → draft
-- 12-11 17:15 board-write by ly:orch: created F2 farm-listener-tent-test (note)
 
 ## weft-history-squash
 
