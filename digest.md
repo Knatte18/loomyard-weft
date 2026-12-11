@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:11:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:11:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenter-placeholders-state-probe
+
+- 12-11 12:11 settle by ly:AUTONOMY: started an answerer for question #7325 from ly:tenter-placeholders-state-probe:darn, because the answerer-start row gives lym the start at the run's level
+- 12-11 12:06 run-start by ly:DOBBY: started the run's first pass
+- 12-11 09:56 board-write by ly:orch: changed T10 tenter-placeholders-state-probe: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
+- 12-11 09:56 board-write by ly:orch: created T10 tenter-placeholders-state-probe (task), because operator 2026-12-11 go-ahead item 1 (tenter answers)
 
 ## B2 farm-node-carried-without-lock
 
@@ -51,12 +58,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 17:28 board-write by ly:orch: changed E3 tenter-in-lym-binary: priority
 - 12-10 17:09 board-write by ly:orch: changed E3 tenter-in-lym-binary: depends_on
 - 12-10 17:09 board-write by ly:orch: created E3 tenter-in-lym-binary (note)
-
-## tenter-placeholders-state-probe
-
-- 12-11 12:06 run-start by ly:DOBBY: started the run's first pass
-- 12-11 09:56 board-write by ly:orch: changed T10 tenter-placeholders-state-probe: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
-- 12-11 09:56 board-write by ly:orch: created T10 tenter-placeholders-state-probe (task), because operator 2026-12-11 go-ahead item 1 (tenter answers)
 
 ## anchor-resume-drops-edits
 
