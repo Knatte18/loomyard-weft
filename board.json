@@ -332,7 +332,7 @@
       "isolated": false,
       "brief": "Read where the hub windows stand now and then, so a window the operator moved opens there at the next start",
       "body": "## Seen\n\nOn OSL-1046 the operator started hub `mo` again from its desktop launcher after a restart.\nThe prime's window opened on its home desktop B3, but so did the window of beam P2 and the window of P2's task,\nthough both had stood on B4 before the restart.\nThe operator had moved P2's window to B4 by hand.\n\nA home is recorded only when lym places a window, and nothing watches a window once its placement ends (`internal/kwinplace`).\nA move by hand is therefore never recorded, so P2's home stayed B3.\nA task window without a home counts from its parent orch's desktop, so it followed P2 to B3.\n\n## Idea\n\nlym reads now and then where the hub's open windows stand, and records a window that sits on another desktop than its home as homed there.\nThe next `lym machine start` or retile then puts it back where the operator left it.\n\n- Read the windows on a timer, every few minutes, and on nothing else.\n  Operator decision (2026-12-11): no hook before a hibernate or a stop;\n  the operator hibernates the machine itself, which keeps the windows where they stand.\n- Find each window as the placement finds a parent orch's window: through its tmux clients' process trees, never by title.\n- Skip a window while its placement runs, a minimized window, and a worktree whose placement mode is off.\n- Record the desktop by id, name and position, as a placement does.\n  Each read is one locked write to the hub's places file, so it never races a placement.\n- A window that is on no desktop's tile, or on all desktops, keeps its home.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-11T07:19:14Z",
       "revised": "2026-12-11T07:40:44Z",
       "released": "2026-12-11T07:40:45Z",
@@ -359,21 +359,25 @@
     },
     {
       "id": 2611,
-      "handle": "F2",
+      "handle": "T2",
       "slug": "typescript-hub-trial",
       "title": "Trial a darn run on a TypeScript sandbox hub",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "feature",
         "gate"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "Find what lym lacks for Node and TypeScript hubs by running one task on a small TS repository",
-      "body": "## Aim\n\nlym is to support Node and TypeScript hubs as it supports Go, Python and C# ones (operator, 2026-12-11).\nlym already has a `typescript` toolchain for the gate farm and reads vitest's JUnit report,\nbut no hub has run a task on a TypeScript repository.\n\n## Idea\n\nA `driver` trial on a sandbox hub for TypeScript only, as `cs` is for C#:\none small TypeScript repository with vitest tests, and one darn run on one small task in it.\nThe writer records each place lym fails or falls back, such as the gate's tiers, test reach, red-first, drift,\n`node_modules` in worktrees and the gate farm, and files one note per finding.\nNode and npm are on neve since 2026-12-11.\nThe sandbox repository's committed `.gitignore` holds `node_modules/`;\nonly what would show that lym was used goes in `.git/info/exclude` (operator, 2026-12-11).\n",
+      "body": "## Aim\n\nlym is to support Node and TypeScript hubs as it supports Go, Python and C# ones (operator, 2026-12-11).\nlym already has a `typescript` toolchain for the gate farm and reads vitest's JUnit report,\nbut no hub has run a task on a TypeScript repository.\nThis trial finds what lym lacks, and files one note per finding; it changes no lym code.\n\n## Setup\n\n- The code repository is the private, empty `https://github.com/Knatte18/lym-typescript`,\n  and its records repository the private, empty `https://github.com/Knatte18/lym-typescript-weft`.\n- The writer seeds it from its pane with one small TypeScript project:\n  `package.json`, `tsconfig.json`, two or three modules under `src/` and vitest tests beside them,\n  a committed `.gitignore` holding `node_modules/` and the build output,\n  and pushes it to `main`.\n  Only what would show that lym was used goes in `.git/info/exclude` (operator, 2026-12-11).\n- The writer wires a sandbox hub with shortname `ts` beside the other sandbox hubs under `~/Code`,\n  with `lym fabric clone --shortname ts \u003cweft-url\u003e \u003cwarp-url\u003e`.\n  Its PR review is off, and its gate tiers run vitest.\n- Node 22 and npm are on neve since 2026-12-11.\n\n## The trial\n\n- Cap: one task on the `ts` board, one darn run with profile `light`, the hub's default models and efforts, no repeat.\n  The task is a small feature with a test, such as one new function in `src/`.\n- The writer starts the run from its pane with `lym` in the `ts` hub's prime and drives it to its landing or its first stop it cannot settle.\n  It may run `npm install` and `npx vitest` in the `ts` repository's worktrees; every other rule and shell guard of the writer holds.\n- The writer records each place lym fails, falls back or needs a hand step:\n  gate tiers, test reach and red-first, drift, `node_modules` in task worktrees, the gate farm's `typescript` toolchain, and Finalize.\n\n## Report\n\nThe writer commits its report under `docs/research/`, naming what it ran, what it saw, and the note it filed for each finding.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-11T07:30:57Z",
-      "revised": "2026-12-11T07:34:55Z"
+      "revised": "2026-12-11T07:44:47Z",
+      "released": "2026-12-11T07:44:49Z",
+      "profile": "driver"
     },
     {
       "id": 2612,
@@ -433,6 +437,24 @@
       "body": "Imported from [issue #434](https://github.com/Knatte18/loomyard/issues/434).\n\n## What happened\n\nFinalize halted at three separate times, and each wrote a halt note.\nAll three notes report `history_entries: 19` and end their history with the same line, the time of the first halt:\n\n```\n- Finalize / stuck / 2026-12-11T06:41:22Z\n```\n\nThe second and third halts happened about 8 and 11 minutes later (`shed: step done ... outcome=stuck state=blocked`).\n\n## Why it is abnormal\n\nThe status history folds a repeated budget-exempt Stuck into its last entry, counting it in `Repeats` and `LastAt` (`appendOrFold` in `internal/shedengine/run.go`).\nThe halt note's history rows carry only producer, outcome, first time and route (`internal/loomcli/halt.go`, `internal/haltnote`),\nso a note for a repeat halt reads as stale and does not show that it is a repeat or when it happened.\n\n## What to do\n\nRender the repeat count and last time on a folded history row of the halt note.\n\nProvenance: task `gitexec-hardening`, notes `loom-halt-2.md`, `loom-halt-3.md`.\n",
       "created": "2026-12-11T07:39:10Z",
       "revised": "2026-12-11T07:39:10Z"
+    },
+    {
+      "id": 2615,
+      "handle": "B8",
+      "slug": "sandbox-doc-wiki-stale",
+      "title": "Sandbox doc says the board lives in a GitHub wiki",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "docs"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "docs/sandbox-hub.md still describes Millhouse wiki records; lym uses the weft repository",
+      "body": "## Seen\n\n`docs/sandbox-hub.md`, under \"GitHub Wiki Initialization\", says the board repo is the records repo's GitHub wiki,\nand that the wiki must be enabled and hold a page before `lym fabric clone`.\nThat is Millhouse's layout: lym keeps the board and records in the weft repository, as the loomyard hub's Bolt remote `loomyard-weft.git` shows.\nThe orch followed the doc on 2026-12-11 and asked the operator to create a wiki page lym never uses.\n\n## Idea\n\nRewrite the prerequisites in `docs/sandbox-hub.md` to name the weft repository that `lym fabric clone` takes,\nand sweep `docs/` for any other place that says lym stores anything in a wiki.\n",
+      "created": "2026-12-11T07:44:51Z",
+      "revised": "2026-12-11T07:44:51Z"
     }
   ],
   "prime_owner": "neve",
