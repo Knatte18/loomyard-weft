@@ -1,13 +1,13 @@
 {
   "current_producer": "Weave",
-  "state": "blocked",
-  "error": "batch 11-broker-docs-pattern-tmux (cards 11-broker-docs-pattern-tmux) stopped: set gate.package_budget_exempt for github.com/Knatte18/loomyard/internal/creelcli with budget_sec 400 via lym config gate: TestSmokeTentedCallerReachesReedOnlyThroughTheBroker runs about 310s, since claude.keep_warm_cap accepts no value under 60s, and the tier2 package budget is 60s; plan directory /home/knatte/Code/loomyard-LYMHUB/tented-verbs-via-broker/_lym/plan; state file /home/knatte/Code/loomyard-LYMHUB/tented-verbs-via-broker/_lym/weaver/state.json; last report /home/knatte/Code/loomyard-LYMHUB/tented-verbs-via-broker/_lym/weaver/reports/11-broker-docs-pattern-tmux-a1.yaml; journal /home/knatte/Code/loomyard-LYMHUB/tented-verbs-via-broker/_lym/weaver/journal.md; decision record /home/knatte/Code/loomyard-LYMHUB/tented-verbs-via-broker/_lym/discussion/decision-record.md; way forward: fix what the stop names, then re-step the Weave row",
+  "state": "running",
+  "error": "",
   "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Weave",
     "last": "Weave → stuck",
-    "wait": "batch 11-broker-docs-pattern-tmux (cards 11-broker-docs-pattern-tmux) stopped: set gate.package_budget_exempt for github.com/Knatte18/loomyard/internal/creelcli with budget_sec 400 via lym config gate: TestSmokeTentedCallerReachesReedOnlyThroughTheBroker runs about 310s, since claude.keep_warm_cap accepts no value under 60s, and the tier2 package budget is 60s; plan directory /home/knatte/Code/loomyard-LYMHUB/tented-verbs-via-broker/_lym/plan; state file /home/knatte/Code/loomyard-LYMHUB/tented-verbs-via-broker/_lym/weaver/state.json; last report /home/knatte/Code/loomyard-LYMHUB/tented-verbs-via-broker/_lym/weaver/reports/11-broker-docs-pattern-tmux-a1.yaml; journal /home/knatte/Code/loomyard-LYMHUB/tented-verbs-via-broker/_lym/weaver/journal.md; decision record /home/knatte/Code/loomyard-LYMHUB/tented-verbs-via-broker/_lym/discussion/decision-record.md; way forward: fix what the stop names, then re-step the Weave row"
+    "wait": ""
   },
   "history": [
     {
