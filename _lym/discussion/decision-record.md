@@ -409,3 +409,7 @@ Rationale: The operator asked the orch to write something to Slack and the narro
 <!-- lym:ruling parent-465638 -->
 - Ruled by parent on 2026-12-11, on finding F1: Same gap as round 1's F2, accepted: the cell check runs on writes only.
 <!-- /lym:ruling parent-465638 -->
+
+<!-- lym:ruling parent-d2734f -->
+- Ruled by parent on 2026-12-11, on finding F2: Same gap as round 1's F3, accepted: no beam marker in parentOfChain.
+<!-- /lym:ruling parent-d2734f -->
