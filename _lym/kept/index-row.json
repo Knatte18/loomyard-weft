@@ -1,0 +1,17 @@
+{
+  "slug": "daemon-in-tent",
+  "handle": "T7",
+  "title": "A lym verb inside a tent never starts a hub daemon that dies with the tent",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "78bfa8cbbe6cca0cbe38e3549457f8028eb418d1",
+  "landing_time": "2026-12-11T09:01:57Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
