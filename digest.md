@@ -1,15 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:01:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:02:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 autonomy-forwards-prune
+
+- 12-11 18:02 board-write by ly:orch: changed T2 autonomy-forwards-prune: handle E8 → T2, kind note → task, status none → draft
+- 12-11 18:01 board-write by ly:orch: created E8 autonomy-forwards-prune (note)
 
 ## E10 weft-history-squash
 
 - 12-11 18:01 board-write by ly:orch: created E10 weft-history-squash (note)
-
-## E8 autonomy-forwards-prune
-
-- 12-11 18:01 board-write by ly:orch: created E8 autonomy-forwards-prune (note)
 
 ## creel-cross-hub-followup-1d10bf
 
