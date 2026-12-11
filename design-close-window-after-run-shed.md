@@ -1,6 +1,6 @@
 # Reflect friction at hub level, after the run lands
 
-`close-window-after-run-shed` · Task · sketch, batten, loom · starting · Worktree-Create
+`close-window-after-run-shed` · Task · sketch, batten, loom · running · Raddle-Write
 
 Decision record: [Sketch](decision-close-window-after-run-shed.md)
 
