@@ -288,3 +288,13 @@ D1, D4, D5 (its gate kinds and its broker run directory included) and D7's canar
 - An existing test outside a tent still passes unchanged, holding D8: no change is made to the in-process reed path a verb takes with `LYM_TENTED` unset.
 - Review: the package docs of `internal/creelengine`, `internal/creelcli` and `internal/strandbroker` (new) state the broker verbs, the caller placement and the scope rules of D1 to D4, and `internal/lymdirs` names D2's identity directory and D5's broker run directory.
 - Review: the board holds a note in the `closed-area` project naming creel's mail placement through `reed.json` (D9).
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-31f704 -->
+- Ruled by arbiter on 2026-12-11, on finding F3, at round 1 at Code-Bouncer of run strand-broker-daemon: Keep both exemptions of internal/loomcli/brokerrun.go (handWrittenForwarder in internal/shuttleengine/promptengine_enforcement_test.go, TestPromptEngineRule; skippedPlaces in internal/shuttleparity/producers_test.go, TestLaunchSpecLiterals_AreListed), as the record's parent entry on guards exempting the broker's spec forwarder asks. The fixer adds a new commit, with no code change if need be and never a history rewrite, that carries one Loosened-Check trailer for each of the two tests. Each trailer names the brokerrun.go exemption and states as its cause that shuttleSpecOf in brokerrun.go copies a spec its caller produced, field by field, and builds none.
+<!-- /lym:ruling arbiter-r1-31f704 -->
+
+<!-- lym:ruling arbiter-r1-2178dd -->
+- Ruled by arbiter on 2026-12-11, on finding F8, at round 1 at Code-Bouncer of run strand-broker-daemon: Accept the Pattern-Departure trailers on 80e9816a and 628974f1 as harmless. The record's Constraints asked for them, and removing them would mean rewriting history. No fixer work.
+<!-- /lym:ruling arbiter-r1-2178dd -->
