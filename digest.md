@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-11T18:59:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## S1 weft-history-squash
+## weft-history-squash
 
+- 12-11 18:59 landing by ly:DOBBY: weft-history-squash: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get weft-history-squash shows it
 - 12-11 18:58 board-write by operator: changed S1 weft-history-squash: handle T7 → S1, kind task → note, labels, profile solid → none, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-11 18:58 board-write by operator: changed T7 weft-history-squash: discussed, record_body_sha256
 - 12-11 18:45 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
