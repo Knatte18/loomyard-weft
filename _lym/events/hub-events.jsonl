@@ -5544,3 +5544,4 @@
 {"time":"2026-12-11T17:49:19.413815368Z","id":"5ac0328556a9683c","machine":"neve","actor":"ly:DOBBY","slug":"autonomy-slack-knockoffs","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T17:50:57.540729497Z","id":"a0807c259f74533d","machine":"neve","actor":"operator","kind":"board-write","what":"changed T4 autonomy-slack-knockoffs: depends_on; removed T18 creel-cross-hub-followup-1d10bf","why":""}
 {"time":"2026-12-11T17:51:02.017803509Z","id":"be0eb9fa3be980f1","machine":"neve","actor":"ly:DOBBY","slug":"creel-cross-hub-followup-1d10bf","kind":"landing","what":"creel-cross-hub-followup-1d10bf: landed as 64fee3ed7029","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-11T18:01:23.760068455Z","id":"b3fd210a211ddbd8","machine":"neve","actor":"ly:orch","handle":"E8","slug":"autonomy-forwards-prune","kind":"board-write","what":"created E8 autonomy-forwards-prune (note)","why":""}
