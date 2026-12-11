@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:56:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:56:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## trial-writer-cannot-wire-hub
+
+- 12-11 09:56 run-start by ly:DOBBY: started the run's first pass
+- 12-11 09:56 board-write by ly:orch: changed T5 trial-writer-cannot-wire-hub: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
+- 12-11 09:55 board-write by ly:orch: changed T5 trial-writer-cannot-wire-hub: profile none → light, recipe none → darn, because operator 2026-12-11 go-ahead item 5
+- 12-11 09:55 board-write by ly:orch: changed T5 trial-writer-cannot-wire-hub: handle E11 → T5, kind note → task, status none → draft, because operator 2026-12-11 go-ahead item 5
+- 12-11 09:55 board-write by ly:orch: changed E11 trial-writer-cannot-wire-hub: body, because operator 2026-12-11 go-ahead item 5: catch at filing
 
 ## review-spend-after-cuts
 
@@ -12,13 +20,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 16:04 board-write by ly:triage: changed R3 review-spend-after-cuts: triage_skip, because R3 review-spend-after-cuts: skip rule (not for now), waiting on landed runs and on review-spend-remeasure
 - 12-10 16:04 board-write by ly:orch: changed R3 review-spend-after-cuts: depends_on
 - 12-10 16:04 board-write by ly:orch: created R3 review-spend-after-cuts (note)
-
-## T5 trial-writer-cannot-wire-hub
-
-- 12-11 09:56 board-write by ly:orch: changed T5 trial-writer-cannot-wire-hub: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
-- 12-11 09:55 board-write by ly:orch: changed T5 trial-writer-cannot-wire-hub: profile none → light, recipe none → darn, because operator 2026-12-11 go-ahead item 5
-- 12-11 09:55 board-write by ly:orch: changed T5 trial-writer-cannot-wire-hub: handle E11 → T5, kind note → task, status none → draft, because operator 2026-12-11 go-ahead item 5
-- 12-11 09:55 board-write by ly:orch: changed E11 trial-writer-cannot-wire-hub: body, because operator 2026-12-11 go-ahead item 5: catch at filing
 
 ## T4 pattern-lym-files-confined-state
 
