@@ -1,14 +1,14 @@
 # Card 7 — The broker's handler places the caller, ends strands and spawns host runners
 
 **Create:**
-- `plan:internal/strandbroker#Handler` -> `type Handler struct`
-- `plan:internal/strandbroker#Deps` -> `type Deps struct`
-- `plan:internal/strandbroker#New` -> `func New(deps Deps) *Handler`
-- `plan:internal/strandbroker#Handler.Serve` -> `func (h *Handler) Serve(verb string, peer creelengine.BrokerPeer, request json.RawMessage) (json.RawMessage, error)`
-- `plan:internal/strandbroker#Handler.facts` -> `func (h *Handler) facts() (Facts, error)`
-- `plan:internal/strandbroker#Handler.end` -> `func (h *Handler) end(action Action) error`
-- `plan:internal/strandbroker#Handler.spawnRunner` -> `func (h *Handler) spawnRunner(action Action, prompt string) (Answer, error)`
-- `plan:internal/runproc#RoleBrokerRunner` -> `const RoleBrokerRunner = "broker-runner"`
+- `internal/strandbroker#Handler`
+- `internal/strandbroker#Deps`
+- `internal/strandbroker#New`
+- `internal/strandbroker#Handler.Serve`
+- `internal/strandbroker#Handler.facts`
+- `internal/strandbroker#Handler.end`
+- `internal/strandbroker#Handler.spawnRunner`
+- `internal/runproc#RoleBrokerRunner`
 
 **Edit:**
 - `internal/runproc/doc.go`

@@ -10,8 +10,8 @@
 **Uses:**
 - `internal/creelcli#wireReed`
 - `internal/creelcli#newHubDelivery`
-- `plan:internal/strandbroker#New`
-- `plan:internal/strandbroker#Deps`
+- `internal/strandbroker#New`
+- `internal/strandbroker#Deps`
 - `internal/creelcli#TestDaemonOptions_FallBackAfterTheModulesStaleBound`
 
 **After:**

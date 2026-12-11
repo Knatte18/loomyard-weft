@@ -1,0 +1,31 @@
+status: OK
+head_sha: 87a457ba921478c7b01a8fef0931f6bb61d0ad55
+journal: |
+  Card 7: the shell is in internal/strandbroker handler.go (Serve, Place, carry-out), handlerfacts.go (facts and the run-directory scan) and handlereffects.go (end, spawnRunner).
+  Beyond the card's names: Facts gained Socket, which Place reads, so Serve wires the prime once, inside facts().
+  ListedStrand gained RunDir, which list fills from shuttleengine.FindRun.
+  RoleBrokerRunner lives beside the other roles in internal/runproc/record.go, not only in doc.go.
+  The runner is `lym loom broker-run <dir>` (RunnerVerb): argv is [lym, "loom", RunnerVerb, dir], and card 8's verb must match.
+  A runner is live when a runproc record of RoleBrokerRunner under the request's Owner carries the run directory in its argv.
+  A worktree whose origin record cannot be read keeps an empty Parent, so no orch parents it.
+  Identity records' Worktree is mapped from the engine's anchor to the worktree root before Place and Decide read it.
+  The note for D9 is filed on the board as the note creel-mail-sender-identity in the closed-area project.
+  Card 9: daemonOptions sets Broker through wireBroker, a closure over wireShuttle with a zero reedengine.Outside.
+  The gate's comment fixer rewraps comments after a run: read the files again before editing them.
+reads:
+  - path: internal/strandbroker/decide.go
+    holds: "Decide, callerScope and the scope rules the handler's Action carries"
+  - path: internal/strandbroker/rundir.go
+    holds: "RunDir, RunRequest, RunResult and the run directory's three files"
+  - path: internal/reedengine/identity.go
+    lines: 22-72
+    holds: "StrandIdentity, PaneBinding and StrandIdentityDir"
+  - path: internal/reedengine/serverpanes.go
+    lines: 77-117
+    holds: "ServerPanes.Bindings and Engine.ListServerPanes"
+  - path: internal/creelcli/delivery.go
+    lines: 98-143
+    holds: "wireReed and wireShuttle, which the broker's Wire closure reuses"
+  - path: internal/creelcli/daemon.go
+    lines: 91-111
+    holds: "daemonOptions, where the Broker field is filled"

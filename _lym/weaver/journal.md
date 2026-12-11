@@ -71,3 +71,25 @@ Reads:
 - `internal/reedengine/identity.go` lines 50-300: StrandIdentityDir and ScanStrandIdentities, the per-anchor identity records filtered by Socket
 - `internal/lymdirs/dirs.go` lines 225-250: ReedIdentityDirName and BrokerRunDirName
 - `internal/creelengine/broker.go` lines 1-60: the Broker seam and BrokerPeer that card 7's shell implements
+
+## Batch 07-strandbroker-handler, attempt 1
+
+Card 7: the shell is in internal/strandbroker handler.go (Serve, Place, carry-out), handlerfacts.go (facts and the run-directory scan) and handlereffects.go (end, spawnRunner).
+Beyond the card's names: Facts gained Socket, which Place reads, so Serve wires the prime once, inside facts().
+ListedStrand gained RunDir, which list fills from shuttleengine.FindRun.
+RoleBrokerRunner lives beside the other roles in internal/runproc/record.go, not only in doc.go.
+The runner is `lym loom broker-run <dir>` (RunnerVerb): argv is [lym, "loom", RunnerVerb, dir], and card 8's verb must match.
+A runner is live when a runproc record of RoleBrokerRunner under the request's Owner carries the run directory in its argv.
+A worktree whose origin record cannot be read keeps an empty Parent, so no orch parents it.
+Identity records' Worktree is mapped from the engine's anchor to the worktree root before Place and Decide read it.
+The note for D9 is filed on the board as the note creel-mail-sender-identity in the closed-area project.
+Card 9: daemonOptions sets Broker through wireBroker, a closure over wireShuttle with a zero reedengine.Outside.
+The gate's comment fixer rewraps comments after a run: read the files again before editing them.
+
+Reads:
+- `internal/strandbroker/decide.go`: Decide, callerScope and the scope rules the handler's Action carries
+- `internal/strandbroker/rundir.go`: RunDir, RunRequest, RunResult and the run directory's three files
+- `internal/reedengine/identity.go` lines 22-72: StrandIdentity, PaneBinding and StrandIdentityDir
+- `internal/reedengine/serverpanes.go` lines 77-117: ServerPanes.Bindings and Engine.ListServerPanes
+- `internal/creelcli/delivery.go` lines 98-143: wireReed and wireShuttle, which the broker's Wire closure reuses
+- `internal/creelcli/daemon.go` lines 91-111: daemonOptions, where the Broker field is filled
