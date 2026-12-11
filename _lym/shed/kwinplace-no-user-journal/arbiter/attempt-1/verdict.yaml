@@ -1,0 +1,15 @@
+verdict: resume
+reason: |-
+  Cause decision, round 1, no BLOCKING finding, live gate not red, no refusal. The one decision finding, F3 (bus back channel not proven against a live KWin), is a gap the decision record already reads: its parent decision keeps the journal read as fallback precisely because the change can be proven live only by the hand-run contract test. No run agent can run tier 3 on a live Plasma desktop, so I rule the gap accepted for landing and file the live run as a board note; the ruling leaves no fixer work. The judge's verdict is CONTINUE on F1 (design-wrong, MEDIUM), which the round-1 fixer reports fixed (commit 3229051c2, with F2, F4, F5 and F6 also fixed) and round-2 focus targets, so the segment continues for round 2 to re-review those fixes rather than accepting them unreviewed. No --in-scope flag, since no finding is left to the fixer by the ruling.
+verbs:
+  - |-
+    lym loom circling continue kwinplace-no-user-journal --why "Arbiter ruling F3: accept the gap of no live tier-3 run; the decision record keeps the journal as fallback because the change can be proven live only by the hand-run contract test, and a board note carries that run. No fixer work from the ruling; continue so round 2 re-reviews the round-1 fixes of F1 (design-wrong), F2, F4 and F5, per the judge's CONTINUE."
+rulings:
+  - finding: F3
+    call: Accept the gap; the change lands without a live tier-3 run, relying on the journal fallback the decision record keeps for exactly this reason.
+    follow_up:
+      title: Prove the kwinplace session-bus back channel live
+      body: |-
+        Run `lym gate test --tier 3 ./internal/kwinplace -- -run TestContract_TheRealKWinAnswersAsRecorded` on a Plasma 6 Wayland desktop, ideally the domain-user machine whose UID lands its messages in the system journal (issue #445), to confirm KWin's callDBus reaches the exported org.loomyard.KWinPlace.Report method. The run kwinplace-no-user-journal landed the back channel unproven live, since no run agent can drive a live KWin session.
+      labels:
+        - reed
