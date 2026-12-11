@@ -1,0 +1,13 @@
+---
+round: 1
+focus:
+  - "internal/sheddriver/tacklerrecords.go ListTacklerAttempts: the diff now skips a subdirectory with no attempt.json instead of failing. The record's goal asks only for atomic writes through fsx.AtomicWriteBytes. Settle whether this skip is in scope, whether it changes the spawn-budget count the driver reads, and whether the commit message records it as a departure."
+  - "internal/shedarbiter/consume.go ConsumeAttempt: check the marked/moveWritten rollback against shedengine.Relaunch (goto.go:267-320). Settle the inEffect path, where Admit marks, no move is made, the status is written unchanged and Admitted is never called. Also settle the case where the wrapped base.Admitted fails after the move is written. Does the mark stand or go correctly in each case, and does the rewritten doc comment match?"
+  - "internal/shedadapters/circling.go createCirclingDecision: the temp file plus os.Link publish, the deferred removal of the temp name, the mapping of ErrExist from Link to ErrCirclingDecided, and the allow-list entry added in internal/fslink/linkcalls_enforcement_test.go. Is the guard loosened only for this one call, and does it follow the repository's rule for link calls?"
+  - "internal/landingshed/mergerecord.go plus internal/shedrecipe/entries_dependencyawait.go: the new ErrMergeRecordUndecodable sentinel and the double %w wrap. Settle whether every caller of ReadMergeRecord keeps its behaviour, and whether the AlignTip seam now returns every non-decode read error as the goal asks."
+  - "internal/shedengine/doc.go and run.go: check the new yield and cancelled wording against the code. Does Shed really never write cancelled? Is a resume write taken 'at its start' as well as from a halt (run.go around 322-326)? Does the wording satisfy the goal's doc-only option?"
+  - "internal/sheddriver/recordjson.go and internal/shedverbs/steprecord.go: an explicit MkdirAll was dropped in favour of the directory creation inside fsx.AtomicWriteBytes and writeFileAtomically. Confirm nothing else depended on it. Also check that the temp-file names these helpers leave in the record directories cannot be read as records by ListTacklerAttempts, lastStepOf or other directory scans."
+  - "internal/testkit/fsizekit and the new *_linux_test.go files: RLIMIT_FSIZE is process-global. Settle whether any test in the touched packages runs in parallel with a test that takes the limit. Check that each new test fails on the pre-fix code and checks what its name says. Check that the tests in tacklerrecords_test.go and seam_enforcement_test.go were changed without loosening what they assert."
+---
+
+The rationale above names where each question sits. None of these entries pre-states a verdict.
