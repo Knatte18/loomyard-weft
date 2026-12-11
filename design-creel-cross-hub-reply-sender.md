@@ -1,6 +1,6 @@
 # Creel daemon: a wrong-strand reply, a torn journal line and machine dedup by id
 
-`creel-cross-hub-reply-sender` · Task · bug, creel · running · Code-Burler-Review
+`creel-cross-hub-reply-sender` · Task · bug, creel · landing · Finalize
 
 Three creel daemon bugs in `internal/creelengine`, each with a one-line fix.
 

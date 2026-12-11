@@ -1,6 +1,6 @@
 # Fill every tenter placeholder, give each session its TMPDIR, and refuse a tent that can write lym's per-user state
 
-`tenter-placeholders-state-probe` · Task · enhancement, shuttle · running · Code-Bouncer
+`tenter-placeholders-state-probe` · Task · enhancement, shuttle · running · Describe
 
 The tenter hub's `lym-agent` test policy names placeholders beyond the four lym fills today.
 lym passes only `worktree`, `bolt`, `git_common_dir` and `bolt_git_common_dir`, each as `tenter run --set name=value`,

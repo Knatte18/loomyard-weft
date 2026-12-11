@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-area-network-policy.md)
 
-Depends on: [`tenter-placeholders-state-probe`](design-tenter-placeholders-state-probe.md), [`tented-token-expiry-restart`](design-tented-token-expiry-restart.md), [`creel-cross-hub-reply-sender`](design-creel-cross-hub-reply-sender.md), [`shuttle-run-record-stale-save`](design-shuttle-run-record-stale-save.md), [`reed-down-kills-shared-server`](design-reed-down-kills-shared-server.md), [`dobby-tidy-notice-stalls-tick`](design-dobby-tidy-notice-stalls-tick.md)
+Depends on: [`tenter-placeholders-state-probe`](design-tenter-placeholders-state-probe.md), [`tented-token-expiry-restart`](design-tented-token-expiry-restart.md), [`creel-cross-hub-reply-sender`](design-creel-cross-hub-reply-sender.md), [`shuttle-run-record-stale-save`](design-shuttle-run-record-stale-save.md), [`reed-down-kills-shared-server`](design-reed-down-kills-shared-server.md)
 
 ## What was decided (operator, 2026-12-08)
 

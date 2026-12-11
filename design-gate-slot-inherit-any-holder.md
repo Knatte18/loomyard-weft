@@ -1,6 +1,6 @@
 # An inherited gate slot is accepted whoever now holds it, so a gate call can run outside the pool
 
-`gate-slot-inherit-any-holder` · Task · bug, gate, process · running · Code-Burler-Review
+`gate-slot-inherit-any-holder` · Task · bug, gate, process · running · Code-Bouncer
 
 Five gate bugs in `internal/gatecli` and `internal/gateslot`, with one kill check in `internal/proc`.
 Each section states what was seen and the fix.
