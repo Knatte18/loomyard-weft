@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-11T12:15:08Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/dobby-tidy-notice-stalls-tick/_lym/landing/summary.md",
+      "at": "2026-12-11T12:21:11Z",
+      "started_at": "2026-12-11T12:15:08Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-11T12:19:28.36003446Z",
+          "end": "2026-12-11T12:19:28.378959938Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-11T12:19:28.452676294Z",
+          "end": "2026-12-11T12:20:25.634491076Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-11T12:20:25.737856667Z",
+          "end": "2026-12-11T12:21:10.227049852Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-11T12:21:10.335463174Z",
+          "end": "2026-12-11T12:21:10.546112023Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-11T12:21:10.644799595Z",
+          "end": "2026-12-11T12:21:10.646590665Z"
+        }
+      ]
     }
   ],
   "product": {
