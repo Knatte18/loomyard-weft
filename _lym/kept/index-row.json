@@ -1,0 +1,16 @@
+{
+  "slug": "tent-account-dir",
+  "handle": "T4",
+  "title": "Fill tenter's account_dir placeholder at every start and cut tented Claude's nonessential traffic",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "a4d92c0c28b8f3eb4d1f095724a804baa6844f79",
+  "landing_time": "2026-12-11T15:04:05Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
