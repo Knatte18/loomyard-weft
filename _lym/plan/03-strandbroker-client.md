@@ -18,8 +18,8 @@
 
 **Edit:**
 - `internal/strandbroker#BrokeredRun`
-- `internal/strandbroker#Handler.facts`
-- `internal/loomcli#loomCLI.runBrokered`
+- `internal/strandbroker#Handler.brokeredRuns`
+- `internal/loomcli#loomCLI.runBrokeredUngatedStart`
 
 **Extends:**
 - `internal/strandbroker/doc.go`
@@ -56,12 +56,17 @@ Each method builds a strandbroker `Request` and sends it through `call`, which m
 - `StartKind` sends `broker-start` with `Gated` set to the kind, `Target` and `Attempt`, and no spec or prompt.
 - `Relaunch` sends `broker-relaunch` with `Relaunch` and `Target`; `End` sends `broker-end` with `Target`.
 - `List` sends `broker-list` and maps the answer's strands and runs onto shuttle's `BrokerListing`:
-  a run whose `RunnerLive` is false with no result recorded is `Ended`, and a recorded `RunResult` becomes the `BrokeredResult` (outcome, gate verdict, answer bytes, run directory, error with its way forward).
+  `Ended` is taken from the listing's `EndedNoResult` (a run whose runner is gone with no result recorded), never recomputed from `RunnerLive`;
+  a recorded `RunResult` becomes the `BrokeredResult` (outcome, answer bytes, run directory, error with its way forward),
+  and its `GateVerdict` string maps onto shuttle's `*GateOutcome`: `pass` to `Passed` true, `fail` to `Passed` false, empty to nil.
 
 `RunStrand` is the strand an ungated brokered run started: its GUID, full name and shuttle run directory.
 `WriteRunStrand` writes it as `strand.json` in the run's broker run directory through `internal/state`'s JSON writer, and `ReadRunStrand` reads it back through the tolerant reader, answering whether it exists; strandbroker stays the sole parser of its run directory's files.
-`BrokeredRun` gains `Strand RunStrand`, which `Handler.facts` fills from `ReadRunStrand` beside the request and result it reads per run, so `list` carries the strand of a run once it started.
-`loomCLI.runBrokered`'s ungated start, where it now runs the spec, starts it through `StartGated` with no gate, writes the run's strand with `WriteRunStrand` once the start returns past startup, then waits the run and records its result as before;
+`BrokeredRun` gains `Strand RunStrand`, which `Handler.brokeredRuns` fills from `ReadRunStrand` beside the request and result it reads per run, so `list` carries the strand of a run once it started.
+`Handler.facts` reads its runs only through `brokeredRuns`, so it needs no edit of its own.
+`loomCLI.runBrokeredUngatedStart` probes with `ProbeGated(spec, nil)` in place of `Attach` and, when no live run matches, starts with `StartGated(spec, nil)` in place of `Run`;
+both hand back a `*Run`, so it writes the strand of the handle it holds with `WriteRunStrand` (GUID from `Run.StrandGUID`, full name from `Run.StrandName`, run directory from `Run.RunDir`) either way,
+then waits the handle and records the result as it does now;
 so a tented caller's `Start` and `Stop` find the strand of their own run without matching strands to runs by guesswork.
 The record is written outside every tent, in the broker run directory D7 guards.
 
@@ -77,7 +82,7 @@ What it lets through: nothing the broker does not already rule on; the client ca
 - `Start` of a spec with output files, a prompt and `NameOverride` set reaches the recorder as `broker-start` whose decoded `Request` holds the spec's fields, `NameOverride` included, and the prompt as text;
 - `StartKind` reaches it as `broker-start` with the kind, target and attempt and no spec;
 - `End` and `Relaunch` reach it with their target and kind;
-- `List` over an answer holding a run with no result and its runner gone, and a run with a recorded result and strand, maps to one `Ended` run and one with its `BrokeredResult` and strand GUID;
+- `List` over an answer holding a run with `EndedNoResult` set, and a run with a recorded `fail` gate verdict, result and strand, maps to one `Ended` run and one with its `BrokeredResult` (gate outcome `Passed` false) and strand GUID;
 - `WriteRunStrand` then `ReadRunStrand` in a temp directory round-trips the strand, and `ReadRunStrand` of an empty directory answers not found.
 The listing's mapping is what the join reads to judge a run finished or failed, so it carries its rows.
 
