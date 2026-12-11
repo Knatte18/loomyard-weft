@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:10:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:10:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T6 reed-replay-rewr-followup-f23a98
+
+- 12-11 09:10 board-write by ly:orch: changed T6 reed-replay-rewr-followup-f23a98: released, status draft → none, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 09:10 board-write by ly:orch: changed T6 reed-replay-rewr-followup-f23a98: depends_on, because operator 2026-12-11 triage go-ahead on items 1-7; wait on running or queued tasks in the same packages
+- 12-11 09:10 board-write by ly:orch: changed T6 reed-replay-rewr-followup-f23a98: profile none → solid, recipe none → darn, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 09:10 board-write by ly:orch: changed T6 reed-replay-rewr-followup-f23a98: handle E4 → T6, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 08:59 board-write by operator: created E4 reed-replay-rewr-followup-f23a98 (note)
 
 ## T4 new-board-no-feature-type
 
@@ -49,13 +57,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 09:10 board-write by ly:orch: changed T7 tent-policy-prob-followup-5959d9: profile none → solid, recipe none → darn, because operator 2026-12-11 triage go-ahead on items 1-7
 - 12-11 09:10 board-write by ly:orch: changed T7 tent-policy-prob-followup-5959d9: handle E5 → T7, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
 - 12-11 07:56 board-write by operator: created E5 tent-policy-prob-followup-5959d9 (note)
-
-## T6 reed-replay-rewr-followup-f23a98
-
-- 12-11 09:10 board-write by ly:orch: changed T6 reed-replay-rewr-followup-f23a98: depends_on, because operator 2026-12-11 triage go-ahead on items 1-7; wait on running or queued tasks in the same packages
-- 12-11 09:10 board-write by ly:orch: changed T6 reed-replay-rewr-followup-f23a98: profile none → solid, recipe none → darn, because operator 2026-12-11 triage go-ahead on items 1-7
-- 12-11 09:10 board-write by ly:orch: changed T6 reed-replay-rewr-followup-f23a98: handle E4 → T6, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
-- 12-11 08:59 board-write by operator: created E4 reed-replay-rewr-followup-f23a98 (note)
 
 ## E8 ts-language-skills-missing
 
