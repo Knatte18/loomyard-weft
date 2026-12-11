@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:10:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:10:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 farm-node-carried-without-lock
+
+- 12-11 14:10 board-write by ly:orch: changed T11 farm-node-carried-without-lock: released, status draft → none
+- 12-11 14:10 board-write by ly:orch: changed T11 farm-node-carried-without-lock: profile none → light, recipe none → darn
+- 12-11 14:10 board-write by ly:orch: changed T11 farm-node-carried-without-lock: handle B2 → T11, kind note → task, status none → draft
+- 12-11 12:11 board-write by ly:orch: created B2 farm-node-carried-without-lock (note)
 
 ## T10 end-session-kills-shared-server
 
@@ -40,12 +47,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 14:10 board-write by ly:orch: changed T12 teardown-readonly-scratch: handle B1 → T12, kind note → task, status none → draft
 - 12-11 11:20 board-write by ly:orch: changed B1 teardown-readonly-scratch: body
 - 12-11 11:10 board-write by ly:orch: created B1 teardown-readonly-scratch (note)
-
-## T11 farm-node-carried-without-lock
-
-- 12-11 14:10 board-write by ly:orch: changed T11 farm-node-carried-without-lock: profile none → light, recipe none → darn
-- 12-11 14:10 board-write by ly:orch: changed T11 farm-node-carried-without-lock: handle B2 → T11, kind note → task, status none → draft
-- 12-11 12:11 board-write by ly:orch: created B2 farm-node-carried-without-lock (note)
 
 ## tmux-verbs-outside-tent
 
