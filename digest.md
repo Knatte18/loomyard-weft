@@ -1,7 +1,36 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T21:33:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T21:33:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## kwinplace-no-use-followup-7ae50c
+
+- 12-11 21:33 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 20:40 settle by ly:orch: hold: Writer waits on the operator's run of lym reed retile on OSL46; the orch resumes it and relays the output when it arrives.
+- 12-11 20:39 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-11 20:39 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
+- 12-11 20:33 settle by ly:AUTONOMY: batched the held-turn notice #7638 of ly:kwinplace-no-use-followup-7ae50c:darn, because its last question was answered at 2026-12-11T20:32:55Z and it has posted nothing since
+- 12-11 20:32 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7632 to ly:kwinplace-no-use-followup-7ae50c:darn, because the orch answered the forward of the question
+- 12-11 20:32 settle by ly:AUTONOMY: handed question #7632 on to ly:orch, because the answerer escalated: The entry's "Who runs what" section has the operator run trial 2 (`lym reed retile` on the domain-user machine) and the writer wait for the pasted output. Neither the entry nor the decision record says whether trial 2 will run or when its output will arrive. Only the operator can say that, and the record holds no waiver of the wait. Relaying "it will not run" would grant what the records do not state, and I am in doubt.
+- 12-11 20:32 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-11 20:32 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 20:32 settle by ly:AUTONOMY: batched the held-turn notice #7633 of ly:kwinplace-no-use-followup-7ae50c:darn, because an answerer works on its question #7632
+- 12-11 20:32 settle by ly:AUTONOMY: started an answerer for question #7632 from ly:kwinplace-no-use-followup-7ae50c:darn, because the answerer-start row gives lym the start at the run's level
+- 12-11 20:30 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 20:11 settle by ly:AUTONOMY: batched the held-turn notice #7625 of ly:kwinplace-no-use-followup-7ae50c:darn, because its last question was answered at 2026-12-11T19:29:46Z and it has posted nothing since
+- 12-11 19:30 settle by ly:AUTONOMY: batched the held-turn notice #7583 of ly:kwinplace-no-use-followup-7ae50c:darn, because its last question was answered at 2026-12-11T19:29:46Z and it has posted nothing since
+- 12-11 19:29 settle by ly:AUTONOMY: batched the held-turn notice #7581 of ly:kwinplace-no-use-followup-7ae50c:darn, because its last question was answered at 2026-12-11T19:29:46Z and it has posted nothing since
+- 12-11 19:29 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7578 to ly:kwinplace-no-use-followup-7ae50c:darn, because the orch answered the forward of the question
+- 12-11 19:29 settle by ly:AUTONOMY: handed question #7578 on to ly:orch, because the answerer escalated: The entry (lines "The writer asks the operator for each run, waits for the output pasted back" and "Cap: one run of each, no repeats") fixes who runs what, but neither it nor the decision record (whose Scope, Decisions and Constraints sections are empty) names a relay path to the operator. The answerer only reads and cannot reach the operator, and no operator output exists in the records. Whether to relay the two requests, or let the writer commit a report naming both runs as not yet made, is a call for the orch. The case is doubt.
+- 12-11 19:29 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-11 19:29 settle by ly:AUTONOMY: started an answerer for question #7578 from ly:kwinplace-no-use-followup-7ae50c:darn, because the answerer-start row gives lym the start at the run's level
+- 12-11 19:28 settle by ly:AUTONOMY: relayed the answerer's answer to question #7576 to ly:kwinplace-no-use-followup-7ae50c:darn, because the answerer answered within the run's records
+- 12-11 19:28 settle by ly:AUTONOMY: started an answerer for question #7576 from ly:kwinplace-no-use-followup-7ae50c:darn, because the answerer-start row gives lym the start at the run's level
+- 12-11 19:27 run-start by ly:DOBBY: started the run's first pass
+- 12-11 19:26 board-write by ly:orch: changed T3 kwinplace-no-use-followup-7ae50c: released, status draft → none
+- 12-11 19:26 board-write by ly:orch: changed T3 kwinplace-no-use-followup-7ae50c: handle E2 → T3, kind note → task, status none → draft
+- 12-11 19:26 board-write by ly:orch: changed E2 kwinplace-no-use-followup-7ae50c: body, profile none → driver, recipe none → darn
+- 12-11 18:57 board-write by operator: created E2 kwinplace-no-use-followup-7ae50c (note)
 
 ## creel-sender-spoof-check
 
@@ -96,34 +125,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 20:41 board-write by ly:triage: changed E4 git-under-tent-freeze: triage_skip, because Triage skip of E4 git-under-tent-freeze: its body says it waits on tenter's freeze verb, which no agent here builds.
 - 12-11 19:59 board-write by ly:orch: created E4 git-under-tent-freeze (note)
-
-## kwinplace-no-use-followup-7ae50c
-
-- 12-11 20:40 settle by ly:orch: hold: Writer waits on the operator's run of lym reed retile on OSL46; the orch resumes it and relays the output when it arrives.
-- 12-11 20:39 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-11 20:39 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
-- 12-11 20:33 settle by ly:AUTONOMY: batched the held-turn notice #7638 of ly:kwinplace-no-use-followup-7ae50c:darn, because its last question was answered at 2026-12-11T20:32:55Z and it has posted nothing since
-- 12-11 20:32 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7632 to ly:kwinplace-no-use-followup-7ae50c:darn, because the orch answered the forward of the question
-- 12-11 20:32 settle by ly:AUTONOMY: handed question #7632 on to ly:orch, because the answerer escalated: The entry's "Who runs what" section has the operator run trial 2 (`lym reed retile` on the domain-user machine) and the writer wait for the pasted output. Neither the entry nor the decision record says whether trial 2 will run or when its output will arrive. Only the operator can say that, and the record holds no waiver of the wait. Relaying "it will not run" would grant what the records do not state, and I am in doubt.
-- 12-11 20:32 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-11 20:32 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 20:32 settle by ly:AUTONOMY: batched the held-turn notice #7633 of ly:kwinplace-no-use-followup-7ae50c:darn, because an answerer works on its question #7632
-- 12-11 20:32 settle by ly:AUTONOMY: started an answerer for question #7632 from ly:kwinplace-no-use-followup-7ae50c:darn, because the answerer-start row gives lym the start at the run's level
-- 12-11 20:30 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 20:11 settle by ly:AUTONOMY: batched the held-turn notice #7625 of ly:kwinplace-no-use-followup-7ae50c:darn, because its last question was answered at 2026-12-11T19:29:46Z and it has posted nothing since
-- 12-11 19:30 settle by ly:AUTONOMY: batched the held-turn notice #7583 of ly:kwinplace-no-use-followup-7ae50c:darn, because its last question was answered at 2026-12-11T19:29:46Z and it has posted nothing since
-- 12-11 19:29 settle by ly:AUTONOMY: batched the held-turn notice #7581 of ly:kwinplace-no-use-followup-7ae50c:darn, because its last question was answered at 2026-12-11T19:29:46Z and it has posted nothing since
-- 12-11 19:29 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7578 to ly:kwinplace-no-use-followup-7ae50c:darn, because the orch answered the forward of the question
-- 12-11 19:29 settle by ly:AUTONOMY: handed question #7578 on to ly:orch, because the answerer escalated: The entry (lines "The writer asks the operator for each run, waits for the output pasted back" and "Cap: one run of each, no repeats") fixes who runs what, but neither it nor the decision record (whose Scope, Decisions and Constraints sections are empty) names a relay path to the operator. The answerer only reads and cannot reach the operator, and no operator output exists in the records. Whether to relay the two requests, or let the writer commit a report naming both runs as not yet made, is a call for the orch. The case is doubt.
-- 12-11 19:29 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-11 19:29 settle by ly:AUTONOMY: started an answerer for question #7578 from ly:kwinplace-no-use-followup-7ae50c:darn, because the answerer-start row gives lym the start at the run's level
-- 12-11 19:28 settle by ly:AUTONOMY: relayed the answerer's answer to question #7576 to ly:kwinplace-no-use-followup-7ae50c:darn, because the answerer answered within the run's records
-- 12-11 19:28 settle by ly:AUTONOMY: started an answerer for question #7576 from ly:kwinplace-no-use-followup-7ae50c:darn, because the answerer-start row gives lym the start at the run's level
-- 12-11 19:27 run-start by ly:DOBBY: started the run's first pass
-- 12-11 19:26 board-write by ly:orch: changed T3 kwinplace-no-use-followup-7ae50c: released, status draft → none
-- 12-11 19:26 board-write by ly:orch: changed T3 kwinplace-no-use-followup-7ae50c: handle E2 → T3, kind note → task, status none → draft
-- 12-11 19:26 board-write by ly:orch: changed E2 kwinplace-no-use-followup-7ae50c: body, profile none → driver, recipe none → darn
-- 12-11 18:57 board-write by operator: created E2 kwinplace-no-use-followup-7ae50c (note)
 
 ## B1 dependency-park-chases-orch
 
