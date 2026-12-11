@@ -114,6 +114,12 @@ D6 bounds the window overlap, so holding a run's place until its window closes w
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - batten-run-help-omits-no-close-ide-reason (class scope, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - A tier 0 `battenshed` test runs `Land` over a task worktree with notes, an archive sibling and a report file: the notes alone land under the slug's run subdirectory, the task worktree's notes stay, a resume copies only notes the mark lacks, and a failed copy warns and leaves the row Done (D2, D3).
