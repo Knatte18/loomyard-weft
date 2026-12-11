@@ -5593,3 +5593,4 @@
 {"time":"2026-12-11T18:09:07.506359005Z","id":"c60c6105ec962cc3","machine":"neve","actor":"ly:DOBBY","slug":"pr-record-committer-doc","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T18:09:08.015302049Z","id":"740d893a397fb02f","machine":"neve","actor":"ly:DOBBY","slug":"raddle-files-rel-followup-51b9b4","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T18:09:08.548447609Z","id":"c078fc4e35a1a569","machine":"neve","actor":"ly:DOBBY","slug":"code-round2-verify-fix","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-11T18:11:39.784223749Z","id":"adbedec9d8fbd79a","machine":"neve","actor":"ly:AUTONOMY","slug":"pr-record-committer-doc","kind":"settle","what":"started an answerer for question #7496 from ly:pr-record-committer-doc:darn","why":"the answerer-start row gives lym the start at the run's level","class":"lym-settle"}
