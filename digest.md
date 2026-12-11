@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## tenter-placeholders-state-probe
 
+- 12-11 12:42 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 12:42 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-11 12:42 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 at the hard cap: the verifier closed F1 (BLOCKING), since f19fbe9ab lands the PATTERN-lym-files Temp root change that ruling parent-696837 ordered. The live gate is not red. Arbiter ruling on F2 (MEDIUM, decision): keep the per-worktree session directory, as ruling parent-dfbf2b already does. Follow-up board note tented-tmpdir-per-session already filed. The ruling leaves no fixer work.
 - 12-11 12:35 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
