@@ -1,6 +1,6 @@
 # Carry the board's post-save render warning in write results
 
-`board-raddle-wai-followup-38217f` · Task · enhancement, board · starting · Worktree-Create
+`board-raddle-wai-followup-38217f` · Task · enhancement, board · running · Code-Burler-Fix
 
 When RenderToDisk fails after a board write has saved, boardCriticalSectionRollingBack now logs a warning through logger.Warn and returns the result. A lym board caller reading JSON output gets no `warning` key, and Go callers such as the web server get nothing. Carrying the warning in the write reports (for example WriteReport and PromoteResult) and printing it under the board CLI's existing `warning` key would change every write method's return path. That is wider than the task that added the warning, so the ruling left it out.
 

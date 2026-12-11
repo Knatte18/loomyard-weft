@@ -1,6 +1,8 @@
 # Reflect friction at hub level, after the run lands
 
-`close-window-after-run-shed` · Task · enhancement, batten, loom · running · Discussion-Burler-Fix
+`close-window-after-run-shed` · Task · sketch, batten, loom · starting · Worktree-Create
+
+Decision record: [Sketch](decision-close-window-after-run-shed.md)
 
 ## Seen
 
