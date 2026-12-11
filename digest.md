@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T07:58:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T07:58:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E8 ts-language-skills-missing
+
+- 12-11 07:58 board-write by ly:triage: changed E8 ts-language-skills-missing: triage_skip, because triage: ts-language-skills-missing (E8) waits on work outside this repository, so the skip rule applies
 
 ## E7 ts-farm-node-toolchain
 
