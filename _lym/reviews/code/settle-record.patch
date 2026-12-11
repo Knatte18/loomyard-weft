@@ -1,0 +1,2249 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 63a67e74a..7a460adbd 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -25,7 +25,7 @@ var fileLengthRoots = []string{"internal", "cmd"}
+ // A listed file may only shrink: its entry is lowered to its new count as it does,
+ // and the entry goes once the file is at or under the cap, or the file is gone.
+ var fileLengthRatchet = map[string]int{
+-	"internal/battencli/arm.go":               1223,
++	"internal/battencli/arm.go":               1157,
+ 	"internal/battencli/wire.go":              1778,
+ 	"internal/battenshed/innerrun.go":         1275,
+ 	"internal/beamcli/dobbydeps.go":           1329,
+diff --git a/contracts/recipes/batten-recipe.yaml b/contracts/recipes/batten-recipe.yaml
+index 28f6c4161..e39ebc5ea 100644
+--- a/contracts/recipes/batten-recipe.yaml
++++ b/contracts/recipes/batten-recipe.yaml
+@@ -24,7 +24,14 @@
+ # skipped by its entry gate. They follow Seed-Child because that row writes the task's run_settings
+ # into the pair's local config layer, which their entry gates are read from.
+ #
+-# Land runs after Run-Shed's Done: under the hub's land lock it pulls the prime, runs the hub-wide
++# Close-Window is a Command row between Run-Shed and Land, gated by batten.close_window: once the
++# child's run is done it runs batten.close_window_command, by default `lym reed detach`, which detaches
++# every client of the task worktree's reed session so the task window closes while Land still runs.
++# It is Done whether its command succeeds or not. No Close-IDE row exists: VS Code's command line
++# offers no way to close a window.
++#
++# Land runs after Close-Window: it first hands the child's friction notes on to the hub friction
++# directory, a failure only warning. Then, under the hub's land lock, it pulls the prime, runs the hub-wide
+ # deploy command and prunes the board; a records stop of the pull is the one notice of a successful
+ # landing. It carries no on_stuck and no max_bounces: a failed Land step, or a pause honoured during its waits, halts
+ # batten blocked at Land with the pair present, so Worktree-Teardown stays the only terminal and
+@@ -69,7 +76,7 @@ producers:
+ 
+   - name: Run-Shed
+     engine: InnerRun
+-    on_done: Land
++    on_done: Close-Window
+     on_stuck: Run-Shed
+     config:
+       poll_interval_s: 2
+@@ -77,6 +84,13 @@ producers:
+       driver_exit_grace_s: 900
+       notice_quiet_min: 30
+ 
++  - name: Close-Window
++    engine: Command
++    on_done: Land
++    entry_gate: batten.close_window
++    config:
++      command: batten.close_window_command
++
+   - name: Land
+     engine: Land
+     on_done: Worktree-Teardown
+diff --git a/docs/overview.md b/docs/overview.md
+index 441947cbb..2bbdedb8b 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -2058,6 +2058,13 @@ User-facing modules each get one `lym <module>` namespace:
+   `motif` is for a Discussion-only child that lands no code.
+   `raddle` is for a child that files a Sketch's split on the board, each part under `arras` or `darn`.
+   `darn` is for a darn child, and `sampler` for a sampler child.
++  Once the child's run is done, the `Close-Window` row runs `batten.close_window_command`, by default `lym reed detach` on the task worktree,
++  so the task window closes while `Land` still runs.
++  A run at `Close-Window` or a later row opens no window again while `batten.close_window` is on.
++  No `Close-IDE` row exists, since VS Code's command line offers no way to close a window.
++  A run's place under `beam.max_runs` frees when its board entry ends, so the next start does not wait for a window to close.
++  `Land` first copies the child's friction notes into the hub friction directory under the Bolt checkout's `.lym`,
++  when the task's `loom.friction.model` is set; a failed copy only warns.
+   The code is `internal/battenshed`, `internal/battenrecipe` and `internal/battencli`.
+   Its verbs are `lym batten run|step|status|pause|goto|cancel <run-id>` and `lym batten cleanup [--apply]`.
+   `lym batten lock list|release` lists and releases the hub's parent locks.
+@@ -2076,7 +2083,7 @@ User-facing modules each get one `lym <module>` namespace:
+   with the tokens they used, then each batch with its state, time, card count, tokens and cards,
+   and under it each agent that worked on it with its state, time and tokens.
+   It draws each released task it has not started with what the task waits on.
+-  The stage cell carries the stage's entry number, such as `7. Land`.
++  The stage cell carries the stage's entry number, such as `8. Land`.
+   A child stage under Run-Shed carries one like `6.5 Plan-Write`.
+   A run a live pause covers shows `paused <minutes>` in its state cell.
+   Below the dobby come the hub's Claude accounts registered on the machine, each by its letters and number with its windows' use, reset, reading age and forecast, an absent window, a stale reading and a block named; below them the orch lines of the worktree's own orch and of every beam below it.
+@@ -2189,6 +2196,7 @@ User-facing modules each get one `lym <module>` namespace:
+   VS Code opens only when `batten.open_ide` is on or the operator runs `lym ide`.
+   A run resumed past `Open-Window` runs that command again when no client is attached to the pair's reed session.
+   The re-run needs `batten.open_window` on, and a resume with a client attached opens none.
++  A run at `Close-Window` or a later row opens none while `batten.close_window` is on.
+   That window closes when the run's session ends or its worktree is removed.
+   It closes at once when the attach exits 0, which includes an operator detach and an ended pair session.
+   After any other exit it closes as soon as the worktree is gone within thirty seconds;
+diff --git a/internal/battencli/arm.go b/internal/battencli/arm.go
+index 80b10f0cc..21a96b09f 100644
+--- a/internal/battencli/arm.go
++++ b/internal/battencli/arm.go
+@@ -30,7 +30,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/runfsm"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+ 	"github.com/Knatte18/loomyard/internal/selfexec"
+-	"github.com/Knatte18/loomyard/internal/shedadapters"
+ 	"github.com/Knatte18/loomyard/internal/sheddriver"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+@@ -785,7 +784,7 @@ func (c *battenCLI) pausedExtras() map[string]any {
+ // After the owner pre-flight lets a found status resume, startPusher starts the run's pushers.
+ // It does so with or without --no-reopen.
+ // reopenWindow then reopens the terminal window;
+-// it does so when no client is attached, unless --no-reopen is set.
++// it does so when no client is attached and the window is not closed for good, unless --no-reopen is set.
+ // Under --continue-pass, admitContinuePass runs first,
+ // and a run it lets through skips the catch-up, the act rule, the owner pre-flight and the reopening:
+ // the run is one dobby already drives, and the pass is not a resume.
+@@ -923,71 +922,6 @@ func (c *battenCLI) preDriveCheck() error {
+ 	return nil
+ }
+ 
+-// openWindowTimeout is the time the reopened Open-Window command may run, the default of any Command row.
+-const openWindowTimeout = 30 * time.Second
+-
+-// reopenWindow runs the Open-Window row's command once for a resumed run past the row.
+-// It does so only when no client is attached to the task worktree's reed session:
+-// the window the first run opened is gone with that client.
+-// It opens nothing when batten.open_window is off, read through Env.Setting as the row's entry gate reads it;
+-// a forced run and a task's batten.open_window: false apply as in the row.
+-// Otherwise it runs the batten.open_window_command command through a command producer.
+-// A status whose history holds no Open-Window entry opens nothing;
+-// so does one whose current producer is still at or before the row, and so does an attached client.
+-// A failed client check is warned about and opens nothing;
+-// the command's own failure is returned as an error.
+-func (c *battenCLI) reopenWindow(ctx context.Context, status shedengine.Status) error {
+-	if c.clientAttached == nil || !pastOpenWindow(status) {
+-		return nil
+-	}
+-	attached, err := c.clientAttached()
+-	if err != nil {
+-		logger.Warn("battencli: cannot tell whether a client is attached, not reopening the window", "slug", c.slug, "cause", err)
+-		return nil
+-	}
+-	if attached {
+-		return nil
+-	}
+-	value, err := c.env.Setting("batten", "open_window")
+-	if err != nil {
+-		return fmt.Errorf("battencli: reopen the window: read batten.open_window: %w; way forward: correct it, then %s", err, c.env.Resume)
+-	}
+-	enabled, isBool := value.(bool)
+-	if !isBool {
+-		return fmt.Errorf("battencli: reopen the window: batten.open_window holds %v, not a bool; way forward: correct it, then %s", value, c.env.Resume)
+-	}
+-	if !enabled {
+-		return nil
+-	}
+-	deps := c.env.Command
+-	deps.Setting = c.env.Setting
+-	deps.ExecutableSetting = c.env.ExecutableSetting
+-	row := shedadapters.CommandRow{
+-		CommandModule: "batten",
+-		CommandKey:    "open_window_command",
+-		Timeout:       openWindowTimeout,
+-	}
+-	if _, _, err := shedadapters.NewCommandProducer(battenrecipe.NameOpenWindow, row, deps).Call(ctx); err != nil {
+-		return fmt.Errorf("battencli: reopen the window: %w", err)
+-	}
+-	return nil
+-}
+-
+-// pastOpenWindow reports whether status is past Open-Window.
+-// It holds an Open-Window history entry, and its current producer is a row after Open-Window.
+-func pastOpenWindow(status shedengine.Status) bool {
+-	switch status.CurrentProducer {
+-	case battenrecipe.NameWorktreeCreate, battenrecipe.NameSeedChild, battenrecipe.NameOpenWindow:
+-		return false
+-	}
+-	for _, entry := range status.History {
+-		if entry.Producer == battenrecipe.NameOpenWindow {
+-			return true
+-		}
+-	}
+-	return false
+-}
+-
+ // doneSlugRefusal is the refusal of every start of a slug whose run has already completed.
+ // It names the whole abandon path, not the run directory alone:
+ // a torn-down pair keeps its task branch locally and on the remote.
+diff --git a/internal/battencli/cancel.go b/internal/battencli/cancel.go
+index 8d4d8ed4d..743e74f00 100644
+--- a/internal/battencli/cancel.go
++++ b/internal/battencli/cancel.go
+@@ -950,7 +950,7 @@ func childReachedParent(batten shedengine.Status, battenFound bool, child sheden
+ 			return true
+ 		}
+ 	}
+-	pastRunShed := battenFound && (batten.CurrentProducer == battenrecipe.NameLand || batten.CurrentProducer == battenrecipe.NameWorktreeTeardown)
++	pastRunShed := battenFound && (batten.CurrentProducer == battenrecipe.NameCloseWindow || batten.CurrentProducer == battenrecipe.NameLand || batten.CurrentProducer == battenrecipe.NameWorktreeTeardown)
+ 	return pastRunShed && child.State == shedengine.StateDone
+ }
+ 
+diff --git a/internal/battencli/cli.go b/internal/battencli/cli.go
+index eedeaa77a..539c650b6 100644
+--- a/internal/battencli/cli.go
++++ b/internal/battencli/cli.go
+@@ -394,13 +394,14 @@ first holds the driver lock.
+ 
+ An omitted run-id refuses by name rather than defaulting to "self".
+ 
+-The Open-Window, Seed-IDE and Open-IDE rows are Command rows: each runs its
+-command (` + battenKeyName("open_window_command") + `, ` + battenKeyName("seed_ide_command") + `, ` + battenKeyName("open_ide_command") + `)
+-only when its gate (` + battenKeyName("open_window") + `, ` + battenKeyName("seed_ide") + ` or ` + battenKeyName("open_ide") + `) is on.
+-Open-Window's default command opens one desktop terminal window attached to the
+-task worktree's reed session; Seed-IDE's writes the worktree's VS Code config,
+-and Open-IDE's opens VS Code. A run resumed past that row opens a window again
+-when no client is attached to that session and ` + battenKeyName("open_window") + ` is on.
++The Open-Window, Seed-IDE, Open-IDE and Close-Window rows are Command rows,
++each run only when its gate is on. Close-Window runs once the task's own run is
++done, before Land, and by default detaches every terminal from the task
++worktree's reed session; ` + battenKeyName("close_window") + ` gates it. Land first copies the
++task's friction notes into the hub's friction directory when the task's
++` + frictionModelName() + ` is set. No Close-IDE row exists, since VS Code's
++command line offers no way to close a window. The battenshed package doc covers
++the rows' settings and window reopening.
+ 
+ Example:
+   lym batten run some-slug`,
+diff --git a/internal/battencli/drive.go b/internal/battencli/drive.go
+index af86a1c18..6a26219c3 100644
+--- a/internal/battencli/drive.go
++++ b/internal/battencli/drive.go
+@@ -62,7 +62,8 @@ const battenArbiterRecipe = "batten: a task worktree's whole lifecycle run from
+ 	"Seed-Child writes the child's seed and run settings; " +
+ 	"Open-Window, Seed-IDE and Open-IDE run the optional window and IDE commands; " +
+ 	"Run-Shed watches the child's own run; " +
+-	"Land pulls the prime, deploys and prunes the board; " +
++	"Close-Window runs the optional command that closes the task's window; " +
++	"Land hands the child's friction notes on, pulls the prime, deploys and prunes the board; " +
+ 	"Worktree-Teardown ends the session and removes the pair. " +
+ 	"While the task worktree exists, the arbiter may make one fix of its own in it and commit it there; " +
+ 	"otherwise, and after any fix, it re-launches, goes to the halted row or hands on."
+diff --git a/internal/battencli/keynames.go b/internal/battencli/keynames.go
+index 7f835dd84..d311c96e2 100644
+--- a/internal/battencli/keynames.go
++++ b/internal/battencli/keynames.go
+@@ -23,6 +23,11 @@ func battenKeyName(path string) string {
+ 	return configengine.KeyName("batten", path)
+ }
+ 
++// frictionModelName returns the full name of the loom key whose set value turns the friction reflection on.
++func frictionModelName() string {
++	return configengine.KeyName("loom", "friction.model")
++}
++
+ // childDriverFallback names, for a text, the settings a child run's driver comes from when no flag sets it.
+ func childDriverFallback() string {
+ 	return "the child recipe's driver_kind, then " + configengine.KeyName("shed", "driver_kind")
+diff --git a/internal/battencli/land.go b/internal/battencli/land.go
+index 7a7137215..76cd647af 100644
+--- a/internal/battencli/land.go
++++ b/internal/battencli/land.go
+@@ -1,5 +1,6 @@
+ // land.go wires the Land row's seams.
+ // They are the prime pull, the landing config, the push of the landed tip, the deploy command and the board prune.
++// They also hand the run's friction notes on to the hub friction directory.
+ // Inside an area they also record the pending deploy through the area's supervisor.
+ // Every seam resolves what it touches when it runs, never at wiring time.
+ 
+@@ -21,11 +22,15 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/battenshed"
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/friction"
+ 	"github.com/Knatte18/loomyard/internal/landingshed"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/pushledger"
+ 	"github.com/Knatte18/loomyard/internal/runpusher"
+ 	"github.com/Knatte18/loomyard/internal/shedadapters"
+@@ -178,24 +183,58 @@ func landDeps(location *lymcwd.Location, slug string, locateTask func() (*lymcwd
+ 			logger.Info("battencli: land board prune", "slug", slug, "removed", pruned.Removed, "raddle_stores", pruned.RaddleStores)
+ 			return err
+ 		},
+-		LandLock: battenshed.PrimeLock{
+-			Path: landLockPath,
+-			Acquire: func() (release func() error, ok bool, err error) {
+-				if err := os.MkdirAll(filepath.Dir(landLockPath), 0o755); err != nil {
+-					return nil, false, err
+-				}
+-				fl, acquired, err := lock.TryAcquireWriteLock(landLockPath)
+-				if err != nil {
+-					return nil, false, err
+-				}
+-				if !acquired {
+-					return nil, false, nil
+-				}
+-				return fl.Release, true, nil
+-			},
++		LandLock:        battenshed.PrimeLock{Path: landLockPath, Acquire: tryWriteLock(landLockPath)},
++		FrictionHandOff: frictionHandOff(location, slug, locateTask),
++		PauseRequested:  pauseRequested(location, slug),
++		Notices:         rowNotices(location, slug),
++	}
++}
++
++// tryWriteLock returns the closure that takes the write lock at lockPath without blocking, creating its directory.
++// It answers a nil release and false for a lock held elsewhere.
++func tryWriteLock(lockPath string) func() (release func() error, ok bool, err error) {
++	return func() (func() error, bool, error) {
++		if err := os.MkdirAll(filepath.Dir(lockPath), 0o755); err != nil {
++			return nil, false, err
++		}
++		fl, acquired, err := lock.TryAcquireWriteLock(lockPath)
++		if err != nil {
++			return nil, false, err
++		}
++		if !acquired {
++			return nil, false, nil
++		}
++		return fl.Release, true, nil
++	}
++}
++
++// frictionHandOff returns the Land row's seams that hand the run's friction notes on to the hub friction directory.
++// The notes are those of the task worktree's live friction directory, copied into the hub's subdirectory for slug.
++// The hand-off is on when the task worktree's loom.friction.model is set.
++func frictionHandOff(location *lymcwd.Location, slug string, locateTask func() (*lymcwd.Location, error)) battenshed.FrictionHandOff {
++	hubFrictionDir := filepath.Join(fabriclayout.HubScratchDir(location.HubPath), lymdirs.HubFrictionDirName)
++	lockPath := filepath.Join(hubFrictionDir, lymdirs.HubFrictionLockName)
++	return battenshed.FrictionHandOff{
++		Enabled: func() (bool, error) {
++			taskLocation, err := locateTask()
++			if err != nil {
++				return false, err
++			}
++			cfg, err := loomengine.LoadConfig(fabricengine.ConfigDirs(taskLocation), "loom")
++			if err != nil {
++				return false, err
++			}
++			return cfg.Friction.Model != "", nil
++		},
++		Copy: func(skip []string, handed func(name string)) error {
++			taskLocation, err := locateTask()
++			if err != nil {
++				return err
++			}
++			runDir := filepath.Join(hubFrictionDir, lymdirs.HubFrictionRunsDirName, slug)
++			return friction.CopyNotes(loomengine.LoomFrictionDir(taskLocation), runDir, skip, handed)
+ 		},
+-		PauseRequested: pauseRequested(location, slug),
+-		Notices:        rowNotices(location, slug),
++		Lock: battenshed.PrimeLock{Path: lockPath, Acquire: tryWriteLock(lockPath)},
+ 	}
+ }
+ 
+diff --git a/internal/battencli/lifecycle_integration_test.go b/internal/battencli/lifecycle_integration_test.go
+index a6f6202ba..3f8ba39e6 100644
+--- a/internal/battencli/lifecycle_integration_test.go
++++ b/internal/battencli/lifecycle_integration_test.go
+@@ -122,7 +122,7 @@ func wireForHub(t *testing.T, h *hubforge.Hub, slug string, readStatus func(stat
+ }
+ 
+ // commandRowKeys are the command keys of batten.yaml's Command rows, in row order.
+-var commandRowKeys = []string{"open_window_command", "seed_ide_command", "open_ide_command"}
++var commandRowKeys = []string{"open_window_command", "seed_ide_command", "open_ide_command", "close_window_command"}
+ 
+ // writeBoardBattenCommands writes the hub's board default batten.yaml from battenshed's config template.
+ // Each Command row's command key is set to commands[key], or to an empty string when commands lacks the key.
+@@ -674,6 +674,12 @@ func fourRowRunForRecipe(t *testing.T, h *hubforge.Hub, recipe string) {
+ 		t.Fatalf("hold the board entry at a run status: %v", err)
+ 	}
+ 
++	// batten.close_window is on by default, so Close-Window runs between Run-Shed and Land.
++	closeStep, err := shed.Step(ctx)
++	if err != nil || closeStep.Producer != battenrecipe.NameCloseWindow || closeStep.Outcome != shedengine.Done {
++		t.Fatalf("Step (%s) = producer %q outcome %q, %v; want %q Done", battenrecipe.NameCloseWindow, closeStep.Producer, closeStep.Outcome, err, battenrecipe.NameCloseWindow)
++	}
++
+ 	// Land runs over a prime at its remote head with an empty landing deploy command, and leaves the pair for the teardown.
+ 	landStep, err := shed.Step(ctx)
+ 	if err != nil {
+@@ -1355,8 +1361,9 @@ func stepCommandRow(t *testing.T, c *battenCLI, row string) {
+ 	}
+ }
+ 
+-// stepCommandRows_RunTheBoardDefaultCommandsWithEverySwitchOn steps the three command rows with their switches on.
++// stepCommandRows_RunTheBoardDefaultCommandsWithEverySwitchOn steps the command rows with their switches on.
+ // Each row must write its own marker.
++// Close-Window follows Run-Shed, so it is stepped from a resume at that row.
+ func stepCommandRows_RunTheBoardDefaultCommandsWithEverySwitchOn(t *testing.T, h *hubforge.Hub) {
+ 	const slug = "batten-command-rows"
+ 	c, markers, pair := newCommandRowFixture(t, h, slug)
+@@ -1373,6 +1380,7 @@ func stepCommandRows_RunTheBoardDefaultCommandsWithEverySwitchOn(t *testing.T, h
+ 			t.Fatalf("Step (%s) = producer %q outcome %q, %v; want %q Done", row, step.Producer, step.Outcome, err, row)
+ 		}
+ 	}
++	stepCommandRow(t, c, battenrecipe.NameCloseWindow)
+ 	for _, key := range commandRowKeys {
+ 		if got, found := readCommandMarker(t, markers[key]); !found || got != slug {
+ 			t.Errorf("marker of %s = %q (found %v); want %q", key, got, found, slug)
+diff --git a/internal/battencli/overview_test.go b/internal/battencli/overview_test.go
+index da09cb0c2..3bb0e1540 100644
+--- a/internal/battencli/overview_test.go
++++ b/internal/battencli/overview_test.go
+@@ -67,7 +67,7 @@ func TestOverviewRunCells(t *testing.T) {
+ 		{
+ 			name: "a batten stage is numbered from the run's recipe and timed from its last entry",
+ 			run:  overviewRun{StartedAt: minutesAgo(120), Recipe: shedrun.RecipeBatten, Batten: foundStatus(shedengine.StateRunning, "Land", shedengine.HistoryEntry{At: stamp(minutesAgo(45))})},
+-			want: RunCells{State: "running", Stage: "7. Land", InStage: "45m"},
++			want: RunCells{State: "running", Stage: "8. Land", InStage: "45m"},
+ 		},
+ 		{
+ 			name: "an entry's last_at wins over its at",
+diff --git a/internal/battencli/reopen_window_test.go b/internal/battencli/reopen_window_test.go
+index b3adcb534..0fd1f6fc1 100644
+--- a/internal/battencli/reopen_window_test.go
++++ b/internal/battencli/reopen_window_test.go
+@@ -1,5 +1,5 @@
+ // reopen_window_test.go asserts when battenPreRun reopens the terminal window of a resumed run.
+-// It does so only when no client is attached and --no-reopen is not set.
++// It does so only when no client is attached, --no-reopen is not set and the window is not closed for good.
+ 
+ package battencli
+ 
+@@ -18,22 +18,28 @@ import (
+ 
+ // TestBattenPreRun_ReopensTheWindowWithNoClientAttached runs the pre-run over a fake receiver.
+ // Its command runner records each command.
+-// The test covers every status and client answer that decides whether the Open-Window command runs.
++// The test covers every status, client answer and setting that decides whether the Open-Window command runs.
++// A run at Close-Window or a later row opens no window while batten.close_window is on, but does with it off.
++// A goto back to Run-Shed opens one again whatever its history holds.
++// A teardown resume whose task worktree is gone, so that no setting reads, opens none and does not fail.
+ // --no-reopen skips the command and nothing else, so the resume's reconcile still runs.
+ func TestBattenPreRun_ReopensTheWindowWithNoClientAttached(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+-	pastOpenWindowStatus := shedengine.Status{
+-		CurrentProducer: battenrecipe.NameRunShed,
+-		State:           shedengine.StateRunning,
+-		History:         []shedengine.HistoryEntry{{Producer: battenrecipe.NameOpenWindow, Outcome: shedengine.Done}},
+-	}
+-	atOpenWindowStatus := shedengine.Status{
+-		CurrentProducer: battenrecipe.NameOpenWindow,
+-		State:           shedengine.StateRunning,
+-		History:         []shedengine.HistoryEntry{{Producer: battenrecipe.NameOpenWindow, Outcome: shedengine.Done}},
++	status := func(current string, rows ...string) *shedengine.Status {
++		history := []shedengine.HistoryEntry{}
++		for _, row := range rows {
++			history = append(history, shedengine.HistoryEntry{Producer: row, Outcome: shedengine.Done})
++		}
++		return &shedengine.Status{CurrentProducer: current, State: shedengine.StateRunning, History: history}
+ 	}
++	pastOpenWindow := status(battenrecipe.NameRunShed, battenrecipe.NameOpenWindow)
++	atOpenWindow := status(battenrecipe.NameOpenWindow, battenrecipe.NameOpenWindow)
++	atCloseWindow := status(battenrecipe.NameCloseWindow, battenrecipe.NameOpenWindow, battenrecipe.NameRunShed)
++	pastCloseWindow := status(battenrecipe.NameLand, battenrecipe.NameOpenWindow, battenrecipe.NameRunShed, battenrecipe.NameCloseWindow)
++	backAtRunShed := status(battenrecipe.NameRunShed, battenrecipe.NameOpenWindow, battenrecipe.NameRunShed, battenrecipe.NameCloseWindow)
++	atTeardown := status(battenrecipe.NameWorktreeTeardown, battenrecipe.NameOpenWindow, battenrecipe.NameRunShed, battenrecipe.NameCloseWindow)
+ 	attached := func(value bool, err error) func() (bool, error) {
+ 		return func() (bool, error) { return value, err }
+ 	}
+@@ -42,25 +48,41 @@ func TestBattenPreRun_ReopensTheWindowWithNoClientAttached(t *testing.T) {
+ 		name           string
+ 		status         *shedengine.Status
+ 		clientAttached func() (bool, error)
+-		switchOn       bool
++		settingErr     error
++		openWindowOn   bool
++		closeWindowOn  bool
+ 		noReopen       bool
+ 		wantCommands   int
+ 		wantReconciles int
+ 	}{
+-		{"PastOpenWindowWithNoClient", &pastOpenWindowStatus, attached(false, nil), true, false, 1, 1},
+-		{"ClientAttached", &pastOpenWindowStatus, attached(true, nil), true, false, 0, 1},
+-		{"SwitchOff", &pastOpenWindowStatus, attached(false, nil), false, false, 0, 1},
+-		{"ClientCheckErrorOpensNone", &pastOpenWindowStatus, attached(false, errors.New("tmux unreachable")), true, false, 0, 1},
+-		{"StillAtOpenWindow", &atOpenWindowStatus, attached(false, nil), true, false, 0, 1},
+-		{"FreshStart", nil, attached(false, nil), true, false, 0, 0},
+-		{"NoReopenRunsTheReconcileAndOpensNoWindow", &pastOpenWindowStatus, attached(false, nil), true, true, 0, 1},
++		{"PastOpenWindowWithNoClient", pastOpenWindow, attached(false, nil), nil, true, true, false, 1, 1},
++		{"ClientAttached", pastOpenWindow, attached(true, nil), nil, true, true, false, 0, 1},
++		{"SwitchOff", pastOpenWindow, attached(false, nil), nil, false, true, false, 0, 1},
++		{"ClientCheckErrorOpensNone", pastOpenWindow, attached(false, errors.New("tmux unreachable")), nil, true, true, false, 0, 1},
++		{"StillAtOpenWindow", atOpenWindow, attached(false, nil), nil, true, true, false, 0, 1},
++		{"AtCloseWindowOpensNone", atCloseWindow, attached(false, nil), nil, true, true, false, 0, 1},
++		{"PastCloseWindowOpensNone", pastCloseWindow, attached(false, nil), nil, true, true, false, 0, 1},
++		{"PastCloseWindowWithCloseWindowOffOpens", pastCloseWindow, attached(false, nil), nil, true, false, false, 1, 1},
++		{"GotoBackToRunShedOpensAgain", backAtRunShed, attached(false, nil), nil, true, true, false, 1, 1},
++		// A teardown resume with its task worktree gone takes no reconcile.
++		{"TeardownWithTaskWorktreeGone", atTeardown, attached(false, errors.New("task worktree gone")), errors.New("task worktree gone"), true, true, false, 0, 0},
++		{"FreshStart", nil, attached(false, nil), nil, true, true, false, 0, 0},
++		{"NoReopenRunsTheReconcileAndOpensNoWindow", pastOpenWindow, attached(false, nil), nil, true, true, true, 0, 1},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			c := newFakeReceiver(t, nil)
+ 			var commands []string
+-			c.env.Setting = func(module, key string) (any, error) { return tt.switchOn, nil }
++			c.env.Setting = func(module, key string) (any, error) {
++				if tt.settingErr != nil {
++					return nil, tt.settingErr
++				}
++				if key == "close_window" {
++					return tt.closeWindowOn, nil
++				}
++				return tt.openWindowOn, nil
++			}
+ 			c.env.ExecutableSetting = func(module, key string) (any, error) { return "open-window {slug}", nil }
+ 			c.env.Command = shedadapters.CommandDeps{
+ 				Slug:    c.slug,
+diff --git a/internal/battencli/window.go b/internal/battencli/window.go
+new file mode 100644
+index 000000000..1326f3697
+--- /dev/null
++++ b/internal/battencli/window.go
+@@ -0,0 +1,106 @@
++// window.go reopens the terminal window of a resumed run, and holds the predicates that decide whether it may:
++// the run is past Open-Window, and its window is not closed for good at Close-Window or a later row.
++
++package battencli
++
++import (
++	"context"
++	"fmt"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/battenrecipe"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/shedadapters"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++)
++
++// openWindowTimeout is the time the reopened Open-Window command may run, the default of any Command row.
++const openWindowTimeout = 30 * time.Second
++
++// reopenWindow runs the Open-Window row's command once for a resumed run past the row.
++// It does so only when no client is attached to the task worktree's reed session:
++// the window the first run opened is gone with that client.
++// A status whose history holds no Open-Window entry opens nothing;
++// so does one whose current producer is still at or before the row, and so does an attached client.
++// A failed client check is warned about and opens nothing.
++// The client check runs before any setting is read.
++// The settings are read from the task worktree, and a teardown resume whose task worktree is gone must not fail on them.
++// With no client attached, it opens nothing for a run whose window is closed for good, as windowClosed reads it.
++// Nor does it when batten.open_window is off, read through Env.Setting as the row's entry gate reads it;
++// a forced run and a task's batten.open_window: false apply as in the row.
++// Otherwise it runs the batten.open_window_command command through a command producer.
++// A failed setting read and the command's own failure are returned as errors.
++func (c *battenCLI) reopenWindow(ctx context.Context, status shedengine.Status) error {
++	if c.clientAttached == nil || !pastOpenWindow(status) {
++		return nil
++	}
++	attached, err := c.clientAttached()
++	if err != nil {
++		logger.Warn("battencli: cannot tell whether a client is attached, not reopening the window", "slug", c.slug, "cause", err)
++		return nil
++	}
++	if attached {
++		return nil
++	}
++	closed, err := c.windowClosed(status)
++	if err != nil || closed {
++		return err
++	}
++	enabled, err := c.battenSwitch("open_window")
++	if err != nil || !enabled {
++		return err
++	}
++	deps := c.env.Command
++	deps.Setting = c.env.Setting
++	deps.ExecutableSetting = c.env.ExecutableSetting
++	row := shedadapters.CommandRow{
++		CommandModule: "batten",
++		CommandKey:    "open_window_command",
++		Timeout:       openWindowTimeout,
++	}
++	if _, _, err := shedadapters.NewCommandProducer(battenrecipe.NameOpenWindow, row, deps).Call(ctx); err != nil {
++		return fmt.Errorf("battencli: reopen the window: %w", err)
++	}
++	return nil
++}
++
++// battenSwitch reads the bool batten setting key through Env.Setting, as a row's entry gate reads it.
++// A failed read and a value that is no bool are errors naming the key and the resume.
++func (c *battenCLI) battenSwitch(key string) (bool, error) {
++	value, err := c.env.Setting("batten", key)
++	if err != nil {
++		return false, fmt.Errorf("battencli: reopen the window: read %s: %w; way forward: correct it, then %s", battenKeyName(key), err, c.env.Resume)
++	}
++	enabled, isBool := value.(bool)
++	if !isBool {
++		return false, fmt.Errorf("battencli: reopen the window: %s holds %v, not a bool; way forward: correct it, then %s", battenKeyName(key), value, c.env.Resume)
++	}
++	return enabled, nil
++}
++
++// pastOpenWindow reports whether status is past Open-Window.
++// It holds an Open-Window history entry, and its current producer is a row after Open-Window.
++func pastOpenWindow(status shedengine.Status) bool {
++	switch status.CurrentProducer {
++	case battenrecipe.NameWorktreeCreate, battenrecipe.NameSeedChild, battenrecipe.NameOpenWindow:
++		return false
++	}
++	for _, entry := range status.History {
++		if entry.Producer == battenrecipe.NameOpenWindow {
++			return true
++		}
++	}
++	return false
++}
++
++// windowClosed reports whether the run's window is closed for good:
++// batten.close_window is on and the run's current row is Close-Window or a later row.
++// It reads no history, since a goto back to Run-Shed or earlier only appends to it and the window must open again.
++// A failed read of the setting is an error naming the key and the resume.
++func (c *battenCLI) windowClosed(status shedengine.Status) (bool, error) {
++	switch status.CurrentProducer {
++	case battenrecipe.NameCloseWindow, battenrecipe.NameLand, battenrecipe.NameWorktreeTeardown:
++		return c.battenSwitch("close_window")
++	}
++	return false, nil
++}
+diff --git a/internal/battencli/wire.go b/internal/battencli/wire.go
+index 950bd3eb5..3061937e0 100644
+--- a/internal/battencli/wire.go
++++ b/internal/battencli/wire.go
+@@ -910,7 +910,7 @@ func dirtyPathsOutsideRunRecords(taskLocation *lymcwd.Location) ([]string, error
+ 	return loomengine.PathsOutsideRunRecords(taskLocation, shedrun.SelfRunID, paths), nil
+ }
+ 
+-// commandDeps returns the Env.Command facts and runner of the Open-Window, Seed-IDE and Open-IDE rows.
++// commandDeps returns the Env.Command facts and runner of the Command rows.
+ // The commands run in the prime, and {task_dir} is the task worktree's anchor path, located when a command holds it.
+ // {title} is the console title of the task's terminal window, `<T#> [<shortname>:<P#>] <slug>`.
+ // It is read from the hub and its board when a command holds it.
+diff --git a/internal/battencli/wire_seams_test.go b/internal/battencli/wire_seams_test.go
+index 7ab1903ba..f0818be9a 100644
+--- a/internal/battencli/wire_seams_test.go
++++ b/internal/battencli/wire_seams_test.go
+@@ -273,6 +273,7 @@ var intentionallyNil = map[string]string{
+ }
+ 
+ //lym:seam internal/agentconfig#Config
++//lym:seam internal/battenshed#FrictionHandOff
+ //lym:seam internal/battenshed#InnerRunDeps
+ //lym:seam internal/battenshed#LandDeps
+ //lym:seam internal/battenshed#PrimeLock
+diff --git a/internal/battenrecipe/coverage_guard_test.go b/internal/battenrecipe/coverage_guard_test.go
+index 31d4a6420..bfe5e3bfe 100644
+--- a/internal/battenrecipe/coverage_guard_test.go
++++ b/internal/battenrecipe/coverage_guard_test.go
+@@ -25,6 +25,7 @@ var battenRowEngines = map[string]string{
+ 	NameSeedIDE:          "Command",
+ 	NameOpenIDE:          "Command",
+ 	NameRunShed:          "InnerRun",
++	NameCloseWindow:      "Command",
+ 	NameLand:             "Land",
+ 	NameWorktreeTeardown: "WorktreeTeardown",
+ }
+diff --git a/internal/battenrecipe/names.go b/internal/battenrecipe/names.go
+index 4c787bf63..f3a1e903a 100644
+--- a/internal/battenrecipe/names.go
++++ b/internal/battenrecipe/names.go
+@@ -38,8 +38,14 @@ const (
+ 	// Renaming the constant alone leaves resume unaffected.
+ 	// recipe_test.go pins the value against a rename, so a changed value fails that test.
+ 	NameRunShed = "Run-Shed"
++	// NameCloseWindow is the row that closes the task's terminal window once Run-Shed is done.
++	// It runs only when batten.close_window is on.
++	// It runs between Run-Shed and Land; its default command detaches every client of the task worktree's reed session.
++	NameCloseWindow = "Close-Window"
+ 	// NameLand is the row that lands a finished child into the prime: pull, deploy, board prune and the ready notice.
+-	// It runs between Run-Shed and Worktree-Teardown and carries no on_stuck, so a failed step halts batten blocked there.
++	// It first hands the child's friction notes on.
++	// It runs between Close-Window and Worktree-Teardown.
++	// It carries no on_stuck, so a failed step halts batten blocked there.
+ 	NameLand = "Land"
+ 	// NameWorktreeTeardown is the row that tears the task worktree down.
+ 	NameWorktreeTeardown = "Worktree-Teardown"
+diff --git a/internal/battenrecipe/recipe_test.go b/internal/battenrecipe/recipe_test.go
+index 09b474213..2140c7c61 100644
+--- a/internal/battenrecipe/recipe_test.go
++++ b/internal/battenrecipe/recipe_test.go
+@@ -41,7 +41,7 @@ func TestNew_RowNamesMatchTheDurableIdentityConstants(t *testing.T) {
+ 		t.Fatalf("New() error = %v, want nil", err)
+ 	}
+ 
+-	wantNames := []string{NameWorktreeCreate, NameSeedChild, NameOpenWindow, NameSeedIDE, NameOpenIDE, NameRunShed, NameLand, NameWorktreeTeardown}
++	wantNames := []string{NameWorktreeCreate, NameSeedChild, NameOpenWindow, NameSeedIDE, NameOpenIDE, NameRunShed, NameCloseWindow, NameLand, NameWorktreeTeardown}
+ 	if len(shed.Producers) != len(wantNames) {
+ 		t.Fatalf("New() row count = %d, want %d", len(shed.Producers), len(wantNames))
+ 	}
+@@ -52,10 +52,11 @@ func TestNew_RowNamesMatchTheDurableIdentityConstants(t *testing.T) {
+ 	}
+ }
+ 
+-// TestNew_OnDoneChainAndLoadBearingEdges asserts the OnDone chain of the batten rows:
+-// Worktree-Create -> Seed-Child -> Open-Window -> Seed-IDE -> Open-IDE -> Run-Shed -> Land -> Worktree-Teardown.
++// TestNew_OnDoneChainAndLoadBearingEdges asserts the OnDone chain of the batten rows.
++// The chain runs Worktree-Create, Seed-Child, Open-Window, Seed-IDE, Open-IDE, Run-Shed and Close-Window.
++// Close-Window goes on to Land, and Land to Worktree-Teardown.
+ // It also asserts Run-Shed's OnStuck self-route, Land's empty OnStuck, and Worktree-Teardown's empty OnDone.
+-// No row declares a Segment, and the Open-Window, Seed-IDE and Open-IDE entry gates follow their batten setting.
++// No row declares a Segment, and the Open-Window, Seed-IDE, Open-IDE and Close-Window entry gates follow their setting.
+ func TestNew_OnDoneChainAndLoadBearingEdges(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	env, paths := testEnv(t)
+@@ -75,10 +76,11 @@ func TestNew_OnDoneChainAndLoadBearingEdges(t *testing.T) {
+ 	}
+ 
+ 	for row, wantOnDone := range map[string]string{
+-		NameSeedChild:  NameOpenWindow,
+-		NameOpenWindow: NameSeedIDE,
+-		NameSeedIDE:    NameOpenIDE,
+-		NameOpenIDE:    NameRunShed,
++		NameSeedChild:   NameOpenWindow,
++		NameOpenWindow:  NameSeedIDE,
++		NameSeedIDE:     NameOpenIDE,
++		NameOpenIDE:     NameRunShed,
++		NameCloseWindow: NameLand,
+ 	} {
+ 		if got := shed.Producers[byName[row]].OnDone; got != wantOnDone {
+ 			t.Errorf("%s OnDone = %q; want %q", row, got, wantOnDone)
+@@ -86,8 +88,8 @@ func TestNew_OnDoneChainAndLoadBearingEdges(t *testing.T) {
+ 	}
+ 
+ 	runShed := shed.Producers[byName[NameRunShed]]
+-	if runShed.OnDone != NameLand {
+-		t.Errorf("Run-Shed OnDone = %q; want %q", runShed.OnDone, NameLand)
++	if runShed.OnDone != NameCloseWindow {
++		t.Errorf("Run-Shed OnDone = %q; want %q", runShed.OnDone, NameCloseWindow)
+ 	}
+ 	if runShed.OnStuck != NameRunShed {
+ 		t.Errorf("Run-Shed OnStuck = %q; want %q -- a static self-route, not the empty escalate-to-human edge", runShed.OnStuck, NameRunShed)
+@@ -113,9 +115,10 @@ func TestNew_OnDoneChainAndLoadBearingEdges(t *testing.T) {
+ 	}
+ 
+ 	for row, setting := range map[string]string{
+-		NameOpenWindow: "open_window",
+-		NameSeedIDE:    "seed_ide",
+-		NameOpenIDE:    "open_ide",
++		NameOpenWindow:  "open_window",
++		NameSeedIDE:     "seed_ide",
++		NameOpenIDE:     "open_ide",
++		NameCloseWindow: "close_window",
+ 	} {
+ 		for _, answer := range []bool{false, true} {
+ 			gatedEnv := env
+diff --git a/internal/battenshed/config.go b/internal/battenshed/config.go
+index 8217b6c69..2df74ccd4 100644
+--- a/internal/battenshed/config.go
++++ b/internal/battenshed/config.go
+@@ -62,13 +62,15 @@ func ConfigSpec() configengine.Spec {
+ 		Name:     "batten",
+ 		Template: []byte(ConfigTemplate()),
+ 		Categories: map[string]configengine.Category{
+-			"open_window": configengine.CategoryNone,
+-			"seed_ide":    configengine.CategoryNone,
+-			"open_ide":    configengine.CategoryNone,
++			"open_window":  configengine.CategoryNone,
++			"seed_ide":     configengine.CategoryNone,
++			"open_ide":     configengine.CategoryNone,
++			"close_window": configengine.CategoryNone,
+ 
+-			"open_window_command": configengine.CategoryExecutable,
+-			"seed_ide_command":    configengine.CategoryExecutable,
+-			"open_ide_command":    configengine.CategoryExecutable,
++			"open_window_command":  configengine.CategoryExecutable,
++			"seed_ide_command":     configengine.CategoryExecutable,
++			"open_ide_command":     configengine.CategoryExecutable,
++			"close_window_command": configengine.CategoryExecutable,
+ 
+ 			"tackler":             configengine.CategoryNone,
+ 			"tackler_timeout_min": configengine.CategoryNone,
+diff --git a/internal/battenshed/config_test.go b/internal/battenshed/config_test.go
+index 1b184c8b5..55b0e37de 100644
+--- a/internal/battenshed/config_test.go
++++ b/internal/battenshed/config_test.go
+@@ -47,16 +47,17 @@ func TestLoadConfig(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("the template holds the three row commands, and a layer setting only a switch key still loads", func(t *testing.T) {
++	t.Run("the template holds the row commands, and a layer setting only a switch key still loads", func(t *testing.T) {
+ 		t.Parallel()
+ 		var keys map[string]any
+ 		if err := yaml.Unmarshal([]byte(ConfigTemplate()), &keys); err != nil {
+ 			t.Fatalf("yaml.Unmarshal(template) = %v; want nil", err)
+ 		}
+ 		wantCommands := map[string]string{
+-			"open_window_command": "{lym} reed window {task_dir} --title {title}",
+-			"seed_ide_command":    "{lym} ide seed {slug}",
+-			"open_ide_command":    "{lym} ide open {slug}",
++			"open_window_command":  "{lym} reed window {task_dir} --title {title}",
++			"seed_ide_command":     "{lym} ide seed {slug}",
++			"open_ide_command":     "{lym} ide open {slug}",
++			"close_window_command": "{lym} reed detach {task_dir}",
+ 		}
+ 		for key, want := range wantCommands {
+ 			if got := keys[key]; got != want {
+diff --git a/internal/battenshed/doc.go b/internal/battenshed/doc.go
+index 657d9ba2e..8bb8a5ad5 100644
+--- a/internal/battenshed/doc.go
++++ b/internal/battenshed/doc.go
+@@ -38,11 +38,17 @@
+ // Each runs only when its setting (batten.open_window, batten.seed_ide, batten.open_ide) is on, and is Done either way;
+ // a failed command only warns.
+ // The settings are read from the pair's own config stack, so a task's run_settings sets them per task.
+-// The batten.open_window_command, batten.seed_ide_command and batten.open_ide_command keys are read from two layers only:
+-// the template and the board default layer.
++// Close-Window is a Command row too, between Run-Shed and Land, run only when batten.close_window is on.
++// Its default command, `lym reed detach`, detaches every client of the task worktree's reed session,
++// so the task's window closes once the task's own run is done, while Land still runs.
++// No row closes an IDE window, since VS Code's command line offers no way to close one.
++// The Command rows' command keys are read from two layers only: the template and the board default layer.
++// They are batten.open_window_command, batten.seed_ide_command, batten.open_ide_command and batten.close_window_command.
+ // Another layer's value is ignored with a warning.
+ // A command may hold the placeholders {lym}, {slug}, {task_dir} and {title}.
+ // A run resumed past Open-Window runs that command again when batten.open_window is on and no client is attached.
++// It does not while batten.close_window is on and the run stands at Close-Window or a later row;
++// a goto back to Run-Shed or earlier opens the window again.
+ //
+ // The InnerRun row checks its child once per Call and never waits inside one:
+ // a Call is one pass, which the scheduling dobby runs again and again.
+@@ -137,6 +143,14 @@
+ //
+ // The Land row lands a child whose Run-Shed returned Done.
+ // Each step is idempotent, so a resume re-runs the row from the top.
++// It first hands the run's friction notes on, before the land lock, whether or not the child landed code.
++// The hand-off runs only when the pair's loom.friction.model is set.
++// It copies each live note of the task worktree into the run's subdirectory of the hub friction directory.
++// That directory is a machine-local cache that a reflection outside the run reads.
++// It copies and never moves, so the run's records archive keeps every note.
++// A per-row mark lists the notes handed on, so a resume, or a goto back to Run-Shed, hands each note on once.
++// It waits for the hub friction lock as for the land lock, for at most ten minutes.
++// A wait given up or a failed copy only warns, since the reflection never changes a run's outcome.
+ // It takes the hub-level land lock for its whole body and pulls the prime.
+ // It runs the hub-wide `landing.deploy` command for a parent branch in `landing.deploy_branches`.
+ // It then prunes the board.
+diff --git a/internal/battenshed/land.go b/internal/battenshed/land.go
+index 7a0446f92..6b6af2511 100644
+--- a/internal/battenshed/land.go
++++ b/internal/battenshed/land.go
+@@ -1,4 +1,5 @@
+ // land.go implements the land row, which lands a finished child run into the prime.
++// It first hands the run's friction notes on (landfriction.go).
+ // It pulls the prime, runs the hub-wide deploy command once origin holds the landed tip, and prunes the board.
+ // Inside an area it records the landed commit as a pending deploy, which the operator runs with `lym area deploy`.
+ // When the pull's records side stopped, or a deploy was recorded inside an area, the row tells the orch.
+@@ -95,6 +96,9 @@ type LandDeps struct {
+ 	PruneBoard func() error
+ 	// LandLock is the hub-level lock one landing holds for its whole body, acquired without blocking.
+ 	LandLock PrimeLock
++	// FrictionHandOff carries the seams that hand the run's friction notes on before the landing.
++	// A nil FrictionHandOff.Copy hands nothing on.
++	FrictionHandOff FrictionHandOff
+ 	// PauseRequested reports a pending `lym batten pause`; nil reads as never paused.
+ 	PauseRequested func() (bool, error)
+ 	// Sleep is the pause between two polls; a test replaces it to keep the waits out of real time.
+@@ -189,16 +193,25 @@ func (p *landProducer) pausedReason(what string) string {
+ }
+ 
+ // Call implements shedengine.ShedProducer.
+-// It runs, under the land lock, the prime check, the pull, the deploy, the board prune and the records-stop notice.
++// It first hands the run's friction notes on, outside the land lock, whether or not the child landed code.
++// It then runs, under the land lock, the prime check, the pull, the deploy, the board prune and the records-stop notice.
+ // Each step is idempotent, so a resume re-runs the row from the top.
+ // A child that landed nothing skips all but the board prune.
+-// Every failed step, a seam read error included, is Stuck naming the step.
++// Every failed step, a seam read error included, is Stuck naming the step; a failed hand-off only warns.
+ // A cancelled context and a pull error carrying a transient class are the hard errors.
+ func (p *landProducer) Call(ctx context.Context) (shedengine.Outcome, shedengine.OutputPointer, error) {
+ 	if err := entryErr(ctx, p.name); err != nil {
+ 		return "", shedengine.OutputPointer{}, err
+ 	}
+ 
++	pauseReason, err := p.handOffFriction(ctx)
++	if err != nil {
++		return "", shedengine.OutputPointer{}, err
++	}
++	if pauseReason != "" {
++		return p.pause(ctx, pauseReason)
++	}
++
+ 	release, reason, paused, err := p.acquireLandLock(ctx)
+ 	if err != nil {
+ 		return "", shedengine.OutputPointer{}, err
+@@ -434,37 +447,50 @@ func (p *landProducer) waitLandedOnOrigin(ctx context.Context, parent string) (s
+ }
+ 
+ // acquireLandLock takes the land lock, polling a contended one with no time limit.
++// Its results are those of acquirePolled.
++func (p *landProducer) acquireLandLock(ctx context.Context) (release func() error, stuckReason string, paused bool, err error) {
++	return p.acquirePolled(ctx, p.deps.LandLock, "land lock", 0)
++}
++
++// acquirePolled takes lock, polling a contended one until bound is spent; a zero bound polls with no time limit.
+ // The poll interval starts at a base, doubles on each attempt, and stops growing at a ceiling.
++// label names the lock in the log line and in every reason.
+ // A non-nil release means the lock is held and the caller must call it exactly once.
+-// A non-empty stuckReason is a pause honoured between two polls, or a failure to read the pause flag or to acquire.
++// A non-empty stuckReason is a pause honoured between two polls, a failed pause-flag read or acquire, or the bound spent.
+ // paused tells the pause from the failures.
+ // A non-nil err is the cancelled-during-run diagnosis.
+-func (p *landProducer) acquireLandLock(ctx context.Context) (release func() error, stuckReason string, paused bool, err error) {
+-	lock := p.deps.LandLock
++func (p *landProducer) acquirePolled(ctx context.Context, lock PrimeLock, label string, bound time.Duration) (release func() error, stuckReason string, paused bool, err error) {
+ 	poll := landLockPollBase
++	var deadline time.Time
++	if bound > 0 {
++		deadline = p.deps.Now().Add(bound)
++	}
+ 	for attempt := 0; ; attempt++ {
+ 		rel, ok, acquireErr := lock.Acquire()
+ 		if cerr := cancelErr(ctx, p.name); cerr != nil {
+ 			return nil, "", false, cerr
+ 		}
+ 		if acquireErr != nil {
+-			return nil, fmt.Sprintf("land lock failed: acquire %q: %s", lock.Path, acquireErr.Error()), false, nil
++			return nil, fmt.Sprintf("%s failed: acquire %q: %s", label, lock.Path, acquireErr.Error()), false, nil
+ 		}
+ 		if ok {
+ 			return rel, "", false, nil
+ 		}
+ 		if attempt == 0 {
+-			logger.Info("battenshed: land lock contended, waiting", "producer", p.name, "path", lock.Path, "slug", p.slug)
++			logger.Info("battenshed: "+label+" contended, waiting", "producer", p.name, "path", lock.Path, "slug", p.slug)
++		}
++		if bound > 0 && !p.deps.Now().Before(deadline) {
++			return nil, fmt.Sprintf("%s failed: %q still held after %s", label, lock.Path, bound), false, nil
+ 		}
+ 		pauseRequested, pauseErr := p.deps.PauseRequested()
+ 		if cerr := cancelErr(ctx, p.name); cerr != nil {
+ 			return nil, "", false, cerr
+ 		}
+ 		if pauseErr != nil {
+-			return nil, fmt.Sprintf("land lock failed: read the pause flag: %s", pauseErr.Error()), false, nil
++			return nil, fmt.Sprintf("%s failed: read the pause flag: %s", label, pauseErr.Error()), false, nil
+ 		}
+ 		if pauseRequested {
+-			return nil, p.pausedReason("the land lock"), true, nil
++			return nil, p.pausedReason("the " + label), true, nil
+ 		}
+ 		p.deps.Sleep(ctx, poll)
+ 		if cerr := cancelErr(ctx, p.name); cerr != nil {
+diff --git a/internal/battenshed/landfriction.go b/internal/battenshed/landfriction.go
+new file mode 100644
+index 000000000..dfa6825e6
+--- /dev/null
++++ b/internal/battenshed/landfriction.go
+@@ -0,0 +1,118 @@
++// landfriction.go implements the Land row's hand-off of the run's friction notes to the hub friction directory.
++// It also owns the per-run mark listing the notes already handed on.
++
++package battenshed
++
++import (
++	"context"
++	"os"
++	"path/filepath"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// frictionLockWaitBound is how long the hand-off waits for the hub friction lock before it gives up with a warning.
++const frictionLockWaitBound = 10 * time.Minute
++
++// frictionHandedFileSuffix is the fixed suffix of the mark listing the friction notes the row has handed on.
++// The mark's file name is the row's name followed by this suffix, and it holds one note name per line.
++const frictionHandedFileSuffix = "-friction-handed"
++
++// FrictionHandOff carries the seams with which the Land row hands the run's friction notes on.
++type FrictionHandOff struct {
++	// Enabled reports whether the run's friction reflection is on; the hand-off runs only when it is.
++	// It must be set whenever Copy is.
++	Enabled func() (bool, error)
++	// Copy copies the run's live friction notes into the run's subdirectory of the hub friction directory.
++	// It copies neither the reflection report nor a note named in skip.
++	// It calls handed with each note's name once the note is in place.
++	Copy func(skip []string, handed func(name string)) error
++	// Lock is the hub friction directory's lock, acquired without blocking and held for the copy.
++	Lock PrimeLock
++}
++
++// handOffFriction copies the run's live friction notes the mark lacks to the hub friction directory.
++// It runs only when the seam is wired and the run's reflection is on.
++// It waits for the hub friction lock as for the land lock, for at most frictionLockWaitBound.
++// Every name the copy puts in place is added to the mark at once, so a resume repeats no copy.
++// A failed read, a wait given up and a failed copy only warn: the reflection never changes a run's outcome.
++// A non-empty pauseReason is a pause honoured during the wait.
++// A non-nil err is the cancelled-during-run diagnosis.
++func (p *landProducer) handOffFriction(ctx context.Context) (pauseReason string, err error) {
++	handOff := p.deps.FrictionHandOff
++	if handOff.Copy == nil {
++		return "", nil
++	}
++	enabled, err := handOff.Enabled()
++	if err != nil {
++		logger.Warn("battenshed: the run's friction notes were not handed on; cannot tell whether the reflection is on", "producer", p.name, "slug", p.slug, "error", err)
++		return "", nil
++	}
++	if !enabled {
++		return "", nil
++	}
++	release, reason, paused, err := p.acquirePolled(ctx, handOff.Lock, "friction lock", frictionLockWaitBound)
++	if err != nil {
++		return "", err
++	}
++	if release == nil {
++		if paused {
++			return reason, nil
++		}
++		logger.Warn("battenshed: the run's friction notes were not handed on", "producer", p.name, "slug", p.slug, "reason", reason)
++		return "", nil
++	}
++	defer func() {
++		if rerr := release(); rerr != nil {
++			logger.Warn("battenshed: release friction lock failed", "producer", p.name, "slug", p.slug, "path", handOff.Lock.Path, "error", rerr)
++		}
++	}()
++	if err := handOff.Copy(p.readFrictionHanded(), p.addFrictionHanded); err != nil {
++		logger.Warn("battenshed: the run's friction notes were not all handed on", "producer", p.name, "slug", p.slug, "error", err)
++	}
++	return "", nil
++}
++
++// frictionHandedPath returns the path of the row's mark of the notes handed on.
++func (p *landProducer) frictionHandedPath() string {
++	return filepath.Join(p.scratchDir, p.name+frictionHandedFileSuffix)
++}
++
++// readFrictionHanded returns the note names the mark lists, none when it is absent or unreadable.
++func (p *landProducer) readFrictionHanded() []string {
++	data, err := os.ReadFile(p.frictionHandedPath())
++	if err != nil {
++		if !os.IsNotExist(err) {
++			logger.Warn("battenshed: read the mark of the friction notes handed on failed", "producer", p.name, "slug", p.slug, "error", err)
++		}
++		return nil
++	}
++	var names []string
++	for _, line := range strings.Split(string(data), "\n") {
++		if line != "" {
++			names = append(names, line)
++		}
++	}
++	return names
++}
++
++// addFrictionHanded appends name to the mark of the notes handed on.
++// A write failure is a Warn: a lost mark costs at most one note handed on twice.
++func (p *landProducer) addFrictionHanded(name string) {
++	if err := os.MkdirAll(p.scratchDir, 0o755); err != nil {
++		logger.Warn("battenshed: create scratch directory for the mark of the friction notes handed on failed", "producer", p.name, "slug", p.slug, "error", err)
++		return
++	}
++	file, err := os.OpenFile(p.frictionHandedPath(), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
++	if err != nil {
++		logger.Warn("battenshed: open the mark of the friction notes handed on failed", "producer", p.name, "slug", p.slug, "error", err)
++		return
++	}
++	_, writeErr := file.WriteString(name + "\n")
++	closeErr := file.Close()
++	if writeErr != nil || closeErr != nil {
++		logger.Warn("battenshed: write the mark of the friction notes handed on failed", "producer", p.name, "slug", p.slug, "note", name, "writeError", writeErr, "closeError", closeErr)
++	}
++}
+diff --git a/internal/battenshed/landfriction_test.go b/internal/battenshed/landfriction_test.go
+new file mode 100644
+index 000000000..a8efe696b
+--- /dev/null
++++ b/internal/battenshed/landfriction_test.go
+@@ -0,0 +1,228 @@
++// landfriction_test.go covers the Land row's hand-off of the run's friction notes.
++// It runs the row over the fake seams of land_test.go with the real note copy over directories in t.TempDir().
++
++package battenshed
++
++import (
++	"context"
++	"errors"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/friction"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/testkit/logcapture"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// frictionFixture is a task worktree's live friction directory and the run's subdirectory of the hub friction directory.
++type frictionFixture struct {
++	live, hubRun string
++	// enabled answers whether the run's reflection is on.
++	enabled bool
++	// copyErr, when set, is what the copy answers in place of copying.
++	copyErr error
++	// lockBusy is the number of contended attempts on the hub friction lock before it is acquired; -1 never frees.
++	lockBusy int
++}
++
++// newFrictionFixture returns a fixture whose live directory holds two notes and the reflection report.
++// Beside the live directory stands an archive sibling holding a note an older reflection covered.
++func newFrictionFixture(t *testing.T) *frictionFixture {
++	t.Helper()
++	durable := t.TempDir()
++	f := &frictionFixture{
++		live:    filepath.Join(durable, "friction"),
++		hubRun:  filepath.Join(t.TempDir(), "friction", "runs", "myslug"),
++		enabled: true,
++	}
++	writeNote(t, filepath.Join(f.live, "a.md"))
++	writeNote(t, filepath.Join(f.live, "b.md"))
++	writeNote(t, filepath.Join(f.live, friction.ReportFileName))
++	writeNote(t, filepath.Join(durable, "friction-20260101-000000", "old.md"))
++	return f
++}
++
++// writeNote writes a note at path, creating its directory, failing the test on any error.
++func writeNote(t *testing.T, path string) {
++	t.Helper()
++	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++		t.Fatalf("MkdirAll(%q) = %v; want nil", filepath.Dir(path), err)
++	}
++	if err := os.WriteFile(path, []byte("note "+filepath.Base(path)), 0o644); err != nil {
++		t.Fatalf("WriteFile(%q) = %v; want nil", path, err)
++	}
++}
++
++// names returns the sorted entry names of dir, none when it is absent.
++func names(t *testing.T, dir string) []string {
++	t.Helper()
++	entries, err := os.ReadDir(dir)
++	if os.IsNotExist(err) {
++		return nil
++	}
++	if err != nil {
++		t.Fatalf("ReadDir(%q) = %v; want nil", dir, err)
++	}
++	var got []string
++	for _, entry := range entries {
++		got = append(got, entry.Name())
++	}
++	return got
++}
++
++// producer returns the Land row of land over the fixture's hand-off seams, recording the copy as "copy" in land.calls.
++func (f *frictionFixture) producer(land *landFixture) shedengine.ShedProducer {
++	deps := land.deps()
++	deps.FrictionHandOff = FrictionHandOff{
++		Enabled: func() (bool, error) { return f.enabled, nil },
++		Copy: func(skip []string, handed func(string)) error {
++			land.calls = append(land.calls, "copy")
++			if f.copyErr != nil {
++				return f.copyErr
++			}
++			return friction.CopyNotes(f.live, f.hubRun, skip, handed)
++		},
++		Lock: PrimeLock{
++			Path: "/lock/friction",
++			Acquire: func() (func() error, bool, error) {
++				if f.lockBusy != 0 {
++					if f.lockBusy > 0 {
++						f.lockBusy--
++					}
++					return nil, false, nil
++				}
++				return func() error { return nil }, true, nil
++			},
++		},
++	}
++	primeLock := PrimeLock{Path: "/lock/prime", Acquire: func() (func() error, bool, error) { return func() error { return nil }, true, nil }}
++	return NewLand("Land", "myslug", deps, primeLock, land.scratchDir)
++}
++
++// TestLand_HandsFrictionNotesOn asserts the hand-off the row makes before it takes the land lock.
++// The live notes alone land under the run's subdirectory, and the task worktree's notes stay.
++// A resume copies only the notes the mark lacks.
++// So a note it handed on that is gone from the hub is not copied again.
++// A run with the reflection off hands nothing on.
++// A failed copy and a friction lock still held past the bound warn and leave the row Done.
++// A pause during the friction wait is Stuck naming the goto.
++// It is serial: it captures the process-global logger.
++func TestLand_HandsFrictionNotesOn(t *testing.T) {
++	tiergate.Require(t, 0)
++
++	t.Run("CopiesLiveNotesOnceAcrossAResume", func(t *testing.T) {
++		land := newLandFixture(t)
++		f := newFrictionFixture(t)
++		producer := f.producer(land)
++
++		if outcome, _, err := producer.Call(context.Background()); err != nil || outcome != shedengine.Done {
++			t.Fatalf("Call() = %q, %v; want Done, nil", outcome, err)
++		}
++		if want := []string{"copy", "dirty", "pull", "deploy", "prune"}; !slices.Equal(land.calls, want) {
++			t.Errorf("calls = %v; want %v, the hand-off first", land.calls, want)
++		}
++		if got, want := names(t, f.hubRun), []string{"a.md", "b.md"}; !slices.Equal(got, want) {
++			t.Errorf("hub run directory holds %v; want %v", got, want)
++		}
++		if got, want := names(t, f.live), []string{"a.md", "b.md", friction.ReportFileName}; !slices.Equal(got, want) {
++			t.Errorf("live directory holds %v after the hand-off; want %v", got, want)
++		}
++
++		if err := os.Remove(filepath.Join(f.hubRun, "a.md")); err != nil {
++			t.Fatalf("Remove(a.md copy) = %v; want nil", err)
++		}
++		writeNote(t, filepath.Join(f.live, "c.md"))
++		if outcome, _, err := producer.Call(context.Background()); err != nil || outcome != shedengine.Done {
++			t.Fatalf("resumed Call() = %q, %v; want Done, nil", outcome, err)
++		}
++		if got, want := names(t, f.hubRun), []string{"b.md", "c.md"}; !slices.Equal(got, want) {
++			t.Errorf("hub run directory holds %v after a resume; want %v, no note handed on twice", got, want)
++		}
++	})
++
++	t.Run("ReflectionOffHandsNothingOn", func(t *testing.T) {
++		land := newLandFixture(t)
++		f := newFrictionFixture(t)
++		f.enabled = false
++
++		if outcome, _, err := f.producer(land).Call(context.Background()); err != nil || outcome != shedengine.Done {
++			t.Fatalf("Call() = %q, %v; want Done, nil", outcome, err)
++		}
++		if slices.Contains(land.calls, "copy") {
++			t.Errorf("calls = %v; want no copy with the reflection off", land.calls)
++		}
++		if got := names(t, f.hubRun); got != nil {
++			t.Errorf("hub run directory holds %v; want it absent", got)
++		}
++	})
++
++	tests := []struct {
++		name      string
++		configure func(f *frictionFixture)
++		wantWarn  string
++	}{
++		{name: "FailedCopyWarns", configure: func(f *frictionFixture) { f.copyErr = errors.New("disk full") }, wantWarn: "were not all handed on"},
++		{name: "LockHeldPastTheBoundWarns", configure: func(f *frictionFixture) { f.lockBusy = -1 }, wantWarn: "were not handed on"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			buf := logcapture.CaptureVerbose(t)
++			land := newLandFixture(t)
++			f := newFrictionFixture(t)
++			tt.configure(f)
++
++			if outcome, _, err := f.producer(land).Call(context.Background()); err != nil || outcome != shedengine.Done {
++				t.Fatalf("Call() = %q, %v; want Done, nil", outcome, err)
++			}
++			if !slices.Contains(land.calls, "prune") {
++				t.Errorf("calls = %v; want the landing to go on", land.calls)
++			}
++			if got := countLogLines(buf.String(), "WARN", tt.wantWarn); got != 1 {
++				t.Errorf("WARN lines %q = %d; want 1\n%s", tt.wantWarn, got, buf.String())
++			}
++		})
++	}
++
++	t.Run("LockWaitIsBoundedAndDoubles", func(t *testing.T) {
++		land := newLandFixture(t)
++		f := newFrictionFixture(t)
++		f.lockBusy = -1
++
++		if _, _, err := f.producer(land).Call(context.Background()); err != nil {
++			t.Fatalf("Call() error = %v; want nil", err)
++		}
++		var waited time.Duration
++		for _, d := range land.slept {
++			waited += d
++		}
++		if waited < frictionLockWaitBound || waited > frictionLockWaitBound+landLockPollCeiling {
++			t.Errorf("friction lock wait = %s; want the bound %s, overshot by at most one poll", waited, frictionLockWaitBound)
++		}
++		if want := []time.Duration{time.Second, 2 * time.Second, 4 * time.Second}; !slices.Equal(land.slept[:3], want) {
++			t.Errorf("first sleeps = %v; want %v", land.slept[:3], want)
++		}
++	})
++
++	t.Run("PauseDuringTheWaitIsHonoured", func(t *testing.T) {
++		land := newLandFixture(t)
++		land.pauseAfterSleeps = 1
++		f := newFrictionFixture(t)
++		f.lockBusy = -1
++
++		outcome, ptr, err := f.producer(land).Call(context.Background())
++		if err != nil || outcome != shedengine.Stuck {
++			t.Fatalf("Call() = %q, %v; want Stuck, nil", outcome, err)
++		}
++		if !strings.Contains(ptr.Reason, "the friction lock") || !strings.Contains(ptr.Reason, "lym batten goto myslug --to Land") {
++			t.Errorf("reason = %q; want it to name the friction lock and the goto", ptr.Reason)
++		}
++		if slices.Contains(land.calls, "pull") {
++			t.Errorf("calls = %v; want no landing after a pause", land.calls)
++		}
++	})
++}
+diff --git a/internal/battenshed/rownotice.go b/internal/battenshed/rownotice.go
+index 3799a6d00..0c924c43e 100644
+--- a/internal/battenshed/rownotice.go
++++ b/internal/battenshed/rownotice.go
+@@ -32,6 +32,7 @@ const rowNoticeHandBackPrefix = "handback "
+ var runMarkerSuffixes = []string{
+ 	rowNoticeFileSuffix,
+ 	innerRunMemoryFileSuffix,
++	frictionHandedFileSuffix,
+ }
+ 
+ // ClearRunMarkers removes the run markers from scratchDir, so a fresh batten run starts without them.
+diff --git a/internal/battenshed/template.yaml b/internal/battenshed/template.yaml
+index e971a12ca..0efb6b44b 100644
+--- a/internal/battenshed/template.yaml
++++ b/internal/battenshed/template.yaml
+@@ -4,6 +4,8 @@ seed_ide: true  # the Seed-IDE row's entry gate: the row runs batten.seed_ide_co
+ seed_ide_command: "{lym} ide seed {slug}"  # the Seed-IDE row's command, writing the task worktree's VS Code title, colours and .vscode/ config and the user's key bindings; placeholders {lym}, {slug}, {task_dir} and {title}; change it with `lym config batten --layer default --set seed_ide_command=<value>` from the prime
+ open_ide: false  # the Open-IDE row's entry gate: the row runs batten.open_ide_command when this is on
+ open_ide_command: "{lym} ide open {slug}"  # the Open-IDE row's command, opening VS Code on the task worktree; placeholders {lym}, {slug}, {task_dir} and {title}; change it with `lym config batten --layer default --set open_ide_command=<value>` from the prime
++close_window: true  # the Close-Window row's entry gate: once the task's own run is done, the row runs batten.close_window_command when this is on, and a resumed run at Close-Window or a later row then opens no window again
++close_window_command: "{lym} reed detach {task_dir}"  # the Close-Window row's command, detaching every terminal attached to the task worktree's reed session so the task window closes; placeholders {lym}, {slug}, {task_dir} and {title}; change it with `lym config batten --layer default --set close_window_command=<value>` from the prime
+ tackler: ""  # overrides shed.tackler, the tackler's model-spec, for a batten run (see contracts/specs/llm-model-spec.md); empty inherits shed.tackler
+ tackler_timeout_min: 0  # overrides shed.tackler_timeout_min for a batten run; 0 inherits shed.tackler_timeout_min
+ tackler_max_spawns: ~  # overrides shed.tackler_max_spawns for a batten run; null inherits shed.tackler_max_spawns, and a set 0 turns the tackler off for batten
+diff --git a/internal/configreg/configreg_test.go b/internal/configreg/configreg_test.go
+index 99929b44b..070aea3dd 100644
+--- a/internal/configreg/configreg_test.go
++++ b/internal/configreg/configreg_test.go
+@@ -247,7 +247,7 @@ func TestModules_EveryTemplateKeyClassified(t *testing.T) {
+ 		"slack":    {"remind_after_min"},
+ 	}
+ 	wantLocalDenied := map[string][]string{
+-		"batten":  {"open_ide_command", "open_window_command", "seed_ide_command"},
++		"batten":  {"close_window_command", "open_ide_command", "open_window_command", "seed_ide_command"},
+ 		"beam":    {"hub_max_runs"},
+ 		"claude":  {"account_letters", "account_numbers", "binary", "deny_ask_user_question", "pacing"},
+ 		"codex":   {"binary", "sandbox_mode", "writable_roots"},
+diff --git a/internal/friction/copy.go b/internal/friction/copy.go
+new file mode 100644
+index 000000000..d81b5a8eb
+--- /dev/null
++++ b/internal/friction/copy.go
+@@ -0,0 +1,97 @@
++// copy.go implements CopyNotes, which copies a directory's friction notes into another directory.
++// It also holds IsCopyTempName, the test for the temp names a copy writes before it renames a note into place.
++
++package friction
++
++import (
++	"fmt"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++)
++
++// noteExtension is the file extension of every friction note.
++const noteExtension = ".md"
++
++// copyTempSuffix ends the temp name CopyNotes writes a note under before renaming it into place.
++// The temp name keeps no note extension, so a scan of a directory's notes passes over it.
++const copyTempSuffix = ".copying"
++
++// IsCopyTempName reports whether name is a temp name CopyNotes writes a note under before renaming it into place.
++// A reader of a destination directory skips such a name, since its copy may be partial.
++func IsCopyTempName(name string) bool {
++	return strings.HasSuffix(name, copyTempSuffix)
++}
++
++// CopyNotes copies every note of srcDir into dstDir, creating dstDir when it is absent.
++// A note is a regular file directly in srcDir whose name ends in ".md";
++// the reflection report, ReportFileName, and every name in skip are not copied, and nor is a subdirectory.
++// It first removes the temp-named files an interrupted copy left in dstDir.
++// It writes each note under a temp name and renames it into place, so no reader sees a partial note.
++// It then calls renamed, when non-nil, with the note's name.
++// An absent srcDir holds no notes and copies nothing.
++// It stops at the first failure and returns it; the notes already renamed stay in dstDir.
++// It copies and never moves: srcDir is left as it was.
++func CopyNotes(srcDir, dstDir string, skip []string, renamed func(name string)) error {
++	entries, err := os.ReadDir(srcDir)
++	if err != nil {
++		if os.IsNotExist(err) {
++			return nil
++		}
++		return fmt.Errorf("friction: read notes directory %s: %w", srcDir, err)
++	}
++	if err := os.MkdirAll(dstDir, 0o755); err != nil {
++		return fmt.Errorf("friction: create copy destination %s: %w", dstDir, err)
++	}
++	if err := removeCopyTemps(dstDir); err != nil {
++		return err
++	}
++	for _, entry := range entries {
++		name := entry.Name()
++		if !entry.Type().IsRegular() || !strings.HasSuffix(name, noteExtension) || name == ReportFileName || slices.Contains(skip, name) {
++			continue
++		}
++		if err := copyNote(filepath.Join(srcDir, name), dstDir, name); err != nil {
++			return err
++		}
++		if renamed != nil {
++			renamed(name)
++		}
++	}
++	return nil
++}
++
++// removeCopyTemps removes every temp-named file in dir.
++func removeCopyTemps(dir string) error {
++	entries, err := os.ReadDir(dir)
++	if err != nil {
++		return fmt.Errorf("friction: read copy destination %s: %w", dir, err)
++	}
++	for _, entry := range entries {
++		if !IsCopyTempName(entry.Name()) {
++			continue
++		}
++		path := filepath.Join(dir, entry.Name())
++		if err := os.Remove(path); err != nil {
++			return fmt.Errorf("friction: remove leftover copy %s: %w", path, err)
++		}
++	}
++	return nil
++}
++
++// copyNote writes the note at srcPath to dstDir under a temp name, then renames it to name there.
++func copyNote(srcPath, dstDir, name string) error {
++	data, err := os.ReadFile(srcPath)
++	if err != nil {
++		return fmt.Errorf("friction: read note %s: %w", srcPath, err)
++	}
++	tempPath := filepath.Join(dstDir, name+copyTempSuffix)
++	if err := os.WriteFile(tempPath, data, 0o644); err != nil {
++		return fmt.Errorf("friction: write note copy %s: %w", tempPath, err)
++	}
++	if err := os.Rename(tempPath, filepath.Join(dstDir, name)); err != nil {
++		return fmt.Errorf("friction: rename note copy %s into place: %w", tempPath, err)
++	}
++	return nil
++}
+diff --git a/internal/friction/copy_test.go b/internal/friction/copy_test.go
+new file mode 100644
+index 000000000..5822d7d5a
+--- /dev/null
++++ b/internal/friction/copy_test.go
+@@ -0,0 +1,117 @@
++// copy_test.go covers CopyNotes and IsCopyTempName against real files in t.TempDir().
++// Every test here is in tier 0 and spawns nothing.
++
++package friction
++
++import (
++	"os"
++	"path/filepath"
++	"slices"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// writeFile writes content to path, creating its parent directories, failing the test on any error.
++func writeFile(t *testing.T, path, content string) {
++	t.Helper()
++	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++		t.Fatalf("MkdirAll(%q) = %v; want nil", filepath.Dir(path), err)
++	}
++	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
++		t.Fatalf("WriteFile(%q) = %v; want nil", path, err)
++	}
++}
++
++// dirNames returns the sorted entry names of dir, failing the test on a read error.
++func dirNames(t *testing.T, dir string) []string {
++	t.Helper()
++	entries, err := os.ReadDir(dir)
++	if err != nil {
++		t.Fatalf("ReadDir(%q) = %v; want nil", dir, err)
++	}
++	var names []string
++	for _, entry := range entries {
++		names = append(names, entry.Name())
++	}
++	return names
++}
++
++// TestCopyNotes_CopiesOnlyNotesNotSkipped copies a directory into a destination holding a leftover temp file.
++// The directory holds notes, the report, a non-note file, a subdirectory of notes and a note named in skip.
++// Only the notes not skipped land, with their content, each reported once in order;
++// the leftover temp file is gone and the source is unchanged.
++func TestCopyNotes_CopiesOnlyNotesNotSkipped(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	src := t.TempDir()
++	dst := filepath.Join(t.TempDir(), "runs", "some-slug")
++	writeFile(t, filepath.Join(src, "a.md"), "note a")
++	writeFile(t, filepath.Join(src, "b.md"), "note b")
++	writeFile(t, filepath.Join(src, "handed.md"), "handed before")
++	writeFile(t, filepath.Join(src, ReportFileName), "report")
++	writeFile(t, filepath.Join(src, "covered.json"), "{}")
++	writeFile(t, filepath.Join(src, "nested", "c.md"), "nested note")
++	writeFile(t, filepath.Join(dst, "a.md"+copyTempSuffix), "partial")
++
++	var renamed []string
++	if err := CopyNotes(src, dst, []string{"handed.md"}, func(name string) { renamed = append(renamed, name) }); err != nil {
++		t.Fatalf("CopyNotes() = %v; want nil", err)
++	}
++
++	if want := []string{"a.md", "b.md"}; !slices.Equal(renamed, want) {
++		t.Errorf("CopyNotes() renamed %v; want %v", renamed, want)
++	}
++	if got, want := dirNames(t, dst), []string{"a.md", "b.md"}; !slices.Equal(got, want) {
++		t.Errorf("destination holds %v; want %v", got, want)
++	}
++	for name, want := range map[string]string{"a.md": "note a", "b.md": "note b"} {
++		got, err := os.ReadFile(filepath.Join(dst, name))
++		if err != nil {
++			t.Fatalf("ReadFile(%q) = %v; want nil", name, err)
++		}
++		if string(got) != want {
++			t.Errorf("copy of %s = %q; want %q", name, got, want)
++		}
++	}
++	if got, want := dirNames(t, src), []string{"a.md", "b.md", "covered.json", "handed.md", "nested", ReportFileName}; !slices.Equal(got, want) {
++		t.Errorf("source holds %v after the copy; want %v", got, want)
++	}
++}
++
++// TestCopyNotes_AbsentSourceCopiesNothing pins that a source directory that does not exist is no error.
++// The destination is left uncreated.
++func TestCopyNotes_AbsentSourceCopiesNothing(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	dst := filepath.Join(t.TempDir(), "dst")
++	if err := CopyNotes(filepath.Join(t.TempDir(), "missing"), dst, nil, nil); err != nil {
++		t.Fatalf("CopyNotes(absent source) = %v; want nil", err)
++	}
++	if _, err := os.Stat(dst); !os.IsNotExist(err) {
++		t.Errorf("Stat(destination) = %v; want it absent", err)
++	}
++}
++
++// TestIsCopyTempName pins which names read as a copy's temp name.
++func TestIsCopyTempName(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name string
++		file string
++		want bool
++	}{
++		{"TempName", "note.md.copying", true},
++		{"Note", "note.md", false},
++		{"Report", ReportFileName, false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			if got := IsCopyTempName(tt.file); got != tt.want {
++				t.Errorf("IsCopyTempName(%q) = %v; want %v", tt.file, got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/friction/doc.go b/internal/friction/doc.go
+index 51b9be863..c5de7a449 100644
+--- a/internal/friction/doc.go
++++ b/internal/friction/doc.go
+@@ -1,5 +1,6 @@
+ // Package friction composes the Tier 2 friction-note directive that prompt-composing engines inject into a prompt.
+ // It also composes the non-clobbering path the agent writes its optional note to.
++// It copies a run's notes on to another directory too.
+ //
+ // # Why the leaf exists
+ //
+@@ -28,6 +29,13 @@
+ // The reflection files issues through `lym selfreport create` only.
+ // It files them only when the notes, the reason or the trace show a lym problem behind the event.
+ //
++// # Note copies
++//
++// CopyNotes copies a directory's notes into another directory its caller names, and is the one writer of such copies.
++// It writes each note under a temp name that IsCopyTempName recognises and renames it into place,
++// so a reader of the destination skips a copy an interrupted call left partial.
++// It does file work alone: a lock over the destination is its callers' to hold.
++//
+ // # Why four roles
+ //
+ // Role selects one directive-text variant per agent shape, because each shape needs its own wording:
+diff --git a/internal/loomcli/wiring_beam_test.go b/internal/loomcli/wiring_beam_test.go
+index 9d4c22ead..3f35aa5ff 100644
+--- a/internal/loomcli/wiring_beam_test.go
++++ b/internal/loomcli/wiring_beam_test.go
+@@ -23,6 +23,7 @@ import (
+ )
+ 
+ //lym:seam internal/agentconfig#Config
++//lym:seam internal/battenshed#FrictionHandOff
+ //lym:seam internal/battenshed#InnerRunDeps
+ //lym:seam internal/battenshed#LandDeps
+ //lym:seam internal/battenshed#PrimeLock
+diff --git a/internal/loomcli/wiring_darn_test.go b/internal/loomcli/wiring_darn_test.go
+index 676e44e03..316ca703a 100644
+--- a/internal/loomcli/wiring_darn_test.go
++++ b/internal/loomcli/wiring_darn_test.go
+@@ -41,6 +41,7 @@ const wantDarnLandingCall = "lym gate test --wait --gate finalize"
+ const wantDarnWriteCall = "lym gate test --wait --gate darn-write --stop-on-fail"
+ 
+ //lym:seam internal/agentconfig#Config
++//lym:seam internal/battenshed#FrictionHandOff
+ //lym:seam internal/battenshed#InnerRunDeps
+ //lym:seam internal/battenshed#LandDeps
+ //lym:seam internal/battenshed#PrimeLock
+diff --git a/internal/loomcli/wiring_seams_test.go b/internal/loomcli/wiring_seams_test.go
+index d82328f3f..80e7d2e99 100644
+--- a/internal/loomcli/wiring_seams_test.go
++++ b/internal/loomcli/wiring_seams_test.go
+@@ -149,6 +149,9 @@ var intentionallyNil = map[string]string{
+ 	"Land.ChildLanded":                    "batten-only seam, filled by battencli",
+ 	"Land.PruneBoard":                     "batten-only seam, filled by battencli",
+ 	"Land.LandLock.Acquire":               "batten-only seam, filled by battencli",
++	"Land.FrictionHandOff.Enabled":        "batten-only seam, filled by battencli",
++	"Land.FrictionHandOff.Copy":           "batten-only seam, filled by battencli",
++	"Land.FrictionHandOff.Lock.Acquire":   "batten-only seam, filled by battencli",
+ 	"Land.PauseRequested":                 "batten-only seam, filled by battencli",
+ 	"Land.Notices.OrchStrandRecorded":     "batten-only seam, filled by battencli",
+ 	"Land.Notices.BattenHistoryLen":       "batten-only seam, filled by battencli",
+@@ -178,6 +181,7 @@ var intentionallyNil = map[string]string{
+ // The batten-only seams are the exception.
+ //
+ //lym:seam internal/agentconfig#Config
++//lym:seam internal/battenshed#FrictionHandOff
+ //lym:seam internal/battenshed#InnerRunDeps
+ //lym:seam internal/battenshed#LandDeps
+ //lym:seam internal/battenshed#PrimeLock
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index 2d38f0853..77d9d62c3 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -117,6 +117,18 @@ const ReviewPairDirName = "review-pair"
+ // Each such directory also holds at most one move mark and at most one gate mark.
+ const LandingQueueDirName = "landing-queue"
+ 
++// HubFrictionDirName is the directory under the hub's board-level `.lym` that holds the friction notes runs handed on.
++// It is machine-local, and a cache: every note in it is also in its run's tracked records archive.
++const HubFrictionDirName = "friction"
++
++// HubFrictionRunsDirName is the directory under the hub friction directory that holds one directory per run slug.
++// Each of those holds the copies of that run's friction notes.
++const HubFrictionRunsDirName = "runs"
++
++// HubFrictionLockName is the lock file under the hub friction directory, beside its runs directory.
++// Every writer of the directory holds it for its file work.
++const HubFrictionLockName = "friction.lock"
++
+ // DetachMarkerName is the file under a worktree's `.lym` that names the task branch the worktree is detached from.
+ // It is a never-tracked cache, and an absent one reads as none.
+ const DetachMarkerName = "detach-marker"
+diff --git a/internal/lymdirs/doc.go b/internal/lymdirs/doc.go
+index 85f94489f..1b8bf384c 100644
+--- a/internal/lymdirs/doc.go
++++ b/internal/lymdirs/doc.go
+@@ -24,6 +24,7 @@
+ // PusherDirName holds the locks of the background pushers, one per push target.
+ // PushLedgerDirName holds the ledger of owed pushes, one entry per push target.
+ // IgnoreCheckDirName holds the scratch repositories that ignore rules are checked in.
++// HubFrictionDirName holds the friction notes runs handed on, one directory per run under HubFrictionRunsDirName.
+ // HardenSandboxDirName names the directory under a worktree's `.lym` that holds a run's throwaway sandbox hubs.
+ // UsageDirName, KeptDirName, RaddleDirName, WeaverDirName and HardenDirName are the exceptions:
+ // they sit under a worktree's tracked LymDirName.
+diff --git a/internal/pairteardown/followup.go b/internal/pairteardown/followup.go
+index 783bcaa45..a180f9075 100644
+--- a/internal/pairteardown/followup.go
++++ b/internal/pairteardown/followup.go
+@@ -22,6 +22,7 @@ import (
+ // It pins the rows ReadRun counts as started against the recipe too.
+ const (
+ 	runShedRow          = "Run-Shed"
++	closeWindowRow      = "Close-Window"
+ 	landRow             = "Land"
+ 	worktreeTeardownRow = "Worktree-Teardown"
+ )
+diff --git a/internal/pairteardown/runread.go b/internal/pairteardown/runread.go
+index b7f1eae2b..0e44684ce 100644
+--- a/internal/pairteardown/runread.go
++++ b/internal/pairteardown/runread.go
+@@ -268,7 +268,7 @@ func (r runReader) read(slug string) (runfsm.Records, runfsm.Inputs, error) {
+ 	if records.BattenFound {
+ 		row := records.Batten.CurrentProducer
+ 		battenAtLanding = row == landRow || row == worktreeTeardownRow
+-		records.BattenStarted = row == runShedRow || battenAtLanding
++		records.BattenStarted = row == runShedRow || row == closeWindowRow || battenAtLanding
+ 		if records.Batten.State == shedengine.StateCancelled {
+ 			if records.TaskBranchOnOrigin, err = r.taskBranchOnOrigin(slug); err != nil {
+ 				return fail("the task branch on origin", err)
+diff --git a/internal/pairteardown/runread_test.go b/internal/pairteardown/runread_test.go
+index 2779df453..d8cf74f5d 100644
+--- a/internal/pairteardown/runread_test.go
++++ b/internal/pairteardown/runread_test.go
+@@ -520,7 +520,7 @@ func TestReadRun_RowNamesMatchTheBattenRecipe(t *testing.T) {
+ 			started = append(started, row.Name)
+ 		}
+ 	}
+-	want := []string{runShedRow, landRow, worktreeTeardownRow}
++	want := []string{runShedRow, closeWindowRow, landRow, worktreeTeardownRow}
+ 	slices.Sort(started)
+ 	slices.Sort(want)
+ 	if !slices.Equal(started, want) {
+diff --git a/internal/reedcli/cli.go b/internal/reedcli/cli.go
+index b6dbff59f..b07dc53aa 100644
+--- a/internal/reedcli/cli.go
++++ b/internal/reedcli/cli.go
+@@ -1,6 +1,6 @@
+ // cli.go builds the cobra command tree for the reed module.
+ // The group's pre-run resolves the Engine once per invocation, and the verbs that need it read it from reedCLI.
+-// These verbs skip it: watchdog, switch, follow, button, window, arm-window, place-window and retile.
++// These verbs skip it: watchdog, switch, follow, button, window, detach, arm-window, place-window and retile.
+ // None of them but retile resolves anything from the cwd;
+ // arm-window and place-window resolve their worktrees from their flags.
+ // So does the host form of attach, which skips it by its flags.
+@@ -174,7 +174,7 @@ rather than booting substrate it cannot reach.`,
+ 		RunE: clihelp.GroupRunE,
+ 		PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
+ 			// The group command skips the resolution.
+-			// So do the watchdog, switch, follow, button, window, arm-window, place-window and retile verbs.
++			// So do the watchdog, switch, follow, button, window, detach, arm-window, place-window and retile verbs.
+ 			// arm-window and place-window are told their hub on a flag and resolve their worktrees from it.
+ 			// The watchdog daemon is told its hub path on its own flags, and it must never use c.eng.
+ 			// Running the normal pre-run would make it refuse to start outside a worktree and hold a geometry it must not use.
+@@ -182,7 +182,8 @@ rather than booting substrate it cannot reach.`,
+ 			// They load no config, so a reed.yaml that fails to load cannot abort a click.
+ 			// window is told a worktree directory that may lie outside the hub's worktrees, so a location lookup would refuse it.
+ 			// retile resolves its own location and moves windows only, so a reed.yaml that fails to load cannot stop it.
+-			if cmd.Name() == areacli.HostAttachCommand || cmd.Name() == "watchdog" || cmd.Name() == "switch" || cmd.Name() == "follow" || cmd.Name() == "button" || cmd.Name() == "window" || cmd.Name() == kwinplace.ArmVerbName || cmd.Name() == kwinplace.ChildVerbName || cmd.Name() == retileVerbName {
++			// detach is told a worktree directory and resolves its own location from it.
++			if cmd.Name() == areacli.HostAttachCommand || cmd.Name() == "watchdog" || cmd.Name() == "switch" || cmd.Name() == "follow" || cmd.Name() == "button" || cmd.Name() == "window" || cmd.Name() == "detach" || cmd.Name() == kwinplace.ArmVerbName || cmd.Name() == kwinplace.ChildVerbName || cmd.Name() == retileVerbName {
+ 				return nil
+ 			}
+ 
+@@ -244,7 +245,7 @@ rather than booting substrate it cannot reach.`,
+ 		},
+ 	}
+ 
+-	parent.AddCommand(c.upCmd(), c.downCmd(), c.addCmd(), c.removeCmd(), c.statusCmd(), c.resumeCmd(), c.attachCmd(), c.windowCmd(), c.watchdogCmd(), c.listCmd(), c.switchCmd(), c.followCmd(), c.buttonCmd(), c.armWindowCmd(), c.placeWindowCmd(), c.retileCmd())
++	parent.AddCommand(c.upCmd(), c.downCmd(), c.addCmd(), c.removeCmd(), c.statusCmd(), c.resumeCmd(), c.attachCmd(), c.windowCmd(), c.detachCmd(), c.watchdogCmd(), c.listCmd(), c.switchCmd(), c.followCmd(), c.buttonCmd(), c.armWindowCmd(), c.placeWindowCmd(), c.retileCmd())
+ 
+ 	return parent
+ }
+diff --git a/internal/reedcli/detach.go b/internal/reedcli/detach.go
+new file mode 100644
+index 000000000..af72b5ce2
+--- /dev/null
++++ b/internal/reedcli/detach.go
+@@ -0,0 +1,70 @@
++// detach.go implements the `detach` reed verb.
++// It detaches every client attached to the reed session of a told worktree.
++// It resolves its own location from the told directory, so the root pre-run skips it.
++
++package reedcli
++
++import (
++	"fmt"
++	"os"
++	"path/filepath"
++
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/spf13/cobra"
++)
++
++// detachCmd builds the `detach` subcommand.
++// It detaches every client of the reed session of the worktree holding the directory the caller names.
++func (c *reedCLI) detachCmd() *cobra.Command {
++	return &cobra.Command{
++		Use:         "detach <worktree-dir>",
++		Short:       "detach every terminal attached to a worktree's reed session",
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
++		Long: `detach detaches every client attached to the reed session of the
++worktree holding the told directory: the operator's own terminals, and a
++client switched in from another session too. A switched-in client loses its
++whole attach. It ends no process, session, strand or server and types
++nothing into a pane. With no client attached, or no session, it does
++nothing. A terminal window whose attach exits on the detach closes. A
++multiplexer lacking detach-client reports the failure.
++
++Example:
++  lym reed detach /path/to/hub/my-task`,
++		Args: cobra.ExactArgs(1),
++		RunE: func(cmd *cobra.Command, args []string) error {
++			if clihelp.ShouldAbort(cmd.Context()) {
++				return nil
++			}
++			out := cmd.OutOrStdout()
++
++			dir := args[0]
++			if info, err := os.Stat(dir); err != nil || !info.IsDir() {
++				clihelp.SetExit(cmd.Context(), output.Err(out, fmt.Sprintf("detach: %s is not an existing directory", dir)))
++				return nil
++			}
++			dir, err := filepath.Abs(dir)
++			if err != nil {
++				clihelp.SetExit(cmd.Context(), output.Err(out, fmt.Sprintf("detach: make the directory absolute: %v", err)))
++				return nil
++			}
++			location, err := lymcwd.ResolveWorktree(dir)
++			if err != nil {
++				clihelp.SetExit(cmd.Context(), output.Err(out, fmt.Sprintf("detach: resolve the worktree of %s: %v", dir, err)))
++				return nil
++			}
++			if err := c.wireLocation(location); err != nil {
++				clihelp.SetExit(cmd.Context(), output.Err(out, fmt.Sprintf("detach: %v", err)))
++				return nil
++			}
++			detached, err := c.eng.DetachClients()
++			if err != nil {
++				clihelp.SetExit(cmd.Context(), output.Err(out, fmt.Sprintf("detach: %v", err)))
++				return nil
++			}
++			clihelp.SetExit(cmd.Context(), output.Ok(out, map[string]any{"dir": dir, "detached": detached}))
++			return nil
++		},
++	}
++}
+diff --git a/internal/reedcli/doc.go b/internal/reedcli/doc.go
+index 17380a382..7884b9288 100644
+--- a/internal/reedcli/doc.go
++++ b/internal/reedcli/doc.go
+@@ -44,6 +44,8 @@
+ // It asks the area's supervisor for a window on the worktree holding the directory.
+ // That worktree must lie directly under the hub root.
+ //
++// `detach` takes a worktree directory and detaches every client of that worktree's reed session, ending nothing.
++//
+ // `window`, `follow` and `button` are run by launchers and tmux bindings, not by hand.
+ // The verbs that open a window run the hidden `arm-window` before the launch and wait for it:
+ // it plans the window's desktop and loads the KWin script that puts the window there as KWin adds it.
+diff --git a/internal/reedengine/attach.go b/internal/reedengine/attach.go
+index 5f9e4b2a6..28b3ea7b0 100644
+--- a/internal/reedengine/attach.go
++++ b/internal/reedengine/attach.go
+@@ -6,6 +6,7 @@
+ // The attach pre-flight in internal/reedcli boots the session before this builder runs,
+ // so the session check in AttachArgv ordinarily finds it up.
+ // This builder boots nothing itself, returns no error by contract, and stays read-only with respect to .lym/reed.json.
++// DetachClients detaches every client of the session and ends nothing.
+ 
+ package reedengine
+ 
+@@ -219,3 +220,29 @@ func (e *Engine) ClientAttached() (bool, error) {
+ 	}
+ 	return len(parseClientList(out)) > 0, nil
+ }
++
++// DetachClients detaches every client attached to this worktree's reed session and returns how many it detached.
++// A missing session or one with no client detaches none, with no error.
++// It takes no lock, and it ends no session, pane or server and types nothing into a pane.
++// A multiplexer lacking detach-client returns the failed call's error.
++func (e *Engine) DetachClients() (int, error) {
++	up, err := e.tmux.hasSession(e.SessionName())
++	if err != nil {
++		return 0, fmt.Errorf("check session: %w", err)
++	}
++	if !up {
++		return 0, nil
++	}
++	out, err := e.tmux.output("list-clients", "-t", exactSessionTarget(e.SessionName()), "-F", "#{client_name} #{client_width} #{client_height}")
++	if err != nil {
++		return 0, fmt.Errorf("list clients: %w", err)
++	}
++	clients := parseClientList(out)
++	if len(clients) == 0 {
++		return 0, nil
++	}
++	if err := e.tmux.run("detach-client", "-s", exactSessionTarget(e.SessionName())); err != nil {
++		return 0, fmt.Errorf("detach clients: %w", err)
++	}
++	return len(clients), nil
++}
+diff --git a/internal/reedengine/attach_integration_test.go b/internal/reedengine/attach_integration_test.go
+index 1c70dfa7f..4fcfbe7c0 100644
+--- a/internal/reedengine/attach_integration_test.go
++++ b/internal/reedengine/attach_integration_test.go
+@@ -5,6 +5,7 @@
+ // It pins the client check across a session with no client, one with a client and one that is gone.
+ // It also pins the window the attach selects beside a client of another size.
+ // It also pins the exit status of a client whose session ends.
++// A detached client exits 0 and leaves the session and its strand standing.
+ // The clients are attached through the pty harness that attachgeometry_integration_test.go defines.
+ 
+ package reedengine
+@@ -28,6 +29,8 @@ import (
+ // ClientPIDs then lists that client's process alone.
+ // AttachArgv reads the real window listing: it selects the agent's window with no other client.
+ // Beside another client it selects while follow is unset and not while follow reads off.
++// DetachClients detaches that client: it exits 0, and the session and the agent's pane stay up.
++// A second call with no client detaches none.
+ // A client attached to a session that is killed while the server lives on exits 0.
+ // ClientAttached then reads false for the missing session, and ClientPIDs lists none.
+ // A client attached to a session whose server is killed exits non-zero.
+@@ -78,12 +81,12 @@ func TestAttach_RealTmux(t *testing.T) {
+ 	assertAttachArgv(0, 0, selecting)
+ 
+ 	const cols, rows = 100, 30
+-	endedSession := startInPTY(t, append([]string{e.cfg.Tmux}, e.AttachArgv(0, 0)...), cols, rows)
++	detached := startInPTY(t, append([]string{e.cfg.Tmux}, e.AttachArgv(0, 0)...), cols, rows)
+ 	waitForClientAttached(t, e, 15*time.Second)
+-	if !proc.IsAlive(endedSession.cmd.Process.Pid) {
+-		t.Fatalf("attach-session process (pid %d) is not alive after attach was confirmed via list-clients", endedSession.cmd.Process.Pid)
++	if !proc.IsAlive(detached.cmd.Process.Pid) {
++		t.Fatalf("attach-session process (pid %d) is not alive after attach was confirmed via list-clients", detached.cmd.Process.Pid)
+ 	}
+-	assertAttached(true, []int{endedSession.cmd.Process.Pid})
++	assertAttached(true, []int{detached.cmd.Process.Pid})
+ 
+ 	if err := e.tmux.run("set-option", "-u", "-t", session, followSessionOption); err != nil {
+ 		t.Fatalf("unset follow: %v", err)
+@@ -94,12 +97,6 @@ func TestAttach_RealTmux(t *testing.T) {
+ 	}
+ 	assertAttachArgv(80, 24, wantBareAttachArgv(e))
+ 
+-	otherClient := startInPTY(t, append([]string{e.cfg.Tmux}, bareAttachArgv(e.Socket(), otherSession)...), cols, rows)
+-	waitUntil(t, 15*time.Second, "no tmux client ever attached to the second session", func() bool {
+-		out, err := e.tmux.output("list-clients", "-t", exactSessionTarget(otherSession))
+-		return err == nil && strings.TrimSpace(out) != ""
+-	})
+-
+ 	exitCodeOf := func(client *attachGeometryPTY) int {
+ 		t.Helper()
+ 		done := make(chan error, 1)
+@@ -121,6 +118,34 @@ func TestAttach_RealTmux(t *testing.T) {
+ 		return -1
+ 	}
+ 
++	if n, err := e.DetachClients(); n != 1 || err != nil {
++		t.Fatalf("DetachClients() = (%d, %v); want (1, nil)", n, err)
++	}
++	if code := exitCodeOf(detached); code != 0 {
++		t.Errorf("client exit status after it was detached = %d; want 0", code)
++	}
++	assertAttached(false, nil)
++	if up, err := e.tmux.hasSession(e.SessionName()); err != nil || !up {
++		t.Errorf("hasSession after the detach = (%v, %v); want (true, nil)", up, err)
++	}
++	panes, err := e.tmux.output("list-panes", "-a", "-F", "#{pane_id}")
++	if err != nil || !slices.Contains(strings.Fields(panes), agent.PaneID) {
++		t.Errorf("panes after the detach = %q, %v; want %s listed", panes, err, agent.PaneID)
++	}
++	if n, err := e.DetachClients(); n != 0 || err != nil {
++		t.Errorf("DetachClients() with no client = (%d, %v); want (0, nil)", n, err)
++	}
++
++	endedSession := startInPTY(t, append([]string{e.cfg.Tmux}, e.AttachArgv(0, 0)...), cols, rows)
++	waitForClientAttached(t, e, 15*time.Second)
++	assertAttached(true, []int{endedSession.cmd.Process.Pid})
++
++	otherClient := startInPTY(t, append([]string{e.cfg.Tmux}, bareAttachArgv(e.Socket(), otherSession)...), cols, rows)
++	waitUntil(t, 15*time.Second, "no tmux client ever attached to the second session", func() bool {
++		out, err := e.tmux.output("list-clients", "-t", exactSessionTarget(otherSession))
++		return err == nil && strings.TrimSpace(out) != ""
++	})
++
+ 	if err := e.tmux.run("kill-session", "-t", exactSessionTarget(e.SessionName())); err != nil {
+ 		t.Fatalf("kill-session: %v", err)
+ 	}
+diff --git a/internal/reedengine/probe.go b/internal/reedengine/probe.go
+index 1eecd2765..000394979 100644
+--- a/internal/reedengine/probe.go
++++ b/internal/reedengine/probe.go
+@@ -47,7 +47,7 @@ var requiredSubcommands = []string{
+ 	"kill-server",
+ }
+ 
+-// optionalSubcommands names the tmux subcommands the key bindings depend on.
++// optionalSubcommands names the tmux subcommands the key bindings and the detach verb depend on.
+ // A multiplexer lacking one still boots, since a required subcommand that psmux lacks would take every reed verb down;
+ // the probe logs a warning for each missing one.
+ var optionalSubcommands = []string{
+@@ -55,6 +55,7 @@ var optionalSubcommands = []string{
+ 	"run-shell",
+ 	"if-shell",
+ 	"switch-client",
++	"detach-client",
+ }
+ 
+ // probeCapability checks the version floor and the required subcommands, and warns about missing optional ones.
+@@ -89,7 +90,7 @@ func probeCapability(run func(args ...string) (string, error)) error {
+ 	}
+ 	for _, optional := range optionalSubcommands {
+ 		if !available[optional] {
+-			logger.Warn("reed: multiplexer lacks an optional subcommand, the key bindings that need it are not pinned", "subcommand", optional)
++			logger.Warn("reed: multiplexer lacks an optional subcommand; the key bindings and verbs that need it do not work", "subcommand", optional)
+ 		}
+ 	}
+ 	return nil
+diff --git a/internal/termwindow/termwindow.go b/internal/termwindow/termwindow.go
+index 30f35fbf1..c9f077830 100644
+--- a/internal/termwindow/termwindow.go
++++ b/internal/termwindow/termwindow.go
+@@ -164,7 +164,7 @@ func escapeWindowsTerminal(argument string) string {
+ 
+ // OpenAttach opens one window titled title that runs "<lymPath> reed attach" in dir.
+ // On Linux and WSL the window closes when the attach exits 0.
+-// That includes an operator detach and an ended pair session.
++// A client detached by tmux's detach-client exits 0, as does a client whose session is killed while the server lives on.
+ // After any other attach exit, it closes as soon as dir is removed within pairGoneWaitSeconds seconds;
+ // otherwise it stays open as a shell.
+ // On native Windows the Windows Terminal profile decides whether the window closes when the attach exits.
+diff --git a/internal/testkit/envkit/drift.go b/internal/testkit/envkit/drift.go
+new file mode 100644
+index 000000000..229fdb42a
+--- /dev/null
++++ b/internal/testkit/envkit/drift.go
+@@ -0,0 +1,70 @@
++// drift.go fills the drift engine's seams with no-ops for the Env the kit builds.
++
++package envkit
++
++import (
++	"context"
++	"path/filepath"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/driftengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/seatengine"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++)
++
++// driftDeps returns the drift engine's seams over root, with no-op seams.
++// It leaves the seat runner and the clock unset for the registry entries to fill from the Env.
++func driftDeps(root string) driftengine.Deps {
++	table := func() (seatengine.Table, error) { return seatengine.Table{}, nil }
++	return driftengine.Deps{
++		Paths:        driftengine.NewPaths(root),
++		WorktreeRoot: root,
++		Config:       func() (driftengine.Config, error) { return driftengine.Config{}, nil },
++		Status:       func() (shedengine.Status, error) { return shedengine.Status{}, nil },
++		Rows:         darnRowNames(),
++		Head:         func() (string, error) { return "head", nil },
++		BranchPoint:  func() (string, error) { return "branch-point", nil },
++		DirtyPaths:   func() ([]string, error) { return nil, nil },
++		Commit:       func([]string) error { return nil },
++		CommitWithTrailers: func([]string, []fabriclayout.Trailer) error {
++			return nil
++		},
++		TrailerCommit: func(string, bool) (fabriclayout.TrailerCommit, bool, error) {
++			return fabriclayout.TrailerCommit{}, false, nil
++		},
++		FileAt:       func(string, string) ([]byte, bool, error) { return nil, false, nil },
++		CommitsSince: func(string) ([]string, error) { return nil, nil },
++		ChangedFiles: func(string) ([]fabriclayout.FileDiff, error) { return nil, nil },
++		RangeDiff:    func(string) (string, error) { return "", nil },
++		CommitMessages: func(string) ([]string, error) {
++			return nil, nil
++		},
++		ExpectTable:  func(string) (seatengine.Table, error) { return table() },
++		StartCapture: func() error { return nil },
++		RunCapture: func(context.Context) (driftengine.CaptureRecord, error) {
++			return driftengine.CaptureRecord{}, nil
++		},
++		CaptureCurrent: func(context.Context) (driftengine.CurrentCapture, error) {
++			return driftengine.CurrentCapture{Passed: true}, nil
++		},
++		Sleep: func(context.Context, time.Duration) error { return nil },
++		Compare: func(context.Context) (driftengine.CompareResult, error) {
++			return driftengine.CompareResult{Passed: true}, nil
++		},
++		JudgeTable: func(string) (seatengine.Table, error) { return table() },
++		Checkouts: func() (fabriclayout.CheckoutState, fabriclayout.CheckoutState, error) {
++			return fabriclayout.CheckoutState{}, fabriclayout.CheckoutState{}, nil
++		},
++		RecordsChangedSince: func(string) ([]string, error) { return nil, nil },
++		RecordsCommitsSince: func(string) ([]driftengine.RecordsCommit, error) { return nil, nil },
++		RecordsFileAt:       func(string, string) ([]byte, bool, error) { return nil, false, nil },
++		LockDecisionRecord: func() (func() error, error) {
++			return func() error { return nil }, nil
++		},
++		ReplacedDecisionRecord: func(string) ([]byte, bool, error) { return nil, false, nil },
++		EndRoles:               func([]string) error { return nil },
++		JudgeSnapshotDir:       filepath.Join(root, "judge-snapshot"),
++		JudgeParent:            &driftengine.JudgeParentSeat{},
++	}
++}
+diff --git a/internal/testkit/envkit/envkit.go b/internal/testkit/envkit/envkit.go
+index 2959227a0..2c50efadb 100644
+--- a/internal/testkit/envkit/envkit.go
++++ b/internal/testkit/envkit/envkit.go
+@@ -29,7 +29,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/configreg"
+ 	"github.com/Knatte18/loomyard/internal/discussionparser"
+-	"github.com/Knatte18/loomyard/internal/driftengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/hardenshed"
+@@ -152,6 +151,7 @@ var nilLegal = map[string]bool{
+ 	"Land.Sleep":                          true,
+ 	"Land.Now":                            true,
+ 	"Land.LandLock.Sleep":                 true,
++	"Land.FrictionHandOff.Lock.Sleep":     true,
+ 	"Land.Notices.Notify":                 true,
+ 	"Land.Notices.Sleep":                  true,
+ 	"PrimeLock.Sleep":                     true,
+@@ -790,6 +790,16 @@ func FullEnv(t testing.TB) shedrecipe.Env {
+ 					return func() error { return nil }, true, nil
+ 				},
+ 			},
++			FrictionHandOff: battenshed.FrictionHandOff{
++				Enabled: func() (bool, error) { return false, nil },
++				Copy:    func([]string, func(string)) error { return nil },
++				Lock: battenshed.PrimeLock{
++					Path: filepath.Join(dir, "friction.lock"),
++					Acquire: func() (func() error, bool, error) {
++						return func() error { return nil }, true, nil
++					},
++				},
++			},
+ 			Notices: battenshed.RowNoticeDeps{
+ 				OrchStrandRecorded: func() (bool, error) { return true, nil },
+ 				BattenHistoryLen:   func() (int, error) { return 0, nil },
+@@ -852,62 +862,6 @@ func hardenCampaign(dir string) *hardenshed.Campaign {
+ 	}
+ }
+ 
+-// driftDeps returns the drift engine's seams over root, with no-op seams.
+-// It leaves the seat runner and the clock unset for the registry entries to fill from the Env.
+-func driftDeps(root string) driftengine.Deps {
+-	table := func() (seatengine.Table, error) { return seatengine.Table{}, nil }
+-	return driftengine.Deps{
+-		Paths:        driftengine.NewPaths(root),
+-		WorktreeRoot: root,
+-		Config:       func() (driftengine.Config, error) { return driftengine.Config{}, nil },
+-		Status:       func() (shedengine.Status, error) { return shedengine.Status{}, nil },
+-		Rows:         darnRowNames(),
+-		Head:         func() (string, error) { return "head", nil },
+-		BranchPoint:  func() (string, error) { return "branch-point", nil },
+-		DirtyPaths:   func() ([]string, error) { return nil, nil },
+-		Commit:       func([]string) error { return nil },
+-		CommitWithTrailers: func([]string, []fabriclayout.Trailer) error {
+-			return nil
+-		},
+-		TrailerCommit: func(string, bool) (fabriclayout.TrailerCommit, bool, error) {
+-			return fabriclayout.TrailerCommit{}, false, nil
+-		},
+-		FileAt:       func(string, string) ([]byte, bool, error) { return nil, false, nil },
+-		CommitsSince: func(string) ([]string, error) { return nil, nil },
+-		ChangedFiles: func(string) ([]fabriclayout.FileDiff, error) { return nil, nil },
+-		RangeDiff:    func(string) (string, error) { return "", nil },
+-		CommitMessages: func(string) ([]string, error) {
+-			return nil, nil
+-		},
+-		ExpectTable:  func(string) (seatengine.Table, error) { return table() },
+-		StartCapture: func() error { return nil },
+-		RunCapture: func(context.Context) (driftengine.CaptureRecord, error) {
+-			return driftengine.CaptureRecord{}, nil
+-		},
+-		CaptureCurrent: func(context.Context) (driftengine.CurrentCapture, error) {
+-			return driftengine.CurrentCapture{Passed: true}, nil
+-		},
+-		Sleep: func(context.Context, time.Duration) error { return nil },
+-		Compare: func(context.Context) (driftengine.CompareResult, error) {
+-			return driftengine.CompareResult{Passed: true}, nil
+-		},
+-		JudgeTable: func(string) (seatengine.Table, error) { return table() },
+-		Checkouts: func() (fabriclayout.CheckoutState, fabriclayout.CheckoutState, error) {
+-			return fabriclayout.CheckoutState{}, fabriclayout.CheckoutState{}, nil
+-		},
+-		RecordsChangedSince: func(string) ([]string, error) { return nil, nil },
+-		RecordsCommitsSince: func(string) ([]driftengine.RecordsCommit, error) { return nil, nil },
+-		RecordsFileAt:       func(string, string) ([]byte, bool, error) { return nil, false, nil },
+-		LockDecisionRecord: func() (func() error, error) {
+-			return func() error { return nil }, nil
+-		},
+-		ReplacedDecisionRecord: func(string) ([]byte, bool, error) { return nil, false, nil },
+-		EndRoles:               func([]string) error { return nil },
+-		JudgeSnapshotDir:       filepath.Join(root, "judge-snapshot"),
+-		JudgeParent:            &driftengine.JudgeParentSeat{},
+-	}
+-}
+-
+ // darnRowNames returns the darn recipe's row names in file order.
+ // It reads the embedded recipe, so the order cannot go stale.
+ // The darn recipe holds no block row, so its top-level producers are its rows.
+diff --git a/internal/testkit/envkit/envkit_test.go b/internal/testkit/envkit/envkit_test.go
+index 575f6c6c2..914704e62 100644
+--- a/internal/testkit/envkit/envkit_test.go
++++ b/internal/testkit/envkit/envkit_test.go
+@@ -23,6 +23,7 @@ import (
+ )
+ 
+ //lym:seam internal/agentconfig#Config
++//lym:seam internal/battenshed#FrictionHandOff
+ //lym:seam internal/battenshed#InnerRunDeps
+ //lym:seam internal/battenshed#LandDeps
+ //lym:seam internal/battenshed#PrimeLock
+@@ -109,6 +110,7 @@ func TestFullEnv_FillsEverySeam(t *testing.T) {
+ }
+ 
+ //lym:seam internal/agentconfig#Config
++//lym:seam internal/battenshed#FrictionHandOff
+ //lym:seam internal/battenshed#InnerRunDeps
+ //lym:seam internal/battenshed#LandDeps
+ //lym:seam internal/battenshed#PrimeLock
+@@ -168,6 +170,7 @@ func TestNilSeams_ReportsExactPaths(t *testing.T) {
+ }
+ 
+ //lym:seam internal/agentconfig#Config
++//lym:seam internal/battenshed#FrictionHandOff
+ //lym:seam internal/battenshed#InnerRunDeps
+ //lym:seam internal/battenshed#LandDeps
+ //lym:seam internal/battenshed#PrimeLock
+diff --git a/pattern/PATTERN-lym-files.md b/pattern/PATTERN-lym-files.md
+index 72607c77a..c8175c711 100644
+--- a/pattern/PATTERN-lym-files.md
++++ b/pattern/PATTERN-lym-files.md
+@@ -27,7 +27,9 @@ The Rule names the exceptions, each in a bullet below.
+   shuttle run directories, reed state, loom scratch, gate and verify records, the parent lock, the run process registry,
+   the creel journal, adopt check views, failed-push records, the hibernate request, the pause record,
+   the push ledger, the Go driver's network wait record, the merge-in base file,
+-  the landing queue's entries, move mark and gate mark, the detach marker, and the hub's session history of finished agent sessions.
++  the landing queue's entries, move mark and gate mark, the detach marker,
++  the hub's session history of finished agent sessions,
++  and the hub friction directory's copies of the friction notes runs handed on, each also in its run's records archive.
+ - An absent cache reads as empty and refuses nothing.
+   A lost sent-notice memory can repeat a notice or a revive once.
+ - A tracked value that holds only on the machine that wrote it, such as a Claude session id or an absolute path,
+diff --git a/pattern/PATTERN-run-records.md b/pattern/PATTERN-run-records.md
+index 4654d5c13..c9c70b625 100644
+--- a/pattern/PATTERN-run-records.md
++++ b/pattern/PATTERN-run-records.md
+@@ -16,6 +16,9 @@ Held by review alone; no test enforces it.
+ Rule: Halting or crash-resuming a run, or refusing in webster:
+ Go writes a note via `internal/friction`; none is archived before a reflection covers it. (test)
+ 
++A copy of a run's notes, such as those batten's Land row hands on to the hub friction directory,
++is written only by `internal/friction`'s `CopyNotes`, so the notes keep their one writer.
++
+ ## Run usage record
+ 
+ Rule: Recording an agent session's tokens and cost per session under a run's `_lym/usage`:
