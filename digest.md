@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:27:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:28:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## kwinplace-no-use-followup-7ae50c
 
+- 12-11 19:28 settle by ly:AUTONOMY: started an answerer for question #7576 from ly:kwinplace-no-use-followup-7ae50c:darn, because the answerer-start row gives lym the start at the run's level
 - 12-11 19:27 run-start by ly:DOBBY: started the run's first pass
 - 12-11 19:26 board-write by ly:orch: changed T3 kwinplace-no-use-followup-7ae50c: released, status draft → none
 - 12-11 19:26 board-write by ly:orch: changed T3 kwinplace-no-use-followup-7ae50c: handle E2 → T3, kind note → task, status none → draft
@@ -1394,9 +1395,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 07:56 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F5: accept the gap; a directory stays probed at its own path, and the next round's fixer states in the study's outcome (docs/research/llm-code-run-unconfined.md), its docs/research/README.md entry, the internal/shuttleengine package doc and the tenting Check/probeScript doc that a write grant on a subdirectory or file beneath a guarded directory is not detected. Building the walk is filed as follow-up work, since its cost on a real account's plugin tree must be measured against checkTimeout. BLOCKING F1 and F2 are verified closed; round 2 re-reviews the F3, F4, F6, F7 and F8 fixes.
 - 12-11 07:13 run-start by ly:DOBBY: started the run's first pass
 - 12-10 20:16 board-write by ly:orch: changed T6 tent-policy-probe: body
-- 12-10 19:27 board-write by ly:orch: changed T6 tent-policy-probe: released, status draft → none
-- 12-10 19:27 board-write by ly:orch: changed T6 tent-policy-probe: depends_on
-- 12-10 19:27 board-write by ly:orch: created T6 tent-policy-probe (task)
 
 ## orch-exit-resumes
 
@@ -1455,8 +1453,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 07:07 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 07:06 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F7: option (a), document that without tenter's namespaces layer a timeout or cancel leaves the wrapped program's group running (CodeRunConfinement doc and internal/shuttleengine/doc.go); refusing (b) would diverge from the session launch, which the board entry says code runs follow and which goes on with a warning when layers are missing. Round 1 is below the hard cap and the judge's CONTINUE stands for gating F1 and F2.
 - 12-10 20:16 run-start by ly:DOBBY: started the run's first pass
-- 12-10 19:27 board-write by ly:orch: changed T3 tent-gate-family: released, status draft → none
-- 12-10 19:27 board-write by ly:orch: created T3 tent-gate-family (task)
 
 ## worktree-config-no-exec
 
@@ -1466,8 +1462,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 06:49 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 06:49 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2: fail closed (option a). The board entry's goal names the worktree turning tenting off for itself, which study path 11 says reaches every gate call and lym claude start. So gateConfinement and operatorLaunchInTenter refuse on a shuttle config ErrInvalid instead of running unconfined, and one gatecli test row proves it. F1 is resolved and verified green.
 - 12-10 20:16 run-start by ly:DOBBY: started the run's first pass
-- 12-10 19:27 board-write by ly:orch: changed T5 worktree-config-no-exec: released, status draft → none
-- 12-10 19:27 board-write by ly:orch: created T5 worktree-config-no-exec (task)
 
 ## gitexec-hardening
 
@@ -1488,9 +1482,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 20:06 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 20:06 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 20:05 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: option (a). The board entry puts lym's hooks directory outside every worktree and grant, so option (b)'s read and exec grant on <state>/lym/git-hooks contradicts it. Accept that lym's post-checkout drift warning neither installs nor runs inside a closed area; the next fixer documents that in internal/gitexec/doc.go and the PATTERN-gitrepo-client-boundary background, adding no area grant. Continue also lets a fresh round review round 1's contract changes (F2, F7).
-- 12-10 19:27 run-start by ly:DOBBY: started the run's first pass
-- 12-10 19:27 board-write by ly:orch: changed T4 gitexec-hardening: released, status draft → none
-- 12-10 19:27 board-write by ly:orch: created T4 gitexec-hardening (task)
 
 ## drop-hub-max-runs
 
@@ -1511,9 +1502,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## go-toolchain-local
 
 - 12-10 19:50 landing by ly:DOBBY: go-toolchain-local: landed as fd20459bfbef
-- 12-10 19:27 run-start by ly:DOBBY: started the run's first pass
-- 12-10 19:27 board-write by ly:orch: changed T1 go-toolchain-local: released, status draft → none
-- 12-10 19:27 board-write by ly:orch: created T1 go-toolchain-local (task)
 
 ## vscode-restricted
 
@@ -1530,13 +1518,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 19:30 settle by ly:AUTONOMY: handed question #7199 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open. The board entry states only "Open task worktrees in VS Code's restricted mode, never marking them trusted (`ideengine`, `vscode`). The prime and Bolt keep today's behaviour." The decision record's Scope, Decisions and Constraints sections are empty, and the run has no plan. Nothing in either picks among option A (a lym-owned --user-data-dir), B (a per-task --user-data-dir) or C (no launch change, documentation only), or allows the user-data-dir and settings.json changes A and B bring. Options A and B also go past the entry's wording into managing a separate VS Code instance and its state, which may widen the run's scope. The asker also asks for a decision record through lym loom decision add, which an answerer never does.
 - 12-10 19:30 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-10 19:29 settle by ly:AUTONOMY: started an answerer for question #7199 from ly:vscode-restricted:darn, because the answerer-start row gives lym the start at the run's level
-- 12-10 19:27 run-start by ly:DOBBY: started the run's first pass
-- 12-10 19:27 board-write by ly:orch: changed T7 vscode-restricted: released, status draft → none
-- 12-10 19:27 board-write by ly:orch: created T7 vscode-restricted (task)
-
-## E5 gate-out-of-tenter
-
-- 12-10 19:27 board-write by ly:orch: removed E5 gate-out-of-tenter
 
 ## Events with no entry
 
