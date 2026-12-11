@@ -5592,3 +5592,4 @@
 {"time":"2026-12-11T18:08:17.448809076Z","id":"d640c2f595349a1b","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-11T18:09:07.506359005Z","id":"c60c6105ec962cc3","machine":"neve","actor":"ly:DOBBY","slug":"pr-record-committer-doc","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T18:09:08.015302049Z","id":"740d893a397fb02f","machine":"neve","actor":"ly:DOBBY","slug":"raddle-files-rel-followup-51b9b4","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-11T18:09:08.548447609Z","id":"c078fc4e35a1a569","machine":"neve","actor":"ly:DOBBY","slug":"code-round2-verify-fix","kind":"run-start","what":"started the run's first pass","why":""}
