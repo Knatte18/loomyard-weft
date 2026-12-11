@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T13:05:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T13:05:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## autonomy-mailbox-head-blocks
+
+- 12-11 13:05 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 12:47 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:44 board-write by ly:orch: changed T25 autonomy-mailbox-head-blocks: released, status draft → none
+- 12-11 10:43 board-write by ly:orch: changed T25 autonomy-mailbox-head-blocks: profile none → light
+- 12-11 10:43 board-write by ly:orch: changed T25 autonomy-mailbox-head-blocks: handle B7 → T25, kind note → task, status none → draft
 
 ## shuttle-run-record-stale-save
 
@@ -140,13 +148,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:43 board-write by ly:orch: changed T21 creel-cross-hub-reply-sender: body, title; merged B12 creel-machine-dedup-loses-mail into creel-cross-hub-reply-sender
 - 12-11 10:32 settle by ly:AUTONOMY: offered the draft offer of creel-cross-hub-reply-sender in one batched draft-offer item, because its entries stood unchanged for the quiet window
 - 12-11 10:22 board-write by ly:triage: changed T21 creel-cross-hub-reply-sender: body, handle B3 → T21, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged B9 creel-journal-torn-mid-file into creel-cross-hub-reply-sender, because triage: notes B3 and B9 both change internal/creelengine, so one group becomes one darn task, profile solid for a bundle
-
-## autonomy-mailbox-head-blocks
-
-- 12-11 12:47 run-start by ly:DOBBY: started the run's first pass
-- 12-11 10:44 board-write by ly:orch: changed T25 autonomy-mailbox-head-blocks: released, status draft → none
-- 12-11 10:43 board-write by ly:orch: changed T25 autonomy-mailbox-head-blocks: profile none → light
-- 12-11 10:43 board-write by ly:orch: changed T25 autonomy-mailbox-head-blocks: handle B7 → T25, kind note → task, status none → draft
 
 ## reed-down-kills-shared-server
 
