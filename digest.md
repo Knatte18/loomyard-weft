@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:39:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:39:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## autonomy-presence-levels
@@ -1369,6 +1369,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 17:39 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-11 17:39 board-write by operator: changed T13 dobby-friction-reflection: depends_on; changed T5 finalize-narrow-tiers: depends_on; removed T10 friction-reflect-stub; removed T2 autonomy-presence-levels
 - 12-11 17:39 board-write by operator: created T4 autonomy-slack-knockoffs (task); created T6 autonomy-cells-overrides (task)
 - 12-11 17:35 settle by ly:AUTONOMY: dropped ly:autonomy-presence-levels:raddle's reply #7461, because its forward has no entry in the relay record
