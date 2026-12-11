@@ -166,6 +166,13 @@ and a launch with no tenter on PATH runs unconfined with the switch on.
 
 - A `budget` event carries no session name, only tenter's start id, so D6's line cannot name the strand that spent the budget.
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - revival-aborts-on-unreadable-sibling-run-dir (class design, severity MEDIUM, open in rounds 1)
+  - slack-budget-spent-before-post-stored (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - A tier0 test of the dobby tick holds D6: an events file with a `budget` line yields one orch line and,
