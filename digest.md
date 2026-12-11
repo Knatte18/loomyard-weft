@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:08:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:08:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T18 creel-cross-hub-followup-1d10bf
+
+- 12-11 15:08 board-write by ly:orch: changed T18 creel-cross-hub-followup-1d10bf: depends_on, handle E6 → T18, kind note → task, status none → draft
+- 12-11 14:41 board-write by operator: created E6 creel-cross-hub-followup-1d10bf (note)
 
 ## T17 close-window-after-run-shed
 
@@ -141,10 +146,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 12:50 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-11 12:40 board-write by ly:triage: changed T3 reed-status-bar-two-rows: body, handle E7 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged E6 autonomy-buttons-per-level into reed-status-bar-two-rows, because E7 and E6: both change reed status bar, one group of two notes makes one darn task
 - 12-11 12:01 board-write by ly:orch: created E7 reed-status-bar-two-rows (note)
-
-## E6 creel-cross-hub-followup-1d10bf
-
-- 12-11 14:41 board-write by operator: created E6 creel-cross-hub-followup-1d10bf (note)
 
 ## tent-account-dir
 
