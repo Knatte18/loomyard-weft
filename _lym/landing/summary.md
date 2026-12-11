@@ -1,29 +1,35 @@
 # Tell sessions to brief each fresh subagent against `cd`
 
-A session is told never to `cd` and to reach another directory through an absolute path, `git -C <dir>` or `env -C <dir>`.
-That rule lives in the instruction file a session reads.
-A fresh subagent does not reliably get it:
-read-only subagents ran `cd` in their first listing call, which moves the working directory that later relative paths resolve against.
+Agents are told never to `cd`, because a moved working directory can send later relative paths to the wrong place.
+Read-only subagents still did it in their listing calls.
+The Claude and Codex subagent passages now tell a session to write this rule into the brief of each fresh subagent:
 
-The subagent passage that both engines put in a session's prompt already says what each subagent's brief must carry, its effort and skills.
-It now also tells the session to put the no-`cd` rule, with its three alternatives, in each fresh subagent's brief.
+> Never `cd`: reach another directory through an absolute path, `git -C <dir>` or `env -C <dir>`.
 
-## Changes
+The stencils that list what a subagent prompt takes from that passage now include this brief, and `docs/overview.md` says so too.
 
-- `internal/shuttleengine/subagentbrief.go` holds the shared sentence, `SubagentShellDirectoryRule`, so both engines word it the same.
-- The Claude engine's passage (`claudeengine/subagents.go`) and the Codex engine's (`codexengine/subagents.go`) append it after the effort sentence.
-- A fork shares the session's own context and already holds the rule, so the sentence names fresh subagents only.
+Closes #438
 
 ## Design decisions
 
-- The sentence rides on the effort sentence, so it appears whenever the passage names an effort, which the shipped agents config always does.
-  A session launched without an agents config gets no effort sentence, and so no no-`cd` sentence either.
-- The brief, not a shell guard, carries the rule: the slip changed no file, and the rule as written for sessions is advice to follow, not a refusal.
+- The rule text is stored once.
+  The new `heddleengine.ShellDirectoryRule` returns the shipped `lym-shell-directory` entry without its heading, and both engines build the sentence from it.
+  An override of that entry does not change what the passage says.
+- The brief does not depend on an effort or on the prompt-cache TTL.
+  Some launches therefore write a subagent passage where they wrote none before:
+  a Codex role whose effort is unset or not listed in `codex.efforts`,
+  and a Claude role with no agents effort on a one-hour TTL.
+  That Codex passage also names the session's skills when it has any.
+- The session is asked to copy the rule into the brief; nothing blocks a `cd`.
+  Forks are not covered, and neither is a session's own `cd`.
 
-## Tests
+## To check by hand
 
-- `TestPrepare_TellsTheSessionWhatItsSubagentsGet` (Claude) asserts the sentence in the appended prompt, with and without skills.
-- The Codex prepare test asserts it in the subagent passage of every row that names an effort.
+- Confirm that the no-`cd` brief reaches a session whose role has no usable effort, in `subagentPassage` of
+  `internal/shuttleengine/codexengine/subagents.go` and of `internal/shuttleengine/claudeengine/subagents.go`.
+- Whether a fresh subagent already receives the rule from its instruction files was not checked for either engine.
+  Treat the added sentence as reinforcement, not as a proven fix.
+- No live session was run to see whether subagents given the brief stop using `cd`.
 
 ## Merge danger
 
