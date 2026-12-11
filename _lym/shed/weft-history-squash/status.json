@@ -87,7 +87,11 @@
       "outcome": "awaiting",
       "output": "/home/knatte/Code/loomyard-LYMHUB/weft-history-squash/_lym/reviews/discussion/round-1-bouncer-ledger.md",
       "at": "2026-12-11T18:32:51Z",
-      "started_at": "2026-12-11T18:32:26Z"
+      "started_at": "2026-12-11T18:32:26Z",
+      "class": "review-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Discussion-Bouncer/20261211T183251.602442508Z-1"
     }
   ],
   "product": {
