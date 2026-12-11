@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:15:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:15:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F2 farm-listener-tent-test
+
+- 12-11 17:15 board-write by ly:orch: created F2 farm-listener-tent-test (note)
 
 ## F1 creel-sender-spoof-check
 
