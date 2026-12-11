@@ -1,7 +1,25 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:24:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:25:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenter-policy-drift-check
+
+- 12-11 19:25 landing by ly:DOBBY: tenter-policy-drift-check: landed as a422ff0cf763
+- 12-11 19:12 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-11 19:12 settle by tackler: driver restep at failed of Friction-Reflect: tackler resume, to Finalize
+- 12-11 19:12 settle by tackler: driver spawn at failed of Friction-Reflect: tackler spawned, to attempt-1
+- 12-11 18:40 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7530 to ly:tenter-policy-drift-check:darn, because the orch answered the forward of the question
+- 12-11 18:40 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 18:39 settle by ly:orch: decision add: Ship the lym-agent policy in the repo and test it against tenter's testdata, because lym writes no grants today, so the only thing tenter's escape tests can prove for lym is a policy lym ships; a writer of _tenter/ would cross the rule that only the operator writes it.
+- 12-11 18:39 settle by ly:AUTONOMY: handed question #7530 on to ly:orch, because the answerer escalated: The records do not answer it, and two of the hand-on cases hold. The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty; the entry's Idea line says only that a lym test compares "the grants lym writes for an agent" with tenter's lym-agent test data. The asker reports that lym writes no such grants, so the entry's premise is in question, and the records say nothing on what to do then. Option 1 adds a tracked lym-agent policy file beside internal/tenting, and option 2 adds a writer of _tenter/ on top. Both are a design choice the record leaves open and would widen the run's scope past a comparison test. Option 3 drops the task, which is the orch's call. The run has no plan under _lym/plan.
+- 12-11 18:39 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-11 18:39 settle by ly:AUTONOMY: started an answerer for question #7530 from ly:tenter-policy-drift-check:darn, because the answerer-start row gives lym the start at the run's level
+- 12-11 18:35 run-start by ly:DOBBY: started the run's first pass
+- 12-11 18:07 board-write by ly:orch: changed T14 tenter-policy-drift-check: released, status draft → none
+- 12-11 18:07 board-write by ly:orch: changed T14 tenter-policy-drift-check: profile none → light, recipe none → darn
+- 12-11 18:07 board-write by ly:orch: changed T14 tenter-policy-drift-check: depends_on, handle E4 → T14, kind note → task, status none → draft
+- 12-11 17:21 board-write by ly:orch: created E4 tenter-policy-drift-check (note)
 
 ## tented-tmpdir-per-session
 
@@ -66,23 +84,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## bolt-squash-realign
 
 - 12-11 19:12 run-start by ly:DOBBY: started the run's first pass
-
-## tenter-policy-drift-check
-
-- 12-11 19:12 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-11 19:12 settle by tackler: driver restep at failed of Friction-Reflect: tackler resume, to Finalize
-- 12-11 19:12 settle by tackler: driver spawn at failed of Friction-Reflect: tackler spawned, to attempt-1
-- 12-11 18:40 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7530 to ly:tenter-policy-drift-check:darn, because the orch answered the forward of the question
-- 12-11 18:40 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 18:39 settle by ly:orch: decision add: Ship the lym-agent policy in the repo and test it against tenter's testdata, because lym writes no grants today, so the only thing tenter's escape tests can prove for lym is a policy lym ships; a writer of _tenter/ would cross the rule that only the operator writes it.
-- 12-11 18:39 settle by ly:AUTONOMY: handed question #7530 on to ly:orch, because the answerer escalated: The records do not answer it, and two of the hand-on cases hold. The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty; the entry's Idea line says only that a lym test compares "the grants lym writes for an agent" with tenter's lym-agent test data. The asker reports that lym writes no such grants, so the entry's premise is in question, and the records say nothing on what to do then. Option 1 adds a tracked lym-agent policy file beside internal/tenting, and option 2 adds a writer of _tenter/ on top. Both are a design choice the record leaves open and would widen the run's scope past a comparison test. Option 3 drops the task, which is the orch's call. The run has no plan under _lym/plan.
-- 12-11 18:39 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-11 18:39 settle by ly:AUTONOMY: started an answerer for question #7530 from ly:tenter-policy-drift-check:darn, because the answerer-start row gives lym the start at the run's level
-- 12-11 18:35 run-start by ly:DOBBY: started the run's first pass
-- 12-11 18:07 board-write by ly:orch: changed T14 tenter-policy-drift-check: released, status draft → none
-- 12-11 18:07 board-write by ly:orch: changed T14 tenter-policy-drift-check: profile none → light, recipe none → darn
-- 12-11 18:07 board-write by ly:orch: changed T14 tenter-policy-drift-check: depends_on, handle E4 → T14, kind note → task, status none → draft
-- 12-11 17:21 board-write by ly:orch: created E4 tenter-policy-drift-check (note)
 
 ## weft-history-squash
 
@@ -1496,10 +1497,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 19:54 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 19:53 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter: F1-F3 BLOCKING verified closed. Ruling F8: the record's move of hub-wide config into _tenter/ is the operator's hand edit of _tenter/ (lym never writes it), and the closed area keeps its own machine-local area-<hub key>.grants.yaml; no fixer work. Continue because the judge's round-1 verdict is CONTINUE: the round-1 fixes reshape session restart and launch paths (F1, F2, F4, F6) and need a fresh review, and F7 (Bolt pull detection the record asks for) was deferred by the fixer.
 - 12-10 19:25 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7190 to ly:tenter-config-dir-in-bolt:darn, because the orch answered the forward of the question
-- 12-10 19:25 settle by ly:orch: decision add: Keep the session restart on a tenting switch change in this run, because The operator stated the section on 2026-12-10 and the decision record holds it; the run's solid profile covers its size and risk, and the hub has capacity to favour completeness over a split.
-- 12-10 19:24 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-10 19:24 settle by ly:AUTONOMY: handed question #7190 on to ly:orch, because the answerer escalated: The answer would change the run's scope, and no record grants that. The board entry and the decision record both hold the operator's section "Restart running sessions when the switch changes (operator, 2026-12-10)" (decision record lines 87-94). It requires lym to restart each running LLM session, the orch included, with `--resume <session id>` when `shuttle.tenting` turns on or off, waiting for any turn in progress to end. The record has no `Added after Discussion` entry, and its Scope and Decisions sections are empty, so no record drops that section or moves it to a board note. Dropping an operator-stated part of the task is a scope and design call for the orch, and only the orch can record it with `lym loom decision add`.
-- 12-10 19:24 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 
 ## go-toolchain-local
 
@@ -1673,5 +1670,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 19:32 settle by ly:AUTONOMY: dropped ly:vscode-restricted:darn's reply #7212, because its forward has no entry in the relay record
 - 12-10 19:31 settle by ly:AUTONOMY: dropped ly:vscode-restricted:darn's reply #7207, because its forward has no entry in the relay record
 - 12-10 19:26 settle by ly:AUTONOMY: dropped ly:tenter-config-dir-in-bolt:darn's reply #7198, because its forward has no entry in the relay record
-- 12-10 19:24 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `gate-out-of-tenter`; notes gone: none, because gate-out-of-tenter is the line's only note, alone in its gate group and marked new rather than due, so it waits for a later line instead of becoming a task.
 
