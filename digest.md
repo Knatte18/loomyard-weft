@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T11:10:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T11:10:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-policy-prob-followup-5959d9
 
+- 12-11 11:10 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 11:10 settle by tackler: driver spawn at blocked of Worktree-Teardown: tackler spawned, to attempt-1
 - 12-11 11:09 landing by ly:DOBBY: tent-policy-prob-followup-5959d9: landed as 6e21743d60d2
 - 12-11 10:08 run-start by ly:DOBBY: started the run's first pass
