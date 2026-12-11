@@ -1,6 +1,6 @@
 ---
 format: 5
-approved: false
+approved: true
 language: go
 ---
 
@@ -15,7 +15,7 @@ The cards run bottom-up: the identity read, the pure rule, the git writes, the r
 ## Card Index
 
 1 — chain-committer-identity — read the committer's name and email in the first-parent chain
-2 — squash-fold-rule — the pure fold rule and the rebuild check in fabriccore
+2 — squash-fold-rule — the pure fold rule, the rebuild check and the verb's rule in fabriccore
 3 — history-rewrite-writes — gitrepo's fast-import chain writer and reflog expiry
 4 — realign-reflog-expiry — housekeeping expires a realigned Bolt's old reflog entries
 5 — bolt-squash-verb — the fabric squash verb in boltsquash.go and its two-layout flow test
@@ -33,11 +33,13 @@ The cards run bottom-up: the identity read, the pure rule, the git writes, the r
 - `internal/beamcli/dobbydeps.go` is on the file-length ratchet, so card 8 joins the new assignment to the existing prime-only assignment line and adds no line.
 - The verb runs off the tick on a goroutine, as the build cache trim does, so its network steps hold no tick; the binary check waits for it.
 - The squash event kind joins neither importance list, so the actor rules judge it.
+- The verb's outcomes are decided by `fabriccore.BoltSquashRule` and tested as its tier0 rows; the engine only reads the rule's fields and runs its three new action kinds and the existing board pull (PATTERN-fabric-core).
 - The flow test reaches the verb's divergence abort, its check abort and its lease refusal through unexported hooks on each `Bolt`, set from `export_test.go`, so no package-level state is shared between tests.
 - The verb takes its caller's `SyncOptions`, and the dobby's wiring passes `EnvSyncOptions()`, so the skip-git and skip-push switches hold the squash as they hold every other dobby Bolt sync.
 - A failed rebuild check and a non-lease refusal end in an error naming a way forward, since the hourly retry meets them again until the operator acts.
+  A baseline skew names its own way forward: it holds until a commit newer than the skewed one ages past the cutoff.
 - No card writes a hub's config: `fabric.bolt_squash` ships off, and the operator or the hub orch turns it on from the prime worktree (D4).
-- `PATTERN-fabric-boundary`'s overview line takes the declared text whole; the fabric vocabulary rule the old line carried stays in its background file.
+- `PATTERN-fabric-boundary`'s overview line takes the declared text whole; the fabric membership, import and knows-nothing rules the old line carried stay in its background file's `## Fabric isolation` section, enforced by `TestFabricProduction_ImportsNothingAboveFabric` and `TestFabricTests_ImportNothingAboveFabric`.
 - Plan tier0 budget: card 2 adds under 0.1 seconds and card 7 about 0.3 seconds, together well within 60 seconds.
 
 ## PATTERN changes

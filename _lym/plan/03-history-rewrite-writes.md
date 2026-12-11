@@ -40,7 +40,7 @@
 It drops only the entries the ref's current tip no longer reaches, and for `HEAD` those no ref reaches; it prunes no object.
 
 Both methods join `gitrepoPinnedRunBoundMethods` in `cmd/lym/gitrepoboundary_test.go`, as `"ImportChain"` and `"ExpireUnreachableReflog"`; neither adds a raw `r.run(` site, so `checkedcall_test.go`'s count stays.
-`gitrepo/doc.go`'s write-side list names the fast-import chain writer and the reflog expiry.
+`gitrepo/doc.go`'s `# Two backends` paragraph on what runs the git CLI gains the fast-import chain writer and the reflog expiry.
 
 Test: `TestHistoryRewrites` in the new `internal/gitrepo/historywrites_integration_test.go`, which is tier1, with two subtests over a repository from `newRepo`:
 - `ImportChainReusesEachTreeAndIdentityAndLeavesNoRef`: three commits, each writing its own file content through `writeFile` and made with `commitApart` so author and committer differ in name, email and date, are read with `FirstParentChain` and re-written by `ImportChain` from an empty `from`.

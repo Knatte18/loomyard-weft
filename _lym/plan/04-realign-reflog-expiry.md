@@ -22,7 +22,8 @@
 
 `expireRealignedReflogs` lives in `internal/fabricengine/housekeeping.go`, which owns store gc, repack and archive-tag expiry under PATTERN-fabric-boundary.
 The file's header comment gains the reflog expiry after a realign, and its closing sentence that gc deletes only unreachable objects older than a day and expired reflog entries names that this expiry drops at once the entries no tip reaches.
-It reads the board checkout's branch through `Repo.HeadRef` (a detached HEAD expires nothing) and the store's namespace through `originNamespaceAt`.
+It reads the board checkout's branch through `Repo.HeadRef` and the store's namespace through `originNamespaceAt`.
+The checkout is never detached there: `realignBolt` runs only with a base from `judgeBoltRealign`, which reads nothing on a detached HEAD.
 It then calls `Repo.ExpireUnreachableReflog` on:
 - `refs/heads/<branch>`;
 - the branch's tracking ref, `refs/remotes/origin/<branch>`, the ref `judgeBoltRealign` reads in both layouts;

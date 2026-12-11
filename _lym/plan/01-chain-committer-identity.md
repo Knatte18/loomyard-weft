@@ -30,7 +30,7 @@ The doc comment of `gitrepo.ChainCommit` names the committer; `gitrepo/doc.go`'s
 
 Test: `TestFirstParentReads` (tier1) reads each commit's identity with `git show -s --format=%an|%ae|%at|%ct` and compares it with the read chain.
 Extend that format with `%cn|%ce` and the comparison with `CommitterName` and `CommitterEmail`, so a read that drops the committer fails.
-One of its commits is made with the new helper `commitApart`, which commits everything staged under message with the author and committer names, emails and dates set apart through the `GIT_AUTHOR_*` and `GIT_COMMITTER_*` environment, the author at authored and the committer at committed.
+Its commit m1, the one the test compares, is made with the new helper `commitApart`, which commits everything staged under message with the author and committer names, emails and dates set apart through the `GIT_AUTHOR_*` and `GIT_COMMITTER_*` environment, the author at authored and the committer at committed.
 So a read that copies the author into the committer fields also fails.
 
 **ImpactSummary:** Two parallel structs gain two fields and one git format gains two fields; the only conversion site, `firstParentChain`, compiles unchanged and no caller builds the structs positionally.

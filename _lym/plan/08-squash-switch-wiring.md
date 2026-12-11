@@ -15,7 +15,8 @@
 - `plan:internal/fabricengine#BoltSquashKey`
 - `internal/fabricengine#EnvSyncOptions`
 - `internal/fabricengine_test#newBroadHub`
-- `internal/hubforge#SeedFabricConfig`
+- `internal/configengine#ConfigFile`
+- `internal/fabriclayout#BoltDir`
 - `plan:internal/dobbyengine#BoltSquashDeps`
 - `internal/beamcli#hubCacheTrim`
 - `internal/beamcli#dobbyActor`
@@ -44,8 +45,10 @@ The seam. `hubBoltSquash` in `internal/beamcli/dobbyprime.go`, beside `hubCacheT
 `internal/beamcli/dobbydeps.go` stands on the file-length ratchet at its line count and may only shrink (PATTERN-file-length), so the assignment joins that line and adds none.
 
 The dobby's tier0 test pins the job's behaviour through the seam, and the fabric verb has its own flow test.
-The switch read is the one guard on the force-push, so `TestLoadConfig_ReadsTheBoltSquashSwitch` (tier1, package `fabricengine_test`) pins it over a hub from `newBroadHub`:
-`fabricengine.LoadConfig(fabricengine.ConfigDirs(h.Location))` answers `BoltSquash` false from the shipped template, and true once `hubforge.SeedFabricConfig` writes `bolt_squash: true` into the hub's fabric config.
+The switch read is the one guard on the force-push, so `TestLoadConfig_ReadsTheBoltSquashSwitch` (tier1, package `fabricengine_test`, in `internal/fabricengine/broadsquash_test.go`, card 5's tier1 file, which card 8 runs after) pins it over a hub from the package's own `newBroadHub`:
+`fabricengine.LoadConfig(fabricengine.ConfigDirs(h.Location))` answers `BoltSquash` false from the shipped template, and true once the test writes `bolt_squash: true` with `os.WriteFile` to `configengine.ConfigFile(fabriclayout.BoltDir(h.Path), "fabric")`, the path `hubforge.SeedFabricConfig` writes.
+The write is left uncommitted, since `LoadConfig` reads the file from disk through `configengine.Load`, and the helper's commit is its only other effect.
+Card 8 adds no builder call to the package, so the builder cap card 5 raises stands.
 A wrong yaml tag or a template default of true fails it.
 
 **ImpactSummary:** One new hub-wide key defaulting off, one prime-only seam wired on an existing line and one config test; no other dobby's deps and no existing key change.

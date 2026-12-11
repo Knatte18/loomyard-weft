@@ -40,10 +40,11 @@
 
 **Intent:** Carry out D4 and D8 in the prime dobby: a daily job beside the build cache trim, in a new `internal/dobbyengine/boltsquash.go`.
 
-Seams. `Deps` gains `BoltSquash BoltSquashDeps`, which the hub wiring gives the prime's dobby alone; a nil `BoltSquash.Squash` runs no job, and a nil `BoltSquash.Enabled` reads as the switch off, so a hand-built receiver never reaches the verb unswitched.
+Seams. `Deps` gains `BoltSquash BoltSquashDeps`, which the hub wiring gives the prime's dobby alone; a nil `BoltSquash.Squash` runs no job.
 `BoltSquashDeps` holds `Enabled func() (bool, error)`, the read of `fabric.bolt_squash`, and `Squash func(ctx context.Context, now time.Time) (BoltSquashReport, error)`, the fabric verb.
 `BoltSquashReport` holds `Outcome` (one of the five outcome constants, the names D8 lists), `Folds []BoltSquashFold{Value, Commits}`, `OldTip` and `NewTip`.
-The job reads ownership through the existing `Deps.Owner`, which on the prime's dobby answers the hub's root owner through `boardengine.OwnedElsewhere`; a nil `Owner` reads as owned by no other machine, so a hub with no prime owner lets every machine try.
+The job reads ownership through the existing `Deps.Owner`, which on the prime's dobby answers the hub's root owner through `boardengine.OwnedElsewhere`.
+A hub with no prime owner lets every machine try, because the wired `Owner` returns an empty owner, which `OwnedElsewhere` reads as not elsewhere.
 It reads the hub's pause through the existing `Deps.PauseCovers("")`, which only a hub-scoped pause entry covers.
 
 State. `State` gains `BoltSquash BoltSquashState` under `bolt_squash`, kept in the same record as the cache trim's, one per hub on each machine.
