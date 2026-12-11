@@ -150,3 +150,17 @@ Reads:
 - `internal/tenting/agentpolicy/grants.yaml`: lym's agent policy, which the test fits to its hermetic hub
 - `internal/strandbroker/rundir.go`: the broker run directory, RunDir and the recorded result
 - `internal/reedengine/resume.go` lines 118-200: Resume, which relaunches a strand bound to a shell-only pane
+
+## Batch 11-broker-docs-pattern-tmux, attempt 2
+
+Attempt 2 found card 11 already committed (46c704c86) with a clean tree; the card gate (tier0, tier1 over creelcli, guards) passed.
+The tier2 test TestSmokeTentedCallerReachesReedOnlyThroughTheBroker runs about 310s and was not run by this gate;
+it needs the gate.package_budget_exempt entry for internal/creelcli (budget_sec 400), which the parent has settled.
+Run it with lym gate test --host local --tier 2 ./internal/creelcli -- -run TestSmokeTentedCallerReachesReedOnlyThroughTheBroker.
+The test skips on a read-only home or a kernel without Landlock ABI 9.
+
+signature change: plan:internal/creelcli#brokerHub.tented: func (h *brokerHub) tented(t *testing.T, pane string, argv ...string) (int, string) -> same, unchanged; startTented and tentedCall.wait were added beside it so a step can watch a call that waits out its cap (a step needs to watch a call that waits out its keep-warm cap)
+
+Reads:
+- `internal/creelcli/smoke_helpers_test.go`: smokeHub, newSmokeHub and the pane helpers the broker hub builds on
+- `internal/tenting/agentpolicy/grants.yaml`: lym's agent policy, which the test fits to its hermetic hub

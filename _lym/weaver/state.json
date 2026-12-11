@@ -1,7 +1,7 @@
 {
   "runGuid": "9d867e07bd1d5dac475a0cb970ff655b",
   "planRecordsCommit": "54e9e2c58814ee72a305936aebde730ce87d6c7c",
-  "planFingerprint": "87513c7d68de3e2b9152b522e74e02df6d8bc35057602f3a40b59dfe1f8b17cb",
+  "planFingerprint": "393c6cea482873f76f4e6dcbe35b26a3157501230f81ac2d6bbb0b8ae486ddf5",
   "planFileHashes": {
     "00-overview.md": "141857034f7bdabd854442262d449fc2b7a60bd3dd89c1599e30f90e9b72c2b6",
     "01-creel-broker-call.md": "4f9a088e6c8d80bb7aa2a11f25a9d3beb3823020838a43f64e17c04e59b9d792",
@@ -14,7 +14,7 @@
     "08-loom-through-broker.md": "b93f64209f62958e321dc1816dfaedb831d49774e708f6f9341fd3d4e97a80e9",
     "09-creel-parent-from-daemon.md": "6be6402b21120c1e60934b95be61dab82af82107a1d8e4517d4da382686ea522",
     "10-tented-reed-orch-verbs.md": "3626f55c3b856763399cc6ffa46c671168d101ac48db23fad7dfb29a2b200849",
-    "11-broker-docs-pattern-tmux.md": "5612f9a6e1dfe26de2a5d94a0b770f39a8c3a6442ec6bd776e8e4ebf527eb3c1"
+    "11-broker-docs-pattern-tmux.md": "62cbb47b7e227b4feda437b214dbdc787d86f042222841199284d87833b6dd45"
   },
   "planOverviewFrameHash": "1bf15fab7600364d3e7d09cf8e08970e92f47af92c7762c5277dc973752344b3",
   "partition": [
@@ -490,14 +490,34 @@
         "11-broker-docs-pattern-tmux"
       ],
       "cardHashes": {
-        "11-broker-docs-pattern-tmux": "5612f9a6e1dfe26de2a5d94a0b770f39a8c3a6442ec6bd776e8e4ebf527eb3c1"
+        "11-broker-docs-pattern-tmux": "62cbb47b7e227b4feda437b214dbdc787d86f042222841199284d87833b6dd45"
       },
       "startSha": "4e0ca09b5df27b5001e2da6dd9a8545dd2dd7ff3",
       "kind": "strand",
       "spawnedAt": "2026-12-11T21:48:13Z",
       "begunAt": "2026-12-11T21:48:13Z",
-      "terminal": false,
-      "status": "waiting",
+      "endedAt": "2026-12-11T23:18:17Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "11-broker-docs-pattern-tmux",
+        "status": "done",
+        "head_sha": "46c704c865947b4693d58a5144d358405381edd7",
+        "deviations": [
+          "internal/creelcli/smoke_broker_test.go",
+          "internal/loomcli/brokerrun.go",
+          "internal/shuttleengine/brokered.go",
+          "internal/shuttleengine/brokered_test.go"
+        ],
+        "signature_changes": [
+          {
+            "target": "plan:internal/creelcli#brokerHub.tented",
+            "declared": "func (h *brokerHub) tented(t *testing.T, pane string, argv ...string) (int, string)",
+            "built": "same, unchanged; startTented and tentedCall.wait were added beside it so a step can watch a call that waits out its cap",
+            "reason": "a step needs to watch a call that waits out its keep-warm cap"
+          }
+        ]
+      },
       "earlierSignatureChanges": [
         {
           "target": "plan:internal/creelcli#brokerHub.tented",
@@ -505,6 +525,9 @@
           "built": "same",
           "reason": "unchanged; startTented and tentedCall.wait were added beside it so a step can watch a call that waits out its cap"
         }
+      ],
+      "cardShas": [
+        "46c704c865947b4693d58a5144d358405381edd7"
       ]
     },
     "2": {
@@ -790,10 +813,20 @@
       "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tented-verbs-via-broker/_lym/weaver/reports/11-broker-docs-pattern-tmux-a1.yaml",
       "strandGuid": "13e29f72a746ed49af49a1cbe6af387a",
       "strandName": "ly:tented-verbs-via-broker:weaver",
-      "inFlight": true,
       "outcome": "needs_parent",
       "cause": "set gate.package_budget_exempt for github.com/Knatte18/loomyard/internal/creelcli with budget_sec 400 via lym config gate: TestSmokeTentedCallerReachesReedOnlyThroughTheBroker runs about 310s, since claude.keep_warm_cap accepts no value under 60s, and the tier2 package budget is 60s",
       "beganAt": "2026-12-11T21:48:13Z"
+    },
+    {
+      "batch": 11,
+      "number": 2,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tented-verbs-via-broker/_lym/weaver/reports/11-broker-docs-pattern-tmux-a2.yaml",
+      "strandGuid": "4693d004316384fb62f3c0dd58d009a3",
+      "strandName": "ly:tented-verbs-via-broker:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-11T23:17:49Z",
+      "reentry": true
     }
   ],
   "batchEnds": {

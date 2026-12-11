@@ -2,11 +2,11 @@
 
 **Create:**
 - `pattern/PATTERN-strand-broker.md`
-- `plan:internal/creelcli#TestSmokeTentedCallerReachesReedOnlyThroughTheBroker` -> `func TestSmokeTentedCallerReachesReedOnlyThroughTheBroker(t *testing.T)`
-- `plan:internal/creelcli#brokerHub` -> `type brokerHub struct`
-- `plan:internal/creelcli#newBrokerHub` -> `func newBrokerHub(t *testing.T) *brokerHub`
-- `plan:internal/creelcli#brokerHub.tented` -> `func (h *brokerHub) tented(t *testing.T, pane string, argv ...string) (int, string)`
-- `plan:internal/creelcli#runBrokerHelper` -> `func runBrokerHelper(request string) int`
+- `internal/creelcli#TestSmokeTentedCallerReachesReedOnlyThroughTheBroker`
+- `internal/creelcli#brokerHub`
+- `internal/creelcli#newBrokerHub`
+- `internal/creelcli#brokerHub.tented`
+- `internal/creelcli#runBrokerHelper`
 
 **Edit:**
 - `PATTERN.md`
