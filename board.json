@@ -222,7 +222,7 @@
       "isolated": false,
       "brief": "",
       "body": "A Claude session outlives its access token.\nlym never renews a token, since only Claude Code renews it (`internal/shuttleengine/claudeengine/selfreading.go`),\nand since e6a21ef9b a launch is refused when its tent can write the account's `.credentials.json`.\nA tented session therefore cannot store a renewed token, and nothing in lym handles the expiry.\n\n## Idea\n\nDetect a tented session whose token expired or whose renewal failed,\nrenew the login outside the tent, and restart the session with its conversation resumed,\nthe way the tenting switch restart does (`internal/shuttleengine/tentingrestart.go`).\nA session that is not tented keeps renewing its own token as today.\n",
-      "status": "landing · Finalize",
+      "status": "done",
       "created": "2026-12-11T09:56:09Z",
       "revised": "2026-12-11T09:56:09Z",
       "released": "2026-12-11T09:56:25Z",
@@ -249,30 +249,6 @@
       "revised": "2026-12-11T10:24:07Z"
     },
     {
-      "id": 2669,
-      "handle": "T29",
-      "slug": "running-project-body-uneditable",
-      "title": "A running beam project's body cannot be corrected by anyone",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "board"
-      ],
-      "issues": [
-        435
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #435](https://github.com/Knatte18/loomyard/issues/435).\n\n## Seen\n\nA beam project's body could not be corrected while its beam runs.\nThe project entry (status `running · Beam-Await`) carried a typo in its body: a person's initials written the wrong way round.\n\n- From the beam's orch, `lym board upsert` on the project was refused: the entry is claimed, so it takes no scope edits.\n- From the prime's orch, the same upsert was refused too: the project has a project record, so its body takes no edit from anyone while it runs.\n\nNo session, the operator's included, can fix a plain typo in a running project's body.\n\n## Workaround\n\nThe beam's orch appended the correction to the project record with\n`lym loom decision add \u003cproject\u003e --by operator`, saying the body's wording is wrong and how to read it.\nThe body keeps the typo until the beam ends.\n\n## Expected\n\nA project's body can be corrected while its beam runs, at least by the operator or by an orch on the operator's word.\nFor example, the board could allow an edit to a running project's body that leaves its scope unchanged,\nor let `lym board upsert --record-file` (or a sibling verb) update the body and the record together.\nFailing that, the refusal should name the decision-record route itself, so the orch does not have to ask another orch to learn it.\n",
-      "status": "done",
-      "created": "2026-12-11T10:25:07Z",
-      "revised": "2026-12-11T10:25:07Z",
-      "released": "2026-12-11T10:48:54Z",
-      "profile": "light",
-      "outsider_text": true
-    },
-    {
       "id": 2679,
       "handle": "T30",
       "slug": "dag-batcher-run-stops",
@@ -290,7 +266,7 @@
       "isolated": false,
       "brief": "",
       "body": "Two dag batcher bugs that stop a run at its first Weave step, both seen in task `temperature-radial-columns`.\n\n## A card is batched with cards it depends on outside the batch\n\nFrom [issue #440](https://github.com/Knatte18/loomyard/issues/440).\n\nThe Weave row halted `blocked` (anomaly `escalation-to-human`) on the first batch.\nThe dag batcher put card 1 and the last card, card 7, in one batch, `01-casing-configuration`.\nCard 7 builds on the committed results of cards 2 to 6, so the batch's worktree, which held only card 1, could not run it.\nThe stop text:\n\n```\nbatch 01-casing-configuration (cards 01-casing-configuration, 07-frosk-repin-and-doc) stopped: Card 7 re-pins C5 and C6 on a head that holds cards 2 to 6's physics and card 6's measured figures; this worktree holds only card 1, so card 7 needs a batch that starts after cards 2 to 6 are committed.\n```\n\nThe run had passed Plan-Bouncer twice before the batch was formed, so no earlier gate caught the grouping.\n\nExpected: the batcher never places a card in a batch that precedes the cards it depends on.\nEither it infers such a dependency, or the plan check rejects a card whose dependencies are not declared before batching.\n\n## Estimating a card that names a code symbol fails the whole batching\n\nFrom [issue #439](https://github.com/Knatte18/loomyard/issues/439).\n\nThe Weave row halted `blocked` when the batch begin stopped while estimating a card.\nThe stop text, with paths shortened:\n\n```\nthe batch begin stopped: runplan: batch the remaining cards of plan \u003crepo\u003e/_lym/plan: dag batcher \"dag\": estimate card 3: open \u003crepo\u003e/\u003cproject dir\u003e#\u003cType\u003e.\u003cMember\u003e(\u003cparameter list\u003e): f...\n```\n\nThe path the estimator opens is a code-symbol reference of the form `\u003cdirectory\u003e#\u003csymbol signature\u003e`, not a file.\nThe estimator opens it as a file, so the whole plan cannot be batched.\nThe message is also truncated at `f...`, so the underlying OS error is not visible.\n\nExpected: a card that names a code symbol does not stop the estimate.\nThe estimator resolves the symbol, skips it, or reports it as a card defect that names the card, instead of failing in `open`;\nand the stop text keeps the OS error whole.\n",
-      "status": "halted · Code-Bouncer",
+      "status": "landing · Finalize",
       "created": "2026-12-11T10:49:28Z",
       "revised": "2026-12-11T10:50:50Z",
       "released": "2026-12-11T10:50:53Z",
@@ -532,26 +508,6 @@
       "revised": "2026-12-11T13:28:33Z"
     },
     {
-      "id": 2693,
-      "handle": "E7",
-      "slug": "tented-token-exp-followup-260d78",
-      "title": "Renew a failed login for runs waited on from inside a tent",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "shuttle",
-        "claude"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "A tented session's failed login is now renewed only when the process waiting on its run is outside every tent. A run waited on from inside a tent, such as a producer run that a tented loom driver's background loop waits on, gets only the notice naming lym claude login \u003caccount\u003e. To renew those runs, a process outside every tent, such as the hub's dobby, has to run the renewal for them. That needs a design of its own, which the run tented-token-expiry-restart did not hold, so its ruling on review finding F2 accepted the gap.\n\nThe arbiter of run tented-token-expiry-restart left this work outside the run when it ruled finding F2 of round 1 at Code-Bouncer: Accept the gap (option a). A run whose waiting process is inside a tent, such as a loom-driven producer run, gets the detection and the one notice and is never renewed. This is the record's not-renewed path. The fixer adds a Design decisions bullet to the change description that says so.\n",
-      "created": "2026-12-11T13:24:30Z",
-      "revised": "2026-12-11T13:24:30Z",
-      "project": "closed-area"
-    },
-    {
       "id": 2694,
       "handle": "E12",
       "slug": "tented-renew-host-route",
@@ -589,6 +545,24 @@
       "body": "## Seen\n\nOn 2026-12-11 between 13:00 and 13:40 UTC, the edit-loop watch (`internal/shuttleengine/editloop.go`) posted its notice for four runs:\nshuttle-run-record-stale-save (`relaunch.go`), autonomy-mailbox-head-blocks (`mailbox.go`),\nrunning-project-body-uneditable (`replay.go`) and dag-batcher-run-stops (`targetdirs.go`).\nEach named the `code-burler-fix` agent, and each of the first three runs went on to its gate and its next row without a loop.\n\n## Idea\n\nFind what makes a fixer return a file to earlier content three times without looping,\nsuch as several lens fixers editing one file, or an edit undone after a failed verify,\nand keep the watch from counting it, or raise its threshold for fix rows.\n",
       "created": "2026-12-11T13:30:04Z",
       "revised": "2026-12-11T13:35:17Z"
+    },
+    {
+      "id": 2696,
+      "handle": "E13",
+      "slug": "dag-batcher-run-followup-963d71",
+      "title": "Declared card dependencies in the plan format",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "webster"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Issue #440 asked that the batcher never place a card in a batch ahead of the cards it depends on, either by inferring the dependency or by a plan check that rejects undeclared ones. Task dag-batcher-run-stops infers what a card's refs signal, including an edge around refs the plan's language cannot parse. A dependency no ref expresses, such as one card relying on another card's measured figures, still gets no edge. Closing that needs a declared-dependency field in the plan format, a plan check that rejects a card whose undeclared dependency it can detect, and the dag batcher honouring declared edges. The plan format has no such field today, so this is a format change for its own task.\n\nThe arbiter of run dag-batcher-run-stops left this work outside the run when it ruled finding F1 of round 1 at Code-Bouncer: Accept the gap. The dag batcher orders cards by the dependencies their refs signal, including the new edge around a card that names an unparsed glyph ref. A dependency no ref expresses stays invisible to the batcher, as the landing summary states. This run adds no plan check for undeclared dependencies.\n",
+      "created": "2026-12-11T13:39:39Z",
+      "revised": "2026-12-11T13:39:39Z"
     }
   ],
   "prime_owner": "neve",
