@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:06:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:06:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenter-placeholders-state-probe
+
+- 12-11 12:06 run-start by ly:DOBBY: started the run's first pass
+- 12-11 09:56 board-write by ly:orch: changed T10 tenter-placeholders-state-probe: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
+- 12-11 09:56 board-write by ly:orch: created T10 tenter-placeholders-state-probe (task), because operator 2026-12-11 go-ahead item 1 (tenter answers)
 
 ## anchor-resume-drops-edits
 
@@ -386,11 +392,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 09:56 board-write by ly:orch: changed T11 tented-token-expiry-restart: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
 - 12-11 09:56 board-write by ly:orch: created T11 tented-token-expiry-restart (task), because operator 2026-12-11 go-ahead item 1 (tenter answers)
-
-## T10 tenter-placeholders-state-probe
-
-- 12-11 09:56 board-write by ly:orch: changed T10 tenter-placeholders-state-probe: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
-- 12-11 09:56 board-write by ly:orch: created T10 tenter-placeholders-state-probe (task), because operator 2026-12-11 go-ahead item 1 (tenter answers)
 
 ## run-watch-halted-while-running
 
@@ -846,10 +847,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 14:56 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
 - 12-10 12:12 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-10 12:07 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7061 to ly:ts-loomcli-queue-flows:darn, because the orch answered the forward of the question
-- 12-10 12:06 settle by ly:AUTONOMY: handed question #7061 on to ly:orch, because the answerer escalated: The run's records name D1 and D11 but never state them, so they cannot settle the limits asked. The entry's Takes line asks for "D1's 6 s flow bound and traced git process count, made with D1's command, overlap rule and load rule, as D11 asks of each task". The decision record holds only D3, D4 and D10, has no Added after Discussion entry, and the run has no plan. So the run's records do not state D1's command text, its overlap and load rules, an exemption of traced calls from them, a before-change traced call, or any count of attempts or remakes. D1 and D11 live in the Sketch `ts-loomcli-collapse` and its later part, which is another run's record, so this needs a view across runs. Granting the asked counts (2 traced, at most 3 package, at most 8 alone calls) would grant what this run's records do not state.
-- 12-10 12:06 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-10 12:06 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-10 12:06 settle by ly:AUTONOMY: batched the held-turn notice #7062 of ly:ts-loomcli-queue-flows:darn, because an answerer works on its question #7061
 
 ## role-cache-ttl-at-launch
 
