@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T21:22:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T21:23:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## bolt-squash-daily
@@ -1600,6 +1600,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 21:23 board-write by operator: changed R2 area-trial-lyt: depends_on; removed T19 creel-sender-spoof-check
 - 12-11 21:02 settle by ly:AUTONOMY: dropped ly:orch's reply #7651, because its forward has no entry in the relay record
 - 12-11 20:52 board-write by operator: changed R2 area-trial-lyt: depends_on; changed T9 tented-verbs-via-broker: ahead_of, depends_on; changed T19 creel-sender-spoof-check: depends_on; changed T7 bolt-squash-daily: ahead_of, depends_on; changed T1 piecer-verdict-yaml-unread: depends_on; removed T8 strand-broker-daemon
 - 12-11 20:41 settle by ly:triage: the triage agent settled its line: tasks made: `piecer-verdict-yaml-unread` (`dependency-park-chases-orch`, `piecer-verdict-yaml-unread`); notes skipped: `git-under-tent-freeze`; notes waiting: `farm-socket-peer-checks`, `farm-cpu-cap`, `creel-mail-sender-identity`; notes gone: none, because Bundled the two dobby bugs from one run into one draft darn task with profile solid. Skipped git-under-tent-freeze, which waits on tenter's freeze verb; the other three notes are single, not due, and for different packages, so they wait for a later line.
