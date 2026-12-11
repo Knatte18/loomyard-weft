@@ -4436,3 +4436,4 @@
 {"time":"2026-12-11T06:51:58.193791316Z","id":"a1d3b11b8f403f39","machine":"neve","actor":"ly:AUTONOMY","slug":"gitexec-hardening","kind":"settle","what":"mailed ly:orch the run-watch item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-11T06:51:59.352569251Z","id":"7502688f4169bf41","machine":"neve","actor":"ly:AUTONOMY","slug":"gitexec-hardening","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-11T06:52:11.69506937Z","id":"a2f55ff333370aff","machine":"neve","actor":"ly:orch","slug":"gitexec-hardening","kind":"settle","what":"resume","why":""}
+{"time":"2026-12-11T07:01:25.9224461Z","id":"753f71a2b2238872","machine":"neve","actor":"operator","handle":"T4","slug":"gitexec-hardening","kind":"board-write","what":"removed T4 gitexec-hardening","why":""}
