@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T20:08:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T20:08:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T2 finalize-gate-reruns-on-move
+## finalize-gate-reruns-on-move
 
+- 12-11 20:08 landing by ly:DOBBY: finalize-gate-reruns-on-move: landed as aab74a8da414
 - 12-11 20:08 board-write by operator: removed T2 finalize-gate-reruns-on-move
 - 12-11 20:03 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 20:03 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
