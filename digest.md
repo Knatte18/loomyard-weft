@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T13:04:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T13:05:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## shuttle-run-record-stale-save
@@ -1031,6 +1031,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 13:05 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 13:04 board-write by operator: changed T1 area-network-policy: depends_on; changed T2 tmux-verbs-outside-tent: depends_on; removed T23 shuttle-run-record-stale-save
 - 12-11 12:50 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 12:48 board-write by operator: changed T1 area-network-policy: depends_on; changed T2 tmux-verbs-outside-tent: depends_on; changed T11 tented-token-expiry-restart: depends_on; changed E11 tented-tmpdir-per-session: depends_on; removed T10 tenter-placeholders-state-probe; removed T21 creel-cross-hub-reply-sender; removed T14 gate-slot-inherit-any-holder; removed T22 farm-tree-store-wipe-sibling
