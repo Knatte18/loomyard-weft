@@ -1,0 +1,16 @@
+{
+  "slug": "bug-hunt-sessions",
+  "handle": "T14",
+  "title": "Bug hunt: sessions, mail and the dobby",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "76d2af5ab0383325aab41c3ad262b091be01735b",
+  "landing_time": "2026-12-11T10:23:18Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
