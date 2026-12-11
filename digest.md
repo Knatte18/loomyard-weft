@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:10:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:10:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T10 end-session-kills-shared-server
 
+- 12-11 14:10 board-write by ly:orch: changed T10 end-session-kills-shared-server: profile none → light, recipe none → darn
 - 12-11 14:10 board-write by ly:orch: changed T10 end-session-kills-shared-server: handle B3 → T10, kind note → task, status none → draft
 
 ## T2 board-raddle-wait-render-warn
