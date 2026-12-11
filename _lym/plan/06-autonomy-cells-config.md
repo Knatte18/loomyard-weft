@@ -1,10 +1,10 @@
 # Card 6 — autonomy-cells-config
 
 **Create:**
-- `plan:internal/dobbyengine#ConfigPerNameMaps` -> `func ConfigPerNameMaps() []string`
-- `plan:internal/dobbyengine#checkAutonomyCell` -> `func checkAutonomyCell(name string, value any, where string, hubFile bool) (stopclass.Cell, stopclass.Verdict, error)`
-- `plan:internal/dobbyengine#CheckAutonomyCells` -> `func CheckAutonomyCells(dirs configengine.Dirs) error`
-- `plan:internal/stopclass#KeyAutonomyCells` -> `const KeyAutonomyCells SettingKey = "autonomy-cells"`
+- `internal/dobbyengine#ConfigPerNameMaps`
+- `internal/dobbyengine#checkAutonomyCell`
+- `internal/dobbyengine#CheckAutonomyCells`
+- `internal/stopclass#KeyAutonomyCells`
 
 **Edit:**
 - `internal/dobbyengine/template.yaml`

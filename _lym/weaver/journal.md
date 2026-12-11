@@ -50,3 +50,18 @@ Reads:
 - `internal/slackcli/hook.go`: replyHook, endTurn and answerPending, the hook's reads of the autonomy and the pending answer
 - `internal/slackengine/outbound.go` lines 179-270: postMessages and its orchPostRefused and noticeRefusedPost branch
 - `internal/slackcli/wiring.go` lines 124-174: wireProduction, where orchAutonomous was filled; runRelay at 492-542 set Hub.OrchAutonomous
+
+## Batch 06-autonomy-cells-config, attempt 1
+
+Card 6 passed its gate once the cold fixer added "autonomy_cells" to wantLocalDenied["beam"] in configreg_test.go and split four long comment lines.
+CheckAutonomyCells walks every file layer of the stack, not only the resolved map, so a refused entry in any layer blocks a write.
+configcli's resultRefusal runs Module.CheckResult after newLoadFailure in setChecked and writeHubWide.
+internal/landingshed/finalize.go stays at its ratchet entry, 1669 lines.
+Keep comment lines under 120 characters.
+
+Reads:
+- `internal/configcli/configcli.go` lines 381-420: setChecked, checkModuleWrite and newLoadFailure, where the result check is added
+- `internal/configcli/hubwide.go` lines 445-477: writeHubWide, where the result check runs before the rollback
+- `internal/landingshed/finalize.go` lines 897-960: configChangeNotice and its unnamedBeamKeys skip
+- `internal/configcli/configcli_integration_test.go` lines 160-216: TestConfigOverRealHub's guardRows and their loop
+- `internal/dobbyengine/autonomycells.go`: ConfigPerNameMaps, checkAutonomyCell and CheckAutonomyCells

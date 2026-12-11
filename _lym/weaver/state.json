@@ -1,7 +1,7 @@
 {
   "runGuid": "148a1bcc70e63ef8999e2ae3f7cf89fb",
   "planRecordsCommit": "b1cbc9c0f1c0f629e3b445e03738161ba9a956a9",
-  "planFingerprint": "b28c4cc70bc3b25184a3a266037ca51222d4e769cd47565359cb59ecde19a892",
+  "planFingerprint": "fd0d676dfc8382afd1553e4b6ed3db596dcba0ea8e7746e25cf564e79e161818",
   "planFileHashes": {
     "00-overview.md": "ab27753dc9d243fbc13f1bbf4ebb0d5d4eaf5e3c0b18413a2cc34899aef8cd16",
     "01-cells-key-name.md": "c5987ca689faa9aa2c060af541757bfe642c474c0c36990ba499efd8221f8830",
@@ -9,8 +9,8 @@
     "03-bouncer-hooks-split.md": "ae58be35530ef31c3c3069dbc2e1d4ff85f1532a28a5e20ec585445f82b75fe4",
     "04-decide-takes-a-reading.md": "0a97cf8780dc02c81c8cc7f0cb327cd753dc1987e1fc51b6af629468e3b382ae",
     "05-drop-slack-operator-only.md": "2fea2d4175653c52da5b635800e32132a0846421c3fd7a21c223b3e3f2854f7b",
-    "06-autonomy-cells-config.md": "0564483e1512acc0a871f01339def3198dcffebd5d98e674c6f2771639cb376b",
-    "07-autonomy-cells-resolver.md": "516f8f2796ce8941072d48da7e236ac198382ed4ede81d6b8962b882e9dcfcfb",
+    "06-autonomy-cells-config.md": "146d69582e654bffc0484afd622bd710c65c308fb8b2445ff9e478548a4b77fd",
+    "07-autonomy-cells-resolver.md": "07ac39084352dd9059b4cb273e4316a6822ee8f70f3f8a16331282dd00377c98",
     "08-readers-carry-the-reading.md": "2c4ae5a0a48cb3bcd231868359f5f70b5ea599700f38e97c7f05d8cbf71c6060",
     "09-cells-move.md": "4e73401b534f29606c8bd05e0f52d97b94a9620f6b5a311e939f9aca65dd989a",
     "10-row-enforcement.md": "db1ecfbc7f276c223a73879c54f4e4864ec5575561b2361a88e3633d1f892428",
@@ -251,7 +251,7 @@
         "06-autonomy-cells-config"
       ],
       "profile": "dag",
-      "estimate": 233354,
+      "estimate": 233318,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -267,13 +267,13 @@
         },
         "position": 5,
         "startup": 78600,
-        "read_union": 82940,
+        "read_union": 82904,
         "cards": [
           {
             "card": 6,
             "card_text": 1020,
             "reads": {
-              "file:docs/overview.md": 33432,
+              "file:docs/overview.md": 33396,
               "file:internal/configcli/doc.go": 1596,
               "file:internal/configreg/doc.go": 600,
               "file:internal/dobbyengine/doc.go": 11052,
@@ -411,7 +411,7 @@
         "09-cells-move"
       ],
       "profile": "dag",
-      "estimate": 245424,
+      "estimate": 245388,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -427,14 +427,14 @@
         },
         "position": 8,
         "startup": 78600,
-        "read_union": 83796,
+        "read_union": 83760,
         "cards": [
           {
             "card": 9,
             "card_text": 1056,
             "reads": {
               "file:contracts/stencils/loom/loom-template-arbiter.md": 3060,
-              "file:docs/overview.md": 33432,
+              "file:docs/overview.md": 33396,
               "file:internal/loomcli/doc.go": 5232,
               "file:internal/shedadapters/doc.go": 2856,
               "file:internal/sheddriver/doc.go": 2160,
@@ -520,7 +520,7 @@
         "13-resolved-autonomy-table"
       ],
       "profile": "dag",
-      "estimate": 203080,
+      "estimate": 203044,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -536,13 +536,13 @@
         },
         "position": 10,
         "startup": 78600,
-        "read_union": 56620,
+        "read_union": 56584,
         "cards": [
           {
             "card": 13,
             "card_text": 792,
             "reads": {
-              "file:docs/overview.md": 33432,
+              "file:docs/overview.md": 33396,
               "file:internal/beamcli/doc.go": 4152,
               "file:internal/hubgeom/doc.go": 1764,
               "file:internal/stopclass/doc.go": 480,
@@ -658,7 +658,7 @@
         "16-glossary-docs-pattern"
       ],
       "profile": "dag",
-      "estimate": 156892,
+      "estimate": 156856,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -674,14 +674,14 @@
         },
         "position": 13,
         "startup": 78600,
-        "read_union": 55324,
+        "read_union": 55288,
         "cards": [
           {
             "card": 16,
             "card_text": 612,
             "reads": {
               "file:PATTERN.md": 888,
-              "file:docs/overview.md": 33432,
+              "file:docs/overview.md": 33396,
               "file:internal/heddleengine/glossary-core.md": 300,
               "file:internal/heddleengine/glossary.md": 696,
               "file:pattern/PATTERN-autonomy-table.md": 708,
@@ -811,6 +811,36 @@
       "cardShas": [
         "3d54ffbd704a2ab829045095b9e8364adc446020"
       ]
+    },
+    "6": {
+      "slug": "autonomy-cells-config",
+      "cards": [
+        "06-autonomy-cells-config"
+      ],
+      "cardHashes": {
+        "06-autonomy-cells-config": "146d69582e654bffc0484afd622bd710c65c308fb8b2445ff9e478548a4b77fd"
+      },
+      "startSha": "3d54ffbd704a2ab829045095b9e8364adc446020",
+      "kind": "strand",
+      "spawnedAt": "2026-12-11T20:34:03Z",
+      "begunAt": "2026-12-11T20:34:03Z",
+      "endedAt": "2026-12-11T20:39:15Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "06-autonomy-cells-config",
+        "status": "done",
+        "head_sha": "291b5c39c571efc4ca849e14c311ed87bbcea711",
+        "deviations": [
+          "internal/configcli/configcli.go",
+          "internal/configreg/configreg_test.go",
+          "internal/dobbyengine/autonomycells.go",
+          "internal/dobbyengine/config.go"
+        ]
+      },
+      "cardShas": [
+        "291b5c39c571efc4ca849e14c311ed87bbcea711"
+      ]
     }
   },
   "attempts": [
@@ -853,13 +883,24 @@
       "strandName": "ly:autonomy-cells-overrides:weaver",
       "outcome": "done",
       "beganAt": "2026-12-11T20:30:25Z"
+    },
+    {
+      "batch": 6,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/autonomy-cells-overrides/_lym/weaver/reports/06-autonomy-cells-config-a1.yaml",
+      "strandGuid": "cb973b5e8546730de2cdd7c2e774d8bb",
+      "strandName": "ly:autonomy-cells-overrides:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-11T20:34:03Z"
     }
   ],
   "batchEnds": {
     "1": "eb7fc9c7b17f10e70132960e9660ee9f1274ebc5",
     "3": "f61a170b33d11ca26f3f5a067f49a8c5d00b89b6",
     "4": "185425e4940d1c169ce66e92298d033f3f3829c8",
-    "5": "3d54ffbd704a2ab829045095b9e8364adc446020"
+    "5": "3d54ffbd704a2ab829045095b9e8364adc446020",
+    "6": "291b5c39c571efc4ca849e14c311ed87bbcea711"
   },
-  "lastEnd": "3d54ffbd704a2ab829045095b9e8364adc446020"
+  "lastEnd": "291b5c39c571efc4ca849e14c311ed87bbcea711"
 }

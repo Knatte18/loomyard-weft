@@ -18,7 +18,7 @@
 - `internal/dobbyengine#AccountBeamAbsentError`
 - `internal/dobbyengine#writeBeamLocalLayer`
 - `internal/hubgeom#TaskSettingChainFromBoard`
-- `plan:internal/dobbyengine#checkAutonomyCell`
+- `internal/dobbyengine#checkAutonomyCell`
 - `internal/beamsetting#AutonomyCellsKey`
 - `internal/stopclass#Reading`
 - `internal/stopclass#Override`

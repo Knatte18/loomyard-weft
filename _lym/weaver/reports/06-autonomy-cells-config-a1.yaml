@@ -1,0 +1,23 @@
+status: OK
+head_sha: 291b5c39c571efc4ca849e14c311ed87bbcea711
+journal: |
+  Card 6 passed its gate once the cold fixer added "autonomy_cells" to wantLocalDenied["beam"] in configreg_test.go and split four long comment lines.
+  CheckAutonomyCells walks every file layer of the stack, not only the resolved map, so a refused entry in any layer blocks a write.
+  configcli's resultRefusal runs Module.CheckResult after newLoadFailure in setChecked and writeHubWide.
+  internal/landingshed/finalize.go stays at its ratchet entry, 1669 lines.
+  Keep comment lines under 120 characters.
+reads:
+  - path: internal/configcli/configcli.go
+    lines: 381-420
+    holds: "setChecked, checkModuleWrite and newLoadFailure, where the result check is added"
+  - path: internal/configcli/hubwide.go
+    lines: 445-477
+    holds: "writeHubWide, where the result check runs before the rollback"
+  - path: internal/landingshed/finalize.go
+    lines: 897-960
+    holds: "configChangeNotice and its unnamedBeamKeys skip"
+  - path: internal/configcli/configcli_integration_test.go
+    lines: 160-216
+    holds: "TestConfigOverRealHub's guardRows and their loop"
+  - path: internal/dobbyengine/autonomycells.go
+    holds: "ConfigPerNameMaps, checkAutonomyCell and CheckAutonomyCells"
