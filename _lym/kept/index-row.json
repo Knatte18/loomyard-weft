@@ -1,0 +1,17 @@
+{
+  "slug": "farm-node-carrie-followup-8a4e8d",
+  "handle": "T19",
+  "title": "Judge farm-carried programs from provisioned toolchains",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "737130622d576db94b7694fbb99db1accb1dacc4",
+  "landing_time": "2026-12-11T15:55:40Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
