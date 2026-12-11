@@ -1,0 +1,356 @@
+diff --git a/internal/orchcli/launchnote.go b/internal/orchcli/launchnote.go
+index cb75ff91d..4f1fa8428 100644
+--- a/internal/orchcli/launchnote.go
++++ b/internal/orchcli/launchnote.go
+@@ -10,6 +10,9 @@ type launchNote struct {
+ 	text string
+ 	// onResume has a resume's restart prompt carry text too; otherwise only a fresh launch's prompt does.
+ 	onResume bool
++	// exitRelaunch has the launch record its session as an exit relaunch.
++	// text is then the exit note, or empty when the note could not be made.
++	exitRelaunch bool
+ }
+ 
+ // forResume returns the text a resume's restart prompt joins: text when onResume is set, else nothing.
+diff --git a/internal/orchcli/start.go b/internal/orchcli/start.go
+index dc7a5669a..6aa85740d 100644
+--- a/internal/orchcli/start.go
++++ b/internal/orchcli/start.go
+@@ -832,7 +832,7 @@ func (c *orchCLI) relaunchOrch(st orchengine.State, fresh bool, note launchNote)
+ 
+ // relaunchStrand relaunches the orch session under a withdraw round on each side.
+ // It removes the strand listed and launches through launchOrch.
+-// It then registers the new process as the worktree's orch and saves st reset onto the new strand.
++// It registers the new process as the worktree's orch and saves st reset onto the new strand, marked as note says.
+ // It records the launch's strand, abandoned session and warnings in report, and the session id when the launch resumed.
+ // A launch whose pointer names the role records the reread as owed until the session answers that pointer.
+ // It returns the new strand's GUID and the prompt source of the launch.
+@@ -879,7 +879,7 @@ func (c *orchCLI) relaunchStrand(st orchengine.State, strand reedengine.StrandSt
+ 		report.Warnings = append(report.Warnings, warning)
+ 	}
+ 	next := orchengine.ResetForFreshLaunch(st, started.GUID, time.Now())
+-	next.SessionID, next.RunDir = started.SessionID, started.RunDir
++	next.SessionID, next.RunDir, next.ExitRelaunch = started.SessionID, started.RunDir, note.exitRelaunch
+ 	next.RoleRereadOwed, next.RoleRereadOnLaunch = namesRole, namesRole
+ 	if err := c.saveFreshLaunch(next, firstFailure, creel, receiver); err != nil {
+ 		return "", "", err
+@@ -1024,7 +1024,7 @@ func (c *orchCLI) adoptListedStrand(st orchengine.State, strand reedengine.Stran
+ // The two withdraw rounds around the reset run on the orch strand's name.
+ // The reset clears the recorded session id, since it named the other run's session;
+ // the watcher's first reading of guid's run fills it.
+-// It clears the recorded run directory too, which named the other run's launch.
++// It clears the recorded run directory and exit-relaunch mark too, which described the other run's launch.
+ // The adopt owes a role reread, since no pointer of this start is known to have reached the adopted session.
+ func (c *orchCLI) adoptStrand(st orchengine.State, guid string, creel orchengine.Creel, name string) error {
+ 	if st.Strand == guid {
+@@ -1035,7 +1035,7 @@ func (c *orchCLI) adoptStrand(st orchengine.State, guid string, creel orchengine
+ 		return err
+ 	}
+ 	next := orchengine.ResetForFreshLaunch(st, guid, time.Now())
+-	next.SessionID, next.RunDir = "", ""
++	next.SessionID, next.RunDir, next.ExitRelaunch = "", "", false
+ 	next.RoleRereadOwed = true
+ 	return c.saveFreshLaunch(next, firstFailure, creel, name)
+ }
+diff --git a/internal/orchcli/start_test.go b/internal/orchcli/start_test.go
+index a0c3b3485..768f19949 100644
+--- a/internal/orchcli/start_test.go
++++ b/internal/orchcli/start_test.go
+@@ -874,7 +874,7 @@ func TestRelaunchOrch_RestartsOverTheLiveLimitedStrand(t *testing.T) {
+ 				registered = append(registered, pid)
+ 				return nil
+ 			}
+-			saveSeedState(t, h, orchengine.State{Phase: orchengine.PhaseIdle, Strand: "limited", SessionID: recordedTestSessionID, UsageLimitAt: time.Now()})
++			saveSeedState(t, h, orchengine.State{Phase: orchengine.PhaseIdle, Strand: "limited", SessionID: recordedTestSessionID, UsageLimitAt: time.Now(), ExitRelaunch: true})
+ 
+ 			guid, err := h.cli.relaunchOrch(h.state(t), tt.fresh, launchNote{text: tt.note})
+ 			if err != nil || guid != "new-guid" {
+@@ -883,8 +883,8 @@ func TestRelaunchOrch_RestartsOverTheLiveLimitedStrand(t *testing.T) {
+ 			if !slices.Equal(h.strands.removed, []string{"limited"}) || slices.Index(h.calls, "remove") > slices.Index(h.calls, "start") {
+ 				t.Errorf("removed = %v, calls = %v; want the old strand removed before the start", h.strands.removed, h.calls)
+ 			}
+-			if st := h.state(t); st.Strand != "new-guid" || st.SessionID != tt.wantSaved || !st.UsageLimitAt.IsZero() {
+-				t.Errorf("state = %+v; want strand new-guid, session %q and no usage limit", st, tt.wantSaved)
++			if st := h.state(t); st.Strand != "new-guid" || st.SessionID != tt.wantSaved || !st.UsageLimitAt.IsZero() || st.ExitRelaunch {
++				t.Errorf("state = %+v; want strand new-guid, session %q, no usage limit and no exit-relaunch mark", st, tt.wantSaved)
+ 			}
+ 			if len(h.starter.specs) != 1 || h.starter.specs[0].ResumeSessionID != tt.wantResume {
+ 				t.Fatalf("started specs = %+v; want one launch resuming %q", h.starter.specs, tt.wantResume)
+@@ -902,23 +902,53 @@ func TestRelaunchOrch_RestartsOverTheLiveLimitedStrand(t *testing.T) {
+ 	}
+ }
+ 
+-func TestRelaunchAfterExit_ResumesTheSessionWithTheExitNote(t *testing.T) {
++func TestExitRelaunch_RestartsCarryTheExitNote(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
++	relaunchAfterExit := func(c *orchCLI, st orchengine.State) (orchengine.State, error) {
++		return c.relaunchAfterExit(st, "payments")
++	}
++	freshRestart := func(slugErr error) func(c *orchCLI, st orchengine.State) (orchengine.State, error) {
++		return func(c *orchCLI, st orchengine.State) (orchengine.State, error) {
++			return c.restartWatchedOrch(st, true, func() (string, error) { return "payments", slugErr })
++		}
++	}
+ 	tests := []struct {
+ 		name string
++		// marked is the seeded state's exit-relaunch mark.
++		marked bool
++		// relaunch is the restart the watcher runs over the seeded state.
++		relaunch func(c *orchCLI, st orchengine.State) (orchengine.State, error)
+ 		// resumeErr is what the resume fails with; nil starts it.
+ 		resumeErr error
+ 		// wantResumes is the session id each launch resumed, in launch order, empty for a fresh launch.
+ 		wantResumes []string
+ 		// wantSaved is the session id the saved state records afterwards.
+ 		wantSaved string
++		// wantMark is the saved state's exit-relaunch mark, and wantNote whether the last prompt carries the note.
++		wantMark, wantNote bool
+ 	}{
+-		{name: "ResumesTheRecordedSession", wantResumes: []string{recordedTestSessionID}, wantSaved: recordedTestSessionID},
+ 		{
+-			name:      "LaunchesFreshWhenThisMachineHoldsNoTranscript",
++			name: "ResumesTheRecordedSession", relaunch: relaunchAfterExit,
++			wantResumes: []string{recordedTestSessionID}, wantSaved: recordedTestSessionID, wantMark: true, wantNote: true,
++		},
++		{
++			name: "LaunchesFreshWhenThisMachineHoldsNoTranscript", relaunch: relaunchAfterExit,
+ 			resumeErr: shuttleengine.ErrNoTranscript, wantResumes: []string{recordedTestSessionID, ""}, wantSaved: "minted-id",
++			wantMark: true, wantNote: true,
++		},
++		{
++			name: "AFreshRestartOfTheRelaunchedSessionCarriesTheNoteToo", marked: true, relaunch: freshRestart(nil),
++			wantResumes: []string{""}, wantSaved: "minted-id", wantMark: true, wantNote: true,
++		},
++		{
++			name: "AFreshRestartOfAnotherSessionCarriesNoNote", relaunch: freshRestart(nil),
++			wantResumes: []string{""}, wantSaved: "minted-id",
++		},
++		{
++			name: "AFreshRestartGoesOnWithoutANoteItCannotMake", marked: true, relaunch: freshRestart(errors.New("no worktree list")),
++			wantResumes: []string{""}, wantSaved: "minted-id", wantMark: true,
+ 		},
+ 	}
+ 	for _, tt := range tests {
+@@ -927,11 +957,11 @@ func TestRelaunchAfterExit_ResumesTheSessionWithTheExitNote(t *testing.T) {
+ 
+ 			h := newStartHarness(t, reedengine.StrandStatus{GUID: "exited", Name: "orch", Present: true, OwnWindow: true})
+ 			h.starter.resumeErr = tt.resumeErr
+-			saveSeedState(t, h, orchengine.State{Phase: orchengine.PhaseIdle, Strand: "exited", SessionID: recordedTestSessionID})
++			saveSeedState(t, h, orchengine.State{Phase: orchengine.PhaseIdle, Strand: "exited", SessionID: recordedTestSessionID, ExitRelaunch: tt.marked})
+ 
+-			next, err := h.cli.relaunchAfterExit(h.state(t), "payments")
+-			if err != nil || next.Strand != "new-guid" || next.SessionID != tt.wantSaved {
+-				t.Fatalf("relaunchAfterExit = %+v, %v; want strand new-guid, session %q and no error", next, err, tt.wantSaved)
++			next, err := tt.relaunch(h.cli, h.state(t))
++			if err != nil || next.Strand != "new-guid" || next.SessionID != tt.wantSaved || next.ExitRelaunch != tt.wantMark {
++				t.Fatalf("relaunch = %+v, %v; want strand new-guid, session %q, exit-relaunch mark %v and no error", next, err, tt.wantSaved, tt.wantMark)
+ 			}
+ 			var resumes []string
+ 			for _, spec := range h.starter.specs {
+@@ -940,8 +970,8 @@ func TestRelaunchAfterExit_ResumesTheSessionWithTheExitNote(t *testing.T) {
+ 			if !slices.Equal(resumes, tt.wantResumes) {
+ 				t.Fatalf("resumed sessions = %q; want %q", resumes, tt.wantResumes)
+ 			}
+-			if prompt := h.starter.specs[len(h.starter.specs)-1].Prompt; !strings.Contains(prompt, "`lym beam stop payments`") {
+-				t.Errorf("launch prompt = %q; want the exit note naming `lym beam stop payments`", prompt)
++			if prompt := h.starter.specs[len(h.starter.specs)-1].Prompt; strings.Contains(prompt, "`lym beam stop payments`") != tt.wantNote {
++				t.Errorf("launch prompt = %q; want the exit note naming `lym beam stop payments`: %v", prompt, tt.wantNote)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/orchcli/watch.go b/internal/orchcli/watch.go
+index f4fd6080d..bcc958313 100644
+--- a/internal/orchcli/watch.go
++++ b/internal/orchcli/watch.go
+@@ -194,12 +194,36 @@ func reapInheritedChildren() {
+ // The relaunch resumes the recorded session, so the orch keeps its conversation,
+ // and it launches fresh from the last handoff only where this machine holds no transcript of that session.
+ // Either prompt carries the note naming how to end the beam and the hub.
++// The new session is recorded as an exit relaunch.
+ func (c *orchCLI) relaunchAfterExit(asked orchengine.State, slug string) (orchengine.State, error) {
+ 	note, err := orchengine.RenderExitRelaunchNote(c.stencilsDir, slug)
+ 	if err != nil {
+ 		return asked, err
+ 	}
+-	return c.restartForWatcher(asked, false, launchNote{text: note, onResume: true})
++	return c.restartForWatcher(asked, false, launchNote{text: note, onResume: true, exitRelaunch: true})
++}
++
++// restartWatchedOrch runs the watcher's restart of the orch session asked records:
++// fresh when fresh is set, else a resume.
++// A session not recorded as an exit relaunch restarts with no note.
++// One that is records the new session as an exit relaunch too,
++// and a fresh launch joins the note naming how to end the beam and the hub to its prompt.
++// A resume's prompt carries none: the resumed conversation holds it, unless it began on a restart that left it out.
++// readSlug names the beam the orch serves, empty for the prime's orch.
++// A note that cannot be made is logged and left out, so it never stops the restart.
++func (c *orchCLI) restartWatchedOrch(asked orchengine.State, fresh bool, readSlug func() (string, error)) (orchengine.State, error) {
++	if !asked.ExitRelaunch {
++		return c.restartForWatcher(asked, fresh, launchNote{})
++	}
++	var text string
++	slug, err := readSlug()
++	if err == nil {
++		text, err = orchengine.RenderExitRelaunchNote(c.stencilsDir, slug)
++	}
++	if err != nil {
++		logger.Warn("orch: the restart goes on without the exit note", "strandGUID", asked.Strand, "error", err)
++	}
++	return c.restartForWatcher(asked, fresh, launchNote{text: text, exitRelaunch: true})
+ }
+ 
+ // restartForWatcher runs the watcher's restart of the orch session asked records, under start.lock.
+@@ -304,7 +328,7 @@ A second watcher finding the first alive reports already_running and exits.`,
+ 			})
+ 			relaunch := func(fresh bool) func(orchengine.State) (orchengine.State, error) {
+ 				return func(st orchengine.State) (orchengine.State, error) {
+-					return c.restartForWatcher(st, fresh, launchNote{})
++					return c.restartWatchedOrch(st, fresh, c.beamSlug)
+ 				}
+ 			}
+ 			// The slug is read at the relaunch: a watcher that finds another one running needs no worktree list.
+diff --git a/internal/orchengine/doc.go b/internal/orchengine/doc.go
+index f61262023..118df868e 100644
+--- a/internal/orchengine/doc.go
++++ b/internal/orchengine/doc.go
+@@ -271,6 +271,11 @@
+ // and it launches fresh from State.LastHandoff only where this machine holds no transcript of that session.
+ // RenderExitRelaunchNote joins either prompt.
+ // The relaunched orch so tells the operator how to end the beam and the whole hub.
++// State.ExitRelaunch records that the session came from such a relaunch.
++// A later restart of it joins the note to a fresh launch's prompt and keeps the mark.
++// OrchRestart.Fresh after a resume the session refuses at its first turn end is such a restart.
++// A note that cannot be made is left out of such a restart, which goes on and keeps the mark.
++// A new session id on the same strand, as after a `/clear`, drops the mark.
+ // A beam's owner check runs first, so a beam another machine owns is stopped instead.
+ // A session that ended within a minute of its launch is not relaunched, so a session that cannot stay up never loops;
+ // the watcher ends then, as it does after a failed relaunch.
+diff --git a/internal/orchengine/restart.go b/internal/orchengine/restart.go
+index d72b1e992..62a8d255e 100644
+--- a/internal/orchengine/restart.go
++++ b/internal/orchengine/restart.go
+@@ -34,6 +34,8 @@ const exitRelaunchMinUptime = time.Minute
+ // That is the state it saved on the new strand.
+ // A restart whose strand was replaced or removed meanwhile launches nothing and returns the persisted state.
+ // A restart removes the old strand before it launches, so after a failed one there may be no strand to go on with.
++// A restart of a session State.ExitRelaunch marks joins the exit note to a fresh launch's prompt and keeps the mark.
++// A note that cannot be made is left out, and the restart goes on.
+ type OrchRestart struct {
+ 	// Resume relaunches the orch's recorded session, under the account the worktree now resolves to.
+ 	Resume func(State) (State, error)
+diff --git a/internal/orchengine/state.go b/internal/orchengine/state.go
+index f84d2c04d..cf52be337 100644
+--- a/internal/orchengine/state.go
++++ b/internal/orchengine/state.go
+@@ -96,6 +96,13 @@ type State struct {
+ 	// Start writes it at every launch, and a resume of SessionID names it, so the resumed session stays on that account.
+ 	// It is empty when start bound a live strand it did not launch, and in a state file an older binary wrote.
+ 	RunDir string `json:"run_dir"`
++	// ExitRelaunch is true when the session Strand runs is an exit relaunch:
++	// launched after the session before it ended in its pane, or by a watcher restart that replaced such a session.
++	// A watcher restart of such a session joins the exit note to a fresh launch's prompt and keeps the mark.
++	// An orch whose resume the session refuses at its first turn end so still tells the operator how to end the beam and hub.
++	// Every other launch or bind clears it, as does a new session on the same strand.
++	// A state file an older binary wrote decodes with it false.
++	ExitRelaunch bool `json:"exit_relaunch"`
+ 
+ 	Phase             Phase     `json:"phase"`               // Persisted cycle phase.
+ 	PhaseStrand       string    `json:"phase_strand"`        // Strand the phase belongs to.
+@@ -493,8 +500,8 @@ func NewHandoffPath(p Paths, now time.Time) string {
+ // the new session's first turn end sets them again.
+ // CompactionBaseline becomes launchedAt.
+ // A compaction boundary the session already carried never triggers a reload, and LaunchedAt records it.
+-// LastHandoff, CycleCount, CycleTrigger, LastDeferral, SessionID and RoleRereadOwed survive;
+-// the caller sets SessionID for the session it launched or bound.
++// LastHandoff, CycleCount, CycleTrigger, LastDeferral, SessionID, ExitRelaunch and RoleRereadOwed survive;
++// the caller sets SessionID and ExitRelaunch for the session it launched or bound.
+ // RoleRereadOnLaunch is cleared, since no pointer of the new launch is known to name the role;
+ // a caller whose launch typed such a pointer sets both reread fields.
+ func ResetForFreshLaunch(s State, strand string, launchedAt time.Time) State {
+diff --git a/internal/orchengine/state_test.go b/internal/orchengine/state_test.go
+index 5cf679bdb..dc098f1d7 100644
+--- a/internal/orchengine/state_test.go
++++ b/internal/orchengine/state_test.go
+@@ -289,7 +289,7 @@ func TestResetForFreshLaunch(t *testing.T) {
+ 	deferred := time.Date(2026, 1, 2, 3, 5, 6, 0, time.UTC)
+ 	launched := time.Date(2026, 1, 2, 3, 6, 7, 0, time.UTC)
+ 	t.Run("idle", func(t *testing.T) {
+-		in := State{Phase: PhaseIdle, LastHandoff: "h", PhaseEventsOffset: 5, LastInjectionOffset: 6, CycleCount: 2, LastContextTokens: 9, LastContextKnown: true, ReloadStep: ReloadStepRetry, ReloadTypedAt: deferred, ReloadRetry: []string{"ly:board"}, RequestReadAt: deferred, UsageLimitAt: deferred, UsageLimitResetsAt: deferred, UsageLimitWakeAt: deferred, RoleRereadOwed: true, RoleRereadOnLaunch: true}
++		in := State{Phase: PhaseIdle, LastHandoff: "h", PhaseEventsOffset: 5, LastInjectionOffset: 6, CycleCount: 2, LastContextTokens: 9, LastContextKnown: true, ReloadStep: ReloadStepRetry, ReloadTypedAt: deferred, ReloadRetry: []string{"ly:board"}, RequestReadAt: deferred, UsageLimitAt: deferred, UsageLimitResetsAt: deferred, UsageLimitWakeAt: deferred, RoleRereadOwed: true, RoleRereadOnLaunch: true, ExitRelaunch: true}
+ 		got := ResetForFreshLaunch(in, "g2", launched)
+ 		if !got.RoleRereadOwed || got.RoleRereadOnLaunch {
+ 			t.Errorf("RoleRereadOwed = %v, RoleRereadOnLaunch = %v, want true and false", got.RoleRereadOwed, got.RoleRereadOnLaunch)
+@@ -315,7 +315,7 @@ func TestResetForFreshLaunch(t *testing.T) {
+ 		if got.PhaseEventsOffset != 0 || got.LastInjectionOffset != 0 {
+ 			t.Errorf("offsets not zeroed: %+v", got)
+ 		}
+-		if got.LastHandoff != "h" || got.CycleCount != 2 {
++		if got.LastHandoff != "h" || got.CycleCount != 2 || !got.ExitRelaunch {
+ 			t.Errorf("survivors lost: %+v", got)
+ 		}
+ 		if got.LastContextTokens != 0 || got.LastContextKnown {
+diff --git a/internal/orchengine/watcher.go b/internal/orchengine/watcher.go
+index fafe1635e..8dfbc474c 100644
+--- a/internal/orchengine/watcher.go
++++ b/internal/orchengine/watcher.go
+@@ -436,6 +436,7 @@ func (w *Watcher) tick() (done bool, err error) {
+ // It also logs the reading's session-start time once for each new value.
+ // An unreadable reading, such as a bound strand with no shuttle run, leaves the recorded id and never fails the tick.
+ // An empty reading id writes nothing.
++// An id that replaces a recorded one names a new session, which drops the exit-relaunch mark.
+ // The save is strand-checked, so a strand a concurrent start bound is never written onto.
+ func (w *Watcher) recordSessionID(st *State) error {
+ 	reading, err := w.session.SessionState(st.Strand)
+@@ -451,6 +452,10 @@ func (w *Watcher) recordSessionID(st *State) error {
+ 		return nil
+ 	}
+ 	logger.Info("orch: session id recorded", "strandGUID", st.Strand, "previous", st.SessionID, "sessionID", reading.SessionID)
++	// A first fill names the launch's own session, so it keeps the mark.
++	if st.SessionID != "" {
++		st.ExitRelaunch = false
++	}
+ 	st.SessionID = reading.SessionID
+ 	return w.save(*st)
+ }
+diff --git a/internal/orchengine/watcher_test.go b/internal/orchengine/watcher_test.go
+index 1e5d27773..8df91c1a8 100644
+--- a/internal/orchengine/watcher_test.go
++++ b/internal/orchengine/watcher_test.go
+@@ -2135,16 +2135,19 @@ func TestWatcher_RecordsTheSessionIDItReads(t *testing.T) {
+ 		readErr   error
+ 		want      string
+ 		wantTouch bool
++		// wantMark is the exit-relaunch mark after the tick, from a state seeded with it set.
++		wantMark bool
+ 	}{
+-		{name: "a reading naming a new id records it", recorded: "launch-id", read: "post-clear-id", want: "post-clear-id", wantTouch: true},
+-		{name: "an unchanged id writes nothing", recorded: "same-id", read: "same-id", want: "same-id"},
+-		{name: "a reading naming no id keeps the recorded one", recorded: "post-clear-id", want: "post-clear-id"},
+-		{name: "an unreadable reading keeps the id and the tick goes on", recorded: "launch-id", readErr: errBoom, want: "launch-id"},
++		{name: "a reading naming a new id records it and drops the exit-relaunch mark", recorded: "launch-id", read: "post-clear-id", want: "post-clear-id", wantTouch: true},
++		{name: "a first fill keeps the mark", read: "launch-id", want: "launch-id", wantTouch: true, wantMark: true},
++		{name: "an unchanged id writes nothing", recorded: "same-id", read: "same-id", want: "same-id", wantMark: true},
++		{name: "a reading naming no id keeps the recorded one", recorded: "post-clear-id", want: "post-clear-id", wantMark: true},
++		{name: "an unreadable reading keeps the id and the tick goes on", recorded: "launch-id", readErr: errBoom, want: "launch-id", wantMark: true},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			e := newWatchEnv(t)
+-			e.setState(func(s *State) { s.SessionID = tt.recorded })
++			e.setState(func(s *State) { s.SessionID, s.ExitRelaunch = tt.recorded, true })
+ 			past := e.clock.now.Add(-time.Hour)
+ 			if err := os.Chtimes(e.paths.StatePath, past, past); err != nil {
+ 				t.Fatal(err)
+@@ -2155,8 +2158,8 @@ func TestWatcher_RecordsTheSessionIDItReads(t *testing.T) {
+ 			if err != nil || done {
+ 				t.Fatalf("Tick = %v, %v; want false, nil", done, err)
+ 			}
+-			if got := e.state().SessionID; got != tt.want {
+-				t.Errorf("SessionID = %q; want %q", got, tt.want)
++			if got := e.state(); got.SessionID != tt.want || got.ExitRelaunch != tt.wantMark {
++				t.Errorf("SessionID, ExitRelaunch = %q, %v; want %q, %v", got.SessionID, got.ExitRelaunch, tt.want, tt.wantMark)
+ 			}
+ 			info, err := os.Stat(e.paths.StatePath)
+ 			if err != nil {
