@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:38:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:39:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## autonomy-presence-levels
 
+- 12-11 17:39 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7474 to ly:autonomy-presence-levels:raddle, because the orch answered the forward of the question
 - 12-11 17:38 settle by ly:AUTONOMY: handed question #7474 on to ly:orch, because the answerer escalated: The question asks to approve the revised raddle proposal at /home/knatte/Code/loomyard-LYMHUB/autonomy-presence-levels/_lym/raddle/proposal.yaml or to name what to change in it. A raddle split's approval is the orch's alone, so it goes to the orch. Its revisions are the dropped friction-reflect-stub edge, the finalize-narrow-tiers edge left out and named in the table part's cost_line, and a refreshed board_checked.
 - 12-11 17:38 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-11 17:38 settle by ly:AUTONOMY: started an answerer for question #7474 from ly:autonomy-presence-levels:raddle, because the answerer-start row gives lym the start at the run's level
