@@ -79,12 +79,30 @@ Findings, merged across lenses:
 - **A time-out that releases a waiting knock-off.** The operator decided the item waits however long it takes.
 - **Marking a reply turn by its prompt.** Mail delivered mid-turn never becomes a prompt, so the answer would miss Slack.
 - **Reading overrides from a task worktree's beam.yaml.** The file is a copy from the fork, so it would freeze cells in running tasks and let a run widen its own calls.
-- **A code guard refusing the override key from an agent strand.** The operator's own `!` commands in the orch pane run in that strand, so the guard would block the operator too.
+- **A code guard refusing the override key from an orch strand.** The operator's own `!` commands in the orch pane run in that strand, so the guard would block the operator too.
+  D8 refuses a task strand's worktree-layer write of the key instead, and lets every orch strand through.
+- **A relay filter on the knock-off openers.** The turn-end hook posts the orch's replies to the relay from the orch strand, so the filter would drop the replies with the status lines.
+- **A two-level override key `<action>.<level>`.** `configengine` takes a nested key under a per-name map only through a template entry, which would itself read as an override.
+- **A `held` override of `accept-held` at `off` or `halts`.** There neither the Bouncer's escalation nor the hold acts on `held`, so lym's accepts would still pass the round.
 - **Keeping the Bouncer's escalation on `accept-held`.** Once the orch takes the accept at `full`, lym would accept over BLOCKING past its budget.
 
 ## Review rounds
 
-_No rounds yet._
+### Round 1
+
+The review raised six BLOCKING, seven MEDIUM and three LOW findings; every premise held against the code.
+
+- F1: D5 keeps the relay unfiltered, states the narrowing as a rule of what is sent with its bound, and D4's reminders still post.
+- F2: D2 splits the Bouncer's hook; the hard-cap operator-alone mark asks `accept-held`, its fifth reader.
+- F3: D8 allows `held` on `accept-held` at `full` only.
+- F4: D8's key becomes `autonomy_cells.<action>@<level>`, a one-level per-name map of scalars.
+- F5: D8 states the true bound and refuses a task strand's worktree-layer write of the key.
+- F6: D9 answers each overridable cell's narrowest allowed verdict while an override place is unread.
+- F7, F11: D6 pins the Slack facts and makes the header reader one exported parser in `internal/creelengine`, legacy opener included.
+- F8: D5 names creel's `read` event as the pending answer's source, the hook's turn-end record and the interrupted-turn bound.
+- F9: D7 makes a row `code` only when Go acts on every cell.
+- F10: D8 lists the key in the landing notice's unnamed beam keys.
+- F12 to F16: circling's two ways forward, the missing criteria, D3's wording, `tidy-remove-note` and commit b9333ae2c.
 
 ## Question ledger
 
