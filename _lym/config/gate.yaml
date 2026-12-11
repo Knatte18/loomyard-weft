@@ -88,3 +88,6 @@ farm:
     enabled: true
     toolchains: [dotnet, python]
     slots: 1
+    tier_parallel:
+        septim:
+            tier1: 2
