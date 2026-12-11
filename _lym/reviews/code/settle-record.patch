@@ -1,0 +1,1020 @@
+diff --git a/internal/shuttleengine/accountrelaunch.go b/internal/shuttleengine/accountrelaunch.go
+index 07403fb4c..7c530b573 100644
+--- a/internal/shuttleengine/accountrelaunch.go
++++ b/internal/shuttleengine/accountrelaunch.go
+@@ -27,6 +27,8 @@ const (
+ 	relaunchRepeat
+ 	// relaunchTenting resumes the run's session, with the tenting restart line as its first turn.
+ 	relaunchTenting
++	// relaunchLogin resumes the run's session, with the login restart line as its first turn.
++	relaunchLogin
+ )
+ 
+ // errRelaunchDeclined marks a relaunch that never began, so the caller handles the usage limit as it would without one.
+@@ -228,7 +230,7 @@ func (run *Run) relaunchAfterLoadHold(launch relaunchLaunch) (Result, error) {
+ }
+ 
+ // relaunchUnderAccount relaunches the run's session in its strand, under the account the worktree now resolves to.
+-// It serves an account switch, a refused resume and a change of the tenting switch.
++// It serves an account switch, a refused resume, a change of the tenting switch and a renewed login.
+ // launch selects the launch the session gets, and startPath says the caller is a start that holds no handle yet.
+ //
+ // It marks the record relaunching and ends the strand's process, keeping the strand, through stopForRelaunch.
+@@ -335,15 +337,19 @@ func (run *Run) relaunchUnderAccount(launch relaunchLaunch, startPath bool) (Res
+ func (run *Run) relaunchSpec(launch relaunchLaunch) (Spec, bool, error) {
+ 	spec := run.spec
+ 	switch launch {
+-	case relaunchContinue, relaunchTenting:
++	case relaunchContinue, relaunchTenting, relaunchLogin:
+ 		if run.state.SessionID == "" {
+ 			return Spec{}, false, errors.New("the run records no session to resume")
+ 		}
+ 		spec.ResumeSessionID = run.state.SessionID
+ 		spec.ResumeRunDir = run.runDir
+-		spec.Prompt = accountSwitchContinueLine
+-		if launch == relaunchTenting {
++		switch launch {
++		case relaunchTenting:
+ 			spec.Prompt = tentingRestartLine()
++		case relaunchLogin:
++			spec.Prompt = loginRestartLine
++		default:
++			spec.Prompt = accountSwitchContinueLine
+ 		}
+ 		spec.SkipSkillLoadTurn = true
+ 		spec.TranscriptCopied = false
+diff --git a/internal/shuttleengine/accountrelaunch_test.go b/internal/shuttleengine/accountrelaunch_test.go
+index 41326e580..ebcd3f31f 100644
+--- a/internal/shuttleengine/accountrelaunch_test.go
++++ b/internal/shuttleengine/accountrelaunch_test.go
+@@ -22,7 +22,8 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// switchFakeEngine is a hookStateSkillEngine that also resumes sessions, reads the usage limit and switches accounts.
++// switchFakeEngine is a hookStateSkillEngine that also resumes sessions and reads the usage limit.
++// It also switches accounts and renews logins.
+ // A turn end whose events line is limitLine reads as the provider's usage limit.
+ // Prepare records every spec and launch it was given.
+ // A Prepare of a spec that resumes a session returns that session's id, and a later fresh one returns freshSessionID.
+@@ -50,6 +51,10 @@ type switchFakeEngine struct {
+ 	switchErr error
+ 	// carried is what CarryTranscript reports: whether it copied the transcript.
+ 	carried bool
++	// renewErr is what RenewLogin fails with once its call is recorded.
++	renewErr error
++	// onRenew runs inside every RenewLogin call.
++	onRenew func()
+ 
+ 	mu             sync.Mutex
+ 	checks         int
+@@ -57,6 +62,13 @@ type switchFakeEngine struct {
+ 	launches       []Launch
+ 	switchRunDirs  []string
+ 	switchTurnEnds []string
++	renewals       []renewalCall
++}
++
++// renewalCall is one RenewLogin call a switchFakeEngine recorded.
++type renewalCall struct {
++	runDir string
++	again  bool
+ }
+ 
+ // newSwitchFakeEngine returns an engine whose first launch is prepareLaunch and whose startup reads ready.
+@@ -145,7 +157,19 @@ func (e *switchFakeEngine) SwitchAccount(runDir string, turnEnd Event) (bool, er
+ 	return e.switchAnswers[min(call-1, len(e.switchAnswers)-1)], nil
+ }
+ 
++func (e *switchFakeEngine) RenewLogin(runDir string, again bool) error {
++	e.mu.Lock()
++	e.renewals = append(e.renewals, renewalCall{runDir: runDir, again: again})
++	onRenew := e.onRenew
++	e.mu.Unlock()
++	if onRenew != nil {
++		onRenew()
++	}
++	return e.renewErr
++}
++
+ var (
++	_ LoginRenewer        = (*switchFakeEngine)(nil)
+ 	_ AccountSwitcher     = (*switchFakeEngine)(nil)
+ 	_ UsageLimitReader    = (*switchFakeEngine)(nil)
+ 	_ SessionResumer      = (*switchFakeEngine)(nil)
+@@ -526,6 +550,111 @@ func TestWait_UsageLimitSwitchRelaunchesInTheRun(t *testing.T) {
+ 				}
+ 			},
+ 		},
++		{
++			name: "AFailedLoginOfASessionInsideTenterRenewsTheLoginAndResumesTheSession", finishes: true,
++			events: "START\nAUTHERR:authentication_failed\n",
++			setup:  func(h *waitRelaunchHarness) { h.run.state.Tented = true },
++			check: func(t *testing.T, h *waitRelaunchHarness) {
++				h.checkRelaunched(t)
++				if want := []renewalCall{{runDir: h.runDir}}; !slices.Equal(h.engine.renewals, want) {
++					t.Errorf("RenewLogin calls = %+v; want %+v", h.engine.renewals, want)
++				}
++				if spec := h.engine.prepared[0]; spec.ResumeSessionID != "session-1" || spec.Prompt != loginRestartLine || !spec.SkipSkillLoadTurn {
++					t.Errorf("the restart's Prepare spec = %+v; want session-1 resumed with the login restart line and no skill-load turn", spec)
++				}
++				if len(h.notices) != 0 {
++					t.Errorf("notices = %q; want none", h.notices)
++				}
++			},
++		},
++		{
++			name:   "ASessionThatFailsItsLoginAgainBeforeEndingATurnAsksTheRenewalForANewToken",
++			events: "START\nAUTHERR:authentication_failed\n",
++			setup: func(h *waitRelaunchHarness) {
++				h.run.state.Tented = true
++				// The tenting switch stays on, so the restart launches inside tenter again and its failed login is renewed too.
++				h.fx.Runner.cfg.Tenting = true
++				h.fx.Runner.tenter.find = func() string { return "/opt/bin/lym" }
++				h.fx.Runner.tenter.check = func(tenting.Confinement, string, []string) (tenting.Check, error) {
++					return tenting.Check{}, nil
++				}
++				relaunches := 0
++				h.reed.onRelaunch = func() {
++					relaunches++
++					lines := []string{"SESSIONSTART:resume", "START", "AUTHERR:authentication_failed"}
++					if relaunches > 1 {
++						if err := os.WriteFile(h.output, []byte("done"), 0o644); err != nil {
++							h.t.Errorf("write the output file: %v", err)
++						}
++						lines = []string{"SESSIONSTART:resume", "START", "STOP:done"}
++					}
++					for _, line := range lines {
++						appendEventsLine(h.t, h.events, line)
++					}
++				}
++			},
++			check: func(t *testing.T, h *waitRelaunchHarness) {
++				if h.err != nil || h.result.Outcome != OutcomeDone {
++					t.Fatalf("Wait() = outcome %q, error %v; want done", h.result.Outcome, h.err)
++				}
++				if want := []renewalCall{{runDir: h.runDir}, {runDir: h.runDir, again: true}}; !slices.Equal(h.engine.renewals, want) {
++					t.Errorf("RenewLogin calls = %+v; want %+v", h.engine.renewals, want)
++				}
++				if got := len(h.reed.RelaunchStrandCalls); got != 2 {
++					t.Errorf("RelaunchStrand calls = %d; want 2", got)
++				}
++			},
++		},
++		{
++			name: "AFailedLoginWhoseRenewalFailsKeepsTheSessionRunningRetriesOncePerIntervalAndNoticesItOnce", timeout: 75 * time.Second,
++			events: "START\nAUTHERR:authentication_failed\n",
++			setup: func(h *waitRelaunchHarness) {
++				h.run.state.Tented = true
++				// The tenting switch stays on, so no restart for a change of the switch ends the session during the retries.
++				h.fx.Runner.cfg.Tenting = true
++				h.fx.Runner.tenter.find = func() string { return "/opt/bin/lym" }
++				h.fx.Runner.tenter.check = func(tenting.Confinement, string, []string) (tenting.Check, error) {
++					return tenting.Check{}, nil
++				}
++				h.engine.renewErr = errors.New("the login was not renewed; way forward: log the account in again with `lym claude login 2`")
++				renewals := 0
++				h.engine.onRenew = func() {
++					renewals++
++					if renewals == 1 {
++						appendEventsLine(h.t, h.events, "START")
++						appendEventsLine(h.t, h.events, "AUTHERR:authentication_failed")
++					}
++				}
++			},
++			check: func(t *testing.T, h *waitRelaunchHarness) {
++				if h.err != nil || h.result.Outcome != OutcomeTimeout {
++					t.Errorf("Wait() = outcome %q, error %v; want the run left waiting until it timed out", h.result.Outcome, h.err)
++				}
++				// The second failed login, read at once, waits out the interval; retries follow at 30 s and 60 s.
++				if got := len(h.engine.renewals); got != 3 {
++					t.Errorf("RenewLogin calls = %d; want the first and one per tentingCheckEvery up to the 75 s timeout, 3", got)
++				}
++				if got := callsOf(h.reed.CallLog, "EndStrandProcess") + callsOf(h.reed.CallLog, "RelaunchStrand"); got != 0 {
++					t.Errorf("reed calls = %v; want the session neither ended nor relaunched", h.reed.CallLog)
++				}
++				notices := slices.DeleteFunc(slices.Clone(h.notices), func(notice string) bool { return !strings.HasPrefix(notice, "[tenter]") })
++				if len(notices) != 1 || !strings.Contains(notices[0], "`lym claude login 2`") {
++					t.Errorf("tenter notices = %q; want one naming lym claude login 2", notices)
++				}
++			},
++		},
++		{
++			name: "AFailedLoginOfASessionOutsideTenterRenewsNothing", timeout: 2 * time.Minute,
++			events: "START\nAUTHERR:authentication_failed\n",
++			check: func(t *testing.T, h *waitRelaunchHarness) {
++				if len(h.engine.renewals) != 0 {
++					t.Errorf("RenewLogin calls = %+v; want none", h.engine.renewals)
++				}
++				if got := callsOf(h.reed.CallLog, "EndStrandProcess") + callsOf(h.reed.CallLog, "RelaunchStrand"); got != 0 {
++					t.Errorf("reed calls = %v; want the session neither ended nor relaunched", h.reed.CallLog)
++				}
++			},
++		},
+ 		{
+ 			name: "ATrustDialogOverTheOldSessionsLinesIsDismissedAndTheRunStartsOnAReadyCapture", finishes: true,
+ 			events:  "SESSIONSTART:startup\nSTART\nSTOP:limit\n",
+diff --git a/internal/shuttleengine/apierrorretry.go b/internal/shuttleengine/apierrorretry.go
+index 369f87aa5..84914a651 100644
+--- a/internal/shuttleengine/apierrorretry.go
++++ b/internal/shuttleengine/apierrorretry.go
+@@ -41,6 +41,9 @@ type apiErrorWatch struct {
+ 	pending bool
+ 	// rejected is true when the pending turn end is one the provider marked ModelRejected.
+ 	rejected bool
++	// authFailed is true when the pending turn end is one the provider marked AuthFailed,
++	// and no login renewal restarted the session for it yet.
++	authFailed bool
+ 	// text is the pending turn end's error text, and readAt when Wait read it.
+ 	text   string
+ 	readAt time.Time
+@@ -62,6 +65,12 @@ type apiErrorWatch struct {
+ // The launch must have resumed a session whose transcript it copied.
+ // Such a turn end is neither counted nor re-sent, whatever the spec's APIErrorRetries.
+ // The session starts fresh in the same run, and a finished relaunch ends Wait with its result.
++// A failed login of a tented session is the third exception, and no refused resume.
++// It is a turn end the engine marks AuthFailed, pending while no pause covers the run.
++// The session's login is then renewed and the session resumed.
++// That turn end is neither counted nor re-sent, and a finished restart ends Wait with its result.
++// A login that is not renewed leaves the turn end to be handled as any other API error.
++// While it stays pending, the renewal is tried again at most once per tentingCheckEvery.
+ // An engine without SessionSignalParser and an unreadable events file change nothing.
+ func (run *Run) retryAPIError() (Result, bool, error) {
+ 	parser, ok := run.engine.(SessionSignalParser)
+@@ -98,14 +107,25 @@ func (run *Run) retryAPIError() (Result, bool, error) {
+ 			case SessionSignalAPIErrorTurnEnd:
+ 				watch.errors++
+ 				watch.pending, watch.rejected, watch.text, watch.readAt = true, signal.ModelRejected, signal.ErrorText, run.clock.Now()
++				watch.authFailed = signal.AuthFailed
+ 			case SessionSignalTurnStart, SessionSignalTurnEnd, SessionSignalSessionStart:
+-				watch.pending, watch.rejected = false, false
++				watch.pending, watch.rejected, watch.authFailed = false, false, false
++			}
++			if signal.Kind == SessionSignalTurnEnd && run.loginWatch.restarted {
++				run.loginWatch.restarted = false
++				run.recordLoginWatch()
+ 			}
+ 		}
+ 	}
+ 	if !watch.pending || run.covered {
+ 		return Result{}, false, nil
+ 	}
++	if watch.authFailed && run.loginWatch.renewalDue(run.clock.Now()) {
++		if result, finished, handled, err := run.restartAfterLoginFailure(); handled {
++			watch.authFailed = false
++			return result, finished, err
++		}
++	}
+ 	outcome := run.classifyDeadlineExpiry(OutcomeAPIError)
+ 	if watch.rejected {
+ 		return run.endOnAPIError(outcome, "shuttle: run ended at once on a model the provider rejected")
+@@ -156,8 +176,10 @@ func (run *Run) turnEndsBetween(parser SessionSignalParser, start, end int64) in
+ // It also needs signal to be an API-error turn end that is the first past the record's launch offset,
+ // and no usage limit to have caused it.
+ // firstTurnEnd and usageLimited are the caller's readings of those two facts.
++// A turn end the provider marked AuthFailed is never a tented session's refused resume.
++// A fresh session would hold the same login.
+ func refusedResume(rs RunState, signal SessionSignal, firstTurnEnd, usageLimited bool) bool {
+-	return rs.TranscriptCopied && signal.Kind == SessionSignalAPIErrorTurnEnd && firstTurnEnd && !usageLimited
++	return rs.TranscriptCopied && signal.Kind == SessionSignalAPIErrorTurnEnd && !(signal.AuthFailed && rs.Tented) && firstTurnEnd && !usageLimited
+ }
+ 
+ // signalEndOffsets returns the events-file offset just past the line of each of signals, in order.
+diff --git a/internal/shuttleengine/claudeengine/accountregistry.go b/internal/shuttleengine/claudeengine/accountregistry.go
+index e0d650924..e4eecea4f 100644
+--- a/internal/shuttleengine/claudeengine/accountregistry.go
++++ b/internal/shuttleengine/claudeengine/accountregistry.go
+@@ -306,13 +306,9 @@ func (c *Claude) OperatorLaunch(number int, requireLogin bool, args []string) (s
+ 			return shuttleengine.OperatorLaunch{}, err
+ 		}
+ 	}
+-	binary := claudeBinary(Config{})
+-	if c.dirs.Board != "" || c.dirs.Anchor != "" {
+-		claude, err := loadConfigOrRefuse(c.dirs)
+-		if err != nil {
+-			return shuttleengine.OperatorLaunch{}, err
+-		}
+-		binary = claudeBinary(claude)
++	binary, err := c.configuredBinary()
++	if err != nil {
++		return shuttleengine.OperatorLaunch{}, err
+ 	}
+ 	env, _, err := c.accountLaunch(number)
+ 	if err != nil {
+diff --git a/internal/shuttleengine/claudeengine/claudeengine.go b/internal/shuttleengine/claudeengine/claudeengine.go
+index db54c71d3..a03b20883 100644
+--- a/internal/shuttleengine/claudeengine/claudeengine.go
++++ b/internal/shuttleengine/claudeengine/claudeengine.go
+@@ -84,6 +84,10 @@ type Claude struct {
+ 	lymStateHome string
+ 	// usageEndpoint, when set, replaces Claude's account usage endpoint as the URL an account's own reading is taken from.
+ 	usageEndpoint string
++	// loginRenewal, when set, replaces the Claude Code command a login renewal runs with binary on configDir.
++	loginRenewal func(binary, configDir string) error
++	// insideTentCheck, when set, replaces the check of whether this process runs inside a tent.
++	insideTentCheck func() bool
+ }
+ 
+ // homeDir returns the directory the default config directory `.claude` and each numbered `.claude-account<n>` sit in.
+diff --git a/internal/shuttleengine/claudeengine/command.go b/internal/shuttleengine/claudeengine/command.go
+index 187089aca..7afd30cf2 100644
+--- a/internal/shuttleengine/claudeengine/command.go
++++ b/internal/shuttleengine/claudeengine/command.go
+@@ -90,6 +90,20 @@ func claudeBinary(claude Config) string {
+ 	return "claude"
+ }
+ 
++// configuredBinary returns the Claude Code executable a command outside a session runs:
++// claude.binary when the engine is told a hub's directories, and `claude` on PATH otherwise.
++// A claude.yaml that does not load is refused.
++func (c *Claude) configuredBinary() (string, error) {
++	if c.dirs.Board == "" && c.dirs.Anchor == "" {
++		return claudeBinary(Config{}), nil
++	}
++	claude, err := loadConfigOrRefuse(c.dirs)
++	if err != nil {
++		return "", err
++	}
++	return claudeBinary(claude), nil
++}
++
+ // forkSubagentEnvKey is the staged-rollout flag (Claude Code v2.1.117+) enabling built-in fork subagents.
+ // It must ride the pane command because the reed server env is scrubbed of CLAUDE_CODE_* at boot.
+ const forkSubagentEnvKey = "CLAUDE_CODE_FORK_SUBAGENT"
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index b3d6bc22e..db4728044 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -225,6 +225,15 @@
+ // Checking usability rather than the pick keeps an `auto` run in place when the pick's order shifts.
+ // A run that recorded no number, `default` among such records, always fails the check.
+ // Only a run that moves records an auto pick, and its renewal can put the record and the row back.
++// A StopFailure whose error is `authentication_failed` marks its turn end AuthFailed.
++// RenewLogin then renews the login of the run's `account.json` account.
++// It serves a tented session, which cannot store a renewed login.
++// It runs `claude auth status` on the account's config directory, and only when this process runs outside every tent.
++// Claude Code so stays the only program that renews a token.
++// The login counts as renewed when the credentials file then holds a token that is not expired;
++// one already unexpired counts without the command, unless the session failed its login again since its restart.
++// After such a repeat failure, an unexpired token other than the one the restart resumed on counts without the command.
++// The command's own output is never read.
+ // SetAccount, ShowAccounts and RecordStatusLine are the verbs of `lym claude`.
+ // AccountOverview gives a view outside the engine each of the hub's registered accounts by letters and number.
+ // Those are every registered account, except while the hub sets `claude.account_letters`.
+diff --git a/internal/shuttleengine/claudeengine/loginrenew.go b/internal/shuttleengine/claudeengine/loginrenew.go
+new file mode 100644
+index 000000000..17ae2eb99
+--- /dev/null
++++ b/internal/shuttleengine/claudeengine/loginrenew.go
+@@ -0,0 +1,173 @@
++// loginrenew.go renews the Claude login of the account a tented session runs under, from a process outside every tent.
++// A tented session cannot write the account's credentials file, so it cannot store a token it renews.
++// The renewal runs Claude Code itself on the account's config directory and judges by the credentials file it leaves.
++
++package claudeengine
++
++import (
++	"cmp"
++	"context"
++	"crypto/sha256"
++	"encoding/hex"
++	"errors"
++	"fmt"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/state"
++	"github.com/Knatte18/loomyard/internal/tenting"
++)
++
++var _ shuttleengine.LoginRenewer = (*Claude)(nil)
++
++// loginRenewalArgs are the arguments of the Claude Code command a renewal runs.
++// It loads the account's login without starting a session or sending a prompt.
++// Whether it renews a token it finds expired is Claude Code's own,
++// so the renewal judges by the credentials file afterwards.
++var loginRenewalArgs = []string{"auth", "status"}
++
++// loginRenewalTimeout bounds the Claude Code command a renewal runs.
++const loginRenewalTimeout = 30 * time.Second
++
++// resumedLoginFileName is the record, in a run's directory, of the access token a renewal last counted as renewed.
++// The run's session was restarted on that token, so a failed login after the restart is the provider refusing it.
++// The record lives in the run's directory, so a process that attaches to the run anew reads it too.
++const resumedLoginFileName = "login-resumed.json"
++
++// resumedLogin is the record resumedLoginFileName holds: the token's SHA-256 digest, never the token.
++type resumedLogin struct {
++	TokenSHA256 string `json:"tokenSha256"`
++}
++
++// loginTokenDigest returns the hex SHA-256 digest of token.
++func loginTokenDigest(token string) string {
++	sum := sha256.Sum256([]byte(token))
++	return hex.EncodeToString(sum[:])
++}
++
++// readResumedLogin returns the digest of the token last counted as renewed for the run in runDir.
++// It also reports whether there is one.
++// An unreadable record counts as none.
++func readResumedLogin(runDir string) (string, bool) {
++	path := filepath.Join(runDir, resumedLoginFileName)
++	record, found, err := state.ReadJSON[resumedLogin](path, lockPathOf(path))
++	if err != nil || !found || record.TokenSHA256 == "" {
++		return "", false
++	}
++	return record.TokenSHA256, true
++}
++
++// rememberResumedLogin records token as the one last counted as renewed for the run in runDir.
++// A failed write is logged at Warn, since the renewal it follows still holds.
++func rememberResumedLogin(runDir, token string) {
++	path := filepath.Join(runDir, resumedLoginFileName)
++	if err := state.WriteJSON(path, lockPathOf(path), resumedLogin{TokenSHA256: loginTokenDigest(token)}); err != nil {
++		logger.Warn("claudeengine: record the token a login renewal counted failed", "runDir", runDir, "error", err)
++	}
++}
++
++// RenewLogin implements shuttleengine.LoginRenewer for the config directory the run's account record names.
++// A token that is not expired counts as renewed, since another session or a login may have renewed it since.
++// With again set the provider refused the token the run's last renewal counted, which the run's directory records.
++// Only an unexpired token other than that one then counts without the command.
++// Otherwise it runs `claude auth status` with CLAUDE_CONFIG_DIR set to that directory.
++// It runs it only when this process is outside every tent, since a token renewed inside one could not be stored.
++// Inside a tent it returns an error instead.
++// The login is renewed when the credentials file then holds a token that is not expired.
++// With again set it must also differ from the refused token.
++// That is the file's token before the command when the engine counted none for the run.
++// The executable is claude.binary when the engine is told a hub's directories, and `claude` on PATH otherwise.
++// An error names `lym claude login` for the account as the way forward, and none holds the file's content.
++func (c *Claude) RenewLogin(runDir string, again bool) error {
++	launched, found, err := readLaunchedAccount(runDir)
++	if err != nil {
++		return fmt.Errorf("claudeengine: read the account the run in %s launched under: %w", runDir, err)
++	}
++	if !found || launched.ConfigDir == "" {
++		return fmt.Errorf("claudeengine: the run in %s records no account it launched under, so no login is renewed; way forward: log the run's account in again with %s",
++			runDir, c.loginStep("<account>"))
++	}
++	configDir := launched.ConfigDir
++	wayForward := "way forward: log the account in again with " + c.loginStep(cmp.Or(launched.Account, "<account>"))
++	before, beforeErr := readLoginToken(configDir)
++	refused, refusedKnown := readResumedLogin(runDir)
++	if beforeErr == nil && before.usableAt(c.now()) && (!again || refusedKnown && loginTokenDigest(before.accessToken) != refused) {
++		rememberResumedLogin(runDir, before.accessToken)
++		return nil
++	}
++	if c.insideTent() {
++		return fmt.Errorf("claudeengine: the login in %s was not renewed, since this process runs inside a tent, where a renewed login cannot be stored; %s",
++			configDir, wayForward)
++	}
++	if !refusedKnown && beforeErr == nil {
++		refused, refusedKnown = loginTokenDigest(before.accessToken), true
++	}
++	binary, err := c.configuredBinary()
++	if err != nil {
++		return err
++	}
++	runErr := c.runLoginRenewal(binary, configDir)
++	after, err := readLoginToken(configDir)
++	switch {
++	case err != nil:
++		return fmt.Errorf("claudeengine: the login in %s was not renewed: %w; %s", configDir, errors.Join(runErr, err), wayForward)
++	case !after.usableAt(c.now()):
++		return fmt.Errorf("claudeengine: the login in %s was not renewed, and its access token expired at %s%s; %s",
++			configDir, after.expiresAt.UTC().Format(time.RFC3339), causeSuffix(runErr), wayForward)
++	case again && refusedKnown && loginTokenDigest(after.accessToken) == refused:
++		return fmt.Errorf("claudeengine: the provider refused the login in %s again, and Claude Code did not replace its access token%s; %s",
++			configDir, causeSuffix(runErr), wayForward)
++	}
++	rememberResumedLogin(runDir, after.accessToken)
++	return nil
++}
++
++// insideTent reports whether this process runs inside a tent an agent session was started in.
++func (c *Claude) insideTent() bool {
++	if c.insideTentCheck != nil {
++		return c.insideTentCheck()
++	}
++	return tenting.Inside()
++}
++
++// causeSuffix returns ": " and err's text for a non-nil err, and "" for nil.
++func causeSuffix(err error) string {
++	if err == nil {
++		return ""
++	}
++	return ": " + err.Error()
++}
++
++// runLoginRenewal runs the renewal's Claude Code command with binary on configDir.
++func (c *Claude) runLoginRenewal(binary, configDir string) error {
++	if c.loginRenewal != nil {
++		return c.loginRenewal(binary, configDir)
++	}
++	return runAuthStatus(binary, configDir)
++}
++
++// runAuthStatus runs `<binary> auth status` with CLAUDE_CONFIG_DIR set to configDir, and waits for it.
++// The command inherits this process's environment, its confinement included.
++// Its output is discarded, since it names the account's login.
++// It returns an error naming the timeout once loginRenewalTimeout passes, and one carrying the exit status for a failure.
++func runAuthStatus(binary, configDir string) error {
++	ctx, cancel := context.WithTimeout(context.Background(), loginRenewalTimeout)
++	defer cancel()
++	cmd := exec.CommandContext(ctx, binary, loginRenewalArgs...)
++	cmd.Env = append(os.Environ(), claudeConfigDirEnv+"="+configDir)
++
++	logger.Info("claudeengine: running Claude Code to renew an account's login", "binary", binary, "configDir", configDir)
++	err := cmd.Run()
++	logger.Info("claudeengine: the login renewal's Claude Code command ended", "configDir", configDir, "err", err)
++	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
++		return fmt.Errorf("`%s auth status` timed out after %s", binary, loginRenewalTimeout)
++	}
++	if err != nil {
++		return fmt.Errorf("`%s auth status` failed: %w", binary, err)
++	}
++	return nil
++}
+diff --git a/internal/shuttleengine/claudeengine/loginrenew_test.go b/internal/shuttleengine/claudeengine/loginrenew_test.go
+new file mode 100644
+index 000000000..97485661e
+--- /dev/null
++++ b/internal/shuttleengine/claudeengine/loginrenew_test.go
+@@ -0,0 +1,91 @@
++// loginrenew_test.go tests the renewal of a tented session's login:
++// when Claude Code is run outside the tent, and when the login then counts as renewed.
++
++package claudeengine
++
++import (
++	"fmt"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestClaude_RenewLogin pins when a renewal runs Claude Code on the run's account and what it counts as renewed.
++func TestClaude_RenewLogin(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
++	tests := []struct {
++		name string
++		// resumedOn, when set, is an unexpired token an earlier renewal of the run, by another engine, counted as renewed.
++		resumedOn string
++		// expiresIn is how long after now the login's token expires.
++		expiresIn time.Duration
++		again     bool
++		// inside makes the process read as running inside a tent.
++		inside bool
++		// renews makes the stand-in for Claude Code write a new token that expires in eight hours.
++		renews   bool
++		wantRuns int
++		wantErr  bool
++	}{
++		{name: "AnUnexpiredLoginCountsAsRenewedWithNoCommandRun", expiresIn: time.Hour},
++		{name: "AnExpiredLoginTheCommandRenewsIsRenewed", expiresIn: -time.Minute, renews: true, wantRuns: 1},
++		{name: "AnExpiredLoginTheCommandLeavesIsNotRenewed", expiresIn: -time.Minute, wantRuns: 1, wantErr: true},
++		{name: "AnExpiredLoginIsNotRenewedFromInsideATent", expiresIn: -time.Minute, inside: true, renews: true, wantErr: true},
++		{name: "ALoginRefusedAgainIsRenewedByANewToken", expiresIn: time.Hour, again: true, renews: true, wantRuns: 1},
++		{name: "ALoginRefusedAgainWhoseTokenTheCommandLeavesIsNotRenewed", expiresIn: time.Hour, again: true, wantRuns: 1, wantErr: true},
++		{name: "ALoginRefusedAgainCountsAsRenewedByATokenOtherThanTheOneTheRestartResumedOn", resumedOn: "token-earlier", expiresIn: time.Hour, again: true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			configDir := t.TempDir()
++			runDir := t.TempDir()
++			if err := writeLaunchedAccount(runDir, launchedAccount{ConfigDir: configDir, Account: "2"}); err != nil {
++				t.Fatalf("record the run's account: %v", err)
++			}
++			var runs []string
++			engine := &Claude{now: func() time.Time { return now }, insideTentCheck: func() bool { return tt.inside }}
++			engine.loginRenewal = func(binary, dir string) error {
++				runs = append(runs, binary+" "+dir)
++				if tt.renews {
++					writeLogin(t, dir, "token-new", now.Add(8*time.Hour))
++				}
++				return nil
++			}
++			if tt.resumedOn != "" {
++				writeLogin(t, configDir, tt.resumedOn, now.Add(time.Hour))
++				earlier := &Claude{now: func() time.Time { return now }, insideTentCheck: func() bool { return false }}
++				if err := earlier.RenewLogin(runDir, false); err != nil {
++					t.Fatalf("RenewLogin() on %s error = %v; want nil", tt.resumedOn, err)
++				}
++			}
++			writeLogin(t, configDir, "token-old", now.Add(tt.expiresIn))
++
++			err := engine.RenewLogin(runDir, tt.again)
++			if (err != nil) != tt.wantErr {
++				t.Fatalf("RenewLogin(again %v) error = %v; want an error %v", tt.again, err, tt.wantErr)
++			}
++			if err != nil && (!strings.Contains(err.Error(), "`lym claude login 2`") || strings.Contains(err.Error(), "token-old")) {
++				t.Errorf("RenewLogin() error = %q; want it to name `lym claude login 2` and hold no token", err)
++			}
++			if want := slices.Repeat([]string{"claude " + configDir}, tt.wantRuns); !slices.Equal(runs, want) {
++				t.Errorf("Claude Code runs = %q; want %q", runs, want)
++			}
++		})
++	}
++}
++
++// writeLogin writes a credentials file in configDir whose login holds token, expiring at expiresAt.
++func writeLogin(t *testing.T, configDir, token string, expiresAt time.Time) {
++	t.Helper()
++	writeClaudeLayer(t, filepath.Join(configDir, credentialsFileName),
++		fmt.Sprintf(`{"claudeAiOauth":{"accessToken":%q,"refreshToken":"refresh","expiresAt":%d}}`, token, expiresAt.UnixMilli()))
++}
+diff --git a/internal/shuttleengine/claudeengine/selfreading.go b/internal/shuttleengine/claudeengine/selfreading.go
+index cdba58b98..637482f89 100644
+--- a/internal/shuttleengine/claudeengine/selfreading.go
++++ b/internal/shuttleengine/claudeengine/selfreading.go
+@@ -134,9 +134,29 @@ func accountAccessToken(goos string, account numberedAccount, now time.Time) (st
+ 	if goos == "darwin" {
+ 		return "", errNoAccessToken
+ 	}
+-	data, err := os.ReadFile(filepath.Join(account.configDir, credentialsFileName))
++	login, err := readLoginToken(account.configDir)
+ 	if err != nil {
+-		return "", fmt.Errorf("read the credentials file: %w", err)
++		return "", err
++	}
++	if !login.usableAt(now) {
++		return "", fmt.Errorf("the login's access token expires at %s; a Claude session on the account renews it", login.expiresAt.UTC().Format(time.RFC3339))
++	}
++	return login.accessToken, nil
++}
++
++// loginToken is the OAuth access token a login holds, with its expiry; a zero expiry is a login that records none.
++type loginToken struct {
++	accessToken string
++	expiresAt   time.Time
++}
++
++// readLoginToken reads `claudeAiOauth.accessToken` and its expiry from the credentials file in configDir.
++// It returns errNoAccessToken for a file that holds no token, and for one that does not decode.
++// No error it returns holds the file's content.
++func readLoginToken(configDir string) (loginToken, error) {
++	data, err := os.ReadFile(filepath.Join(configDir, credentialsFileName))
++	if err != nil {
++		return loginToken{}, fmt.Errorf("read the credentials file: %w", err)
+ 	}
+ 	var credentials struct {
+ 		OAuth struct {
+@@ -146,13 +166,18 @@ func accountAccessToken(goos string, account numberedAccount, now time.Time) (st
+ 		} `json:"claudeAiOauth"`
+ 	}
+ 	if json.Unmarshal(data, &credentials) != nil || credentials.OAuth.AccessToken == "" {
+-		return "", errNoAccessToken
++		return loginToken{}, errNoAccessToken
+ 	}
+-	expiry := time.UnixMilli(credentials.OAuth.ExpiresAt)
+-	if credentials.OAuth.ExpiresAt != 0 && !now.Add(accessTokenMargin).Before(expiry) {
+-		return "", fmt.Errorf("the login's access token expires at %s; a Claude session on the account renews it", expiry.UTC().Format(time.RFC3339))
++	login := loginToken{accessToken: credentials.OAuth.AccessToken}
++	if credentials.OAuth.ExpiresAt != 0 {
++		login.expiresAt = time.UnixMilli(credentials.OAuth.ExpiresAt)
+ 	}
+-	return credentials.OAuth.AccessToken, nil
++	return login, nil
++}
++
++// usableAt reports whether the token still holds accessTokenMargin after now; a login that records no expiry does.
++func (l loginToken) usableAt(now time.Time) bool {
++	return l.expiresAt.IsZero() || now.Add(accessTokenMargin).Before(l.expiresAt)
+ }
+ 
+ // requestUsageEndpoint returns the answer the usage endpoint at url gives a request that carries token.
+diff --git a/internal/shuttleengine/claudeengine/signals.go b/internal/shuttleengine/claudeengine/signals.go
+index 7da84835e..62b1c3243 100644
+--- a/internal/shuttleengine/claudeengine/signals.go
++++ b/internal/shuttleengine/claudeengine/signals.go
+@@ -61,6 +61,9 @@ var notificationSignalKinds = map[string]shuttleengine.SessionSignalKind{
+ // stopFailureModelNotFound is the StopFailure error Claude Code writes when the API does not know the session's model.
+ const stopFailureModelNotFound = "model_not_found"
+ 
++// stopFailureAuthenticationFailed is the StopFailure error Claude Code writes when the API refuses the session's login.
++const stopFailureAuthenticationFailed = "authentication_failed"
++
+ // SessionEnd reasons that end Claude's process.
+ const (
+ 	sessionEndReasonLogout         = "logout"
+@@ -166,6 +169,7 @@ func signalFromPayload(hookName string, fields map[string]any) (shuttleengine.Se
+ 			Kind:          shuttleengine.SessionSignalAPIErrorTurnEnd,
+ 			ErrorText:     apiErrorText(fields),
+ 			ModelRejected: errorType == stopFailureModelNotFound,
++			AuthFailed:    errorType == stopFailureAuthenticationFailed,
+ 		}, true
+ 	case hookEventUserPromptSubmit:
+ 		prompt, _ := fields["prompt"].(string)
+diff --git a/internal/shuttleengine/claudeengine/signals_test.go b/internal/shuttleengine/claudeengine/signals_test.go
+index 684d4ab52..8c8a9eadd 100644
+--- a/internal/shuttleengine/claudeengine/signals_test.go
++++ b/internal/shuttleengine/claudeengine/signals_test.go
+@@ -98,6 +98,11 @@ func TestParseSessionSignals(t *testing.T) {
+ 			chunks: []string{signalStamp("StopFailure", stampTime) + signalPayload(t, "StopFailure", map[string]any{"error": "model_not_found", "last_assistant_message": "m"})},
+ 			want:   []shuttleengine.SessionSignal{{Kind: shuttleengine.SessionSignalAPIErrorTurnEnd, At: at, SessionID: "sess-1", ErrorText: "model_not_found", ModelRejected: true}},
+ 		},
++		{
++			name:   "stop_failure_on_a_refused_login_fails_the_login",
++			chunks: []string{signalStamp("StopFailure", stampTime) + signalPayload(t, "StopFailure", map[string]any{"error": "authentication_failed", "last_assistant_message": "m"})},
++			want:   []shuttleengine.SessionSignal{{Kind: shuttleengine.SessionSignalAPIErrorTurnEnd, At: at, SessionID: "sess-1", ErrorText: "authentication_failed", AuthFailed: true}},
++		},
+ 		{
+ 			name:   "stop_failure_text_falls_back_to_error_details",
+ 			chunks: []string{signalStamp("StopFailure", stampTime) + signalPayload(t, "StopFailure", map[string]any{"error_details": "details", "last_assistant_message": "m"})},
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index e50c547cb..38b03dee4 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -92,6 +92,19 @@
+ // An account the worktree resolves to since that launch is first probed at the restart's launch.
+ // A session opened with no run record is not compared.
+ // A session whose record names no session, or whose engine resumes none, is never restarted.
++// A tented session cannot store a login it renews, so its turns end on a failed login once the login it holds lapses.
++// When the engine marks such a turn end AuthFailed and is a LoginRenewer, the run renews the login.
++// The renewal runs only when the waiting process is outside every tent.
++// A login renewed inside one cannot be stored.
++// It then resumes the session in its strand, the way a change of the switch does.
++// A login that is not renewed leaves the session running, and the turn end is handled as any other API error.
++// The renewal is tried again at most once per tentingCheckEvery while that turn end stays pending.
++// That is noticed through the runner's notifier once, until a renewal succeeds.
++// A session may fail its login again before it ends a turn.
++// It is then restarted again only when the login holds a token other than the one the restart resumed on.
++// The run's record keeps the restart and the notice, so a Wait that attaches anew repeats neither.
++// A tented session that fails its login during a start's load turn is noticed the same way and not renewed;
++// the start retries the turn as it does on any API error.
+ //
+ // RevivalWrap is the rewrite of a stored pane line that a resume or relaunch outside a Runner replays.
+ // The stored line lies where the session can edit it, so a tenter wrap read from it is never trusted:
+diff --git a/internal/shuttleengine/fakes_test.go b/internal/shuttleengine/fakes_test.go
+index d0748a18a..9e8cca877 100644
+--- a/internal/shuttleengine/fakes_test.go
++++ b/internal/shuttleengine/fakes_test.go
+@@ -903,7 +903,7 @@ var _ ReedOps = (*skillReed)(nil)
+ // sessionFakeEngine is a test engine that parses session signals and answers liveness, interrupts, activity, progress.
+ // ParseSessionSignals reads "START" as a turn start and "START:<text>" as one carrying <text> as its instruction.
+ // "APIERR" and "APIERR:<text>" are API-error turn ends, the second carrying <text> as its error.
+-// "REJECT:<text>" is such a turn end marked ModelRejected.
++// "REJECT:<text>" is such a turn end marked ModelRejected, and "AUTHERR:<text>" one marked AuthFailed.
+ // "STOP:<message>" is a turn end, and "WAIT:<message>" is a turn end carrying outstanding.
+ // "ASK" is an ask, and "SESSIONSTART" or "SESSIONSTART:<source>" is a session start with that source.
+ // "SESSIONEND:<reason>" is a session end that ends the process unless its reason is "clear".
+@@ -979,6 +979,10 @@ func (e *sessionFakeEngine) ParseSessionSignals(data []byte) ([]SessionSignal, i
+ 			signal.Kind = SessionSignalAPIErrorTurnEnd
+ 			signal.ErrorText = strings.TrimPrefix(trimmed, "REJECT:")
+ 			signal.ModelRejected = true
++		case strings.HasPrefix(trimmed, "AUTHERR:"):
++			signal.Kind = SessionSignalAPIErrorTurnEnd
++			signal.ErrorText = strings.TrimPrefix(trimmed, "AUTHERR:")
++			signal.AuthFailed = true
+ 		case trimmed == "ASK":
+ 			signal.Kind = SessionSignalAsk
+ 		case strings.HasPrefix(trimmed, "EDIT:"):
+diff --git a/internal/shuttleengine/loadturn.go b/internal/shuttleengine/loadturn.go
+index 98b443f6a..7454a6c43 100644
+--- a/internal/shuttleengine/loadturn.go
++++ b/internal/shuttleengine/loadturn.go
+@@ -319,6 +319,9 @@ func (run *Run) readLoadTurn(watch *loadTurnWatch, skills []string) (Event, bool
+ 					}
+ 					continue
+ 				}
++				if signal.AuthFailed && run.state.Tented {
++					run.noticeLoginNotRenewed(errLoginFailedAtStart)
++				}
+ 				if refusedResume(run.state, signal, run.loadTurnEnds == 1, run.usageLimited(&heldTurnEnd{raw: signal.Raw})) {
+ 					watch.refused = true
+ 					return Event{}, false
+diff --git a/internal/shuttleengine/loginrestart.go b/internal/shuttleengine/loginrestart.go
+new file mode 100644
+index 000000000..b51fdbf21
+--- /dev/null
++++ b/internal/shuttleengine/loginrestart.go
+@@ -0,0 +1,144 @@
++// loginrestart.go restarts a tented session whose provider login failed, once the login is renewed.
++// A tented session cannot store a login it renews, so its turns end on a failed login once the login it holds lapses.
++// The run renews the login through the engine, which renews only from a process outside every tent.
++// It then resumes the session in its strand.
++
++package shuttleengine
++
++import (
++	"errors"
++	"fmt"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// LoginRenewer is an optional capability of an engine whose sessions hold a provider login with an expiring token.
++// Without it, a tented session's failed login is handled as any other API error.
++type LoginRenewer interface {
++	// RenewLogin renews the login of the account the run in runDir launched under.
++	// It renews only from a process outside every tent, since a login renewed inside one cannot be stored;
++	// inside one it returns nil only for a login some other process renewed.
++	// again says the session failed its login again since its last restart after a renewal,
++	// so a login that looks unexpired does not count as renewed.
++	// It returns nil once the login holds a token the session can resume on,
++	// and an error naming the operator's way forward when it does not.
++	RenewLogin(runDir string, again bool) error
++}
++
++// loginRestartLine is the first turn of a session restarted after its login was renewed.
++const loginRestartLine = "[lym] Your session was restarted after its login expired, " +
++	"since a session inside tenter cannot store a renewed login. Nothing else changed: " +
++	"carry on with your task where you stopped, and keep waiting for anything you were waiting for."
++
++// errLoginFailedAtStart is the cause a tented session's failed login during its start is noticed with.
++var errLoginFailedAtStart = errors.New("the session failed its login during its start, and a start renews no login")
++
++// loginWatch is a waiting run's state for restarting its tented session after a failed login.
++// Its restarted and noticed facts are kept in the run's record as well.
++type loginWatch struct {
++	// restarted is whether the session was restarted after a renewal and has ended no turn without an error since.
++	// A failed login then means the provider refused the renewed login too.
++	restarted bool
++	// noticed is whether the failed renewal under way was already noticed to the run's parent.
++	noticed bool
++	// failedAt is when the latest renewal failed or its restart did not begin.
++	// It is zero when none failed since the last restart.
++	failedAt time.Time
++}
++
++// renewalDue reports whether a renewal may run at now.
++// It may when none failed since the last restart, or once tentingCheckEvery has passed since the latest failure.
++func (w loginWatch) renewalDue(now time.Time) bool {
++	return w.failedAt.IsZero() || !now.Before(w.failedAt.Add(tentingCheckEvery))
++}
++
++// restartAfterLoginFailure renews the login of the run's tented session and resumes the session in its strand.
++// The caller read a pending turn end the engine marked AuthFailed, while no pause covers the run.
++// It acts only for a session the record reads inside tenter and names by id.
++// The engine must renew logins and resume sessions.
++// A login the engine does not renew is logged and noticed once per episode, and the session keeps running.
++// The time of that failure, or of a restart that did not begin, is kept.
++// The caller then tries again only after tentingCheckEvery.
++// handled is true when the session was relaunched or the relaunch ended the run;
++// finished is then true when it ended the run, and the Result and error are Wait's own.
++// A login not renewed, or a relaunch that never began, reports it unhandled.
++// The turn end is then handled as any other API error.
++func (run *Run) restartAfterLoginFailure() (result Result, finished, handled bool, err error) {
++	renewer, renews := run.engine.(LoginRenewer)
++	_, resumes := run.engine.(SessionResumer)
++	run.recordMu.Lock()
++	tented, sessionID := run.state.Tented, run.state.SessionID
++	run.recordMu.Unlock()
++	if !renews || !resumes || !tented || sessionID == "" {
++		return Result{}, false, false, nil
++	}
++	watch := &run.loginWatch
++	if renewErr := renewer.RenewLogin(run.runDir, watch.restarted); renewErr != nil {
++		watch.failedAt = run.clock.Now()
++		run.noticeLoginNotRenewed(renewErr)
++		return Result{}, false, false, nil
++	}
++	watch.noticed, watch.failedAt = false, time.Time{}
++	logger.Info("shuttle: restarting a tented session whose login was renewed", "strandGUID", run.state.StrandGUID, "sessionID", sessionID)
++	result, finished, err = run.relaunchUnderAccount(relaunchLogin, false)
++	if errors.Is(err, errRelaunchDeclined) {
++		logger.Warn("shuttle: the restart after a login renewal did not begin; the API error is handled as any other", "strandGUID", run.state.StrandGUID, "error", err)
++		watch.failedAt = run.clock.Now()
++		run.recordLoginWatch()
++		return Result{}, false, false, nil
++	}
++	watch.restarted = true
++	if err == nil && !finished {
++		run.recordLoginWatch()
++		run.reseedAfterRelaunch()
++	}
++	return result, finished, true, err
++}
++
++// noticeLoginNotRenewed logs that the login of the run's tented session was not renewed, for cause.
++// It notices that through the runner's notifier once per episode, which a renewal ends.
++// The notice is recorded in the run's record before it is sent, and a notice that fails to send is logged.
++func (run *Run) noticeLoginNotRenewed(cause error) {
++	logger.Warn("shuttle: the login of a tented session was not renewed, so the session is not restarted", "strandGUID", run.state.StrandGUID, "error", cause)
++	watch := &run.loginWatch
++	if watch.noticed || run.runner.notifier == nil {
++		return
++	}
++	watch.noticed = true
++	run.recordLoginWatch()
++	line := fmt.Sprintf("[tenter] the session of strand %q inside tenter failed its login, which was not renewed, so the session is not restarted: %v", run.state.StrandGUID, cause)
++	if err := run.runner.notifier(line); err != nil {
++		logger.Warn("shuttle: the notice of a login not renewed failed to send", "strandGUID", run.state.StrandGUID, "error", err)
++	}
++}
++
++// recordLoginWatch writes the login watch's restarted and noticed facts to the run's record.
++// A fact that turns true is stamped with the clock's time, and one that stays true keeps its stamp.
++// A false one is cleared.
++// The record is read and written in one hold of its lock, and a record a stop made terminal is left as it is.
++// A failed write is logged at Warn and leaves the record as it was.
++func (run *Run) recordLoginWatch() {
++	now := run.clock.Now().UTC().Format(time.RFC3339)
++	restarted, noticed := run.loginWatch.restarted, run.loginWatch.noticed
++	_, err := run.updateRelaunchRecord(func(rs *RunState) {
++		rs.LoginRestartedAt = loginWatchStamp(restarted, rs.LoginRestartedAt, now)
++		rs.LoginNoticedAt = loginWatchStamp(noticed, rs.LoginNoticedAt, now)
++	})
++	if err != nil {
++		logger.Warn("shuttle: persist the login watch failed", "runDir", run.runDir, "strandGUID", run.state.StrandGUID, "error", err)
++	}
++}
++
++// loginWatchStamp returns the record stamp of a login watch fact.
++// It is "" for a false fact, stamp when that was already set, and now otherwise.
++func loginWatchStamp(fact bool, stamp, now string) string {
++	switch {
++	case !fact:
++		return ""
++	case stamp != "":
++		return stamp
++	default:
++		return now
++	}
++}
+diff --git a/internal/shuttleengine/run.go b/internal/shuttleengine/run.go
+index b696dc8a6..0bef99b5d 100644
+--- a/internal/shuttleengine/run.go
++++ b/internal/shuttleengine/run.go
+@@ -333,6 +333,8 @@ type Run struct {
+ 	stopMarked bool
+ 	// tentingWatch is Wait's comparison of the session's confinement with the tenting switch.
+ 	tentingWatch tentingWatch
++	// loginWatch is Wait's state for restarting a tented session whose login failed.
++	loginWatch loginWatch
+ 	// sendMu orders in-process sends on this run; Send and sendWithin hold it through the idle wait and the delivery check.
+ 	sendMu sync.Mutex
+ 	// promptDelivered reports the deferred prompt typed through this handle.
+diff --git a/internal/shuttleengine/rundir.go b/internal/shuttleengine/rundir.go
+index 9cacd68a4..5adc4aefb 100644
+--- a/internal/shuttleengine/rundir.go
++++ b/internal/shuttleengine/rundir.go
+@@ -196,6 +196,13 @@ type RunState struct {
+ 	// The record's Outcome stays running, so every reader that compares the outcome reads a relaunching run as running.
+ 	// RunState.relaunching reads the mark against its bound.
+ 	RelaunchingAt string `json:"relaunchingAt,omitempty"`
++	// LoginRestartedAt is the RFC 3339 time the run's tented session was restarted after a login renewal.
++	// It is cleared once the session ends a turn without an error.
++	// While it is set, a failed login is one the provider refused on the renewed login.
++	LoginRestartedAt string `json:"loginRestartedAt,omitempty"`
++	// LoginNoticedAt is the RFC 3339 time the run's parent was noticed that its tented session's login was not renewed.
++	// It is cleared by the next renewal, and no second notice is sent while it is set.
++	LoginNoticedAt string `json:"loginNoticedAt,omitempty"`
+ 	// Interrupted is true on a stopped record when lym stopped the run because its session had ended.
+ 	// It is also true when the run's step was gone, and false when the stop was on purpose.
+ 	// A later start of the run's role may then resume its session.
+diff --git a/internal/shuttleengine/session.go b/internal/shuttleengine/session.go
+index 1c993c3c4..801876978 100644
+--- a/internal/shuttleengine/session.go
++++ b/internal/shuttleengine/session.go
+@@ -288,6 +288,7 @@ func (r *Runner) RenewAccount(guid string, always bool) (RunAccountRenewal, erro
+ // That is the first turn end past the launch offset of the record of the run identified by guid.
+ // The record's launch must have copied a resumed session's transcript.
+ // The turn end must be an API error no usage limit caused.
++// A turn end the provider marked AuthFailed is never a tented session's refused resume.
+ // It reads the run's events file from the launch offset to turnEnd.
+ // The answer is then the one the run's own Wait would give.
+ // An engine that parses no session signals answers false.
+diff --git a/internal/shuttleengine/sessionsignal.go b/internal/shuttleengine/sessionsignal.go
+index 017bab224..6f32874de 100644
+--- a/internal/shuttleengine/sessionsignal.go
++++ b/internal/shuttleengine/sessionsignal.go
+@@ -65,6 +65,9 @@ type SessionSignal struct {
+ 	// A re-send does not clear that.
+ 	// The provider decides which errors say so, and it is false on every other kind.
+ 	ModelRejected bool
++	// AuthFailed is true when an API-error turn end says the provider refused the session's login.
++	// The provider decides which errors say so, and it is false on every other kind.
++	AuthFailed bool
+ 	// Reason is a session end's reason; empty on every other kind.
+ 	Reason string
+ 	// EndsProcess is true when a session end's reason ends the provider's process; the provider decides which reasons do.
+diff --git a/internal/shuttleengine/wait.go b/internal/shuttleengine/wait.go
+index 782fda55b..1acfa21dd 100644
+--- a/internal/shuttleengine/wait.go
++++ b/internal/shuttleengine/wait.go
+@@ -319,6 +319,9 @@ func (run *Run) Wait() (Result, error) {
+ 	// so a reattach never re-notifies a dialog it already did.
+ 	run.dialog = dialogLatch{cursor: max(run.state.PromptOffset, run.state.DialogNotifiedOffset)}
+ 	run.apiErrors = apiErrorWatch{cursor: run.state.PromptOffset}
++	// The login watch starts from the record.
++	// So a reattach neither notices nor restarts again for a failed login an earlier Wait handled.
++	run.loginWatch = loginWatch{restarted: run.state.LoginRestartedAt != "", noticed: run.state.LoginNoticedAt != ""}
+ 	run.restoreUsageLimitWait()
+ 	// The edit-loop watch reads the edit records file from the last edit-loop-notified offset,
+ 	// so a reattach never repeats a notice it already sent.
