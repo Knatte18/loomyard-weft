@@ -1,0 +1,17 @@
+{
+  "slug": "trial-writer-cannot-wire-hub",
+  "handle": "T5",
+  "title": "A task that asks its writer to wire a sandbox hub is refused at the clone",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "84b8373427147a7b957060bcbfa57bc66d1d0cfe",
+  "landing_time": "2026-12-11T11:00:17Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
