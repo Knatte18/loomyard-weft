@@ -1,0 +1,8 @@
+verdict: resume
+reason: |-
+  Decision escalation at round 2, at the perch's hard cap, so accept is the only way to close the segment. The round has no open BLOCKING finding, its live gate is not red, and every input read (unreadable: false, live_red: false). The judge's verdict is CONVERGED.
+  The one open finding is F1 (LOW, decision). It carries round 1's F1: issue #440's gap, where a dependency no card ref expresses stays invisible to the dag batcher. Ruling arbiter-r1-963d71 in the decision record's `## Rulings` already settles it. That ruling accepts the gap and filed follow-up board note dag-batcher-run-followup-963d71 for a declared-dependency plan format. The review keeps F1 open only because its prior-findings rules let it resolve a finding only by quoting an added entry, and it asks the parent to close F1 on that ruling. The finding is settled, so I made no new ruling and filed no second follow-up.
+  Round 2 resolved F2, F3 and F4 with concrete evidence. I made no code change and no commit, and the worktree is clean at c95a73a.
+verbs:
+  - |-
+    lym loom circling accept dag-batcher-run-stops --why "Round 2 at the hard cap, cause decision: no BLOCKING finding, live gate not red, every input read. The one open finding, F1 (LOW, decision; the issue #440 gap for dependencies no ref expresses), is already settled by ruling arbiter-r1-963d71 in the decision record, which accepts the gap and files follow-up board note dag-batcher-run-followup-963d71; the review asks only that the parent close it on that ruling. F2, F3 and F4 are resolved; the judge's verdict is CONVERGED."

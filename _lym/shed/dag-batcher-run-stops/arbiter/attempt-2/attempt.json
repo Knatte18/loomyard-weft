@@ -1,0 +1,20 @@
+{
+  "number": 2,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 15,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-11T14:41:44.089687548+01:00",
+  "deadline": "2026-12-11T15:11:44.089687548+01:00",
+  "strand_guid": "8811e985445898af52abd3c472248fb8",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/dag-batcher-run-stops/_lym/shed/dag-batcher-run-stops/drive-reports/drive-envelope-20261211-144143-f139.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/dag-batcher-run-stops/_lym/shed/dag-batcher-run-stops/drive-reports/drive-report-20261211-144143-5789.md",
+  "snapshot": {
+    "head": "c95a73a44556e9720f83eced8439e3ae524a6651",
+    "branch": "dag-batcher-run-stops",
+    "dirty": {}
+  }
+}
