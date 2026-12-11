@@ -193,22 +193,26 @@
     },
     {
       "id": 2604,
-      "handle": "E4",
+      "handle": "T1",
       "slug": "tenter-config-di-followup-606710",
       "title": "Detect a _tenter/ change at the Bolt pull",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
+        "fabric",
         "shuttle",
         "config"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "The board entry asks that a Bolt pull bringing in a change to _tenter/ be detected and that lym stop cleanly with the approval as the way forward. This run catches the change only at the next launch's or restart's tenter check start (Runner.checkTenterStart in internal/shuttleengine/tenter.go), and the run reached its review hard cap without building pull-time detection. The work is a changed-paths result from fabricengine's Bolt pull paths (Pull and PullThenCommitWritten), read above fabric by each pull caller, which tells the orch the tenter approve line when the _tenter/ directory changed.\n\nThe arbiter of run tenter-config-dir-in-bolt left this work outside the run when it ruled finding F1 of round 2 at Code-Bouncer: The gap is accepted for this run; a Bolt pull that changes _tenter/ is caught at the next launch's or restart's tenter check, which refuses and stops with tenter approve as the way forward, and running sessions keep the policy approved at their start; detection at the pull itself is left to follow-up work.\n",
+      "body": "Two fabricengine gaps left by the closed-area runs, built in one run.\n\n## Detect a _tenter/ change at the Bolt pull\n\nA Bolt pull that brings in a change to `_tenter/` is caught only at the next launch's or restart's tenter check start\n(`Runner.checkTenterStart` in `internal/shuttleengine/tenter.go`), which refuses and stops with `tenter approve` as the way forward.\nRunning sessions keep the policy approved at their start.\n\nGive fabricengine's Bolt pull paths (`Pull` and `PullThenCommitWritten`) a changed-paths result.\nEach pull caller reads it above fabric and, when the `_tenter/` directory changed,\ntells the orch the tenter approve line, so lym stops cleanly with the approval as the way forward.\n\n## No detached pusher inside a tent\n\n`fabricengine.SpawnDetachedPush`, which a fabric commit and a status push call, starts a detached pusher with no check for a tent.\nA lym verb a tented agent runs that commits records through fabric so starts a pusher inside the tent, where it ends with the session.\nThe board and run pushers already start none inside a tent (`tenting.Inside`) and leave the start to the dobby tick.\n\nGive `SpawnDetachedPush` the same check: return nil inside a tent, so the dobby tick or the next unconfined push carries the commits.\n`internal/tenting` imports nothing above fabric, so fabricengine may import it; the test fits a fabric broad flow test.\n",
+      "status": "draft",
       "created": "2026-12-10T20:00:13Z",
-      "revised": "2026-12-10T20:00:13Z",
+      "revised": "2026-12-11T08:39:44Z",
+      "profile": "solid",
       "project": "closed-area"
     },
     {
@@ -228,7 +232,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen\n\n`\u003cwt\u003e/.lym/reed.json` stores each strand's `cmd` and `resumeCmd`,\nand reed replays them in a pane shell outside every tent on resume or relaunch\n(`reedengine/state.go`, `reedengine/lock.go`).\nA tented agent can edit the file and drop the tenter wrap at the strand's next revival.\nThe file cannot be read-only to the agent, since lym verbs the agent calls write it.\n\n## Idea\n\nAt every revival or relaunch, reed rebuilds the tenter wrap from `shuttle.tenting` and the hub's `_tenter/`,\nnever trusting a wrap read from `reed.json`;\nor reed stores the unwrapped line and always wraps it at start.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-10T20:16:09Z",
       "revised": "2026-12-11T08:00:46Z",
       "released": "2026-12-11T08:00:57Z",
@@ -277,7 +281,7 @@
       "isolated": false,
       "brief": "gateConfinement and operatorLaunchInTenter run unconfined when shuttle.yaml fails to load",
       "body": "Two gatecli fixes: gate runs and `lym claude` stay confined when the shuttle config fails to load,\nand a gate run prints its Go notices only on a Go hub.\n\n## Tenting read fails closed\n\n### Why\n\nThe gate's tenting check (`internal/gatecli/tenting.go`) and `claudecli`'s `operatorLaunchInTenter` (`internal/claudecli/machine.go`)\nread `shuttle.tenting` through `shuttleengine.LoadConfig`.\nWhen that load fails they warn and run the gate's shells, or the operator session, outside tenter.\nA worktree file the load refuses, such as one that sets `shuttle.tenting` or holds a YAML error,\nso turns confinement off for that worktree's gate calls run by an unconfined driver.\n\n### What to build\n\n- With the hub's default layer saying the switch is on, a load that fails on an upper layer still confines,\n  or refuses the call naming the way forward, instead of running outside tenter.\n\n## Go notices on a non-Go hub\n\n### Why\n\nSeen in the TypeScript sandbox hub trial (`docs/research/typescript-hub-trial.md`), 2026-12-11.\nEvery vitest tier run on the TypeScript hub printed `gate test: tier0 builds with GOFLAGS=\"-trimpath\", ... a test locates its repository from its working directory or go.mod ...`,\nand ended with `gate test: started 0 test binaries in tier0`.\ngateslot adds `-trimpath` to `GOFLAGS` for every tier whatever the hub language,\nand `trimpathLine` (`internal/gatecli/tiers.go`) prints from that env.\nThe agent reading the output is told about go.mod in a project with none.\n\n### What to build\n\n- Print the trimpath line and the test-binaries line only where the hub language row builds Go.\n",
-      "status": "landing · Finalize",
+      "status": "done",
       "created": "2026-12-10T20:24:07Z",
       "revised": "2026-12-11T07:58:17Z",
       "released": "2026-12-11T08:00:55Z",
@@ -374,7 +378,7 @@
       "isolated": false,
       "brief": "docs/sandbox-hub.md still describes Millhouse wiki records; lym uses the weft repository",
       "body": "## Seen\n\n`docs/sandbox-hub.md`, under \"GitHub Wiki Initialization\", says the board repo is the records repo's GitHub wiki,\nand that the wiki must be enabled and hold a page before `lym fabric clone`.\nThat is Millhouse's layout: lym keeps the board and records in the weft repository, as the loomyard hub's Bolt remote `loomyard-weft.git` shows.\nThe orch followed the doc on 2026-12-11 and asked the operator to create a wiki page lym never uses.\n\n## Idea\n\nRewrite the prerequisites in `docs/sandbox-hub.md` to name the weft repository that `lym fabric clone` takes,\nand sweep `docs/` for any other place that says lym stores anything in a wiki.\n",
-      "status": "starting · Worktree-Create",
+      "status": "landing · Finalize",
       "created": "2026-12-11T07:44:51Z",
       "revised": "2026-12-11T08:00:52Z",
       "released": "2026-12-11T08:01:02Z",
@@ -538,24 +542,6 @@
       "revised": "2026-12-11T08:00:54Z",
       "released": "2026-12-11T08:01:04Z",
       "profile": "light"
-    },
-    {
-      "id": 2626,
-      "handle": "E12",
-      "slug": "fabric-push-in-tent",
-      "title": "A fabric commit inside a tent spawns a pusher that dies with the tent",
-      "kind": "note",
-      "labels": [
-        "enhancement"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## What was seen\n\n`fabricengine.SpawnDetachedPush`, which a fabric commit and a status push call, starts a detached pusher with no check for a tent.\nA lym verb a tented agent runs that commits records through fabric so starts a pusher inside the tent, where it ends with the session.\nThe board and run pushers already start none inside a tent (`tenting.Inside`) and leave the start to the dobby tick.\n\n## Idea\n\nGive `SpawnDetachedPush` the same check: return nil inside a tent, so the dobby tick or the next unconfined push carries the commits.\n`internal/tenting` imports nothing above fabric, so fabricengine may import it; the test fits a fabric broad flow test.",
-      "created": "2026-12-11T08:11:22Z",
-      "revised": "2026-12-11T08:11:22Z",
-      "project": "closed-area"
     },
     {
       "id": 2627,

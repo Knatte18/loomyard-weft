@@ -1,6 +1,6 @@
 # A shuttle config that fails to load leaves gate runs and lym claude outside tenter
 
-`tenting-read-fails-closed` · Task · bug, gate, shuttle · landing · Finalize
+`tenting-read-fails-closed` · Task · bug, gate, shuttle · done
 
 Two gatecli fixes: gate runs and `lym claude` stay confined when the shuttle config fails to load,
 and a gate run prints its Go notices only on a Go hub.

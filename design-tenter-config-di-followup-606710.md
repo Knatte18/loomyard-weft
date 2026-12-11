@@ -1,7 +1,24 @@
 # Detect a _tenter/ change at the Bolt pull
 
-`tenter-config-di-followup-606710` · Note · enhancement, shuttle, config
+`tenter-config-di-followup-606710` · Task · enhancement, fabric, shuttle, config · draft
 
-The board entry asks that a Bolt pull bringing in a change to _tenter/ be detected and that lym stop cleanly with the approval as the way forward. This run catches the change only at the next launch's or restart's tenter check start (Runner.checkTenterStart in internal/shuttleengine/tenter.go), and the run reached its review hard cap without building pull-time detection. The work is a changed-paths result from fabricengine's Bolt pull paths (Pull and PullThenCommitWritten), read above fabric by each pull caller, which tells the orch the tenter approve line when the _tenter/ directory changed.
+Two fabricengine gaps left by the closed-area runs, built in one run.
 
-The arbiter of run tenter-config-dir-in-bolt left this work outside the run when it ruled finding F1 of round 2 at Code-Bouncer: The gap is accepted for this run; a Bolt pull that changes _tenter/ is caught at the next launch's or restart's tenter check, which refuses and stops with tenter approve as the way forward, and running sessions keep the policy approved at their start; detection at the pull itself is left to follow-up work.
+## Detect a _tenter/ change at the Bolt pull
+
+A Bolt pull that brings in a change to `_tenter/` is caught only at the next launch's or restart's tenter check start
+(`Runner.checkTenterStart` in `internal/shuttleengine/tenter.go`), which refuses and stops with `tenter approve` as the way forward.
+Running sessions keep the policy approved at their start.
+
+Give fabricengine's Bolt pull paths (`Pull` and `PullThenCommitWritten`) a changed-paths result.
+Each pull caller reads it above fabric and, when the `_tenter/` directory changed,
+tells the orch the tenter approve line, so lym stops cleanly with the approval as the way forward.
+
+## No detached pusher inside a tent
+
+`fabricengine.SpawnDetachedPush`, which a fabric commit and a status push call, starts a detached pusher with no check for a tent.
+A lym verb a tented agent runs that commits records through fabric so starts a pusher inside the tent, where it ends with the session.
+The board and run pushers already start none inside a tent (`tenting.Inside`) and leave the start to the dobby tick.
+
+Give `SpawnDetachedPush` the same check: return nil inside a tent, so the dobby tick or the next unconfined push carries the commits.
+`internal/tenting` imports nothing above fabric, so fabricengine may import it; the test fits a fabric broad flow test.
