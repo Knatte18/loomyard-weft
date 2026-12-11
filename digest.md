@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T11:00:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T11:00:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## pattern-lym-files-confined-state
+
+- 12-11 11:00 landing by ly:DOBBY: pattern-lym-files-confined-state: landed as 71a086ae8fbf
+- 12-11 10:19 run-start by ly:DOBBY: started the run's first pass
+- 12-11 09:56 board-write by ly:orch: changed T4 pattern-lym-files-confined-state: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
+- 12-11 09:55 board-write by ly:orch: changed T4 pattern-lym-files-confined-state: profile none → light, recipe none → darn, because operator 2026-12-11 go-ahead item 4
+- 12-11 09:55 board-write by ly:orch: changed T4 pattern-lym-files-confined-state: depends_on, handle E4 → T4, kind note → task, status none → draft, because operator 2026-12-11 go-ahead item 4
+- 12-11 09:44 board-write by ly:orch: created E4 pattern-lym-files-confined-state (note), because F2 ruling on reed-replay-rewr-followup-f23a98: the pattern change is work the run does not do
 
 ## tender-resume-hold-unlocked
 
@@ -219,14 +228,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 09:10 board-write by ly:orch: changed T6 reed-replay-rewr-followup-f23a98: profile none → solid, recipe none → darn, because operator 2026-12-11 triage go-ahead on items 1-7
 - 12-11 09:10 board-write by ly:orch: changed T6 reed-replay-rewr-followup-f23a98: handle E4 → T6, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
 - 12-11 08:59 board-write by operator: created E4 reed-replay-rewr-followup-f23a98 (note)
-
-## pattern-lym-files-confined-state
-
-- 12-11 10:19 run-start by ly:DOBBY: started the run's first pass
-- 12-11 09:56 board-write by ly:orch: changed T4 pattern-lym-files-confined-state: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
-- 12-11 09:55 board-write by ly:orch: changed T4 pattern-lym-files-confined-state: profile none → light, recipe none → darn, because operator 2026-12-11 go-ahead item 4
-- 12-11 09:55 board-write by ly:orch: changed T4 pattern-lym-files-confined-state: depends_on, handle E4 → T4, kind note → task, status none → draft, because operator 2026-12-11 go-ahead item 4
-- 12-11 09:44 board-write by ly:orch: created E4 pattern-lym-files-confined-state (note), because F2 ruling on reed-replay-rewr-followup-f23a98: the pattern change is work the run does not do
 
 ## T20 loop-failed-stop-dropped
 

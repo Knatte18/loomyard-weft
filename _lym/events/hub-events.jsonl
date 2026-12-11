@@ -4894,3 +4894,4 @@
 {"time":"2026-12-11T11:00:27.716368064Z","id":"6c5cda5e85ffaf49","machine":"neve","actor":"ly:DOBBY","slug":"parentlock-zombie-holder","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T11:00:28.873035077Z","id":"5c4fbb3efb76d508","machine":"neve","actor":"ly:DOBBY","slug":"tender-resume-hold-unlocked","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T11:00:37.174197498Z","id":"928a768f45ae2bec","machine":"neve","actor":"operator","kind":"board-write","what":"changed T2 tmux-verbs-outside-tent: depends_on; removed T4 pattern-lym-files-confined-state","why":""}
+{"time":"2026-12-11T11:00:43.611294789Z","id":"7eb9067b342cadfa","machine":"neve","actor":"ly:DOBBY","slug":"pattern-lym-files-confined-state","kind":"landing","what":"pattern-lym-files-confined-state: landed as 71a086ae8fbf","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
