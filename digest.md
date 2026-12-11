@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## typescript-hub-trial
 
+- 12-11 07:48 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-11 07:48 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 07:48 settle by ly:AUTONOMY: batched the held-turn notice #7244 of ly:typescript-hub-trial:darn, because an answerer works on its question #7243
 - 12-11 07:47 settle by ly:AUTONOMY: started an answerer for question #7243 from ly:typescript-hub-trial:darn, because the answerer-start row gives lym the start at the run's level
