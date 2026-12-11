@@ -1,0 +1,16 @@
+{
+  "slug": "bug-hunt-gate",
+  "handle": "T15",
+  "title": "Bug hunt: the gate and the farm",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "669fc93a9b36ca4de16692e0b9f3464dd8ee8b2b",
+  "landing_time": "2026-12-11T10:35:29Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
