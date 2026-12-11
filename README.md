@@ -23,19 +23,18 @@ As read on `neve`.
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (9)
+## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (8)
 
 [`closed-area`](design-closed-area.md) · Age 2w · Owner `neve`
 
 tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; next the sessions config dir in Bolt, restarts on a switch change, the network policy and the lyt trial.
 
-### Running (4)
+### Running (3)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Key a tented session TMPDIR per session and clean it up**<br>• the tented TMPDIR is per worktree and never swept; key it per session with cleanup | [`tented-tmpdir-per-session`](design-tented-tmpdir-per-session.md) | darn · light | landing · Finalize | neve | `A [1]` | 6h<br>4h | shuttle |
-| T4 | **Start every git child with safe.bareRepository, submodule.recurse and diff.ignoreSubmodules set**<br>• Three more fixed -c overrides in gitexec that narrow tenter route B1. | [`gitexec-submodule-bare-guards`](design-gitexec-submodule-bare-guards.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 13m<br>13m | git |
-| T8 | **Serve the strand broker from creel's daemon with detached host runners, and keep the daemon up while tenting is on** | [`strand-broker-daemon`](design-strand-broker-daemon.md)<br>[Sketch](decision-strand-broker-daemon.md) | arras · solid | Plan-Bouncer | neve | `A [1]` | 5h<br>5h | creel, reed, loom, webster, process, dobby, shuttle |
+| T4 | **Start every git child with safe.bareRepository, submodule.recurse and diff.ignoreSubmodules set**<br>• Three more fixed -c overrides in gitexec that narrow tenter route B1. | [`gitexec-submodule-bare-guards`](design-gitexec-submodule-bare-guards.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 14m<br>14m | git |
+| T8 | **Serve the strand broker from creel's daemon with detached host runners, and keep the daemon up while tenting is on** | [`strand-broker-daemon`](design-strand-broker-daemon.md)<br>[Sketch](decision-strand-broker-daemon.md) | arras · solid | Plan-Burler-Review | neve | `A [1]` | 5h<br>5h | creel, reed, loom, webster, process, dobby, shuttle |
 | T20 | **Test what the gate farm listener accepts from a tented session** | [`farm-listener-tent-test`](design-farm-listener-tent-test.md) | darn · light | Describe | neve | `A [1]` | 2h<br>1h | farm, gate |
 
 ### Layer A (2)
@@ -49,7 +48,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | `parked` **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• **Parked**: Operator 2026-12-11: runs once everything for tenter and the area in lym is in place<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | T3<br>T8<br>T9<br>T19<br>T20 |  | 5d<br>34m | shed, creel, slack, farm |
+| R2 |  | `parked` **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• **Parked**: Operator 2026-12-11: runs once everything for tenter and the area in lym is in place<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | T8<br>T9<br>T19<br>T20 |  | 5d<br>34m | shed, creel, slack, farm |
 
 ### Enhancements (2)
 
@@ -58,10 +57,11 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | E1 |  | `parked` **Give a tented Codex session a chatgpt trusted route**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• chatgpt route, base URL on the command line, pinned token file under a placeholder lym fills | [`tented-codex-route`](design-tented-codex-route.md) |  | 5h<br>5h | codex, shuttle |
 | E3 |  | **Check the farm socket peer's worktree and render its tier commands in the listener**<br>• the listener trusts a lease request's worktree label and relays the caller's own command lines | [`farm-socket-peer-checks`](design-farm-socket-peer-checks.md) |  | 12m<br>12m |  |
 
-### Done (1)
+### Done (2)
 
 | # | Entry | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
+| T3 | **Key a tented session TMPDIR per session and clean it up**<br>• the tented TMPDIR is per worktree and never swept; key it per session with cleanup | [`tented-tmpdir-per-session`](design-tented-tmpdir-per-session.md) |  | 6h<br>4h | shuttle |
 | T14 | **Check that the tenter config lym writes matches tenter's lym-agent test data** | [`tenter-policy-drift-check`](design-tenter-policy-drift-check.md) |  | 1h<br>1h | shuttle |
 
 ## [P0 Root: entries under no project](project-root.md) (9)
