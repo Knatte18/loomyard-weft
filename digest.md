@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:42:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:47:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## reed-down-kills-shared-server
+
+- 12-11 12:47 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:44 board-write by ly:orch: changed T24 reed-down-kills-shared-server: released, status draft → none
+- 12-11 10:43 board-write by ly:orch: changed T24 reed-down-kills-shared-server: profile none → light
+- 12-11 10:43 board-write by ly:orch: changed T24 reed-down-kills-shared-server: handle B6 → T24, kind note → task, status none → draft
 
 ## tenter-placeholders-state-probe
 
@@ -364,12 +371,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:44 board-write by ly:orch: changed T25 autonomy-mailbox-head-blocks: released, status draft → none
 - 12-11 10:43 board-write by ly:orch: changed T25 autonomy-mailbox-head-blocks: profile none → light
 - 12-11 10:43 board-write by ly:orch: changed T25 autonomy-mailbox-head-blocks: handle B7 → T25, kind note → task, status none → draft
-
-## T24 reed-down-kills-shared-server
-
-- 12-11 10:44 board-write by ly:orch: changed T24 reed-down-kills-shared-server: released, status draft → none
-- 12-11 10:43 board-write by ly:orch: changed T24 reed-down-kills-shared-server: profile none → light
-- 12-11 10:43 board-write by ly:orch: changed T24 reed-down-kills-shared-server: handle B6 → T24, kind note → task, status none → draft
 
 ## bug-hunt-gate
 
@@ -928,8 +929,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 15:51 landing by ly:DOBBY: heddle-text-cut: landed as 1fd1e575373c
 - 12-10 15:51 board-write by operator: removed T8 heddle-text-cut
 - 12-10 15:39 run-start by ly:DOBBY: started the run's first pass
-- 12-10 12:47 board-write by ly:orch: changed T8 heddle-text-cut: released, status draft → none
-- 12-10 12:47 board-write by ly:orch: created T8 heddle-text-cut (task)
 
 ## root-driven-beam
 
@@ -963,7 +962,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 12:57 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-10 12:57 settle by ly:AUTONOMY: started an answerer for question #7082 from ly:heddle-shared-operator-layer:darn, because the answerer-start row gives lym the start at the run's level
 - 12-10 12:50 run-start by ly:DOBBY: started the run's first pass
-- 12-10 12:43 board-write by ly:orch: changed T5 heddle-shared-operator-layer: body
 
 ## B2 relaunch-gets-no-prompt
 
@@ -993,11 +991,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 14:47 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 14:47 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F2: the goal's 'as it does for other agents' governs; the shared ClassifySkillLoad check (each skill loaded) is the verification every agent gets, and the 'ok' reply is wording of SkillLoadMessage, never checked for any agent, so the code stays and no reply-text check is added. Bare continue so round 2 reviews the round-1 fixes of F1 and F3, as the Bouncer's CONTINUE verdict asks.
 - 12-10 14:34 run-start by ly:DOBBY: started the run's first pass
-- 12-10 12:45 board-write by ly:orch: changed T7 orch-skill-load-after-compact: released, status draft → none
-- 12-10 12:45 board-write by ly:orch: changed T7 orch-skill-load-after-compact: profile none → light
-- 12-10 12:45 board-write by ly:orch: changed T7 orch-skill-load-after-compact: handle B2 → T7, kind note → task, status none → draft
-- 12-10 12:45 board-write by ly:orch: changed B2 orch-skill-load-after-compact: body
-- 12-10 12:44 board-write by ly:orch: created B2 orch-skill-load-after-compact (note)
 
 ## E4 config-in-weft
 
