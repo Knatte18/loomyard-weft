@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:36:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:37:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## hub-language-setup-by-hand
+
+- 12-11 10:37 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F3: the presets set no farm key, accepted as a gap, since docs/gate-farm.md makes gate.farm.enabled part of pairing and gate.farm.toolchains is hub-specific. F1, the round's one BLOCKING finding, is closed by the verifier; F2, F4 and F5 are fixed in b8c2bc205..b8168fe01 with red-checked tests; the live gate is green, so no fixer work is left.
+- 12-11 10:13 run-start by ly:DOBBY: started the run's first pass
+- 12-11 09:11 board-write by ly:orch: changed T9 hub-language-setup-by-hand: released, status draft → none, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 09:10 board-write by ly:orch: changed T9 hub-language-setup-by-hand: depends_on, because operator 2026-12-11 triage go-ahead on items 1-7; wait on running or queued tasks in the same packages
+- 12-11 09:10 board-write by ly:orch: changed T9 hub-language-setup-by-hand: profile none → solid, recipe none → darn, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 09:10 board-write by ly:orch: changed T9 hub-language-setup-by-hand: handle E9 → T9, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 09:07 board-write by ly:orch: changed E9 hub-language-setup-by-hand: project none → typescript-hubs, because operator 2026-12-11: every TypeScript entry goes in its own project
 
 ## bug-hunt-gate
 
@@ -153,15 +163,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 16:04 board-write by ly:triage: changed R3 review-spend-after-cuts: triage_skip, because R3 review-spend-after-cuts: skip rule (not for now), waiting on landed runs and on review-spend-remeasure
 - 12-10 16:04 board-write by ly:orch: changed R3 review-spend-after-cuts: depends_on
 - 12-10 16:04 board-write by ly:orch: created R3 review-spend-after-cuts (note)
-
-## hub-language-setup-by-hand
-
-- 12-11 10:13 run-start by ly:DOBBY: started the run's first pass
-- 12-11 09:11 board-write by ly:orch: changed T9 hub-language-setup-by-hand: released, status draft → none, because operator 2026-12-11 triage go-ahead on items 1-7
-- 12-11 09:10 board-write by ly:orch: changed T9 hub-language-setup-by-hand: depends_on, because operator 2026-12-11 triage go-ahead on items 1-7; wait on running or queued tasks in the same packages
-- 12-11 09:10 board-write by ly:orch: changed T9 hub-language-setup-by-hand: profile none → solid, recipe none → darn, because operator 2026-12-11 triage go-ahead on items 1-7
-- 12-11 09:10 board-write by ly:orch: changed T9 hub-language-setup-by-hand: handle E9 → T9, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
-- 12-11 09:07 board-write by ly:orch: changed E9 hub-language-setup-by-hand: project none → typescript-hubs, because operator 2026-12-11: every TypeScript entry goes in its own project
 
 ## tenter-config-di-followup-606710
 
