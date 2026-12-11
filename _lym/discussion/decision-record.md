@@ -247,6 +247,12 @@ Decision: The no-tenter refusal names the running lym binary's path, since tenti
 
 Rationale: lym carries tenter in-process, so the binary is what the operator must fix; naming a PATH install would point at something lym never runs.
 
+### Added after Discussion (parent, 2026-12-11): Guards exempt the broker's spec forwarder by file
+
+Decision: The prompt-engine guard and the launch-spec parity guard each exempt internal/loomcli/brokerrun.go by name, as a forwarder of a caller's typed spec. handWrittenDirectory stays internal/shuttlecli, and no other loomcli file is exempt. Card 8 makes both guard edits.
+
+Rationale: shuttleSpecOf copies a spec a caller produced and D5 lets that spec carry HandWrittenPrompt; it produces no spec itself. Exempting the whole loomcli directory would loosen both repo-wide rules for every loomcli file.
+
 ## Constraints
 
 - Landlock ABI 9 controls a pathname unix socket connect: tenter's ruleset handles `LANDLOCK_ACCESS_FS_RESOLVE_UNIX` and tenter needs ABI 9 for its landlock layer (tenter repository, internal/landlock/ruleset.go and internal/landlock/kernel.go, `minimumLandlockABI = 9`).
