@@ -7,5 +7,6 @@
       "title": "Drop the slack-operator-only narrowing",
       "digest": "442dfaa9d79cfcd9d7800fa4cc48e98807a1828238d25522586a79d7fa941b96"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
