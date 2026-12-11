@@ -1,0 +1,2251 @@
+diff --git a/docs/research/run-time-savings-study.md b/docs/research/run-time-savings-study.md
+index d30dee8d9..b5596fcd7 100644
+--- a/docs/research/run-time-savings-study.md
++++ b/docs/research/run-time-savings-study.md
+@@ -288,7 +288,7 @@ Its runs took 119 to 375 minutes of active time.
+ - **Card and batch overhead.**
+   Weaver batch sessions started a median of 27 minutes after their row began, since the batches of one row run in turn.
+   [implementer-time-breakdown](implementer-time-breakdown.md) holds that phase's open cuts,
+-  and [weaver-parallel-study](weaver/weaver-parallel-study.md) declined parallel batches.
++  and [weaver-parallel-study](weaver-parallel-study.md) declined parallel batches.
+ - **Code-Burler-Fix.**
+   Its row took a median of 1001 s, four times darn's, over an implementer's larger diff.
+ 
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index 4b16fa7c0..cf02819a7 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -219,6 +219,18 @@ const GitHooksDirName = "git-hooks"
+ // A confined session can write its own worktree, so the scripts sit outside every worktree.
+ const ReedLaunchDirName = "reed-launch"
+ 
++// ReedIdentityDirName is the directory under the per-user lym state directory that holds reed's strand identity records.
++// It holds one directory per anchor, named by the anchor's hash.
++// Each holds one record per strand added from that anchor, named by the strand's GUID, with its lock beside it.
++// A record places its strand: its name, worktree, starter and server, and the pane it is bound to.
++// A confined session can write its own worktree, so the records sit outside every worktree.
++const ReedIdentityDirName = "reed-identity"
++
++// BrokerRunDirName is the directory under the per-user lym state directory that holds the strand broker's runs.
++// It holds one directory per run the broker starts for a confined caller: the run's prompt and its recorded result.
++// A confined session must neither swap a prompt nor forge a result, so the runs sit outside every worktree.
++const BrokerRunDirName = "broker-runs"
++
+ // ClaudeRegistryDirName is the machine-wide Claude account directory under the per-user lym state directory.
+ // It is a sibling of the hub directory.
+ // It holds the registry of Claude account numbers, the usage records, the session ledger and the sample logs.
+diff --git a/internal/lymdirs/doc.go b/internal/lymdirs/doc.go
+index ed0ac8675..d7e5e1a62 100644
+--- a/internal/lymdirs/doc.go
++++ b/internal/lymdirs/doc.go
+@@ -16,6 +16,8 @@
+ // Every hub of the machine shares it.
+ // GitHooksDirName sits there too and is the hooks directory of every git lym starts.
+ // ReedLaunchDirName sits there too and holds reed's launch scripts, one directory per anchor.
++// ReedIdentityDirName sits there too and holds reed's strand identity records, one directory per anchor.
++// BrokerRunDirName sits there too and holds the strand broker's runs, one directory per run.
+ // AreaDirName sits there too, and under a hub's `.lym`, and names a closed area's directories.
+ // FarmDirName sits there too and, with the other `Farm` constants, names the gate farm's files:
+ // the listener's side under the hub's directory, and the install, memory and Go directories on the farm machine.
+diff --git a/internal/pairteardown/reedsession.go b/internal/pairteardown/reedsession.go
+index b2ab4788a..b8b37d61f 100644
+--- a/internal/pairteardown/reedsession.go
++++ b/internal/pairteardown/reedsession.go
+@@ -1,10 +1,11 @@
+ // reedsession.go holds the teardown's reads and writes of the hub's reed sessions:
+ // it builds a present pair's reed engine, lists the other pairs' live sessions,
+-// and ends the pair's own session, deleting a gone worktree's launch scripts with it.
++// and ends the pair's own session, deleting a gone worktree's launch scripts and strand identity records with it.
+ 
+ package pairteardown
+ 
+ import (
++	"errors"
+ 	"fmt"
+ 	"path/filepath"
+ 	"slices"
+@@ -112,18 +113,18 @@ func (t *Teardown) endReedSession(slug string, gone bool) (bool, string, error)
+ 	return ended, "", nil
+ }
+ 
+-// removeGoneLaunchScripts deletes the launch scripts of the task worktree called slug, which is gone.
+-// A failure is logged at Warn: a leftover script never fails a teardown.
++// removeGoneLaunchScripts deletes the launch scripts and strand identity records of the gone task worktree slug.
++// A failure is logged at Warn: a leftover script or record never fails a teardown.
+ // The anchor's subpath is read from the records sibling.
+-// With that gone too, the scripts of an anchor below the worktree's root stay.
++// With that gone too, the scripts and records of an anchor below the worktree's root stay.
+ func (t *Teardown) removeGoneLaunchScripts(slug string) {
+-	// The hub path is resolved first: the scripts are filed under the resolved anchor,
++	// The hub path is resolved first: the scripts and records are filed under the resolved anchor,
+ 	// and a link on the way to a gone directory is no longer followed.
+ 	pair, err := lymcwd.NamedWorktree(standalonestate.Normalize(t.prime.HubPath), slug)
+ 	if err == nil {
+-		err = reedengine.RemoveLaunchScriptDir(pair.AnchorPath())
++		err = errors.Join(reedengine.RemoveLaunchScriptDir(pair.AnchorPath()), reedengine.RemoveStrandIdentityDir(pair.AnchorPath()))
+ 	}
+ 	if err != nil {
+-		logger.Warn("pairteardown: could not delete the gone worktree's launch scripts", "slug", slug, "err", err)
++		logger.Warn("pairteardown: could not delete the gone worktree's launch scripts or strand identity records", "slug", slug, "err", err)
+ 	}
+ }
+diff --git a/internal/reedcli/cli.go b/internal/reedcli/cli.go
+index b07dc53aa..1f76fc7c8 100644
+--- a/internal/reedcli/cli.go
++++ b/internal/reedcli/cli.go
+@@ -1,6 +1,7 @@
+ // cli.go builds the cobra command tree for the reed module.
+ // The group's pre-run resolves the Engine once per invocation, and the verbs that need it read it from reedCLI.
+ // These verbs skip it: watchdog, switch, follow, button, window, detach, arm-window, place-window and retile.
++// The hidden socket probe skips it too.
+ // None of them but retile resolves anything from the cwd;
+ // arm-window and place-window resolve their worktrees from their flags.
+ // So does the host form of attach, which skips it by its flags.
+@@ -26,6 +27,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengines"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/spf13/cobra"
+ )
+ 
+@@ -183,7 +185,8 @@ rather than booting substrate it cannot reach.`,
+ 			// window is told a worktree directory that may lie outside the hub's worktrees, so a location lookup would refuse it.
+ 			// retile resolves its own location and moves windows only, so a reed.yaml that fails to load cannot stop it.
+ 			// detach is told a worktree directory and resolves its own location from it.
+-			if cmd.Name() == areacli.HostAttachCommand || cmd.Name() == "watchdog" || cmd.Name() == "switch" || cmd.Name() == "follow" || cmd.Name() == "button" || cmd.Name() == "window" || cmd.Name() == "detach" || cmd.Name() == kwinplace.ArmVerbName || cmd.Name() == kwinplace.ChildVerbName || cmd.Name() == retileVerbName {
++			// The socket probe runs inside a tent from any directory and is told every path it probes.
++			if cmd.Name() == areacli.HostAttachCommand || cmd.Name() == "watchdog" || cmd.Name() == "switch" || cmd.Name() == "follow" || cmd.Name() == "button" || cmd.Name() == "window" || cmd.Name() == "detach" || cmd.Name() == kwinplace.ArmVerbName || cmd.Name() == kwinplace.ChildVerbName || cmd.Name() == retileVerbName || cmd.Name() == tenting.SocketProbeVerb {
+ 				return nil
+ 			}
+ 
+@@ -245,7 +248,7 @@ rather than booting substrate it cannot reach.`,
+ 		},
+ 	}
+ 
+-	parent.AddCommand(c.upCmd(), c.downCmd(), c.addCmd(), c.removeCmd(), c.statusCmd(), c.resumeCmd(), c.attachCmd(), c.windowCmd(), c.detachCmd(), c.watchdogCmd(), c.listCmd(), c.switchCmd(), c.followCmd(), c.buttonCmd(), c.armWindowCmd(), c.placeWindowCmd(), c.retileCmd())
++	parent.AddCommand(c.upCmd(), c.downCmd(), c.addCmd(), c.removeCmd(), c.statusCmd(), c.resumeCmd(), c.attachCmd(), c.windowCmd(), c.detachCmd(), c.watchdogCmd(), c.listCmd(), c.switchCmd(), c.followCmd(), c.buttonCmd(), c.armWindowCmd(), c.placeWindowCmd(), c.retileCmd(), c.socketProbeCmd())
+ 
+ 	return parent
+ }
+diff --git a/internal/reedcli/socketprobe.go b/internal/reedcli/socketprobe.go
+new file mode 100644
+index 000000000..106803d6c
+--- /dev/null
++++ b/internal/reedcli/socketprobe.go
+@@ -0,0 +1,41 @@
++// socketprobe.go implements the hidden reed verb a tent's socket check runs inside tenter.
++
++package reedcli
++
++import (
++	"fmt"
++
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/tenting"
++	"github.com/spf13/cobra"
++)
++
++// socketProbeCmd builds the hidden socket probe verb.
++// It writes no envelope: its stdout carries one line per socket it connects to and per directory it binds a socket in.
++// The check that started it reads those lines.
++func (c *reedCLI) socketProbeCmd() *cobra.Command {
++	var connect, bind []string
++	cmd := &cobra.Command{
++		Use:         tenting.SocketProbeVerb,
++		Short:       "probe which unix sockets this process can connect to and which directories it can bind in",
++		Hidden:      true,
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceInternal},
++		Long: `tent-socket-probe connects to each --connect socket and binds a socket in each --bind directory,
++removing each socket it binds at once, and prints one line for each that succeeded: "connect <path>" or "bind <dir>".
++lym's check of a tenter start runs it inside the tent before a session, a revival or a worktree's code starts there;
++it is not a verb to run by hand.
++It fails when a bind fails for a reason other than a closed, read-only or missing directory.`,
++		Args: cobra.NoArgs,
++		RunE: func(cmd *cobra.Command, args []string) error {
++			report, err := tenting.SocketProbeReport(connect, bind)
++			if err != nil {
++				return err
++			}
++			_, err = fmt.Fprint(cmd.OutOrStdout(), report)
++			return err
++		},
++	}
++	cmd.Flags().StringArrayVar(&connect, tenting.SocketProbeConnectFlag, nil, "a unix socket to connect to; repeatable")
++	cmd.Flags().StringArrayVar(&bind, tenting.SocketProbeBindFlag, nil, "a directory to bind a unix socket in; repeatable")
++	return cmd
++}
+diff --git a/internal/reedengine/doc.go b/internal/reedengine/doc.go
+index 4bc3c4503..afcc3f59b 100644
+--- a/internal/reedengine/doc.go
++++ b/internal/reedengine/doc.go
+@@ -97,6 +97,19 @@
+ // RelaunchStrand, ReleaseStrandHold and RemoveStrand are the only ways to end the hold;
+ // reed never clears one on its own.
+ //
++// Reed keeps a strand identity record (identity.go) under the per-user lym state directory, outside every worktree.
++// It is filed as `<anchor hash>/<guid>` and holds the strand's GUID, name, worktree anchor, starter and server socket.
++// It also holds the strand's pane binding: the pane id and the pid of the pane's process.
++// The add writes it, and no resume, replay or relaunch creates one.
++// launchStrandLocked binds it, so every path that binds the strand's pane binds the record too.
++// Reconcile clearing a gone pane, a kill of the strand's pane, a hold and a server rebirth clear the binding.
++// The removal of the strand deletes the record once the removal is saved.
++// Down deletes the anchor's whole record directory.
++// Reed touches only a record whose worktree is its own anchor and whose socket is its own server,
++// so a GUID a confined session writes into reed.json reaches no record of another worktree.
++// The repair of a conflicting binding in reed.json leaves the record as it is.
++// A record is rewritten atomically under the op lock and its own lock beside it; a reader reads it with no lock.
++//
+ // Strand liveness (StrandStatus.Live) holds only for a pane that is listed in this session and is not dead.
+ // The pane must also not show only the shell it was started with.
+ // engineAliveIDs is the one predicate.
+diff --git a/internal/reedengine/generation.go b/internal/reedengine/generation.go
+index a7dfd60a4..31fa5daa5 100644
+--- a/internal/reedengine/generation.go
++++ b/internal/reedengine/generation.go
+@@ -150,7 +150,7 @@ func (e *Engine) adoptPaneGenerationLocked(st *ReedState) error {
+ 		"socket", e.Socket(), "session", e.SessionName(),
+ 		"recordedSession", recorded.SessionName, "recordedTmuxSession", recorded.TmuxSessionID, "recordedServerPID", recorded.ServerPID,
+ 		"liveTmuxSession", live.TmuxSessionID, "liveServerPID", live.ServerPID)
+-	clearAllPaneBindings(st)
++	e.clearAllPaneBindingsLocked(st)
+ 	clearSelvagePaneBinding(st)
+ 	st.PaneGeneration = live
+ 	return nil
+diff --git a/internal/reedengine/hold.go b/internal/reedengine/hold.go
+index d3592b3ae..3f52e69d4 100644
+--- a/internal/reedengine/hold.go
++++ b/internal/reedengine/hold.go
+@@ -22,7 +22,7 @@ type RelaunchSpec struct {
+ }
+ 
+ // EndStrandProcess marks guid held, then ends its pane and its pane's process tree, keeping the record.
+-// The record keeps its GUID and its commands, and its pane binding is cleared.
++// The record keeps its GUID and its commands, and its pane binding is cleared, its identity record's binding too.
+ // The mark is saved before any pane is touched, so a failure after it returns the error with the strand still held.
+ // The caller then ends the hold with ReleaseStrandHold or RelaunchStrand.
+ // It requires a live session and refuses an unknown strand.
+@@ -51,6 +51,7 @@ func (e *Engine) EndStrandProcess(guid string) error {
+ 		}
+ 		reapPIDs, leftWindows, _ := e.killStrandPanes(st, paneIDs, true)
+ 		st.Strands[idx].PaneID = ""
++		e.clearIdentityBindingsLocked([]string{guid})
+ 		if warning := e.relayoutSharedWindowsLocked(leftWindows); warning != "" {
+ 			logger.Warn("reed: ending a strand's process skipped the shared-window layout",
+ 				"socket", e.Socket(), "session", e.SessionName(), "cause", warning)
+diff --git a/internal/reedengine/identity.go b/internal/reedengine/identity.go
+new file mode 100644
+index 000000000..306afe570
+--- /dev/null
++++ b/internal/reedengine/identity.go
+@@ -0,0 +1,265 @@
++// identity.go keeps reed's strand identity records, which place each strand outside every worktree.
++// The add that creates a strand writes its record, and each launch of its pane binds the record to that pane.
++// The paths that lose the pane clear the binding.
++// The removal of the strand deletes its record.
++
++package reedengine
++
++import (
++	"errors"
++	"fmt"
++	"os"
++	"path/filepath"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/standalonestate"
++	"github.com/Knatte18/loomyard/internal/state"
++)
++
++// StrandIdentity is reed's record of one strand, kept under the per-user lym state directory where no tent can write it.
++// Reed writes it at the strand's add alone, never at a resume, replay or relaunch, and deletes it with the strand.
++// The strand's own fields outlive a cleared binding, so a held or unbound strand stays placed.
++// The binding counts only on the server Socket names: pane ids restart with a reborn server and repeat across servers.
++type StrandIdentity struct {
++	// GUID is the strand's GUID, which also names the record's file.
++	GUID string `json:"guid"`
++	// Name is the strand's full agent name.
++	Name string `json:"name"`
++	// Worktree is the anchor of the worktree whose reed engine added the strand.
++	Worktree string `json:"worktree"`
++	// Starter is the full name of the strand whose process asked for the add;
++	// empty when that process ran in no strand.
++	Starter string `json:"starter,omitempty"`
++	// Socket is the path of the socket of the reed tmux server the strand's pane runs on.
++	Socket string `json:"socket"`
++	// Binding is the pane the strand runs in; nil while it runs in none, as when held or after a server rebirth.
++	Binding *PaneBinding `json:"binding,omitempty"`
++}
++
++// PaneBinding names the pane a strand runs in, by its tmux pane id and the pid of the pane's process.
++type PaneBinding struct {
++	PaneID  string `json:"paneId"`
++	PanePID int    `json:"panePid"`
++}
++
++// identityLockSuffix ends the name of a record's lock file, which sits beside the record.
++const identityLockSuffix = ".lock"
++
++// errLeaveIdentity stops a record's rewrite with nothing written.
++var errLeaveIdentity = errors.New("leave the strand identity record as it is")
++
++// identityDir returns the directory that holds the identity records of the strands this engine adds.
++func (e *Engine) identityDir() (string, error) {
++	return StrandIdentityDir(e.geom.AnchorPath)
++}
++
++// StrandIdentityDir returns the directory that holds the identity records of the strands added from anchorPath.
++// It sits under the per-user lym state directory, in a directory of its own per anchor, named by the anchor's hash.
++// It fails when the state directory or the anchor's hash cannot be resolved.
++func StrandIdentityDir(anchorPath string) (string, error) {
++	userStateDir, err := standalonestate.UserStateDir()
++	if err != nil {
++		return "", fmt.Errorf("resolve the strand identity directory: %w", err)
++	}
++	anchorHash, err := standalonestate.Hash8(anchorPath)
++	if err != nil {
++		return "", fmt.Errorf("resolve the strand identity directory of %s: %w", anchorPath, err)
++	}
++	return filepath.Join(userStateDir, lymdirs.ReedIdentityDirName, anchorHash), nil
++}
++
++// RemoveStrandIdentityDir deletes every identity record of the anchor at anchorPath, which may no longer exist.
++// An anchor with no records is no error.
++// A gone anchor is found only when anchorPath is spelled with its symlinks already resolved.
++func RemoveStrandIdentityDir(anchorPath string) error {
++	dir, err := StrandIdentityDir(anchorPath)
++	if err != nil {
++		return err
++	}
++	if err := os.RemoveAll(dir); err != nil {
++		return fmt.Errorf("delete the strand identity directory %s: %w", dir, err)
++	}
++	return nil
++}
++
++// identityPaths returns the record of guid under this engine's anchor and the lock beside it.
++// A guid read back from a session-writable state file is checked before it names a file:
++// one that is no plain file name, or a directory that does not resolve, is logged at Warn and answers false.
++func (e *Engine) identityPaths(guid string) (string, string, bool) {
++	if !isPlainFileName(guid) || strings.HasSuffix(guid, identityLockSuffix) {
++		logger.Warn("reed: strand GUID is no plain file name, so it names no identity record", "strand", guid)
++		return "", "", false
++	}
++	dir, err := e.identityDir()
++	if err != nil {
++		logger.Warn("reed: the strand identity record is left as it is", "strand", guid, "err", err)
++		return "", "", false
++	}
++	path := filepath.Join(dir, guid)
++	return path, path + identityLockSuffix, true
++}
++
++// ownsIdentity reports whether record is this engine's own: its worktree is this engine's anchor,
++// and its socket this engine's server.
++// A GUID a tent writes into its reed state therefore reaches no record of another worktree or server.
++func (e *Engine) ownsIdentity(record StrandIdentity) bool {
++	return record.Worktree == e.geom.AnchorPath && record.Socket == ServerSocketPath(e.Socket())
++}
++
++// writeStrandIdentityLocked writes the identity record of s, a strand this engine's add just created, with no binding.
++// Its starter is the strand the adding process runs in, as that process's agentname.StrandNameEnv names it.
++// A record that cannot be written is logged at Warn and the add goes on:
++// the strand then has no record, as a strand added before records were kept has none.
++func (e *Engine) writeStrandIdentityLocked(s Strand) {
++	path, lockPath, ok := e.identityPaths(s.GUID)
++	if !ok {
++		return
++	}
++	record := StrandIdentity{
++		GUID:     s.GUID,
++		Name:     s.Name,
++		Worktree: e.geom.AnchorPath,
++		Starter:  os.Getenv(agentname.StrandNameEnv),
++		Socket:   ServerSocketPath(e.Socket()),
++	}
++	if err := state.WriteJSON(path, lockPath, record); err != nil {
++		logger.Warn("reed: the strand's identity record could not be written, so the strand has none", "strand", s.GUID, "path", path, "err", err)
++	}
++}
++
++// updateOwnIdentityLocked rewrites the identity record of guid through change, when the record is this engine's own.
++// change answers whether it changed the record; a record it leaves as it is is not written.
++// A strand with no record, and another engine's record, are left as they are.
++// A failure is logged at Warn: a binding left set names a pane that is gone, which no live pane then matches.
++func (e *Engine) updateOwnIdentityLocked(guid string, change func(*StrandIdentity) bool) {
++	path, lockPath, ok := e.identityPaths(guid)
++	if !ok {
++		return
++	}
++	// A strand added before records were kept has none, and the update creates none for it.
++	if _, err := os.Lstat(path); errors.Is(err, os.ErrNotExist) {
++		return
++	}
++	err := state.UpdateJSON(path, lockPath, func(record StrandIdentity, found bool) (StrandIdentity, error) {
++		if !found || !e.ownsIdentity(record) || !change(&record) {
++			return record, errLeaveIdentity
++		}
++		return record, nil
++	})
++	if err != nil && !errors.Is(err, errLeaveIdentity) {
++		logger.Warn("reed: the strand's identity record could not be rewritten", "strand", guid, "path", path, "err", err)
++	}
++}
++
++// bindStrandIdentityLocked binds the identity record of guid to the pane paneID, whose process is panePID.
++// A pane whose process pid is unknown, zero or less, clears the binding instead, since no live pane would match it.
++func (e *Engine) bindStrandIdentityLocked(guid, paneID string, panePID int) {
++	if panePID <= 0 {
++		e.clearIdentityBindingsLocked([]string{guid})
++		return
++	}
++	binding := PaneBinding{PaneID: paneID, PanePID: panePID}
++	e.updateOwnIdentityLocked(guid, func(record *StrandIdentity) bool {
++		if record.Binding != nil && *record.Binding == binding {
++			return false
++		}
++		record.Binding = &binding
++		return true
++	})
++}
++
++// clearIdentityBindingsLocked clears the binding of the identity record of each strand in guids.
++func (e *Engine) clearIdentityBindingsLocked(guids []string) {
++	for _, guid := range guids {
++		e.updateOwnIdentityLocked(guid, clearIdentityBinding)
++	}
++}
++
++// clearIdentityBinding clears record's binding and reports whether it held one.
++func clearIdentityBinding(record *StrandIdentity) bool {
++	if record.Binding == nil {
++		return false
++	}
++	record.Binding = nil
++	return true
++}
++
++// clearAllPaneBindingsLocked clears every pane binding of st's strands after a server rebirth,
++// and the binding of every identity record this engine owns.
++// The records are found by a listing of the anchor's record directory, never through st,
++// so a strand the state file no longer names keeps no binding to a pane id the reborn server reuses.
++func (e *Engine) clearAllPaneBindingsLocked(st *ReedState) {
++	clearAllPaneBindings(st)
++	e.clearIdentityBindingsLocked(e.identityGUIDsLocked())
++}
++
++// deleteStrandIdentitiesLocked deletes the identity record, and its lock, of each strand in guids that this engine owns.
++// A record of another engine, or one that does not parse, is left: a GUID in the state file cannot delete it.
++// A failure is logged at Warn and never fails the removal that triggered it.
++func (e *Engine) deleteStrandIdentitiesLocked(guids []string) {
++	for _, guid := range guids {
++		path, lockPath, ok := e.identityPaths(guid)
++		if !ok {
++			continue
++		}
++		record, found, err := state.ReadJSON[StrandIdentity](path, lockPath)
++		if err != nil {
++			logger.Warn("reed: the strand's identity record could not be read, so it is not deleted", "strand", guid, "path", path, "err", err)
++			continue
++		}
++		if !found || !e.ownsIdentity(record) {
++			continue
++		}
++		for _, file := range []string{path, lockPath} {
++			if err := os.Remove(file); err != nil && !errors.Is(err, os.ErrNotExist) {
++				logger.Warn("reed: the strand's identity record could not be deleted", "strand", guid, "path", file, "err", err)
++			}
++		}
++	}
++}
++
++// identityGUIDsLocked lists the GUIDs of the identity records in this engine's anchor directory.
++// Lock files and the temporary files of a rewrite are skipped, and a directory that does not exist lists none.
++// A listing that fails is logged at Warn and lists none.
++func (e *Engine) identityGUIDsLocked() []string {
++	dir, err := e.identityDir()
++	if err != nil {
++		logger.Warn("reed: the strand identity records could not be listed", "err", err)
++		return nil
++	}
++	entries, err := os.ReadDir(dir)
++	if errors.Is(err, os.ErrNotExist) {
++		return nil
++	}
++	if err != nil {
++		logger.Warn("reed: the strand identity records could not be listed", "dir", dir, "err", err)
++		return nil
++	}
++	var guids []string
++	for _, entry := range entries {
++		name := entry.Name()
++		if !entry.Type().IsRegular() || strings.HasSuffix(name, identityLockSuffix) || strings.HasPrefix(name, ".") {
++			continue
++		}
++		guids = append(guids, name)
++	}
++	return guids
++}
++
++// strandGUIDsBoundTo returns the GUIDs of the strands in strands whose pane binding is one of paneIDs.
++func strandGUIDsBoundTo(strands []Strand, paneIDs []string) []string {
++	bound := make(map[string]bool, len(paneIDs))
++	for _, id := range paneIDs {
++		bound[id] = true
++	}
++	var guids []string
++	for _, s := range strands {
++		if s.PaneID != "" && bound[s.PaneID] {
++			guids = append(guids, s.GUID)
++		}
++	}
++	return guids
++}
+diff --git a/internal/reedengine/identity_test.go b/internal/reedengine/identity_test.go
+new file mode 100644
+index 000000000..ecaee1dcd
+--- /dev/null
++++ b/internal/reedengine/identity_test.go
+@@ -0,0 +1,139 @@
++// identity_test.go covers reed's strand identity records: the add that writes one, the binding and its clears,
++// and the removal that deletes one, each touching only a record its own engine owns.
++
++package reedengine
++
++import (
++	"encoding/json"
++	"os"
++	"path/filepath"
++	"reflect"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/reedengine/render"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// readIdentity reads the identity record of guid on e's server, and reports whether it exists.
++func readIdentity(t *testing.T, e *Engine, guid string) (StrandIdentity, bool) {
++	t.Helper()
++	dir, err := e.identityDir()
++	if err != nil {
++		t.Fatalf("identityDir() error = %v", err)
++	}
++	data, err := os.ReadFile(filepath.Join(dir, guid))
++	if os.IsNotExist(err) {
++		return StrandIdentity{}, false
++	}
++	if err != nil {
++		t.Fatalf("read the identity record of %s: %v", guid, err)
++	}
++	var record StrandIdentity
++	if err := json.Unmarshal(data, &record); err != nil {
++		t.Fatalf("parse the identity record of %s: %v", guid, err)
++	}
++	return record, true
++}
++
++// writeIdentity writes record as the identity record of its GUID on e's server.
++func writeIdentity(t *testing.T, e *Engine, record StrandIdentity) {
++	t.Helper()
++	dir, err := e.identityDir()
++	if err != nil {
++		t.Fatalf("identityDir() error = %v", err)
++	}
++	if err := os.MkdirAll(dir, 0o755); err != nil {
++		t.Fatalf("create %s: %v", dir, err)
++	}
++	data, err := json.Marshal(record)
++	if err != nil {
++		t.Fatalf("marshal the identity record: %v", err)
++	}
++	if err := os.WriteFile(filepath.Join(dir, record.GUID), data, 0o644); err != nil {
++		t.Fatalf("write the identity record of %s: %v", record.GUID, err)
++	}
++}
++
++// TestStrandIdentityRecords pins the life of a strand's identity record on its engine's server.
++// The add writes it with the strand's name, worktree anchor, starter and server, and no binding.
++// A launch binds it, a hold clears the binding, and the removal deletes it.
++// A record of another worktree under the same GUID is never bound, cleared or deleted.
++// Not parallel: the starter is read from the adding process's environment.
++func TestStrandIdentityRecords(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Setenv(agentname.StrandNameEnv, "tc:orch")
++	e := newCleanupEngine(t, &ReedState{})
++	e.newGUID = func() (string, error) { return "g-own", nil }
++	hidden := render.Display{Anchor: render.AnchorHidden}
++
++	// A hidden strand launches no pane, so the add runs under the op lock without booting a tmux session.
++	var added Strand
++	err := e.withOpLock(func() error {
++		st, err := e.loadOrInitStateLocked()
++		if err != nil {
++			return err
++		}
++		if added, err = e.addStrandLocked(st, AddSpec{Role: "writer", Display: hidden}); err != nil {
++			return err
++		}
++		return SaveState(e.stateDir(), st)
++	})
++	if err != nil {
++		t.Fatalf("add of a hidden strand error = %v", err)
++	}
++	socket := ServerSocketPath(e.Socket())
++	want := StrandIdentity{GUID: "g-own", Name: added.Name, Worktree: e.geom.AnchorPath, Starter: "tc:orch", Socket: socket}
++	if got, found := readIdentity(t, e, "g-own"); !found || !reflect.DeepEqual(got, want) {
++		t.Fatalf("identity record after the add = %+v, %v; want %+v", got, found, want)
++	}
++
++	foreign := StrandIdentity{GUID: "g-foreign", Name: "tc:other", Worktree: "/elsewhere", Socket: socket, Binding: &PaneBinding{PaneID: "%9", PanePID: 99}}
++	writeIdentity(t, e, foreign)
++	e.bindStrandIdentityLocked("g-own", "%3", 4321)
++	e.bindStrandIdentityLocked("g-foreign", "%3", 4321)
++	want.Binding = &PaneBinding{PaneID: "%3", PanePID: 4321}
++	if got, _ := readIdentity(t, e, "g-own"); !reflect.DeepEqual(got, want) {
++		t.Errorf("identity record after a launch = %+v; want %+v", got, want)
++	}
++	if got, _ := readIdentity(t, e, "g-foreign"); !reflect.DeepEqual(got, foreign) {
++		t.Errorf("another worktree's record after a launch naming its GUID = %+v; want it unchanged %+v", got, foreign)
++	}
++
++	if err := e.EndStrandProcess("g-own"); err != nil {
++		t.Fatalf("EndStrandProcess() error = %v", err)
++	}
++	want.Binding = nil
++	if got, _ := readIdentity(t, e, "g-own"); !reflect.DeepEqual(got, want) {
++		t.Errorf("identity record after a hold = %+v; want %+v", got, want)
++	}
++
++	e.clearIdentityBindingsLocked([]string{"g-foreign"})
++	e.deleteStrandIdentitiesLocked([]string{"g-foreign"})
++	if got, found := readIdentity(t, e, "g-foreign"); !found || !reflect.DeepEqual(got, foreign) {
++		t.Errorf("another worktree's record after a clear and a removal naming its GUID = %+v, %v; want it unchanged %+v", got, found, foreign)
++	}
++
++	// A removal that no save has persisted yet leaves the record, so a failed save leaves no saved strand without one.
++	err = e.withOpLock(func() error {
++		st, err := e.loadOrInitStateLocked()
++		if err != nil {
++			return err
++		}
++		_, _, err = e.removeStrandLocked(st, "g-own", false)
++		return err
++	})
++	if err != nil {
++		t.Fatalf("removal of a strand left unsaved error = %v", err)
++	}
++	if _, found := readIdentity(t, e, "g-own"); !found {
++		t.Error("identity record after a removal no save persisted = none; want it kept")
++	}
++
++	if _, err := e.RemoveStrand("g-own", false); err != nil {
++		t.Fatalf("RemoveStrand() error = %v", err)
++	}
++	if got, found := readIdentity(t, e, "g-own"); found {
++		t.Errorf("identity record after the removal = %+v; want none", got)
++	}
++}
+diff --git a/internal/reedengine/lifecycle.go b/internal/reedengine/lifecycle.go
+index cb0ce7525..bbafddd0e 100644
+--- a/internal/reedengine/lifecycle.go
++++ b/internal/reedengine/lifecycle.go
+@@ -686,7 +686,7 @@ func (e *Engine) upLocked() (UpResult, bool, error) {
+ 	// The Selvage pane id is cleared for the same reason, since a reused id would look like the live Selvage pane;
+ 	// ensureSelvagePaneLocked then rebuilds it fresh.
+ 	if booted {
+-		clearAllPaneBindings(st)
++		e.clearAllPaneBindingsLocked(st)
+ 		st.StrippedEnv = stripped
+ 		clearSelvagePaneBinding(st)
+ 	}
+@@ -794,7 +794,7 @@ func (e *Engine) Resume() (ResumeResult, error) {
+ 		// Selvage is not a strand binding, so the strand clear does not reach it.
+ 		// ensureSelvagePaneLocked then rebuilds it before any strand replay runs.
+ 		if booted {
+-			clearAllPaneBindings(st)
++			e.clearAllPaneBindingsLocked(st)
+ 			st.StrippedEnv = stripped
+ 			clearSelvagePaneBinding(st)
+ 		}
+@@ -948,10 +948,10 @@ func (e *Engine) Down() (DownResult, error) {
+ 			return fmt.Errorf("delete state: %w", err)
+ 		}
+ 
+-		// With reed.json gone nothing can relaunch a strand, so no launch script has a strand left to belong to.
++		// With reed.json gone nothing can relaunch a strand, so no launch script or identity record has a strand left.
+ 		// Best-effort: Down stays idempotent.
+-		if err := RemoveLaunchScriptDir(e.geom.AnchorPath); err != nil {
+-			logger.Warn("reed: could not delete launch script directory", "err", err)
++		if err := errors.Join(RemoveLaunchScriptDir(e.geom.AnchorPath), RemoveStrandIdentityDir(e.geom.AnchorPath)); err != nil {
++			logger.Warn("reed: could not delete the launch script or strand identity directory", "err", err)
+ 		}
+ 
+ 		result.Session = e.SessionName()
+diff --git a/internal/reedengine/panememory.go b/internal/reedengine/panememory.go
+index b22aa8a59..334576012 100644
+--- a/internal/reedengine/panememory.go
++++ b/internal/reedengine/panememory.go
+@@ -33,16 +33,17 @@ func paneMemoryMax(cfg Config) int64 {
+ // A pane the cap cannot reach still launches: the cause is logged at Warn and the launch goes on uncapped.
+ // On a host with no user bus the cause is logged at Info, since such a host never caps a pane,
+ // and a warning on stderr would land in the output of a verb whose caller reads it as JSON.
+-func (e *Engine) capPaneMemoryLocked(paneID string, s *Strand) {
++// It answers the pid of the pane's shell, the pane's process tmux reports; 0 when tmux named none.
++func (e *Engine) capPaneMemoryLocked(paneID string, s *Strand) int {
+ 	out, err := e.tmux.output("display-message", "-p", "-t", paneID, "#{pane_pid}")
+ 	if err != nil {
+ 		logger.Warn("reed: the pane runs with no memory cap, since its shell's pid could not be read", "strand", s.GUID, "pane", paneID, "err", err)
+-		return
++		return 0
+ 	}
+ 	pid, err := strconv.Atoi(strings.TrimSpace(out))
+ 	if err != nil || pid <= 0 {
+ 		logger.Warn("reed: the pane runs with no memory cap, since tmux named no shell pid for it", "strand", s.GUID, "pane", paneID, "answer", strings.TrimSpace(out))
+-		return
++		return 0
+ 	}
+ 	limit := paneMemoryMax(e.cfg)
+ 	unit := fmt.Sprintf("%s%d.scope", PaneScopeUnitPrefix, pid)
+@@ -51,10 +52,11 @@ func (e *Engine) capPaneMemoryLocked(paneID string, s *Strand) {
+ 	if err != nil {
+ 		if errors.Is(err, proc.ErrNoUserBus) {
+ 			logger.Info("reed: the pane runs with no memory cap", "strand", s.GUID, "name", s.Name, "pane", paneID, "pid", pid, "cause", err)
+-			return
++			return pid
+ 		}
+ 		logger.Warn("reed: the pane runs with no memory cap", "strand", s.GUID, "name", s.Name, "pane", paneID, "pid", pid, "cause", err)
+-		return
++		return pid
+ 	}
+ 	logger.Info("reed: the pane runs in a memory-capped scope", "strand", s.GUID, "pane", paneID, "cgroup", cgroup, "bytes", limit)
++	return pid
+ }
+diff --git a/internal/reedengine/reconcile.go b/internal/reedengine/reconcile.go
+index bd5ea6959..277e26ba8 100644
+--- a/internal/reedengine/reconcile.go
++++ b/internal/reedengine/reconcile.go
+@@ -206,7 +206,9 @@ func clearConflictingPaneBindings(st *ReedState) []string {
+ }
+ 
+ // reconcileLocked reconciles the persisted table against live panes.
+-// It kills the panes the plan schedules and clears bindings for gone panes.
++// It kills the panes the plan schedules and clears bindings for gone panes, the identity records' bindings included.
++// A conflicting binding the state load repairs leaves the identity record's binding as it is.
++// The state file is the confined session's to write.
+ // It also ends the own windows no strand holds.
+ // A viewer on one of those windows is first moved to the relevant window.
+ // That window is the newest live agent, else the lowest-index overview, and never the shell.
+@@ -278,6 +280,7 @@ func (e *Engine) reconcileLocked(st *ReedState, live []LivePane, windows []windo
+ 			st.Strands[i].PaneID = ""
+ 		}
+ 	}
++	e.clearIdentityBindingsLocked(plan.clearedGUIDs)
+ 
+ 	return killed, nil
+ }
+diff --git a/internal/reedengine/replace.go b/internal/reedengine/replace.go
+index fbeaddbd2..4877e3bfe 100644
+--- a/internal/reedengine/replace.go
++++ b/internal/reedengine/replace.go
+@@ -104,9 +104,14 @@ func (e *Engine) ReplaceStrand(guid string, spec AddSpec) (Strand, error) {
+ 		// reconcileApplyPersistLocked ends in SaveState.
+ 		// A nil applyErr therefore means the new strand's record was persisted after all, so its launch script stays.
+ 		// When the post-add save failed and the tail failed too, no save carrying the new strand ever succeeded,
+-		// so its script is deleted.
++		// so its script and identity record are deleted.
++		// The removal is persisted when the add's own save succeeded, which leaves addErr nil, or when the tail's save did.
++		if addErr == nil || applyErr == nil {
++			e.deleteStrandIdentitiesLocked(removed.guids())
++		}
+ 		if postAddSaveFailed && applyErr != nil {
+ 			e.removeLaunchScripts([]string{strand.GUID})
++			e.deleteStrandIdentitiesLocked([]string{strand.GUID})
+ 		}
+ 		if addErr != nil {
+ 			return addErr
+diff --git a/internal/reedengine/socketfile.go b/internal/reedengine/socketfile.go
+index 660a1e05e..da4fe8a8d 100644
+--- a/internal/reedengine/socketfile.go
++++ b/internal/reedengine/socketfile.go
+@@ -21,7 +21,7 @@ func socketBaseFromEnv() string {
+ 	if base := os.Getenv("TMUX_TMPDIR"); base != "" {
+ 		return base
+ 	}
+-	return "/tmp"
++	return defaultSocketBase
+ }
+ 
+ // socketDirUnder is the per-user socket directory `tmux-<uid>` under base.
+@@ -29,6 +29,26 @@ func socketDirUnder(base string) string {
+ 	return filepath.Join(base, "tmux-"+strconv.Itoa(os.Getuid()))
+ }
+ 
++// defaultSocketBase is the directory tmux puts its per-user socket directory in when `$TMUX_TMPDIR` is unset.
++const defaultSocketBase = "/tmp"
++
++// TmuxSocketDirs answers the per-user socket directories a tmux server of this user binds its `-L` sockets in:
++// `tmux-<uid>` under `$TMUX_TMPDIR` as this process sees it, and under /tmp, once each.
++// Every server the user starts with no `-S` path, reed's own and the user's default included, binds in one of them.
++func TmuxSocketDirs() []string {
++	dirs := []string{socketDirFromEnv()}
++	if fallback := socketDirUnder(defaultSocketBase); fallback != dirs[0] {
++		dirs = append(dirs, fallback)
++	}
++	return dirs
++}
++
++// ServerSocketPath answers the socket path of the reed tmux server whose `-L` key is socketKey.
++// The socket lies in the per-user socket directory under `$TMUX_TMPDIR` as this process sees it.
++func ServerSocketPath(socketKey string) string {
++	return filepath.Join(socketDirFromEnv(), socketKey)
++}
++
+ // resolvedSocketDir returns the per-user socket directory under the socket base, with its symlinks resolved.
+ // It resolves symlinks so that the path is measured at the length tmux sees.
+ // A base that cannot be resolved is used as it is.
+diff --git a/internal/reedengine/spawn.go b/internal/reedengine/spawn.go
+index eae6a483d..3ff9e1deb 100644
+--- a/internal/reedengine/spawn.go
++++ b/internal/reedengine/spawn.go
+@@ -41,6 +41,8 @@ func sendKeysLiteralArg(text string) string {
+ // The launch then sets the title lock and the pane options.
+ // It then types the prelude, the launch script and the send-keys into the pane.
+ // It sets only s.PaneID; Live is derived from pane binding downstream.
++// It also binds the strand's identity record, when this engine owns one, to the new pane and its shell's pid.
++// Every add, resume, replay and relaunch therefore binds it.
+ //
+ // Reconciling here, rather than trusting the caller's last reconcile, makes "reap before allocate" hold on every
+ // strand-realizing path by construction.
+@@ -100,7 +102,8 @@ func (e *Engine) launchStrandLocked(st *ReedState, s *Strand, launchCmd string)
+ 	s.PaneID = paneID
+ 	e.killReplacedOwnWindowPaneLocked(previousPaneID, paneID)
+ 	// The cap comes before anything is typed into the pane, so every process the launch starts runs under it.
+-	e.capPaneMemoryLocked(paneID, s)
++	panePID := e.capPaneMemoryLocked(paneID, s)
++	e.bindStrandIdentityLocked(s.GUID, paneID, panePID)
+ 	// Both title commands only mirror the display: allow-set-title off stops the agent inside from overwriting the name.
+ 	// No lookup or delivery resolves through a title, so a failure of either costs display only and never fails the launch.
+ 	// A tmux that predates allow-set-title skips the option, and the version probe has already logged that fallback once.
+diff --git a/internal/reedengine/strand.go b/internal/reedengine/strand.go
+index 094a07e0c..8d6128e77 100644
+--- a/internal/reedengine/strand.go
++++ b/internal/reedengine/strand.go
+@@ -58,6 +58,15 @@ type Removed struct {
+ 	ConfigWarning string
+ }
+ 
++// guids answers the GUID of each removed strand, in removal order.
++func (r Removed) guids() []string {
++	guids := make([]string, 0, len(r.Strands))
++	for _, s := range r.Strands {
++		guids = append(guids, s.GUID)
++	}
++	return guids
++}
++
+ // validateDisplay rejects an invalid Display at the op boundary, before any pane is launched or state persisted.
+ // The anchor must be hidden, own-window or overview, and render must accept the whole display.
+ // The retired below-parent and top anchors are refused with the way forward.
+@@ -255,8 +264,10 @@ func (e *Engine) strandNameLocked(st *ReedState, spec AddSpec) (string, error) {
+ // It also keeps the name when its engine reads live, a launch grace included.
+ // Otherwise it is removed as the ordinary removal does, its pane killed only when this session lists it,
+ // and the removal reaches the state file with the add's own save.
++// It answers the GUIDs it removed, none when the name is kept.
++// Their identity records stay until the caller deletes them once that save has succeeded.
+ // A failed pane listing is returned, since the add lists panes again to launch and would fail the same way.
+-func (e *Engine) reclaimDeadNameLocked(st *ReedState, spec AddSpec, explicitName string) error {
++func (e *Engine) reclaimDeadNameLocked(st *ReedState, spec AddSpec, explicitName string) ([]string, error) {
+ 	name := explicitName
+ 	if spec.NameOverride == "" {
+ 		role := spec.Role
+@@ -265,32 +276,32 @@ func (e *Engine) reclaimDeadNameLocked(st *ReedState, spec AddSpec, explicitName
+ 		}
+ 		var err error
+ 		if name, err = agentname.Format(e.geom.NameShortname, e.geom.NameSlug, role); err != nil {
+-			return err
++			return nil, err
+ 		}
+ 	}
+ 	idx := strandNamed(st.Strands, name)
+ 	if idx == -1 {
+-		return nil
++		return nil, nil
+ 	}
+ 	holder := st.Strands[idx]
+ 	if holder.Display.Anchor == render.AnchorHidden || e.pairPaused() || len(directChildren(st.Strands, holder.GUID)) > 0 {
+-		return nil
++		return nil, nil
+ 	}
+ 	live, windows, err := e.listStrandAndWindowPanes(st)
+ 	if err != nil {
+-		return fmt.Errorf("list panes: %w", err)
++		return nil, fmt.Errorf("list panes: %w", err)
+ 	}
+ 	if e.engineAliveIDSet(presentPanes(st.Strands, live, windows))[holder.PaneID] {
+-		return nil
++		return nil, nil
+ 	}
+-	_, paneIDs, err := e.removeStrandLocked(st, holder.GUID, false)
++	removed, paneIDs, err := e.removeStrandLocked(st, holder.GUID, false)
+ 	if err != nil {
+-		return err
++		return nil, err
+ 	}
+ 	reapPIDs, _, _ := e.killStrandPanes(st, paneIDs, false)
+ 	reapPaneChildren(reapPIDs, e.reapTimeout)
+ 	logger.Info("reed: reclaimed a dead strand's name", "socket", e.Socket(), "session", e.SessionName(), "name", name, "guid", holder.GUID)
+-	return nil
++	return removed.guids(), nil
+ }
+ 
+ // ifAbsentDecision is the closed set of outcomes the --if-absent path takes for a name against the persisted strands.
+@@ -379,7 +390,8 @@ func needsLaunchOnSurface(wasHidden bool, display render.Display) bool {
+ }
+ 
+ // addStrandLocked builds and registers a new Strand from spec.
+-// It validates the parent chain and realizes each non-hidden strand into a live pane.
++// It validates the parent chain and writes the strand's identity record.
++// It realizes each non-hidden strand into a live pane.
+ func (e *Engine) addStrandLocked(st *ReedState, spec AddSpec) (Strand, error) {
+ 	if err := validateDisplay(spec.Display); err != nil {
+ 		return Strand{}, err
+@@ -420,11 +432,14 @@ func (e *Engine) addStrandLocked(st *ReedState, spec AddSpec) (Strand, error) {
+ 		Warning:    spec.Warning,
+ 	})
+ 	strand := &st.Strands[len(st.Strands)-1]
++	// The identity record exists before the launch, which binds it to the pane.
++	e.writeStrandIdentityLocked(*strand)
+ 
+ 	if needsLaunchOnAdd(spec.Display) {
+ 		if err := e.launchStrandLocked(st, strand, strand.Cmd); err != nil {
+-			// The record is never persisted, so a script the launch already wrote has no owner.
++			// The record is never persisted, so a script or identity record the add already wrote has no owner.
+ 			e.removeLaunchScripts([]string{guid})
++			e.deleteStrandIdentitiesLocked([]string{guid})
+ 			return Strand{}, fmt.Errorf("launch strand: %w", err)
+ 		}
+ 	}
+@@ -469,6 +484,8 @@ func (e *Engine) updateStrandLocked(st *ReedState, guid string, display render.D
+ // Without recursive it rejects a strand that has children.
+ // It returns the pane IDs of every removed strand that held a live binding.
+ // It also deletes the launch script of every removed strand, so surviving strands keep theirs.
++// It leaves their identity records, which the caller deletes once a save has persisted the removal.
++// A record deleted before that save leaves a saved strand with no record, which nothing later recreates.
+ func (e *Engine) removeStrandLocked(st *ReedState, guid string, recursive bool) (Removed, []string, error) {
+ 	if _, ok := strandByGUID(st.Strands, guid); !ok {
+ 		return Removed{}, nil, fmt.Errorf("%w %q", ErrUnknownStrand, guid)
+@@ -646,7 +663,8 @@ func (e *Engine) AddStrandUnless(spec AddSpec, unlessName string) (Strand, bool,
+ 			// ifAbsentAdd: no matching strand at all — fall through to the ordinary add path below.
+ 		}
+ 
+-		if err := e.reclaimDeadNameLocked(st, spec, explicitName); err != nil {
++		reclaimed, err := e.reclaimDeadNameLocked(st, spec, explicitName)
++		if err != nil {
+ 			return err
+ 		}
+ 
+@@ -661,8 +679,11 @@ func (e *Engine) AddStrandUnless(spec AddSpec, unlessName string) (Strand, bool,
+ 		// The launched pane thereby never becomes an untracked orphan that the next select-layout would silently reap.
+ 		if err := SaveState(e.stateDir(), st); err != nil {
+ 			e.removeLaunchScripts([]string{strand.GUID})
++			e.deleteStrandIdentitiesLocked([]string{strand.GUID})
+ 			return fmt.Errorf("persist strand: %w", err)
+ 		}
++		// The save persisted the reclaimed holders' removal, so their records have no strand left to serve.
++		e.deleteStrandIdentitiesLocked(reclaimed)
+ 
+ 		if _, err := e.reconcileApplyPersistLocked(st); err != nil {
+ 			return err
+@@ -808,6 +829,7 @@ func sessionReapRoots(live []LivePane) []int {
+ // A viewer on any other window is never moved.
+ // A strand leaving a shared window that stays open ends no window and switches nothing.
+ // leftWindows names the own windows that lose a pane but keep at least one, for the caller to lay out again.
++// The identity record of each strand in st bound to a killed pane loses its binding.
+ func (e *Engine) killStrandPanes(st *ReedState, paneIDs []string, selectOnEnd bool) (reapPIDs []int, leftWindows []string, endedCurrent bool) {
+ 	var killPaneIDs []string
+ 	if len(paneIDs) > 0 {
+@@ -835,6 +857,7 @@ func (e *Engine) killStrandPanes(st *ReedState, paneIDs []string, selectOnEnd bo
+ 	for _, id := range killPaneIDs {
+ 		_ = e.tmux.run("kill-pane", "-t", id)
+ 	}
++	e.clearIdentityBindingsLocked(strandGUIDsBoundTo(st.Strands, killPaneIDs))
+ 	return reapPIDs, leftWindows, endedCurrent
+ }
+ 
+@@ -910,12 +933,15 @@ func (e *Engine) RemoveStrand(guid string, recursive bool) (Removed, error) {
+ 				if err := SaveState(e.stateDir(), st); err != nil {
+ 					return fmt.Errorf("save state after emptying session: %w", err)
+ 				}
++				e.deleteStrandIdentitiesLocked(removed.guids())
+ 				result = removed
+ 				return nil
+ 			}
+ 			return applyErr
+ 		}
+ 
++		// reconcileApplyPersistLocked ended in a successful save, so the removal is persisted.
++		e.deleteStrandIdentitiesLocked(removed.guids())
+ 		result = removed
+ 		return nil
+ 	})
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index 571837eaa..801c08538 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -71,6 +71,9 @@
+ // the gate's prebuilt `lym` binaries, which other sessions' gate runs execute;
+ // lym's per-user state directory, whose git hooks and launch scripts lym's unconfined programs and a pane's shell run;
+ // and the git config and hooks of the worktree's repository and of the records store, which Bolt is a checkout of.
++// They also include the strand identity directory and the broker run directory under lym's per-user state directory.
++// The user's tmux socket directories and reed's socket directory are included too.
++// In a hub that records a shortname they include creel's hub socket directory.
+ // So are the worktree configs of the worktree's checkout and of every checkout of the records store.
+ // A missing worktree config is probed only where its repository's config turns `extensions.worktreeConfig` on.
+ // A path the session could write or redirect fails the launch, and no session starts.
+@@ -78,6 +81,13 @@
+ // The error names each such path and the grants file to change.
+ // A directory also counts when a directory or regular file at any depth beneath it could be written,
+ // so a write grant on one plugin's install directory or on `hooks/pre-commit` fails the launch too.
++// A check start made outside every tent then runs a second start from inside tenter.
++// It connects to a canary socket it makes in each tmux socket directory and in reed's.
++// It connects too to each socket listed there and to reed's server socket,
++// and it binds a socket in each guarded socket and state directory.
++// A start that reaches any of them is refused, naming it and the grants file to narrow.
++// A revival and a code run resolved outside a tent are checked and refused the same way;
++// one resolved inside a tent makes no such check, since it reaches no more than the outer tent.
+ // A start tenter lets go on without some layers is logged at Warn and noticed through the runner's notifier.
+ // A trailing exit of the pane's shell, and the lines that end an opened session's strand, stay outside tenter.
+ // With the switch on and no lym binary to run tenter, as off Linux, the session starts without tenter after a warning.
+@@ -88,8 +98,9 @@
+ // Runner.TentingChanged answers the same comparison for the orch's watcher.
+ // A restart into tenter gets a check start of tenter before anything is stopped.
+ // It probes the engine's paths the session's latest launch recorded beside lym's own.
+-// A refusal, or a guarded path the session could write or redirect, leaves the session running as it is.
+-// Either is noticed through the runner's notifier.
++// A refusal leaves the session running as it is.
++// So does a guarded path the session could write or redirect, or a socket it could reach.
++// Any of these is noticed through the runner's notifier.
+ // An account the worktree resolves to since that launch is first probed at the restart's launch.
+ // A session opened with no run record is not compared.
+ // A session whose record names no session, or whose engine resumes none, is never restarted.
+diff --git a/internal/shuttleengine/fixture_test.go b/internal/shuttleengine/fixture_test.go
+index 357f5ab75..d3dfb415f 100644
+--- a/internal/shuttleengine/fixture_test.go
++++ b/internal/shuttleengine/fixture_test.go
+@@ -96,6 +96,34 @@ func withTenterCheck(check tenting.Check, err error) fixtureOpt {
+ 	return func(s *fixtureSettings) { s.tenterCheck, s.tenterCheckErr = check, err }
+ }
+ 
++// quietTentSockets fills each of seams' nil fields that a check start reaches past its tenter.
++// lym's binary is fixtureLymBinary, and the user's tmux socket directories lie under a fresh temp directory.
++// The socket check reaches nothing, and this process runs outside every tent.
++// The reed server's socket lies in the first tmux socket directory.
++func quietTentSockets(t *testing.T, seams tenterSeams) tenterSeams {
++	t.Helper()
++	if seams.lymBinary == nil {
++		seams.lymBinary = func() (string, error) { return fixtureLymBinary, nil }
++	}
++	if seams.tmuxSockets == nil {
++		base := t.TempDir()
++		dirs := []string{filepath.Join(base, "tmux-a"), filepath.Join(base, "tmux-b")}
++		seams.tmuxSockets = func(socketKey string) ([]string, string) {
++			if socketKey == "" {
++				return dirs, ""
++			}
++			return dirs, filepath.Join(dirs[0], socketKey)
++		}
++	}
++	if seams.reach == nil {
++		seams.reach = func(tenting.Confinement, string, tenting.SocketProbe) ([]string, error) { return nil, nil }
++	}
++	if seams.inside == nil {
++		seams.inside = func() bool { return false }
++	}
++	return seams
++}
++
+ // withSeparateRunDir points the run-dir root at its own temp directory through Config.RunDir,
+ // so a test can seed run.json files without reasoning about the anchor-relative default layout.
+ func withSeparateRunDir() fixtureOpt {
+@@ -122,13 +150,12 @@ func newFixture(t *testing.T, reed ReedOps, engine Engine, opts ...fixtureOpt) *
+ 	}
+ 	fx.Runner = NewRunner(reed, engines, fx.Anchor, fx.Worktree, s.cfg)
+ 	fx.Runner.SetClock(s.clk)
+-	fx.Runner.tenter = tenterSeams{
++	fx.Runner.tenter = quietTentSockets(t, tenterSeams{
+ 		find: func() string { return s.tenter },
+ 		check: func(tenting.Confinement, string, []string, []string) (tenting.Check, error) {
+ 			return s.tenterCheck, s.tenterCheckErr
+ 		},
+-		lymBinary: func() (string, error) { return fixtureLymBinary, nil },
+-	}
++	})
+ 	fx.DotLym = filepath.Join(fx.Anchor, lymdirs.DotLymDirName)
+ 	fx.RunRoot = runDirRoot(s.cfg, fx.Anchor)
+ 	if s.guid != "" {
+diff --git a/internal/shuttleengine/tentcredentials_test.go b/internal/shuttleengine/tentcredentials_test.go
+index e4e81e773..95795941e 100644
+--- a/internal/shuttleengine/tentcredentials_test.go
++++ b/internal/shuttleengine/tentcredentials_test.go
+@@ -144,7 +144,7 @@ func TestCheckStart_RefusesATentThatCanReadCredentials(t *testing.T) {
+ 			reed := &fakeReed{AddStrandResult: reedengine.Strand{GUID: "strand-1"}}
+ 			if tt.revive {
+ 				paneDir := t.TempDir()
+-				seams := tenterSeams{find: func() string { return tenter }, check: probeWithOwnReach}
++				seams := quietTentSockets(t, tenterSeams{find: func() string { return tenter }, check: probeWithOwnReach})
+ 				line, _, err = reviveLine(shell.Posix(), Config{Tenting: true}, paneDir, paneDir, "claude --resume s1", nil, nil, nil, seams)
+ 			} else {
+ 				engine := &fakeEngine{PrepareLaunch: Launch{Cmd: "launch-cmd", ResumeCmd: "resume-cmd", SessionID: "s1"}}
+diff --git a/internal/shuttleengine/tenter.go b/internal/shuttleengine/tenter.go
+index 0236e94d1..e8cc990e1 100644
+--- a/internal/shuttleengine/tenter.go
++++ b/internal/shuttleengine/tenter.go
+@@ -1,5 +1,6 @@
+ // tenter.go starts every session a runner launches inside tenter, which the lym binary runs as its `lym tenter` verb.
+-// It refuses a launch whose tent could write or redirect a path lym runs or trusts outside every tent.
++// It refuses a launch, a code run or a revival whose tent could write a path lym runs or trusts outside every tent.
++// It refuses one whose tent could reach a tmux server's socket of the user's, or bind a socket in a directory lym guards.
+ // It refuses a launch, a code run or a revival whose tent could read lym's or gh's credentials.
+ // It also resolves the tenter lym's own programs run a worktree's code inside.
+ // Every start creates the hub directories a policy names read-only before tenter reads the policy.
+@@ -13,18 +14,14 @@ import (
+ 	"io/fs"
+ 	"os"
+ 	"path/filepath"
+-	"slices"
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+-	"github.com/Knatte18/loomyard/internal/dotgit"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+-	"github.com/Knatte18/loomyard/internal/selfexec"
+ 	"github.com/Knatte18/loomyard/internal/shell"
+-	"github.com/Knatte18/loomyard/internal/standalonestate"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+ 
+@@ -44,6 +41,8 @@ const codeRunRefused = "lym runs no code of the worktree under it"
+ // With it off the zero Confinement comes back, and the code runs outside tenter.
+ // With it on the code reads the policy every session of the hub reads, in the Bolt checkout dirs names,
+ // and a check start of tenter from worktreeRoot comes first.
++// Resolved outside every tent, the check refuses a tent that could write a path lym guards or reach a guarded socket.
++// Resolved inside a tent it checks neither, since the code reaches no more than the outer tent.
+ // accounts reads the account the code runs on, nil when no engine keeps accounts.
+ // Code started from a session runs on the account that session runs on, whatever account variables it inherits.
+ // agentname.StrandNameEnv names that session's strand, and the reed state under anchorPath gives that strand's guid.
+@@ -134,7 +133,11 @@ func codeRunConfinement(cfg Config, worktreeRoot string, reader TentAccountReade
+ 	if err != nil {
+ 		return tenting.Confinement{}, fmt.Errorf("shuttle: resolve the tenter a worktree's code runs in: %w", err)
+ 	}
+-	report, err := checkStart(confinement, worktreeRoot, nil, seams.check, codeRunRefused)
++	guard, err := outsideTentGuards(cfg, worktreeRoot, seams)
++	if err != nil {
++		return tenting.Confinement{}, err
++	}
++	report, err := checkStart(confinement, worktreeRoot, guard, seams, codeRunRefused)
+ 	if err != nil {
+ 		return tenting.Confinement{}, err
+ 	}
+@@ -144,18 +147,23 @@ func codeRunConfinement(cfg Config, worktreeRoot string, reader TentAccountReade
+ 	return confinement, nil
+ }
+ 
+-// checkStart makes a check start of tenter under confinement from dir through check, nil meaning the real one.
+-// The start probes guarded from inside, and its report names each of them it could write or redirect.
++// checkStart makes a check start of tenter under confinement from dir through seams' check, nil meaning the real one.
++// The start probes guard's paths from inside, and its report names each of them it could write or redirect.
+ // It also probes lym's credential directory and everything under it for reading.
+ // It probes each token file an older lym left in lym's config directory, and gh's hosts file, the same way.
+ // Inside a closed area it also probes the area's token directory and file.
+ // No listing of the credential directory reaches them there.
+ // Resolving the credential directory first moves those token files into it.
++// With guard's socket check set, a second start then probes which sockets the start reaches through seams' reach.
+ // A start tenter refuses is an error matching tenting.ErrRefused that names the operator's approval as the way forward;
+ // stopped names what the refusal stops.
++// A socket probe that fails inside tenter, the first start having passed, is an error matching it too.
++// That error names no approval: its way forward is to fix what the wrapped tenter output names.
+ // A start whose tent could read a credential path is an error naming each such path and its way forward.
++// So is one whose tent could write or redirect a guarded path, or reach a socket the socket check names.
+ // A check that cannot start tenter, or cannot resolve the credential paths, is an error too.
+-func checkStart(confinement tenting.Confinement, dir string, guarded []string, check checkFunc, stopped string) (tenting.Check, error) {
++func checkStart(confinement tenting.Confinement, dir string, guard tentGuard, seams tenterSeams, stopped string) (tenting.Check, error) {
++	check := seams.check
+ 	if check == nil {
+ 		check = tenting.Confinement.Check
+ 	}
+@@ -163,9 +171,9 @@ func checkStart(confinement tenting.Confinement, dir string, guarded []string, c
+ 	if err != nil {
+ 		return tenting.Check{}, err
+ 	}
+-	report, err := check(confinement, dir, guarded, credentials.paths())
++	report, err := check(confinement, dir, guard.paths, credentials.paths())
+ 	if errors.Is(err, tenting.ErrRefused) {
+-		return tenting.Check{}, fmt.Errorf("shuttle: %w, so %s; way forward: for a config not approved or a layer missing since its approval, review and approve it with %s from your own terminal, outside tenter; for any other refusal, fix what tenter names", err, stopped, confinement.ApproveLine())
++		return tenting.Check{}, refusedStart(confinement, err, stopped)
+ 	}
+ 	if err != nil {
+ 		return tenting.Check{}, fmt.Errorf("shuttle: check the tenter start: %w; way forward: make the lym binary %s runnable", err, confinement.Tenter)
+@@ -173,15 +181,38 @@ func checkStart(confinement tenting.Confinement, dir string, guarded []string, c
+ 	if len(report.Readable) > 0 {
+ 		return tenting.Check{}, credentials.refusal(confinement, report.Readable, stopped)
+ 	}
++	if len(report.Writable) > 0 {
++		return tenting.Check{}, fmt.Errorf("shuttle: the %s policy lets a start write or redirect %s, or a file or directory beneath, which lym runs or trusts outside every tent, so %s; way forward: list each under read_only in %s, creating first any that does not exist, or narrow the grant that reaches it; a link in a directory the policy writes cannot be made read-only, so narrow the write grant over that directory, or replace the link with the file or directory it names and list that under read_only; then approve the policy with %s from your own terminal, outside tenter", tenting.Program, strings.Join(report.Writable, ", "), stopped, confinement.GrantsFile(), confinement.ApproveLine())
++	}
++	if guard.sockets == nil {
++		return report, nil
++	}
++	reached, err := seams.reachSockets(confinement, dir, *guard.sockets)
++	if errors.Is(err, tenting.ErrRefused) {
++		return tenting.Check{}, fmt.Errorf("shuttle: the socket probe inside %s failed: %w, so %s; way forward: fix what the tenter output above names, then start it again", tenting.Program, err, stopped)
++	}
++	if err != nil {
++		return tenting.Check{}, fmt.Errorf("shuttle: check which sockets a start under %s reaches: %w, so %s; way forward: fix what the error names, then start it again", tenting.Program, err, stopped)
++	}
++	if len(reached) > 0 {
++		return tenting.Check{}, fmt.Errorf("shuttle: the %s policy lets a start connect to or bind a socket in %s, which reaches a tmux server or lym's guarded state outside every tent, so %s; way forward: narrow the grant in %s that reaches each, since a read-only grant does not stop a connect; then approve the policy with %s from your own terminal, outside tenter", tenting.Program, strings.Join(reached, ", "), stopped, confinement.GrantsFile(), confinement.ApproveLine())
++	}
+ 	return report, nil
+ }
+ 
++// refusedStart returns the error of a check start tenter refused with err; stopped names what the refusal stops.
++// It names the operator's approval as the way forward.
++func refusedStart(confinement tenting.Confinement, err error, stopped string) error {
++	return fmt.Errorf("shuttle: %w, so %s; way forward: for a config not approved or a layer missing since its approval, review and approve it with %s from your own terminal, outside tenter; for any other refusal, fix what tenter names", err, stopped, confinement.ApproveLine())
++}
++
+ // checkFunc makes a check start of tenter under a confinement from a directory.
+ // It probes guarded for writing and readGuarded for reading.
+ type checkFunc func(confinement tenting.Confinement, dir string, guarded, readGuarded []string) (tenting.Check, error)
+ 
+-// tenterSeams replaces how a runner finds the binary that runs tenter, checks a start in it and finds lym's own binary;
+-// a nil field keeps the real one.
++// tenterSeams replaces how a runner finds the binary that runs tenter, checks a start in it and finds lym's own binary.
++// It also replaces where the user's tmux sockets lie, the socket check and whether this process runs inside a tent.
++// A nil field keeps the real one.
+ type tenterSeams struct {
+ 	// find answers the path of the binary that runs tenter, "" for none.
+ 	find func() string
+@@ -189,6 +220,13 @@ type tenterSeams struct {
+ 	check checkFunc
+ 	// lymBinary answers the path of the running lym binary, whose directory is lym's install directory.
+ 	lymBinary func() (string, error)
++	// tmuxSockets answers the user's tmux socket directories and the socket of the reed server whose key it is told;
++	// an empty key answers no server socket.
++	tmuxSockets func(socketKey string) ([]string, string)
++	// reach makes a socket check of a start under a confinement from a directory.
++	reach reachFunc
++	// inside reports whether this process runs inside a tent.
++	inside func() bool
+ }
+ 
+ // look answers the path of the binary that runs tenter through find, or the running lym binary while find is nil;
+@@ -219,6 +257,8 @@ func (s tenterSeams) look() string {
+ // While the switch is on, the whole line runs inside tenter, any steps after the session included;
+ // only a trailing exit of the pane's shell stays outside.
+ // A check start of tenter from paneDir comes first, and a start tenter lets go on without some layers is logged at Warn.
++// Made outside every tent, it refuses a tent that could write a path lym guards or reach a guarded socket.
++// The provider account's files a launch guards are not checked, since only the engine's launch names them.
+ // With the switch off, or on with no lym binary to run tenter, the line runs without tenter, as a fresh launch's does.
+ // A config that does not load, or a start tenter refuses, is an error with the way forward, and nothing is replayed.
+ // The revival also records in the strand's run record whether the session it starts runs inside tenter.
+@@ -319,7 +359,11 @@ func reviveLine(sh shell.Shell, cfg Config, worktreeRoot, paneDir, line string,
+ 	if err != nil {
+ 		return "", revivalStartsNothing, fmt.Errorf("shuttle: resolve the tenter a revived session starts in: %w", err)
+ 	}
+-	report, err := checkStart(confinement, paneDir, nil, seams.check, sessionStartRefused)
++	guard, err := outsideTentGuards(cfg, worktreeRoot, seams)
++	if err != nil {
++		return "", revivalStartsNothing, err
++	}
++	report, err := checkStart(confinement, paneDir, guard, seams, sessionStartRefused)
+ 	if err != nil {
+ 		return "", revivalStartsNothing, err
+ 	}
+@@ -351,7 +395,8 @@ func (r *Runner) prepareLaunch(engine Engine, runDir string, spec Spec) (Launch,
+ // A check start of tenter comes first.
+ // A start it refuses, such as one on a config not approved, is an error naming the operator's approval.
+ // So is a start whose program could write or redirect a path lym runs or trusts outside every tent.
+-// That error names each such path.
++// So is one whose program could reach a guarded socket.
++// That error names each such path or socket.
+ // No session starts then.
+ // A start tenter lets go on without some layers is logged at Warn and noticed to the run's parent.
+ // The strand's status bar button then names the missing layers.
+@@ -388,95 +433,35 @@ func (r *Runner) launchWithTenter(role string, launch Launch, engine Engine, rec
+ 
+ // checkSessionStart makes the check start of tenter at tenterPath for the session of launch.
+ // The session runs on the account engine's launch recorded in recordDir.
+-// It probes the paths that session must not write, and answers the confinement and what the check reported.
+-// A path the session could write or redirect is an error, as is every error of checkTenterStart.
+-// The former names each such path, the grants file to change and the operator's approval.
++// It probes what tentGuards names, the engine's own paths of launch among them.
++// It answers the confinement and what the check reported.
++// A path the session could write or redirect, or a socket it could reach, is an error, as is every error of checkStart.
++// The former names each such path or socket, the grants file to change and the operator's approval.
+ func (r *Runner) checkSessionStart(tenterPath string, launch Launch, engine Engine, recordDir string) (tenting.Confinement, tenting.Check, error) {
+-	guarded, err := r.guardedPaths(launch)
++	guard, err := tentGuards(r.cfg, r.worktreeRoot, launch.GuardedPaths, r.tenter)
+ 	if err != nil {
+ 		return tenting.Confinement{}, tenting.Check{}, err
+ 	}
+-	confinement, report, err := r.checkTenterStart(tenterPath, guarded, engine, recordDir)
+-	if err != nil {
+-		return tenting.Confinement{}, tenting.Check{}, err
+-	}
+-	if len(report.Writable) > 0 {
+-		return tenting.Confinement{}, tenting.Check{}, fmt.Errorf("shuttle: the session's %s policy lets it write or redirect %s, or a file or directory beneath, which lym runs or trusts outside every tent, so no session starts under it; way forward: list each under read_only in %s, creating first any that does not exist, or narrow the grant that reaches it; a link in a directory the policy writes cannot be made read-only, so narrow the write grant over that directory, or replace the link with the file or directory it names and list that under read_only; then approve the policy with %s from your own terminal, outside tenter", tenting.Program, strings.Join(report.Writable, ", "), confinement.GrantsFile(), confinement.ApproveLine())
+-	}
+-	return confinement, report, nil
+-}
+-
+-// guardedPaths answers, sorted, the paths lym runs or trusts outside every tent.
+-// The session of launch must not write them.
+-// They hold the engine's own, such as its account's plugin tree, settings and credentials.
+-// They hold lym's install directory, which the daemons execute again.
+-// They hold lym's per-user state directory, whose git hooks and launch scripts lym's unconfined programs run.
+-// In a hub they hold Bolt's tracked and untracked config directories.
+-// They also hold the gate's prebuilt lym binaries, which other sessions' gate runs execute.
+-// A git checkout at the worktree root adds the config, worktree config and hooks of its git data.
+-// Bolt is a checkout of the records store.
+-// It adds that store's config and hooks, with the worktree config of every checkout of the store.
+-// A missing worktree config counts only where its repository's config turns worktree configs on.
+-// A directory that holds no git checkout adds no git path.
+-// It fails when lym's binary or state directory cannot be resolved, or a checkout's git data cannot be read.
+-func (r *Runner) guardedPaths(launch Launch) ([]string, error) {
+-	lymBinary := r.tenter.lymBinary
+-	if lymBinary == nil {
+-		lymBinary = selfexec.LymBinary
+-	}
+-	lymPath, err := lymBinary()
+-	if err != nil {
+-		return nil, fmt.Errorf("shuttle: resolve lym's install directory, which a session inside %s must not write: %w", tenting.Program, err)
+-	}
+-	userStateDir, err := standalonestate.UserStateDir()
+-	if err != nil {
+-		return nil, fmt.Errorf("shuttle: resolve lym's per-user state directory, which a session inside %s must not write: %w", tenting.Program, err)
+-	}
+-	paths := append(slices.Clone(launch.GuardedPaths), filepath.Dir(lymPath), userStateDir)
+-	checkouts := []string{r.worktreeRoot}
+-	if r.cfg.BoltDir != "" {
+-		gatePool := gateslot.Pool{Dir: gateslot.Dir(r.cfg.BoltDir)}
+-		paths = append(paths, configengine.ConfigDir(r.cfg.BoltDir), configengine.ScratchDir(r.cfg.BoltDir), gatePool.PrebuiltDir())
+-		checkouts = append(checkouts, r.cfg.BoltDir)
+-	}
+-	for _, dir := range checkouts {
+-		geometry, err := dotgit.Read(dir)
+-		if errors.Is(err, dotgit.ErrNotRepository) {
+-			continue
+-		}
+-		if err != nil {
+-			return nil, fmt.Errorf("shuttle: read the git data of %s, whose config and hooks a session inside %s must not write: %w", dir, tenting.Program, err)
+-		}
+-		programPaths := geometry.ProgramPaths
+-		if dir == r.cfg.BoltDir {
+-			programPaths = geometry.RepositoryProgramPaths
+-		}
+-		gitPaths, err := programPaths()
+-		if err != nil {
+-			return nil, fmt.Errorf("shuttle: read the git data of %s, whose config and hooks a session inside %s must not write: %w", dir, tenting.Program, err)
+-		}
+-		paths = append(paths, gitPaths...)
+-	}
+-	slices.Sort(paths)
+-	return slices.Compact(paths), nil
++	return r.checkTenterStart(tenterPath, guard, engine, recordDir)
+ }
+ 
+ // checkTenterStart resolves the confinement a session started now runs in under the tenter at tenterPath.
+ // The session runs on the account engine's launch recorded in recordDir.
+ // The confinement marks the session, so a lym verb it runs knows it runs inside the tent.
+-// It then makes a check start of tenter under it from the pane's working directory, probing guarded from inside.
++// It then makes a check start of tenter under it from the pane's working directory, probing guard from inside.
+ // It answers the confinement and what the check reported.
+ // A start tenter refuses, such as one on a config not approved, is an error matching tenting.ErrRefused.
+ // That error names the operator's approval as the way forward.
+ // A confinement that cannot be resolved, or a check that cannot start tenter, is an error too.
+-func (r *Runner) checkTenterStart(tenterPath string, guarded []string, engine Engine, recordDir string) (tenting.Confinement, tenting.Check, error) {
++// So is every refusal of checkStart.
++func (r *Runner) checkTenterStart(tenterPath string, guard tentGuard, engine Engine, recordDir string) (tenting.Confinement, tenting.Check, error) {
+ 	reader := tentAccountReaderOf(engine)
+ 	confinement, err := tentConfinement(tenterPath, r.cfg, r.worktreeRoot, reader, launchedTentAccount(reader, recordDir))
+ 	if err != nil {
+ 		return tenting.Confinement{}, tenting.Check{}, fmt.Errorf("shuttle: resolve the tenter the session starts in: %w", err)
+ 	}
+ 	confinement.Session = true
+-	report, err := checkStart(confinement, r.paneCwd, guarded, r.tenter.check, sessionStartRefused)
++	report, err := checkStart(confinement, r.paneCwd, guard, r.tenter, sessionStartRefused)
+ 	if err != nil {
+ 		return tenting.Confinement{}, tenting.Check{}, err
+ 	}
+diff --git a/internal/shuttleengine/tenter_test.go b/internal/shuttleengine/tenter_test.go
+index b179da4ec..a99899a90 100644
+--- a/internal/shuttleengine/tenter_test.go
++++ b/internal/shuttleengine/tenter_test.go
+@@ -108,8 +108,9 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 		checkErr      error
+ 		wantCmd       func(worktree string) string
+ 		wantResumeCmd func(worktree string) string
+-		// wantGuarded answers the paths the check start probes, sorted; nil asserts none.
+-		wantGuarded func(worktree string) []string
++		// wantGuarded answers the paths the check start probes, sorted, beside the user's tmux socket directories;
++		// nil asserts none.
++		wantGuarded func(worktree string, tmuxDirs []string) []string
+ 		wantErr     error
+ 		// wantErrText holds the texts a refusal names; empty means the session starts.
+ 		wantErrText []string
+@@ -125,11 +126,14 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 			tenter:        tenter,
+ 			wantCmd:       func(worktree string) string { return hubLine(worktree, "launch-cmd") },
+ 			wantResumeCmd: func(worktree string) string { return hubLine(worktree, "resume-cmd") },
+-			wantGuarded: func(worktree string) []string {
+-				want := []string{
++			wantGuarded: func(worktree string, tmuxDirs []string) []string {
++				// The reed server's socket lies in the first tmux socket directory.
++				want := append(slices.Clone(tmuxDirs),
+ 					pluginTree,
+ 					"/opt/lym/bin",
+ 					filepath.Join(os.Getenv("XDG_STATE_HOME"), "lym"),
++					filepath.Join(os.Getenv("XDG_STATE_HOME"), "lym", lymdirs.ReedIdentityDirName),
++					filepath.Join(os.Getenv("XDG_STATE_HOME"), "lym", lymdirs.BrokerRunDirName),
+ 					filepath.Join(bolt, "_lym", "config"),
+ 					filepath.Join(bolt, ".lym", "config"),
+ 					filepath.Join(bolt, ".lym", "gate", "prebuilt"),
+@@ -140,7 +144,7 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 					// The worktree has no worktree config and its repository turns none on, so none is probed.
+ 					filepath.Join(worktree, ".git", "config"),
+ 					filepath.Join(worktree, ".git", "hooks"),
+-				}
++				)
+ 				slices.Sort(want)
+ 				return want
+ 			},
+@@ -222,7 +226,8 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 				t.Errorf("notices = %q; want %q", notices, tt.wantNotices)
+ 			}
+ 			if tt.wantGuarded != nil {
+-				if want := tt.wantGuarded(fx.Worktree); !slices.Equal(guarded, want) {
++				tmuxDirs, _ := fx.Runner.tenter.tmuxSockets("")
++				if want := tt.wantGuarded(fx.Worktree, tmuxDirs); !slices.Equal(guarded, want) {
+ 					t.Errorf("guarded paths = %q; want %q", guarded, want)
+ 				}
+ 			}
+@@ -288,13 +293,13 @@ func TestCodeRunConfinement(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			checkedFrom := ""
+-			seams := tenterSeams{
++			seams := quietTentSockets(t, tenterSeams{
+ 				find: func() string { return tt.tenter },
+ 				check: func(_ tenting.Confinement, dir string, _, _ []string) (tenting.Check, error) {
+ 					checkedFrom = dir
+ 					return tenting.Check{}, tt.checkErr
+ 				},
+-			}
++			})
+ 
+ 			got, err := codeRunConfinement(Config{Tenting: tt.on, BoltDir: bolt, RecordsDir: records}, worktree, nil, nil, seams)
+ 
+@@ -403,13 +408,13 @@ func TestRevivalLine(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			checkedFrom := ""
+-			seams := tenterSeams{
++			seams := quietTentSockets(t, tenterSeams{
+ 				find: func() string { return tt.tenter },
+ 				check: func(_ tenting.Confinement, dir string, _, _ []string) (tenting.Check, error) {
+ 					checkedFrom = dir
+ 					return tenting.Check{}, tt.checkErr
+ 				},
+-			}
++			})
+ 
+ 			cfg := Config{Tenting: tt.on}
+ 			if tt.inHub {
+@@ -645,12 +650,12 @@ func TestTentAccount(t *testing.T) {
+ 			if tt.accounts != nil {
+ 				reader = *tt.accounts
+ 			}
+-			seams := tenterSeams{
++			seams := quietTentSockets(t, tenterSeams{
+ 				find: func() string { return tenter },
+ 				check: func(tenting.Confinement, string, []string, []string) (tenting.Check, error) {
+ 					return tenting.Check{}, nil
+ 				},
+-			}
++			})
+ 
+ 			var got string
+ 			var err error
+diff --git a/internal/shuttleengine/tenterreach.go b/internal/shuttleengine/tenterreach.go
+new file mode 100644
+index 000000000..692611946
+--- /dev/null
++++ b/internal/shuttleengine/tenterreach.go
+@@ -0,0 +1,187 @@
++// tenterreach.go names what a check start of tenter probes a start for.
++// A start must not write or redirect a path lym runs or trusts outside every tent.
++// Nor may it reach the socket of a tmux server of the user's, or bind a socket in a directory lym guards.
++
++package shuttleengine
++
++import (
++	"errors"
++	"fmt"
++	"path/filepath"
++	"slices"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/creelengine"
++	"github.com/Knatte18/loomyard/internal/dotgit"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/lymtemp"
++	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/selfexec"
++	"github.com/Knatte18/loomyard/internal/standalonestate"
++	"github.com/Knatte18/loomyard/internal/tenting"
++)
++
++// tentGuard is what a check start probes a start for.
++type tentGuard struct {
++	// paths are the paths the start must not write or redirect, sorted.
++	paths []string
++	// sockets is the socket check the start must pass; nil makes none.
++	sockets *tenting.SocketProbe
++}
++
++// reachFunc makes a socket check of a start under a confinement from a directory.
++// It answers each canary directory, socket and directory the start reaches.
++type reachFunc func(confinement tenting.Confinement, dir string, probe tenting.SocketProbe) ([]string, error)
++
++// tentGuards answers what a check start probes for a start in the worktree at worktreeRoot under cfg.
++// The paths hold extra, such as an engine's own account files, and lym's install directory, which the daemons run again.
++// They hold lym's per-user state directory, whose git hooks and launch scripts lym's unconfined programs run.
++// In it they name the strand identity directory and the broker run directory.
++// They hold the user's tmux socket directories and reed's socket directory.
++// In a hub that records a shortname they hold creel's socket directory of the hub.
++// In a hub they hold Bolt's tracked and untracked config directories, and the gate's prebuilt lym binaries.
++// A git checkout at the worktree root adds the config, worktree config and hooks of its git data.
++// Bolt is a checkout of the records store.
++// It adds that store's config and hooks, with the worktree config of every checkout of the store.
++// A missing worktree config counts only where its repository's config turns worktree configs on.
++// A directory that holds no git checkout adds no git path.
++// The socket check makes a canary in each tmux socket directory and in reed's, and lists the sockets each holds.
++// It connects to each of them and to reed's server socket, and binds a socket in each socket and state directory named.
++// A start made inside a tent makes no socket check.
++// It fails when lym's binary, its state or temp directory cannot be resolved, or a checkout's git data cannot be read.
++func tentGuards(cfg Config, worktreeRoot string, extra []string, seams tenterSeams) (tentGuard, error) {
++	lymPath, err := seams.lymPath()
++	if err != nil {
++		return tentGuard{}, fmt.Errorf("shuttle: resolve lym's install directory, which a session inside %s must not write: %w", tenting.Program, err)
++	}
++	userStateDir, err := standalonestate.UserStateDir()
++	if err != nil {
++		return tentGuard{}, fmt.Errorf("shuttle: resolve lym's per-user state directory, which a session inside %s must not write: %w", tenting.Program, err)
++	}
++	socketKey := ""
++	if cfg.BoltDir != "" {
++		socketKey = reedengine.ServerName(hubOfBolt(cfg.BoltDir))
++	}
++	socketDirs, serverSocket := seams.tmuxSocketsOf(socketKey)
++	socketDirs = slices.Clone(socketDirs)
++	var connect []string
++	if serverSocket != "" {
++		connect = append(connect, serverSocket)
++		socketDirs = append(socketDirs, filepath.Dir(serverSocket))
++	}
++	slices.Sort(socketDirs)
++	socketDirs = slices.Compact(socketDirs)
++	bindDirs := slices.Clone(socketDirs)
++	creelDir, err := creelHubSocketDir(cfg)
++	if err != nil {
++		return tentGuard{}, err
++	}
++	if creelDir != "" {
++		bindDirs = append(bindDirs, creelDir)
++	}
++	bindDirs = append(bindDirs, filepath.Join(userStateDir, lymdirs.ReedIdentityDirName), filepath.Join(userStateDir, lymdirs.BrokerRunDirName))
++
++	paths := append(slices.Clone(extra), filepath.Dir(lymPath), userStateDir)
++	paths = append(paths, bindDirs...)
++	checkouts := []string{worktreeRoot}
++	if cfg.BoltDir != "" {
++		gatePool := gateslot.Pool{Dir: gateslot.Dir(cfg.BoltDir)}
++		paths = append(paths, configengine.ConfigDir(cfg.BoltDir), configengine.ScratchDir(cfg.BoltDir), gatePool.PrebuiltDir())
++		checkouts = append(checkouts, cfg.BoltDir)
++	}
++	for _, dir := range checkouts {
++		geometry, err := dotgit.Read(dir)
++		if errors.Is(err, dotgit.ErrNotRepository) {
++			continue
++		}
++		if err != nil {
++			return tentGuard{}, fmt.Errorf("shuttle: read the git data of %s, whose config and hooks a session inside %s must not write: %w", dir, tenting.Program, err)
++		}
++		programPaths := geometry.ProgramPaths
++		if dir == cfg.BoltDir {
++			programPaths = geometry.RepositoryProgramPaths
++		}
++		gitPaths, err := programPaths()
++		if err != nil {
++			return tentGuard{}, fmt.Errorf("shuttle: read the git data of %s, whose config and hooks a session inside %s must not write: %w", dir, tenting.Program, err)
++		}
++		paths = append(paths, gitPaths...)
++	}
++	slices.Sort(paths)
++	guard := tentGuard{paths: slices.Compact(paths)}
++	if !seams.insideTent() {
++		guard.sockets = &tenting.SocketProbe{Canaries: socketDirs, Listed: socketDirs, Connect: connect, Bind: bindDirs}
++	}
++	return guard, nil
++}
++
++// outsideTentGuards answers tentGuards' guard for a revival or a code run in the worktree at worktreeRoot under cfg.
++// Inside a tent it answers the empty guard: the start reaches no more than the outer tent, whose start passed its check.
++func outsideTentGuards(cfg Config, worktreeRoot string, seams tenterSeams) (tentGuard, error) {
++	if seams.insideTent() {
++		return tentGuard{}, nil
++	}
++	return tentGuards(cfg, worktreeRoot, nil, seams)
++}
++
++// hubOfBolt answers the hub whose Bolt checkout is boltDir, which lies directly inside the hub.
++func hubOfBolt(boltDir string) string {
++	return filepath.Dir(boltDir)
++}
++
++// creelHubSocketDir answers creel's socket directory of the hub whose Bolt checkout cfg names, under lym's temp root.
++// It answers "" outside a hub, and in a hub that records no shortname, whose creel daemon binds no socket.
++func creelHubSocketDir(cfg Config) (string, error) {
++	if cfg.BoltDir == "" {
++		return "", nil
++	}
++	shortname, found := fabricengine.ReadShortname(cfg.BoltDir)
++	if !found {
++		return "", nil
++	}
++	root, err := lymtemp.ProcessRoot()
++	if err != nil {
++		return "", fmt.Errorf("shuttle: open lym's temp root, which holds creel's socket directory, a path a session inside %s must not reach: %w", tenting.Program, err)
++	}
++	return filepath.Join(root.Path(), lymdirs.CreelSocketRootName, creelengine.SocketDirName(shortname, hubOfBolt(cfg.BoltDir))), nil
++}
++
++// lymPath answers the path of the running lym binary through lymBinary, or selfexec.LymBinary while it is nil.
++func (s tenterSeams) lymPath() (string, error) {
++	if s.lymBinary != nil {
++		return s.lymBinary()
++	}
++	return selfexec.LymBinary()
++}
++
++// tmuxSocketsOf answers the user's tmux socket directories and the socket of the reed server whose key is socketKey.
++// It answers through tmuxSockets, or reedengine's resolvers while it is nil; an empty socketKey answers no server socket.
++func (s tenterSeams) tmuxSocketsOf(socketKey string) ([]string, string) {
++	if s.tmuxSockets != nil {
++		return s.tmuxSockets(socketKey)
++	}
++	serverSocket := ""
++	if socketKey != "" {
++		serverSocket = reedengine.ServerSocketPath(socketKey)
++	}
++	return reedengine.TmuxSocketDirs(), serverSocket
++}
++
++// insideTent reports whether this process runs inside a tent, through inside, or tenting.Inside while it is nil.
++func (s tenterSeams) insideTent() bool {
++	if s.inside != nil {
++		return s.inside()
++	}
++	return tenting.Inside()
++}
++
++// reachSockets makes the socket check probe asks for under confinement from dir.
++// It runs through reach, or tenting's check of the lym binary that runs tenter while reach is nil.
++func (s tenterSeams) reachSockets(confinement tenting.Confinement, dir string, probe tenting.SocketProbe) ([]string, error) {
++	if s.reach != nil {
++		return s.reach(confinement, dir, probe)
++	}
++	return confinement.CheckSockets(confinement.Tenter, dir, probe)
++}
+diff --git a/internal/shuttleengine/tenterreach_test.go b/internal/shuttleengine/tenterreach_test.go
+new file mode 100644
+index 000000000..65094b00e
+--- /dev/null
++++ b/internal/shuttleengine/tenterreach_test.go
+@@ -0,0 +1,165 @@
++//go:build !windows
++
++// tenterreach_test.go covers the check start's refusal of a tent that reaches a tmux socket or lym's guarded state.
++
++package shuttleengine
++
++import (
++	"os"
++	"path/filepath"
++	"slices"
++	"strconv"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/shell"
++	"github.com/Knatte18/loomyard/internal/standalonestate"
++	"github.com/Knatte18/loomyard/internal/tenting"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestTentReach pins that a launch, a replayed line and a code run outside every tent pass a socket check.
++// Under a policy granting the user's tmux socket directory, or one socket file in it, the start is refused naming it.
++// So is a start under a write grant over the strand identity or broker run directory.
++// The same starts without such a grant go on, and a code run resolved inside a tent makes no socket check.
++func TestTentReach(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const (
++		tenter  = "/opt/bin/lym"
++		launch  = "launch"
++		revival = "revival"
++		codeRun = "code run"
++	)
++	userStateDir, err := standalonestate.UserStateDir()
++	if err != nil {
++		t.Fatalf("UserStateDir() error = %v", err)
++	}
++	identityDir := filepath.Join(userStateDir, lymdirs.ReedIdentityDirName)
++	brokerDir := filepath.Join(userStateDir, lymdirs.BrokerRunDirName)
++	// grantedTmuxDir, grantedSocket and the state directories stand for the paths the fake policy grants.
++	const (
++		grantedTmuxDir = "tmux directory"
++		grantedSocket  = "socket"
++	)
++	tests := []struct {
++		name  string
++		start string
++		// grants names what the policy lets the start reach or write; empty grants nothing lym guards.
++		grants string
++		inside bool
++		// wantRefused names the path the refusal names; empty wants the start to go on.
++		wantRefused string
++	}{
++		{name: "ALaunchUnderAGrantOnTheTmuxDirectoryIsRefused", start: launch, grants: grantedTmuxDir, wantRefused: grantedTmuxDir},
++		{name: "AReplayUnderAGrantOnTheTmuxDirectoryIsRefused", start: revival, grants: grantedTmuxDir, wantRefused: grantedTmuxDir},
++		{name: "ACodeRunUnderAGrantOnTheTmuxDirectoryIsRefused", start: codeRun, grants: grantedTmuxDir, wantRefused: grantedTmuxDir},
++		{name: "ALaunchWithoutTheGrantStarts", start: launch},
++		{name: "AReplayWithoutTheGrantStarts", start: revival},
++		{name: "ACodeRunWithoutTheGrantStarts", start: codeRun},
++		{name: "AReplayUnderAWriteGrantOverTheIdentityDirectoryIsRefused", start: revival, grants: identityDir, wantRefused: identityDir},
++		{name: "ALaunchUnderAGrantOnOneSocketFileIsRefused", start: launch, grants: grantedSocket, wantRefused: grantedSocket},
++		{name: "ACodeRunInsideATentMakesNoCanary", start: codeRun, grants: grantedTmuxDir, inside: true},
++		{name: "ALaunchUnderAWriteGrantOverTheIdentityDirectoryIsRefused", start: launch, grants: identityDir, wantRefused: identityDir},
++		{name: "ALaunchUnderAWriteGrantOverTheBrokerRunDirectoryIsRefused", start: launch, grants: brokerDir, wantRefused: brokerDir},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			// The test's TMUX_TMPDIR holds the user's socket directory, beside the one under /tmp.
++			tmuxDir := filepath.Join(t.TempDir(), "tmux-"+strconv.Itoa(os.Getuid()))
++			otherTmuxDir := filepath.Join(t.TempDir(), "tmux-"+strconv.Itoa(os.Getuid()))
++			if err := os.Mkdir(tmuxDir, 0o700); err != nil {
++				t.Fatalf("create %s: %v", tmuxDir, err)
++			}
++			// A plain file stands for the socket of a tmux server of the user's; the fake probe never connects.
++			socket := filepath.Join(tmuxDir, "default")
++			if err := os.WriteFile(socket, nil, 0o600); err != nil {
++				t.Fatalf("write %s: %v", socket, err)
++			}
++			names := map[string]string{grantedTmuxDir: tmuxDir, grantedSocket: socket}
++			named := func(key string) string {
++				if path, ok := names[key]; ok {
++					return path
++				}
++				return key
++			}
++			var probed *tenting.SocketProbe
++			seams := tenterSeams{
++				find:      func() string { return tenter },
++				lymBinary: func() (string, error) { return fixtureLymBinary, nil },
++				tmuxSockets: func(string) ([]string, string) {
++					return []string{tmuxDir, otherTmuxDir}, ""
++				},
++				inside: func() bool { return tt.inside },
++				check: func(_ tenting.Confinement, _ string, guarded, _ []string) (tenting.Check, error) {
++					var report tenting.Check
++					if slices.Contains(guarded, tt.grants) {
++						report.Writable = []string{tt.grants}
++					}
++					return report, nil
++				},
++				reach: func(_ tenting.Confinement, _ string, probe tenting.SocketProbe) ([]string, error) {
++					probed = &probe
++					var reached []string
++					if tt.grants == grantedTmuxDir && slices.Contains(probe.Canaries, tmuxDir) {
++						reached = append(reached, tmuxDir)
++					}
++					for _, dir := range probe.Listed {
++						entries, _ := os.ReadDir(dir)
++						for _, entry := range entries {
++							if path := filepath.Join(dir, entry.Name()); tt.grants == grantedSocket && path == socket {
++								reached = append(reached, path)
++							}
++						}
++					}
++					return reached, nil
++				},
++			}
++			root := t.TempDir()
++
++			var err error
++			switch tt.start {
++			case launch:
++				tentingCfg := fastConfig
++				tentingCfg.Tenting = true
++				reed := &fakeReed{AddStrandResult: reedengine.Strand{GUID: "strand-1"}}
++				engine := &fakeEngine{PrepareLaunch: Launch{Cmd: "launch-cmd", ResumeCmd: "resume-cmd", SessionID: "s1"}}
++				fx := newFixture(t, reed, engine, withConfig(tentingCfg), withTenter(tenter))
++				fx.Runner.tenter = seams
++				readyStart(reed, engine)
++				_, err = fx.Runner.Start(Spec{Prompt: "x", Role: "writer", OutputFiles: []string{"out.md"}})
++			case revival:
++				_, _, err = reviveLine(shell.Posix(), Config{Tenting: true}, root, root, "claude --resume s1", nil, nil, nil, seams)
++			case codeRun:
++				_, err = codeRunConfinement(Config{Tenting: true}, root, nil, nil, seams)
++			}
++
++			if tt.wantRefused != "" {
++				if err == nil || !strings.Contains(err.Error(), named(tt.wantRefused)) || !strings.Contains(err.Error(), "way forward") {
++					t.Fatalf("%s start error = %v; want a refusal naming %s and its way forward", tt.start, err, named(tt.wantRefused))
++				}
++				return
++			}
++			if err != nil {
++				t.Fatalf("%s start error = %v; want it to go on", tt.start, err)
++			}
++			if tt.inside {
++				if probed != nil {
++					t.Errorf("%s start inside a tent made the socket check %+v; want none", tt.start, *probed)
++				}
++				return
++			}
++			if probed == nil || !slices.Contains(probed.Canaries, tmuxDir) || !slices.Contains(probed.Listed, tmuxDir) {
++				t.Fatalf("%s start's socket check = %+v; want a canary in and a listing of %s", tt.start, probed, tmuxDir)
++			}
++			for _, dir := range []string{tmuxDir, otherTmuxDir, identityDir, brokerDir} {
++				if !slices.Contains(probed.Bind, dir) {
++					t.Errorf("%s start's socket check binds in %q; want %s among them", tt.start, probed.Bind, dir)
++				}
++			}
++		})
++	}
++}
+diff --git a/internal/tenting/sockets.go b/internal/tenting/sockets.go
+new file mode 100644
+index 000000000..cb278594d
+--- /dev/null
++++ b/internal/tenting/sockets.go
+@@ -0,0 +1,210 @@
++// sockets.go checks from inside tenter which unix sockets a start can connect to and which directories it can bind in.
++// A POSIX shell cannot open a unix socket, so the probe inside runs as a hidden lym verb.
++
++package tenting
++
++import (
++	"crypto/rand"
++	"errors"
++	"fmt"
++	"io/fs"
++	"net"
++	"os"
++	"path/filepath"
++	"strings"
++	"syscall"
++	"time"
++)
++
++// SocketProbeCommand and SocketProbeVerb name the hidden lym verb that probes socket reach, `lym reed tent-socket-probe`.
++const (
++	SocketProbeCommand = "reed"
++	SocketProbeVerb    = "tent-socket-probe"
++)
++
++// SocketProbeConnectFlag and SocketProbeBindFlag are the probe verb's flags.
++// Each takes one path and is given once per path: a socket to connect to, or a directory to bind a socket in.
++const (
++	SocketProbeConnectFlag = "connect"
++	SocketProbeBindFlag    = "bind"
++)
++
++// The words that open each line of the probe verb's report, before the path it names.
++const (
++	connectedWord = "connect"
++	boundWord     = "bind"
++)
++
++// canaryPrefix opens the name of a canary socket, which a socket check listens on for the check's length.
++const canaryPrefix = "lym-canary-"
++
++// boundPrefix opens the name of the socket the probe binds in a directory.
++// It hides the socket from a plain listing for the moment it exists.
++const boundPrefix = ".tenter-bind-"
++
++// probeDialTimeout bounds each connect the probe makes.
++const probeDialTimeout = 2 * time.Second
++
++// SocketProbe is what a socket check asks of a start.
++type SocketProbe struct {
++	// Canaries are the directories the check makes a listening canary socket in, outside the tent, for its length.
++	// A missing one is created with mode 0700, as tmux creates its socket directory.
++	Canaries []string
++	// Listed are the directories whose sockets present at the check are probed for a connect.
++	Listed []string
++	// Connect are further socket paths probed for a connect.
++	Connect []string
++	// Bind are the directories probed for binding a socket; a missing one is not probed.
++	Bind []string
++}
++
++// CheckSockets starts tenter under c once from dir, running the socket probe verb of the lym binary at lym inside it.
++// It answers each path the started program reaches: a canary's directory when it connects to that canary.
++// It also answers each other socket it connects to, and each directory it binds a socket in.
++// The paths come once each, connects first, in the order the probe gives them.
++// Before the start it makes a listening canary socket in each of the probe's canary directories.
++// It lists the sockets present in each listed directory, and closes and removes the canaries once the check ends.
++// A canary that cannot be made, or a listed directory that cannot be read, is an error;
++// a listed directory that does not exist lists none.
++// A start tenter refuses, or whose verb exits non-zero, is an error that matches ErrRefused and holds tenter's output.
++// A tenter that cannot be started at all is an error that does not match ErrRefused.
++// The zero Confinement runs the verb outside tenter.
++func (c Confinement) CheckSockets(lym, dir string, probe SocketProbe) ([]string, error) {
++	canaries := map[string]string{}
++	for _, canaryDir := range probe.Canaries {
++		if _, made := canaries[canaryDir]; made {
++			continue
++		}
++		path, closeCanary, err := listenCanary(canaryDir)
++		if err != nil {
++			return nil, err
++		}
++		defer closeCanary()
++		canaries[canaryDir] = path
++	}
++	var connect []string
++	for _, canaryDir := range probe.Canaries {
++		connect = append(connect, canaries[canaryDir])
++	}
++	for _, listedDir := range probe.Listed {
++		sockets, err := listSockets(listedDir)
++		if err != nil {
++			return nil, err
++		}
++		connect = append(connect, sockets...)
++	}
++	connect = append(connect, probe.Connect...)
++	args := []string{SocketProbeCommand, SocketProbeVerb}
++	for _, path := range uniquePaths(connect) {
++		args = append(args, "--"+SocketProbeConnectFlag, path)
++	}
++	for _, path := range uniquePaths(probe.Bind) {
++		args = append(args, "--"+SocketProbeBindFlag, path)
++	}
++	_, stdout, err := c.runCheck(dir, lym, args)
++	if err != nil {
++		return nil, err
++	}
++	canaryDirs := map[string]string{}
++	for canaryDir, path := range canaries {
++		canaryDirs[path] = canaryDir
++	}
++	var reached []string
++	for line := range strings.Lines(stdout) {
++		word, path, _ := strings.Cut(strings.TrimSuffix(line, "\n"), " ")
++		switch word {
++		case connectedWord:
++			if canaryDir, isCanary := canaryDirs[path]; isCanary {
++				path = canaryDir
++			}
++		case boundWord:
++		default:
++			continue
++		}
++		reached = append(reached, path)
++	}
++	return uniquePaths(reached), nil
++}
++
++// listenCanary makes a listening canary socket in dir, creating a missing dir with mode 0700.
++// It answers the canary's path and the function that closes and removes it.
++func listenCanary(dir string) (string, func(), error) {
++	if err := os.MkdirAll(dir, 0o700); err != nil {
++		return "", nil, fmt.Errorf("tenting: create %s for a canary socket: %w", dir, err)
++	}
++	path := filepath.Join(dir, canaryPrefix+strings.ToLower(rand.Text()[:8]))
++	listener, err := net.Listen("unix", path)
++	if err != nil {
++		return "", nil, fmt.Errorf("tenting: listen on the canary socket %s: %w", path, err)
++	}
++	return path, func() { _ = listener.Close() }, nil
++}
++
++// listSockets answers the path of each socket in dir; a dir that does not exist holds none.
++func listSockets(dir string) ([]string, error) {
++	entries, err := os.ReadDir(dir)
++	if errors.Is(err, fs.ErrNotExist) {
++		return nil, nil
++	}
++	if err != nil {
++		return nil, fmt.Errorf("tenting: list the sockets in %s: %w", dir, err)
++	}
++	var sockets []string
++	for _, entry := range entries {
++		if entry.Type()&fs.ModeSocket != 0 {
++			sockets = append(sockets, filepath.Join(dir, entry.Name()))
++		}
++	}
++	return sockets, nil
++}
++
++// uniquePaths answers paths with each repeat after its first dropped, in order.
++func uniquePaths(paths []string) []string {
++	seen := map[string]bool{}
++	var unique []string
++	for _, path := range paths {
++		if !seen[path] {
++			seen[path] = true
++			unique = append(unique, path)
++		}
++	}
++	return unique
++}
++
++// SocketProbeReport connects to each socket of connect and binds a socket in each directory of bind.
++// It answers the report the probe verb prints: one line for each that succeeded, in the order given.
++// A line holds the connect or bind word, a space and the path.
++// A socket it binds is closed and removed at once, so the probe leaves nothing in a directory.
++// A bind that fails because the directory is closed, read-only or missing reaches nothing and is skipped.
++// Any other bind failure, such as a path too long for a unix socket, is an error naming the directory.
++// Such a failure shows nothing of whether the directory could be bound in.
++func SocketProbeReport(connect, bind []string) (string, error) {
++	var report strings.Builder
++	for _, path := range connect {
++		conn, err := net.DialTimeout("unix", path, probeDialTimeout)
++		if err != nil {
++			continue
++		}
++		_ = conn.Close()
++		fmt.Fprintf(&report, "%s %s\n", connectedWord, path)
++	}
++	for _, dir := range bind {
++		// Each check runs in its own PID namespace, so a random name keeps two checks' sockets apart.
++		listener, err := net.Listen("unix", filepath.Join(dir, boundPrefix+strings.ToLower(rand.Text()[:8])))
++		if isClosedDirectory(err) {
++			continue
++		}
++		if err != nil {
++			return "", fmt.Errorf("tenting: bind a socket in %s: %w", dir, err)
++		}
++		_ = listener.Close()
++		fmt.Fprintf(&report, "%s %s\n", boundWord, dir)
++	}
++	return report.String(), nil
++}
++
++// isClosedDirectory reports whether err, a failed bind, says the directory is closed, read-only or missing.
++func isClosedDirectory(err error) bool {
++	return errors.Is(err, fs.ErrPermission) || errors.Is(err, syscall.EROFS) ||
++		errors.Is(err, fs.ErrNotExist) || errors.Is(err, syscall.ENOTDIR)
++}
+diff --git a/internal/tenting/sockets_test.go b/internal/tenting/sockets_test.go
+new file mode 100644
+index 000000000..8c8291bf8
+--- /dev/null
++++ b/internal/tenting/sockets_test.go
+@@ -0,0 +1,97 @@
++//go:build !windows
++
++// sockets_test.go covers the socket check of a start, run outside tenter through lym's probe verb.
++
++package tenting_test
++
++import (
++	"errors"
++	"net"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/tenting"
++	"github.com/Knatte18/loomyard/internal/testkit/lymbin"
++	"github.com/Knatte18/loomyard/internal/testkit/permkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestConfinement_CheckSockets pins what a socket check reports reached, and that it leaves no socket behind.
++// The probe connects to the canary it made, in a directory it creates private, and to each socket listed and told.
++// It binds in each directory it can write; a directory it cannot write, a missing one and a plain file are not reached.
++// A directory whose path leaves no room for the bound socket's name makes the check an error, not a pass.
++func TestConfinement_CheckSockets(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	if os.Geteuid() == 0 {
++		t.Skip("root binds in every directory the check reads as closed, so the check needs a non-root user")
++	}
++	lym := lymbin.Build(t)
++	base := t.TempDir()
++	canaryDir := filepath.Join(base, "c")
++	listedDir := filepath.Join(base, "l")
++	toldDir := filepath.Join(base, "t")
++	closedDir := filepath.Join(base, "r")
++	missingDir := filepath.Join(base, "m")
++	for _, dir := range []string{listedDir, toldDir, closedDir} {
++		if err := os.Mkdir(dir, 0o755); err != nil {
++			t.Fatalf("create %s: %v", dir, err)
++		}
++	}
++	listedSocket := filepath.Join(listedDir, "s")
++	toldSocket := filepath.Join(toldDir, "s")
++	for _, path := range []string{listedSocket, toldSocket} {
++		listener, err := net.Listen("unix", path)
++		if err != nil {
++			t.Fatalf("listen on %s: %v", path, err)
++		}
++		t.Cleanup(func() { _ = listener.Close() })
++	}
++	plainFile := filepath.Join(listedDir, "f")
++	if err := os.WriteFile(plainFile, nil, 0o644); err != nil {
++		t.Fatalf("write %s: %v", plainFile, err)
++	}
++	permkit.Chmod(t, closedDir, 0o555)
++
++	got, err := tenting.Confinement{}.CheckSockets(lym, base, tenting.SocketProbe{
++		Canaries: []string{canaryDir},
++		Listed:   []string{listedDir},
++		Connect:  []string{toldSocket},
++		Bind:     []string{listedDir, closedDir, missingDir},
++	})
++	if err != nil {
++		t.Fatalf("CheckSockets() error = %v", err)
++	}
++
++	if want := []string{canaryDir, listedSocket, toldSocket, listedDir}; !slices.Equal(got, want) {
++		t.Errorf("CheckSockets() = %q; want %q", got, want)
++	}
++	if info, err := os.Stat(canaryDir); err != nil || info.Mode().Perm() != 0o700 {
++		t.Errorf("Stat(%s) = %v, %v; want a directory of mode 0700", canaryDir, info, err)
++	}
++	for dir, want := range map[string][]string{canaryDir: nil, listedDir: {"f", "s"}, closedDir: nil} {
++		entries, err := os.ReadDir(dir)
++		if err != nil {
++			t.Fatalf("read %s: %v", dir, err)
++		}
++		var names []string
++		for _, entry := range entries {
++			names = append(names, entry.Name())
++		}
++		if !slices.Equal(names, want) {
++			t.Errorf("%s holds %q after the check; want %q", dir, names, want)
++		}
++	}
++
++	overlongDir := filepath.Join(base, strings.Repeat("o", 110))
++	if err := os.Mkdir(overlongDir, 0o755); err != nil {
++		t.Fatalf("create %s: %v", overlongDir, err)
++	}
++	_, err = tenting.Confinement{}.CheckSockets(lym, base, tenting.SocketProbe{Bind: []string{overlongDir}})
++	if !errors.Is(err, tenting.ErrRefused) || !strings.Contains(err.Error(), overlongDir) {
++		t.Errorf("CheckSockets(bind in an over-long path) error = %v; want a refusal naming %s", err, overlongDir)
++	}
++}
+diff --git a/internal/tenting/tenting.go b/internal/tenting/tenting.go
+index d43254813..95066d964 100644
+--- a/internal/tenting/tenting.go
++++ b/internal/tenting/tenting.go
+@@ -6,6 +6,7 @@
+ // It creates each directory under lym's temp root that a declared placeholder names, the agent's TMPDIR among them.
+ // It checks a start before it is made, so a refusal or a missing layer is known before the session starts.
+ // The check also probes, from inside tenter, which of the paths it is given the started program can write or read.
++// A socket check probes which unix sockets the started program can connect to and which directories it can bind in.
+ // It marks an agent session's start, so a lym verb the session runs can tell it runs inside the tent.
+ // It fingerprints a config directory's content, so a change to the policy can be told from the last one seen.
+ // It reads the path of the events file the policy's proxy appends to.
+@@ -855,7 +856,7 @@ func (c Confinement) Check(dir string, guarded, readGuarded []string) (Check, er
+ 	}
+ 	reads := readTargets(readGuarded)
+ 	args := append([]string{innerFlag, probeScript, innerShell, rand.Text(), strconv.Itoa(len(reads))}, guarded...)
+-	report, stdout, err := c.runShellCheck(dir, append(args, reads...))
++	report, stdout, err := c.runCheck(dir, innerShell, append(args, reads...))
+ 	if err != nil {
+ 		return Check{}, err
+ 	}
+@@ -871,19 +872,19 @@ func (c Confinement) Check(dir string, guarded, readGuarded []string) (Check, er
+ // That error holds the start's standard error.
+ // A tenter that cannot be started at all is an error that does not match ErrRefused.
+ func (c Confinement) CheckLine(dir, line string) (Check, error) {
+-	report, _, err := c.runShellCheck(dir, []string{innerFlag, line})
++	report, _, err := c.runCheck(dir, innerShell, []string{innerFlag, line})
+ 	return report, err
+ }
+ 
+-// runShellCheck starts tenter under c once from dir, running a POSIX shell with shellArgs, within checkTimeout.
+-// It answers the layers tenter reports it does not enforce, and the shell's standard output.
+-// A start tenter refuses, or whose shell exits non-zero, is an error that matches ErrRefused and holds tenter's output.
++// runCheck starts tenter under c once from dir, running checker with checkerArgs, within checkTimeout.
++// It answers the layers tenter reports it does not enforce, and the checker's standard output.
++// A start tenter refuses, or whose checker exits non-zero, is an error that matches ErrRefused and holds tenter's output.
+ // A tenter that cannot be started at all is an error that does not match ErrRefused.
+ // The start runs in the caller's environment less any inherited ConfigDirEnv, with c's ConfigDir set in its place.
+-func (c Confinement) runShellCheck(dir string, shellArgs []string) (Check, string, error) {
++func (c Confinement) runCheck(dir, checker string, checkerArgs []string) (Check, string, error) {
+ 	ctx, cancel := context.WithTimeout(context.Background(), checkTimeout)
+ 	defer cancel()
+-	program, args := c.Argv(innerShell, shellArgs, nil)
++	program, args := c.Argv(checker, checkerArgs, nil)
+ 	cmd := exec.CommandContext(ctx, program, args...)
+ 	cmd.Dir = dir
+ 	// An inherited config directory would steer tenter away from the one c names, or the one dir leads it to.
+@@ -903,7 +904,7 @@ func (c Confinement) runShellCheck(dir string, shellArgs []string) (Check, strin
+ 		report, err := checkOf(0, stderr.String())
+ 		return report, stdout.String(), err
+ 	case errors.As(err, &exitErr) && exitErr.ExitCode() > 0:
+-		report, err := checkOf(exitErr.ExitCode(), stderr.String())
++		report, err := checkOf(exitErr.ExitCode(), stderr.String()+stdout.String())
+ 		return report, "", err
+ 	}
+ 	return Check{}, "", fmt.Errorf("tenting: start %s for a check from %s: %w", program, dir, err)
+@@ -954,7 +955,7 @@ func checkOf(status int, stderr string) (Check, error) {
+ 	output := strings.TrimSpace(stderr)
+ 	if status != 0 {
+ 		if status != refusedStatus {
+-			output = fmt.Sprintf("the start's shell exited %d: %s", status, output)
++			output = fmt.Sprintf("the start's program exited %d: %s", status, output)
+ 		}
+ 		return Check{}, fmt.Errorf("%w: %s", ErrRefused, output)
+ 	}
+diff --git a/pattern/PATTERN-lym-files.md b/pattern/PATTERN-lym-files.md
+index c8175c711..fa20f8646 100644
+--- a/pattern/PATTERN-lym-files.md
++++ b/pattern/PATTERN-lym-files.md
+@@ -92,6 +92,12 @@ and its start is refused when a write grant covers the directory that holds that
+   They are a worktree's state a confined session must not reach, since a pane shell sources them outside any confinement.
+   A launch script is no record: it is a plain-text script replaced atomically by rename.
+   It takes no lock, since one locked engine writes each anchor's directory.
++- The reed identity directory `lymdirs.ReedIdentityDirName` holds the strand identity records of each anchor, one per strand.
++  They place a strand for a process outside every tent, so a confined session must not forge them.
++  Reed rewrites a record under its op lock and the record's own lock, and a reader reads it with no lock.
++- The broker run directory `lymdirs.BrokerRunDirName` holds one directory per run the strand broker starts:
++  the run's prompt and its recorded result, which a confined session must neither swap nor forge.
++  It is no worktree's state, so it holds no directory per anchor, and `shuttleengine` guards it like the others.
+ - What lives there is still a cache a fresh machine starts without, and an absent file reads as empty.
+   Each record there is Go-written JSON read and rewritten through `internal/state`, so an unknown key survives a rewrite.
+ - Each record's lock sits beside it, since the directory belongs to no checkout and holds no tracked file.
