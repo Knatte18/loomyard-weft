@@ -1,0 +1,12 @@
+internal/shuttleengine/accountrelaunch_test.go
+internal/shuttleengine/apierrorretry.go
+internal/shuttleengine/claudeengine/claudeengine.go
+internal/shuttleengine/claudeengine/doc.go
+internal/shuttleengine/claudeengine/loginrenew.go
+internal/shuttleengine/claudeengine/loginrenew_test.go
+internal/shuttleengine/doc.go
+internal/shuttleengine/loadturn.go
+internal/shuttleengine/loginrestart.go
+internal/shuttleengine/rundir.go
+internal/shuttleengine/session.go
+internal/shuttleengine/wait.go
