@@ -1,0 +1,32 @@
+{
+  "session_id": "7a33c9fa-3cb6-4b56-9df3-7fbbef15f585",
+  "row": "Raddle-Write",
+  "role": "raddle",
+  "model": "claude-opus-5-5",
+  "engine": "claude",
+  "input_tokens": 98,
+  "cache_write_tokens": 211699,
+  "cache_read_tokens": 2452742,
+  "output_tokens": 51261,
+  "cost_usd": 2.1813073999999997,
+  "started": "2026-12-11T15:46:44Z",
+  "ended": "2026-12-11T15:55:34Z",
+  "models": [
+    {
+      "model": "claude-opus-5-5",
+      "input_tokens": 64,
+      "cache_write_tokens": 114179,
+      "cache_read_tokens": 2107217,
+      "output_tokens": 36313,
+      "cost_usd": 1.7188543999999997
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 34,
+      "cache_write_tokens": 97520,
+      "cache_read_tokens": 345525,
+      "output_tokens": 14948,
+      "cost_usd": 0.462453
+    }
+  ]
+}
