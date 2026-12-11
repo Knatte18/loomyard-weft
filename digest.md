@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T11:01:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T11:01:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 area-network-policy
 
+- 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: released
 - 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: released, status draft → none
 - 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: recipe none → motif, triage_skip
 - 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: handle E1 → T4, kind note → task, status none → draft
