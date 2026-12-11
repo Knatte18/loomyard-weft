@@ -1,0 +1,291 @@
+diff --git a/internal/autonomyengine/release.go b/internal/autonomyengine/release.go
+index 4de518c94..5ea703284 100644
+--- a/internal/autonomyengine/release.go
++++ b/internal/autonomyengine/release.go
+@@ -184,7 +184,9 @@ func reaches(waitsOn map[string][]string, from, to string) bool {
+ // offerDrafts mails the orch, at now, one draft offer listing every due releasable draft under the module's worktree.
+ // A task qualifies where the release-draft row gives the orch the release at the task's level.
+ // A draft task the raddle store lists as filed is not offered:
+-// a raddle filing releases its own tasks, and one it holds draft is not the orch's to release on an offer.
++// a raddle filing releases its own tasks, and the board releases one it holds draft under a park once that park lifts.
++// A beam-shape part whose park lifts while its project is no beam stays draft, as does a filed task set back to draft.
++// None is the orch's to release on an offer.
+ // The module writes no release: the orch judges each offer.
+ // Every waiting offer falls due together once none has changed for offerQuietWindow, as the module's ticks read them.
+ // A write within the window starts its offer's wait again and mails nothing,
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index 76472ce7b..7a27022d3 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -107,6 +107,9 @@ func (b *Board) boardCriticalSection(fn func(store *Store) (any, error), afterSa
+ // A board made by Expecting then checks its entry's revision and refuses a stale one before anything is written.
+ // It then calls fn to mutate the store,
+ // and it gives a new task the draft status except a promoted raddle task and a task a raddle filing releases.
++// It releases each never-released draft task the raddle store lists as filed whose park the write lifts.
++// A part held for a beam stays draft while its project is no beam.
++// It refuses a write that lifts a park over a never-released draft task while that store is unreadable.
+ // It stamps the release of each task the write releases and the entry dates.
+ // It assigns the handles the mutation left missing or of another letter;
+ // it refuses a net change to a run-held entry's scope and a run agent's new task.
+@@ -202,6 +205,11 @@ func (b *Board) boardCriticalSectionRollingBack(fn func(store *Store) (any, erro
+ 		renameSlug(loaded, r.From, r.Task.Slug)
+ 		renamedFrom, renamedTo = r.From, r.Task.Slug
+ 	}
++	unparked, err := releaseUnparkedRaddleParts(loaded, store.tasks, raddleStore, raddleStoreErr)
++	if err != nil {
++		return nil, "", err
++	}
++	released = append(released, unparked...)
+ 	applyDraftRule(loaded, store.tasks, released)
+ 	stampReleases(loaded, store.tasks, now)
+ 	stampDates(loaded, store.tasks, now, promotedSlug)
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index f55ed7c34..1b69e433b 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -312,7 +312,12 @@
+ // It refuses every write that releases a task standing under a park, the operator's and an orch's too,
+ // so a park an orch sets holds against the orch's own later releases.
+ // The refusal names the park's reason and the upsert that lifts it.
+-// A park is no scope change, so a run-held entry takes it, and the replay merges it as a field.
++// A raddle filing therefore files a part under a park draft,
++// and the write that lifts the park releases each draft task it held that the raddle store lists as filed.
++// A task released before stays draft, as does a part of a beam-shape filing while its project is no beam.
++// While that store is unreadable, a write lifting a park over a never-released draft task is refused.
++// A park is no scope change, so a run-held entry takes it, and the replay merges it as a field and releases nothing:
++// a part whose filing and park lift meet only in a cross-machine replay stays draft until someone releases it by hand.
+ // A merge that upserts a removed slug again keeps its park unless the payload names `parked`.
+ // `lym board list` carries the park each entry stands under as `parked` and the entry carrying it as `parked_by`.
+ // The triage_skip field holds a note's reason full autonomy's triage leaves it out; empty means none.
+@@ -478,7 +483,7 @@
+ // It writes nothing when its done marker is present.
+ // Otherwise it re-checks the entries and the store, wrapping a refusal in ErrRaddleRecheck.
+ // It releases every part that stands under no park, so the parent's dobby starts each once its waits have landed;
+-// a parked part stays draft, and the run's own entry stays open.
++// a parked part stays draft until the write that lifts its park releases it, and the run's own entry stays open.
+ // A filing whose project is still to be made a beam files its parts draft.
+ // ReleaseRaddleParts releases them once the beam exists.
+ // Every filing moves each open entry's dependency on the run's entry onto the filed parts no other part depends on,
+diff --git a/internal/boardengine/raddlefile.go b/internal/boardengine/raddlefile.go
+index 5906f1ebf..d48b621c7 100644
+--- a/internal/boardengine/raddlefile.go
++++ b/internal/boardengine/raddlefile.go
+@@ -103,8 +103,11 @@ type raddleFiled struct {
+ // Each entry's decision-<slug>.md is written before board.json is saved.
+ // When the write fails, those record files are removed.
+ // After the save it writes the store directory, store.json last, so the write leaves its own done marker.
+-// With f.ReleaseParts the write releases every part that stands under no park, and a parked part stays draft;
++// With f.ReleaseParts the write releases every part that stands under no park,
++// and a parked part stays draft until the write that lifts its park releases it;
+ // without it every part is filed draft.
++// A filing with a project and without f.ReleaseParts holds its parts for a beam:
++// no lifted park releases one before that project is a beam.
+ // The run's entry stays open.
+ // It returns the steps warning of the filing, one line per filed task whose body names a step a run's session is refused.
+ // A retry that finds every entry filed returns it too, so a failed store write does not lose it;
+@@ -233,6 +236,53 @@ func unparkedParts(store *Store, parts []RaddleEntry) []string {
+ 	return slugs
+ }
+ 
++// releaseUnparkedRaddleParts releases each raddle-filed draft task whose park the write from loaded to after lifts.
++// Such a task is a draft in both with no release stamp.
++// It stands under a park in loaded and under none in after, and store lists it as filed.
++// A released task keeps its stamp, so one set back to draft stays draft.
++// A part held for a beam stays draft while its filing's project is no beam in after.
++// So none starts before its beam exists.
++// It returns the released slugs in after's order.
++// A raddle filing holds a part under a park draft, since the board refuses to release a parked task,
++// so the write that lifts the park releases the part in the filing's place.
++// While the store is unreadable, a write that lifts a park over a never-released draft task is refused.
++// The refusal wraps storeErr, since whether the write owes a release cannot be judged.
++func releaseUnparkedRaddleParts(loaded, after []Task, store RaddleStore, storeErr error) ([]string, error) {
++	loadedBySlug := make(map[string]Task, len(loaded))
++	for _, task := range loaded {
++		loadedBySlug[task.Slug] = task
++	}
++	loadedParks, afterParks := NewParks(loaded), NewParks(after)
++	var released []string
++	for i, task := range after {
++		before, existed := loadedBySlug[task.Slug]
++		if task.Kind != KindTask || !isDraft(task) || !existed || !isDraft(before) || !before.Released.IsZero() {
++			continue
++		}
++		if _, parkedBy := loadedParks.Of(task.Slug); parkedBy == "" {
++			continue
++		}
++		if _, parkedBy := afterParks.Of(task.Slug); parkedBy != "" {
++			continue
++		}
++		if storeErr != nil {
++			return nil, fmt.Errorf("the park over draft task %q cannot be lifted while the raddle store is unreadable, "+
++				"since the store decides whether the lift releases the task: %w", task.Slug, storeErr)
++		}
++		entry, held := store.Holds(task.Slug)
++		if !held || !slices.Contains(entry.Filed, task.Slug) {
++			continue
++		}
++		isProjectBeam := func(other Task) bool { return other.Slug == entry.Project && other.Beam }
++		if entry.HeldForBeam && !slices.ContainsFunc(after, isProjectBeam) {
++			continue
++		}
++		after[i].Status = nil
++		released = append(released, task.Slug)
++	}
++	return released, nil
++}
++
+ // ReleaseRaddleParts releases, in one write, every draft task among slugs that stands under no park.
+ // A raddle filing that holds its tasks draft until its project is made a beam releases them through it.
+ // It writes nothing when no such task is left, so a retry after a landed release is a no-op.
+@@ -334,6 +384,7 @@ func (b *Board) writeRaddleStore(f RaddleFiling, filed []string) error {
+ 	record := RaddleStoreEntry{Created: entryTime(f.Created), Hash: f.Hash, Filed: filed}
+ 	if f.ProjectEntry != nil {
+ 		record.Project = f.ProjectEntry.Slug
++		record.HeldForBeam = !f.ReleaseParts
+ 	}
+ 	path := filepath.Join(dir, raddleStoreFileName)
+ 	lockPath := lock.TrackedLockPath(b.boardPath, "raddle-"+f.Sketch+"-"+raddleStoreFileName+swapLockSuffix)
+diff --git a/internal/boardengine/raddlefile_test.go b/internal/boardengine/raddlefile_test.go
+index e2dd78163..ea85d00a9 100644
+--- a/internal/boardengine/raddlefile_test.go
++++ b/internal/boardengine/raddlefile_test.go
+@@ -463,6 +463,88 @@ func TestFileRaddle(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("LiftingAParkReleasesTheRaddleFiledDraftsItHeld", func(t *testing.T) {
++		t.Parallel()
++		b, _ := newRaddleTestBoard(t)
++		upsertForRaddle(t, b, map[string]any{"slug": "grouping", "title": "Grouping", "kind": "project", "labels": []string{"bug"}})
++		run := startRaddleRun(t, b, "plan", "grouping")
++		upsertForRaddle(t, b, map[string]any{"slug": "grouping", "parked": "waits for the release"})
++		upsertForRaddle(t, b, map[string]any{"slug": "hand-draft", "title": "Hand draft", "kind": "task", "labels": []string{"bug"}, "project": "grouping"})
++		filing := RaddleFiling{
++			Sketch: "plan", Created: run.Created, Project: "grouping", Hash: "hash-1", RunEntry: "plan",
++			Parts:    []RaddleEntry{raddlePart("plan-a"), raddlePart("plan-b")},
++			Proposal: []byte("proposal\n"), ColdProposal: []byte("cold\n"), SketchRecord: []byte("sketch record\n"),
++			ReleaseParts: true,
++		}
++		if _, err := b.FileRaddle(filing); err != nil {
++			t.Fatalf("FileRaddle() error = %v; want nil", err)
++		}
++		upsertForRaddle(t, b, map[string]any{"slug": "plan-b", "parked": "waits on its own"})
++
++		upsertForRaddle(t, b, map[string]any{"slug": "grouping", "parked": ""})
++
++		if entry := entryForRaddle(t, b, "plan-a"); !IsEmptyStatus(entry.Status) || entry.Released.IsZero() {
++			t.Errorf("entry plan-a status, released = %v, %v; want released, with no status and a release stamp", entry.Status, entry.Released)
++		}
++		if entry := entryForRaddle(t, b, "plan-b"); !isDraft(entry) {
++			t.Errorf("entry plan-b status = %v; want draft, since its own park still holds", entry.Status)
++		}
++		if entry := entryForRaddle(t, b, "hand-draft"); !isDraft(entry) {
++			t.Errorf("entry hand-draft status = %v; want draft, since the raddle store does not list it", entry.Status)
++		}
++
++		draft := StatusDraft
++		if err := b.SetStatus("plan-a", &draft); err != nil {
++			t.Fatalf("SetStatus() error = %v; want nil", err)
++		}
++		upsertForRaddle(t, b, map[string]any{"slug": "plan-a", "parked": "waits again"})
++		upsertForRaddle(t, b, map[string]any{"slug": "plan-a", "parked": ""})
++
++		if entry := entryForRaddle(t, b, "plan-a"); !isDraft(entry) {
++			t.Errorf("entry plan-a status = %v; want draft, since it was released before and set back by hand", entry.Status)
++		}
++	})
++
++	t.Run("LiftingAParkHoldsABeamShapesPartsUntilTheProjectIsABeam", func(t *testing.T) {
++		t.Parallel()
++		b, _ := newRaddleTestBoard(t)
++		upsertForRaddle(t, b, map[string]any{"slug": "grouping", "title": "Grouping", "kind": "project", "labels": []string{"bug"}})
++		run := startRaddleRun(t, b, "plan", "grouping")
++		upsertForRaddle(t, b, map[string]any{"slug": "grouping", "parked": "waits for the release"})
++		filing := RaddleFiling{
++			Sketch: "plan", Created: run.Created, Project: "grouping", Hash: "hash-1", RunEntry: "plan",
++			ProjectEntry: raddleProject("plan-proj"), Parts: []RaddleEntry{raddlePart("plan-a")},
++			Proposal: []byte("proposal\n"), ColdProposal: []byte("cold\n"), SketchRecord: []byte("sketch record\n"),
++		}
++		if _, err := b.FileRaddle(filing); err != nil {
++			t.Fatalf("FileRaddle() error = %v; want nil", err)
++		}
++
++		upsertForRaddle(t, b, map[string]any{"slug": "grouping", "parked": ""})
++
++		if entry := entryForRaddle(t, b, "plan-a"); !isDraft(entry) {
++			t.Errorf("entry plan-a status = %v; want draft, since its beam is not made yet", entry.Status)
++		}
++
++		// The beam is made, and its release of the parts skips the one parked by then.
++		if _, _, err := b.boardCriticalSection(func(store *Store) (any, error) {
++			i, _ := store.index("plan-proj")
++			store.tasks[i].Beam = true
++			return nil, nil
++		}, nil); err != nil {
++			t.Fatalf("mark plan-proj a beam: error = %v; want nil", err)
++		}
++		upsertForRaddle(t, b, map[string]any{"slug": "plan-a", "parked": "waits on its own"})
++		if err := b.ReleaseRaddleParts([]string{"plan-a"}); err != nil {
++			t.Fatalf("ReleaseRaddleParts() error = %v; want nil", err)
++		}
++		upsertForRaddle(t, b, map[string]any{"slug": "plan-a", "parked": ""})
++
++		if entry := entryForRaddle(t, b, "plan-a"); !IsEmptyStatus(entry.Status) || entry.Released.IsZero() {
++			t.Errorf("entry plan-a status, released = %v, %v; want released, since its beam exists", entry.Status, entry.Released)
++		}
++	})
++
+ 	t.Run("ARepointOntoASinkTheBoardDoesNotHoldIsRefusedNamingTheEntry", func(t *testing.T) {
+ 		t.Parallel()
+ 		store := NewStore("")
+diff --git a/internal/boardengine/raddlestore.go b/internal/boardengine/raddlestore.go
+index 117d827e4..648d85584 100644
+--- a/internal/boardengine/raddlestore.go
++++ b/internal/boardengine/raddlestore.go
+@@ -37,6 +37,8 @@ type RaddleStoreEntry struct {
+ 	Filed []string `json:"filed"`
+ 	// Project is the slug of the project the run filed, set only for the project and beam shapes; it is also in Filed.
+ 	Project string `json:"project,omitempty"`
++	// HeldForBeam reports that the run filed its parts draft until Project is a beam.
++	HeldForBeam bool `json:"held_for_beam,omitempty"`
+ }
+ 
+ // RaddleStore is every store.json under the raddle store root, in Sketch slug order.
+diff --git a/internal/loomshed/doc.go b/internal/loomshed/doc.go
+index 686257e0b..6c11079a1 100644
+--- a/internal/loomshed/doc.go
++++ b/internal/loomshed/doc.go
+@@ -190,8 +190,9 @@
+ // The run's first call records its mode, and every later call and Raddle-File read it from the state.
+ // The Raddle-File row's producer (NewRaddleFile) is a Go row with no agent.
+ // A proposal that fails its checks goes back to Raddle-Write, and the failure after two returns halts the run.
+-// It releases every task it files, bar one under a park, so the parent's dobby starts each once its waits have landed;
+-// the beam shape releases its tasks once the project is a beam.
++// It releases every task it files, bar one under a park, which the board releases once that park lifts.
++// So the parent's dobby starts each once its waits have landed;
++// the beam shape releases its tasks once the project is a beam, and no lifted park releases one before that.
+ // A step whose outputs carry the hash of the proposal now approved is skipped,
+ // so a retry after a crash finishes the steps it missed.
+ //
+diff --git a/internal/loomshed/raddlefile.go b/internal/loomshed/raddlefile.go
+index 507673fc9..9ee20eea5 100644
+--- a/internal/loomshed/raddlefile.go
++++ b/internal/loomshed/raddlefile.go
+@@ -128,7 +128,7 @@ func NewRaddleFile(name string, deps RaddleFileDeps) shedengine.ShedProducer {
+ // A board refusal of step 3's move of the dependencies on the run's entry is Stuck with Halt naming the refusing entry.
+ // A step whose outputs carry the hash of the proposal now approved is skipped,
+ // so a retry after a crash finishes the steps it missed.
+-// The filing releases every task it files, bar one standing under a park,
++// The filing releases every task it files, bar one standing under a park, which the board releases once that park lifts,
+ // so the parent's dobby starts each once the tasks it depends on have landed.
+ // The beam shape files its tasks draft.
+ // Its step 4 makes the project a beam and then releases them, so none starts under the parent before its beam exists;
+@@ -612,7 +612,7 @@ func raddleFiledSlugs(proposal raddleparser.Proposal) []string {
+ // When any entries the proposal weighed landed meanwhile, it names them too.
+ func raddleFiledNotice(proposal raddleparser.Proposal, landed []string) string {
+ 	slugs := raddleFiledSlugs(proposal)
+-	line := fmt.Sprintf("raddle: filed %d entries from the Sketch %s as the %s shape: %s; every filed task is released, bar one under a park, and starts once the tasks it depends on have landed", len(slugs), proposal.Sketch, proposal.Shape, strings.Join(slugs, ", "))
++	line := fmt.Sprintf("raddle: filed %d entries from the Sketch %s as the %s shape: %s; every filed task is released, bar one under a park, which is released once its park lifts; each starts once the tasks it depends on have landed", len(slugs), proposal.Sketch, proposal.Shape, strings.Join(slugs, ", "))
+ 	if len(landed) > 0 {
+ 		line += "; entries the proposal weighed that landed meanwhile: " + strings.Join(landed, ", ")
+ 	}
