@@ -4953,3 +4953,4 @@
 {"time":"2026-12-11T12:02:49.638549365Z","id":"4d4235d2838363c4","machine":"neve","actor":"operator","handle":"E9","slug":"ts-farm-node-too-followup-f07ee1","kind":"board-write","what":"created E9 ts-farm-node-too-followup-f07ee1 (note)","why":""}
 {"time":"2026-12-11T12:02:49.752252243Z","id":"3211210592947272","machine":"neve","actor":"arbiter","slug":"ts-farm-node-toolchain","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-11T12:03:47.489038325Z","id":"f6cabc3d731274f2","machine":"neve","actor":"ly:DOBBY","slug":"seedchild-override-record-torn","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-11T12:03:52.382419508Z","id":"30c720fd4a3716b2","machine":"neve","actor":"ly:DOBBY","slug":"loop-failed-stop-dropped","kind":"run-start","what":"started the run's first pass","why":""}
