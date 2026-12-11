@@ -54,12 +54,10 @@
 - `internal/shedarbiter#rulingsReading`
 - `internal/shedarbiter#Call.rulingPrecondition`
 - `internal/boardengine#boardView.intakeText`
+- `cmd/lym#fileLengthRatchet`
 
 **Uses:**
-- `internal/sheddriver/doc.go`
 - `internal/arbiterstop/doc.go`
-- `internal/slackcli/doc.go`
-- `internal/loomcli/doc.go`
 - `internal/driftengine/doc.go`
 - `internal/orchroute/doc.go`
 - `internal/autonomyengine/doc.go`
@@ -70,7 +68,7 @@
 
 **Intent:**
 `stopclass.Decide` takes one reading: the level, whether it read, the overrides read with it and the places that did not read, and answers the resolved cell (D9).
-This card fixes that interface and the override rules; card 6 resolves the overrides and card 7 hands real readings to the callers that ask an overridable row.
+This card fixes that interface and the override rules; card 7 resolves the overrides and card 8 hands real readings to the callers that ask an overridable row.
 
 The types, in a new file `internal/stopclass/cells.go`:
 - `Cell` holds `Action Action` and `Level Level`: one cell of the action rows.
@@ -99,9 +97,13 @@ It still panics on an action or level outside its constants.
 
 Callers.
 Every production `Decide` site moves to the new signature, passing `stopclass.Reading{Level: level, Read: read}` built from the level and read flag it holds today, `Read: true` where it passes `true` today; the search is `grep -rn "stopclass\.Decide(" --include=*.go internal cmd`.
+The two `internal/slackcli` sites, in `wireProduction` and `orchAutonomous`, ask `slack-operator-only` and move like the rest; card 5 then removes them with the row.
 Each of these sites asks a row closed to overrides, where `Decide` answers the shipped cell under any reading, so the reading built from the level is the resolved one,
-except the sites that ask `accept-held` (`goDriver.acceptHeld`, `RoundHeld`, `acceptHeld` and `loomCLI.wire`) or a row `rowOf` maps (`Module.dispatch`, `Module.offerDrafts`), which card 7 hands the resolved reading.
+except the sites that ask `accept-held` (`goDriver.acceptHeld`, `RoundHeld`, `acceptHeld` and `loomCLI.wire`) or a row `rowOf` maps (`Module.dispatch`, `Module.offerDrafts`), which card 8 hands the resolved reading.
 No caller's own signature changes in this card.
+
+File length.
+`internal/loomcli/wiring.go` is listed in `fileLengthRatchet`, so the card keeps it at or under its entry, and where it ends below its entry the card lowers the entry to the new count.
 
 Tests (D2, D3, D8, D9 acceptance, one broad tier0 table test).
 `TestDecide_ActionRows`' rows gain the unread verdict they already hold and an `allowed` field naming one of three literal sets declared in the test:

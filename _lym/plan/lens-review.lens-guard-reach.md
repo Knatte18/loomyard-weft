@@ -3,40 +3,38 @@ lens: guard-reach
 outcome: reported
 ```
 
-Guard-reach lens: whether each guard, refusal or branch the cards add can be reached from a real entry point, and whether its guarded site comes back unguarded elsewhere.
+Task: guard-reach lens. For each guard, refusal or branch the plan adds, I checked whether its state can occur and whether the site it guards recurs on an unguarded path.
 
 **Findings**
 
-1. **MEDIUM**, card 6 (autonomy-cells-resolver), D8 and D9: the resolver misses beams on a ParentOf chain.
-   - Card 6 sets `Beam` only in `TaskSettingChainFromBoard`, but `parentOfChain` also builds chain places for a slug the board lacks. Each parent there is built as `TaskSettingPlace{Name, Anchor, Entry: head}`, with no `Beam`.
-   - So on a ParentOf walk, a parent that is a beam never has its tracked file read for overrides.
-   - A parent absent from this machine is dropped outright by `if present || head`, so it is never reported as an unread place.
-   - A narrowing override in such a beam is therefore lost, which breaks D9's bound that one "in a beam absent from this machine, is never lost".
-   - Evidence: `internal/hubgeom/tasksetting.go:90-108`. Card 6's Edit list names only `internal/hubgeom#TaskSettingChainFromBoard`.
+- LOW — Card 6, the write check `CheckResult`. The override check runs only in `setChecked` and `writeHubWide`, but the editor paths write the same files and run no check.
+  - `editOne`'s worktree-layer tail (`internal/configcli/configcli.go:144-170`) calls `configengine.Edit` with no `newLoadFailure` and no module check after it.
+  - `editHubWide` (`internal/configcli/hubwide.go:483`) is a separate entry from `writeHubWide` (`hubwide.go:449`), and the card does not list it.
+  - So `lym config beam` (editor, worktree layer) and `lym config beam --layer default` (editor, prime) can save an override outside the allowed set, and nothing refuses it.
+  - The lookup reading a refused cell as unset bounds the harm. Card 6's Intent still claims "any later write over a file holding one" is refused, and it does not name the editor path as let through.
+  - Fix: list `internal/configcli#editHubWide` and `internal/configcli#editOne` on card 6 and run `module.CheckResult` after their edit, or state the editor path in the card's bound.
+- LOW — Card 6, the refusal of "the config check on a file holding one" (D8). The card has no stand-alone check path: a bad override in a file is refused only by the next `--set` or `--unset` through `setChecked` or `writeHubWide`.
+  - `editMachine` (`configcli.go:470-476`) runs `newLoadFailure` over `mod.CheckLoad` only, and card 6 makes `LoadConfig` pass over the key.
+  - So a machine-layer edit over a stack whose Bolt file holds a disallowed override is not refused, unlike the set path.
+  - The guarded site (a write over a stack holding a disallowed entry) recurs on `editMachine` and on `setMachine`'s sibling edit path. Card 6 names `setChecked`, which `setMachine` calls (`configcli.go:444`), but not `editMachine`.
 
-2. **LOW**, card 7 (readers-carry-the-reading): the new unread-level branch of `RoundHeld` can never be reached.
-   - Card 7's ImpactSummary says "`RoundHeld` now holds over an unread level", because `accept-held`'s unread verdict is `held`.
-   - But `holdHeldRound` calls `Deps.HeldRound` (which reaches `RoundHeld` through `heldRoundReading`) only after `holdsAt` answers `lym`.
-   - `holdsAt` asks `held-round-hold`, whose unread verdict is `none`. So an unread level never gets as far as `RoundHeld`, and no run is held that was not held before.
-   - The claim names a behavior change that cannot occur.
-   - Evidence: `internal/autonomyengine/held.go:88` (`if !stamped || !m.holdsAt(item.Slug)`) comes before `held.go:107-108` (`m.deps.HeldRound`); `held.go:143-145`.
+**Reachable as planned**
 
-3. **LOW**, card 5 (autonomy-cells-config), D8: the refusal fires on every load of the beam config, not only on a write.
-   - Card 5 puts the `checkAutonomyCell` refusal in `LoadConfig`. That is the module's loader, not only the write check that `CheckLoad` runs after `--set`.
-   - So a disallowed override hand-edited into the Bolt beam.yaml makes every load of the beam config that stacks the Bolt file fail.
-   - D8 has the lookup read such a cell as unset with a warning. Card 6 does that for the resolver, but loads through `LoadConfig` stop instead.
-   - Evidence: the per-task check loop in `internal/dobbyengine/config.go` (~:313, `for _, key := range TaskSettingKeys()` inside `LoadConfig`), which is the site card 5 extends.
+- Card 5's `Decide` steps 1-5: each state is reachable through the card 8 readers.
+- Card 11's three `acceptHeld` branches:
+  - The unread level is reached by `autonomy: maybe`.
+  - The unread-place step is reached because `lookupWithPlace` reads `beam.autonomy` from the task entry's own tracked file first (`internal/dobbyengine/tasksetting.go:305-310`). So the pair's `autonomy: full` reads while the unparsable Bolt file reaches only the cells lookup.
+  - The override branch is reached by the Bolt file's `accept-held@full`.
+- Card 12's task-strand guard: reachable from a strand that writes in a beam's worktree with no `--layer` or with `--layer worktree`.
+- Card 4's `ExtraRoundOpen` on `AtHardCap`: reachable.
+- Card 7's `AbsentParents` and absent-beam unread places: reachable.
+- Card 1's removals leave the hook's remaining checks on reachable paths.
 
-4. **LOW**, card 11 (cells-write-guard), D8: the editor path writes the key with no guard.
-   - Card 11 calls `refuseTaskStrandCellWrite` only before `setModule` on the `--set` and `--unset` paths.
-   - `dispatch` goes on to the editor branch for a bare `lym config beam` at the worktree layer, which writes the whole file, `autonomy_cells` included, without the guard.
-   - That path needs a terminal, so it is bounded, but the card's Intent does not name it as let through.
-   - Evidence: `internal/configcli/configcli.go:546-556`, where the set and unset returns are followed by the print and edit dispatch.
+**Tool calls**
 
-**Calls made**
-
-- `sed`/`grep` of `internal/hubgeom/tasksetting.go:85-112`, `configcli.go:850-880`, the `ValidateLocal` callers and the configcli write paths: my context lacked the body of `parentOfChain`, the body of `touchesBoardSetting`, and which writers bypass `dispatch`.
-- `sed` of `configcli.go:515-560` and `writtenKeys`, plus a grep of `runMenu`: my context lacked how `dispatch` routes set, unset and edit.
-- A grep of `circling.go` preRun and `autonomyengine` `holdsAt`: my context lacked whether the circling pre-run loads the beam config, and where `holdsAt` sits.
-- A grep of `HeldRound`/`holdsAt` in `autonomyengine` and of `LoadConfig` in `circling.go`: my context lacked the order of `holdsAt` and `HeldRound`, and the module `circling.go` loads.
-- A grep of the production readers of `.AwaitsOperator` outside shedadapters: my context lacked whether any other site uses the mark as a stand-in for the hard cap.
+1. `grep` over `internal/configcli` for the `newLoadFailure`, `setChecked`, `writeHubWide` and `layerFile` sites: needed to find every config write path, which my context lacked.
+2. `sed` of `configcli.go` 100-170 and 440-515 and `preset.go` 80-140: needed to see whether the editor and machine paths run any module check.
+3. `grep` of `editHubWide` and of `LookupAutonomy`'s file loading: needed to check card 11's claim that the level still reads under an unparsable Bolt file.
+4. `sed` of `tasksetting.go` 120-135: needed for `LookupAutonomy`'s body.
+5. `sed` of `tasksetting.go` 271-360: needed for `lookupWithPlace`'s place order and which own files each place reads.
+6. `grep` of `editHubWide`'s body: needed to check whether it routes through `writeHubWide` or any load check.

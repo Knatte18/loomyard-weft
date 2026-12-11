@@ -15,6 +15,7 @@
 - `internal/hubgeom/doc.go`
 - `internal/boardengine_test#TestRenderToDisk_ShowsTheHubSettingsRows`
 - `internal/configcli#TestConfigWriteRerendersTheBoard`
+- `cmd/lym#fileLengthRatchet`
 
 **Uses:**
 - `plan:internal/hubgeom#AutonomyTableKeys`
@@ -23,6 +24,8 @@
 - `internal/configcli#touchesBoardSetting`
 
 **After:**
+- `5-autonomy-cells-config`
+- `7-readers-carry-the-reading`
 - `12-resolved-autonomy-table`
 
 **Intent:**
@@ -39,6 +42,11 @@ That cell is the README's one Autonomy cell of the hub's settings: the Settings 
 `hubgeom.BoardSettingKeys` lists `beamsetting.AutonomyCellsKey` under the beam module, so a `lym config beam` write of an override in the prime re-renders the board through `touchesBoardSetting`, which already matches a key below a shown top-level key.
 A hand edit of the Bolt file shows at the next board write.
 `boardengine/doc.go` and `hubgeom/doc.go` name the page and the key.
+
+File length.
+`internal/boardengine/render.go` is listed in `fileLengthRatchet`, so the card keeps it at or under its entry:
+`renderAutonomyPage`, `AutonomyPageFile` and the helper that adds the page to the rendered set live in a new file of `internal/boardengine`, so `renderFiles` gains one line at most, offset in the same file.
+Where `render.go` ends below its entry, the card lowers the entry to the new count.
 
 Tests (D11 acceptance).
 `TestRenderToDisk_ShowsTheHubSettingsRows` (tier0) gains a case whose reader returns `RootCells` holding `accept-held@full: held` from `/bolt/beam.yaml` and `TableKeys` from `hubgeom.AutonomyTableKeys()`,

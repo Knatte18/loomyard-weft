@@ -27,6 +27,8 @@ Glossary (D12).
 Its first paragraph says the levels mean presence, `halts` for an operator at the machine and `full` for one who is away, and that only the operator sets the level or an override; its sentence "the table gives the orch no level change" stays.
 A new paragraph describes overrides: the key and an example, the places read per cell nearest first, the allowed verdicts per row, the refusals, an unread place answering the narrowest verdict, and that a run's agents cannot set one.
 The paragraph above the table block says the table is resolved, names the enforcement column, `code` or the shipped file a `text` row names, and links the Bolt page `AUTONOMY.md`.
+Two sentences that say a role rule names levels are reworded: "A role rule that leaves a step to the operator names the levels it holds at, and at `full` gives way to the table." and "and each of its rules that leaves a step to the operator names the levels it holds at."
+They say a role rule that leaves a step to the operator names the table row by id and points at `lym beam autonomy`, and the prompt stays the same at every level and under every override.
 The README's Settings description near line 538 says the root's Autonomy cell links `AUTONOMY.md`.
 
 PATTERN.

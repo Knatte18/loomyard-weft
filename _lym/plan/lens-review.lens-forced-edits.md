@@ -3,29 +3,23 @@ lens: forced-edits
 outcome: reported
 ```
 
-Lens: forced-edits. I checked what each card's change forces outside the members it lists: callers, tests, docs and prose.
+Forced-edits lens report on the plan.
 
-1. **MEDIUM** (Card 3, extra round reads the hard-cap fact; Card 8, cells move; D2). The arbiter stencil goes wrong and no card lists it.
-   - `contracts/stencils/loom/loom-template-arbiter.md:138-139` says that where the extra round is open, the round "goes to the operator unless you grant the segment one more round". It also says the brief and notice "name the round as the operator's alone".
-   - After card 3, `ExtraRoundOpen` reads `AtHardCap` rather than the operator-alone mark. After card 8, at `full` with no override, `accept-held` reads `orch`, so `HardCapOperatorAlone` answers false.
-   - So an open extra round now belongs to a round that is not marked and goes to the orch, and its brief offers the accept. Both stencil sentences become false.
-   - Fix: add the stencil to card 8, or to card 3, which changes the rule. It should say the round goes to the orch, or to the operator only where `accept-held` reads held.
+- **LOW**, Card 1, the turn-end file. The card's Intent rewrites the comment above `geometry.go`'s file-name constants, but no target or glyph names it.
+  - Evidence: the comment sits at `internal/slackengine/geometry.go:16` ("keeps only the forwarding file and the turn-end files there"), outside the span of `internal/slackengine#TurnEndsDirName` (35-36), which is the only target the card lists in that file.
+  - Fix: if that line is the doc comment of a const block, name that block's glyph. If it is free-standing, the file self glyph `internal/slackengine/geometry.go` is the target. Listing both the file and the deleted `TurnEndsDirName` may trip `redundant-file-target`, so check that with `lym loom validate-plan --overlay`.
 
-2. **LOW** (Card 12, `AutonomyTableKeys` moves to hubgeom). The card's import claim is false.
-   - The card says hubgeom "already imports `beamsetting`, `configengine`, `loomengine`, `driftengine` and `dobbyengine`".
-   - `grep` over `internal/hubgeom/*.go` finds only `internal/loomengine`; driftengine is not imported.
-   - The move still builds: `go list -deps ./internal/driftengine` holds no `internal/hubgeom`, so the new import makes no cycle. Only the claim needs correcting.
+Nothing else turned up that a change forces and no card lists:
+- Every user of the members card 1 deletes is already a card 1 target: `TurnEndPath`, `ReadTurnEnd`, `WriteTurnEnd`, `TurnEndsDirName`, `RecordsRead` and `hookActionNoAnswer`.
+- The `"no-answer"` rows sit only inside `TestReplyHookUnderAutonomyPostsOnlyAnAnswerToTheOperator` (`hook_test.go:209-215`), which card 1 deletes.
+- `TurnReply` has no production reader outside creel.
+- No ratchet entry covers a card 1 file: `hook.go` 311 lines, `wiring.go` 632, `outbound.go` 506, `log.go` 102.
+- `outbound.postMessages` (`outbound.go:179-239`) does enclose the refusal branch at 212.
+- `bouncer-template-escalation.md` holds no level wording that card 9 would need to change.
 
-3. **LOW** (Card 15, `pattern/PATTERN-autonomy-table.md`). One background sentence goes stale.
-   - `pattern/PATTERN-autonomy-table.md:22` says "`beamcli`'s table renderer names each config key in full".
-   - Card 12 moves that key-name map to `hubgeom#AutonomyTableKeys`, and the board render (card 13) uses it too.
-   - Card 15's rewrite of this file lists the overrides, the reading and the enforcement, but not this sentence.
-   - Fix: card 15 names hubgeom's key map as the shared source for `lym beam autonomy` and `AUTONOMY.md`.
-
-Tool calls beyond my context:
-- Grepped test callers of `Decide` and `RenderActions`, every `FullAutonomy` reference, the callers of `AutonomyWithRefusal`, and the sheddriver, autonomyengine and arbiterstop fakes. I needed test-side callers and fakes the exploration only sampled.
-- Ran `lym quarry resolve` over the cards' glyphs. Its output was flooded and unreadable. The rubric asks me to confirm each listed glyph.
-- Ran `quarry resolve` again (the output-parsing step failed), plus hubgeom's imports and the package clauses of the test files. This confirmed the `_test` handles and the import claim.
-- Ran `quarry resolve` a third time, filtered, with a `go list -deps` cycle check on driftengine. The filter printed no unresolved glyph, but it was not confirmed to match quarry's output format, so the glyph check stays unconfirmed. The cycle check found none.
-- Grepped docs and prose for the operator-alone mark, the text about lowering the level, the "most restrictive" wording and fingerprint pins. The exploration covered `internal/` text only.
-- Read `loom-template-arbiter.md:128-145` and `TestFingerprint`. This confirmed the stale stencil, and that the fingerprint test pins no golden hash.
+Tool calls:
+1. grep for users of the turn-end file, `RecordsRead` and the no-answer action, to see who else card 1's deletions reach.
+2. grep of `fileLengthRatchet` plus `wc -l` on card 1's files, to see whether a shrinking file is in the ratchet.
+3. `lym quarry resolve` on card 1's slackengine, slackcli and creelengine glyphs and their spans, which the pre-read hadn't checked.
+4. grep of doc.go files and contracts for docs naming the removed members, and for `TurnReply` readers.
+5. grep of `bouncer-template-escalation.md`, which an earlier hit said holds the escalation wording card 9 rewords.

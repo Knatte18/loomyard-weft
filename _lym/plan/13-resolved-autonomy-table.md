@@ -1,4 +1,4 @@
-# Card 12 — resolved-autonomy-table
+# Card 13 — resolved-autonomy-table
 
 **Create:**
 - `plan:internal/stopclass#ResolvedCell` -> `type ResolvedCell struct`
@@ -29,7 +29,9 @@
 - `plan:internal/stopclass#enforcement`
 
 **After:**
-- `9-row-enforcement`
+- `8-readers-carry-the-reading`
+- `9-cells-move`
+- `10-row-enforcement`
 
 **Intent:**
 `lym beam autonomy` prints the resolved table of the worktree it runs in, and its JSON carries each cell (D11).
@@ -43,7 +45,7 @@ stopclass.
 With a reading holding no override and no unread place the table is the shipped one, which the `docs/overview.md` block holds.
 
 hubgeom.
-`AutonomyTableKeys` is `autonomyTableKeys` moved, so the board render of card 13 can name the keys as `lym beam autonomy` does: hubgeom already imports `beamsetting`, `configengine`, `loomengine` and `dobbyengine`, and gains `driftengine`, whose dependencies hold no `internal/hubgeom`, so no cycle forms; its max-runs name is `configengine.KeyName(beamsetting.Module, dobbyengine.MaxRunsKey)`.
+`AutonomyTableKeys` is `autonomyTableKeys` moved, so the board render of card 14 can name the keys as `lym beam autonomy` does: hubgeom already imports `beamsetting`, `configengine`, `loomengine` and `dobbyengine`, and gains `driftengine`, whose dependencies hold no `internal/hubgeom`, so no cycle forms; its max-runs name is `configengine.KeyName(beamsetting.Module, dobbyengine.MaxRunsKey)`.
 `autonomyTableKeys`' one caller, `autonomyTable`, calls it.
 
 beamcli.

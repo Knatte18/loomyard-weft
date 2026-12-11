@@ -49,13 +49,12 @@
 - `internal/autonomyengine_test#moduleWorld.newModule`
 - `internal/autonomyengine_test#TestModule_HoldsARoundTheTableHoldsAtFull`
 - `internal/autonomyengine_test#TestModule_OffersTheReleasableDraftTasksToTheOrchAtFull`
+- `cmd/lym#fileLengthRatchet`
 
 **Uses:**
 - `plan:internal/dobbyengine#LookupAutonomyCells`
 - `plan:internal/dobbyengine#AutonomyCells.Reading`
 - `plan:internal/stopclass#Reading`
-- `internal/sheddriver/doc.go`
-- `internal/loomcli/doc.go`
 - `internal/arbiterstop/doc.go`
 - `internal/autonomyengine/doc.go`
 
@@ -94,6 +93,13 @@ Seams that carry the reading.
 - `loomCLI.wire`'s two Bouncer hooks pass the reading whole, so the hard-cap mark follows an `accept-held` override.
 
 The rows closed to overrides keep their level-built readings from card 4; a beam.yaml that does not read reaches each overridable cell's narrowest verdict through these readers.
+File length.
+For each file `fileLengthRatchet` lists that this card changes, `internal/sheddriver/drive.go`, `internal/loomcli/wiring.go` and `internal/beamcli/dobbydeps.go`, the card keeps the file at or under its entry.
+`runAutonomyStamps.reading` is written in `internal/beamcli/dobbyevents.go`, beside `readLevelOrError`, a method of the same type in package beamcli, with its imports added there and the file's header widened to cover the autonomy reader.
+`readLevel` and `reading` share one read, so `tellRefusal` runs once per read.
+So `dobbydeps.go` keeps `readLevel` and `readLevelInTick` at their present length or shorter and ends at or under its entry.
+Where a file ends below its entry, the card lowers the entry in `fileLengthRatchet` to the new count, which the implementer measures with `wc -l`.
+
 Beyond `TestAutonomy`'s two rows, no tier0 test widens here: each fake keeps its verdicts, and card 8 adds the override rows.
 
 **ImpactSummary:** two hubgeom readers change results, with ten callers in beamcli, battencli and loomcli adapted; four seams in sheddriver, loomcli, autonomyengine and arbiterstop carry the whole reading; verdicts change only where an override or unread place is set.

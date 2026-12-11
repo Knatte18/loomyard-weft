@@ -30,7 +30,7 @@ Its rule for the operator's approval of a note says it covers making its task an
 `role-run-calls.md`: the step at lines 72-74 that drops a task to `halts` in its local layer around an accept goes (D1), replaced by: an accept over an open BLOCKING finding follows the `accept-held` row; where it reads held, hold the run and post the `[operator] held` line, as the refusal's way forward names.
 Line 68 names the `hard-cap-extend` row in place of "At `full`".
 
-`role-intake.md`, `role-beams.md`, `role-triage.md` and `role-slack.md`: each level-named step names its row: `intake-by-orch`; `project-or-wide` and `end-review`; `darn-from-triage`, `darn-from-note`, `motif-from-note`, `task-from-note` and `project-or-wide`; `slack-operator-only`.
+`role-intake.md`, `role-beams.md`, `role-triage.md` and `role-slack.md`: each level-named step names its row: `intake-by-orch`; `project-or-wide` for line 11, making a beam, and `cancel` for line 90, the `lym batten cancel <slug> --remove` repair, with `end-review` kept only where a rule names a level; `darn-from-triage`, `darn-from-note`, `motif-from-note`, `task-from-note` and `project-or-wide`; `slack-operator-only`.
 Each of these files and `board-policy.md` opens its rules with the same pointer: look the row up in `lym beam autonomy` and act on its cell at the level printed, which is the rule card 9's enforcement names.
 `board-policy.md`'s "## Autonomy" section says the same and drops "holds at the levels `off` and `halts`. At `full` it gives way"; lines 27 and 32 name `task-from-note`, `release-draft` and `note-remove-merge`.
 

@@ -3,55 +3,51 @@ lens: coverage
 outcome: reported
 ```
 
-Coverage lens: does every decision and acceptance criterion have a carrying card and a test that would fail if it broke?
+Coverage lens: reviewing whether each decision and acceptance criterion has a card and a test that would fail if it broke.
 
 **Findings**
 
-1. **MEDIUM. D2, card 3 (`loomCLI.wire` hooks). The level-to-row mapping of the two new Bouncer hooks is never tested at a read level.**
-   - `TestWire_DefaultConfig` checks the hooks only over a level that does not read. There `blocking-escalate` answers `lym` and `accept-held` answers `held`, so both hooks answer true.
-   - So a wire that swaps the two rows still passes. So does one that builds its reading from the level alone and drops the overrides (card 7's "pass the reading whole").
-   - After card 8, a swapped `SpentBudgetEscalates` answers false at `full`, and lym auto-accepts over an open BLOCKING finding. D2's rationale says that row exists to stop exactly this, so it is a critical break.
-   - The Bouncer flow tests in card 3 fake both hooks as plain booleans, so they cannot see it either.
-   - Evidence: card 3 Intent ("`TestWire_DefaultConfig` asserts … true over its level that does not read"); `internal/loomcli/wiring_test.go:258-261`; `internal/loomcli/wiringfamily_autonomy_test.go` (`TestWiring_RunAutonomyForcesTheRunsKeysOverABeamHub`, tier1, already calls `c.wire` with the beam at `full`).
-   - Fix: extend that tier1 test. At `full` it asserts `c.env.SpentBudgetEscalates()` true and `c.env.HardCapOperatorAlone()` false. With the Bolt or beam file holding `accept-held@full: held`, it asserts `HardCapOperatorAlone()` true.
+1. MEDIUM — D3, and the stopclass criterion for D2, D3, D8 and D9: no planned test asserts the `reports` flags.
+   - The criterion says the broad tier0 table test in `internal/stopclass` pins "the `reports` flags of D2 and D3".
+   - Card 9 cites `TestDecide_ActionRows` for D2 and D3 acceptance. Its rows carry verdicts and the unread level only, as the row `{stopclass.ActionSlackOperatorOnly, none, lym, lym, none}` shows (`internal/stopclass/stopclass_test.go:174`). The test has no `reports` column; a grep for "reports" in the file finds no hit.
+   - Card 5 adds an `allowed` field and nothing for `reports`.
+   - The flags reach a test only indirectly, through the hand-edited overview block in `TestOverviewAutonomyTable_MatchesTheRenderer`, which is in `internal/beamcli`.
+   - Fix: card 9, or card 5, adds a `reports` field to the rows of `TestDecide_ActionRows`. The test asserts it against a new export_test accessor, or `ResolveCells`' `Reports` in card 13.
 
-2. **MEDIUM. D8/D9, card 6 (`TaskSettingChainFromBoard` sets `Beam`). No planned test checks that the real chain builder marks beam places.**
-   - `TestLookupAutonomyCells` hand-builds its chains.
-   - Card 7's new `TestAutonomy` row and card 10's tier1 steps use the prime's Bolt file only.
-   - Card 11's hub has a task pair, but no lookup reads a beam there.
-   - If the builder never sets `Beam`, every beam's overrides drop out silently, and so does the absent-beam unread place. A narrowing `accept-held@full: held` in a beam is then lost, and the orch accepts over BLOCKING. D9's Bound ("a narrowing override … in a beam absent from this machine, is never lost") exists to prevent exactly that.
-   - Evidence: card 6 Edit `internal/hubgeom#TaskSettingChainFromBoard`, and its test uses `buildChain`; card 7 `TestAutonomy` row (Bolt only); `internal/hubgeom/tasksetting.go:47`.
-   - Fix: add a row to `TestAutonomy` (tier1) or `hubgeom/tasksetting_integration_test.go`. A task under a beam whose tracked beam.yaml sets an override should read it with the beam file as its source.
+2. MEDIUM — D9, every caller gets the resolved cell: no test reaches an override through the dobby's real reader.
+   - Card 8 re-signs `autonomyengine.Deps.Level` and `RoundHeld`, and wires them through `dobbyAutonomy` and `heldRoundReading` (`runAutonomyStamps.reading`).
+   - Card 8 says "Beyond `TestAutonomy`'s two rows, no tier0 test widens here". Card 9's module test fakes `Deps.Level` and calls `RoundHeld` directly.
+   - So a `heldRoundReading` that passed a level-built reading would ship unseen. An operator's `accept-held@full: held` override would then not hold the run, which lets a run through that the operator narrowed.
+   - The loom path is pinned, by card 9's last `TestWiring_RunAutonomyForcesTheRunsKeysOverABeamHub` step. The `goDriverDepsFor` and `driverDepsFor` paths and the dobby path are not.
+   - Fix: one assertion in an existing beamcli or dobby wiring test that an override in the Bolt file reaches `heldRoundReading`'s reading. Alternatively, card 8 states why the gap is not critical.
 
-3. **LOW. D11, card 13. The README link sits on a different table from the one the record names.**
-   - The record says "the README's hub settings table links it from the Autonomy cell".
-   - Card 13 puts the link in the root row's Autonomy cell, through `boardView.settingCells`, which is the beams' table. `hubSettingsTable` has no Autonomy row (`internal/boardengine/beammodes.go:342-358`).
-   - The card should name this choice explicitly as its reading of the record. Otherwise it should add an Autonomy row to `hubSettingsTable` carrying the link.
+3. LOW — the "Added after Discussion" entry, which drops D5's narrowing text: two lines with the same "only a knock-off reaches them" Slack wording are carried by no card.
+   - `internal/dobbyengine/template.yaml:8` says "only a knock-off reaches them". Card 6 edits that file but does not name the line.
+   - `docs/overview.md:2362` says "only a knock-off, a stop that waits for the operator, reaches them". Card 16 edits the Autonomy section but does not name the line.
+   - Card 16 drops the matching clause from the glossary's full-autonomy line, so these two lines would contradict it.
+   - Fix: card 6 rewords the template comment and card 16 rewords the overview line, both to match card 16's glossary line.
 
-**Mapping (all else carried)**
-- **D1**: card 14 (review). Refusal wording is in card 3 (`operatorSettles`, `decideVerbs`; `bouncer.go:1804`, `bouncerdecision.go:357` are the only code hits) and card 10.
-- **D2**:
-  - cells: card 8 / `TestDecide_ActionRows`
-  - `blocking-escalate` row: card 2
-  - hook split and at-hard-cap fact: card 3, tested by `TestBouncer_AutoAccept`, `TestBouncer_HardCapAwaitsOperator`, `TestEscalationEligible` and `requireEscalationState`
-  - circling refusal: card 10, tested by `TestCirclingVerb_Refusals` and the tier1 pair-hub steps
-- **D3**: card 8 test, card 14 prose.
-- **D7**: card 9, `TestActionRows_DeclareTheirEnforcement`. Every `code` row's constant is referenced in production Go outside the excluded files.
-- **D8**:
-  - key, check and landing skip: card 5, tested by `TestConfigOverRealHub` and `TestFinalize_ConfigChangeNotice`
-  - resolver: card 6 test
-  - `run_settings` refusal: real, since `configreg/runsettings.go:479` `checkLocalDocument` calls `ValidateLocal`
-  - task-strand guard: card 11
-- **D9**: card 4 table test; card 7 readers; card 8 override rows.
-- **D10**: card 14 (review).
-- **D11**:
-  - table and JSON: card 12
-  - page and re-render: card 13. `touchesBoardSetting` cuts at the first dot (`configcli.go:867-869`), so a write of `autonomy_cells.<cell>` matches the shown key.
-- **D12**, PATTERN: card 15 (review).
-- **Constraints**: `end-review` closed to overrides (card 4 `noOverride`); refusals name their ways forward (cards 5, 10, 11).
+4. LOW — D8, a refused override logs a warning: card 8's `cellFailures` warning has no test. It is not critical: it logs only, and the refusal shows in `lym beam autonomy`, which card 13's JSON test pins. Noted for completeness; no change needed.
 
-Outside my lens: card 10's tier1 step with an unparseable Bolt beam.yaml may trip another beam config load in the circling pre-run before it reaches the refusal. Row-validity should check that.
+**Coverage map, items without a finding**
+- D1 and D10: cards 15 and 1, held by review.
+- D2:
+  - Cells: card 9, `TestDecide_ActionRows`.
+  - `blocking-escalate` row: card 3.
+  - Hooks split: card 4, `TestBouncer_AutoAccept` and `TestBouncer_HardCapAwaitsOperator`.
+  - Extra round: `TestEscalationEligible`.
+  - Wire: card 9, tier1.
+- D7: card 10, `TestAutonomyLevels_ComparedOnlyInStopclass`.
+- D8:
+  - Lookup: card 7, `TestLookupAutonomyCells`.
+  - Write check: card 6. Its seeded row covers "the config check on a file holding one". That check is the post-write check (`internal/configcli/configcli.go:412`), and `lym config` has no `check` verb.
+  - Strand guard: card 12, `TestConfigOverRealHub`.
+  - Landing notice: card 6, `TestFinalize_ConfigChangeNotice`.
+- D9: card 5, `TestDecide_ActionRows`, plus card 11's tier1 steps.
+- D11: cards 13 and 14, with their tests.
+- D12: card 16, held by review.
+- Added entry: card 1. Posting at every level relies on the existing `TestHook` and `TestOutboundRead` rows, which is adequate since no level branch remains.
 
 **Tool calls**
-- Searched production Go for references to each `code` row's constant, and read `touchesBoardSetting`. Context lacked whether every `code` row passes card 9's scan, and how a dotted key matches a shown key.
-- Searched for level-change wording, and read the function list of `configreg/runsettings.go`. Context lacked any remaining "change the level" text, and whether a `run_settings` block goes through `ValidateLocal`.
+- A grep of `internal/configcli` for a check verb, to learn what D8's "config check" means; my context did not show that code.
+- A grep of `internal/configcli` and `internal` for the check verb, plus `stopclass_test.go` for "reports", to confirm whether `TestDecide_ActionRows` asserts the `reports` flags; my context held only line 174 of that test.
