@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:40:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:40:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E2 farm-cpu-cap
@@ -1523,6 +1523,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 19:40 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `farm-socket-peer-checks`, `farm-cpu-cap`; notes gone: none, because Neither note is due and they fall in separate groups, since farm-cpu-cap needs a Discussion and so is a group of its own, so each is a group of one and waits for a later line.
 - 12-11 19:40 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-11 19:33 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 19:29 board-write by operator: changed R2 area-trial-lyt: depends_on; removed T20 farm-listener-tent-test
