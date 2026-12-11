@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:48:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:48:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-tree-store-wipe-sibling
+
+- 12-11 12:48 landing by ly:DOBBY: farm-tree-store-wipe-sibling: landed as 34a40766b3dd
+- 12-11 12:20 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:44 board-write by ly:orch: changed T22 farm-tree-store-wipe-sibling: released, status draft → none
+- 12-11 10:34 board-write by ly:triage: changed T22 farm-tree-store-wipe-sibling: body, handle B14 → T22, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged B5 farm-junit-fifo-hangs-run into farm-tree-store-wipe-sibling; merged B13 farm-dep-fetch-no-deadline into farm-tree-store-wipe-sibling; merged B15 farm-results-over-relay-buffer into farm-tree-store-wipe-sibling, because triage: B14, B5, B13 and B15 all touch the gate farm packages (label farm), so they bundle into one darn task
 
 ## tenter-placeholders-state-probe
 
@@ -136,12 +143,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:50 board-write by ly:orch: changed T15 weaver-stops-after-parent-step: body, issues, labels, title; merged B1 intended-drift-reprompts-halt into weaver-stops-after-parent-step
 - 12-11 10:44 board-write by ly:orch: changed T15 weaver-stops-after-parent-step: released, status draft → none
 - 12-11 10:43 board-write by ly:orch: created T15 weaver-stops-after-parent-step (task); merged B1 weaver-reset-no-run-transition into weaver-stops-after-parent-step; merged B3 weaver-reentry-skips-parent-step into weaver-stops-after-parent-step
-
-## farm-tree-store-wipe-sibling
-
-- 12-11 12:20 run-start by ly:DOBBY: started the run's first pass
-- 12-11 10:44 board-write by ly:orch: changed T22 farm-tree-store-wipe-sibling: released, status draft → none
-- 12-11 10:34 board-write by ly:triage: changed T22 farm-tree-store-wipe-sibling: body, handle B14 → T22, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged B5 farm-junit-fifo-hangs-run into farm-tree-store-wipe-sibling; merged B13 farm-dep-fetch-no-deadline into farm-tree-store-wipe-sibling; merged B15 farm-results-over-relay-buffer into farm-tree-store-wipe-sibling, because triage: B14, B5, B13 and B15 all touch the gate farm packages (label farm), so they bundle into one darn task
 
 ## T2 tmux-verbs-outside-tent
 
