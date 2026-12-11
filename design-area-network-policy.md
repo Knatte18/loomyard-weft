@@ -1,6 +1,6 @@
 # Network policy for lym under tenter: starting _tenter section, account placeholder, alerts and outside channels
 
-`area-network-policy` · Task · enhancement, shuttle, claude · running · Discussion-Burler-Review
+`area-network-policy` · Task · enhancement, shuttle, claude · running · Discussion-Burler-Fix
 
 ## What was decided (operator, 2026-12-08)
 

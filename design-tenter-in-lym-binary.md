@@ -1,6 +1,6 @@
 # Build tenter into the lym binary, used only around agent launch
 
-`tenter-in-lym-binary` · Task · enhancement, shuttle, cli · running · Code-Burler-Fix
+`tenter-in-lym-binary` · Task · enhancement, shuttle, cli · landing · Finalize
 
 Today tenter is a standalone binary, and lym starts it around each agent session it spawns.
 
