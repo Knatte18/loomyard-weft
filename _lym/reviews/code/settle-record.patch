@@ -1,0 +1,2115 @@
+diff --git a/cmd/lym/testonlycode_linux_test.go b/cmd/lym/testonlycode_linux_test.go
+index b5edf11fe..61cee7db7 100644
+--- a/cmd/lym/testonlycode_linux_test.go
++++ b/cmd/lym/testonlycode_linux_test.go
+@@ -62,9 +62,6 @@ var testOnlyCodeAllowed = []scankit.Entry{
+ 	{Key: "internal/proc.MemoryCapCoversTree", Why: "reads the package's memory scope probe for the scope-only tests of internal/proc, internal/gatecli and internal/reedengine"},
+ 	{Key: "internal/proc.memoryCapCoversTreePlatform", Why: "the per-platform half of internal/proc.MemoryCapCoversTree, for the same tests"},
+ 	{Key: "internal/gitrepo.SetRemoteRefsWaitHook", Why: "installs gitrepo's own remote-refs lock wait hook for internal/fabricengine's lock interleaving tests"},
+-	{Key: "internal/frictionengine.buildReflectionSpec", Why: "the friction reflection agent's spec; part dobby-friction-reflection adds its first production caller"},
+-	{Key: "internal/frictionengine.RenderReflectionPrompt", Why: "the friction reflection prompt internal/shuttleparity's producer test renders; part dobby-friction-reflection adds its first production caller"},
+-	{Key: "internal/frictionengine.renderNoteList", Why: "the note list of the friction reflection prompt; part dobby-friction-reflection adds its first production caller"},
+ }
+ 
+ // testOnlyCodeMinFunctions is the vacuous-scan floor for the functions of production files the guard examines.
+diff --git a/contracts/stencils/friction/friction-template-reflection.md b/contracts/stencils/friction/friction-template-reflection.md
+index 50666eed7..02d1ec0ee 100644
+--- a/contracts/stencils/friction/friction-template-reflection.md
++++ b/contracts/stencils/friction/friction-template-reflection.md
+@@ -8,19 +8,20 @@
+      internal/parentdirective renders parent_directive, and internal/editdirective renders edit_directive.
+      There are no {{if}}/{{range}} conditionals in this file. -->
+ 
+-# Reflection — read the friction notes, file every distinct lym problem
++# Reflection — read the friction notes of several runs, file every distinct lym problem once
+ 
+ {{.parent_directive}}
+ {{.edit_directive}}
+ 
+-You are the reflection agent: a single autonomous agent that reads every friction note left behind by the agents and the Go code that ran before you in this task, and files each distinct problem in lym tooling as a self-report issue.
++You are the reflection agent: a single autonomous agent that reads the friction notes several runs left behind, written by their agents and by the Go code that drove them, and files each distinct problem in lym tooling once as a self-report issue.
+ 
+ ## Step 1 — Read every note
+ 
+-Read every note file under the friction directory:
++Read every note file under the runs directory:
+ 
+ {{.friction_dir}}
+ 
++It holds one subdirectory per run, named by the run's slug, and each holds the notes of that run.
+ The notes are freeform markdown.
+ You will see these kinds:
+ 
+@@ -30,16 +31,17 @@ You will see these kinds:
+ - Go-written webster refusal notes (`webster-refusal-*`), written when a `lym webster` verb refused.
+ - The loom driver's repair and re-step records.
+ 
+-Some sessions will have written very little — a near-empty directory is a normal outcome, not a failure of this pass.
++Some runs will have written very little — a run with one short note is a normal outcome, not a failure of this pass.
+ 
+ ## Step 2 — Group the notes into distinct problems
+ 
+ This step is grouping, not triage.
+-Read the notes as a whole, then:
++Read the notes of every run as a whole, then:
+ 
+ - File every distinct problem in lym tooling.
+-- Merge notes that describe the same problem into one issue, rather than filing one per note.
+-- Drop only a note that is about the task's own code, or that describes nothing wrong.
++- Merge notes that describe the same problem into one issue, rather than filing one per note,
++  and merge them across runs too: a problem several runs met is one issue.
++- Drop only a note that is about its run's own task code, or that describes nothing wrong.
+ 
+ Do not drop a note because it looks vague, minor or already resolved;
+ intake filters later.
+@@ -57,7 +59,7 @@ It sends every other class to the tackler;
+ the prompt-driven driver repairs what outlasts the loop's re-step under its repair cap.
+ File one only when the notes show such halts at one row that the re-steps never cleared,
+ or a failure classed transient that no retry could fix.
+-A dropped event stays recoverable: the note names the trace file, the run's status and history stay on disk, and the operator can still file through `lym selfreport create`.
++A dropped event stays recoverable: the run's records archive keeps its notes, status and history, and the operator can still file through `lym selfreport create`.
+ 
+ ## Step 3 — File each issue
+ 
+@@ -68,14 +70,13 @@ Inside a tent `lym selfreport create` refuses: do not retry it.
+ File that issue instead as a board note with `lym board upsert` and `"kind":"note"`, its body the issue body you wrote,
+ for the operator to file from a host shell, as the refusal's way forward names.
+ 
+-Each issue body states what happened, why it is abnormal and what to do, and then gives a provenance line naming the task slug `{{.task_slug}}` and the file names of the notes the issue came from.
+-The provenance line is the last of what you write; the sections that `--attach` appends follow it.
++Each issue body states what happened, why it is abnormal and what to do.
++Its last line is a provenance line naming every run slug and note file the issue came from, each as `<slug>/<note file>`.
+ Never file an issue with an empty body.
+ 
+-When the problem rests on evidence in a run directory, such as a capture, a trace or a log line, the issue carries it inline:
+-attach the file with `--attach`, or quote the lines that show the problem.
+-A run directory is deleted with its worktree, so an issue that only names the path names a file nobody can read once the run is gone.
+-An attachment obeys the content rule below like the rest of the body: quote an excerpt instead when the file holds anything the rule forbids.
++The run directories a note names, such as a capture, a trace or a log, are deleted before you run, so nobody can read them.
++The evidence an issue carries is quoted from the notes: quote the lines that show the problem, never only a path.
++A quote obeys the content rule below like the rest of the body.
+ 
+ Content rule, which is a hard rule: the repository these issues go to is public.
+ An issue body describes the lym problem and may quote lym's own output, verb names and repo-relative lym paths.
+diff --git a/docs/overview.md b/docs/overview.md
+index ffa07bf84..d9e2bf9db 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -304,7 +304,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/agentconfig/         the hub-wide `agents.yaml` config: the skills each role lym starts loads, and the effort of its Claude sessions and their subagents by role and model, a leaf
+ ├── internal/agentname/           the sole former, parser and validator of agent names (`<shortname>:<slug>:<role>`), a stdlib-only leaf
+ ├── internal/beamcli/             the beam CLI command (`lym beam`, the making and starting of beams from board project entries, and the wiring of their dobby, the prime's carrying the hibernate request and bringing back the Slack relay)
+-├── internal/dobbyengine/         dobby, the daemon of a self-driven beam worktree: it starts released tasks, its own and those of each root-driven beam it drives, drives their batten runs in passes, asks those beams' landings and spawns the board-tidy agent and a beam's describer agent; the prime's also starts and concludes the intake agent and trims the hub scoper's build cache, and tells the orch when the hub's tenter policy changes, renews the hub's account logins near their token's expiry while `shuttle.tenting` is on and tells the orch of an account whose login runs out within two days, alerts the orch and Slack on tenter's budget events, and every dobby sends its own orch triage lines for the covered notes under its beam, or at full gives each line to a triage agent
++├── internal/dobbyengine/         dobby, the daemon of a self-driven beam worktree: it starts released tasks, its own and those of each root-driven beam it drives, drives their batten runs in passes, asks those beams' landings and spawns the board-tidy agent and a beam's describer agent, and one dobby of the machine at a time reflects over the friction notes several runs handed on; the prime's also starts and concludes the intake agent and trims the hub scoper's build cache, and tells the orch when the hub's tenter policy changes, renews the hub's account logins near their token's expiry while `shuttle.tenting` is on and tells the orch of an account whose login runs out within two days, alerts the orch and Slack on tenter's budget events, and every dobby sends its own orch triage lines for the covered notes under its beam, or at full gives each line to a triage agent
+ ├── internal/boardcli/            the board CLI command, whose `intake close` refuses inside a tent
+ ├── internal/boardengine/         the board domain kernel
+ ├── internal/hubevents/           the hub's event record in Bolt: one JSON line per event, appended under the board's write lock and committed alone with digest.md, the rendered last day of important events, pruned by age, replayed by line id, and read by span; it owns the importance mark, and the web log beside the record, one line per web search or page fetch an agent asked for
+@@ -384,7 +384,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/langtable/           lym's shipped language table: one row per language with its files and gate facts and the adapter kinds behind them, the closed set of kinds per concern, and the sole parser of the embedded table file
+ ├── internal/lenses/              the `lenses.yaml` config: the lens and fan library burler, tapestry and darn read, holding only the names a repo tuned while the template, with the language layer a hub picks laid over it, supplies the rest, and the fan key grammar tapestry and darn share
+ ├── internal/mergeresolve/        the merge-in and LLM conflict-resolution engine that the producers of `internal/landingshed` call
+-├── internal/frictionengine/      the friction reflection agent's launch spec and prompt over a set of friction notes, and the statuses a reflection reports; loom's terminal Friction-Reflect row is a stub that runs no reflection, and no halt or stop runs one
++├── internal/frictionengine/      the friction reflection agent's launch spec and prompt over the notes several runs handed on, the scan of the hub friction directory's `runs/<slug>/` layout, and the statuses a loom run reports; a dobby starts and settles the agent, loom's terminal Friction-Reflect row is a stub that runs no reflection, and no halt or stop runs one
+ ├── internal/hubgeom/             the hub-mode told-geometry teller that converts a resolved `lymcwd.Location` into each engine's geometry struct
+ ├── internal/standalonegeom/      the told-mode geometry teller that builds each engine's geometry struct from told absolute path strings
+ ├── internal/cliwire/             the shared standalone/hub wiring resolver for the standalone-capable CLIs, the layer that runs after `preflight.ResolveMode` has chosen a mode
+@@ -711,7 +711,7 @@ User-facing modules each get one `lym <module>` namespace:
+   Batten does not open it: VS Code opens only when the operator runs `lym ide`. ✅ Implemented.
+ - **selfreport** — files bugs and enhancements against `Knatte18/loomyard` via go-github through `internal/githubclient`.
+   `lym selfreport create <title>` files one, run by the operator or by an agent;
+-  it has no automatic caller now that loom's Friction-Reflect row is a stub that reflects nothing,
++  its one automatic caller is a dobby's friction reflection agent over the notes runs handed on,
+   and no Go code files an issue itself.
+   It files LoomYard bugs only, from whatever hub lym runs in;
+   an issue about another repository is filed to that repository's own issues.
+@@ -1033,6 +1033,16 @@ User-facing modules each get one `lym <module>` namespace:
+   At `full` the triage also covers enhancement and feature notes, and leaves out a note whose `triage_skip` holds a reason.
+   At `full` the line goes to a triage agent in place of the orch, which gets only what the agent hands on, as the Autonomy section says.
+   A line never walks up to an ancestor orch: it fails while the dobby's own orch is not live, and the notes stay fresh for a later tick.
++  Every dobby on a machine shares the hub friction directory, where each run's `Land` hands on its friction notes, one directory per run slug.
++  Once at least `loom.friction.reflect_every` runs have handed on notes, the first dobby to take the directory's lock without waiting
++  copies them into an attempt directory under its own worktree's `.lym/beam/` and starts one friction reflection agent over the copies,
++  on its worktree's `loom.friction.model` for at most `loom.friction.timeout_min` plus its waits at a usage limit.
++  The agent files each distinct lym problem once, through `lym selfreport create` or, inside a tent, as a board note.
++  A covered-notes record beside the runs directory names the starting worktree, the notes it covers and the agent, so at most one reflection runs per hub and machine.
++  The starter's dobby alone settles it: on the agent's report it deletes the covered notes, and on a passed deadline it keeps them and backs off,
++  waiting `loom.friction.timeout_min`, doubled per further failure up to a day, before the next attempt.
++  Any dobby clears a record whose starting worktree is gone or whose deadline passed a day ago, keeping every note.
++  The step posts nothing to the orch.
+   It logs to its `dobby.log` the changes it sees, such as a task start, a run changing state and a failing pass episode, plus a heartbeat line every ten minutes.
+   A front task, filed through `internal/fronttask`, is the one open task of its worktree that dobby starts first, past `beam.max_runs`, while no other task of that worktree starts.
+   A front task that would start ahead of its dependencies still waits while the plan-ahead runs number `beam.max_runs`.
+@@ -1060,7 +1070,7 @@ User-facing modules each get one `lym <module>` namespace:
+   reads at most a fixed number of moments the figures point at,
+   and writes a report under `docs/research/retro/<slug>/` of proposals, most severe first, each routed to a check, a rubric line or a deletion.
+   The run files nothing on the board: the operator picks which proposals become notes.
+-  No run files lym issues from the notes agents chose to write: loom's Friction-Reflect row is a stub that reflects nothing.
++  The retro files no lym issue from the notes agents chose to write: a dobby's friction reflection agent files those, once several runs handed theirs on.
+   ✅ Implemented. See the `internal/retrocli` package documentation.
+ - **tender** — the one ordered pause that makes the hub safe to suspend within seconds (`internal/tendercli` + `internal/tenderengine`; `lym tender pause [<slug>] [--grace <seconds>] [--hold <reason>]`, `lym tender resume [<slug>]`, `lym tender revive [<slug>]`, `lym tender status` and `lym tender reap`, from any worktree of the hub; `lym p` and `lym r` are shortcuts for the first two verbs).
+   `lym tender pause` records an entry, waits a short grace for busy agent sessions and network operations to finish, interrupts every covered session still in a running turn with Esc and holds every path that would start agent or network work;
+@@ -1652,7 +1662,8 @@ User-facing modules each get one `lym <module>` namespace:
+   it behaves like `blocked` for resume.
+   It spends no bounce budget, triggers no friction reflection and raises no anomaly.
+   A `blocked` or `failed` halt writes a Go halt note and starts no reflection;
+-  the run's Friction-Reflect row is a stub that runs none either.
++  the run's Friction-Reflect row is a stub that runs none either,
++  and a dobby reflects over the note once the run's `Land` hands it on.
+   A review segment settles a spent bounce budget by the soft-cap rule.
+   The rule reads the judge's per-finding `mechanical` or `design-wrong` fix tags.
+   It escalates to the run's parent, also `awaiting`, for a circling design-wrong finding, a stalemate or at the hard cap.
+@@ -2008,7 +2019,7 @@ User-facing modules each get one `lym <module>` namespace:
+   It also names the `envelope_path` of the full envelope.
+   The full envelope holds the run's `friction_dir` and `scratch_dir`.
+   It also holds the `friction` key when non-empty, which every loom step reports as `skipped`,
+-  since no run reflects its friction notes.
++  since no run reflects its friction notes itself: a dobby reflects over the notes several runs handed on.
+   `status` names `trace_dir`, and fabric writes every recorded mutation to that trace.
+   The driver stencil is `contracts/stencils/shed/shed-template-driver.md`.
+   It launches a session that drives any seeded run recipe-blind.
+@@ -2086,6 +2097,7 @@ User-facing modules each get one `lym <module>` namespace:
+   A run's place under `beam.max_runs` frees when its board entry ends, so the next start does not wait for a window to close.
+   `Land` first copies the child's friction notes into the hub friction directory under the Bolt checkout's `.lym`,
+   when the task's `loom.friction.model` is set; a failed copy only warns.
++  A dobby reflects over the notes there once enough runs have handed theirs on, as the dobby section says.
+   The code is `internal/battenshed`, `internal/battenrecipe` and `internal/battencli`.
+   Its verbs are `lym batten run|step|status|pause|goto|cancel <run-id>` and `lym batten cleanup [--apply]`.
+   `lym batten lock list|release` lists and releases the hub's parent locks.
+diff --git a/internal/beamcli/dobbyagents.go b/internal/beamcli/dobbyagents.go
+index f28061baa..ee587814d 100644
+--- a/internal/beamcli/dobbyagents.go
++++ b/internal/beamcli/dobbyagents.go
+@@ -40,6 +40,33 @@ func dobbyTriageAgentDeps(worktree *lymcwd.Location, dirs configengine.Dirs) dob
+ 	}
+ }
+ 
++// dobbyFrictionReflectDeps fills the friction reflection step's seams for the dobby of worktree.
++// dirs are the worktree's config layers, and the agent runs in the worktree.
++// The worktree's `loom.friction` settings are read at each step, and the model-spec resolved against the hub's registry.
++func dobbyFrictionReflectDeps(worktree *lymcwd.Location, dirs configengine.Dirs) dobbyengine.FrictionReflectDeps {
++	return dobbyengine.FrictionReflectDeps{
++		Shuttle: &runnerAgentShuttle{worktree: worktree},
++		Config: func() (dobbyengine.FrictionReflectConfig, error) {
++			cfg, err := loomengine.LoadConfig(dirs, "loom")
++			if err != nil {
++				return dobbyengine.FrictionReflectConfig{}, err
++			}
++			timeoutMin := cfg.Friction.TimeoutMin
++			if timeoutMin == 0 {
++				shuttleCfg, err := shuttleengine.LoadConfig(dirs, shuttleengine.ConfigSpec().Name)
++				if err != nil {
++					return dobbyengine.FrictionReflectConfig{}, err
++				}
++				timeoutMin = shuttleCfg.RunTimeoutMin
++			}
++			return dobbyengine.FrictionReflectConfig{
++				Model: cfg.Friction.Model, TimeoutMin: timeoutMin, ReflectEvery: cfg.Friction.ReflectEvery,
++			}, nil
++		},
++		Resolve: func(spec string) (shuttleengine.ModelChoice, error) { return resolveModel(dirs, spec) },
++	}
++}
++
+ // resolveModel resolves the model spec through the hub's model registry.
+ func resolveModel(dirs configengine.Dirs, spec string) (shuttleengine.ModelChoice, error) {
+ 	parsed, err := modelspec.Parse(spec)
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index 896f35df0..f017f9576 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -613,7 +613,8 @@ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, sta
+ 			parent, err := orchcli.NoticeDestination(worktree)
+ 			return parent.Name, err
+ 		},
+-		Triage: hubTriageDeps(prime, worktree, geom.Slug, boardDir, dirs),
++		Triage:          hubTriageDeps(prime, worktree, geom.Slug, boardDir, dirs),
++		FrictionReflect: dobbyFrictionReflectDeps(worktree, dirs),
+ 	}
+ 	// Each seam below keeps its own post as the line's Direct, which the module calls where it does not route the line.
+ 	deps.GateHolds.Post = handRunLine(module, autonomyengine.KindGateHold, gateHoldTags, deps.GateHolds.Post)
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 8f48b4110..95f04ba8a 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -596,6 +596,36 @@
+ //     and a call that does not render is logged.
+ //   - A landing whose run records `lym batten cleanup --apply` removed before dobby read them is not counted.
+ //
++// The friction reflection:
++//
++//   - Every dobby of the machine shares the hub friction directory, where each run's Land hands its notes on,
++//     one directory per run slug.
++//     Each tick a dobby takes the directory's lock without waiting, and skips the step for the tick when it does not get it.
++//     It releases the lock before it starts an agent.
++//   - A covered-notes record beside the runs directory names the reflection in flight:
++//     the worktree whose dobby started it, the notes it covers, its attempt directory, report, deadline and strand.
++//     The record keeps at most one reflection in flight per hub and machine.
++//     A record or retry state that does not decode reads as absent with a Warn, and the next write replaces it.
++//   - With none in flight, once the dobby worktree's `loom.friction.model` is set,
++//     the retry state's next start has passed and at least `loom.friction.reflect_every` run directories hold notes,
++//     and the window is at least a minute: `loom.friction.timeout_min`, or the shuttle run timeout when that is 0,
++//     the dobby copies the notes into a fresh attempt directory under its own `.lym/beam/friction-reflect/`,
++//     keeping their `runs/<slug>/` layout, writes the record and starts one agent over the copies.
++//     A record update after the start that fails stops the agent again.
++//   - The starter's own dobby settles the reflection, whatever its model setting reads.
++//     On the report it stops the agent, deletes the covered notes, the run directories left with no note
++//     and its older attempt directories, clears the record and resets the retry state.
++//     Past the deadline, which the agent's waits at a usage limit move later, it stops the agent, clears the record
++//     and keeps every note; the next start then waits that window, at least a minute,
++//     doubled per further failure up to a day.
++//     It counts the failure first, and settings that do not load make the wait a day.
++//     A record with no strand settles the same way.
++//   - Any other dobby leaves the record alone while the starter's worktree stands,
++//     and clears it, keeping every note and stopping no agent, once that worktree is gone or the deadline passed a day ago.
++//   - A beam dobby whose worktree is gone stops the reflection agent it started, as it does its tidy and describer agents.
++//   - The step writes only dobby log lines and posts nothing to the orch.
++//     A step that fails is logged once per episode and holds no other step of the tick.
++//
+ // The build cache trim:
+ //
+ //   - Only the dobby wired with Deps.TrimBuildCache, the prime's, runs it.
+diff --git a/internal/dobbyengine/geometry.go b/internal/dobbyengine/geometry.go
+index 259e6a06b..53d6d64af 100644
+--- a/internal/dobbyengine/geometry.go
++++ b/internal/dobbyengine/geometry.go
+@@ -79,6 +79,18 @@ type Geometry struct {
+ 	TriageRecord string
+ 	// TriageAgentDir is the triage agents' attempts directory under the worktree's `.lym/beam/`, one directory per attempt.
+ 	TriageAgentDir string
++	// HubFrictionRunsDir is the hub friction directory's runs directory, one directory per run slug of its handed-on notes.
++	// Every dobby of the machine shares it; empty runs no friction reflection.
++	HubFrictionRunsDir string
++	// HubFrictionLock is the hub friction directory's lock, which every writer of the directory holds for its file work.
++	HubFrictionLock string
++	// FrictionReflectRecord is the covered-notes record of the reflection in flight, beside the runs directory.
++	FrictionReflectRecord string
++	// FrictionReflectRetry is the reflection's retry state, beside the runs directory.
++	FrictionReflectRetry string
++	// FrictionReflectDir is the friction reflection attempts directory under the worktree's `.lym/beam/`.
++	// It holds one directory per attempt, each named by its UTC timestamp.
++	FrictionReflectDir string
+ 	// PrimeRunsDir is the prime's batten runs directory.
+ 	PrimeRunsDir string
+ 	// LymExecutable is the absolute path of the lym binary dobby re-executes and spawns passes with.
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index 8a0c1c8b0..cd9b96813 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -96,8 +96,8 @@ type Deps struct {
+ 	CheckBinary func(beforeExec func(), failed func(error))
+ 	// StartTicks returns the start time `proc.StartTime` reads, empty when unreadable; nil reads this process's pid.
+ 	StartTicks func() string
+-	// PrimeTidyShuttle stops the board-tidy and describer agents of a beam with no worktree, at the prime's location;
+-	// nil stops nothing.
++	// PrimeTidyShuttle stops the board-tidy, describer and friction reflection agents of a beam with no worktree.
++	// It runs at the prime's location; nil stops nothing.
+ 	PrimeTidyShuttle AgentShuttle
+ 	// ReexecLockWait is how long a re-exec waits for the dobby lock; zero means ten seconds.
+ 	ReexecLockWait time.Duration
+@@ -193,9 +193,13 @@ type Deps struct {
+ 	// The hub wiring sets it on the prime's dobby alone, whose worktree is on the main branch.
+ 	// Nil, and an empty call with no error, run no upkeep.
+ 	UpkeepCall func() (string, error)
+-	// StencilsDir is the hub's stencils directory, where the board-tidy stencil is read at call time.
++	// FrictionReflect are the seams of the friction reflection step over the hub friction directory;
++	// a nil FrictionReflect.Shuttle runs none.
++	FrictionReflect FrictionReflectDeps
++	// StencilsDir is the hub's stencils directory, where the agents' stencils are read at call time.
+ 	StencilsDir string
+-	// NearestOrch returns the name of the nearest live orch the tidy agent's parent directive names; empty means none.
++	// NearestOrch returns the name of the nearest live orch that the parent directive of the agents dobby spawns names;
++	// empty means none.
+ 	NearestOrch func() (string, error)
+ 	// RecordEvents appends hub events for the dobby's acts and readings; a nil RecordEvents records nothing.
+ 	RecordEvents EventRecorder
+@@ -422,7 +426,9 @@ type daemon struct {
+ 	// A beam dobby whose worktree is gone stops them.
+ 	keptTidy     *TidyState
+ 	keptDescribe *DescribeState
+-	stateRead    logger.Episode
++	// keptReflection is the strand of the friction reflection agent this dobby started and last saw in flight.
++	keptReflection string
++	stateRead      logger.Episode
+ 	// loggedRuns holds the label last logged for each listed run, by slug, in memory only.
+ 	loggedRuns map[string]string
+ 	// primeOwed reports that a heartbeat failed to read the runs, so the next listing records labels silently.
+@@ -501,6 +507,8 @@ type daemon struct {
+ 	describeFailures logger.Episode
+ 	// tidyFailures is the failure episode of the board-tidy step, whose error never holds the steps after it.
+ 	tidyFailures logger.Episode
++	// reflectFailures is the failure episode of the friction reflection step, whose error never holds the steps after it.
++	reflectFailures logger.Episode
+ 	// landNoticeLookup guards each run's beam.land_notice lookup by its slug.
+ 	landNoticeLookup logger.EpisodeSet
+ 	// landNoticePosts guards each owed landing notice's post by its slug.
+@@ -698,10 +706,12 @@ func (d *daemon) recordStart() error {
+ // the dobby's own writes never recreate the git link.
+ // The prime's dobby never reads as gone.
+ func (d *daemon) worktreeGone() bool {
+-	if d.geom.Slug == "" {
+-		return false
+-	}
+-	_, err := os.Stat(filepath.Join(d.geom.WorktreeRoot, ".git"))
++	return d.geom.Slug != "" && worktreeRootGone(d.geom.WorktreeRoot)
++}
++
++// worktreeRootGone reports whether the git link of the worktree at root no longer exists.
++func worktreeRootGone(root string) bool {
++	_, err := os.Stat(filepath.Join(root, ".git"))
+ 	return errors.Is(err, fs.ErrNotExist)
+ }
+ 
+@@ -732,7 +742,7 @@ func (d *daemon) rememberKeptAgents(tidy *TidyState, describe *DescribeState, re
+ }
+ 
+ // exitWorktreeGone writes the reason a beam dobby ends to the prime's dobby log.
+-// It also stops the tidy and describer agents the dobby last saw in flight.
++// It also stops the tidy, describer and friction reflection agents the dobby last saw in flight.
+ // It touches nothing at the removed worktree's path.
+ func (d *daemon) exitWorktreeGone() {
+ 	logPrime := func(text string) {
+@@ -757,6 +767,9 @@ func (d *daemon) exitWorktreeGone() {
+ 	if d.keptDescribe != nil {
+ 		stop("describer", d.keptDescribe.StrandGUID)
+ 	}
++	if d.keptReflection != "" {
++		stop("friction reflection", d.keptReflection)
++	}
+ }
+ 
+ // loop ticks and waits until ctx ends or another machine owns the beam.
+@@ -843,13 +856,14 @@ func (d *daemon) standingMove() string {
+ // It records the sleeps the watch saw and fills in the state record's pid when none is set.
+ // A sleep the watch sees, and a record found without a pid, owe every run a full pass until a tick returns nil.
+ // An anchor-move record of the geometry holds the scheduling.
+-// While one exists, a tick spawns no pass, starts no task and runs no tidy or description step.
++// While one exists, a tick spawns no pass, starts no task and runs no tidy, description or friction reflection step.
+ // It still owes what it owed before.
+ // That is logged once per episode,
+ // and the state record's upkeep and the landing count go on.
+ // The adopt hold holds the scheduling the same way, and the beam's landing step too.
+ // A tick that holds the scheduling asks no task for account room, so it clears every recorded account wait.
+-// An error of the description step or the tidy step is logged once per episode and holds none of the steps after it.
++// An error of the description, tidy or friction reflection step is logged once per episode.
++// It holds none of the steps after it.
+ // The intake step runs on every tick but under the adopt hold, and its error is logged once per episode too.
+ // So is the build cache trim's, which runs after the landing count on every tick whatever hold stands,
+ // and a tick an earlier step failed skips it.
+@@ -946,6 +960,7 @@ func (d *daemon) tick(ctx context.Context, now time.Time) error {
+ 		} else {
+ 			d.tidyFailures.Recover("dobbyengine: the board-tidy step succeeds again", "worktree", d.geom.WorktreeName)
+ 		}
++		stepFailed(&d.reflectFailures, d.geom.WorktreeName, "run the friction reflection step", d.frictionReflectStep(now))
+ 	}
+ 	if d.deps.Intake.Level != nil && !d.adoptHolds {
+ 		stepFailed(&d.intakeReads, d.geom.WorktreeName, "run the intake step", d.intakeStep(ctx, now, scheduling))
+diff --git a/internal/dobbyengine/reflect.go b/internal/dobbyengine/reflect.go
+new file mode 100644
+index 000000000..a50b5298f
+--- /dev/null
++++ b/internal/dobbyengine/reflect.go
+@@ -0,0 +1,438 @@
++// reflect.go implements dobby's friction reflection step over the hub friction directory the machine's dobbies share.
++// It starts one reflection agent over the notes of several runs and settles it on its report or deadline.
++// It backs off after a failed attempt.
++
++package dobbyengine
++
++import (
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/friction"
++	"github.com/Knatte18/loomyard/internal/frictionengine"
++	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/state"
++)
++
++const (
++	// reflectionAttemptLayout names an attempt directory by its start's UTC time.
++	reflectionAttemptLayout = "20060102T150405Z"
++	// reflectionStaleAfter is how long past its deadline a reflection record stands before any dobby clears it.
++	reflectionStaleAfter = 24 * time.Hour
++	// reflectionBackoffCap caps the wait before the next reflection after failed attempts.
++	reflectionBackoffCap = 24 * time.Hour
++)
++
++// errReflectionReplaced is the record update's refusal when the record names another attempt than the started agent's.
++var errReflectionReplaced = errors.New("the reflection record names another attempt")
++
++// FrictionReflectDeps are the seams of the friction reflection step, which the hub wiring gives to every dobby.
++// A nil Shuttle runs no reflection step.
++type FrictionReflectDeps struct {
++	// Shuttle starts and stops the reflection agent.
++	Shuttle AgentShuttle
++	// Config reads the dobby worktree's friction reflection settings, at each step that reads them.
++	Config func() (FrictionReflectConfig, error)
++	// Resolve resolves the reflection model's model-spec to the model choice the agent launches with.
++	Resolve func(spec string) (shuttleengine.ModelChoice, error)
++}
++
++// FrictionReflectConfig holds the dobby worktree's `loom.friction` settings the reflection step reads.
++type FrictionReflectConfig struct {
++	// Model is `loom.friction.model`, the reflection agent's model-spec; empty starts no reflection.
++	Model string
++	// TimeoutMin is the agent's window in minutes and the first wait after a failed attempt.
++	// The wiring resolves `loom.friction.timeout_min` 0, which defers to the shuttle run timeout, before it gets here;
++	// a value below 1 starts no reflection.
++	TimeoutMin int
++	// ReflectEvery is `loom.friction.reflect_every`, the runs whose handed-on notes start a reflection.
++	ReflectEvery int
++}
++
++// FrictionReflection is the covered-notes record of the reflection in flight over the hub friction directory.
++// A record with no Starter holds none in flight.
++type FrictionReflection struct {
++	// Starter is the root of the worktree whose dobby started the reflection, which alone settles it.
++	Starter string `json:"starter,omitempty"`
++	// Notes are the paths, in the hub friction directory, of the notes the reflection covers.
++	Notes []string `json:"notes,omitempty"`
++	// AttemptDir is the attempt directory under the starter's `.lym` that holds the copies and the report.
++	AttemptDir string `json:"attempt_dir,omitempty"`
++	// ReportPath is the agent's report in the attempt directory.
++	ReportPath string `json:"report_path,omitempty"`
++	// Deadline is when the agent is due to have written its report, before its waits at a usage limit move it.
++	Deadline time.Time `json:"deadline,omitzero"`
++	// StrandGUID is the agent's strand, empty until the start is recorded.
++	StrandGUID string `json:"strand_guid,omitempty"`
++}
++
++// FrictionRetry is the reflection's retry state: the failed attempts in a row and when the next may start.
++type FrictionRetry struct {
++	Failures  int       `json:"failures,omitempty"`
++	NextStart time.Time `json:"next_start,omitzero"`
++}
++
++// pendingReflection is a reflection whose record is written, and whose agent starts once the lock is released.
++type pendingReflection struct {
++	record FrictionReflection
++	spec   shuttleengine.Spec
++	runs   int
++}
++
++// frictionReflectStep runs the friction reflection under the hub friction directory's lock, taken without waiting.
++// A dobby that does not get the lock skips the step for the tick.
++// With a reflection in flight, the starter's own dobby settles it.
++// Any other dobby leaves it alone, unless the starter's worktree is gone or the deadline passed a day ago:
++// it then clears the record and keeps every note.
++// With none in flight it starts one once enough runs handed on notes.
++// The agent starts after the lock is released; the record alone keeps one reflection in flight.
++func (d *daemon) frictionReflectStep(now time.Time) error {
++	if d.deps.FrictionReflect.Shuttle == nil || d.geom.HubFrictionRunsDir == "" {
++		return nil
++	}
++	if err := os.MkdirAll(filepath.Dir(d.geom.HubFrictionLock), 0o755); err != nil {
++		return err
++	}
++	held, acquired, err := lock.TryAcquireWriteLock(d.geom.HubFrictionLock)
++	if err != nil || !acquired {
++		return err
++	}
++	pending, err := d.reflectUnderLock(now)
++	if releaseErr := held.Release(); err == nil && releaseErr != nil {
++		err = fmt.Errorf("release the hub friction lock: %w", releaseErr)
++	}
++	if err != nil || pending == nil {
++		return err
++	}
++	return d.startReflectionAgent(now, *pending)
++}
++
++// reflectUnderLock settles or skips the reflection in flight, or prepares a new one, under the hub friction lock.
++// It returns the reflection to start once the lock is released, nil when none starts.
++func (d *daemon) reflectUnderLock(now time.Time) (*pendingReflection, error) {
++	record, err := d.readReflection()
++	if err != nil {
++		return nil, err
++	}
++	if record.Starter == "" {
++		d.keptReflection = ""
++		return d.prepareReflection(now)
++	}
++	if record.Starter != d.geom.WorktreeRoot {
++		d.keptReflection = ""
++		return nil, d.clearForeignReflection(now, record)
++	}
++	d.keptReflection = record.StrandGUID
++	return nil, d.settleReflection(now, record)
++}
++
++// clearForeignReflection clears the record of a reflection another dobby started and keeps every note.
++// It does so once the starter's worktree is gone or the record's deadline passed a day ago;
++// otherwise it leaves the record.
++// It stops no agent, since only the starter's shuttle runner finds the agent's run.
++func (d *daemon) clearForeignReflection(now time.Time, record FrictionReflection) error {
++	gone := worktreeRootGone(record.Starter)
++	if !gone && !now.After(record.Deadline.Add(reflectionStaleAfter)) {
++		return nil
++	}
++	if err := d.clearReflection(); err != nil {
++		return err
++	}
++	why := "its deadline passed a day ago"
++	if gone {
++		why = "its starter's worktree is gone"
++	}
++	d.logLine(now, fmt.Sprintf("friction reflection of %s cleared, since %s; its notes stay for the next reflection", record.Starter, why))
++	return nil
++}
++
++// settleReflection settles the starter's own reflection.
++// A report ends the agent and deletes the covered notes, the run directories left with none and the older attempts.
++// It also resets the retry state.
++// A deadline passed, moved later by the agent's waits at a usage limit, ends the agent and counts a failed attempt;
++// every note stays for the next reflection.
++// Otherwise the agent is still running and keeps the loop out of its idle backoff.
++func (d *daemon) settleReflection(now time.Time, record FrictionReflection) error {
++	if _, err := os.Stat(record.ReportPath); err == nil {
++		return d.settleReflectionReport(now, record)
++	}
++	deadline := record.Deadline
++	if record.StrandGUID != "" {
++		deadline = d.agentDeadline(d.deps.FrictionReflect.Shuttle, record.StrandGUID, deadline, now)
++	}
++	if now.Before(deadline) {
++		d.busy = true
++		return nil
++	}
++	return d.failReflection(now, record)
++}
++
++// settleReflectionReport ends the agent of record, whose report exists, and deletes the notes it covered.
++// It also deletes each run directory left with no note but temp-named files and every older attempt directory.
++func (d *daemon) settleReflectionReport(now time.Time, record FrictionReflection) error {
++	d.stopReflectionStrand(record.StrandGUID)
++	for _, path := range record.Notes {
++		if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
++			return fmt.Errorf("delete a covered friction note: %w", err)
++		}
++	}
++	if err := removeNotelessRunDirs(d.geom.HubFrictionRunsDir); err != nil {
++		return err
++	}
++	if err := removeAttemptsBut(d.geom.FrictionReflectDir, filepath.Base(record.AttemptDir)); err != nil {
++		return err
++	}
++	if err := d.clearReflection(); err != nil {
++		return err
++	}
++	if err := state.WriteJSON(d.geom.FrictionReflectRetry, lockPath(d.geom.FrictionReflectRetry), FrictionRetry{}); err != nil {
++		return err
++	}
++	d.keptReflection = ""
++	d.logLine(now, fmt.Sprintf("friction reflection over %d notes reported: %s", len(record.Notes), record.ReportPath))
++	return nil
++}
++
++// failReflection ends the agent of record, past its deadline with no report, and clears the record.
++// It counts a failed attempt before it stops the agent and clears the record,
++// so a failed write leaves the record to settle again.
++// The next start waits `loom.friction.timeout_min`, at least a minute, doubled for each further failure up to a day.
++// Settings that do not load make that wait a day, so the settle never depends on them.
++func (d *daemon) failReflection(now time.Time, record FrictionReflection) error {
++	timeout := reflectionBackoffCap
++	cfg, err := d.deps.FrictionReflect.Config()
++	if err != nil {
++		logger.Warn("dobbyengine: the friction reflection settings do not load, so the next start waits the longest backoff", "worktree", d.geom.WorktreeName, "error", err)
++	} else {
++		timeout = max(time.Duration(cfg.TimeoutMin)*time.Minute, time.Minute)
++	}
++	retryPath, retryLock := d.geom.FrictionReflectRetry, lockPath(d.geom.FrictionReflectRetry)
++	var retry FrictionRetry
++	count := func(current FrictionRetry, _ bool) (FrictionRetry, error) {
++		current.Failures++
++		current.NextStart = now.Add(reflectionBackoff(timeout, current.Failures))
++		retry = current
++		return current, nil
++	}
++	err = state.UpdateJSON(retryPath, retryLock, count)
++	if errors.Is(err, state.ErrDecode) {
++		logger.Warn("dobbyengine: the friction reflection retry state does not decode and is replaced", "path", retryPath, "error", err)
++		next, _ := count(FrictionRetry{}, false)
++		err = state.WriteJSON(retryPath, retryLock, next)
++	}
++	if err != nil {
++		return err
++	}
++	d.stopReflectionStrand(record.StrandGUID)
++	if err := d.clearReflection(); err != nil {
++		return err
++	}
++	d.keptReflection = ""
++	d.logLine(now, fmt.Sprintf("friction reflection failed attempt %d gave no report by its deadline; its notes stay, and the next starts at %s",
++		retry.Failures, retry.NextStart.UTC().Format(time.RFC3339)))
++	return nil
++}
++
++// reflectionBackoff returns the wait before the next reflection after failures failed attempts in a row:
++// timeout after the first, doubled after each further one, capped at reflectionBackoffCap.
++func reflectionBackoff(timeout time.Duration, failures int) time.Duration {
++	wait := timeout
++	for range failures - 1 {
++		if wait >= reflectionBackoffCap {
++			break
++		}
++		wait *= 2
++	}
++	return min(wait, reflectionBackoffCap)
++}
++
++// prepareReflection copies the handed-on notes into a fresh attempt directory and writes the record naming them.
++// It does so when the model is set and the retry state's next start has passed.
++// At least `loom.friction.reflect_every` run directories must hold notes too.
++// It returns the reflection to start, nil when none is due.
++// A record that cannot be written starts no agent.
++func (d *daemon) prepareReflection(now time.Time) (*pendingReflection, error) {
++	seams := d.deps.FrictionReflect
++	cfg, err := seams.Config()
++	if err != nil {
++		return nil, fmt.Errorf("read the friction reflection settings: %w", err)
++	}
++	if cfg.Model == "" || cfg.ReflectEvery < 1 || cfg.TimeoutMin < 1 {
++		return nil, nil
++	}
++	retry, _, err := state.ReadJSON[FrictionRetry](d.geom.FrictionReflectRetry, lockPath(d.geom.FrictionReflectRetry))
++	if errors.Is(err, state.ErrDecode) {
++		logger.Warn("dobbyengine: the friction reflection retry state does not decode and reads as absent", "path", d.geom.FrictionReflectRetry, "error", err)
++		retry, err = FrictionRetry{}, nil
++	}
++	if err != nil {
++		return nil, err
++	}
++	if now.Before(retry.NextStart) {
++		return nil, nil
++	}
++	notes, err := frictionengine.ScanRuns(d.geom.HubFrictionRunsDir)
++	if err != nil {
++		return nil, err
++	}
++	var slugs []string
++	for _, note := range notes {
++		if len(slugs) == 0 || slugs[len(slugs)-1] != note.Slug {
++			slugs = append(slugs, note.Slug)
++		}
++	}
++	if len(slugs) < cfg.ReflectEvery {
++		return nil, nil
++	}
++	choice, err := seams.Resolve(cfg.Model)
++	if err != nil {
++		return nil, fmt.Errorf("resolve the friction reflection model %q: %w", cfg.Model, err)
++	}
++	engine, err := seams.Shuttle.EngineName(choice)
++	if err != nil {
++		return nil, fmt.Errorf("resolve the friction reflection agent's engine: %w", err)
++	}
++	orch := ""
++	if d.deps.NearestOrch != nil {
++		if orch, err = d.deps.NearestOrch(); err != nil {
++			return nil, fmt.Errorf("read the nearest live orch: %w", err)
++		}
++	}
++	attempt := filepath.Join(d.geom.FrictionReflectDir, now.UTC().Format(reflectionAttemptLayout))
++	// A directory left by an attempt started in the same second may hold its report, which this agent must not be read as.
++	if err := os.RemoveAll(attempt); err != nil {
++		return nil, err
++	}
++	attemptRuns := filepath.Join(attempt, filepath.Base(d.geom.HubFrictionRunsDir))
++	for _, slug := range slugs {
++		if err := friction.CopyNotes(filepath.Join(d.geom.HubFrictionRunsDir, slug), filepath.Join(attemptRuns, slug), nil, nil); err != nil {
++			return nil, err
++		}
++	}
++	reportPath := filepath.Join(attempt, friction.ReportFileName)
++	prompt, err := frictionengine.ReflectionPrompt(d.deps.StencilsDir, engine, frictionengine.PromptInput{
++		RunsDir: attemptRuns, Notes: notes, ReportPath: reportPath, Parent: orch,
++	})
++	if err != nil {
++		return nil, err
++	}
++	timeout := time.Duration(cfg.TimeoutMin) * time.Minute
++	record := FrictionReflection{Starter: d.geom.WorktreeRoot, AttemptDir: attempt, ReportPath: reportPath, Deadline: now.Add(timeout)}
++	for _, note := range notes {
++		record.Notes = append(record.Notes, filepath.Join(d.geom.HubFrictionRunsDir, note.Slug, note.Name))
++	}
++	if err := state.WriteJSON(d.geom.FrictionReflectRecord, lockPath(d.geom.FrictionReflectRecord), record); err != nil {
++		return nil, err
++	}
++	return &pendingReflection{record: record, spec: frictionengine.ReflectionSpec(prompt, reportPath, engine, choice, timeout), runs: len(slugs)}, nil
++}
++
++// startReflectionAgent starts the agent of pending and adds its strand to the record.
++// A start that fails leaves the record with no strand, which its deadline settles as a failed attempt.
++// A record update that fails stops the strand again, so no unrecorded agent is left running.
++func (d *daemon) startReflectionAgent(now time.Time, pending pendingReflection) error {
++	guid, err := d.deps.FrictionReflect.Shuttle.Start(pending.spec)
++	if err != nil {
++		return fmt.Errorf("start the friction reflection agent: %w", err)
++	}
++	err = state.UpdateJSON(d.geom.FrictionReflectRecord, lockPath(d.geom.FrictionReflectRecord), func(current FrictionReflection, _ bool) (FrictionReflection, error) {
++		if current.AttemptDir != pending.record.AttemptDir {
++			return current, errReflectionReplaced
++		}
++		current.StrandGUID = guid
++		return current, nil
++	})
++	if err != nil {
++		d.stopReflectionStrand(guid)
++		return fmt.Errorf("record the friction reflection agent's strand: %w", err)
++	}
++	d.keptReflection = guid
++	d.busy = true
++	logger.Info("dobbyengine: the friction reflection agent started", "worktree", d.geom.WorktreeName, "notes", len(pending.record.Notes), "report", pending.record.ReportPath)
++	d.logLine(now, fmt.Sprintf("friction reflection started over %d notes of %d runs: %s", len(pending.record.Notes), pending.runs, pending.record.ReportPath))
++	return nil
++}
++
++// readReflection reads the covered-notes record; an absent record holds none in flight.
++// A record that does not decode reads as absent with one Warn, and the next record write replaces it.
++func (d *daemon) readReflection() (FrictionReflection, error) {
++	record, _, err := state.ReadJSON[FrictionReflection](d.geom.FrictionReflectRecord, lockPath(d.geom.FrictionReflectRecord))
++	if errors.Is(err, state.ErrDecode) {
++		logger.Warn("dobbyengine: the friction reflection record does not decode and reads as absent", "path", d.geom.FrictionReflectRecord, "error", err)
++		return FrictionReflection{}, nil
++	}
++	return record, err
++}
++
++// clearReflection rewrites the covered-notes record as one with no reflection in flight.
++func (d *daemon) clearReflection() error {
++	return state.WriteJSON(d.geom.FrictionReflectRecord, lockPath(d.geom.FrictionReflectRecord), FrictionReflection{})
++}
++
++// stopReflectionStrand ends the reflection agent's strand when one is recorded;
++// a failure is logged, since the agent ends on its own at its timeout.
++func (d *daemon) stopReflectionStrand(guid string) {
++	if guid == "" {
++		return
++	}
++	if err := d.deps.FrictionReflect.Shuttle.StopStrand(guid); err != nil {
++		logger.Warn("dobbyengine: the friction reflection agent's strand did not stop", "worktree", d.geom.WorktreeName, "strand", guid, "error", err)
++	}
++}
++
++// removeNotelessRunDirs removes each run directory under runsDir that holds no entry or only temp-named files.
++func removeNotelessRunDirs(runsDir string) error {
++	runs, err := os.ReadDir(runsDir)
++	if err != nil {
++		if errors.Is(err, fs.ErrNotExist) {
++			return nil
++		}
++		return err
++	}
++	for _, run := range runs {
++		if !run.IsDir() {
++			continue
++		}
++		dir := filepath.Join(runsDir, run.Name())
++		entries, err := os.ReadDir(dir)
++		if err != nil {
++			return err
++		}
++		noteless := true
++		for _, entry := range entries {
++			noteless = noteless && entry.Type().IsRegular() && friction.IsCopyTempName(entry.Name())
++		}
++		if noteless {
++			if err := os.RemoveAll(dir); err != nil {
++				return err
++			}
++		}
++	}
++	return nil
++}
++
++// removeAttemptsBut removes every attempt directory under attemptsDir but the one named keep.
++func removeAttemptsBut(attemptsDir, keep string) error {
++	entries, err := os.ReadDir(attemptsDir)
++	if err != nil {
++		if errors.Is(err, fs.ErrNotExist) {
++			return nil
++		}
++		return err
++	}
++	for _, entry := range entries {
++		if entry.Name() == keep {
++			continue
++		}
++		if err := os.RemoveAll(filepath.Join(attemptsDir, entry.Name())); err != nil {
++			return err
++		}
++	}
++	return nil
++}
+diff --git a/internal/dobbyengine/reflect_test.go b/internal/dobbyengine/reflect_test.go
+new file mode 100644
+index 000000000..d9ee5cf7f
+--- /dev/null
++++ b/internal/dobbyengine/reflect_test.go
+@@ -0,0 +1,403 @@
++// reflect_test.go pins dobby's friction reflection step over a fake shuttle and a temp hub friction directory.
++// It covers the run threshold, the one reflection per directory, the report and deadline settles and the backoff.
++// It also covers the model switch and the clearing of a record whose starter is gone or stale.
++
++package dobbyengine
++
++import (
++	"errors"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/state"
++	"github.com/Knatte18/loomyard/internal/testkit/stencilkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// reflectHarness drives the reflection step of dobbies that share one hub friction directory.
++type reflectHarness struct {
++	t        *testing.T
++	shuttle  *tidyShuttleFake
++	cfg      FrictionReflectConfig
++	base     string
++	hub      string
++	stencils string
++	now      time.Time
++	// logged holds the dobby log lines written, without their timestamps.
++	logged []string
++}
++
++func newReflectHarness(t *testing.T) *reflectHarness {
++	t.Helper()
++	stencils := filepath.Join(t.TempDir(), "stencils")
++	stencilkit.SeedInto(t, stencils)
++	base := t.TempDir()
++	return &reflectHarness{
++		t: t, shuttle: &tidyShuttleFake{}, base: base, hub: filepath.Join(base, "hub-friction"), stencils: stencils,
++		cfg: FrictionReflectConfig{Model: "sonnet", TimeoutMin: 30, ReflectEvery: 2},
++		now: time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC),
++	}
++}
++
++// dobby builds the daemon of the worktree name, whose root holds a git link, over the shared hub friction directory.
++func (h *reflectHarness) dobby(name string) *daemon {
++	h.t.Helper()
++	root := filepath.Join(h.base, name)
++	if err := os.MkdirAll(filepath.Join(root, ".git"), 0o755); err != nil {
++		h.t.Fatal(err)
++	}
++	return &daemon{
++		geom: Geometry{
++			WorktreeName: name, WorktreeRoot: root, LogPath: filepath.Join(root, "dobby.log"),
++			HubFrictionRunsDir:    filepath.Join(h.hub, "runs"),
++			HubFrictionLock:       filepath.Join(h.hub, "friction.lock"),
++			FrictionReflectRecord: filepath.Join(h.hub, "reflection.json"),
++			FrictionReflectRetry:  filepath.Join(h.hub, "retry.json"),
++			FrictionReflectDir:    filepath.Join(root, "attempts"),
++		},
++		deps: Deps{
++			FrictionReflect: FrictionReflectDeps{
++				Shuttle: h.shuttle,
++				Config:  func() (FrictionReflectConfig, error) { return h.cfg, nil },
++				Resolve: func(spec string) (shuttleengine.ModelChoice, error) {
++					return shuttleengine.ModelChoice{Engine: "b", Model: spec}, nil
++				},
++			},
++			StencilsDir: h.stencils,
++			NearestOrch: func() (string, error) { return "ly:orch", nil },
++			Log: func(_, line string, _ bool) {
++				_, text, _ := strings.Cut(line, " ")
++				h.logged = append(h.logged, text)
++			},
++		},
++	}
++}
++
++// handOn writes the notes names into the hub friction directory's run directory of slug, as Land hands them on.
++func (h *reflectHarness) handOn(slug string, names ...string) {
++	h.t.Helper()
++	dir := filepath.Join(h.hub, "runs", slug)
++	if err := os.MkdirAll(dir, 0o755); err != nil {
++		h.t.Fatal(err)
++	}
++	for _, name := range names {
++		if err := os.WriteFile(filepath.Join(dir, name), []byte("friction in "+slug+"\n"), 0o644); err != nil {
++			h.t.Fatal(err)
++		}
++	}
++}
++
++func (h *reflectHarness) step(d *daemon) {
++	h.t.Helper()
++	if err := d.frictionReflectStep(h.now); err != nil {
++		h.t.Fatalf("frictionReflectStep() = %v; want nil", err)
++	}
++}
++
++func (h *reflectHarness) record(d *daemon) FrictionReflection {
++	h.t.Helper()
++	record, err := d.readReflection()
++	if err != nil {
++		h.t.Fatalf("readReflection() = %v; want nil", err)
++	}
++	return record
++}
++
++func (h *reflectHarness) retry(d *daemon) FrictionRetry {
++	h.t.Helper()
++	retry, _, err := state.ReadJSON[FrictionRetry](d.geom.FrictionReflectRetry, lockPath(d.geom.FrictionReflectRetry))
++	if err != nil {
++		h.t.Fatalf("read the retry state = %v; want nil", err)
++	}
++	return retry
++}
++
++// requireNotes fails unless each of the hub-relative paths exists as present says.
++func (h *reflectHarness) requireNotes(present bool, rels ...string) {
++	h.t.Helper()
++	for _, rel := range rels {
++		_, err := os.Stat(filepath.Join(h.hub, "runs", rel))
++		if exists := err == nil; exists != present {
++			h.t.Errorf("note %s exists = %t; want %t", rel, exists, present)
++		}
++	}
++}
++
++// writeReport writes the report of the reflection d started.
++func (h *reflectHarness) writeReport(d *daemon) {
++	h.t.Helper()
++	if err := os.WriteFile(h.record(d).ReportPath, []byte("filed nothing\n"), 0o644); err != nil {
++		h.t.Fatal(err)
++	}
++}
++
++func TestFrictionReflectStep(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	t.Run("BelowTheThresholdNothingStarts_AtItOneAgentStartsOverCopies", func(t *testing.T) {
++		t.Parallel()
++		h := newReflectHarness(t)
++		prime := h.dobby("prime")
++		h.handOn("alpha", "a-1.md")
++		h.step(prime)
++		if len(h.shuttle.started) != 0 {
++			t.Fatalf("agents started below the threshold = %d; want none", len(h.shuttle.started))
++		}
++
++		h.handOn("beta", "b-1.md", "b-2.md")
++		h.step(prime)
++		if len(h.shuttle.started) != 1 {
++			t.Fatalf("agents started = %d; want 1", len(h.shuttle.started))
++		}
++		record := h.record(prime)
++		runs := filepath.Join(h.hub, "runs")
++		wantNotes := []string{filepath.Join(runs, "alpha", "a-1.md"), filepath.Join(runs, "beta", "b-1.md"), filepath.Join(runs, "beta", "b-2.md")}
++		if record.Starter != prime.geom.WorktreeRoot || !slices.Equal(record.Notes, wantNotes) || record.StrandGUID != "strand-1" {
++			t.Errorf("record = %+v; want the prime as starter, the three notes and strand-1", record)
++		}
++		if !record.Deadline.Equal(h.now.Add(30 * time.Minute)) {
++			t.Errorf("record deadline = %v; want 30 minutes out", record.Deadline)
++		}
++		for _, rel := range []string{"alpha/a-1.md", "beta/b-1.md", "beta/b-2.md"} {
++			if _, err := os.Stat(filepath.Join(record.AttemptDir, "runs", rel)); err != nil {
++				t.Errorf("copy of %s in the attempt directory: %v; want it present", rel, err)
++			}
++		}
++		spec := h.shuttle.started[0]
++		for _, want := range []string{filepath.Join(record.AttemptDir, "runs"), "### `alpha`", "### `beta`", "- b-2.md", record.ReportPath} {
++			if !strings.Contains(spec.Prompt, want) {
++				t.Errorf("prompt lacks %q", want)
++			}
++		}
++		if !slices.Equal(spec.OutputFiles, []string{record.ReportPath}) || spec.Timeout != 30*time.Minute || spec.Model != "sonnet" {
++			t.Errorf("spec outputs, timeout, model = %v, %v, %q; want the report, 30m and sonnet", spec.OutputFiles, spec.Timeout, spec.Model)
++		}
++		if want := "friction reflection started over 3 notes of 2 runs: " + record.ReportPath; !slices.Equal(h.logged, []string{want}) {
++			t.Errorf("log lines = %q; want the one %q", h.logged, want)
++		}
++	})
++
++	t.Run("TwoDobbiesStartOne_AndTheOtherLeavesTheRecordWhileTheStarterStands", func(t *testing.T) {
++		t.Parallel()
++		h := newReflectHarness(t)
++		prime, beam := h.dobby("prime"), h.dobby("beam")
++		h.handOn("alpha", "a-1.md")
++		h.handOn("beta", "b-1.md")
++		h.step(prime)
++		before := h.record(prime)
++		h.step(beam)
++		h.now = h.now.Add(31 * time.Minute)
++		h.step(beam)
++		if len(h.shuttle.started) != 1 || len(h.shuttle.stopped) != 0 {
++			t.Errorf("agents started, strands stopped = %d, %v; want 1 and none", len(h.shuttle.started), h.shuttle.stopped)
++		}
++		if after := h.record(beam); after.Starter != before.Starter || after.StrandGUID != before.StrandGUID {
++			t.Errorf("record after the other dobby's steps = %+v; want it as %+v", after, before)
++		}
++	})
++
++	t.Run("AReportStopsTheStrandAndDeletesOnlyTheCoveredNotes", func(t *testing.T) {
++		t.Parallel()
++		h := newReflectHarness(t)
++		prime := h.dobby("prime")
++		older := filepath.Join(prime.geom.FrictionReflectDir, "20200101T000000Z")
++		if err := os.MkdirAll(older, 0o755); err != nil {
++			t.Fatal(err)
++		}
++		h.handOn("alpha", "a-1.md")
++		h.handOn("beta", "b-1.md")
++		h.step(prime)
++		record := h.record(prime)
++		h.handOn("beta", "b-late.md")
++		h.handOn("alpha", "a-2.md.copying")
++		h.writeReport(prime)
++		h.step(prime)
++
++		if !slices.Equal(h.shuttle.stopped, []string{"strand-1"}) {
++			t.Errorf("strands stopped = %v; want [strand-1]", h.shuttle.stopped)
++		}
++		h.requireNotes(false, "alpha/a-1.md", "beta/b-1.md")
++		h.requireNotes(true, "beta/b-late.md")
++		if _, err := os.Stat(filepath.Join(h.hub, "runs", "alpha")); !errors.Is(err, fs.ErrNotExist) {
++			t.Errorf("run directory holding only a temp name: %v; want it removed", err)
++		}
++		if _, err := os.Stat(older); !errors.Is(err, fs.ErrNotExist) {
++			t.Errorf("older attempt directory: %v; want it removed", err)
++		}
++		if _, err := os.Stat(record.ReportPath); err != nil {
++			t.Errorf("report: %v; want it kept", err)
++		}
++		if after := h.record(prime); after.Starter != "" {
++			t.Errorf("record after the report = %+v; want none in flight", after)
++		}
++		if want := "friction reflection over 2 notes reported: " + record.ReportPath; !slices.Contains(h.logged, want) {
++			t.Errorf("log lines = %q; want %q", h.logged, want)
++		}
++	})
++
++	t.Run("ADeadlineStopsTheStrandKeepsEveryNoteAndDelaysTheNextStart", func(t *testing.T) {
++		t.Parallel()
++		h := newReflectHarness(t)
++		prime := h.dobby("prime")
++		h.handOn("alpha", "a-1.md")
++		h.handOn("beta", "b-1.md")
++		start := h.now
++		h.step(prime)
++		h.now = start.Add(29 * time.Minute)
++		h.step(prime)
++		if len(h.shuttle.stopped) != 0 || !prime.busy {
++			t.Fatalf("strands stopped, busy before the deadline = %v, %t; want none and busy", h.shuttle.stopped, prime.busy)
++		}
++
++		h.now = start.Add(31 * time.Minute)
++		h.step(prime)
++		if !slices.Equal(h.shuttle.stopped, []string{"strand-1"}) || h.record(prime).Starter != "" {
++			t.Fatalf("strands stopped, record = %v, %+v; want [strand-1] and none in flight", h.shuttle.stopped, h.record(prime))
++		}
++		h.requireNotes(true, "alpha/a-1.md", "beta/b-1.md")
++		if retry := h.retry(prime); retry.Failures != 1 || !retry.NextStart.Equal(h.now.Add(30*time.Minute)) {
++			t.Errorf("retry = %+v; want one failure and the next start 30 minutes out", retry)
++		}
++
++		h.now = h.now.Add(29 * time.Minute)
++		h.step(prime)
++		if len(h.shuttle.started) != 1 {
++			t.Fatalf("agents started before the next start = %d; want still 1", len(h.shuttle.started))
++		}
++		h.now = h.now.Add(time.Minute)
++		h.step(prime)
++		if len(h.shuttle.started) != 2 {
++			t.Fatalf("agents started at the next start = %d; want 2", len(h.shuttle.started))
++		}
++		h.now = h.now.Add(31 * time.Minute)
++		h.step(prime)
++		if retry := h.retry(prime); retry.Failures != 2 || !retry.NextStart.Equal(h.now.Add(time.Hour)) {
++			t.Errorf("retry after the second failure = %+v; want two failures and the next start an hour out", retry)
++		}
++	})
++
++	t.Run("AnEmptyModelStartsNothingAndStillSettlesOneInFlight", func(t *testing.T) {
++		t.Parallel()
++		h := newReflectHarness(t)
++		prime := h.dobby("prime")
++		h.handOn("alpha", "a-1.md")
++		h.handOn("beta", "b-1.md")
++		h.cfg.Model = ""
++		h.step(prime)
++		if len(h.shuttle.started) != 0 {
++			t.Fatalf("agents started with no model = %d; want none", len(h.shuttle.started))
++		}
++		h.cfg.Model = "sonnet"
++		h.step(prime)
++		h.cfg.Model = ""
++		h.writeReport(prime)
++		h.step(prime)
++		if !slices.Equal(h.shuttle.stopped, []string{"strand-1"}) || h.record(prime).Starter != "" {
++			t.Errorf("strands stopped, record = %v, %+v; want [strand-1] and none in flight", h.shuttle.stopped, h.record(prime))
++		}
++		h.requireNotes(false, "alpha/a-1.md", "beta/b-1.md")
++	})
++
++	t.Run("AZeroTimeoutStartsNothing", func(t *testing.T) {
++		t.Parallel()
++		h := newReflectHarness(t)
++		prime := h.dobby("prime")
++		h.handOn("alpha", "a-1.md")
++		h.handOn("beta", "b-1.md")
++		h.cfg.TimeoutMin = 0
++		h.step(prime)
++		if len(h.shuttle.started) != 0 || h.record(prime).Starter != "" {
++			t.Errorf("agents started, record = %d, %+v; want none and none in flight", len(h.shuttle.started), h.record(prime))
++		}
++	})
++
++	t.Run("ADeadlineSettlesWhenTheSettingsDoNotLoad_AndTheNextStartWaitsADay", func(t *testing.T) {
++		t.Parallel()
++		h := newReflectHarness(t)
++		prime := h.dobby("prime")
++		h.handOn("alpha", "a-1.md")
++		h.handOn("beta", "b-1.md")
++		h.step(prime)
++		prime.deps.FrictionReflect.Config = func() (FrictionReflectConfig, error) { return FrictionReflectConfig{}, errors.New("no config") }
++		h.now = h.now.Add(31 * time.Minute)
++		h.step(prime)
++		if !slices.Equal(h.shuttle.stopped, []string{"strand-1"}) || h.record(prime).Starter != "" {
++			t.Errorf("strands stopped, record = %v, %+v; want [strand-1] and none in flight", h.shuttle.stopped, h.record(prime))
++		}
++		if retry := h.retry(prime); retry.Failures != 1 || !retry.NextStart.Equal(h.now.Add(24*time.Hour)) {
++			t.Errorf("retry = %+v; want one failure and the next start a day out", retry)
++		}
++	})
++
++	t.Run("ADeadlineSettlesOverAnUndecodableRetryState", func(t *testing.T) {
++		t.Parallel()
++		h := newReflectHarness(t)
++		prime := h.dobby("prime")
++		h.handOn("alpha", "a-1.md")
++		h.handOn("beta", "b-1.md")
++		h.step(prime)
++		if err := os.WriteFile(prime.geom.FrictionReflectRetry, []byte("{not json"), 0o644); err != nil {
++			t.Fatal(err)
++		}
++		h.now = h.now.Add(31 * time.Minute)
++		h.step(prime)
++		if retry := h.retry(prime); h.record(prime).Starter != "" || retry.Failures != 1 || !retry.NextStart.Equal(h.now.Add(30*time.Minute)) {
++			t.Errorf("record, retry = %+v, %+v; want none in flight, one failure and the next start 30 minutes out", h.record(prime), retry)
++		}
++	})
++
++	t.Run("AnUndecodableRecordOrRetryStateReadsAsAbsent", func(t *testing.T) {
++		t.Parallel()
++		h := newReflectHarness(t)
++		prime := h.dobby("prime")
++		h.handOn("alpha", "a-1.md")
++		h.handOn("beta", "b-1.md")
++		for _, path := range []string{prime.geom.FrictionReflectRecord, prime.geom.FrictionReflectRetry} {
++			if err := os.WriteFile(path, []byte("{not json"), 0o644); err != nil {
++				t.Fatal(err)
++			}
++		}
++		h.step(prime)
++		if len(h.shuttle.started) != 1 || h.record(prime).Starter != prime.geom.WorktreeRoot {
++			t.Errorf("agents started, record = %d, %+v; want 1 and the prime as starter", len(h.shuttle.started), h.record(prime))
++		}
++	})
++
++	t.Run("AnyDobbyClearsTheRecordOfAGoneOrStaleStarterAndKeepsEveryNote", func(t *testing.T) {
++		t.Parallel()
++		tests := []struct {
++			name  string
++			after func(h *reflectHarness, starter *daemon)
++		}{
++			{"StarterGone", func(h *reflectHarness, starter *daemon) {
++				if err := os.RemoveAll(filepath.Join(starter.geom.WorktreeRoot, ".git")); err != nil {
++					h.t.Fatal(err)
++				}
++			}},
++			{"DeadlinePassedADayAgo", func(h *reflectHarness, _ *daemon) { h.now = h.now.Add(30*time.Minute + 24*time.Hour + time.Minute) }},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				h := newReflectHarness(t)
++				beam, prime := h.dobby("beam"), h.dobby("prime")
++				h.handOn("alpha", "a-1.md")
++				h.handOn("beta", "b-1.md")
++				h.step(beam)
++				tt.after(h, beam)
++				h.step(prime)
++				if h.record(prime).Starter != "" || len(h.shuttle.stopped) != 0 {
++					t.Errorf("record, strands stopped = %+v, %v; want none in flight and none stopped", h.record(prime), h.shuttle.stopped)
++				}
++				h.requireNotes(true, "alpha/a-1.md", "beta/b-1.md")
++			})
++		}
++	})
++}
+diff --git a/internal/dobbyengine/seam_enforcement_test.go b/internal/dobbyengine/seam_enforcement_test.go
+index 8211661b6..dfb127188 100644
+--- a/internal/dobbyengine/seam_enforcement_test.go
++++ b/internal/dobbyengine/seam_enforcement_test.go
+@@ -27,6 +27,8 @@ var dobbyengineAllowedImports = []string{
+ 	"github.com/Knatte18/loomyard/internal/durfmt",
+ 	"github.com/Knatte18/loomyard/internal/editdirective",
+ 	"github.com/Knatte18/loomyard/internal/envsource",
++	"github.com/Knatte18/loomyard/internal/friction",
++	"github.com/Knatte18/loomyard/internal/frictionengine",
+ 	"github.com/Knatte18/loomyard/internal/hubevents",
+ 	"github.com/Knatte18/loomyard/internal/intakeagent",
+ 	"github.com/Knatte18/loomyard/internal/lock",
+diff --git a/internal/dobbyengine/tidy.go b/internal/dobbyengine/tidy.go
+index 8539d051a..7b4168ae0 100644
+--- a/internal/dobbyengine/tidy.go
++++ b/internal/dobbyengine/tidy.go
+@@ -35,7 +35,7 @@ const (
+ 	tidyNoUpkeepStencilName = "beam-fragment-board-tidy-no-upkeep"
+ )
+ 
+-// AgentShuttle is the part of shuttle the agents dobby spawns run through: the board-tidy agent and the describer agent.
++// AgentShuttle is the part of shuttle the agents dobby spawns run through.
+ type AgentShuttle interface {
+ 	// EngineName names the engine a launch with choice resolves to, which the prompt is rendered for.
+ 	// It returns an error when the shuttle behind the launch cannot be built, so no prompt is rendered for it.
+diff --git a/internal/friction/copy.go b/internal/friction/copy.go
+index d81b5a8eb..b82f664cc 100644
+--- a/internal/friction/copy.go
++++ b/internal/friction/copy.go
+@@ -11,8 +11,8 @@ import (
+ 	"strings"
+ )
+ 
+-// noteExtension is the file extension of every friction note.
+-const noteExtension = ".md"
++// NoteExtension is the file extension of every friction note.
++const NoteExtension = ".md"
+ 
+ // copyTempSuffix ends the temp name CopyNotes writes a note under before renaming it into place.
+ // The temp name keeps no note extension, so a scan of a directory's notes passes over it.
+@@ -49,7 +49,7 @@ func CopyNotes(srcDir, dstDir string, skip []string, renamed func(name string))
+ 	}
+ 	for _, entry := range entries {
+ 		name := entry.Name()
+-		if !entry.Type().IsRegular() || !strings.HasSuffix(name, noteExtension) || name == ReportFileName || slices.Contains(skip, name) {
++		if !entry.Type().IsRegular() || !strings.HasSuffix(name, NoteExtension) || name == ReportFileName || slices.Contains(skip, name) {
+ 			continue
+ 		}
+ 		if err := copyNote(filepath.Join(srcDir, name), dstDir, name); err != nil {
+diff --git a/internal/frictionengine/deps.go b/internal/frictionengine/deps.go
+deleted file mode 100644
+index 9080790ff..000000000
+--- a/internal/frictionengine/deps.go
++++ /dev/null
+@@ -1,66 +0,0 @@
+-// deps.go declares Shuttle, the seam a reflection session runs through, and Deps, whose every value the caller tells.
+-// It also names the statuses a reflection reports.
+-
+-package frictionengine
+-
+-import (
+-	"time"
+-
+-	"github.com/Knatte18/loomyard/internal/modelspec"
+-	"github.com/Knatte18/loomyard/internal/shuttleengine"
+-)
+-
+-// Shuttle is the seam a reflection session runs through.
+-// Run spawns the reflection agent, and Attach finds one that a killed driving process left alive.
+-type Shuttle interface {
+-	shuttleengine.EngineNamer
+-	Run(shuttleengine.Spec) (shuttleengine.Result, error)
+-	Attach(shuttleengine.Spec) (shuttleengine.Result, bool, error)
+-}
+-
+-var _ Shuttle = (*shuttleengine.Runner)(nil)
+-
+-// Deps carries every value a reflection session's spec needs.
+-// The caller tells all of them, and this package derives none.
+-type Deps struct {
+-	// Shuttle is the seam the reflection agent runs through; its engine choice picks the prompt's engine.
+-	// Told by the caller.
+-	Shuttle Shuttle
+-	// FrictionDir is the absolute friction directory the notes sit in, named in the prompt.
+-	// Told by the caller.
+-	FrictionDir string
+-	// StencilsDir is the absolute directory the reflection prompt is read from. Told by the caller.
+-	StencilsDir string
+-	// ParentName is the name of the session the reflection agent escalates to, rendered into its parent directive.
+-	// Told by the caller; empty renders the no-parent variant.
+-	ParentName string
+-	// RowName is the recipe row the reflection agent serves, recorded as the session's kind.
+-	// Told by the caller; empty records the session's role instead.
+-	RowName string
+-	// FrictionSpec is the model-spec string (see internal/modelspec) that selects the reflection agent's model.
+-	// Told by the caller.
+-	FrictionSpec string
+-	// Registry resolves FrictionSpec's alias, when it is one, to a concrete model.
+-	// Told by the caller.
+-	Registry modelspec.Registry
+-	// TaskSlug names the task the notes came from.
+-	// The reflection agent writes it into each issue's provenance line.
+-	// Told by the caller.
+-	TaskSlug string
+-	// Timeout bounds the reflection session's run.
+-	// Zero defers to shuttle.run_timeout_min.
+-	// Told by the caller.
+-	Timeout time.Duration
+-}
+-
+-// The three statuses a reflection reports.
+-// There is no "filed" status: nothing in Go parses the agent's report file,
+-// so this package cannot tell whether an issue was created.
+-const (
+-	// StatusSkipped reports that no reflection agent was spawned.
+-	StatusSkipped = "skipped"
+-	// StatusReflected reports that a reflection agent ran to completion.
+-	StatusReflected = "reflected"
+-	// StatusFailed reports a reflection that did not complete.
+-	StatusFailed = "failed"
+-)
+diff --git a/internal/frictionengine/doc.go b/internal/frictionengine/doc.go
+index 8c48df5e3..6156f453c 100644
+--- a/internal/frictionengine/doc.go
++++ b/internal/frictionengine/doc.go
+@@ -1,7 +1,11 @@
+-// Package frictionengine builds the launch spec and prompt of the Tier 2 friction reflection agent.
+-// The agent reflects on a set of friction notes, file names in a friction directory the caller tells.
+-// The package spawns nothing itself; it also names the statuses a reflection reports.
++// Package frictionengine builds the prompt and launch spec of the Tier 2 friction reflection agent.
++// The agent reflects on the friction notes several runs handed on and files each distinct lym problem once.
++// It reads them from a runs directory that holds one subdirectory per run slug.
++// The package scans such a directory for its notes, each with the slug it came from;
++// the prompt lists them under one heading per slug.
++// It spawns nothing itself: a dobby starts and settles the agent.
++// It also names the statuses a loom run reports for its reflection.
+ //
+ // The reflection agent's stencil carries the parent directive.
+-// internal/parentdirective renders it from the told Deps.ParentName.
++// internal/parentdirective renders it from the told parent name.
+ package frictionengine
+diff --git a/internal/frictionengine/seam_enforcement_test.go b/internal/frictionengine/seam_enforcement_test.go
+index 3fec65985..13e56252d 100644
+--- a/internal/frictionengine/seam_enforcement_test.go
++++ b/internal/frictionengine/seam_enforcement_test.go
+@@ -17,16 +17,16 @@ import (
+ )
+ 
+ // frictionengineAllowedImports lists the only non-stdlib import paths production code in this package may use.
+-// The model-spec package resolves the reflection session's model;
+-// the shuttle engine is the reflection session's seam;
++// The shuttle engine names the reflection session's spec;
++// the friction leaf names a note's file extension;
+ // the stencil store reads the reflection prompt off disk;
+ // the stencil filler renders it.
+ // The segment vocabulary names the reflection session's segment.
+ // The agents config leaf names the session's config role.
+ var frictionengineAllowedImports = []string{
+ 	"github.com/Knatte18/loomyard/internal/agentconfig",
+-	"github.com/Knatte18/loomyard/internal/modelspec",
+ 	"github.com/Knatte18/loomyard/internal/editdirective",
++	"github.com/Knatte18/loomyard/internal/friction",
+ 	"github.com/Knatte18/loomyard/internal/parentdirective",
+ 	"github.com/Knatte18/loomyard/internal/segmentcolor",
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine",
+diff --git a/internal/frictionengine/spec.go b/internal/frictionengine/spec.go
+index 8c7192ca2..dfbf1db70 100644
+--- a/internal/frictionengine/spec.go
++++ b/internal/frictionengine/spec.go
+@@ -1,14 +1,19 @@
+-// spec.go builds the shuttleengine.Spec that runs the reflection agent over the friction notes.
++// spec.go builds the reflection agent's prompt and shuttleengine.Spec over the friction notes of several runs.
++// It also holds the scan of a runs directory, which finds those notes and the slug each came from.
+ 
+ package frictionengine
+ 
+ import (
+ 	"fmt"
++	"os"
++	"path/filepath"
++	"slices"
+ 	"strings"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentconfig"
+ 	"github.com/Knatte18/loomyard/internal/editdirective"
+-	"github.com/Knatte18/loomyard/internal/modelspec"
++	"github.com/Knatte18/loomyard/internal/friction"
+ 	"github.com/Knatte18/loomyard/internal/parentdirective"
+ 	"github.com/Knatte18/loomyard/internal/segmentcolor"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+@@ -20,92 +25,124 @@ import (
+ // It is spelled here once, so the package's Go source names the stencil in one place.
+ const reflectionStencilName = "friction-template-reflection"
+ 
+-// frictionRole is the agent-name role this module's reflection spawn carries.
+-const frictionRole = "friction"
++// ReflectionRole is the agent-name role of the reflection agent's strand.
++const ReflectionRole = "friction"
+ 
+-// buildReflectionSpec builds the shuttleengine.Spec for the reflection run.
+-// notes is the sorted set of note file names the scan found, and reportPath is the agent's mandatory output file.
+-//
+-// The model is resolved in three steps:
+-// modelspec.Parse(deps.FrictionSpec), then deps.Registry.Resolve(parsed), then shuttleengine.NewModelChoice(resolved).
+-// The prompt is read from deps.StencilsDir with stencilstore.ReadForEngine and filled with stencil.Fill.
+-// It is never composed from a Go string literal.
+-//
+-// The prompt is rendered for the engine deps.Shuttle resolves the model choice to.
+-//
+-// Interactive is false because lym loom start is by definition the unattended path,
+-// and an interactive spec would hang waiting for a human who is not there.
+-// ForkSubagents is false because the reflection agent has nothing to fan out over.
+-// With no user present, authorizing forks grants nothing.
+-//
+-// Segment is the landing segment, because the reflection runs while the run lands.
+-func buildReflectionSpec(deps Deps, notes []string, reportPath string) (shuttleengine.Spec, error) {
+-	parsed, err := modelspec.Parse(deps.FrictionSpec)
+-	if err != nil {
+-		return shuttleengine.Spec{}, fmt.Errorf("frictionengine: buildReflectionSpec: friction model-spec: %w", err)
+-	}
+-	resolved, err := deps.Registry.Resolve(parsed)
+-	if err != nil {
+-		return shuttleengine.Spec{}, fmt.Errorf("frictionengine: buildReflectionSpec: friction model-spec: %w", err)
+-	}
++// Note is one friction note in a runs directory: the slug of the run that wrote it and its file name.
++type Note struct {
++	Slug string
++	Name string
++}
+ 
+-	choice := shuttleengine.NewModelChoice(resolved)
+-	engine := deps.Shuttle.EngineName(choice)
+-	prompt, err := RenderReflectionPrompt(deps, notes, reportPath, engine)
++// ScanRuns returns every note under runsDir, a directory that holds one subdirectory per run slug.
++// A note is a regular file directly in a slug's subdirectory whose name ends in the note extension;
++// the scan so passes over a copy's temp name, whose copy may be partial.
++// The notes come sorted by slug, then by name.
++// An absent runsDir holds no notes.
++func ScanRuns(runsDir string) ([]Note, error) {
++	slugs, err := os.ReadDir(runsDir)
+ 	if err != nil {
+-		return shuttleengine.Spec{}, fmt.Errorf("frictionengine: buildReflectionSpec: %w", err)
++		if os.IsNotExist(err) {
++			return nil, nil
++		}
++		return nil, fmt.Errorf("frictionengine: read runs directory %s: %w", runsDir, err)
++	}
++	var notes []Note
++	for _, slug := range slugs {
++		if !slug.IsDir() {
++			continue
++		}
++		entries, err := os.ReadDir(filepath.Join(runsDir, slug.Name()))
++		if err != nil {
++			return nil, fmt.Errorf("frictionengine: read run directory %s: %w", filepath.Join(runsDir, slug.Name()), err)
++		}
++		for _, entry := range entries {
++			if entry.Type().IsRegular() && strings.HasSuffix(entry.Name(), friction.NoteExtension) {
++				notes = append(notes, Note{Slug: slug.Name(), Name: entry.Name()})
++			}
++		}
+ 	}
++	slices.SortFunc(notes, func(a, b Note) int {
++		if bySlug := strings.Compare(a.Slug, b.Slug); bySlug != 0 {
++			return bySlug
++		}
++		return strings.Compare(a.Name, b.Name)
++	})
++	return notes, nil
++}
+ 
+-	return shuttleengine.Spec{
+-		Prompt:        prompt,
+-		PromptEngine:  engine,
+-		OutputFiles:   []string{reportPath},
+-		ModelChoice:   choice,
+-		Interactive:   false,
+-		ForkSubagents: false,
+-		Role:          frictionRole,
+-		RowName:       deps.RowName,
+-		Segment:       segmentcolor.Landing,
+-		ConfigRole:    agentconfig.RoleFriction,
+-		Timeout:       deps.Timeout,
+-	}, nil
++// PromptInput carries what the reflection stencil's markers are filled from.
++type PromptInput struct {
++	// RunsDir is the directory the agent reads the notes from, one subdirectory per run slug.
++	RunsDir string
++	// Notes are the notes under RunsDir, listed in the prompt under one heading per slug in the order given.
++	Notes []Note
++	// ReportPath is the one file the agent writes.
++	ReportPath string
++	// Parent is the name of the session the agent escalates to, empty for the no-parent variant.
++	Parent string
+ }
+ 
+-// RenderReflectionPrompt renders the reflection agent's prompt over the friction notes, which are file names.
+-// The edit directive in it is the copy for the named engine, so the prompt suits the engine the agent runs on.
+-// It reads the stencils from deps.StencilsDir and needs no shuttle.
+-func RenderReflectionPrompt(deps Deps, notes []string, reportPath, engine string) (string, error) {
+-	template, err := stencilstore.ReadForEngine(deps.StencilsDir, engine, reflectionStencilName)
++// ReflectionPrompt composes the reflection agent's launch prompt for the engine named engine.
++// It reads the reflection stencil from stencilsDir at call time and fills its markers from in.
++// The edit directive in it is the copy for engine, so the prompt suits the engine the agent runs on.
++// A stencil read or fill error is returned wrapped with the stencil's name.
++func ReflectionPrompt(stencilsDir, engine string, in PromptInput) (string, error) {
++	template, err := stencilstore.ReadForEngine(stencilsDir, engine, reflectionStencilName)
+ 	if err != nil {
+-		return "", err
++		return "", fmt.Errorf("frictionengine: reflection prompt: read stencil %q: %w", reflectionStencilName, err)
+ 	}
+-	directive, err := parentdirective.Directive(deps.StencilsDir, deps.ParentName, false)
++	directive, err := parentdirective.Directive(stencilsDir, in.Parent, false)
+ 	if err != nil {
+ 		return "", err
+ 	}
+-	editDirective, err := editdirective.Directive(deps.StencilsDir, engine)
++	editDirective, err := editdirective.Directive(stencilsDir, engine)
+ 	if err != nil {
+ 		return "", err
+ 	}
+ 	prompt, err := stencil.Fill(template, map[string]string{
+-		"friction_dir":             deps.FrictionDir,
+-		"report_path":              reportPath,
+-		"note_list":                renderNoteList(notes),
+-		"task_slug":                deps.TaskSlug,
++		"friction_dir":             in.RunsDir,
++		"report_path":              in.ReportPath,
++		"note_list":                renderNoteList(in.Notes),
+ 		parentdirective.MarkerName: directive,
+ 		editdirective.MarkerName:   editDirective,
+ 	})
+ 	if err != nil {
+-		return "", fmt.Errorf("fill reflection prompt: %w", err)
++		return "", fmt.Errorf("frictionengine: reflection prompt: fill stencil %q: %w", reflectionStencilName, err)
+ 	}
+ 	return string(prompt), nil
+ }
+ 
+-// renderNoteList renders notes as a markdown bullet list, one file name per line, in the order given.
+-func renderNoteList(notes []string) string {
+-	lines := make([]string, len(notes))
+-	for i, n := range notes {
+-		lines[i] = "- " + n
++// renderNoteList renders notes as one markdown heading per slug, each followed by a bullet per note file name.
++// The slugs come in the order of their first note.
++func renderNoteList(notes []Note) string {
++	var list strings.Builder
++	for i, note := range notes {
++		if i == 0 || notes[i-1].Slug != note.Slug {
++			if i > 0 {
++				list.WriteString("\n")
++			}
++			fmt.Fprintf(&list, "### `%s`\n\n", note.Slug)
++		}
++		fmt.Fprintf(&list, "- %s\n", note.Name)
++	}
++	return strings.TrimSuffix(list.String(), "\n")
++}
++
++// ReflectionSpec composes the shuttle spec the reflection agent launches from.
++// PromptEngine is engine, the engine the prompt was rendered for, which must be the one model resolves to.
++// OutputFiles holds reportPath alone, and ConfigRole is the friction role, whose skills come from agents.yaml.
++// Segment is the coordinator, since the agent works for the hub rather than for one run.
++// The agent is autonomous: no operator is present, and it has nothing to fan out over.
++func ReflectionSpec(prompt, reportPath, engine string, model shuttleengine.ModelChoice, timeout time.Duration) shuttleengine.Spec {
++	return shuttleengine.Spec{
++		Prompt:       prompt,
++		PromptEngine: engine,
++		ConfigRole:   agentconfig.RoleFriction,
++		OutputFiles:  []string{reportPath},
++		ModelChoice:  model,
++		Timeout:      timeout,
++		Role:         ReflectionRole,
++		Segment:      segmentcolor.Coordinator,
+ 	}
+-	return strings.Join(lines, "\n")
+ }
+diff --git a/internal/frictionengine/spec_test.go b/internal/frictionengine/spec_test.go
+index cac92b52e..77b83b7a6 100644
+--- a/internal/frictionengine/spec_test.go
++++ b/internal/frictionengine/spec_test.go
+@@ -1,3 +1,5 @@
++// spec_test.go pins the reflection agent's prompt and spec over the seeded stencils, and the scan of a runs directory.
++
+ package frictionengine
+ 
+ import (
+@@ -9,107 +11,119 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentconfig"
+-	"github.com/Knatte18/loomyard/internal/modelspec"
+ 	"github.com/Knatte18/loomyard/internal/segmentcolor"
+-	"github.com/Knatte18/loomyard/internal/testkit/shedfake"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/stencilkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// reflectionStencilFixture is a minimal, valid reflection stencil that carries every marker the reflection spec fills.
+-const reflectionStencilFixture = "# Reflection\n\n{{.parent_directive}}\n{{.edit_directive}}\n\nDir: {{.friction_dir}}\n\nReport: {{.report_path}}\n\nTask: {{.task_slug}}\n\nNotes:\n{{.note_list}}\n"
+-
+-// newTestDeps returns a Deps over a fake shuttle and stencils holding the seeded reflection fixture under t.TempDir().
+-func newTestDeps(t *testing.T) Deps {
+-	t.Helper()
+-
+-	root := t.TempDir()
+-	stencilsDir := filepath.Join(root, "stencils")
+-	stencilkit.SeedInto(t, stencilsDir)
+-	if err := os.WriteFile(filepath.Join(stencilsDir, "friction", "friction-template-reflection.md"), []byte(reflectionStencilFixture), 0o644); err != nil {
+-		t.Fatalf("WriteFile(reflection stencil): %v", err)
+-	}
+-
+-	return Deps{
+-		Shuttle:      &shedfake.Shuttle{},
+-		FrictionDir:  filepath.Join(root, "friction"),
+-		StencilsDir:  stencilsDir,
+-		FrictionSpec: "claude:sonnet[effort=high]",
+-		Registry:     modelspec.Registry{},
+-		TaskSlug:     "test-task",
+-		Timeout:      time.Minute,
+-	}
+-}
+-
+-// TestBuildReflectionSpec_SkillsAndParentDirective covers the composed Spec's reflection skill and its parent directive.
+-// It also covers the Spec's model, run settings, output file and the prompt's friction directory and note list.
+-// It runs with and without a recorded parent.
+-func TestBuildReflectionSpec_SkillsAndParentDirective(t *testing.T) {
++// TestReflectionPromptAndSpec covers the prompt's directives, runs directory and grouped note list.
++// It also covers the Spec's role, segment, output file, model and timeout.
++// It runs with and without a parent, and on both engines.
++func TestReflectionPromptAndSpec(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
++	stencils := filepath.Join(t.TempDir(), "stencils")
++	stencilkit.SeedInto(t, stencils)
+ 	tests := []struct {
+-		name       string
+-		parentName string
+-		want       string
+-		// frictionSpec replaces the deps' friction model when set.
+-		frictionSpec string
+-		engine       string
+-		otherEngine  string
++		name        string
++		parent      string
++		want        string
++		engine      string
++		otherEngine string
+ 	}{
+-		{"with parent", "ab:cd:webster", "ab:cd:webster", "", "claude", "codex"},
+-		{"no parent", "", "No parent is recorded", "", "claude", "codex"},
+-		{"on codex", "", "No parent is recorded", "codex:sonnet[effort=high]", "codex", "claude"},
++		{"WithParent", "ab:cd:orch", "ab:cd:orch", "claude", "codex"},
++		{"NoParent", "", "No parent is recorded", "claude", "codex"},
++		{"OnCodex", "", "No parent is recorded", "codex", "claude"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			deps := newTestDeps(t)
+-			deps.ParentName = tt.parentName
+-			if tt.frictionSpec != "" {
+-				deps.FrictionSpec = tt.frictionSpec
++			in := PromptInput{
++				RunsDir:    "/hub/prime/.lym/beam/friction-reflect/20261211T120000Z/runs",
++				Notes:      []Note{{"alpha", "a-1.md"}, {"alpha", "a-2.md"}, {"beta", "b-1.md"}},
++				ReportPath: "/hub/prime/.lym/beam/friction-reflect/20261211T120000Z/reflection-report.md",
++				Parent:     tt.parent,
+ 			}
+-
+-			spec, err := buildReflectionSpec(deps, []string{"note-1.md"}, "/x/report.md")
++			prompt, err := ReflectionPrompt(stencils, tt.engine, in)
+ 			if err != nil {
+-				t.Fatalf("buildReflectionSpec error = %v; want nil", err)
+-			}
+-			if !strings.Contains(spec.Prompt, tt.want) {
+-				t.Errorf("Prompt = %q; want it to contain %q", spec.Prompt, tt.want)
+-			}
+-			stencilkit.RequireEditDirectiveOf(t, deps.StencilsDir, spec.Prompt, tt.engine, tt.otherEngine)
+-			if spec.PromptEngine != tt.engine {
+-				t.Errorf("PromptEngine = %q; want %q, the engine the friction choice resolves to", spec.PromptEngine, tt.engine)
++				t.Fatalf("ReflectionPrompt() = _, %v; want nil", err)
+ 			}
+-			if tt.parentName == "" && strings.Contains(spec.Prompt, "Your parent is") {
+-				t.Errorf("Prompt = %q; want the no-parent variant", spec.Prompt)
++			if !strings.Contains(prompt, tt.want) {
++				t.Errorf("ReflectionPrompt() lacks %q", tt.want)
+ 			}
+-			if spec.ConfigRole != agentconfig.RoleFriction || len(spec.Skills) != 0 {
+-				t.Errorf("ConfigRole, Skills = %q, %v; want %q and no skills", spec.ConfigRole, spec.Skills, agentconfig.RoleFriction)
++			stencilkit.RequireEditDirectiveOf(t, stencils, prompt, tt.engine, tt.otherEngine)
++			wantList := "### `alpha`\n\n- a-1.md\n- a-2.md\n\n### `beta`\n\n- b-1.md"
++			for _, want := range []string{in.RunsDir, in.ReportPath, wantList} {
++				if !strings.Contains(prompt, want) {
++					t.Errorf("ReflectionPrompt() lacks %q", want)
++				}
+ 			}
+-			if spec.Engine != tt.engine || spec.Model != "sonnet" || spec.Effort != "high" {
+-				t.Errorf("Engine, Model, Effort = %q, %q, %q; want %q, %q, %q", spec.Engine, spec.Model, spec.Effort, tt.engine, "sonnet", "high")
++			if strings.Contains(prompt, "{{") {
++				t.Errorf("ReflectionPrompt() holds an unfilled marker")
+ 			}
+-			if spec.Timeout != time.Minute {
+-				t.Errorf("Timeout = %s; want %s", spec.Timeout, time.Minute)
+-			}
+-			if spec.Interactive || spec.ForkSubagents {
+-				t.Errorf("Interactive, ForkSubagents = %t, %t; want false, false", spec.Interactive, spec.ForkSubagents)
+-			}
+-			if spec.Role != "friction" {
+-				t.Errorf("Role = %q; want %q", spec.Role, "friction")
++
++			model := shuttleengine.ModelChoice{Engine: tt.engine, Model: "sonnet"}
++			spec := ReflectionSpec(prompt, in.ReportPath, tt.engine, model, 30*time.Minute)
++			if spec.PromptEngine != tt.engine || spec.ModelChoice != model || spec.Timeout != 30*time.Minute {
++				t.Errorf("ReflectionSpec() engine, model, timeout = %q, %+v, %v; want %q, %+v, 30m", spec.PromptEngine, spec.ModelChoice, spec.Timeout, tt.engine, model)
+ 			}
+-			if spec.Segment != segmentcolor.Landing {
+-				t.Errorf("Segment = %q; want %q", spec.Segment, segmentcolor.Landing)
++			if spec.ConfigRole != agentconfig.RoleFriction || spec.Role != ReflectionRole || spec.Segment != segmentcolor.Coordinator {
++				t.Errorf("ReflectionSpec() config role, role, segment = %q, %q, %v; want %q, %q, %v",
++					spec.ConfigRole, spec.Role, spec.Segment, agentconfig.RoleFriction, ReflectionRole, segmentcolor.Coordinator)
+ 			}
+-			if want := []string{"/x/report.md"}; !slices.Equal(spec.OutputFiles, want) {
+-				t.Errorf("OutputFiles = %v; want %v", spec.OutputFiles, want)
++			if len(spec.Skills) != 0 || len(spec.Requires) != 0 {
++				t.Errorf("ReflectionSpec() skills, requires = %v, %v; want none", spec.Skills, spec.Requires)
+ 			}
+-			if len(spec.Requires) != 0 {
+-				t.Errorf("Requires = %v; want none", spec.Requires)
++			if tt.parent == "" && strings.Contains(prompt, "Your parent is") {
++				t.Errorf("ReflectionPrompt() with no parent names a parent")
+ 			}
+-			if !strings.Contains(spec.Prompt, deps.FrictionDir) || !strings.Contains(spec.Prompt, "- note-1.md") {
+-				t.Errorf("Prompt = %q; want it to name %q and list %q", spec.Prompt, deps.FrictionDir, "- note-1.md")
++			if !slices.Equal(spec.OutputFiles, []string{in.ReportPath}) || spec.Interactive || spec.ForkSubagents || spec.RowName != "" {
++				t.Errorf("ReflectionSpec() outputs, interactive, forks, row = %v, %t, %t, %q; want the report alone, false, false and none",
++					spec.OutputFiles, spec.Interactive, spec.ForkSubagents, spec.RowName)
+ 			}
+ 		})
+ 	}
+ }
++
++// TestScanRuns covers the scan's slugs and order, and the temp names and stray files it passes over.
++func TestScanRuns(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	t.Run("AbsentDirectory", func(t *testing.T) {
++		t.Parallel()
++		notes, err := ScanRuns(filepath.Join(t.TempDir(), "runs"))
++		if err != nil || len(notes) != 0 {
++			t.Errorf("ScanRuns(absent) = %v, %v; want none, nil", notes, err)
++		}
++	})
++
++	t.Run("NotesBySlugThenName", func(t *testing.T) {
++		t.Parallel()
++		runs := filepath.Join(t.TempDir(), "runs")
++		for _, rel := range []string{"beta/z.md", "beta/a.md", "alpha/n.md", "alpha/n.md.copying", "gamma/.keep"} {
++			path := filepath.Join(runs, rel)
++			if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++				t.Fatal(err)
++			}
++			if err := os.WriteFile(path, []byte("note\n"), 0o644); err != nil {
++				t.Fatal(err)
++			}
++		}
++		if err := os.WriteFile(filepath.Join(runs, "stray.md"), []byte("note\n"), 0o644); err != nil {
++			t.Fatal(err)
++		}
++		if err := os.MkdirAll(filepath.Join(runs, "delta"), 0o755); err != nil {
++			t.Fatal(err)
++		}
++		notes, err := ScanRuns(runs)
++		if err != nil {
++			t.Fatalf("ScanRuns() = _, %v; want nil", err)
++		}
++		want := []Note{{"alpha", "n.md"}, {"beta", "a.md"}, {"beta", "z.md"}}
++		if !slices.Equal(notes, want) {
++			t.Errorf("ScanRuns() = %v; want %v", notes, want)
++		}
++	})
++}
+diff --git a/internal/frictionengine/status.go b/internal/frictionengine/status.go
+new file mode 100644
+index 000000000..5a5caf41a
+--- /dev/null
++++ b/internal/frictionengine/status.go
+@@ -0,0 +1,15 @@
++// status.go names the statuses a loom run reports for its friction reflection.
++
++package frictionengine
++
++// The three statuses a reflection reports.
++// There is no "filed" status: nothing in Go parses the agent's report file,
++// so this package cannot tell whether an issue was created.
++const (
++	// StatusSkipped reports that no reflection agent was spawned.
++	StatusSkipped = "skipped"
++	// StatusReflected reports that a reflection agent ran to completion.
++	StatusReflected = "reflected"
++	// StatusFailed reports a reflection that did not complete.
++	StatusFailed = "failed"
++)
+diff --git a/internal/hubgeom/dobbygeom.go b/internal/hubgeom/dobbygeom.go
+index 2710f4286..883546f76 100644
+--- a/internal/hubgeom/dobbygeom.go
++++ b/internal/hubgeom/dobbygeom.go
+@@ -25,6 +25,8 @@ import (
+ // The slug is empty for the prime.
+ // The intake agent's record and reports lie in the prime's `.lym/beam/` directory, whichever worktree is named.
+ // The triage agent's record and attempts lie in the worktree's own `.lym/beam/` directory.
++// So do the friction reflection's attempts.
++// The hub friction directory's runs directory, lock, covered-notes record and retry state lie under the hub's `.lym`.
+ // MoveRecords holds the anchor-move record paths of the worktree's own records worktree and of the prime's.
+ // The prime's path appears once when the worktree is the prime.
+ // A worktree with no directory in the hub is an error naming it.
+@@ -52,6 +54,7 @@ func DobbyGeometry(prime *lymcwd.Location, worktree string) (dobbyengine.Geometr
+ 		moveRecords = append([]string{fabriclayout.MoveRecordPath(fabricengine.RecordsWorktreePath(own, worktree))}, moveRecords...)
+ 	}
+ 	beamDir := DobbyBeamDir(own)
++	hubFrictionDir := filepath.Join(fabriclayout.HubScratchDir(prime.HubPath), lymdirs.HubFrictionDirName)
+ 	return dobbyengine.Geometry{
+ 		HubRoot:        prime.HubPath,
+ 		BoardDir:       fabriclayout.BoardDir(prime.HubPath),
+@@ -76,6 +79,12 @@ func DobbyGeometry(prime *lymcwd.Location, worktree string) (dobbyengine.Geometr
+ 		MoveRecords:    moveRecords,
+ 		IntakeRecord:   filepath.Join(DobbyBeamDir(prime), lymdirs.IntakeRecordName),
+ 		IntakeReports:  IntakeReportDir(prime),
++
++		HubFrictionRunsDir:    filepath.Join(hubFrictionDir, lymdirs.HubFrictionRunsDirName),
++		HubFrictionLock:       filepath.Join(hubFrictionDir, lymdirs.HubFrictionLockName),
++		FrictionReflectRecord: filepath.Join(hubFrictionDir, lymdirs.HubFrictionRecordName),
++		FrictionReflectRetry:  filepath.Join(hubFrictionDir, lymdirs.HubFrictionRetryName),
++		FrictionReflectDir:    filepath.Join(beamDir, lymdirs.FrictionReflectDirName),
+ 	}, nil
+ }
+ 
+diff --git a/internal/loomengine/config.go b/internal/loomengine/config.go
+index c5201b426..d0158cbb8 100644
+--- a/internal/loomengine/config.go
++++ b/internal/loomengine/config.go
+@@ -497,6 +497,9 @@ type RaddleConfig struct {
+ type FrictionConfig struct {
+ 	Model      string `yaml:"model"`
+ 	TimeoutMin int    `yaml:"timeout_min"`
++	// ReflectEvery is how many runs must have handed on notes before a dobby starts a reflection over them.
++	// It is a positive integer.
++	ReflectEvery int `yaml:"reflect_every"`
+ }
+ 
+ // ReviewConfig is the review area: the settings every review segment shares.
+@@ -645,6 +648,7 @@ func ConfigSpec() configengine.Spec {
+ 			"review.timeout_min":                 none,
+ 			"friction.model":                     none,
+ 			"friction.timeout_min":               none,
++			frictionReflectEveryKey:              none,
+ 			"driver":                             none,
+ 			"step_idle_timeout_min":              none,
+ 			"review.circling_checkpoint":         none,
+@@ -934,6 +938,10 @@ func LoadConfig(dirs configengine.Dirs, module string) (Config, error) {
+ 		return Config{}, fmt.Errorf("config key %q: must not be negative, got %d; set it to 0 to turn the check off or to a positive integer; way forward: %s", FullKeyName(reviewStalemateRoundsKey), cfg.Review.StalemateRounds, route)
+ 	}
+ 
++	if cfg.Friction.ReflectEvery < 1 {
++		return Config{}, fmt.Errorf("config key %q: must be at least 1, got %d; set it to a positive integer in loom.yaml", FullKeyName(frictionReflectEveryKey), cfg.Friction.ReflectEvery)
++	}
++
+ 	if cfg.Code.ReviewParentTimeoutMin < 1 {
+ 		return Config{}, fmt.Errorf("config key %q: must be at least 1, got %d; set it to a positive integer in loom.yaml", FullKeyName(codeReviewParentTimeoutKey), cfg.Code.ReviewParentTimeoutMin)
+ 	}
+diff --git a/internal/loomengine/config_test.go b/internal/loomengine/config_test.go
+index 5c11a7d84..087c33080 100644
+--- a/internal/loomengine/config_test.go
++++ b/internal/loomengine/config_test.go
+@@ -200,6 +200,7 @@ var templateDefaults = map[string]any{
+ 	"Review.TimeoutMin":                 240,
+ 	"Friction.Model":                    "sonnet[medium]",
+ 	"Friction.TimeoutMin":               30,
++	"Friction.ReflectEvery":             5,
+ 	"Driver":                            "haiku[medium]",
+ 	"StepIdleTimeoutMin":                60,
+ 	"Review.CirclingCheckpoint":         3,
+@@ -888,6 +889,7 @@ func TestLoadConfig_Refuses(t *testing.T) {
+ 		{"zero discussion.review_parent_timeout_min", "discussion.review_parent_timeout_min", "0", []string{"must be at least 1", "set it to a positive integer in motif.yaml"}, ""},
+ 		{"negative discussion.review_parent_timeout_min", "discussion.review_parent_timeout_min", "-1", []string{"must be at least 1", "set it to a positive integer in motif.yaml"}, ""},
+ 		{"zero code.review_parent_timeout_min", "code.review_parent_timeout_min", "0", []string{"must be at least 1", positiveIntegerForward}, ""},
++		{"zero friction.reflect_every", "friction.reflect_every", "0", []string{"must be at least 1", positiveIntegerForward}, ""},
+ 		{"negative review.max_bounces", "review.max_bounces", "-1", []string{"must not be negative", "set it to 0 for no review round, or to a positive integer"}, ""},
+ 		{"negative discussion.max_bounces", "discussion.max_bounces", "-1", []string{"must not be negative", "set it to 0 for no review round, to a positive integer, or to null to take loom.review.max_bounces"}, ""},
+ 		{"negative code.max_bounces", "code.max_bounces", "-1", []string{"must not be negative", "or to null to take loom.review.max_bounces"}, ""},
+diff --git a/internal/loomengine/keys.go b/internal/loomengine/keys.go
+index cb2a3e24a..1a17b91a8 100644
+--- a/internal/loomengine/keys.go
++++ b/internal/loomengine/keys.go
+@@ -106,6 +106,7 @@ const (
+ 	leafReviewAskParent        = "review_ask_parent"
+ 	leafReviewParentTimeoutMin = "review_parent_timeout_min"
+ 	leafCirclingCheckpoint     = "circling_checkpoint"
++	leafReflectEvery           = "reflect_every"
+ 	leafStalemateRounds        = "stalemate_rounds"
+ 	leafDepth                  = "depth"
+ 	leafMax                    = "max"
+@@ -131,6 +132,7 @@ const (
+ 	raddleModelKey                   = areaRaddle + "." + leafModel
+ 	frictionModelKey                 = areaFriction + "." + leafModel
+ 	frictionTimeoutMinKey            = areaFriction + "." + leafTimeoutMin
++	frictionReflectEveryKey          = areaFriction + "." + leafReflectEvery
+ 	reviewReviewerModelKey           = areaReview + "." + leafReviewerModel
+ 	reviewFixerModelKey              = areaReview + "." + leafFixerModel
+ 	reviewJudgeKey                   = areaReview + "." + leafJudge
+diff --git a/internal/loomengine/template.yaml b/internal/loomengine/template.yaml
+index b1fe0bf67..c3c9b93cb 100644
+--- a/internal/loomengine/template.yaml
++++ b/internal/loomengine/template.yaml
+@@ -29,8 +29,9 @@ code:
+   review_ask_parent: false  # true has every Code-Review round ask the parent orch to review the task's code change once the round's fixer report exists and before its Bouncer judges the round, naming the round's own review and fixer report, so the parent sees each ruling; the Bouncer's judge waits for the answer and keeps every finding the parent returns; false, the default, asks no parent; settable per run through run_settings
+   review_parent_timeout_min: 30  # minutes from a Code-Review round's ask to the parent orch to its deadline, capped so the Bouncer's judge, which waits for the answer, keeps room to finish before its own timeout, run_timeout_min; a cap that leaves no room sends no ask; a positive integer, 30 by default; settable per run through run_settings
+ friction:
+-  model: sonnet[medium]  # model-spec for the Tier 2 friction-reflection producer (see contracts/specs/llm-model-spec.md); empty turns Tier 2 self-reporting off
+-  timeout_min: 30  # minutes the friction-reflection agent's shuttle run is allowed to run
++  model: sonnet[medium]  # model-spec for the Tier 2 friction-reflection agent (see contracts/specs/llm-model-spec.md); a task worktree's value decides whether its run hands its friction notes on to the hub at Land, and a dobby worktree's value whether that dobby reflects over the notes handed on; empty turns either off
++  timeout_min: 30  # minutes the friction-reflection agent's shuttle run is allowed to run, moved later by its waits at a usage limit; also the wait before the next reflection after a failed one, doubled for each further failure up to a day
++  reflect_every: 5  # how many runs must have handed on friction notes before a dobby starts one reflection agent over all of them; a positive integer, 5 by default
+ driver: haiku[medium]  # model-spec for the model that runs an llm-driven run's loom driver session (see contracts/specs/llm-model-spec.md); the llm driver runs only when a hub, a module's driver override, a task's run settings or --driver selects llm, and a hub pins the model back with lym config loom --layer default --set driver=sonnet[medium]; empty defers to the provider default
+ step_idle_timeout_min: 60  # minutes a --until-stop step may show no activity (no trace write and no agent activity) before the loop kills it; a step at a row waiting on the operator (Beam-Await, PR-Review, Sampler-Session) reads as active and is never killed; a value below 1 is raised to 1
+ notify_parent_on: []  # recipe row names, such as ["Drift-Verify"], whose start lym mails the run's parent orch as a [row reached] line from LOOM, once each time the run reaches the row and again on a re-call after an escalation's answer or a resumed halt, so the parent can brief the row's agent; a row the run skips sends none, and a name that is no row of the run's recipe refuses the run's steps, naming the recipe's rows; an empty list, the default, mails nothing; settable per run through run_settings
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index 4b16fa7c0..ef9671aa9 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -148,6 +148,19 @@ const HubFrictionRunsDirName = "runs"
+ // Every writer of the directory holds it for its file work.
+ const HubFrictionLockName = "friction.lock"
+ 
++// HubFrictionRecordName is the covered-notes record under the hub friction directory, beside its runs directory.
++// It names the reflection in flight over the directory:
++// the worktree whose dobby started it, the notes it covers, its attempt directory, report, deadline and strand.
++const HubFrictionRecordName = "reflection.json"
++
++// HubFrictionRetryName is the reflection's retry state under the hub friction directory, beside its runs directory:
++// the failed attempts in a row and when the next reflection may start.
++const HubFrictionRetryName = "retry.json"
++
++// FrictionReflectDirName is the directory under a worktree's `.lym/beam/` that holds its dobby's reflection attempts.
++// Each attempt directory holds the copies of the notes the reflection covers and the agent's report.
++const FrictionReflectDirName = "friction-reflect"
++
+ // DetachMarkerName is the file under a worktree's `.lym` that names the task branch the worktree is detached from.
+ // It is a never-tracked cache, and an absent one reads as none.
+ const DetachMarkerName = "detach-marker"
+diff --git a/internal/lymdirs/doc.go b/internal/lymdirs/doc.go
+index ed0ac8675..8c3512306 100644
+--- a/internal/lymdirs/doc.go
++++ b/internal/lymdirs/doc.go
+@@ -26,6 +26,9 @@
+ // PushLedgerDirName holds the ledger of owed pushes, one entry per push target.
+ // IgnoreCheckDirName holds the scratch repositories that ignore rules are checked in.
+ // HubFrictionDirName holds the friction notes runs handed on, one directory per run under HubFrictionRunsDirName.
++// HubFrictionRecordName names the covered-notes record of the dobby's reflection, beside HubFrictionRunsDirName.
++// HubFrictionRetryName names the retry state of that reflection.
++// FrictionReflectDirName names the directory under a worktree's `.lym/beam/` that holds that reflection's attempts.
+ // HardenSandboxDirName names the directory under a worktree's `.lym` that holds a run's throwaway sandbox hubs.
+ // UsageDirName, KeptDirName, RaddleDirName, WeaverDirName and HardenDirName are the exceptions:
+ // they sit under a worktree's tracked LymDirName.
+diff --git a/internal/shuttleparity/producers_test.go b/internal/shuttleparity/producers_test.go
+index df542964a..826266e7b 100644
+--- a/internal/shuttleparity/producers_test.go
++++ b/internal/shuttleparity/producers_test.go
+@@ -120,7 +120,7 @@ func producers(t *testing.T, fx parityFixture) []producer {
+ 		{"internal/shedadapters#Bouncer.judgeCall", buildBouncerJudge},
+ 		{"internal/shedadapters#Bouncer.runVerifier", buildBouncerVerify},
+ 		{"internal/gatefixer#SpawnOrAttach", buildGateFixer},
+-		{"internal/frictionengine#buildReflectionSpec", buildReflection},
++		{"internal/frictionengine#ReflectionSpec", buildReflection},
+ 	}
+ 	all := make([]producer, len(builds))
+ 	for i, entry := range builds {
+@@ -622,18 +622,18 @@ func buildGateFixer(fx parityFixture, engine string) (shuttleengine.Spec, error)
+ 
+ func buildReflection(fx parityFixture, engine string) (shuttleengine.Spec, error) {
+ 	env := fx.env
+-	prompt, err := frictionengine.RenderReflectionPrompt(frictionengine.Deps{
+-		StencilsDir: env.StencilsDir,
+-		ParentName:  env.ParentName,
+-		FrictionDir: standInPath(env, "friction"),
+-		TaskSlug:    env.Slug,
+-	}, []string{"stand-in-note.md"}, standInPath(env, "reflection-report.md"), engine)
++	prompt, err := frictionengine.ReflectionPrompt(env.StencilsDir, engine, frictionengine.PromptInput{
++		RunsDir:    standInPath(env, "runs"),
++		Notes:      []frictionengine.Note{{Slug: env.Slug, Name: "stand-in-note.md"}},
++		ReportPath: standInPath(env, "reflection-report.md"),
++		Parent:     env.ParentName,
++	})
+ 	if err != nil {
+ 		return shuttleengine.Spec{}, err
+ 	}
+ 	return promptSpec(engine, prompt, shuttleengine.Spec{
+ 		ConfigRole: agentconfig.RoleFriction,
+-		Role:       string(agentconfig.RoleFriction),
++		Role:       frictionengine.ReflectionRole,
+ 	}), nil
+ }
+ 
+diff --git a/internal/testkit/shedfake/shedfake.go b/internal/testkit/shedfake/shedfake.go
+index c2da93493..a6fee0b13 100644
+--- a/internal/testkit/shedfake/shedfake.go
++++ b/internal/testkit/shedfake/shedfake.go
+@@ -1,7 +1,7 @@
+ // Package shedfake fakes the shed-layer seams and the producer Call helpers.
+ // The seams are the shuttle, the burler half runner, the seat runner, the merge shuttle and the webster run seams.
+ //
+-// Shuttle satisfies shedadapters.Shuttle and frictionengine.Shuttle.
++// Shuttle satisfies shedadapters.Shuttle.
+ // BurlerHalfRunner satisfies shedadapters.BurlerHalfRunner, and SeatRunner satisfies shedadapters.SeatRunner.
+ // MergeShuttle satisfies mergeresolve.Shuttle.
+ // Each fake satisfies its interface structurally, so no consumer package is imported here.
+diff --git a/pattern/PATTERN-lym-files.md b/pattern/PATTERN-lym-files.md
+index c8175c711..e9d13217b 100644
+--- a/pattern/PATTERN-lym-files.md
++++ b/pattern/PATTERN-lym-files.md
+@@ -29,7 +29,9 @@ The Rule names the exceptions, each in a bullet below.
+   the push ledger, the Go driver's network wait record, the merge-in base file,
+   the landing queue's entries, move mark and gate mark, the detach marker,
+   the hub's session history of finished agent sessions,
+-  and the hub friction directory's copies of the friction notes runs handed on, each also in its run's records archive.
++  the hub friction directory's copies of the friction notes runs handed on, each also in its run's records archive,
++  that directory's covered-notes record and reflection retry state,
++  and the dobby's friction reflection attempt directories under its worktree's `.lym/beam/`.
+ - An absent cache reads as empty and refuses nothing.
+   A lost sent-notice memory can repeat a notice or a revive once.
+ - A tracked value that holds only on the machine that wrote it, such as a Claude session id or an absolute path,
+diff --git a/pattern/PATTERN-run-records.md b/pattern/PATTERN-run-records.md
+index c9c70b625..00ac2457a 100644
+--- a/pattern/PATTERN-run-records.md
++++ b/pattern/PATTERN-run-records.md
+@@ -14,10 +14,13 @@ Held by review alone; no test enforces it.
+ ## Friction capture
+ 
+ Rule: Halting or crash-resuming a run, or refusing in webster:
+-Go writes a note via `internal/friction`; none is archived before a reflection covers it. (test)
++Go writes a note via `internal/friction`; none is deleted before a reflection covers it. (test)
+ 
+-A copy of a run's notes, such as those batten's Land row hands on to the hub friction directory,
+-is written only by `internal/friction`'s `CopyNotes`, so the notes keep their one writer.
++A copy of a run's notes is written only by `internal/friction`'s `CopyNotes`, so the notes keep their one writer.
++That holds for the copies batten's Land row hands on to the hub friction directory,
++and for the copies a dobby's reflection step makes from there into its attempt directory.
++The step deletes a note in the hub friction directory only once the reflection that covered it wrote its report;
++a reflection that timed out leaves every note for the next one.
+ 
+ ## Run usage record
+ 
