@@ -1,0 +1,16 @@
+{
+  "slug": "pr-record-committer-doc",
+  "handle": "T10",
+  "title": "Fix the doc comment on pullRequestRecordCommitter: inside a tent it commits and skips only the push",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "bd389de86312f73a07c40b44e45742c56ede8c6b",
+  "landing_time": "2026-12-11T18:20:04Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
