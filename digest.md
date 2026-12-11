@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:13:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:13:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## code-round2-verify-fix
+
+- 12-11 18:13 settle by ly:AUTONOMY: started an answerer for question #7503 from ly:code-round2-verify-fix:darn, because the answerer-start row gives lym the start at the run's level
+- 12-11 18:09 run-start by ly:DOBBY: started the run's first pass
+- 12-11 18:08 run-start by ly:DOBBY: started the run's first pass
+- 12-11 18:08 board-write by ly:orch: changed T17 code-round2-verify-fix: released, status draft → none
+- 12-11 18:07 board-write by ly:orch: changed T17 code-round2-verify-fix: profile none → solid, recipe none → darn
+- 12-11 18:07 board-write by ly:orch: changed T17 code-round2-verify-fix: handle E7 → T17, kind note → task, status none → draft
 
 ## pr-record-committer-doc
 
@@ -18,14 +27,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 18:07 board-write by ly:orch: changed T10 pr-record-committer-doc: profile none → speed, recipe none → darn
 - 12-11 18:06 board-write by ly:orch: changed T10 pr-record-committer-doc: handle B1 → T10, kind note → task, status none → draft
 - 12-11 17:35 board-write by ly:orch: created B1 pr-record-committer-doc (note)
-
-## code-round2-verify-fix
-
-- 12-11 18:09 run-start by ly:DOBBY: started the run's first pass
-- 12-11 18:08 run-start by ly:DOBBY: started the run's first pass
-- 12-11 18:08 board-write by ly:orch: changed T17 code-round2-verify-fix: released, status draft → none
-- 12-11 18:07 board-write by ly:orch: changed T17 code-round2-verify-fix: profile none → solid, recipe none → darn
-- 12-11 18:07 board-write by ly:orch: changed T17 code-round2-verify-fix: handle E7 → T17, kind note → task, status none → draft
 
 ## raddle-files-rel-followup-51b9b4
 
