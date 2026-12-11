@@ -1,6 +1,6 @@
 # Bug hunt: fabric, the board and pushes
 
-`bug-hunt-fabric` · Task · research, fabric, board · running · Darn-Write
+`bug-hunt-fabric` · Task · research, fabric, board · landing · Finalize
 
 A read-only bug hunt in one area of lym's code, approved by the operator on 2026-12-11.
 Several of the day's bug fixes, such as the sync field that never cleared and the run watch that posted halted for running runs,
