@@ -1,0 +1,16 @@
+{
+  "slug": "end-session-kills-shared-server",
+  "handle": "",
+  "title": "",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "cd0e192ab2c1e7adb9d1565980762cfa2a64fa1a",
+  "landing_time": "2026-12-11T15:18:18Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
