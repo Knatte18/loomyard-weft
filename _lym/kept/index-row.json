@@ -1,0 +1,16 @@
+{
+  "slug": "farm-listener-tent-test",
+  "handle": "T20",
+  "title": "Test what the gate farm listener accepts from a tented session",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "4dc41fadd16570fa50c9f8515e8d5564e8576e0a",
+  "landing_time": "2026-12-11T19:29:11Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
