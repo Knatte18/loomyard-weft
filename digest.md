@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:01:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:01:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## daemon-in-tent
@@ -717,6 +717,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 08:01 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 08:01 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 07:58 settle by ly:triage: the triage agent settled its line: tasks made: `tenting-read-fails-closed` (`tenting-read-fails-closed`, `ts-tier-go-notices`), `prebuilt-prune-live` (`prebuilt-prune-live`, `finalize-spent-fixer-range`); notes skipped: `ts-farm-node-toolchain`, `ts-language-skills-missing`; notes waiting: `tenter-config-di-followup-9cd3e7`, `tenter-config-di-followup-606710`, `reed-replay-rewrap`, `daemon-in-tent`, `sync-field-never-clears`, `halt-note-repeat-history`, `sandbox-doc-wiki-stale`, `tent-policy-prob-followup-5959d9`, `ts-worktree-no-node-modules`, `hub-language-setup-by-hand`, `new-board-no-feature-type`, `trial-writer-cannot-wire-hub`, `fresh-hub-reconcile-notice`; notes gone: none, because Bundled two same-package pairs into draft darn tasks with profile solid: the gatecli notes B3 and B10 into T3 tenting-read-fails-closed (project closed-area), and the Finalize and gate notes B4 and B6 into T4 prebuilt-prune-live. Skipped E7 and E8, whose work waits on operator setup on neve or on the scribe plugin outside this repository. Every other note is a group of one, none is marked due, so each waits for a later line. The board refused a title change in a create write, so T3 and T4 keep their kept notes' titles, and T3's brief still names only the tenting half.
 - 12-11 07:49 settle by ly:AUTONOMY: dropped ly:typescript-hub-trial:darn's reply #7250, because its forward has no entry in the relay record
