@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-11T12:33:43Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/beam-ready-skips-owner-check/_lym/landing/summary.md",
+      "at": "2026-12-11T12:37:11Z",
+      "started_at": "2026-12-11T12:33:43Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-11T12:36:28.068927166Z",
+          "end": "2026-12-11T12:36:28.089674742Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-11T12:36:28.207518602Z",
+          "end": "2026-12-11T12:37:07.474469863Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-11T12:37:07.527924172Z",
+          "end": "2026-12-11T12:37:10.330378968Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-11T12:37:10.396554459Z",
+          "end": "2026-12-11T12:37:10.518469414Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-11T12:37:10.570927469Z",
+          "end": "2026-12-11T12:37:10.571073983Z"
+        }
+      ]
     }
   ],
   "product": {
