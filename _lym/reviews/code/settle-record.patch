@@ -1,0 +1,956 @@
+diff --git a/docs/languages.md b/docs/languages.md
+index c2e240c0e..4d8e5b641 100644
+--- a/docs/languages.md
++++ b/docs/languages.md
+@@ -7,7 +7,8 @@ A hub neither overrides a row nor adds one: only a lym release changes the table
+ 
+ ## What a row holds
+ 
+-A row has a `name`, a `files` group, a `gate` group, an optional `plan` group and an optional `session` group,
++A row has a `name`, a `files` group, a `gate` group, an optional `plan` group, an optional `session` group
++and an optional `preset`,
+ and either a `farm` block of its own, a `farm_from` naming the row whose block it uses, or neither.
+ `internal/langtable` parses it and refuses an unknown key, so a misspelt fact never reads as its zero value.
+ Every extension is a dot followed by lowercase letters and digits.
+@@ -88,6 +89,23 @@ and npx there would otherwise run whatever registry package bears the name.
+ With `yes` off npx fetches none unasked, and the sessions' own cache starts with none.
+ [typescript-hub.md](typescript-hub.md) states the bounds.
+ 
++## The preset
++
++A row's `preset` is the hub config a new hub of the language starts from, which `lym config preset <language>` writes.
++It maps each config module's name to the module's dotted keys and their values,
++as `lym config <module> --set` takes them.
++A mapping or a list is written whole, as one flow YAML value.
++A key whose value is one scalar spells it unquoted, since a config set reads its bare text,
++and the table refuses a quoted one.
++Where YAML cannot hold the text unquoted, as an empty string or a text opening with `{`, it is a `|-` block scalar.
++The verb writes the modules into the hub's default layer from the prime, in the preset's order.
++Each module is one committed write.
++A module's write that its loader refuses stops the verb there,
++so a preset holds only values every hub of the row may take.
++A value that depends on the project, such as `gate.tiers.<tier>.all_targets`, is a common default the operator then sets.
++The `python` and `typescript` rows hold one each.
++Each holds the setup its hub doc gives, [python-hub.md](python-hub.md) or [typescript-hub.md](typescript-hub.md).
++
+ ## The farm group
+ 
+ A row that owns a `farm` block is a farm language: a gate farm takes its tier runs.
+@@ -159,6 +177,8 @@ A language takes these steps:
+ 5. A lens set: a language layer of the review lenses, a file under `internal/lenses/sets/`, which a hub picks with `lenses.lens_set`.
+ 6. A hub doc under `docs/`, such as [python-hub.md](python-hub.md), that sets a hub of the row up.
+    It covers the scoper, the build step, the tiers, red-first and the farm.
++7. The row's `preset`, holding the doc's config so `lym config preset` writes it.
++   `TestApplyPreset` in `internal/configcli` names each row with a preset and checks the hub config it writes.
+ 
+ A language a farm runs also needs a `farm` block.
+ The hub then names the row in `gate.scoper`.
+diff --git a/docs/overview.md b/docs/overview.md
+index babda90b6..98053c7a8 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -293,6 +293,7 @@ Records paths are computed on demand from geometry and do not require a registry
+ - **`lym config` command**: implemented.
+   Bare `lym config` lists modules and verbs.
+   `lym config menu` is the interactive picker, `lym config <module>` edits, and `lym config reconcile` reconciles.
++  `lym config preset <language>` writes the hub config a new hub of a language starts from.
+ 
+ ```
+ github.com/Knatte18/loomyard/
+@@ -571,6 +572,8 @@ User-facing modules each get one `lym <module>` namespace:
+   ✅ Implemented.
+ - **config** — bare `lym config` lists modules and verbs.
+   `lym config menu` picks a module to edit interactively, and `lym config <module>` edits that module's config.
++  `lym config preset <language>`, run from the prime, writes the language row's preset into the hub's default layer.
++  The preset is the hub config a new hub of the language starts from, such as its scoper, build step, tier and lens set.
+   `lym config reconcile` reconciles all module config files against their live templates.
+   It is a dry run by default, and `--apply` writes atomically.
+   Seed-only modules, such as `models`, are the exception:
+diff --git a/docs/python-hub.md b/docs/python-hub.md
+index 7fbd65ef8..0ea1cc376 100644
+--- a/docs/python-hub.md
++++ b/docs/python-hub.md
+@@ -3,11 +3,23 @@
+ This guide sets a hub up so a card, batch or diff gate tests only the pytest files a change reaches,
+ red-first judges a `bug` run on the base's code, and the farm can take the tier runs.
+ lym's side of a Python hub is the language table's `python` row in `internal/langtable/languages.yaml`.
+-The hub's side is its `gate.yaml`, `language.yaml` and `shuttle.yaml`.
+-The operator or the hub's orch sets them from the prime, and lym writes none of them.
++The hub's side is its `gate.yaml`, `language.yaml`, `lenses.yaml` and `shuttle.yaml`.
++The operator or the hub's orch sets them from the prime, and lym writes them only when asked, through the preset below.
+ lym supports pytest as the one runner, and uv with its `uv.lock` for farm runs.
+ A project that must be built or installed to be imported, such as one with C extensions, is outside this setup.
+ 
++## The preset
++
++`lym config preset python`, run from the hub's prime, writes this guide's setup into the hub's config:
++`gate.scoper`, the build step, the `tier0` tier, `gate.gates.webster` at scope `diff`, `gate.inert_paths`,
++`gate.refuse_raw`, `lenses.lens_set`, `language.skills`, `language.rename_tools`, `language.rename_checks`
++and `shuttle.deny_python` false.
++The other gate keys keep the template's tiers and scopes.
++Those are the ones [below](#inert-paths-and-gate-keys) recommends.
++Each key the preset names replaces the value the hub file held, and each module's write is committed as a `--set` is.
++The tier's `gate.tiers.tier0.all_targets` is `tests`; set it to the directories that hold the project's tests.
++The preset sets no farm key, since a hub sends tier runs to a farm only once [the farm](#the-farm) is paired.
++
+ ## The python scoper
+ 
+ `gate.scoper: python` makes a computed, `--base` or `--card` scope the pytest test files a change can reach.
+diff --git a/docs/research/README.md b/docs/research/README.md
+index db0595132..a5ad090ca 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -280,7 +280,7 @@ and leaves the rest of the report as it was.
+ ## languages — hubs of a language
+ 
+ - [typescript-hub-trial](typescript-hub-trial.md) — a darn task on a new TypeScript hub: what its gate, test reach, landing and farm did, and one note per gap.
+-  Outcome: the `node_modules` finding was acted on: a TypeScript hub's agent sessions export `npm_config_yes=false` and use an npm cache of their own, so npx neither fetches unasked a package the project does not hold nor runs one cached outside that cache; the `fresh-hub-reconcile-notice` finding was acted on, since a new hub's clone now marks every config reinterpretation without applying it; the other findings wait on their own notes.
++  Outcome: the `node_modules` finding was acted on: a TypeScript hub's agent sessions export `npm_config_yes=false` and use an npm cache of their own, so npx neither fetches unasked a package the project does not hold nor runs one cached outside that cache; the `fresh-hub-reconcile-notice` finding was acted on, since a new hub's clone now marks every config reinterpretation without applying it; the `hub-language-setup-by-hand` finding was acted on, since `lym config preset typescript` writes the guide's scoper, build step, tier, inert paths, refused raw runs and lens set into the hub's config; the other findings wait on their own notes.
+ 
+ ## loom — planning and agent instructions
+ 
+diff --git a/docs/research/typescript-hub-trial.md b/docs/research/typescript-hub-trial.md
+index 0749b640a..13a2d3020 100644
+--- a/docs/research/typescript-hub-trial.md
++++ b/docs/research/typescript-hub-trial.md
+@@ -10,6 +10,8 @@ outcome: >-
+   and use an npm cache of their own, so npx neither fetches unasked a package the project does not hold
+   nor runs one cached outside that cache; the `fresh-hub-reconcile-notice` finding was acted on,
+   since a new hub's clone now marks every config reinterpretation without applying it;
++  the `hub-language-setup-by-hand` finding was acted on, since `lym config preset typescript` writes the guide's
++  scoper, build step, tier, inert paths, refused raw runs and lens set into the hub's config;
+   the other findings wait on their own notes.
+ ```
+ 
+diff --git a/docs/typescript-hub.md b/docs/typescript-hub.md
+index ca62e4a7e..c1b30375e 100644
+--- a/docs/typescript-hub.md
++++ b/docs/typescript-hub.md
+@@ -4,10 +4,21 @@ This guide sets a hub up so a card, batch or diff gate tests only the vitest fil
+ red-first judges a `bug` run on the base's code, and the farm can take the tier runs.
+ lym's side of a TypeScript hub is the language table's `typescript` row in `internal/langtable/languages.yaml`.
+ The hub's side is its `gate.yaml`, `language.yaml`, `lenses.yaml` and `shuttle.yaml`.
+-The operator sets them from the prime, and lym writes none of them.
++The operator sets them from the prime, and lym writes them only when asked, through the preset below.
+ lym supports one setup: an npm project locked by a `package-lock.json` at the worktree root and tested by vitest.
+ Another package manager, or another test runner, is outside this setup.
+ 
++## The preset
++
++`lym config preset typescript`, run from the hub's prime, writes this guide's setup into the hub's config:
++`gate.scoper`, the build step, the `tier0` tier, `gate.gates.webster` at scope `diff`, `gate.inert_paths`,
++`gate.refuse_raw` and `lenses.lens_set`.
++The other gate keys keep the template's tiers and scopes.
++Those are the ones [below](#inert-paths-and-gate-keys) recommends.
++Each key the preset names replaces the value the hub file held, and each module's write is committed as a `--set` is.
++The tier's `gate.tiers.tier0.all_targets` is `src tests`; set it to the directories that hold the project's tests.
++The preset sets no farm key, since a hub sends tier runs to a farm only once [the farm](#the-farm) is paired.
++
+ ## The typescript scoper
+ 
+ `gate.scoper: typescript` makes a computed, `--base` or `--card` scope the vitest test files a change can reach.
+diff --git a/internal/configcli/configcli.go b/internal/configcli/configcli.go
+index 4ceefb331..9ad90953c 100644
+--- a/internal/configcli/configcli.go
++++ b/internal/configcli/configcli.go
+@@ -796,6 +796,7 @@ new path is already set.`,
+ 		return nil
+ 	}
+ 	configCmd.AddCommand(menuCmd)
++	configCmd.AddCommand(presetCommand())
+ 
+ 	return configCmd
+ }
+diff --git a/internal/configcli/doc.go b/internal/configcli/doc.go
+index 56f9a4236..2df20aeac 100644
+--- a/internal/configcli/doc.go
++++ b/internal/configcli/doc.go
+@@ -116,4 +116,18 @@
+ // A write that fails part-way is undone, and one left uncommitted or unpushed is reported as an error.
+ // A reconcile never reads or writes a machine file.
+ // Any other `--layer` value is refused, and so is a reconcile whose worktree is the Bolt checkout itself.
++//
++// # Presets
++//
++// `lym config preset <language>` writes the preset of the language table's row of that name into the hub's default layer.
++// The preset is the hub config a new hub of the language starts from, such as the scoper, the shared build and a tier.
++// Each module of the preset is one write to its hub file, in the preset's order.
++// The write is checked by the module's loader and committed as a `--set` at that layer is.
++// A key's value replaces the one the hub file held, and a module the preset does not name is left as it was.
++// It takes the default-layer write guard, and a worktree of no hub is refused.
++// A language whose row holds no preset is refused, naming the languages whose rows hold one.
++// The verb stops at the first module whose write fails or stays uncommitted, naming the modules already written;
++// running it again writes every key anew.
++// A push that fails and is recorded as a failed push does not stop the verb, since the module's commit has landed;
++// the answer's notice carries each such error.
+ package configcli
+diff --git a/internal/configcli/hubwide.go b/internal/configcli/hubwide.go
+index 2ecb0625e..a70481c29 100644
+--- a/internal/configcli/hubwide.go
++++ b/internal/configcli/hubwide.go
+@@ -397,46 +397,66 @@ func checkHubModule(dirs configDirs, module configreg.Module) error {
+ 	return module.CheckDirs(boardDirs, dirs.root, dirs.worktree)
+ }
+ 
++// hubWrite is the outcome of one write to a module's file at the board dir and of its commit.
++type hubWrite struct {
++	path string
++	// preserved are the pre-existing keys the template lacks that the write kept.
++	preserved []string
++	// writeErr is the write's own error, which tells a refused write from a failed commit.
++	writeErr  error
++	commitErr error
++}
++
++// failure returns the refusal of a write that did not go through or was not committed, and "" for one that was.
++func (w hubWrite) failure() string {
++	switch {
++	case w.writeErr != nil:
++		return fmt.Sprintf("%v; %s unchanged", w.writeErr, w.path)
++	case w.commitErr != nil:
++		return fmt.Sprintf("edited %s but it is uncommitted: %v; the next board sync commits it", w.path, w.commitErr)
++	}
++	return ""
++}
++
+ // reportHubWrite turns the outcome of a hub-commit round trip into the command's envelope.
+-// writeErr is the write closure's own error, which tells a refused write from a failed commit.
+ // A written module with a write notice carries it in the envelope's notice field.
+-func reportHubWrite(out io.Writer, module configreg.Module, path string, commitErr, writeErr error, extra map[string]any) int {
+-	switch {
+-	case writeErr != nil:
+-		return output.Err(out, fmt.Sprintf("%v; %s unchanged", writeErr, path))
+-	case commitErr != nil:
+-		return output.Err(out, fmt.Sprintf("edited %s but it is uncommitted: %v; the next board sync commits it", path, commitErr))
++func reportHubWrite(out io.Writer, module configreg.Module, result hubWrite) int {
++	if failure := result.failure(); failure != "" {
++		return output.Err(out, failure)
+ 	}
+ 	fields := map[string]any{
+ 		"module":  module.Name,
+-		"message": fmt.Sprintf("edited and committed %s in %s", path, fabriclayout.BoltDirName),
++		"message": fmt.Sprintf("edited and committed %s in %s", result.path, fabriclayout.BoltDirName),
+ 	}
+ 	if module.WriteNotice != "" {
+ 		fields["notice"] = module.WriteNotice
+ 	}
+-	for key, value := range extra {
+-		fields[key] = value
++	if len(result.preserved) > 0 {
++		fields["preserved"] = result.preserved
+ 	}
+ 	return output.Ok(out, fields)
+ }
+ 
+-// setHubWide applies write to a hub-wide module's file at the board dir and commits it in the Bolt checkout.
++// setHubWide applies write to a hub-wide module's file at the board dir, commits it and reports the outcome.
++func setHubWide(dirs configDirs, out io.Writer, module configreg.Module, write layerWrite, commit hubCommitFunc) int {
++	return reportHubWrite(out, module, writeHubWide(dirs, module, write, commit))
++}
++
++// writeHubWide applies write to a module's file at the board dir and commits it in the Bolt checkout.
+ // The file is validated strictly before the commit, then loaded alone through the module's own loader.
+ // Its command dirs are checked against the prime, and the file is restored on any failure.
+ // The check refuses the write only with a failure the file did not already have.
+-func setHubWide(dirs configDirs, out io.Writer, module configreg.Module, write layerWrite, commit hubCommitFunc) int {
+-	path := configengine.ConfigFile(dirs.board, module.Name)
++func writeHubWide(dirs configDirs, module configreg.Module, write layerWrite, commit hubCommitFunc) hubWrite {
++	result := hubWrite{path: configengine.ConfigFile(dirs.board, module.Name)}
+ 	boardDirs := configengine.Dirs{Board: dirs.board}
+-	var preserved []string
+-	var writeErr error
+ 	var before fileSnapshot
+ 	snapshotted := false
+-	commitErr := commit(module.Name, func() error {
+-		snap, err := snapshotFile(path)
++	result.commitErr = commit(module.Name, func() error {
++		snap, err := snapshotFile(result.path)
+ 		if err == nil {
+ 			before, snapshotted = snap, true
+ 			before := checkHubModule(dirs, module)
+-			preserved, err = write(boardDirs, module.Spec(), configengine.LayerDefault)
++			result.preserved, err = write(boardDirs, module.Spec(), configengine.LayerDefault)
+ 			if err == nil {
+ 				err = validateHubFile(dirs.board, module)
+ 			}
+@@ -444,20 +464,16 @@ func setHubWide(dirs configDirs, out io.Writer, module configreg.Module, write l
+ 				err = newLoadFailure(module, before, checkHubModule(dirs, module))
+ 			}
+ 			if err != nil {
+-				err = rollBack(path, snap, err)
++				err = rollBack(result.path, snap, err)
+ 			}
+ 		}
+-		writeErr = err
++		result.writeErr = err
+ 		return err
+ 	})
+-	if snapshotted && writeErr == nil {
+-		dirs.layerEvents(module.Name, configengine.LayerDefault).record(before, path)
+-	}
+-	extra := map[string]any{}
+-	if len(preserved) > 0 {
+-		extra["preserved"] = preserved
++	if snapshotted && result.writeErr == nil {
++		dirs.layerEvents(module.Name, configengine.LayerDefault).record(before, result.path)
+ 	}
+-	return reportHubWrite(out, module, path, commitErr, writeErr, extra)
++	return result
+ }
+ 
+ // editHubWide edits a hub-wide module's file through a staging copy under the worktree's .lym,
+@@ -507,7 +523,7 @@ func editHubWide(dirs configDirs, out io.Writer, module configreg.Module, edit c
+ 	if writeErr == nil {
+ 		dirs.layerEvents(module.Name, configengine.LayerDefault).record(snap, path)
+ 	}
+-	return reportHubWrite(out, module, path, commitErr, writeErr, nil)
++	return reportHubWrite(out, module, hubWrite{path: path, writeErr: writeErr, commitErr: commitErr})
+ }
+ 
+ // copyStagedToHub writes the staged bytes to the hub file when it still holds the bytes the staging copy came from.
+diff --git a/internal/configcli/preset.go b/internal/configcli/preset.go
+new file mode 100644
+index 000000000..6a75cb77f
+--- /dev/null
++++ b/internal/configcli/preset.go
+@@ -0,0 +1,152 @@
++// preset.go — the lym config preset verb, which writes a language row's preset into the hub's config.
++//
++// Each module of the preset is one write to the module's file at the board dir, committed in the Bolt checkout.
++
++package configcli
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"io"
++	"strings"
++
++	"github.com/spf13/cobra"
++
++	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/configreg"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/yamlengine"
++)
++
++// presetCommand returns the cobra command for lym config preset.
++func presetCommand() *cobra.Command {
++	languages := presetLanguages(langtable.Shipped())
++	cmd := &cobra.Command{
++		Use:         "preset <language>",
++		Short:       "write the hub config a new hub of a language starts from",
++		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
++		Args:        cobra.ExactArgs(1),
++		ValidArgs:   languages,
++		Long: "preset writes the hub config a new hub of one language starts from:\n" +
++			"the preset of the language's row in the language table, such as the scoper,\n" +
++			"the shared build, a test tier, the inert paths, the refused raw test runs and\n" +
++			"the review lens set. Each module's keys are written into the hub's default\n" +
++			"layer as `lym config <module> --layer default --set` writes them, replacing\n" +
++			"the value a key held, and committed in " + fabriclayout.BoltDirName + ".\n" +
++			"It runs from the hub's prime worktree, outside a task session.\n" +
++			"Afterwards set what the preset cannot know, such as the directories a tier's\n" +
++			"whole run tests.\n\n" +
++			"Languages with a preset: " + strings.Join(languages, ", ") + ".",
++	}
++	why := cmd.Flags().String("why", "", "the reason for this change, recorded in the hub's event record")
++	cmd.RunE = clihelp.WrapRunCtx(func(ctx context.Context, out io.Writer, args []string) int {
++		return runPreset(ctx, out, args[0], *why)
++	})
++	return cmd
++}
++
++// runPreset runs lym config preset for language from the worktree the cwd in ctx resolves to.
++// Each module it wrote then re-renders the board when the write may change a value the board's settings show.
++func runPreset(ctx context.Context, out io.Writer, language, why string) int {
++	l, _, commit, err := resolveReal(ctx)
++	if err != nil {
++		return output.Err(out, err.Error())
++	}
++	dirs := dirsOf(l)
++	dirs.hubWriteGuard = realHubWriteGuard(l)
++	dirs.why = why
++	code, written := applyPreset(dirs, out, langtable.Shipped(), language, commit)
++	for _, module := range written {
++		refreshBoardAfterWrite(l, module.Module, module.Keys())
++	}
++	return code
++}
++
++// presetLanguages returns the names of the table's rows that hold a preset, in file order.
++func presetLanguages(languages langtable.Table) []string {
++	var names []string
++	for _, row := range languages.Rows() {
++		if len(row.Preset) > 0 {
++			names = append(names, row.Name)
++		}
++	}
++	return names
++}
++
++// applyPreset writes the preset of the row named language into the hub's default layer, module by module in its order.
++// Each module's keys are one write to its hub file, checked by the module's loader and committed as a --set there is.
++// A language with no preset, a worktree of no hub and a write the guard refuses are refused before any write.
++// It stops at the first module whose write fails or is not committed,
++// and the refusal names the modules already written.
++// A committed module whose failed push was recorded counts as written, and the envelope's notice field carries the error.
++// It returns the modules it wrote.
++// A preset naming a module the registry lacks is a defect of the table, and it panics before any write.
++func applyPreset(dirs configDirs, out io.Writer, languages langtable.Table, language string, commit hubCommitFunc) (int, []langtable.PresetModule) {
++	row, _ := languages.Lookup(language)
++	if len(row.Preset) == 0 {
++		return output.Err(out, fmt.Sprintf("the language %q has no preset; way forward: lym config preset with one of %s, "+
++			"or set each key with lym config <module> --layer default --set from the hub's prime worktree",
++			language, strings.Join(presetLanguages(languages), ", "))), nil
++	}
++	if dirs.board == "" {
++		return output.Err(out, "lym config preset writes a hub's config, and this worktree belongs to no hub; "+
++			"way forward: run it from the prime worktree of the hub to set up"), nil
++	}
++	if exitCode, refused := dirs.refuseHubWrite(out); refused {
++		return exitCode, nil
++	}
++	modules := make([]configreg.Module, len(row.Preset))
++	for i, part := range row.Preset {
++		module, ok := configreg.Lookup(part.Module)
++		if !ok {
++			panic(fmt.Sprintf("configcli: the %s preset names the config module %s, which the registry lacks", language, part.Module))
++		}
++		modules[i] = module
++	}
++	var written []langtable.PresetModule
++	var unpushed []string
++	// envelope adds the written modules and any failed push to the fields of the verb's answer.
++	envelope := func(fields map[string]any) map[string]any {
++		fields["written"] = moduleNames(written)
++		if len(unpushed) > 0 {
++			fields["notice"] = strings.Join(unpushed, "; ")
++		}
++		return fields
++	}
++	for i, part := range row.Preset {
++		pairs := make([]yamlengine.KV, len(part.Settings))
++		for j, setting := range part.Settings {
++			pairs[j] = yamlengine.KV{Key: setting.Key, Value: setting.Value}
++		}
++		result := writeHubWide(dirs, modules[i], setPairs(pairs), commit)
++		// A push runs only once the commit landed, so a failed push leaves the module written.
++		var pushFailed *fabricengine.PushFailedError
++		if result.writeErr == nil && errors.As(result.commitErr, &pushFailed) {
++			unpushed = append(unpushed, fmt.Sprintf("the %s config is committed in %s but not pushed: %v",
++				part.Module, fabriclayout.BoltDirName, result.commitErr))
++		} else if failure := result.failure(); failure != "" {
++			return output.ErrFields(out, fmt.Sprintf("the %s preset stopped at the %s config: %s; "+
++				"way forward: correct what the error names, then run lym config preset %s again, which writes every key of the preset anew",
++				language, part.Module, failure, language), envelope(map[string]any{})), written
++		}
++		written = append(written, part)
++	}
++	return output.Ok(out, envelope(map[string]any{
++		"language": language,
++		"message": fmt.Sprintf("wrote the %s preset into the hub's %s config and committed each in %s",
++			language, strings.Join(moduleNames(written), ", "), fabriclayout.BoltDirName),
++	})), written
++}
++
++// moduleNames returns the names of modules in order, an empty list for none.
++func moduleNames(modules []langtable.PresetModule) []string {
++	names := make([]string, len(modules))
++	for i, module := range modules {
++		names[i] = module.Module
++	}
++	return names
++}
+diff --git a/internal/configcli/preset_test.go b/internal/configcli/preset_test.go
+new file mode 100644
+index 000000000..9de0d5530
+--- /dev/null
++++ b/internal/configcli/preset_test.go
+@@ -0,0 +1,160 @@
++// preset_test.go covers lym config preset: each shipped preset written into a hub's config, and the verb's refusals.
++
++package configcli
++
++import (
++	"bytes"
++	"encoding/json"
++	"errors"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/lenses"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestApplyPreset pins the preset verb.
++// A shipped preset writes each of its modules into the hub file and commits each,
++// so the gate runs under the preset's row with its build and tier, and the lenses take the language's set.
++// A language with no preset, a worktree of no hub and a guard refusal write nothing.
++// A write left uncommitted stops the preset at that module.
++// A failed push after a commit does not, and the notice reports it.
++func TestApplyPreset(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name     string
++		language string
++		// noHub runs the verb in a worktree that belongs to no hub.
++		noHub       bool
++		guard       func() (string, error)
++		commitErr   error
++		wantCode    int
++		wantCommits int
++		// wantWritten is the envelope's written list; nil skips the check.
++		wantWritten []string
++		// wantErr is a substring of the error envelope's error field; empty for a success.
++		wantErr string
++		// wantNotice is a substring of the envelope's notice field; empty for an envelope with none.
++		wantNotice string
++		// wantBuild and wantTier0 are the hub's build and tier0 commands after a success; empty skips the config check.
++		wantBuild, wantTier0 string
++	}{
++		{
++			name:        "the typescript preset sets the vitest gate and the typescript lenses",
++			language:    "typescript",
++			wantCommits: 2,
++			wantWritten: []string{"gate", "lenses"},
++			wantBuild:   "{ [ -f node_modules/.package-lock.json ] && [ ! package-lock.json -nt node_modules/.package-lock.json ] && [ ! package.json -nt node_modules/.package-lock.json ]; } || npm ci --ignore-scripts && npx tsc --noEmit",
++			wantTier0:   "npx vitest run {targets} {args}",
++		},
++		{
++			name:        "the python preset sets the pytest gate, the python lenses, rope and the python guard",
++			language:    "python",
++			wantCommits: 4,
++			wantWritten: []string{"gate", "lenses", "language", "shuttle"},
++			wantBuild:   "uv venv --relocatable --allow-existing .venv && uv export --frozen --no-emit-project --format requirements-txt --output-file .venv/requirements.txt && uv pip install --python .venv/bin/python -r .venv/requirements.txt",
++			wantTier0:   `.venv/bin/python -m pytest {targets} -m "not slow" {args}`,
++		},
++		{name: "a row with no preset is refused naming the languages that have one", language: "go", wantCode: 1, wantErr: "one of python, typescript"},
++		{name: "a language the table lacks is refused", language: "rust", wantCode: 1, wantErr: `the language "rust" has no preset`},
++		{name: "a worktree of no hub is refused", language: "typescript", noHub: true, wantCode: 1, wantErr: "belongs to no hub"},
++		{
++			name:     "a write the guard refuses writes nothing",
++			language: "typescript",
++			guard:    func() (string, error) { return "refused: write from the prime", nil },
++			wantCode: 1,
++			wantErr:  "refused: write from the prime",
++		},
++		{
++			name:        "a write left uncommitted stops the preset at its module",
++			language:    "typescript",
++			commitErr:   errors.New("commit failed"),
++			wantCode:    1,
++			wantCommits: 1,
++			wantWritten: []string{},
++			wantErr:     "the typescript preset stopped at the gate config",
++		},
++		{
++			name:        "a failed push after a commit does not stop the preset",
++			language:    "typescript",
++			commitErr:   &fabricengine.PushFailedError{Err: errors.New("push rejected")},
++			wantCommits: 2,
++			wantWritten: []string{"gate", "lenses"},
++			wantNotice:  "the lenses config is committed in " + fabriclayout.BoltDirName + " but not pushed: push rejected",
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			fx := newHubFixture(t)
++			dirs := dirsOf(fx.layout)
++			if tt.noHub {
++				dirs = worktreeDirs(fx.worktree)
++			}
++			dirs.hubWriteGuard = tt.guard
++			commit := &fakeHubCommit{err: tt.commitErr}
++			var out bytes.Buffer
++
++			code, _ := applyPreset(dirs, &out, langtable.Shipped(), tt.language, commit.commitFunc())
++
++			if code != tt.wantCode {
++				t.Errorf("applyPreset(%q) = %d; want %d; output: %q", tt.language, code, tt.wantCode, out.String())
++			}
++			if commit.calls != tt.wantCommits {
++				t.Errorf("hub commit ran %d times; want %d", commit.calls, tt.wantCommits)
++			}
++			var envelope struct {
++				OK      bool     `json:"ok"`
++				Error   string   `json:"error"`
++				Written []string `json:"written"`
++				Notice  string   `json:"notice"`
++			}
++			if err := json.Unmarshal(out.Bytes(), &envelope); err != nil {
++				t.Fatalf("output is no JSON envelope: %v; got %q", err, out.String())
++			}
++			if envelope.OK != (tt.wantErr == "") || !strings.Contains(envelope.Error, tt.wantErr) {
++				t.Errorf("envelope ok = %v, error = %q; want ok %v and an error holding %q", envelope.OK, envelope.Error, tt.wantErr == "", tt.wantErr)
++			}
++			if tt.wantWritten != nil && !slices.Equal(envelope.Written, tt.wantWritten) {
++				t.Errorf("envelope written = %v; want %v", envelope.Written, tt.wantWritten)
++			}
++			if (envelope.Notice == "") != (tt.wantNotice == "") || !strings.Contains(envelope.Notice, tt.wantNotice) {
++				t.Errorf("envelope notice = %q; want one holding %q", envelope.Notice, tt.wantNotice)
++			}
++			if tt.wantTier0 == "" {
++				return
++			}
++			board := configengine.Dirs{Board: fx.board}
++			gate, err := gateslot.LoadConfig(board)
++			if err != nil {
++				t.Fatalf("gateslot.LoadConfig() error = %v; want nil", err)
++			}
++			if got := gate.Language().Name; got != tt.language {
++				t.Errorf("gate row = %q; want %q", got, tt.language)
++			}
++			if got := gate.Build.Command; got != tt.wantBuild {
++				t.Errorf("gate build command = %q; want %q", got, tt.wantBuild)
++			}
++			if got := gate.Tiers["tier0"].Command; got != tt.wantTier0 {
++				t.Errorf("gate tier0 command = %q; want %q", got, tt.wantTier0)
++			}
++			if got := gate.Gates["webster"].Scope; got != "diff" {
++				t.Errorf("gate webster scope = %q; want diff", got)
++			}
++			lensConfig, err := lenses.Load(board)
++			if err != nil {
++				t.Fatalf("lenses.Load() error = %v; want nil", err)
++			}
++			if lensConfig.LensSet != tt.language {
++				t.Errorf("lens set = %q; want %q", lensConfig.LensSet, tt.language)
++			}
++		})
++	}
++}
+diff --git a/internal/langtable/doc.go b/internal/langtable/doc.go
+index 699af58e0..2690db69d 100644
+--- a/internal/langtable/doc.go
++++ b/internal/langtable/doc.go
+@@ -5,6 +5,7 @@
+ // A plan names a row by the row's name or by its glyph alphabet's name.
+ // A row may also own a farm block, or name the row whose block its farm runs use;
+ // the rows that own one are the farm languages.
++// A row may hold a preset: the config keys and values a new hub of the language starts from, module by module.
+ // The package declares each concern's closed set of kinds.
+ // Among them are the counter kinds a gate tier names, whatever row the hub names.
+ // Beside each it declares the results format the kind's tier sets and the facts tier validation and farm placement read.
+diff --git a/internal/langtable/langtable.go b/internal/langtable/langtable.go
+index 6f0d26334..e09760e1d 100644
+--- a/internal/langtable/langtable.go
++++ b/internal/langtable/langtable.go
+@@ -267,6 +267,8 @@ type Row struct {
+ 	// Farm is the farm block the language's farm runs use: the row's own, or that of the row it names.
+ 	// It is nil for a language no farm runs.
+ 	Farm *Farm
++	// Preset is the hub config a new hub of the language starts from; nil for a language with none.
++	Preset Preset
+ }
+ 
+ // Session are the facts about the agent sessions of a hub of one language.
+@@ -602,6 +604,8 @@ type rowFile struct {
+ 	Farm *farmFile `yaml:"farm"`
+ 	// FarmFrom names the row whose farm block the row's runs use.
+ 	FarmFrom string `yaml:"farm_from"`
++	// Preset is the row's preset, absent for a language with none.
++	Preset yaml.Node `yaml:"preset"`
+ }
+ 
+ // sessionFile is a row's session facts as they are spelled, each setting a NAME=value entry.
+@@ -655,6 +659,7 @@ var extensionPattern = regexp.MustCompile(`^\.[a-z0-9]+$`)
+ // A block must name a program, a version pattern that compiles and a relative program path.
+ // Its run settings must be of the form NAME=value, with no placeholder but {home}, {temp}, {root} and {toolchain}.
+ // A row's session settings must be of the form NAME=value too, each name once.
++// A row's preset must map module names to dotted keys and their values, each name once.
+ func Parse(data []byte) (Table, error) {
+ 	decoder := yaml.NewDecoder(bytes.NewReader(data))
+ 	decoder.KnownFields(true)
+@@ -747,6 +752,10 @@ func parseRow(spelled rowFile) (Row, error) {
+ 	if err != nil {
+ 		return Row{}, refusal("%w", err)
+ 	}
++	preset, err := parsePreset(spelled.Preset)
++	if err != nil {
++		return Row{}, refusal("%w", err)
++	}
+ 	row := Row{
+ 		Name:  spelled.Name,
+ 		Files: spelled.Files,
+@@ -757,6 +766,7 @@ func parseRow(spelled rowFile) (Row, error) {
+ 		},
+ 		Plan:    plan,
+ 		Session: session,
++		Preset:  preset,
+ 	}
+ 	if spelled.Farm == nil {
+ 		return row, nil
+diff --git a/internal/langtable/langtable_test.go b/internal/langtable/langtable_test.go
+index 2c7d6252f..ff42c4c65 100644
+--- a/internal/langtable/langtable_test.go
++++ b/internal/langtable/langtable_test.go
+@@ -294,6 +294,40 @@ func TestParse_AFarmReferenceTakesTheOwnersBlock(t *testing.T) {
+ 	}
+ }
+ 
++// TestParse_APresetKeepsItsOrderAndRendersEachValueForAConfigSet pins a preset as the parser returns it:
++// its modules and keys in file order, a scalar as its text,
++// and a mapping or a list as one flow YAML node with its comments dropped and its quoting kept.
++func TestParse_APresetKeepsItsOrderAndRendersEachValueForAConfigSet(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	file := "languages:\n" + validRow + `    preset:
++      gate:
++        scoper: extra
++        tiers.tier0:
++          command: "run {targets}"
++          # A comment a flow node cannot hold.
++          timeout_min: 5
++        refuse_raw: [run, other run]
++      lenses:
++        lens_set: extra
++`
++	table, err := langtable.Parse([]byte(file))
++	if err != nil {
++		t.Fatalf("Parse() error = %v; want nil", err)
++	}
++	want := langtable.Preset{
++		{Module: "gate", Settings: []langtable.PresetSetting{
++			{Key: "scoper", Value: "extra"},
++			{Key: "tiers.tier0", Value: `{command: "run {targets}", timeout_min: 5}`},
++			{Key: "refuse_raw", Value: "[run, other run]"},
++		}},
++		{Module: "lenses", Settings: []langtable.PresetSetting{{Key: "lens_set", Value: "extra"}}},
++	}
++	if diff := cmp.Diff(want, table.Rows()[0].Preset); diff != "" {
++		t.Errorf("Parse() preset mismatch (-want +got):\n%s", diff)
++	}
++}
++
+ // validRow is one row the parser takes, which each refusal case breaks in one place.
+ const validRow = `  - name: extra
+     files:
+@@ -355,6 +389,12 @@ func TestParse_RefusesAMalformedTable(t *testing.T) {
+ 		{"AGlyphAlphabetNamedAsAnotherRow", "languages:\n" + validRow + "    plan: {glyph_alphabet: other}\n" +
+ 			strings.ReplaceAll(strings.Replace(validRow, "name: extra", "name: other", 1), ".ex", ".ey"),
+ 			`its glyph alphabet "other" is another row's name`},
++		{"APresetThatIsNoMapping", "languages:\n" + validRow + "    preset: [gate]\n", "its preset is no mapping"},
++		{"APresetModuleWithNoKey", "languages:\n" + validRow + "    preset: {gate: {}}\n", "its preset module gate holds no mapping of keys"},
++		{"APresetModuleNamedTwice", "languages:\n" + validRow + "    preset:\n      gate: {a: 1}\n      gate: {b: 2}\n", "its preset names the module gate twice"},
++		{"APresetKeyNamedTwice", "languages:\n" + validRow + "    preset:\n      gate:\n        a: 1\n        a: 2\n", "its preset names the key gate.a twice"},
++		{"APresetKeyWithNoValue", "languages:\n" + validRow + "    preset:\n      gate:\n        a:\n", "its preset key gate.a holds no value"},
++		{"APresetScalarInQuotes", "languages:\n" + validRow + "    preset:\n      gate:\n        a: \"null\"\n", "its preset key gate.a holds a quoted scalar"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/langtable/languages.yaml b/internal/langtable/languages.yaml
+index 2439bfb95..3cc9a0a53 100644
+--- a/internal/langtable/languages.yaml
++++ b/internal/langtable/languages.yaml
+@@ -1,5 +1,7 @@
+ # languages.yaml is lym's language table: one row per language a hub names through gate.scoper.
+ # docs/languages.md says what a row holds and how to add one.
++# A row's preset is the hub config a new hub of the language starts from, module by module,
++# each dotted key and value as `lym config <module> --set` takes it; `lym config preset <language>` writes it.
+ languages:
+   - name: go
+     files:
+@@ -169,6 +171,36 @@ languages:
+       # A uv-managed CPython is self-contained and loads no library the farm machine's base install lacks.
+       system_packages: []
+       dependencies: uv-lock
++    # docs/python-hub.md's setup: a uv-made .venv, one pytest tier without the slow tests, rope as the rename tool,
++    # and Python let through the shell guard.
++    preset:
++      gate:
++        scoper: python
++        build:
++          about: make the worktree's .venv from uv.lock, without the project
++          command: uv venv --relocatable --allow-existing .venv && uv export --frozen --no-emit-project --format requirements-txt --output-file .venv/requirements.txt && uv pip install --python .venv/bin/python -r .venv/requirements.txt
++          timeout_min: 10
++        tiers.tier0:
++          about: the pytest suite without the slow tests
++          command: .venv/bin/python -m pytest {targets} -m "not slow" {args}
++          all_targets: tests
++          counter: pytest
++          results: junit
++          shared_build: true
++          timeout_min: 20
++        gates.webster.scope: diff
++        inert_paths: ["*.md", "docs/*"]
++        refuse_raw: [pytest, python -m pytest]
++      lenses:
++        lens_set: python
++      language:
++        skills: [scribe:python-comments, scribe:python-testing, scribe:python-build]
++        rename_tools:
++          - For a Python symbol, rename it with rope through `uv run --no-project --with rope python <script>` from the worktree root, one rope rename per symbol pair.
++        rename_checks:
++          - uv run --no-project --with rope python -c "import rope"
++      shuttle:
++        deny_python: false
+ 
+   - name: typescript
+     files:
+@@ -227,3 +259,25 @@ languages:
+       prebuilds: false
+       system_packages: []
+       dependencies: npm-lock
++    # docs/typescript-hub.md's setup: node_modules installed from package-lock.json and type checked, and one vitest tier.
++    preset:
++      gate:
++        scoper: typescript
++        build:
++          about: install the lock into node_modules when it changed, then type check
++          command: "{ [ -f node_modules/.package-lock.json ] && [ ! package-lock.json -nt node_modules/.package-lock.json ] && [ ! package.json -nt node_modules/.package-lock.json ]; } || npm ci --ignore-scripts && npx tsc --noEmit"
++          timeout_min: 10
++        tiers.tier0:
++          about: the vitest suite
++          command: npx vitest run {targets} {args}
++          all_targets: src tests
++          counter: vitest
++          results: junit
++          shared_build: true
++          dir: .
++          timeout_min: 20
++        gates.webster.scope: diff
++        inert_paths: ["*.md", "docs/*"]
++        refuse_raw: [vitest, npx vitest]
++      lenses:
++        lens_set: typescript
+diff --git a/internal/langtable/preset.go b/internal/langtable/preset.go
+new file mode 100644
+index 000000000..dc8d7b6b4
+--- /dev/null
++++ b/internal/langtable/preset.go
+@@ -0,0 +1,122 @@
++// preset.go parses a row's preset: the hub config a new hub of the language starts from.
++
++package langtable
++
++import (
++	"errors"
++	"fmt"
++	"strings"
++
++	"gopkg.in/yaml.v3"
++)
++
++// Preset is the hub config a new hub of one language starts from, module by module in file order.
++// A row with no preset holds none.
++type Preset []PresetModule
++
++// PresetModule is the part of a preset that one config module holds.
++type PresetModule struct {
++	// Module is the config module's name, such as gate.
++	Module string
++	// Settings are the module's keys and their values, in file order.
++	Settings []PresetSetting
++}
++
++// PresetSetting is one config key of a preset and the value it takes.
++type PresetSetting struct {
++	// Key is the dotted key inside the module, such as tiers.tier0.
++	Key string
++	// Value is the value as a config set takes it: a scalar's text, or a mapping or list as one flow YAML node.
++	Value string
++}
++
++// Keys returns the module's dotted keys in file order.
++func (m PresetModule) Keys() []string {
++	keys := make([]string, len(m.Settings))
++	for i, setting := range m.Settings {
++		keys[i] = setting.Key
++	}
++	return keys
++}
++
++// parsePreset reads a row's spelled preset: a mapping of module names, each to a mapping of dotted keys and their values.
++// An absent preset is none.
++// It refuses any other shape, an empty name, a module or a key named twice and a module with no key.
++// It also refuses a null value and a quoted scalar value.
++func parsePreset(spelled yaml.Node) (Preset, error) {
++	if spelled.Kind == 0 {
++		return nil, nil
++	}
++	if spelled.Kind != yaml.MappingNode {
++		return nil, errors.New("its preset is no mapping; want a mapping of config module names, each to its dotted keys and their values")
++	}
++	var preset Preset
++	for i := 0; i < len(spelled.Content); i += 2 {
++		name, keys := spelled.Content[i], spelled.Content[i+1]
++		if strings.TrimSpace(name.Value) == "" {
++			return nil, errors.New("its preset names a module with no name; want each module named")
++		}
++		if keys.Kind != yaml.MappingNode || len(keys.Content) == 0 {
++			return nil, fmt.Errorf("its preset module %s holds no mapping of keys; want one or more dotted keys and their values", name.Value)
++		}
++		for _, earlier := range preset {
++			if earlier.Module == name.Value {
++				return nil, fmt.Errorf("its preset names the module %s twice; want each module once", name.Value)
++			}
++		}
++		module := PresetModule{Module: name.Value}
++		for j := 0; j < len(keys.Content); j += 2 {
++			setting, err := parsePresetSetting(name.Value, keys.Content[j], keys.Content[j+1])
++			if err != nil {
++				return nil, err
++			}
++			for _, earlier := range module.Settings {
++				if earlier.Key == setting.Key {
++					return nil, fmt.Errorf("its preset names the key %s.%s twice; want each key once", name.Value, setting.Key)
++				}
++			}
++			module.Settings = append(module.Settings, setting)
++		}
++		preset = append(preset, module)
++	}
++	return preset, nil
++}
++
++// parsePresetSetting reads one key of a preset module and renders its value as a config set takes it.
++// A mapping or a list is rendered as one flow YAML node, with its comments dropped and its scalars' quoting kept.
++func parsePresetSetting(module string, key, value *yaml.Node) (PresetSetting, error) {
++	if strings.TrimSpace(key.Value) == "" {
++		return PresetSetting{}, fmt.Errorf("its preset module %s names a key with no name; want each key named", module)
++	}
++	switch value.Kind {
++	case yaml.ScalarNode:
++		if value.Tag == "!!null" {
++			return PresetSetting{}, fmt.Errorf("its preset key %s.%s holds no value; want a scalar, a list or a mapping", module, key.Value)
++		}
++		if value.Style&(yaml.DoubleQuotedStyle|yaml.SingleQuotedStyle) != 0 {
++			return PresetSetting{}, fmt.Errorf("its preset key %s.%s holds a quoted scalar, which a config set reads as its bare text; "+
++				"want it unquoted, or as a |- block scalar where YAML cannot hold it unquoted", module, key.Value)
++		}
++		return PresetSetting{Key: key.Value, Value: value.Value}, nil
++	case yaml.MappingNode, yaml.SequenceNode:
++		toFlow(value)
++		rendered, err := yaml.Marshal(value)
++		if err != nil {
++			return PresetSetting{}, fmt.Errorf("its preset key %s.%s: %w", module, key.Value, err)
++		}
++		return PresetSetting{Key: key.Value, Value: strings.TrimSpace(string(rendered))}, nil
++	}
++	return PresetSetting{}, fmt.Errorf("its preset key %s.%s holds an alias or a document; want a scalar, a list or a mapping", module, key.Value)
++}
++
++// toFlow sets every mapping and list at or under node to flow style and drops every comment there.
++// A comment inside a flow node renders as invalid YAML.
++func toFlow(node *yaml.Node) {
++	if node.Kind == yaml.MappingNode || node.Kind == yaml.SequenceNode {
++		node.Style = yaml.FlowStyle
++	}
++	node.HeadComment, node.LineComment, node.FootComment = "", "", ""
++	for _, child := range node.Content {
++		toFlow(child)
++	}
++}
