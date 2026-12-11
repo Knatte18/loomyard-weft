@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:10:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:11:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## board-note-slug-path-escape
 
+- 12-11 12:11 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7318 to ly:board-note-slug-path-escape:fixer, because the orch answered the forward of the question
 - 12-11 12:10 settle by ly:AUTONOMY: handed question #7318 on to ly:orch, because the answerer escalated: The board entry for board-note-slug-path-escape covers only the five board bugs and their fixes. It says nothing about the landing gate, the farm, gate.farm.toolchains or running a gate with --host. The run's decision record (_lym/discussion/decision-record.md) does not mention the farm, the gate host, toolchains, node or typescript. The fixer is asking how to handle a gate failure that comes from the hub's config (commit aff0597c0a set farm: true on tier2) and from the installed lym gate (farmPrograms counts node as carried while farmDependencies carries no typescript dependency). It does not come from the task's code. Each option needs the orch. Option (a), re-running with --host local, is a gate-policy choice the record leaves open. Option (b) changes hub config, which affects every run. Option (c) files new work, which widens the run's scope. The question is a design choice the record leaves open, it needs a view across runs, and an answer would widen the scope.
 - 12-11 12:10 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-11 12:10 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
