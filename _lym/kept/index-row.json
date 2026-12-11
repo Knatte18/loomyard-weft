@@ -1,0 +1,16 @@
+{
+  "slug": "ts-language-skills-missing",
+  "handle": "T15",
+  "title": "No TypeScript comment, testing or build skills for agent sessions",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "41f7fa28fbef58508d7c6d6a721d4632ea9b42bd",
+  "landing_time": "2026-12-11T14:34:22Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
