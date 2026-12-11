@@ -1,18 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:59:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:59:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## farm-listener-tent-test
+## T2 weft-history-squash
 
-- 12-11 18:59 run-start by ly:DOBBY: started the run's first pass
-- 12-11 18:08 board-write by ly:orch: changed T20 farm-listener-tent-test: released, status draft → none
-- 12-11 18:07 board-write by ly:orch: changed T20 farm-listener-tent-test: profile none → light, recipe none → darn
-- 12-11 18:07 board-write by ly:orch: changed T20 farm-listener-tent-test: depends_on, handle F2 → T20, kind note → task, status none → draft
-- 12-11 17:15 board-write by ly:orch: created F2 farm-listener-tent-test (note)
-
-## weft-history-squash
-
+- 12-11 18:59 board-write by ly:orch: changed T2 weft-history-squash: handle S1 → T2, kind note → task, recipe none → raddle, released
 - 12-11 18:59 landing by ly:DOBBY: weft-history-squash: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get weft-history-squash shows it
 - 12-11 18:58 board-write by operator: changed S1 weft-history-squash: handle T7 → S1, kind task → note, labels, profile solid → none, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-11 18:58 board-write by operator: changed T7 weft-history-squash: discussed, record_body_sha256
@@ -31,6 +24,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 18:02 board-write by ly:orch: changed T7 weft-history-squash: profile none → solid, recipe none → motif
 - 12-11 18:02 board-write by ly:orch: changed T7 weft-history-squash: handle E10 → T7, kind note → task, status none → draft
 - 12-11 18:01 board-write by ly:orch: created E10 weft-history-squash (note)
+
+## farm-listener-tent-test
+
+- 12-11 18:59 run-start by ly:DOBBY: started the run's first pass
+- 12-11 18:08 board-write by ly:orch: changed T20 farm-listener-tent-test: released, status draft → none
+- 12-11 18:07 board-write by ly:orch: changed T20 farm-listener-tent-test: profile none → light, recipe none → darn
+- 12-11 18:07 board-write by ly:orch: changed T20 farm-listener-tent-test: depends_on, handle F2 → T20, kind note → task, status none → draft
+- 12-11 17:15 board-write by ly:orch: created F2 farm-listener-tent-test (note)
 
 ## kwinplace-no-user-journal
 
