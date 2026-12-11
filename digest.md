@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:52:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:56:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E4 pane-scope-delegate
@@ -626,7 +626,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 15:06 board-write by ly:orch: changed T14 tenter-config-di-followup-9cd3e7: released, status draft → none
 - 12-11 15:06 board-write by ly:orch: changed T14 tenter-config-di-followup-9cd3e7: profile none → solid
 - 12-11 15:06 board-write by ly:orch: changed T14 tenter-config-di-followup-9cd3e7: depends_on, handle E2 → T14, kind note → task, status none → draft
-- 12-10 19:54 board-write by operator: created E2 tenter-config-di-followup-9cd3e7 (note)
 
 ## gate-farm-first
 
@@ -1525,13 +1524,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 20:00 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 20:00 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-10 19:59 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter, round 2 at the hard cap, cause decision, no BLOCKING finding, live gate not red. Ruling F2: the board entry settles it (lym and every agent never write _tenter/, the operator edits it by hand), so the move of hub-wide config into _tenter/ is the operator's hand edit and the closed area keeps its machine-local grants file, as ruling arbiter-r1-9cd3e7 states; no fixer work. Ruling F1: the gap is accepted for this run; a pulled _tenter/ change stops at the next launch's or restart's tenter check with tenter approve as the way forward, as the summary's Limits states, and detection at the Bolt pull is filed as follow-up work.
-- 12-10 19:54 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-10 19:54 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-10 19:54 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-10 19:53 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter: F1-F3 BLOCKING verified closed. Ruling F8: the record's move of hub-wide config into _tenter/ is the operator's hand edit of _tenter/ (lym never writes it), and the closed area keeps its own machine-local area-<hub key>.grants.yaml; no fixer work. Continue because the judge's round-1 verdict is CONTINUE: the round-1 fixes reshape session restart and launch paths (F1, F2, F4, F6) and need a fresh review, and F7 (Bolt pull detection the record asks for) was deferred by the fixer.
 
 ## Events with no entry
 
+- 12-11 19:56 board-write by operator: changed T7 bolt-squash-daily: depends_on; removed T5 bolt-squash-realign
 - 12-11 19:49 board-write by operator: changed T2 finalize-gate-reruns-on-move: depends_on; removed T1 finalize-whole-tree-again
 - 12-11 19:40 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `farm-socket-peer-checks`, `farm-cpu-cap`; notes gone: none, because Neither note is due and they fall in separate groups, since farm-cpu-cap needs a Discussion and so is a group of its own, so each is a group of one and waits for a later line.
 - 12-11 19:40 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
