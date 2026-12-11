@@ -1,0 +1,715 @@
+diff --git a/docs/tenter-network.md b/docs/tenter-network.md
+index be3c42c9b..51f54a5a3 100644
+--- a/docs/tenter-network.md
++++ b/docs/tenter-network.md
+@@ -144,12 +144,15 @@ The operator carries these out from a host shell:
+ - `lym board intake close` refuses inside a tent.
+ - `lym board intake import` writes the board, and leaves the issue's comment and close to a host shell.
+   Its error carries the `close` payload.
+-- A Finalize landing that would push or write a pull request halts the run `blocked`.
++- A PR-Review or Finalize step that would push the task branch or write a pull request halts the run `blocked`.
+   The operator runs `lym loom step --until-stop` from a host shell in the task worktree.
++- `lym beam pr open`, `lym beam pr update` and `lym beam pr close` refuse.
++  `lym beam ready` refuses when it would open or update the beam's pull request,
++  and `lym beam describe` records the description and refuses the pull request update that follows.
++  The operator runs the verb the refusal names from a host shell.
++- Pair teardown leaves an open pull request open and logs a warning.
++  The operator closes it with `gh pr close` from a host shell.
+ - `lym selfreport create` refuses, and the report goes as a board note.
+ 
+-Only these four refuse inside a tent.
+-PR-Review's task push and pull-request writes, `lym beam pr`, `lym beam ready`, `lym beam pr close`
+-and pair teardown's pull-request close are not refused inside a tent:
+-the `github` route refuses their push, and their REST calls do not go through the `github-api` route.
+ A detached push refuses nothing inside a tent: no pusher starts there, and the push waits for a start outside the tent.
++The commit of a run's pull request record is not pushed inside a tent either, and the pair's next push carries it.
+diff --git a/internal/beamcli/deps.go b/internal/beamcli/deps.go
+index 8ed725c61..5740b7229 100644
+--- a/internal/beamcli/deps.go
++++ b/internal/beamcli/deps.go
+@@ -36,6 +36,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shuttleengines"
+ 	"github.com/Knatte18/loomyard/internal/state"
+ 	"github.com/Knatte18/loomyard/internal/summaryparser"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+ 
+ // hubCreateDeps fills createDeps over the hub the prime belongs to.
+@@ -227,6 +228,7 @@ func hubLandDeps(prime *lymcwd.Location) landDeps {
+ 	return landDeps{
+ 		Machine:  machinename.Name,
+ 		Identity: machinename.ReadIdentity,
++		Tented:   tenting.Inside,
+ 		ReadOwners: func() (boardengine.Owners, error) {
+ 			return boardengine.ReadOwners(fabriclayout.BoardDir(prime.HubPath))
+ 		},
+diff --git a/internal/beamcli/doc.go b/internal/beamcli/doc.go
+index 150124f29..1f1c5ece3 100644
+--- a/internal/beamcli/doc.go
++++ b/internal/beamcli/doc.go
+@@ -95,6 +95,7 @@
+ // A beam with no commits beyond its parent gets none, as a task does.
+ // So does a beam whose origin lacks a fact a pull request needs.
+ // A recorded pull request GitHub reports blocked then passes, since the approval it owes is what the landing waits for.
++// Inside a tent the verb refuses before it opens or updates the pull request, naming itself run from a host shell.
+ // The beam's dobby holds the landing while its recorded pull request is neither merged nor approved at the beam's head.
+ // It posts one notice naming the pull request and `lym beam land <slug>`, which ends the wait on the operator's word.
+ // Under `trail` and `off` the dobby asks for the landing as soon as nothing works under the beam.
+@@ -147,6 +148,8 @@
+ // `update` refuses a beam with no pull request recorded.
+ // Otherwise it pushes the branch and sets the title and body from the description.
+ // `open` and `update` refuse while the beam carries a landing commit its parent push has not settled.
++// Inside a tent `open`, `update` and `close` refuse before any push or GitHub call.
++// Each names the same verb, run from a host shell.
+ //
+ // `status <slug>` is read-only and answers at any row up to Beam-Down.
+ //
+diff --git a/internal/beamcli/land.go b/internal/beamcli/land.go
+index 6a181ebff..68f3f77aa 100644
+--- a/internal/beamcli/land.go
++++ b/internal/beamcli/land.go
+@@ -70,6 +70,7 @@ import (
+ // MergedLacks lists the beam commits past mergedHead that a landing of the merged pull request would lack.
+ // Each is a short object name and subject; the parent merges and records-only commits are left out.
+ // Only the pull request verbs and `ready` call them, and `merge-parent` calls ParentConflicts as well.
++// Tented reports whether this process runs inside a tent, and nil reads as outside one.
+ type landDeps struct {
+ 	Machine        func() (string, error)
+ 	Identity       func() (machinename.Identity, error)
+@@ -106,6 +107,8 @@ type landDeps struct {
+ 	ParentConflicts     func(slug string) (bool, error)
+ 	DescriptionFindings func(slug string) ([]string, error)
+ 	MergedLacks         func(slug, mergedHead string) ([]string, error)
++
++	Tented func() bool
+ }
+ 
+ // land asks the pawl run of the beam slug to land the beam.
+@@ -267,6 +270,7 @@ func judgeReadyLanding(ctx context.Context, deps landDeps, slug string) error {
+ // That pushes the head and gives the pull request the description's text.
+ // One GitHub reports closed or merged is left as it is, for the landing's own refusal.
+ // A refusal of either step names the verb to run again.
++// Inside a tent the verb refuses before either step, naming itself run from a host shell.
+ func openForReview(ctx context.Context, deps landDeps, verb, slug string, record pawlengine.LandingRecord) (pawlengine.LandingRecord, error) {
+ 	if record.PullRequest != nil {
+ 		head, err := deps.BeamHead(slug)
+@@ -283,6 +287,9 @@ func openForReview(ctx context.Context, deps landDeps, verb, slug string, record
+ 		if !updatable {
+ 			return record, nil
+ 		}
++		if deps.tented() {
++			return record, tentedRefusal(verb, slug)
++		}
+ 		if _, err := prUpdate(ctx, deps, slug); err != nil {
+ 			return record, fmt.Errorf("%s: update the beam's pull request for the operator's review: %w; then run `%s %s` again", verb, err, verb, slug)
+ 		}
+@@ -298,6 +305,9 @@ func openForReview(ctx context.Context, deps landDeps, verb, slug string, record
+ 		if !hasCommits || landingshed.OriginMissing(side.Origin) != "" {
+ 			return record, nil
+ 		}
++		if deps.tented() {
++			return record, tentedRefusal(verb, slug)
++		}
+ 		if _, err := prOpen(ctx, deps, slug); err != nil {
+ 			return record, fmt.Errorf("%s: open the beam's pull request for the operator's review: %w; then run `%s %s` again", verb, err, verb, slug)
+ 		}
+diff --git a/internal/beamcli/land_test.go b/internal/beamcli/land_test.go
+index 15375c421..cc1b9f991 100644
+--- a/internal/beamcli/land_test.go
++++ b/internal/beamcli/land_test.go
+@@ -98,6 +98,8 @@ type landWorld struct {
+ 	// title and body are the change description Description reads.
+ 	title string
+ 	body  string
++	// tented is what Tented answers.
++	tented bool
+ }
+ 
+ // newLandWorld returns a hub owned by here, with a beam "b" forked from main.
+@@ -233,6 +235,7 @@ func (w *landWorld) deps() landDeps {
+ 			return nil
+ 		},
+ 		Description: func(string) (string, string, error) { return w.title, w.body, nil },
++		Tented:      func() bool { return w.tented },
+ 	}
+ }
+ 
+@@ -793,6 +796,30 @@ func TestMarkReady(t *testing.T) {
+ 			setup:         unflagged(func(w *landWorld) { w.apiErr = githubclient.ErrTokenUnresolvable }),
+ 			wantMarkCalls: 1,
+ 		},
++		{
++			name: "ReviewInsideATentRefusedBeforeOpeningNamingReadyFromAHostShell",
++			slug: "b",
++			setup: unflagged(func(w *landWorld) {
++				w.mode = "review"
++				w.tented = true
++			}),
++			wantErr:       []string{"lym beam ready:", "inside a tent", "`lym beam ready b` from a host shell"},
++			wantUntouched: true,
++		},
++		{
++			name: "ReviewInsideATentWithThePullRequestAtTheBeamsHeadWritesTheRecord",
++			slug: "b",
++			setup: unflagged(func(w *landWorld) {
++				w.mode = "review"
++				w.tented = true
++				recordPullRequest(w)
++				w.landing["b"].PullRequest.PushedHead = "head1"
++				blocked := openPullRequestAtBeamHead
++				blocked.MergeableState = "blocked"
++				w.api.Script(prkit.MethodStatus, prkit.Answer{Status: blocked})
++			}),
++			wantMarkCalls: 1,
++		},
+ 		{
+ 			name: "UnreadableReadyRecordRefusedNamingReady",
+ 			slug: "b",
+diff --git a/internal/beamcli/pr.go b/internal/beamcli/pr.go
+index fda553209..b8e24c161 100644
+--- a/internal/beamcli/pr.go
++++ b/internal/beamcli/pr.go
+@@ -46,8 +46,12 @@ type beamPullRequestSide struct {
+ // It creates one with the description's text when there is none, and records the pull request with the pushed head.
+ // Before it pushes, or reopens a closed one, it refuses a beam whose pull request GitHub could not merge as it stands.
+ // The push refuses while the beam holds landings its parent push has not settled.
++// Inside a tent it refuses before anything else.
+ func prOpen(ctx context.Context, deps landDeps, slug string) (map[string]any, error) {
+ 	const verb = "lym beam pr open"
++	if deps.tented() {
++		return nil, tentedRefusal(verb, slug)
++	}
+ 	if err := judgeAwaitingBeam(deps, verb, slug); err != nil {
+ 		return nil, err
+ 	}
+@@ -153,8 +157,12 @@ func openRecorded(ctx context.Context, deps landDeps, side beamPullRequestSide,
+ // prUpdate pushes the beam branch and sets the recorded pull request's title and body from the change description.
+ // It marks a draft ready for review and records the pushed head.
+ // The push refuses while the beam holds landings its parent push has not settled.
++// Inside a tent it refuses before anything else.
+ func prUpdate(ctx context.Context, deps landDeps, slug string) (map[string]any, error) {
+ 	const verb = "lym beam pr update"
++	if deps.tented() {
++		return nil, tentedRefusal(verb, slug)
++	}
+ 	if err := judgeAwaitingBeam(deps, verb, slug); err != nil {
+ 		return nil, err
+ 	}
+@@ -260,6 +268,18 @@ func rerunRefusal(verb, slug, step string, err error) error {
+ 	return fmt.Errorf("%s: %s: %w; way forward: fix the cause it names, then run `%s %s` again", verb, step, err, verb, slug)
+ }
+ 
++// tented reports whether this process runs inside a tent.
++func (deps landDeps) tented() bool {
++	return deps.Tented != nil && deps.Tented()
++}
++
++// tentedRefusal words the refusal of verb for the beam slug inside a tent.
++// No process there may push the beam branch or write its pull request on GitHub.
++// Its way forward is the same verb, which the operator runs from a host shell.
++func tentedRefusal(verb, slug string) error {
++	return fmt.Errorf("%s: this pushes the beam branch or writes its pull request on GitHub, which no process inside a tent may do; way forward: the operator runs `%s %s` from a host shell", verb, verb, slug)
++}
++
+ // errBeamHoldsLandings is wrapped by the refusal of a beam push while the beam carries an unsettled landing.
+ var errBeamHoldsLandings = errors.New("the beam push is held")
+ 
+@@ -364,8 +384,12 @@ func prStatus(ctx context.Context, deps landDeps, slug string) (map[string]any,
+ // otherwise it is the close-only comment.
+ // A failed read of beam.pull_request or of the beam's commits still closes and drops, with the close-only comment.
+ // The read's error is named in the way forward.
++// Inside a tent it refuses before anything else.
+ func prClose(ctx context.Context, deps landDeps, slug string) (map[string]any, error) {
+ 	const verb = "lym beam pr close"
++	if deps.tented() {
++		return nil, tentedRefusal(verb, slug)
++	}
+ 	if err := judgeAwaitingBeam(deps, verb, slug); err != nil {
+ 		return nil, err
+ 	}
+diff --git a/internal/beamcli/pr_test.go b/internal/beamcli/pr_test.go
+index ff0d15f17..0089b36e4 100644
+--- a/internal/beamcli/pr_test.go
++++ b/internal/beamcli/pr_test.go
+@@ -271,6 +271,12 @@ func TestPROpen(t *testing.T) {
+ 			},
+ 			wantErr: []string{"lym beam pr open:", "Finalize", "lym batten status b"},
+ 		},
++		{
++			name:          "InsideATentRefusedNamingTheVerbFromAHostShell",
++			setup:         func(w *landWorld) { w.tented = true },
++			wantErr:       []string{"lym beam pr open:", "inside a tent", "`lym beam pr open b` from a host shell"},
++			wantUntouched: true,
++		},
+ 		{
+ 			name: "BeamOwnedByAnotherMachineRefusedNamingTheVerbAndAdopt",
+ 			setup: func(w *landWorld) {
+@@ -376,6 +382,14 @@ func TestPRUpdate(t *testing.T) {
+ 			},
+ 			wantErr: []string{"lym beam pr update:", "final"},
+ 		},
++		{
++			name: "InsideATentRefusedNamingTheVerbFromAHostShell",
++			setup: func(w *landWorld) {
++				recorded(w)
++				w.tented = true
++			},
++			wantErr: []string{"lym beam pr update:", "inside a tent", "`lym beam pr update b` from a host shell"},
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -640,6 +654,15 @@ func TestPRClose(t *testing.T) {
+ 			},
+ 			wantErr: []string{"lym beam pr close:", "final", "lym batten status b"},
+ 		},
++		{
++			name: "InsideATentRefusedNamingTheVerbFromAHostShell",
++			setup: func(w *landWorld) {
++				recordPullRequest(w)
++				w.tented = true
++				w.api.Script(prkit.MethodStatus, prkit.Answer{Status: openPullRequestAtBeamHead})
++			},
++			wantErr: []string{"lym beam pr close:", "inside a tent", "`lym beam pr close b` from a host shell"},
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/landingshed/deps.go b/internal/landingshed/deps.go
+index 1c81bd950..35cf7028c 100644
+--- a/internal/landingshed/deps.go
++++ b/internal/landingshed/deps.go
+@@ -96,7 +96,7 @@ type Deps struct {
+ 	// PushSkipped is the told decision to push nothing, so a landing records no pending push.
+ 	PushSkipped bool
+ 	// Tented reports whether this process runs inside a tent.
+-	// Finalize then halts before it pushes the task branch or writes a pull request on GitHub.
++	// PR-Review and Finalize then halt before they push the task branch or write a pull request on GitHub.
+ 	//
+ 	// Nil reads as outside a tent.
+ 	Tented func() bool
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index 04e56a307..32961499e 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -201,7 +201,7 @@
+ // so a driver sorts a landing halt by that kind, never by its reason.
+ // TransientHalt names the kinds the landing gate can pass when it runs again with nothing changed:
+ // budget-only failures, a memory pressure stop and a lost prebuilt binary.
+-// A landing inside a tent halts with HaltTented before it pushes the task branch or writes a pull request.
++// Inside a tent, PR-Review and Finalize halt with HaltTented before they push the task branch or write a pull request.
+ // Its way forward is the operator's `lym loom step --until-stop` from a host shell.
+ //
+ // Landing config is hub-wide.
+diff --git a/internal/landingshed/finalize.go b/internal/landingshed/finalize.go
+index 5e8314b36..a18e5d3ea 100644
+--- a/internal/landingshed/finalize.go
++++ b/internal/landingshed/finalize.go
+@@ -582,7 +582,7 @@ func (fz *Finalize) landUnderLock(ctx context.Context, front bool, summary summa
+ 	// Inside a tent a landing through GitHub halts here, before the landing gate whose work the host-shell rerun repeats.
+ 	// A landing another run recorded while this one waited for the lock is seen here.
+ 	if landing.merge {
+-		if end := fz.tentedHalt(ctx); end != nil {
++		if end := tentedHalt(ctx, fz.deps, finalizeName, LandingStopPrefix); end != nil {
+ 			return end
+ 		}
+ 		if end := fz.parentPushBlocks(ctx); end != nil {
+diff --git a/internal/landingshed/finalize_pr.go b/internal/landingshed/finalize_pr.go
+index 378e67567..0da142737 100644
+--- a/internal/landingshed/finalize_pr.go
++++ b/internal/landingshed/finalize_pr.go
+@@ -170,15 +170,16 @@ func githubFailure(ctx context.Context, producer string, kind HaltKind, haltPref
+ 	return landingHalt(ctx, producer, kind, haltPrefix+githubHaltReason(action, err))
+ }
+ 
+-// tentedHalt halts Finalize inside a tent, before a push of the task branch or a pull-request write on GitHub.
++// tentedHalt halts producer's call inside a tent, before a push of the task branch or a pull-request write on GitHub.
++// haltPrefix opens the halt's reason.
+ // It returns nil outside a tent.
+-// Its kind is no transient one, so no driver re-runs the landing in its tent;
+-// the way forward is the operator's step from a host shell, which runs Finalize again outside every tent.
+-func (fz *Finalize) tentedHalt(ctx context.Context) *ending {
+-	if fz.deps.Tented == nil || !fz.deps.Tented() {
++// Its kind is no transient one, so no driver re-runs the row in its tent;
++// the way forward is the operator's step from a host shell, which runs the row again outside every tent.
++func tentedHalt(ctx context.Context, deps Deps, producer, haltPrefix string) *ending {
++	if deps.Tented == nil || !deps.Tented() {
+ 		return nil
+ 	}
+-	return landingHalt(ctx, finalizeName, HaltTented, LandingStopPrefix+fmt.Sprintf("this landing pushes the task branch or writes its pull request on GitHub, which no process inside a tent may do; way forward: the operator runs lym loom step --until-stop from a host shell in the task worktree %s", fz.deps.WorktreeRoot))
++	return landingHalt(ctx, producer, HaltTented, haltPrefix+fmt.Sprintf("this landing pushes the task branch or writes its pull request on GitHub, which no process inside a tent may do; way forward: the operator runs lym loom step --until-stop from a host shell in the task worktree %s", deps.WorktreeRoot))
+ }
+ 
+ // parentPushBlocks ends a landing that merges on GitHub while the parent branch's push is not done.
+@@ -454,7 +455,7 @@ func (fz *Finalize) landingForDecision(ctx context.Context, decision PullRequest
+ 		if decision.MergeAtOnce {
+ 			return prLanding{merge: true, atOnce: true, reopen: true, api: api, record: rec}, nil
+ 		}
+-		if end := fz.tentedHalt(ctx); end != nil {
++		if end := tentedHalt(ctx, fz.deps, finalizeName, LandingStopPrefix); end != nil {
+ 			return prLanding{}, end
+ 		}
+ 		if err := api.Reopen(ctx, rec.Number); err != nil {
+@@ -530,7 +531,7 @@ func (fz *Finalize) dropBeamRecord() {
+ // then it removes the record, and lands locally.
+ // Inside a tent it halts first, closing nothing and keeping the record.
+ func (fz *Finalize) dropRecordedPullRequest(ctx context.Context, origin Origin, rec pullrequest.Record, reason string) *ending {
+-	if end := fz.tentedHalt(ctx); end != nil {
++	if end := tentedHalt(ctx, fz.deps, finalizeName, LandingStopPrefix); end != nil {
+ 		return end
+ 	}
+ 	if action, err := closeIfOpen(ctx, fz.deps.PullRequest, origin.URL, rec.Number, reason); err != nil {
+diff --git a/internal/landingshed/handback.go b/internal/landingshed/handback.go
+index ecccac062..10ed13979 100644
+--- a/internal/landingshed/handback.go
++++ b/internal/landingshed/handback.go
+@@ -83,8 +83,8 @@ const (
+ 	HaltPullRequest HaltKind = "pull-request"
+ 	// HaltParentNotPulled is a pull request merged on GitHub whose merge the parent pair could not take.
+ 	HaltParentNotPulled HaltKind = "parent-not-pulled"
+-	// HaltTented is a landing inside a tent that would push the task branch or write its pull request on GitHub.
+-	// A re-run in the same tent halts again, so the operator lands from a host shell.
++	// HaltTented is a PR-Review or Finalize call inside a tent that would push the task branch or write on GitHub.
++	// A re-run in the same tent halts again, so the operator steps the run from a host shell.
+ 	HaltTented HaltKind = "tented"
+ )
+ 
+diff --git a/internal/landingshed/prreview.go b/internal/landingshed/prreview.go
+index 16d597d7d..02e50d055 100644
+--- a/internal/landingshed/prreview.go
++++ b/internal/landingshed/prreview.go
+@@ -54,6 +54,7 @@ const (
+ // It halts on a pull request closed without a merge and a commit pushed to the branch on GitHub by hand.
+ // A session that ends while the review is open halts the row, and the resume resumes the session.
+ // It takes no parent lock.
++// Inside a tent it halts before it pushes the task branch or writes on GitHub.
+ type PRReview struct {
+ 	name string
+ 	deps Deps
+@@ -156,6 +157,7 @@ func (p *PRReview) checkWiring() error {
+ // closeRecordedPullRequest ends the run's pull request when the landing does not go through one.
+ // It logs reason and closes a recorded pull request GitHub reports open.
+ // It then stops the recorded session, drops the record, and returns Done.
++// Inside a tent it halts only before closing an open pull request, closing nothing and keeping the record.
+ func (p *PRReview) closeRecordedPullRequest(ctx context.Context, origin Origin, reason string) *ending {
+ 	logger.Info("landingshed: no pull request for this landing", "row", p.name, "reason", reason)
+ 	pr := p.deps.PullRequest
+@@ -168,9 +170,18 @@ func (p *PRReview) closeRecordedPullRequest(ctx context.Context, origin Origin,
+ 		return done()
+ 	}
+ 
+-	if action, err := closeIfOpen(ctx, pr, origin.URL, rec.Number, reason); err != nil {
++	api, status, action, err := pullRequestStatus(ctx, pr, origin.URL, rec.Number)
++	if err != nil {
+ 		return p.githubFailure(ctx, action, err)
+ 	}
++	if status.State == pullrequest.StateOpen {
++		if end := tentedHalt(ctx, p.deps, p.name, ""); end != nil {
++			return end
++		}
++		if err := api.Close(ctx, rec.Number, "lym closed this pull request: "+reason); err != nil {
++			return p.githubFailure(ctx, "close the pull request", err)
++		}
++	}
+ 	// The session is found through the record, so it is stopped before the record goes,
+ 	// and a failed stop keeps the record for the re-step to retry.
+ 	if _, err := p.stopLiveSession(rec); err != nil {
+@@ -193,7 +204,11 @@ func (p *PRReview) closeRecordedPullRequest(ctx context.Context, origin Origin,
+ // A recorded pull request GitHub reports closed gets a session only under a continue flag, whose agent cleans the tree.
+ // A merged pull request, and a review already ended, get none.
+ // A pause that covers the run holds the call before the push.
++// Inside a tent it halts first, since the push and the wait's pushes and edits are GitHub writes.
+ func (p *PRReview) openPullRequest(ctx context.Context, origin Origin) *ending {
++	if end := tentedHalt(ctx, p.deps, p.name, ""); end != nil {
++		return end
++	}
+ 	pr := p.deps.PullRequest
+ 	if err := p.holdWhileCovered(ctx); err != nil {
+ 		return &ending{err: err}
+diff --git a/internal/landingshed/prreview_test.go b/internal/landingshed/prreview_test.go
+index 76d21b622..682e9d206 100644
+--- a/internal/landingshed/prreview_test.go
++++ b/internal/landingshed/prreview_test.go
+@@ -193,10 +193,14 @@ func TestPRReview_Call(t *testing.T) {
+ 		taskErr error
+ 		// verdict is what Deps.DriftVerdict answers; empty leaves the seam nil.
+ 		verdict string
++		// tented runs the row inside a tent.
++		tented bool
+ 
+ 		wantOutcome shedengine.Outcome
+ 		wantHalt    bool
+-		wantReason  []string
++		// wantHaltKind is the halt kind the row must record; empty leaves it unchecked.
++		wantHaltKind HaltKind
++		wantReason   []string
+ 		// wantNotInReason are substrings the reason must not hold.
+ 		wantNotInReason []string
+ 		wantErr         bool
+@@ -438,6 +442,32 @@ func TestPRReview_Call(t *testing.T) {
+ 			wantErr:   true, wantErrText: "commit the pull request record", wantCommits: 1,
+ 			wantCalls: []string{"Status 7", "Close 7 lym closed this pull request: " + localNoReason},
+ 		},
++		{
++			name: "ATentedYesHaltsBeforeThePushAndEveryGitHubCall", mode: "review", origin: githubOrigin, tented: true,
++			wantOutcome: shedengine.Stuck, wantHalt: true, wantHaltKind: HaltTented,
++			wantReason:   []string{"inside a tent", "lym loom step --until-stop", "host shell", "/wt/task"},
++			wantNoRecord: true,
++		},
++		{
++			name: "ATentedNoHaltsBeforeClosingTheRecordedPullRequestAndKeepsTheRecord", mode: "review", origin: localOrigin, tented: true,
++			record:      &pullrequest.Record{Number: 7},
++			scripts:     map[string][]scriptedCall{"Status": {open}},
++			wantOutcome: shedengine.Stuck, wantHalt: true, wantHaltKind: HaltTented,
++			wantReason: []string{"lym loom step --until-stop"},
++			wantCalls:  []string{"Status 7"},
++			wantRecord: &pullrequest.Record{Number: 7},
++		},
++		{
++			name: "ATentedNoWithAMergedPullRequestRemovesTheRecordWithNoHalt", mode: "review", origin: localOrigin, tented: true, wantCommits: 1,
++			record:      &pullrequest.Record{Number: 7},
++			scripts:     map[string][]scriptedCall{"Status": {{status: pullrequest.Status{State: pullrequest.StateMerged}}}},
++			wantOutcome: shedengine.Done, wantNoRecord: true,
++			wantCalls: []string{"Status 7"},
++		},
++		{
++			name: "ATentedMergeModeLeavesThePullRequestToFinalizeWithNoHalt", mode: "trail", origin: githubOrigin, tented: true,
++			wantOutcome: shedengine.Done, wantNoRecord: true,
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -449,6 +479,7 @@ func TestPRReview_Call(t *testing.T) {
+ 			if tt.verdict != "" {
+ 				fx.deps.DriftVerdict = func() (string, error) { return tt.verdict, nil }
+ 			}
++			fx.deps.Tented = func() bool { return tt.tented }
+ 
+ 			outcome, pointer, err := NewPRReview("PR-Review", fx.deps).Call(context.Background())
+ 
+@@ -462,6 +493,9 @@ func TestPRReview_Call(t *testing.T) {
+ 				if outcome != tt.wantOutcome || pointer.Halt != tt.wantHalt {
+ 					t.Errorf("Call() = %q, halt %v; want %q, halt %v (reason %q)", outcome, pointer.Halt, tt.wantOutcome, tt.wantHalt, pointer.Reason)
+ 				}
++				if tt.wantHaltKind != "" && pointer.HaltKind != string(tt.wantHaltKind) {
++					t.Errorf("Call() halt kind = %q; want %q", pointer.HaltKind, tt.wantHaltKind)
++				}
+ 				for _, want := range tt.wantReason {
+ 					if !strings.Contains(pointer.Reason, want) {
+ 						t.Errorf("Call() reason %q lacks %q", pointer.Reason, want)
+diff --git a/internal/loomcli/landingdeps.go b/internal/loomcli/landingdeps.go
+index b34e7a870..e19f0a66c 100644
+--- a/internal/loomcli/landingdeps.go
++++ b/internal/loomcli/landingdeps.go
+@@ -544,7 +544,7 @@ func pullRequestDepsGuardedBy(check prePushCheck, l *lymcwd.Location, parentBran
+ 	return landingshed.PullRequestDeps{
+ 		RecordPath:     shedrun.PullRequestRecord(l, shedrun.SelfRunID),
+ 		RecordLockPath: shedrun.PullRequestRecordLock(l, shedrun.SelfRunID),
+-		CommitRecord:   pullRequestRecordCommitter(check, l),
++		CommitRecord:   pullRequestRecordCommitter(check, l, tenting.Inside),
+ 		Mode:           pullRequestModeSeam(l),
+ 		Sessions:       runner,
+ 		MailAgent: func(strandName, line string) error {
+@@ -623,7 +623,8 @@ func pullRequestDepsGuardedBy(check prePushCheck, l *lymcwd.Location, parentBran
+ // A push that is owed is logged and leaves the commit for the pair's next push; any other failed push is returned.
+ // It commits nothing while neither the file nor a tracked copy of it exists.
+ // A commit or push the pre-push check stops leaves the records local and returns nil.
+-func pullRequestRecordCommitter(check prePushCheck, l *lymcwd.Location) func() error {
++// While tented reports true it commits and pushes nothing, leaving the commit for the pair's next push, and returns nil.
++func pullRequestRecordCommitter(check prePushCheck, l *lymcwd.Location, tented func() bool) func() error {
+ 	rel := shedrun.PullRequestRecordRel(l, shedrun.SelfRunID)
+ 	slug := seedSlug(l.WorktreeName)
+ 	commit := check.guardedCommit(func(msg string) (bool, error) {
+@@ -658,6 +659,11 @@ func pullRequestRecordCommitter(check prePushCheck, l *lymcwd.Location) func() e
+ 		if !committed {
+ 			return nil
+ 		}
++		// A tent refuses every push, and that refusal is not one a caller retries.
++		if tented() {
++			logger.Info("loomcli: no push inside a tent; the pull request record's commit stays local")
++			return nil
++		}
+ 		err = push()
+ 		switch {
+ 		case errors.Is(err, errPushStopped):
+diff --git a/internal/loomcli/prcontinue.go b/internal/loomcli/prcontinue.go
+index 86de6073b..00f728d37 100644
+--- a/internal/loomcli/prcontinue.go
++++ b/internal/loomcli/prcontinue.go
+@@ -23,6 +23,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/pullrequest"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/spf13/cobra"
+ )
+ 
+@@ -128,7 +129,7 @@ Example:
+ 			var verbOut bytes.Buffer
+ 			code := prContinueVerb(&verbOut, os.Getenv(agentname.StrandNameEnv), shedrun.PullRequestRecord(c.location, shedrun.SelfRunID), shedrun.PullRequestRecordLock(c.location, shedrun.SelfRunID))
+ 			if code == 0 {
+-				if err := pullRequestRecordCommitter(newPrePushCheck(c.location, shedrun.SelfRunID), c.location)(); err != nil {
++				if err := pullRequestRecordCommitter(newPrePushCheck(c.location, shedrun.SelfRunID), c.location, tenting.Inside)(); err != nil {
+ 					code = output.Err(cmd.OutOrStdout(), "loom: pr-continue: commit the pull request record: "+err.Error()+prContinueWayForward)
+ 					clihelp.SetExit(cmd.Context(), code)
+ 					return nil
+diff --git a/internal/loomcli/readsfamily_landing_test.go b/internal/loomcli/readsfamily_landing_test.go
+index 3b6ec622a..fa9dbbaf1 100644
+--- a/internal/loomcli/readsfamily_landing_test.go
++++ b/internal/loomcli/readsfamily_landing_test.go
+@@ -170,16 +170,22 @@ func readsLandingSeamsStep(t *testing.T, h *hubforge.Hub) {
+ 
+ 	// A record written through the deps' paths is committed, and so is its removal; a clean call commits nothing.
+ 	// Each commit is pushed synchronously, so origin's records branch holds it once the committer returns.
++	// Inside a tent the commit stays local, and the next push outside it carries it.
+ 	t.Run("CommitRecordCommitsTheRunsRecordAndPushesEachCommit", func(t *testing.T) {
+ 		recordsBranch := gitkit.Git(t, taskRecords, "rev-parse", "--abbrev-ref", "HEAD")
++		originTip := func() string {
++			t.Helper()
++			return gitkit.RevParse(t, h.RecordsBare, "refs/heads/"+recordsBranch)
++		}
+ 		requireOriginAtHead := func(when string) {
+ 			t.Helper()
+-			origin, head := gitkit.RevParse(t, h.RecordsBare, "refs/heads/"+recordsBranch), gitkit.RevParse(t, taskRecords, "HEAD")
++			origin, head := originTip(), gitkit.RevParse(t, taskRecords, "HEAD")
+ 			if origin != head {
+ 				t.Errorf("origin's records branch %s = %s; want the committed head %s", when, origin, head)
+ 			}
+ 		}
+-		prDeps := pullRequestDepsGuardedBy(prePushCheck{slug: slug, skip: func() (bool, error) { return true, nil }}, taskLocation, "main", true, &shuttleengine.Runner{})
++		check := prePushCheck{slug: slug, skip: func() (bool, error) { return true, nil }}
++		prDeps := pullRequestDepsGuardedBy(check, taskLocation, "main", true, &shuttleengine.Runner{})
+ 		rel := filepath.ToSlash(shedrun.PullRequestRecordRel(taskLocation, shedrun.SelfRunID))
+ 		headFiles := func() string {
+ 			t.Helper()
+@@ -211,6 +217,27 @@ func readsLandingSeamsStep(t *testing.T, h *hubforge.Hub) {
+ 		}
+ 		requireOriginAtHead("after a removal")
+ 
++		originBefore := originTip()
++		if err := pullrequest.WriteRecord(prDeps.RecordPath, prDeps.RecordLockPath, pullrequest.Record{Number: 8, URL: "https://example.test/pull/8"}); err != nil {
++			t.Fatalf("WriteRecord() error = %v; want nil", err)
++		}
++		if err := pullRequestRecordCommitter(check, taskLocation, func() bool { return true })(); err != nil {
++			t.Fatalf("CommitRecord() inside a tent error = %v; want nil", err)
++		}
++		if got := headFiles(); got != "A\t"+rel {
++			t.Errorf("records HEAD inside a tent = %q; want the record added", got)
++		}
++		if got := originTip(); got != originBefore {
++			t.Errorf("origin's records branch inside a tent = %s; want it left at %s", got, originBefore)
++		}
++		if err := pullrequest.RemoveRecord(prDeps.RecordPath, prDeps.RecordLockPath); err != nil {
++			t.Fatalf("RemoveRecord() error = %v; want nil", err)
++		}
++		if err := prDeps.CommitRecord(); err != nil {
++			t.Fatalf("CommitRecord() outside the tent again error = %v; want nil", err)
++		}
++		requireOriginAtHead("once outside the tent again")
++
+ 		headBefore := gitkit.RevParse(t, taskRecords, "HEAD")
+ 		if err := prDeps.CommitRecord(); err != nil {
+ 			t.Fatalf("CommitRecord() with nothing to commit error = %v; want nil", err)
+diff --git a/internal/pairteardown/doc.go b/internal/pairteardown/doc.go
+index 8cb52a5dc..03895e062 100644
+--- a/internal/pairteardown/doc.go
++++ b/internal/pairteardown/doc.go
+@@ -68,6 +68,7 @@
+ // RemovePair closes the run's recorded pull request before the archive and the removal; EndForCancel does too.
+ // A merged or closed pull request is left as it is.
+ // A task worktree already gone has no record to read, so a Warn says a pull request may stay open.
++// Inside a tent an open pull request stays open, and a Warn names the operator's close from a host shell.
+ // A failure logs a Warn and never stops the teardown.
+ //
+ // # Run mail
+diff --git a/internal/pairteardown/pullrequest.go b/internal/pairteardown/pullrequest.go
+index 91f1c88e3..37748ca04 100644
+--- a/internal/pairteardown/pullrequest.go
++++ b/internal/pairteardown/pullrequest.go
+@@ -11,6 +11,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/pullrequest"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+ 
+ // closePullRequestTimeout bounds the GitHub calls of one pair's pull request close,
+@@ -47,7 +48,7 @@ func (t *Teardown) closePairPullRequest(slug string) {
+ 		} else if taskBranch, err = fabricengine.NewTopology(cfg).PairTaskBranchOrOrigin(t.prime, slug); err != nil {
+ 			logger.Warn("pairteardown: could not read the pair to name the task branch", "slug", slug, "cause", err)
+ 		}
+-		closeOpenPullRequest(ctx, slug, taskBranch, true, pullrequest.Record{}, false, openClient, "")
++		closeOpenPullRequest(ctx, slug, taskBranch, true, pullrequest.Record{}, false, false, openClient, "")
+ 		return
+ 	}
+ 
+@@ -74,17 +75,19 @@ func (t *Teardown) closePairPullRequest(slug string) {
+ 		logger.Warn("pairteardown: could not read the pair's origin URL, so its pull request is left alone", "slug", slug, "url", rec.URL, "cause", err)
+ 		return
+ 	}
+-	closeOpenPullRequest(ctx, slug, "", false, rec, true, openClient, originURL)
++	closeOpenPullRequest(ctx, slug, "", false, rec, true, tenting.Inside(), openClient, originURL)
+ }
+ 
+ // closeOpenPullRequest closes the pull request rec records when GitHub reports it open.
+ // It leaves one comment saying the pair was torn down before it landed.
+ // A merged or closed pull request is left as it is, so a landed run keeps its merged pull request.
++// A tented caller closes nothing, since no process inside a tent may write on GitHub:
++// an open pull request stays open, and a warning names the operator's close from a host shell.
+ // A gone task worktree has no record to read, so it logs a warning naming slug and taskBranch and calls nothing;
+ // no record calls nothing.
+ // Any failure of the client, the status read or the close is logged as a warning naming the pull request's URL.
+ // The function returns and the teardown continues.
+-func closeOpenPullRequest(ctx context.Context, slug, taskBranch string, gone bool, rec pullrequest.Record, found bool, api func(originURL string) (pullrequest.API, error), originURL string) {
++func closeOpenPullRequest(ctx context.Context, slug, taskBranch string, gone bool, rec pullrequest.Record, found, tented bool, api func(originURL string) (pullrequest.API, error), originURL string) {
+ 	if gone {
+ 		logger.Warn("pairteardown: the task worktree is gone, so a pull request from its task branch, if the run opened one, may stay open", "slug", slug, "branch", taskBranch)
+ 		return
+@@ -105,6 +108,10 @@ func closeOpenPullRequest(ctx context.Context, slug, taskBranch string, gone boo
+ 	if status.State != pullrequest.StateOpen {
+ 		return
+ 	}
++	if tented {
++		logger.Warn("pairteardown: closing the run's pull request is a GitHub write, which no process inside a tent may do, so it stays open; way forward: the operator closes it from a host shell with gh pr close and its URL", "slug", slug, "url", rec.URL)
++		return
++	}
+ 	if err := client.Close(ctx, rec.Number, tornDownPullRequestComment); err != nil {
+ 		logger.Warn("pairteardown: could not close the run's pull request", "slug", slug, "url", rec.URL, "cause", err)
+ 		return
+diff --git a/internal/pairteardown/teardown_test.go b/internal/pairteardown/teardown_test.go
+index fcd94ee73..e04a0013a 100644
+--- a/internal/pairteardown/teardown_test.go
++++ b/internal/pairteardown/teardown_test.go
+@@ -1613,8 +1613,10 @@ func TestCloseOpenPullRequest(t *testing.T) {
+ 	statusOf := func(state pullrequest.State) pullrequest.Status { return pullrequest.Status{State: state} }
+ 
+ 	tests := []struct {
+-		name      string
+-		gone      bool
++		name string
++		gone bool
++		// tented runs the close inside a tent.
++		tented    bool
+ 		record    *pullrequest.Record
+ 		status    pullrequest.Status
+ 		statusErr error
+@@ -1657,6 +1659,10 @@ func TestCloseOpenPullRequest(t *testing.T) {
+ 			name: "AnOriginURLTheClientCannotUseWarnsNamingTheURL", record: record, apiErr: errors.New("not a github.com origin"),
+ 			wantOpened: true, wantWarn: []string{prURL, "not a github.com origin"},
+ 		},
++		{
++			name: "ATentedCloseLeavesAnOpenPullRequestAndWarnsNamingTheHostShellClose", tented: true, record: record, status: statusOf(pullrequest.StateOpen),
++			wantCalls: []string{"Status 7"}, wantOpened: true, wantWarn: []string{prURL, "inside a tent", "host shell", "gh pr close"},
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -1672,7 +1678,7 @@ func TestCloseOpenPullRequest(t *testing.T) {
+ 				rec = *tt.record
+ 			}
+ 
+-			closeOpenPullRequest(context.Background(), "slug", "task/slug", tt.gone, rec, tt.record != nil, open, originURL)
++			closeOpenPullRequest(context.Background(), "slug", "task/slug", tt.gone, rec, tt.record != nil, tt.tented, open, originURL)
+ 
+ 			if !slices.Equal(api.calls, tt.wantCalls) {
+ 				t.Errorf("GitHub calls = %q, want %q", api.calls, tt.wantCalls)
