@@ -1,14 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T13:24:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T13:24:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## E7 tented-token-exp-followup-260d78
-
-- 12-11 13:24 board-write by operator: created E7 tented-token-exp-followup-260d78 (note)
 
 ## tented-token-expiry-restart
 
+- 12-11 13:24 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 13:24 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 13:24 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2: accept option (a). The decision record already says a login that is not renewed leaves the session running and gives the orch one notice naming lym claude login <account>; a renewal refused because the waiting process is inside a tent is such a non-renewal. The fixer adds the Design decisions bullet to the change description saying a run waited on from inside a tent, such as a loom-driven producer run, is noticed and never renewed. A host-side renewal route (option b) needs a design the record does not hold and is filed as a follow-up. Round 2 also re-reviews the round-1 fixes the judge gated on (F4, F6) and the new F6/F7/F8 code.
 - 12-11 12:54 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7354 to ly:tented-token-expiry-restart:darn, because the orch answered the forward of the question
@@ -19,6 +16,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 12:48 run-start by ly:DOBBY: started the run's first pass
 - 12-11 09:56 board-write by ly:orch: changed T11 tented-token-expiry-restart: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
 - 12-11 09:56 board-write by ly:orch: created T11 tented-token-expiry-restart (task), because operator 2026-12-11 go-ahead item 1 (tenter answers)
+
+## E7 tented-token-exp-followup-260d78
+
+- 12-11 13:24 board-write by operator: created E7 tented-token-exp-followup-260d78 (note)
 
 ## autonomy-mailbox-head-blocks
 
