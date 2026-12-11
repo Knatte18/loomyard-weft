@@ -51,3 +51,13 @@ The repository's own tool config, such as `pyproject.toml` or `.prettierrc`, dec
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-bc9b1c -->
+- Ruled by arbiter on 2026-12-11, on finding F5, at round 1 at Code-Bouncer of run language-format-lint: In scope, per the operator decision that a formatting-only tree keeps its green result with no tier run again. In internal/gatecli/green.go, formattedCarries keeps RanOnTree from the entry it copies instead of setting it false, so Finalize's exact-tree lookup takes a pass that ran on the tree the format commit started from. A copied entry that was itself an inert carry keeps RanOnTree false, so Finalize still takes no inert carry. Add that case to the green_test row that today asserts the exact-tree lookup finds nothing, and correct the formattedCarries and exactTreeOnly doc comments to match.
+<!-- /lym:ruling arbiter-r1-bc9b1c -->
+
+<!-- lym:ruling arbiter-r1-fb5b4b -->
+- Ruled by arbiter on 2026-12-11, on finding F6, at round 1 at Code-Bouncer of run language-format-lint: Keep the removal of TestGofmt_ModuleFilesAreFormatted and its Loosened-Check trailer as they are. The operator decided the gate never checks formatting, and that decision is the cause of the removal. No measured cause exists to add, so this leaves no fixer work.
+<!-- /lym:ruling arbiter-r1-fb5b4b -->
