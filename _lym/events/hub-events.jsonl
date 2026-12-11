@@ -5138,3 +5138,4 @@
 {"time":"2026-12-11T14:07:42.307133255Z","id":"c1d66977ee7d313c","machine":"neve","actor":"ly:DOBBY","slug":"reed-status-bar-two-rows","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T14:07:43.140147459Z","id":"a7eba0b47aacb0b3","machine":"neve","actor":"ly:orch","handle":"T4","slug":"tent-account-dir","kind":"board-write","what":"changed T4 tent-account-dir: released, status draft → none","why":""}
 {"time":"2026-12-11T14:07:43.355442212Z","id":"8f7f278d1193a43f","machine":"neve","actor":"ly:AUTONOMY","slug":"tmux-verbs-outside-tent","kind":"settle","what":"relayed ly:orch's answer to question #7386 to ly:tmux-verbs-outside-tent:raddle","why":"the orch answered the forward of the question","class":"lym-settle"}
+{"time":"2026-12-11T14:07:44.023843908Z","id":"8fa07fc33c9afbae","machine":"neve","actor":"ly:DOBBY","slug":"tent-account-dir","kind":"run-start","what":"started the run's first pass","why":""}
