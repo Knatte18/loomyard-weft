@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:43:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:43:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T24 reed-down-kills-shared-server
 
+- 12-11 10:43 board-write by ly:orch: changed T24 reed-down-kills-shared-server: profile none → light
 - 12-11 10:43 board-write by ly:orch: changed T24 reed-down-kills-shared-server: handle B6 → T24, kind note → task, status none → draft
 
 ## T23 shuttle-run-record-stale-save
