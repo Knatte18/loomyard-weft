@@ -5553,3 +5553,4 @@
 {"time":"2026-12-11T18:02:24.717881368Z","id":"8dd87ce63b83e454","machine":"neve","actor":"ly:orch","handle":"T2","slug":"autonomy-forwards-prune","kind":"board-write","what":"changed T2 autonomy-forwards-prune: released, status draft → none","why":""}
 {"time":"2026-12-11T18:02:27.093095362Z","id":"b80d3bcefca7d1d2","machine":"neve","actor":"ly:orch","handle":"T7","slug":"weft-history-squash","kind":"board-write","what":"changed T7 weft-history-squash: released, status draft → none","why":""}
 {"time":"2026-12-11T18:02:27.279334537Z","id":"6e6cb331bec79f7c","machine":"neve","actor":"ly:DOBBY","slug":"autonomy-forwards-prune","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-11T18:02:29.292409778Z","id":"26014fca70000ea4","machine":"neve","actor":"ly:DOBBY","slug":"weft-history-squash","kind":"run-start","what":"started the run's first pass","why":""}
