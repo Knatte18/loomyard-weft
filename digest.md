@@ -3,6 +3,10 @@
 The important events of the 24 hours up to 2026-12-11T08:59:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## E4 reed-replay-rewr-followup-f23a98
+
+- 12-11 08:59 board-write by operator: created E4 reed-replay-rewr-followup-f23a98 (note)
+
 ## reed-replay-rewrap
 
 - 12-11 08:59 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
