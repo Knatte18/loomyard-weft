@@ -1,0 +1,12 @@
+verdict: resume
+reason: |-
+  Round 2 stopped at the perch's hard cap with cause decision. Its one decision finding is N3. It has no BLOCKING finding, the live gate is not red (live_red false), and every input read. The task's scope is closed and rulings are open at autonomy full, so at the hard cap the round is accepted.
+  N3: the record's Constraints entry for PATTERN-lym-files asked for the Pattern-Departure trailers on 80e9816a and 628974f1. Ruling arbiter-r1-2178dd already accepted them as harmless, and removing them would need a history rewrite, so the ruling leaves no work.
+  The round's other open findings are fixed on the branch. The round-2 fixer's empty commit 3877e77e1 fixes N1 with the two Loosened-Check trailers that ruling arbiter-r1-31f704 asks for. Commit b3f758f43 fixes N2: brokeredRuns logs a runnerLive error and leaves that run out of the list. The fixer reports go vet and the strandbroker package gate green.
+verbs:
+  - |-
+    lym loom circling accept strand-broker-daemon --why "Arbiter ruling at round 2 (hard cap, cause decision): N3 accepts the Pattern-Departure trailers on 80e9816a and 628974f1 as harmless, as arbiter-r1-2178dd ruled; the record's PATTERN-lym-files constraint asked for them and removing them needs a history rewrite, so no work. N1 and N2 were fixed by the round-2 fixer in 3877e77e1 and b3f758f43; no BLOCKING finding is open and the live gate is not red."
+rulings:
+  - finding: N3
+    call: |-
+      Accept the Pattern-Departure trailers on 80e9816a and 628974f1 as harmless, as ruling arbiter-r1-2178dd did. The record's PATTERN-lym-files constraint asked for them, and removing them would need a history rewrite, so they stay and leave no work.

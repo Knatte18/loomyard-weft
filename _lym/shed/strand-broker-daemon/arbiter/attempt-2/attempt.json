@@ -1,0 +1,20 @@
+{
+  "number": 2,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 29,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-11T21:39:00.318844099+01:00",
+  "deadline": "2026-12-11T22:09:00.318844099+01:00",
+  "strand_guid": "9b97eccd2d6752c7f985b4806ab43e36",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/strand-broker-daemon/_lym/shed/strand-broker-daemon/drive-reports/drive-envelope-20261211-213900-14e7.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/strand-broker-daemon/_lym/shed/strand-broker-daemon/drive-reports/drive-report-20261211-213900-775d.md",
+  "snapshot": {
+    "head": "3877e77e1818949aeddbe016bed7e38eed7c408b",
+    "branch": "strand-broker-daemon",
+    "dirty": {}
+  }
+}
