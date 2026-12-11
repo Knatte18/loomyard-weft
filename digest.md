@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## autonomy-presence-levels
 
+- 12-11 17:36 settle by ly:AUTONOMY: handed question #7462 on to ly:orch, because the answerer escalated: The question asks to approve the revised raddle proposal for autonomy-presence-levels (reply #7461) or to name what to change in it. A raddle split's approval is the orch's alone, so this falls under the hand-on case for approving or amending a raddle proposal.
 - 12-11 17:36 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-11 17:36 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 17:36 settle by ly:AUTONOMY: batched the held-turn notice #7463 of ly:autonomy-presence-levels:raddle, because an answerer works on its question #7462
