@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:49:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:49:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## finalize-gate-reruns-on-move
+
+- 12-11 19:49 run-start by ly:DOBBY: started the run's first pass
+- 12-11 19:26 board-write by ly:orch: changed T2 finalize-gate-reruns-on-move: released, status draft → none
+- 12-11 19:26 board-write by ly:orch: changed T2 finalize-gate-reruns-on-move: profile none → solid, recipe none → darn
+- 12-11 19:26 board-write by ly:orch: changed T2 finalize-gate-reruns-on-move: depends_on, handle B2 → T2, kind note → task, status none → draft
 
 ## autonomy-cells-overrides
 
@@ -62,12 +69,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 18:07 board-write by ly:orch: changed T20 farm-listener-tent-test: profile none → light, recipe none → darn
 - 12-11 18:07 board-write by ly:orch: changed T20 farm-listener-tent-test: depends_on, handle F2 → T20, kind note → task, status none → draft
 - 12-11 17:15 board-write by ly:orch: created F2 farm-listener-tent-test (note)
-
-## T2 finalize-gate-reruns-on-move
-
-- 12-11 19:26 board-write by ly:orch: changed T2 finalize-gate-reruns-on-move: released, status draft → none
-- 12-11 19:26 board-write by ly:orch: changed T2 finalize-gate-reruns-on-move: profile none → solid, recipe none → darn
-- 12-11 19:26 board-write by ly:orch: changed T2 finalize-gate-reruns-on-move: depends_on, handle B2 → T2, kind note → task, status none → draft
 
 ## tented-verbs-via-broker
 
