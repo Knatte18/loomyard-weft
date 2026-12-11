@@ -1,0 +1,13 @@
+---
+round: 1
+focus:
+  - "internal/boardengine/replay.go Apply, near the new releaseReplayedRaddleParts call: does the release run on every path that saves board.json (including a commit that is otherwise Empty or refused whole), and is `run.applied` set correctly so a release alone is saved and re-rendered? Settle whether `after` (store.tasks) is the board that is saved."
+  - "internal/boardengine/raddlefile.go releaseReplayedRaddleParts: it calls releaseUnparkedRaddleParts twice (origin, then commit) against the same `after`. Settle whether a slug can be released twice, whether the second pass sees the first's stamp, and whether the loaded-vs-after comparison still means 'the park was lifted' when `after` is the merged replay result rather than a direct write's result."
+  - "internal/boardengine/raddlefile.go releaseUnparkedRaddleParts: the new `!task.Released.IsZero()` guard changes the shared direct-write path too. Settle whether any direct-write caller or existing test relied on the old behaviour, and that the doc comment ('in either') matches the code."
+  - "Unreadable raddle store: Apply logs a warning and continues, while the doc says the direct write refuses. Settle whether the warn-and-release-nothing behaviour matches what doc.go and the function comment say, and whether the error is returned only when a park lift over a draft is actually present (not on every replay with an unreadable store)."
+  - "internal/boardengine/doc.go edits (park-release paragraph near line 316, replay paragraph near line 589): do they match the code, and does the new sentence contradict 'The promotion, park, task-creation and raddle store rules run only on a direct write' beside it? Check the old 'accepted gap' wording is fully gone and no other doc or comment still states the replay releases nothing."
+  - "internal/boardengine/replay_test.go new cases: do they exercise the changed path (park lift from either side, raddle store from the commit's store files applied before the read), and does each still fail without the fix? Check the second case really has a park-lift on origin and filing on the commit, and the MkdirAll addition in the harness does not loosen other cases."
+  - "Scope against the decision record: the record's Goal asks to call releaseUnparkedRaddleParts in the replay against origin's pre-replay task list and the store after it, then stamp. Settle whether also using the commit's entries as a 'before' list goes beyond that, and whether commit messages state this departure."
+---
+
+Seed focus set from the committed diff (4 files in internal/boardengine). The decision record has only a Goal section.
