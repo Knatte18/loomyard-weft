@@ -5043,3 +5043,4 @@
 {"time":"2026-12-11T12:50:28.080567155Z","id":"2d81afa093ced258","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-11T12:50:34.030463099Z","id":"138feb408c6f1677","machine":"neve","actor":"ly:orch","handle":"T3","slug":"reed-status-bar-two-rows","kind":"board-write","what":"changed T3 reed-status-bar-two-rows: depends_on","why":""}
 {"time":"2026-12-11T12:50:35.866295842Z","id":"fe90be420b9ab0b1","machine":"neve","actor":"ly:orch","handle":"T3","slug":"reed-status-bar-two-rows","kind":"board-write","what":"changed T3 reed-status-bar-two-rows: released, status draft → none","why":""}
+{"time":"2026-12-11T12:51:10.736132979Z","id":"755051286d799dc1","machine":"neve","actor":"ly:orch","handle":"T1","slug":"area-network-policy","kind":"board-write","what":"changed T1 area-network-policy: body","why":""}
