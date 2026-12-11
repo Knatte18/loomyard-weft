@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## tmux-verbs-outside-tent
 
+- 12-11 14:07 settle by ly:AUTONOMY: handed question #7386 on to ly:orch, because the answerer escalated: The question asks to approve the raddle proposal at /home/knatte/Code/loomyard-LYMHUB/tmux-verbs-outside-tent/_lym/raddle/proposal.yaml or to name what to change in it. A raddle split's approval is the orch's alone, so the answerer hands it on. The proposal also asks whether to replace the decision record's stale Pattern-Departure trailer constraint (pattern-lym-files-confined-state landed as 71a086ae8), which is a change to the record the orch decides.
 - 12-11 14:07 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-11 14:06 settle by ly:AUTONOMY: started an answerer for question #7386 from ly:tmux-verbs-outside-tent:raddle, because the answerer-start row gives lym the start at the run's level
 - 12-11 14:06 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
