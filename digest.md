@@ -1,7 +1,23 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:49:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:55:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## close-window-after-run-shed
+
+- 12-11 15:55 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 15:45 run-start by ly:DOBBY: started the run's first pass
+- 12-11 15:45 board-write by ly:orch: changed T4 close-window-after-run-shed: handle S1 → T4, kind note → task, recipe none → raddle, released
+- 12-11 15:45 landing by ly:DOBBY: close-window-after-run-shed: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get close-window-after-run-shed shows it
+- 12-11 15:45 board-write by operator: changed S1 close-window-after-run-shed: handle T17 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
+- 12-11 15:45 board-write by operator: changed T17 close-window-after-run-shed: discussed, record_body_sha256
+- 12-11 15:08 run-start by ly:DOBBY: started the run's first pass
+- 12-11 15:08 board-write by ly:orch: changed T17 close-window-after-run-shed: released, status draft → none
+- 12-11 15:08 board-write by ly:orch: changed T17 close-window-after-run-shed: recipe none → motif
+- 12-11 15:08 board-write by ly:orch: changed T17 close-window-after-run-shed: handle E4 → T17, kind note → task, status none → draft
+- 12-11 10:24 board-write by ly:orch: changed E4 close-window-after-run-shed: body
+- 12-11 10:18 board-write by ly:orch: changed E4 close-window-after-run-shed: body, title
+- 12-11 10:13 board-write by ly:orch: created E4 close-window-after-run-shed (note)
 
 ## dag-batcher-run-followup-963d71
 
@@ -52,21 +68,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 15:47 board-write by ly:orch: changed E5 tented-token-ren-followup-53dc8a: depends_on; merged E6 verify-auth-status-renew-lead into tented-token-ren-followup-53dc8a
 - 12-11 15:42 board-write by operator: created E5 tented-token-ren-followup-53dc8a (note)
-
-## close-window-after-run-shed
-
-- 12-11 15:45 run-start by ly:DOBBY: started the run's first pass
-- 12-11 15:45 board-write by ly:orch: changed T4 close-window-after-run-shed: handle S1 → T4, kind note → task, recipe none → raddle, released
-- 12-11 15:45 landing by ly:DOBBY: close-window-after-run-shed: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get close-window-after-run-shed shows it
-- 12-11 15:45 board-write by operator: changed S1 close-window-after-run-shed: handle T17 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-11 15:45 board-write by operator: changed T17 close-window-after-run-shed: discussed, record_body_sha256
-- 12-11 15:08 run-start by ly:DOBBY: started the run's first pass
-- 12-11 15:08 board-write by ly:orch: changed T17 close-window-after-run-shed: released, status draft → none
-- 12-11 15:08 board-write by ly:orch: changed T17 close-window-after-run-shed: recipe none → motif
-- 12-11 15:08 board-write by ly:orch: changed T17 close-window-after-run-shed: handle E4 → T17, kind note → task, status none → draft
-- 12-11 10:24 board-write by ly:orch: changed E4 close-window-after-run-shed: body
-- 12-11 10:18 board-write by ly:orch: changed E4 close-window-after-run-shed: body, title
-- 12-11 10:13 board-write by ly:orch: created E4 close-window-after-run-shed (note)
 
 ## raddle-files-released
 
@@ -1270,9 +1271,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 15:59 settle by ly:AUTONOMY: handed question #7129 on to ly:orch, because the answerer escalated: The answer would widen the run's scope, and the choice among the options is a design choice the record leaves open. The entry's Cap, which the decision record repeats as Goal line 12, limits input to "the Claude Code transcripts of the runs that started after `9f3c9b021` landed, up to the run's own start." Option B, the recommended one, counts sessions from three loomyard runs that started before that landing. That falls outside the cap, so granting it widens the scope. The record has no Decisions, Constraints or Added after Discussion entries. Nothing in it says whether a thin sample of two tenter runs is acceptable (A), or whether the run should wait for more runs to land (C). Option A is the only one the cap's text allows as written, but choosing between reporting n=2 and waiting is for the orch.
 - 12-10 15:59 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-10 15:58 settle by ly:AUTONOMY: started an answerer for question #7129 from ly:review-spend-remeasure:darn, because the answerer-start row gives lym the start at the run's level
-- 12-10 15:54 run-start by ly:DOBBY: started the run's first pass
-- 12-10 15:54 board-write by ly:orch: changed T7 review-spend-remeasure: released, status draft → none
-- 12-10 15:54 board-write by ly:orch: created T7 review-spend-remeasure (task)
 
 ## ts-loomcli-queue-flows
 
@@ -1285,14 +1283,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 16:13 board-write by operator: removed T5 role-cache-ttl-at-launch
 - 12-10 16:00 settle by ly:AUTONOMY: relayed the answerer's answer to question #7134 to ly:role-cache-ttl-at-launch:darn, because the answerer answered within the run's records
 - 12-10 16:00 settle by ly:AUTONOMY: started an answerer for question #7134 from ly:role-cache-ttl-at-launch:darn, because the answerer-start row gives lym the start at the run's level
-- 12-10 15:54 run-start by ly:DOBBY: started the run's first pass
-- 12-10 15:54 board-write by ly:orch: changed T5 role-cache-ttl-at-launch: released, status draft → none
-- 12-10 15:54 board-write by ly:orch: created T5 role-cache-ttl-at-launch (task)
-
-## heddle-text-cut
-
-- 12-10 15:51 landing by ly:DOBBY: heddle-text-cut: landed as 1fd1e575373c
-- 12-10 15:51 board-write by operator: removed T8 heddle-text-cut
 
 ## Events with no entry
 
