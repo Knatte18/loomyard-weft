@@ -1,8 +1,8 @@
-max_runs: 6
+max_runs: 9
 autonomy: full
 pull_request: off
 land_notice: on
 account: A
-hub_max_runs: 6
-gate_host: local
+hub_max_runs: 9
+gate_host: auto
 task_account: auto
