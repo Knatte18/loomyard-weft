@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:02:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:03:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## seedchild-override-record-torn
+
+- 12-11 12:03 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:15 board-write by ly:orch: changed T13 seedchild-override-record-torn: released, status draft → none
+- 12-11 10:14 board-write by ly:orch: changed T13 seedchild-override-record-torn: profile none → light
+- 12-11 10:14 board-write by ly:orch: changed T13 seedchild-override-record-torn: handle B10 → T13, kind note → task, status none → draft
 
 ## ts-farm-node-toolchain
 
@@ -342,12 +349,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:14 board-write by ly:orch: changed T20 loop-failed-stop-dropped: depends_on
 - 12-11 10:14 board-write by ly:orch: changed T20 loop-failed-stop-dropped: profile none → light
 - 12-11 10:14 board-write by ly:orch: changed T20 loop-failed-stop-dropped: handle B12 → T20, kind note → task, status none → draft
-
-## T13 seedchild-override-record-torn
-
-- 12-11 10:15 board-write by ly:orch: changed T13 seedchild-override-record-torn: released, status draft → none
-- 12-11 10:14 board-write by ly:orch: changed T13 seedchild-override-record-torn: profile none → light
-- 12-11 10:14 board-write by ly:orch: changed T13 seedchild-override-record-torn: handle B10 → T13, kind note → task, status none → draft
 
 ## review-spend-after-cuts
 
@@ -1010,11 +1011,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 12:04 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-10 12:04 board-write by operator: changed T1 ts-loomcli-collapse: status running · Raddle-File → done
 - 12-10 12:04 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7053 to ly:ts-loomcli-collapse:raddle, because the orch answered the forward of the question
-- 12-10 12:03 settle by ly:AUTONOMY: handed question #7053 on to ly:orch, because the answerer escalated: The question asks for approval of the raddle proposal at /home/knatte/Code/loomyard-LYMHUB/ts-loomcli-collapse/_lym/raddle/proposal.yaml, or for what to change in it. Approving a raddle split, or naming changes to it, is the orch's decision alone. The proposal also departs from the order D11 records: it moves D6's internal/loomcore extractions into ts-loomcli-parent-push. Judging that departure is a design choice the record does not settle.
-- 12-10 12:03 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-10 12:03 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-10 12:03 settle by ly:AUTONOMY: batched the held-turn notice #7054 of ly:ts-loomcli-collapse:raddle, because an answerer works on its question #7053
-- 12-10 12:02 settle by ly:AUTONOMY: started an answerer for question #7053 from ly:ts-loomcli-collapse:raddle, because the answerer-start row gives lym the start at the run's level
 
 ## Events with no entry
 
