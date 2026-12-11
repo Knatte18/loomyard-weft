@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-11T10:54:36Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/board-note-slug-path-escape/_lym/landing/summary.md",
+      "at": "2026-12-11T11:09:53Z",
+      "started_at": "2026-12-11T10:54:37Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-11T11:07:18.816062405Z",
+          "end": "2026-12-11T11:07:18.850584887Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-11T11:07:18.982690295Z",
+          "end": "2026-12-11T11:09:35.712341589Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-11T11:09:35.769315596Z",
+          "end": "2026-12-11T11:09:51.207150763Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-11T11:09:51.349862038Z",
+          "end": "2026-12-11T11:09:51.575576647Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-11T11:09:51.762540494Z",
+          "end": "2026-12-11T11:09:51.762940973Z"
+        }
+      ]
     }
   ],
   "product": {
