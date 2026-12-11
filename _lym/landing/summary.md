@@ -1,46 +1,48 @@
-# Prune the autonomy module's forward files and answerer directories
+# Prune autonomy forward files and answerer directories
 
-The autonomy module wrote one forward file per item under `.lym/autonomy/forwards/`
-and one directory per answerer under `.lym/autonomy/answerers/`, and removed neither.
-On one hub the forwards directory held 438 files after four days, and the answerers directory 49 directories.
+The autonomy module wrote one file per forwarded item under `.lym/autonomy/forwards/` and one directory per answerer under `.lym/autonomy/answerers/`, and never removed either.
+Both directories grew with every item the module took.
+`Tick` in `internal/autonomyengine` now prunes them on each pass, so a module that crashed between a write and its settle leaves nothing behind for long.
 
-Each `Tick` now ends with a prune step, in `internal/autonomyengine/prune.go`:
+## What changes
 
-- A question's forward file goes as soon as its relay entry is dropped: on a relayed answer, a settle, a move, or a dropped reply.
-  The relay entry now records the file's path (`relayEntry.Path`), and `removeForward` removes the file with the entry.
-- Any other forward file goes once its last write is a week old (`forwardRetention`).
-  A file a live relay entry still names stays past the bound, since its question still waits on an answer.
-- An answerer's directory goes once no answerer entry in the relay record names it.
-  That covers an answered question, one handed on, one dropped, and a directory left by a start that failed before its entry was written.
+- A question's forward file is removed together with its relay entry, which `removeForward` drops once the question is answered, settled or handed on.
+  The relay entry gains an optional `path` field naming that file; an entry without it names none.
+- Any other forward file, such as a run post or a notice the module cannot see settle, is removed a week after its last write (`forwardRetention`).
+  A file a relay entry still names is kept past the week.
+- An answerer's directory is removed once no relay answerer entry names it.
+  That also clears a directory left by an answerer start that failed between creating the directory and recording its entry.
+- The new `prune.go` holds the sweep, and `Tick` runs it as the last step before the tick record is written.
+  Like the other steps, its failure is logged once per episode and returned joined with the others.
+- The role contract in `contracts/orchrole/orch-role.md` tells the orch that a forward file that no longer exists needs no action.
+  `docs/overview.md` and the package doc state the retention rules.
+  `docs/research/bug-hunt-sessions.md` and its index no longer leave the unpruned forwards as an open fault.
 
 ## Design decisions
 
-- **No settle for non-question items.**
-  The module sees a settle only for a question.
-  A run post, notice or offer is mailed and read whenever the reader chooses, so for those files the retention bound is the only removal.
-  A week bounds the directory, and still leaves a file in place for a reader that was away for days.
-- **The module's own tick does the sweep.**
-  The module runs on every tick of its daemon, so its tick is the routine sweep; no separate cleanup verb is involved.
-  A module that crashed between writing a file and settling it removes the leftover on its next tick past the bound.
-- **Answerer directories need no age bound.**
-  The relay record lists every answerer in flight, so any directory it does not name is dead and goes at once.
-  The prune runs last in the tick, after the answerers are settled, so a verdict is read before its directory goes.
-- **Entries written before this change** carry no path.
-  Their files are removed by the retention bound instead of with the entry.
-- **A forwards path that is no directory** is treated as holding nothing to prune.
-  The forward write that needs the directory already reports that failure.
-- `docs/research/bug-hunt-sessions.md` listed the never-pruned forward files among its unfiled faults.
-  Its preamble and index entry now record that fault as fixed.
+- The bound is a fixed week and is not configurable.
+- The sweep runs in the module's own tick, not in `lym cleanup`.
+  Every dobby that runs the module therefore sweeps its own cache, and no second entry point needs the same logic.
+- A forward file that fails to go at settle time is only logged; the retention bound removes it later.
+  A removal failure never fails the relay step.
+- A missing or non-directory forwards or answerers directory is treated as empty, since the write that needs it reports its own failure.
 
-## Tests
+## Closes
 
-`TestModule_RelaysAQuestionThroughTheOrch` now checks that a relayed question's forward file is removed.
-It also checks that, once past the bound, a run post's file goes while an open question's file stays.
-`TestModule_AnswersAQuestionAtFull` checks that a stray answerer directory goes on the next tick,
-and that the answerer's directory goes once its answer is relayed and once it hands its question on.
-The tests set file times relative to the fake clock, so the retention check never depends on the wall clock.
+No linked issue.
+
+## To check by hand
+
+- No run against a live dobby was made; the behavior is covered by the module's tests, which assert removal of a relayed question's file, of a stray and of settled answerer directories, and of a run post's file past the bound with an open question's file kept.
+- An existing relay record written before this change has no `path` on its forward entries.
+  No entry names their files, so the sweep removes them a week after their last write, even while the question is open.
+  Confirm that is acceptable for forwards open at upgrade.
 
 ## Merge danger
 
 **Door:** one-way
 **Blast radius:** autonomy
+
+The door is one-way because the change deletes data: a revert does not restore a forward file or answerer directory already removed.
+A forward file the orch has not yet read, if it goes past the week, is not rewritten, so the orch finds it gone.
+The `path` field is `omitempty` and an older binary ignores it, so the record format itself is not what closes the door.
