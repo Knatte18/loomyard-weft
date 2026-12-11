@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:31:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:32:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenter-config-di-followup-606710
@@ -754,6 +754,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 09:32 settle by ly:AUTONOMY: dropped ly:tenter-config-di-followup-606710:darn's reply #7284, because its forward has no entry in the relay record
 - 12-11 09:27 board-write by operator: changed T8 tenter-in-lym-binary: depends_on; changed T1 tenter-config-di-followup-606710: depends_on; changed T7 tent-policy-prob-followup-5959d9: depends_on; changed T9 hub-language-setup-by-hand: depends_on; removed T12 ts-worktree-no-node-modules
 - 12-11 09:23 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 09:21 board-write by operator: changed T1 tenter-config-di-followup-606710: depends_on; changed T9 hub-language-setup-by-hand: depends_on; removed T4 new-board-no-feature-type; removed T13 fresh-hub-reconcile-notice
