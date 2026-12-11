@@ -1,10 +1,8 @@
 # Alert on tenter budgets, budget tented Slack posts, and refuse tented-to-untented creel mail
 
-`tent-creel-dobby` · Task · feature, creel, dobby, slack, shuttle, docs, pattern
+`tent-creel-dobby` · Task · feature, creel, dobby, slack, shuttle, docs, pattern · starting · Worktree-Create
 
 Decision record: [Sketch](decision-tent-creel-dobby.md)
-
-Depends on: [`tent-credentials-out`](design-tent-credentials-out.md)
 
 Filed from the Sketch `area-network-policy`.
 

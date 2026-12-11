@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-strand-identity-tent-check.md)
 
-Depends on: [`tent-credentials-out`](design-tent-credentials-out.md), [`tent-creel-dobby`](design-tent-creel-dobby.md)
+Depends on: [`tent-creel-dobby`](design-tent-creel-dobby.md)
 
 Filed from the Sketch `tmux-verbs-outside-tent`.
 
