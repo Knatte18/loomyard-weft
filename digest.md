@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## autonomy-cells-overrides
 
+- 12-11 21:45 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 21:45 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 21:45 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 kept as built (D8's config check is the post-write stack check, CheckResult; lym config has no stand-alone check verb, and the lookup reads a refused cell as unset with a warning and lym beam autonomy shows it refused). F3 kept as built (an off-board head cannot be told from a task worktree, whose files D8 never reads; a beam is read through its board entry). Neither leaves fixer work. Continue because the judge's verdict was CONTINUE on gating F1, and round 2 reviews the round-1 fixes of F1, F4 and F5.
 - 12-11 19:49 settle by ly:orch: resume
