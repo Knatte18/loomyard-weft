@@ -1,6 +1,6 @@
 # Close the reed launch-script window tented sessions can rewrite
 
-`reed-replay-rewr-followup-f23a98` · Note · enhancement, reed, shuttle
+`reed-replay-rewr-followup-f23a98` · Task · enhancement, reed, shuttle · draft
 
 reedengine's stageLaunchScript writes each launched or revived strand's composed line, tenter wrap included, to <anchor>/.lym/reed/launch/<guid>.sh. The pane's shell runs outside every tent and sources that file only after its login shell boots. A tented process of the worktree that can write the anchor's .lym can replace the script in that window and run code outside tenter. Run reed-replay-rewrap accepted this gap because it predates that change and its goal named reed.json alone. To close it, write launch scripts under a directory that tenter's policy does not grant to sessions (named through internal/lymdirs), or type the whole wrapped line instead of a source statement. Either fix first needs a check of which directories the hub's _tenter policy grants.
 

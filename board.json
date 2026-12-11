@@ -152,21 +152,21 @@
     },
     {
       "id": 2595,
-      "handle": "E3",
+      "handle": "T8",
       "slug": "tenter-in-lym-binary",
       "title": "Build tenter into the lym binary, used only around agent launch",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "shuttle",
         "cli"
       ],
       "issues": [],
-      "priority": "low",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Today tenter is a standalone binary, and lym starts it around each agent session it spawns.\n\nIdea: build tenter into the lym binary, used only around agent launch, as `lym tenter run \u003cagent\u003e ...`.\nThe rest of lym never runs inside tenter.\n\n- Dispatch `tenter run` before cobra parses lym's root flags.\n- Lym's package initialisers run in the short wrapper process before the restriction.\n  Go opens files close-on-exec, so nothing should carry into the agent;\n  a test checks that no open file or environment variable of lym's reaches the agent.\n- One binary needs no separate install and no version match between lym and tenter.\n",
+      "status": "draft",
       "created": "2026-12-10T17:09:12Z",
       "revised": "2026-12-10T17:28:57Z",
       "project": "closed-area",
@@ -207,7 +207,6 @@
       "recipe": "darn",
       "depends_on": [
         "reed-replay-rewrap",
-        "daemon-in-tent",
         "ts-worktree-no-node-modules",
         "fresh-hub-reconcile-notice"
       ],
@@ -237,7 +236,7 @@
       "isolated": false,
       "brief": "",
       "body": "## What was seen\n\n`\u003cwt\u003e/.lym/reed.json` stores each strand's `cmd` and `resumeCmd`,\nand reed replays them in a pane shell outside every tent on resume or relaunch\n(`reedengine/state.go`, `reedengine/lock.go`).\nA tented agent can edit the file and drop the tenter wrap at the strand's next revival.\nThe file cannot be read-only to the agent, since lym verbs the agent calls write it.\n\n## Idea\n\nAt every revival or relaunch, reed rebuilds the tenter wrap from `shuttle.tenting` and the hub's `_tenter/`,\nnever trusting a wrap read from `reed.json`;\nor reed stores the unwrapped line and always wraps it at start.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "done",
       "created": "2026-12-10T20:16:09Z",
       "revised": "2026-12-11T08:00:46Z",
       "released": "2026-12-11T08:00:57Z",
@@ -245,47 +244,25 @@
       "project": "closed-area"
     },
     {
-      "id": 2606,
+      "id": 2616,
       "handle": "T7",
-      "slug": "daemon-in-tent",
-      "title": "A lym verb inside a tent never starts a hub daemon that dies with the tent",
+      "slug": "tent-policy-prob-followup-5959d9",
+      "title": "Probe write grants beneath guarded directories",
       "kind": "task",
       "labels": [
-        "bug",
-        "shuttle",
-        "creel",
-        "farm"
+        "enhancement",
+        "shuttle"
       ],
       "issues": [],
       "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## What was seen\n\nA lym verb a tented agent calls starts a detached daemon when none answers:\ncreel's daemon, the board pusher, the run pusher, the farm listener and the farm start (`proc/proc_linux.go` `Setsid`).\nStarted inside a tent it lives in the tent's PID namespace and dies with the session,\nand a farm listener there sits behind the tent's network, so the farm cannot reach it.\n\n## Idea\n\nA lym verb running inside a tent never starts a hub daemon itself:\nit asks an unconfined lym process, such as the dobby, to start it, or fails with a way forward naming `lym beam start`.\nlym knows it runs inside a tent from an environment variable tenter sets or lym's own launch sets.\n",
-      "status": "done",
-      "created": "2026-12-10T20:16:11Z",
-      "revised": "2026-12-11T08:00:47Z",
-      "released": "2026-12-11T08:00:58Z",
-      "profile": "solid",
-      "project": "closed-area"
-    },
-    {
-      "id": 2616,
-      "handle": "E5",
-      "slug": "tent-policy-prob-followup-5959d9",
-      "title": "Probe write grants beneath guarded directories",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "shuttle"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
       "body": "The launch write probe tests a guarded directory at its own path only, so a tent policy that grants write on a subdirectory or file beneath the Claude plugin tree, a repository's hooks directory, lym's install directory or Bolt's config directories goes undetected. The tent-policy-probe run accepted this gap and documented it. Closing it means walking every directory beneath a guarded directory and append-testing every regular file there. Before that lands, measure the walk's time on a real account's plugin tree cache against the check's timeout.\n\nThe arbiter of run tent-policy-probe left this work outside the run when it ruled finding F5 of round 1 at Code-Bouncer: Accept the gap: keep probing a directory at its own path only. The fixer states in docs/research/llm-code-run-unconfined.md's outcome, its docs/research/README.md entry, the internal/shuttleengine package doc and the internal/tenting Check and probeScript doc that a write grant on a subdirectory or file beneath a guarded directory (such as one plugin's install directory or hooks/pre-commit) is not detected.\n",
+      "status": "draft",
       "created": "2026-12-11T07:56:44Z",
-      "revised": "2026-12-11T07:56:44Z",
+      "revised": "2026-12-11T09:10:36Z",
+      "profile": "solid",
       "project": "closed-area"
     },
     {
@@ -305,7 +282,7 @@
       "isolated": false,
       "brief": "",
       "body": "Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.\n\nA task worktree gets no node_modules until the first gate call runs gate.build. The darn writer, before that call, ran `npx tsc --noEmit` in its worktree; npx found no local tsc, downloaded the unrelated registry package `tsc@2.0.4` and ran it, which printed that it is not the TypeScript compiler. The session ran no other type check before committing.\n\nSo an agent that checks its own work in a fresh worktree gets no check, and executes a package nobody chose. To weigh: install at worktree creation, run gate.build before the first writer session, or give sessions an npm setting that stops npx from installing.",
-      "status": "running · Code-Burler-Fix",
+      "status": "landing · Finalize",
       "created": "2026-12-11T07:57:00Z",
       "revised": "2026-12-11T08:00:53Z",
       "released": "2026-12-11T08:01:03Z",
@@ -328,7 +305,8 @@
       "brief": "",
       "body": "Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.\n\nWith gate.farm.enabled true and gate.farm.toolchains [typescript], every tier run was placed local with cause `gate.farm.listen is empty`: a new hub needs `lym gate farm pair` by hand. By internal/farmlisten/node.go (read, not run), pairing alone would not do: node on neve is /usr/bin/node, and a node under /usr is refused as no node-dist toolchain. So the typescript farm toolchain has still never run a hub tier. It needs an official Node tarball (or nvm or fnm) first on PATH where gate calls run, then a paired hub and one tier run on the farm.",
       "created": "2026-12-11T07:57:00Z",
-      "revised": "2026-12-11T07:57:00Z",
+      "revised": "2026-12-11T09:07:46Z",
+      "project": "typescript-hubs",
       "triage_skip": "triage agent 2026-12-11: needs an official Node toolchain installed on the machine neve and a hand farm pairing before any code change can be tested; operator setup outside this machine's agents"
     },
     {
@@ -347,15 +325,16 @@
       "brief": "",
       "body": "Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.\n\nThe writer, reviewer and fixer on the TypeScript hub loaded only the language-neutral skills (scribe:prose, scribe:code-quality, scribe:testing). The scribe plugin ships golang, csharp and python skills and none for TypeScript, so language.skills has nothing to name and docs/typescript-hub.md does not mention the key.",
       "created": "2026-12-11T07:57:01Z",
-      "revised": "2026-12-11T07:57:01Z",
+      "revised": "2026-12-11T09:07:49Z",
+      "project": "typescript-hubs",
       "triage_skip": "triage agent 2026-12-11: the TypeScript skills belong in the scribe plugin, which ships outside this repository; the operator decides where they are written"
     },
     {
       "id": 2621,
-      "handle": "E9",
+      "handle": "T9",
       "slug": "hub-language-setup-by-hand",
       "title": "A new TypeScript hub needs its gate, lens and farm config typed by hand",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "config",
@@ -366,27 +345,31 @@
       "isolated": false,
       "brief": "",
       "body": "Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.\n\n`lym fabric clone` of a repository holding package.json, package-lock.json and vitest tests leaves gate.scoper none and no tiers. The operator then sets, from docs/typescript-hub.md, the scoper, the build command, a whole tier0 block, inert paths, refuse_raw, the farm keys and lenses.lens_set. A preset per language row, applied on request, would replace the copying.",
+      "status": "draft",
       "created": "2026-12-11T07:57:01Z",
-      "revised": "2026-12-11T07:57:01Z"
+      "revised": "2026-12-11T09:07:51Z",
+      "project": "typescript-hubs"
     },
     {
       "id": 2622,
-      "handle": "E10",
+      "handle": "T4",
       "slug": "new-board-no-feature-type",
-      "title": "A new hub board has no feature type, so a feature task is refused",
-      "kind": "note",
+      "title": "Ship all four board types, bug, enhancement, feature and research, with a new hub",
+      "kind": "task",
       "labels": [
         "enhancement",
         "board"
       ],
       "issues": [],
-      "priority": "low",
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.\n\nThe first `lym board upsert` on the new hub carried the label feature and was refused: the shipped board.types holds bug and enhancement only, while the loomyard hub also has feature. The refusal named the way forward and the task went in as enhancement.",
+      "body": "Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.\n\nThe first `lym board upsert` on the new hub carried the label `feature` and was refused:\nthe board template lym ships (`internal/boardengine/template.yaml`) holds the types `bug` and `enhancement` only.\n\n## Decision (operator, 2026-12-11)\n\nEvery new hub's board ships with all four types: `bug`, `enhancement`, `feature` and `research`.\n\n- `bug`: something is broken or behaves wrongly.\n- `enhancement`: something the tool already does gets cheaper, clearer or sturdier, with no new capability.\n- `feature`: the tool gains something it cannot do today.\n- `research`: a measurement, bench or study.\n\nThe descriptions name no hub, since every new hub gets them.\n`enhancement` narrows from the template's present \"a new capability or an improvement\", since `feature` now holds new capabilities.\n",
+      "status": "draft",
       "created": "2026-12-11T07:57:01Z",
-      "revised": "2026-12-11T07:57:01Z"
+      "revised": "2026-12-11T09:10:33Z",
+      "profile": "speed"
     },
     {
       "id": 2623,
@@ -432,59 +415,89 @@
     },
     {
       "id": 2627,
-      "handle": "E13",
+      "handle": "T3",
       "slug": "orch-exit-resume-followup-299ff4",
       "title": "Exit note on the fresh restart after a late resume refusal",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "orch"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "When an orch left in its pane is resumed and the session refuses the resume only at its first turn end, the watcher restarts it through OrchRestart.Fresh with an empty launchNote. The orch then comes back without the note that tells the operator how to end a beam or the hub. To carry the note there, the watcher has to know that the session it replaces came from an exit relaunch. A closure variable in internal/orchcli/watch.go does not survive the watcher's re-exec onto a new binary, so a durable form needs a new orchengine.State field, and ResetForFreshLaunch must decide whether to keep or clear it. The run left this out because the board entry asks only for the note on the exit relaunch's own launch.\n\nThe arbiter of run orch-exit-resumes left this work outside the run when it ruled finding F1 of round 1 at Code-Bouncer: Accept the gap. The exit note joins the exit relaunch's resume and its missing-transcript fresh fallback, as the board entry asks. The watcher's later fresh restart after a refusal seen at the first turn end stays the shared existing path and carries no note, as before this change.\n",
+      "status": "draft",
       "created": "2026-12-11T08:16:03Z",
-      "revised": "2026-12-11T08:16:03Z"
+      "revised": "2026-12-11T09:10:31Z",
+      "profile": "light"
     },
     {
       "id": 2628,
-      "handle": "E4",
+      "handle": "T6",
       "slug": "reed-replay-rewr-followup-f23a98",
       "title": "Close the reed launch-script window tented sessions can rewrite",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "reed",
         "shuttle"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "reedengine's stageLaunchScript writes each launched or revived strand's composed line, tenter wrap included, to \u003canchor\u003e/.lym/reed/launch/\u003cguid\u003e.sh. The pane's shell runs outside every tent and sources that file only after its login shell boots. A tented process of the worktree that can write the anchor's .lym can replace the script in that window and run code outside tenter. Run reed-replay-rewrap accepted this gap because it predates that change and its goal named reed.json alone. To close it, write launch scripts under a directory that tenter's policy does not grant to sessions (named through internal/lymdirs), or type the whole wrapped line instead of a source statement. Either fix first needs a check of which directories the hub's _tenter policy grants.\n\nThe arbiter of run reed-replay-rewrap left this work outside the run when it ruled finding F9 of round 2 at Code-Bouncer: Accept the gap for this task and change no code. The fixer adds a statement to _lym/landing/summary.md under ## Design decisions: a revived or launched line runs from a launch script at \u003canchor\u003e/.lym/reed/launch/\u003cguid\u003e.sh, and a tented process of the worktree may still rewrite it between reed writing it and the pane's shell sourcing it. The statement adds that closing this is left to a later change.\n",
+      "status": "draft",
       "created": "2026-12-11T08:59:31Z",
-      "revised": "2026-12-11T08:59:31Z",
+      "revised": "2026-12-11T09:10:35Z",
+      "profile": "solid",
       "project": "closed-area"
     },
     {
       "id": 2629,
-      "handle": "B1",
+      "handle": "T2",
       "slug": "run-watch-halted-while-running",
       "title": "Run watch posts halted for a run at Code-Bouncer that is running",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "dobby"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nOn 2026-12-11 the dobby's run watch posted three stop lines for runs that were running, each at Code-Bouncer:\n\n- `[run watch] orch-exit-resumes: halted; batten running at Run-Shed; child running at Code-Bouncer; since 2026-12-11T08:15:11Z`\n- `[run watch] reed-replay-rewrap: halted; batten running at Run-Shed; child running at Code-Bouncer; since 2026-12-11T08:50:03Z`\n- the same for `reed-replay-rewrap` again, since 08:58:31Z.\n\nA `lym batten status` read right after each showed `state: running`, an empty `error` and no pause reason.\nThe line's derived state (`runfsm.State(reading.Run)`) reads `halted` while batten and the child both read running,\nand `watchStop` in `internal/dobbyengine/runwatch.go` takes a derived `Halted` as a stop on its own.\nEach such line wakes the orch through the autonomy module for a stop that is not there.\n\n## Idea\n\nFind why the derived state reads halted around a Code-Bouncer step while batten and the child run,\nand make the run watch post a stop only for a run that stopped.\n",
+      "status": "draft",
       "created": "2026-12-11T08:59:54Z",
-      "revised": "2026-12-11T08:59:54Z"
+      "revised": "2026-12-11T09:10:30Z",
+      "profile": "light"
+    },
+    {
+      "id": 2630,
+      "handle": "P1",
+      "slug": "typescript-hubs",
+      "title": "Node and TypeScript hubs",
+      "kind": "project",
+      "labels": [
+        "feature",
+        "gate",
+        "shuttle",
+        "config",
+        "farm"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "lym supports hubs whose repository is Node and TypeScript: gate, farm, worktrees, skills and setup.",
+      "body": "",
+      "created": "2026-12-11T09:07:42Z",
+      "revised": "2026-12-11T09:07:42Z"
     }
   ],
   "prime_owner": "neve",
