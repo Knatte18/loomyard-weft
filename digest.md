@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T16:17:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T16:17:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T21 board-raddle-wai-followup-38217f
+## board-raddle-wai-followup-38217f
 
+- 12-11 16:17 landing by ly:DOBBY: board-raddle-wai-followup-38217f: landed as c523a1e25cb6
 - 12-11 16:17 board-write by operator: removed T21 board-raddle-wai-followup-38217f
 - 12-11 16:12 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-11 15:34 run-start by ly:DOBBY: started the run's first pass
