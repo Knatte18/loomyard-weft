@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## worktree-config-no-exec
 
+- 12-11 06:49 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 06:49 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 06:49 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2: fail closed (option a). The board entry's goal names the worktree turning tenting off for itself, which study path 11 says reaches every gate call and lym claude start. So gateConfinement and operatorLaunchInTenter refuse on a shuttle config ErrInvalid instead of running unconfined, and one gatecli test row proves it. F1 is resolved and verified green.
 - 12-10 20:16 run-start by ly:DOBBY: started the run's first pass
