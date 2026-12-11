@@ -1,36 +1,36 @@
-# Decline the second-round verify fix the run-time study ranked third
+# Record rank 3 of the run-time-savings study as declined
 
-The run-time savings study ranked a third proposal: after an arbiter continues a round whose fixer reported a BLOCKING finding fixed,
-run the Bouncer's verify pass instead of a whole second Code-Review round.
-Before that change, the study asked for a read of the second rounds that raised a BLOCKING finding.
-That read shows the saving does not exist, so this change edits no code and records the study's rank 3 as declined.
+`docs/research/run-time-savings-study.md` ranked a change third:
+when round 1's fixer reports a BLOCKING finding fixed and the arbiter continues, check that fix with the verify pass instead of a second review round.
+This change makes no code change, because a read of the week's round-2 runs shows the proposed saving does not exist.
+It records that read in the study's frontmatter `outcome` and in the study's entry in `docs/research/README.md`, which now reads `open; rank 3 is declined` with the reasons.
+The study's rank 3 section is left as it was.
 
-## What the read found
+## Why the change is declined
 
-The source is the archived runs of 2026-12-05 to 2026-12-11: their Code-Review escalation, decision, verification, review and fixer-report files.
+- The verify pass already checks a reported BLOCKING fix before a round escalates (`closeVerifiedBlocking` in `internal/shedadapters/bouncerverify.go`), so the proposal would add nothing there.
+- Of the week's 67 round-1 continues of every kind, 64 answered a decision-class escalation.
+  Those need a fixer, which a verify pass cannot replace.
+  The other 3 were budget continues over open BLOCKING entries.
+- Of the 31 runs whose round 2 raised a BLOCKING finding:
+  - 14 held a round-1 finding still open;
+  - 8 held a defect the round-1 fix introduced;
+  - 8 held a defect round 1 missed;
+  - 1 held a MEDIUM finding fixed in part.
+  The reading's judgment is that a verify of the round-1 fix targets the findings round 1 reported, so it is unlikely to see a defect round 1 missed.
+  A defect the fix introduced might be caught by it, which is why the 8 introduced defects are counted separately.
 
-- The Bouncer already verifies, before any budget escalation, the BLOCKING findings a fixer reports fixed (`closeVerifiedBlocking` in `internal/shedadapters/bouncerverify.go`).
-  An arbiter sees only the entries that pass leaves open.
-- 64 of the 67 round-1 continues answered an escalation with cause `decision`:
-  the second round carries out the answer to a decision-class finding, which takes a fixer, not a verify pass.
-  Only 3 were budget continues over open BLOCKING entries.
-- Of the 31 runs whose second round raised a BLOCKING finding,
-  14 held a round-1 finding still open, mostly one the parent held or a ruling not yet carried out;
-  8 held a defect the round-1 fix introduced, 8 a defect round 1 missed, and 1 a MEDIUM finding fixed in part.
-  A verify of the round-1 fix would see none of the 16 new or missed defects.
+Ranks 1, 2, 4 and 5 of the study stay open.
 
-## Changes
+## Check by hand
 
-- `docs/research/run-time-savings-study.md`: the preamble's outcome records rank 3 as declined, with the figures above.
-  The status stays `open`, since ranks 1, 2, 4 and 5 are not yet settled.
-- `docs/research/README.md`: the study's index entry carries the same outcome.
-
-## Design decisions
-
-- The figures go into the preamble's outcome and the index entry, not into the rank 3 section,
-  since a change that declines a study leaves the report body as it was (`PATTERN-research-preamble`).
-- A concurrent change that acts on rank 2 rewrites the same preamble and index lines;
-  whichever lands second merges both outcomes into one.
+- The figures above are carried from the study's text and were not recomputed from the run records for this description.
+  Check that the counts in the study's `outcome` (67, 64, 3, 31, 14, 8, 8, 1) sum as stated.
+- The README entry gives the 8 + 8 split as one figure, "16 of the 31", for a defect introduced or missed.
+  The analysis behind the change counted 17 of the 31 as defects a verify would not see.
+  Check which of the 16 and the 17 is right, and whether the study's 1 partly fixed MEDIUM finding accounts for the difference.
+- The claim that the verify pass already checks reported BLOCKING fixes rests on `closeVerifiedBlocking`, which this change does not touch.
+  Check that it runs before a round escalates.
 
 ## Merge danger
 
