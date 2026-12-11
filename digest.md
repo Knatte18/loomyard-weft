@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:15:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:15:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## F1 creel-sender-spoof-check
 
+- 12-11 17:15 board-write by ly:orch: changed F1 creel-sender-spoof-check: depends_on
 - 12-11 17:15 board-write by ly:orch: created F1 creel-sender-spoof-check (note)
 
 ## raddle-files-rel-followup-772b50
