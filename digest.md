@@ -3,12 +3,9 @@
 The important events of the 24 hours up to 2026-12-11T14:41:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E6 creel-cross-hub-followup-1d10bf
-
-- 12-11 14:41 board-write by operator: created E6 creel-cross-hub-followup-1d10bf (note)
-
 ## creel-cross-hub-followup-213ce0
 
+- 12-11 14:41 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 14:41 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 14:40 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: the machine path stays out of this run, filed as follow-up work; the board entry prescribes the fix only for HubMail, ReplyWith and the deliver request, and the machine path needs a holder field on the Slack relay's envelope. The fixer corrects the change description's Mail across machines bullet to say that a forwardee that is an orch, which requireOrchSender admits, still has its cross-machine reply refused by machineinbound.go's reply guard, and why the machine path keeps the old check. Round 2 also re-reviews the round-1 fix of the design finding F1.
 - 12-11 14:26 run-start by ly:DOBBY: started the run's first pass
@@ -16,6 +13,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 14:10 board-write by ly:orch: changed T14 creel-cross-hub-followup-213ce0: profile none → solid, recipe none → darn
 - 12-11 14:10 board-write by ly:orch: changed T14 creel-cross-hub-followup-213ce0: handle E10 → T14, kind note → task, status none → draft
 - 12-11 12:33 board-write by operator: created E10 creel-cross-hub-followup-213ce0 (note)
+
+## E6 creel-cross-hub-followup-1d10bf
+
+- 12-11 14:41 board-write by operator: created E6 creel-cross-hub-followup-1d10bf (note)
 
 ## T12 tented-token-renew-ahead
 
