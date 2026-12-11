@@ -14,5 +14,6 @@
   "verdict": "ahead",
   "merged_tip": "4195a476c7a373abc69fd8a2d7f2050a41330356",
   "realigned": true,
-  "merged": true
+  "merged": true,
+  "settled": true
 }
