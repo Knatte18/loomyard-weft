@@ -1,15 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:35:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:35:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## E11 tented-tmpdir-per-session
-
-- 12-11 12:35 board-write by ly:orch: changed E11 tented-tmpdir-per-session: depends_on
-- 12-11 12:35 board-write by ly:orch: created E11 tented-tmpdir-per-session (note)
 
 ## tenter-placeholders-state-probe
 
+- 12-11 12:35 settle by ly:orch: circling continue: Code-Bouncer round 1
 - 12-11 12:35 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 12:35 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 12:35 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
@@ -23,6 +19,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 12:06 run-start by ly:DOBBY: started the run's first pass
 - 12-11 09:56 board-write by ly:orch: changed T10 tenter-placeholders-state-probe: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
 - 12-11 09:56 board-write by ly:orch: created T10 tenter-placeholders-state-probe (task), because operator 2026-12-11 go-ahead item 1 (tenter answers)
+
+## E11 tented-tmpdir-per-session
+
+- 12-11 12:35 board-write by ly:orch: changed E11 tented-tmpdir-per-session: depends_on
+- 12-11 12:35 board-write by ly:orch: created E11 tented-tmpdir-per-session (note)
 
 ## dobby-tidy-notice-stalls-tick
 
