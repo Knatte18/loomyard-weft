@@ -1,6 +1,6 @@
 # One failed status or events read kills a working cold fixer and spends an attempt
 
-`gatefixer-await-error-kills` · Task · bug, gate
+`gatefixer-await-error-kills` · Task · bug, gate · starting · Worktree-Create
 
 `rowWrap.wait` (`internal/gatefixer/rowgate.go:332-344`) treats any error `Await` returns as the fixer's death.
 It stops the strand, then marks the record `dead` with reason `died`.
