@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T16:46:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T16:46:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T12 raddle-files-rel-followup-772b50
+
+- 12-11 16:46 board-write by ly:orch: changed T12 raddle-files-rel-followup-772b50: handle E4 → T12, kind note → task, status none → draft
+- 12-11 15:38 board-write by operator: created E4 raddle-files-rel-followup-772b50 (note)
 
 ## E5 tented-token-ren-followup-53dc8a
 
@@ -215,10 +220,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 15:42 board-write by ly:orch: changed E6 verify-auth-status-renew-lead: depends_on
 - 12-11 15:42 board-write by ly:orch: created E6 verify-auth-status-renew-lead (note)
-
-## E4 raddle-files-rel-followup-772b50
-
-- 12-11 15:38 board-write by operator: created E4 raddle-files-rel-followup-772b50 (note)
 
 ## E3 autonomy-levels-followup-952e81
 
