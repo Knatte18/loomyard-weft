@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:47:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:48:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## autonomy-cells-overrides
+
+- 12-11 19:48 settle by ly:orch: decision add: Drop the slack-operator-only narrowing, because The operator asked the orch to write something to Slack and the narrowing refused it; the operator then ordered the rule removed. This run already rewrites the row and its Slack wiring, so removing it here avoids a second run over the same files.
+- 12-11 18:47 run-start by ly:DOBBY: started the run's first pass
 
 ## E2 farm-cpu-cap
 
@@ -217,10 +222,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 18:47 landing by ly:DOBBY: autonomy-slack-knockoffs: landed as e7648c29b3d9
 - 12-11 17:49 run-start by ly:DOBBY: started the run's first pass
-
-## autonomy-cells-overrides
-
-- 12-11 18:47 run-start by ly:DOBBY: started the run's first pass
 
 ## R2 area-trial-lyt
 
