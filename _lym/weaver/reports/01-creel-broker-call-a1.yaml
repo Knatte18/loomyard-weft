@@ -1,0 +1,29 @@
+status: OK
+head_sha: 422b4940f9503680507a277fd3458b919a52f70f
+signature_changes:
+  - target: "plan:internal/creelengine_test#unknownVerbListener"
+    declared: "func unknownVerbListener(t *testing.T, socketPath, refusal string) *atomic.Int64"
+    built: "func unknownVerbListener(t *testing.T, socketPath, hubPath, refusal string) *atomic.Int64"
+    reason: "the client refuses any answer whose hub path differs from its own, so the listener must echo the hub path"
+  - target: "plan:internal/creelengine#Client.Broker"
+    declared: "func (c *Client) Broker(verb string, request json.RawMessage, cap time.Duration) (json.RawMessage, error)"
+    built: "func (c *Client) Broker(verb string, request json.RawMessage, retryCap time.Duration) (json.RawMessage, error)"
+    reason: "the parameter name cap shadows the builtin; types are unchanged"
+journal: |
+  Client.Broker lives in internal/creelengine/brokercall.go, with unknownVerbText and ErrBrokerUnreachable.
+  The cap bounds the retries only; the exchange itself has no timer, so a long broker-start is never cut off by the cap.
+  A wait under one second left before the cap ends the retries, so no sleep is shorter than a second.
+  The test file has a second helper, serveEachRequest, that unknownVerbListener wraps; the drop-after-write row uses it directly.
+reads:
+  - path: internal/creelengine/client.go
+    lines: 95-143
+    holds: "Client.connect, whose nil-spawn failure is a connLostError, and the connect ceiling constants"
+  - path: internal/creelengine/client.go
+    lines: 250-333
+    holds: "Client.exchange: HubPath check before the refusal check, connLostError on write and read drops"
+  - path: internal/creelengine/server_test.go
+    lines: 1149-1160
+    holds: "TestDaemon_Lifecycle table head, where the broker rows were added"
+  - path: internal/testkit/creelfake/creelfake.go
+    lines: 370-495
+    holds: "the fake Clock with After, Advance, AutoAdvance and Waits"

@@ -1,0 +1,476 @@
+{
+  "runGuid": "9d867e07bd1d5dac475a0cb970ff655b",
+  "planRecordsCommit": "54e9e2c58814ee72a305936aebde730ce87d6c7c",
+  "planFingerprint": "c40c205b914a479001df95a7826f98a9df6d571a9d414374fffb46538a0d7630",
+  "planFileHashes": {
+    "00-overview.md": "141857034f7bdabd854442262d449fc2b7a60bd3dd89c1599e30f90e9b72c2b6",
+    "01-creel-broker-call.md": "4f9a088e6c8d80bb7aa2a11f25a9d3beb3823020838a43f64e17c04e59b9d792",
+    "02-shuttle-brokered-runner.md": "03f8436528b27c05b7035bc0665cd7978c5da5e151e8560ee1d36f724d04cc32",
+    "03-strandbroker-client.md": "2e26f81cfd49825ba720789f5ca317b6bf91c97efbacc63b5d40d874ea258710",
+    "04-reed-access-seam.md": "c28f1399802225491558427c355cc9b0dc262b492217ee93569e51dfce8f6579",
+    "05-shuttle-gate-through-seam.md": "afdc92de8d7a5e88fcd2c9638df07ec82147368c3af6395921ad88b783ed4ffa",
+    "06-batten-burler-weaver-through-seam.md": "47eca8eded6df7dee20af21de395ec71fbe4743510de1596064fb90582d0cecc",
+    "07-webster-through-broker.md": "595c636299a83400329fd58a9300ab51880424a8ab71bdcf49252880efe0cab6",
+    "08-loom-through-broker.md": "64b41d12c2fff22c27d8dec6a9e5f7072c5660001ff0480aa223bc0fced44e9a",
+    "09-creel-parent-from-daemon.md": "a30f97cc757920b47a90693d75ecc439607d8e5d91f6f6489ed5a382a678bb8d",
+    "10-tented-reed-orch-verbs.md": "6ee51e6f8916622fb02e4ea54eb29d4af14bc7846d797495989265d521160337",
+    "11-broker-docs-pattern-tmux.md": "685b8176436831f294d668850dd7cb3d11c51e929f95dcaebba5d1781175ee6a"
+  },
+  "planOverviewFrameHash": "1bf15fab7600364d3e7d09cf8e08970e92f47af92c7762c5277dc973752344b3",
+  "partition": [
+    {
+      "cards": [
+        "01-creel-broker-call"
+      ],
+      "profile": "dag",
+      "estimate": 116218,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 1,
+        "startup": 78600,
+        "read_union": 10828,
+        "cards": [
+          {
+            "card": 1,
+            "card_text": 708,
+            "reads": {
+              "file:internal/creelengine/doc.go": 6120,
+              "package:internal/creelengine": 2000,
+              "tests:internal/creelengine": 2000
+            },
+            "messages": 3.7800000000000002,
+            "written": 26790
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "02-shuttle-brokered-runner"
+      ],
+      "profile": "dag",
+      "estimate": 304304,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 2,
+        "startup": 78600,
+        "read_union": 15152,
+        "cards": [
+          {
+            "card": 2,
+            "card_text": 1896,
+            "reads": {
+              "file:internal/shuttleengine/doc.go": 5256,
+              "package:cmd/lym": 2000,
+              "package:internal/shuttleengine": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/shuttleengine": 2000
+            },
+            "messages": 30.240000000000002,
+            "written": 210552
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "03-strandbroker-client"
+      ],
+      "profile": "dag",
+      "estimate": 174672,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 3,
+        "startup": 78600,
+        "read_union": 20460,
+        "cards": [
+          {
+            "card": 3,
+            "card_text": 1092,
+            "reads": {
+              "file:internal/creelcli/doc.go": 1344,
+              "file:internal/loomcli/doc.go": 5316,
+              "file:internal/strandbroker/doc.go": 708,
+              "package:internal/creelcli": 2000,
+              "package:internal/loomcli": 2000,
+              "package:internal/strandbroker": 2000,
+              "tests:internal/creelcli": 2000,
+              "tests:internal/loomcli": 2000,
+              "tests:internal/strandbroker": 2000
+            },
+            "messages": 10.8,
+            "written": 75612
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "04-reed-access-seam",
+        "05-shuttle-gate-through-seam",
+        "07-webster-through-broker"
+      ],
+      "profile": "dag",
+      "estimate": 178804,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 4,
+        "startup": 78600,
+        "read_union": 31276,
+        "cards": [
+          {
+            "card": 4,
+            "card_text": 588,
+            "reads": {
+              "file:internal/shuttleengines/doc.go": 648,
+              "package:internal/shuttleengines": 2000,
+              "tests:internal/shuttleengines": 2000
+            },
+            "messages": 3.7800000000000002,
+            "written": 26670
+          },
+          {
+            "card": 5,
+            "card_text": 660,
+            "reads": {
+              "file:internal/gatecli/doc.go": 11844,
+              "package:internal/gatecli": 2000,
+              "package:internal/shuttlecli": 2000,
+              "tests:internal/gatecli": 2000,
+              "tests:internal/shuttlecli": 2000
+            },
+            "messages": 3.24,
+            "written": 23016
+          },
+          {
+            "card": 7,
+            "card_text": 612,
+            "reads": {
+              "file:internal/webstercli/doc.go": 924,
+              "package:internal/webstercli": 2000,
+              "tests:internal/webstercli": 2000
+            },
+            "messages": 2.7,
+            "written": 19242
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "06-batten-burler-weaver-through-seam"
+      ],
+      "profile": "dag",
+      "estimate": 125742,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 5,
+        "startup": 78600,
+        "read_union": 12972,
+        "cards": [
+          {
+            "card": 6,
+            "card_text": 636,
+            "reads": {
+              "file:internal/burlercli/doc.go": 240,
+              "file:internal/weavercli/doc.go": 96,
+              "package:internal/battencli": 2000,
+              "package:internal/burlercli": 2000,
+              "package:internal/weavercli": 2000,
+              "tests:internal/battencli": 2000,
+              "tests:internal/burlercli": 2000,
+              "tests:internal/weavercli": 2000
+            },
+            "messages": 4.86,
+            "written": 34170
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "08-loom-through-broker"
+      ],
+      "profile": "dag",
+      "estimate": 158822,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 6,
+        "startup": 78600,
+        "read_union": 15680,
+        "cards": [
+          {
+            "card": 8,
+            "card_text": 1200,
+            "reads": {
+              "file:internal/loomcli/doc.go": 5316,
+              "file:internal/shedarbiter/doc.go": 1164,
+              "package:internal/loomcli": 2000,
+              "package:internal/shedarbiter": 2000,
+              "tests:internal/loomcli": 2000,
+              "tests:internal/shedarbiter": 2000
+            },
+            "messages": 9.18,
+            "written": 64542
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "09-creel-parent-from-daemon"
+      ],
+      "profile": "dag",
+      "estimate": 163506,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 7,
+        "startup": 78600,
+        "read_union": 20676,
+        "cards": [
+          {
+            "card": 9,
+            "card_text": 888,
+            "reads": {
+              "file:internal/creelcli/doc.go": 1344,
+              "file:internal/creelengine/doc.go": 6120,
+              "file:internal/orchroute/doc.go": 324,
+              "package:internal/creelcli": 2000,
+              "package:internal/creelengine": 2000,
+              "package:internal/orchroute": 2000,
+              "tests:internal/creelcli": 2000,
+              "tests:internal/creelengine": 2000,
+              "tests:internal/orchroute": 2000
+            },
+            "messages": 9.18,
+            "written": 64230
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "10-tented-reed-orch-verbs"
+      ],
+      "profile": "dag",
+      "estimate": 190842,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 8,
+        "startup": 78600,
+        "read_union": 17592,
+        "cards": [
+          {
+            "card": 10,
+            "card_text": 1500,
+            "reads": {
+              "file:internal/areacli/doc.go": 1356,
+              "file:internal/orchcli/doc.go": 1980,
+              "file:internal/reedcli/doc.go": 756,
+              "package:internal/areacli": 2000,
+              "package:internal/orchcli": 2000,
+              "package:internal/reedcli": 2000,
+              "tests:internal/areacli": 2000,
+              "tests:internal/orchcli": 2000,
+              "tests:internal/reedcli": 2000
+            },
+            "messages": 13.5,
+            "written": 94650
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "11-broker-docs-pattern-tmux"
+      ],
+      "profile": "dag",
+      "estimate": 166390,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 9,
+        "startup": 78600,
+        "read_union": 52996,
+        "cards": [
+          {
+            "card": 11,
+            "card_text": 1260,
+            "reads": {
+              "file:PATTERN.md": 888,
+              "file:docs/overview.md": 33504,
+              "file:internal/creelcli/doc.go": 1344,
+              "package:.": 2000,
+              "package:docs": 2000,
+              "package:internal/creelcli": 2000,
+              "package:pattern": 2000,
+              "tests:.": 2000,
+              "tests:docs": 2000,
+              "tests:internal/creelcli": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 4.86,
+            "written": 34794
+          }
+        ]
+      }
+    }
+  ],
+  "batches": {
+    "1": {
+      "slug": "creel-broker-call",
+      "cards": [
+        "01-creel-broker-call"
+      ],
+      "cardHashes": {
+        "01-creel-broker-call": "4f9a088e6c8d80bb7aa2a11f25a9d3beb3823020838a43f64e17c04e59b9d792"
+      },
+      "startSha": "7cca62129f7814523158133dcbf8c9cf43068d6a",
+      "kind": "strand",
+      "spawnedAt": "2026-12-11T21:01:30Z",
+      "begunAt": "2026-12-11T21:01:30Z",
+      "endedAt": "2026-12-11T21:05:02Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "01-creel-broker-call",
+        "status": "done",
+        "head_sha": "422b4940f9503680507a277fd3458b919a52f70f",
+        "deviations": [
+          "internal/creelengine/server_test.go"
+        ],
+        "signature_changes": [
+          {
+            "target": "plan:internal/creelengine_test#unknownVerbListener",
+            "declared": "func unknownVerbListener(t *testing.T, socketPath, refusal string) *atomic.Int64",
+            "built": "func unknownVerbListener(t *testing.T, socketPath, hubPath, refusal string) *atomic.Int64",
+            "reason": "the client refuses any answer whose hub path differs from its own, so the listener must echo the hub path"
+          },
+          {
+            "target": "plan:internal/creelengine#Client.Broker",
+            "declared": "func (c *Client) Broker(verb string, request json.RawMessage, cap time.Duration) (json.RawMessage, error)",
+            "built": "func (c *Client) Broker(verb string, request json.RawMessage, retryCap time.Duration) (json.RawMessage, error)",
+            "reason": "the parameter name cap shadows the builtin; types are unchanged"
+          }
+        ]
+      },
+      "cardShas": [
+        "422b4940f9503680507a277fd3458b919a52f70f"
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "batch": 1,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tented-verbs-via-broker/_lym/weaver/reports/01-creel-broker-call-a1.yaml",
+      "strandGuid": "f69aa5d0e861a6fb9779837d9f801e1e",
+      "strandName": "ly:tented-verbs-via-broker:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-11T21:01:30Z"
+    }
+  ],
+  "batchEnds": {
+    "1": "422b4940f9503680507a277fd3458b919a52f70f"
+  },
+  "lastEnd": "422b4940f9503680507a277fd3458b919a52f70f"
+}

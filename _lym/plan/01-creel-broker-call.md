@@ -1,10 +1,10 @@
 # Card 1 — Creel's client carries a broker call and retries an absent or old daemon
 
 **Create:**
-- `plan:internal/creelengine#Client.Broker` -> `func (c *Client) Broker(verb string, request json.RawMessage, cap time.Duration) (json.RawMessage, error)`
-- `plan:internal/creelengine#ErrBrokerUnreachable` -> `var ErrBrokerUnreachable error`
-- `plan:internal/creelengine#unknownVerbText` -> `const unknownVerbText = "creel: unknown verb"`
-- `plan:internal/creelengine_test#unknownVerbListener` -> `func unknownVerbListener(t *testing.T, socketPath, refusal string) *atomic.Int64`
+- `internal/creelengine#Client.Broker`
+- `internal/creelengine#ErrBrokerUnreachable`
+- `internal/creelengine#unknownVerbText`
+- `internal/creelengine_test#unknownVerbListener`
 
 **Edit:**
 - `internal/creelengine#daemon.dispatch`
