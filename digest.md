@@ -3,6 +3,24 @@
 The important events of the 24 hours up to 2026-12-11T16:00:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## tented-token-renew-ahead
+
+- 12-11 16:00 landing by ly:DOBBY: tented-token-renew-ahead: landed as 948061549359
+- 12-11 15:48 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-11 15:48 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-11 15:47 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling on F11 (carries F2): accept as built, keeping loginRenewAhead at the 15 minutes the board entry's operator decision names; the unverified refresh margin of 'claude auth status' stays under the summary's To check by hand and the follow-up board note tented-token-ren-followup-53dc8a, as rulings arbiter-r1-53dc8a and parent-18ad1e already hold. No fixer work; round 2 is at the hard cap with verdict CONVERGED, no open BLOCKING finding and no red live gate.
+- 12-11 15:42 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-11 15:42 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-11 15:42 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-11 15:42 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2: keep loginRenewAhead at the 15 minutes the board entry's operator decision names and accept the gap that Claude Code's refresh margin for 'claude auth status' is unverified; the ahead path acts only on idle sessions, so a shorter margin delays the outside renewal without an in-memory refresh, and the real-account check stays in the summary's To check by hand and goes to a board note. No fixer work from the ruling; continue because round 1's verdict is CONTINUE with the F1 and F4 design fixes still to re-review and F3 deferred.
+- 12-11 14:54 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:50 board-write by ly:orch: changed T12 tented-token-renew-ahead: released, status draft → none
+- 12-11 14:50 board-write by ly:orch: changed T12 tented-token-renew-ahead: body, labels, title
+- 12-11 14:50 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-11 14:40 board-write by ly:triage: changed T12 tented-token-renew-ahead: body, handle E6 → T12, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged E12 tented-renew-host-route into tented-token-renew-ahead, because E6 tented-token-renew-ahead and E12 tented-renew-host-route both change tented login renewal in internal/shuttleengine: one group of two notes becomes one darn task, profile solid for a bundle (triage rules 2-3).
+- 12-11 12:53 board-write by ly:orch: changed E6 tented-token-renew-ahead: depends_on
+- 12-11 12:53 board-write by ly:orch: created E6 tented-token-renew-ahead (note)
+
 ## farm-node-carrie-followup-8a4e8d
 
 - 12-11 16:00 landing by ly:DOBBY: farm-node-carrie-followup-8a4e8d: landed as 737130622d57
@@ -85,23 +103,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 15:08 board-write by ly:orch: changed T20 dag-batcher-run-followup-963d71: profile none → solid
 - 12-11 15:08 board-write by ly:orch: changed T20 dag-batcher-run-followup-963d71: handle E13 → T20, kind note → task, status none → draft
 - 12-11 13:39 board-write by operator: created E13 dag-batcher-run-followup-963d71 (note)
-
-## tented-token-renew-ahead
-
-- 12-11 15:48 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-11 15:48 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-11 15:47 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling on F11 (carries F2): accept as built, keeping loginRenewAhead at the 15 minutes the board entry's operator decision names; the unverified refresh margin of 'claude auth status' stays under the summary's To check by hand and the follow-up board note tented-token-ren-followup-53dc8a, as rulings arbiter-r1-53dc8a and parent-18ad1e already hold. No fixer work; round 2 is at the hard cap with verdict CONVERGED, no open BLOCKING finding and no red live gate.
-- 12-11 15:42 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-11 15:42 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-11 15:42 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-11 15:42 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2: keep loginRenewAhead at the 15 minutes the board entry's operator decision names and accept the gap that Claude Code's refresh margin for 'claude auth status' is unverified; the ahead path acts only on idle sessions, so a shorter margin delays the outside renewal without an in-memory refresh, and the real-account check stays in the summary's To check by hand and goes to a board note. No fixer work from the ruling; continue because round 1's verdict is CONTINUE with the F1 and F4 design fixes still to re-review and F3 deferred.
-- 12-11 14:54 run-start by ly:DOBBY: started the run's first pass
-- 12-11 14:50 board-write by ly:orch: changed T12 tented-token-renew-ahead: released, status draft → none
-- 12-11 14:50 board-write by ly:orch: changed T12 tented-token-renew-ahead: body, labels, title
-- 12-11 14:50 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-11 14:40 board-write by ly:triage: changed T12 tented-token-renew-ahead: body, handle E6 → T12, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged E12 tented-renew-host-route into tented-token-renew-ahead, because E6 tented-token-renew-ahead and E12 tented-renew-host-route both change tented login renewal in internal/shuttleengine: one group of two notes becomes one darn task, profile solid for a bundle (triage rules 2-3).
-- 12-11 12:53 board-write by ly:orch: changed E6 tented-token-renew-ahead: depends_on
-- 12-11 12:53 board-write by ly:orch: created E6 tented-token-renew-ahead (note)
 
 ## E5 tented-token-ren-followup-53dc8a
 
