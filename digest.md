@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:34:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:34:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-farm-node-too-followup-f07ee1
+
+- 12-11 14:34 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:12 board-write by ly:orch: changed T16 ts-farm-node-too-followup-f07ee1: released, status draft → none
+- 12-11 14:11 board-write by ly:orch: changed T16 ts-farm-node-too-followup-f07ee1: profile none → driver, recipe none → darn
+- 12-11 14:11 board-write by ly:orch: changed T16 ts-farm-node-too-followup-f07ee1: depends_on, handle E9 → T16, kind note → task, status none → draft
+- 12-11 14:11 board-write by ly:orch: changed E9 ts-farm-node-too-followup-f07ee1: body, triage_skip
+- 12-11 12:40 board-write by ly:triage: changed E9 ts-farm-node-too-followup-f07ee1: triage_skip, because E9: skip rule, its work waits on another machine (the farm)
+- 12-11 12:02 board-write by operator: created E9 ts-farm-node-too-followup-f07ee1 (note)
 
 ## T13 gate-farm-first
 
@@ -109,15 +119,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 14:12 board-write by ly:orch: changed E3 autonomy-levels-matrix: body
 - 12-11 11:59 board-write by ly:orch: changed E3 autonomy-levels-matrix: body
 - 12-11 11:59 board-write by ly:orch: created E3 autonomy-levels-matrix (note)
-
-## T16 ts-farm-node-too-followup-f07ee1
-
-- 12-11 14:12 board-write by ly:orch: changed T16 ts-farm-node-too-followup-f07ee1: released, status draft → none
-- 12-11 14:11 board-write by ly:orch: changed T16 ts-farm-node-too-followup-f07ee1: profile none → driver, recipe none → darn
-- 12-11 14:11 board-write by ly:orch: changed T16 ts-farm-node-too-followup-f07ee1: depends_on, handle E9 → T16, kind note → task, status none → draft
-- 12-11 14:11 board-write by ly:orch: changed E9 ts-farm-node-too-followup-f07ee1: body, triage_skip
-- 12-11 12:40 board-write by ly:triage: changed E9 ts-farm-node-too-followup-f07ee1: triage_skip, because E9: skip rule, its work waits on another machine (the farm)
-- 12-11 12:02 board-write by operator: created E9 ts-farm-node-too-followup-f07ee1 (note)
 
 ## T1 strand-identity-tent-check
 
