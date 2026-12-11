@@ -1,20 +1,20 @@
 {
   "runGuid": "9d867e07bd1d5dac475a0cb970ff655b",
   "planRecordsCommit": "54e9e2c58814ee72a305936aebde730ce87d6c7c",
-  "planFingerprint": "2ffcf72e2ac632d257ad274331b0a4acedc6bfc255a9b1fb6d6a51e23355eeeb",
+  "planFingerprint": "cf96adab7bde6b1a30c1c3f07ef72cf19248e8ffcb8023812bfe1b44c13aa741",
   "planFileHashes": {
     "00-overview.md": "141857034f7bdabd854442262d449fc2b7a60bd3dd89c1599e30f90e9b72c2b6",
     "01-creel-broker-call.md": "4f9a088e6c8d80bb7aa2a11f25a9d3beb3823020838a43f64e17c04e59b9d792",
     "02-shuttle-brokered-runner.md": "188b55629669c52edc97970854026b870e526e73f6c059542eb6517c621867a4",
-    "03-strandbroker-client.md": "2e26f81cfd49825ba720789f5ca317b6bf91c97efbacc63b5d40d874ea258710",
+    "03-strandbroker-client.md": "0a70c1b1d95d4733d4aee0b830533b494b4161ee07d29fd2361e5a49137979b4",
     "04-reed-access-seam.md": "438c8b84bae5893f2701b0e399e6c876efa93183c6a7825e5713223d03831953",
-    "05-shuttle-gate-through-seam.md": "afdc92de8d7a5e88fcd2c9638df07ec82147368c3af6395921ad88b783ed4ffa",
-    "06-batten-burler-weaver-through-seam.md": "1e863129fda9c6466f054f9f3681c6c8faeb1e8a3ae950007f5953ffe2b34608",
-    "07-webster-through-broker.md": "e72ecbe9ad6df17d6ccff00213f612e179e568c0f85682c14955e5589382ae76",
-    "08-loom-through-broker.md": "caaa1fa2fcf225b89154fced967a99867538da5d630d8230761cfcba328e6182",
+    "05-shuttle-gate-through-seam.md": "a2a19c52cca91ec03befbf6a4054df4be347bad64bce05e2ae25a6766b5d1c6d",
+    "06-batten-burler-weaver-through-seam.md": "bfe5d5940198e5d37e3077c2879861b507aadc8ee61768eda5aed25ddb747789",
+    "07-webster-through-broker.md": "a47cee531438163fb52e8d6f0695e398b3eaa04147525f4f64580e6e3560fc81",
+    "08-loom-through-broker.md": "7afea9671d4101ff4877c2c696869226d4d1b828747e3e204e03a0466bc96805",
     "09-creel-parent-from-daemon.md": "a30f97cc757920b47a90693d75ecc439607d8e5d91f6f6489ed5a382a678bb8d",
-    "10-tented-reed-orch-verbs.md": "c4540273b0e282c4f10424405d3063c798601a876e5764aa543e26b195f91148",
-    "11-broker-docs-pattern-tmux.md": "685b8176436831f294d668850dd7cb3d11c51e929f95dcaebba5d1781175ee6a"
+    "10-tented-reed-orch-verbs.md": "27fb817a8094cef22138303f79f4772636275aff7a8e17c1a55d0a5f846d03af",
+    "11-broker-docs-pattern-tmux.md": "5612f9a6e1dfe26de2a5d94a0b770f39a8c3a6442ec6bd776e8e4ebf527eb3c1"
   },
   "planOverviewFrameHash": "1bf15fab7600364d3e7d09cf8e08970e92f47af92c7762c5277dc973752344b3",
   "partition": [
@@ -486,6 +486,44 @@
       "cardShas": [
         "b5ce0d7e65b5a337f82f7475003a5b3ae5fcef91"
       ]
+    },
+    "3": {
+      "slug": "strandbroker-client",
+      "cards": [
+        "03-strandbroker-client"
+      ],
+      "cardHashes": {
+        "03-strandbroker-client": "0a70c1b1d95d4733d4aee0b830533b494b4161ee07d29fd2361e5a49137979b4"
+      },
+      "startSha": "b5ce0d7e65b5a337f82f7475003a5b3ae5fcef91",
+      "kind": "strand",
+      "spawnedAt": "2026-12-11T21:15:50Z",
+      "begunAt": "2026-12-11T21:15:50Z",
+      "endedAt": "2026-12-11T21:20:44Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "03-strandbroker-client",
+        "status": "done",
+        "head_sha": "e8ed9e278e3fc44322886fa1276a44d3e3fbaf26",
+        "deviations": [
+          "internal/loomcli/brokerrun.go",
+          "internal/strandbroker/client.go",
+          "internal/strandbroker/client_test.go",
+          "internal/strandbroker/rundir.go"
+        ],
+        "signature_changes": [
+          {
+            "target": "plan:internal/loomcli#loomCLI.runBrokeredUngatedStart",
+            "declared": "(location *lymcwd.Location, request strandbroker.RunRequest, prompt string) strandbroker.RunResult",
+            "built": "(location *lymcwd.Location, dir string, request strandbroker.RunRequest, prompt string) strandbroker.RunResult; loomCLI.runBrokered gained the same dir parameter after ctx",
+            "reason": "the runner writes strand.json in the broker run directory, which neither function was handed"
+          }
+        ]
+      },
+      "cardShas": [
+        "e8ed9e278e3fc44322886fa1276a44d3e3fbaf26"
+      ]
     }
   },
   "attempts": [
@@ -508,11 +546,22 @@
       "strandName": "ly:tented-verbs-via-broker:weaver",
       "outcome": "done",
       "beganAt": "2026-12-11T21:05:05Z"
+    },
+    {
+      "batch": 3,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tented-verbs-via-broker/_lym/weaver/reports/03-strandbroker-client-a1.yaml",
+      "strandGuid": "6f3866f701b449cd1fb1cc6259d298a3",
+      "strandName": "ly:tented-verbs-via-broker:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-11T21:15:50Z"
     }
   ],
   "batchEnds": {
     "1": "422b4940f9503680507a277fd3458b919a52f70f",
-    "2": "b5ce0d7e65b5a337f82f7475003a5b3ae5fcef91"
+    "2": "b5ce0d7e65b5a337f82f7475003a5b3ae5fcef91",
+    "3": "e8ed9e278e3fc44322886fa1276a44d3e3fbaf26"
   },
-  "lastEnd": "b5ce0d7e65b5a337f82f7475003a5b3ae5fcef91"
+  "lastEnd": "e8ed9e278e3fc44322886fa1276a44d3e3fbaf26"
 }

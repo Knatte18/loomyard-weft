@@ -15,7 +15,7 @@
 - `internal/shuttleengine#Runner.RunKind`
 - `internal/shuttleengine#Runner.Brokered`
 - `internal/shuttleengine#NoBrokerRequest`
-- `plan:internal/creelcli#BrokerDial`
+- `internal/creelcli#BrokerDial`
 - `internal/webstercli#websterCLI.setRunner`
 - `internal/webstercli#websterCLI.runAndSync`
 - `internal/strandbroker#KindWebster`

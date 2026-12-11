@@ -1,0 +1,29 @@
+status: OK
+head_sha: e8ed9e278e3fc44322886fa1276a44d3e3fbaf26
+signature_changes:
+  - target: "plan:internal/loomcli#loomCLI.runBrokeredUngatedStart"
+    declared: "(location *lymcwd.Location, request strandbroker.RunRequest, prompt string) strandbroker.RunResult"
+    built: "(location *lymcwd.Location, dir string, request strandbroker.RunRequest, prompt string) strandbroker.RunResult; loomCLI.runBrokered gained the same dir parameter after ctx"
+    reason: "the runner writes strand.json in the broker run directory, which neither function was handed"
+journal: |
+  Client, RunStrand, WriteRunStrand and ReadRunStrand are in internal/strandbroker (client.go, rundir.go).
+  BrokeredRun.Strand is filled by Handler.brokeredRuns; a run whose strand.json cannot be read is left out of the list.
+  The gate verdict strings are now strandbroker.GateVerdictPass and GateVerdictFail, and loomcli's own constants are gone.
+  runBrokeredUngatedStart logs and goes on waiting when strand.json cannot be written, so a failed write never orphans a started run.
+  creelcli.BrokerDial lives in brokerdial.go and logs the keep-warm fallback at warn.
+  The strandbroker test starts creel's daemon in process with a recording creelengine.Broker; it skips off linux.
+reads:
+  - path: internal/strandbroker/rundir.go
+    holds: "run directory files, RunResult, and now RunStrand with its read and write"
+  - path: internal/strandbroker/handlerfacts.go
+    lines: "152-205"
+    holds: "Handler.brokeredRuns, which reads each run's request, result and strand"
+  - path: internal/loomcli/brokerrun.go
+    lines: "88-130"
+    holds: "runBrokered dispatch and the runBrokeredUngatedStart call"
+  - path: internal/creelcli/hubdirectory.go
+    lines: "218-254"
+    holds: "hubGeometry, which BrokerDial resolves a hub's creel geometry with"
+  - path: internal/creelengine/server_test.go
+    lines: "32-250"
+    holds: "the in-process daemon rig and recording broker the client test is modelled on"

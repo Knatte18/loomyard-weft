@@ -1,20 +1,20 @@
 # Card 3 — The broker's client speaks shuttle's Broker, and a brokered run records its strand
 
 **Create:**
-- `plan:internal/strandbroker#Client` -> `type Client struct`
-- `plan:internal/strandbroker#NewClient` -> `func NewClient(creel *creelengine.Client, cap time.Duration) *Client`
-- `plan:internal/strandbroker#Client.Start` -> `func (c *Client) Start(spec shuttleengine.Spec) (shuttleengine.BrokerTicket, error)`
-- `plan:internal/strandbroker#Client.StartKind` -> `func (c *Client) StartKind(kind, target string, attempt int) (shuttleengine.BrokerTicket, error)`
-- `plan:internal/strandbroker#Client.Relaunch` -> `func (c *Client) Relaunch(kind, target string) (shuttleengine.BrokerTicket, error)`
-- `plan:internal/strandbroker#Client.End` -> `func (c *Client) End(strand string) error`
-- `plan:internal/strandbroker#Client.List` -> `func (c *Client) List() (shuttleengine.BrokerListing, error)`
-- `plan:internal/strandbroker#Client.call` -> `func (c *Client) call(verb string, request Request) (Answer, error)`
-- `plan:internal/strandbroker#specOf` -> `func specOf(spec shuttleengine.Spec) Spec`
-- `plan:internal/strandbroker#RunStrand` -> `type RunStrand struct`
-- `plan:internal/strandbroker#WriteRunStrand` -> `func WriteRunStrand(dir string, strand RunStrand) error`
-- `plan:internal/strandbroker#ReadRunStrand` -> `func ReadRunStrand(dir string) (RunStrand, bool, error)`
-- `plan:internal/strandbroker#TestClient_SpeaksTheBrokerVerbs` -> `func TestClient_SpeaksTheBrokerVerbs(t *testing.T)`
-- `plan:internal/creelcli#BrokerDial` -> `func BrokerDial(location *lymcwd.Location) func() (shuttleengine.Broker, error)`
+- `internal/strandbroker#Client`
+- `internal/strandbroker#NewClient`
+- `internal/strandbroker#Client.Start`
+- `internal/strandbroker#Client.StartKind`
+- `internal/strandbroker#Client.Relaunch`
+- `internal/strandbroker#Client.End`
+- `internal/strandbroker#Client.List`
+- `internal/strandbroker#Client.call`
+- `internal/strandbroker#specOf`
+- `internal/strandbroker#RunStrand`
+- `internal/strandbroker#WriteRunStrand`
+- `internal/strandbroker#ReadRunStrand`
+- `internal/strandbroker_test#TestClient_SpeaksTheBrokerVerbs`
+- `internal/creelcli#BrokerDial`
 
 **Edit:**
 - `internal/strandbroker#BrokeredRun`

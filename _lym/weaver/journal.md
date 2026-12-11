@@ -32,3 +32,21 @@ Reads:
 - `internal/shuttleengine/attach.go` lines 363-482: normalizeAttachSpec and outputFilesSetEqual, which the running match reuses
 - `internal/shuttleengine/fixture_test.go` lines 133-185: newFixture, the Runner fixture builder
 - `internal/shuttleengine/await_test.go` lines 16-30: awaitClock, the fake clock that records sleeps
+
+## Batch 03-strandbroker-client, attempt 1
+
+Client, RunStrand, WriteRunStrand and ReadRunStrand are in internal/strandbroker (client.go, rundir.go).
+BrokeredRun.Strand is filled by Handler.brokeredRuns; a run whose strand.json cannot be read is left out of the list.
+The gate verdict strings are now strandbroker.GateVerdictPass and GateVerdictFail, and loomcli's own constants are gone.
+runBrokeredUngatedStart logs and goes on waiting when strand.json cannot be written, so a failed write never orphans a started run.
+creelcli.BrokerDial lives in brokerdial.go and logs the keep-warm fallback at warn.
+The strandbroker test starts creel's daemon in process with a recording creelengine.Broker; it skips off linux.
+
+signature change: plan:internal/loomcli#loomCLI.runBrokeredUngatedStart: (location *lymcwd.Location, request strandbroker.RunRequest, prompt string) strandbroker.RunResult -> (location *lymcwd.Location, dir string, request strandbroker.RunRequest, prompt string) strandbroker.RunResult; loomCLI.runBrokered gained the same dir parameter after ctx (the runner writes strand.json in the broker run directory, which neither function was handed)
+
+Reads:
+- `internal/strandbroker/rundir.go`: run directory files, RunResult, and now RunStrand with its read and write
+- `internal/strandbroker/handlerfacts.go` lines 152-205: Handler.brokeredRuns, which reads each run's request, result and strand
+- `internal/loomcli/brokerrun.go` lines 88-130: runBrokered dispatch and the runBrokeredUngatedStart call
+- `internal/creelcli/hubdirectory.go` lines 218-254: hubGeometry, which BrokerDial resolves a hub's creel geometry with
+- `internal/creelengine/server_test.go` lines 32-250: the in-process daemon rig and recording broker the client test is modelled on

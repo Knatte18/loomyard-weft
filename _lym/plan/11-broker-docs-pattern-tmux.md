@@ -23,7 +23,7 @@
 - `internal/testkit/permkit#Chmod`
 - `internal/creelcli#smokeHub`
 - `internal/creelcli#newSmokeHub`
-- `plan:internal/creelcli#BrokerDial`
+- `internal/creelcli#BrokerDial`
 - `internal/strandbroker#RelaunchReplay`
 - `internal/strandbroker#ReadRunResult`
 - `internal/creelcli/doc.go`

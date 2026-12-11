@@ -17,7 +17,7 @@
 - `plan:internal/shuttleengines#Access`
 - `plan:internal/shuttleengines#AccessSpec`
 - `internal/shuttleengine#NoBrokerRequest`
-- `plan:internal/creelcli#BrokerDial`
+- `internal/creelcli#BrokerDial`
 - `internal/burlercli#burlerCLI.wireStandalone`
 - `internal/weaverengine#ResetDeps`
 - `internal/battencli#TestPrimeShuttle_WiresTheReplyProbe`

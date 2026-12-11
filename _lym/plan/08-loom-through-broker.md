@@ -29,7 +29,7 @@
 - `internal/shuttleengine#Runner.RunKind`
 - `internal/shuttleengine#Runner.Relaunch`
 - `internal/shuttleengine#NoBrokerRequest`
-- `plan:internal/creelcli#BrokerDial`
+- `internal/creelcli#BrokerDial`
 - `internal/loomcli#mustUseLLMDriverArm`
 - `internal/lock#FileLock`
 - `internal/shedverbs#UntilStopFlag`

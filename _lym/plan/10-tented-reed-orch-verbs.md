@@ -36,7 +36,7 @@
 - `plan:internal/shuttleengines#Access`
 - `plan:internal/shuttleengines#AccessSpec`
 - `plan:internal/shuttleengines#Reed`
-- `plan:internal/creelcli#BrokerDial`
+- `internal/creelcli#BrokerDial`
 - `internal/shuttleengine#Runner.StopStrand`
 - `internal/reedcli#strandOps`
 - `internal/reedcli#reedCLI.strandEngine`

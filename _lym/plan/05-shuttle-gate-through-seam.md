@@ -16,7 +16,7 @@
 - `plan:internal/shuttleengines#Access`
 - `plan:internal/shuttleengines#AccessSpec`
 - `plan:internal/shuttleengines#Reed`
-- `plan:internal/creelcli#BrokerDial`
+- `internal/creelcli#BrokerDial`
 - `internal/shuttlecli#strandResolver`
 - `internal/shuttlecli#shuttleCLI.awaitForksCmd`
 - `internal/gatecli#newFixerStopper`
