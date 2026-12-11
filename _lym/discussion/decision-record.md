@@ -27,6 +27,12 @@ Give `SpawnDetachedPush` the same check: return nil inside a tent, so the dobby 
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-11): Detect a _tenter/ change in the dobby tick, not in every Bolt pull caller
+
+Decision: Neither (a) nor (b). The dobby tick compares the content of Bolt's _tenter/ against the state it last saw, kept in a machine-local record under .lym/, and when it changed posts the tenter approve line to the prime orch once per change. fabricengine's pull paths get no changed-paths result, and no pull caller, boardengine, hubreconcile or fabriccli included, gets a notice seam. The second half needs only the fabricengine test of SpawnDetachedPush under tenting.Inside, since 78bfa8cbb built the check.
+
+Rationale: One check in one place sees a _tenter/ change whichever pull brought it, board writes included, without threading a result through every caller or crossing the fabric and orchroute boundaries; this is the narrowest cut that still covers every real case.
+
 ## Constraints
 
 ## Auto-mode assumptions
