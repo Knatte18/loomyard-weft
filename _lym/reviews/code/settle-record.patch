@@ -1,0 +1,173 @@
+diff --git a/cmd/lym/hermeticenv_test.go b/cmd/lym/hermeticenv_test.go
+index 88ecaa505..e834d546e 100644
+--- a/cmd/lym/hermeticenv_test.go
++++ b/cmd/lym/hermeticenv_test.go
+@@ -36,6 +36,7 @@ var allowedNonHermetic = []scankit.Entry{
+ 	{Key: "internal/reedengine/attachgeometry_integration_test.go", Why: "spawns a real tmux/pty client process via exec.Command to prove the attach handover — a real non-git process, not a git spawn"},
+ 	{Key: "internal/termwindow/termwindow_integration_test.go", Why: "spawns bash over the window's shell line with a stub executable standing in for lym — a real non-git process, not a git spawn"},
+ 	{Key: "internal/creelengine/peer_linux_test.go", Why: "spawns its own test binary as the connecting-peer helper via exec.Command — a real non-git process, not a git spawn"},
++	{Key: "internal/battenshed/seamchild_linux_test.go", Why: "spawns its own test binary as a file size limit child via exec.Command — a real non-git process, not a git spawn"},
+ 	{Key: "internal/parentlock/processalive_linux_test.go", Why: "spawns sleep via exec.Command and leaves it exited but unreaped as a zombie lock holder — a real non-git process, not a git spawn"},
+ 	{Key: "internal/shedadapters/circling_linux_test.go", Why: "spawns its own test binary as a file size limit child via exec.Command — a real non-git process, not a git spawn"},
+ 	{Key: "internal/shedarbiter/consume_linux_test.go", Why: "spawns its own test binary as a file size limit child via exec.Command — a real non-git process, not a git spawn"},
+diff --git a/internal/battenshed/seam_enforcement_test.go b/internal/battenshed/seam_enforcement_test.go
+index f690c59aa..794d170c4 100644
+--- a/internal/battenshed/seam_enforcement_test.go
++++ b/internal/battenshed/seam_enforcement_test.go
+@@ -20,6 +20,7 @@ import (
+ // battenshedAllowedImports are the only non-stdlib import paths production code in this package may use.
+ var battenshedAllowedImports = []string{
+ 	"github.com/Knatte18/loomyard/internal/configengine",
++	"github.com/Knatte18/loomyard/internal/fsx",
+ 	"gopkg.in/yaml.v3",
+ 	"github.com/Knatte18/loomyard/internal/shedengine",
+ 	"github.com/Knatte18/loomyard/internal/logger",
+diff --git a/internal/battenshed/seamchild.go b/internal/battenshed/seamchild.go
+index fcb091c10..ae3131227 100644
+--- a/internal/battenshed/seamchild.go
++++ b/internal/battenshed/seamchild.go
+@@ -15,6 +15,7 @@ import (
+ 	"slices"
+ 	"sort"
+ 
++	"github.com/Knatte18/loomyard/internal/fsx"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ )
+@@ -291,16 +292,15 @@ func (p *seedChildProducer) readRecord(suffix string, value any) error {
+ 	return json.Unmarshal(data, value)
+ }
+ 
+-// writeRecord replaces the producer's record with suffix by value.
++// writeRecord replaces the producer's record with suffix by value, whole or not at all.
++// A failed or killed write leaves the earlier record.
++// A torn one would read as naming nothing and turn the producer's own files into another writer's.
+ func (p *seedChildProducer) writeRecord(suffix string, value any) error {
+ 	data, err := json.Marshal(value)
+ 	if err != nil {
+ 		return err
+ 	}
+-	if err := os.MkdirAll(p.scratchDir, 0o755); err != nil {
+-		return err
+-	}
+-	return os.WriteFile(p.recordPath(suffix), data, 0o644)
++	return fsx.AtomicWriteBytes(p.recordPath(suffix), data)
+ }
+ 
+ // childRecipeRefusal reports whether err is one of the three refusals a WriteSeed seam may raise.
+diff --git a/internal/battenshed/seamchild_linux_test.go b/internal/battenshed/seamchild_linux_test.go
+new file mode 100644
+index 000000000..d800d3168
+--- /dev/null
++++ b/internal/battenshed/seamchild_linux_test.go
+@@ -0,0 +1,85 @@
++// seamchild_linux_test.go covers a Seed-Child record write that fails part-way, under a file size limit only Linux sets.
++// A child of the test binary makes the limited write, so the limit binds no other write of the test process.
++
++package battenshed
++
++import (
++	"context"
++	"os"
++	"os/exec"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/testkit/fsizekit"
++	"github.com/Knatte18/loomyard/internal/testkit/shedfake"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// writeOverridesRecordOperation names the child operation that rewrites the record of written local overrides.
++const writeOverridesRecordOperation = "write-seedchild-overrides-record"
++
++func init() {
++	fsizekit.Register(writeOverridesRecordOperation, func(scratchDir string) error {
++		producer := &seedChildProducer{name: "seedchild", scratchDir: scratchDir}
++		return producer.writeRecord(writtenOverridesRecord, []string{"beam", "darn", "loom"})
++	})
++}
++
++// TestSeedChild_AFailedRecordWriteKeepsTheFilesItMadeItsOwn fails a rewrite of the record of written overrides part-way.
++// The next Call, whose settings no longer name the module, still removes the file an earlier Call made.
++func TestSeedChild_AFailedRecordWriteKeepsTheFilesItMadeItsOwn(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	scratchDir := t.TempDir()
++	layer := map[string][]byte{}
++	current := map[string]any{"loom": map[string]any{"a": 1}}
++	_, deps := newSeedChildDeps("tapestry", nil, "claude", nil, nil, nil, nil)
++	deps.ReadRunSettings = func(context.Context) (RunSettings, error) { return RunSettings{Settings: current}, nil }
++	deps.PrepareRunSettings = func(settings RunSettings) (map[string][]byte, error) {
++		documents := map[string][]byte{}
++		for module := range settings.Settings {
++			documents[module] = []byte(module + ": doc\n")
++		}
++		return documents, nil
++	}
++	deps.LayLocalOverride = fakeLay(layer)
++	deps.WriteLocalOverride = func(_ context.Context, module string, document []byte) error {
++		layer[module] = document
++		return nil
++	}
++	deps.RemoveLocalOverrides = func(_ context.Context, modules []string) ([]string, error) {
++		for _, module := range modules {
++			delete(layer, module)
++		}
++		return modules, nil
++	}
++	producer := NewSeedChild("seedchild", "myslug", deps, scratchDir)
++	shedfake.RequireOutcome(t, producer, shedengine.Done)
++
++	if got := runUnderFileSizeLimit(t, writeOverridesRecordOperation, 4, scratchDir); got == "" {
++		t.Fatal("writeRecord() under the file size limit = nil; want an error")
++	}
++	current = nil
++	shedfake.RequireOutcome(t, producer, shedengine.Done)
++
++	if len(layer) != 0 {
++		t.Errorf("local layer = %q; want the loom file the first Call made removed", layer)
++	}
++}
++
++// runUnderFileSizeLimit runs the operation registered as name on dir in a child of the test binary.
++// The child runs under a file size limit of limitBytes.
++// It returns the text of the error the operation returned, empty for nil.
++func runUnderFileSizeLimit(t *testing.T, name string, limitBytes uint64, dir string) string {
++	t.Helper()
++	cmd := exec.Command(os.Args[0], "-test.run=^$")
++	cmd.Env = append(os.Environ(), fsizekit.ChildEnviron(name, limitBytes, dir)...)
++	var stderr strings.Builder
++	cmd.Stderr = &stderr
++	out, err := cmd.Output()
++	if err != nil {
++		t.Fatalf("child running %s under a %d-byte file size limit: %v\n%s", name, limitBytes, err, stderr.String())
++	}
++	return string(out)
++}
+diff --git a/internal/battenshed/testmain_test.go b/internal/battenshed/testmain_test.go
+index a9f6d5ce4..491c25048 100644
+--- a/internal/battenshed/testmain_test.go
++++ b/internal/battenshed/testmain_test.go
+@@ -1,5 +1,6 @@
+ // testmain_test.go runs the package's tests under tmuxkit.Main.
+ // Their temp files live in the process run directory, so they go with it.
++// A binary a test starts as a file size limit child runs its one operation instead of the tests.
+ 
+ package battenshed
+ 
+@@ -7,9 +8,13 @@ import (
+ 	"os"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/testkit/fsizekit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
+ )
+ 
+ func TestMain(m *testing.M) {
++	if code, isChild := fsizekit.ServeChild(); isChild {
++		os.Exit(code)
++	}
+ 	os.Exit(tmuxkit.Main(m))
+ }
