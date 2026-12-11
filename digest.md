@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:48:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:48:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenter-config-di-followup-606710
 
+- 12-11 09:48 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-11 09:48 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 09:48 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 09:48 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: option (a). The decision posts when the content differs from the state the dobby last saw; a first read has nothing to differ from, so it sets the baseline silently. The fixer adds one sentence to watchTenterPolicy's doc comment and to the tenter policy watch section of internal/dobbyengine/doc.go saying a change made before a machine's first read shows only at the next launch's or restart's refusal. F1 is resolved; F2, F4 and F5 fixes still need the next round's review.
