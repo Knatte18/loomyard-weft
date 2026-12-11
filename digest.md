@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T16:46:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T16:46:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T14 tented-token-ren-followup-53dc8a
+## tented-token-ren-followup-53dc8a
 
+- 12-11 16:46 run-start by ly:DOBBY: started the run's first pass
 - 12-11 16:46 board-write by ly:orch: changed T14 tented-token-ren-followup-53dc8a: released, status draft → none
 - 12-11 16:46 board-write by ly:orch: changed T14 tented-token-ren-followup-53dc8a: profile none → research
 - 12-11 16:46 board-write by ly:orch: changed T14 tented-token-ren-followup-53dc8a: handle E5 → T14, kind note → task, status none → draft
