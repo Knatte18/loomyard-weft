@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-11T15:32:19Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/farm-node-carrie-followup-8a4e8d/_lym/landing/summary.md",
+      "at": "2026-12-11T15:40:52Z",
+      "started_at": "2026-12-11T15:32:19Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-11T15:36:01.134052513Z",
+          "end": "2026-12-11T15:36:01.209494234Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-11T15:36:01.582745474Z",
+          "end": "2026-12-11T15:40:51.0388648Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-11T15:40:51.094231093Z",
+          "end": "2026-12-11T15:40:51.097418244Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-11T15:40:51.155459009Z",
+          "end": "2026-12-11T15:40:51.263363976Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-11T15:40:51.323509938Z",
+          "end": "2026-12-11T15:40:51.325091115Z"
+        }
+      ]
     }
   ],
   "product": {
