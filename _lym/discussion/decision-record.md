@@ -20,3 +20,10 @@ The arbiter of run raddle-files-released left this work outside the run when it 
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-51b9b4 -->
+- Ruled by arbiter on 2026-12-11, on finding F3, at round 1 at Code-Bouncer of run raddle-files-rel-followup-772b50: Option (a): accept the gap. A park lift and a raddle filing that meet only in a cross-machine replay leave the part draft, because the replay runs no park release, just as it runs no other park or raddle store rule (internal/boardengine/doc.go:587). The fixer adds this to the park-release paragraph of internal/boardengine/doc.go (lines 315-319): the replay merges the park as a field and releases nothing, so such a part stays draft until someone releases it by hand. No code change.
+  Follow-up work outside the run, filed as the board note raddle-files-rel-followup-51b9b4 (Release raddle-filed drafts when a park lift meets their filing in the board replay).
+<!-- /lym:ruling arbiter-r1-51b9b4 -->
