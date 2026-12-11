@@ -1,11 +1,11 @@
 {
-  "current_producer": "Weave",
+  "current_producer": "Parent-Align",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Weave",
-    "last": "Drift-Expect → skipped",
+    "now": "Parent-Align",
+    "last": "Weave → done",
     "wait": ""
   },
   "history": [
@@ -213,6 +213,21 @@
       "output": "",
       "at": "2026-12-11T19:26:10Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Weave",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/strand-broker-daemon/_lym/weaver/summary.md",
+      "at": "2026-12-11T20:15:31Z",
+      "started_at": "2026-12-11T19:26:10Z",
+      "gate_spans": [
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-11T20:13:40.148564797Z",
+          "end": "2026-12-11T20:15:31.734863908Z"
+        }
+      ]
     }
   ],
   "product": {
