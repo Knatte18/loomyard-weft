@@ -1,0 +1,17 @@
+{
+  "slug": "creel-cross-hub-followup-213ce0",
+  "handle": "T14",
+  "title": "Accept a cross-hub reply from the strand a message was forwarded to",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "33ee5cfb99bc597d0bde83566689e1dc43f7205d",
+  "landing_time": "2026-12-11T15:02:14Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
