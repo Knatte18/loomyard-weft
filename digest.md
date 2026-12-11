@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:50:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:52:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 tenter-config-di-followup-606710
@@ -722,6 +722,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 08:52 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 08:44 board-write by operator: removed T3 tenting-read-fails-closed; removed T10 halt-note-repeat-history
 - 12-11 08:40 settle by ly:AUTONOMY: dropped ly:sandbox-doc-wiki-stale:darn's reply #7273, because its forward has no entry in the relay record
 - 12-11 08:39 settle by ly:triage: the triage agent settled its line: tasks made: `tenter-config-di-followup-606710` (`tenter-config-di-followup-606710`, `fabric-push-in-tent`); notes skipped: none; notes waiting: `tenter-config-di-followup-9cd3e7`, `tent-policy-prob-followup-5959d9`, `hub-language-setup-by-hand`, `new-board-no-feature-type`, `trial-writer-cannot-wire-hub`, `orch-exit-resume-followup-299ff4`; notes gone: none, because E4 and E12 both change internal/fabricengine, so they are merged into one draft darn task with profile solid in project closed-area. Every other note is alone in its package and none is due, so each waits for a later line.
