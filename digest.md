@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:26:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:26:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 finalize-narrow-tiers
+
+- 12-11 17:26 board-write by ly:triage: changed T5 finalize-narrow-tiers: body, handle E6 → T5, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E8 describe-beside-finalize into finalize-narrow-tiers, because triage: E6 finalize-narrow-tiers and E8 describe-beside-finalize both change internal/landingshed Finalize, one package group, so one bundled darn task
 
 ## autonomy-presence-levels
 
@@ -542,7 +546,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: released, status draft → none
 - 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: recipe none → motif, triage_skip
 - 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: handle E1 → T4, kind note → task, status none → draft
-- 12-10 17:26 board-write by ly:orch: changed E1 area-network-policy: body
 
 ## dag-batcher-run-stops
 
@@ -1258,8 +1261,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 18:56 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator 2026-12-10: only LLMs run under tenter, never code; _tenter/ is the one tenter directory
 - 12-10 18:52 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator 2026-12-10: every agent reads the same _tenter/; no per-worktree config dir; the gate keeps _tenter-gate/
 - 12-10 18:30 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: triage_skip, because E2 no longer waits on lym-tenter-verb or a tenter release; tenter-wraps-each-agent landed
-- 12-10 17:26 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: depends_on
-- 12-10 17:26 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body
 
 ## go-toolchain-local
 
@@ -1349,7 +1350,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-10 17:28 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
 - 12-10 17:26 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
-- 12-10 17:26 board-write by ly:orch: changed R2 area-trial-lyt: body, title
 
 ## Events with no entry
 
