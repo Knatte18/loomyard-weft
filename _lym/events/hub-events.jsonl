@@ -4457,3 +4457,4 @@
 {"time":"2026-12-11T07:36:19.364538616Z","id":"3ebb24a4653d2646","machine":"neve","actor":"ly:DOBBY","slug":"tent-gate-family","kind":"landing","what":"tent-gate-family: landed as 54b780b015f8","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-11T07:38:45.541052843Z","id":"e818f73deef3b9be","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-11T07:38:45.633813065Z","id":"e44954f3e8d1a37f","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 4 batched events to the orch: 41a73e8d86e28b80, 4cc49af662a8e377, f81f8dc7f00fdaf2, 3ebb24a4653d2646","why":""}
+{"time":"2026-12-11T07:38:50.300182406Z","id":"6f5e2628995b63f1","machine":"neve","actor":"ly:DOBBY","kind":"intake-start","what":"started the intake agent ly:intake over #434, #433, #432","why":""}
