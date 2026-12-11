@@ -1,0 +1,29 @@
+verdict: resume
+reason: |-
+  Round 1 escalated with cause decision over one decision finding, F2: nothing in the repository shows that `claude auth status` replaces an access token that is still valid but expires within 15 minutes.
+  The scope is closed, so no decision is recorded; my rulings are open at autonomy full, so I rule F2.
+  The board entry's operator decision (2026-12-11) names about 15 minutes before expiresAt and a renewal through Claude Code, so the 15-minute loginRenewAhead stays as built.
+  The gap is acceptable within the entry's goal: the renewal ahead acts only on idle sessions, which make no request and so do not refresh in memory.
+  If Claude Code refreshes only inside a shorter margin, the outside renewal fails until that margin and then lands, or just after expiry, before the idle session is resumed.
+  F4's back-off already bounds the repeated commands, and the failed-login path still covers a busy session as before.
+  The real-account check needs a live account no run agent can use. It already sits under the summary's "To check by hand", and the follow_up files it as a board note.
+  The ruling leaves no fixer work. I continued rather than accepted because the judge's round-1 verdict is CONTINUE.
+  The fixes for gating design findings F1 (renewal lock) and F4 (back-off) still need round 2's review, F3 is deferred and open, and round-2-focus.md is already written.
+  No BLOCKING finding is open, the live gate is not red, and round 1 is below the hard cap.
+verbs:
+  - |-
+    lym loom circling continue tented-token-renew-ahead --why "Arbiter ruling on F2: keep loginRenewAhead at the 15 minutes the board entry's operator decision names and accept the gap that Claude Code's refresh margin for 'claude auth status' is unverified; the ahead path acts only on idle sessions, so a shorter margin delays the outside renewal without an in-memory refresh, and the real-account check stays in the summary's To check by hand and goes to a board note. No fixer work from the ruling; continue because round 1's verdict is CONTINUE with the F1 and F4 design fixes still to re-review and F3 deferred."
+rulings:
+  - finding: F2
+    call: Keep loginRenewAhead at the 15 minutes the board entry names, and accept that Claude Code's refresh margin for `claude auth status` is unverified; the summary keeps it under To check by hand, and the fixer changes no code for it.
+    follow_up:
+      title: Verify claude auth status renews a token 15 minutes before expiry
+      body: |-
+        The renewal ahead of expiry, in internal/shuttleengine/loginrestart.go and internal/dobbyengine/logins.go (loginRenewAhead, 15 minutes), runs `claude auth status` on the account's config directory and judges by the credentials file afterwards.
+        Nothing shows that Claude Code replaces an access token that is still valid but expires within 15 minutes.
+        On a real account whose token is within 15 minutes of claudeAiOauth.expiresAt, run the command and check whether .credentials.json then holds a new token.
+        If it does not, find the margin Claude Code honours and set loginRenewAhead in both files to fit inside it.
+        The run's ruling left this open because every test uses a stand-in for Claude Code, and no run agent can use a live account.
+      labels:
+        - shuttle
+        - claude
