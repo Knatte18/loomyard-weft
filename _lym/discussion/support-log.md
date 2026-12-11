@@ -92,7 +92,24 @@ Findings, merged across lenses, with what was done:
 
 ## Review rounds
 
-_No rounds yet._
+### Round 1
+
+The review raised F1 to F17; every finding was fixed in the decision record.
+D2 gained the identity record's key, pid check and rewrite and removal points (F4), and its guard became this entry's own (F3).
+D3 resolves `end` and `relaunch` targets from the identity record (F1), limits the run-wide end to an orch (F9) and refuses when no tenter is found (F5).
+D5 closed the start spec's fields (F2), named gate kinds (F8, Q9) and moved the prompt to a file the broker writes (F14).
+D6 turns shuttle's attach entry points into the join by run id (F11).
+D7 runs the canary outside every tent alone (F6), guards the socket directories and probes reed's socket by connect and bind in a hidden `lym` verb (F7, F10, F12).
+D1, D4 and D8 gained the bounds of F12, F16, F15 and F17, and the criteria gained the rows of F13.
+
+### Round 2
+
+The review raised R1 to R8; every finding was fixed in the decision record.
+D2 files each identity record by reed's socket key and GUID, finds a caller's record by a scan for its pane id, and binds only records of reed's own worktree and server (R1).
+D3 hands reed the record's binding for a relaunch's replaced pane, has reconcile spare every record-bound pane, and names `Held` as tent-writable (R2).
+D5 traced what each gated kind reads: each runs its whole step in the host runner, as a fresh process does today;
+it added `loom-arbiter` and `loom-driver` (R3, R4), named burler's place, and keeps the prompt and the run's result, gate verdict included, in a guarded broker run directory (R5, R8).
+D7 runs its probes at every check start outside a tent, revival included, and connects to every socket listed in the checked directories (R6, R7).
 
 ## Question ledger
 
@@ -104,3 +121,7 @@ _No rounds yet._
 - Q6 How the no-socket goal is held without writing policy — resolved: canary sockets in the check start (D7); auto-pick.
 - Q7 Who restarts creel's daemon for tented sessions — resolved: the dobby tick while tenting is on (D1); auto-pick.
 - Q8 Whether to fix creel's mail placement here — resolved: no, a note (D9); auto-pick.
+- Q9 How a gated run started from a tent is held — resolved: a closed set of named gated steps, `webster` and `loom-step`, whose own start code the host runner runs for the target worktree; other gated starts refuse inside a tent (D5); auto-pick.
+  Refusing every gated start was rejected: if loom's LLM driver runs tented, which is unverified, loom's agent steps and webster would refuse.
+  Round 2 widened the set to `webster`, `loom-step`, `loom-arbiter` and `loom-driver`, each run whole in the host runner; a standalone `lym burler run` refuses inside a tent.
+- Q10 Where a brokered run's prompt and result live — resolved: a broker run directory under the per-user lym state directory, guarded by D7, since the run directory under `.lym` is tent-writable and shuttle's run record holds no gate verdict (D5); auto-pick.
