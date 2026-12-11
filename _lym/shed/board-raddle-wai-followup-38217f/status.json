@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-11T15:35:20Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/board-raddle-wai-followup-38217f/_lym/landing/summary.md",
+      "at": "2026-12-11T15:41:27Z",
+      "started_at": "2026-12-11T15:35:21Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-11T15:40:43.796983915Z",
+          "end": "2026-12-11T15:40:43.808235429Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-11T15:40:43.866988537Z",
+          "end": "2026-12-11T15:41:26.577486543Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-11T15:41:26.646222311Z",
+          "end": "2026-12-11T15:41:26.64961677Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-11T15:41:26.731275157Z",
+          "end": "2026-12-11T15:41:26.860202142Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-11T15:41:26.917470372Z",
+          "end": "2026-12-11T15:41:26.917612759Z"
+        }
+      ]
     }
   ],
   "product": {
