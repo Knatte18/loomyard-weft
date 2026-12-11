@@ -1,0 +1,17 @@
+{
+  "slug": "tented-token-renew-ahead",
+  "handle": "T12",
+  "title": "Renew tented tokens ahead of expiry and show time left to re-login",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "948061549359ef34e14c71ee17d908cffd0db70e",
+  "landing_time": "2026-12-11T15:55:40Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
