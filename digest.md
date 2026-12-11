@@ -1,7 +1,23 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:56:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:56:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## sandbox-doc-wiki-stale
+
+- 12-11 08:56 landing by ly:DOBBY: sandbox-doc-wiki-stale: landed as e441fd6a0089
+- 12-11 08:39 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7265 to ly:sandbox-doc-wiki-stale:darn, because the orch answered the forward of the question
+- 12-11 08:39 settle by ly:orch: decision add: No test seam: the fault is wording in docs only, because No code behaves wrongly: lym keeps its board and records in the weft repository, and only the docs say otherwise, so no test can fail on the merge base.
+- 12-11 08:39 settle by ly:AUTONOMY: handed question #7265 on to ly:orch, because the answerer escalated: The asker wants a 'No test seam' decision recorded, so the bug's failing-test step is waived for a docs-only fix. The records do not state that waiver. The entry's Idea asks only to rewrite the prerequisites in docs/sandbox-hub.md and sweep docs/ for wiki mentions. It carries the labels bug and docs and the profile docs, but says nothing about tests. The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and the run has no plan. Whether a docs-only bug may skip the failing test is a design choice the record leaves open. Granting it means recording a decision, which an answerer never does. The orch decides whether to record it.
+- 12-11 08:39 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-11 08:39 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 08:39 settle by ly:AUTONOMY: batched the held-turn notice #7266 of ly:sandbox-doc-wiki-stale:darn, because an answerer works on its question #7265
+- 12-11 08:38 settle by ly:AUTONOMY: started an answerer for question #7265 from ly:sandbox-doc-wiki-stale:darn, because the answerer-start row gives lym the start at the run's level
+- 12-11 08:36 run-start by ly:DOBBY: started the run's first pass
+- 12-11 08:01 board-write by ly:orch: changed T11 sandbox-doc-wiki-stale: released, status draft → none
+- 12-11 08:00 board-write by ly:orch: changed T11 sandbox-doc-wiki-stale: profile none → docs, recipe none → darn
+- 12-11 08:00 board-write by ly:orch: changed T11 sandbox-doc-wiki-stale: handle B8 → T11, kind note → task, status none → draft
+- 12-11 07:44 board-write by ly:orch: created B8 sandbox-doc-wiki-stale (note)
 
 ## prebuilt-prune-live
 
@@ -88,21 +104,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 08:01 board-write by ly:orch: changed T12 ts-worktree-no-node-modules: released, status draft → none
 - 12-11 08:00 board-write by ly:orch: changed T12 ts-worktree-no-node-modules: profile none → solid, recipe none → darn
 - 12-11 08:00 board-write by ly:orch: changed T12 ts-worktree-no-node-modules: handle B9 → T12, kind note → task, priority, status none → draft
-
-## sandbox-doc-wiki-stale
-
-- 12-11 08:39 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7265 to ly:sandbox-doc-wiki-stale:darn, because the orch answered the forward of the question
-- 12-11 08:39 settle by ly:orch: decision add: No test seam: the fault is wording in docs only, because No code behaves wrongly: lym keeps its board and records in the weft repository, and only the docs say otherwise, so no test can fail on the merge base.
-- 12-11 08:39 settle by ly:AUTONOMY: handed question #7265 on to ly:orch, because the answerer escalated: The asker wants a 'No test seam' decision recorded, so the bug's failing-test step is waived for a docs-only fix. The records do not state that waiver. The entry's Idea asks only to rewrite the prerequisites in docs/sandbox-hub.md and sweep docs/ for wiki mentions. It carries the labels bug and docs and the profile docs, but says nothing about tests. The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and the run has no plan. Whether a docs-only bug may skip the failing test is a design choice the record leaves open. Granting it means recording a decision, which an answerer never does. The orch decides whether to record it.
-- 12-11 08:39 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-11 08:39 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 08:39 settle by ly:AUTONOMY: batched the held-turn notice #7266 of ly:sandbox-doc-wiki-stale:darn, because an answerer works on its question #7265
-- 12-11 08:38 settle by ly:AUTONOMY: started an answerer for question #7265 from ly:sandbox-doc-wiki-stale:darn, because the answerer-start row gives lym the start at the run's level
-- 12-11 08:36 run-start by ly:DOBBY: started the run's first pass
-- 12-11 08:01 board-write by ly:orch: changed T11 sandbox-doc-wiki-stale: released, status draft → none
-- 12-11 08:00 board-write by ly:orch: changed T11 sandbox-doc-wiki-stale: profile none → docs, recipe none → darn
-- 12-11 08:00 board-write by ly:orch: changed T11 sandbox-doc-wiki-stale: handle B8 → T11, kind note → task, status none → draft
-- 12-11 07:44 board-write by ly:orch: created B8 sandbox-doc-wiki-stale (note)
 
 ## tent-policy-probe
 
@@ -696,14 +697,12 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 09:20 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3 (decision): accept the gap. The board entry asks for ranks 1 and 4 built and measured two calls a side with figures in the change description; that is done and reported honestly, and the 20 s figure at a load near 30 is a target the run cannot force. F3 leaves no fixer work. Continue, not accept: round 1 still holds open BLOCKING F1 and gating F2, whose fixes are on the branch and need round 2's review.
 - 12-10 08:57 settle by ly:AUTONOMY: relayed the answerer's answer to question #7030 to ly:ts-gatecli-task-gate:darn, because the answerer answered within the run's records
 - 12-10 08:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-10 08:56 settle by ly:AUTONOMY: started an answerer for question #7030 from ly:ts-gatecli-task-gate:darn, because the answerer-start row gives lym the start at the run's level
 
 ## weaver-default-implementer
 
 - 12-10 09:27 landing by ly:DOBBY: weaver-default-implementer: landed as d92d5071905b
 - 12-10 09:27 board-write by operator: removed T10 weaver-default-implementer
 - 12-10 09:01 run-start by ly:DOBBY: started the run's first pass
-- 12-10 08:56 board-write by ly:orch: changed T10 weaver-default-implementer: released
 
 ## heddle-files-per-target
 
