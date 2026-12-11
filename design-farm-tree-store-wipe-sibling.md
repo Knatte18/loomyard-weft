@@ -1,6 +1,6 @@
 # A failed farm checkout deletes the tree store a granted sibling run was told it holds
 
-`farm-tree-store-wipe-sibling` · Task · bug, farm · landing · Finalize
+`farm-tree-store-wipe-sibling` · Task · bug, farm · done
 
 Four gate farm bugs in `internal/farmserve`, `internal/farmlisten`, `internal/farmwire` and the farm caller in `internal/gatecli`.
 Each section states what was seen and the fix.
