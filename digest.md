@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T13:28:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T13:29:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## running-project-body-uneditable
+
+- 12-11 13:29 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 13:16 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:48 board-write by ly:orch: changed T29 running-project-body-uneditable: released, status draft → none
+- 12-11 10:48 board-write by ly:orch: changed T29 running-project-body-uneditable: profile none → light
+- 12-11 10:48 board-write by ly:orch: changed T29 running-project-body-uneditable: handle E7 → T29, kind note → task, status none → draft
 
 ## reed-down-kills-shared-server
 
@@ -74,13 +82,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:44 board-write by ly:orch: changed T26 orch-usage-limit-lost-on-save: released, status draft → none
 - 12-11 10:43 board-write by ly:orch: changed T26 orch-usage-limit-lost-on-save: profile none → light
 - 12-11 10:43 board-write by ly:orch: changed T26 orch-usage-limit-lost-on-save: handle B8 → T26, kind note → task, status none → draft
-
-## running-project-body-uneditable
-
-- 12-11 13:16 run-start by ly:DOBBY: started the run's first pass
-- 12-11 10:48 board-write by ly:orch: changed T29 running-project-body-uneditable: released, status draft → none
-- 12-11 10:48 board-write by ly:orch: changed T29 running-project-body-uneditable: profile none → light
-- 12-11 10:48 board-write by ly:orch: changed T29 running-project-body-uneditable: handle E7 → T29, kind note → task, status none → draft
 
 ## subagents-cd-despite-rule
 
