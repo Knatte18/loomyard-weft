@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T07:07:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T07:07:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-gate-family
 
+- 12-11 07:07 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-11 07:07 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 07:07 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 07:06 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F7: option (a), document that without tenter's namespaces layer a timeout or cancel leaves the wrapped program's group running (CodeRunConfinement doc and internal/shuttleengine/doc.go); refusing (b) would diverge from the session launch, which the board entry says code runs follow and which goes on with a warning when layers are missing. Round 1 is below the hard cap and the judge's CONTINUE stands for gating F1 and F2.
