@@ -2,7 +2,7 @@
 
 `tented-token-expiry-restart` · Task · enhancement, shuttle, claude
 
-Depends on: [`tenter-placeholders-state-probe`](design-tenter-placeholders-state-probe.md), [`tenter-in-lym-binary`](design-tenter-in-lym-binary.md)
+Depends on: [`tenter-placeholders-state-probe`](design-tenter-placeholders-state-probe.md)
 
 A Claude session outlives its access token.
 lym never renews a token, since only Claude Code renews it (`internal/shuttleengine/claudeengine/selfreading.go`),

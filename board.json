@@ -109,34 +109,10 @@
       "isolated": false,
       "brief": "A starting _tenter network section, the account placeholder, tenter alerts to the orch, and the exfil channels outside the network.",
       "body": "## What was decided (operator, 2026-12-08)\n\nAgents must never be able to send the local source code anywhere in bulk.\nResearch agents keep access to the source, since research is often about what fits the code.\ntenter's project `netconfine` builds the mechanism:\na network namespace with loopback only, whose only way out is a Unix socket to a proxy tenter runs outside;\ntrusted hosts unlimited, every other public host allowed but logged with upload budgets, localhost, LAN and metadata denied.\n\n## Where the policy lives (operator, 2026-12-10)\n\nWhile the layered switch `shuttle.tenting` is on, lym starts each LLM session it spawns, the orch's included, through the standalone `tenter` binary,\nand runs the worktree code its own programs start inside it too, such as gate tier commands, card Verify lines, Drift and rename checks (c8d19684a, 54b780b01).\nlym's programs that run no LLM and no agent-written code, such as the dobby and creel's daemon, run outside it.\nThe policy is tenter's own config in the hub's `_tenter/` directory in Bolt, which the operator edits by hand\nand lym's agents may read but never edit.\nlym fills only `TENTER_CONFIG_DIR` and the config's placeholders at each agent start.\nSo lym writes no grant list and no `env` or `network` section.\n\nBuilt (523033968): every agent start sets `TENTER_CONFIG_DIR=\u003cbolt\u003e/_tenter`,\nand passes the placeholders `worktree`, `bolt`, `git_common_dir` and `bolt_git_common_dir` as `tenter run --set`,\neach only when the policy's `grants.yaml` declares it under `placeholders`.\nThe account placeholder below is not built yet.\n\n## Idea\n\n- Ship a starting `_tenter/` network section in lym's docs for the operator to copy:\n  the environment keep list, trusted hosts Anthropic's API and GitHub for the hub's own repositories,\n  and package registries as budgeted public hosts.\n  Gates read the same `_tenter/` policy as agents (54b780b01), so the section also covers what gate tiers reach.\n- Code sessions run Claude Code with `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, so the policy needs no telemetry hosts.\n- Credentials for trusted hosts stay outside the confined agent, as tenter's proxy injects them:\n  git origins move from ssh to HTTPS through the proxy, Claude reaches the API through `ANTHROPIC_BASE_URL`.\n- Operator decision (2026-12-09): every Claude run in LoomYard uses one of the operator's several subscription logins,\n  never an API key.\n  The api.anthropic.com route forwards the program's own Authorization, pinned by tenter's `tenter-route-auth-pin`:\n  a placeholder lym fills per agent start names the credentials file of the agent's own account and the JSON field holding its token,\n  and the route refuses any other token.\n  That file lies outside every write grant; settle how Claude Code's token refresh writes it from outside the confinement.\n  Built (e6a21ef9b): a session launch is refused when its tent can write the account's `.credentials.json`,\n  so a session under tenter cannot refresh its token in that file itself.\n- GitHub's route strips the program's credentials, injects the hub's token from a file outside the confinement,\n  and allows pushes only to the hub's own repositories by path.\n- The dobby, outside tenter, watches tenter's events file and sends a budget alert to the hub's orch over creel and to Slack.\n- lym closes the channels outside the network that an agent reaches:\n  what the Slack relay forwards, creel to a less confined hub, and `lym selfreport`.\n  Built (7a399a741): lym's host-side git runs no repository hook and no program the repository config names.\n\n## Waits on\n\ntenter's tag of `netconfine`, which ten:orch posts to ly:orch.\n",
-      "status": "running · Discussion-Burler-Fix",
+      "status": "running · Discussion-Burler-Review",
       "created": "2026-12-08T09:13:16Z",
       "revised": "2026-12-11T11:01:47Z",
       "released": "2026-12-11T09:11:00Z",
-      "project": "closed-area"
-    },
-    {
-      "id": 2595,
-      "handle": "T8",
-      "slug": "tenter-in-lym-binary",
-      "title": "Build tenter into the lym binary, used only around agent launch",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "shuttle",
-        "cli"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Today tenter is a standalone binary, and lym starts it around each agent session it spawns.\n\nIdea: build tenter into the lym binary, used only around agent launch, as `lym tenter run \u003cagent\u003e ...`.\nThe rest of lym never runs inside tenter.\n\n- Dispatch `tenter run` before cobra parses lym's root flags.\n- Lym's package initialisers run in the short wrapper process before the restriction.\n  Go opens files close-on-exec, so nothing should carry into the agent;\n  a test checks that no open file or environment variable of lym's reaches the agent.\n- One binary needs no separate install and no version match between lym and tenter.\n",
-      "status": "done",
-      "created": "2026-12-10T17:09:12Z",
-      "revised": "2026-12-11T09:10:43Z",
-      "released": "2026-12-11T09:11:01Z",
-      "profile": "solid",
       "project": "closed-area"
     },
     {
@@ -200,30 +176,6 @@
       "revised": "2026-12-11T09:07:42Z"
     },
     {
-      "id": 2631,
-      "handle": "T5",
-      "slug": "ts-farm-node-toolchain",
-      "title": "Run a TypeScript hub's vitest tiers on the farm",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "gate",
-        "farm"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.\n\nWith `gate.farm.enabled` true and `gate.farm.toolchains` [typescript], every tier run was placed local with cause `gate.farm.listen is empty`:\na new hub needs `lym gate farm pair` by hand.\nPairing alone would not do: by `internal/farmlisten/node.go`, a node under `/usr` or `/usr/local` is refused as no node-dist toolchain,\nand node on neve was the apt package's `/usr/bin/node`.\nSo the typescript farm toolchain has never run a hub tier.\n\n## Machine setup (operator, 2026-12-11)\n\nfnm installs Node 22 on neve as its default,\nand `~/.profile` puts `~/.local/share/fnm/aliases/default/bin` first on PATH from the next login.\nThe apt node stays as a fallback.\n\n## Aim\n\nRun a TypeScript hub's vitest tiers on the farm: pair the hub, confirm the node-dist toolchain is sent, and run one tier there.\nFix what that run shows lym lacks, and commit a report of what was run and seen.\n\n## Trial bounds\n\n- Hub: the TypeScript sandbox hub at `~/Code/lym-typescript-LYMHUB`, one input only.\n- The writer runs every command from its own pane: `lym gate farm pair` for that hub, then `lym gate test --host farm` on one unit-test tier.\n- At most three tier runs on the farm in all, including reruns after a fix.\n- The writer may run `lym` verbs against that hub's prime from its pane; every other standing rule and shell guard stays.\n- When pairing needs a step on the farm machine that the writer's shell cannot take, the writer stops and asks its parent.\n\n## Scope\n\nUnit-test tiers only. GUI testing, such as browser tests, is out of scope:\nlym does not support it, a stated limitation (operator, 2026-12-11).\n",
-      "status": "done",
-      "created": "2026-12-11T07:57:00Z",
-      "revised": "2026-12-11T11:29:37Z",
-      "released": "2026-12-11T09:56:22Z",
-      "profile": "driver",
-      "project": "typescript-hubs"
-    },
-    {
       "id": 2633,
       "handle": "T2",
       "slug": "tmux-verbs-outside-tent",
@@ -238,7 +190,6 @@
       "issues": [],
       "recipe": "raddle",
       "depends_on": [
-        "tenter-in-lym-binary",
         "tenter-placeholders-state-probe",
         "tented-token-expiry-restart",
         "gate-slot-inherit-any-holder",
@@ -268,13 +219,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "tenter-in-lym-binary"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "The tenter hub's `lym-agent` test policy names placeholders beyond the four lym fills today.\nlym passes only `worktree`, `bolt`, `git_common_dir` and `bolt_git_common_dir`, each as `tenter run --set name=value`,\nand only when `_tenter/grants.yaml` declares it (`internal/tenting/tenting.go`).\nIt sets no `TMPDIR` for a tented session, and creates no directory a policy names before a session starts.\n\n## Fill every placeholder tenter's policy uses\n\nFill these too, each from a value lym already holds:\n\n- `git_dir`: the worktree's git directory (`dotgit.Geometry.GitDir`).\n- `records` and `records_git_dir`: the records store, which is Bolt's checkout and its git common directory.\n- `account_dir`: the session's Claude account config directory.\n- `lym_bin_dir`: the directory of the lym binary the session runs.\n- `tenter_bin_dir`: the directory of the tenter binary.\n- `lym_temp`: `lymtemp.Dir()`.\n- `creel_dir`: creel's flag directory.\n- `tmpdir`: a per-session temporary directory under `lym_temp`, which lym creates and sets as the session's `TMPDIR`.\n\nCreate each directory a declared placeholder names before the session starts, such as `.lym/gate/prebuilt` and `.lym/farm`,\nso a policy grant never points at a missing path.\n\n## Probe lym's per-user state directory\n\nlym's own git hooks directory (`internal/gitexec/confine.go`) and reed's launch scripts live under the per-user lym state directory,\nand lym's unconfined programs run them.\nThe launch probe (`internal/shuttleengine/tenter.go`) does not check the git hooks directory.\nRefuse a session launch whose tent can write lym's per-user state directory, as for the other guarded directories.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-11T09:56:07Z",
       "revised": "2026-12-11T09:56:07Z",
       "released": "2026-12-11T09:56:23Z",
@@ -295,8 +244,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "tenter-placeholders-state-probe",
-        "tenter-in-lym-binary"
+        "tenter-placeholders-state-probe"
       ],
       "isolated": false,
       "brief": "",
@@ -324,7 +272,7 @@
       "isolated": false,
       "brief": "",
       "body": "Two loom records written with a truncating `os.WriteFile`, which a kill or a full disk leaves empty or partial.\nBoth fixes write through `fsx.AtomicWriteBytes`.\n\n## A torn arbiter attempt record fails every arbiter read of the run\n\n`writeArbiterJSON` (`internal/loomengine/arbiter.go:398-410`) writes each arbiter record with a truncating `os.WriteFile`.\nIt writes `attempt.json` (`arbiter.go:109`), and `internal/shedarbiter/call.go` rewrites that existing file in place when it extends the deadline and when it records a started arbiter;\nthe envelope (`arbiter.go:304`) and the in-flight marker (`arbiter.go:376`) go through the same helper.\n\nA kill or a full disk between the truncate and the write leaves `attempt.json` empty or partial.\n`ListArbiterAttempts` (`arbiter.go:130-153`) returns an error for any attempt directory without a readable `attempt.json`, by design, since the attempt count is the spawn budget.\nEvery later arbiter call, hold reading and driver wiring read of that run's arbiter directory then fails on the same error until someone deletes the directory by hand.\n\nFix: write the records through `fsx.AtomicWriteBytes`.\n\n## The decision replace verb writes and restores the record in place\n\nThe replace verb writes the run's decision record through `writeRecord`, which is `os.WriteFile(recordPath, ...)` (`internal/loomcli/decision.go:1797`), a truncating write.\nWhen that write fails, the rollback at `decision.go:1627-1629` rewrites the prior bytes with the same truncating call, and `restoreRecord` (`decision.go:893-900`) does the same for the other restore paths.\n\nA kill mid-write leaves the working-tree record empty or partial, and a failed or interrupted rollback loses both the new and the prior text from the working tree until someone restores it from the last commit.\nThe verb holds the decision lock, but readers of the record that do not take that lock, such as the writer sessions and the drift reads, can see the truncated file and read it as an empty or broken record.\n`discussionrecord.go:71` already writes the same kind of record through `fsx.AtomicWriteBytes`.\n\nFix: write and restore the record through `fsx.AtomicWriteBytes`.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Describe",
       "created": "2026-12-11T10:04:27Z",
       "revised": "2026-12-11T10:14:48Z",
       "released": "2026-12-11T10:15:01Z",
@@ -346,7 +294,7 @@
       "isolated": false,
       "brief": "",
       "body": "The Seed-Child row keeps two records of the local config overrides it wrote: which files it made and which keys it added to another writer's file (`internal/battenshed/seamchild.go`).\n`writeRecord` (`seamchild.go:295-304`) writes them with a truncating `os.WriteFile`, and `readRecord` (`seamchild.go:279-292`) treats a record that is not valid JSON as empty with one Warn.\n\nA kill mid-write leaves a torn record of the files the row made, which then reads as \"made none\".\nThe next pass finds the row's own override file and takes it for another writer's (`seamchild.go:206-215`):\nthe old keys win over the new run settings, and the file is never removed once the settings stop naming it, so the pair runs with stale settings for the rest of its life.\n\nFix in one line: write the records through `fsx.AtomicWriteBytes`.\n",
-      "status": "running · Code-Bouncer",
+      "status": "done",
       "created": "2026-12-11T10:04:33Z",
       "revised": "2026-12-11T10:04:33Z",
       "released": "2026-12-11T10:15:16Z",
@@ -367,7 +315,7 @@
       "isolated": false,
       "brief": "",
       "body": "When a loop's step ends in an error or an interruption, the loop records the failed stop with `shedengine.WriteFailedStop` (`internal/shedverbs/loop.go:302-314`).\nWhen that write fails, for example on a status read or decode error, the loop only logs a Warn and goes on to build and print the error envelope.\nThe dead-loop path does the same (`internal/shedverbs/loopwait.go:678-687`, reached from `deadLoopStop` at `loopwait.go:639-650`), and `deliverEnvelope` then retires the pid record (`loopwait.go:542-548`).\n\nThe status file stays `running` with no driver behind it, and the only trace of the failure is the one envelope printed.\nThe next waiter sees a free lock, no pid file and no envelope, and starts a fresh loop on a run whose last step failed, with nothing on disk naming the failure.\n\nFix in one line: return the write's error in the envelope as a hard stop instead of logging it.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-11T10:04:34Z",
       "revised": "2026-12-11T10:14:51Z",
       "released": "2026-12-11T10:15:19Z",
@@ -894,6 +842,25 @@
       "created": "2026-12-11T12:02:49Z",
       "revised": "2026-12-11T12:02:49Z",
       "project": "typescript-hubs"
+    },
+    {
+      "id": 2688,
+      "handle": "B2",
+      "slug": "farm-node-carried-without-lock",
+      "title": "Farm gate fails on node skips when no node toolchain was carried",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "farm",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "farmPrograms counts node as carried while farmDependencies carries nothing without package-lock.json",
+      "body": "## Seen\n\nOn 2026-12-11 the landing gate of `board-note-slug-path-escape` failed with no failing test.\nEvery test it ran passed on the farm machine septim.\nThree node tests skipped with \"node is not on PATH\", the first being `internal/farmlisten` `TestNPMLockContract`, and the gate turned those skips into a failure.\n\nThe hub's `gate.farm.toolchains` listed `typescript`, but the loomyard repository has no `package-lock.json`.\n`farmDependencies` (`internal/gatecli/farmchoice.go`) then carries no typescript dependency and only warns\nthat the farm run gets no dependency of a language besides the hub's.\n`farmPrograms` (`internal/gatecli/farmroute.go`) still counts node as carried,\nso `failOnCarriedToolSkips` fails the run on the node skips.\nThe orch worked around it by dropping `typescript` from the hub's `gate.farm.toolchains`.\n\n## Idea\n\n`farmPrograms` counts a toolchain's programs as carried only when `farmDependencies` carries that toolchain,\nso a skip for a program the farm never got does not fail the gate.\nA test covers a hub that lists `typescript` with no `package-lock.json`.\n",
+      "created": "2026-12-11T12:11:06Z",
+      "revised": "2026-12-11T12:11:06Z"
     }
   ],
   "prime_owner": "neve",

@@ -1,6 +1,6 @@
 # A loop drops a failed-stop write error and leaves the run running
 
-`loop-failed-stop-dropped` · Task · bug, shed · running · Darn-Write
+`loop-failed-stop-dropped` · Task · bug, shed · running · Code-Burler-Fix
 
 When a loop's step ends in an error or an interruption, the loop records the failed stop with `shedengine.WriteFailedStop` (`internal/shedverbs/loop.go:302-314`).
 When that write fails, for example on a status read or decode error, the loop only logs a Warn and goes on to build and print the error envelope.
