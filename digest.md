@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:08:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:08:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T17 code-round2-verify-fix
+## code-round2-verify-fix
 
+- 12-11 18:08 run-start by ly:DOBBY: started the run's first pass
 - 12-11 18:08 board-write by ly:orch: changed T17 code-round2-verify-fix: released, status draft → none
 - 12-11 18:07 board-write by ly:orch: changed T17 code-round2-verify-fix: profile none → solid, recipe none → darn
 - 12-11 18:07 board-write by ly:orch: changed T17 code-round2-verify-fix: handle E7 → T17, kind note → task, status none → draft

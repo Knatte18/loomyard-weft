@@ -5583,3 +5583,4 @@
 {"time":"2026-12-11T18:07:58.292247012Z","id":"09902d0a2b5f9b8c","machine":"neve","actor":"ly:orch","handle":"T15","slug":"writer-gate-runs-guards","kind":"board-write","what":"changed T15 writer-gate-runs-guards: released, status draft → none","why":""}
 {"time":"2026-12-11T18:08:01.072114916Z","id":"b7242cf3efca7fa6","machine":"neve","actor":"ly:orch","handle":"T16","slug":"describe-beside-finalize","kind":"board-write","what":"changed T16 describe-beside-finalize: released, status draft → none","why":""}
 {"time":"2026-12-11T18:08:04.874817398Z","id":"d83150bab119275d","machine":"neve","actor":"ly:orch","handle":"T17","slug":"code-round2-verify-fix","kind":"board-write","what":"changed T17 code-round2-verify-fix: released, status draft → none","why":""}
+{"time":"2026-12-11T18:08:05.475511377Z","id":"313ae479c6e0fbd1","machine":"neve","actor":"ly:DOBBY","slug":"code-round2-verify-fix","kind":"run-start","what":"started the run's first pass","why":""}
