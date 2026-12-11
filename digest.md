@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:44:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:44:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 orch-exit-resume-followup-299ff4
+
+- 12-11 09:44 board-write by operator: removed T3 orch-exit-resume-followup-299ff4
+- 12-11 09:11 run-start by ly:DOBBY: started the run's first pass
+- 12-11 09:10 run-start by ly:DOBBY: started the run's first pass
+- 12-11 09:10 board-write by ly:orch: changed T3 orch-exit-resume-followup-299ff4: released, status draft → none, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 09:10 board-write by ly:orch: changed T3 orch-exit-resume-followup-299ff4: profile none → light, recipe none → darn, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 09:10 board-write by ly:orch: changed T3 orch-exit-resume-followup-299ff4: handle E13 → T3, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 08:16 board-write by operator: created E13 orch-exit-resume-followup-299ff4 (note)
 
 ## E4 pattern-lym-files-confined-state
 
@@ -69,15 +79,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F1 ts-gui-testing
 
 - 12-11 09:19 board-write by ly:orch: created F1 ts-gui-testing (note); merged E7 ts-farm-node-toolchain into ts-gui-testing, because operator 2026-12-11: farm support for TS is not important; take GUI testing in instead
-
-## orch-exit-resume-followup-299ff4
-
-- 12-11 09:11 run-start by ly:DOBBY: started the run's first pass
-- 12-11 09:10 run-start by ly:DOBBY: started the run's first pass
-- 12-11 09:10 board-write by ly:orch: changed T3 orch-exit-resume-followup-299ff4: released, status draft → none, because operator 2026-12-11 triage go-ahead on items 1-7
-- 12-11 09:10 board-write by ly:orch: changed T3 orch-exit-resume-followup-299ff4: profile none → light, recipe none → darn, because operator 2026-12-11 triage go-ahead on items 1-7
-- 12-11 09:10 board-write by ly:orch: changed T3 orch-exit-resume-followup-299ff4: handle E13 → T3, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
-- 12-11 08:16 board-write by operator: created E13 orch-exit-resume-followup-299ff4 (note)
 
 ## run-watch-halted-while-running
 
