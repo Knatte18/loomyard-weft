@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:46:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:47:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 hub-language-setup-by-hand
+
+- 12-11 10:47 board-write by operator: removed T9 hub-language-setup-by-hand
+- 12-11 10:37 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-11 10:37 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-11 10:37 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F3: the presets set no farm key, accepted as a gap, since docs/gate-farm.md makes gate.farm.enabled part of pairing and gate.farm.toolchains is hub-specific. F1, the round's one BLOCKING finding, is closed by the verifier; F2, F4 and F5 are fixed in b8c2bc205..b8168fe01 with red-checked tests; the live gate is green, so no fixer work is left.
+- 12-11 10:13 run-start by ly:DOBBY: started the run's first pass
+- 12-11 09:11 board-write by ly:orch: changed T9 hub-language-setup-by-hand: released, status draft → none, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 09:10 board-write by ly:orch: changed T9 hub-language-setup-by-hand: depends_on, because operator 2026-12-11 triage go-ahead on items 1-7; wait on running or queued tasks in the same packages
+- 12-11 09:10 board-write by ly:orch: changed T9 hub-language-setup-by-hand: profile none → solid, recipe none → darn, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 09:10 board-write by ly:orch: changed T9 hub-language-setup-by-hand: handle E9 → T9, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 09:07 board-write by ly:orch: changed E9 hub-language-setup-by-hand: project none → typescript-hubs, because operator 2026-12-11: every TypeScript entry goes in its own project
 
 ## anchor-resume-drops-edits
 
@@ -79,18 +92,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:44 board-write by ly:orch: changed T6 dobby-tidy-notice-stalls-tick: released, status draft → none
 - 12-11 10:32 settle by ly:AUTONOMY: offered the draft offer of dobby-tidy-notice-stalls-tick in one batched draft-offer item, because its entries stood unchanged for the quiet window
 - 12-11 10:22 board-write by ly:triage: changed T6 dobby-tidy-notice-stalls-tick: body, handle B1 → T6, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B4 dobby-land-notice-ends-episode into dobby-tidy-notice-stalls-tick; merged B11 dobby-watch-drop-hides-stop into dobby-tidy-notice-stalls-tick, because triage: notes B1, B4, B11 all change internal/dobbyengine, so one group becomes one darn task, profile solid for a bundle
-
-## hub-language-setup-by-hand
-
-- 12-11 10:37 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-11 10:37 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-11 10:37 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F3: the presets set no farm key, accepted as a gap, since docs/gate-farm.md makes gate.farm.enabled part of pairing and gate.farm.toolchains is hub-specific. F1, the round's one BLOCKING finding, is closed by the verifier; F2, F4 and F5 are fixed in b8c2bc205..b8168fe01 with red-checked tests; the live gate is green, so no fixer work is left.
-- 12-11 10:13 run-start by ly:DOBBY: started the run's first pass
-- 12-11 09:11 board-write by ly:orch: changed T9 hub-language-setup-by-hand: released, status draft → none, because operator 2026-12-11 triage go-ahead on items 1-7
-- 12-11 09:10 board-write by ly:orch: changed T9 hub-language-setup-by-hand: depends_on, because operator 2026-12-11 triage go-ahead on items 1-7; wait on running or queued tasks in the same packages
-- 12-11 09:10 board-write by ly:orch: changed T9 hub-language-setup-by-hand: profile none → solid, recipe none → darn, because operator 2026-12-11 triage go-ahead on items 1-7
-- 12-11 09:10 board-write by ly:orch: changed T9 hub-language-setup-by-hand: handle E9 → T9, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
-- 12-11 09:07 board-write by ly:orch: changed E9 hub-language-setup-by-hand: project none → typescript-hubs, because operator 2026-12-11: every TypeScript entry goes in its own project
 
 ## bug-hunt-gate
 
@@ -914,8 +915,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 12:03 settle by ly:AUTONOMY: batched the held-turn notice #7054 of ly:ts-loomcli-collapse:raddle, because an answerer works on its question #7053
 - 12-10 12:02 settle by ly:AUTONOMY: started an answerer for question #7053 from ly:ts-loomcli-collapse:raddle, because the answerer-start row gives lym the start at the run's level
 - 12-10 12:01 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-10 10:47 run-start by ly:DOBBY: started the run's first pass
-- 12-10 10:46 board-write by ly:orch: changed T1 ts-loomcli-collapse: handle S1 → T1, kind note → task, recipe none → raddle, released
 
 ## Events with no entry
 
