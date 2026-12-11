@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:29:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:30:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-creel-dobby
+
+- 12-11 17:30 settle by tackler: driver spawn at blocked of Land: tackler spawned, to attempt-1
+- 12-11 16:27 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:10 board-write by ly:orch: changed T7 tent-creel-dobby: depends_on
+- 12-11 14:07 board-write by ly:orch: changed T7 tent-creel-dobby: released, status draft → none
 
 ## creel-cross-hub-followup-1d10bf
 
@@ -158,12 +165,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 16:09 settle by arbiter: circling continue: Code-Bouncer round 1
 - 12-11 15:18 run-start by ly:DOBBY: started the run's first pass
 - 12-11 14:07 board-write by ly:orch: changed T5 tent-credentials-out: released, status draft → none
-
-## tent-creel-dobby
-
-- 12-11 16:27 run-start by ly:DOBBY: started the run's first pass
-- 12-11 14:10 board-write by ly:orch: changed T7 tent-creel-dobby: depends_on
-- 12-11 14:07 board-write by ly:orch: changed T7 tent-creel-dobby: released, status draft → none
 
 ## board-raddle-wai-followup-38217f
 
