@@ -40,3 +40,9 @@ Rationale: One check in one place sees a _tenter/ change whichever pull brought 
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-69c39d -->
+- Ruled by arbiter on 2026-12-11, on finding F3, at round 1 at Code-Bouncer of run tenter-config-di-followup-606710: Option (a). Keep the silent first-read baseline, since the record posts only on a change from the last-seen state. The fixer adds one sentence to watchTenterPolicy's doc comment and one to the tenter policy watch section of internal/dobbyengine/doc.go, saying a change made before a machine's first read shows only at the next launch's or restart's refusal.
+<!-- /lym:ruling arbiter-r1-69c39d -->
