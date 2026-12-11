@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## autonomy-presence-levels
 
+- 12-11 17:34 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-11 17:33 settle by ly:AUTONOMY: started an answerer for question #7454 from ly:autonomy-presence-levels:raddle, because the answerer-start row gives lym the start at the run's level
 - 12-11 17:33 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 17:25 run-start by ly:DOBBY: started the run's first pass
