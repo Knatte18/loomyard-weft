@@ -1,0 +1,11 @@
+---
+round: 1
+focus:
+  - "Issue #440 against internal/batcher/dag.go (buildCardGraph, conflictsWithEarlier, sharesDependencyRef) and internal/batcher/doc.go: does the diff meet the record's expectation that a card is never batched ahead of cards it depends on, for the reported shape (a last card that builds on the committed results of cards 2 to 6)? Settle what is shown about how that card's refs produced the reported grouping, whether a dependency that no ref expresses can still produce it, and whether the root cause named in commit 82bdc1ed1 accounts for it."
+  - "internal/batcher/dag.go (namesUnparsedGlyph and the new edge condition): does a dependency edge alone give the ordering that the doc comments and commit message claim, in both directions and across the batches formed later in the same file? Also settle which ref lists and plan languages reach the predicate, including a malformed glyph under a language that does have a glyph alphabet, and what the added edges cost in batching."
+  - "planparser.RefFile and UnparsedGlyph (targetdirs.go, glyphref.go, shape.go): follow every caller of RefFile (batcher/estimate.go, batcher/dag.go, loomshed/docgo.go, pythonseed.go, csharpseed.go, nestedmodules.go) and every other reader of a card ref that opens it as a path or directory, refUnit callers included. Is a code-symbol ref handled the same way at each, and does any caller lose behaviour it needs now that such a ref reports no file?"
+  - "weaverengine clipBytes and truncateCause (internal/weaverengine/run.go): is the head and tail cut correct on rune boundaries and length bound, do the neighbouring comments on stuckReasonBytes and truncateCause still describe it, and does the stop text of issue #439 (the batch begin stop) actually pass through this clipping, or through another truncation that can still drop the OS error?"
+  - "The new and changed tests (batcher/dag_test.go, batcher/estimate_test.go, planparser/targetdirs_test.go, weaverengine/run_test.go): would each fail without the production change it is meant to cover, and do their names and comments match what they assert?"
+---
+
+Seed focus for round 1, drawn from the decision record, the commit messages and the diff.
