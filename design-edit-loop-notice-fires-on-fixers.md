@@ -1,6 +1,6 @@
 # Edit-loop notice fires on Code-Burler-Fix runs that go on
 
-`edit-loop-notice-fires-on-fixers` · Task · bug, shuttle · starting · Worktree-Create
+`edit-loop-notice-fires-on-fixers` · Task · bug, shuttle · starting · Seed-Child
 
 ## Seen
 

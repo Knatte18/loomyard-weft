@@ -12,7 +12,7 @@
     },
     {
       "slug": "orch-rules",
-      "text": "# Orch rules for the loomyard hub\n\n- `update-plugins.sh` is the only route to production, and it runs from the landing code:\n  never offer it, ask about it after a landing, or run it unasked,\n  except after your own pushed fix on a clean `main`, said in your report.\n- Push `main` by hand only from the worktree on `main`, after `lym gate test --upto 2` is green there;\n  a docs-only commit needs no test run.\n- Sandbox hubs, PR review off, the orch drives them: `lyt` general trials, `cs` C# only, `sbone` one-repository trials.\n",
+      "text": "# Orch rules for the loomyard hub\n\n- `update-plugins.sh` is the only route to production, and it runs from the landing code:\n  never offer it, ask about it after a landing, or run it unasked,\n  except after your own pushed fix on a clean `main`, said in your report.\n- Push `main` by hand only from the worktree on `main`, after `lym gate test --upto 2` is green there;\n  a docs-only commit needs no test run.\n- Sandbox hubs, PR review off, the orch drives them: `lyt` general trials, `cs` C# only, `sbone` one-repository trials.\n- Work for the scribe plugin, such as a new language's skills, goes to `scr:orch` by creel mail;\n  never create or release an entry on the scribe board yourself (operator, 2026-12-11).\n",
       "order": 1000,
       "targets": [
         "orch-prompt"

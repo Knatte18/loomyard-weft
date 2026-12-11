@@ -1,0 +1,9 @@
+{
+  "created": "2026-12-11T09:55:38Z",
+  "hash": "c11b406943762bb0ed31f5e15a2b64a3d3c31ed458064cb609eee52d730641a5",
+  "filed": [
+    "strand-identity-tent-check",
+    "strand-broker-daemon",
+    "tented-verbs-via-broker"
+  ]
+}
