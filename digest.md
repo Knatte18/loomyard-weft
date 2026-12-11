@@ -3,12 +3,9 @@
 The important events of the 24 hours up to 2026-12-11T12:33:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E10 creel-cross-hub-followup-213ce0
-
-- 12-11 12:33 board-write by operator: created E10 creel-cross-hub-followup-213ce0 (note)
-
 ## creel-cross-hub-reply-sender
 
+- 12-11 12:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 12:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 12:32 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2: keep the board entry's sent.To check, which the machine path already applies to forwarded machine mail; document in the Deliver doc comment and doc.go's cross-hub reply line that a reply from a strand the message was forwarded to is refused, and add a crosshub_test.go row that forwards the inbound message and pins that refusal. A forward-aware cross-hub reply is filed as follow-up work. No BLOCKING finding is open; the round is below the hard cap.
 - 12-11 12:16 run-start by ly:DOBBY: started the run's first pass
@@ -16,6 +13,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:43 board-write by ly:orch: changed T21 creel-cross-hub-reply-sender: body, title; merged B12 creel-machine-dedup-loses-mail into creel-cross-hub-reply-sender
 - 12-11 10:32 settle by ly:AUTONOMY: offered the draft offer of creel-cross-hub-reply-sender in one batched draft-offer item, because its entries stood unchanged for the quiet window
 - 12-11 10:22 board-write by ly:triage: changed T21 creel-cross-hub-reply-sender: body, handle B3 → T21, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged B9 creel-journal-torn-mid-file into creel-cross-hub-reply-sender, because triage: notes B3 and B9 both change internal/creelengine, so one group becomes one darn task, profile solid for a bundle
+
+## E10 creel-cross-hub-followup-213ce0
+
+- 12-11 12:33 board-write by operator: created E10 creel-cross-hub-followup-213ce0 (note)
 
 ## E8 ts-language-skills-missing
 
