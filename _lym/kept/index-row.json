@@ -1,0 +1,18 @@
+{
+  "slug": "circling-decision-torn-wedge",
+  "handle": "T16",
+  "title": "A torn circling decision file wedges the review round",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "42127bb98a0d05a4e053dcba36ed5ceed54e7d17",
+  "landing_time": "2026-12-11T11:52:00Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
