@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:01:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:01:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-listener-tent-test
+
+- 12-11 19:01 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-11 19:01 settle by ly:AUTONOMY: started an answerer for question #7544 from ly:farm-listener-tent-test:darn, because the answerer-start row gives lym the start at the run's level
+- 12-11 18:59 run-start by ly:DOBBY: started the run's first pass
+- 12-11 18:08 board-write by ly:orch: changed T20 farm-listener-tent-test: released, status draft → none
+- 12-11 18:07 board-write by ly:orch: changed T20 farm-listener-tent-test: profile none → light, recipe none → darn
+- 12-11 18:07 board-write by ly:orch: changed T20 farm-listener-tent-test: depends_on, handle F2 → T20, kind note → task, status none → draft
+- 12-11 17:15 board-write by ly:orch: created F2 farm-listener-tent-test (note)
 
 ## T11 drop-friction-reflect-row
 
@@ -17,15 +27,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 18:07 board-write by ly:orch: changed T11 drop-friction-reflect-row: profile none → light, recipe none → darn, triage_skip
 - 12-11 18:06 board-write by ly:orch: changed T11 drop-friction-reflect-row: depends_on, handle E2 → T11, kind note → task, status none → draft
 - 12-11 17:40 board-write by ly:triage: changed E2 drop-friction-reflect-row: triage_skip, because E2 drop-friction-reflect-row: triage_skip rule, work waits on runs in other hubs and machines draining
-
-## farm-listener-tent-test
-
-- 12-11 19:01 settle by ly:AUTONOMY: started an answerer for question #7544 from ly:farm-listener-tent-test:darn, because the answerer-start row gives lym the start at the run's level
-- 12-11 18:59 run-start by ly:DOBBY: started the run's first pass
-- 12-11 18:08 board-write by ly:orch: changed T20 farm-listener-tent-test: released, status draft → none
-- 12-11 18:07 board-write by ly:orch: changed T20 farm-listener-tent-test: profile none → light, recipe none → darn
-- 12-11 18:07 board-write by ly:orch: changed T20 farm-listener-tent-test: depends_on, handle F2 → T20, kind note → task, status none → draft
-- 12-11 17:15 board-write by ly:orch: created F2 farm-listener-tent-test (note)
 
 ## weft-history-squash
 
