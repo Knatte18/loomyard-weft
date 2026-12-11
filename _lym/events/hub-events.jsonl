@@ -5631,3 +5631,4 @@
 {"time":"2026-12-11T18:28:40.92902275Z","id":"1ad951702835da19","machine":"neve","actor":"ly:DOBBY","slug":"drop-friction-reflect-row","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T18:28:41.785829328Z","id":"ef5d0eb6230621fc","machine":"neve","actor":"ly:DOBBY","slug":"writer-gate-runs-guards","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T18:28:42.868617998Z","id":"b5c17b13e802f668","machine":"neve","actor":"ly:DOBBY","slug":"finalize-recurring-flakes","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-11T18:29:04.772913481Z","id":"2b1ed2fa39077781","machine":"neve","actor":"operator","kind":"board-write","what":"changed T11 drop-friction-reflect-row: depends_on; changed T15 writer-gate-runs-guards: depends_on; changed T18 finalize-recurring-flakes: depends_on; removed T5 finalize-narrow-tiers","why":""}
