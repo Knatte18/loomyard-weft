@@ -17,3 +17,10 @@ The arbiter of run creel-cross-hub-reply-sender left this work outside the run w
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-1d10bf -->
+- Ruled by arbiter on 2026-12-11, on finding F4, at round 1 at Code-Bouncer of run creel-cross-hub-followup-213ce0: Accept the machine-path gap. machineinbound.go's reply guard (sent.To != mail.Sender) and replyAcrossMachinesLocked stay unchanged in this run. The fixer rewrites the Mail across machines bullet in the change description to say that the machine path keeps the old check, so a reply from a forwardee that is an orch (forward.go lets machine mail be forwarded to any strand, and requireOrchSender admits any orch) is still refused by the asking machine. The bullet also says why: the Slack relay's envelope carries no holder field. The old reason, that a forwardee that is no orch cannot reply across machines in any case, comes out.
+  Follow-up work outside the run, filed as the board note creel-cross-hub-followup-1d10bf (Accept a cross-machine reply from the orch a message was forwarded to).
+<!-- /lym:ruling arbiter-r1-1d10bf -->
