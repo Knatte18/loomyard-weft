@@ -1,0 +1,17 @@
+{
+  "slug": "bolt-squash-realign",
+  "handle": "T5",
+  "title": "Realign every Bolt onto a squashed board branch from its last-held tip",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "c6d2abb3f9d0029562efeb39eb06741697e5c4de",
+  "landing_time": "2026-12-11T19:55:38Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
