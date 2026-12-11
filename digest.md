@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:59:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:02:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## B1 run-watch-halted-while-running
@@ -708,7 +708,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-10 09:27 landing by ly:DOBBY: weaver-default-implementer: landed as d92d5071905b
 - 12-10 09:27 board-write by operator: removed T10 weaver-default-implementer
-- 12-10 09:01 run-start by ly:DOBBY: started the run's first pass
 
 ## heddle-files-per-target
 
@@ -719,12 +718,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 09:08 landing by ly:DOBBY: raddle-store-prune: landed as c771b88eee50
 - 12-10 09:08 board-write by operator: removed T2 raddle-store-prune
 
-## orch-role-trim
-
-- 12-10 09:01 landing by ly:DOBBY: orch-role-trim: landed as 829d169ff843
-
 ## Events with no entry
 
+- 12-11 09:02 board-write by operator: changed T1 tenter-config-di-followup-606710: depends_on; removed T7 daemon-in-tent
 - 12-11 08:56 board-write by operator: removed T4 prebuilt-prune-live; removed T11 sandbox-doc-wiki-stale
 - 12-11 08:52 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 08:44 board-write by operator: removed T3 tenting-read-fails-closed; removed T10 halt-note-repeat-history
@@ -800,5 +796,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 09:26 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-10 09:25 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-10 09:19 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `tenter-config-dir-in-bolt`; notes waiting: `heddle-shared-operator-layer`; notes gone: none, because tenter-config-dir-in-bolt depends on lym-tenter-verb, which waits on a tenter release from the tenter hub, so it got a triage_skip; heddle-shared-operator-layer is a group of one not yet due, so it waits for a later line.
-- 12-10 09:01 board-write by operator: removed T3 orch-role-trim; removed T1 heddle-files-per-target
 
