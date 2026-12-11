@@ -5006,3 +5006,4 @@
 {"time":"2026-12-11T12:33:02.411077281Z","id":"35bb92e3e7912aa2","machine":"neve","actor":"arbiter","slug":"creel-cross-hub-reply-sender","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
 {"time":"2026-12-11T12:33:02.562258453Z","id":"d795d64d11f9bb7c","machine":"neve","actor":"operator","handle":"E10","slug":"creel-cross-hub-followup-213ce0","kind":"board-write","what":"created E10 creel-cross-hub-followup-213ce0 (note)","why":""}
 {"time":"2026-12-11T12:33:02.654972631Z","id":"4a550f918f707e6b","machine":"neve","actor":"arbiter","slug":"creel-cross-hub-reply-sender","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
+{"time":"2026-12-11T12:33:07.825326319Z","id":"11598e75ff35c6a7","machine":"neve","actor":"ly:DOBBY","slug":"beam-ready-skips-owner-check","kind":"run-start","what":"started the run's first pass","why":""}

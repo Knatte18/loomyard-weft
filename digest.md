@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:33:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:33:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## beam-ready-skips-owner-check
+
+- 12-11 12:33 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:44 board-write by ly:orch: changed T12 beam-ready-skips-owner-check: released, status draft → none
+- 12-11 10:44 board-write by ly:orch: changed T12 beam-ready-skips-owner-check: depends_on
+- 12-11 10:32 settle by ly:AUTONOMY: offered the draft offer of beam-ready-skips-owner-check in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-11 10:22 board-write by ly:triage: changed T12 beam-ready-skips-owner-check: body, handle B5 → T12, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged B10 beam-merge-parent-after-ready into beam-ready-skips-owner-check, because triage: notes B5 and B10 both change internal/beamcli (mergeparent.go), so one group becomes one darn task, profile solid for a bundle
 
 ## creel-cross-hub-reply-sender
 
@@ -342,13 +350,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:44 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: released, status draft → none
 - 12-11 10:43 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: profile none → light
 - 12-11 10:43 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: handle B2 → T23, kind note → task, status none → draft
-
-## T12 beam-ready-skips-owner-check
-
-- 12-11 10:44 board-write by ly:orch: changed T12 beam-ready-skips-owner-check: released, status draft → none
-- 12-11 10:44 board-write by ly:orch: changed T12 beam-ready-skips-owner-check: depends_on
-- 12-11 10:32 settle by ly:AUTONOMY: offered the draft offer of beam-ready-skips-owner-check in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-11 10:22 board-write by ly:triage: changed T12 beam-ready-skips-owner-check: body, handle B5 → T12, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged B10 beam-merge-parent-after-ready into beam-ready-skips-owner-check, because triage: notes B5 and B10 both change internal/beamcli (mergeparent.go), so one group becomes one darn task, profile solid for a bundle
 
 ## bug-hunt-gate
 
