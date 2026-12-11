@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T11:58:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T11:58:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 parentlock-zombie-holder
+
+- 12-11 11:58 board-write by operator: removed T1 parentlock-zombie-holder
+- 12-11 11:00 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:15 board-write by ly:orch: changed T1 parentlock-zombie-holder: released, status draft → none
+- 12-11 10:14 board-write by ly:orch: changed T1 parentlock-zombie-holder: profile none → light
+- 12-11 10:14 board-write by ly:orch: changed T1 parentlock-zombie-holder: handle B8 → T1, kind note → task, status none → draft
 
 ## arbiter-attempt-torn-record
 
@@ -118,13 +126,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 09:55 board-write by ly:orch: changed T4 pattern-lym-files-confined-state: profile none → light, recipe none → darn, because operator 2026-12-11 go-ahead item 4
 - 12-11 09:55 board-write by ly:orch: changed T4 pattern-lym-files-confined-state: depends_on, handle E4 → T4, kind note → task, status none → draft, because operator 2026-12-11 go-ahead item 4
 - 12-11 09:44 board-write by ly:orch: created E4 pattern-lym-files-confined-state (note), because F2 ruling on reed-replay-rewr-followup-f23a98: the pattern change is work the run does not do
-
-## parentlock-zombie-holder
-
-- 12-11 11:00 run-start by ly:DOBBY: started the run's first pass
-- 12-11 10:15 board-write by ly:orch: changed T1 parentlock-zombie-holder: released, status draft → none
-- 12-11 10:14 board-write by ly:orch: changed T1 parentlock-zombie-holder: profile none → light
-- 12-11 10:14 board-write by ly:orch: changed T1 parentlock-zombie-holder: handle B8 → T1, kind note → task, status none → draft
 
 ## T2 tmux-verbs-outside-tent
 
