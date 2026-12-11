@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "e60e41d58c6b344f58edf4e65530e97a",
+    "sessionId": "5c35bd68-7135-43ee-8330-6aa1fd1bcb19",
+    "engine": "claude",
+    "spawnedAt": "2026-12-11T13:25:46Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/dag-batcher-run-stops/.lym/shuttle/d296b7daec1c73fd0675489325d188ec",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/dag-batcher-run-stops/.lym/shuttle/d296b7daec1c73fd0675489325d188ec/events.jsonl",
+    "eventsOffset": 2196,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/dag-batcher-run-stops/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/dag-batcher-run-stops/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-11T13:26:38Z",
+    "verdict": "passed"
+  }
+]
