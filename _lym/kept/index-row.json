@@ -1,0 +1,17 @@
+{
+  "slug": "writer-gate-runs-guards",
+  "handle": "T15",
+  "title": "Run the whole-repository guards after the writer, fixed by a gate fixer",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "80bd8b181b697626a8e9983556fcae9459444716",
+  "landing_time": "2026-12-11T19:20:36Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
