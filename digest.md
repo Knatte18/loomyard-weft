@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:14:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:14:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T13 seedchild-override-record-torn
+## seedchild-override-record-torn
 
+- 12-11 12:14 landing by ly:DOBBY: seedchild-override-record-torn: landed as 820cdc6ef6a0
 - 12-11 12:14 board-write by operator: removed T13 seedchild-override-record-torn
 - 12-11 12:03 run-start by ly:DOBBY: started the run's first pass
 - 12-11 10:15 board-write by ly:orch: changed T13 seedchild-override-record-torn: released, status draft → none
