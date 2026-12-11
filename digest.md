@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:26:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:29:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## strand-identity-tent-check
+
+- 12-11 17:29 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:11 board-write by ly:orch: changed T1 strand-identity-tent-check: depends_on
+- 12-11 14:10 board-write by ly:orch: changed T1 strand-identity-tent-check: released, status draft → none
 
 ## T5 finalize-narrow-tiers
 
@@ -470,11 +476,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 13:35 board-write by ly:orch: changed B4 edit-loop-notice-fires-on-fixers: body
 - 12-11 13:30 board-write by ly:orch: created B4 edit-loop-notice-fires-on-fixers (note)
 
-## T1 strand-identity-tent-check
-
-- 12-11 14:11 board-write by ly:orch: changed T1 strand-identity-tent-check: depends_on
-- 12-11 14:10 board-write by ly:orch: changed T1 strand-identity-tent-check: released, status draft → none
-
 ## T9 tented-verbs-via-broker
 
 - 12-11 14:10 board-write by ly:orch: changed T9 tented-verbs-via-broker: released, status draft → none
@@ -810,7 +811,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 09:10 board-write by ly:orch: changed T8 tenter-in-lym-binary: profile none → solid, recipe none → darn, triage_skip, because operator 2026-12-11 triage go-ahead on items 1-7
 - 12-11 09:10 board-write by ly:orch: changed T8 tenter-in-lym-binary: handle E3 → T8, kind note → task, priority, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
 - 12-10 18:24 board-write by ly:orch: changed E3 tenter-in-lym-binary: triage_skip, because Triage of E3 tenter-in-lym-binary: the operator already ruled it low priority and later, so it is no task now; E4 waits for T1
-- 12-10 17:28 board-write by ly:orch: changed E3 tenter-in-lym-binary: priority
 
 ## anchor-resume-drops-edits
 
@@ -1316,7 +1316,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 17:32 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-10 17:32 settle by ly:AUTONOMY: started an answerer for question #7160 from ly:tenter-wraps-each-agent:darn, because the answerer-start row gives lym the start at the run's level
 - 12-10 17:32 settle by ly:orch: decision add: A tenting switch chooses tenter, not PATH, because The operator wants confinement to be a choice, not a side effect of what is installed, and wants to try it on single test runs inside lym before a whole hub.
-- 12-10 17:28 settle by ly:orch: decision add: Every LLM and every gate test run under tenter, because Code an agent wrote must never run unconfined: a test can read secrets and send them out if lym gate test runs it outside tenter. The orch is an LLM that reads agents' text, so an agent could steer an unconfined orch with bypass permissions.
 
 ## ts-loomcli-families
 
@@ -1345,10 +1344,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-10 17:32 board-write by ly:orch: changed E4 tenting-restarts-sessions: depends_on
 - 12-10 17:32 board-write by ly:orch: created E4 tenting-restarts-sessions (note)
-
-## R2 area-trial-lyt
-
-- 12-10 17:28 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
 
 ## Events with no entry
 
