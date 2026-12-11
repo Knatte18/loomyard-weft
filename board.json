@@ -32,11 +32,10 @@
       "depends_on": [],
       "isolated": false,
       "brief": "tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; next the sessions config dir in Bolt, restarts on a switch change, the network policy and the lyt trial.",
-      "body": "Brings tenter into lym, so the LLM sessions lym spawns, and the code those LLMs write that lym runs, run confined by tenter.\nConfining the LLM alone is not enough when an unconfined lym process runs the code it wrote:\ngate tiers, raw Verify lines, Drift, the hardener's dev deploy and rename checks a driver runs also run under tenter (operator, 2026-12-10).\nlym itself, built from reviewed and landed code, runs unconfined.\nThe study `docs/research/llm-code-run-unconfined.md` maps every such path.\n\n## Design (operator, 2026-12-10)\n\n- tenter (`Knatte18/tenter`) owns the confinement: Landlock, seccomp, namespaces, the network proxy and the config approval.\n  lym's own Landlock and seccomp code is gone (662f724f2).\n- tenter stays a standalone binary, installed on its own; building it into lym comes later, at low priority.\n- The layered switch `shuttle.tenting`, off by default, decides whether lym confines; a `tenter` on PATH never turns it on.\n- While it is on, every LLM session lym starts, the orch's included, runs inside tenter, and so do `lym claude run` and `login`,\n  all reading one `_tenter/` in Bolt.\n- lym's programs that run no LLM and no agent-written code, such as the dobby and creel's daemon, run outside tenter,\n  and lym never wraps itself.\n- lym inside a confinement can never widen its own grants; only the operator does, from a host shell.\n\n## Order\n\n1. tenter around each LLM spawn, behind the switch: built in c8d19684a.\n2. One `_tenter/` in Bolt for every LLM session: built in 523033968.\n3. Restarting running sessions when the switch changes: built in 523033968.\n4. Closing the paths where lym runs LLM-written code unconfined, per the study: the tasks of this project.\n5. The network policy.\n6. The trial on the sandbox hub `lyt`, before any real hub runs with tenting on.\n7. tenter built into the lym binary, at low priority.\n\n## Aim (operator, 2026-12-05 and 2026-12-08)\n\n- lym works with tenter installed and without it; without it, it works as it does today.\n- An agent reaches, for reading as well as writing, only the folders it is allowed, such as its own repository.\n- Agents must never be able to send the local source code anywhere in bulk,\n  while research work keeps both the code and the web.\n  The network's policy is lym's to write and tenter's to enforce: trusted hosts, budgeted public hosts, and the channels lym closes itself.\n- Each session gets only the folders its role needs.\n- The area is pitched to people outside, so its interface is to be extremely clear:\n  the set of folders an agent may work in inside,\n  and a strict, short and plainly listed set of what it can reach outside, each host exit and the network named.\n",
+      "body": "Brings tenter into lym, so the LLM sessions lym spawns, and the code those LLMs write that lym runs, run confined by tenter.\nConfining the LLM alone is not enough when an unconfined lym process runs the code it wrote:\ngate tiers, raw Verify lines, Drift, the hardener's dev deploy and rename checks a driver runs also run under tenter (operator, 2026-12-10).\nlym itself, built from reviewed and landed code, runs unconfined.\nThe study `docs/research/llm-code-run-unconfined.md` maps every such path.\n\n## Design (operator, 2026-12-10)\n\n- tenter (`Knatte18/tenter`) owns the confinement: Landlock, seccomp, namespaces, the network proxy and the config approval.\n  lym's own Landlock and seccomp code is gone (662f724f2).\n- tenter stays a standalone binary, installed on its own; building it into lym comes later, at low priority.\n- The layered switch `shuttle.tenting`, off by default, decides whether lym confines; a `tenter` on PATH never turns it on.\n- While it is on, every LLM session lym starts, the orch's included, runs inside tenter, and so do `lym claude run` and `login`,\n  all reading one `_tenter/` in Bolt.\n- lym's programs that run no LLM and no agent-written code, such as the dobby and creel's daemon, run outside tenter,\n  and lym never wraps itself.\n- lym inside a confinement can never widen its own grants; only the operator does, from a host shell.\n\n## Order\n\n1. tenter around each LLM spawn, behind the switch: built in c8d19684a.\n2. One `_tenter/` in Bolt for every LLM session: built in 523033968.\n3. Restarting running sessions when the switch changes: built in 523033968.\n4. Closing the paths where lym runs LLM-written code unconfined, per the study: the tasks of this project.\n5. The network policy: the tasks raddle split from its Sketch, tent-account-dir, tent-credentials-out, tent-github-writes and tent-creel-dobby.\n6. The trial on the sandbox hub `lyt`, before any real hub runs with tenting on.\n7. tenter built into the lym binary, at low priority.\n\n## Aim (operator, 2026-12-05 and 2026-12-08)\n\n- lym works with tenter installed and without it; without it, it works as it does today.\n- An agent reaches, for reading as well as writing, only the folders it is allowed, such as its own repository.\n- Agents must never be able to send the local source code anywhere in bulk,\n  while research work keeps both the code and the web.\n  The network's policy is lym's to write and tenter's to enforce: trusted hosts, budgeted public hosts, and the channels lym closes itself.\n- Each session gets only the folders its role needs.\n- The area is pitched to people outside, so its interface is to be extremely clear:\n  the set of folders an agent may work in inside,\n  and a strict, short and plainly listed set of what it can reach outside, each host exit and the network named.\n",
       "created": "2026-11-26T11:58:18Z",
-      "revised": "2026-12-11T06:44:24Z",
+      "revised": "2026-12-11T13:56:49Z",
       "order": [
-        "area-network-policy",
         "area-trial-lyt"
       ],
       "discussed": true,
@@ -81,41 +80,16 @@
       ],
       "issues": [],
       "depends_on": [
-        "area-network-policy"
+        "tent-creel-dobby"
       ],
       "isolated": false,
       "brief": "Step-by-step trial of the Landlock area on lyt, way out first",
       "body": "## Why\n\nWhile the layered switch `shuttle.tenting` is on, lym starts each LLM session it spawns, the orch's included, through tenter,\nwhich runs as the lym binary's own `lym tenter` verb (63ab82d29),\nand runs the worktree code its own programs start inside it, such as gate tier commands (c8d19684a, 54b780b01); the dobby and creel's daemon run outside it.\nA fault the tests miss could stop every agent of a hub, so the setup is tried on the sandbox hub `lyt` before any real hub turns `shuttle.tenting` on (operator, 2026-12-06).\n\n## Plan\n\nThe ly orch drives the trial on `lyt` step by step, from a shell outside tenter, and stops at the first red step.\n\n1. Way out first: with `shuttle.tenting` off, `lyt`'s agents start as today; turn it on, start an agent, turn it off again,\n   and see the next agent start unconfined. No step below runs until this one is green.\n2. Start: an agent of `lyt` runs under `lym tenter`, with its worktree as its area; the dobby and creel's daemon run outside it.\n3. Two runs: a small darn task that lands, and one whose gate uses the farm and a gate test.\n   Tools, git, network and the Claude login work inside each agent, and the local gate tiers run under the same `_tenter/` policy.\n4. Closed means closed: an agent cannot read or write outside its grants, such as another hub's folder or `~/.ssh`.\n5. Daily use: pause and resume, a restart of the hub, and a landing with its deploy.\n6. Creel: an agent inside tenter posts and replies to ly's orch.\n7. Cost: compare one task's run time on `lyt` with `shuttle.tenting` on and off.\n\n## Outcome\n\nEach fault found becomes a task of its own in P7.\nOnce every step is green, the README says agents under tenter are supported.\n",
       "created": "2026-12-06T15:54:58Z",
-      "revised": "2026-12-11T12:20:35Z",
+      "revised": "2026-12-11T13:53:53Z",
       "project": "closed-area",
       "parked": "Operator 2026-12-07: waits a long time; tenter takes over the area",
       "triage_skip": "triage agent 2026-12-07: the orch drives this trial on the sandbox hub lyt step by step with the operator, stopping at the first red step, and it waits on area-claude-login-print and area-shell-bashrc; it is no darn run"
-    },
-    {
-      "id": 2533,
-      "handle": "T1",
-      "slug": "area-network-policy",
-      "title": "Network policy for lym under tenter: starting _tenter section, account placeholder, alerts and outside channels",
-      "kind": "task",
-      "labels": [
-        "sketch",
-        "shuttle",
-        "claude"
-      ],
-      "issues": [],
-      "recipe": "raddle",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "A starting _tenter network section, the account placeholder, tenter alerts to the orch, and the exfil channels outside the network.",
-      "body": "## What was decided (operator, 2026-12-08)\n\nAgents must never be able to send the local source code anywhere in bulk.\nResearch agents keep access to the source, since research is often about what fits the code.\ntenter's project `netconfine` builds the mechanism:\na network namespace with loopback only, whose only way out is a Unix socket to a proxy tenter runs outside;\ntrusted hosts unlimited, every other public host allowed but logged with upload budgets, localhost, LAN and metadata denied.\n\n## Where the policy lives (operator, 2026-12-10)\n\nWhile the layered switch `shuttle.tenting` is on, lym starts each LLM session it spawns, the orch's included, through the standalone `tenter` binary,\nand runs the worktree code its own programs start inside it too, such as gate tier commands, card Verify lines, Drift and rename checks (c8d19684a, 54b780b01).\nlym's programs that run no LLM and no agent-written code, such as the dobby and creel's daemon, run outside it.\nThe policy is tenter's own config in the hub's `_tenter/` directory in Bolt, which the operator edits by hand\nand lym's agents may read but never edit.\nlym fills only `TENTER_CONFIG_DIR` and the config's placeholders at each agent start.\nSo lym writes no grant list and no `env` or `network` section.\n\nBuilt (523033968, 109f4bdaf): every agent start sets `TENTER_CONFIG_DIR=\u003cbolt\u003e/_tenter`,\nand passes the placeholders `worktree`, `bolt`, `git_common_dir`, `bolt_git_common_dir`, `git_dir`, `records`, `records_git_dir`,\n`lym_bin_dir`, `tenter_bin_dir`, `lym_temp`, `creel_dir` and `tmpdir` as `tenter run --set`,\neach only when the policy's `grants.yaml` declares it under `placeholders`, and sets `TMPDIR` inside the tent.\nThe account placeholder below is not built yet.\n\n## Idea\n\n- Ship a starting `_tenter/` network section in lym's docs for the operator to copy:\n  the environment keep list, trusted hosts Anthropic's API and GitHub for the hub's own repositories,\n  and package registries as budgeted public hosts.\n  Gates read the same `_tenter/` policy as agents (54b780b01), so the section also covers what gate tiers reach.\n- Code sessions run Claude Code with `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, so the policy needs no telemetry hosts.\n- Credentials for trusted hosts stay outside the confined agent, as tenter's proxy injects them:\n  git origins move from ssh to HTTPS through the proxy, Claude reaches the API through `ANTHROPIC_BASE_URL`.\n- Operator decision (2026-12-09): every Claude run in LoomYard uses one of the operator's several subscription logins,\n  never an API key.\n  The api.anthropic.com route forwards the program's own Authorization, pinned by tenter's `tenter-route-auth-pin`:\n  a placeholder lym fills per agent start names the credentials file of the agent's own account and the JSON field holding its token,\n  and the route refuses any other token.\n  That file lies outside every write grant; settle how Claude Code's token refresh writes it from outside the confinement.\n  Built (e6a21ef9b): a session launch is refused when its tent can write the account's `.credentials.json`,\n  so a session under tenter cannot refresh its token in that file itself.\n- GitHub's route strips the program's credentials, injects the hub's token from a file outside the confinement,\n  and allows pushes only to the hub's own repositories by path.\n- The dobby, outside tenter, watches tenter's events file and sends a budget alert to the hub's orch over creel and to Slack.\n- lym closes the channels outside the network that an agent reaches:\n  what the Slack relay forwards, creel to a less confined hub, and `lym selfreport`.\n  Built (7a399a741): lym's host-side git runs no repository hook and no program the repository config names.\n\n## Waits on\n\ntenter's tag of `netconfine`, which ten:orch posts to ly:orch.\n",
-      "status": "running · Raddle-Write",
-      "created": "2026-12-08T09:13:16Z",
-      "revised": "2026-12-11T12:51:10Z",
-      "released": "2026-12-11T12:20:27Z",
-      "project": "closed-area",
-      "discussed": true,
-      "record_body_sha256": "a4949d10b35f46125e05480ffe2c518197954ffcf94d4f3149aa284cbe26b947"
     },
     {
       "id": 2603,
@@ -190,14 +164,13 @@
       ],
       "issues": [],
       "recipe": "raddle",
-      "depends_on": [
-        "area-network-policy"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "lym verbs a session runs reach reed's tmux server directly, through `$TMUX_TMPDIR` or `/tmp/tmux-\u003cuid\u003e` (`internal/reedengine/socketfile.go`):\n`lym shuttle await-forks`, `shuttle run`, `agent` and `open`, loom's agent steps, burler, webster,\nand `lym gate test` handing a red verdict to a fixer (`internal/gatecli/detachfixer.go`).\nA tented session that reaches the tmux socket can send keys to any pane, whose shells run outside every tent,\nand so run any command unconfined.\nGranting the socket to a tent hands it every pane; withholding it breaks those verbs.\n\n## Idea\n\nA tented session gets no tmux socket.\nEach verb that needs reed's tmux server asks a lym daemon outside the tent,\nwhich takes a narrow set of requests, such as start this strand, list these strands or wait on these forks,\nchecks each against the asking session's run and role, and never types arbitrary text into a pane.\nThe Discussion settles which daemon carries it, the request set, and how a request names its caller.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-11T09:55:38Z",
-      "revised": "2026-12-11T12:20:34Z",
+      "revised": "2026-12-11T13:58:43Z",
       "released": "2026-12-11T10:53:53Z",
       "project": "closed-area",
       "discussed": true,
@@ -221,31 +194,6 @@
       "body": "## Seen\n\nWith `beam.max_runs` 3 and the window tiling set to 3, four task windows can stand at once.\nA landing run keeps its window open for a while, and the next run's window opens beside it.\n\nThe window lives until batten's `Worktree-Teardown` kills the pair's session.\nBefore that, the run walks loom's `Finalize`, which merges the task branch into its parent,\nthen loom's `Friction-Reflect`, an agent session,\nthen batten's `Land`: pull into the prime, deploy, board prune and the ready notice.\n\n`Friction-Reflect` has nothing to do with the task's own change.\nIt reads the friction notes the run's agents left about lym and files lym problems through `lym selfreport create`;\nit never changes the run's outcome.\nIt sits in the run only because the notes live in the task worktree, which teardown deletes.\n\n## Idea\n\n- `Friction-Reflect` leaves the loom recipes, so a run ends at `Finalize`.\n- Batten's `Land` moves the run's friction notes out of the task worktree into a hub-level friction directory,\n  each run's notes under its slug, before `Worktree-Teardown` deletes the worktree.\n- The dobby runs the reflection at hub level over the collected notes of several runs, batched like the board tidy:\n  one agent, so one friction seen in several runs is filed once.\n- Once a reflection has covered notes and written its report, it deletes them, rather than archiving them as today,\n  so the hub-level directory does not grow.\n  Notes that reached the directory after the reflection began stay for the next one.\n\n## Open points\n\n- Whether batten also gains `Close-Window` and `Close-IDE` rows right after `Run-Shed`:\n  with the reflection gone, the window stands only through `Land`, so their worth depends on how long `Land` takes.\n- Check where the dobby frees a run's slot against where the window closes.\n- Row names are durable on-disk identities, and a deploy gives every hub on the machine the new binary at once,\n  whatever repository it serves.\n  A run in flight in any hub, with `Friction-Reflect` as its current or next row, must still resume and end:\n  for example, the loom recipes keep a `Friction-Reflect` row that only hands its run's notes on and reports done,\n  until no run of the old shape can remain.\n",
       "created": "2026-12-11T10:13:57Z",
       "revised": "2026-12-11T10:24:07Z"
-    },
-    {
-      "id": 2679,
-      "handle": "T30",
-      "slug": "dag-batcher-run-stops",
-      "title": "Dag batcher: a card batched before its dependencies, and a code-symbol path failing the estimate",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "webster"
-      ],
-      "issues": [
-        439,
-        440
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Two dag batcher bugs that stop a run at its first Weave step, both seen in task `temperature-radial-columns`.\n\n## A card is batched with cards it depends on outside the batch\n\nFrom [issue #440](https://github.com/Knatte18/loomyard/issues/440).\n\nThe Weave row halted `blocked` (anomaly `escalation-to-human`) on the first batch.\nThe dag batcher put card 1 and the last card, card 7, in one batch, `01-casing-configuration`.\nCard 7 builds on the committed results of cards 2 to 6, so the batch's worktree, which held only card 1, could not run it.\nThe stop text:\n\n```\nbatch 01-casing-configuration (cards 01-casing-configuration, 07-frosk-repin-and-doc) stopped: Card 7 re-pins C5 and C6 on a head that holds cards 2 to 6's physics and card 6's measured figures; this worktree holds only card 1, so card 7 needs a batch that starts after cards 2 to 6 are committed.\n```\n\nThe run had passed Plan-Bouncer twice before the batch was formed, so no earlier gate caught the grouping.\n\nExpected: the batcher never places a card in a batch that precedes the cards it depends on.\nEither it infers such a dependency, or the plan check rejects a card whose dependencies are not declared before batching.\n\n## Estimating a card that names a code symbol fails the whole batching\n\nFrom [issue #439](https://github.com/Knatte18/loomyard/issues/439).\n\nThe Weave row halted `blocked` when the batch begin stopped while estimating a card.\nThe stop text, with paths shortened:\n\n```\nthe batch begin stopped: runplan: batch the remaining cards of plan \u003crepo\u003e/_lym/plan: dag batcher \"dag\": estimate card 3: open \u003crepo\u003e/\u003cproject dir\u003e#\u003cType\u003e.\u003cMember\u003e(\u003cparameter list\u003e): f...\n```\n\nThe path the estimator opens is a code-symbol reference of the form `\u003cdirectory\u003e#\u003csymbol signature\u003e`, not a file.\nThe estimator opens it as a file, so the whole plan cannot be batched.\nThe message is also truncated at `f...`, so the underlying OS error is not visible.\n\nExpected: a card that names a code symbol does not stop the estimate.\nThe estimator resolves the symbol, skips it, or reports it as a card defect that names the card, instead of failing in `open`;\nand the stop text keeps the OS error whole.\n",
-      "status": "done",
-      "created": "2026-12-11T10:49:28Z",
-      "revised": "2026-12-11T10:50:50Z",
-      "released": "2026-12-11T10:50:53Z",
-      "profile": "light",
-      "outsider_text": true
     },
     {
       "id": 2680,
@@ -434,12 +382,14 @@
         "shuttle"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "tent-account-dir"
+      ],
       "isolated": false,
       "brief": "the tented TMPDIR is per worktree and never swept; key it per session with cleanup",
       "body": "## Seen\n\nRun `tenter-placeholders-state-probe` (2026-12-11) gives each tented start the TMPDIR placeholder as a session directory under lym's temp root.\nThat directory is keyed on the worktree root, so every start from one worktree shares it, and no sweep removes it.\nA revival rebuilds its tenter line from a stored line and knows no session identity, so it could not key on a session.\nThe run's parent accepted the per-worktree directory as a ruling.\n\n## Idea\n\nKey the directory per session once a revival can reach a session key, such as the strand GUID a run start records.\nRemove the directory when its session ends or its worktree is torn down.\n",
       "created": "2026-12-11T12:35:38Z",
-      "revised": "2026-12-11T12:35:40Z",
+      "revised": "2026-12-11T13:56:00Z",
       "project": "closed-area"
     },
     {
@@ -533,6 +483,125 @@
       "body": "Issue #440 asked that the batcher never place a card in a batch ahead of the cards it depends on, either by inferring the dependency or by a plan check that rejects undeclared ones. Task dag-batcher-run-stops infers what a card's refs signal, including an edge around refs the plan's language cannot parse. A dependency no ref expresses, such as one card relying on another card's measured figures, still gets no edge. Closing that needs a declared-dependency field in the plan format, a plan check that rejects a card whose undeclared dependency it can detect, and the dag batcher honouring declared edges. The plan format has no such field today, so this is a format change for its own task.\n\nThe arbiter of run dag-batcher-run-stops left this work outside the run when it ruled finding F1 of round 1 at Code-Bouncer: Accept the gap. The dag batcher orders cards by the dependencies their refs signal, including the new edge around a card that names an unparsed glyph ref. A dependency no ref expresses stays invisible to the batcher, as the landing summary states. This run adds no plan check for undeclared dependencies.\n",
       "created": "2026-12-11T13:39:39Z",
       "revised": "2026-12-11T13:39:39Z"
+    },
+    {
+      "id": 2697,
+      "handle": "T4",
+      "slug": "tent-account-dir",
+      "title": "Fill tenter's account_dir placeholder at every start and cut tented Claude's nonessential traffic",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "shuttle",
+        "claude",
+        "reed",
+        "gate",
+        "cwd"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `area-network-policy`.\n\nTakes: D2 and D3 whole. The placeholders are built in `forAgent` and `DeclaredPlaceholders` (internal/tenting/tenting.go), reached through `shuttleengine.AgentConfinement` from `codeRunConfinement`, `revivalLine`, `checkTenterStart` (internal/shuttleengine/tenter.go) and `claudecli/machine.go` (`lym claude run` and `login`). The launched-account record is claudeengine's unexported `account.json` (`readLaunchedAccount`, accountenv.go) and the registry is accountregistry.go. A code run carries `LYM_STRAND_NAME` and the `LYM_TENTED` mark but no run directory or strand GUID, so the code run reaches its session's run record through the strand's GUID and `FindRun` (rundir.go), which open risk 3 names. Reed's `revivalCmd` (internal/reedengine/lock.go) hands the rewrite the strand GUID; reedcli, battencli and areacli pass `RevivalWrap` by name.\nDelivers: `--set account_dir=\u003cdir\u003e` at every session launch, relaunch, tenting-switch restart, `lym claude run`, `lym claude login`, revival and code run whose policy declares it; the refusals for an unregistered account and for no account to name; `CLAUDE_CONFIG_DIR` set or unset by name on a tented code run's env list; `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` on every tented Claude line and tented code run.\nExports: `tenting.PlaceholderAccountDir`, whose production callers are `shuttleengine.AgentConfinement` and `claudecli`'s operator launch in this part; an exported claudeengine accessor of the launched account, whose production caller is shuttleengine's revival and code-run paths in this part; the revival hook's strand GUID argument, whose production caller is reedengine's `revivalCmd` in this part.\n\nThe part changes these packages:\n\n- internal/tenting (about 40 changed lines)\n- internal/shuttleengine (about 220 changed lines)\n- internal/shuttleengine/claudeengine (about 90 changed lines)\n- internal/claudecli (about 60 changed lines)\n- internal/reedengine (about 40 changed lines)\n- internal/gatecli (about 30 changed lines)\n- internal/hubgeom (about 20 changed lines)\n",
+      "status": "draft",
+      "created": "2026-12-11T13:53:53Z",
+      "revised": "2026-12-11T13:53:53Z",
+      "profile": "light",
+      "project": "closed-area",
+      "discussed": true,
+      "record_body_sha256": "54fa040085fec08e55ace929de0fef9ff67536386f18151e4f9b08e5f29149b4"
+    },
+    {
+      "id": 2698,
+      "handle": "T5",
+      "slug": "tent-credentials-out",
+      "title": "Move lym's GitHub, Slack and area tokens out of every tent's reach, and route tented GitHub calls through the policy",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "git",
+        "cwd",
+        "shuttle",
+        "slack"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "tent-account-dir"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `area-network-policy`.\n\nTakes: D4 and D5 whole, and the revival path tent-account-dir lands. The token cache is githubclient/cache.go (`cacheDir`, `CredentialDir`), resolved through `standalonestate.UserConfigDir`; `hubgeom.SlackMachine` (slackgeom.go) builds `slack.json`'s path from `githubclient.CredentialDir`, and its lock, presence and peers files stay put; `areaengine.TokenFile` (file.go) and areacli's `places.tokenDir` feed `Geometry.TokenDir`, which areaengine/ruleset.go grants, as open risk 4 names. `Confinement.Check` (tenting.go) reports writable paths only; `checkStart` in shuttleengine/tenter.go serves the launch, code-run and revival checks. githubclient's leaf import allowlist (leaf_enforcement_test.go) gains what the move and the mark need, with no import cycle through tenting.\nDelivers: a credential directory beside lym's per-user config directory, named in internal/lymdirs and resolved in standalonestate; the migration under a lock from internal/lock; githubclient, hubgeom and areaengine resolving token files there; the read probe in the three checks with its refusal; githubclient inside a tent calling `LYM_GITHUB_API_URL` with no `Authorization`, no token read and no `gh`, refusing when the variable is unset.\nExports: the credential directory resolver, whose production callers are githubclient's cache, `hubgeom.SlackMachine` and areacli's `places.tokenDir` in this part; the read field of `tenting.Check`, whose production caller is shuttleengine's `checkStart` in this part.\n\nThe part changes these packages:\n\n- internal/lymdirs (about 5 changed lines)\n- internal/standalonestate (about 40 changed lines)\n- internal/githubclient (about 450 changed lines)\n- internal/hubgeom (about 30 changed lines)\n- internal/areaengine (about 40 changed lines)\n- internal/areacli (about 40 changed lines)\n- internal/tenting (about 200 changed lines)\n- internal/shuttleengine (about 150 changed lines)\n- internal/slackengine (about 5 changed lines)\n",
+      "status": "draft",
+      "created": "2026-12-11T13:53:53Z",
+      "revised": "2026-12-11T13:53:53Z",
+      "profile": "solid",
+      "project": "closed-area",
+      "discussed": true,
+      "record_body_sha256": "8f05994a7825a42e15efc45f5bbd1a33b39749b9ee9413aa1c1214fa91447628"
+    },
+    {
+      "id": 2699,
+      "handle": "T6",
+      "slug": "tent-github-writes",
+      "title": "Ship the starting tenter network section and refuse GitHub writes from a tent",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "docs",
+        "board",
+        "landing",
+        "loom",
+        "git",
+        "selfreport",
+        "stencil"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `area-network-policy`.\n\nTakes: D1 whole but the overview rows, D9 and D10. The doc test reads `docs/tenter-network.md`'s YAML block from a new test-only package `internal/tenternetdoc` through `tenter.ParsePolicy` (github.com/Knatte18/tenter/tenter), with the operator's marks filled. gitkit's `dropProtocolKeysFromConfigEnvList` (hermetic.go) widens to `url.*`. `intakeClose` and `intakeImport` (internal/boardcli/intake.go) read `tenting.Inside()`. The Finalize refusal is a non-transient `HaltKind` (internal/landingshed/handback.go) returned through `landingHalt` before `PushTask` and the pull-request writes in finalize_pr.go, its mark read through a Deps field loomcli's landingdeps.go wires; sheddriver's transient check needs no edit. D1's `LYM_GITHUB_API_URL` and `account_dir` are the names tent-credentials-out and tent-account-dir build; the doc only names them.\nDelivers: `docs/tenter-network.md` with the block, setup steps and statements; its tier0 test; gitkit's `url.*` drop; the intake close refusal, the import's skipped close, the stencil's close steps; Finalize's halting refusal; `lym selfreport create` refusing inside a tent; the D10 note in `closed-area`.\nExports: the new landing `HaltKind`, whose production caller is landingshed's Finalize in this part; the landing Deps field for the tent mark, whose production caller is loomcli's landingdeps.go in this part.\n\nThe part changes these packages:\n\n- docs (about 220 changed lines)\n- internal/tenternetdoc (about 60 changed lines)\n- internal/gitkit (about 25 changed lines)\n- internal/boardcli (about 40 changed lines)\n- internal/landingshed (about 60 changed lines)\n- internal/loomcli (about 15 changed lines)\n- internal/selfreportcli (about 30 changed lines)\n- contracts/stencils/beam (about 10 changed lines)\n",
+      "status": "draft",
+      "created": "2026-12-11T13:53:53Z",
+      "revised": "2026-12-11T13:53:53Z",
+      "profile": "light",
+      "project": "closed-area",
+      "discussed": true,
+      "record_body_sha256": "b4ee2b8aaa8cab0978940cc8b91be898c893164116a0d3e47be8675cf78b17c0"
+    },
+    {
+      "id": 2700,
+      "handle": "T7",
+      "slug": "tent-creel-dobby",
+      "title": "Alert on tenter budgets, budget tented Slack posts, and refuse tented-to-untented creel mail",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "creel",
+        "dobby",
+        "slack",
+        "shuttle",
+        "docs",
+        "pattern"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "tent-credentials-out",
+        "tent-github-writes"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `area-network-policy`.\n\nTakes: D6, D7 and D8 whole, the docs on the split's work as a whole, and both PATTERN changes. D6 follows `watchTenterPolicy` (internal/dobbyengine/tenterpolicy.go): a tenting reader of `network.proxy.events` beside `DeclaredPlaceholders`, wired in beamcli/dobbyprime.go, alerting through `Deps.Notice` and `KnockOffDeps.Slack`. creelengine may not import shuttleengine or reedengine (seam_enforcement_test.go), and orchengine imports creelengine, so the receiver's `RunState.Tented` and `orchengine.State.RunDir` reach creel through a new seam that internal/creelcli/daemon.go wires. The sender's namespace is read beside SO_PEERCRED in peer_linux.go. D8's step that `RevivalWrap` writes `RunState.Tented` in the run record its strand GUID finds is built here, on the lookup tent-account-dir lands. D7's key ships in creelconfig's template.yaml and is named through `configengine.KeyName`; slackcli/hook.go's `replyHook` warns once a day.\nDelivers: the dobby's budget alerts with per-destination offsets and the daily host-kind cap; creel's daily Slack byte budget for tented senders; creel's refusal of tented-to-untented mail in the same hub, across hubs at the confirm with the post-back, and across machines by envelope drop; RevivalWrap writing `RunState.Tented`; docs/overview.md's tenting section and rows and docs/slack-app.md's credential directory; PATTERN-tent-exits (new, with pattern/PATTERN-tent-exits.md) and the changed PATTERN-agent-addressing.\nExports: the tenting events-path reader, whose production caller is beamcli's dobby wiring in this part; creelengine's tented-receiver seam, whose production caller is creelcli's daemon wiring in this part; `creel.tented_slack_daily_bytes`, read by creelengine in this part.\n\nThe part changes these packages:\n\n- internal/creelengine (about 950 changed lines)\n- internal/creelconfig (about 30 changed lines)\n- internal/creelcli (about 60 changed lines)\n- internal/slackcli (about 80 changed lines)\n- internal/dobbyengine (about 250 changed lines)\n- internal/beamcli (about 80 changed lines)\n- internal/tenting (about 60 changed lines)\n- internal/shuttleengine (about 30 changed lines)\n- docs (about 80 changed lines)\n- pattern (about 70 changed lines)\n",
+      "status": "draft",
+      "created": "2026-12-11T13:53:53Z",
+      "revised": "2026-12-11T13:53:53Z",
+      "profile": "light",
+      "project": "closed-area",
+      "discussed": true,
+      "record_body_sha256": "ce38ce8edda31b365008ca2d0af79833fee6cdcb24c758485d866ec736c9cba3"
     }
   ],
   "prime_owner": "neve",

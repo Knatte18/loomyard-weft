@@ -2,7 +2,7 @@
 
 `area-trial-lyt` · Note · research, shed, creel, slack, farm
 
-Depends on: [`area-network-policy`](design-area-network-policy.md)
+Depends on: [`tent-creel-dobby`](design-tent-creel-dobby.md)
 
 ## Why
 

@@ -28,7 +28,7 @@ The study `docs/research/llm-code-run-unconfined.md` maps every such path.
 2. One `_tenter/` in Bolt for every LLM session: built in 523033968.
 3. Restarting running sessions when the switch changes: built in 523033968.
 4. Closing the paths where lym runs LLM-written code unconfined, per the study: the tasks of this project.
-5. The network policy.
+5. The network policy: the tasks raddle split from its Sketch, tent-account-dir, tent-credentials-out, tent-github-writes and tent-creel-dobby.
 6. The trial on the sandbox hub `lyt`, before any real hub runs with tenting on.
 7. tenter built into the lym binary, at low priority.
 
