@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:11:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:12:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## weft-history-squash
+## T2 weft-history-squash
 
+- 12-11 19:12 board-write by operator: removed T2 weft-history-squash
 - 12-11 19:11 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 19:11 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 19:11 board-write by operator: changed T2 weft-history-squash: status running · Raddle-File → done
@@ -1476,10 +1477,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 19:15 settle by ly:AUTONOMY: handed question #7178 on to ly:orch, because the answerer escalated: The question asks design choices the record leaves open, and I am in doubt on the rest. Q1 leans on the record's line "Bolt is P0: the prime's weft config moves into Bolt's `_lym/config/`, and the chain ends there.", which reads as every module's prime file, but the record says nothing on beam's DefaultDenied or on hubreconcile's moveBeamDefaultsToPrime, so reversing that deliberate design (PATTERN-config-layers 'Per-task beam settings') is not stated. Q2 asks whether worktree-wide keys the prime set may become the default of every beam and task worktree, and how a fold resolves a key both files set (the proposed "prime's value winning"); the record states neither, and its Scope, Decisions and Acceptance criteria sections are empty and the run has no plan. The orch or operator should make both calls.
 - 12-10 19:15 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-10 19:14 settle by ly:AUTONOMY: started an answerer for question #7178 from ly:drop-hub-max-runs:darn, because the answerer-start row gives lym the start at the run's level
-- 12-10 19:12 run-start by ly:DOBBY: started the run's first pass
-- 12-10 19:12 board-write by ly:orch: changed T11 drop-hub-max-runs: released, status draft → none, because Operator 2026-12-10 go-ahead: gjør alt
-- 12-10 19:12 board-write by ly:orch: changed T11 drop-hub-max-runs: profile light → solid, because Moving the prime config into Bolt carries data risk across modules
-- 12-10 19:12 board-write by ly:orch: changed T11 drop-hub-max-runs: body, because Operator 2026-12-10 chose option 1: Bolt is P0
 
 ## tenter-config-dir-in-bolt
 
@@ -1497,9 +1494,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 19:24 settle by ly:AUTONOMY: handed question #7190 on to ly:orch, because the answerer escalated: The answer would change the run's scope, and no record grants that. The board entry and the decision record both hold the operator's section "Restart running sessions when the switch changes (operator, 2026-12-10)" (decision record lines 87-94). It requires lym to restart each running LLM session, the orch included, with `--resume <session id>` when `shuttle.tenting` turns on or off, waiting for any turn in progress to end. The record has no `Added after Discussion` entry, and its Scope and Decisions sections are empty, so no record drops that section or moves it to a board note. Dropping an operator-stated part of the task is a scope and design call for the orch, and only the orch can record it with `lym loom decision add`.
 - 12-10 19:24 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-10 19:24 settle by ly:AUTONOMY: started an answerer for question #7190 from ly:tenter-config-dir-in-bolt:darn, because the answerer-start row gives lym the start at the run's level
-- 12-10 19:12 run-start by ly:DOBBY: started the run's first pass
-- 12-10 19:12 board-write by ly:orch: changed T2 tenter-config-dir-in-bolt: released, status draft → none, because Operator 2026-12-10 go-ahead: gjør alt
-- 12-10 19:11 board-write by ly:orch: changed T2 tenter-config-dir-in-bolt: body, handle E2 → T2, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title; merged E4 tenting-restarts-sessions into tenter-config-dir-in-bolt, because Operator 2026-12-10: run E2 and E4 as one darn solid task; both change shuttle
 
 ## go-toolchain-local
 
