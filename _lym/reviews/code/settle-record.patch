@@ -1,0 +1,796 @@
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index e381db345..6eee8a70a 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -182,6 +182,12 @@ const HubsDirName = "hubs"
+ // It sits outside every worktree and holds lym's own post-checkout hook and nothing else.
+ const GitHooksDirName = "git-hooks"
+ 
++// ReedLaunchDirName is the directory under the per-user lym state directory that holds reed's launch scripts.
++// It holds one directory per anchor, named by the anchor's hash, and each holds one script per strand.
++// A pane shell sources a script outside any confinement.
++// A confined session can write its own worktree, so the scripts sit outside every worktree.
++const ReedLaunchDirName = "reed-launch"
++
+ // ClaudeRegistryDirName is the machine-wide Claude account directory under the per-user lym state directory.
+ // It is a sibling of the hub directory.
+ // It holds the registry of Claude account numbers, the usage records, the session ledger and the sample logs.
+diff --git a/internal/lymdirs/doc.go b/internal/lymdirs/doc.go
+index e1a767068..727a4a558 100644
+--- a/internal/lymdirs/doc.go
++++ b/internal/lymdirs/doc.go
+@@ -13,6 +13,7 @@
+ // the account registry, the usage records, the session ledger, the sample logs and the cached status lines.
+ // Every hub of the machine shares it.
+ // GitHooksDirName sits there too and is the hooks directory of every git lym starts.
++// ReedLaunchDirName sits there too and holds reed's launch scripts, one directory per anchor.
+ // AreaDirName sits there too, and under a hub's `.lym`, and names a closed area's directories.
+ // FarmDirName sits there too and, with the other `Farm` constants, names the gate farm's files:
+ // the listener's side under the hub's directory, and the install, memory and Go directories on the farm machine.
+diff --git a/internal/pairteardown/teardown.go b/internal/pairteardown/teardown.go
+index c88e55c74..d7fa98d88 100644
+--- a/internal/pairteardown/teardown.go
++++ b/internal/pairteardown/teardown.go
+@@ -30,6 +30,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengines"
++	"github.com/Knatte18/loomyard/internal/standalonestate"
+ )
+ 
+ // RemoveQuietWait is the quiet-wait bound `lym fabric remove` passes.
+@@ -1045,6 +1046,7 @@ func (t *Teardown) awaitPairRunLock(ctx context.Context, slug string) error {
+ 
+ // endReedSession ends the pair's session:
+ // Engine.Down while the task worktree is present, EndSessionByName once it is gone.
++// Once it is gone, the launch scripts kept for it outside the worktree are deleted too.
+ func (t *Teardown) endReedSession(slug string, gone bool) (bool, string, error) {
+ 	if !gone {
+ 		task, err := t.taskLocation(slug)
+@@ -1071,7 +1073,27 @@ func (t *Teardown) endReedSession(slug string, gone bool) (bool, string, error)
+ 		reedengine.ServerName(t.prime.HubPath),
+ 		reedengine.SessionName(fabricengine.WorktreePath(t.prime, slug)),
+ 	)
+-	return ended, "", err
++	if err != nil {
++		return ended, "", err
++	}
++	t.removeGoneLaunchScripts(slug)
++	return ended, "", nil
++}
++
++// removeGoneLaunchScripts deletes the launch scripts of the task worktree called slug, which is gone.
++// A failure is logged at Warn: a leftover script never fails a teardown.
++// The anchor's subpath is read from the records sibling.
++// With that gone too, the scripts of an anchor below the worktree's root stay.
++func (t *Teardown) removeGoneLaunchScripts(slug string) {
++	// The hub path is resolved first: the scripts are filed under the resolved anchor,
++	// and a link on the way to a gone directory is no longer followed.
++	pair, err := lymcwd.NamedWorktree(standalonestate.Normalize(t.prime.HubPath), slug)
++	if err == nil {
++		err = reedengine.RemoveLaunchScriptDir(pair.AnchorPath())
++	}
++	if err != nil {
++		logger.Warn("pairteardown: could not delete the gone worktree's launch scripts", "slug", slug, "err", err)
++	}
+ }
+ 
+ // runLockFree probes the run lock without blocking and releases it at once.
+diff --git a/internal/pairteardown/teardown_integration_test.go b/internal/pairteardown/teardown_integration_test.go
+index 76957f467..5c435a937 100644
+--- a/internal/pairteardown/teardown_integration_test.go
++++ b/internal/pairteardown/teardown_integration_test.go
+@@ -27,6 +27,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/pairteardown"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
+@@ -507,6 +508,10 @@ func TestEndSession_LoopHandOverAndGoneWorktree(t *testing.T) {
+ 			if !p.sessionUp(t) {
+ 				t.Fatal("session is not up before Run")
+ 			}
++			scripts := filepath.Join(os.Getenv("XDG_STATE_HOME"), "lym", lymdirs.ReedLaunchDirName, "*", p.guid+".sh")
++			if found, err := filepath.Glob(scripts); err != nil || len(found) != 1 {
++				t.Fatalf("launch scripts before Run = %q, %v; want the strand's one", found, err)
++			}
+ 
+ 			res, err := p.td.Run(context.Background(), pairteardown.Request{Slug: p.slug, QuietWait: pairteardown.RemoveQuietWait, RefuseWhenBusy: true})
+ 			if err != nil {
+@@ -518,6 +523,9 @@ func TestEndSession_LoopHandOverAndGoneWorktree(t *testing.T) {
+ 			if p.sessionUp(t) {
+ 				t.Error("session is still up after Run")
+ 			}
++			if found, err := filepath.Glob(scripts); err != nil || len(found) != 0 {
++				t.Errorf("launch scripts after Run = %q, %v; want none", found, err)
++			}
+ 			if _, err := os.Stat(fabricengine.WorktreePath(p.h.Location, p.slug)); !errors.Is(err, os.ErrNotExist) {
+ 				t.Errorf("<hub>/<slug> after Run: stat err = %v, want not-exist", err)
+ 			}
+diff --git a/internal/reedengine/doc.go b/internal/reedengine/doc.go
+index d22132a16..5fb3e95a3 100644
+--- a/internal/reedengine/doc.go
++++ b/internal/reedengine/doc.go
+@@ -115,6 +115,9 @@
+ // The caller's revival rewrite, installed by SetRevival, rewrites that line first, and its error launches nothing.
+ // The stored line lies in a file the strand's own session can edit,
+ // so a caller that confines its sessions rebuilds the confinement in the rewrite instead of replaying it.
++// A launch writes the composed line to a script and types a statement that sources it.
++// The script lies under the per-user lym state directory, outside every worktree.
++// A confined session therefore cannot rewrite it before the pane shell, which runs outside the confinement, sources it.
+ // A launch whose script cannot be written types the composed line into the pane.
+ // A line that holds a control character fails the launch instead.
+ //
+diff --git a/internal/reedengine/launchscript_cleanup_test.go b/internal/reedengine/launchscript_cleanup_test.go
+index 0cb072041..6fd76ba5d 100644
+--- a/internal/reedengine/launchscript_cleanup_test.go
++++ b/internal/reedengine/launchscript_cleanup_test.go
+@@ -20,7 +20,7 @@ func seedLaunchScripts(t *testing.T, e *Engine, guids ...string) []string {
+ 	t.Helper()
+ 	paths := make([]string, 0, len(guids))
+ 	for _, guid := range guids {
+-		path := launchScriptPath(shell.ForGOOS(), e.stateDir(), guid)
++		path := launchScriptPath(shell.ForGOOS(), launchScriptDirOf(t, e), guid)
+ 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+ 			t.Fatalf("MkdirAll: %v", err)
+ 		}
+@@ -143,6 +143,15 @@ func TestLaunchScriptCleanup(t *testing.T) {
+ 			}
+ 		})
+ 	}
++
++	t.Run("TraversingGUIDDeletesNothingOutsideTheLaunchDirectory", func(t *testing.T) {
++		e := newTestEngine(t)
++		outside := seedLaunchScripts(t, e, "../escape")[0]
++
++		e.removeLaunchScripts([]string{"../escape"})
++
++		assertScriptPresence(t, outside, true)
++	})
+ }
+ 
+ func TestDown_RemovesStateAndLaunchDir(t *testing.T) {
+@@ -158,7 +167,7 @@ func TestDown_RemovesStateAndLaunchDir(t *testing.T) {
+ 	if _, err := os.Stat(filepath.Join(e.stateDir(), reedStateFileName)); err == nil {
+ 		t.Fatalf("reed.json should be deleted")
+ 	}
+-	if _, err := os.Stat(launchScriptDir(e.stateDir())); err == nil {
++	if _, err := os.Stat(launchScriptDirOf(t, e)); err == nil {
+ 		t.Fatalf("launch directory should be deleted")
+ 	}
+ 	if _, err := e.Down(); err != nil {
+diff --git a/internal/reedengine/launchscript_integration_test.go b/internal/reedengine/launchscript_integration_test.go
+index 4e1645023..fa47911d7 100644
+--- a/internal/reedengine/launchscript_integration_test.go
++++ b/internal/reedengine/launchscript_integration_test.go
+@@ -59,7 +59,7 @@ func TestLaunchScript_SourcedScriptRunsInThePaneShellScope(t *testing.T) {
+ 		return strings.TrimSpace(readOrEmpty(marker)) == "launched"
+ 	})
+ 
+-	scriptPath := launchScriptPath(sh, e.stateDir(), strand.GUID)
++	scriptPath := launchScriptPath(sh, launchScriptDirOf(t, e), strand.GUID)
+ 	got, err := os.ReadFile(scriptPath)
+ 	if err != nil {
+ 		t.Fatalf("read launch script %q: %v", scriptPath, err)
+@@ -94,7 +94,7 @@ func TestLaunchScript_SourcedScriptRunsInThePaneShellScope(t *testing.T) {
+ 	if _, err := os.Stat(filepath.Join(e.stateDir(), reedStateFileName)); !os.IsNotExist(err) {
+ 		t.Errorf("reed.json after Down: stat err = %v, want not-exist", err)
+ 	}
+-	if _, err := os.Stat(launchScriptDir(e.stateDir())); !os.IsNotExist(err) {
++	if _, err := os.Stat(launchScriptDirOf(t, e)); !os.IsNotExist(err) {
+ 		t.Errorf("launch dir after Down: stat err = %v, want not-exist", err)
+ 	}
+ }
+diff --git a/internal/reedengine/lifecycle.go b/internal/reedengine/lifecycle.go
+index ca1511888..10d467570 100644
+--- a/internal/reedengine/lifecycle.go
++++ b/internal/reedengine/lifecycle.go
+@@ -970,8 +970,8 @@ func (e *Engine) Down() (DownResult, error) {
+ 
+ 		// With reed.json gone nothing can relaunch a strand, so no launch script has a strand left to belong to.
+ 		// Best-effort: Down stays idempotent.
+-		if err := os.RemoveAll(launchScriptDir(e.stateDir())); err != nil {
+-			logger.Warn("reed: could not delete launch script directory", "path", launchScriptDir(e.stateDir()), "err", err)
++		if err := RemoveLaunchScriptDir(e.geom.AnchorPath); err != nil {
++			logger.Warn("reed: could not delete launch script directory", "err", err)
+ 		}
+ 
+ 		result.Session = e.SessionName()
+diff --git a/internal/reedengine/panebin.go b/internal/reedengine/panebin.go
+index 18a63562e..940099b23 100644
+--- a/internal/reedengine/panebin.go
++++ b/internal/reedengine/panebin.go
+@@ -12,6 +12,7 @@
+ package reedengine
+ 
+ import (
++	"fmt"
+ 	"maps"
+ 	"os"
+ 	"path/filepath"
+@@ -20,9 +21,11 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/selfexec"
+ 	"github.com/Knatte18/loomyard/internal/shell"
++	"github.com/Knatte18/loomyard/internal/standalonestate"
+ )
+ 
+ // paneBinPrelude returns the pure, injectable pane-binary composition for exe on sh's dialect.
+@@ -334,28 +337,63 @@ func composeButtonReentryLine(sh shell.Shell, exe string, req ButtonRequest, dir
+ 	return sh.Chain(sh.DiscardOutput(sh.ChangeDir(dir)), sh.DiscardOutput(strings.Join(words, " ")), sh.ExitSuccess())
+ }
+ 
+-// The two segments, joined under the state dir, name the directory that holds reed's per-strand launch scripts.
+-const (
+-	launchScriptReedSegment   = "reed"
+-	launchScriptLaunchSegment = "launch"
+-)
++// launchScriptDir returns the directory that holds this engine's per-strand launch scripts.
++// It fails when the state directory or the anchor's hash cannot be resolved.
++func (e *Engine) launchScriptDir() (string, error) {
++	return launchScriptDirFor(e.geom.AnchorPath)
++}
+ 
+-// launchScriptDir returns the directory under stateDir that holds per-strand launch scripts.
+-func launchScriptDir(stateDir string) string {
+-	return filepath.Join(stateDir, launchScriptReedSegment, launchScriptLaunchSegment)
++// launchScriptDirFor returns the launch script directory of the anchor at anchorPath.
++// It sits under the per-user lym state directory, in a directory of its own per anchor, named by the anchor's hash.
++// The pane shell sources a script outside any confinement, and a confined session can write its own worktree,
++// so the directory lies outside every worktree and hub.
++func launchScriptDirFor(anchorPath string) (string, error) {
++	userStateDir, err := standalonestate.UserStateDir()
++	if err != nil {
++		return "", fmt.Errorf("resolve the launch script directory: %w", err)
++	}
++	anchorHash, err := standalonestate.Hash8(anchorPath)
++	if err != nil {
++		return "", fmt.Errorf("resolve the launch script directory of %s: %w", anchorPath, err)
++	}
++	return filepath.Join(userStateDir, lymdirs.ReedLaunchDirName, anchorHash), nil
+ }
+ 
+-// launchScriptPath returns the launch script path for strandGUID on sh's dialect.
+-func launchScriptPath(sh shell.Shell, stateDir, strandGUID string) string {
+-	return filepath.Join(launchScriptDir(stateDir), strandGUID+sh.ScriptExt())
++// RemoveLaunchScriptDir deletes every launch script of the anchor at anchorPath, which may no longer exist.
++// An anchor with no scripts is no error.
++// A gone anchor is found only when anchorPath is spelled with its symlinks already resolved.
++func RemoveLaunchScriptDir(anchorPath string) error {
++	launchDir, err := launchScriptDirFor(anchorPath)
++	if err != nil {
++		return err
++	}
++	if err := os.RemoveAll(launchDir); err != nil {
++		return fmt.Errorf("delete the launch script directory %s: %w", launchDir, err)
++	}
++	return nil
++}
++
++// launchScriptPath returns the path of strandGUID's launch script under launchDir, on sh's dialect.
++func launchScriptPath(sh shell.Shell, launchDir, strandGUID string) string {
++	return filepath.Join(launchDir, strandGUID+sh.ScriptExt())
++}
++
++// isPlainFileName reports whether name is one path element, so that joining it onto a directory stays inside it.
++// A strand GUID is read back from a record a session can edit, so it is checked before it names a file.
++func isPlainFileName(name string) bool {
++	return name != "" && name != "." && name != ".." && !strings.ContainsAny(name, `/\`)
+ }
+ 
+-// stageLaunchScript writes composedLine plus a trailing newline to the strand's launch script.
++// stageLaunchScript writes composedLine plus a trailing newline to the strand's launch script under launchDir.
+ // It returns sh's source statement for that script, the send-keys payload.
+-// On any write error it logs a named logger.Warn and returns composedLine unchanged,
+-// so a launch can still type the line without the script.
+-func stageLaunchScript(sh shell.Shell, stateDir, strandGUID, composedLine string) string {
+-	path := launchScriptPath(sh, stateDir, strandGUID)
++// A strandGUID that is no plain file name writes nothing, and a write can fail.
++// Either logs a named logger.Warn and returns composedLine unchanged, so a launch can still type the line.
++func stageLaunchScript(sh shell.Shell, launchDir, strandGUID, composedLine string) string {
++	if !isPlainFileName(strandGUID) {
++		logger.Warn("reed: strand GUID is no plain file name, sending the full launch line", "strand", strandGUID)
++		return composedLine
++	}
++	path := launchScriptPath(sh, launchDir, strandGUID)
+ 	if err := writeLaunchScript(path, composedLine+"\n"); err != nil {
+ 		logger.Warn("reed: could not write launch script, sending the full launch line", "strand", strandGUID, "path", path, "err", err)
+ 		return composedLine
+@@ -365,11 +403,21 @@ func stageLaunchScript(sh shell.Shell, stateDir, strandGUID, composedLine string
+ 
+ // removeLaunchScripts deletes the launch script of every GUID in guids.
+ // Deletion is best-effort: a missing file is silent,
+-// and any other error is logged with logger.Warn and never returned,
++// and an unresolvable directory or any other error is logged with logger.Warn and never returned,
+ // so a cosmetic file never fails the removal that triggered it.
+-func removeLaunchScripts(sh shell.Shell, stateDir string, guids []string) {
++func (e *Engine) removeLaunchScripts(guids []string) {
++	launchDir, err := e.launchScriptDir()
++	if err != nil {
++		logger.Warn("reed: could not delete launch scripts", "strands", guids, "err", err)
++		return
++	}
++	sh := shell.ForGOOS()
+ 	for _, guid := range guids {
+-		path := launchScriptPath(sh, stateDir, guid)
++		if !isPlainFileName(guid) {
++			logger.Warn("reed: strand GUID is no plain file name, deleting no launch script for it", "strand", guid)
++			continue
++		}
++		path := launchScriptPath(sh, launchDir, guid)
+ 		if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
+ 			logger.Warn("reed: could not delete launch script", "strand", guid, "path", path, "err", err)
+ 		}
+diff --git a/internal/reedengine/panebin_test.go b/internal/reedengine/panebin_test.go
+index ced80c7a8..8c791c5ad 100644
+--- a/internal/reedengine/panebin_test.go
++++ b/internal/reedengine/panebin_test.go
+@@ -327,12 +327,12 @@ func TestStageLaunchScript(t *testing.T) {
+ 	for _, tt := range tests {
+ 		for _, sh := range launchScriptDialects() {
+ 			t.Run(tt.name, func(t *testing.T) {
+-				stateDir := t.TempDir()
+-				path := launchScriptPath(sh, stateDir, "g")
++				launchDir := t.TempDir()
++				path := launchScriptPath(sh, launchDir, "g")
+ 
+ 				var got string
+ 				for _, line := range tt.lines {
+-					got = stageLaunchScript(sh, stateDir, "g", line)
++					got = stageLaunchScript(sh, launchDir, "g", line)
+ 				}
+ 
+ 				if want := sh.Source(path); got != want {
+@@ -345,7 +345,7 @@ func TestStageLaunchScript(t *testing.T) {
+ 				if want := tt.lines[len(tt.lines)-1] + "\n"; string(data) != want {
+ 					t.Errorf("content = %q, want %q", data, want)
+ 				}
+-				entries, err := os.ReadDir(launchScriptDir(stateDir))
++				entries, err := os.ReadDir(launchDir)
+ 				if err != nil {
+ 					t.Fatal(err)
+ 				}
+@@ -367,24 +367,34 @@ func TestStageLaunchScript(t *testing.T) {
+ }
+ 
+ // TestStageLaunchScript_WriteFailureDegrades checks an unwritable directory returns the line and warns.
++// A strand GUID that would leave the directory returns the line too and writes no file.
+ //
+-//testtiming:keep pins an unwritable launch directory returning the composed line unchanged and logging the strand and script path; its covering tests run this code without asserting it
++//testtiming:keep pins an unwritable launch directory returning the composed line unchanged and logging the strand and script path, and a traversing guid writing no file; its covering tests run this code without asserting it
+ func TestStageLaunchScript_WriteFailureDegrades(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	sh := shell.Posix()
+-	stateDir := t.TempDir()
+-	if err := os.WriteFile(filepath.Join(stateDir, "reed"), []byte("x"), 0o644); err != nil {
++	blocker := filepath.Join(t.TempDir(), "blocker")
++	if err := os.WriteFile(blocker, []byte("x"), 0o644); err != nil {
+ 		t.Fatal(err)
+ 	}
++	launchDir := filepath.Join(blocker, "launch")
+ 	buf := logcapture.CaptureVerbose(t)
+-	got := stageLaunchScript(sh, stateDir, "strand-x", "echo hi")
++	got := stageLaunchScript(sh, launchDir, "strand-x", "echo hi")
+ 	if got != "echo hi" {
+ 		t.Errorf("payload = %q, want the composed line", got)
+ 	}
+ 	out := buf.String()
+-	if !strings.Contains(out, "strand-x") || !strings.Contains(out, launchScriptPath(sh, stateDir, "strand-x")) {
++	if !strings.Contains(out, "strand-x") || !strings.Contains(out, launchScriptPath(sh, launchDir, "strand-x")) {
+ 		t.Errorf("log %q does not name the strand and path", out)
+ 	}
++
++	parent := t.TempDir()
++	if got := stageLaunchScript(sh, filepath.Join(parent, "launch"), "../escape", "echo hi"); got != "echo hi" {
++		t.Errorf("payload for a traversing guid = %q, want the composed line", got)
++	}
++	if _, err := os.Stat(filepath.Join(parent, "escape.sh")); !os.IsNotExist(err) {
++		t.Errorf("stat of the script a traversing guid names: err = %v, want not-exist", err)
++	}
+ }
+ 
+ // TestComposeSwitchCommand pins the switch command a key binding runs and the follow command the follow button runs.
+diff --git a/internal/reedengine/replace.go b/internal/reedengine/replace.go
+index 43c17c87b..fbeaddbd2 100644
+--- a/internal/reedengine/replace.go
++++ b/internal/reedengine/replace.go
+@@ -4,7 +4,6 @@ import (
+ 	"fmt"
+ 
+ 	"github.com/Knatte18/loomyard/internal/logger"
+-	"github.com/Knatte18/loomyard/internal/shell"
+ )
+ 
+ // moveStrandTo returns strands with the strand guid moved to index idx, the others keeping their relative order.
+@@ -107,7 +106,7 @@ func (e *Engine) ReplaceStrand(guid string, spec AddSpec) (Strand, error) {
+ 		// When the post-add save failed and the tail failed too, no save carrying the new strand ever succeeded,
+ 		// so its script is deleted.
+ 		if postAddSaveFailed && applyErr != nil {
+-			removeLaunchScripts(shell.ForGOOS(), e.stateDir(), []string{strand.GUID})
++			e.removeLaunchScripts([]string{strand.GUID})
+ 		}
+ 		if addErr != nil {
+ 			return addErr
+diff --git a/internal/reedengine/spawn.go b/internal/reedengine/spawn.go
+index fcb924b15..eae6a483d 100644
+--- a/internal/reedengine/spawn.go
++++ b/internal/reedengine/spawn.go
+@@ -117,7 +117,8 @@ func (e *Engine) launchStrandLocked(st *ReedState, s *Strand, launchCmd string)
+ 	// The launch command was built in that same dialect, so the two never disagree about which shell is typed into.
+ 	// stageLaunchScript writes the composed line to the strand's launch script.
+ 	// It returns the dialect's source statement for that script, which is what the pane shows.
+-	// A write failure returns the composed line itself, so the pane still launches.
++	// A write failure, or a launch script directory that cannot be resolved, sends the composed line itself,
++	// so the pane still launches.
+ 	// The payload goes as a literal string (-l), so tmux reads no part of it as a key name such as "Enter" or "C-c".
+ 	// It also never splits the payload on an embedded ';'.
+ 	// The launch command is opaque to tmux: shuttle builds arbitrary PowerShell command chains.
+@@ -129,11 +130,26 @@ func (e *Engine) launchStrandLocked(st *ReedState, s *Strand, launchCmd string)
+ 	launchCmd = sh.Chain(e.paneEnvExports(sh, s.GUID), launchCmd)
+ 	composedLine, exe := composePaneLaunchLine(sh, e.executablePath, launchCmd, s.GUID, s.Name, e.geom.ParentName)
+ 	s.LymBin = exe
+-	payload := stageLaunchScript(sh, e.stateDir(), s.GUID, composedLine)
++	payload := composedLine
++	launchDir, launchDirErr := e.launchScriptDir()
++	if launchDirErr != nil {
++		logger.Warn("reed: could not resolve the launch script directory, sending the full launch line", "strand", s.GUID, "err", launchDirErr)
++	} else {
++		payload = stageLaunchScript(sh, launchDir, s.GUID, composedLine)
++	}
+ 	// Typed text reaches the shell's line editor, where a control character such as C-u edits the line, quoted or not.
+ 	// The payload is built from the strand's record, which lies within reach of the session the strand ran.
+ 	if strings.IndexFunc(payload, unicode.IsControl) >= 0 {
+-		return fmt.Errorf("strand %q has a launch line holding a control character, which is unsafe to type into a pane; way forward: make %s writable if it is not, or remove the strand with `lym reed remove` and start it again", s.GUID, launchScriptDir(e.stateDir()))
++		wayForward := "remove the strand with `lym reed remove` and start it again"
++		switch {
++		case !isPlainFileName(s.GUID):
++			// No script is ever written for such a GUID, so only the removal helps.
++		case launchDirErr != nil:
++			wayForward = fmt.Sprintf("fix why the launch script directory could not be resolved (%v), or %s", launchDirErr, wayForward)
++		default:
++			wayForward = fmt.Sprintf("make the launch script directory %q writable if it is not, or %s", launchDir, wayForward)
++		}
++		return fmt.Errorf("strand %q has a launch line holding a control character, which is unsafe to type into a pane; way forward: %s", s.GUID, wayForward)
+ 	}
+ 	if key := sh.DiscardLineKey(); key != "" {
+ 		if err := e.tmux.run("send-keys", "-t", paneID, key); err != nil {
+diff --git a/internal/reedengine/spawn_test.go b/internal/reedengine/spawn_test.go
+index bd04b0074..88a4952f0 100644
+--- a/internal/reedengine/spawn_test.go
++++ b/internal/reedengine/spawn_test.go
+@@ -223,10 +223,20 @@ func launchFake(t *testing.T, e *Engine, onEnter func()) *fakeTmux {
+ 	return fake
+ }
+ 
++// launchScriptDirOf returns e's launch script directory.
++func launchScriptDirOf(t *testing.T, e *Engine) string {
++	t.Helper()
++	launchDir, err := e.launchScriptDir()
++	if err != nil {
++		t.Fatalf("resolve the launch script directory: %v", err)
++	}
++	return launchDir
++}
++
+ // readLaunchScript returns the content of strandGUID's launch script.
+ func readLaunchScript(t *testing.T, e *Engine, strandGUID string) string {
+ 	t.Helper()
+-	data, err := os.ReadFile(launchScriptPath(shell.ForGOOS(), e.stateDir(), strandGUID))
++	data, err := os.ReadFile(launchScriptPath(shell.ForGOOS(), launchScriptDirOf(t, e), strandGUID))
+ 	if err != nil {
+ 		t.Fatalf("read launch script: %v", err)
+ 	}
+@@ -236,7 +246,7 @@ func readLaunchScript(t *testing.T, e *Engine, strandGUID string) string {
+ // assertLaunchDirEmpty fails when the launch directory holds any file.
+ func assertLaunchDirEmpty(t *testing.T, e *Engine) {
+ 	t.Helper()
+-	entries, err := os.ReadDir(launchScriptDir(e.stateDir()))
++	entries, err := os.ReadDir(launchScriptDirOf(t, e))
+ 	if err != nil && !os.IsNotExist(err) {
+ 		t.Fatalf("ReadDir launch dir: %v", err)
+ 	}
+@@ -262,6 +272,7 @@ func breakSaveState(t *testing.T, e *Engine) {
+ // It types the source statement for the script as one line, then sends Enter.
+ // The statement and the Enter are separate send-keys calls.
+ // The script holds the composed pane-binary prelude joined onto the strand's command, not the bare command.
++// The script lies outside the worktree, which the strand's session can write.
+ // A relaunch regenerates the script.
+ // An unresolvable executable path leaves the command alone in it, and an empty command writes the prelude alone.
+ // The variables the geometry's PaneEnv names are exported ahead of the strand's command.
+@@ -352,7 +363,11 @@ func TestLaunchStrandLocked_LaunchScript(t *testing.T) {
+ 			if len(sendKeysCalls) != perLaunch*len(tt.cmds) {
+ 				t.Fatalf("send-keys called %d times, want %d (any discard-line key, the literal payload, then Enter, per launch): %v", len(sendKeysCalls), perLaunch*len(tt.cmds), sendKeysCalls)
+ 			}
+-			path := filepath.Join(e.stateDir(), "reed", "launch", s.GUID+sh.ScriptExt())
++			launchDir := launchScriptDirOf(t, e)
++			if rel, err := filepath.Rel(e.geom.WorktreeRoot, launchDir); err != nil || !strings.HasPrefix(rel, "..") {
++				t.Errorf("launch script directory %q lies inside the worktree %q", launchDir, e.geom.WorktreeRoot)
++			}
++			path := filepath.Join(launchDir, s.GUID+sh.ScriptExt())
+ 			wantLiteral := sendKeysLiteralArg(sh.Source(path))
+ 			if strings.Contains(wantLiteral, "\n") {
+ 				t.Errorf("source statement payload = %q, want a single line with no newline", wantLiteral)
+@@ -386,7 +401,7 @@ func TestLaunchStrandLocked_LaunchScript(t *testing.T) {
+ }
+ 
+ // TestLaunchStrandLocked_WriteFailureSendsTheFullLine pins the degrade path.
+-// A regular file where the launch directory's parent belongs makes the send-keys payload the full composed line.
++// A regular file where the launch directory belongs makes the send-keys payload the full composed line.
+ // The warning names the strand GUID.
+ // A composed line holding a control character, from the command or the strand's record, types nothing instead.
+ // It captures the process-global logger, so it does not run in parallel.
+@@ -397,10 +412,11 @@ func TestLaunchStrandLocked_WriteFailureSendsTheFullLine(t *testing.T) {
+ 	e := newTestEngine(t)
+ 	e.executablePath = func() (string, error) { return "/opt/lym/bin/lym", nil }
+ 	fake := launchFake(t, e, nil)
+-	if err := os.MkdirAll(e.stateDir(), 0o755); err != nil {
++	launchDir := launchScriptDirOf(t, e)
++	if err := os.MkdirAll(filepath.Dir(launchDir), 0o755); err != nil {
+ 		t.Fatalf("MkdirAll: %v", err)
+ 	}
+-	if err := os.WriteFile(filepath.Join(e.stateDir(), "reed"), []byte("x"), 0o644); err != nil {
++	if err := os.WriteFile(launchDir, []byte("x"), 0o644); err != nil {
+ 		t.Fatalf("WriteFile: %v", err)
+ 	}
+ 	buf := logcapture.CaptureVerbose(t)
+diff --git a/internal/reedengine/strand.go b/internal/reedengine/strand.go
+index 23d10bf5b..094a07e0c 100644
+--- a/internal/reedengine/strand.go
++++ b/internal/reedengine/strand.go
+@@ -13,7 +13,6 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/reedengine/render"
+-	"github.com/Knatte18/loomyard/internal/shell"
+ )
+ 
+ // ErrUnknownStrand is the sentinel wrapped by a refusal for a guid that names no strand.
+@@ -425,7 +424,7 @@ func (e *Engine) addStrandLocked(st *ReedState, spec AddSpec) (Strand, error) {
+ 	if needsLaunchOnAdd(spec.Display) {
+ 		if err := e.launchStrandLocked(st, strand, strand.Cmd); err != nil {
+ 			// The record is never persisted, so a script the launch already wrote has no owner.
+-			removeLaunchScripts(shell.ForGOOS(), e.stateDir(), []string{guid})
++			e.removeLaunchScripts([]string{guid})
+ 			return Strand{}, fmt.Errorf("launch strand: %w", err)
+ 		}
+ 	}
+@@ -499,7 +498,7 @@ func (e *Engine) removeStrandLocked(st *ReedState, guid string, recursive bool)
+ 	}
+ 	st.Strands = remaining
+ 	pruneWindowGroups(st)
+-	removeLaunchScripts(shell.ForGOOS(), e.stateDir(), toRemove)
++	e.removeLaunchScripts(toRemove)
+ 
+ 	return removed, paneIDs, nil
+ }
+@@ -661,7 +660,7 @@ func (e *Engine) AddStrandUnless(spec AddSpec, unlessName string) (Strand, bool,
+ 		// so the next reconcile repairs the layout.
+ 		// The launched pane thereby never becomes an untracked orphan that the next select-layout would silently reap.
+ 		if err := SaveState(e.stateDir(), st); err != nil {
+-			removeLaunchScripts(shell.ForGOOS(), e.stateDir(), []string{strand.GUID})
++			e.removeLaunchScripts([]string{strand.GUID})
+ 			return fmt.Errorf("persist strand: %w", err)
+ 		}
+ 
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index 970b20e99..fda5922be 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -61,6 +61,7 @@
+ // They are the files of the engine's account, such as a Claude account's plugin tree, settings and credentials;
+ // Bolt's `_lym/config/` and `.lym/config/`; lym's install directory, which the daemons execute again;
+ // the gate's prebuilt `lym` binaries, which other sessions' gate runs execute;
++// the directory of the launch scripts under the per-user state directory, which a pane's shell sources;
+ // and the git config and hooks of the worktree's repository and of the records store, which Bolt is a checkout of.
+ // So are the worktree configs of the worktree's checkout and of every checkout of the records store.
+ // A missing worktree config is probed only where its repository's config turns `extensions.worktreeConfig` on.
+diff --git a/internal/shuttleengine/tenter.go b/internal/shuttleengine/tenter.go
+index 7309a2230..1fac0e1a8 100644
+--- a/internal/shuttleengine/tenter.go
++++ b/internal/shuttleengine/tenter.go
+@@ -16,8 +16,10 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/dotgit"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/selfexec"
+ 	"github.com/Knatte18/loomyard/internal/shell"
++	"github.com/Knatte18/loomyard/internal/standalonestate"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+ 
+@@ -268,6 +270,7 @@ func (r *Runner) checkSessionStart(tenterPath string, launch Launch) (tenting.Co
+ // The session of launch must not write them.
+ // They hold the engine's own, such as its account's plugin tree, settings and credentials.
+ // They hold lym's install directory, which the daemons execute again.
++// They hold the directory of the launch scripts, which a pane's shell sources.
+ // In a hub they hold Bolt's tracked and untracked config directories.
+ // They also hold the gate's prebuilt lym binaries, which other sessions' gate runs execute.
+ // A git checkout at the worktree root adds the config, worktree config and hooks of its git data.
+@@ -275,7 +278,7 @@ func (r *Runner) checkSessionStart(tenterPath string, launch Launch) (tenting.Co
+ // It adds that store's config and hooks, with the worktree config of every checkout of the store.
+ // A missing worktree config counts only where its repository's config turns worktree configs on.
+ // A directory that holds no git checkout adds no git path.
+-// It fails when lym's binary cannot be resolved, or a checkout's git data cannot be read.
++// It fails when lym's binary or state directory cannot be resolved, or a checkout's git data cannot be read.
+ func (r *Runner) guardedPaths(launch Launch) ([]string, error) {
+ 	lymBinary := r.tenter.lymBinary
+ 	if lymBinary == nil {
+@@ -285,7 +288,11 @@ func (r *Runner) guardedPaths(launch Launch) ([]string, error) {
+ 	if err != nil {
+ 		return nil, fmt.Errorf("shuttle: resolve lym's install directory, which a session inside %s must not write: %w", tenting.Program, err)
+ 	}
+-	paths := append(slices.Clone(launch.GuardedPaths), filepath.Dir(lymPath))
++	userStateDir, err := standalonestate.UserStateDir()
++	if err != nil {
++		return nil, fmt.Errorf("shuttle: resolve the launch script directory, which a session inside %s must not write: %w", tenting.Program, err)
++	}
++	paths := append(slices.Clone(launch.GuardedPaths), filepath.Dir(lymPath), filepath.Join(userStateDir, lymdirs.ReedLaunchDirName))
+ 	checkouts := []string{r.worktreeRoot}
+ 	if r.cfg.BoltDir != "" {
+ 		gatePool := gateslot.Pool{Dir: gateslot.Dir(r.cfg.BoltDir)}
+diff --git a/internal/shuttleengine/tenter_test.go b/internal/shuttleengine/tenter_test.go
+index 36aad13e0..03f94c622 100644
+--- a/internal/shuttleengine/tenter_test.go
++++ b/internal/shuttleengine/tenter_test.go
+@@ -126,6 +126,7 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 				want := []string{
+ 					pluginTree,
+ 					"/opt/lym/bin",
++					filepath.Join(os.Getenv("XDG_STATE_HOME"), "lym", lymdirs.ReedLaunchDirName),
+ 					filepath.Join(bolt, "_lym", "config"),
+ 					filepath.Join(bolt, ".lym", "config"),
+ 					filepath.Join(bolt, ".lym", "gate", "prebuilt"),
+diff --git a/internal/standalonestate/doc.go b/internal/standalonestate/doc.go
+index b06aa9acb..ca0c2ca34 100644
+--- a/internal/standalonestate/doc.go
++++ b/internal/standalonestate/doc.go
+@@ -2,6 +2,7 @@
+ 
+ // Package standalonestate derives a per-target-directory hash8 and a per-OS state directory.
+ // It imports only the standard library, so every standalone CLI package can import it with no cycle risk.
++// Hash8 answers a directory's identity alone, for a per-directory record that needs no state directory.
+ //
+ // Derive requires target to be absolute.
+ // Resolving a relative target against the process working directory belongs at the CLI argument-parsing boundary;
+@@ -26,7 +27,7 @@
+ // its stdlib-only allowlist omits internal/lymcwd.
+ // See PATTERN-cwd-resolution.
+ //
+-// Derive normalizes the target before hashing: symlinks resolved, the result cleaned, lower-cased on Windows.
++// Hash8 normalizes the target before hashing: symlinks resolved, the result cleaned, lower-cased on Windows.
+ // Two spellings of the same directory therefore hash identically.
+ // The case fold is Windows-only to match internal/lymcwd's samePath rule, which every other path comparison in lym uses.
+ // Another case-insensitive filesystem, such as the default macOS APFS, behaves differently:
+diff --git a/internal/standalonestate/standalonestate.go b/internal/standalonestate/standalonestate.go
+index b7e0ad591..08a00f9af 100644
+--- a/internal/standalonestate/standalonestate.go
++++ b/internal/standalonestate/standalonestate.go
+@@ -1,5 +1,6 @@
+ // standalonestate.go derives the hash8 identifier and per-OS state directory of a standalone CLI session.
+ // The two values name the session's socket, tmux session, and state files.
++// It also derives a directory's hash8 identity on its own.
+ 
+ package standalonestate
+ 
+@@ -89,26 +90,39 @@ func Normalize(target string) string {
+ 	return filepath.Clean(resolved)
+ }
+ 
+-// derive takes every environment-shaped input as a plain parameter,
+-// so a test can drive both platform branches without depending on runtime.GOOS.
+-// An empty string means unset: derive cannot tell unset from set-to-empty, and neither yields a usable directory.
+-// The returned stateDir is always absolute, or the call fails.
+-func derive(goos, localAppData, xdgStateHome, home, target string) (stateDir string, hash8 string, err error) {
++// Hash8 returns the eight-hex-digit identity of target, for a record kept per directory that needs no state directory.
++// Two spellings of one directory give one identity.
++// target must already be absolute.
++func Hash8(target string) (string, error) {
++	return hash8For(runtime.GOOS, target)
++}
++
++// hash8For takes the platform as a parameter, so a test can drive both case rules.
++func hash8For(goos, target string) (string, error) {
+ 	if !filepath.IsAbs(target) {
+-		return "", "", fmt.Errorf("%w: %q", errRelativeTarget, target)
++		return "", fmt.Errorf("%w: %q", errRelativeTarget, target)
+ 	}
+ 
+-	resolved := Normalize(target)
+-
+ 	// Fold case on Windows only, as path comparison does there.
+ 	// Hashing has no comparison step, so the fold applies to the string that is hashed.
+-	hashInput := resolved
++	hashInput := Normalize(target)
+ 	if goos == "windows" {
+ 		hashInput = strings.ToLower(hashInput)
+ 	}
+ 
+ 	sum := sha256.Sum256([]byte(hashInput))
+-	hash8 = hex.EncodeToString(sum[:])[:8]
++	return hex.EncodeToString(sum[:])[:8], nil
++}
++
++// derive takes every environment-shaped input as a plain parameter,
++// so a test can drive both platform branches without depending on runtime.GOOS.
++// An empty string means unset: derive cannot tell unset from set-to-empty, and neither yields a usable directory.
++// The returned stateDir is always absolute, or the call fails.
++func derive(goos, localAppData, xdgStateHome, home, target string) (stateDir string, hash8 string, err error) {
++	hash8, err = hash8For(goos, target)
++	if err != nil {
++		return "", "", err
++	}
+ 
+ 	stateDir, err = stateDirFor(goos, localAppData, xdgStateHome, home, hash8)
+ 	if err != nil {
+diff --git a/internal/websterengine/audit.go b/internal/websterengine/audit.go
+index af9fd79a4..0ddbe9b7a 100644
+--- a/internal/websterengine/audit.go
++++ b/internal/websterengine/audit.go
+@@ -343,7 +343,7 @@ func fabricReferenceCommand(entry string) (string, bool) {
+ // A parent write is correctness when its path lies under the run's state, reports or plan directory.
+ // The run's `_lym` directory (the parent of geom.WebsterDir) counts too.
+ // So does the `.lym` state directory (the parent of geom.ScratchDir), which git ignores:
+-// it holds webster's locks, another module's lock or pause flag, and a reed launch script, which decide what a run does.
++// it holds webster's locks and another module's lock, pause flag or state, which decide what a run does.
+ // A write within another worktree of the task repository, or within that worktree's `_lym`, is correctness;
+ // the innermost worktree holding the write decides, so an outer worktree never claims a write inside a nested one.
+ // A write inside this worktree is correctness when git does not ignore it; every other parent write is policy.
+diff --git a/internal/websterengine/auditseverity_test.go b/internal/websterengine/auditseverity_test.go
+index fa38c4c57..ea320e671 100644
+--- a/internal/websterengine/auditseverity_test.go
++++ b/internal/websterengine/auditseverity_test.go
+@@ -21,12 +21,21 @@ func readsOnlyCat(cmd string) bool { return strings.HasPrefix(cmd, "cat ") }
+ func TestClassifyViolation(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	root := gitwrapNewScratchRepo(t)
+-	if err := os.WriteFile(filepath.Join(root, ".gitignore"), []byte("ignored.log\n_lym/\n"), 0o644); err != nil {
++	if err := os.WriteFile(filepath.Join(root, ".gitignore"), []byte("ignored.log\n_lym/\n.lym/\n"), 0o644); err != nil {
+ 		t.Fatal(err)
+ 	}
+ 	gitkit.CommitFile(t, root, "tracked.txt", "x", "add tracked")
+ 	gitkit.Git(t, root, "add", ".gitignore")
+ 	gitkit.Git(t, root, "commit", "-m", "ignore")
++	// The .lym files exist, since git reports no ignored status for a path that is absent.
++	for _, path := range []string{filepath.Join(root, ".lym", "reed", "reed.json"), filepath.Join(root, ".lym", "shed", "run.lock")} {
++		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
++			t.Fatal(err)
++		}
++		if err := os.WriteFile(path, []byte("{}"), 0o644); err != nil {
++			t.Fatal(err)
++		}
++	}
+ 
+ 	geom := Geometry{
+ 		AnchorRoot:   root,
+@@ -113,7 +122,7 @@ func TestClassifyViolation(t *testing.T) {
+ 		{"outside worktree", AuditViolation{Class: ClassParentWrite, Path: filepath.Join(outside, "f.txt")}, geom, AuditSeverityPolicy},
+ 		{"pause flag", AuditViolation{Class: ClassParentWrite, Path: filepath.Join(geom.ScratchDir, "pause")}, geom, AuditSeverityCorrectness},
+ 		{"lock file", AuditViolation{Class: ClassParentWrite, Path: filepath.Join(geom.ScratchDir, "mutate.lock")}, geom, AuditSeverityCorrectness},
+-		{"reed launch script", AuditViolation{Class: ClassParentWrite, Path: filepath.Join(root, ".lym", "reed", "launch", "guid.sh")}, geom, AuditSeverityCorrectness},
++		{"module scratch file", AuditViolation{Class: ClassParentWrite, Path: filepath.Join(root, ".lym", "reed", "reed.json")}, geom, AuditSeverityCorrectness},
+ 		{"other module lock", AuditViolation{Class: ClassParentWrite, Path: filepath.Join(root, ".lym", "shed", "run.lock")}, geom, AuditSeverityCorrectness},
+ 		{"ignored build artifact outside state dirs", AuditViolation{Class: ClassParentWrite, Path: filepath.Join(root, "ignored.log")}, geom, AuditSeverityPolicy},
+ 		{"other worktree tracked file", AuditViolation{Class: ClassParentWrite, Path: filepath.Join(second, "tracked.txt")}, geom, AuditSeverityCorrectness},
+diff --git a/pattern/PATTERN-lym-files.md b/pattern/PATTERN-lym-files.md
+index d0538b837..19458c11f 100644
+--- a/pattern/PATTERN-lym-files.md
++++ b/pattern/PATTERN-lym-files.md
+@@ -73,6 +73,11 @@ A fact every hub on the machine shares lives once, outside every hub, so no hub
+   every hub's status line and usage-limit switch write the one record, and every hub's pick reads it.
+ - The host wait directory `lymdirs.HostWaitDirName` holds one wait record per remote host.
+   A network failure against the host starts its wait, which every hub's git network calls to that host wait out.
++- The reed launch directory `lymdirs.ReedLaunchDirName` holds the launch scripts of each anchor, one directory per anchor hash.
++  They are a worktree's state, placed there because a pane shell sources them outside any confinement,
++  and a confined session can write its worktree's `.lym`.
++  A launch script is no record: it is a plain-text script replaced atomically by rename.
++  It takes no lock, since one locked engine writes each anchor's directory.
+ - What lives there is still a cache a fresh machine starts without, and an absent file reads as empty.
+   Each record there is Go-written JSON read and rewritten through `internal/state`, so an unknown key survives a rewrite.
+ - Each record's lock sits beside it, since the directory belongs to no checkout and holds no tracked file.
