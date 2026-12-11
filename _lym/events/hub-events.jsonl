@@ -5666,3 +5666,4 @@
 {"time":"2026-12-11T18:43:08.388029728Z","id":"cb58ddab3a7c29b8","machine":"neve","actor":"ly:orch","handle":"R2","slug":"area-trial-lyt","kind":"board-write","what":"changed R2 area-trial-lyt: parked","why":""}
 {"time":"2026-12-11T18:43:12.031696326Z","id":"30ac5f4a2418c860","machine":"neve","actor":"ly:orch","handle":"T1","slug":"finalize-whole-tree-again","kind":"board-write","what":"created T1 finalize-whole-tree-again (task)","why":""}
 {"time":"2026-12-11T18:43:14.849455895Z","id":"01dd4e4772b57c2f","machine":"neve","actor":"ly:orch","handle":"T1","slug":"finalize-whole-tree-again","kind":"board-write","what":"changed T1 finalize-whole-tree-again: depends_on","why":""}
+{"time":"2026-12-11T18:43:17.603668116Z","id":"1c98c3586c6cec6c","machine":"neve","actor":"ly:orch","handle":"T1","slug":"finalize-whole-tree-again","kind":"board-write","what":"changed T1 finalize-whole-tree-again: released, status draft → none","why":""}
