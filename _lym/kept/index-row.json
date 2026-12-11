@@ -1,0 +1,16 @@
+{
+  "slug": "prebuilt-prune-live",
+  "handle": "T4",
+  "title": "The gate prebuilt store prunes a binary a live gate run still uses",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "2f8928ff53c05b053ec1033d634336f8c11b01ea",
+  "landing_time": "2026-12-11T08:48:29Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
