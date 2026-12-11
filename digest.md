@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:38:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:38:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## raddle-files-released
 
+- 12-11 15:38 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 15:38 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 keeps the release in the filing write, as the operator decision says raddle files tasks released and never draft; the fixer rewrites the comment at internal/loomcli/raddlewiring.go:249-250 to say a filed task may already have started when the parent reads the steps warning. F3 accepts the gap: a part under a park stays draft, since the board refuses to release a parked task; the docs already state this; a release after the park lifts goes to a follow-up board note.
 - 12-11 15:08 run-start by ly:DOBBY: started the run's first pass
 - 12-11 15:08 board-write by ly:orch: changed T15 raddle-files-released: released, status draft → none
