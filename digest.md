@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T07:49:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T07:49:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## typescript-hub-trial
@@ -672,7 +672,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 07:56 landing by ly:DOBBY: orch-prompt-in-bolt: landed as 0a5334036c89
 - 12-10 07:49 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 07:49 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-10 07:49 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F1: option (a), keep ORCH.md as built. The board entry's change lists the file's contents as the role, the glossary and every orch-prompt heddle entry; ORCH.md holds all three and its intro points to HEDDLE.md for the entries every session of the orch's engine gets. Option (b) would go past that list and add open design work. The ruling leaves no fixer work; round 2 holds no BLOCKING finding and no red live gate, and F2-F4 are resolved.
 
 ## setup-context-cuts
 
@@ -680,6 +679,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 07:49 settle by ly:AUTONOMY: dropped ly:typescript-hub-trial:darn's reply #7250, because its forward has no entry in the relay record
 - 12-11 07:40 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `tenter-config-di-followup-9cd3e7`, `tenter-config-di-followup-606710`, `reed-replay-rewrap`, `daemon-in-tent`, `tenting-read-fails-closed`, `prebuilt-prune-live`, `window-home-follows-move`, `sync-field-never-clears`, `typescript-hub-trial`, `heddle-ignore-vs-exclude`, `finalize-spent-fixer-range`, `halt-note-repeat-history`; notes gone: none, because Every note touches a package no other listed note touches, so each is a group of one, and none is marked due; by the group rule each waits for a later line, and no write was made. Packages read: E2 areaengine/config, E4 fabricengine pull paths, B1 reedengine, B2 proc daemon starts, B3 gatecli/claudecli, B4 gaterun prebuild, F1 kwinplace, B5 pushledger, F2 a driver trial on a sandbox hub, E5 heddle, B6 landingshed finalize, B7 loomcli halt/haltnote.
 - 12-11 07:39 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-11 07:38 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
