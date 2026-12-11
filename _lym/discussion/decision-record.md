@@ -17,3 +17,9 @@ The arbiter of run reed-replay-rewrap left this work outside the run when it rul
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-c11ede -->
+- Ruled by arbiter on 2026-12-11, on finding F2, at round 1 at Code-Bouncer of run reed-replay-rewr-followup-f23a98: Accept the departure from PATTERN-lym-files for this task and keep the launch scripts under the per-user lym state directory in lymdirs.ReedLaunchDirName, as the board entry's design asks. The fixer changes neither PATTERN.md's entry line nor the rule lines of pattern/PATTERN-lym-files.md. It keeps the reed launch directory bullet, which may say the placement departs from the Durable and ephemeral state rule and the Machine-wide state rule, and why. It makes a new commit (never an amend) whose message ends with the trailer line "Pattern-Departure: PATTERN-lym-files — launch scripts are a worktree's never-tracked state placed under the per-user lym state directory, not under .lym, because the pane shell sources them outside every tent and a confined session can write its worktree's .lym".
+<!-- /lym:ruling arbiter-r1-c11ede -->
