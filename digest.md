@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:18:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:19:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-account-dir
+
+- 12-11 15:19 landing by ly:DOBBY: tent-account-dir: landed as a4d92c0c28b8
+- 12-11 14:40 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-11 14:40 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-11 14:39 settle by arbiter: circling continue: Code-Bouncer round 1, because F2 is settled by the decision record's Goal, which names reaching a code run's session record through the strand's GUID and FindRun (rundir.go): ruled in scope as choice (a). The fixer resolves LYM_STRAND_NAME to the live strand's GUID through reedengine.LoadState of the worktree's .lym (as sweepOrphansOpportunistic reads it), looks the run up with FindRun/findRunByStrand, matches an opened session's strand.json by that GUID, and drops findRunningRunByStrandName's newest-running-record pick, so a stale running record under a reused role name is never chosen; TestTentAccount gains a stale-record row. Round 1 holds no BLOCKING finding and the live gate is not red.
+- 12-11 14:07 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:07 board-write by ly:orch: changed T4 tent-account-dir: released, status draft → none
 
 ## tent-credentials-out
 
@@ -199,14 +208,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 12:50 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-11 12:40 board-write by ly:triage: changed T3 reed-status-bar-two-rows: body, handle E7 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged E6 autonomy-buttons-per-level into reed-status-bar-two-rows, because E7 and E6: both change reed status bar, one group of two notes makes one darn task
 - 12-11 12:01 board-write by ly:orch: created E7 reed-status-bar-two-rows (note)
-
-## tent-account-dir
-
-- 12-11 14:40 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-11 14:40 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-11 14:39 settle by arbiter: circling continue: Code-Bouncer round 1, because F2 is settled by the decision record's Goal, which names reaching a code run's session record through the strand's GUID and FindRun (rundir.go): ruled in scope as choice (a). The fixer resolves LYM_STRAND_NAME to the live strand's GUID through reedengine.LoadState of the worktree's .lym (as sweepOrphansOpportunistic reads it), looks the run up with FindRun/findRunByStrand, matches an opened session's strand.json by that GUID, and drops findRunningRunByStrandName's newest-running-record pick, so a stale running record under a reused role name is never chosen; TestTentAccount gains a stale-record row. Round 1 holds no BLOCKING finding and the live gate is not red.
-- 12-11 14:07 run-start by ly:DOBBY: started the run's first pass
-- 12-11 14:07 board-write by ly:orch: changed T4 tent-account-dir: released, status draft → none
 
 ## gate-farm-first
 
