@@ -1,0 +1,692 @@
+diff --git a/internal/fslink/linkcalls_enforcement_test.go b/internal/fslink/linkcalls_enforcement_test.go
+index 27d6231d5..3fb83d382 100644
+--- a/internal/fslink/linkcalls_enforcement_test.go
++++ b/internal/fslink/linkcalls_enforcement_test.go
+@@ -23,6 +23,7 @@ import (
+ // An entry admits one link call in one file, and its reason names the obstacle to creating the link through fslink.
+ var allowedLinkCalls = []scankit.Entry{
+ 	{Key: "docs/research/platform/seccomp-connect-probe/main.go:os.Symlink", Why: "a //go:build ignore research probe that records one measured run links to Unix sockets in its scratch directory to measure a connect through a symlink; it makes no lym link"},
++	{Key: "internal/shedadapters/circling.go:os.Link", Why: "publishes a fully written temp file under its final name with a hard link, which refuses a name already taken; fslink makes only symbolic links and junctions, which cannot publish a file whole and exclusively"},
+ 	{Key: "tools/deploy/main.go:os.Symlink", Why: "copies a plugin-tree symlink verbatim, keeping its raw target without reading whether it names a file or a directory, which fslink's primitives each need to know"},
+ 	{Key: "docs/research/platform/seccomp-connect-probe/main.go:os.Symlink", Why: "a study's standalone probe, built only by go run, links to Unix sockets, which fslink's directory links cannot name"},
+ 	{Key: "docs/research/platform/account-dir-trials/", Why: "the account-directory trials are //go:build ignore binaries built only by their run.sh; they link a stand-in account directory's files and a shared directory in their scratch directory to measure a session's and a restricted child's file access, and make no lym link"},
+diff --git a/internal/landingshed/mergerecord.go b/internal/landingshed/mergerecord.go
+index 40d7f9fa8..83e37939b 100644
+--- a/internal/landingshed/mergerecord.go
++++ b/internal/landingshed/mergerecord.go
+@@ -59,8 +59,13 @@ func MergeRecordPath(scratchDir string) string {
+ 	return filepath.Join(scratchDir, mergeRecordFile)
+ }
+ 
++// ErrMergeRecordUndecodable reports a merge record whose content does not decode as YAML.
++var ErrMergeRecordUndecodable = errors.New("landingshed: the merge record does not decode")
++
+ // ReadMergeRecord reads the record at path.
+-// An absent file returns found == false with a nil error; unreadable or undecodable content is an error.
++// An absent file returns found == false with a nil error.
++// Content that does not decode is an error wrapping ErrMergeRecordUndecodable;
++// any other read failure is an error that does not wrap it.
+ func ReadMergeRecord(path string) (MergeRecord, bool, error) {
+ 	data, err := os.ReadFile(path)
+ 	if errors.Is(err, fs.ErrNotExist) {
+@@ -71,7 +76,7 @@ func ReadMergeRecord(path string) (MergeRecord, bool, error) {
+ 	}
+ 	var rec MergeRecord
+ 	if err := yaml.Unmarshal(data, &rec); err != nil {
+-		return MergeRecord{}, false, fmt.Errorf("landingshed: decode merge record %s: %w", path, err)
++		return MergeRecord{}, false, fmt.Errorf("%w: %s: %w", ErrMergeRecordUndecodable, path, err)
+ 	}
+ 	return rec, true, nil
+ }
+diff --git a/internal/shedadapters/circling.go b/internal/shedadapters/circling.go
+index bdd7f645c..14962a3f7 100644
+--- a/internal/shedadapters/circling.go
++++ b/internal/shedadapters/circling.go
+@@ -21,6 +21,7 @@ import (
+ 	"gopkg.in/yaml.v3"
+ 
+ 	"github.com/Knatte18/loomyard/internal/burlerengine"
++	"github.com/Knatte18/loomyard/internal/fsx"
+ )
+ 
+ // CirclingDecision is the operator's answer to an escalated round.
+@@ -189,27 +190,32 @@ func recordAutoContinue(runDir string, round int) error {
+ 	return createCirclingDecision(runDir, round, CirclingContinue, EscalationBudget, true, nil)
+ }
+ 
+-// createCirclingDecision writes round's pending decision file, refusing with ErrCirclingDecided to overwrite one.
++// createCirclingDecision writes round's pending decision file whole or not at all.
++// It refuses with ErrCirclingDecided to overwrite one.
++// A failed or killed write leaves no decision file, so the round can be decided again.
+ // inScope lists the findings a continue rules in scope, none for any other decision.
+ func createCirclingDecision(runDir string, round int, d CirclingDecision, cause EscalationCause, automatic bool, inScope []string) error {
+ 	path := circlingDecisionPath(runDir, round)
+-	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
++	content, err := renderCirclingDecision(round, d, cause, false, automatic, inScope)
++	if err != nil {
++		return err
++	}
++	temp, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".*.tmp")
+ 	if err != nil {
++		return fmt.Errorf("shedadapters: create circling decision %s: %w", path, err)
++	}
++	defer os.Remove(temp.Name())
++	_, writeErr := temp.Write(content)
++	if err := errors.Join(writeErr, temp.Close()); err != nil {
++		return fmt.Errorf("shedadapters: write circling decision %s: %w", path, err)
++	}
++	// A hard link publishes the complete file under its name and refuses a name already taken.
++	if err := os.Link(temp.Name(), path); err != nil {
+ 		if errors.Is(err, fs.ErrExist) {
+ 			return ErrCirclingDecided
+ 		}
+ 		return fmt.Errorf("shedadapters: create circling decision %s: %w", path, err)
+ 	}
+-	content, err := renderCirclingDecision(round, d, cause, false, automatic, inScope)
+-	if err == nil {
+-		_, err = f.Write(content)
+-	}
+-	if closeErr := f.Close(); err == nil {
+-		err = closeErr
+-	}
+-	if err != nil {
+-		return fmt.Errorf("shedadapters: write circling decision %s: %w", path, err)
+-	}
+ 	return nil
+ }
+ 
+@@ -343,6 +349,7 @@ func readCirclingFile(runDir string, round int) (decision CirclingDecision, caus
+ // settleCirclingAccept rewrites round's pending accept as settled.
+ // It returns an error when the decision is absent or is not an accept,
+ // and it keeps the record's automatic value.
++// The rewrite replaces the file atomically, so a failed or killed write leaves the pending accept in place.
+ func settleCirclingAccept(runDir string, round int) error {
+ 	decision, cause, _, automatic, exists, err := readCirclingFile(runDir, round)
+ 	if err != nil {
+@@ -359,7 +366,7 @@ func settleCirclingAccept(runDir string, round int) error {
+ 		return err
+ 	}
+ 	path := circlingDecisionPath(runDir, round)
+-	if err := os.WriteFile(path, content, 0o644); err != nil {
++	if err := fsx.AtomicWriteBytes(path, content); err != nil {
+ 		return fmt.Errorf("shedadapters: write circling decision %s: %w", path, err)
+ 	}
+ 	return nil
+diff --git a/internal/shedadapters/circling_linux_test.go b/internal/shedadapters/circling_linux_test.go
+new file mode 100644
+index 000000000..4e556142a
+--- /dev/null
++++ b/internal/shedadapters/circling_linux_test.go
+@@ -0,0 +1,49 @@
++// circling_linux_test.go covers circling decision writes that fail part-way, under a file size limit only Linux sets.
++// Its test sets the process's file size limit, so it does not run in parallel.
++
++package shedadapters
++
++import (
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/fsizekit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// circlingWriteLimitBytes is a file size limit below the length of every rendered decision file.
++const circlingWriteLimitBytes = 8
++
++// TestCirclingDecision_FailedWriteLeavesTheRoundDecidable fails a decision write part-way, then a settle.
++// The round still awaits a decision after the first, and still holds its pending accept after the second;
++// each write succeeds when retried.
++func TestCirclingDecision_FailedWriteLeavesTheRoundDecidable(t *testing.T) {
++	tiergate.Require(t, 0)
++	dir := t.TempDir()
++	layoutCirclingRun(t, dir, 1, "CIRCLING")
++	writeEscalationRecord(t, dir, EscalationCircling)
++
++	var recordErr error
++	fsizekit.UnderLimit(t, circlingWriteLimitBytes, func() { _, _, recordErr = RecordCirclingDecision(dir, CirclingAccept) })
++	if recordErr == nil {
++		t.Fatal("RecordCirclingDecision() under the file size limit = nil; want an error")
++	}
++	if round, _, pending, err := PendingEscalation(dir); err != nil || !pending || round != 1 {
++		t.Errorf("PendingEscalation() after the failed write = (%d, pending %v, %v); want (1, true, nil)", round, pending, err)
++	}
++	if _, _, err := RecordCirclingDecision(dir, CirclingAccept); err != nil {
++		t.Fatalf("RecordCirclingDecision() retried = %v; want nil", err)
++	}
++
++	var settleErr error
++	fsizekit.UnderLimit(t, circlingWriteLimitBytes, func() { settleErr = settleCirclingAccept(dir, 1) })
++	if settleErr == nil {
++		t.Fatal("settleCirclingAccept() under the file size limit = nil; want an error")
++	}
++	decision, _, settled, exists, err := readCirclingDecision(dir, 1)
++	if err != nil || !exists || settled || decision != CirclingAccept {
++		t.Errorf("readCirclingDecision() after the failed settle = (%q, settled %v, exists %v, %v); want (%q, false, true, nil)", decision, settled, exists, err, CirclingAccept)
++	}
++	if err := settleCirclingAccept(dir, 1); err != nil {
++		t.Errorf("settleCirclingAccept() retried = %v; want nil", err)
++	}
++}
+diff --git a/internal/shedarbiter/consume.go b/internal/shedarbiter/consume.go
+index 8eb294f0c..8414487b8 100644
+--- a/internal/shedarbiter/consume.go
++++ b/internal/shedarbiter/consume.go
+@@ -4,7 +4,10 @@
+ package shedarbiter
+ 
+ import (
++	"errors"
+ 	"fmt"
++	"io/fs"
++	"os"
+ 
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/sheddriver"
+@@ -21,8 +24,8 @@ import (
+ // or the run already stands at the verdict's goto target, in which case no second goto is performed.
+ // A pause_requested left by an older binary does not refuse:
+ // Relaunch carries it through and the shed honours it at the next producer boundary.
+-// Admit writes the applied mark before the goto is performed,
+-// so the mark and the move land under one hold of the status lock.
++// Admit writes the applied mark under the status lock, before the status write that performs the goto.
++// When that write fails, the mark is removed, so a retry consumes the attempt again.
+ // Every refusal names the verdict path and the hand-on way forward:
+ // the driver's stop report quotes the verdict and the run's parent decides.
+ func ConsumeAttempt(attemptDir string, base shedengine.RelaunchRequest) error {
+@@ -54,13 +57,32 @@ func ConsumeAttempt(attemptDir string, base shedengine.RelaunchRequest) error {
+ 
+ 	request := base
+ 	request.Target = envelope.Goto
++	marked, moveWritten := false, false
+ 	request.Admit = func(current shedengine.Status) (bool, error) {
+ 		inEffect, reason := sheddriver.AdmitRelaunch(current, attempt.StopKey, attempt.PauseBefore, attempt.PauseAfter, request.Target, "arbiter")
+ 		if reason != "" {
+ 			return false, refuse("%s", reason)
+ 		}
+-		return inEffect, loomengine.MarkArbiterApplied(attemptDir)
++		if err := loomengine.MarkArbiterApplied(attemptDir); err != nil {
++			return false, err
++		}
++		marked = true
++		return inEffect, nil
++	}
++	// Relaunch calls Admitted only once the move is written, so an error after it leaves the move and its mark standing.
++	admitted := base.Admitted
++	request.Admitted = func(target string) error {
++		moveWritten = true
++		if admitted == nil {
++			return nil
++		}
++		return admitted(target)
+ 	}
+ 	_, err = shedengine.Relaunch(request)
++	if err != nil && marked && !moveWritten {
++		if removeErr := os.Remove(loomengine.ArbiterAppliedPath(attemptDir)); removeErr != nil && !errors.Is(removeErr, fs.ErrNotExist) {
++			return errors.Join(err, fmt.Errorf("loom: remove the applied mark of arbiter attempt %s: %w", attemptDir, removeErr))
++		}
++	}
+ 	return err
+ }
+diff --git a/internal/shedarbiter/consume_linux_test.go b/internal/shedarbiter/consume_linux_test.go
+new file mode 100644
+index 000000000..8de182576
+--- /dev/null
++++ b/internal/shedarbiter/consume_linux_test.go
+@@ -0,0 +1,66 @@
++// consume_linux_test.go covers a re-launch whose status write fails, under a file size limit only Linux sets.
++// Its test sets the process's file size limit, so it does not run in parallel.
++
++package shedarbiter
++
++import (
++	"os"
++	"path/filepath"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/loomengine"
++	"github.com/Knatte18/loomyard/internal/sheddriver"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/state"
++	"github.com/Knatte18/loomyard/internal/testkit/fsizekit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestConsumeAttempt_FailedStatusWriteLeavesTheAttemptUnapplied fails the status write that performs the verdict's goto.
++// The attempt carries no applied mark afterwards, so a retry consumes it and moves the run.
++func TestConsumeAttempt_FailedStatusWriteLeavesTheAttemptUnapplied(t *testing.T) {
++	tiergate.Require(t, 0)
++	root := t.TempDir()
++	statusPath := filepath.Join(root, "status.json")
++	statusLock := filepath.Join(root, "scratch", "status.lock")
++	runLock := filepath.Join(root, "scratch", "run.lock")
++	attemptDir := filepath.Join(root, "arbiter", "attempt-1")
++	status := shedengine.Status{
++		CurrentProducer: "Plan-Bouncer",
++		State:           shedengine.StateBlocked,
++		History:         []shedengine.HistoryEntry{{Producer: "Plan-Write", Outcome: shedengine.Done}, {Producer: "Plan-Bouncer", Outcome: shedengine.Done}},
++	}
++	if err := os.MkdirAll(filepath.Dir(statusLock), 0o755); err != nil {
++		t.Fatal(err)
++	}
++	if err := state.WriteJSON(statusPath, statusLock, status); err != nil {
++		t.Fatal(err)
++	}
++	if err := loomengine.WriteArbiterAttempt(attemptDir, loomengine.ArbiterAttempt{Number: 1, StopKey: sheddriver.StopKeyOf(status)}); err != nil {
++		t.Fatal(err)
++	}
++	envelope := loomengine.ArbiterEnvelope{Verdict: loomengine.ArbiterVerdictResume, Reason: "safe", Goto: "Plan-Write"}
++	if err := loomengine.WriteArbiterEnvelope(loomengine.ArbiterEnvelopePath(attemptDir), envelope); err != nil {
++		t.Fatal(err)
++	}
++	request := shedengine.RelaunchRequest{
++		StatusPath: statusPath, LockPath: runLock, StatusLockPath: statusLock,
++		Producers: []shedengine.ProducerDef{{Name: "Plan-Write"}, {Name: "Plan-Bouncer"}}, RunID: "self",
++	}
++
++	var consumeErr error
++	fsizekit.UnderLimit(t, 16, func() { consumeErr = ConsumeAttempt(attemptDir, request) })
++	if consumeErr == nil {
++		t.Fatal("ConsumeAttempt() under the file size limit = nil; want the status write's error")
++	}
++	if applied, err := loomengine.ArbiterApplied(attemptDir); err != nil || applied {
++		t.Errorf("ArbiterApplied() after the failed status write = %v, %v; want false, nil", applied, err)
++	}
++	if err := ConsumeAttempt(attemptDir, request); err != nil {
++		t.Fatalf("ConsumeAttempt() retried = %v; want nil", err)
++	}
++	got, _, err := state.ReadJSON[shedengine.Status](statusPath, statusLock)
++	if err != nil || got.CurrentProducer != "Plan-Write" {
++		t.Errorf("status after the retry = %+v, %v; want current producer Plan-Write", got, err)
++	}
++}
+diff --git a/internal/sheddriver/recordjson.go b/internal/sheddriver/recordjson.go
+index f7ae83cd8..9b814f029 100644
+--- a/internal/sheddriver/recordjson.go
++++ b/internal/sheddriver/recordjson.go
+@@ -8,19 +8,18 @@ import (
+ 	"fmt"
+ 	"io/fs"
+ 	"os"
+-	"path/filepath"
++
++	"github.com/Knatte18/loomyard/internal/fsx"
+ )
+ 
+-// writeRecordJSON creates path's directory and writes v there as indented JSON.
++// writeRecordJSON creates path's directory and writes v there as indented JSON, replacing any earlier file atomically.
++// A failed or killed write leaves the earlier file, or none, never a partial one.
+ func writeRecordJSON(path string, v any) error {
+ 	data, err := json.MarshalIndent(v, "", "  ")
+ 	if err != nil {
+ 		return fmt.Errorf("sheddriver: encode record %q: %w", path, err)
+ 	}
+-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+-		return fmt.Errorf("sheddriver: create record directory: %w", err)
+-	}
+-	if err := os.WriteFile(path, append(data, '\n'), 0o644); err != nil {
++	if err := fsx.AtomicWriteBytes(path, append(data, '\n')); err != nil {
+ 		return fmt.Errorf("sheddriver: write record %q: %w", path, err)
+ 	}
+ 	return nil
+diff --git a/internal/sheddriver/seam_enforcement_test.go b/internal/sheddriver/seam_enforcement_test.go
+index 3c9c9ce14..b836c08ce 100644
+--- a/internal/sheddriver/seam_enforcement_test.go
++++ b/internal/sheddriver/seam_enforcement_test.go
+@@ -19,6 +19,8 @@ var sheddriverAllowedImports = []string{
+ 	"github.com/Knatte18/loomyard/internal/buildvcs",
+ 	"github.com/Knatte18/loomyard/internal/configengine",
+ 	"github.com/Knatte18/loomyard/internal/editdirective",
++	// fsx replaces the tackler's records atomically.
++	"github.com/Knatte18/loomyard/internal/fsx",
+ 	"github.com/Knatte18/loomyard/internal/lock",
+ 	"github.com/Knatte18/loomyard/internal/logger",
+ 	"github.com/Knatte18/loomyard/internal/modelspec",
+diff --git a/internal/sheddriver/tacklerrecords.go b/internal/sheddriver/tacklerrecords.go
+index 07ae21005..cd87c3ba5 100644
+--- a/internal/sheddriver/tacklerrecords.go
++++ b/internal/sheddriver/tacklerrecords.go
+@@ -90,8 +90,9 @@ func ReadTacklerAttempt(dir string) (TacklerAttempt, error) {
+ 
+ // ListTacklerAttempts reads every subdirectory of tacklerDir as an attempt, sorted by Number.
+ // An absent tacklerDir lists none.
+-// A subdirectory with no readable attempt.json is an error naming it:
+-// the driver writes that file before anything else, and the count of attempts is the spawn budget.
++// The driver writes attempt.json before it spawns.
++// A subdirectory without one holds an attempt that never began, and is skipped.
++// One whose attempt.json does not read is an error naming it, since the count of attempts is the spawn budget.
+ func ListTacklerAttempts(tacklerDir string) ([]TacklerAttempt, error) {
+ 	entries, err := os.ReadDir(tacklerDir)
+ 	if errors.Is(err, fs.ErrNotExist) {
+@@ -105,10 +106,16 @@ func ListTacklerAttempts(tacklerDir string) ([]TacklerAttempt, error) {
+ 		if !entry.IsDir() {
+ 			continue
+ 		}
+-		attempt, err := ReadTacklerAttempt(filepath.Join(tacklerDir, entry.Name()))
++		dir := filepath.Join(tacklerDir, entry.Name())
++		var attempt TacklerAttempt
++		found, err := readRecordJSON(filepath.Join(dir, tacklerAttemptFileName), &attempt)
+ 		if err != nil {
+ 			return nil, err
+ 		}
++		if !found {
++			continue
++		}
++		attempt.Dir = dir
+ 		attempts = append(attempts, attempt)
+ 	}
+ 	slices.SortFunc(attempts, func(a, b TacklerAttempt) int { return a.Number - b.Number })
+diff --git a/internal/sheddriver/tacklerrecords_linux_test.go b/internal/sheddriver/tacklerrecords_linux_test.go
+new file mode 100644
+index 000000000..ea4386348
+--- /dev/null
++++ b/internal/sheddriver/tacklerrecords_linux_test.go
+@@ -0,0 +1,37 @@
++// tacklerrecords_linux_test.go covers a failed tackler attempt write, forced by a file size limit only Linux sets.
++// Its test sets the process's file size limit, so it does not run in parallel.
++
++package sheddriver
++
++import (
++	"path/filepath"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/fsizekit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestListTacklerAttempts_FailedAttemptWriteListsNoAttempt fails an attempt record's write part-way.
++// The listing that follows reads no attempt and no error, and lists the attempt once its write is retried.
++func TestListTacklerAttempts_FailedAttemptWriteListsNoAttempt(t *testing.T) {
++	tiergate.Require(t, 0)
++	tacklerDir := t.TempDir()
++	dir := filepath.Join(tacklerDir, "1")
++	attempt := TacklerAttempt{Number: 1, PauseBefore: "Plan-Write"}
++
++	var writeErr error
++	fsizekit.UnderLimit(t, 8, func() { writeErr = WriteTacklerAttempt(dir, attempt) })
++	if writeErr == nil {
++		t.Fatal("WriteTacklerAttempt() under the file size limit = nil; want an error")
++	}
++	if got, err := ListTacklerAttempts(tacklerDir); err != nil || len(got) != 0 {
++		t.Errorf("ListTacklerAttempts() after the failed write = %+v, %v; want none, nil", got, err)
++	}
++	if err := WriteTacklerAttempt(dir, attempt); err != nil {
++		t.Fatalf("WriteTacklerAttempt() retried = %v; want nil", err)
++	}
++	got, err := ListTacklerAttempts(tacklerDir)
++	if err != nil || len(got) != 1 || got[0].Number != 1 || got[0].Dir != dir {
++		t.Errorf("ListTacklerAttempts() after the retry = %+v, %v; want attempt 1 in %s", got, err, dir)
++	}
++}
+diff --git a/internal/sheddriver/tacklerrecords_test.go b/internal/sheddriver/tacklerrecords_test.go
+index 72a7132ae..9ceeba022 100644
+--- a/internal/sheddriver/tacklerrecords_test.go
++++ b/internal/sheddriver/tacklerrecords_test.go
+@@ -89,8 +89,14 @@ func TestTacklerRecords(t *testing.T) {
+ 		if err := os.MkdirAll(filepath.Join(tacklerDir, "attempt-3"), 0o755); err != nil {
+ 			t.Fatal(err)
+ 		}
++		if listed, err := ListTacklerAttempts(tacklerDir); err != nil || len(listed) != 2 {
++			t.Errorf("ListTacklerAttempts() with an attempt-less directory = %v, %v; want attempts 1 and 2, nil", listed, err)
++		}
++		if err := os.WriteFile(filepath.Join(tacklerDir, "attempt-3", tacklerAttemptFileName), []byte("{"), 0o644); err != nil {
++			t.Fatal(err)
++		}
+ 		if _, err := ListTacklerAttempts(tacklerDir); err == nil || !strings.Contains(err.Error(), "attempt-3") {
+-			t.Errorf("ListTacklerAttempts() with an attempt-less directory error = %v; want it to name attempt-3", err)
++			t.Errorf("ListTacklerAttempts() with an unreadable attempt.json error = %v; want it to name attempt-3", err)
+ 		}
+ 	})
+ 
+diff --git a/internal/shedengine/doc.go b/internal/shedengine/doc.go
+index 7b91519da..3a25f9826 100644
+--- a/internal/shedengine/doc.go
++++ b/internal/shedengine/doc.go
+@@ -20,8 +20,11 @@
+ // and a budget halt in the visit it began at the row it routed to names that producer and reason as its cause.
+ // An Awaiting outcome is the planned human hand-off: the run halts in state "awaiting" and spends no budget.
+ // A Yield outcome is a producer at a wait its own next call re-checks:
+-// Shed persists nothing, and Run returns RunYielded.
+-// The persisted states are running, paused, done, blocked, failed and awaiting.
++// Shed persists no verdict for it, and Run returns RunYielded.
++// A run resumed from a halt or at its start takes the resume write before its producer's call.
++// A yield there leaves its status running with the run lock free.
++// The persisted states are running, paused, done, blocked, failed, awaiting and cancelled;
++// Shed itself never writes cancelled, and resumes a cancelled run as it does a halt.
+ //
+ // Halt reasons start with ReasonBounceBudgetExhausted, ReasonPreconditionUnmet or ReasonRerouteCapReached.
+ // Each ends in a way forward.
+diff --git a/internal/shedengine/run.go b/internal/shedengine/run.go
+index f2bcdfa4c..76f522b73 100644
+--- a/internal/shedengine/run.go
++++ b/internal/shedengine/run.go
+@@ -523,7 +523,9 @@ func (s *Shed) stepLocked(ctx context.Context) (StepResult, error) {
+ 
+ // Run walks the loop in one call, from wherever the status file's current_producer sits.
+ // It stops on pause or cancellation, blocked, awaiting, done, a yield, or an error.
+-// A yield ends the loop with RunYielded, and the run is left exactly as it was.
++// A yield ends the loop with RunYielded and persists no verdict.
++// A run resumed from a halt or at its start takes the resume write before its producer's call.
++// A yield there leaves its status running with the run lock free.
+ // Result is valid only when the returned error is nil.
+ // Every hard-error path returns an unpopulated Result alongside its error, so check the error before reading Outcome.
+ // The producer list carries no routing meaning once Done routes by OnDone.
+diff --git a/internal/shedrecipe/entries_dependencyawait.go b/internal/shedrecipe/entries_dependencyawait.go
+index 0e407fb54..1044f16a6 100644
+--- a/internal/shedrecipe/entries_dependencyawait.go
++++ b/internal/shedrecipe/entries_dependencyawait.go
+@@ -5,6 +5,7 @@ package shedrecipe
+ 
+ import (
+ 	"context"
++	"errors"
+ 	"fmt"
+ 	"math"
+ 	"slices"
+@@ -32,7 +33,7 @@ const (
+ // The record and its lock must be absolute.
+ // The Pending, CommittedRecord, CommitRecord and SetAheadOf seams of Env.DependencyAwait must be non-nil.
+ // The row merges the parent through landingshed.MergeParent over Env.Landing, with the row's name as the producer.
+-// It sets the aligned tip in Env.Landing's merge record, writing that record anew when none is readable.
++// It sets the aligned tip in Env.Landing's merge record, writing that record anew when it is absent or does not decode.
+ // The after-plan phase's seams are filled here and check what they read when called:
+ // The re-capture runs driftengine.Recapture over Env.Drift.
+ // The plan gate runs over Env.AnchorPath, Env.WorktreeRoot and Env.PlanIndex with the snapshot exemption set aside.
+@@ -84,8 +85,12 @@ func dependencyAwaitEntry(row RowIdentity, cfg Config, env Env) (shedengine.Shed
+ 	}
+ 	deps.AlignTip = func(tip string) error {
+ 		// The merged-tip mark is committed and the merge record is not, so the record can be lost under the mark.
+-		// An unreadable record is replaced as a lost one is, since no later pass could read it either.
++		// A record that does not decode is replaced as a lost one is, since no later pass could read it either.
++		// Any other read error is returned: the record may be sound, and replacing it would drop its task base.
+ 		_, found, err := landingshed.ReadMergeRecord(landing.MergeRecordPath)
++		if err != nil && !errors.Is(err, landingshed.ErrMergeRecordUndecodable) {
++			return err
++		}
+ 		if err != nil || !found {
+ 			return landingshed.WriteMergeRecord(landing.MergeRecordPath, landingshed.MergeRecord{ParentBranch: landing.ParentBranch, MergedTip: tip, AlignedTip: tip})
+ 		}
+diff --git a/internal/shedrecipe/entries_dependencyawait_unix_test.go b/internal/shedrecipe/entries_dependencyawait_unix_test.go
+new file mode 100644
+index 000000000..b74c07397
+--- /dev/null
++++ b/internal/shedrecipe/entries_dependencyawait_unix_test.go
+@@ -0,0 +1,58 @@
++//go:build !windows
++
++// entries_dependencyawait_unix_test.go covers an unreadable merge record; Windows does not enforce mode bits.
++
++package shedrecipe
++
++import (
++	"context"
++	"os"
++	"reflect"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/landingshed"
++	"github.com/Knatte18/loomyard/internal/loomshed"
++	"github.com/Knatte18/loomyard/internal/testkit/permkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestDependencyAwaitEntry_KeepsAnUnreadableMergeRecord re-enters a row after its merged-tip mark.
++// The merge record exists but cannot be read.
++// The row fails with the read error and leaves the record as it was, its task base included.
++func TestDependencyAwaitEntry_KeepsAnUnreadableMergeRecord(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	if os.Geteuid() == 0 {
++		t.Skip("needs a non-root user: root reads a file whatever its mode")
++	}
++	env := dependencyAwaitTestEnv(t)
++	recordPath := env.Landing.MergeRecordPath
++	sound := landingshed.MergeRecord{ParentBranch: "fixture-parent", MergedTip: "old-tip", TaskBase: "task-base"}
++	if err := landingshed.WriteMergeRecord(recordPath, sound); err != nil {
++		t.Fatal(err)
++	}
++	err := loomshed.UpdatePlanAhead(env.DependencyAwait.RecordPath, env.DependencyAwait.RecordLockPath, func(loomshed.PlanAheadRecord, bool) (loomshed.PlanAheadRecord, error) {
++		return loomshed.PlanAheadRecord{Verdict: loomshed.AheadVerdictWait, MergedTip: "tip"}, nil
++	})
++	if err != nil {
++		t.Fatalf("seed the plan-ahead record: %v", err)
++	}
++	producer, err := dependencyAwaitEntry(RowIdentity{Name: "Ahead-Await"}, Config{"phase": "before-plan"}, env)
++	if err != nil {
++		t.Fatalf("dependencyAwaitEntry() error = %v", err)
++	}
++	permkit.Chmod(t, recordPath, 0)
++
++	outcome, _, err := producer.Call(context.Background())
++
++	if err == nil {
++		t.Errorf("Call() = %v, nil; want the merge record's read error", outcome)
++	}
++	if err := os.Chmod(recordPath, 0o644); err != nil {
++		t.Fatal(err)
++	}
++	got, found, err := landingshed.ReadMergeRecord(recordPath)
++	if err != nil || !found || !reflect.DeepEqual(got, sound) {
++		t.Errorf("ReadMergeRecord() = %+v, %v, %v; want %+v", got, found, err, sound)
++	}
++}
+diff --git a/internal/shedverbs/steprecord.go b/internal/shedverbs/steprecord.go
+index e1694dc1d..059467525 100644
+--- a/internal/shedverbs/steprecord.go
++++ b/internal/shedverbs/steprecord.go
+@@ -66,17 +66,14 @@ func newStepRecorder(dir, traceID string, build buildvcs.Identity) *stepRecorder
+ 
+ func (r *stepRecorder) enabled() bool { return r.dir != "" }
+ 
+-// begin writes the in-flight record: the trace id, this process's pid, the start time and the build identity.
++// begin writes the in-flight record atomically: the trace id, this process's pid, the start time and the build identity.
+ func (r *stepRecorder) begin() {
+ 	if !r.enabled() {
+ 		return
+ 	}
+ 	data, err := json.Marshal(inflightRecord{TraceID: r.traceID, PID: os.Getpid(), StartedAt: time.Now().UTC(), Identity: r.build})
+ 	if err == nil {
+-		err = os.MkdirAll(r.dir, 0o755)
+-	}
+-	if err == nil {
+-		err = os.WriteFile(filepath.Join(r.dir, r.traceID+inflightSuffix), data, 0o644)
++		err = writeFileAtomically(filepath.Join(r.dir, r.traceID+inflightSuffix), data)
+ 	}
+ 	if err != nil {
+ 		logger.Warn("shed: step record: write in-flight record failed", "dir", r.dir, "error", err.Error())
+@@ -85,12 +82,13 @@ func (r *stepRecorder) begin() {
+ 
+ // write stores envelope in `<trace_id>.json` and reports the path written.
+ // It reports false for a disabled recorder and for a failed write, the failure logged.
++// The file appears whole or not at all, since its existence marks the step finished.
+ func (r *stepRecorder) write(envelope []byte) (string, bool) {
+ 	if !r.enabled() {
+ 		return "", false
+ 	}
+ 	path := filepath.Join(r.dir, r.traceID+envelopeSuffix)
+-	if err := os.WriteFile(path, envelope, 0o644); err != nil {
++	if err := writeFileAtomically(path, envelope); err != nil {
+ 		logger.Warn("shed: step record: write envelope record failed", "dir", r.dir, "error", err.Error())
+ 		return "", false
+ 	}
+diff --git a/internal/shedverbs/steprecord_linux_test.go b/internal/shedverbs/steprecord_linux_test.go
+new file mode 100644
+index 000000000..a1d1e023a
+--- /dev/null
++++ b/internal/shedverbs/steprecord_linux_test.go
+@@ -0,0 +1,35 @@
++// steprecord_linux_test.go covers a failed step envelope write, forced by a file size limit only Linux sets.
++// Its test sets the process's file size limit, so it does not run in parallel.
++
++package shedverbs
++
++import (
++	"os"
++	"path/filepath"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/buildvcs"
++	"github.com/Knatte18/loomyard/internal/testkit/fsizekit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestStepRecorder_FailedEnvelopeWriteLeavesTheStepUnfinished fails a step's envelope record write part-way.
++// The step still reads as running with this process's pid, and the last step reads as unfinished.
++func TestStepRecorder_FailedEnvelopeWriteLeavesTheStepUnfinished(t *testing.T) {
++	tiergate.Require(t, 0)
++	dir := filepath.Join(t.TempDir(), "steps")
++	recorder := newStepRecorder(dir, "aaaa", buildvcs.Identity{})
++	recorder.begin()
++
++	wrote := true
++	fsizekit.UnderLimit(t, 8, func() { _, wrote = recorder.write([]byte(`{"ok":true,"outcome":"done"}`)) })
++	if wrote {
++		t.Fatal("write() under the file size limit reported the record written; want false")
++	}
++	if pid, running := RunningStepPID(dir); !running || pid != os.Getpid() {
++		t.Errorf("RunningStepPID() = (%d, %v); want (%d, true)", pid, running, os.Getpid())
++	}
++	if last := lastStepOf(dir, buildvcs.Identity{}); last == nil || last.Finished || last.EnvelopePath != "" {
++		t.Errorf("lastStepOf() = %+v; want step aaaa unfinished with no envelope path", last)
++	}
++}
+diff --git a/internal/testkit/fsizekit/fsizekit_linux.go b/internal/testkit/fsizekit/fsizekit_linux.go
+new file mode 100644
+index 000000000..99ca43b89
+--- /dev/null
++++ b/internal/testkit/fsizekit/fsizekit_linux.go
+@@ -0,0 +1,34 @@
++// Package fsizekit runs a stretch of a test under a small file size limit,
++// so a write that grows a file past the limit fails part-way, as a full disk fails it.
++//
++// The limit is the process's RLIMIT_FSIZE, which every goroutine shares:
++// a test that takes it calls no t.Parallel, and names the limit as the process-global state it touches.
++// The Go runtime ignores the SIGXFSZ such a write raises, so the write returns EFBIG instead of ending the process.
++// The kit imports the standard library only.
++package fsizekit
++
++import (
++	"syscall"
++	"testing"
++)
++
++// UnderLimit runs fn with the soft file size limit set to limitBytes, and restores the earlier limit when fn returns.
++// A write in fn that grows a file past limitBytes fails, leaving limitBytes bytes in that file.
++// It fails the test when the limit cannot be read, set or restored.
++func UnderLimit(tb testing.TB, limitBytes uint64, fn func()) {
++	tb.Helper()
++	var before syscall.Rlimit
++	if err := syscall.Getrlimit(syscall.RLIMIT_FSIZE, &before); err != nil {
++		tb.Fatalf("fsizekit: read the file size limit: %v", err)
++	}
++	limited := syscall.Rlimit{Cur: limitBytes, Max: before.Max}
++	if err := syscall.Setrlimit(syscall.RLIMIT_FSIZE, &limited); err != nil {
++		tb.Fatalf("fsizekit: set the file size limit to %d bytes: %v", limitBytes, err)
++	}
++	defer func() {
++		if err := syscall.Setrlimit(syscall.RLIMIT_FSIZE, &before); err != nil {
++			tb.Fatalf("fsizekit: restore the file size limit: %v", err)
++		}
++	}()
++	fn()
++}
