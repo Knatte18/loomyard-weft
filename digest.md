@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:34:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:34:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T15 ts-language-skills-missing
+
+- 12-11 14:34 board-write by operator: removed T15 ts-language-skills-missing
+- 12-11 14:28 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:12 board-write by ly:orch: changed T15 ts-language-skills-missing: released, status draft → none
+- 12-11 14:11 board-write by ly:orch: changed T15 ts-language-skills-missing: profile none → speed, recipe none → darn
+- 12-11 14:11 board-write by ly:orch: changed T15 ts-language-skills-missing: handle E8 → T15, kind note → task, status none → draft
+- 12-11 12:27 board-write by ly:orch: changed E8 ts-language-skills-missing: body, triage_skip
+- 12-11 11:29 board-write by ly:orch: changed E8 ts-language-skills-missing: body
+- 12-11 09:07 board-write by ly:orch: changed E8 ts-language-skills-missing: project none → typescript-hubs, because operator 2026-12-11: every TypeScript entry goes in its own project
+- 12-11 07:58 board-write by ly:triage: changed E8 ts-language-skills-missing: triage_skip, because triage: ts-language-skills-missing (E8) waits on work outside this repository, so the skip rule applies
 
 ## ts-farm-node-too-followup-f07ee1
 
@@ -79,17 +91,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 14:10 board-write by ly:orch: changed T11 farm-node-carried-without-lock: profile none → light, recipe none → darn
 - 12-11 14:10 board-write by ly:orch: changed T11 farm-node-carried-without-lock: handle B2 → T11, kind note → task, status none → draft
 - 12-11 12:11 board-write by ly:orch: created B2 farm-node-carried-without-lock (note)
-
-## ts-language-skills-missing
-
-- 12-11 14:28 run-start by ly:DOBBY: started the run's first pass
-- 12-11 14:12 board-write by ly:orch: changed T15 ts-language-skills-missing: released, status draft → none
-- 12-11 14:11 board-write by ly:orch: changed T15 ts-language-skills-missing: profile none → speed, recipe none → darn
-- 12-11 14:11 board-write by ly:orch: changed T15 ts-language-skills-missing: handle E8 → T15, kind note → task, status none → draft
-- 12-11 12:27 board-write by ly:orch: changed E8 ts-language-skills-missing: body, triage_skip
-- 12-11 11:29 board-write by ly:orch: changed E8 ts-language-skills-missing: body
-- 12-11 09:07 board-write by ly:orch: changed E8 ts-language-skills-missing: project none → typescript-hubs, because operator 2026-12-11: every TypeScript entry goes in its own project
-- 12-11 07:58 board-write by ly:triage: changed E8 ts-language-skills-missing: triage_skip, because triage: ts-language-skills-missing (E8) waits on work outside this repository, so the skip rule applies
 
 ## creel-cross-hub-followup-213ce0
 
@@ -1182,7 +1183,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 15:10 board-write by operator: removed T6 cache-ttl-audit
 - 12-10 14:51 run-start by ly:DOBBY: started the run's first pass
 - 12-10 14:35 board-write by ly:orch: changed T6 cache-ttl-audit: body
-- 12-10 14:34 board-write by ly:orch: changed T6 cache-ttl-audit: body
 
 ## orch-skill-load-after-compact
 
@@ -1195,7 +1195,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 14:47 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 14:47 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 14:47 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F2: the goal's 'as it does for other agents' governs; the shared ClassifySkillLoad check (each skill loaded) is the verification every agent gets, and the 'ok' reply is wording of SkillLoadMessage, never checked for any agent, so the code stays and no reply-text check is added. Bare continue so round 2 reviews the round-1 fixes of F1 and F3, as the Bouncer's CONTINUE verdict asks.
-- 12-10 14:34 run-start by ly:DOBBY: started the run's first pass
 
 ## E4 config-in-weft
 
