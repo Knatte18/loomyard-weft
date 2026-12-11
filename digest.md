@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## code-round2-verify-fix
 
+- 12-11 18:13 settle by ly:AUTONOMY: handed question #7503 on to ly:orch, because the answerer escalated: The records do not answer the question. The decision record has empty Scope, Decisions, Constraints and Acceptance criteria sections and no `Added after Discussion` entry. The entry (record lines 10-11) orders the read of the 31 round-2 BLOCKING findings first, but it does not say what to do when the read shows no saving. Dropping the code change and recording the outcome as declined in `docs/research/run-time-savings-study.md` and its README index entry is a design choice the record leaves open. It also changes the run's scope from a medium code change to a documentation outcome. Both cases are grounds to hand the question on to the orch. The figures in the question are the asker's own claims, and the answerer has not checked them.
 - 12-11 18:13 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-11 18:13 settle by ly:AUTONOMY: started an answerer for question #7503 from ly:code-round2-verify-fix:darn, because the answerer-start row gives lym the start at the run's level
 - 12-11 18:09 run-start by ly:DOBBY: started the run's first pass
