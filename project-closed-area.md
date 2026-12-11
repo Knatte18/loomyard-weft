@@ -54,7 +54,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Route the verbs that need reed's tmux server through a lym daemon outside the tent** | [`tmux-verbs-outside-tent`](design-tmux-verbs-outside-tent.md) | motif | Discussion-Burler-Review | neve | `B [2]` | 17m<br>17m | reed, shuttle, creel |
+| T2 | **Route the verbs that need reed's tmux server through a lym daemon outside the tent** | [`tmux-verbs-outside-tent`](design-tmux-verbs-outside-tent.md) | motif | Discussion-Burler-Review | neve | `B [2]` | 18m<br>18m | reed, shuttle, creel |
 | T6 | **Close the reed launch-script window tented sessions can rewrite** | [`reed-replay-rewr-followup-f23a98`](design-reed-replay-rewr-followup-f23a98.md) | darn · solid | landing · Finalize | neve | `B [2]` | 1h<br>1h | reed, shuttle |
 | T7 | **Probe write grants beneath guarded directories** | [`tent-policy-prob-followup-5959d9`](design-tent-policy-prob-followup-5959d9.md) | darn · solid | Darn-Write | neve | `B [2]` | 2h<br>1h | shuttle |
 
@@ -62,7 +62,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Admit per-worktree state a confined session must not reach in PATTERN-lym-files** | [`pattern-lym-files-confined-state`](design-pattern-lym-files-confined-state.md) | darn · light | T6 |  |  | 29m<br>17m | reed |
+| T4 | **Admit per-worktree state a confined session must not reach in PATTERN-lym-files** | [`pattern-lym-files-confined-state`](design-pattern-lym-files-confined-state.md) | darn · light | T6 |  |  | 29m<br>18m | reed |
 | T8 | **Build tenter into the lym binary, used only around agent launch** | [`tenter-in-lym-binary`](design-tenter-in-lym-binary.md) | darn · solid | T7<br>T6 |  |  | 17h<br>1h | shuttle, cli |
 
 ## Layer B (1)
