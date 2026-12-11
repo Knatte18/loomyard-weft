@@ -1,0 +1,30 @@
+status: OK
+head_sha: 87d329e81b08602dcae6d5f3b5b205c699a6ea92
+journal: |
+  Card 9 moved accept-held, scope-note and queue-move to operator, orch, orch, and set reports on resume, design-question and accept-held.
+  RowReports sits in internal/stopclass/export_test.go.
+  autonomyKeyName in internal/shedadapters/bouncer.go is replaced by autonomyCellsKeyName at the same lines, so bouncer.go stays at its ratchet entry, 2412.
+  The card gate does not run TestFileLength; the cold fixer's comment split had pushed bouncer.go to 2413, and a fix before the commit brought it back to 2412.
+  Count a changed ratchet file with wc -l before committing.
+  The cold fixer renamed a local `reading` to `orchMail` in internal/autonomyengine/held_test.go, where the new `reading` closure collides with the store read.
+  The held paths stay pinned through an accept-held@full override in the tests of sheddriver, arbiterstop, autonomyengine and loomcli.
+  Keep comment lines under 120 characters and one sentence per line.
+reads:
+  - path: internal/stopclass/actions.go
+    lines: "204-300"
+    holds: "actionOrder and the start of actionTable, where each row's verdicts and reports flag are set"
+  - path: internal/stopclass/stopclass_test.go
+    lines: "121-270"
+    holds: "TestDecide_ActionRows, the table of every row's verdicts, allowed overrides, unread verdict and now its reports flag"
+  - path: internal/shedadapters/bouncer.go
+    lines: "1796-1810"
+    holds: "operatorSettles, the operator's ways to settle a hard-cap round"
+  - path: internal/shedadapters/bouncerdecision.go
+    lines: "345-367"
+    holds: "decideVerbs, the verb lines of a round's escalation brief"
+  - path: internal/loomcli/circling_test.go
+    lines: "30-170"
+    holds: "circlingFake and its deps, where the overrides field is set into the reading"
+  - path: internal/loomcli/wiringfamily_autonomy_test.go
+    lines: "56-145"
+    holds: "TestWiring_RunAutonomyForcesTheRunsKeysOverABeamHub, whose steps now assert the Bouncer's two hooks"

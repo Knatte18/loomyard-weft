@@ -1,7 +1,7 @@
 # Card 9 — cells-move
 
 **Create:**
-- `plan:internal/stopclass#RowReports` -> `func RowReports(action Action) bool`
+- `internal/stopclass#RowReports`
 
 **Edit:**
 - `internal/stopclass#actionTable`

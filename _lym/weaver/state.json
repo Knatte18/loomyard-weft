@@ -1,7 +1,7 @@
 {
   "runGuid": "148a1bcc70e63ef8999e2ae3f7cf89fb",
   "planRecordsCommit": "b1cbc9c0f1c0f629e3b445e03738161ba9a956a9",
-  "planFingerprint": "5d23e14d02c30a1095327018474b218db68810a83fe6fcc4ede15969564cce15",
+  "planFingerprint": "bb46d5222a27a1c391ee63ddbf9f01606724f6a88554d0032a94c04e10579816",
   "planFileHashes": {
     "00-overview.md": "ab27753dc9d243fbc13f1bbf4ebb0d5d4eaf5e3c0b18413a2cc34899aef8cd16",
     "01-cells-key-name.md": "c5987ca689faa9aa2c060af541757bfe642c474c0c36990ba499efd8221f8830",
@@ -12,7 +12,7 @@
     "06-autonomy-cells-config.md": "146d69582e654bffc0484afd622bd710c65c308fb8b2445ff9e478548a4b77fd",
     "07-autonomy-cells-resolver.md": "279f0dcbea07be67a9888caea1b244d06c992d70387d1a02108915e1ea20c1e7",
     "08-readers-carry-the-reading.md": "0ad1e9d49f34518a6c2d46f084aca3bb92cb3ea45c16f5ba3fd977167920e791",
-    "09-cells-move.md": "4e73401b534f29606c8bd05e0f52d97b94a9620f6b5a311e939f9aca65dd989a",
+    "09-cells-move.md": "2f1e43a95a39b38664b93138aa3e8b593d20d320cb9b6e5023fe44a368d33f97",
     "10-row-enforcement.md": "db1ecfbc7f276c223a73879c54f4e4864ec5575561b2361a88e3633d1f892428",
     "11-circling-ways-forward.md": "c84b19e792e1509757bb284826c045cac7ec10f8944a9e00d6b3c9e83cc3e0be",
     "12-cells-write-guard.md": "a9a53e46aa6f6fb2f7bee297f561dae0a569decaa3f9f27c3a9431fe0bd9df28",
@@ -469,7 +469,7 @@
         "11-circling-ways-forward"
       ],
       "profile": "dag",
-      "estimate": 177426,
+      "estimate": 177438,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -485,7 +485,7 @@
         },
         "position": 9,
         "startup": 78600,
-        "read_union": 19392,
+        "read_union": 19404,
         "cards": [
           {
             "card": 10,
@@ -502,7 +502,7 @@
             "card": 11,
             "card_text": 612,
             "reads": {
-              "file:internal/arbiterstop/doc.go": 492,
+              "file:internal/arbiterstop/doc.go": 504,
               "file:internal/loomcli/doc.go": 5232,
               "package:internal/arbiterstop": 2000,
               "package:internal/loomcli": 2000,
@@ -900,6 +900,34 @@
       "cardShas": [
         "e62a0047476b077cb500a70d326ccc673d4ec209"
       ]
+    },
+    "9": {
+      "slug": "cells-move",
+      "cards": [
+        "09-cells-move"
+      ],
+      "cardHashes": {
+        "09-cells-move": "2f1e43a95a39b38664b93138aa3e8b593d20d320cb9b6e5023fe44a368d33f97"
+      },
+      "startSha": "e62a0047476b077cb500a70d326ccc673d4ec209",
+      "kind": "strand",
+      "spawnedAt": "2026-12-11T20:52:27Z",
+      "begunAt": "2026-12-11T20:52:27Z",
+      "endedAt": "2026-12-11T20:59:35Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "09-cells-move",
+        "status": "done",
+        "head_sha": "87d329e81b08602dcae6d5f3b5b205c699a6ea92",
+        "deviations": [
+          "internal/loomcli/circling_test.go",
+          "internal/shedadapters/bouncer.go"
+        ]
+      },
+      "cardShas": [
+        "87d329e81b08602dcae6d5f3b5b205c699a6ea92"
+      ]
     }
   },
   "attempts": [
@@ -972,6 +1000,16 @@
       "strandName": "ly:autonomy-cells-overrides:weaver",
       "outcome": "done",
       "beganAt": "2026-12-11T20:44:32Z"
+    },
+    {
+      "batch": 9,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/autonomy-cells-overrides/_lym/weaver/reports/09-cells-move-a1.yaml",
+      "strandGuid": "b74cefcb3c87b503d02224c287545c0a",
+      "strandName": "ly:autonomy-cells-overrides:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-11T20:52:27Z"
     }
   ],
   "batchEnds": {
@@ -981,7 +1019,8 @@
     "5": "3d54ffbd704a2ab829045095b9e8364adc446020",
     "6": "291b5c39c571efc4ca849e14c311ed87bbcea711",
     "7": "992fd56967acc27ac90dbbbbb495dcfa2ed5ff3a",
-    "8": "e62a0047476b077cb500a70d326ccc673d4ec209"
+    "8": "e62a0047476b077cb500a70d326ccc673d4ec209",
+    "9": "87d329e81b08602dcae6d5f3b5b205c699a6ea92"
   },
-  "lastEnd": "e62a0047476b077cb500a70d326ccc673d4ec209"
+  "lastEnd": "87d329e81b08602dcae6d5f3b5b205c699a6ea92"
 }

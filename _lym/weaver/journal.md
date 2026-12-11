@@ -100,3 +100,22 @@ Reads:
 - `internal/beamcli/dobbyautonomy.go` lines 40-142: dobbyAutonomy's Level seam and heldRoundReading
 - `internal/loomcli/circling.go` lines 95-140: acceptHeld and circlingDeps.autonomy
 - `internal/sheddriver/stopidentity.go` lines 247-268: goDriver.autonomy, level and acceptHeld
+
+## Batch 09-cells-move, attempt 1
+
+Card 9 moved accept-held, scope-note and queue-move to operator, orch, orch, and set reports on resume, design-question and accept-held.
+RowReports sits in internal/stopclass/export_test.go.
+autonomyKeyName in internal/shedadapters/bouncer.go is replaced by autonomyCellsKeyName at the same lines, so bouncer.go stays at its ratchet entry, 2412.
+The card gate does not run TestFileLength; the cold fixer's comment split had pushed bouncer.go to 2413, and a fix before the commit brought it back to 2412.
+Count a changed ratchet file with wc -l before committing.
+The cold fixer renamed a local `reading` to `orchMail` in internal/autonomyengine/held_test.go, where the new `reading` closure collides with the store read.
+The held paths stay pinned through an accept-held@full override in the tests of sheddriver, arbiterstop, autonomyengine and loomcli.
+Keep comment lines under 120 characters and one sentence per line.
+
+Reads:
+- `internal/stopclass/actions.go` lines 204-300: actionOrder and the start of actionTable, where each row's verdicts and reports flag are set
+- `internal/stopclass/stopclass_test.go` lines 121-270: TestDecide_ActionRows, the table of every row's verdicts, allowed overrides, unread verdict and now its reports flag
+- `internal/shedadapters/bouncer.go` lines 1796-1810: operatorSettles, the operator's ways to settle a hard-cap round
+- `internal/shedadapters/bouncerdecision.go` lines 345-367: decideVerbs, the verb lines of a round's escalation brief
+- `internal/loomcli/circling_test.go` lines 30-170: circlingFake and its deps, where the overrides field is set into the reading
+- `internal/loomcli/wiringfamily_autonomy_test.go` lines 56-145: TestWiring_RunAutonomyForcesTheRunsKeysOverABeamHub, whose steps now assert the Bouncer's two hooks
