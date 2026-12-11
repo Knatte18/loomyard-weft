@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:10:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:10:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 tent-policy-prob-followup-5959d9
+
+- 12-11 09:10 board-write by ly:orch: changed T7 tent-policy-prob-followup-5959d9: handle E5 → T7, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 07:56 board-write by operator: created E5 tent-policy-prob-followup-5959d9 (note)
 
 ## T6 reed-replay-rewr-followup-f23a98
 
@@ -211,10 +216,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 07:40 board-write by ly:orch: changed T1 window-home-follows-move: handle F1 → T1, kind note → task, status none → draft
 - 12-11 07:22 board-write by ly:orch: changed F1 window-home-follows-move: body
 - 12-11 07:19 board-write by ly:orch: created F1 window-home-follows-move (note)
-
-## E5 tent-policy-prob-followup-5959d9
-
-- 12-11 07:56 board-write by operator: created E5 tent-policy-prob-followup-5959d9 (note)
 
 ## E5 heddle-ignore-vs-exclude
 
