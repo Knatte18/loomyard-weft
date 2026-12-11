@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-friction-handoff-close-window.md)
 
-Depends on: [`raddle-files-released`](design-raddle-files-released.md), [`language-format-lint`](design-language-format-lint.md)
+Depends on: [`language-format-lint`](design-language-format-lint.md)
 
 Filed from the Sketch `close-window-after-run-shed`.
 

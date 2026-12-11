@@ -1,6 +1,6 @@
 # Renew tented tokens ahead of expiry and show time left to re-login
 
-`tented-token-renew-ahead` · Task · enhancement, shuttle, claude, board · running · Friction-Reflect
+`tented-token-renew-ahead` · Task · enhancement, shuttle, claude, board · done
 
 ## Seen
 

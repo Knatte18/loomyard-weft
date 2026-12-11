@@ -2,8 +2,6 @@
 
 `farm-over-ssh-only` · Task · enhancement, farm, gate
 
-Depends on: [`farm-node-carrie-followup-8a4e8d`](design-farm-node-carrie-followup-8a4e8d.md)
-
 ## Seen
 
 The farm server on the farm machine dials the hub's listener on the caller's machine (`internal/farmserve`, `docs/gate-farm.md`),

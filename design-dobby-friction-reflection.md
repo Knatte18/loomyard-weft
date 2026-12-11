@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-dobby-friction-reflection.md)
 
-Depends on: [`friction-reflect-stub`](design-friction-reflect-stub.md), [`autonomy-levels-matrix`](design-autonomy-levels-matrix.md), [`tented-token-renew-ahead`](design-tented-token-renew-ahead.md)
+Depends on: [`friction-reflect-stub`](design-friction-reflect-stub.md), [`tented-token-renew-ahead`](design-tented-token-renew-ahead.md)
 
 Filed from the Sketch `close-window-after-run-shed`.
 
