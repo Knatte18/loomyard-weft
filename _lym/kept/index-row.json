@@ -1,0 +1,18 @@
+{
+  "slug": "reed-replay-rewr-followup-f23a98",
+  "handle": "T6",
+  "title": "Close the reed launch-script window tented sessions can rewrite",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "282bc4fe3877df3b8c506d274c83f1d2e135c693",
+  "landing_time": "2026-12-11T10:19:37Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
