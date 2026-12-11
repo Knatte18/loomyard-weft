@@ -5032,3 +5032,4 @@
 {"time":"2026-12-11T12:42:25.174783649Z","id":"cb63aafeeb4ae95d","machine":"neve","actor":"arbiter","slug":"tenter-placeholders-state-probe","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2","why":""}
 {"time":"2026-12-11T12:42:25.326224091Z","id":"6fca5a595884b54b","machine":"neve","actor":"arbiter","slug":"tenter-placeholders-state-probe","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-11T12:47:41.122897678Z","id":"da31fd744dee30c4","machine":"neve","actor":"ly:DOBBY","slug":"reed-down-kills-shared-server","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-11T12:47:52.492778637Z","id":"97336f7a39ef9ed0","machine":"neve","actor":"ly:DOBBY","slug":"autonomy-mailbox-head-blocks","kind":"run-start","what":"started the run's first pass","why":""}

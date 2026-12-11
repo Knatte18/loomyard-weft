@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:47:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:47:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## autonomy-mailbox-head-blocks
+
+- 12-11 12:47 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:44 board-write by ly:orch: changed T25 autonomy-mailbox-head-blocks: released, status draft → none
+- 12-11 10:43 board-write by ly:orch: changed T25 autonomy-mailbox-head-blocks: profile none → light
+- 12-11 10:43 board-write by ly:orch: changed T25 autonomy-mailbox-head-blocks: handle B7 → T25, kind note → task, status none → draft
 
 ## reed-down-kills-shared-server
 
@@ -365,12 +372,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:44 board-write by ly:orch: changed T26 orch-usage-limit-lost-on-save: released, status draft → none
 - 12-11 10:43 board-write by ly:orch: changed T26 orch-usage-limit-lost-on-save: profile none → light
 - 12-11 10:43 board-write by ly:orch: changed T26 orch-usage-limit-lost-on-save: handle B8 → T26, kind note → task, status none → draft
-
-## T25 autonomy-mailbox-head-blocks
-
-- 12-11 10:44 board-write by ly:orch: changed T25 autonomy-mailbox-head-blocks: released, status draft → none
-- 12-11 10:43 board-write by ly:orch: changed T25 autonomy-mailbox-head-blocks: profile none → light
-- 12-11 10:43 board-write by ly:orch: changed T25 autonomy-mailbox-head-blocks: handle B7 → T25, kind note → task, status none → draft
 
 ## bug-hunt-gate
 
