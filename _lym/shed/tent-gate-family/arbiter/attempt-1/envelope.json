@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated at cause decision on one decision finding, F7 (LOW). It asks whether a code run should go on, or refuse, when tenter's check reports the namespaces layer not enforced. Without that layer a timeout or cancel misses the wrapped program's own process group.\nThe board entry says these code runs follow shuttle.tenting as the LLM sessions do. The session launch (launchWithTenter in internal/shuttleengine/tenter.go) goes on with a warning when layers are missing, and refuses only when tenter itself refuses.\nRefusing at a missing namespaces layer (option b) would stop every code run on machines where sessions still start. That goes beyond the goal, so option (a), documenting the gap, keeps the task within the entry.\nThe round holds no BLOCKING finding and no red live gate. It sits below the hard cap at round 1. The judge's CONTINUE stands for the gating design findings F1 and F2.\nSo the segment continues, with F7 ruled in scope as fixer work.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue tent-gate-family --in-scope F7 --why \"Arbiter ruling F7: option (a), document that without tenter's namespaces layer a timeout or cancel leaves the wrapped program's group running (CodeRunConfinement doc and internal/shuttleengine/doc.go); refusing (b) would diverge from the session launch, which the board entry says code runs follow and which goes on with a warning when layers are missing. Round 1 is below the hard cap and the judge's CONTINUE stands for gating F1 and F2.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/tent-gate-family/_lym/shed/tent-gate-family/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/tent-gate-family/_lym/shed/tent-gate-family/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step tent-gate-family --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F7",
+      "call": "Option (a): state in the CodeRunConfinement doc and in internal/shuttleengine/doc.go that without tenter's namespaces layer a timeout or cancel leaves the wrapped program's process group running. Do not refuse, since code runs follow the session launch, which goes on with a warning when layers are missing."
+    }
+  ]
+}
