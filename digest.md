@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:55:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:55:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T13 dobby-friction-reflection
+
+- 12-11 15:55 board-write by ly:orch: changed T13 dobby-friction-reflection: released, status draft → none
 
 ## T10 friction-reflect-stub
 
