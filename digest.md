@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:07:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:07:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T10 pr-record-committer-doc
+## pr-record-committer-doc
 
+- 12-11 18:07 run-start by ly:DOBBY: started the run's first pass
 - 12-11 18:07 board-write by ly:orch: changed T10 pr-record-committer-doc: released, status draft → none
 - 12-11 18:07 board-write by ly:orch: changed T10 pr-record-committer-doc: profile none → speed, recipe none → darn
 - 12-11 18:06 board-write by ly:orch: changed T10 pr-record-committer-doc: handle B1 → T10, kind note → task, status none → draft
