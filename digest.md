@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:19:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:20:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## pattern-lym-files-confined-state
@@ -836,6 +836,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 10:20 board-write by operator: changed T8 tenter-in-lym-binary: depends_on; changed T4 pattern-lym-files-confined-state: depends_on; changed T10 tenter-placeholders-state-probe: depends_on; removed T6 reed-replay-rewr-followup-f23a98; removed T12 bug-hunt-fabric
 - 12-11 10:13 board-write by operator: removed T3 review-spend-after-cuts; removed T13 bug-hunt-runs
 - 12-11 10:12 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 10:10 board-write by operator: changed T8 tenter-in-lym-binary: depends_on; changed T7 tent-policy-prob-followup-5959d9: depends_on; changed T9 hub-language-setup-by-hand: depends_on; changed T10 tenter-placeholders-state-probe: depends_on; removed T1 tenter-config-di-followup-606710
