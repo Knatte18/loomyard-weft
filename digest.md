@@ -1,7 +1,25 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:11:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:11:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## reed-replay-rewrap
+
+- 12-11 09:11 landing by ly:DOBBY: reed-replay-rewrap: landed as 2d556205b436
+- 12-11 08:59 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-11 08:59 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-11 08:59 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-11 08:59 settle by arbiter: circling continue: Code-Bouncer round 2, its segment's extra round past the hard cap granted, because Arbiter ruling on F9: accept the gap for this task (the review's option a). The launch-script path under the anchor's .lym predates this diff and also serves fresh launches, and the board entry's goal names reed.json alone, so closing it here would widen the task and rests on a tenter policy grant no run agent can read. The fixer states under _lym/landing/summary.md ## Design decisions that a revived or launched line runs from a launch script under the anchor's .lym, which a tented process of the worktree may still rewrite before the pane sources it; a board note follows up on closing that window. F8 was already fixed in round 2's summary edit. One extra round verifies the statement.
+- 12-11 08:50 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-11 08:50 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-11 08:50 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-11 08:49 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: keep every revived line inside tenter, since the board entry's goal says a wrap read from reed.json is never trusted and no stored field can exempt a strand; the fixer corrects the landing summary's sentence that the status and runs strands stay tented until their owners replace them, to say they stay tented until the lym build changes (statuspane.StrandCurrent keeps a live strand whose GUID and build match), and states that an opened session's end steps run inside tenter after a revival. Round 1's fixes to F1, F2, F4-F7 are unreviewed, so another round verifies them.
+- 12-11 08:17 run-start by ly:DOBBY: started the run's first pass
+- 12-11 08:00 run-start by ly:DOBBY: started the run's first pass
+- 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: released, status draft → none
+- 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: profile none → solid, recipe none → darn
+- 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: handle B1 → T5, kind note → task, status none → draft
+- 12-10 20:16 board-write by ly:orch: created B1 reed-replay-rewrap (note)
 
 ## T9 hub-language-setup-by-hand
 
@@ -85,23 +103,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 08:00 board-write by ly:orch: changed T7 daemon-in-tent: profile none → solid, recipe none → darn
 - 12-11 08:00 board-write by ly:orch: changed T7 daemon-in-tent: handle B2 → T7, kind note → task, status none → draft
 - 12-10 20:16 board-write by ly:orch: created B2 daemon-in-tent (note)
-
-## reed-replay-rewrap
-
-- 12-11 08:59 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-11 08:59 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-11 08:59 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-11 08:59 settle by arbiter: circling continue: Code-Bouncer round 2, its segment's extra round past the hard cap granted, because Arbiter ruling on F9: accept the gap for this task (the review's option a). The launch-script path under the anchor's .lym predates this diff and also serves fresh launches, and the board entry's goal names reed.json alone, so closing it here would widen the task and rests on a tenter policy grant no run agent can read. The fixer states under _lym/landing/summary.md ## Design decisions that a revived or launched line runs from a launch script under the anchor's .lym, which a tented process of the worktree may still rewrite before the pane sources it; a board note follows up on closing that window. F8 was already fixed in round 2's summary edit. One extra round verifies the statement.
-- 12-11 08:50 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-11 08:50 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-11 08:50 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-11 08:49 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: keep every revived line inside tenter, since the board entry's goal says a wrap read from reed.json is never trusted and no stored field can exempt a strand; the fixer corrects the landing summary's sentence that the status and runs strands stay tented until their owners replace them, to say they stay tented until the lym build changes (statuspane.StrandCurrent keeps a live strand whose GUID and build match), and states that an opened session's end steps run inside tenter after a revival. Round 1's fixes to F1, F2, F4-F7 are unreviewed, so another round verifies them.
-- 12-11 08:17 run-start by ly:DOBBY: started the run's first pass
-- 12-11 08:00 run-start by ly:DOBBY: started the run's first pass
-- 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: released, status draft → none
-- 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: profile none → solid, recipe none → darn
-- 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: handle B1 → T5, kind note → task, status none → draft
-- 12-10 20:16 board-write by ly:orch: created B1 reed-replay-rewrap (note)
 
 ## sandbox-doc-wiki-stale
 
