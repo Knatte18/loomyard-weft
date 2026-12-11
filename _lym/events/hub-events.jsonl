@@ -5288,3 +5288,4 @@
 {"time":"2026-12-11T15:08:48.014249901Z","id":"4056fe8faf9e2f30","machine":"neve","actor":"ly:orch","handle":"T15","slug":"raddle-files-released","kind":"board-write","what":"changed T15 raddle-files-released: released, status draft → none","why":""}
 {"time":"2026-12-11T15:08:49.476807547Z","id":"65992d4eb5968fc3","machine":"neve","actor":"ly:DOBBY","slug":"raddle-files-released","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T15:08:50.606324003Z","id":"e0ef8a224b962cf1","machine":"neve","actor":"ly:orch","handle":"T16","slug":"autonomy-levels-matrix","kind":"board-write","what":"changed T16 autonomy-levels-matrix: released, status draft → none","why":""}
+{"time":"2026-12-11T15:08:53.126036655Z","id":"df5999a1b4b226d3","machine":"neve","actor":"ly:orch","handle":"T17","slug":"close-window-after-run-shed","kind":"board-write","what":"changed T17 close-window-after-run-shed: released, status draft → none","why":""}

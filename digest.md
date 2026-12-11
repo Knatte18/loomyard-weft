@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:08:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:08:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T17 close-window-after-run-shed
+
+- 12-11 15:08 board-write by ly:orch: changed T17 close-window-after-run-shed: released, status draft → none
+- 12-11 15:08 board-write by ly:orch: changed T17 close-window-after-run-shed: recipe none → motif
+- 12-11 15:08 board-write by ly:orch: changed T17 close-window-after-run-shed: handle E4 → T17, kind note → task, status none → draft
+- 12-11 10:24 board-write by ly:orch: changed E4 close-window-after-run-shed: body
+- 12-11 10:18 board-write by ly:orch: changed E4 close-window-after-run-shed: body, title
+- 12-11 10:13 board-write by ly:orch: created E4 close-window-after-run-shed (note)
 
 ## T16 autonomy-levels-matrix
 
@@ -42,14 +51,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 15:08 board-write by ly:orch: changed T18 creel-cross-hub-followup-1d10bf: profile none → light
 - 12-11 15:08 board-write by ly:orch: changed T18 creel-cross-hub-followup-1d10bf: depends_on, handle E6 → T18, kind note → task, status none → draft
 - 12-11 14:41 board-write by operator: created E6 creel-cross-hub-followup-1d10bf (note)
-
-## T17 close-window-after-run-shed
-
-- 12-11 15:08 board-write by ly:orch: changed T17 close-window-after-run-shed: recipe none → motif
-- 12-11 15:08 board-write by ly:orch: changed T17 close-window-after-run-shed: handle E4 → T17, kind note → task, status none → draft
-- 12-11 10:24 board-write by ly:orch: changed E4 close-window-after-run-shed: body
-- 12-11 10:18 board-write by ly:orch: changed E4 close-window-after-run-shed: body, title
-- 12-11 10:13 board-write by ly:orch: created E4 close-window-after-run-shed (note)
 
 ## R1 codex-web-hook-probe
 
