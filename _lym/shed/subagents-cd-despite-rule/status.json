@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-11T13:08:09Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/subagents-cd-despite-rule/_lym/landing/summary.md",
+      "at": "2026-12-11T13:11:01Z",
+      "started_at": "2026-12-11T13:08:09Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-11T13:10:18.048169478Z",
+          "end": "2026-12-11T13:10:18.061090044Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-11T13:10:18.114203818Z",
+          "end": "2026-12-11T13:11:00.47256274Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-11T13:11:00.525319836Z",
+          "end": "2026-12-11T13:11:00.529243395Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-11T13:11:00.589023526Z",
+          "end": "2026-12-11T13:11:00.697209065Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-11T13:11:00.742546052Z",
+          "end": "2026-12-11T13:11:00.742654805Z"
+        }
+      ]
     }
   ],
   "product": {
