@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Round 2 of Code-Bouncer escalated with cause budget at the perch's hard cap with one open BLOCKING ledger entry, launch-scripts-placement-against-pattern-lym-files (round-2 F1, carrying round-1 F2). The finding asks only for the new commit that ruling arbiter-r1-c11ede requires, whose message ends with a named Pattern-Departure trailer. The round-2 fixer added the empty commit 75d7d0e5f, an ancestor of HEAD. Its message ends with that trailer, matching the ruling's wording exactly, and the diff leaves PATTERN.md and the rule lines of pattern/PATTERN-lym-files.md unchanged. So the fix in place answers the finding. The accept is closed, because an accept over an open BLOCKING entry is held at autonomy full. The live gate is green and no other finding is open, so the finding is one fixer round short of closing: in fact it has already been fixed and needs only round 3's re-review. The segment's extra round was open, so I granted it with continue --extra-round. No decision-class finding is open, so no --in-scope is needed. I made no commit of my own.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue reed-replay-rewr-followup-f23a98 --extra-round --why \"Arbiter grants the extra round: the one open BLOCKING finding (launch-scripts-placement-against-pattern-lym-files, round-2 F1) asks only for the Pattern-Departure trailer that ruling arbiter-r1-c11ede requires; the round-2 fixer added commit 75d7d0e5f, an ancestor of HEAD, whose message ends with that trailer exactly as the ruling words it, and PATTERN.md and the rule lines stay unchanged. Round 3's reviewers confirm it; no other finding is open and the live gate is green.\""
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/reed-replay-rewr-followup-f23a98/_lym/shed/reed-replay-rewr-followup-f23a98/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/reed-replay-rewr-followup-f23a98/_lym/shed/reed-replay-rewr-followup-f23a98/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step reed-replay-rewr-followup-f23a98 --until-stop --arbiter-attempt 2"
+}

@@ -1,14 +1,13 @@
 {
   "current_producer": "Code-Bouncer",
-  "state": "awaiting",
-  "error": "bouncer Code-Bouncer: round 2 escalated to the parent (cause: budget); brief at /home/knatte/Code/loomyard-LYMHUB/reed-replay-rewr-followup-f23a98/_lym/reviews/code/round-2-escalation.md; the round is at or past the perch's hard cap and holds what no accept passes while beam.autonomy is full or cannot be read, so only the operator settles it: set beam.autonomy for the task to a readable level other than full for this one accept and run `lym loom circling accept reed-replay-rewr-followup-f23a98`, or raise the perch's hard cap and run `lym loom circling continue reed-replay-rewr-followup-f23a98`; run `lym loom resume` in the task worktree to resume",
-  "parent_notice": "Review segment of task `reed-replay-rewr-followup-f23a98` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/reed-replay-rewr-followup-f23a98/_lym/reviews/code/round-2-escalation.md` with a one-shot fork. Way forward: the round is at or past the perch's hard cap and holds what no accept passes while beam.autonomy is full or cannot be read, so only the operator settles it: set beam.autonomy for the task to a readable level other than full for this one accept and run \"lym loom circling accept reed-replay-rewr-followup-f23a98\", or raise the perch's hard cap and run \"lym loom circling continue reed-replay-rewr-followup-f23a98\".",
+  "state": "running",
+  "error": "",
   "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Code-Bouncer",
     "last": "Code-Bouncer → awaiting",
-    "wait": "bouncer Code-Bouncer: round 2 escalated to the parent (cause: budget); brief at /home/knatte/Code/loomyard-LYMHUB/reed-replay-rewr-followup-f23a98/_lym/reviews/code/round-2-escalation.md; the round is at or past the perch's hard cap and holds what no accept passes while beam.autonomy is full or cannot be read, so only the operator settles it: set beam.autonomy for the task to a readable level other than full for this one accept and run `lym loom circling accept reed-replay-rewr-followup-f23a98`, or raise the perch's hard cap and run `lym loom circling continue reed-replay-rewr-followup-f23a98`; run `lym loom resume` in the task worktree to resume"
+    "wait": ""
   },
   "history": [
     {
