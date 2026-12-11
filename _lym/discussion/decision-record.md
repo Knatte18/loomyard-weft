@@ -65,3 +65,8 @@ and the stop text keeps the OS error whole.
 - Ruled by arbiter on 2026-12-11, on finding F1, at round 1 at Code-Bouncer of run dag-batcher-run-stops: Accept the gap. The dag batcher orders cards by the dependencies their refs signal, including the new edge around a card that names an unparsed glyph ref. A dependency no ref expresses stays invisible to the batcher, as the landing summary states. This run adds no plan check for undeclared dependencies.
   Follow-up work outside the run, filed as the board note dag-batcher-run-followup-963d71 (Declared card dependencies in the plan format).
 <!-- /lym:ruling arbiter-r1-963d71 -->
+
+<!-- lym:ruling parent-edadbf -->
+- Ruled by parent on 2026-12-11, on finding F1: accept the gap as arbiter-r1-963d71 ruled: the edge covers dependencies an unparsed ref signals; a declared-dependency check is new work
+  Follow-up work outside the run, filed as the board note dag-batcher-run-followup-963d71: declared card dependencies.
+<!-- /lym:ruling parent-edadbf -->
