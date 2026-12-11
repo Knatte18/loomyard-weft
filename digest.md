@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-11T16:26:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T11 autonomy-presence-levels
+## autonomy-presence-levels
 
+- 12-11 16:26 run-start by ly:DOBBY: started the run's first pass
 - 12-11 16:26 board-write by ly:orch: changed T11 autonomy-presence-levels: released, status draft → none
 - 12-11 16:26 board-write by ly:orch: created T11 autonomy-presence-levels (task); merged E3 autonomy-levels-followup-952e81 into autonomy-presence-levels
 
