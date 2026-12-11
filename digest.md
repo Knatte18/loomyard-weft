@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T07:34:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T07:36:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 tent-gate-family
+
+- 12-11 07:36 board-write by operator: removed T3 tent-gate-family
+- 12-11 07:07 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-11 07:07 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-11 07:07 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-11 07:06 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F7: option (a), document that without tenter's namespaces layer a timeout or cancel leaves the wrapped program's group running (CodeRunConfinement doc and internal/shuttleengine/doc.go); refusing (b) would diverge from the session launch, which the board entry says code runs follow and which goes on with a warning when layers are missing. Round 1 is below the hard cap and the judge's CONTINUE stands for gating F1 and F2.
+- 12-10 20:16 run-start by ly:DOBBY: started the run's first pass
+- 12-10 19:27 board-write by ly:orch: changed T3 tent-gate-family: released, status draft → none
+- 12-10 19:27 board-write by ly:orch: created T3 tent-gate-family (task)
 
 ## E5 heddle-ignore-vs-exclude
 
@@ -39,16 +50,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 19:27 board-write by ly:orch: changed T6 tent-policy-probe: released, status draft → none
 - 12-10 19:27 board-write by ly:orch: changed T6 tent-policy-probe: depends_on
 - 12-10 19:27 board-write by ly:orch: created T6 tent-policy-probe (task)
-
-## tent-gate-family
-
-- 12-11 07:07 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-11 07:07 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-11 07:07 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-11 07:06 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F7: option (a), document that without tenter's namespaces layer a timeout or cancel leaves the wrapped program's group running (CodeRunConfinement doc and internal/shuttleengine/doc.go); refusing (b) would diverge from the session launch, which the board entry says code runs follow and which goes on with a warning when layers are missing. Round 1 is below the hard cap and the judge's CONTINUE stands for gating F1 and F2.
-- 12-10 20:16 run-start by ly:DOBBY: started the run's first pass
-- 12-10 19:27 board-write by ly:orch: changed T3 tent-gate-family: released, status draft → none
-- 12-10 19:27 board-write by ly:orch: created T3 tent-gate-family (task)
 
 ## gitexec-hardening
 

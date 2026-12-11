@@ -4453,3 +4453,4 @@
 {"time":"2026-12-11T07:30:57.159213749Z","id":"a2b384d27dc40e10","machine":"neve","actor":"ly:orch","handle":"F2","slug":"typescript-hub-trial","kind":"board-write","what":"created F2 typescript-hub-trial (note)","why":""}
 {"time":"2026-12-11T07:34:55.907449773Z","id":"7198f6cb1af142f4","machine":"neve","actor":"ly:orch","handle":"F2","slug":"typescript-hub-trial","kind":"board-write","what":"changed F2 typescript-hub-trial: body","why":""}
 {"time":"2026-12-11T07:34:56.993673079Z","id":"b3c7b773a44709ba","machine":"neve","actor":"ly:orch","handle":"E5","slug":"heddle-ignore-vs-exclude","kind":"board-write","what":"created E5 heddle-ignore-vs-exclude (note)","why":""}
+{"time":"2026-12-11T07:36:18.184804553Z","id":"c85878142a0d5fdc","machine":"neve","actor":"operator","handle":"T3","slug":"tent-gate-family","kind":"board-write","what":"removed T3 tent-gate-family","why":""}
