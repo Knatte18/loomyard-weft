@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:30:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:31:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-creel-dobby
+
+- 12-11 17:31 landing by ly:DOBBY: tent-creel-dobby: landed as 8a0302f11271
+- 12-11 17:30 settle by tackler: driver restep at blocked of Land: tackler resume, to Land
+- 12-11 17:30 settle by tackler: driver spawn at blocked of Land: tackler spawned, to attempt-1
+- 12-11 16:27 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:10 board-write by ly:orch: changed T7 tent-creel-dobby: depends_on
+- 12-11 14:07 board-write by ly:orch: changed T7 tent-creel-dobby: released, status draft → none
 
 ## run-time-savings-study
 
@@ -9,14 +18,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 17:05 run-start by ly:DOBBY: started the run's first pass
 - 12-11 17:05 board-write by ly:orch: changed T4 run-time-savings-study: released, status draft → none
 - 12-11 17:05 board-write by ly:orch: created T4 run-time-savings-study (task)
-
-## tent-creel-dobby
-
-- 12-11 17:30 settle by tackler: driver restep at blocked of Land: tackler resume, to Land
-- 12-11 17:30 settle by tackler: driver spawn at blocked of Land: tackler spawned, to attempt-1
-- 12-11 16:27 run-start by ly:DOBBY: started the run's first pass
-- 12-11 14:10 board-write by ly:orch: changed T7 tent-creel-dobby: depends_on
-- 12-11 14:07 board-write by ly:orch: changed T7 tent-creel-dobby: released, status draft → none
 
 ## creel-cross-hub-followup-1d10bf
 
