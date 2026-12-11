@@ -1,14 +1,13 @@
 {
   "current_producer": "Finalize",
-  "state": "blocked",
-  "error": "landing stop: the fixer spent every attempt of Finalize and the landing gate still fails; log: /home/knatte/Code/loomyard-LYMHUB/gitexec-hardening/.lym/verify/verify-11.log; fixer commits: cf7a1686472621def02b7d211cf518f38bb70ea3..9265198d3da1ee5ab433b5a3fad4df4ec95c4e27; way forward: fix the failure on the task branch, then `lym loom resume`",
-  "halt_kind": "fixer-spent",
+  "state": "running",
+  "error": "",
   "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Finalize",
     "last": "Finalize → stuck",
-    "wait": "landing stop: the fixer spent every attempt of Finalize and the landing gate still fails; log: /home/knatte/Code/loomyard-LYMHUB/gitexec-hardening/.lym/verify/verify-11.log; fixer commits: cf7a1686472621def02b7d211cf518f38bb70ea3..9265198d3da1ee5ab433b5a3fad4df4ec95c4e27; way forward: fix the failure on the task branch, then `lym loom resume`"
+    "wait": ""
   },
   "history": [
     {
