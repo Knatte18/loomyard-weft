@@ -332,6 +332,14 @@ Rationale: The operator asked the orch to write something to Slack and the narro
 - Commit b9333ae2c on main edits `internal/loomcli/circling.go` and `contracts/orchrole/role-run-calls.md`, which D1 and D2 change.
   The run's merge of its parent meets it; there is no conflict of design.
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-2-review.md; fixer report: _lym/reviews/code/round-2-fixer-report.md.
+  - F1 (class decision, severity MEDIUM, open in rounds 2)
+  - F2 (class decision, severity LOW, open in rounds 2)
+  - override-check-runs-on-write-only (class decision, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - D1, D10: Review: `contracts/orchrole/`, `internal/heddleengine/board-policy.md` and `contracts/stencils/autonomy/` hold no step where the orch sets beam.autonomy, and no rule that names `off`, `halts` or `full` for a step the table covers.
