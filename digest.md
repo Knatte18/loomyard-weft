@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:34:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:34:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T14 tenter-config-di-followup-9cd3e7
+
+- 12-11 15:34 board-write by operator: removed T14 tenter-config-di-followup-9cd3e7
+- 12-11 15:22 run-start by ly:DOBBY: started the run's first pass
+- 12-11 15:06 board-write by ly:orch: changed T14 tenter-config-di-followup-9cd3e7: released, status draft → none
+- 12-11 15:06 board-write by ly:orch: changed T14 tenter-config-di-followup-9cd3e7: profile none → solid
+- 12-11 15:06 board-write by ly:orch: changed T14 tenter-config-di-followup-9cd3e7: depends_on, handle E2 → T14, kind note → task, status none → draft
+- 12-10 19:54 board-write by operator: created E2 tenter-config-di-followup-9cd3e7 (note)
 
 ## board-raddle-wai-followup-38217f
 
@@ -57,14 +66,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 14:32 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2: take fix option (a). The board entry's Delivers and record D1 name only four tented refusals (intake close, intake import's skipped close, Finalize's landing, selfreport create), so guarding PR-Review, lym beam pr/ready/pr close and pair teardown would widen the scope. The fixer narrows docs/tenter-network.md (the 'writes none' line, the 'routes allow no GitHub write' line and 'What tenting disables') and the doc comments that say a tent makes no GitHub write, so they claim only the four refusals and name the unguarded writers. Guarding those is filed as follow-up work.
 - 12-11 14:07 run-start by ly:DOBBY: started the run's first pass
 - 12-11 14:07 board-write by ly:orch: changed T6 tent-github-writes: released, status draft → none
-
-## tenter-config-di-followup-9cd3e7
-
-- 12-11 15:22 run-start by ly:DOBBY: started the run's first pass
-- 12-11 15:06 board-write by ly:orch: changed T14 tenter-config-di-followup-9cd3e7: released, status draft → none
-- 12-11 15:06 board-write by ly:orch: changed T14 tenter-config-di-followup-9cd3e7: profile none → solid
-- 12-11 15:06 board-write by ly:orch: changed T14 tenter-config-di-followup-9cd3e7: depends_on, handle E2 → T14, kind note → task, status none → draft
-- 12-10 19:54 board-write by operator: created E2 tenter-config-di-followup-9cd3e7 (note)
 
 ## tent-account-dir
 
