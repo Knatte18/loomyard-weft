@@ -1,6 +1,6 @@
 # Drop a review escalation forward whose round is settled before the orch acts
 
-`escalation-forward-settled` · Task · enhancement, loom, orch · running · Code-Burler-Fix
+`escalation-forward-settled` · Task · enhancement, loom, orch · done
 
 ## Seen
 

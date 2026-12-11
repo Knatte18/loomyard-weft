@@ -1,6 +1,6 @@
 # Reach the farm over outbound SSH alone
 
-`farm-over-ssh-only` · Task · enhancement, farm, gate · running · Code-Burler-Fix
+`farm-over-ssh-only` · Task · enhancement, farm, gate · landing · Finalize
 
 ## Seen
 
