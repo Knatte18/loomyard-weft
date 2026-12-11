@@ -128,6 +128,16 @@ such a process finds no token to read (D4), so its own calls to GitHub's hosts g
 - `areaengine`'s grant of each area token directory to its area must follow D4's move;
   the code that builds that grant is unread.
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-2-review.md; fixer report: _lym/reviews/code/round-2-fixer-report.md.
+  - F11 (class design, severity BLOCKING, open in rounds 2)
+  - F12 (class decision, severity MEDIUM, open in rounds 2)
+  - F13 (class decision, severity MEDIUM, open in rounds 2)
+  - revival-criterion-not-driven-through-revivalwrap (class decision, severity MEDIUM, open in rounds 1, 2)
+  - tented-refusal-names-missing-network-doc (class decision, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - A tier0 test in githubclient holds that resolving the credential directory outside a tent moves a token file
