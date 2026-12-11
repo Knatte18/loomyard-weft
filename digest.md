@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:59:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:59:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## reed-replay-rewrap
 
+- 12-11 08:59 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-11 08:59 settle by arbiter: circling continue: Code-Bouncer round 2, its segment's extra round past the hard cap granted, because Arbiter ruling on F9: accept the gap for this task (the review's option a). The launch-script path under the anchor's .lym predates this diff and also serves fresh launches, and the board entry's goal names reed.json alone, so closing it here would widen the task and rests on a tenter policy grant no run agent can read. The fixer states under _lym/landing/summary.md ## Design decisions that a revived or launched line runs from a launch script under the anchor's .lym, which a tented process of the worktree may still rewrite before the pane sources it; a board note follows up on closing that window. F8 was already fixed in round 2's summary edit. One extra round verifies the statement.
 - 12-11 08:50 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-11 08:50 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
@@ -641,7 +642,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 10:19 landing by ly:DOBBY: held-notice-during-answerer: landed as c096833ec300
 - 12-10 10:19 board-write by operator: removed T11 held-notice-during-answerer
 - 12-10 10:01 run-start by ly:DOBBY: started the run's first pass
-- 12-10 08:59 board-write by ly:orch: changed T11 held-notice-during-answerer: released, status draft → none
 
 ## ts-cmdlym-one-parse
 
