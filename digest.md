@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:10:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:10:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 tented-verbs-via-broker
+
+- 12-11 14:10 board-write by ly:orch: changed T9 tented-verbs-via-broker: released, status draft → none
 
 ## T8 strand-broker-daemon
 
