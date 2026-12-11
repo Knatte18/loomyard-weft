@@ -1,13 +1,13 @@
 {
   "current_producer": "Worktree-Teardown",
-  "state": "running",
-  "error": "",
+  "state": "blocked",
+  "error": "session shutdown failed: check weft worktree status in /home/knatte/Code/loomyard-LYMHUB/tent-policy-prob-followup-5959d9-weft: gitrepo: git status in /home/knatte/Code/loomyard-LYMHUB/tent-policy-prob-followup-5959d9-weft: git status --porcelain -z --untracked-files=all -- . :(exclude)_lym: exit 128: fatal: not a git repository (or any of the parent directories): .git",
   "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Worktree-Teardown",
     "last": "Worktree-Teardown → stuck",
-    "wait": ""
+    "wait": "session shutdown failed: check weft worktree status in /home/knatte/Code/loomyard-LYMHUB/tent-policy-prob-followup-5959d9-weft: gitrepo: git status in /home/knatte/Code/loomyard-LYMHUB/tent-policy-prob-followup-5959d9-weft: git status --porcelain -z --untracked-files=all -- . :(exclude)_lym: exit 128: fatal: not a git repository (or any of the parent directories): .git"
   },
   "history": [
     {
@@ -84,11 +84,9 @@
       "at": "2026-12-11T11:09:42Z",
       "started_at": "2026-12-11T11:09:39Z",
       "budget_exempt": true,
-      "machine": "neve",
-      "class": "unnamed",
-      "settle": "orch",
-      "halts_at_row": 1,
-      "halt": "Worktree-Teardown/20261211T110946.207487968Z-1"
+      "repeats": 1,
+      "last_at": "2026-12-11T11:10:43Z",
+      "machine": "neve"
     }
   ]
 }
