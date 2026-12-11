@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "b2a115b174dae2c939dcef9f910a4e08a9d65ca2",
+  "added_decisions": [
+    {
+      "title": "Pin what the listener refuses today; the worktree and command checks go to a note",
+      "digest": "6916c3e8c69d84804ac7fa26094e93eab081b533ab107335a539613633f1d265"
+    }
+  ]
+}
