@@ -1,22 +1,23 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:53:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:53:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## board-note-slug-path-escape
+## T2 tmux-verbs-outside-tent
 
-- 12-11 10:53 run-start by ly:DOBBY: started the run's first pass
-- 12-11 10:15 board-write by ly:orch: changed T19 board-note-slug-path-escape: released, status draft → none
-- 12-11 10:06 board-write by ly:triage: changed T19 board-note-slug-path-escape: body, handle B1 → T19, kind note → task, priority, profile none → solid, recipe none → darn, status none → draft; merged B6 board-write-error-after-save into board-note-slug-path-escape; merged B13 board-replay-skips-write-checks into board-note-slug-path-escape; merged B14 boardserve-refuses-landed-write into board-note-slug-path-escape; merged B15 boardserve-exit-skips-drain into board-note-slug-path-escape, because Triage: B1, B6, B13, B14 and B15 all carry the board module label, so they form one group and one bundled darn task, profile solid.
-
-## tmux-verbs-outside-tent
-
+- 12-11 10:53 board-write by ly:orch: changed T2 tmux-verbs-outside-tent: depends_on, handle S1 → T2, kind note → task, recipe none → raddle, released
 - 12-11 10:53 landing by ly:DOBBY: tmux-verbs-outside-tent: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get tmux-verbs-outside-tent shows it
 - 12-11 10:53 board-write by operator: changed S1 tmux-verbs-outside-tent: handle T2 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-11 10:53 board-write by operator: changed T2 tmux-verbs-outside-tent: discussed, record_body_sha256
 - 12-11 09:56 run-start by ly:DOBBY: started the run's first pass
 - 12-11 09:56 board-write by ly:orch: changed T2 tmux-verbs-outside-tent: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
 - 12-11 09:55 board-write by ly:orch: created T2 tmux-verbs-outside-tent (task), because operator 2026-12-11 go-ahead item 1 (tenter answers): design open, motif
+
+## board-note-slug-path-escape
+
+- 12-11 10:53 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:15 board-write by ly:orch: changed T19 board-note-slug-path-escape: released, status draft → none
+- 12-11 10:06 board-write by ly:triage: changed T19 board-note-slug-path-escape: body, handle B1 → T19, kind note → task, priority, profile none → solid, recipe none → darn, status none → draft; merged B6 board-write-error-after-save into board-note-slug-path-escape; merged B13 board-replay-skips-write-checks into board-note-slug-path-escape; merged B14 boardserve-refuses-landed-write into board-note-slug-path-escape; merged B15 boardserve-exit-skips-drain into board-note-slug-path-escape, because Triage: B1, B6, B13, B14 and B15 all carry the board module label, so they form one group and one bundled darn task, profile solid.
 
 ## E5 deploy-needs-operator-approval
 
