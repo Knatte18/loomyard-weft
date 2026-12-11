@@ -1,0 +1,16 @@
+{
+  "slug": "finalize-narrow-tiers",
+  "handle": "T5",
+  "title": "Narrow Finalize's tier 1 and tier 2 to the task diff and its dependents",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "5199821a05487b45c2aa7c7146ec1cb4e98dcaff",
+  "landing_time": "2026-12-11T18:28:21Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
