@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:10:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:10:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T14 creel-cross-hub-followup-213ce0
+
+- 12-11 14:10 board-write by ly:orch: changed T14 creel-cross-hub-followup-213ce0: handle E10 → T14, kind note → task, status none → draft
+- 12-11 12:33 board-write by operator: created E10 creel-cross-hub-followup-213ce0 (note)
 
 ## T13 edit-loop-notice-fires-on-fixers
 
@@ -335,10 +340,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:44 board-write by ly:orch: changed T6 dobby-tidy-notice-stalls-tick: released, status draft → none
 - 12-11 10:32 settle by ly:AUTONOMY: offered the draft offer of dobby-tidy-notice-stalls-tick in one batched draft-offer item, because its entries stood unchanged for the quiet window
 - 12-11 10:22 board-write by ly:triage: changed T6 dobby-tidy-notice-stalls-tick: body, handle B1 → T6, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B4 dobby-land-notice-ends-episode into dobby-tidy-notice-stalls-tick; merged B11 dobby-watch-drop-hides-stop into dobby-tidy-notice-stalls-tick, because triage: notes B1, B4, B11 all change internal/dobbyengine, so one group becomes one darn task, profile solid for a bundle
-
-## E10 creel-cross-hub-followup-213ce0
-
-- 12-11 12:33 board-write by operator: created E10 creel-cross-hub-followup-213ce0 (note)
 
 ## E8 ts-language-skills-missing
 
