@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:15:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:18:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 close-window-after-run-shed
+
+- 12-11 10:18 board-write by ly:orch: changed E4 close-window-after-run-shed: body, title
+- 12-11 10:13 board-write by ly:orch: created E4 close-window-after-run-shed (note)
 
 ## T20 loop-failed-stop-dropped
 
@@ -48,10 +53,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 10:14 board-write by ly:orch: changed T16 circling-decision-torn-wedge: released, status draft → none
 - 12-11 10:05 board-write by ly:triage: changed T16 circling-decision-torn-wedge: body, handle B1 → T16, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B3 tackler-attempt-torn-record into circling-decision-torn-wedge; merged B4 aligntip-drops-task-base into circling-decision-torn-wedge; merged B5 step-envelope-torn-finished into circling-decision-torn-wedge; merged B7 arbiter-applied-before-goto into circling-decision-torn-wedge; merged B11 shedengine-doc-states-yield into circling-decision-torn-wedge, because triage: B1, B3, B4, B5, B7 and B11 all change the shed packages (shed label), so they bundle into one darn task, profile solid for a bundle
-
-## E4 close-window-after-run-shed
-
-- 12-11 10:13 board-write by ly:orch: created E4 close-window-after-run-shed (note)
 
 ## bug-hunt-sessions
 
