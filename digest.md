@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## hub-language-setup-by-hand
 
+- 12-11 10:37 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 10:37 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 10:37 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F3: the presets set no farm key, accepted as a gap, since docs/gate-farm.md makes gate.farm.enabled part of pairing and gate.farm.toolchains is hub-specific. F1, the round's one BLOCKING finding, is closed by the verifier; F2, F4 and F5 are fixed in b8c2bc205..b8168fe01 with red-checked tests; the live gate is green, so no fixer work is left.
 - 12-11 10:13 run-start by ly:DOBBY: started the run's first pass
