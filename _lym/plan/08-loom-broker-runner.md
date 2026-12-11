@@ -36,8 +36,8 @@
 - `plan:internal/shuttleengine#Runner.RequireTenter`
 - `plan:internal/shuttleengine#RevivalWrapRequiringTenter`
 - `plan:internal/shuttleengine#Runner.RelaunchUnderAccount`
-- `plan:internal/reedengine#Engine.TakePanesFromRecords`
-- `plan:internal/reedengine#Engine.ReplayStrand`
+- `internal/reedengine#Engine.TakePanesFromRecords`
+- `internal/reedengine#Engine.ReplayStrand`
 - `internal/shuttleengine#Runner.Attach`
 
 **After:**

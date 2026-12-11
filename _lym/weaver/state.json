@@ -1,0 +1,384 @@
+{
+  "runGuid": "4af476d919ecd60d07cba232afb61469",
+  "planRecordsCommit": "e424811c6f7681368c3ee25425836f0abee81300",
+  "planFingerprint": "635fce4a5729ac0c39983b898a037bd40a35d32c420543b207f280aadc1be1f2",
+  "planFileHashes": {
+    "00-overview.md": "e521b852912c684f26815f7b6cf84bb3d2b97279e09b22046338df7f86449ae4",
+    "01-reed-record-bound-panes.md": "c2cb2ee48257c26bf9614d4bd1c863ddf712eb09e5ca214779cdbb55077471b5",
+    "02-reed-record-pane-ops.md": "60982c18a82bbe4168f364e0428d834f5cc43f563f2d566d31bae1908b6b1293",
+    "03-shuttle-broker-entries.md": "3f58b528dc80fbcd2ee07a417d192595c346013a7be146ad0efd7a575faae86f",
+    "04-creel-broker-verbs.md": "0fac56e47c345ed8246940811595a5d3c93954248f8ed88a5d862cf2a0195c7e",
+    "05-webster-run-deps.md": "2665982c246bd95c957581866522638b75672982559eeecee6842200512fa012",
+    "06-strandbroker-rules.md": "d515c51bf49b30dac12ed99dd307f3dd5c5b8aecfbd5b0d94a16be1c6baee665",
+    "07-strandbroker-handler.md": "fd96cbfa8add854ca0d86a913f99d2561be6dee53418ad8b125bb2637f4a98be",
+    "08-loom-broker-runner.md": "574f9f9c155ac567ba880128286e43b5d55cc5b1fb03422ca9a6dff784f96d69",
+    "09-creel-daemon-broker.md": "23c734062336b707e88fe9ad5debd7e1f066b1557b5ab19476f30410205f2960",
+    "10-dobby-creel-restart.md": "dc7633370ec920931cd9b7e522c28027255f8e12c31fed430f0dd117b82e0d0a"
+  },
+  "planOverviewFrameHash": "d5a88f29f4482c941834ff56a1edbe7237ad99df23f4741815e3d1f107045474",
+  "partition": [
+    {
+      "cards": [
+        "01-reed-record-bound-panes",
+        "02-reed-record-pane-ops"
+      ],
+      "profile": "dag",
+      "estimate": 198152,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 1,
+        "startup": 78600,
+        "read_union": 13424,
+        "cards": [
+          {
+            "card": 1,
+            "card_text": 984,
+            "reads": {
+              "file:internal/reedengine/doc.go": 3624,
+              "package:cmd/lym": 2000,
+              "package:internal/reedengine": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/reedengine": 2000
+            },
+            "messages": 8.64,
+            "written": 60600.00000000001
+          },
+          {
+            "card": 2,
+            "card_text": 816,
+            "reads": {
+              "file:internal/reedengine/doc.go": 3624,
+              "package:internal/reedengine": 2000,
+              "tests:internal/reedengine": 2000
+            },
+            "messages": 6.48,
+            "written": 45528
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "03-shuttle-broker-entries",
+        "05-webster-run-deps"
+      ],
+      "profile": "dag",
+      "estimate": 139148,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 2,
+        "startup": 78600,
+        "read_union": 14888,
+        "cards": [
+          {
+            "card": 3,
+            "card_text": 600,
+            "reads": {
+              "file:internal/shuttleengine/doc.go": 5076,
+              "package:internal/shuttleengine": 2000,
+              "tests:internal/shuttleengine": 2000
+            },
+            "messages": 5.4,
+            "written": 37860
+          },
+          {
+            "card": 5,
+            "card_text": 348,
+            "reads": {
+              "file:internal/webstercli/doc.go": 864,
+              "package:internal/webstercli": 2000,
+              "tests:internal/webstercli": 2000
+            },
+            "messages": 1.08,
+            "written": 7800.000000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "04-creel-broker-verbs"
+      ],
+      "profile": "dag",
+      "estimate": 183374,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 3,
+        "startup": 78600,
+        "read_union": 48104,
+        "cards": [
+          {
+            "card": 4,
+            "card_text": 780,
+            "reads": {
+              "file:docs/overview.md": 33384,
+              "file:internal/creelengine/doc.go": 5940,
+              "package:docs": 2000,
+              "package:internal/creelengine": 2000,
+              "tests:docs": 2000,
+              "tests:internal/creelengine": 2000
+            },
+            "messages": 8.100000000000001,
+            "written": 56670.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "06-strandbroker-rules"
+      ],
+      "profile": "dag",
+      "estimate": 238058,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 4,
+        "startup": 78600,
+        "read_union": 42668,
+        "cards": [
+          {
+            "card": 6,
+            "card_text": 1284,
+            "reads": {
+              "file:docs/overview.md": 33384,
+              "package:docs": 2000,
+              "package:internal/strandbroker": 2000,
+              "tests:docs": 2000,
+              "tests:internal/strandbroker": 2000
+            },
+            "messages": 16.740000000000002,
+            "written": 116790.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "07-strandbroker-handler",
+        "09-creel-daemon-broker"
+      ],
+      "profile": "dag",
+      "estimate": 153778,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 5,
+        "startup": 78600,
+        "read_union": 25372,
+        "cards": [
+          {
+            "card": 7,
+            "card_text": 924,
+            "reads": {
+              "file:internal/runproc/doc.go": 816,
+              "package:internal/runproc": 2000,
+              "package:internal/strandbroker": 2000,
+              "tests:internal/runproc": 2000,
+              "tests:internal/strandbroker": 2000
+            },
+            "messages": 5.4,
+            "written": 38184
+          },
+          {
+            "card": 9,
+            "card_text": 444,
+            "reads": {
+              "file:internal/creelcli/doc.go": 1248,
+              "file:internal/creelengine/doc.go": 5940,
+              "package:internal/creelcli": 2000,
+              "package:internal/creelengine": 2000,
+              "tests:internal/creelcli": 2000,
+              "tests:internal/creelengine": 2000
+            },
+            "messages": 1.62,
+            "written": 11622
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "08-loom-broker-runner"
+      ],
+      "profile": "dag",
+      "estimate": 157448,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 6,
+        "startup": 78600,
+        "read_union": 47828,
+        "cards": [
+          {
+            "card": 8,
+            "card_text": 1212,
+            "reads": {
+              "file:docs/overview.md": 33384,
+              "file:internal/loomcli/doc.go": 5232,
+              "package:docs": 2000,
+              "package:internal/loomcli": 2000,
+              "tests:docs": 2000,
+              "tests:internal/loomcli": 2000
+            },
+            "messages": 4.32,
+            "written": 31020.000000000004
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "10-dobby-creel-restart"
+      ],
+      "profile": "dag",
+      "estimate": 160320,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 7,
+        "startup": 78600,
+        "read_union": 51348,
+        "cards": [
+          {
+            "card": 10,
+            "card_text": 564,
+            "reads": {
+              "file:docs/overview.md": 33384,
+              "file:internal/beamcli/doc.go": 4152,
+              "file:internal/creelcli/doc.go": 1248,
+              "package:docs": 2000,
+              "package:internal/beamcli": 2000,
+              "package:internal/creelcli": 2000,
+              "tests:docs": 2000,
+              "tests:internal/beamcli": 2000,
+              "tests:internal/creelcli": 2000
+            },
+            "messages": 4.32,
+            "written": 30372.000000000004
+          }
+        ]
+      }
+    }
+  ],
+  "batches": {
+    "1": {
+      "slug": "reed-record-bound-panes",
+      "cards": [
+        "01-reed-record-bound-panes",
+        "02-reed-record-pane-ops"
+      ],
+      "cardHashes": {
+        "01-reed-record-bound-panes": "c2cb2ee48257c26bf9614d4bd1c863ddf712eb09e5ca214779cdbb55077471b5",
+        "02-reed-record-pane-ops": "60982c18a82bbe4168f364e0428d834f5cc43f563f2d566d31bae1908b6b1293"
+      },
+      "startSha": "5093b2a3fc2f1b5d131f0e9580a5a20344a0ffb3",
+      "kind": "strand",
+      "spawnedAt": "2026-12-11T19:26:16Z",
+      "begunAt": "2026-12-11T19:26:16Z",
+      "endedAt": "2026-12-11T19:37:49Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "01-reed-record-bound-panes",
+        "status": "done",
+        "head_sha": "b0da7dffeda56c6413229c9946642aa2b06202df",
+        "deviations": [
+          "internal/reedengine/identity.go"
+        ]
+      },
+      "cardShas": [
+        "b0da7dffeda56c6413229c9946642aa2b06202df"
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "batch": 1,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/strand-broker-daemon/_lym/weaver/reports/01-reed-record-bound-panes-a1.yaml",
+      "strandGuid": "32a2f409be72931d502bf844668be200",
+      "strandName": "ly:strand-broker-daemon:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-11T19:26:16Z"
+    }
+  ],
+  "batchEnds": {
+    "1": "b0da7dffeda56c6413229c9946642aa2b06202df"
+  },
+  "lastEnd": "b0da7dffeda56c6413229c9946642aa2b06202df"
+}

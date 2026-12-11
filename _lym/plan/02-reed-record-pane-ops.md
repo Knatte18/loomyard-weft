@@ -1,10 +1,10 @@
 # Card 2 — Reed ends and relaunches on the pane the identity record names
 
 **Create:**
-- `plan:internal/reedengine#ServerPanes.Bindings` -> `func (p ServerPanes) Bindings() []PaneBinding`
-- `plan:internal/reedengine#Engine.TakePanesFromRecords` -> `func (e *Engine) TakePanesFromRecords()`
-- `plan:internal/reedengine#Engine.recordPaneLocked` -> `func (e *Engine) recordPaneLocked(s Strand, live []LivePane) string`
-- `plan:internal/reedengine#Engine.ReplayStrand` -> `func (e *Engine) ReplayStrand(guid string) error`
+- `internal/reedengine#ServerPanes.Bindings`
+- `internal/reedengine#Engine.TakePanesFromRecords`
+- `internal/reedengine#Engine.recordPaneLocked`
+- `internal/reedengine#Engine.ReplayStrand`
 
 **Edit:**
 - `internal/reedengine#Engine`

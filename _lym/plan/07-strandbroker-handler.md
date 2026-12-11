@@ -24,9 +24,9 @@
 - `plan:internal/strandbroker#ReadRunResult`
 - `plan:internal/creelengine#Broker`
 - `plan:internal/creelengine#BrokerPeer`
-- `plan:internal/reedengine#ScanStrandIdentities`
-- `plan:internal/reedengine#ServerPanes.Bindings`
-- `plan:internal/reedengine#Engine.TakePanesFromRecords`
+- `internal/reedengine#ScanStrandIdentities`
+- `internal/reedengine#ServerPanes.Bindings`
+- `internal/reedengine#Engine.TakePanesFromRecords`
 - `internal/reedengine#Engine.ListServerPanes`
 - `internal/reedengine#Engine.RemoveStrand`
 - `internal/shuttleengine#Runner.StopStrand`

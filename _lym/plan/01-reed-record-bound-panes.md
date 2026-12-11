@@ -1,12 +1,12 @@
 # Card 1 — Reed spares and restores the panes identity records bind
 
 **Create:**
-- `plan:internal/reedengine#ScanStrandIdentities` -> `func ScanStrandIdentities(socketPath string) ([]StrandIdentity, error)`
-- `plan:internal/reedengine#liveRecordBindings` -> `func liveRecordBindings(records []StrandIdentity, live []LivePane) map[string]bool`
-- `plan:internal/reedengine#restoreRecordBindings` -> `func restoreRecordBindings(strands []Strand, records []StrandIdentity, anchor string, live []LivePane) []string`
-- `plan:internal/reedengine#Engine.serverRecordsLocked` -> `func (e *Engine) serverRecordsLocked() []StrandIdentity`
-- `plan:internal/reedengine#Engine.restoreRecordBindingsLocked` -> `func (e *Engine) restoreRecordBindingsLocked(st *ReedState, live []LivePane)`
-- `plan:internal/reedengine#Engine.launchPlannedStrandsLocked` -> `func (e *Engine) launchPlannedStrandsLocked(st *ReedState, toLaunch []Strand) (int, error)`
+- `internal/reedengine#ScanStrandIdentities`
+- `internal/reedengine#liveRecordBindings`
+- `internal/reedengine#restoreRecordBindings`
+- `internal/reedengine#Engine.serverRecordsLocked`
+- `internal/reedengine#Engine.restoreRecordBindingsLocked`
+- `internal/reedengine#Engine.launchPlannedStrandsLocked`
 
 **Edit:**
 - `internal/reedengine#planReconcile` -> `func planReconcile(strands []Strand, live []LivePane, windows []windowPane, policy reapPolicy, elsewhere map[string]string, recordBound map[string]bool) reconcilePlan`

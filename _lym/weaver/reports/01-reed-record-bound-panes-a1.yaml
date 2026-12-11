@@ -1,0 +1,24 @@
+status: OK
+head_sha: b0da7dffeda56c6413229c9946642aa2b06202df
+journal: |
+  Own-window panes sit in the session listing (windows), not in the shell-window listing (live).
+  Card 1's record reads therefore take `sessionPanes(live, windows)` (identity.go), not live alone.
+  Card 2's `recordPaneLocked` reads the strand's own record file; `killablePaneLocked` and `removedPaneIDsLocked` are the
+  one-line seams every kill site calls, and both list the session once through `listSessionPanesLocked`.
+  `ReplayStrand` switches the engine to record-pane mode only for its launch and restores the mode after.
+  The comment lint rewraps comments after a gate run: read identity.go, doc.go, lock.go and reconcile.go again before editing them.
+  A fake-tmux test that removes a pane must script list-panes so the pane drops out after kill-pane,
+  or the reconcile after the kill reaps it again; `recordPaneEngine` in identity_test.go does so.
+reads:
+  - path: internal/reedengine/identity.go
+    holds: "identity record scan, bindings, restore and the record-pane mode helpers"
+  - path: internal/reedengine/reconcile.go
+    holds: "planReconcile, ownWindowsHoldingNoStrand and reconcileLocked"
+  - path: internal/reedengine/lifecycle.go
+    lines: 775-876
+    holds: "Resume, whose launch loop moved to resumelaunch.go"
+  - path: internal/reedengine/spawn.go
+    lines: 86-110
+    holds: "launchStrandLocked and its previousPaneID"
+  - path: internal/reedengine/hold.go
+    holds: "EndStrandProcess, ReleaseStrandHold and RelaunchStrand"
