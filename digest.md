@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:05:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:05:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T17 arbiter-attempt-torn-record
+
+- 12-11 10:05 board-write by ly:triage: changed T17 arbiter-attempt-torn-record: body, handle B2 → T17, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B6 decision-record-inplace-write into arbiter-attempt-torn-record, because triage: B2 and B6 both change the loom packages (loom label), so they bundle into one darn task, profile solid for a bundle
 
 ## T16 circling-decision-torn-wedge
 
