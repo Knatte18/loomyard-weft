@@ -1,7 +1,23 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T13:49:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T13:52:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## area-network-policy
+
+- 12-11 13:52 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 13:45 run-start by ly:DOBBY: started the run's first pass
+- 12-11 12:51 board-write by ly:orch: changed T1 area-network-policy: body
+- 12-11 12:20 board-write by ly:orch: changed T1 area-network-policy: depends_on, handle S1 → T1, kind note → task, recipe none → raddle, released
+- 12-11 12:20 landing by ly:DOBBY: area-network-policy: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get area-network-policy shows it
+- 12-11 12:19 board-write by operator: changed S1 area-network-policy: handle T4 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
+- 12-11 12:19 board-write by operator: changed T4 area-network-policy: discussed, record_body_sha256
+- 12-11 11:09 run-start by ly:DOBBY: started the run's first pass
+- 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: released
+- 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: released, status draft → none
+- 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: recipe none → motif, triage_skip
+- 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: handle E1 → T4, kind note → task, status none → draft
+- 12-10 17:26 board-write by ly:orch: changed E1 area-network-policy: body
 
 ## dag-batcher-run-stops
 
@@ -34,21 +50,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 12:48 run-start by ly:DOBBY: started the run's first pass
 - 12-11 09:56 board-write by ly:orch: changed T11 tented-token-expiry-restart: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
 - 12-11 09:56 board-write by ly:orch: created T11 tented-token-expiry-restart (task), because operator 2026-12-11 go-ahead item 1 (tenter answers)
-
-## area-network-policy
-
-- 12-11 13:45 run-start by ly:DOBBY: started the run's first pass
-- 12-11 12:51 board-write by ly:orch: changed T1 area-network-policy: body
-- 12-11 12:20 board-write by ly:orch: changed T1 area-network-policy: depends_on, handle S1 → T1, kind note → task, recipe none → raddle, released
-- 12-11 12:20 landing by ly:DOBBY: area-network-policy: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get area-network-policy shows it
-- 12-11 12:19 board-write by operator: changed S1 area-network-policy: handle T4 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-11 12:19 board-write by operator: changed T4 area-network-policy: discussed, record_body_sha256
-- 12-11 11:09 run-start by ly:DOBBY: started the run's first pass
-- 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: released
-- 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: released, status draft → none
-- 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: recipe none → motif, triage_skip
-- 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: handle E1 → T4, kind note → task, status none → draft
-- 12-10 17:26 board-write by ly:orch: changed E1 area-network-policy: body
 
 ## E7 tented-token-exp-followup-260d78
 
