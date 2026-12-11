@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T20:51:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T20:51:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 piecer-verdict-yaml-unread
 
+- 12-11 20:51 board-write by ly:orch: changed T1 piecer-verdict-yaml-unread: released, status draft → none
 - 12-11 20:51 board-write by ly:orch: changed T1 piecer-verdict-yaml-unread: depends_on
 - 12-11 20:51 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-11 20:41 board-write by ly:triage: changed T1 piecer-verdict-yaml-unread: body, handle B2 → T1, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B1 dependency-park-chases-orch into piecer-verdict-yaml-unread, because Triage bundle of B1 dependency-park-chases-orch and B2 piecer-verdict-yaml-unread: both dobby bugs from one 2026-12-11 run, same dobbyengine package, bundle rule.
