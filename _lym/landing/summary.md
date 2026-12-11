@@ -1,99 +1,77 @@
-# Send Slack only knock-offs and replies, and tie thread answers to them
+# Send Slack only knock-offs, reminders and replies; tie answers to items
 
-At autonomy `halts` and `full`, Slack now carries only what asks the operator to act:
-knock-offs (`[operator] knock-off`, `held`, `split ready`, `merge ready`, and the legacy `severe halt`), the dobby's reminder lines, and the orch's answers to the operator's own Slack messages.
-An operator's thread reply under a knock-off or a reminder line reaches the orch with that line quoted, so the answer is tied to its item, and the dobby now reminds of every knock-off, the orch's included, until the event that settles it.
+At orch autonomy `halts` and `full`, Slack now carries only what needs the operator:
+knock-offs, the dobby's reminders of those about runs it lists, and the orch's replies to the operator's own Slack messages.
+A thread answer in Slack now reaches the orch tied to the knock-off or reminder line it answers.
 
 ## What changes
 
-- **One knock-off header parser.**
-  `creelengine.ParseKnockOffHeader` reads `[operator] <kind> <slug>[ <key>]` from a creel body or from a post as Slack holds it.
-  On a Slack post it first drops a leading user mention and undoes Slack's escapes.
-  Creel's Slack post event (`openingSlug`), the relay's mention check (`slackengine.knockOffHeader`) and the digest's operator waits (`reportengine`) all call it now.
-  The digest now counts a legacy `severe halt` post as a knock-off wait.
-- **Reply mark.**
-  `creelengine.PostTags` gains `TurnReply`, carried through the request, the journal record and `Message`.
-  Only the Go client sets it, and `lym creel post` cannot.
-  `PostTags` moves from `verbs.go` to `protocol.go`.
-- **Turn-end hook (`internal/slackcli/hook.go`).**
-  Every turn end records its time in `turn-ends/<strand>.json` beside the relay's outbox file.
-  At `halts`/`full` the hook posts the turn's final text only when creel's log holds a `read`, by the orch strand, of mail from `<shortname>:SLACK`.
-  That mail must open with no `slackengine.RelayNoticePrefix` (`[slack relay]`, now exported), and the read must come at or after the last recorded turn end.
-  A turn that opens with `[operator]` no longer posts for that reason alone, and a hook with no turn end recorded posts nothing.
-  Every post the hook makes carries `TurnReply`.
-  `off` is unchanged.
-- **Relay enforcement (`internal/slackengine/outbound.go`).**
-  At an orch's `halts`/`full`, the relay posts an orch strand's message only when it opens with a knock-off header or carries `TurnReply`.
-  It refuses any other such message unposted and mails the sender a `[slack relay]` notice.
-  The notice names the rule and the way forward: open it as a knock-off, or say it in the pane.
-  Hub programs' mail passes as before.
-  The level comes from a new `Hub.OrchAutonomous` seam, wired through `stopclass.Decide(ActionSlackOperatorOnly, …)` as the hook reads it.
-- **Thread replies (`internal/slackengine/inbound.go`, `knockoffthread.go`).**
-  `readThread` keeps the thread's first message as its parent.
-  When the parent opens with a knock-off header (mention dropped, unescaped), or is a reminder line, each forwarded reply opens with `> in reply to: <that line>`.
-  The reminder lines now have one formatter pair, `FormatKnockOffReminder` and `FormatWaitReminder`, and one parser, `ParseReminderLine`.
-  `scanThreads` also reads threads older than `threadRetention` whose parent names a knock-off in the new `Hub.OpenKnockOffs` set, until that knock-off ends.
-- **Dobby (`internal/dobbyengine/operatorposts.go`, `waitreminder.go`).**
-  Each wait check scans creel's log for posts to `<shortname>:SLACK` since `State.RelayScanAt`, through the new `WaitReminderDeps.RelayPosts` seam.
-  The wiring leaves out every dobby's own posts.
-  It records each knock-off header about a listed run once, in `RunState.OperatorPosts`, keyed by kind, slug and key.
-  A `held` post ends once no pause covers its run.
-  Any other ends once the run stands at another stop or row visit than the one first read after the post.
-  A run no longer listed ends its posts.
-  These posts are reminded of exactly as the dobby's own knock-off posts, e.g. `fix-login: held open for 30 minutes`.
-  `dobbyengine.OpenKnockOffs` lists a state record's open knock-offs, and the relay reads it from the prime's and each beam's record.
-- **Text.**
-  The `slack-operator-only` row now reads "post to Slack only knock-offs, their reminders and the orch's replies to the operator's own Slack messages".
-  The orch role's "Reaching Slack" section drops "open that turn's reply with it" and keeps the `lym creel post` of each knock-off.
-  The role and the autonomy stencils say that the relay refuses anything else and that a knock-off at `full` holds only its item and waits with no time-out.
-  `role-slack.md` says how a quoted thread reply reads.
+- **Turn-end hook (`internal/slackcli`).**
+  It no longer posts a reply because it opens with `[operator]`.
+  At `halts` and `full` it posts a turn's final text only when creel's log holds a `read` event by the orch strand
+  of a `<shortname>:SLACK` message whose subject does not open with the relay notice prefix, since the last recorded turn end.
+  It records every turn end's time in a file per orch strand in the relay's state directory (`slackengine.TurnEndPath`).
+  A hook with no recorded turn end reads the current time as the last one, so its first turn end posts nothing.
+  The hook posts the reply marked as the hook's reply.
+  At `off` it still posts every reply while the presence is slack.
+  The `slack-operator-only` row's text in `internal/stopclass/actions.go` and `docs/overview.md` changes to match.
+- **Relay (`internal/slackengine/outbound.go`).**
+  At `halts` and `full` the relay posts a message from an orch strand only when it opens with a knock-off header or carries the reply mark.
+  It handles any other such message unposted and mails the sender a `[slack relay]` notice naming the way forward.
+  Messages from hub programs, such as the dobby's reminder lines, pass as before, and so do the relay's own notices and `[lym-bridge]` posts.
+- **Reply mark (`internal/creelengine`).**
+  `PostTags.TurnReply` and the request and message field `turn_reply` carry the mark.
+  Only the Go client sets it, so `lym creel post` cannot.
+  `slackengine.RelayNoticePrefix` is now exported for the hook.
+- **One header parser (`internal/creelengine`).**
+  `ParseKnockOffHeader` returns the kind phrase, slug and key over the four openers and the legacy `severe halt` opener.
+  `creelengine.openingSlug`, `slackengine.knockOffHeader`, the digest in `internal/reportengine` and the dobby's creel-log scan call it.
+  It drops a leading Slack mention and undoes Slack's escapes, so it reads a post as Slack holds it.
+- **Thread answers (`internal/slackengine`).**
+  `readThread` keeps the thread's first message as the parent.
+  A reply under a knock-off post or a dobby reminder line is forwarded with that header or line quoted first, opening `> in reply to: `.
+  Only the header line, or the reminder line, is quoted.
+  The two reminder line formats move into one exported formatter and parser in `internal/slackengine`, which `internal/dobbyengine/waitreminder.go` formats through.
+  `scanThreads` reads the threads of open knock-offs and their reminder lines past `threadRetention` until the knock-off ends;
+  an ended knock-off's thread falls back to `threadRetention`.
+  A `thread_broadcast` reply is still skipped in the thread read and reaches the orch as a top-level message.
+- **Dobby records and reminders (`internal/dobbyengine`, `internal/beamcli`).**
+  The dobby now records and reminds of a knock-off another sender posted to `<shortname>:SLACK` about a run it lists,
+  the orch's own and every `held`, `split ready` and `merge ready` line included, keyed by header and ended at the event that settles it.
+  It records only posts made after its first scan, and a run no longer listed ends its posts.
+  A knock-off about an entry that is not a listed run, or posted before the first scan, is neither recorded nor reminded of.
+  A knock-off the dobby posted itself is recorded once.
+  The relay reads the open set through the `OpenKnockOffs` seam that `internal/beamcli/dobbycreel.go` and `dobbydeps.go` wire from the dobby's record.
+- **Orch role and stencils (`contracts/orchrole`, `contracts/stencils/autonomy`).**
+  They say a knock-off at `full` holds only its item and waits with no time-out, while every other run, entry and item goes on.
+  This is role text only: the hold machinery is unchanged.
+  The reminders the role text promises are the dobby's, within the limits above.
+  They say the orch posts to the relay only knock-offs and that the relay refuses anything else.
+  The "Reaching Slack" section no longer asks the orch to open its reply with a marker and asks it to end a turn that answers the operator with the answer.
 
 ## Design decisions
 
-- **End events.**
-  The record names no exact end event for `split ready`, `merge ready` and a keyless knock-off.
-  The dobby takes "the run stands at another stop or row visit" (child stop/row and history length, or batten's own when there is no child) as the one rule for every kind but `held`.
-  The step those posts wait on moves the run on.
-  `held` ends with the hold, since a hold is a pause.
-- **First scan reads from now on.**
-  A post seen late would record the run's current place, which can already be past the step it waited on, and it would then never end.
-  So the first scan only sets the scan time.
-  Later scans read from the recorded time, and a repeat of a recorded header is dropped.
-  The scan time is written whenever posts were read or changed, at least hourly.
-- **Failure readings stay open.**
-  An unreadable autonomy level posts the orch's message, as the row reads an unread level as `off`.
-  An unreadable open-knock-off set falls back to the 24-hour scan.
-  A failed log read in the hook records no turn end, so the next turn end reads the same mail.
-- **Parent quote.**
-  The forwarded reply quotes the parent's whole first line (mention dropped, unescaped), the line the operator saw, and nothing else.
-- **Area hubs.**
-  The relay reads each dobby state record under an area hub with no symbolic link followed, as it reads the other hub files there.
-- **File-length ratchet.**
-  `slackProgramPost` moves to `beamcli/dobbycreel.go` beside the new `slackProgramPosts`.
-  With `PostTags` moved, `creelengine/verbs.go` and `beamcli/dobbydeps.go` shrink, and their ratchet entries drop to 1398 and 1307.
+- The mark is a message field, not text, so an orch's own post cannot forge a reply.
+- A reply follows only a forwarded operator message, never a relay notice.
+  It posts the turn's final text once, which can hold status that the turn also handled.
+- Claude Code's Stop hook does not run when the operator interrupts a turn.
+  Such a turn posts nothing, its pending answer carries over, and the next turn's final text posts in its place.
+- Mail handed over at a Stop is journaled after the recorded turn end,
+  because the Slack hook runs before creel's Stop delivery in the merged Stop command.
+  The end of the turn that mail continues therefore posts the answer.
+- The hook and the relay read the autonomy level through `stopclass.Decide` with the level alone, as `internal/slackcli/wiring.go` does today.
+- `cmd/lym/filelength_test.go` lowers the ratchet of `internal/beamcli/dobbydeps.go` and `internal/creelengine/verbs.go` to their new lengths.
 
-## Tests
+## To check by hand
 
-- `slackcli`: `TestReplyHookUnderAutonomyPostsOnlyAnAnswerToTheOperator` runs four turns at `full` over one journal.
-  It expects the reply of a turn that read operator mail mid-turn to be posted, marked.
-  It expects nothing from the next turn, started by other mail and opening with `[operator]`, and nothing from a turn that read only a `[slack relay]` notice.
-  The existing hook rows now expect the mark.
-- `slackengine`: the outbound read at `full` refuses an orch status line with the notice.
-  It posts an orch's `held` line, a marked reply and a dobby reminder line.
-  The inbound read quotes the parent of a `held` post, of a mention-opened knock-off, of a knock-off reminder and of a wait reminder.
-  It reads a 30-hour-old thread of an open knock-off and skips that of an ended one.
-  `TestReminderLine` pins the line formats.
-- `creelengine`: `TestParseKnockOffHeader` replaces `TestOpeningSlug` and covers kinds, keys, mention and escapes.
-- `dobbyengine`: an orch's `held` line is reminded of while the hold stands and stops when it lifts.
-  A keyless knock-off stops when the run leaves its stop.
-  A post about an unlisted run is not recorded, and neither is a status line.
+Nothing was run against a live Slack workspace.
+Check at `full` with the presence at slack:
+
+- an operator message answered mid-turn posts that turn's reply, and the next turn, started by other mail, posts nothing;
+- an orch's status line posted to `<shortname>:SLACK` draws the `[slack relay]` notice;
+- a thread reply under an `[operator] held` post older than a day still reaches the orch with the header quoted, until the hold ends.
 
 ## Merge danger
 
-**Door:** one-way
+**Door:** two-way
 **Blast radius:** slack
-
-The creel journal and protocol gain `turn_reply`, and the dobby state record gains `operator_posts` and `relay_scan_at`.
-Older binaries ignore those keys, but a revert leaves them and the turn-end files in place.
-If the hook's pending-answer read or the relay's refusal is wrong, at `halts`/`full` the operator stops getting answers or knock-offs on Slack.
-The pane still shows every reply.
