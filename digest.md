@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:50:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:50:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T1 tenter-config-di-followup-606710
 
+- 12-11 08:50 board-write by ly:orch: changed T1 tenter-config-di-followup-606710: released, status draft → none, because autonomy draft offer #7274: no operator hold found in the entry or closed-area body
 - 12-11 08:50 board-write by ly:orch: changed T1 tenter-config-di-followup-606710: depends_on, because autonomy draft offer #7274: no operator hold in the entry or project; wait on the tasks sharing a module label
 - 12-11 08:39 board-write by ly:triage: changed T1 tenter-config-di-followup-606710: body, handle E4 → T1, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E12 fabric-push-in-tent into tenter-config-di-followup-606710, because triage agent: E4 and E12 both change internal/fabricengine (Bolt pull paths and SpawnDetachedPush), so the same-package rule bundles them into one darn task with profile solid
 - 12-10 20:00 board-write by operator: created E4 tenter-config-di-followup-606710 (note)
