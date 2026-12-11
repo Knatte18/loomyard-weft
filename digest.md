@@ -1,7 +1,26 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:59:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:59:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## autonomy-levels-matrix
+
+- 12-11 15:59 landing by ly:DOBBY: autonomy-levels-matrix: landed as 903ebe1806a3
+- 12-11 15:47 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-11 15:47 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-11 15:47 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F14 (carries F12): keep ActionAcceptHeld's full cell held, as the record's ruling arbiter-r1-952e81 already rules, with follow-up note autonomy-levels-followup-952e81 tracking it; no fixer work. F13, the round's one BLOCKING finding, is fixed in 1c67c359f and 3781ec0ba and closed by the verifier; no BLOCKING entry open, live gate not red, round at the hard cap.
+- 12-11 15:36 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-11 15:36 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-11 15:36 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F12: keep accept-held at full. The operator decision gives the orch every cell the table hands it, and the overview's Autonomy section already says only a knock-off reaches the operator at full; making the accept verb pass a BLOCKING finding or red gate at full would change Go enforcement, outside this task's goal. No fixer work from the ruling; continue because the Bouncer's own verdict is CONTINUE, so round 2 re-reviews the round-1 fixes of the gating design findings F1 and F5.
+- 12-11 15:09 run-start by ly:DOBBY: started the run's first pass
+- 12-11 15:08 run-start by ly:DOBBY: started the run's first pass
+- 12-11 15:08 board-write by ly:orch: changed T16 autonomy-levels-matrix: released, status draft → none
+- 12-11 15:08 board-write by ly:orch: changed T16 autonomy-levels-matrix: profile none → solid
+- 12-11 15:08 board-write by ly:orch: changed T16 autonomy-levels-matrix: handle E3 → T16, kind note → task, status none → draft
+- 12-11 15:07 board-write by ly:orch: changed E3 autonomy-levels-matrix: body
+- 12-11 14:12 board-write by ly:orch: changed E3 autonomy-levels-matrix: body
+- 12-11 11:59 board-write by ly:orch: changed E3 autonomy-levels-matrix: body
+- 12-11 11:59 board-write by ly:orch: created E3 autonomy-levels-matrix (note)
 
 ## farm-over-ssh-only
 
@@ -74,24 +93,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 14:40 board-write by ly:triage: changed T12 tented-token-renew-ahead: body, handle E6 → T12, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged E12 tented-renew-host-route into tented-token-renew-ahead, because E6 tented-token-renew-ahead and E12 tented-renew-host-route both change tented login renewal in internal/shuttleengine: one group of two notes becomes one darn task, profile solid for a bundle (triage rules 2-3).
 - 12-11 12:53 board-write by ly:orch: changed E6 tented-token-renew-ahead: depends_on
 - 12-11 12:53 board-write by ly:orch: created E6 tented-token-renew-ahead (note)
-
-## autonomy-levels-matrix
-
-- 12-11 15:47 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-11 15:47 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-11 15:47 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F14 (carries F12): keep ActionAcceptHeld's full cell held, as the record's ruling arbiter-r1-952e81 already rules, with follow-up note autonomy-levels-followup-952e81 tracking it; no fixer work. F13, the round's one BLOCKING finding, is fixed in 1c67c359f and 3781ec0ba and closed by the verifier; no BLOCKING entry open, live gate not red, round at the hard cap.
-- 12-11 15:36 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-11 15:36 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-11 15:36 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F12: keep accept-held at full. The operator decision gives the orch every cell the table hands it, and the overview's Autonomy section already says only a knock-off reaches the operator at full; making the accept verb pass a BLOCKING finding or red gate at full would change Go enforcement, outside this task's goal. No fixer work from the ruling; continue because the Bouncer's own verdict is CONTINUE, so round 2 re-reviews the round-1 fixes of the gating design findings F1 and F5.
-- 12-11 15:09 run-start by ly:DOBBY: started the run's first pass
-- 12-11 15:08 run-start by ly:DOBBY: started the run's first pass
-- 12-11 15:08 board-write by ly:orch: changed T16 autonomy-levels-matrix: released, status draft → none
-- 12-11 15:08 board-write by ly:orch: changed T16 autonomy-levels-matrix: profile none → solid
-- 12-11 15:08 board-write by ly:orch: changed T16 autonomy-levels-matrix: handle E3 → T16, kind note → task, status none → draft
-- 12-11 15:07 board-write by ly:orch: changed E3 autonomy-levels-matrix: body
-- 12-11 14:12 board-write by ly:orch: changed E3 autonomy-levels-matrix: body
-- 12-11 11:59 board-write by ly:orch: changed E3 autonomy-levels-matrix: body
-- 12-11 11:59 board-write by ly:orch: created E3 autonomy-levels-matrix (note)
 
 ## E5 tented-token-ren-followup-53dc8a
 
