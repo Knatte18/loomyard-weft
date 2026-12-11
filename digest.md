@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T07:36:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T07:38:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-gate-family
@@ -676,10 +676,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## setup-context-cuts
 
 - 12-10 07:49 landing by ly:DOBBY: setup-context-cuts: landed as 7606aaea27ea
-- 12-10 07:37 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-10 07:37 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-10 07:37 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-10 07:36 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter rulings: F2 accept rank 11 left out, as ruling arbiter-r1-3e965b says, with no fixer work; F3 keep the judge directive's pointer form for every Bouncer judge, as ruling arbiter-r1-19d61c says, with no fixer work. F1 is closed by 1a1d0e0cb, which the verifier confirmed; no BLOCKING finding is open and the live gate is green.
 
 ## E4 setup-context-cu-followup-3e965b
 
@@ -687,6 +683,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 07:38 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-11 07:13 board-write by operator: changed T6 tent-policy-probe: depends_on; changed B3 tenting-read-fails-closed: depends_on; removed T5 worktree-config-no-exec
 - 12-11 06:43 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 06:41 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row

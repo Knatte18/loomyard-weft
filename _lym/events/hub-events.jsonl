@@ -4455,3 +4455,4 @@
 {"time":"2026-12-11T07:34:56.993673079Z","id":"b3c7b773a44709ba","machine":"neve","actor":"ly:orch","handle":"E5","slug":"heddle-ignore-vs-exclude","kind":"board-write","what":"created E5 heddle-ignore-vs-exclude (note)","why":""}
 {"time":"2026-12-11T07:36:18.184804553Z","id":"c85878142a0d5fdc","machine":"neve","actor":"operator","handle":"T3","slug":"tent-gate-family","kind":"board-write","what":"removed T3 tent-gate-family","why":""}
 {"time":"2026-12-11T07:36:19.364538616Z","id":"3ebb24a4653d2646","machine":"neve","actor":"ly:DOBBY","slug":"tent-gate-family","kind":"landing","what":"tent-gate-family: landed as 54b780b015f8","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-11T07:38:45.541052843Z","id":"e818f73deef3b9be","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
