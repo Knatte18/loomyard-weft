@@ -1,0 +1,17 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/plan"
+  ],
+  "target_id": "6843a7516ecba04452d1f02dd95d55ee61a4ee2b5cb2dac3e3c6a9957b0e6e5f",
+  "added_decisions": [
+    {
+      "title": "Tented list, status and remove go through the broker",
+      "digest": "61d7c81a0fefc4e88217f0401adb7f06b2bb9cb46dbc6904d0ff120005cc03c6"
+    },
+    {
+      "title": "Brokered attach joins only running runs",
+      "digest": "c62772f3a55638c5c19d4d3a16233944f1e60fe14ece13880b8699ce8116e4b2"
+    }
+  ]
+}
