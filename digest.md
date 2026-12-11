@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:47:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:48:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tented-token-renew-ahead
 
+- 12-11 15:48 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-11 15:47 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling on F11 (carries F2): accept as built, keeping loginRenewAhead at the 15 minutes the board entry's operator decision names; the unverified refresh margin of 'claude auth status' stays under the summary's To check by hand and the follow-up board note tented-token-ren-followup-53dc8a, as rulings arbiter-r1-53dc8a and parent-18ad1e already hold. No fixer work; round 2 is at the hard cap with verdict CONVERGED, no open BLOCKING finding and no red live gate.
 - 12-11 15:42 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-11 15:42 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
