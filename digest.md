@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T13:24:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T13:24:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tented-token-expiry-restart
 
+- 12-11 13:24 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 13:24 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2: accept option (a). The decision record already says a login that is not renewed leaves the session running and gives the orch one notice naming lym claude login <account>; a renewal refused because the waiting process is inside a tent is such a non-renewal. The fixer adds the Design decisions bullet to the change description saying a run waited on from inside a tent, such as a loom-driven producer run, is noticed and never renewed. A host-side renewal route (option b) needs a design the record does not hold and is filed as a follow-up. Round 2 also re-reviews the round-1 fixes the judge gated on (F4, F6) and the new F6/F7/F8 code.
 - 12-11 12:54 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7354 to ly:tented-token-expiry-restart:darn, because the orch answered the forward of the question
 - 12-11 12:53 settle by ly:orch: decision add: Renewal runs Claude Code outside the tent; lym never makes the token grant, because The entry's body states that lym never renews a token, since only Claude Code renews it; B would overturn that and pin more Claude Code internals. Ahead-of-time renewal widens the run past the entry, which names detecting an expired token or a failed renewal; it can follow as a note of its own.
