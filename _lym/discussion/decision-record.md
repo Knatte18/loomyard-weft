@@ -389,3 +389,11 @@ Rationale: The operator asked the orch to write something to Slack and the narro
 <!-- lym:ruling parent-5be984 -->
 - Ruled by parent on 2026-12-11, on finding F3: Accept the gap: a beam is a board project entry in the normal flow and TaskSettingChainFromBoard reads its file; no beam marker in parentOfChain.
 <!-- /lym:ruling parent-5be984 -->
+
+<!-- lym:ruling arbiter-r2-188e1c -->
+- Ruled by arbiter on 2026-12-11, on finding F1, at round 2 at Code-Bouncer of run autonomy-cells-overrides: Accept the gap. The autonomy-cell check refuses a disallowed override on a write. A hand edit is read as unset with a warning and shown as refused. No read-only check path is added.
+<!-- /lym:ruling arbiter-r2-188e1c -->
+
+<!-- lym:ruling arbiter-r2-32e616 -->
+- Ruled by arbiter on 2026-12-11, on finding F2, at round 2 at Code-Bouncer of run autonomy-cells-overrides: Accept the gap. A beam's own beam.yaml is read through its board entry by TaskSettingChainFromBoard. parentOfChain gets no beam marker for an off-board head.
+<!-- /lym:ruling arbiter-r2-32e616 -->
