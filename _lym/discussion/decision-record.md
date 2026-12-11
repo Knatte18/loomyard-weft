@@ -58,3 +58,7 @@ Rationale: Two runs filling one placeholder would conflict, and area-network-pol
 - Ruled by parent on 2026-12-11, on finding F3: Keep the per-worktree session directory: a revival rebuilds its line from a stored line and has no session identity to key on.
   Follow-up work outside the run, filed as the board note tented-tmpdir-per-session.
 <!-- /lym:ruling parent-dfbf2b -->
+
+<!-- lym:ruling arbiter-r2-07161f -->
+- Ruled by arbiter on 2026-12-11, on finding F2, at round 2 at Code-Bouncer of run tenter-placeholders-state-probe: Keep the per-worktree session directory, as ruling parent-dfbf2b does. A revival rebuilds its line from a stored line and has no session identity to key on. The per-session key and its cleanup are left to the board note tented-tmpdir-per-session, which is already filed.
+<!-- /lym:ruling arbiter-r2-07161f -->
