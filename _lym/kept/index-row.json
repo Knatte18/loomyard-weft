@@ -1,0 +1,16 @@
+{
+  "slug": "tenter-in-lym-binary",
+  "handle": "T8",
+  "title": "Build tenter into the lym binary, used only around agent launch",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "63ab82d29359def726b7972ccfafe44646c3c4b2",
+  "landing_time": "2026-12-11T12:03:48Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
