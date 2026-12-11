@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:00:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:00:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 daemon-in-tent
+
+- 12-11 08:00 board-write by ly:orch: changed T7 daemon-in-tent: handle B2 → T7, kind note → task, status none → draft
+- 12-10 20:16 board-write by ly:orch: created B2 daemon-in-tent (note)
 
 ## T5 reed-replay-rewrap
 
@@ -189,10 +194,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 17:26 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: depends_on
 - 12-10 17:26 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body
 - 12-10 09:19 board-write by ly:triage: changed E2 tenter-config-dir-in-bolt: triage_skip, because E2 is due but depends on lym-tenter-verb, itself waiting on the tenter hub: the triage_skip rule for work waiting outside this machine's agents.
-
-## B2 daemon-in-tent
-
-- 12-10 20:16 board-write by ly:orch: created B2 daemon-in-tent (note)
 
 ## E4 tenter-config-di-followup-606710
 
