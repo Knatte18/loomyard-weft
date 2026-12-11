@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T20:36:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T20:36:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## pane-scope-delegate
+
+- 12-11 20:36 landing by ly:DOBBY: pane-scope-delegate: landed as 7eea2dd208b0
+- 12-11 19:59 run-start by ly:DOBBY: started the run's first pass
+- 12-11 19:59 board-write by ly:orch: changed T1 pane-scope-delegate: released, status draft → none
+- 12-11 19:59 board-write by ly:orch: changed T1 pane-scope-delegate: profile none → light, recipe none → darn
+- 12-11 19:58 board-write by ly:orch: changed T1 pane-scope-delegate: handle E4 → T1, kind note → task, status none → draft
+- 12-11 19:51 board-write by ly:orch: created E4 pane-scope-delegate (note)
 
 ## tented-verbs-via-broker
 
@@ -92,14 +101,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E4 git-under-tent-freeze
 
 - 12-11 19:59 board-write by ly:orch: created E4 git-under-tent-freeze (note)
-
-## pane-scope-delegate
-
-- 12-11 19:59 run-start by ly:DOBBY: started the run's first pass
-- 12-11 19:59 board-write by ly:orch: changed T1 pane-scope-delegate: released, status draft → none
-- 12-11 19:59 board-write by ly:orch: changed T1 pane-scope-delegate: profile none → light, recipe none → darn
-- 12-11 19:58 board-write by ly:orch: changed T1 pane-scope-delegate: handle E4 → T1, kind note → task, status none → draft
-- 12-11 19:51 board-write by ly:orch: created E4 pane-scope-delegate (note)
 
 ## bolt-squash-realign
 
