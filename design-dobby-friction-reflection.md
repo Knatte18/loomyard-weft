@@ -1,6 +1,6 @@
 # Reflect friction notes of several runs in one dobby agent
 
-`dobby-friction-reflection` · Task · enhancement, dobby, friction, loom, cwd, stencil, pattern, docs · running · Darn-Write
+`dobby-friction-reflection` · Task · enhancement, dobby, friction, loom, cwd, stencil, pattern, docs · running · Describe
 
 Decision record: [Sketch](decision-dobby-friction-reflection.md)
 

@@ -1,10 +1,8 @@
 # Send Slack only knock-offs, their reminders and replies to the operator's messages, and tie a thread answer to its knock-off
 
-`autonomy-slack-knockoffs` · Task · feature, slack, creel, dobby, report, orch, stencil, docs · starting · Worktree-Create
+`autonomy-slack-knockoffs` · Task · feature, slack, creel, dobby, report, orch, stencil, docs · running · Darn-Write
 
 Decision record: [Sketch](decision-autonomy-slack-knockoffs.md)
-
-Depends on: [`creel-cross-hub-followup-1d10bf`](design-creel-cross-hub-followup-1d10bf.md)
 
 Filed from the Sketch `autonomy-presence-levels`.
 
