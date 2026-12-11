@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-11T14:29:39Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/ts-language-skills-missing/_lym/landing/summary.md",
+      "at": "2026-12-11T14:32:03Z",
+      "started_at": "2026-12-11T14:29:39Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-11T14:31:21.460641907Z",
+          "end": "2026-12-11T14:31:21.476364152Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-11T14:31:21.544026472Z",
+          "end": "2026-12-11T14:32:01.305516273Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-11T14:32:01.438801678Z",
+          "end": "2026-12-11T14:32:01.444121147Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-11T14:32:01.583453371Z",
+          "end": "2026-12-11T14:32:01.796691582Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-11T14:32:02.009815479Z",
+          "end": "2026-12-11T14:32:02.010048124Z"
+        }
+      ]
     }
   ],
   "product": {
