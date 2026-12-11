@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated with cause decision on one decision finding, F2 (MEDIUM), and holds no BLOCKING finding, no refusal and no red live gate.\nThe decision record's Goal, and the board entry with it, settle F2: it says a code run \"reaches its session's run record through the strand's GUID and `FindRun` (rundir.go)\".\nThe diff's findRunningRunByStrandName instead matches LYM_STRAND_NAME against running records, newest CreatedAt winning, so a record a crashed driver left at running under a reused role name can hand a later code run a dead run's account.\nThe Goal's route is buildable: reedengine.LoadState of the worktree's .lym gives each live strand's Name and GUID (run.go's sweepOrphansOpportunistic already reads it), and FindRun/findRunByStrand looks the run up by GUID.\nChoice (a) also closes the bound the round-1 fixer left open in its self-check, where a later strand reusing a name can take a dead opened session's account.\nThe task's scope is closed, so I recorded no decision. I ruled F2 in scope with continue --in-scope F2, below the hard cap at round 1. Round 2 runs anyway for the gating design finding F1, which the fixer has already answered and which round 2's focus re-reviews.\nThe ruling below records which of the finding's two choices the record asks for, so the next fixer reads it in the decision record.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue tent-account-dir --in-scope F2 --why \"F2 is settled by the decision record's Goal, which names reaching a code run's session record through the strand's GUID and FindRun (rundir.go): ruled in scope as choice (a). ...\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/tent-account-dir/_lym/shed/tent-account-dir/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/tent-account-dir/_lym/shed/tent-account-dir/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step tent-account-dir --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F2",
+      "call": "The Goal settles it as choice (a): resolve LYM_STRAND_NAME to the live strand's GUID through reedengine.LoadState of the worktree's .lym, look the session's run up by that GUID with FindRun/findRunByStrand, match an opened session's strand.json by that GUID too, and drop the newest-running-record pick by name. Add a TestTentAccount row where a stale running record under the same strand name is not chosen."
+    }
+  ]
+}
