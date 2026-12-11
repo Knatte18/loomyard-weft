@@ -3,19 +3,20 @@
 The important events of the 24 hours up to 2026-12-11T18:02:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## autonomy-forwards-prune
+
+- 12-11 18:02 run-start by ly:DOBBY: started the run's first pass
+- 12-11 18:02 board-write by ly:orch: changed T2 autonomy-forwards-prune: released, status draft → none
+- 12-11 18:02 board-write by ly:orch: changed T2 autonomy-forwards-prune: profile none → light, recipe none → darn
+- 12-11 18:02 board-write by ly:orch: changed T2 autonomy-forwards-prune: handle E8 → T2, kind note → task, status none → draft
+- 12-11 18:01 board-write by ly:orch: created E8 autonomy-forwards-prune (note)
+
 ## T7 weft-history-squash
 
 - 12-11 18:02 board-write by ly:orch: changed T7 weft-history-squash: released, status draft → none
 - 12-11 18:02 board-write by ly:orch: changed T7 weft-history-squash: profile none → solid, recipe none → motif
 - 12-11 18:02 board-write by ly:orch: changed T7 weft-history-squash: handle E10 → T7, kind note → task, status none → draft
 - 12-11 18:01 board-write by ly:orch: created E10 weft-history-squash (note)
-
-## T2 autonomy-forwards-prune
-
-- 12-11 18:02 board-write by ly:orch: changed T2 autonomy-forwards-prune: released, status draft → none
-- 12-11 18:02 board-write by ly:orch: changed T2 autonomy-forwards-prune: profile none → light, recipe none → darn
-- 12-11 18:02 board-write by ly:orch: changed T2 autonomy-forwards-prune: handle E8 → T2, kind note → task, status none → draft
-- 12-11 18:01 board-write by ly:orch: created E8 autonomy-forwards-prune (note)
 
 ## creel-cross-hub-followup-1d10bf
 
