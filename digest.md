@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:00:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:00:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## reed-replay-rewrap
+
+- 12-11 08:00 run-start by ly:DOBBY: started the run's first pass
+- 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: released, status draft → none
+- 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: profile none → solid, recipe none → darn
+- 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: handle B1 → T5, kind note → task, status none → draft
+- 12-10 20:16 board-write by ly:orch: created B1 reed-replay-rewrap (note)
 
 ## prebuilt-prune-live
 
@@ -10,13 +18,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 07:58 board-write by ly:triage: changed T4 prebuilt-prune-live: body, handle B4 → T4, issues, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged B6 finalize-spent-fixer-range into prebuilt-prune-live, because triage: prebuilt-prune-live (B4) and finalize-spent-fixer-range (B6) both change Finalize's handling of a failed landing gate in internal/landingshed, B4 also internal/gaterun, so they bundle into one darn task by the same-package rule
 - 12-11 06:43 board-write by ly:orch: changed B4 prebuilt-prune-live: body
 - 12-11 06:43 board-write by ly:orch: created B4 prebuilt-prune-live (note)
-
-## T5 reed-replay-rewrap
-
-- 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: released, status draft → none
-- 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: profile none → solid, recipe none → darn
-- 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: handle B1 → T5, kind note → task, status none → draft
-- 12-10 20:16 board-write by ly:orch: created B1 reed-replay-rewrap (note)
 
 ## tenting-read-fails-closed
 
