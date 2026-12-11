@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-11 12:14 UTC; every age below is as of then.
+Rendered 2026-12-11 12:16 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -32,8 +32,8 @@ lym supports hubs whose repository is Node and TypeScript: gate, farm, worktrees
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E8 |  | **No TypeScript comment, testing or build skills for agent sessions** | [`ts-language-skills-missing`](design-ts-language-skills-missing.md) |  | 4h<br>45m | shuttle |
-| E9 |  | **Exercise the Node distribution send to a farm that lacks it** | [`ts-farm-node-too-followup-f07ee1`](design-ts-farm-node-too-followup-f07ee1.md) |  | 11m<br>11m | gate, farm |
+| E8 |  | **No TypeScript comment, testing or build skills for agent sessions** | [`ts-language-skills-missing`](design-ts-language-skills-missing.md) |  | 4h<br>46m | shuttle |
+| E9 |  | **Exercise the Node distribution send to a farm that lacks it** | [`ts-farm-node-too-followup-f07ee1`](design-ts-farm-node-too-followup-f07ee1.md) |  | 13m<br>13m | gate, farm |
 
 ## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (7)
 
@@ -73,18 +73,17 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | E2 |  | **Decide whether the closed area reads its hub-wide grants from Bolt** | [`tenter-config-di-followup-9cd3e7`](design-tenter-config-di-followup-9cd3e7.md) |  | 16h<br>16h | config |
 | E5 |  | **A hub can make each deploy wait for the operator to approve its diff** | [`deploy-needs-operator-approval`](design-deploy-needs-operator-approval.md) |  | 1h<br>1h | landing, batten |
 
-## [P0 Root: entries under no project](project-root.md) (27)
+## [P0 Root: entries under no project](project-root.md) (26)
 
 Owner `neve`
 
-### Running (4)
+### Running (3)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **A failed board-tidy notice aborts every dobby tick until an orch appears** | [`dobby-tidy-notice-stalls-tick`](design-dobby-tidy-notice-stalls-tick.md) | darn · solid | starting · Worktree-Create | neve |  | 1h<br>1h | dobby, landing |
-| T17 | **A torn arbiter attempt record fails every arbiter read of the run** | [`arbiter-attempt-torn-record`](design-arbiter-attempt-torn-record.md) | darn · solid | Describe | neve | `A [1]` | 2h<br>1h | loom, arbiter |
-| T19 | **A note slug with / or .. reaches files outside the board directory** | [`board-note-slug-path-escape`](design-board-note-slug-path-escape.md) | darn · solid | landing · Finalize | neve | `A [1]` | 2h<br>2h | board |
-| T20 | **A loop drops a failed-stop write error and leaves the run running** | [`loop-failed-stop-dropped`](design-loop-failed-stop-dropped.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 2h<br>1h | shed |
+| T6 | **A failed board-tidy notice aborts every dobby tick until an orch appears** | [`dobby-tidy-notice-stalls-tick`](design-dobby-tidy-notice-stalls-tick.md) | darn · solid | Darn-Write | neve | `A [1]` | 1h<br>1h | dobby, landing |
+| T17 | **A torn arbiter attempt record fails every arbiter read of the run** | [`arbiter-attempt-torn-record`](design-arbiter-attempt-torn-record.md) | darn · solid | landing · Finalize | neve | `A [1]` | 2h<br>2h | loom, arbiter |
+| T20 | **A loop drops a failed-stop write error and leaves the run running** | [`loop-failed-stop-dropped`](design-loop-failed-stop-dropped.md) | darn · light | Code-Burler-Fix | neve | `A [1]` | 2h<br>2h | shed |
 
 ### Ready (13)
 
@@ -120,21 +119,27 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **Worktree-Teardown fails on read-only directories in scratch**<br>• Weft removal fails with Permission denied when scratch holds a read-only cache tree; make it writable before removal | [`teardown-readonly-scratch`](design-teardown-readonly-scratch.md) |  | 1h<br>54m | landing, fabric |
-| B2 |  | **Farm gate fails on node skips when no node toolchain was carried**<br>• farmPrograms counts node as carried while farmDependencies carries nothing without package-lock.json | [`farm-node-carried-without-lock`](design-farm-node-carried-without-lock.md) |  | 3m<br>3m | farm, gate |
+| B1 |  | **Worktree-Teardown fails on read-only directories in scratch**<br>• Weft removal fails with Permission denied when scratch holds a read-only cache tree; make it writable before removal | [`teardown-readonly-scratch`](design-teardown-readonly-scratch.md) |  | 1h<br>56m | landing, fabric |
+| B2 |  | **Farm gate fails on node skips when no node toolchain was carried**<br>• farmPrograms counts node as carried while farmDependencies carries nothing without package-lock.json | [`farm-node-carried-without-lock`](design-farm-node-carried-without-lock.md) |  | 5m<br>5m | farm, gate |
 
 ### Enhancements (5)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Report a board write whose post-save render file write fails as saved with a warning** | [`board-note-slug-followup-c3fbd1`](design-board-note-slug-followup-c3fbd1.md) |  | 29m<br>29m | board |
-| E3 |  | **One table of what each autonomy level lets the orch decide**<br>• off, halts and full per kind of decision, in one place the orch prompt and board-policy point at | [`autonomy-levels-matrix`](design-autonomy-levels-matrix.md) |  | 15m<br>15m | orch, heddle, docs |
+| E1 |  | **Report a board write whose post-save render file write fails as saved with a warning** | [`board-note-slug-followup-c3fbd1`](design-board-note-slug-followup-c3fbd1.md) |  | 31m<br>31m | board |
+| E3 |  | **One table of what each autonomy level lets the orch decide**<br>• off, halts and full per kind of decision, in one place the orch prompt and board-policy point at | [`autonomy-levels-matrix`](design-autonomy-levels-matrix.md) |  | 17m<br>16m | orch, heddle, docs |
 | E4 |  | **Reflect friction at hub level, after the run lands** | [`close-window-after-run-shed`](design-close-window-after-run-shed.md) |  | 2h<br>1h | batten, loom |
-| E6 |  | **One status-bar button per autonomy level**<br>• off, halts and full as separate buttons in reed instead of one stepping toggle | [`autonomy-buttons-per-level`](design-autonomy-buttons-per-level.md) |  | 13m<br>13m | reed |
-| E7 |  | **Reed status bar over two rows**<br>• the bar is crowded; split buttons and fields over two rows | [`reed-status-bar-two-rows`](design-reed-status-bar-two-rows.md) |  | 13m<br>13m | reed |
+| E6 |  | **One status-bar button per autonomy level**<br>• off, halts and full as separate buttons in reed instead of one stepping toggle | [`autonomy-buttons-per-level`](design-autonomy-buttons-per-level.md) |  | 14m<br>14m | reed |
+| E7 |  | **Reed status bar over two rows**<br>• the bar is crowded; split buttons and fields over two rows | [`reed-status-bar-two-rows`](design-reed-status-bar-two-rows.md) |  | 14m<br>14m | reed |
 
 ### Features (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Autonomy level follows whether the operator is at the machine**<br>• halts while the operator is present, full while away, suggested or switched by lym | [`autonomy-follows-presence`](design-autonomy-follows-presence.md) |  | 15m<br>15m | orch |
+| F1 |  | **Autonomy level follows whether the operator is at the machine**<br>• halts while the operator is present, full while away, suggested or switched by lym | [`autonomy-follows-presence`](design-autonomy-follows-presence.md) |  | 16m<br>16m | orch |
+
+### Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T19 | **A note slug with / or .. reaches files outside the board directory** | [`board-note-slug-path-escape`](design-board-note-slug-path-escape.md) |  | 2h<br>2h | board |

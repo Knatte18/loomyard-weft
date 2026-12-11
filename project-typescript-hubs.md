@@ -1,6 +1,6 @@
 # P1 Node and TypeScript hubs
 
-Rendered 2026-12-11 12:14 UTC; every age below is as of then.
+Rendered 2026-12-11 12:16 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 `typescript-hubs` · Age 3h · Owner `neve`
@@ -14,5 +14,5 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E8 |  | **No TypeScript comment, testing or build skills for agent sessions** | [`ts-language-skills-missing`](design-ts-language-skills-missing.md) |  | 4h<br>45m | shuttle |
-| E9 |  | **Exercise the Node distribution send to a farm that lacks it** | [`ts-farm-node-too-followup-f07ee1`](design-ts-farm-node-too-followup-f07ee1.md) |  | 11m<br>11m | gate, farm |
+| E8 |  | **No TypeScript comment, testing or build skills for agent sessions** | [`ts-language-skills-missing`](design-ts-language-skills-missing.md) |  | 4h<br>46m | shuttle |
+| E9 |  | **Exercise the Node distribution send to a farm that lacks it** | [`ts-farm-node-too-followup-f07ee1`](design-ts-farm-node-too-followup-f07ee1.md) |  | 13m<br>13m | gate, farm |
