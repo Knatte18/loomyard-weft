@@ -1,0 +1,784 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 31e0377c8..1b4613af8 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -537,7 +537,8 @@ User-facing modules each get one `lym <module>` namespace:
+   the root's and each open beam's autonomy, pull-request setting, window mode and max runs,
+   beside each the hub's max runs across the prime and every beam on that machine,
+   and under them a hub settings table with a row each for the gate slots, the farm, the intake and the default recipe and profiles.
+-  The farm row reads on or off alone, and the table holds no farm address and no account usage,
++  The farm row reads `off` while `gate.farm.enabled` is false, else the root's `beam.gate_host`, each with the place that set it.
++  The table holds no farm address and no account usage,
+   since the README may be pushed to a public remote; account usage shows in a beam's window and `lym beam status`.
+   A hub names its accounts by letter, and each machine maps the letters to its own account numbers.
+   `beam.account` is a letter or `auto`, and `beam.task_account` sets it for a project's tasks.
+diff --git a/internal/beamsetting/beamsetting.go b/internal/beamsetting/beamsetting.go
+index 581b31fcb..c251d0016 100644
+--- a/internal/beamsetting/beamsetting.go
++++ b/internal/beamsetting/beamsetting.go
+@@ -35,7 +35,8 @@ const (
+ 	// PlanAheadKey decides whether dobby may start a task ahead of unlanded dependencies whose plans are approved.
+ 	PlanAheadKey = "plan_ahead"
+ 	// GateHostKey decides where the gate's tier runs of a task's worktree go.
+-	// The choices are this machine, the farm, or whichever is expected to finish the run first.
++	// The choices are this machine, the farm, whichever is expected to finish the run first,
++	// or the farm whenever it has a free slot.
+ 	GateHostKey = "gate_host"
+ 	// AccountKey decides the Claude account a worktree's sessions run under.
+ 	// The prime's and a beam's beam.yaml set it.
+@@ -121,11 +122,14 @@ const (
+ 	// GateHostFarm waits for the farm's slots alone.
+ 	// A tier run still runs on this machine while no farm is connected, or when its tier cannot go to a farm.
+ 	GateHostFarm = "farm"
++	// GateHostFarmFirst sends a tier run of tier1 or above to the farm whenever the farm has free slots for it.
++	// Otherwise, and for tier0, it places as GateHostAuto does, so this machine's pool is the reserve.
++	GateHostFarmFirst = "farm-first"
+ )
+ 
+ // GateHostValues returns every value beam.gate_host takes.
+ func GateHostValues() []string {
+-	return []string{GateHostAuto, GateHostLocal, GateHostFarm}
++	return []string{GateHostAuto, GateHostLocal, GateHostFarm, GateHostFarmFirst}
+ }
+ 
+ // The named values beam.account and an entry's account take besides an account letter.
+diff --git a/internal/boardengine/beammodes.go b/internal/boardengine/beammodes.go
+index c4b8e106c..08753c206 100644
+--- a/internal/boardengine/beammodes.go
++++ b/internal/boardengine/beammodes.go
+@@ -81,7 +81,7 @@ type HubSettings struct {
+ 	DefaultProfiles map[string]string
+ 	// DefaultProfilesUnread reports that the run profiles did not read.
+ 	DefaultProfilesUnread bool
+-	// Farm is whether the hub sends gate tier runs to a farm: on or off.
++	// Farm is where the hub's gate tier runs go: off while the hub's farm is disabled, else the root's beam.gate_host.
+ 	Farm SettingValue
+ 	// IntakeIntervalMin is beam.intake_interval_min and TriageWaitH is beam.triage_wait_h, as the prime resolves them.
+ 	IntakeIntervalMin SettingValue
+@@ -318,6 +318,7 @@ func (b boardView) settingCells(project Task) []string {
+ 
+ // hubSettingsTable is the hub settings table under the beams' table, and the blank line after it.
+ // Its rows are the gate slots, the farm, the intake, the default recipe and each recipe's default run profile.
++// The farm row shows its value with the place that set it, as the beams' table does.
+ // It holds no farm address and no account usage:
+ // they describe one machine, and the README is pushed to the Bolt remote, which may be public.
+ func (b boardView) hubSettingsTable() []string {
+@@ -326,13 +327,9 @@ func (b boardView) hubSettingsTable() []string {
+ 	if !hub.GateSlots.Unread {
+ 		slots = codeSpan(hub.GateSlots.Value)
+ 	}
+-	farm := unreadText
+-	if !hub.Farm.Unread {
+-		farm = cellText(hub.Farm.Value)
+-	}
+ 	rows := [][]string{
+ 		{gateSlotsLabel, slots},
+-		{farmLabel, farm},
++		{farmLabel, b.settingText(hub.Farm, RootSubject)},
+ 		{intakeLabel, b.intakeText()},
+ 		{defaultRecipeLabel, codeSpan(b.out.DefaultRecipe)},
+ 		{defaultProfilesLabel, b.defaultProfilesText()},
+diff --git a/internal/boardengine/beammodes_test.go b/internal/boardengine/beammodes_test.go
+index 5184b3610..debd29aa0 100644
+--- a/internal/boardengine/beammodes_test.go
++++ b/internal/boardengine/beammodes_test.go
+@@ -98,20 +98,27 @@ func TestRenderToDisk_ShowsTheAccounts(t *testing.T) {
+ 	}
+ }
+ 
+-// TestRenderToDisk_ShowsTheIntakeRow pins the hub settings table's intake row:
+-// the interval and the triage wait as the prime resolves them, and whether intake runs on its own.
++// TestRenderToDisk_ShowsTheHubSettingsRows pins the hub settings table's intake and farm rows.
++// The intake row shows the interval and the triage wait as the prime resolves them, and whether intake runs on its own.
+ // It runs on its own only while the root's autonomy is full.
+-func TestRenderToDisk_ShowsTheIntakeRow(t *testing.T) {
++// The farm row shows off or the root's beam.gate_host, with the place that set it.
++func TestRenderToDisk_ShowsTheHubSettingsRows(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	tests := []struct {
+ 		name     string
+ 		autonomy string
++		farm     boardengine.SettingValue
+ 		want     string
+ 	}{
+-		{"UnderFull", "full", "| Intake | every `60` min, triage wait `24` h; automatic, since the root's autonomy is full |"},
+-		{"UnderHalts", "halts", "| Intake | every `60` min, triage wait `24` h; on the operator's word |"},
+-		{"UnderNoLevel", "on", "| Intake | every `60` min, triage wait `24` h; on the operator's word |"},
++		{"IntakeUnderFull", "full", boardengine.SettingValue{}, "| Intake | every `60` min, triage wait `24` h; automatic, since the root's autonomy is full |"},
++		{"IntakeUnderHalts", "halts", boardengine.SettingValue{}, "| Intake | every `60` min, triage wait `24` h; on the operator's word |"},
++		{"IntakeUnderNoLevel", "on", boardengine.SettingValue{}, "| Intake | every `60` min, triage wait `24` h; on the operator's word |"},
++		{"FarmDisabledByDefault", "off", boardengine.SettingValue{Value: "off"}, "| Farm | _off_ (default) |"},
++		{"FarmDisabledOnThisMachine", "off", boardengine.SettingValue{Value: "off", SetBy: boardengine.MachineSubject}, "| Farm | _off_ (machine) |"},
++		{"FarmEnabledShowsTheRootsGateHost", "off", boardengine.SettingValue{Value: "farm-first", SetBy: boardengine.RootSubject}, "| Farm | **farm-first** |"},
++		{"FarmEnabledShowsTheTemplatesGateHost", "off", boardengine.SettingValue{Value: "auto"}, "| Farm | _auto_ (default) |"},
++		{"FarmNotRead", "off", boardengine.SettingValue{Unread: true}, "| Farm | not read |"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -120,6 +127,7 @@ func TestRenderToDisk_ShowsTheIntakeRow(t *testing.T) {
+ 				return boardengine.BeamModes{
+ 					Root: boardengine.BeamMode{Autonomy: boardengine.SettingValue{Value: tt.autonomy, SetBy: boardengine.RootSubject}},
+ 					Hub: boardengine.HubSettings{
++						Farm:              tt.farm,
+ 						IntakeIntervalMin: boardengine.SettingValue{Value: "60"},
+ 						TriageWaitH:       boardengine.SettingValue{Value: "24"},
+ 					},
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 74fd9bd06..d345d1de8 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -199,7 +199,8 @@
+ // It also shows whether intake runs on its own.
+ // Intake runs on its own where the settlement table lets lym take the intake at the root's autonomy level.
+ // It has a row too for each recipe's default run profile.
+-// The farm row says on or off alone.
++// The farm row says where tier runs go: off while gate.farm.enabled is false, else the root's beam.gate_host.
++// It shows the place that set the value, as the beams' table does.
+ // The table holds no farm address and no account usage:
+ // they describe one machine, and the README is pushed to the Bolt remote, which may be public.
+ // AccountUsageLines renders an account's usage as plain lines for a reader that stays on the machine.
+diff --git a/internal/dobbyengine/config.go b/internal/dobbyengine/config.go
+index 88bccf470..e0fc02ab0 100644
+--- a/internal/dobbyengine/config.go
++++ b/internal/dobbyengine/config.go
+@@ -239,7 +239,7 @@ func ConfigSpec() configengine.Spec {
+ // beam.pull_request takes review, off or trail, and beam.land_notice takes on or off.
+ // beam.run_watch takes stops, rows or off, and beam.autonomy takes off, halts or full.
+ // beam.window_placement takes "", off, same or next, and beam.plan_ahead takes true or false.
+-// beam.gate_host takes auto, local or farm, and beam.account takes auto or a letter A to Z.
++// beam.gate_host takes auto, local, farm or farm-first, and beam.account takes auto or a letter A to Z.
+ // beam.account also takes an older build's default, which reads as auto.
+ // An older build's account number 1 to 26 reads as the letter at that position.
+ // beam.task_account takes what beam.account takes, or "" to leave the tasks on beam.account.
+diff --git a/internal/dobbyengine/config_test.go b/internal/dobbyengine/config_test.go
+index f1a725826..4034fdb47 100644
+--- a/internal/dobbyengine/config_test.go
++++ b/internal/dobbyengine/config_test.go
+@@ -104,7 +104,8 @@ func TestLoadConfig(t *testing.T) {
+ 		{name: "an unknown run_watch is refused naming the key, the values and the way forward", worktree: "run_watch: all\n", wantErr: []string{"run_watch", "all", "[stops rows off]", "lym config beam --set run_watch="}},
+ 		{name: "an unknown window_placement is refused naming the key, the value and the way forward", worktree: "window_placement: sideways\n", wantErr: []string{"window_placement", "sideways", "lym config beam --set window_placement="}},
+ 		{name: "a local layer's gate_host of farm loads", local: "gate_host: farm\n", want: defaultsWith(func(*Config) {})},
+-		{name: "an unknown gate_host is refused naming the key, the values and the way forward", worktree: "gate_host: septim\n", wantErr: []string{`"beam.gate_host"`, "septim", "[auto local farm]", "lym config beam --set gate_host="}},
++		{name: "a worktree layer's gate_host of farm-first loads", worktree: "gate_host: farm-first\n", want: defaultsWith(func(*Config) {})},
++		{name: "an unknown gate_host is refused naming the key, the values and the way forward", worktree: "gate_host: septim\n", wantErr: []string{`"beam.gate_host"`, "septim", "[auto local farm farm-first]", "lym config beam --set gate_host="}},
+ 		{name: "a worktree layer's plan_ahead of false loads", worktree: "plan_ahead: false\n", want: defaultsWith(func(*Config) {})},
+ 		{name: "a plan_ahead that is no boolean is refused naming the key, the values and the way forward", local: "plan_ahead: sometimes\n", wantErr: []string{`"beam.plan_ahead"`, "sometimes", "must be true or false", "lym config beam --layer local --set plan_ahead=<true|false>"}},
+ 		{name: "a worktree layer's account of default loads", worktree: "account: default\n", want: defaultsWith(func(*Config) {})},
+diff --git a/internal/dobbyengine/tasksetting.go b/internal/dobbyengine/tasksetting.go
+index 46c81ffce..6dee1a582 100644
+--- a/internal/dobbyengine/tasksetting.go
++++ b/internal/dobbyengine/tasksetting.go
+@@ -145,7 +145,7 @@ func LookupPlanAhead(chain TaskSettingChain) (bool, error) {
+ 	return value == strconv.FormatBool(true), err
+ }
+ 
+-// LookupGateHost returns the beam.gate_host of the task at the chain's head: auto, local or farm.
++// LookupGateHost returns the beam.gate_host of the task at the chain's head: auto, local, farm or farm-first.
+ // It decides where the gate's tier runs of the task's worktree go.
+ // A value the key does not take is refused, naming the place that set it.
+ func LookupGateHost(chain TaskSettingChain) (string, error) {
+diff --git a/internal/dobbyengine/template.yaml b/internal/dobbyengine/template.yaml
+index b77639496..0be798368 100644
+--- a/internal/dobbyengine/template.yaml
++++ b/internal/dobbyengine/template.yaml
+@@ -10,7 +10,7 @@ adopt_fix_tries: 3  # the most adopt fix tasks a failed adopt check files for th
+ run_watch: "stops"  # per task: which changes of a task's run dobby mails the orch as a `[run watch]` line: stops, rows or off; decided like beam.pull_request
+ window_placement: ""  # per task: which desktop lym places the task's terminal window on, off, same or next, and "" hands over to desktop.window_placement; decided like beam.pull_request, but a task's own beam.yaml never sets it, since it holds the parent's value as it stood when the task forked
+ plan_ahead: true  # per task: whether dobby may start a released task before its dependencies land, once each one's plan is approved: true or false; only a task whose recipe waits for its dependencies at a Dependency-Await row and needs no Discussion starts so, and a dependency that itself started ahead of its own holds the task back; decided like beam.pull_request
+-gate_host: "auto"  # per task: where the gate's tier runs of the task's worktree go: auto (the machine expected to finish the run first, this one or a connected farm), local (this machine, never asking the farm) or farm (the farm's slots alone, and this machine while no farm is connected or when the tier cannot go to a farm); lym gate test --host overrides it for one call, and a call of the upkeep gate key with no --host places as farm whatever it says; decided like beam.pull_request
++gate_host: "auto"  # per task: where the gate's tier runs of the task's worktree go: auto (the machine expected to finish the run first, this one or a connected farm), local (this machine, never asking the farm), farm (the farm's slots alone, and this machine while no farm is connected or when the tier cannot go to a farm) or farm-first (the farm whenever it has a free slot for a run of tier1 or above, else as auto); lym gate test --host overrides it for one call, and a call of the upkeep gate key with no --host places as farm whatever it says; decided like beam.pull_request
+ account: "auto"  # per task: the Claude account the worktree's sessions run under: auto (picked for each fresh session by the forecast, among the accounts the hub's letters map to on this machine) or a letter of claude.account_letters, such as B, which each machine maps to its own account number with claude.account_numbers; the prime's and a beam's own orch runs under its own value, else the nearest place above's; a task runs under its entry's account, else the nearest place's beam.task_account, else its beam.account, looked up at each launch, and a task's own beam.yaml never sets it; lym claude account set <letter> run in a task worktree pins that task to the letter on this machine, and set auto clears the pin; run in the prime or a beam it sets this key there, keeping the tasks' account in task_account, and relaunches the orch on the new account
+ task_account: ""  # per task: the Claude account the tasks below this place run under, apart from beam.account, which then decides only this place's own orch: "" (the tasks follow beam.account), auto or a letter of claude.account_letters; set only in the prime's or a beam's beam.yaml, and refused in a board entry's run_settings, where a plain project or a task sets its tasks' account through its account field
+ gate_hold_factor: 1.5  # dobby notices a gate slot a run holds past this many times its tier's gate.tiers.<tier>.timeout_min, in awake time, and under beam.autonomy halts or full chases the orch about it in place of the notice; 0 sends neither
+diff --git a/internal/gatecli/cli.go b/internal/gatecli/cli.go
+index b6e138451..66270e783 100644
+--- a/internal/gatecli/cli.go
++++ b/internal/gatecli/cli.go
+@@ -154,7 +154,7 @@ Examples:
+ 	testCmd.Flags().BoolVar(&diff, gateslot.DiffFlag, false, "with --gate naming a key of scope all, run its tiers over the diff from the merge base with the parent branch instead of the whole tree")
+ 	testCmd.Flags().StringVar(&tier0Base, gateslot.Tier0BaseFlag, "", "with --gate naming a key of scope all, run tier0 over the diff from this revision to the working tree and the key's other tiers whole")
+ 	testCmd.Flags().IntVar(&copies, "copies", 0, "with --gate and explicit targets, run this many copies of the key's one tier side by side inside one slot lease; 0 is off")
+-	testCmd.Flags().StringVar(&host, hostFlag, "", "where the call's tier runs go, auto, local or farm, in place of "+gateHostKeyName())
++	testCmd.Flags().StringVar(&host, hostFlag, "", "where the call's tier runs go, auto, local, farm or farm-first, in place of "+gateHostKeyName())
+ 	testCmd.Flags().BoolVar(&wait, "wait", false, "run the tiers in this process and block until they end, instead of in the detached runner an agent call starts or joins")
+ 	testCmd.Flags().BoolVar(&restart, gatecore.RestartFlag, false, "abandon the detached run an earlier agent call of the same command started when HEAD's tree or the dirty paths changed since, and start a fresh one over the current tree; without it the call joins that run while it goes on")
+ 	cmd.AddCommand(testCmd)
+@@ -232,7 +232,7 @@ type testRequest struct {
+ 	tier0Base string
+ 	// copies is the --copies value: how many copies of the gate key's one tier run side by side; 0 is off.
+ 	copies int
+-	// host is the --host value: auto, local or farm.
++	// host is the --host value: auto, local, farm or farm-first.
+ 	// In the hub's own worktree with the farm on, empty places an upkeep call as farm and reads beam.gate_host for any other.
+ 	// Elsewhere empty places as auto.
+ 	host string
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 0919d8462..da42a3110 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -917,6 +917,7 @@
+ // One in which a Go toolchain program crashed counts in `toolchain_crashes` too, so repeated faults of one machine show.
+ // A tier is partly carried when its record names earlier passes and it ran the rest.
+ // Such a tier counts in `partly_carried` and not among the tier runs.
++// `farm_first_runs` counts the tier runs that farm-first placed on the farm for its free slots.
+ // A record marked abandoned counts only in the row's `abandoned_*` fields and adds nothing to the other totals.
+ // After the rows, `calls` gives each gate call's discovered, passed, failed and skipped tests, keyed by call id.
+ // Inside a hub the run records live in the hub's gate run directory, so a landed task's counts outlive its worktree.
+diff --git a/internal/gatecli/farmchoice.go b/internal/gatecli/farmchoice.go
+index 374866087..813551ab4 100644
+--- a/internal/gatecli/farmchoice.go
++++ b/internal/gatecli/farmchoice.go
+@@ -200,6 +200,7 @@ func (e *execution) choiceEvery() time.Duration {
+ // Before the run waits, an unreadable pool sends it to the farm.
+ // A farm that is no longer up is no candidate.
+ // A call whose host is farm pins the run to the farm while it is up.
++// A tier run of tier1 or above under a call whose host is farm-first goes to the farm while it has free slots for it.
+ func (e *execution) weighMachines(run tierRun, records []gateslot.RunRecord, host string, view farmView, farmUp bool, current *machineWait) (gateslot.Choice, gateslot.ChoiceRecord, bool) {
+ 	local, err := e.localQueue()
+ 	if err != nil {
+@@ -223,6 +224,8 @@ func (e *execution) weighMachines(run tierRun, records []gateslot.RunRecord, hos
+ 	if e.placeOn == beamsetting.GateHostFarm {
+ 		placement.Pinned = gateslot.MachineFarm
+ 	}
++	// A tier0 run weighs as under auto, so the farm takes the longer tiers and this machine's slots stay free for tier0.
++	placement.FarmFirst = e.placeOn == beamsetting.GateHostFarmFirst && run.number > 0
+ 	choice := gateslot.ChooseMachine(placement)
+ 	return choice, placement.Record(choice), true
+ }
+@@ -392,6 +395,7 @@ func (e *execution) placed(grant machineGrant, view farmView, choice *gateslot.C
+ // moveLine renders the line that says a tier run's wait moves to the machine choice names.
+ // farmUp false says the move is the farm's going down, which weighed no finish.
+ // pinned says the call's host is the farm, so a move to the farm weighed no finish either.
++// Nor does a move a farm-first run makes to the farm's free slots.
+ func moveLine(run tierRun, choice gateslot.Choice, farmMachine string, farmUp, pinned bool) string {
+ 	if !farmUp {
+ 		return fmt.Sprintf("gate test: %s moves its wait to this machine, since the farm %s is no longer up", tierName(run.number), farmMachine)
+@@ -400,6 +404,10 @@ func moveLine(run tierRun, choice gateslot.Choice, farmMachine string, farmUp, p
+ 		return fmt.Sprintf("gate test: %s moves its wait from this machine back to the farm %s, which is up again, since the call's host is farm",
+ 			tierName(run.number), farmMachine)
+ 	}
++	if choice.FarmFirst {
++		return fmt.Sprintf("gate test: %s moves its wait from this machine to the farm %s, which has free slots for it, since the call's host is %s",
++			tierName(run.number), farmMachine, beamsetting.GateHostFarmFirst)
++	}
+ 	to, from, finish, left := "this machine", "the farm "+farmMachine, choice.LocalFinish, choice.FarmFinish
+ 	if choice.Machine == gateslot.MachineFarm {
+ 		to, from, finish, left = "the farm "+farmMachine, "this machine", choice.FarmFinish, choice.LocalFinish
+diff --git a/internal/gatecli/farmdoc.go b/internal/gatecli/farmdoc.go
+index 539165d72..196d3c880 100644
+--- a/internal/gatecli/farmdoc.go
++++ b/internal/gatecli/farmdoc.go
+@@ -150,6 +150,10 @@
+ // `beam.gate_host`, read up the board's project chain from the call's worktree, or the call's `--host`, narrows that.
+ // auto weighs the two machines, and local never asks the farm nor starts its listener.
+ // farm waits on the farm alone while it is up, and moves the wait to this machine once it is not.
++// farm-first sends a run of tier1 or above to the farm with no weighing while the farm has free slots for it.
++// Its queue report then shows those slots free, no hold and no request queued ahead of the run.
++// Otherwise, and for tier0, farm-first weighs the two machines as auto does.
++// A farm-first run waiting here moves to the farm at the first weighing that finds such free slots.
+ // A call of the `gateslot.UpkeepGateKey` key with no `--host` places as farm does, whatever `beam.gate_host` says,
+ // so the upkeep checks leave this machine to the hub's working runs.
+ // A tier run of such a call still runs here while no farm is up, or when a bar or a failed farm attempt keeps it here.
+diff --git a/internal/gatecli/farmroute.go b/internal/gatecli/farmroute.go
+index b7ea1285d..61266eaa3 100644
+--- a/internal/gatecli/farmroute.go
++++ b/internal/gatecli/farmroute.go
+@@ -280,7 +280,7 @@ func (e *execution) notePlacement(run tierRun, placement gateslot.PlacementRecor
+ 	e.placement = &placement
+ 	fields := []any{"tier", runLabel(run), "machine", placement.Machine, "cause", placement.Cause}
+ 	if choice := placement.Choice; choice != nil {
+-		fields = append(fields, "pick", choice.Machine, "pinned", choice.Pinned,
++		fields = append(fields, "pick", choice.Machine, "pinned", choice.Pinned, "farm_first", choice.FarmFirst,
+ 			"local_finish_s", choice.LocalFinishSec, "farm_finish_s", choice.FarmFinishSec,
+ 			"local_run_s", choice.LocalRunSec, "farm_run_s", choice.FarmRunSec,
+ 			"local_wait_s", choice.LocalWaitSec, "farm_wait_s", choice.FarmWaitSec,
+@@ -305,7 +305,7 @@ func gateHostKeyName() string {
+ 	return configengine.KeyName(beamsetting.Module, beamsetting.GateHostKey)
+ }
+ 
+-// gateHost returns where the tier runs of request go: auto, local or farm.
++// gateHost returns where the tier runs of request go: auto, local, farm or farm-first.
+ // The --host value decides when the call gives one.
+ // An upkeep call with no --host goes to the farm, whatever beam.gate_host says.
+ // Otherwise beam.gate_host of the worktree at location decides, read up the board's project chain to the prime.
+diff --git a/internal/gatecli/report.go b/internal/gatecli/report.go
+index 8bc03adc8..a6c679965 100644
+--- a/internal/gatecli/report.go
++++ b/internal/gatecli/report.go
+@@ -43,6 +43,7 @@ func reportCmd() *cobra.Command {
+ A run that ended with no verdict counts apart, in no_verdict_runs, and adds nothing to the other totals.
+ A row holds the tier runs, the carried tiers, the partly carried tiers, the summed slot wait, the summed wall time, and the launch time with its share of the package time.
+ A partly carried tier ran only what no earlier pass covered; it counts in partly_carried and not in tier_runs.
++farm_first_runs counts the tier runs that farm-first placed on the farm for its free slots, with no weighing of the two machines.
+ The build step's records count apart, in build_runs and build_seconds, and add nothing to tier_runs or wall_seconds.
+ A record written after its call was cancelled counts apart, in abandoned_runs, abandoned_wait_seconds and abandoned_wall_seconds, and adds nothing to the other totals, the build step's included.
+ A record from before --gate has no key and groups under its tier list and scope form, such as "tiers 0,1 all".
+@@ -179,6 +180,8 @@ type reportGroup struct {
+ 	toolchainCrashes int
+ 	// partlyCarried counts the runs of what was left of a tier an earlier pass covered in part.
+ 	partlyCarried int
++	// farmFirstRuns counts the runs that farm-first placed on the farm for its free slots.
++	farmFirstRuns int
+ 	waitSeconds   float64
+ 	wallSeconds   float64
+ 	// buildRuns and buildSeconds total the build step's records apart from the tier runs.
+@@ -214,6 +217,7 @@ func recordLabel(record gateslot.RunRecord) string {
+ // A row carries the tier runs, the carried tiers and the partly carried tiers.
+ // A partly carried tier is a run that names earlier passes it reuses.
+ // It counts apart from the tier runs.
++// farm_first_runs counts the tier runs that farm-first placed on the farm for its free slots.
+ // A row also carries the summed slot wait and wall time in seconds.
+ // It carries the build step's runs and seconds and the records of cancelled calls too, each counted apart;
+ // when a record holds a launch list, the row adds the launch time and its share of the packages' summed time.
+@@ -278,6 +282,9 @@ func runReport(out io.Writer, records []gateslot.RunRecord, slug string, since t
+ 		default:
+ 			group.runs++
+ 		}
++		if placement := record.Placement; placement != nil && placement.Machine == gateslot.MachineFarm.String() && placement.Choice != nil && placement.Choice.FarmFirst {
++			group.farmFirstRuns++
++		}
+ 		group.waitSeconds += record.SlotWaitSeconds()
+ 		group.wallSeconds += record.WallSec
+ 		for _, launch := range record.Launches {
+@@ -318,8 +325,8 @@ func runReport(out io.Writer, records []gateslot.RunRecord, slug string, since t
+ 		row := map[string]any{
+ 			"slug": group.slug, "gate_key": group.label, "host": group.host,
+ 			"tier_runs": group.runs, "carried": group.carried, "partly_carried": group.partlyCarried, "no_verdict_runs": group.noVerdictRuns,
+-			"toolchain_crashes": group.toolchainCrashes,
+-			"wait_seconds":      group.waitSeconds, "wall_seconds": group.wallSeconds,
++			"toolchain_crashes": group.toolchainCrashes, "farm_first_runs": group.farmFirstRuns,
++			"wait_seconds": group.waitSeconds, "wall_seconds": group.wallSeconds,
+ 			"build_runs": group.buildRuns, "build_seconds": group.buildSeconds,
+ 			"abandoned_runs": group.abandonedRuns, "abandoned_wait_seconds": group.abandonedWaitSeconds, "abandoned_wall_seconds": group.abandonedWallSeconds,
+ 		}
+diff --git a/internal/gatecli/report_test.go b/internal/gatecli/report_test.go
+index 43f19c9b0..fe77d74e8 100644
+--- a/internal/gatecli/report_test.go
++++ b/internal/gatecli/report_test.go
+@@ -50,8 +50,11 @@ func TestGateReport(t *testing.T) {
+ 			CallID: "c2", Discovered: 2, Passed: 2},
+ 		{Slug: "s3", GateKey: "batch", TierList: []int{0}, ScopeForm: "build", Build: true, WaitStart: at.Add(-time.Second), Start: at, WallSec: 2, Abandoned: true, CallID: "c3"},
+ 		// One slug and key on two hosts, and a farm attempt with no verdict, which is in no call either.
+-		{Slug: "s4", GateKey: "card", TierList: []int{0}, ScopeForm: "all", Start: at, WallSec: 2},
+-		{Slug: "s4", GateKey: "card", TierList: []int{0}, ScopeForm: "all", Start: at, WallSec: 3, Host: "septim"},
++		// Only the farm run that farm-first placed counts in farm_first_runs, not the weighed local one.
++		{Slug: "s4", GateKey: "card", TierList: []int{0}, ScopeForm: "all", Start: at, WallSec: 2,
++			Placement: &gateslot.PlacementRecord{Machine: "local", Choice: &gateslot.ChoiceRecord{Machine: "local"}}},
++		{Slug: "s4", GateKey: "card", TierList: []int{0}, ScopeForm: "all", Start: at, WallSec: 3, Host: "septim",
++			Placement: &gateslot.PlacementRecord{Machine: "farm", Choice: &gateslot.ChoiceRecord{Machine: "farm", FarmFirst: true}}},
+ 		{Slug: "s4", GateKey: "card", TierList: []int{0}, ScopeForm: "all", WaitStart: at.Add(-time.Second), Start: at, WallSec: 9, Host: "septim", Outcome: gateslot.OutcomeNoVerdict,
+ 			Launches: []gateslot.PackageLaunch{{Package: "a", LaunchSeconds: 1, ElapsedSeconds: 1}}, CallID: "c5", Discovered: 4, Passed: 4},
+ 		{Slug: "s4", GateKey: "card", TierList: []int{0}, ScopeForm: "all", Start: at, WallSec: 4, Host: "septim", ExitCode: 1, Outcome: gateslot.OutcomeNoVerdict, ToolchainCrash: true},
+@@ -71,6 +74,7 @@ func TestGateReport(t *testing.T) {
+ 		TierRuns         int      `json:"tier_runs"`
+ 		Carried          int      `json:"carried"`
+ 		PartlyCarried    int      `json:"partly_carried"`
++		FarmFirstRuns    int      `json:"farm_first_runs"`
+ 		WaitSeconds      float64  `json:"wait_seconds"`
+ 		WallSeconds      float64  `json:"wall_seconds"`
+ 		LaunchSeconds    *float64 `json:"launch_seconds"`
+@@ -90,7 +94,7 @@ func TestGateReport(t *testing.T) {
+ 	// A record naming no host is the caller's, and a no-verdict record counts in no_verdict_runs alone.
+ 	// One in which a Go toolchain program crashed counts in toolchain_crashes too, on the host that faulted.
+ 	local := row{Slug: "s4", GateKey: "card", Host: "neve", TierRuns: 4, WallSeconds: 2}
+-	farm := row{Slug: "s4", GateKey: "card", Host: "septim", TierRuns: 1, WallSeconds: 3, NoVerdictRuns: 2, ToolchainCrashes: 1}
++	farm := row{Slug: "s4", GateKey: "card", Host: "septim", TierRuns: 1, FarmFirstRuns: 1, WallSeconds: 3, NoVerdictRuns: 2, ToolchainCrashes: 1}
+ 
+ 	type droppable struct {
+ 		Package   string  `json:"package"`
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index fb79b9484..5aef4c4ae 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -533,7 +533,7 @@ type execution struct {
+ 	pool *gateslot.Pool
+ 	// inherited is whether an enclosing gate run's slot is held, so no tier acquires one.
+ 	inherited bool
+-	// placeOn is where the call's tier runs go: auto, local or farm.
++	// placeOn is where the call's tier runs go: auto, local, farm or farm-first.
+ 	// It is empty, read as auto, unless the call runs in the hub's own worktree with the farm on.
+ 	placeOn   string
+ 	env       []string
+diff --git a/internal/gateslot/chooser.go b/internal/gateslot/chooser.go
+index f14c5120e..8c0e53f9d 100644
+--- a/internal/gateslot/chooser.go
++++ b/internal/gateslot/chooser.go
+@@ -64,6 +64,8 @@ type Placement struct {
+ 	Waiting Machine
+ 	// Pinned is the machine the caller pins the run to, MachineNone to wait where it is expected to finish first.
+ 	Pinned Machine
++	// FarmFirst sends the run to the farm with no weighing while the farm has free slots for it.
++	FarmFirst bool
+ }
+ 
+ // LocalQueue is the state of this machine's pool.
+@@ -106,6 +108,8 @@ type Choice struct {
+ 	FarmRunTime time.Duration
+ 	// LocalWait and FarmWait are the run's expected waits for slots on this machine and on the farm.
+ 	LocalWait, FarmWait time.Duration
++	// FarmFirst says a farm-first run went to the farm for its free slots, so the finishes did not decide.
++	FarmFirst bool
+ }
+ 
+ // PlacementRecord is how a tier run's machine was decided, as its run record keeps it for a later read.
+@@ -124,6 +128,8 @@ type ChoiceRecord struct {
+ 	Machine string `json:"machine"`
+ 	// Pinned says the caller pinned the run to a machine, so the finishes did not decide.
+ 	Pinned bool `json:"pinned,omitempty"`
++	// FarmFirst says the run's host is farm-first and the farm had free slots for it, so the finishes did not decide.
++	FarmFirst bool `json:"farm_first,omitempty"`
+ 	// The expected finishes, run times and waits, in seconds from the weighing.
+ 	LocalFinishSec float64 `json:"local_finish_seconds"`
+ 	FarmFinishSec  float64 `json:"farm_finish_seconds"`
+@@ -164,7 +170,7 @@ type QueueEntry struct {
+ // It marks the waiter that is the run's own.
+ func (p Placement) Record(choice Choice) ChoiceRecord {
+ 	record := ChoiceRecord{
+-		Machine: choice.Machine.String(), Pinned: p.Pinned != MachineNone,
++		Machine: choice.Machine.String(), Pinned: p.Pinned != MachineNone, FarmFirst: choice.FarmFirst,
+ 		LocalFinishSec: choice.LocalFinish.Seconds(), FarmFinishSec: choice.FarmFinish.Seconds(),
+ 		LocalRunSec: choice.LocalRunTime.Seconds(), FarmRunSec: choice.FarmRunTime.Seconds(),
+ 		LocalWaitSec: choice.LocalWait.Seconds(), FarmWaitSec: choice.FarmWait.Seconds(),
+@@ -194,6 +200,9 @@ func (p Placement) Record(choice Choice) ChoiceRecord {
+ // ChooseMachine returns the machine a tier run waits on: the one with the earlier expected finish, the farm on a tie.
+ // A run that already waits on one machine moves only when the other's finish is earlier by at least a tenth of its own.
+ // A run with no farm candidate waits locally.
++// A farm-first run goes to the farm whatever the finishes while the farm has free slots for it.
++// The farm's report then shows as many free slots as the run asks for, no hold,
++// and no request of the run's priority or above queued ahead of it.
+ // A run pinned to a machine waits there whatever the finishes.
+ // The one exception is a run pinned to the farm while no farm is a candidate, which waits locally.
+ //
+@@ -228,12 +237,36 @@ func ChooseMachine(p Placement) Choice {
+ 		LocalRunTime: localRun, FarmRunTime: farmRun, LocalWait: localWait, FarmWait: farmWait,
+ 	}
+ 	choice.Machine = pickMachine(p.Waiting, choice.LocalFinish, choice.FarmFinish)
++	if p.FarmFirst && p.farmHasFreeSlots() {
++		choice.Machine, choice.FarmFirst = MachineFarm, true
++	}
+ 	if p.Pinned != MachineNone {
+ 		choice.Machine = p.Pinned
+ 	}
+ 	return choice
+ }
+ 
++// farmHasFreeSlots reports whether the farm's report shows as many free slots as the run asks for.
++// A hold, or a request of the run's priority or above queued ahead of it, leaves none free.
++func (p Placement) farmHasFreeSlots() bool {
++	report := p.Farm.Report
++	if report.Hold != "" {
++		return false
++	}
++	for _, queued := range report.Queued {
++		own := queued.Worktree == p.Worktree && queued.Tier == p.Tier
++		if !own && queued.Priority >= int(p.Priority) {
++			return false
++		}
++	}
++	queue := newSlotQueue(report.Slots)
++	for _, holder := range report.Holders {
++		// A holder past its expected end still holds its slots, so any run time marks them busy now.
++		queue.take(holder.Slots, time.Second)
++	}
++	return queue.startOf(p.Slots) == 0
++}
++
+ // pickMachine returns the machine a run waiting on waiting goes to, given the two expected finishes.
+ func pickMachine(waiting Machine, local, farm time.Duration) Machine {
+ 	switch waiting {
+diff --git a/internal/gateslot/chooser_test.go b/internal/gateslot/chooser_test.go
+index 33007235d..d4e727441 100644
+--- a/internal/gateslot/chooser_test.go
++++ b/internal/gateslot/chooser_test.go
+@@ -1,5 +1,6 @@
+ // chooser_test.go covers the choice of the machine a tier run waits on.
+ // It covers the expected run time from the records, each machine's simulated queue, the tie and the move margin.
++// It covers a farm-first run's free farm slots, which decide in place of the finishes.
+ // It also covers the weighing a run record keeps.
+ 
+ package gateslot
+@@ -49,7 +50,9 @@ func TestChooseMachine(t *testing.T) {
+ 		farm    *farmwire.QueueReport
+ 		waiting Machine
+ 		pinned  Machine
+-		want    Machine
++		// farmFirst marks a run whose host is farm-first, and wantFarmFirst a pick its free farm slots decided.
++		farmFirst, wantFarmFirst bool
++		want                     Machine
+ 		// The expected finishes, then each machine's expected run time and wait, which the finishes are the sums of.
+ 		wantLocal, wantFarm                    time.Duration
+ 		wantLocalRT, wantLocalWait, wantFarmRT time.Duration
+@@ -281,13 +284,57 @@ func TestChooseMachine(t *testing.T) {
+ 			local:   LocalQueue{Slots: 1}, pinned: MachineFarm,
+ 			want: MachineLocal,
+ 		},
++		{
++			name:    "FarmFirstTakesAFreeFarmSlotThoughThisMachineFinishesFirst",
++			records: slices.Concat(runs(local, "card", 3, 14), runs(farm, "card", 3, 18)),
++			local:   LocalQueue{Slots: 1}, farm: idleFarm(2), farmFirst: true,
++			want: MachineFarm, wantFarmFirst: true, wantLocal: 14 * second, wantFarm: 18 * second, wantLocalRT: 14 * second, wantFarmRT: 18 * second,
++		},
++		{
++			name:    "FarmFirstWaitingLocallyMovesOnceAFarmSlotFrees",
++			records: slices.Concat(runs(local, "card", 3, 14), runs(farm, "card", 3, 18)),
++			local:   LocalQueue{Slots: 1},
++			farm: &farmwire.QueueReport{Slots: 2, Holders: []farmwire.QueueHolder{
++				{Since: ago(300 * time.Second), Slots: 1, ExpectedSeconds: 60},
++			}},
++			waiting: MachineLocal, farmFirst: true,
++			want: MachineFarm, wantFarmFirst: true, wantLocal: 14 * second, wantFarm: 18 * second, wantLocalRT: 14 * second, wantFarmRT: 18 * second,
++		},
++		{
++			name:    "FarmFirstWithAFullFarmWeighsTheFinishes",
++			records: slices.Concat(runs(local, "card", 3, 100), runs(farm, "card", 3, 40)),
++			local:   LocalQueue{Slots: 2},
++			farm: &farmwire.QueueReport{Slots: 2, Holders: []farmwire.QueueHolder{
++				{Since: now, Slots: 2, ExpectedSeconds: 120},
++			}},
++			farmFirst: true,
++			want:      MachineLocal, wantLocal: 100 * second, wantFarm: 160 * second,
++			wantLocalRT: 100 * second, wantFarmRT: 40 * second, wantFarmWait: 120 * second,
++		},
++		{
++			name:    "FarmFirstWithARequestQueuedAheadWeighsTheFinishes",
++			records: slices.Concat(runs(local, "card", 3, 14), runs(farm, "card", 3, 18)),
++			local:   LocalQueue{Slots: 1},
++			farm: &farmwire.QueueReport{Slots: 1, Queued: []farmwire.QueueHolder{
++				{Worktree: "/hub/other", Tier: "tier0", Slots: 1, ExpectedSeconds: 25},
++			}},
++			farmFirst: true,
++			want:      MachineLocal, wantLocal: 14 * second, wantFarm: 43 * second,
++			wantLocalRT: 14 * second, wantFarmRT: 18 * second, wantFarmWait: 25 * second,
++		},
++		{
++			name:    "FarmFirstUnderAFarmHoldWeighsTheFinishes",
++			records: slices.Concat(runs(local, "card", 3, 14), runs(farm, "card", 3, 18)),
++			local:   LocalQueue{Slots: 1}, farm: &farmwire.QueueReport{Slots: 1, Hold: "trim"}, farmFirst: true,
++			want: MachineLocal, wantLocal: 14 * second, wantFarm: 18 * second, wantLocalRT: 14 * second, wantFarmRT: 18 * second,
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			placement := Placement{
+ 				Now: now, Tier: "tier0", GateKey: "card", Slots: 1, Priority: tt.priority, PID: self, Worktree: tree,
+-				Records: tt.records, Host: caller, Local: tt.local, Waiting: tt.waiting, Pinned: tt.pinned,
++				Records: tt.records, Host: caller, Local: tt.local, Waiting: tt.waiting, Pinned: tt.pinned, FarmFirst: tt.farmFirst,
+ 			}
+ 			if tt.farm != nil {
+ 				placement.Farm = &FarmQueue{Host: farm, Report: *tt.farm}
+@@ -295,6 +342,7 @@ func TestChooseMachine(t *testing.T) {
+ 			want := Choice{
+ 				Machine: tt.want, LocalFinish: tt.wantLocal, FarmFinish: tt.wantFarm,
+ 				LocalRunTime: tt.wantLocalRT, FarmRunTime: tt.wantFarmRT, LocalWait: tt.wantLocalWait, FarmWait: tt.wantFarmWait,
++				FarmFirst: tt.wantFarmFirst,
+ 			}
+ 			if got := ChooseMachine(placement); got != want {
+ 				t.Errorf("ChooseMachine() = %+v; want %+v", got, want)
+@@ -311,10 +359,13 @@ func TestPlacementRecord_KeepsTheInputsThatDecideThePick(t *testing.T) {
+ 		name        string
+ 		waiting     Machine
+ 		wantWaiting string
++		// farmFirst marks a pick a farm-first run's free farm slots decided.
++		farmFirst bool
+ 	}{
+-		{"ARunThatWaitsNowhereYetRecordsNoWaitingMachine", MachineNone, ""},
+-		{"ARunWaitingHereRecordsThisMachine", MachineLocal, "local"},
+-		{"ARunWaitingOnTheFarmRecordsTheFarm", MachineFarm, "farm"},
++		{"ARunThatWaitsNowhereYetRecordsNoWaitingMachine", MachineNone, "", false},
++		{"ARunWaitingHereRecordsThisMachine", MachineLocal, "local", false},
++		{"ARunWaitingOnTheFarmRecordsTheFarm", MachineFarm, "farm", false},
++		{"AFarmFirstPickRecordsThatFarmFirstDecided", MachineNone, "", true},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -327,8 +378,11 @@ func TestPlacementRecord_KeepsTheInputsThatDecideThePick(t *testing.T) {
+ 				}},
+ 			}
+ 
+-			record := placement.Record(Choice{Machine: MachineLocal})
++			record := placement.Record(Choice{Machine: MachineLocal, FarmFirst: tt.farmFirst})
+ 
++			if record.FarmFirst != tt.farmFirst {
++				t.Errorf("Record() farm first = %v; want %v", record.FarmFirst, tt.farmFirst)
++			}
+ 			if record.Waiting != tt.wantWaiting || record.Priority != int(PriorityImplementer) {
+ 				t.Errorf("Record() waiting %q, priority %d; want waiting %q, priority %d",
+ 					record.Waiting, record.Priority, tt.wantWaiting, int(PriorityImplementer))
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index b9acbb94d..43ec0b815 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -93,9 +93,11 @@
+ // There a hold for a trim or an update keeps every slot until the last holder's expected end.
+ // The run waits on the earlier finish, the farm on a tie,
+ // and a run that already waits moves only when the other machine's finish is earlier by at least a tenth.
++// A farm-first run goes to the farm whatever the finishes while the farm's report shows free slots enough for it.
++// A hold, or a request of its priority or above queued ahead, leaves it to wait on the earlier finish too.
+ // A run pinned to a machine waits there whatever the finishes.
+ // A run pinned to the farm while no farm is a candidate waits locally.
+-// Placement.Record keeps a weighing for the run record's PlacementRecord.
++// Placement.Record keeps a weighing for the run record's PlacementRecord, which says when farm-first decided.
+ // It holds both queues it read, the machine the run waited on and the run's priority.
+ //
+ // The non-tier holders hold one slot and set their own Go flags through HolderEnv.
+diff --git a/internal/hubgeom/beammodes.go b/internal/hubgeom/beammodes.go
+index e60c2529a..dda80778c 100644
+--- a/internal/hubgeom/beammodes.go
++++ b/internal/hubgeom/beammodes.go
+@@ -10,6 +10,7 @@ import (
+ 	"io/fs"
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 	"strconv"
+ 
+ 	"github.com/Knatte18/loomyard/internal/beamsetting"
+@@ -27,6 +28,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/runprofile"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengines"
++	"github.com/Knatte18/loomyard/internal/yamlengine"
+ )
+ 
+ // errBeamWorktreeAbsent marks a beam whose worktree is not on this machine, which a hub that spans machines expects.
+@@ -38,7 +40,7 @@ func BoardSettingKeys() map[string][]string {
+ 	return map[string][]string{
+ 		dobbyengine.ConfigSpec().Name: {
+ 			dobbyengine.AutonomyKey, dobbyengine.PullRequestKey, dobbyengine.WindowPlacementKey, dobbyengine.MaxRunsKey,
+-			dobbyengine.HubMaxRunsKey, dobbyengine.AccountKey, dobbyengine.TaskAccountKey,
++			dobbyengine.HubMaxRunsKey, dobbyengine.AccountKey, dobbyengine.TaskAccountKey, dobbyengine.GateHostKey,
+ 			dobbyengine.IntakeIntervalMinKey, dobbyengine.TriageWaitHKey, beamsetting.TriageCadenceKey, beamsetting.TriageTypesKey,
+ 		},
+ 		desktophook.ConfigSpec().Name: {desktophook.WindowPlacementKey},
+@@ -71,7 +73,7 @@ func BeamModes(boardDir string, beams []string) (boardengine.BeamModes, error) {
+ 		Machine: readMachineName(),
+ 		Root:    readRootMode(prime, desktop),
+ 		Beams:   make(map[string]boardengine.BeamMode, len(beams)),
+-		Hub:     readHubSettings(primeDirs),
++		Hub:     readHubSettings(prime, primeDirs),
+ 	}
+ 	modes.Accounts = readEntryAccounts(prime, boardDir)
+ 	for _, slug := range beams {
+@@ -273,9 +275,9 @@ func readDesktopPlacement(dirs configengine.Dirs) boardengine.SettingValue {
+ }
+ 
+ // readHubSettings reads the gate slots, the farm, beam.hub_max_runs, the intake's two keys and the default run profiles.
+-// It reads them through the prime's stack dirs.
++// It reads them through dirs, the prime's stack dirs, and the farm's beam.gate_host up the prime's chain.
+ // Each that does not read is marked unread with a warning.
+-func readHubSettings(dirs configengine.Dirs) boardengine.HubSettings {
++func readHubSettings(prime *lymcwd.Location, dirs configengine.Dirs) boardengine.HubSettings {
+ 	var hub boardengine.HubSettings
+ 	if cfg, err := gateslot.LoadConfig(dirs); err != nil {
+ 		logger.Warn("hubgeom: the gate config did not read, the board files show its gate slots and farm as not read", "error", err)
+@@ -283,7 +285,7 @@ func readHubSettings(dirs configengine.Dirs) boardengine.HubSettings {
+ 		hub.Farm.Unread = true
+ 	} else {
+ 		hub.GateSlots.Value = strconv.Itoa(cfg.Slots)
+-		hub.Farm.Value = farmText(cfg.Farm)
++		hub.Farm = readFarmSetting(prime, dirs, cfg.Farm)
+ 	}
+ 	if cfg, err := dobbyengine.LoadConfig(dirs); err != nil {
+ 		logger.Warn("hubgeom: the prime's beam.yaml did not read, the board files show its hub max runs and intake as not read", "error", err)
+@@ -303,13 +305,49 @@ func readHubSettings(dirs configengine.Dirs) boardengine.HubSettings {
+ 	return hub
+ }
+ 
+-// farmText is the board files' text of the hub's farm setting: on or off.
++// farmOffText is the board files' farm value while gate.farm.enabled is false.
++const farmOffText = "off"
++
++// readFarmSetting reads where the hub's tier runs go, as the board files show it, with the place that set it.
++// It is off, set where gate.farm.enabled is set, while the farm is disabled.
++// Otherwise it is the root's beam.gate_host, read up the prime's chain.
+ // It leaves out this machine's listener address, since the board files are pushed to a remote that may be public.
+-func farmText(farm gateslot.FarmConfig) string {
++// A read that fails is marked unread with a warning.
++func readFarmSetting(prime *lymcwd.Location, dirs configengine.Dirs, farm gateslot.FarmConfig) boardengine.SettingValue {
+ 	if farm.Enabled {
+-		return "on"
++		return readBeamSetting(primeOnlyChain(prime), dobbyengine.GateHostKey)
++	}
++	setBy, err := farmEnabledSetBy(dirs)
++	if err != nil {
++		logger.Warn("hubgeom: the source of "+configengine.KeyName(gateslot.ConfigSpec().Name, gateslot.FarmEnabledKey)+" did not read, the board files show the farm as not read", "error", err)
++		return boardengine.SettingValue{Unread: true}
++	}
++	return boardengine.SettingValue{Value: farmOffText, SetBy: setBy}
++}
++
++// farmEnabledSetBy returns the board subject of the highest file layer under dirs that sets gate.farm.enabled.
++// The machine layer is this machine's config, and every other file layer is the prime's own.
++// It is empty when no file sets the key, so the template decides.
++func farmEnabledSetBy(dirs configengine.Dirs) (string, error) {
++	spec := gateslot.ConfigSpec()
++	layers, err := configengine.Layers(dirs, spec)
++	if err != nil {
++		return "", err
++	}
++	for i := len(layers) - 1; i >= 0; i-- {
++		units, err := yamlengine.LeafPaths(layers[i].Bytes, spec.OpenMaps, spec.WholeEntries)
++		if err != nil {
++			return "", err
++		}
++		if !slices.Contains(units, gateslot.FarmEnabledKey) {
++			continue
++		}
++		if layers[i].Layer == configengine.LayerMachine {
++			return boardengine.MachineSubject, nil
++		}
++		return boardengine.RootSubject, nil
+ 	}
+-	return "off"
++	return "", nil
+ }
+ 
+ // ReadAccountOverview reads the accounts an engine keeps for the hub of prime on this machine, through the prime's dirs:
+diff --git a/internal/hubgeom/beammodes_integration_test.go b/internal/hubgeom/beammodes_integration_test.go
+index 7c93b2712..0d1d17862 100644
+--- a/internal/hubgeom/beammodes_integration_test.go
++++ b/internal/hubgeom/beammodes_integration_test.go
+@@ -82,7 +82,7 @@ func writeMachineFile(t *testing.T, l *lymcwd.Location, spec configengine.Spec,
+ // The beam also gets its parent branch from its origin record and its pull request from its landing record.
+ // The hub's gate slots, with this machine's override, its beam.hub_max_runs and its default run profiles are read once.
+ // A beam named with no worktree on this machine is left out.
+-// A farm the hub enables reads as on, with no trace of this machine's listener address.
++// A farm the hub enables reads as the root's beam.gate_host, with no trace of this machine's listener address.
+ // It sets HOME and XDG_STATE_HOME, so it does not run in parallel.
+ func TestBeamModes(t *testing.T) {
+ 	tiergate.Require(t, 1)
+@@ -97,7 +97,7 @@ func TestBeamModes(t *testing.T) {
+ 		t.Fatalf("lymcwd.Resolve(beam pair): %v", err)
+ 	}
+ 	listBeamOnBoard(t, h.BoardDir(), beam)
+-	writeBeamFile(t, h.BoardDir(), "autonomy: halts\npull_request: \"off\"\ntriage_cadence: immediate\nwindow_placement: same\nmax_runs: 5\nhub_max_runs: 6\n")
++	writeBeamFile(t, h.BoardDir(), "autonomy: halts\npull_request: \"off\"\ntriage_cadence: immediate\nwindow_placement: same\nmax_runs: 5\nhub_max_runs: 6\ngate_host: farm-first\n")
+ 	writeBeamFile(t, l.AnchorPath(), "autonomy: off\npull_request: \"review\"\ntriage_cadence: off\nwindow_placement: next\nmax_runs: 9\n")
+ 	writeBeamFile(t, beamLocation.AnchorPath(), "autonomy: full\npull_request: \"trail\"\nwindow_placement: \"\"\nmax_runs: 2\nhub_max_runs: 1\n")
+ 	writeMachineFile(t, l, desktophook.ConfigSpec(), "window_placement: next\n")
+@@ -155,7 +155,7 @@ func TestBeamModes(t *testing.T) {
+ 			GateSlots:         boardengine.SettingValue{Value: "4"},
+ 			MaxRuns:           boardengine.SettingValue{Value: "6"},
+ 			DefaultProfiles:   map[string]string{"darn": "lean"},
+-			Farm:              boardengine.SettingValue{Value: "on"},
++			Farm:              boardengine.SettingValue{Value: "farm-first", SetBy: boardengine.RootSubject},
+ 			IntakeIntervalMin: boardengine.SettingValue{Value: "60"},
+ 			TriageWaitH:       boardengine.SettingValue{Value: "24"},
+ 		},
+diff --git a/internal/hubgeom/doc.go b/internal/hubgeom/doc.go
+index 0894f8fda..e1c63779d 100644
+--- a/internal/hubgeom/doc.go
++++ b/internal/hubgeom/doc.go
+@@ -108,7 +108,9 @@
+ // It adds a beam's parent branch from its origin record and its pull request from its landing record.
+ // It reads the hub's gate.slots, gate.farm, beam.hub_max_runs and default run profiles once, through the prime's stack,
+ // and this machine's name.
+-// gate.farm reads as on or off alone, with no listener address, since the board files may be pushed to a public remote.
++// The farm reads as off while the farm is disabled, set by the layer that sets gate.farm.enabled.
++// Otherwise it reads as the root's beam.gate_host with the place that set it.
++// It holds no listener address, since the board files may be pushed to a public remote.
+ // ReadAccountOverview reads the hub's accounts on this machine through the engine registry's account keeper.
+ // Its result feeds the accounts block of a beam's window and status.
+ // While the hub sets `claude.account_letters`, those are only the registered accounts its letters map to.
