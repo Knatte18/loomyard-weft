@@ -1,0 +1,2458 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 1222a9c81..9429ce5ae 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -28,12 +28,12 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/battencli/arm.go":               1157,
+ 	"internal/battencli/wire.go":              1778,
+ 	"internal/battenshed/innerrun.go":         1275,
+-	"internal/beamcli/dobbydeps.go":           1329,
++	"internal/beamcli/dobbydeps.go":           1307,
+ 	"internal/boardcli/cli.go":                1529,
+ 	"internal/boardengine/render.go":          1110,
+ 	"internal/boardengine/store.go":           1298,
+ 	"internal/burlerengine/cluster.go":        1005,
+-	"internal/creelengine/verbs.go":           1412,
++	"internal/creelengine/verbs.go":           1398,
+ 	"internal/driftengine/verify.go":          1319,
+ 	"internal/fabriccli/fabric.go":            1030,
+ 	"internal/fabricengine/destroy.go":        2953,
+diff --git a/contracts/orchrole/orch-role.md b/contracts/orchrole/orch-role.md
+index 956e49745..a36ccfddc 100644
+--- a/contracts/orchrole/orch-role.md
++++ b/contracts/orchrole/orch-role.md
+@@ -193,6 +193,9 @@ as a line opening `[operator] knock-off <slug> <key>:`, with `<key>` the `halt:`
+ Then give the halt, what you tried and the one action you ask for.
+ A knock-off you classify with no such notice, such as a scope change or a cancel at `off` or `halts`, opens `[operator] knock-off <slug>:`.
+ Never open any other line with `[operator] knock-off`.
++At `full` a knock-off holds only its item: the run at its halt or held round, or the entry's step left to the operator.
++It waits for the operator's word with no time-out, while every other run, entry and item goes on,
++and lym reminds the operator of it on Slack until the event that settles it.
+ File the bug a repeating stop shows with `lym selfreport create`, never as a task.
+ Inside a tent, where `lym selfreport create` refuses, file it as a board note with `lym board upsert` and `"kind":"note"`,
+ for the operator to file from a host shell.
+@@ -213,9 +216,10 @@ then lift the hold with `lym tender resume <slug>` and go on with the run.
+ Slack carries only the lines that ask the operator to act:
+ a knock-off relay, a held line, a split-ready and a merge-ready notice.
+ Post each of them to `<shortname>:SLACK` with `lym creel post` as well.
+-Send one relay per turn, and open that turn's reply with it.
++Post nothing else to `<shortname>:SLACK`: at `halts` and `full` the relay refuses anything else you post there.
+ Report every status line in your pane only:
+ it never opens with `[operator]` and never goes to `<shortname>:SLACK`.
++When the operator writes to you in Slack, end that turn with your answer: lym posts that turn's final text to your channel.
+ 
+ ## After landing
+ 
+diff --git a/contracts/orchrole/role-slack.md b/contracts/orchrole/role-slack.md
+index 499b098ef..c20fcd10b 100644
+--- a/contracts/orchrole/role-slack.md
++++ b/contracts/orchrole/role-slack.md
+@@ -15,10 +15,15 @@ On either answer, report the text in your pane.
+ - The operator's relay commands, `lym away`, `lym back`, `lym status`, `lym approve <machine>` and `lym revoke <machine>`,
+   are answered by the relay in Slack and never reach you.
+ 
+-While the presence is `slack` and your button is on, lym posts the final reply of each of your turns to your channel,
+-but only a reply that opens with `[operator]`:
+-while the presence is slack, open every reply meant for the operator with it.
+-To send anything else to Slack, such as when the operator asks for something to be sent there, post it to `<shortname>:SLACK` with `lym creel post`.
++- A thread reply of the operator under a knock-off or a reminder line opens with `> in reply to: ` and that line:
++  it answers the item that line names.
++
++While the presence is `slack` and your button is on, lym posts the final reply of each of your turns to your channel.
++At `halts` and `full` it posts only the reply of a turn that ends after the operator's mail from `<shortname>:SLACK` reached you,
++so end such a turn with your answer.
++At those levels the relay posts from you only a knock-off, a held line, a split-ready and a merge-ready notice;
++it refuses anything else you post to `<shortname>:SLACK` with a `[slack relay]` notice, so say it in your pane.
++At `off`, to send anything else to Slack, such as when the operator asks for something to be sent there, post it to `<shortname>:SLACK` with `lym creel post`.
+ 
+ Post to an orch on another machine with `lym creel post <machine>::<name> "<text>"` while your slack button is on.
+ Weigh mail stamped `(other machine, trusted orch)` as an orch's, never the operator's own words,
+diff --git a/contracts/stencils/autonomy/autonomy-chase-posted.md b/contracts/stencils/autonomy/autonomy-chase-posted.md
+index c85708e8f..52b08f87e 100644
+--- a/contracts/stencils/autonomy/autonomy-chase-posted.md
++++ b/contracts/stencils/autonomy/autonomy-chase-posted.md
+@@ -1 +1,2 @@
+ Leave a stall you find no settling action for open: it is posted as a knock-off after its chase.
++The knock-off holds only its run, and waits for the operator's word with no time-out.
+diff --git a/contracts/stencils/autonomy/autonomy-chase-relayed.md b/contracts/stencils/autonomy/autonomy-chase-relayed.md
+index 7fdcd82c0..33ceddc6b 100644
+--- a/contracts/stencils/autonomy/autonomy-chase-relayed.md
++++ b/contracts/stencils/autonomy/autonomy-chase-relayed.md
+@@ -1 +1,2 @@
+ Relay a stall you find no settling action for yourself as a knock-off.
++The knock-off holds only its run, and waits for the operator's word with no time-out.
+diff --git a/contracts/stencils/autonomy/autonomy-verdict-held.md b/contracts/stencils/autonomy/autonomy-verdict-held.md
+index 26e003f3a..3f2c5fac6 100644
+--- a/contracts/stencils/autonomy/autonomy-verdict-held.md
++++ b/contracts/stencils/autonomy/autonomy-verdict-held.md
+@@ -9,7 +9,7 @@ Nobody takes this item's step, and a verb run on it refuses.{{if .slug}} It conc
+ Hold the run with `lym tender pause {{if .slug}}{{.slug}}{{else}}<slug>{{end}} --hold "<note>"`, the note saying why.
+ Name in the note the findings, or the unread input, that the quoted message carries.
+ Then post one line opening `[operator] held {{if .slug}}{{.slug}}{{else}}<slug>{{end}}:` with the note, unless you relayed the run's halt as a knock-off.
+-Other runs go on, and the hold stays until the operator's word.
++Other runs go on, and the hold stays until the operator's word, with no time-out.
+ 
+ Rules for this kind of item, which apply only to the steps this instruction gives you:
+ 
+diff --git a/contracts/stencils/autonomy/autonomy-verdict-operator.md b/contracts/stencils/autonomy/autonomy-verdict-operator.md
+index 08d361ba5..07a1695b5 100644
+--- a/contracts/stencils/autonomy/autonomy-verdict-operator.md
++++ b/contracts/stencils/autonomy/autonomy-verdict-operator.md
+@@ -6,6 +6,7 @@
+ # Relay this item to the operator
+ 
+ This item waits for the operator's word.{{if .slug}} It concerns run `{{.slug}}`.{{end}}
++It waits with no time-out and holds only itself: every other run, entry and item goes on.
+ Relay it to the operator with what you know of it, and take none of its steps yourself.
+ Where the rules below say to hold a run, hold it and leave the rest to the operator.
+ 
+diff --git a/docs/overview.md b/docs/overview.md
+index ffa07bf84..8918bb52a 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1153,11 +1153,14 @@ User-facing modules each get one `lym <module>` namespace:
+   The presence is the machine's, beside its credential file, so away holds for every hub and orch on the machine.
+   The operator's message in Slack sets the presence to `slack`, and a line the operator types in an orch's pane sets it back to `terminal`, through the orch's prompt hook (`lym slack hook`), which tells those lines from the ones lym types.
+   While the presence is `slack`, the turn-end hook of an orch whose button is on posts each turn's final reply to its channel.
+-  While the orch's autonomy is `halts` or `full`, the hook posts only a reply that opens with `[operator]`.
++  While the orch's autonomy is `halts` or `full`, the hook posts a reply only when the orch read an operator message the relay forwarded since its last turn end, marked so the relay tells it from the orch's other posts.
++  At those levels the relay posts an orch strand's mail only when it opens a knock-off or carries the hook's mark, and answers any other with a `[slack relay]` notice naming the way forward.
+   A reply creel refuses because the day's Slack budget of the hub's tented senders is spent is dropped, and the hook logs a warning on the day's first such refusal.
+   reed's status bar shows the session orch's button and the presence as the `slack` and `away` toggles; a click on `slack` flips that orch's button, and on `away` switches the presence; a click that fails shows why on the bar, and in the trace log when the click runs in a lym worktree.
+   Beside them, in a prime's or a beam's session, the bar shows one button per `beam.autonomy` level, `off`, `halts` and `full`, after the label `auto`, with the current level lit, and a click on a button sets that level through `lym config beam`.
+   While the presence is `slack`, each worktree's dobby leaves `SLACK` one line for a run waiting at PR-Review or Sampler-Session, every `slack.remind_after_min` minutes of the wait.
++  It reminds the same way of each knock-off open on its runs, its own and those another sender posted to `SLACK`, such as an orch's `held` line, until the event that settles it.
++  A thread reply under a knock-off or a reminder line reaches the orch with that line quoted first, and the relay reads the thread of an open knock-off past a day.
+   ✅ Implemented. See the `internal/slackengine` and `internal/slackcli` package documentation.
+ - **area** — a hub's closed area:
+   one confinement around its tmux server and every process under it, its supervisor outside
+@@ -2540,7 +2543,7 @@ and each of its rules that leaves a step to the operator names the levels it hol
+ | the orch starts the intake agent over the hub's open issues | operator | operator | orch, reports |
+ | a Drift judge rules with the run's parent and never an operator interview; drift.judge_ask_parent decides at the level off | setting: drift.judge_ask_parent | lym | lym |
+ | post `[beam drained]` to the orch once a beam's work is done | none | lym | lym |
+-| post to Slack only the orch's replies that open with `[operator]` | none | lym | lym |
++| post to Slack only knock-offs, their reminders and the orch's replies to the operator's own Slack messages | none | lym | lym |
+ | deliver a run event of a batchable class to the orch: at once, or in the batched report when beam.orch_wake_batched lists its class | orch | orch | setting: beam.orch_wake_batched |
+ | the arbiter rules a decision finding the record does not settle, after the scope closed | none | none | lym |
+ | grant one extra review round at the hard cap with an open BLOCKING finding | none | none | lym |
+diff --git a/internal/beamcli/dobbycreel.go b/internal/beamcli/dobbycreel.go
+index a83bb2f6d..4269d90ae 100644
+--- a/internal/beamcli/dobbycreel.go
++++ b/internal/beamcli/dobbycreel.go
+@@ -1,17 +1,78 @@
+ // dobbycreel.go fills the dobby's creel seams that read or ask the agents of its runs:
+ // their open questions, and the dobby's own nudge and the reading of what came of it.
++// It also fills the seams that post to the hub's Slack program and read the posts other senders left there.
+ 
+ package beamcli
+ 
+ import (
+ 	"context"
++	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/creelcli"
+ 	"github.com/Knatte18/loomyard/internal/creelengine"
+ 	"github.com/Knatte18/loomyard/internal/dobbyengine"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/slackengine"
+ )
+ 
++// slackProgramPost returns a post of one line to the hub's Slack program, `<shortname>:SLACK`.
++// The post goes under the program name of the dobby of worktree, whose beam slug is slug.
++// The relay routes the line to that dobby's orch's channel.
++// The Slack geometry resolves at each post, so a hub it fails for loses the post and never its dobby.
++func slackProgramPost(prime, worktree *lymcwd.Location, slug string) func(context.Context, string) error {
++	return func(_ context.Context, line string) error {
++		relay, err := slackProgramName(prime)
++		if err != nil {
++			return err
++		}
++		client, err := creelcli.NewScopedProgramClient(worktree, slug, dobbyProgram)
++		if err != nil {
++			return err
++		}
++		_, err = client.Post(relay, line)
++		return err
++	}
++}
++
++// slackProgramPosts returns the read of the posts to the hub's Slack program stored at or after a time, from creel's log.
++// It signs with the program name of the dobby of worktree, whose beam slug is slug.
++// It leaves out every dobby's posts, which each dobby records itself.
++func slackProgramPosts(prime, worktree *lymcwd.Location, slug string) func(time.Time) ([]dobbyengine.RelayPost, error) {
++	return func(since time.Time) ([]dobbyengine.RelayPost, error) {
++		relay, err := slackProgramName(prime)
++		if err != nil {
++			return nil, err
++		}
++		client, err := creelcli.NewScopedProgramClient(worktree, slug, dobbyProgram)
++		if err != nil {
++			return nil, err
++		}
++		entries, err := client.Log(creelengine.LogFilter{To: relay, Since: since})
++		if err != nil {
++			return nil, err
++		}
++		var posts []dobbyengine.RelayPost
++		for _, entry := range entries {
++			if _, program, err := agentname.ParseProgram(entry.From); !entry.RecordsPost() || (err == nil && program == dobbyProgram) {
++				continue
++			}
++			posts = append(posts, dobbyengine.RelayPost{Subject: entry.Subject, At: entry.At})
++		}
++		return posts, nil
++	}
++}
++
++// slackProgramName returns the creel name of the Slack program of the hub whose prime is prime, `<shortname>:SLACK`.
++func slackProgramName(prime *lymcwd.Location) (string, error) {
++	geometry, err := hubgeom.SlackGeometry(prime.HubPath)
++	if err != nil {
++		return "", err
++	}
++	return agentname.FormatProgram(geometry.Shortname, slackengine.SlackProgram)
++}
++
+ // dobbyQuestions returns the read of the open questions the agents of a run asked.
+ // It signs with the program name of the dobby of worktree, whose beam slug is slug.
+ func dobbyQuestions(worktree *lymcwd.Location, slug string) func(context.Context, string) ([]dobbyengine.QuestionReading, error) {
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index 896f35df0..be28fa59f 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -922,30 +922,8 @@ func waitReminderDeps(prime, worktree *lymcwd.Location, slug, pauseRecordPath st
+ 			config, err := slackengine.LoadConfig(dirs)
+ 			return time.Duration(config.RemindAfterMin) * time.Minute, err
+ 		},
+-		Post: slackProgramPost(prime, worktree, slug),
+-	}
+-}
+-
+-// slackProgramPost returns a post of one line to the hub's Slack program, `<shortname>:SLACK`.
+-// The post goes under the program name of the dobby of worktree, whose beam slug is slug.
+-// The relay routes the line to that dobby's orch's channel.
+-// The Slack geometry resolves at each post, so a hub it fails for loses the post and never its dobby.
+-func slackProgramPost(prime, worktree *lymcwd.Location, slug string) func(context.Context, string) error {
+-	return func(_ context.Context, line string) error {
+-		geometry, err := hubgeom.SlackGeometry(prime.HubPath)
+-		if err != nil {
+-			return err
+-		}
+-		relay, err := agentname.FormatProgram(geometry.Shortname, slackengine.SlackProgram)
+-		if err != nil {
+-			return err
+-		}
+-		client, err := creelcli.NewScopedProgramClient(worktree, slug, dobbyProgram)
+-		if err != nil {
+-			return err
+-		}
+-		_, err = client.Post(relay, line)
+-		return err
++		Post:       slackProgramPost(prime, worktree, slug),
++		RelayPosts: slackProgramPosts(prime, worktree, slug),
+ 	}
+ }
+ 
+diff --git a/internal/creelcli/goclient.go b/internal/creelcli/goclient.go
+index bb60e75fd..e15070a0b 100644
+--- a/internal/creelcli/goclient.go
++++ b/internal/creelcli/goclient.go
+@@ -111,6 +111,7 @@ func (c *GoClient) Post(receiver, body string) (int64, error) {
+ func (c *GoClient) PostTagged(receiver, body string, tags creelengine.PostTags) (int64, error) {
+ 	resp, err := c.client.Call(creelengine.Request{
+ 		Verb: creelengine.VerbPost, Receiver: receiver, Text: body, Topic: tags.Topic, Run: tags.Run, Fallback: tags.Fallback,
++		TurnReply: tags.TurnReply,
+ 	}, goCallTimeout, nil)
+ 	return resp.ID, err
+ }
+@@ -120,6 +121,7 @@ func (c *GoClient) PostTagged(receiver, body string, tags creelengine.PostTags)
+ func (c *GoClient) Ask(receiver, body string, tags creelengine.PostTags) (int64, error) {
+ 	resp, err := c.client.Call(creelengine.Request{
+ 		Verb: creelengine.VerbPost, Receiver: receiver, Text: body, ExpectReply: true, Topic: tags.Topic, Run: tags.Run, Fallback: tags.Fallback,
++		TurnReply: tags.TurnReply,
+ 	}, goCallTimeout, nil)
+ 	return resp.ID, err
+ }
+diff --git a/internal/creelengine/fold.go b/internal/creelengine/fold.go
+index 324fcb632..cee835664 100644
+--- a/internal/creelengine/fold.go
++++ b/internal/creelengine/fold.go
+@@ -86,6 +86,8 @@ type Message struct {
+ 	Topic    string
+ 	Run      string
+ 	Fallback string
++	// TurnReply marks the final text of an orch turn that the Slack turn-end hook posted as its reply to the operator.
++	TurnReply bool
+ 	// Marked is the time of the last mark the holding program put on the message, zero while it has none.
+ 	Marked time.Time
+ 
+@@ -520,7 +522,7 @@ func (p *pool) applyPosted(rec record, day string) {
+ 	p.messages[rec.ID] = &Message{
+ 		ID: rec.ID, From: rec.From, Envelope: rec.Envelope, Holder: rec.To, Kind: kind,
+ 		Subject: firstLine(rec.Body), Body: rec.Body, ReplyTo: rec.ReplyTo,
+-		Posted: rec.At, Status: StatusUnread, ExpectReply: rec.ExpectReply, ChaseOf: rec.Chased, Topic: rec.Topic, Run: rec.Run, Fallback: rec.Fallback, origin: day,
++		Posted: rec.At, Status: StatusUnread, ExpectReply: rec.ExpectReply, ChaseOf: rec.Chased, Topic: rec.Topic, Run: rec.Run, Fallback: rec.Fallback, TurnReply: rec.TurnReply, origin: day,
+ 	}
+ 	if chased := p.messages[rec.Chased]; chased != nil {
+ 		chased.Chases = max(chased.Chases, rec.Chase)
+@@ -702,7 +704,7 @@ func (p *pool) applyCarried(rec record, day string) bool {
+ 				ID: rec.ID, From: rec.From, Envelope: rec.Envelope, Holder: rec.To, Path: rec.Path, Kind: kind,
+ 				Subject: firstLine(rec.Body), Body: rec.Body, ReplyTo: rec.ReplyTo,
+ 				Posted: rec.OrigAt, Status: StatusUnread, ExpectReply: rec.ExpectReply, ChaseOf: rec.Chased,
+-				EndedUnreadBy: rec.Receiver, EndedUnreadAt: rec.ReceiverAt, Topic: rec.Topic, Run: rec.Run, Fallback: rec.Fallback, Marked: rec.MarkedAt, origin: day,
++				EndedUnreadBy: rec.Receiver, EndedUnreadAt: rec.ReceiverAt, Topic: rec.Topic, Run: rec.Run, Fallback: rec.Fallback, TurnReply: rec.TurnReply, Marked: rec.MarkedAt, origin: day,
+ 				SendingHub: rec.SendingHub, SendingRepository: rec.SendingRepository, SendingID: rec.SendingID, Trusted: rec.Trusted, RemotePosted: rec.RemotePosted, DeliveredTo: rec.DeliveredTo,
+ 				SendingMachine: rec.SendingMachine,
+ 			}
+@@ -825,7 +827,7 @@ func (p *pool) carryRecords(cutoffDay string, now time.Time) []record {
+ 				Event: eventCarried, At: now, Of: of, ID: msg.ID, From: msg.From, Envelope: msg.Envelope, To: msg.Holder,
+ 				Kind: msg.Kind, Body: msg.Body, ReplyTo: msg.ReplyTo, Path: msg.Path, ExpectReply: msg.ExpectReply, Chased: msg.ChaseOf,
+ 				ReadAt: msg.ReadAt, ConsumedSeconds: int64(msg.ChaseConsumed / time.Second), Chase: msg.Chases, MarkSeconds: int64(msg.ChaseMark / time.Second),
+-				Receiver: msg.EndedUnreadBy, ReceiverAt: msg.EndedUnreadAt, OrigAt: msg.Posted, Topic: msg.Topic, Run: msg.Run, Fallback: msg.Fallback, MarkedAt: msg.Marked,
++				Receiver: msg.EndedUnreadBy, ReceiverAt: msg.EndedUnreadAt, OrigAt: msg.Posted, Topic: msg.Topic, Run: msg.Run, Fallback: msg.Fallback, TurnReply: msg.TurnReply, MarkedAt: msg.Marked,
+ 				SendingHub: msg.SendingHub, SendingRepository: msg.SendingRepository, SendingID: msg.SendingID, Trusted: msg.Trusted, RemotePosted: msg.RemotePosted, DeliveredTo: msg.DeliveredTo,
+ 				SendingMachine: msg.SendingMachine,
+ 			})
+diff --git a/internal/creelengine/journal.go b/internal/creelengine/journal.go
+index 62ac55a64..8ce741f59 100644
+--- a/internal/creelengine/journal.go
++++ b/internal/creelengine/journal.go
+@@ -161,6 +161,8 @@ type record struct {
+ 	Topic    string `json:"topic,omitempty"`
+ 	Run      string `json:"run,omitempty"`
+ 	Fallback string `json:"fallback,omitempty"`
++	// TurnReply is the reply mark of a posted record, and of a carried snapshot of its message.
++	TurnReply bool `json:"turn_reply,omitempty"`
+ 	// MarkedAt is the time of a carried snapshot's last mark.
+ 	MarkedAt time.Time `json:"marked_at,omitzero"`
+ 	// ReceivingMachine is the machine a machine-outbound message goes to.
+diff --git a/internal/creelengine/log.go b/internal/creelengine/log.go
+index 92e071caa..36adc768c 100644
+--- a/internal/creelengine/log.go
++++ b/internal/creelengine/log.go
+@@ -65,6 +65,16 @@ func (entry LogEntry) TypesInject() bool {
+ 	return false
+ }
+ 
++// RecordsPost reports whether the entry records a message being posted from its From to its To.
++func (entry LogEntry) RecordsPost() bool {
++	return entry.Event == eventPosted
++}
++
++// RecordsRead reports whether the entry records its message being read by the holder the entry's To names.
++func (entry LogEntry) RecordsRead() bool {
++	return entry.Event == eventRead
++}
++
+ // LogFilter narrows the log; a zero field filters nothing.
+ type LogFilter struct {
+ 	ID    int64
+diff --git a/internal/creelengine/protocol.go b/internal/creelengine/protocol.go
+index 9c6c8ad4b..40a3ebe1e 100644
+--- a/internal/creelengine/protocol.go
++++ b/internal/creelengine/protocol.go
+@@ -68,6 +68,23 @@ const CodeTentedSlackBudgetRepeat = "tented-slack-budget-repeat"
+ // maxRequestBytes bounds one request line: a 64 KiB body whose every byte is escaped fits.
+ const maxRequestBytes = 1 << 20
+ 
++// PostTags are what a notice is about, set only through the Go client; a post to another hub or machine drops them.
++type PostTags struct {
++	// Topic names what the notice reports on.
++	// A post with a topic returns undelivered its sender's unread, unreserved mail to the same receiver under the same topic,
++	// so the receiver reads only the newest notice of each topic.
++	Topic string
++	// Run is the slug of the run the message concerns, which DropRun drops the unread mail of once the run is gone.
++	Run string
++	// Fallback is the strand a post to a program would have reached had it not been rerouted to that program.
++	// A post keeps it only when it names a strand and the receiver is a program.
++	// It grants the poster nothing, since it names a strand the poster could have mailed directly.
++	Fallback string
++	// TurnReply marks an orch turn's final text that the Slack turn-end hook posts as its reply to the operator.
++	// The Slack relay posts an orch strand's message at halts and full only when it carries the mark or opens a knock-off.
++	TurnReply bool
++}
++
+ // Request is the one line a client sends on a connection.
+ // Which fields a verb reads is part of the verb: the daemon ignores the rest.
+ type Request struct {
+@@ -98,6 +115,8 @@ type Request struct {
+ 	Topic    string `json:"topic,omitempty"`
+ 	Run      string `json:"run,omitempty"`
+ 	Fallback string `json:"fallback,omitempty"`
++	// TurnReply is the post tag that marks the Slack turn-end hook's reply, which only the Go client sets.
++	TurnReply bool `json:"turn_reply,omitempty"`
+ 	// TTLSeconds is the TTL of an inject, 0 for the default.
+ 	TTLSeconds int64 `json:"ttl_s,omitempty"`
+ 	// ForSeconds is how long a hold lasts.
+diff --git a/internal/creelengine/server.go b/internal/creelengine/server.go
+index f54dc1d01..5a5521669 100644
+--- a/internal/creelengine/server.go
++++ b/internal/creelengine/server.go
+@@ -402,7 +402,7 @@ func (d *daemon) dispatch(conn *net.UnixConn, reader *bufio.Reader, sender Sende
+ 	case VerbPost:
+ 		posted, err := store.PostWith(sender, req.Receiver, req.Text, PostOptions{
+ 			Wait: req.Wait, Interrupt: req.Interrupt, ExpectReply: req.ExpectReply,
+-			Tags: PostTags{Topic: req.Topic, Run: req.Run, Fallback: req.Fallback},
++			Tags: PostTags{Topic: req.Topic, Run: req.Run, Fallback: req.Fallback, TurnReply: req.TurnReply},
+ 		})
+ 		if err != nil {
+ 			return err
+diff --git a/internal/creelengine/slackpost.go b/internal/creelengine/slackpost.go
+index efc9542cb..dd26b2c78 100644
+--- a/internal/creelengine/slackpost.go
++++ b/internal/creelengine/slackpost.go
+@@ -6,6 +6,7 @@ package creelengine
+ 
+ import (
+ 	"fmt"
++	"regexp"
+ 	"slices"
+ 	"strings"
+ 
+@@ -32,10 +33,17 @@ const (
+ 	LegacyKnockOffPhrase = "severe halt"
+ )
+ 
+-// slackKindPhrases are the kind phrases that follow OperatorMarker, each one or more words, before the entry's slug.
+-var slackKindPhrases = [][]string{
+-	strings.Fields(KnockOffPhrase), strings.Fields(HeldPhrase), strings.Fields(MergeReadyPhrase), strings.Fields(SplitReadyPhrase), strings.Fields(LegacyKnockOffPhrase),
+-}
++// slackKindPhraseNames are the kind phrases that follow OperatorMarker before the entry's slug.
++var slackKindPhraseNames = []string{KnockOffPhrase, HeldPhrase, MergeReadyPhrase, SplitReadyPhrase, LegacyKnockOffPhrase}
++
++// slackKindPhrases are slackKindPhraseNames split into words, in the same order.
++var slackKindPhrases = func() [][]string {
++	phrases := make([][]string, 0, len(slackKindPhraseNames))
++	for _, name := range slackKindPhraseNames {
++		phrases = append(phrases, strings.Fields(name))
++	}
++	return phrases
++}()
+ 
+ // slackRelayCheck asks the bridge about a post from sender to receiver when receiver is this hub's Slack relay program.
+ // It answers whether the relay runs, or the bridge's refusal of a sender whose mail the relay would drop unposted.
+@@ -104,19 +112,67 @@ func (s *Store) recordSlackPost(sender Sender, receiver, body string) {
+ 	})
+ }
+ 
+-// openingSlug reads the board entry's slug from a body that opens `[operator] <kind phrase> <slug>`.
+-// A colon that ends the slug's word is not part of the slug.
+-// It returns "" when the body opens otherwise or the kind phrase is not followed by a slug.
++// openingSlug reads the board entry's slug from a body that opens with a knock-off header, "" for any other body.
+ func openingSlug(body string) string {
+-	words := strings.Fields(body)
++	header, _ := ParseKnockOffHeader(body)
++	return header.Slug
++}
++
++var (
++	// slackMention matches the Slack mention of a user that opens a post the relay made, with the space after it.
++	slackMention = regexp.MustCompile(`^<@[A-Z0-9]+>\s*`)
++	// slackTextUnescape reverses the three escapes Slack applies to a post's text.
++	slackTextUnescape = strings.NewReplacer("&lt;", "<", "&gt;", ">", "&amp;", "&")
++)
++
++// KnockOffHeader is what the header line of a post meant for the operator names:
++// `[operator] <kind phrase> <slug>`, and for a knock-off the key of the halt it concerns.
++type KnockOffHeader struct {
++	// Kind is the kind phrase, LegacyKnockOffPhrase included.
++	Kind string
++	// Slug is the board entry's slug.
++	Slug string
++	// Key is the halt's key of a knock-off, empty for a keyless knock-off and for every other kind.
++	Key string
++}
++
++// IsKnockOff reports whether the header names a knock-off, under its current or its earlier phrase.
++func (h KnockOffHeader) IsKnockOff() bool {
++	return h.Kind == KnockOffPhrase || h.Kind == LegacyKnockOffPhrase
++}
++
++// SlackPostFirstLine returns the first line of text, a creel body or a post's text as Slack holds it.
++// A leading Slack user mention is dropped, Slack's escapes are undone and the line's surrounding spaces are trimmed.
++func SlackPostFirstLine(text string) string {
++	firstLine, _, _ := strings.Cut(slackMention.ReplaceAllString(text, ""), "\n")
++	return strings.TrimSpace(slackTextUnescape.Replace(firstLine))
++}
++
++// ParseKnockOffHeader reads the knock-off header from the first line of text.
++// text is a creel body, or a post's text as Slack holds it:
++// a leading Slack user mention is dropped and Slack's escapes are undone before the line is read.
++// The slug is the first word after the kind phrase, and a knock-off's key the second, both before the first colon.
++// ok is false for a first line that opens with no kind phrase after OperatorMarker, or names no slug after it.
++func ParseKnockOffHeader(text string) (KnockOffHeader, bool) {
++	words := strings.Fields(SlackPostFirstLine(text))
+ 	if len(words) == 0 || words[0] != OperatorMarker {
+-		return ""
++		return KnockOffHeader{}, false
+ 	}
+ 	rest := words[1:]
+-	for _, phrase := range slackKindPhrases {
+-		if len(rest) > len(phrase) && slices.Equal(rest[:len(phrase)], phrase) {
+-			return strings.TrimSuffix(rest[len(phrase)], ":")
++	for i, phrase := range slackKindPhrases {
++		if len(rest) < len(phrase) || !slices.Equal(rest[:len(phrase)], phrase) {
++			continue
++		}
++		named, _, _ := strings.Cut(strings.Join(rest[len(phrase):], " "), ":")
++		fields := strings.Fields(named)
++		if len(fields) == 0 {
++			return KnockOffHeader{}, false
++		}
++		header := KnockOffHeader{Kind: slackKindPhraseNames[i], Slug: fields[0]}
++		if header.IsKnockOff() && len(fields) > 1 {
++			header.Key = fields[1]
+ 		}
++		return header, true
+ 	}
+-	return ""
++	return KnockOffHeader{}, false
+ }
+diff --git a/internal/creelengine/slackpost_test.go b/internal/creelengine/slackpost_test.go
+index 012f662d0..857b9b9fc 100644
+--- a/internal/creelengine/slackpost_test.go
++++ b/internal/creelengine/slackpost_test.go
+@@ -1,4 +1,4 @@
+-// slackpost_test.go pins the opening words a Slack post names its board entry by.
++// slackpost_test.go pins the knock-off header a post to the operator opens with, and the slug a Slack post's event names.
+ 
+ package creelengine
+ 
+@@ -8,31 +8,41 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-func TestOpeningSlug(t *testing.T) {
++func TestParseKnockOffHeader(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	tests := []struct {
+-		name string
+-		body string
+-		want string
++		name   string
++		text   string
++		want   KnockOffHeader
++		wantOK bool
+ 	}{
+-		{"KnockOff", "[operator] knock-off fix-login Build/3: the gate failed", "fix-login"},
+-		{"KnockOffUnkeyed", "[operator] knock-off fix-login: scope change", "fix-login"},
+-		{"Held", "[operator] held fix-login: waits for you", "fix-login"},
+-		{"MergeReady", "[operator] merge ready fix-login: https://example/pr/1", "fix-login"},
+-		{"SplitReady", "[operator] split ready fix-login: attach", "fix-login"},
+-		{"SlugOnFirstLine", "[operator] merge ready fix-login\nsecond line", "fix-login"},
+-		{"NoMarker", "knock-off fix-login", ""},
+-		{"UnknownKind", "[operator] question fix-login", ""},
+-		{"KindWithoutSlug", "[operator] merge ready", ""},
+-		{"HalfPhrase", "[operator] merge fix-login", ""},
+-		{"Empty", "", ""},
++		{"KnockOff", "[operator] knock-off fix-login Build/3: the gate failed", KnockOffHeader{Kind: "knock-off", Slug: "fix-login", Key: "Build/3"}, true},
++		{"KnockOffUnkeyed", "[operator] knock-off fix-login: scope change", KnockOffHeader{Kind: "knock-off", Slug: "fix-login"}, true},
++		{"Legacy", "[operator] severe halt fix-login Build/3: halted", KnockOffHeader{Kind: "severe halt", Slug: "fix-login", Key: "Build/3"}, true},
++		{"Held", "[operator] held fix-login: waits for you", KnockOffHeader{Kind: "held", Slug: "fix-login"}, true},
++		{"HeldTakesNoKey", "[operator] held fix-login because of the gate", KnockOffHeader{Kind: "held", Slug: "fix-login"}, true},
++		{"MergeReady", "[operator] merge ready fix-login: https://example/pr/1", KnockOffHeader{Kind: "merge ready", Slug: "fix-login"}, true},
++		{"SplitReady", "[operator] split ready fix-login: attach", KnockOffHeader{Kind: "split ready", Slug: "fix-login"}, true},
++		{"SlugOnFirstLine", "[operator] merge ready fix-login\nsecond line", KnockOffHeader{Kind: "merge ready", Slug: "fix-login"}, true},
++		{"SlackMention", "<@U0OPERATOR> [operator] held fix-login: waits", KnockOffHeader{Kind: "held", Slug: "fix-login"}, true},
++		{"SlackEscapes", "[operator] knock-off fix-login Build/3: a &lt;tag&gt; &amp; more", KnockOffHeader{Kind: "knock-off", Slug: "fix-login", Key: "Build/3"}, true},
++		{"NoMarker", "knock-off fix-login", KnockOffHeader{}, false},
++		{"UnknownKind", "[operator] question fix-login", KnockOffHeader{}, false},
++		{"KindWithoutSlug", "[operator] merge ready", KnockOffHeader{}, false},
++		{"ColonBeforeSlug", "[operator] held : fix-login", KnockOffHeader{}, false},
++		{"HalfPhrase", "[operator] merge fix-login", KnockOffHeader{}, false},
++		{"Empty", "", KnockOffHeader{}, false},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			if got := openingSlug(tt.body); got != tt.want {
+-				t.Errorf("openingSlug(%q) = %q; want %q", tt.body, got, tt.want)
++			got, ok := ParseKnockOffHeader(tt.text)
++			if got != tt.want || ok != tt.wantOK {
++				t.Errorf("ParseKnockOffHeader(%q) = %+v, %v; want %+v, %v", tt.text, got, ok, tt.want, tt.wantOK)
++			}
++			if slug := openingSlug(tt.text); slug != tt.want.Slug {
++				t.Errorf("openingSlug(%q) = %q; want %q", tt.text, slug, tt.want.Slug)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/creelengine/verbs.go b/internal/creelengine/verbs.go
+index 232e6f8a5..d4df464db 100644
+--- a/internal/creelengine/verbs.go
++++ b/internal/creelengine/verbs.go
+@@ -109,20 +109,6 @@ type PostOptions struct {
+ 	Tags PostTags
+ }
+ 
+-// PostTags are what a notice is about, set only through the Go client; a post to another hub or machine drops them.
+-type PostTags struct {
+-	// Topic names what the notice reports on.
+-	// A post with a topic returns undelivered its sender's unread, unreserved mail to the same receiver under the same topic,
+-	// so the receiver reads only the newest notice of each topic.
+-	Topic string
+-	// Run is the slug of the run the message concerns, which DropRun drops the unread mail of once the run is gone.
+-	Run string
+-	// Fallback is the strand a post to a program would have reached had it not been rerouted to that program.
+-	// A post keeps it only when it names a strand and the receiver is a program.
+-	// It grants the poster nothing, since it names a strand the poster could have mailed directly.
+-	Fallback string
+-}
+-
+ // PostResult is what a post did and what it learned of its receiver.
+ type PostResult struct {
+ 	// ID is the new message's id.
+@@ -253,7 +239,7 @@ func (s *Store) storePost(sender Sender, receiver, body string, wait, expect boo
+ 		}
+ 		rec := record{
+ 			To: receiver, Kind: kindMail, Body: body, ExpectReply: expect,
+-			Topic: tags.Topic, Run: tags.Run, Fallback: storedFallback(receiver, tags.Fallback),
++			Topic: tags.Topic, Run: tags.Run, Fallback: storedFallback(receiver, tags.Fallback), TurnReply: tags.TurnReply,
+ 		}
+ 		id, err := s.appendPostedLocked(sender, rec)
+ 		if err != nil {
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 8f48b4110..34b1b27a9 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -305,6 +305,12 @@
+ //     through WaitReminders.Post, and each further interval brings another.
+ //   - Each knock-off post the state record holds open is reminded of the same way, without the line prefix the Slack relay
+ //     mentions the operator on, until its end event removes it.
++//   - So is each knock-off another sender posted to the hub's Slack program about a listed run, such as an orch's
++//     `held`, `split ready` or `merge ready` line, read from creel's log through WaitReminders.RelayPosts.
++//     It is recorded once per header: kind, slug and a halt's key.
++//     A held line ends once no pause covers its run; any other once its run stands at another stop or row visit.
++//     A run no longer listed ends its posts, and the first scan reads from its own time on.
++//   - The reminder lines are slackengine's, which the relay reads back to tie a thread reply to its knock-off.
+ //   - A nil WaitReminders.Post or RunNotices.ReadChild checks nothing, and an anchor change stops the check.
+ //
+ // The knock-off posts and the stall chase:
+diff --git a/internal/dobbyengine/knockoff_test.go b/internal/dobbyengine/knockoff_test.go
+index 7d1da8852..0ace3504a 100644
+--- a/internal/dobbyengine/knockoff_test.go
++++ b/internal/dobbyengine/knockoff_test.go
+@@ -13,6 +13,7 @@ import (
+ 
+ 	"github.com/google/go-cmp/cmp"
+ 
++	"github.com/Knatte18/loomyard/internal/pauserecord"
+ 	"github.com/Knatte18/loomyard/internal/slackengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -1358,6 +1359,90 @@ func TestKnockOffs_RemindersStopAtTheEndEvent(t *testing.T) {
+ 	}
+ }
+ 
++func TestKnockOffs_AnotherSendersKnockOffIsRemindedOfUntilItsEndEvent(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name string
++		post string
++		act  func(h *passHarness, f *noticeFake)
++		want []string
++	}{
++		{
++			name: "HeldLineStandsWhileTheHoldDoes",
++			post: "[operator] held task: the gate hangs",
++			act: func(h *passHarness, f *noticeFake) {
++				f.pause = pauserecord.Coverage{Covered: true}
++				h.minutes(65)
++				f.pause = pauserecord.Coverage{}
++				h.minutes(40)
++			},
++			want: []string{"task: held open for 30 minutes", "task: held open for 60 minutes"},
++		},
++		{
++			name: "KeylessKnockOffStandsUntilTheRunLeavesItsStop",
++			post: "[operator] knock-off task: the scope changed",
++			act: func(h *passHarness, f *noticeFake) {
++				stoppedAt(h, f, "blocked", "Code-Review")
++				h.minutes(31)
++				f.child = ChildReading{State: childStateRunning, CurrentProducer: "Code-Fix", HistoryLen: 5, Modified: h.clock.now(), PairDir: "/wt/task"}
++				h.minutes(40)
++			},
++			want: []string{"task: knock-off open for 30 minutes"},
++		},
++		{
++			name: "PostAboutARunTheDobbyDoesNotListIsNotRecorded",
++			post: "[operator] held other: the gate hangs",
++			act: func(h *passHarness, f *noticeFake) {
++				f.pause = pauserecord.Coverage{Covered: true}
++				h.minutes(65)
++			},
++		},
++		{
++			name: "StatusLineIsNotRecorded",
++			post: "task settled and resumed",
++			act: func(h *passHarness, f *noticeFake) {
++				f.pause = pauserecord.Coverage{Covered: true}
++				h.minutes(65)
++			},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			h, f, _ := newKnockOffHarness(t)
++			r := &reminderFake{away: true}
++			var relay []RelayPost
++			h.d.deps.WaitReminders = WaitReminderDeps{
++				Rows:         []string{"PR-Review"},
++				LatestResume: func(string) (time.Time, error) { return time.Time{}, nil },
++				Away:         func() (bool, error) { return r.away, nil },
++				Interval:     func() (time.Duration, error) { return 30 * time.Minute, nil },
++				Post: func(_ context.Context, line string) error {
++					r.posts = append(r.posts, line)
++					return nil
++				},
++				RelayPosts: func(since time.Time) ([]RelayPost, error) {
++					var stored []RelayPost
++					for _, post := range relay {
++						if !post.At.Before(since) {
++							stored = append(stored, post)
++						}
++					}
++					return stored, nil
++				},
++			}
++			// The first check sets the scan time, so the post comes after it.
++			h.minutes(1)
++			relay = append(relay, RelayPost{Subject: tt.post, At: h.clock.now()})
++			tt.act(h, f)
++			if diff := cmp.Diff(tt.want, r.posts); diff != "" {
++				t.Errorf("reminders mismatch (-want +got):\n%s", diff)
++			}
++		})
++	}
++}
++
+ func TestKnockOffs_SlackReachWarning(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/dobbyengine/operatorposts.go b/internal/dobbyengine/operatorposts.go
+new file mode 100644
+index 000000000..e0ee58b31
+--- /dev/null
++++ b/internal/dobbyengine/operatorposts.go
+@@ -0,0 +1,217 @@
++// operatorposts.go records the knock-offs other senders post to the hub's Slack program, such as an orch's held line.
++// The wait reminders remind of each, as of the dobby's own knock-off posts, until the event that settles it.
++
++package dobbyengine
++
++import (
++	"fmt"
++	"maps"
++	"slices"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/creelengine"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/slackengine"
++)
++
++// relayScanPersistAfter is the longest the recorded scan time stands still while scans read no post.
++const relayScanPersistAfter = time.Hour
++
++// RelayPost is one post to the hub's Slack program, from a sender other than a dobby, as creel's log shows it.
++type RelayPost struct {
++	// Subject is the post's first line.
++	Subject string
++	// At is when creel stored the post.
++	At time.Time
++}
++
++// OperatorPost is a knock-off another sender posted to the hub's Slack program about a run the dobby lists.
++// It is keyed by its header: the kind phrase, the run's slug and, for a halt, the key.
++type OperatorPost struct {
++	// Kind is the header's kind phrase, the earlier knock-off phrase read as the current one.
++	Kind string `json:"kind"`
++	// Key is the halt's key a knock-off names, empty for none.
++	Key string `json:"key,omitempty"`
++	// At is when creel stored the post.
++	At time.Time `json:"at"`
++	// Place is where the run stood once the dobby first read it after the post, empty before that.
++	// A post of any kind but held ends once the run stands elsewhere.
++	Place string `json:"place,omitempty"`
++}
++
++// sameOperatorPost reports whether two posts carry the same header and stand at the same place.
++func sameOperatorPost(a, b OperatorPost) bool {
++	return a.Kind == b.Kind && a.Key == b.Key && a.At.Equal(b.At) && a.Place == b.Place
++}
++
++// trackOperatorPosts returns the operator posts that stand after this check, by slug.
++// It records each knock-off posted to the hub's Slack program since the recorded scan time about a listed run.
++// A post whose header and run the record already holds is recorded once.
++// It drops each recorded post whose end event came:
++// a held post's once no pause covers its run, and any other's once its run stands elsewhere.
++// A run no longer listed ends its posts.
++// The first scan reads from now on, so no post made before the dobby first scanned is recorded.
++// A scan or a reading that fails keeps what is recorded, logged once per episode.
++func (d *daemon) trackOperatorPosts(now time.Time, current State) map[string][]OperatorPost {
++	recorded := map[string][]OperatorPost{}
++	for slug, run := range current.Runs {
++		if len(run.OperatorPosts) > 0 {
++			recorded[slug] = run.OperatorPosts
++		}
++	}
++	seams := d.deps.WaitReminders
++	if seams.RelayPosts == nil {
++		return recorded
++	}
++	listed := map[string]RunView{}
++	for _, run := range d.runs {
++		listed[run.Slug] = run
++	}
++	posts := map[string][]OperatorPost{}
++	for slug, open := range recorded {
++		posts[slug] = slices.Clone(open)
++	}
++	scanAt, read := current.RelayScanAt, 0
++	if scanAt.IsZero() {
++		scanAt = now
++	} else if scanned, err := seams.RelayPosts(scanAt); err != nil {
++		d.waitFailures.Fail("|relay-posts", "dobbyengine: the posts to the Slack program are unreadable; no operator post is recorded", "error", err)
++	} else {
++		d.waitFailures.Recover("|relay-posts", "dobbyengine: the posts to the Slack program read again")
++		read = len(scanned)
++		for _, post := range scanned {
++			addOperatorPost(posts, listed, post)
++		}
++		scanAt = now
++	}
++	for slug, open := range posts {
++		run, isListed := listed[slug]
++		if !isListed {
++			delete(posts, slug)
++			continue
++		}
++		var standing []OperatorPost
++		var readErr error
++		for _, post := range open {
++			ended, err := d.operatorPostEnded(run, &post)
++			if err != nil && readErr == nil {
++				readErr = err
++			}
++			if err != nil || !ended {
++				standing = append(standing, post)
++			}
++		}
++		if readErr != nil {
++			d.waitFailures.Fail(slug+"|operator-post", "dobbyengine: the run is unreadable; its operator posts stand as recorded", "slug", slug, "error", readErr)
++		} else {
++			d.waitFailures.Recover(slug+"|operator-post", "dobbyengine: the run reads again for its operator posts", "slug", slug)
++		}
++		if len(standing) == 0 {
++			delete(posts, slug)
++			continue
++		}
++		posts[slug] = standing
++	}
++	changed := !maps.EqualFunc(recorded, posts, func(a, b []OperatorPost) bool { return slices.EqualFunc(a, b, sameOperatorPost) })
++	if changed || read > 0 || current.RelayScanAt.IsZero() || now.Sub(current.RelayScanAt) >= relayScanPersistAfter {
++		d.saveOperatorPosts(scanAt, recorded, posts)
++	}
++	return posts
++}
++
++// addOperatorPost adds post to posts when its subject opens with a knock-off header about a run of listed.
++// It adds nothing when posts holds a post of the same header for that run.
++func addOperatorPost(posts map[string][]OperatorPost, listed map[string]RunView, post RelayPost) {
++	header, ok := creelengine.ParseKnockOffHeader(post.Subject)
++	if !ok {
++		return
++	}
++	if _, isListed := listed[header.Slug]; !isListed {
++		return
++	}
++	kind := header.Kind
++	if header.IsKnockOff() {
++		kind = creelengine.KnockOffPhrase
++	}
++	if slices.ContainsFunc(posts[header.Slug], func(held OperatorPost) bool { return held.Kind == kind && held.Key == header.Key }) {
++		return
++	}
++	posts[header.Slug] = append(posts[header.Slug], OperatorPost{Kind: kind, Key: header.Key, At: post.At})
++}
++
++// operatorPostEnded reports whether the end event of post, about the listed run, came.
++// A held post ends once no pause covers the run.
++// Any other post ends once the run stands at another place than the one recorded;
++// a post with no place recorded takes the run's current one and stands.
++func (d *daemon) operatorPostEnded(run RunView, post *OperatorPost) (bool, error) {
++	if post.Kind == creelengine.HeldPhrase {
++		pause, err := d.deps.RunNotices.Pause(run.Slug)
++		if err != nil {
++			return false, err
++		}
++		return !pause.Covered, nil
++	}
++	place, err := d.runPlace(run)
++	if err != nil {
++		return false, err
++	}
++	if post.Place == "" {
++		post.Place = place
++		return false, nil
++	}
++	return place != post.Place, nil
++}
++
++// runPlace returns where the listed run stands: its child's stop or row visit, or batten's own row visit without a child.
++func (d *daemon) runPlace(run RunView) (string, error) {
++	child, found, err := d.deps.RunNotices.ReadChild(run.Slug)
++	if err != nil {
++		return "", err
++	}
++	if found {
++		return stallPlace(child), nil
++	}
++	return fmt.Sprintf("batten-%s-%d-%d", run.Producer, run.HistoryLen, run.LastRepeats), nil
++}
++
++// saveOperatorPosts writes scanAt and the operator posts of each run that recorded or posts holds.
++// A write failure is a Warn: a lost record costs at most a post recorded again or a reminder too many.
++func (d *daemon) saveOperatorPosts(scanAt time.Time, recorded, posts map[string][]OperatorPost) {
++	err := UpdateState(d.geom.StatePath, func(s *State) error {
++		s.RelayScanAt = scanAt
++		if s.Runs == nil {
++			s.Runs = map[string]RunState{}
++		}
++		slugs := slices.Collect(maps.Keys(recorded))
++		for slug := range posts {
++			if _, held := recorded[slug]; !held {
++				slugs = append(slugs, slug)
++			}
++		}
++		for _, slug := range slugs {
++			run := s.Runs[slug]
++			run.OperatorPosts = posts[slug]
++			s.Runs[slug] = run
++		}
++		return nil
++	})
++	if err != nil {
++		logger.Warn("dobbyengine: the operator posts could not be recorded", "error", err)
++	}
++}
++
++// OpenKnockOffs lists the knock-offs the state record holds open:
++// the dobby's own knock-off posts and the operator posts of other senders.
++func OpenKnockOffs(current State) []slackengine.OpenKnockOff {
++	var open []slackengine.OpenKnockOff
++	for _, slug := range slices.Sorted(maps.Keys(current.Runs)) {
++		run := current.Runs[slug]
++		for _, post := range run.KnockOff.Posts {
++			open = append(open, slackengine.OpenKnockOff{Kind: creelengine.KnockOffPhrase, Slug: slug, Key: post.Key, Posted: post.At})
++		}
++		for _, post := range run.OperatorPosts {
++			open = append(open, slackengine.OpenKnockOff{Kind: post.Kind, Slug: slug, Key: post.Key, Posted: post.At})
++		}
++	}
++	return open
++}
+diff --git a/internal/dobbyengine/seam_enforcement_test.go b/internal/dobbyengine/seam_enforcement_test.go
+index 8211661b6..7428f9a84 100644
+--- a/internal/dobbyengine/seam_enforcement_test.go
++++ b/internal/dobbyengine/seam_enforcement_test.go
+@@ -23,6 +23,7 @@ var dobbyengineAllowedImports = []string{
+ 	"github.com/Knatte18/loomyard/internal/beamsetting",
+ 	"github.com/Knatte18/loomyard/internal/boardengine",
+ 	"github.com/Knatte18/loomyard/internal/configengine",
++	"github.com/Knatte18/loomyard/internal/creelengine",
+ 	"github.com/Knatte18/loomyard/internal/desktoplauncher",
+ 	"github.com/Knatte18/loomyard/internal/durfmt",
+ 	"github.com/Knatte18/loomyard/internal/editdirective",
+diff --git a/internal/dobbyengine/state.go b/internal/dobbyengine/state.go
+index 11899ed6a..d79a4a3dd 100644
+--- a/internal/dobbyengine/state.go
++++ b/internal/dobbyengine/state.go
+@@ -26,6 +26,9 @@ type State struct {
+ 	Sleeps []pauserecord.Interval `json:"sleeps,omitempty"`
+ 	// Runs is the per-run record, keyed by slug.
+ 	Runs map[string]RunState `json:"runs,omitempty"`
++	// RelayScanAt is the time from which the next scan of creel's log reads the posts to the hub's Slack program.
++	// It is zero before the first scan.
++	RelayScanAt time.Time `json:"relay_scan_at,omitzero"`
+ 	// Starts is the per-task start record, keyed by slug.
+ 	Starts map[string]StartState `json:"starts,omitempty"`
+ 	// CountedLandings holds the slugs of the runs whose landing the tidy count has seen.
+@@ -149,6 +152,9 @@ type RunState struct {
+ 	LegacyKnockOff KnockOffState `json:"severe,omitzero"`
+ 	// Park is the memory of the run's park: its close and its resumes, zero while the run is not parked.
+ 	Park ParkState `json:"park,omitzero"`
++	// OperatorPosts are the knock-offs about the run that other senders posted to the hub's Slack program.
++	// An orch's held line is one, and each stands until its end event comes.
++	OperatorPosts []OperatorPost `json:"operator_posts,omitempty"`
+ }
+ 
+ // StartState is dobby's record of one task it tries to start.
+diff --git a/internal/dobbyengine/waitreminder.go b/internal/dobbyengine/waitreminder.go
+index a4e0b403d..6e2cd1f1b 100644
+--- a/internal/dobbyengine/waitreminder.go
++++ b/internal/dobbyengine/waitreminder.go
+@@ -1,18 +1,19 @@
+ // waitreminder.go implements the wait reminders.
+ // It keeps the start of each child's wait on the operator in the state record.
+ // It also posts one reminder line per interval to the hub's Slack program while the operator is away.
+-// Each wait gets one, and so does each knock-off post the state record holds open.
++// Each wait gets one, and so does each knock-off the state record holds open, the dobby's own and other senders'.
+ 
+ package dobbyengine
+ 
+ import (
+ 	"context"
+-	"fmt"
+ 	"maps"
+ 	"slices"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/creelengine"
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/slackengine"
+ )
+ 
+ // waitCheckInterval is the shortest gap between two checks of the waits.
+@@ -32,6 +33,10 @@ type WaitReminderDeps struct {
+ 	Interval func() (time.Duration, error)
+ 	// Post leaves one line for the hub's Slack program.
+ 	Post func(ctx context.Context, line string) error
++	// RelayPosts reads the posts to the hub's Slack program stored at or after since, oldest first.
++	// It leaves out every dobby's posts, which each dobby records itself.
++	// A nil RelayPosts records no knock-off of another sender.
++	RelayPosts func(since time.Time) ([]RelayPost, error)
+ }
+ 
+ // OperatorWaitState is one child's wait on the operator, kept in the run's entry of the state record so a restarted dobby keeps its start.
+@@ -61,23 +66,35 @@ func (d *daemon) waitReminders(ctx context.Context, now time.Time) {
+ 	d.waitFailures.Recover("|state", "dobbyengine: the state record reads again for the wait check")
+ 	waits, unread := d.readWaits(now, current.Runs)
+ 	d.recordWaits(current.Runs, waits, unread)
+-	d.remindOfWaits(ctx, now, waits, openKnockOffs(current.Runs))
++	operatorPosts := d.trackOperatorPosts(now, current)
++	d.remindOfWaits(ctx, now, waits, openKnockOffs(current.Runs, operatorPosts))
+ }
+ 
+-// openKnockOffs returns the knock-off posts the recorded runs hold open, by slug.
+-func openKnockOffs(recorded map[string]RunState) map[string][]KnockOffPost {
+-	posts := map[string][]KnockOffPost{}
++// openKnockOff is one knock-off the wait reminders remind of: its header's kind and key, and when it was posted.
++type openKnockOff struct {
++	kind, key string
++	at        time.Time
++}
++
++// openKnockOffs returns the knock-offs open by slug: the dobby's own posts the recorded runs hold, and operatorPosts.
++func openKnockOffs(recorded map[string]RunState, operatorPosts map[string][]OperatorPost) map[string][]openKnockOff {
++	open := map[string][]openKnockOff{}
+ 	for slug, run := range recorded {
+-		if len(run.KnockOff.Posts) > 0 {
+-			posts[slug] = run.KnockOff.Posts
++		for _, post := range run.KnockOff.Posts {
++			open[slug] = append(open[slug], openKnockOff{kind: creelengine.KnockOffPhrase, key: post.Key, at: post.At})
++		}
++	}
++	for slug, posts := range operatorPosts {
++		for _, post := range posts {
++			open[slug] = append(open[slug], openKnockOff{kind: post.Kind, key: post.Key, at: post.At})
+ 		}
+ 	}
+-	return posts
++	return open
+ }
+ 
+-// postReminderKey is the key of an open knock-off post's last reminder: its slug and its key.
+-func postReminderKey(slug, key string) string {
+-	return slug + "|" + key
++// postReminderKey is the key of an open knock-off's last reminder: its slug, kind and key.
++func postReminderKey(slug string, knockOff openKnockOff) string {
++	return slug + "|" + knockOff.kind + "|" + knockOff.key
+ }
+ 
+ // readWaits returns the wait of each run whose batten state is running with no cancel under way, by slug.
+@@ -178,15 +195,15 @@ func (d *daemon) recordWaits(recorded map[string]RunState, waits map[string]Oper
+ }
+ 
+ // remindOfWaits posts one line for each wait at least an interval old while the operator is away.
+-// It also posts one for each knock-off post of posts at least an interval old.
+-// A wait or post is reminded of only if it has no reminder or its last reminder is an interval old.
++// It also posts one for each knock-off of posts at least an interval old.
++// A wait or knock-off is reminded of only if it has no reminder or its last reminder is an interval old.
+ // A presence other than away forgets every last reminder, so a return reminds at once of a wait past the interval.
+ // A post that fails is logged at Warn and tried at the next check.
+-func (d *daemon) remindOfWaits(ctx context.Context, now time.Time, waits map[string]OperatorWaitState, posts map[string][]KnockOffPost) {
++func (d *daemon) remindOfWaits(ctx context.Context, now time.Time, waits map[string]OperatorWaitState, posts map[string][]openKnockOff) {
+ 	seams := d.deps.WaitReminders
+ 	maps.DeleteFunc(d.lastPostReminders, func(key string, _ time.Time) bool {
+ 		for slug, open := range posts {
+-			if slices.ContainsFunc(open, func(post KnockOffPost) bool { return postReminderKey(slug, post.Key) == key }) {
++			if slices.ContainsFunc(open, func(knockOff openKnockOff) bool { return postReminderKey(slug, knockOff) == key }) {
+ 				return false
+ 			}
+ 		}
+@@ -219,7 +236,7 @@ func (d *daemon) remindOfWaits(ctx context.Context, now time.Time, waits map[str
+ 		if waited < interval || (reminded && now.Sub(last) < interval) {
+ 			continue
+ 		}
+-		line := fmt.Sprintf("%s: waiting at %s for %d minutes", slug, wait.Row, int(waited.Minutes()))
++		line := slackengine.FormatWaitReminder(slug, wait.Row, waited)
+ 		if err := seams.Post(ctx, line); err != nil {
+ 			logger.Warn("dobbyengine: a wait reminder was not posted; the next check tries again", "slug", slug, "row", wait.Row, "error", err)
+ 			continue
+@@ -232,21 +249,21 @@ func (d *daemon) remindOfWaits(ctx context.Context, now time.Time, waits map[str
+ 	d.remindOfKnockOffs(ctx, now, posts, interval)
+ }
+ 
+-// remindOfKnockOffs posts one line for each open knock-off post at least an interval old.
+-// A post whose last reminder is less than an interval old is skipped.
+-// The line names the post's key and carries no prefix the Slack relay mentions the operator on.
++// remindOfKnockOffs posts one line for each open knock-off at least an interval old.
++// A knock-off whose last reminder is less than an interval old is skipped.
++// The line names the knock-off's kind and key and carries no prefix the Slack relay mentions the operator on.
+ // A post that fails is logged at Warn and tried at the next check.
+-func (d *daemon) remindOfKnockOffs(ctx context.Context, now time.Time, posts map[string][]KnockOffPost, interval time.Duration) {
++func (d *daemon) remindOfKnockOffs(ctx context.Context, now time.Time, posts map[string][]openKnockOff, interval time.Duration) {
+ 	for _, slug := range slices.Sorted(maps.Keys(posts)) {
+ 		for _, post := range posts[slug] {
+-			key := postReminderKey(slug, post.Key)
++			key := postReminderKey(slug, post)
+ 			last, reminded := d.lastPostReminders[key]
+-			if now.Sub(post.At) < interval || (reminded && now.Sub(last) < interval) {
++			if now.Sub(post.at) < interval || (reminded && now.Sub(last) < interval) {
+ 				continue
+ 			}
+-			line := fmt.Sprintf("%s: knock-off %s open for %d minutes", slug, post.Key, int(now.Sub(post.At).Minutes()))
++			line := slackengine.FormatKnockOffReminder(slug, post.kind, post.key, now.Sub(post.at))
+ 			if err := d.deps.WaitReminders.Post(ctx, line); err != nil {
+-				logger.Warn("dobbyengine: a knock-off post reminder was not posted; the next check tries again", "slug", slug, "key", post.Key, "error", err)
++				logger.Warn("dobbyengine: a knock-off reminder was not posted; the next check tries again", "slug", slug, "kind", post.kind, "key", post.key, "error", err)
+ 				continue
+ 			}
+ 			if d.lastPostReminders == nil {
+diff --git a/internal/reportengine/digest.go b/internal/reportengine/digest.go
+index f9fb3146b..149f15fc8 100644
+--- a/internal/reportengine/digest.go
++++ b/internal/reportengine/digest.go
+@@ -11,15 +11,10 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/creelengine"
+ 	"github.com/Knatte18/loomyard/internal/hubevents"
+-	"github.com/Knatte18/loomyard/internal/slackengine"
+ )
+ 
+-// operatorWaits are the words after the operator marker of a post that waits on the operator.
+-// They cover a knock-off, a held run, a beam ready to merge and a split ready for approval.
+-// Each waits until the operator acts on the entry the post names.
+-var operatorWaits = []string{slackengine.KnockOffPhrase, slackengine.HeldPhrase, slackengine.MergeReadyPhrase, slackengine.SplitReadyPhrase}
+-
+ // DigestEvent is one event of the span as the digest shows it.
+ type DigestEvent struct {
+ 	Time  time.Time `json:"time"`
+@@ -298,19 +293,17 @@ func (g *DigestGroup) addWait(wait DigestWait) {
+ }
+ 
+ // operatorWait returns the operator wait a post's text opens with and the slug the post names after it.
++// A knock-off under its earlier phrase is a knock-off wait.
+ // Both are empty when the text opens with no operator wait.
+ func operatorWait(text string) (wait, slug string) {
+-	rest, found := strings.CutPrefix(strings.TrimSpace(text), slackengine.OperatorPostPrefix)
+-	if !found {
++	header, ok := creelengine.ParseKnockOffHeader(text)
++	if !ok {
+ 		return "", ""
+ 	}
+-	for _, candidate := range operatorWaits {
+-		if named, opens := strings.CutPrefix(rest, candidate+" "); opens {
+-			first, _, _ := strings.Cut(strings.TrimSpace(named), " ")
+-			return candidate, strings.TrimSuffix(first, ":")
+-		}
++	if header.IsKnockOff() {
++		return creelengine.KnockOffPhrase, header.Slug
+ 	}
+-	return "", ""
++	return header.Kind, header.Slug
+ }
+ 
+ // digestRun returns the run a board status shows, nil for a status that is no run status.
+diff --git a/internal/reportengine/seam_enforcement_test.go b/internal/reportengine/seam_enforcement_test.go
+index aa8bf42c1..f7ac491de 100644
+--- a/internal/reportengine/seam_enforcement_test.go
++++ b/internal/reportengine/seam_enforcement_test.go
+@@ -40,7 +40,6 @@ var allowedImports = []string{
+ 	"github.com/Knatte18/loomyard/internal/websterengine",
+ 	"github.com/Knatte18/loomyard/internal/weaverengine",
+ 	"github.com/Knatte18/loomyard/internal/hubevents",
+-	"github.com/Knatte18/loomyard/internal/slackengine",
+ 	"gopkg.in/yaml.v3",
+ }
+ 
+diff --git a/internal/slackcli/cli_test.go b/internal/slackcli/cli_test.go
+index 6161c0bfc..31cecef8a 100644
+--- a/internal/slackcli/cli_test.go
++++ b/internal/slackcli/cli_test.go
+@@ -119,12 +119,13 @@ func (fake *fakeSlack) seen() []slackRequest {
+ 	return append([]slackRequest(nil), fake.requests...)
+ }
+ 
+-// sentPost is one post a fake strand client was asked to make.
++// sentPost is one post a fake strand client was asked to make, and whether it carried the turn-end hook's reply mark.
+ type sentPost struct {
+ 	receiver, body string
++	turnReply      bool
+ }
+ 
+-// fakeStrandClient is a strandClient that answers a canned journal.
++// fakeStrandClient is a strandClient that answers from a canned journal, filtered as creel filters its log.
+ // It records the posts and the log filters it was given.
+ type fakeStrandClient struct {
+ 	shortname string
+@@ -135,14 +136,24 @@ type fakeStrandClient struct {
+ 	posts     []sentPost
+ }
+ 
+-func (c *fakeStrandClient) Post(receiver, body string) (int64, error) {
+-	c.posts = append(c.posts, sentPost{receiver: receiver, body: body})
++func (c *fakeStrandClient) PostTagged(receiver, body string, tags creelengine.PostTags) (int64, error) {
++	c.posts = append(c.posts, sentPost{receiver: receiver, body: body, turnReply: tags.TurnReply})
+ 	return int64(len(c.posts)), c.postErr
+ }
+ 
+ func (c *fakeStrandClient) Log(filter creelengine.LogFilter) ([]creelengine.LogEntry, error) {
+ 	c.filters = append(c.filters, filter)
+-	return c.entries, c.logErr
++	if c.logErr != nil {
++		return nil, c.logErr
++	}
++	var kept []creelengine.LogEntry
++	for _, entry := range c.entries {
++		if (filter.From == "" || entry.From == filter.From) && (filter.To == "" || entry.To == filter.To) &&
++			(filter.Since.IsZero() || !entry.At.Before(filter.Since)) {
++			kept = append(kept, entry)
++		}
++	}
++	return kept, nil
+ }
+ 
+ func (c *fakeStrandClient) Shortname() string { return c.shortname }
+diff --git a/internal/slackcli/doc.go b/internal/slackcli/doc.go
+index 692998677..f8ee9be07 100644
+--- a/internal/slackcli/doc.go
++++ b/internal/slackcli/doc.go
+@@ -17,10 +17,15 @@
+ // On a prompt the operator typed while away it sets the presence to terminal,
+ // and it tells that line from what lym puts in the pane itself.
+ // On the end of a main-thread turn while away it posts the turn's final reply to `<shortname>:SLACK` as the orch.
++// The post carries creel's reply mark, which the relay reads.
+ // It does so only when the orch's slack button is on.
+-// While the orch's autonomy is halts or full, it posts only a reply that opens with `[operator]`.
++// Each turn end records its time in a file per orch strand beside the hub's forwarding file.
++// While the orch's autonomy is halts or full, it posts a reply only when an operator answer is pending.
++// An answer is pending when creel's log holds a read by the orch strand of operator mail from `<shortname>:SLACK`.
++// Such mail opens with no `[slack relay]`, and the read counts when it came since the turn end recorded before.
++// A hook with no turn end recorded reads the current time as the last one, so its first turn end posts nothing.
+ // The autonomy is read at each turn's end.
+-// The pane shows every reply, and the orch's own creel posts to `<shortname>:SLACK` are not filtered.
++// The pane shows every reply; the relay, not the hook, bounds the orch's own creel posts to `<shortname>:SLACK`.
+ // `bar` prints the Slack state for reed's status bar:
+ // the button of the orch whose worktree `--dir` names, and the presence.
+ // It prints no button word for a worktree whose orch has none, so the bar draws no slack button there.
+diff --git a/internal/slackcli/hook.go b/internal/slackcli/hook.go
+index 4b4aa2b67..70bae6cf8 100644
+--- a/internal/slackcli/hook.go
++++ b/internal/slackcli/hook.go
+@@ -46,15 +46,15 @@ const (
+ 	hookActionForward   = "forwarded"
+ 	hookActionButtonOff = "button-off"
+ 	hookActionSubagent  = "subagent"
+-	hookActionUnmarked  = "unmarked"
++	hookActionNoAnswer  = "no-answer"
+ 
+ 	hookActionBudgetSpent = "slack-budget-spent"
+ )
+ 
+ // strandClient is the creel client of the orch strand a hook runs in.
+ type strandClient interface {
+-	// Post leaves body as a message for receiver and returns its id.
+-	Post(receiver, body string) (int64, error)
++	// PostTagged leaves body as a message for receiver carrying tags and returns its id.
++	PostTagged(receiver, body string, tags creelengine.PostTags) (int64, error)
+ 	// Log returns the journal entries matching filter, oldest first.
+ 	Log(filter creelengine.LogFilter) ([]creelengine.LogEntry, error)
+ 	// Shortname returns the shortname of the client's hub.
+@@ -79,9 +79,11 @@ pane as an inject in the two minutes before.
+ 
+ On the end of a turn of the session's main thread while the presence is slack
+ and the orch's slack button is on, it posts the turn's final reply to the relay
+-as the orch, so it reaches the orch's own Slack channel. A turn that ended with
+-no text sends nothing, and a reply over 7000 bytes is cut.
+-While the orch's autonomy is halts or full, only a reply that opens with [operator] is posted.
++as the orch, marked as the hook's reply, so it reaches the orch's own Slack
++channel. A turn that ended with no text sends nothing, and a reply over 7000
++bytes is cut. Every turn end records its time.
++While the orch's autonomy is halts or full, a reply is posted only when the orch
++read the operator's mail from the relay since the turn end recorded before.
+ A reply refused because the day's Slack budget of the hub's tented sessions is spent is warned of once a day and dropped.
+ 
+ It runs only in an orch's pane, and its output is the hook's to discard.`,
+@@ -161,13 +163,19 @@ func (c *slackCLI) promptHook(prompt string) (map[string]any, error) {
+ 	return hookAction(hookActionBack), nil
+ }
+ 
+-// replyHook posts reply, a turn's final text, to the relay as the orch while the presence is slack.
++// replyHook acts on the end of a turn whose final text is reply.
++// It records the turn end, and while the presence is slack it posts reply to the relay as the orch, marked as its reply.
+ // The relay posts it to that orch's own channel.
+ // An empty reply, any presence but slack, and an orch whose slack button is off send nothing.
+-// While the orch's autonomy is halts or full, a reply that does not open with the operator marker sends nothing either.
++// While the orch's autonomy is halts or full, a turn that ends with no operator answer pending sends nothing either.
+ // A post creel refuses because the day's Slack budget of the hub's tented sessions is spent is dropped, with no error.
+ // The first such refusal of a UTC day is logged as a warning with creel's text, and each later one is silent.
+ func (c *slackCLI) replyHook(reply string) (map[string]any, error) {
++	autonomous := c.orchAutonomous != nil && c.orchAutonomous()
++	pending, err := c.endTurn(autonomous)
++	if err != nil {
++		return nil, err
++	}
+ 	if reply == "" {
+ 		return hookAction(hookActionNone), nil
+ 	}
+@@ -178,8 +186,8 @@ func (c *slackCLI) replyHook(reply string) (map[string]any, error) {
+ 	if presence != slackengine.PresenceSlack {
+ 		return hookAction(hookActionNone), nil
+ 	}
+-	if c.orchAutonomous != nil && c.orchAutonomous() && !strings.HasPrefix(reply, slackengine.OperatorMarker) {
+-		return hookAction(hookActionUnmarked), nil
++	if autonomous && !pending {
++		return hookAction(hookActionNoAnswer), nil
+ 	}
+ 	client, strand, err := c.orchClient()
+ 	if err != nil {
+@@ -200,7 +208,7 @@ func (c *slackCLI) replyHook(reply string) (map[string]any, error) {
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	if _, err := client.Post(receiver, fitReply(reply)); err != nil {
++	if _, err := client.PostTagged(receiver, fitReply(reply), creelengine.PostTags{TurnReply: true}); err != nil {
+ 		if errors.Is(err, creelengine.ErrTentedSlackBudgetRepeat) {
+ 			return hookAction(hookActionBudgetSpent), nil
+ 		}
+@@ -215,6 +223,59 @@ func (c *slackCLI) replyHook(reply string) (map[string]any, error) {
+ 	return hookAction(hookActionForward), nil
+ }
+ 
++// endTurn records now as the last turn end of the orch strand the process runs in.
++// While autonomous it first reads whether an operator answer is pending.
++// One is when creel's log holds a read by the strand of operator mail from the relay's program.
++// The read counts at or after the turn end recorded before.
++// With no turn end recorded, the current time stands as the last one, so none is pending.
++// A process in no orch's pane records nothing and has none pending.
++// A log that does not read records nothing, so the next turn end reads the same mail.
++func (c *slackCLI) endTurn(autonomous bool) (bool, error) {
++	strand := c.strandName()
++	if !creelengine.IsOrchStrand(strand) {
++		return false, nil
++	}
++	path := slackengine.TurnEndPath(c.geom, strand)
++	now := c.clock.Now()
++	last, found, err := slackengine.ReadTurnEnd(path)
++	if err != nil {
++		return false, warnHookFailure("reading the last turn end failed", strand, err)
++	}
++	pending := false
++	if autonomous && found {
++		if pending, err = c.answerPending(strand, last); err != nil {
++			return false, err
++		}
++	}
++	if err := slackengine.WriteTurnEnd(path, now); err != nil {
++		return false, warnHookFailure("recording the turn end failed", strand, err)
++	}
++	return pending, nil
++}
++
++// answerPending reports whether the orch strand read operator mail from the relay's program at or after since.
++// The relay's own notices, which open with the relay notice prefix, are no operator mail.
++func (c *slackCLI) answerPending(strand string, since time.Time) (bool, error) {
++	client, err := c.newStrandClient(strand)
++	if err != nil {
++		return false, warnHookFailure("finding the orch's creel client failed", strand, err)
++	}
++	relay, err := agentname.FormatProgram(client.Shortname(), slackengine.SlackProgram)
++	if err != nil {
++		return false, err
++	}
++	entries, err := client.Log(creelengine.LogFilter{From: relay, To: strand, Since: since})
++	if err != nil {
++		return false, warnHookFailure("reading creel's reads of the operator's mail failed", strand, fmt.Errorf("slack: read creel's reads by %s: %w", strand, err))
++	}
++	for _, entry := range entries {
++		if entry.RecordsRead() && !strings.HasPrefix(entry.Subject, slackengine.RelayNoticePrefix) {
++			return true, nil
++		}
++	}
++	return false, nil
++}
++
+ // warnHookFailure logs a hook step's failure and returns err unchanged.
+ // The turn hook discards the verb's output, so the log is the only place the failure shows.
+ func warnHookFailure(message, strand string, err error) error {
+diff --git a/internal/slackcli/hook_test.go b/internal/slackcli/hook_test.go
+index aaefbdf43..10e6fd458 100644
+--- a/internal/slackcli/hook_test.go
++++ b/internal/slackcli/hook_test.go
+@@ -44,7 +44,7 @@ func TestHook(t *testing.T) {
+ 	t.Parallel()
+ 
+ 	injected := func(event, subject string) []creelengine.LogEntry {
+-		return []creelengine.LogEntry{{Event: event, To: "hub:orch", Subject: subject}}
++		return []creelengine.LogEntry{{Event: event, At: fixedClock{}.Now(), To: "hub:orch", Subject: subject}}
+ 	}
+ 	tests := []struct {
+ 		name         string
+@@ -93,23 +93,16 @@ func TestHook(t *testing.T) {
+ 		{name: "PromptWhoseLogCannotBeReadIsRefusedAndKeepsSlack", stdin: promptInput("hello"), presence: slackengine.PresenceSlack,
+ 			logErr: errors.New("journal unreadable"), wantRefusal: []string{"read creel's injects into hub:orch", "journal unreadable"},
+ 			wantPresence: slackengine.PresenceSlack, wantLogged: true},
+-		{name: "StopForwardsTheTrimmedReplyToTheSlackProgram", stdin: stopInput(" done "), presence: slackengine.PresenceSlack,
+-			wantAction: "forwarded", wantPresence: slackengine.PresenceSlack, wantPosts: []sentPost{{"hub:SLACK", "done"}}},
++		{name: "StopForwardsTheTrimmedReplyToTheSlackProgramMarked", stdin: stopInput(" done "), presence: slackengine.PresenceSlack,
++			wantAction: "forwarded", wantPresence: slackengine.PresenceSlack, wantPosts: []sentPost{{"hub:SLACK", "done", true}}},
+ 		{name: "StopWhileTheOrchsButtonIsOffSendsNothingEvenWithAnotherOrchsButtonOn", stdin: stopInput("done"),
+ 			presence: slackengine.PresenceSlack, buttons: []string{"hub:b:orch"},
+ 			wantAction: "button-off", wantPresence: slackengine.PresenceSlack},
+ 		{name: "StopOfABeamOrchWhoseOwnButtonIsOnForwardsToTheSlackProgram", stdin: stopInput("done"), strand: "hub:b:orch",
+ 			presence: slackengine.PresenceSlack, buttons: []string{"hub:b:orch"},
+-			wantAction: "forwarded", wantPresence: slackengine.PresenceSlack, wantPosts: []sentPost{{"hub:SLACK", "done"}}},
+-		{name: "StopUnderAutonomyForwardsAReplyOpeningTheOperatorMarker", stdin: stopInput("[operator] knock-off x:"),
+-			presence: slackengine.PresenceSlack, autonomous: true, wantAction: "forwarded", wantPresence: slackengine.PresenceSlack,
+-			wantPosts: []sentPost{{"hub:SLACK", "[operator] knock-off x:"}}},
+-		{name: "StopUnderAutonomyDropsAnUnmarkedReply", stdin: stopInput("settled x"), presence: slackengine.PresenceSlack,
+-			autonomous: true, wantAction: "unmarked", wantPresence: slackengine.PresenceSlack},
+-		{name: "StopWithAutonomyOffForwardsAnUnmarkedReply", stdin: stopInput("settled x"), presence: slackengine.PresenceSlack,
+-			wantAction: "forwarded", wantPresence: slackengine.PresenceSlack, wantPosts: []sentPost{{"hub:SLACK", "settled x"}}},
+-		{name: "StopWithAutonomyOffForwardsAMarkedReply", stdin: stopInput("[operator] knock-off x:"), presence: slackengine.PresenceSlack,
+-			wantAction: "forwarded", wantPresence: slackengine.PresenceSlack, wantPosts: []sentPost{{"hub:SLACK", "[operator] knock-off x:"}}},
++			wantAction: "forwarded", wantPresence: slackengine.PresenceSlack, wantPosts: []sentPost{{"hub:SLACK", "done", true}}},
++		{name: "StopWithAutonomyOffForwardsAReplyWithNoAnswerPending", stdin: stopInput("settled x"), presence: slackengine.PresenceSlack,
++			wantAction: "forwarded", wantPresence: slackengine.PresenceSlack, wantPosts: []sentPost{{"hub:SLACK", "settled x", true}}},
+ 		{name: "StopWithNoReplyDoesNothing", stdin: stopInput("  "), presence: slackengine.PresenceSlack,
+ 			wantAction: "none", wantPresence: slackengine.PresenceSlack},
+ 		{name: "StopWhilePresenceIsTerminalDoesNothing", stdin: stopInput("done"), presence: slackengine.PresenceTerminal,
+@@ -118,13 +111,13 @@ func TestHook(t *testing.T) {
+ 			wantRefusal: []string{"no orch's pane", "hub:impl"}, wantPresence: slackengine.PresenceSlack},
+ 		{name: "StopWhosePostFailsIsRefusedNamingTheReceiver", stdin: stopInput("done"), presence: slackengine.PresenceSlack,
+ 			postErr: errors.New("creel refused"), wantRefusal: []string{"hub:SLACK", "creel refused"},
+-			wantPresence: slackengine.PresenceSlack, wantPosts: []sentPost{{"hub:SLACK", "done"}}},
++			wantPresence: slackengine.PresenceSlack, wantPosts: []sentPost{{"hub:SLACK", "done", true}}},
+ 		{name: "StopWhoseFirstPostOfTheDayPassesTheBudgetIsDroppedWithoutError", stdin: stopInput("done"), presence: slackengine.PresenceSlack,
+ 			postErr:    fmt.Errorf("post refused: %w", creelengine.ErrTentedSlackBudget),
+-			wantAction: "slack-budget-spent", wantPresence: slackengine.PresenceSlack, wantPosts: []sentPost{{"hub:SLACK", "done"}}},
++			wantAction: "slack-budget-spent", wantPresence: slackengine.PresenceSlack, wantPosts: []sentPost{{"hub:SLACK", "done", true}}},
+ 		{name: "StopWhosePostRepeatsAPassedBudgetIsDroppedWithoutError", stdin: stopInput("done"), presence: slackengine.PresenceSlack,
+ 			postErr:    fmt.Errorf("post refused: %w", creelengine.ErrTentedSlackBudgetRepeat),
+-			wantAction: "slack-budget-spent", wantPresence: slackengine.PresenceSlack, wantPosts: []sentPost{{"hub:SLACK", "done"}}},
++			wantAction: "slack-budget-spent", wantPresence: slackengine.PresenceSlack, wantPosts: []sentPost{{"hub:SLACK", "done", true}}},
+ 		{name: "SubagentPromptDoesNothingButNameItself",
+ 			stdin:    hookJSON(map[string]any{"hook_event_name": "UserPromptSubmit", "prompt": "hello", "agent_id": "a1"}),
+ 			presence: slackengine.PresenceSlack, wantAction: "subagent", wantPresence: slackengine.PresenceSlack},
+@@ -185,6 +178,65 @@ func TestHook(t *testing.T) {
+ 	}
+ }
+ 
++// steppedClock is a Clock that stands at the instant a test sets and never waits.
++type steppedClock struct {
++	at time.Time
++}
++
++func (c *steppedClock) Now() time.Time { return c.at }
++
++func (c *steppedClock) After(time.Duration) <-chan time.Time {
++	elapsed := make(chan time.Time)
++	close(elapsed)
++	return elapsed
++}
++
++func TestReplyHookUnderAutonomyPostsOnlyAnAnswerToTheOperator(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	start := fixedClock{}.Now()
++	read := func(from, subject string, after time.Duration) creelengine.LogEntry {
++		return creelengine.LogEntry{Event: "read", At: start.Add(after), From: from, To: "hub:orch", Subject: subject}
++	}
++	// The turns run in order against one journal and one turn-end record, each ending a minute after the one before.
++	steps := []struct {
++		name       string
++		reply      string
++		read       []creelengine.LogEntry
++		wantAction string
++	}{
++		{name: "FirstTurnEndWithNoRecordedOneHasNoAnswerPending", reply: "status", wantAction: "no-answer"},
++		{name: "TurnThatReadOperatorMailMidTurnPostsItsReply", reply: "the answer",
++			read: []creelengine.LogEntry{read("hub:SLACK", "how is fix-login?", 30*time.Second)}, wantAction: "forwarded"},
++		{name: "NextTurnStartedByOtherMailPostsNothingWhateverItOpensWith", reply: "[operator] knock-off fix-login: halted",
++			read: []creelengine.LogEntry{read("hub:DOBBY", "[run watch] fix-login", 90*time.Second)}, wantAction: "no-answer"},
++		{name: "TurnThatReadOnlyARelayNoticePostsNothing", reply: "noted",
++			read: []creelengine.LogEntry{read("hub:SLACK", "[slack relay] Slack refused the relay's read", 150*time.Second)}, wantAction: "no-answer"},
++	}
++	h := newHarness(t, nil)
++	h.storePresence(slackengine.PresenceSlack)
++	h.storeForwarding("hub:orch")
++	h.autonomous = true
++	clock := &steppedClock{}
++	h.cli.clock = clock
++	for i, step := range steps {
++		clock.at = start.Add(time.Duration(i) * time.Minute)
++		h.client.entries = append(h.client.entries, step.read...)
++
++		code, env := h.run(stopInput(step.reply), "hook", "claude")
++
++		wantOK(t, code, env)
++		if diff := cmp.Diff(map[string]any{"action": step.wantAction}, env.Raw); diff != "" {
++			t.Errorf("%s: hook fields mismatch (-want +got):\n%s", step.name, diff)
++		}
++	}
++	wantPosts := []sentPost{{"hub:SLACK", "the answer", true}}
++	if diff := cmp.Diff(wantPosts, h.client.posts, cmp.AllowUnexported(sentPost{})); diff != "" {
++		t.Errorf("posts mismatch (-want +got):\n%s", diff)
++	}
++}
++
+ func TestFitReply(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/slackcli/wiring.go b/internal/slackcli/wiring.go
+index 320b6c433..1f9560289 100644
+--- a/internal/slackcli/wiring.go
++++ b/internal/slackcli/wiring.go
+@@ -28,6 +28,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/creelcli"
+ 	"github.com/Knatte18/loomyard/internal/creelengine"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+@@ -515,8 +516,10 @@ func runRelay(ctx context.Context, hubPath, primeName string, areaSupervised boo
+ 			},
+ 			Project: func(slug string) (string, string, error) { return orchProject(hubPath, slug, geom.AreaHub) },
+ 
+-			MachineNames:  machinename.Names,
+-			MentionWindow: func() (time.Duration, error) { return mentionWindow(prime, geom.AreaHub) },
++			MachineNames:   machinename.Names,
++			MentionWindow:  func() (time.Duration, error) { return mentionWindow(prime, geom.AreaHub) },
++			OrchAutonomous: func(orch string) (bool, error) { return orchAutonomous(prime, orch) },
++			OpenKnockOffs:  func() ([]slackengine.OpenKnockOff, error) { return openKnockOffs(prime, geom.AreaHub) },
+ 		},
+ 		LiveHubs:       liveHubGeometries,
+ 		Clock:          slackengine.SystemClock{},
+@@ -550,6 +553,67 @@ func mentionWindow(prime *lymcwd.Location, areaHub bool) (time.Duration, error)
+ 	return time.Duration(config.RemindAfterMin) * time.Minute, err
+ }
+ 
++// orchAutonomous reports whether the slack-operator-only row narrows the Slack posts of the orch named orch.
++// It reads the prime's autonomy for the hub's own orch, and the beam's own for a beam's orch.
++func orchAutonomous(prime *lymcwd.Location, orch string) (bool, error) {
++	name, err := agentname.Parse(orch)
++	if err != nil {
++		return false, err
++	}
++	worktree := prime.WorktreeName
++	if name.Slug != "" {
++		worktree = name.Slug
++	}
++	return stopclass.Decide(stopclass.ActionSlackOperatorOnly, hubgeom.Autonomy(prime, worktree), true) == stopclass.VerdictLym, nil
++}
++
++// openKnockOffs lists the knock-offs the dobbies of the hub whose prime is prime hold open, the prime's and each beam's.
++// With areaHub set every file it reads under the hub is opened with no symbolic link followed.
++func openKnockOffs(prime *lymcwd.Location, areaHub bool) ([]slackengine.OpenKnockOff, error) {
++	beams, err := beamSlugs(prime, areaHub)
++	if err != nil {
++		return nil, err
++	}
++	worktrees := []*lymcwd.Location{prime}
++	for _, slug := range beams {
++		worktree, err := namedWorktree(prime.HubPath, slug, areaHub)
++		if err != nil {
++			return nil, fmt.Errorf("slack: locate the beam %s: %w", slug, err)
++		}
++		worktrees = append(worktrees, worktree)
++	}
++	var open []slackengine.OpenKnockOff
++	for _, worktree := range worktrees {
++		current, err := dobbyState(filepath.Join(hubgeom.DobbyBeamDir(worktree), dobbyengine.StateFileName), prime.HubPath, areaHub)
++		if err != nil {
++			return nil, err
++		}
++		open = append(open, dobbyengine.OpenKnockOffs(current)...)
++	}
++	return open, nil
++}
++
++// dobbyState reads the dobby state record at path, and reads an absent record as empty.
++// With areaHub set the record is read with no symbolic link followed under the hub at hubPath.
++func dobbyState(path, hubPath string, areaHub bool) (dobbyengine.State, error) {
++	if !areaHub {
++		current, _, err := dobbyengine.ReadState(path)
++		return current, err
++	}
++	data, err := readBeneath(hubPath)(path)
++	if errors.Is(err, fs.ErrNotExist) {
++		return dobbyengine.State{}, nil
++	}
++	if err != nil {
++		return dobbyengine.State{}, fmt.Errorf("slack: read the dobby state record %s: %w", path, err)
++	}
++	var current dobbyengine.State
++	if err := json.Unmarshal(data, &current); err != nil {
++		return dobbyengine.State{}, fmt.Errorf("slack: decode the dobby state record %s: %w", path, err)
++	}
++	return current, nil
++}
++
+ // receiverPaused reports whether a pause covers the orch named receiver:
+ // the prime's for the hub's own orch, and the beam's own for a beam's.
+ // With areaHub set every file it reads under the hub is opened with no symbolic link followed.
+diff --git a/internal/slackengine/bridgechannel.go b/internal/slackengine/bridgechannel.go
+index 46f5aeb03..3a424438c 100644
+--- a/internal/slackengine/bridgechannel.go
++++ b/internal/slackengine/bridgechannel.go
+@@ -201,7 +201,7 @@ func (k *channelKeeper) mailBridgeNotice(orch, key, line string) {
+ 	if !marked {
+ 		return
+ 	}
+-	if _, err := k.mailbox.Post(orch, relayNoticePrefix+" "+line); err != nil {
++	if _, err := k.mailbox.Post(orch, RelayNoticePrefix+" "+line); err != nil {
+ 		logger.Warn("slackengine: the relay notice for a bridge channel was not posted", "receiver", orch, "error", err)
+ 		if clearErr := clearBridgeNotice(k.geom.BridgeNoticesPath, key); clearErr != nil {
+ 			logger.Warn("slackengine: the bridge notice could not be unmarked", "key", key, "error", clearErr)
+diff --git a/internal/slackengine/bridgein.go b/internal/slackengine/bridgein.go
+index 792f54268..3ea7d1bbb 100644
+--- a/internal/slackengine/bridgein.go
++++ b/internal/slackengine/bridgein.go
+@@ -400,7 +400,7 @@ func (r *bridgeReader) notice(ctx context.Context, channelID, kind, line string)
+ 	if !marked {
+ 		return
+ 	}
+-	err = r.slack.PostAs(ctx, channelID, slackEscape.Replace(relayNoticePrefix+" "+line), relayProgramSender(r.geom))
++	err = r.slack.PostAs(ctx, channelID, slackEscape.Replace(RelayNoticePrefix+" "+line), relayProgramSender(r.geom))
+ 	if err == nil {
+ 		return
+ 	}
+@@ -856,7 +856,7 @@ func (r *bridgeReader) reportUnapprovedBot(ctx context.Context, info ChannelInfo
+ 		"the channel %s (%s) was made by the app %s, which no approved machine owns, and it carries mail from the machine %s; "+
+ 			"way forward: if that app is the machine %s, type lym approve %s, or lym approve %s %s to pin exactly this app, in the orch channel of this hub",
+ 		info.Name, info.ID, appID, machine, machine, machine, machine, appID)
+-	text := relayNoticePrefix + " " + line
++	text := RelayNoticePrefix + " " + line
+ 
+ 	prime, err := orchName(r.geom.Shortname, "")
+ 	if err != nil {
+diff --git a/internal/slackengine/bridgeout.go b/internal/slackengine/bridgeout.go
+index 128d26477..a799acf0d 100644
+--- a/internal/slackengine/bridgeout.go
++++ b/internal/slackengine/bridgeout.go
+@@ -368,7 +368,7 @@ func (s *bridgeSender) hold(ctx context.Context, message creelengine.MachineOutb
+ 	if err != nil || !marked {
+ 		return err
+ 	}
+-	text := relayNoticePrefix + " " + line
++	text := RelayNoticePrefix + " " + line
+ 	entry, postErr := s.keeper.ensure(ctx, message.From)
+ 	if postErr == nil {
+ 		postErr = s.slack.PostAs(ctx, entry.ID, slackEscape.Replace(text), relayProgramSender(s.geom))
+diff --git a/internal/slackengine/doc.go b/internal/slackengine/doc.go
+index 88e1acfe1..0e84ab604 100644
+--- a/internal/slackengine/doc.go
++++ b/internal/slackengine/doc.go
+@@ -53,10 +53,20 @@
+ // Every other message, a bare `status` or `approve it` included, goes to the orch as written.
+ // Any other message of the operator first sets the presence to slack: writing in Slack shows the operator is away.
+ // A message in the channel of an orch whose button is off is answered in Slack and forwarded to no orch.
++// A thread reply under a knock-off post reaches the orch with that post's first line quoted first.
++// So does a thread reply under a dobby reminder line.
++// `FormatKnockOffReminder` and `FormatWaitReminder` write the reminder lines;
++// `ParseReminderLine` is their sole parser.
++// The thread scan reads the threads of the last 24 hours,
++// and an older one whose parent names a knock-off the hub's dobbies hold open, until its end event.
+ //
+ // Outbound, the relay posts each message of its mailbox to the channel of its sender's orch.
+ // It posts each under the sender's name in the form `<machine>::<sender>`.
+ // It drops the mail of an orch whose button is off.
++// At an orch's autonomy halts or full it posts an orch strand's message only when it is a knock-off or the hook's reply.
++// A knock-off opens with a knock-off header, and the turn-end hook's reply carries creel's reply mark;
++// the relay answers any other such message with a `[slack relay]` notice naming the way forward.
++// A hub program's message passes as it is.
+ // A post whose first line opens `[operator] knock-off <slug>` mentions the configured operator.
+ // The mention makes Slack notify them, whether lym or an orch sent the post.
+ // A post of the same slug and stop key within `slack.remind_after_min` mentions no one.
+diff --git a/internal/slackengine/geometry.go b/internal/slackengine/geometry.go
+index 7cca1bb5e..7d9fd4e5b 100644
+--- a/internal/slackengine/geometry.go
++++ b/internal/slackengine/geometry.go
+@@ -13,7 +13,7 @@ import (
+ // The socket lock and the presence live in the per-user config directory.
+ // Every hub of the machine shares them.
+ // The rest live in the hub's Slack directory.
+-// A hub that runs in a closed area keeps only the forwarding file there,
++// A hub that runs in a closed area keeps only the forwarding file and the turn-end files there,
+ // and its other files in directories of its area state directory.
+ const (
+ 	// TokenFileName is the machine's credential file: the bot token, the app-level token and the app id.
+@@ -32,6 +32,8 @@ const (
+ 	SetupFileName = "setup.json"
+ 	// OutboxFileName is the record of the mail the relay has read and not yet finished posting.
+ 	OutboxFileName = "outbox.json"
++	// TurnEndsDirName is the directory beside the forwarding file that holds the time of each orch strand's last turn end.
++	TurnEndsDirName = "turn-ends"
+ 	// RelayStateFileName is the relay's state record.
+ 	RelayStateFileName = "relay.json"
+ 	// RelayLockFileName is the lock the live relay holds.
+diff --git a/internal/slackengine/holder.go b/internal/slackengine/holder.go
+index c421a74ce..983f96b76 100644
+--- a/internal/slackengine/holder.go
++++ b/internal/slackengine/holder.go
+@@ -561,7 +561,7 @@ func (h *socketHolder) notice(ctx context.Context, key, line string) {
+ 		return
+ 	}
+ 	h.postToPrimeChannel(ctx, receiver, line)
+-	if _, err := h.mailbox.Post(receiver, relayNoticePrefix+" "+line); err != nil {
++	if _, err := h.mailbox.Post(receiver, RelayNoticePrefix+" "+line); err != nil {
+ 		logger.Warn("slackengine: the relay notice was not posted", "receiver", receiver, "error", err)
+ 		h.endNotice(key)
+ 	}
+@@ -579,7 +579,7 @@ func (h *socketHolder) postToPrimeChannel(ctx context.Context, primeOrch, line s
+ 	if !held || entry.Archived {
+ 		return
+ 	}
+-	if err := h.slack.PostAs(ctx, entry.ID, slackEscape.Replace(relayNoticePrefix+" "+line), Sender{}); err != nil {
++	if err := h.slack.PostAs(ctx, entry.ID, slackEscape.Replace(RelayNoticePrefix+" "+line), Sender{}); err != nil {
+ 		logger.Debug("slackengine: could not post a relay notice to the prime channel", "error", err)
+ 	}
+ }
+diff --git a/internal/slackengine/inbound.go b/internal/slackengine/inbound.go
+index 3c26d71fa..da640d1c1 100644
+--- a/internal/slackengine/inbound.go
++++ b/internal/slackengine/inbound.go
+@@ -1,5 +1,6 @@
+ // inbound.go reads the hub's Slack channels on a hint, a resync or the relay's start.
+ // It forwards the operator's messages to the orch of the channel they were written in, and answers the presence commands.
++// A thread reply under a knock-off or a dobby reminder line reaches the orch with that line quoted first.
+ 
+ package slackengine
+ 
+@@ -23,9 +24,11 @@ import (
+ // SlackProgram is the creel program name the relay signs as, formed with the hub's shortname as `<shortname>:SLACK`.
+ const SlackProgram = creelengine.BridgeProgram
+ 
++// RelayNoticePrefix opens the body of every mail the relay posts about itself, which carries no operator authority.
++// The operator's forwarded text, the one other mail the relay posts, never opens with it.
++const RelayNoticePrefix = "[slack relay]"
++
+ const (
+-	// relayNoticePrefix opens the body of a notice about the relay itself, which carries no operator authority.
+-	relayNoticePrefix = "[slack relay]"
+ 	// creelBodyLimit is the largest body creel posts, in bytes.
+ 	creelBodyLimit = 4096
+ 	// retryWindow is how long a message that cannot be handled is retried;
+@@ -138,6 +141,14 @@ type Hub struct {
+ 	// MentionWindow reads `slack.remind_after_min`, within which a repeat of one knock-off mentions the operator no more.
+ 	// A nil MentionWindow reads no window, so every knock-off post mentions the operator.
+ 	MentionWindow func() (time.Duration, error)
++	// OrchAutonomous reports whether the autonomy of the orch named orch is halts or full.
++	// There the relay posts from an orch strand only a knock-off and the turn-end hook's marked reply.
++	// A nil OrchAutonomous reads every orch's autonomy as off.
++	OrchAutonomous func(orch string) (bool, error)
++	// OpenKnockOffs lists the knock-offs the hub's dobbies hold open until their end events.
++	// The relay reads the thread of each, and of its reminder lines, past threadRetention while it stays open.
++	// A nil OpenKnockOffs lists none.
++	OpenKnockOffs func() ([]OpenKnockOff, error)
+ }
+ 
+ // owedRead is a read of one orch's channel, or of one thread in it, that is still to be made.
+@@ -554,7 +565,7 @@ func (in *inbound) readWithJoin(ctx context.Context, orch string, scan bool, rea
+ 
+ // readChannel handles the orch's top-level messages after the channel's cursor, oldest first.
+ // It moves the cursor past each.
+-// With scan it then reads the replies of the threads the last 24 hours' messages started.
++// With scan it then reads the replies of the threads the last 24 hours' messages and the open knock-offs started.
+ // It reports whether anything was forwarded or answered.
+ // An error leaves the cursor before the message it concerns, so the read can be made again.
+ func (in *inbound) readChannel(ctx context.Context, setup Setup, orch string, scan bool) (bool, error) {
+@@ -571,7 +582,7 @@ func (in *inbound) readChannel(ctx context.Context, setup Setup, orch string, sc
+ 	delete(in.refusedOrchs, orch)
+ 	activity := false
+ 	for _, message := range messages {
+-		handled, err := in.handle(ctx, setup, orch, entry.ID, message)
++		handled, err := in.handle(ctx, setup, orch, entry.ID, message, "")
+ 		activity = activity || handled
+ 		if err != nil {
+ 			return activity, err
+@@ -587,9 +598,16 @@ func (in *inbound) readChannel(ctx context.Context, setup Setup, orch string, sc
+ 	return activity || scanned, err
+ }
+ 
+-// scanThreads reads the replies of each thread started within the last 24 hours that has a reply past its cursor.
++// scanThreads reads the replies of each thread that has a reply past its cursor.
++// It reads the threads started within the last 24 hours,
++// and an older thread whose parent is the header or a reminder line of a knock-off the dobbies hold open.
+ func (in *inbound) scanThreads(ctx context.Context, setup Setup, orch, channelID string) (bool, error) {
+-	oldest := slackTimestamp(in.clock.Now().Add(-threadRetention))
++	retention := slackTimestamp(in.clock.Now().Add(-threadRetention))
++	standing := in.openKnockOffs()
++	oldest := retention
++	if earliest, found := earliestPosted(standing); found && compareTS(earliest, oldest) < 0 {
++		oldest = earliest
++	}
+ 	messages, err := in.readWithJoin(ctx, orch, true, func() ([]Message, error) {
+ 		return in.slack.History(ctx, channelID, oldest)
+ 	})
+@@ -605,6 +623,9 @@ func (in *inbound) scanThreads(ctx context.Context, setup Setup, orch, channelID
+ 		if message.LatestReply == "" || compareTS(message.LatestReply, entry.ThreadStart(message.TS)) <= 0 {
+ 			continue
+ 		}
++		if compareTS(message.TS, retention) <= 0 && !namesOpenKnockOff(message.Text, standing) {
++			continue
++		}
+ 		handled, err := in.readThread(ctx, setup, orch, message.TS)
+ 		activity = activity || handled
+ 		if err != nil {
+@@ -614,8 +635,24 @@ func (in *inbound) scanThreads(ctx context.Context, setup Setup, orch, channelID
+ 	return activity, nil
+ }
+ 
++// openKnockOffs lists the knock-offs the dobbies hold open.
++// A nil seam lists none, and so does a failed read, logged once per episode.
++func (in *inbound) openKnockOffs() []OpenKnockOff {
++	if in.hub.OpenKnockOffs == nil {
++		return nil
++	}
++	open, err := in.hub.OpenKnockOffs()
++	if err != nil {
++		in.episodes.Fail("open-knock-offs", "slackengine: the open knock-offs are unreadable; only the last day's threads are read", "error", err)
++		return nil
++	}
++	in.episodes.Recover("open-knock-offs", "slackengine: the open knock-offs read again")
++	return open
++}
++
+ // readThread handles the replies of the thread after its cursor, oldest first, and moves the thread's cursor past each.
+-// It skips the thread's own first message and every `thread_broadcast`, which the channel's read forwards.
++// It forwards neither the thread's own first message nor a `thread_broadcast`, which the channel's read forwards.
++// A parent that opens with a knock-off header or is a dobby reminder line is quoted before each reply forwarded.
+ // It reports whether anything was forwarded or answered.
+ func (in *inbound) readThread(ctx context.Context, setup Setup, orch, thread string) (bool, error) {
+ 	entry, open, err := in.pruneEntry(orch)
+@@ -628,12 +665,14 @@ func (in *inbound) readThread(ctx context.Context, setup Setup, orch, thread str
+ 	}
+ 	delete(in.refusedOrchs, orch)
+ 	activity := false
++	parent := ""
+ 	for _, reply := range replies {
+ 		if reply.TS == thread {
++			parent = threadParentLine(reply.Text)
+ 			continue
+ 		}
+ 		if reply.Subtype != threadBroadcastSubtype {
+-			handled, err := in.handle(ctx, setup, orch, entry.ID, reply)
++			handled, err := in.handle(ctx, setup, orch, entry.ID, reply, parent)
+ 			activity = activity || handled
+ 			if err != nil {
+ 				return activity, err
+@@ -660,7 +699,7 @@ func (in *inbound) readFailed(orch string, err error) error {
+ 		return errors.Join(err, nameErr)
+ 	}
+ 	body := fmt.Sprintf("%s Slack refused the relay's read of the channel of %s with %s; way forward: run `lym slack login` from the operator's terminal for a refused token, and check the app against the manifest in docs/slack-app.md",
+-		relayNoticePrefix, orch, refusal.Code)
++		RelayNoticePrefix, orch, refusal.Code)
+ 	if _, postErr := in.mailbox.Post(receiver, body); postErr != nil {
+ 		logger.Warn("slackengine: the relay notice for a Slack refusal was not posted", "receiver", receiver, "error", postErr)
+ 		return err
+@@ -675,9 +714,9 @@ func (in *inbound) readFailed(orch string, err error) error {
+ // A relay command, `lym away`, `lym back`, `lym status`, `lym approve` or `lym revoke`, is answered and not forwarded;
+ // any other text is forwarded as written.
+ // While the orch's slack button is off, such a message is answered in the channel and not forwarded.
+-// A message it forwards first sets the presence to slack.
++// A message it forwards first sets the presence to slack, and carries parent quoted first when parent is not empty.
+ // An error means the message is not handled yet and the cursor stays before it.
+-func (in *inbound) handle(ctx context.Context, setup Setup, orch, channel string, message Message) (bool, error) {
++func (in *inbound) handle(ctx context.Context, setup Setup, orch, channel string, message Message, parent string) (bool, error) {
+ 	forwardedSubtype := message.Subtype == "" || message.Subtype == fileShareSubtype || message.Subtype == threadBroadcastSubtype
+ 	if !forwardedSubtype || message.BotID != "" || message.User != setup.OperatorID {
+ 		logger.Debug("slackengine: skipped a message that is not the operator's text", "ts", message.TS)
+@@ -707,7 +746,7 @@ func (in *inbound) handle(ctx context.Context, setup Setup, orch, channel string
+ 		return true, nil
+ 	}
+ 	in.awayOnOperatorMessage()
+-	return in.forward(ctx, orch, channel, message, text)
++	return in.forward(ctx, orch, channel, message, text, parent)
+ }
+ 
+ // awayOnOperatorMessage sets the presence to slack before an operator's message is forwarded:
+@@ -759,17 +798,21 @@ func (in *inbound) status(ctx context.Context, channel string, message Message)
+ 
+ // forward posts a message of the operator to orch, the orch of the channel it was written in.
+ // The text goes as it stands, an `@<slug>` prefix included, followed by a line per attached file.
++// A thread reply under a knock-off or reminder line opens with that line, parent, after threadParentPrefix.
+ // The body carries no marker of its own: the sender `<shortname>:SLACK` already names Slack as its source.
+ // It reports whether the message is done with.
+ // A message with no text and no files is done with and not posted.
+ // So is a message over the body limit.
+ // So is a message given up on after retryWindow.
+-func (in *inbound) forward(ctx context.Context, orch, channel string, message Message, text string) (bool, error) {
++func (in *inbound) forward(ctx context.Context, orch, channel string, message Message, text, parent string) (bool, error) {
+ 	body := strings.TrimPrefix(text+fileLines(message.Files), "\n")
+ 	if strings.TrimSpace(body) == "" {
+ 		logger.Debug("slackengine: skipped a message with no text and no files", "ts", message.TS)
+ 		return true, nil
+ 	}
++	if parent != "" {
++		body = threadParentPrefix + parent + "\n" + body
++	}
+ 	if len(body) > creelBodyLimit {
+ 		in.answer(ctx, channel, fmt.Sprintf("that message is %d bytes, over the %d the hub's mail takes; send a shorter one", len(body), creelBodyLimit))
+ 		return true, nil
+diff --git a/internal/slackengine/inbound_test.go b/internal/slackengine/inbound_test.go
+index 64154f9d8..dad36370c 100644
+--- a/internal/slackengine/inbound_test.go
++++ b/internal/slackengine/inbound_test.go
+@@ -9,6 +9,7 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 	"strconv"
+ 	"strings"
+ 	"sync"
+@@ -839,6 +840,10 @@ type fakeHub struct {
+ 	mentionWindow time.Duration
+ 	// mentionWindowErr fails the window's read when set.
+ 	mentionWindowErr error
++	// autonomous holds the orchs whose autonomy reads halts or full.
++	autonomous map[string]bool
++	// openKnockOffs are the knock-offs the dobbies hold open.
++	openKnockOffs []slackengine.OpenKnockOff
+ }
+ 
+ // projectName is the handle and the slug of a board project.
+@@ -878,6 +883,16 @@ func (h *fakeHub) hub() slackengine.Hub {
+ 			defer h.mu.Unlock()
+ 			return h.mentionWindow, h.mentionWindowErr
+ 		},
++		OrchAutonomous: func(orch string) (bool, error) {
++			h.mu.Lock()
++			defer h.mu.Unlock()
++			return h.autonomous[orch], nil
++		},
++		OpenKnockOffs: func() ([]slackengine.OpenKnockOff, error) {
++			h.mu.Lock()
++			defer h.mu.Unlock()
++			return append([]slackengine.OpenKnockOff(nil), h.openKnockOffs...), nil
++		},
+ 	}
+ }
+ 
+@@ -1122,6 +1137,11 @@ func (h *harness) threadScenario() {
+ 	h.slack.add(testChannel, slackengine.Message{TS: h.ago(10 * time.Minute), User: testOperator, Text: "one"})
+ }
+ 
++// threadQuote is the line that opens a forwarded thread reply under a parent whose text is line.
++func threadQuote(line string) string {
++	return "> in reply to: " + line + "\n"
++}
++
+ func TestInboundRead(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -1442,6 +1462,77 @@ func TestInboundRead(t *testing.T) {
+ 		})
+ 	})
+ 
++	t.Run("ThreadReplyUnderAKnockOffOrReminderLineReachesTheOrchWithThatLineQuotedFirst", func(t *testing.T) {
++		t.Parallel()
++		tests := []struct {
++			name       string
++			parentText string
++			wantBody   string
++		}{
++			{"HeldPost", "[operator] held fix-login: the gate hangs",
++				"> in reply to: [operator] held fix-login: the gate hangs\nresume it"},
++			{"KnockOffPostOpeningWithAMention", "<@U1> [operator] knock-off fix-login Build/3: halted &amp; waiting\nsecond line",
++				"> in reply to: [operator] knock-off fix-login Build/3: halted & waiting\nresume it"},
++			{"KnockOffReminderLine", "fix-login: knock-off Build/3 open for 45 minutes",
++				"> in reply to: fix-login: knock-off Build/3 open for 45 minutes\nresume it"},
++			{"WaitReminderLine", "fix-login: waiting at PR-Review for 30 minutes",
++				"> in reply to: fix-login: waiting at PR-Review for 30 minutes\nresume it"},
++			{"OtherPostIsNotQuoted", "the gate is green", "resume it"},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				h := newHarness(t)
++				parent, reply := h.ago(2*time.Hour), h.ago(time.Hour)
++				h.startAt(h.ago(30 * time.Minute))
++				h.slack.add(testChannel, slackengine.Message{TS: parent, BotID: "B1", Text: tt.parentText, LatestReply: reply})
++				h.slack.add(testChannel, slackengine.Message{TS: reply, ThreadTS: parent, User: testOperator, Text: "resume it"})
++				h.hint(slackengine.ResyncHint)
++				h.mustDrain()
++				h.wantPosts(mail{primeOrch, tt.wantBody})
++			})
++		}
++	})
++
++	t.Run("ThreadOlderThanADayIsReadOnlyWhileItsKnockOffStaysOpen", func(t *testing.T) {
++		t.Parallel()
++		tests := []struct {
++			name       string
++			parentText string
++			open       []slackengine.OpenKnockOff
++			wantPosted bool
++		}{
++			{"OpenKnockOffPost", "[operator] knock-off fix-login Build/3: halted",
++				[]slackengine.OpenKnockOff{{Kind: "knock-off", Slug: "fix-login", Key: "Build/3"}}, true},
++			{"ReminderLineOfAnOpenHeldPost", "fix-login: held open for 1500 minutes",
++				[]slackengine.OpenKnockOff{{Kind: "held", Slug: "fix-login"}}, true},
++			{"EndedKnockOffPost", "[operator] knock-off fix-login Build/3: halted",
++				[]slackengine.OpenKnockOff{{Kind: "knock-off", Slug: "fix-login", Key: "Build/4"}}, false},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				h := newHarness(t)
++				parent, reply := h.ago(30*time.Hour), h.ago(time.Hour)
++				open := slices.Clone(tt.open)
++				for i := range open {
++					open[i].Posted = h.clock.Now().Add(-30*time.Hour - time.Minute)
++				}
++				h.hub.set(func(hub *fakeHub) { hub.openKnockOffs = open })
++				h.startAt(h.ago(30 * time.Minute))
++				h.slack.add(testChannel, slackengine.Message{TS: parent, BotID: "B1", Text: tt.parentText, LatestReply: reply})
++				h.slack.add(testChannel, slackengine.Message{TS: reply, ThreadTS: parent, User: testOperator, Text: "go on"})
++				h.hint(slackengine.ResyncHint)
++				h.mustDrain()
++				if tt.wantPosted {
++					h.wantPosts(mail{primeOrch, threadQuote(tt.parentText) + "go on"})
++				} else {
++					h.wantPosts()
++				}
++			})
++		}
++	})
++
+ 	t.Run("FileShareForwardsItsTextAndAFileLinePerFileAndOtherMessagesAreSkipped", func(t *testing.T) {
+ 		t.Parallel()
+ 		h := newHarness(t)
+diff --git a/internal/slackengine/keeper.go b/internal/slackengine/keeper.go
+index 621e5bdcd..d4451a086 100644
+--- a/internal/slackengine/keeper.go
++++ b/internal/slackengine/keeper.go
+@@ -620,7 +620,7 @@ func (k *channelKeeper) notice(key, line string) {
+ 
+ 	receiver, err := orchName(k.geom.Shortname, "")
+ 	if err == nil {
+-		_, err = k.mailbox.Post(receiver, relayNoticePrefix+" "+line)
++		_, err = k.mailbox.Post(receiver, RelayNoticePrefix+" "+line)
+ 	}
+ 	if err != nil {
+ 		logger.Warn("slackengine: the relay notice was not posted", "receiver", receiver, "error", err)
+diff --git a/internal/slackengine/knockoffmention.go b/internal/slackengine/knockoffmention.go
+index a91edd98c..68bdab8e4 100644
+--- a/internal/slackengine/knockoffmention.go
++++ b/internal/slackengine/knockoffmention.go
+@@ -6,7 +6,6 @@
+ package slackengine
+ 
+ import (
+-	"strings"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/creelengine"
+@@ -33,31 +32,15 @@ const (
+ // The slug follows it, then the stop's key when the stop has one, then a colon.
+ const KnockOffPrefix = OperatorPostPrefix + KnockOffPhrase + " "
+ 
+-// legacyKnockOffPrefix is the earlier opening of a knock-off post.
+-// A sender on an earlier build or role text still opens a knock-off with it.
+-const legacyKnockOffPrefix = OperatorPostPrefix + creelengine.LegacyKnockOffPhrase + " "
+-
+-// knockOffHeader returns the slug and the key a body's first line names after KnockOffPrefix or the earlier prefix.
++// knockOffHeader returns the slug and the key a knock-off body's header names, under its current or earlier phrase.
+ // The key is empty for a keyless post.
+-// ok is false for a body whose first line does not open with either prefix and a slug.
++// ok is false for a body that opens with no knock-off header.
+ func knockOffHeader(body string) (slug, key string, ok bool) {
+-	firstLine, _, _ := strings.Cut(body, "\n")
+-	rest, found := strings.CutPrefix(firstLine, KnockOffPrefix)
+-	if !found {
+-		rest, found = strings.CutPrefix(firstLine, legacyKnockOffPrefix)
+-	}
+-	if !found {
+-		return "", "", false
+-	}
+-	header, _, _ := strings.Cut(rest, ":")
+-	fields := strings.Fields(header)
+-	switch len(fields) {
+-	case 0:
++	header, parsed := creelengine.ParseKnockOffHeader(body)
++	if !parsed || !header.IsKnockOff() {
+ 		return "", "", false
+-	case 1:
+-		return fields[0], "", true
+ 	}
+-	return fields[0], fields[1], true
++	return header.Slug, header.Key, true
+ }
+ 
+ // operatorMentions remembers, in memory, when each knock-off last mentioned the operator, by slug and key.
+diff --git a/internal/slackengine/knockoffthread.go b/internal/slackengine/knockoffthread.go
+new file mode 100644
+index 000000000..ea774f221
+--- /dev/null
++++ b/internal/slackengine/knockoffthread.go
+@@ -0,0 +1,133 @@
++// knockoffthread.go ties an operator's thread reply to the post it answers.
++// A thread under a knock-off post or a dobby reminder line reaches the orch with that post's line quoted first.
++// It also declares the reminder lines' one format and the open knock-offs whose threads are read past threadRetention.
++
++package slackengine
++
++import (
++	"fmt"
++	"regexp"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/creelengine"
++)
++
++// threadParentPrefix opens the line that quotes the post a forwarded thread reply answers.
++const threadParentPrefix = "> in reply to: "
++
++// OpenKnockOff is a knock-off the hub's dobbies hold open until its end event.
++type OpenKnockOff struct {
++	// Kind is the knock-off's kind phrase, Slug the board entry it concerns and Key a halt's key, empty for none.
++	Kind, Slug, Key string
++	// Posted is when the knock-off was posted to the relay's program.
++	Posted time.Time
++}
++
++// ReminderLine is what one of the dobby's reminder lines names: a knock-off still open, or a run waiting at a row.
++type ReminderLine struct {
++	// Slug is the board entry the line concerns.
++	Slug string
++	// Kind is the knock-off's kind phrase, empty for a wait.
++	Kind string
++	// Key is the knock-off's key, empty for a keyless knock-off and for a wait.
++	Key string
++	// Row is the row a run waits at, empty for a knock-off.
++	Row string
++}
++
++var (
++	// knockOffReminder matches a knock-off reminder line: `<slug>: <kind phrase>[ <key>] open for <N> minutes`.
++	knockOffReminder = regexp.MustCompile(`^(\S+): (` + strings.Join([]string{
++		regexp.QuoteMeta(creelengine.KnockOffPhrase), regexp.QuoteMeta(creelengine.HeldPhrase),
++		regexp.QuoteMeta(creelengine.MergeReadyPhrase), regexp.QuoteMeta(creelengine.SplitReadyPhrase),
++		regexp.QuoteMeta(creelengine.LegacyKnockOffPhrase),
++	}, "|") + `)(?: (\S+))? open for (\d+) minutes$`)
++	// waitReminder matches a wait reminder line: `<slug>: waiting at <row> for <N> minutes`.
++	waitReminder = regexp.MustCompile(`^(\S+): waiting at (\S+) for (\d+) minutes$`)
++)
++
++// FormatKnockOffReminder renders the reminder line of a knock-off of kind and key about slug, open for open.
++// It opens with no knock-off header, so the relay mentions no one on it.
++func FormatKnockOffReminder(slug, kind, key string, open time.Duration) string {
++	named := kind
++	if key != "" {
++		named += " " + key
++	}
++	return fmt.Sprintf("%s: %s open for %d minutes", slug, named, int(open.Minutes()))
++}
++
++// FormatWaitReminder renders the reminder line of the run slug waiting at row for waited.
++func FormatWaitReminder(slug, row string, waited time.Duration) string {
++	return fmt.Sprintf("%s: waiting at %s for %d minutes", slug, row, int(waited.Minutes()))
++}
++
++// ParseReminderLine reads a reminder line; ok is false for any other text.
++func ParseReminderLine(line string) (ReminderLine, bool) {
++	if match := knockOffReminder.FindStringSubmatch(line); match != nil {
++		return ReminderLine{Slug: match[1], Kind: match[2], Key: match[3]}, true
++	}
++	if match := waitReminder.FindStringSubmatch(line); match != nil {
++		return ReminderLine{Slug: match[1], Row: match[2]}, true
++	}
++	return ReminderLine{}, false
++}
++
++// threadParentLine returns the line a reply in the thread of parentText quotes:
++// the parent's first line when it opens with a knock-off header or is a reminder line, else "".
++func threadParentLine(parentText string) string {
++	line := creelengine.SlackPostFirstLine(parentText)
++	if _, header := creelengine.ParseKnockOffHeader(line); header {
++		return line
++	}
++	if _, reminder := ParseReminderLine(line); reminder {
++		return line
++	}
++	return ""
++}
++
++// namesOpenKnockOff reports whether a post's text names a knock-off of open, by its header or by its reminder line.
++// The earlier knock-off phrase names the same knock-off as the current one.
++func namesOpenKnockOff(text string, open []OpenKnockOff) bool {
++	line := creelengine.SlackPostFirstLine(text)
++	var kind, slug, key string
++	if header, ok := creelengine.ParseKnockOffHeader(line); ok {
++		kind, slug, key = header.Kind, header.Slug, header.Key
++	} else if reminder, ok := ParseReminderLine(line); ok && reminder.Kind != "" {
++		kind, slug, key = reminder.Kind, reminder.Slug, reminder.Key
++	} else {
++		return false
++	}
++	for _, knockOff := range open {
++		if sameKnockOffKind(knockOff.Kind, kind) && knockOff.Slug == slug && knockOff.Key == key {
++			return true
++		}
++	}
++	return false
++}
++
++// sameKnockOffKind reports whether two kind phrases name the same kind.
++// The earlier knock-off phrase reads as the current one.
++func sameKnockOffKind(a, b string) bool {
++	canonical := func(kind string) string {
++		if kind == creelengine.LegacyKnockOffPhrase {
++			return creelengine.KnockOffPhrase
++		}
++		return kind
++	}
++	return canonical(a) == canonical(b)
++}
++
++// earliestPosted returns the Slack timestamp a second before the earliest post of open, and false for an empty open.
++func earliestPosted(open []OpenKnockOff) (string, bool) {
++	if len(open) == 0 {
++		return "", false
++	}
++	earliest := open[0].Posted
++	for _, knockOff := range open[1:] {
++		if knockOff.Posted.Before(earliest) {
++			earliest = knockOff.Posted
++		}
++	}
++	return slackTimestamp(earliest.Add(-time.Second)), true
++}
+diff --git a/internal/slackengine/outbound.go b/internal/slackengine/outbound.go
+index ce6fc87e7..6b9516662 100644
+--- a/internal/slackengine/outbound.go
++++ b/internal/slackengine/outbound.go
+@@ -1,6 +1,7 @@
+ // outbound.go is the relay's read of its own mailbox: it posts each message to its sender's channel.
+ // Each message for `<shortname>:SLACK` is posted at least once.
+ // Once Slack accepted a message, the relay posts it no more within one relay process.
++// At an orch's autonomy halts or full, it refuses an orch strand's message that is no knock-off and no hook's reply.
+ 
+ package slackengine
+ 
+@@ -180,6 +181,7 @@ func (out *outbound) reportStale(ctx context.Context, record *outboxRecord) erro
+ // Mail of an orch whose slack button is off is handled unposted.
+ // A message of a beam with no open channel is left unhandled and the rest of the batch goes on;
+ // the batch then ends with errNoOpenChannel, so only that beam's own mail waits.
++// An orch strand's message that orchPostRefused refuses is handled unposted, and its sender gets a relay notice.
+ // A message whose first line opens KnockOffPrefix mentions the configured operator, whoever sent it.
+ // It mentions no one when a post of the same slug and key mentioned them less than `slack.remind_after_min` ago;
+ // a keyless post meets only an earlier keyless post of its slug.
+@@ -207,6 +209,8 @@ func (out *outbound) postMessages(ctx context.Context, record *outboxRecord, mes
+ 			logger.Warn("slackengine: dropped mail from a sender the relay does not post", "id", message.ID, "from", message.From)
+ 		} else if !sortedContains(forwarding, orch) {
+ 			logger.Info("slackengine: dropped mail of an orch whose slack button is off", "id", message.ID, "from", message.From, "orch", orch)
++		} else if out.orchPostRefused(message, orch) {
++			out.noticeRefusedPost(message)
+ 		} else {
+ 			text := slackEscape.Replace(message.Body)
+ 			slug, key, knockOff := knockOffHeader(message.Body)
+@@ -234,6 +238,36 @@ func (out *outbound) postMessages(ctx context.Context, record *outboxRecord, mes
+ 	return nil
+ }
+ 
++// orchPostRefused reports whether the relay refuses message, routed to orch, at that orch's autonomy halts or full.
++// It refuses an orch strand's message that opens with no knock-off header and carries no turn-end hook's reply mark.
++// A hub program's message always passes, and so does every message while the autonomy does not read.
++func (out *outbound) orchPostRefused(message creelengine.Message, orch string) bool {
++	if !creelengine.IsOrchStrand(message.From) || message.TurnReply || out.hub.OrchAutonomous == nil {
++		return false
++	}
++	if _, knockOff := creelengine.ParseKnockOffHeader(message.Body); knockOff {
++		return false
++	}
++	autonomous, err := out.hub.OrchAutonomous(orch)
++	if err != nil {
++		logger.Warn("slackengine: the orch's autonomy is unreadable; its message is posted", "id", message.ID, "orch", orch, "error", err)
++		return false
++	}
++	return autonomous
++}
++
++// noticeRefusedPost mails the sender of a refused message a relay notice naming the rule and the way forward.
++// A notice that fails to post is logged, and the message stays handled.
++func (out *outbound) noticeRefusedPost(message creelengine.Message) {
++	notice := fmt.Sprintf("%s message %d was not posted to Slack: at autonomy halts or full the relay posts from an orch "+
++		"only a knock-off and the turn-end hook's reply to the operator's own message; "+
++		"way forward: open it as a knock-off, %s<slug>: or %s<slug> <key>:, when it asks the operator to act, else say it in your pane",
++		RelayNoticePrefix, message.ID, KnockOffPrefix, KnockOffPrefix)
++	if _, err := out.mailbox.Post(message.From, notice); err != nil {
++		logger.Warn("slackengine: the relay notice for a refused message was not posted", "id", message.ID, "receiver", message.From, "error", err)
++	}
++}
++
+ // outboundRoute names the orch whose channel the message is posted to and the sender it is posted under.
+ // An orch strand routes to its own orch, a program of the beam `<shortname>:<slug>:<NAME>` to that beam's orch,
+ // and a program `<shortname>:<NAME>` to the hub's orch.
+@@ -410,7 +444,7 @@ func (out *outbound) postDroppedLine(ctx context.Context, channel, line string)
+ 	}
+ 	logger.Warn("slackengine: the line about a dropped message was not posted", "orch", orch, "error", postErr)
+ 	if errors.Is(postErr, errChannelRefused) && orch == prime {
+-		if _, mailErr := out.mailbox.Post(prime, relayNoticePrefix+" "+line); mailErr != nil {
++		if _, mailErr := out.mailbox.Post(prime, RelayNoticePrefix+" "+line); mailErr != nil {
+ 			logger.Warn("slackengine: the relay notice for a dropped message was not posted", "receiver", prime, "error", mailErr)
+ 		}
+ 	}
+diff --git a/internal/slackengine/outbound_test.go b/internal/slackengine/outbound_test.go
+index 9278d6e92..e5cdec95d 100644
+--- a/internal/slackengine/outbound_test.go
++++ b/internal/slackengine/outbound_test.go
+@@ -156,6 +156,33 @@ func TestOutboundRead(t *testing.T) {
+ 		)
+ 	})
+ 
++	t.Run("AtFullAnOrchsMailPostsOnlyAsAKnockOffOrTheHooksReplyAndAProgramsAsToday", func(t *testing.T) {
++		t.Parallel()
++		h := newOutboundHarness(t)
++		h.hub.set(func(hub *fakeHub) { hub.autonomous = map[string]bool{primeOrch: true} })
++		reply := h.mailFrom(3, primeOrch, "the answer")
++		reply.TurnReply = true
++		h.mailbox.scriptReadWait(readStep{messages: []creelengine.Message{
++			h.mailFrom(1, primeOrch, "fix-login settled and resumed"),
++			h.mailFrom(2, primeOrch, "[operator] held fix-login: the gate hangs"),
++			reply,
++			h.mailFrom(4, "ly:DOBBY", "fix-login: knock-off Build/3 open for 45 minutes"),
++		}})
++		h.mustRead()
++		h.wantPosted(
++			postedText{testChannel, "[operator] held fix-login: the gate hangs", orchSender(primeOrch)},
++			postedText{testChannel, "the answer", orchSender(primeOrch)},
++			postedText{testChannel, "fix-login: knock-off Build/3 open for 45 minutes", programSender("ly:DOBBY")},
++		)
++		h.wantAcks([]int64{1, 2, 3, 4})
++		notices := h.relayNotices()
++		if len(notices) != 1 || !strings.HasPrefix(notices[0], "[slack relay] message 1 was not posted") ||
++			!strings.Contains(notices[0], "way forward: open it as a knock-off, [operator] knock-off <slug>:") ||
++			!strings.Contains(notices[0], "say it in your pane") {
++			t.Errorf("relay notices = %q; want one for message 1 naming the knock-off opener and the pane as the way forward", notices)
++		}
++	})
++
+ 	t.Run("NonOrchStrandAndExternalMailIsDroppedAndAcknowledged", func(t *testing.T) {
+ 		t.Parallel()
+ 		h := newOutboundHarness(t)
+diff --git a/internal/slackengine/relay.go b/internal/slackengine/relay.go
+index 50a978f8b..a484b4baf 100644
+--- a/internal/slackengine/relay.go
++++ b/internal/slackengine/relay.go
+@@ -333,7 +333,7 @@ func missingTokenExit(ctx context.Context, geom Geometry, deps RelayDeps, refusa
+ 	credentials, credentialsErr := ReadCredentials(geom.TokenPath)
+ 	if credentialsErr == nil && credentials.BotToken != "" {
+ 		if channel, found := missingTokenChannel(geom); found {
+-			err := deps.Slack.PostAs(ctx, channel, slackEscape.Replace(relayNoticePrefix+" "+line), Sender{})
++			err := deps.Slack.PostAs(ctx, channel, slackEscape.Replace(RelayNoticePrefix+" "+line), Sender{})
+ 			if err != nil {
+ 				logger.Debug("slackengine: could not post the refusal to the hub's channel", "channel", channel, "error", err)
+ 			}
+@@ -344,7 +344,7 @@ func missingTokenExit(ctx context.Context, geom Geometry, deps RelayDeps, refusa
+ 		logger.Warn("slackengine: could not name the orch to notify of the refusal", "error", err)
+ 		return refusal
+ 	}
+-	if _, err := deps.Mailbox.Post(receiver, relayNoticePrefix+" "+line); err != nil {
++	if _, err := deps.Mailbox.Post(receiver, RelayNoticePrefix+" "+line); err != nil {
+ 		logger.Warn("slackengine: the relay notice for the refusal was not posted", "receiver", receiver, "error", err)
+ 	}
+ 	return refusal
+diff --git a/internal/slackengine/turnend.go b/internal/slackengine/turnend.go
+new file mode 100644
+index 000000000..15c70d5de
+--- /dev/null
++++ b/internal/slackengine/turnend.go
+@@ -0,0 +1,42 @@
++// turnend.go keeps the time of each orch strand's last turn end, which the turn-end hook reads and writes.
++// The hook reads the operator mail delivered since that time as the answer the turn's reply carries.
++
++package slackengine
++
++import (
++	"fmt"
++	"path/filepath"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/state"
++)
++
++// turnEndRecord is the content of one strand's turn-end file.
++type turnEndRecord struct {
++	At time.Time `json:"at"`
++}
++
++// TurnEndPath returns the path of the turn-end file of the orch strand named strand.
++// The file lies in a directory beside the forwarding file, in the hub's Slack directory.
++// A confined orch session may write that directory.
++func TurnEndPath(geom Geometry, strand string) string {
++	return filepath.Join(filepath.Dir(geom.ForwardingPath), TurnEndsDirName, strings.ReplaceAll(strand, ":", "_")+".json")
++}
++
++// ReadTurnEnd reads the time of the last turn end recorded at path; found is false while none is recorded.
++func ReadTurnEnd(path string) (at time.Time, found bool, err error) {
++	record, found, err := state.ReadJSON[turnEndRecord](path, recordLockPath(path))
++	if err != nil {
++		return time.Time{}, false, fmt.Errorf("slack: read the turn-end file %s: %w", path, err)
++	}
++	return record.At, found && !record.At.IsZero(), nil
++}
++
++// WriteTurnEnd records at as the last turn end at path.
++func WriteTurnEnd(path string, at time.Time) error {
++	if err := state.WriteJSON(path, recordLockPath(path), turnEndRecord{At: at}); err != nil {
++		return fmt.Errorf("slack: write the turn-end file %s: %w", path, err)
++	}
++	return nil
++}
+diff --git a/internal/stopclass/actions.go b/internal/stopclass/actions.go
+index 4ba34a0b5..49a0c1094 100644
+--- a/internal/stopclass/actions.go
++++ b/internal/stopclass/actions.go
+@@ -99,7 +99,7 @@ const (
+ 	ActionDriftJudge Action = "drift-judge"
+ 	// ActionBeamDrained is posting `[beam drained]` to the orch once a beam's work is done.
+ 	ActionBeamDrained Action = "beam-drained"
+-	// ActionSlackOperatorOnly is posting to Slack only the orch's replies that open with `[operator]`.
++	// ActionSlackOperatorOnly is posting to Slack only knock-offs, their reminders and the orch's replies to the operator.
+ 	ActionSlackOperatorOnly Action = "slack-operator-only"
+ 	// ActionOrchWake is how a run event of a batchable class reaches the orch:
+ 	// a wake at once, or a line of the batched report its setting key lists the class for.
+@@ -374,7 +374,7 @@ var actionTable = map[Action]actionRow{
+ 		off:  VerdictNone, halts: VerdictLym, full: VerdictLym, unread: LevelOff,
+ 	},
+ 	ActionSlackOperatorOnly: {
+-		text: "post to Slack only the orch's replies that open with `[operator]`",
++		text: "post to Slack only knock-offs, their reminders and the orch's replies to the operator's own Slack messages",
+ 		off:  VerdictNone, halts: VerdictLym, full: VerdictLym, unread: LevelOff,
+ 	},
+ 	ActionOrchWake: {
