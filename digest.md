@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T07:44:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T07:44:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T2 typescript-hub-trial
 
+- 12-11 07:44 board-write by ly:orch: changed T2 typescript-hub-trial: released, status draft → none
 - 12-11 07:44 board-write by ly:orch: changed T2 typescript-hub-trial: body
 - 12-11 07:41 board-write by ly:orch: changed T2 typescript-hub-trial: profile none → driver, recipe none → darn
 - 12-11 07:41 board-write by ly:orch: changed T2 typescript-hub-trial: handle F2 → T2, kind note → task, status none → draft
