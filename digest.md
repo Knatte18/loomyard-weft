@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:43:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:43:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T15 weaver-stops-after-parent-step
+
+- 12-11 10:43 board-write by ly:orch: created T15 weaver-stops-after-parent-step (task); merged B1 weaver-reset-no-run-transition into weaver-stops-after-parent-step; merged B3 weaver-reentry-skips-parent-step into weaver-stops-after-parent-step
 
 ## T21 creel-cross-hub-reply-sender
 
