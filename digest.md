@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:25:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:25:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## S1 autonomy-presence-levels
+## T2 autonomy-presence-levels
 
+- 12-11 17:25 board-write by ly:orch: changed T2 autonomy-presence-levels: handle S1 → T2, kind note → task, recipe none → raddle, released
 - 12-11 17:25 board-write by ly:orch: replaced the decision record of S1 autonomy-presence-levels
 - 12-11 17:19 landing by ly:DOBBY: autonomy-presence-levels: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get autonomy-presence-levels shows it
 - 12-11 17:18 board-write by operator: changed S1 autonomy-presence-levels: handle T11 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
