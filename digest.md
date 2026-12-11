@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T21:45:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T21:45:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## autonomy-cells-overrides
 
+- 12-11 21:45 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-11 21:45 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 21:45 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 21:45 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 kept as built (D8's config check is the post-write stack check, CheckResult; lym config has no stand-alone check verb, and the lookup reads a refused cell as unset with a warning and lym beam autonomy shows it refused). F3 kept as built (an off-board head cannot be told from a task worktree, whose files D8 never reads; a beam is read through its board entry). Neither leaves fixer work. Continue because the judge's verdict was CONTINUE on gating F1, and round 2 reviews the round-1 fixes of F1, F4 and F5.
