@@ -1,0 +1,164 @@
+diff --git a/internal/areacli/area_test.go b/internal/areacli/area_test.go
+index ebf67c3f4..b1ed300a7 100644
+--- a/internal/areacli/area_test.go
++++ b/internal/areacli/area_test.go
+@@ -89,6 +89,9 @@ func newAreaRig(t *testing.T) *areaRig {
+ 	}
+ 	t.Cleanup(func() { _ = os.RemoveAll(base) })
+ 	h := newAreaHub(t, base)
++	// A host-shell write that commits to the hub starts the board's background pusher, which outlives the verb.
++	// An area start refuses while that lym process runs outside the area.
++	h.env = append(h.env, "FABRIC_SKIP_PUSH=1")
+ 	writeFile(t, filepath.Join(h.home, ".gitconfig"), gitIdentity)
+ 	installed := filepath.Join(base, "bin", "lym")
+ 	copyBinary(t, h.lym, installed)
+@@ -593,6 +596,7 @@ func TestArea(t *testing.T) {
+ 		}
+ 	})
+ 
++	booted := false
+ 	t.Run("StartBootsAServerInsideTheDomain", func(t *testing.T) {
+ 		withSecrets := *rig.areaHub
+ 		withSecrets.env = slices.Clone(rig.env)
+@@ -630,6 +634,7 @@ func TestArea(t *testing.T) {
+ 		if err != nil || !answer.OK {
+ 			t.Fatalf("boot of the prime = %+v, %v", answer, err)
+ 		}
++		booted = true
+ 		creelSocket := rig.socketOf(t, hub)
+ 		for _, dir := range []string{filepath.Dir(filepath.Dir(creelSocket)), filepath.Dir(creelSocket)} {
+ 			if info, err := os.Stat(dir); err != nil || info.Mode().Perm() != 0o700 {
+@@ -722,6 +727,11 @@ func TestArea(t *testing.T) {
+ 			}
+ 		}
+ 	})
++	// Every later step runs in the area this step starts and boots.
++	// After a start or boot that failed, each would only wait out its bound.
++	if !booted {
++		return
++	}
+ 
+ 	t.Run("APaneStartsFromTheAreasShellAndTakesTheGrantList", func(t *testing.T) {
+ 		primeSession := ""
+diff --git a/internal/autonomyengine/module_test.go b/internal/autonomyengine/module_test.go
+index 4fd7f58b8..0862cf247 100644
+--- a/internal/autonomyengine/module_test.go
++++ b/internal/autonomyengine/module_test.go
+@@ -244,30 +244,28 @@ func lineOpening(t *testing.T, mail []creelengine.Message, prefix string) creele
+ 	return forwards[0]
+ }
+ 
+-// chaseUntilUnanswered steps the clock by each wait the chaser arms until message id is settled unanswered.
+-// The chaser of a holder that has just read a message may arm its first wait after a step was taken,
++// isChaseWait reports whether d is a wait the chaser arms.
++func isChaseWait(d time.Duration) bool { return d >= time.Minute && d <= 8*time.Minute }
++
++// isSweepWait reports whether d is a wait the removed-holder sweep arms.
++func isSweepWait(d time.Duration) bool { return d > 8*time.Second && d <= 50*time.Second }
++
++// stepUntilUnanswered steps the clock by each wait keep accepts until message id is settled unanswered.
++// The loop that arms those waits may arm its next one after a step was taken,
+ // so the number of steps is not fixed; stepping stops only once the event shows.
+-func (w *moduleWorld) chaseUntilUnanswered(id int64) {
++func (w *moduleWorld) stepUntilUnanswered(id int64, keep func(time.Duration) bool) {
+ 	w.t.Helper()
+ 	stop := make(chan struct{})
+ 	stopped := make(chan struct{})
+ 	go func() {
+ 		defer close(stopped)
+-		w.clock.AdvanceByWaitsWhere(func(d time.Duration) bool { return d >= time.Minute && d <= 8*time.Minute }, stop)
++		w.clock.AdvanceByWaitsWhere(keep, stop)
++	}()
++	defer func() {
++		close(stop)
++		<-stopped
+ 	}()
+ 	w.awaitEvent(id, "unanswered")
+-	close(stop)
+-	<-stopped
+-}
+-
+-// sweepStep advances the clock by the sweep's current wait and waits until the sweep has rearmed.
+-func (w *moduleWorld) sweepStep(rearm bool) {
+-	isSweepWait := func(d time.Duration) bool { return d > 8*time.Second && d <= 50*time.Second }
+-	waits := w.clock.AwaitWaitsWhere(1, isSweepWait)
+-	w.clock.Advance(waits[len(waits)-1])
+-	if rearm {
+-		w.clock.AwaitWaitsWhere(len(waits)+1, isSweepWait)
+-	}
+ }
+ 
+ // isOpenQuestion reports whether question id still stands open.
+@@ -401,7 +399,7 @@ func TestModule_RelaysAQuestionThroughTheOrch(t *testing.T) {
+ 	second := w.post("which index?", true)
+ 	w.tick(module)
+ 	secondForward := w.forwardOf("[autonomy] question p: ")
+-	w.chaseUntilUnanswered(secondForward.ID)
++	w.stepUntilUnanswered(secondForward.ID, isChaseWait)
+ 	w.tick(module)
+ 	assertSettled(t, w, second)
+ 
+@@ -410,9 +408,17 @@ func TestModule_RelaysAQuestionThroughTheOrch(t *testing.T) {
+ 	w.tick(module)
+ 	thirdForward := w.forwardOf("[autonomy] question p: ")
+ 	del.SetStrands(creelfake.HookStrand(askerStrand))
+-	w.sweepStep(true)
+-	w.sweepStep(false)
+-	w.awaitEvent(thirdForward.ID, "unanswered")
++	w.stepUntilUnanswered(thirdForward.ID, isSweepWait)
++	// The chaser holds the forward too and logs the same event, so the reason tells which path settled it.
++	var reasons []string
++	for _, entry := range w.store.Log(creelengine.LogFilter{ID: thirdForward.ID}) {
++		if entry.Event == "unanswered" {
++			reasons = append(reasons, entry.Reason)
++		}
++	}
++	if want := []string{creelengine.UnansweredHolderGone}; !slices.Equal(reasons, want) {
++		t.Errorf("the unanswered reasons of forward #%d = %v; want %v", thirdForward.ID, reasons, want)
++	}
+ 	del.SetStrands(creelfake.HookStrand(orchStrand), creelfake.HookStrand(askerStrand))
+ 	postedBefore := w.postedByModule()
+ 	chase := fmt.Sprintf("[dobby chase] p design-question: the question #%d has no answer", third)
+diff --git a/internal/gatecli/detachfront_integration_test.go b/internal/gatecli/detachfront_integration_test.go
+index d78bca015..ddc11a403 100644
+--- a/internal/gatecli/detachfront_integration_test.go
++++ b/internal/gatecli/detachfront_integration_test.go
+@@ -62,21 +62,20 @@ var pollEnv = []string{
+ const (
+ 	// shortCap is the cap of a call whose run is held, so the call answers that its run goes on.
+ 	shortCap = "200ms"
+-	// leaseCap is the cap of a call whose run a passed lease abandons.
+-	leaseCap = "300ms"
+ 	// longCap is the cap of a call that waits for its run to end; no run of a flow outlasts it.
+ 	longCap = "1m"
+ )
+ 
+ // The graces of the runs a flow starts.
+ const (
+-	// abandonGrace is the grace of a run the test lets its lease abandon.
+-	abandonGrace = "700ms"
+ 	// joinGrace is the grace of the call that first lets a run outlast the lease of the call that started it.
+ 	// It outlasts the runner's start on a loaded machine, since the run's stand-in records nothing before its release.
+ 	joinGrace = "3s"
+ 	// keptGrace is the grace of a call whose run must outlive the whole flow.
+ 	keptGrace = "10m"
++	// abandonGrace is the grace of the call whose lease the test passes by hand.
++	// It outlasts any start of the runner on a loaded machine.
++	abandonGrace = "1m"
+ )
+ 
+ // joinMargin is how long a joining call outlasts the lease of the call that started the run:
+@@ -632,7 +631,12 @@ func TestGateTest_DetachedRun_FrontLifeCycle(t *testing.T) {
+ 	})
+ 
+ 	rig.step("a passed lease ends the tier, frees its slot and abandons the run, which no later call replays", func(t *testing.T) {
+-		abandoned, held := rig.holdRun(leaseCap, []string{graceEnv(abandonGrace)}, "./pkg")
++		// The grace outlasts any start of the runner on a loaded machine, and the test passes the lease once the tier runs:
++		// a lease that passed first would abandon the run before its tier ever ran.
++		abandoned, held := rig.holdRun(shortCap, []string{graceEnv(abandonGrace)}, "./pkg")
++		if err := abandoned.expireLease(time.Now()); err != nil {
++			t.Fatal(err)
++		}
+ 		if exit := waitExitOf(t, abandoned); exit != (detachExit{Code: 1, Abandoned: true}) {
+ 			t.Errorf("exit file = %+v; want code 1, abandoned", exit)
+ 		}
