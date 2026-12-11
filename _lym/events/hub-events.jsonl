@@ -5256,3 +5256,4 @@
 {"time":"2026-12-11T14:54:04.255025692Z","id":"bde944a846eeb6f9","machine":"neve","actor":"ly:DOBBY","slug":"language-format-lint","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T14:54:05.074184585Z","id":"ac1d229b60f6ca92","machine":"neve","actor":"ly:DOBBY","slug":"tented-token-renew-ahead","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T14:58:05.99176078Z","id":"b132d51a40a116a2","machine":"neve","actor":"ly:orch","handle":"E10","slug":"farm-over-ssh-only","kind":"board-write","what":"created E10 farm-over-ssh-only (note)","why":""}
+{"time":"2026-12-11T14:58:46.377892695Z","id":"2334717136d6d1d5","machine":"neve","actor":"operator","handle":"T2","slug":"board-raddle-wait-render-warn","kind":"board-write","what":"removed T2 board-raddle-wait-render-warn","why":""}
