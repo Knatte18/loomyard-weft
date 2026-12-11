@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:22:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:22:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T12 raddle-files-rel-followup-772b50
+## raddle-files-rel-followup-772b50
 
+- 12-11 17:22 landing by ly:DOBBY: raddle-files-rel-followup-772b50: landed as ee6296cc9fb4
 - 12-11 17:22 board-write by operator: removed T12 raddle-files-rel-followup-772b50
 - 12-11 17:09 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 17:09 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
