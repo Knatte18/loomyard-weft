@@ -1,16 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:20:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:20:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## gate-slot-inherit-any-holder
+## T1 area-network-policy
 
-- 12-11 12:20 run-start by ly:DOBBY: started the run's first pass
-- 12-11 10:44 board-write by ly:orch: changed T14 gate-slot-inherit-any-holder: released, status draft → none
-- 12-11 10:34 board-write by ly:triage: changed T14 gate-slot-inherit-any-holder: body, handle B10 → T14, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B4 card-line-kill-reused-pgid into gate-slot-inherit-any-holder; merged B16 gate-run-record-name-collision into gate-slot-inherit-any-holder; merged B17 gate-slot-hold-bound-doc into gate-slot-inherit-any-holder; merged B18 card-verify-plan-edit-doc into gate-slot-inherit-any-holder, because triage: B10, B4, B16, B17 and B18 all touch internal/gatecli and internal/gateslot (label gate), so they bundle into one darn task
-
-## area-network-policy
-
+- 12-11 12:20 board-write by ly:orch: changed T1 area-network-policy: depends_on, handle S1 → T1, kind note → task, recipe none → raddle, released
 - 12-11 12:20 landing by ly:DOBBY: area-network-policy: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get area-network-policy shows it
 - 12-11 12:19 board-write by operator: changed S1 area-network-policy: handle T4 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-11 12:19 board-write by operator: changed T4 area-network-policy: discussed, record_body_sha256
@@ -20,6 +15,12 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: recipe none → motif, triage_skip
 - 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: handle E1 → T4, kind note → task, status none → draft
 - 12-10 17:26 board-write by ly:orch: changed E1 area-network-policy: body
+
+## gate-slot-inherit-any-holder
+
+- 12-11 12:20 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:44 board-write by ly:orch: changed T14 gate-slot-inherit-any-holder: released, status draft → none
+- 12-11 10:34 board-write by ly:triage: changed T14 gate-slot-inherit-any-holder: body, handle B10 → T14, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B4 card-line-kill-reused-pgid into gate-slot-inherit-any-holder; merged B16 gate-run-record-name-collision into gate-slot-inherit-any-holder; merged B17 gate-slot-hold-bound-doc into gate-slot-inherit-any-holder; merged B18 card-verify-plan-edit-doc into gate-slot-inherit-any-holder, because triage: B10, B4, B16, B17 and B18 all touch internal/gatecli and internal/gateslot (label gate), so they bundle into one darn task
 
 ## board-note-slug-path-escape
 
