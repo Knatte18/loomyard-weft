@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:29:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:33:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## weft-history-squash
+
+- 12-11 18:33 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-11 18:02 run-start by ly:DOBBY: started the run's first pass
+- 12-11 18:02 board-write by ly:orch: changed T7 weft-history-squash: released, status draft → none
+- 12-11 18:02 board-write by ly:orch: changed T7 weft-history-squash: profile none → solid, recipe none → motif
+- 12-11 18:02 board-write by ly:orch: changed T7 weft-history-squash: handle E10 → T7, kind note → task, status none → draft
+- 12-11 18:01 board-write by ly:orch: created E10 weft-history-squash (note)
 
 ## finalize-narrow-tiers
 
@@ -138,14 +147,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 18:07 board-write by ly:orch: changed T14 tenter-policy-drift-check: profile none → light, recipe none → darn
 - 12-11 18:07 board-write by ly:orch: changed T14 tenter-policy-drift-check: depends_on, handle E4 → T14, kind note → task, status none → draft
 - 12-11 17:21 board-write by ly:orch: created E4 tenter-policy-drift-check (note)
-
-## weft-history-squash
-
-- 12-11 18:02 run-start by ly:DOBBY: started the run's first pass
-- 12-11 18:02 board-write by ly:orch: changed T7 weft-history-squash: released, status draft → none
-- 12-11 18:02 board-write by ly:orch: changed T7 weft-history-squash: profile none → solid, recipe none → motif
-- 12-11 18:02 board-write by ly:orch: changed T7 weft-history-squash: handle E10 → T7, kind note → task, status none → draft
-- 12-11 18:01 board-write by ly:orch: created E10 weft-history-squash (note)
 
 ## creel-cross-hub-followup-1d10bf
 
@@ -671,8 +672,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 08:49 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-11 06:44 board-write by ly:orch: changed P7 closed-area: body
 - 12-10 18:56 board-write by ly:orch: changed P7 closed-area: body, because Operator 2026-12-10: only LLMs run under tenter, never code; the gate leaves tenter
-- 12-10 18:30 board-write by ly:orch: changed P7 closed-area: body, because Bring P7 body up to what tenter-wraps-each-agent built in c8d19684a, per the board tidy report
-- 12-10 18:30 board-write by ly:orch: changed P7 closed-area: brief, because Bring P7 up to what tenter-wraps-each-agent built in c8d19684a, per the board tidy report
 
 ## B5 raddle-task-never-waits
 
@@ -1412,7 +1411,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 19:11 board-write by ly:orch: changed T2 tenter-config-dir-in-bolt: body, handle E2 → T2, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title; merged E4 tenting-restarts-sessions into tenter-config-dir-in-bolt, because Operator 2026-12-10: run E2 and E4 as one darn solid task; both change shuttle
 - 12-10 18:56 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator 2026-12-10: only LLMs run under tenter, never code; _tenter/ is the one tenter directory
 - 12-10 18:52 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator 2026-12-10: every agent reads the same _tenter/; no per-worktree config dir; the gate keeps _tenter-gate/
-- 12-10 18:30 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: triage_skip, because E2 no longer waits on lym-tenter-verb or a tenter release; tenter-wraps-each-agent landed
 
 ## go-toolchain-local
 
@@ -1591,6 +1589,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 19:16 settle by ly:AUTONOMY: dropped ly:drop-hub-max-runs:darn's reply #7185, because its forward has no entry in the relay record
 - 12-10 19:13 board-write by operator: changed E5 gate-out-of-tenter: depends_on; removed T1 llm-code-run-unconfined
 - 12-10 19:03 settle by ly:triage: the triage agent settled its line: tasks made: `llm-code-run-unconfined` (`llm-code-run-unconfined`); notes skipped: none; notes waiting: none; notes gone: none, because R4 llm-code-run-unconfined was listed due, so as a group of one it became a draft darn task T1 in project closed-area with profile light as the triage writes set it; it is a study whose writer commits a report, so the orch may want profile research before release.
-- 12-10 18:31 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `tenter-config-dir-in-bolt`; notes gone: none, because E2 tenter-config-dir-in-bolt joins no group and is left a note. Its body covers more than one run: setting TENTER_CONFIG_DIR at agent starts, moving the grants file into _tenter/, stopping for the operator on tenter's approval refusal, detecting a Bolt pull that changes _tenter/, keeping Bolt's .git/hooks and .git/config read-only, and warning about missing enforcement on the status bar and by creel mail. Several of these also wait on tenter-side features, so the note needs a project split, which triage never makes.
-- 12-10 18:30 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
