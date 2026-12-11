@@ -18,7 +18,7 @@
 - `cmd/lym#fileLengthRatchet`
 
 **Uses:**
-- `plan:internal/hubgeom#AutonomyTableKeys`
+- `internal/hubgeom#AutonomyTableKeys`
 - `internal/beamsetting#AutonomyCellsKey`
 - `internal/stopclass#Reading`
 - `internal/configcli#touchesBoardSetting`

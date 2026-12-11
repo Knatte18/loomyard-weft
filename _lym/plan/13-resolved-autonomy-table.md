@@ -1,12 +1,12 @@
 # Card 13 — resolved-autonomy-table
 
 **Create:**
-- `plan:internal/stopclass#ResolvedCell` -> `type ResolvedCell struct`
-- `plan:internal/stopclass#ResolveCells` -> `func ResolveCells(reading Reading) []ResolvedCell`
-- `plan:internal/hubgeom#AutonomyTableKeys` -> `func AutonomyTableKeys() map[stopclass.SettingKey]string`
-- `plan:internal/beamcli#autonomyViewOf` -> `func autonomyViewOf(acting string, reading stopclass.Reading) *autonomyView`
-- `plan:internal/beamcli#autonomyCellView` -> `type autonomyCellView struct`
-- `plan:internal/beamcli#TestAutonomyView_CarriesTheResolvedCells` -> `func TestAutonomyView_CarriesTheResolvedCells(t *testing.T)`
+- `internal/stopclass#ResolvedCell`
+- `internal/stopclass#ResolveCells`
+- `internal/hubgeom#AutonomyTableKeys`
+- `internal/beamcli#autonomyViewOf`
+- `internal/beamcli#autonomyCellView`
+- `internal/beamcli#TestAutonomyView_CarriesTheResolvedCells`
 
 **Edit:**
 - `internal/stopclass#RenderActions` -> `func RenderActions(keys map[SettingKey]string, reading Reading) string`
