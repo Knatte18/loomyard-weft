@@ -1,6 +1,6 @@
 # Judge farm-carried programs from provisioned toolchains
 
-`farm-node-carrie-followup-8a4e8d` · Task · enhancement, farm, gate
+`farm-node-carrie-followup-8a4e8d` · Task · enhancement, farm, gate · starting · Worktree-Create
 
 Depends on: [`gate-farm-first`](design-gate-farm-first.md)
 
