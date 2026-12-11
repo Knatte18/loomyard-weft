@@ -1,0 +1,28 @@
+status: OK
+head_sha: a2fe92a7d4113e17534f0b20edba97c68d8dc1fd
+journal: |
+  Cards 1, 3, 4 and 6 are committed and the batch gate passed.
+  ChainCommit field order in both structs is now Authored, CommitterName, CommitterEmail, Committed, Message;
+  FirstParentChain's git format order is %an %ae %cn %ce %at %ct %B.
+  ImportChain commits equal to the originals (same tree, parents, identities, UTC dates, message) get the originals' SHAs
+  when the source dates were UTC; the test relies on that.
+  The gate's cold fixer reflowed over-long comment lines (lint comments, 120-char limit) after each gate run,
+  so keep comment lines under 120 characters.
+reads:
+  - path: internal/gitrepo/firstparentreads.go
+    lines: 20-80
+    holds: "ChainCommit, chainFieldCount and FirstParentChain, the git format and field parsing."
+  - path: internal/gitrepo/gitrepo.go
+    lines: 84-113
+    holds: "The checked runners run, runChecked, runCheckedStdin, runCheckedEnv and runCheckedWithin."
+  - path: internal/fabricengine/boltrealign.go
+    lines: 80-107
+    holds: "realignBolt and replayOrRealignBolt; realignBolt is the one mover every realign shares."
+  - path: internal/fabricengine/housekeeping.go
+    holds: "Store housekeeping; expireRealignedReflogs sits before runAutoGC."
+  - path: internal/fabricengine/broadreconcile_test.go
+    lines: 275-335
+    holds: "The RealignsTheBoardOntoASquashedOriginAndReplaysItsOwnCommit subtest."
+  - path: internal/hubevents/event.go
+    lines: 40-66
+    holds: "The const block of the dobby's event kinds, now ending with KindBoltSquash."

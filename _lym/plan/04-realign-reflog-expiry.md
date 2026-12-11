@@ -1,7 +1,7 @@
 # Card 4 — realign-reflog-expiry
 
 **Create:**
-- `plan:internal/fabricengine#expireRealignedReflogs` -> `func expireRealignedReflogs(repo *gitrepo.Repo, boltDir string)`
+- `internal/fabricengine#expireRealignedReflogs`
 
 **Edit:**
 - `internal/fabricengine#realignBolt`
@@ -10,7 +10,7 @@
 - `internal/fabricengine_test#TestReconcile_RepairsALocalHubAndSettlesItAgainstOrigin`
 
 **Uses:**
-- `plan:internal/gitrepo#Repo.ExpireUnreachableReflog`
+- `internal/gitrepo#Repo.ExpireUnreachableReflog`
 - `internal/fabricengine#originNamespaceAt`
 - `internal/fabricengine_test#syncGit`
 - `internal/fabricengine_test#headBranch`

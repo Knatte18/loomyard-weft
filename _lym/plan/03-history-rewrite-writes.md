@@ -1,10 +1,10 @@
 # Card 3 — history-rewrite-writes
 
 **Create:**
-- `plan:internal/gitrepo#Repo.ImportChain` -> `func (r *Repo) ImportChain(from string, commits []ChainCommit) ([]string, error)`
-- `plan:internal/gitrepo#Repo.ExpireUnreachableReflog` -> `func (r *Repo) ExpireUnreachableReflog(ref string) error`
-- `plan:internal/gitrepo#importScratchRef` -> `const importScratchRef = "refs/gitrepo-import/scratch"`
-- `plan:internal/gitrepo_test#TestHistoryRewrites` -> `func TestHistoryRewrites(t *testing.T)`
+- `internal/gitrepo#Repo.ImportChain`
+- `internal/gitrepo#Repo.ExpireUnreachableReflog`
+- `internal/gitrepo#importScratchRef`
+- `internal/gitrepo_test#TestHistoryRewrites`
 - `internal/gitrepo/historywrites_integration_test.go`
 
 **Edit:**
@@ -19,7 +19,7 @@
 - `internal/gitrepo_test#newRepo`
 - `internal/gitrepo_test#writeFile`
 - `internal/gitrepo_test#commitAll`
-- `plan:internal/gitrepo_test#commitApart`
+- `internal/gitrepo_test#commitApart`
 - `internal/gitrepo_test#resolveRevOrFatal`
 
 **After:**

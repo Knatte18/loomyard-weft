@@ -1,0 +1,325 @@
+{
+  "runGuid": "a324086ed72489fa12f5a1c6902cde1d",
+  "planRecordsCommit": "5376f02c90a9a174856fb0e144ee2f6fb852c43b",
+  "planFingerprint": "496131e0d83c15bdf57534422de9c7b5a97c078e33d7374cc1f71e0c97d86b74",
+  "planFileHashes": {
+    "00-overview.md": "c7a9dcb5893ee3ce33efb27ad5da89baa4571ea31fd9d864a39fdf2442097aa4",
+    "01-chain-committer-identity.md": "ef948910aeb90c66c1b54628656673c72c9895b83d64f4b12d575b237752c73a",
+    "02-squash-fold-rule.md": "8463d8c0864dc9d3da3556e568e40b288d95526e52dce6b0482dec566dce3b1b",
+    "03-history-rewrite-writes.md": "d8ec8451743e6726212115b40735bd7e2b0b4f2633596f9db632dd4ef930ec95",
+    "04-realign-reflog-expiry.md": "bd56c2da1fb86aa2f14e5bc469ddd616e806d95d34d4464c11328d7c78f93282",
+    "05-bolt-squash-verb.md": "f68f7ba5265ddc3871649f880cddbf955a8465b3c449f6ac981db4d7f1139407",
+    "06-squash-event-kind.md": "df737e666918dcd36fe6573107c67b88cf9767a04ae1848fd262564dd5475c13",
+    "07-dobby-daily-squash.md": "d8d02a695994481f26a7a502efa319e52578917d86f1794a40a14a95e21c2217",
+    "08-squash-switch-wiring.md": "546dd93877bfcfeabd8e66b7e3e7ed540af03b6244edb718dab667a7a7d15587",
+    "09-pattern-docs-note.md": "ad93e8ccdfbd4fc7d0f7db4f6325fa52cfe92830a3c252ceb107fa073a049d0a"
+  },
+  "planOverviewFrameHash": "48962f56ce3ca3871e7d64eb2d30f502ae65e532c84ca1403fbd4c4b61277800",
+  "partition": [
+    {
+      "cards": [
+        "01-chain-committer-identity",
+        "03-history-rewrite-writes",
+        "04-realign-reflog-expiry",
+        "06-squash-event-kind"
+      ],
+      "profile": "dag",
+      "estimate": 187622,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 1,
+        "startup": 78600,
+        "read_union": 28832,
+        "cards": [
+          {
+            "card": 1,
+            "card_text": 456,
+            "reads": {
+              "file:internal/gitrepo/doc.go": 1872,
+              "package:internal/fabriccore": 2000,
+              "package:internal/gitrepo": 2000,
+              "tests:internal/fabriccore": 2000,
+              "tests:internal/gitrepo": 2000
+            },
+            "messages": 3.7800000000000002,
+            "written": 26538
+          },
+          {
+            "card": 3,
+            "card_text": 660,
+            "reads": {
+              "file:internal/gitrepo/doc.go": 1872,
+              "package:cmd/lym": 2000,
+              "package:internal/gitrepo": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/gitrepo": 2000
+            },
+            "messages": 3.7800000000000002,
+            "written": 26742
+          },
+          {
+            "card": 4,
+            "card_text": 588,
+            "reads": {
+              "file:internal/fabricengine/doc.go": 1176,
+              "file:internal/fabricengine/housekeeping.go": 2772,
+              "package:internal/fabricengine": 2000,
+              "tests:internal/fabricengine": 2000
+            },
+            "messages": 2.7,
+            "written": 19218
+          },
+          {
+            "card": 6,
+            "card_text": 240,
+            "reads": {
+              "file:internal/hubevents/doc.go": 1068,
+              "package:internal/hubevents": 2000,
+              "tests:internal/hubevents": 2000
+            },
+            "messages": 1.08,
+            "written": 7692.000000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "02-squash-fold-rule"
+      ],
+      "profile": "dag",
+      "estimate": 167218,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 2,
+        "startup": 78600,
+        "read_union": 8956,
+        "cards": [
+          {
+            "card": 2,
+            "card_text": 1416,
+            "reads": {
+              "file:internal/fabriccore/doc.go": 3540,
+              "package:internal/fabriccore": 2000,
+              "tests:internal/fabriccore": 2000
+            },
+            "messages": 11.34,
+            "written": 79662
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "05-bolt-squash-verb"
+      ],
+      "profile": "dag",
+      "estimate": 196170,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 3,
+        "startup": 78600,
+        "read_union": 15144,
+        "cards": [
+          {
+            "card": 5,
+            "card_text": 1824,
+            "reads": {
+              "file:internal/fabricengine/doc.go": 1176,
+              "file:internal/fabriclayout/doc.go": 144,
+              "package:cmd/lym": 2000,
+              "package:internal/fabricengine": 2000,
+              "package:internal/fabriclayout": 2000,
+              "tests:cmd/lym": 2000,
+              "tests:internal/fabricengine": 2000,
+              "tests:internal/fabriclayout": 2000
+            },
+            "messages": 14.580000000000002,
+            "written": 102426.00000000001
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "07-dobby-daily-squash"
+      ],
+      "profile": "dag",
+      "estimate": 226706,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 4,
+        "startup": 78600,
+        "read_union": 53900,
+        "cards": [
+          {
+            "card": 7,
+            "card_text": 1056,
+            "reads": {
+              "file:docs/overview.md": 33708,
+              "file:internal/dobbyengine/doc.go": 11136,
+              "package:docs": 2000,
+              "package:internal/dobbyengine": 2000,
+              "tests:docs": 2000,
+              "tests:internal/dobbyengine": 2000
+            },
+            "messages": 13.5,
+            "written": 94206
+          }
+        ]
+      }
+    },
+    {
+      "cards": [
+        "08-squash-switch-wiring",
+        "09-pattern-docs-note"
+      ],
+      "profile": "dag",
+      "estimate": 144328,
+      "breakdown": {
+        "weights": {
+          "orientation": 51000,
+          "batch_growth": 0,
+          "fork_messages": 4,
+          "message_context": 6900,
+          "target_messages": 0.54,
+          "test_file_messages": 0,
+          "uses_messages": 0,
+          "context_per_line": 12,
+          "package_context": 2000,
+          "write_per_card_line": 12
+        },
+        "position": 5,
+        "startup": 78600,
+        "read_union": 27136,
+        "cards": [
+          {
+            "card": 8,
+            "card_text": 672,
+            "reads": {
+              "file:internal/beamcli/doc.go": 4200,
+              "file:internal/fabricengine/doc.go": 1176,
+              "file:internal/fabricengine/template.yaml": 108,
+              "package:internal/beamcli": 2000,
+              "package:internal/fabricengine": 2000,
+              "tests:internal/beamcli": 2000,
+              "tests:internal/fabricengine": 2000
+            },
+            "messages": 3.24,
+            "written": 23028
+          },
+          {
+            "card": 9,
+            "card_text": 660,
+            "reads": {
+              "file:PATTERN.md": 888,
+              "file:pattern/PATTERN-fabric-boundary.md": 2376,
+              "file:pattern/PATTERN-fabric-core.md": 1056,
+              "package:.": 2000,
+              "package:pattern": 2000,
+              "tests:.": 2000,
+              "tests:pattern": 2000
+            },
+            "messages": 2.16,
+            "written": 15564.000000000002
+          }
+        ]
+      }
+    }
+  ],
+  "batches": {
+    "1": {
+      "slug": "chain-committer-identity",
+      "cards": [
+        "01-chain-committer-identity",
+        "03-history-rewrite-writes",
+        "04-realign-reflog-expiry",
+        "06-squash-event-kind"
+      ],
+      "cardHashes": {
+        "01-chain-committer-identity": "ef948910aeb90c66c1b54628656673c72c9895b83d64f4b12d575b237752c73a",
+        "03-history-rewrite-writes": "d8ec8451743e6726212115b40735bd7e2b0b4f2633596f9db632dd4ef930ec95",
+        "04-realign-reflog-expiry": "bd56c2da1fb86aa2f14e5bc469ddd616e806d95d34d4464c11328d7c78f93282",
+        "06-squash-event-kind": "df737e666918dcd36fe6573107c67b88cf9767a04ae1848fd262564dd5475c13"
+      },
+      "startSha": "4195a476c7a373abc69fd8a2d7f2050a41330356",
+      "kind": "strand",
+      "spawnedAt": "2026-12-11T22:42:47Z",
+      "begunAt": "2026-12-11T22:42:47Z",
+      "endedAt": "2026-12-11T22:51:54Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "01-chain-committer-identity",
+        "status": "done",
+        "head_sha": "a2fe92a7d4113e17534f0b20edba97c68d8dc1fd",
+        "deviations": [
+          "internal/gitrepo/historywrites.go"
+        ]
+      },
+      "cardShas": [
+        "a2fe92a7d4113e17534f0b20edba97c68d8dc1fd"
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "batch": 1,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/bolt-squash-daily/_lym/weaver/reports/01-chain-committer-identity-a1.yaml",
+      "strandGuid": "06ef85f6e3f9f9d1c3497d3341936d03",
+      "strandName": "ly:bolt-squash-daily:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-11T22:42:48Z"
+    }
+  ],
+  "batchEnds": {
+    "1": "a2fe92a7d4113e17534f0b20edba97c68d8dc1fd"
+  },
+  "lastEnd": "a2fe92a7d4113e17534f0b20edba97c68d8dc1fd"
+}

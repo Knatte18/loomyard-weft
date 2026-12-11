@@ -8,7 +8,7 @@
 - `internal/gitrepo_test#TestFirstParentReads`
 
 **Create:**
-- `plan:internal/gitrepo_test#commitApart` -> `func commitApart(t *testing.T, dir, message string, authored, committed time.Time)`
+- `internal/gitrepo_test#commitApart`
 
 **Extends:**
 - `internal/gitrepo/doc.go`

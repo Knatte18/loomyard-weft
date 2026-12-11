@@ -49,7 +49,7 @@
 - `plan:internal/fabriccore#ActionBoltSquashImport`
 - `plan:internal/fabriccore#ActionBoltSquashPush`
 - `plan:internal/fabriccore#SquashedChain`
-- `plan:internal/gitrepo#Repo.ImportChain`
+- `internal/gitrepo#Repo.ImportChain`
 - `internal/hubforge#NewOneRepoHub`
 - `internal/hubforge#CloneSecond`
 - `internal/hubforge#Hub.BoardDir`

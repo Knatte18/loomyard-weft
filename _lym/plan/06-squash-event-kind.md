@@ -1,7 +1,7 @@
 # Card 6 — squash-event-kind
 
 **Create:**
-- `plan:internal/hubevents#KindBoltSquash` -> `const KindBoltSquash = "bolt-squash"`
+- `internal/hubevents#KindBoltSquash`
 
 **Edit:**
 - `internal/hubevents#Important`

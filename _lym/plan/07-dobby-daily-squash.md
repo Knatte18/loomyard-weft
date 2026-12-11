@@ -30,7 +30,7 @@
 - `docs/overview.md`
 
 **Uses:**
-- `plan:internal/hubevents#KindBoltSquash`
+- `internal/hubevents#KindBoltSquash`
 - `internal/dobbyengine#daemon.recordEvent`
 - `internal/dobbyengine#daemon.logLine`
 - `internal/dobbyengine#newCacheTrimHarness`
