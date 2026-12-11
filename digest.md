@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:39:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:39:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gate-farm-first
@@ -968,8 +968,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 15:08 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-10 14:58 board-write by ly:orch: changed T11 drop-hub-max-runs: body, title
 - 12-10 14:55 board-write by ly:orch: changed T11 drop-hub-max-runs: status none → draft
-- 12-10 14:39 board-write by ly:orch: changed T11 drop-hub-max-runs: released, status draft → none
-- 12-10 14:39 board-write by ly:orch: created T11 drop-hub-max-runs (task)
 
 ## tenter-config-dir-in-bolt
 
