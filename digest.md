@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:23:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:23:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## loop-failed-stop-dropped
+
+- 12-11 12:23 landing by ly:DOBBY: loop-failed-stop-dropped: landed as 27eda4172781
+- 12-11 12:03 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:15 board-write by ly:orch: changed T20 loop-failed-stop-dropped: released, status draft → none
+- 12-11 10:14 board-write by ly:orch: changed T20 loop-failed-stop-dropped: depends_on
+- 12-11 10:14 board-write by ly:orch: changed T20 loop-failed-stop-dropped: profile none → light
+- 12-11 10:14 board-write by ly:orch: changed T20 loop-failed-stop-dropped: handle B12 → T20, kind note → task, status none → draft
 
 ## weaver-stops-after-parent-step
 
@@ -152,14 +161,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:46 run-start by ly:DOBBY: started the run's first pass
 - 12-11 10:15 board-write by ly:orch: changed T18 anchor-resume-drops-edits: released, status draft → none
 - 12-11 10:06 board-write by ly:triage: changed T18 anchor-resume-drops-edits: body, handle B2 → T18, kind note → task, priority, profile none → solid, recipe none → darn, status none → draft; merged B3 droplocal-resets-unread-tip into anchor-resume-drops-edits; merged B4 pull-replays-ended-runs into anchor-resume-drops-edits; merged B5 prune-failed-probe-reads-clean into anchor-resume-drops-edits; merged B7 remove-any-error-reads-no-origin into anchor-resume-drops-edits; merged B11 ledger-prune-drops-handovers into anchor-resume-drops-edits; merged B16 archive-tag-noop-recorded into anchor-resume-drops-edits, because Triage: B2, B3, B4, B5, B7, B11 and B16 all carry the fabric module label, so they form one group and one bundled darn task, profile solid.
-
-## loop-failed-stop-dropped
-
-- 12-11 12:03 run-start by ly:DOBBY: started the run's first pass
-- 12-11 10:15 board-write by ly:orch: changed T20 loop-failed-stop-dropped: released, status draft → none
-- 12-11 10:14 board-write by ly:orch: changed T20 loop-failed-stop-dropped: depends_on
-- 12-11 10:14 board-write by ly:orch: changed T20 loop-failed-stop-dropped: profile none → light
-- 12-11 10:14 board-write by ly:orch: changed T20 loop-failed-stop-dropped: handle B12 → T20, kind note → task, status none → draft
 
 ## E9 ts-farm-node-too-followup-f07ee1
 
