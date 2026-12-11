@@ -1,6 +1,6 @@
 # Find where arras and darn runs can save more time
 
-`run-time-savings-study` · Task · research, loom, shed, landing, gate, report · starting · Worktree-Create
+`run-time-savings-study` · Task · research, loom, shed, landing, gate, report · running · Darn-Write
 
 ## Goal
 

@@ -1,6 +1,6 @@
 # Refuse PR-Review, beam pr verbs and pair teardown GitHub writes inside a tent
 
-`tent-github-writ-followup-63b137` · Task · enhancement, landing, git · landing · Finalize
+`tent-github-writ-followup-63b137` · Task · enhancement, landing, git · done
 
 Only the intake close, the intake import's close, Finalize's landing and lym selfreport create refuse inside a tent. Four writers attempt GitHub writes inside a tent with no tent check: PR-Review (internal/landingshed/prreview.go pushTask, findOrOpenPullRequest, Edit, SetDraft, closeIfOpen), lym beam pr, ready and pr close (internal/beamcli/pr.go), and pair teardown's pull-request close (internal/pairteardown/pullrequest.go). Their push fails at the github route, with a way forward that does not apply, and their REST calls bypass the github-api route. Each should refuse before its first GitHub write and name the host-shell step, as Finalize's halting refusal does. Task tent-github-writes left this out because its board entry delivers only the four refusals.
 
