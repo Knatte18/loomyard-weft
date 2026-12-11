@@ -1,0 +1,25 @@
+## Goal
+
+```markdown
+## Seen
+
+tenter tests escapes against a copy of lym's agent grants, `cli/testdata/lym-agent/grants.yaml` in Knatte18/tenter.
+If lym's `_tenter/` config changes and that copy does not, tenter's tests prove the wrong policy.
+
+## Idea
+
+A lym test compares the grants lym writes for an agent with tenter's lym-agent test data at the tenter version in `go.mod`, and fails on any difference.
+A change to lym's grants then goes with a matching change in tenter.
+```
+
+## Scope
+
+## Decisions
+
+## Constraints
+
+## Auto-mode assumptions
+
+## Open risks
+
+## Acceptance criteria
