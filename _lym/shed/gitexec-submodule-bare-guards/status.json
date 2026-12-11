@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Burler-Review",
+  "current_producer": "Code-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Burler-Review",
-    "last": "Code-Bouncer → bounced to Code-Burler-Review",
+    "now": "Code-Burler-Fix",
+    "last": "Code-Burler-Review → bounced to Code-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -98,6 +98,30 @@
       "at": "2026-12-11T19:16:32Z",
       "started_at": "2026-12-11T19:16:16Z",
       "routed_to": "Code-Burler-Review"
+    },
+    {
+      "producer": "Code-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/gitexec-submodule-bare-guards/_lym/reviews/code/round-1-review.md",
+      "at": "2026-12-11T19:22:14Z",
+      "started_at": "2026-12-11T19:16:33Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-11T19:22:12.877565772Z",
+          "end": "2026-12-11T19:22:12.87799795Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-11T19:22:13.086210237Z",
+          "end": "2026-12-11T19:22:13.086542028Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Code-Burler-Fix"
     }
   ],
   "product": {
