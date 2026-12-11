@@ -1,54 +1,58 @@
-# Stop PR-Review, beam PR verbs and pair teardown's close inside a tent
+# Stop PR-Review, beam PR verbs and teardown GitHub writes inside a tent
 
-Inside a tent, four GitHub writers already refused: `lym board intake close`, `lym board intake import`'s close, Finalize and `lym selfreport create`.
-Four more made GitHub writes there with no tent check:
-PR-Review, `lym beam pr open`, `update` and `close`, `lym beam ready`, and pair teardown's pull-request close.
-Their push fails at the proxy's `github` route with a way forward that does not apply,
-and the `github-api` route allows no REST write.
-This change makes each of them stop before its first GitHub write and name the step the operator runs from a host shell.
+PR-Review, `lym beam pr open`, `update` and `close`, `lym beam ready` and pair teardown's pull-request close
+had no tent check.
+Inside a tent a push failed at the proxy's `github` route with a way forward that did not apply,
+and a REST write went to the `github-api` route, which allows none.
+Each now stops before its first GitHub write and names the step the operator runs from a host shell,
+as Finalize already did.
 
 ## What changes
 
-- **PR-Review** halts `blocked` with the `HaltTented` halt kind inside a tent:
-  - before it pushes the task branch, finds or opens the pull request, sets its title and body, marks it ready or waits on the review;
-  - before it closes a recorded pull request when the landing no longer goes through one, keeping the record.
+- **PR-Review** halts `blocked` with the `HaltTented` kind inside a tent:
+  - on a landing that goes through a reviewed pull request, before it pushes, writes on GitHub or starts the review wait;
+  - on a landing that goes through no pull request, only when the recorded one is open and would have to be closed.
+    The record is kept.
+    A merged or closed one is dropped as outside a tent.
 
-  A landing that merges its pull request at once still passes, since PR-Review writes nothing then and Finalize halts in its place.
-  The reason names `lym loom step --until-stop` from a host shell in the task worktree, as Finalize's tented halt does.
-  The halt is now one package function, `tentedHalt`, which both rows call;
-  Finalize's reason keeps its `landing stop: ` prefix and PR-Review's has none, as with its other GitHub halts.
-- **`lym beam pr open`, `update` and `close`** refuse inside a tent before any read, push or GitHub call.
-  The refusal names the same verb run from a host shell.
-  `landDeps` gains a `Tented` field, wired to `tenting.Inside`; nil reads as outside a tent.
-- **`lym beam ready`** refuses inside a tent only at the point where, under `beam.pull_request` review, it would open the beam's pull request or push and update a recorded one.
-  The refusal names `lym beam ready <slug>` from a host shell.
-  A ready whose pull request already stands at the beam's head writes the ready record inside a tent as before.
-- **`lym beam describe`** with a recorded pull request records the description, then gets `pr update`'s tented refusal for the update that follows.
-- **Pair teardown** inside a tent leaves an open recorded pull request open.
-  It still reads the status, then logs a warning naming the pull request's URL and `gh pr close` from a host shell.
-  As with every other failure of that close, the teardown goes on.
-- `docs/tenter-network.md`'s "What tenting disables" now lists these refusals.
-  The paragraph saying only four writers refuse is gone.
-- The package docs of `landingshed`, `beamcli` and `pairteardown`, and the doc comments of `Deps.Tented` and `HaltTented`, say the same.
+  A landing that merges its pull request at once still passes PR-Review, and Finalize halts in its place.
+  The reason names `lym loom step --until-stop` from a host shell in the task worktree.
+  Finalize and PR-Review now share one `tentedHalt` function.
+- **`lym beam pr open`, `update` and `close`** refuse before any read, push or GitHub call,
+  naming the same verb run from a host shell.
+- **`lym beam ready`** refuses only where, under `beam.pull_request` review,
+  it would open the beam's pull request or push and update the recorded one.
+  A beam whose pull request already stands at its head is still marked ready inside a tent.
+- **`lym beam describe`** with a recorded pull request records the description,
+  then fails with `pr update`'s tented refusal.
+- **Pair teardown** leaves an open recorded pull request open,
+  logs a warning with its URL and `gh pr close`, and carries on.
+- **The run's pull request record** is committed but not pushed inside a tent; the pair's next push carries it.
+  This covers PR-Review's record commits and `pr-continue`'s.
+- `docs/tenter-network.md`, the package docs and the doc comments are updated to match,
+  except for one comment named under "To check by hand".
 
 ## Design decisions
 
-- **Refuse at the top of the `pr` verbs, and only at the write in `ready`.**
-  `pr open`, `update` and `close` exist to write on GitHub, so a tented call has nothing left to do.
-  `ready` also judges and writes the ready record,
-  so it refuses only when the review mode makes it write on GitHub, and still flags a beam whose pull request needs nothing.
+- **The `pr` verbs refuse at the top, `ready` only at the write.**
+  The `pr` verbs exist to write on GitHub, while `ready` can finish without a write.
 - **Pair teardown warns instead of refusing.**
-  Its close was already best-effort, logging every failure and never stopping the teardown, so a tented close follows that rule.
-  It reads the status first, through the `github-api` route, so the warning appears only for a pull request that is open.
-- **PR-Review halts before its wait as well as before its first push.**
-  The wait pushes gated heads and sets the pull request's title and body, so a review cannot run inside a tent at all.
-  The host-shell `lym loom step --until-stop` then holds that shell for the whole review, since the wait has no timeout.
+  Its close was already best-effort and never stopped a teardown.
+  It still reads the status, so it warns only about a pull request that is open.
+- **PR-Review halts on the whole review path**, whatever state a recorded pull request is in,
+  because the push and the wait's later pushes and edits are all GitHub writes.
+  The host-shell `lym loom step --until-stop` then runs the review from that shell.
+- **The record push is skipped, not attempted.**
+  A tent refuses every push, and that refusal is not one a caller retries.
 
 ## To check by hand
 
-- A tented PR-Review halt was driven only through the row's fakes.
-  Run a task with `beam.pull_request` review inside a tent and confirm the run blocks at PR-Review with halt kind `tented`,
+- No tented behaviour here was run inside a real tent; the tests stand in for the tent check.
+  Run a task with `beam.pull_request` review inside a tent and confirm it blocks at PR-Review with halt kind `tented`,
   and that `lym loom step --until-stop` from a host shell then pushes and opens the pull request.
+- The doc comment on `pullRequestRecordCommitter` in `internal/loomcli/landingdeps.go` is wrong:
+  it says that inside a tent the function "commits and pushes nothing".
+  The code commits and skips only the push.
 
 ## Merge danger
 
