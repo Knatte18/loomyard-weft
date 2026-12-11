@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:27:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:32:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## creel-cross-hub-reply-sender
+
+- 12-11 12:32 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2: keep the board entry's sent.To check, which the machine path already applies to forwarded machine mail; document in the Deliver doc comment and doc.go's cross-hub reply line that a reply from a strand the message was forwarded to is refused, and add a crosshub_test.go row that forwards the inbound message and pins that refusal. A forward-aware cross-hub reply is filed as follow-up work. No BLOCKING finding is open; the round is below the hard cap.
+- 12-11 12:16 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:44 board-write by ly:orch: changed T21 creel-cross-hub-reply-sender: released, status draft → none
+- 12-11 10:43 board-write by ly:orch: changed T21 creel-cross-hub-reply-sender: body, title; merged B12 creel-machine-dedup-loses-mail into creel-cross-hub-reply-sender
+- 12-11 10:32 settle by ly:AUTONOMY: offered the draft offer of creel-cross-hub-reply-sender in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-11 10:22 board-write by ly:triage: changed T21 creel-cross-hub-reply-sender: body, handle B3 → T21, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged B9 creel-journal-torn-mid-file into creel-cross-hub-reply-sender, because triage: notes B3 and B9 both change internal/creelengine, so one group becomes one darn task, profile solid for a bundle
 
 ## E8 ts-language-skills-missing
 
@@ -92,14 +101,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:53 run-start by ly:DOBBY: started the run's first pass
 - 12-11 10:15 board-write by ly:orch: changed T19 board-note-slug-path-escape: released, status draft → none
 - 12-11 10:06 board-write by ly:triage: changed T19 board-note-slug-path-escape: body, handle B1 → T19, kind note → task, priority, profile none → solid, recipe none → darn, status none → draft; merged B6 board-write-error-after-save into board-note-slug-path-escape; merged B13 board-replay-skips-write-checks into board-note-slug-path-escape; merged B14 boardserve-refuses-landed-write into board-note-slug-path-escape; merged B15 boardserve-exit-skips-drain into board-note-slug-path-escape, because Triage: B1, B6, B13, B14 and B15 all carry the board module label, so they form one group and one bundled darn task, profile solid.
-
-## creel-cross-hub-reply-sender
-
-- 12-11 12:16 run-start by ly:DOBBY: started the run's first pass
-- 12-11 10:44 board-write by ly:orch: changed T21 creel-cross-hub-reply-sender: released, status draft → none
-- 12-11 10:43 board-write by ly:orch: changed T21 creel-cross-hub-reply-sender: body, title; merged B12 creel-machine-dedup-loses-mail into creel-cross-hub-reply-sender
-- 12-11 10:32 settle by ly:AUTONOMY: offered the draft offer of creel-cross-hub-reply-sender in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-11 10:22 board-write by ly:triage: changed T21 creel-cross-hub-reply-sender: body, handle B3 → T21, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged B9 creel-journal-torn-mid-file into creel-cross-hub-reply-sender, because triage: notes B3 and B9 both change internal/creelengine, so one group becomes one darn task, profile solid for a bundle
 
 ## seedchild-override-record-torn
 
@@ -1002,9 +1003,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 12:56 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: the board entry asks that the board pusher never wait unbounded on a lock or gate. The board write lock in commitDirty is the one wait still unbounded in practice and lock.AcquireWriteLockWithin already exists, so PusherSync bounds it and a timeout reads as owed (ErrPushLockBusy). The gap is accepted for pauserecord.Admit (a pause is the operator's hold, attemptPush checks it first, and the wait ends with the pause) and for the push-round lock (its holder's git push runs under gitexec's timeout and stall bound).
 - 12-10 12:37 run-start by ly:DOBBY: started the run's first pass
 - 12-10 12:37 run-start by ly:DOBBY: started the run's first pass
-- 12-10 12:30 board-write by ly:orch: changed T6 board-pusher-never-pushes: released
-- 12-10 12:30 board-write by ly:orch: changed T6 board-pusher-never-pushes: released, status draft → none
-- 12-10 12:30 board-write by ly:orch: created T6 board-pusher-never-pushes (task)
 
 ## lym-tenter-verb
 
