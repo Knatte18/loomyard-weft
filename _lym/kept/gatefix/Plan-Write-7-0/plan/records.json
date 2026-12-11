@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "e9a70adc0fb16f790330698160fce643",
+    "sessionId": "4f3b7eae-4291-4987-8e75-b2dfe59af058",
+    "engine": "claude",
+    "spawnedAt": "2026-12-11T19:17:30Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/autonomy-cells-overrides/.lym/shuttle/7cabd0ae44c6e55c76ddfdd395e28cd7",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/autonomy-cells-overrides/.lym/shuttle/7cabd0ae44c6e55c76ddfdd395e28cd7/events.jsonl",
+    "eventsOffset": 2220,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/autonomy-cells-overrides/_lym/kept/gatefix/Plan-Write-7-0/plan/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/autonomy-cells-overrides/_lym/kept/gatefix/Plan-Write-7-0/plan/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-11T19:18:45Z",
+    "verdict": "passed"
+  }
+]
