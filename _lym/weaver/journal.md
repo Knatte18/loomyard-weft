@@ -84,3 +84,19 @@ Reads:
 - `internal/shuttleengines/access.go`: Access, AccessSpec and ReedAccess, the seam the callers build through
 - `internal/battencli/cancelcmd.go` lines 565-610: primeShuttleRunner and the new primeAccess helper
 - `internal/burlercli/run.go` lines 150-205: runCmd's RunE, where the tented refusal sits
+
+## Batch 08-loom-through-broker, attempt 1
+
+New file internal/loomcli/tented.go holds pairAccess (the one Access build, used by pairShuttleRunner and tentedResume), tentedStep, tentedStart, tentedStartFields, tentedResume and recordedFailure.
+resolvePersistentPreRun aborts a tented step and also replaces cmd.RunE with a no-op, because clihelp.Abort ignores a zero exit code and a finished step would otherwise run its body.
+tentedResume returns its failure and resumeCmd reports it; tentedStart reports its own failures through clihelp.SetExit.
+Brokered arbiter closure is loomCLI.brokeredArbiter in arbiter.go, set as Deps.Brokered; the Go driver's tackler shuttle is built in goDriverDepsFor.
+TestCall_SpawnPath gained one subtest for the brokered call, using the new callFixture.brokered field.
+The cold fixer split comment lines in loomcli/doc.go, looparm.go, tented.go and shedarbiter/doc.go to pass lint-comments.
+
+signature change: plan:internal/loomcli#loomCLI.tentedStep: func (c *loomCLI) tentedStep(cmd *cobra.Command, args []string) int -> same (unchanged; listed only to say it resolves its own location, since the pre-run has not armed c.location yet)
+
+Reads:
+- `internal/loomcli/cli.go` lines 283-320: resolvePersistentPreRun, where the tented step branch sits before arm
+- `internal/loomcli/start.go` lines 628-730: startCmd RunE, where the tented start branch follows the bootstrap lock
+- `internal/shedarbiter/call_test.go` lines 400-700: TestCall_SpawnPath table and loop, and callFixture.deps

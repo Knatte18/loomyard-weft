@@ -1,9 +1,9 @@
 # Card 8 — Loom's step, driver start, resume, tackler and arbiter go through the broker in a tent
 
 **Create:**
-- `plan:internal/loomcli#loomCLI.tentedStep` -> `func (c *loomCLI) tentedStep(cmd *cobra.Command, args []string) int`
-- `plan:internal/loomcli#loomCLI.tentedResume` -> `func (c *loomCLI) tentedResume(ctx context.Context, out io.Writer) error`
-- `plan:internal/loomcli#loomCLI.tentedStart` -> `func (c *loomCLI) tentedStart(ctx context.Context, out io.Writer, driver string, bootstrapLock *lock.FileLock) (proceeded bool, joined bool, driverGUID string)`
+- `internal/loomcli#loomCLI.tentedStep`
+- `internal/loomcli#loomCLI.tentedResume`
+- `internal/loomcli#loomCLI.tentedStart`
 
 **Edit:**
 - `internal/loomcli#pairShuttleRunner`
