@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:16:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:17:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## reed-replay-rewrap
+
+- 12-11 08:17 run-start by ly:DOBBY: started the run's first pass
+- 12-11 08:00 run-start by ly:DOBBY: started the run's first pass
+- 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: released, status draft → none
+- 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: profile none → solid, recipe none → darn
+- 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: handle B1 → T5, kind note → task, status none → draft
+- 12-10 20:16 board-write by ly:orch: created B1 reed-replay-rewrap (note)
 
 ## orch-exit-resumes
 
@@ -110,14 +119,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 08:01 board-write by ly:orch: changed T10 halt-note-repeat-history: released, status draft → none
 - 12-11 08:00 board-write by ly:orch: changed T10 halt-note-repeat-history: profile none → light, recipe none → darn
 - 12-11 08:00 board-write by ly:orch: changed T10 halt-note-repeat-history: handle B7 → T10, kind note → task, status none → draft
-
-## reed-replay-rewrap
-
-- 12-11 08:00 run-start by ly:DOBBY: started the run's first pass
-- 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: released, status draft → none
-- 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: profile none → solid, recipe none → darn
-- 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: handle B1 → T5, kind note → task, status none → draft
-- 12-10 20:16 board-write by ly:orch: created B1 reed-replay-rewrap (note)
 
 ## prebuilt-prune-live
 
