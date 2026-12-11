@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:02:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:06:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T10 pr-record-committer-doc
+
+- 12-11 18:06 board-write by ly:orch: changed T10 pr-record-committer-doc: handle B1 → T10, kind note → task, status none → draft
+- 12-11 17:35 board-write by ly:orch: created B1 pr-record-committer-doc (note)
 
 ## weft-history-squash
 
@@ -99,10 +104,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 17:38 run-start by ly:DOBBY: started the run's first pass
 - 12-11 15:55 board-write by ly:orch: changed T13 dobby-friction-reflection: released, status draft → none
-
-## B1 pr-record-committer-doc
-
-- 12-11 17:35 board-write by ly:orch: created B1 pr-record-committer-doc (note)
 
 ## tent-creel-dobby
 
