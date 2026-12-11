@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:10:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:10:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T13 edit-loop-notice-fires-on-fixers
+
+- 12-11 14:10 board-write by ly:orch: changed T13 edit-loop-notice-fires-on-fixers: handle B4 → T13, kind note → task, status none → draft
+- 12-11 13:35 board-write by ly:orch: changed B4 edit-loop-notice-fires-on-fixers: body
+- 12-11 13:30 board-write by ly:orch: created B4 edit-loop-notice-fires-on-fixers (note)
 
 ## T12 teardown-readonly-scratch
 
@@ -180,11 +186,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:48 board-write by ly:orch: changed T9 subagents-cd-despite-rule: released, status draft → none
 - 12-11 10:48 board-write by ly:orch: changed T9 subagents-cd-despite-rule: profile none → light
 - 12-11 10:48 board-write by ly:orch: changed T9 subagents-cd-despite-rule: handle E5 → T9, kind note → task, status none → draft
-
-## B4 edit-loop-notice-fires-on-fixers
-
-- 12-11 13:35 board-write by ly:orch: changed B4 edit-loop-notice-fires-on-fixers: body
-- 12-11 13:30 board-write by ly:orch: created B4 edit-loop-notice-fires-on-fixers (note)
 
 ## reed-down-kills-shared-server
 
