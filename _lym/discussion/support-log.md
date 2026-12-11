@@ -71,7 +71,26 @@ Six lens forks returned reports; each is saved beside this log.
 
 ## Review rounds
 
-_No rounds yet._
+### Round 1
+
+Every finding fixed; F9 fixed differently, since tmux(1) states no attach exit status after `detach-client` and no recorded run exists, so D6 names that status unverified and leaves it to the tmux-tier criterion.
+
+- F1: D4's record names the starter's worktree; only the starter settles while it exists, `exitWorktreeGone` stops the agent, and Q4's any-dobby pick now holds for starts only.
+- F2: D2's copy is an `internal/friction` function wired as a `LandDeps` seam; the run-records bullet names it.
+- F3: `frictionengine` gains a `runs/<slug>/` scan; the attempt directory keeps that layout.
+- F4: D4 writes the record before the start and adds the strand after; a record with no strand settles by report or deadline.
+- F5: a failed attempt sets a doubling backoff capped at 24 hours.
+- F6 and F11: the hand-off runs first in `Call`, before the land lock, with a bounded, pausable wait; D4 releases the lock before the start.
+- F7: the mark lists the names handed on; leftover temp files are removed.
+- F8 and F12: the window-closed predicate reads the current row only, and `lym machine start` no longer reads it, reversing the Turn 3 lens review's existing-paths 2.
+- Self-check: the lock's scope agrees across D2 and D4; D1 names a failed old reflection; any dobby clears a record 24 hours past its deadline; a no-strand record's overlap and the unverified `exitWorktreeGone` stop are stated; Scope names the retry state.
+- F10: D6's Bound names that detaching reaches the operator's terminals.
+- F13: D1's Rationale names live old processes; Open risks gains the old batten pass case.
+
+### Round 2
+
+- F1: D4's attempt-directory copy goes through D2's `internal/friction` copy function, the run-records bullet names it as that copy's writer too, and a leaf-packages constraint keeps the friction lock and its wait in the callers.
+- Self-check: D2 names the copy function's destination as the caller's, D4 names what the dobby passes, and the lock wording says only `Land` polls.
 
 ## Question ledger
 
