@@ -270,7 +270,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #444](https://github.com/Knatte18/loomyard/issues/444).\n\n## Seen\n\nA beam task's Finalize row ran its gate (tier 0 and tier 1, scope all) three times in a row,\nabout 23 minutes of test wall time in total, before the task could land.\nIts parent branch moved twice while it waited:\n\n- 17:54 a sibling task landed a code change on the beam branch;\n- 18:26 another sibling landed a change touching only `*.md` files under `doc/`.\n\nThe finalize gate calls started at 18:14, 18:28 and 18:39.\nThe 18:28 call started two minutes after the docs-only landing,\nalthough the hub's gate config lists `inert_paths: [\"*.md\", \"doc/*\"]`.\n`lym gate report` shows `tier_runs: 5` and `wall_seconds: 1404.6` for finalize.\n\nIn a .NET hub, tier 1 alone takes about ten minutes, so every move of the parent costs a full rerun,\nand with several siblings landing close together a task can wait on gate reruns longer than its own work took.\n\n## Expected\n\n1. While a task's Finalize gate runs, the parent branch holds still for it:\n   a landing queue, or a hold that lets a sibling land only after the running finalize lands or fails.\n2. A parent move that touches only inert paths does not restart the gate.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-11T18:23:06Z",
       "revised": "2026-12-11T19:26:37Z",
       "released": "2026-12-11T19:26:52Z",
@@ -334,7 +334,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `weft-history-squash`.\n\nTakes: Nothing from another part. It hooks the three judges that meet the board branch's origin today: the Bolt pull rule (`internal/fabriccore/boltpull.go`, run from `fabricengine.Bolt.Pull`), `fabriccore.JudgeBranch` in the origin reconcile (`internal/fabricengine/originreconcile.go`), and the rejected-push retry `retryBoltPush` in `internal/fabricengine/pushclassified.go`. `cmd/lym/filelength_test.go` caps `pushclassified.go` at its current length, so the retry's new consult and the mover live in a new file of `internal/fabricengine`.\nDelivers: D6 in every step but the reflog expiry after a realign: one fabriccore verdict for an origin tip that does not descend from the last-held tip, consulted by the three judges; the engine reads every value of the tracking ref's reflog through `gitrepo.Repo.Reflog` (not through `fabriccore.TrackingValues`), takes the newest value the local head descends from as the last-held tip, fills the snapshot with that tip's effective day and whether origin's chain holds its twin or has folded its day, and moves or replays under the board write lock and the push lock, judging again under them; every other case keeps today's `BoltSkipDiverged` path. Because D6 reads the last-held tip's effective day and origin's folded days by D2's rule, this part builds D2's effective-day step (a commit's UTC committer day, raised to its predecessor's effective day and capped at today, the chain read oldest first) and the read of the `Lym-Bolt-Squash: \u003cyyyy-mm-dd\u003e` and `Lym-Bolt-Squash: baseline` trailers, as pure fabriccore functions with their own tier0 rows; bolt-squash-daily builds the rest of D2 on them. D6's step that expires the reflog entries once a realign succeeds is built by bolt-squash-daily with D7.\nExports: The fabriccore realign verdict and its snapshot fields (all reflog values, the last-held tip, its effective day, twin and folded-day facts), called by the Bolt pull rule, `JudgeBranch` and the push retry in this part; the fabriccore effective-day and squash-trailer functions, called by this part's snapshot fill and later also by bolt-squash-daily's fold rule; a gitrepo first-parent read that returns each commit's committer date and message, called by this part's snapshot fill; the realign mover in `internal/fabricengine`, called by the three judges' paths in this part.\n\nThe part changes these packages:\n\n- internal/fabriccore (about 750 changed lines)\n- internal/fabricengine (about 450 changed lines)\n- internal/gitrepo (about 150 changed lines)\n",
-      "status": "running · PR-Review",
+      "status": "done",
       "created": "2026-12-11T19:11:41Z",
       "revised": "2026-12-11T19:11:41Z",
       "released": "2026-12-11T19:11:41Z",
@@ -391,6 +391,25 @@
       "body": "## Seen\n\nThe farm is the operator's Windows machine, running its server in WSL2.\nWhen the operator uses that machine for heavy work of their own, such as a game,\ngate runs on the farm take every hardware thread the VM has, and the machine slows down.\nThe levers today are all static and need a restart:\n`gate.farm.slots` and `gate.farm.tier_parallel` take effect at the next `lym gate farm start` after a drain,\nand `.wslconfig`'s `processors` needs `wsl --shutdown`.\nStopping the server works, since gate runs fall back to the machine the gate call runs on, but it is all or nothing.\n\n## Idea\n\nLet the operator cap the farm's CPU use on demand, without a restart, and lift the cap again:\n\n- Run every farm run inside one cgroup of the server's, and set that cgroup's `cpu.max` to the cap.\n  A cap inside the VM leaves the VM's other vCPUs idle, which hands that CPU back to the Windows host;\n  a lower `nice` or `cpu.weight` alone would not, since Windows schedules the VM's vCPUs, not the processes inside it.\n- A `lym` verb, run on the machine whose hubs call the farm or on the farm machine itself, sends the cap to the connected farm, for example as a share of its threads,\n  and the farm's slot report shows the cap in force.\n- A cap of zero pauses the farm: it refuses new leases and gate runs fall back to the calling machine, as a draining farm's do.\n\nOpen questions for the run's Discussion: whether the cap also lowers the slots offered or only the CPU each run gets,\nand whether the cap holds across a server restart.\n",
       "created": "2026-12-11T19:39:28Z",
       "revised": "2026-12-11T19:40:32Z"
+    },
+    {
+      "id": 2749,
+      "handle": "E4",
+      "slug": "pane-scope-delegate",
+      "title": "Delegate the pane scopes and refuse git_check tents without one",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "reed",
+        "shuttle"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\ntenter's git-watch-closures design runs every start that carries a `git_check` section in a cgroup v2 child below tenter's own cgroup,\nand freezes and kills it through `cgroup.freeze` and `cgroup.kill`.\nA tented agent's own cgroup is the transient scope reed starts for its pane before it types the tent line:\n`lym-pane-\u003cshell pid\u003e.scope`, or `lym-area-\u003chub\u003e-pane-\u003cpid\u003e.scope` in a closed area,\nboth started over D-Bus `StartTransientUnit` on the systemd user manager (`internal/proc/processscope_linux.go`).\nlym sets no `Delegate=` on them, and systemd says a process must not make child cgroups in a scope without it.\nWhen the scope start fails, the pane launches uncapped and stays in the tmux server's cgroup (`internal/reedengine/panememory.go`),\nwhich can be a login session scope that the user cannot write.\n\n## Idea\n\n- Set `Delegate=yes` on the `lym-pane-*.scope` and `lym-area-*-pane-*.scope` units lym starts.\n- Refuse to tent a start that carries `git_check` when its scope start fails, rather than launch it uncapped.\n- Nested tenter starts, which carry no `git_check`, stay as they are:\n  they are frozen and killed with the outer start's cgroup.\n\nAsked for by tenter's orch for its git-watch-closures run; lym's side of the freeze waits on the operator's word on that design.\n",
+      "created": "2026-12-11T19:51:12Z",
+      "revised": "2026-12-11T19:51:12Z"
     }
   ],
   "prime_owner": "neve",
