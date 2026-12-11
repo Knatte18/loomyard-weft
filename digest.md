@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T20:05:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T20:07:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## strand-broker-daemon
+
+- 12-11 20:07 settle by ly:AUTONOMY: started an answerer for question #7608 from ly:strand-broker-daemon:weaver, because the answerer-start row gives lym the start at the run's level
+- 12-11 19:09 board-write by operator: replaced the decision record of T8 strand-broker-daemon
+- 12-11 19:09 settle by ly:orch: decision add: No-tenter refusal names the lym binary, because lym carries tenter in-process, so the binary is what the operator must fix; naming a PATH install would point at something lym never runs.
+- 12-11 19:09 board-write by operator: replaced the decision record of T8 strand-broker-daemon
+- 12-11 19:09 settle by ly:orch: decision add: Identity records lie per anchor, because This is how strand-identity-tent-check landed them; the per-socket wording in D2 predates that code, and filtering by Socket gives the same placement.
+- 12-11 19:09 board-write by operator: replaced the decision record of T8 strand-broker-daemon
+- 12-11 19:09 settle by ly:orch: decision add: loom-resume targets the live parked driver, because A tented orch resumes parked runs as routine work; dropping the kind would leave it no way to do so from inside a tent. The exemption stays narrow: one kind, the run's own driver strand, a live pid match, loom's own checks and only loom-composed text.
+- 12-11 19:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 18:35 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:10 board-write by ly:orch: changed T8 strand-broker-daemon: released, status draft → none
 
 ## T9 tented-verbs-via-broker
 
@@ -208,18 +221,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 18:02 board-write by ly:orch: changed T7 weft-history-squash: profile none → solid, recipe none → motif
 - 12-11 18:02 board-write by ly:orch: changed T7 weft-history-squash: handle E10 → T7, kind note → task, status none → draft
 - 12-11 18:01 board-write by ly:orch: created E10 weft-history-squash (note)
-
-## T8 strand-broker-daemon
-
-- 12-11 19:09 board-write by operator: replaced the decision record of T8 strand-broker-daemon
-- 12-11 19:09 settle by ly:orch: decision add: No-tenter refusal names the lym binary, because lym carries tenter in-process, so the binary is what the operator must fix; naming a PATH install would point at something lym never runs.
-- 12-11 19:09 board-write by operator: replaced the decision record of T8 strand-broker-daemon
-- 12-11 19:09 settle by ly:orch: decision add: Identity records lie per anchor, because This is how strand-identity-tent-check landed them; the per-socket wording in D2 predates that code, and filtering by Socket gives the same placement.
-- 12-11 19:09 board-write by operator: replaced the decision record of T8 strand-broker-daemon
-- 12-11 19:09 settle by ly:orch: decision add: loom-resume targets the live parked driver, because A tented orch resumes parked runs as routine work; dropping the kind would leave it no way to do so from inside a tent. The exemption stays narrow: one kind, the run's own driver strand, a live pid match, loom's own checks and only loom-composed text.
-- 12-11 19:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 18:35 run-start by ly:DOBBY: started the run's first pass
-- 12-11 14:10 board-write by ly:orch: changed T8 strand-broker-daemon: released, status draft → none
 
 ## drop-friction-reflect-row
 
@@ -1524,10 +1525,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 06:43 settle by ly:orch: resume
 - 12-11 06:41 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 06:41 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-10 20:06 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-10 20:06 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-10 20:06 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-10 20:05 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: option (a). The board entry puts lym's hooks directory outside every worktree and grant, so option (b)'s read and exec grant on <state>/lym/git-hooks contradicts it. Accept that lym's post-checkout drift warning neither installs nor runs inside a closed area; the next fixer documents that in internal/gitexec/doc.go and the PATTERN-gitrepo-client-boundary background, adding no area grant. Continue also lets a fresh round review round 1's contract changes (F2, F7).
 
 ## drop-hub-max-runs
 
