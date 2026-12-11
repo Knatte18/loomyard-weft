@@ -5199,3 +5199,4 @@
 {"time":"2026-12-11T14:26:02.734096398Z","id":"b56429a1b151d0cd","machine":"neve","actor":"ly:DOBBY","slug":"creel-cross-hub-followup-213ce0","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T14:26:12.587969303Z","id":"75334fc2c6d190bb","machine":"neve","actor":"ly:orch","handle":"T13","slug":"gate-farm-first","kind":"board-write","what":"created T13 gate-farm-first (task)","why":""}
 {"time":"2026-12-11T14:26:14.687540958Z","id":"3346dcd21cf3d307","machine":"neve","actor":"ly:orch","handle":"T13","slug":"gate-farm-first","kind":"board-write","what":"changed T13 gate-farm-first: released, status draft → none","why":""}
+{"time":"2026-12-11T14:28:12.77969753Z","id":"73cb7e678061caa7","machine":"neve","actor":"ly:orch","handle":"T13","slug":"gate-farm-first","kind":"board-write","what":"changed T13 gate-farm-first: body, brief, labels, title","why":""}

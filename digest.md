@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:26:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:28:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T13 gate-farm-first
 
+- 12-11 14:28 board-write by ly:orch: changed T13 gate-farm-first: body, brief, labels, title
 - 12-11 14:26 board-write by ly:orch: changed T13 gate-farm-first: released, status draft → none
 - 12-11 14:26 board-write by ly:orch: created T13 gate-farm-first (task)
 
