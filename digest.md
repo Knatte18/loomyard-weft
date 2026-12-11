@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:26:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:26:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T2 finalize-gate-reruns-on-move
 
+- 12-11 19:26 board-write by ly:orch: changed T2 finalize-gate-reruns-on-move: profile none → solid, recipe none → darn
 - 12-11 19:26 board-write by ly:orch: changed T2 finalize-gate-reruns-on-move: depends_on, handle B2 → T2, kind note → task, status none → draft
 
 ## tented-verbs-via-broker
