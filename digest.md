@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T07:48:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T07:49:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## typescript-hub-trial
 
+- 12-11 07:49 settle by ly:orch: decision add: The orch wires and starts the ts hub, because lym refuses lym fabric clone, hub config writes and task creation on another board from a task session; the trial's aim is unchanged.
 - 12-11 07:48 settle by ly:AUTONOMY: handed question #7243 on to ly:orch, because the answerer escalated: The entry's Setup and The trial sections name the writer as the one who wires the hub ("The writer wires a sandbox hub with shortname `ts` ... with `lym fabric clone --shortname ts <weft-url> <warp-url>`") and starts the run ("The writer starts the run from its pane with `lym` in the `ts` hub's prime"). The question reports that the task session's sandbox refuses `lym fabric clone` outside a hub under its worktree's .lym/harden-sandbox, and proposes moving the clone, the hub config writes and the task filing and start to the orch or the operator, recorded with lym loom decision add. Neither the entry nor the decision record covers that change of runner or a fallback when the writer is refused, and the record's Decisions section is empty. Cases that hold: a design choice the record leaves open; the answer needs actions outside the run (a new hub under ~/Code, its config and board, and the start queue); and recording a decision is the orch's alone.
 - 12-11 07:48 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-11 07:48 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
@@ -654,9 +655,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-10 08:29 landing by ly:DOBBY: test-speed-deep-analysis: landed as 8697eb69880b
 - 12-10 08:29 board-write by operator: removed T4 test-speed-deep-analysis
-- 12-10 07:48 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7009 to ly:test-speed-deep-analysis:darn, because the orch answered the forward of the question
-- 12-10 07:48 settle by ly:AUTONOMY: handed question #7009 on to ly:orch, because the answerer escalated: The core plan fits the entry's Limits and could be allowed on their own: the entry's Limits line allows "At most 24 gate calls in total, `lym gate test --wait --no-carry --host local --tier <n> ./<pkg> -- -count=1 -v`, from this worktree, one at a time in the foreground: per package at most two tier1 calls and two tier2 calls, plus at most 12 calls that run one test or one group with `-run`". The asker's (A) stays within two tier1 and two tier2 calls per package, and (B) stays within 12 `-run` calls, for 24 at most. The asker also asks to allow or refuse two additions, and neither the entry nor the decision record mentions either: (1) the bash `time` keyword in front of each call, and (2) GIT_TRACE2_EVENT and GIT_TRACE2_ENV_VARS set in the environment of the (B) calls, writing git trace files under .scratch. The record's Decisions and Constraints sections are empty, and the run has no plan. The Limits line fixes the call shape, and the git trace adds work to each git process, which could skew the very timings the report measures. Whether to allow either addition is a design choice the record leaves open, so it goes to the orch.
-- 12-10 07:48 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 
 ## purity-guard-matches-runget
 
