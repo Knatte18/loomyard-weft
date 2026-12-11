@@ -4936,3 +4936,4 @@
 {"time":"2026-12-11T11:50:41.742467353Z","id":"713a6d1b46fe71a4","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.hub_max_runs 6 → 9 in the default layer","why":""}
 {"time":"2026-12-11T11:50:41.742467354Z","id":"3e0de296466d24a6","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.max_runs 6 → 9 in the default layer","why":""}
 {"time":"2026-12-11T11:50:51.085581695Z","id":"61c4513b1dd7e84e","machine":"neve","actor":"ly:orch","kind":"config-change","what":"gate.tiers.tier1.farm absent → true in the default layer","why":""}
+{"time":"2026-12-11T11:50:53.442004951Z","id":"60242b08137b67b0","machine":"neve","actor":"ly:orch","handle":"T5","slug":"ts-farm-node-toolchain","kind":"board-write","what":"changed T5 ts-farm-node-toolchain: released","why":""}

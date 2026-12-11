@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T11:50:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T11:50:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 ts-farm-node-toolchain
+
+- 12-11 11:50 board-write by ly:orch: changed T5 ts-farm-node-toolchain: released
+- 12-11 11:29 board-write by ly:orch: changed T5 ts-farm-node-toolchain: released, status draft → none
+- 12-11 11:29 board-write by ly:orch: changed T5 ts-farm-node-toolchain: profile none → driver, recipe none → darn, triage_skip
+- 12-11 11:29 board-write by ly:orch: changed T5 ts-farm-node-toolchain: handle E3 → T5, kind note → task, status none → draft
+- 12-11 11:29 board-write by ly:orch: changed E3 ts-farm-node-toolchain: body
+- 12-11 10:22 board-write by ly:triage: changed E3 ts-farm-node-toolchain: triage_skip, because triage: note E3 needs much manual input from the operator, so it gets triage_skip
+- 12-11 09:20 board-write by ly:orch: created E3 ts-farm-node-toolchain (note); merged F1 ts-gui-testing into ts-farm-node-toolchain, because operator 2026-12-11: take TS farm support in, with no GUI testing
+- 12-11 09:07 board-write by ly:orch: changed E7 ts-farm-node-toolchain: project none → typescript-hubs, because operator 2026-12-11: every TypeScript entry goes in its own project
+- 12-11 07:58 board-write by ly:triage: changed E7 ts-farm-node-toolchain: triage_skip, because triage: ts-farm-node-toolchain (E7) waits on machine setup outside the agents, so the skip rule applies
 
 ## board-note-slug-path-escape
 
@@ -25,17 +37,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:15 board-write by ly:orch: changed T3 tender-resume-hold-unlocked: released, status draft → none
 - 12-11 10:14 board-write by ly:orch: changed T3 tender-resume-hold-unlocked: profile none → light
 - 12-11 10:14 board-write by ly:orch: changed T3 tender-resume-hold-unlocked: handle B9 → T3, kind note → task, status none → draft
-
-## T5 ts-farm-node-toolchain
-
-- 12-11 11:29 board-write by ly:orch: changed T5 ts-farm-node-toolchain: released, status draft → none
-- 12-11 11:29 board-write by ly:orch: changed T5 ts-farm-node-toolchain: profile none → driver, recipe none → darn, triage_skip
-- 12-11 11:29 board-write by ly:orch: changed T5 ts-farm-node-toolchain: handle E3 → T5, kind note → task, status none → draft
-- 12-11 11:29 board-write by ly:orch: changed E3 ts-farm-node-toolchain: body
-- 12-11 10:22 board-write by ly:triage: changed E3 ts-farm-node-toolchain: triage_skip, because triage: note E3 needs much manual input from the operator, so it gets triage_skip
-- 12-11 09:20 board-write by ly:orch: created E3 ts-farm-node-toolchain (note); merged F1 ts-gui-testing into ts-farm-node-toolchain, because operator 2026-12-11: take TS farm support in, with no GUI testing
-- 12-11 09:07 board-write by ly:orch: changed E7 ts-farm-node-toolchain: project none → typescript-hubs, because operator 2026-12-11: every TypeScript entry goes in its own project
-- 12-11 07:58 board-write by ly:triage: changed E7 ts-farm-node-toolchain: triage_skip, because triage: ts-farm-node-toolchain (E7) waits on machine setup outside the agents, so the skip rule applies
 
 ## E8 ts-language-skills-missing
 
