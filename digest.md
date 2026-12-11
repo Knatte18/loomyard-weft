@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:02:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:02:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-listener-tent-test
 
+- 12-11 19:02 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7544 to ly:farm-listener-tent-test:darn, because the orch answered the forward of the question
 - 12-11 19:02 settle by ly:orch: decision add: Pin what the listener refuses today; the worktree and command checks go to a note, because A tented session can already run any code on the farm through its own tree's tests, so refusing raw commands bounds little; the farm's sandbox is the real bound. Option B changes the socket protocol and gateslot's lease path, far past this task's size.
 - 12-11 19:01 settle by ly:AUTONOMY: handed question #7544 on to ly:orch, because the answerer escalated: The record leaves the choice open and the answer would change the run's scope. The decision record has empty Scope, Decisions and Constraints sections, and the run has no plan. The entry's Idea says a request naming another worktree, a raw command or a config change is refused. Option A drops the worktree and command checks from that sentence and files them as a board note. Option B builds the checks and changes the socket protocol and the gateslot lease path. Both choices are design decisions that the entry and record do not settle, so the orch decides.
 - 12-11 19:01 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
