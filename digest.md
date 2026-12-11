@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:10:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:10:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 hub-language-setup-by-hand
+
+- 12-11 09:10 board-write by ly:orch: changed T9 hub-language-setup-by-hand: depends_on, because operator 2026-12-11 triage go-ahead on items 1-7; wait on running or queued tasks in the same packages
+- 12-11 09:10 board-write by ly:orch: changed T9 hub-language-setup-by-hand: profile none → solid, recipe none → darn, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 09:10 board-write by ly:orch: changed T9 hub-language-setup-by-hand: handle E9 → T9, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 09:07 board-write by ly:orch: changed E9 hub-language-setup-by-hand: project none → typescript-hubs, because operator 2026-12-11: every TypeScript entry goes in its own project
 
 ## T8 tenter-in-lym-binary
 
@@ -26,12 +33,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 09:10 board-write by ly:orch: changed T6 reed-replay-rewr-followup-f23a98: profile none → solid, recipe none → darn, because operator 2026-12-11 triage go-ahead on items 1-7
 - 12-11 09:10 board-write by ly:orch: changed T6 reed-replay-rewr-followup-f23a98: handle E4 → T6, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
 - 12-11 08:59 board-write by operator: created E4 reed-replay-rewr-followup-f23a98 (note)
-
-## T9 hub-language-setup-by-hand
-
-- 12-11 09:10 board-write by ly:orch: changed T9 hub-language-setup-by-hand: profile none → solid, recipe none → darn, because operator 2026-12-11 triage go-ahead on items 1-7
-- 12-11 09:10 board-write by ly:orch: changed T9 hub-language-setup-by-hand: handle E9 → T9, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
-- 12-11 09:07 board-write by ly:orch: changed E9 hub-language-setup-by-hand: project none → typescript-hubs, because operator 2026-12-11: every TypeScript entry goes in its own project
 
 ## T4 new-board-no-feature-type
 
