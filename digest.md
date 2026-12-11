@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:34:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:34:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T14 tenter-config-di-followup-9cd3e7
+## tenter-config-di-followup-9cd3e7
 
+- 12-11 15:34 landing by ly:DOBBY: tenter-config-di-followup-9cd3e7: landed as eb756b09449a
 - 12-11 15:34 board-write by operator: removed T14 tenter-config-di-followup-9cd3e7
 - 12-11 15:22 run-start by ly:DOBBY: started the run's first pass
 - 12-11 15:06 board-write by ly:orch: changed T14 tenter-config-di-followup-9cd3e7: released, status draft → none
