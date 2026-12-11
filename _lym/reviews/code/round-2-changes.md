@@ -1,0 +1,9 @@
+docs/overview.md
+internal/beamcli/dobbyprime.go
+internal/beamcli/doc.go
+internal/dobbyengine/doc.go
+internal/dobbyengine/tenterpolicy.go
+internal/fabricengine/broadsync_test.go
+internal/fabricengine/spawn_test.go
+internal/tenting/tenting.go
+internal/tenting/tenting_test.go
