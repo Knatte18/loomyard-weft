@@ -1,7 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T16:27:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T16:27:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-credentials-out
+
+- 12-11 16:27 landing by ly:DOBBY: tent-credentials-out: landed as 09a5cf53df13
+- 12-11 16:18 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-11 16:18 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-11 16:18 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-11 16:18 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 at the hard cap; F11 closed by the verifier, no open BLOCKING finding, gate green. Arbiter rulings: F12 accepted, docs/tenter-network.md is on main (c9dc0a4cc) and names LYM_GITHUB_API_URL and the github-api route, so the reference resolves when this branch lands; F13 accepted, revivalLine is the tested seam since RevivalWrap only loads config and the account and calls it with tenterSeams{}.
+- 12-11 16:09 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-11 16:09 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-11 16:09 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-11 16:09 settle by arbiter: circling continue: Code-Bouncer round 1
+- 12-11 15:18 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:07 board-write by ly:orch: changed T5 tent-credentials-out: released, status draft → none
 
 ## tent-github-writ-followup-63b137
 
@@ -22,19 +36,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 16:26 run-start by ly:DOBBY: started the run's first pass
 - 12-11 16:26 board-write by ly:orch: changed T11 autonomy-presence-levels: released, status draft → none
 - 12-11 16:26 board-write by ly:orch: created T11 autonomy-presence-levels (task); merged E3 autonomy-levels-followup-952e81 into autonomy-presence-levels
-
-## tent-credentials-out
-
-- 12-11 16:18 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-11 16:18 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-11 16:18 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-11 16:18 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 at the hard cap; F11 closed by the verifier, no open BLOCKING finding, gate green. Arbiter rulings: F12 accepted, docs/tenter-network.md is on main (c9dc0a4cc) and names LYM_GITHUB_API_URL and the github-api route, so the reference resolves when this branch lands; F13 accepted, revivalLine is the tested seam since RevivalWrap only loads config and the account and calls it with tenterSeams{}.
-- 12-11 16:09 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-11 16:09 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-11 16:09 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-11 16:09 settle by arbiter: circling continue: Code-Bouncer round 1
-- 12-11 15:18 run-start by ly:DOBBY: started the run's first pass
-- 12-11 14:07 board-write by ly:orch: changed T5 tent-credentials-out: released, status draft → none
 
 ## board-raddle-wai-followup-38217f
 
