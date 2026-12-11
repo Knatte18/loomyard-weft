@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:01:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:01:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T12 ts-worktree-no-node-modules
+
+- 12-11 08:01 board-write by ly:orch: changed T12 ts-worktree-no-node-modules: released, status draft → none
+- 12-11 08:00 board-write by ly:orch: changed T12 ts-worktree-no-node-modules: profile none → solid, recipe none → darn
+- 12-11 08:00 board-write by ly:orch: changed T12 ts-worktree-no-node-modules: handle B9 → T12, kind note → task, priority, status none → draft
 
 ## T11 sandbox-doc-wiki-stale
 
@@ -64,11 +70,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 08:00 board-write by ly:orch: changed T13 fresh-hub-reconcile-notice: profile none → light, recipe none → darn
 - 12-11 08:00 board-write by ly:orch: changed T13 fresh-hub-reconcile-notice: handle B11 → T13, kind note → task, priority, status none → draft
-
-## T12 ts-worktree-no-node-modules
-
-- 12-11 08:00 board-write by ly:orch: changed T12 ts-worktree-no-node-modules: profile none → solid, recipe none → darn
-- 12-11 08:00 board-write by ly:orch: changed T12 ts-worktree-no-node-modules: handle B9 → T12, kind note → task, priority, status none → draft
 
 ## E8 ts-language-skills-missing
 
