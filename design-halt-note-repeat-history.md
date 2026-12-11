@@ -1,6 +1,6 @@
 # halt note: a repeated halt shows only the first halt's history entry
 
-`halt-note-repeat-history` · Task · bug, friction, loom
+`halt-note-repeat-history` · Task · bug, friction, loom · starting · Worktree-Create
 
 Imported from [issue #434](https://github.com/Knatte18/loomyard/issues/434).
 

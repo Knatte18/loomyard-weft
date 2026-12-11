@@ -173,30 +173,6 @@
       "triage_skip": "orch 2026-12-10: the operator decided this comes later at low priority, after tenter is built as a standalone binary; it stays a note until the operator names it"
     },
     {
-      "id": 2602,
-      "handle": "T6",
-      "slug": "tent-policy-probe",
-      "title": "Refuse a session launch whose tent can write lym-run files",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "shuttle",
-        "claude"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Why\n\nThe study `docs/research/llm-code-run-unconfined.md` (paths 9, 12, 13 and 14):\nsome paths lym runs outside a tent are closed only when the tent's policy keeps their files read-only.\nlym agents never edit `_tenter/`, so lym cannot write that policy; it can check it.\n\n## What to build\n\nAt the check start before each LLM session launch, probe through tenter, with the session's own config,\nwhether the session can write any of:\n\n- the account's Claude plugin tree, whose SessionStart hooks lym runs;\n- Bolt's `_lym/config/` and `.lym/config/`;\n- the account's `settings.json` and `.credentials.json`;\n- lym's install directory, which the daemons re-execute;\n- the prebuilt `lym` binaries under Bolt's `.lym/gate/`, which other strands' gate runs execute (`gateslot/pool.go`);\n- the `.git/config`, `config.worktree` and `hooks/` of the code repository, the records store and Bolt.\n\nA writable path refuses the launch with an error naming the path and the policy file to change,\nthe same way the launch reports a tenter refusal.\nOnly while `shuttle.tenting` is on.\n",
-      "status": "done",
-      "created": "2026-12-10T19:27:23Z",
-      "revised": "2026-12-10T20:16:08Z",
-      "released": "2026-12-10T19:27:35Z",
-      "profile": "solid",
-      "project": "closed-area"
-    },
-    {
       "id": 2603,
       "handle": "E2",
       "slug": "tenter-config-di-followup-9cd3e7",
@@ -328,7 +304,7 @@
       "isolated": false,
       "brief": "",
       "body": "Two fixes from the `gitexec-hardening` Finalize halts:\nthe gate prebuilt store keeps a binary a live gate run uses, and the spent halt names only the fixer's own commits.\n\n## Prebuilt store prunes a live run's binary\n\n### What was seen\n\nA `lym gate test --wait --gate finalize` run of `gitexec-hardening` stalled for about ten hours in its tier2 run while the machine was hibernated.\nMeanwhile gates in other worktrees stored a new prebuilt `lym`, and the store pruned the run's own binary,\nso 54 tests failed, mostly with:\n\n```\nlymbin: the prebuilt lym binary is missing or not executable: \u003chub\u003e/_bolt/.lym/gate/prebuilt/lym-88ea759189eac9d8\nfork/exec \u003chub\u003e/_bolt/.lym/gate/prebuilt/lym-88ea759189eac9d8: no such file or directory\n```\n\nFinalize judged the broken run as a real gate failure (`the verify's failed tests cannot run alone, so it is judged without a rerun`),\nended the fixer with `end=spent spent=2 cap=2` and halted `blocked`.\n\n`storePrebuilt` (`internal/gaterun/prebuild.go`) marks a binary used once, when the run takes it,\nand `pruneStore` deletes every entry but the caller's own once it is older than `prebuiltRetention` (2h),\nwithout knowing which binaries live runs still hold.\nA suspend or hibernate makes a live run's binary look old.\nThe deletion is not logged.\n\n### What to build\n\n- Keep a stored binary while a live run uses it, such as by a hold file or lease per run that the prune reads,\n  or by re-marking the binary as used while the run lives.\n- Report a vanished prebuilt binary as a failure of the gate itself, so Finalize reruns the gate and spends no fixer attempt on it.\n\n## Spent halt names commits the fixer never made\n\n### What was seen\n\nFinalize halted three times with `the fixer spent every attempt of Finalize and the landing gate still fails`,\neach naming a `fixer commits: \u003cbaseline\u003e..\u003chead\u003e` range.\nThe second and third entries started no fixer, yet the range had grown to include a parent merge made after the first halt.\n\n`endSpent` (`internal/landingshed/finalize.go`) names the range from the attempt record's baseline to the current HEAD,\nso parent merges and any commit made on the task branch after the fixer ended are listed as the fixer's.\n\n### What to build\n\n- Record the head where the fixer's last turn ended and name the range up to it,\n  or name no range on an entry that ran no fixer.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-11T06:43:30Z",
       "revised": "2026-12-11T07:58:18Z",
       "released": "2026-12-11T08:00:56Z",
@@ -351,7 +327,7 @@
       "isolated": false,
       "brief": "Board pushes succeed but the board ledger entry never clears while runs go, so sync shows a day",
       "body": "## Seen\n\nOn 2026-12-11 at 08:20 the loomyard hub's status bar read `sync: 1401m`, though Bolt was one commit ahead of origin\nand origin's `main` held board commits from 08:13.\nThe hub's push ledger held a `board` entry with `first_owed` 2026-12-10T13:33:20+01:00,\nand `clear.json` held 2026-12-10T08:59:25+01:00, which is the 1401 minutes the field showed.\nOne long-lived `lym loom pusher --board --round-window` process held the board push;\nevery other board pusher logged that it exits and leaves the push to the pusher holding the lock.\n\nThe board's pushes succeed, but its ledger entry never clears.\nWhile runs are going, Bolt gains a commit every few seconds, so the board is owed again at once,\nand the hub never reaches a moment with no owed target that `clear.json` records.\n\n## Idea\n\nThe sync field measures how long the oldest owed work has waited,\nso a push that carries a target's commits resets that target's `first_owed` to the first commit it did not carry, or clears it.\n`clear.json` then never holds the field at a time all later pushes moved past.\nCheck first whether the round-window pusher settles its entry after a push that succeeded while new commits came in.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-11T07:22:07Z",
       "revised": "2026-12-11T08:00:49Z",
       "released": "2026-12-11T08:00:54Z",
@@ -376,6 +352,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #434](https://github.com/Knatte18/loomyard/issues/434).\n\n## What happened\n\nFinalize halted at three separate times, and each wrote a halt note.\nAll three notes report `history_entries: 19` and end their history with the same line, the time of the first halt:\n\n```\n- Finalize / stuck / 2026-12-11T06:41:22Z\n```\n\nThe second and third halts happened about 8 and 11 minutes later (`shed: step done ... outcome=stuck state=blocked`).\n\n## Why it is abnormal\n\nThe status history folds a repeated budget-exempt Stuck into its last entry, counting it in `Repeats` and `LastAt` (`appendOrFold` in `internal/shedengine/run.go`).\nThe halt note's history rows carry only producer, outcome, first time and route (`internal/loomcli/halt.go`, `internal/haltnote`),\nso a note for a repeat halt reads as stale and does not show that it is a repeat or when it happened.\n\n## What to do\n\nRender the repeat count and last time on a folded history row of the halt note.\n\nProvenance: task `gitexec-hardening`, notes `loom-halt-2.md`, `loom-halt-3.md`.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-11T07:39:10Z",
       "revised": "2026-12-11T08:00:50Z",
       "released": "2026-12-11T08:01:01Z",
@@ -559,28 +536,6 @@
       "created": "2026-12-11T07:57:15Z",
       "revised": "2026-12-11T08:00:54Z",
       "released": "2026-12-11T08:01:04Z",
-      "profile": "light"
-    },
-    {
-      "id": 2625,
-      "handle": "T8",
-      "slug": "orch-exit-resumes",
-      "title": "An orch left with Ctrl+C comes back as the same session",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "orch"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "The watcher relaunch after an exit in the pane resumes the recorded session instead of starting fresh",
-      "body": "## Seen\n\nOn OSL-1046 the operator lifted the Python ban in the DrillOpPlan hub and left that hub's orch with Ctrl+C twice, so it would restart on the new settings.\nThe watcher relaunched it, but as a fresh session from the last orch note, and the conversation was lost.\n\nThis is the documented behaviour (`internal/orchengine/doc.go`, \"A session ended in its pane\"):\n`OrchRestart.Exited` relaunches fresh from `State.LastHandoff` with `RenderExitRelaunchNote` joined to its prompt.\nlym already resumes the recorded session elsewhere: `launchOrch` in `internal/orchcli/start.go` resumes `State.SessionID`\nwith the restart pointer and falls back to fresh only when this machine holds no transcript.\n\n## Idea\n\nOperator decision (2026-12-11): an orch left in its pane comes back as the same session.\n\n- The watcher's relaunch after `StrandExited` resumes `State.SessionID` through `resumeOrch`, as a beam start does,\n  so the session picks up changed settings, rules and skills at its relaunch and keeps its conversation.\n- It launches fresh only where a resume is refused, as `launchOrch` already does.\n- The exit note, telling the operator how to end a beam or the hub, still joins the restart prompt.\n- The one-minute guard against a relaunch loop stays.\n",
-      "status": "done",
-      "created": "2026-12-11T07:59:46Z",
-      "revised": "2026-12-11T08:00:48Z",
-      "released": "2026-12-11T08:00:59Z",
       "profile": "light"
     },
     {
