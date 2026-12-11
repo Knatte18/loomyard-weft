@@ -1,0 +1,35 @@
+## Goal
+
+```markdown
+## Seen
+
+On OSL-1046 the operator lifted the Python ban in the DrillOpPlan hub and left that hub's orch with Ctrl+C twice, so it would restart on the new settings.
+The watcher relaunched it, but as a fresh session from the last orch note, and the conversation was lost.
+
+This is the documented behaviour (`internal/orchengine/doc.go`, "A session ended in its pane"):
+`OrchRestart.Exited` relaunches fresh from `State.LastHandoff` with `RenderExitRelaunchNote` joined to its prompt.
+lym already resumes the recorded session elsewhere: `launchOrch` in `internal/orchcli/start.go` resumes `State.SessionID`
+with the restart pointer and falls back to fresh only when this machine holds no transcript.
+
+## Idea
+
+Operator decision (2026-12-11): an orch left in its pane comes back as the same session.
+
+- The watcher's relaunch after `StrandExited` resumes `State.SessionID` through `resumeOrch`, as a beam start does,
+  so the session picks up changed settings, rules and skills at its relaunch and keeps its conversation.
+- It launches fresh only where a resume is refused, as `launchOrch` already does.
+- The exit note, telling the operator how to end a beam or the hub, still joins the restart prompt.
+- The one-minute guard against a relaunch loop stays.
+```
+
+## Scope
+
+## Decisions
+
+## Constraints
+
+## Auto-mode assumptions
+
+## Open risks
+
+## Acceptance criteria
