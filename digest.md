@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:11:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:11:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T15 ts-language-skills-missing
 
+- 12-11 14:11 board-write by ly:orch: changed T15 ts-language-skills-missing: profile none → speed, recipe none → darn
 - 12-11 14:11 board-write by ly:orch: changed T15 ts-language-skills-missing: handle E8 → T15, kind note → task, status none → draft
 - 12-11 12:27 board-write by ly:orch: changed E8 ts-language-skills-missing: body, triage_skip
 - 12-11 11:29 board-write by ly:orch: changed E8 ts-language-skills-missing: body
