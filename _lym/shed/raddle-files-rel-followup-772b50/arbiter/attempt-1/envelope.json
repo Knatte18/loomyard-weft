@@ -1,0 +1,27 @@
+{
+  "verdict": "resume",
+  "reason": "Decision escalation at round 1, below the hard cap, task scope closed.\nThe one BLOCKING finding, F1, is resolved: the ledger marks it resolved and round-1-verification.md confirms it closed by c2cd899cc and c6bee18da.\nSo the round holds no open BLOCKING finding. F4 is fixed, and F2 (MEDIUM, non-gating) was fixed differently; round 2 re-reviews it.\nThe only decision finding is F3, the cross-machine replay gap. Neither the board entry nor the decision record settles it, so I ruled on it as my open rulings allow.\nI chose option (a): accept the gap and document it.\nThe replay deliberately runs the park and raddle store rules only on a direct write (internal/boardengine/doc.go:587).\nIt merges a park as a field (doc.go:319).\nRunning the release inside the replay, option (b), would change the replay's merge contract and set a status that neither commit wrote.\nThat goes beyond the task's goal of releasing on the write that lifts the park.\nThe ruling leaves fixer work: state the gap in the park-release paragraph of internal/boardengine/doc.go.\nSo I continued the segment with F3 ruled in scope.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue raddle-files-rel-followup-772b50 --in-scope F3 --why \"Arbiter ruling on F3: option (a), accept the gap for a park lift and a raddle filing that meet only in a cross-machine replay, since the replay runs the park and raddle store rules only on a direct write (internal/boardengine/doc.go:587); the fixer states the gap in the park-release paragraph of internal/boardengine/doc.go (lines 315-319). F1 is resolved and verified; round 2 also re-reviews F2's fixed-differently disposition.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/raddle-files-rel-followup-772b50/_lym/shed/raddle-files-rel-followup-772b50/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/raddle-files-rel-followup-772b50/_lym/shed/raddle-files-rel-followup-772b50/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step raddle-files-rel-followup-772b50 --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F3",
+      "call": "Option (a): accept the gap. A park lift and a raddle filing that meet only in a cross-machine replay leave the part draft, because the replay runs no park release, just as it runs no other park or raddle store rule (internal/boardengine/doc.go:587). The fixer adds this to the park-release paragraph of internal/boardengine/doc.go (lines 315-319): the replay merges the park as a field and releases nothing, so such a part stays draft until someone releases it by hand. No code change.",
+      "follow_up": {
+        "title": "Release raddle-filed drafts when a park lift meets their filing in the board replay",
+        "body": "A park lift and a raddle filing made on different machines' boards meet only in the board replay (internal/boardengine/replay.go, the save near line 613). The replay merges the park as a field and runs no release, so a part filed draft under that park stays draft. It is never offered (internal/autonomyengine/release.go offerDrafts skips filed drafts) until someone releases it by hand. Run raddle-files-rel-followup-772b50 accepted and documented this gap (finding F3), since closing it changes the replay's merge contract: the replay runs the park and raddle store rules only on a direct write. Closing it means calling releaseUnparkedRaddleParts in the replay against origin's pre-replay task list and the store after it, with the raddle store read after the store files are applied, then stamping the releases.",
+        "labels": [
+          "board"
+        ]
+      }
+    }
+  ]
+}
