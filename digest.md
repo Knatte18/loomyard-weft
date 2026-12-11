@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:31:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:32:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gate-farm-first
+
+- 12-11 15:32 landing by ly:DOBBY: gate-farm-first: landed as 390d21c1ee99
+- 12-11 14:38 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:34 board-write by ly:orch: changed T13 gate-farm-first: body, title
+- 12-11 14:28 board-write by ly:orch: changed T13 gate-farm-first: body, brief, labels, title
+- 12-11 14:26 board-write by ly:orch: changed T13 gate-farm-first: released, status draft → none
+- 12-11 14:26 board-write by ly:orch: created T13 gate-farm-first (task)
 
 ## end-session-kills-shared-server
 
@@ -220,14 +229,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 12:50 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-11 12:40 board-write by ly:triage: changed T3 reed-status-bar-two-rows: body, handle E7 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged E6 autonomy-buttons-per-level into reed-status-bar-two-rows, because E7 and E6: both change reed status bar, one group of two notes makes one darn task
 - 12-11 12:01 board-write by ly:orch: created E7 reed-status-bar-two-rows (note)
-
-## gate-farm-first
-
-- 12-11 14:38 run-start by ly:DOBBY: started the run's first pass
-- 12-11 14:34 board-write by ly:orch: changed T13 gate-farm-first: body, title
-- 12-11 14:28 board-write by ly:orch: changed T13 gate-farm-first: body, brief, labels, title
-- 12-11 14:26 board-write by ly:orch: changed T13 gate-farm-first: released, status draft → none
-- 12-11 14:26 board-write by ly:orch: created T13 gate-farm-first (task)
 
 ## ts-language-skills-missing
 
