@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:13:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:14:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## typescript-hub-trial
@@ -706,7 +706,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 08:34 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 08:34 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F4: keep offBoard's wider removal trigger (no slug the store names left on the board), since the goal's own ground is that the done marker and slug guard then guard nothing, and narrowing it needs rename history the board does not keep. F4 leaves no fixer work. Continue rather than accept because the judge's CONTINUE stands on F1, whose fix (fixed differently: a store's runs end at the next store's created stamp) plus the F2, F3 and F5 fixes are unreviewed; round 2's focus already covers them.
 - 12-10 08:31 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-10 08:13 run-start by ly:DOBBY: started the run's first pass
 
 ## orch-role-trim
 
@@ -717,13 +716,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 08:29 landing by ly:DOBBY: test-speed-deep-analysis: landed as 8697eb69880b
 - 12-10 08:29 board-write by operator: removed T4 test-speed-deep-analysis
 
-## purity-guard-matches-runget
-
-- 12-10 08:14 landing by ly:DOBBY: purity-guard-matches-runget: landed as 2fc26115ce2f
-- 12-10 08:14 board-write by operator: removed T5 purity-guard-matches-runget
-
 ## Events with no entry
 
+- 12-11 08:14 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 08:11 board-write by operator: removed T1 window-home-follows-move; removed T2 typescript-hub-trial
 - 12-11 08:01 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 08:01 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
