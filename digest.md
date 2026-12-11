@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:49:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:50:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## reed-replay-rewrap
+
+- 12-11 08:50 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-11 08:49 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: keep every revived line inside tenter, since the board entry's goal says a wrap read from reed.json is never trusted and no stored field can exempt a strand; the fixer corrects the landing summary's sentence that the status and runs strands stay tented until their owners replace them, to say they stay tented until the lym build changes (statuspane.StrandCurrent keeps a live strand whose GUID and build match), and states that an opened session's end steps run inside tenter after a revival. Round 1's fixes to F1, F2, F4-F7 are unreviewed, so another round verifies them.
+- 12-11 08:17 run-start by ly:DOBBY: started the run's first pass
+- 12-11 08:00 run-start by ly:DOBBY: started the run's first pass
+- 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: released, status draft → none
+- 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: profile none → solid, recipe none → darn
+- 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: handle B1 → T5, kind note → task, status none → draft
+- 12-10 20:16 board-write by ly:orch: created B1 reed-replay-rewrap (note)
 
 ## closed-area
 
@@ -13,16 +24,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 17:24 board-write by ly:orch: changed P7 closed-area: body, record_body_sha256, title; replaced the decision record of P7 closed-area
 - 12-10 17:19 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-10 15:33 settle by ly:AUTONOMY: offered the draft offer of closed-area in one batched draft-offer item, because its entries stood unchanged for the quiet window
-
-## reed-replay-rewrap
-
-- 12-11 08:49 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: keep every revived line inside tenter, since the board entry's goal says a wrap read from reed.json is never trusted and no stored field can exempt a strand; the fixer corrects the landing summary's sentence that the status and runs strands stay tented until their owners replace them, to say they stay tented until the lym build changes (statuspane.StrandCurrent keeps a live strand whose GUID and build match), and states that an opened session's end steps run inside tenter after a revival. Round 1's fixes to F1, F2, F4-F7 are unreviewed, so another round verifies them.
-- 12-11 08:17 run-start by ly:DOBBY: started the run's first pass
-- 12-11 08:00 run-start by ly:DOBBY: started the run's first pass
-- 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: released, status draft → none
-- 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: profile none → solid, recipe none → darn
-- 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: handle B1 → T5, kind note → task, status none → draft
-- 12-10 20:16 board-write by ly:orch: created B1 reed-replay-rewrap (note)
 
 ## sync-field-never-clears
 
