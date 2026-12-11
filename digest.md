@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:34:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:34:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dobby-tidy-notice-stalls-tick
+
+- 12-11 12:34 landing by ly:DOBBY: dobby-tidy-notice-stalls-tick: landed as 426182d7294b
+- 12-11 12:14 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:44 board-write by ly:orch: changed T6 dobby-tidy-notice-stalls-tick: released, status draft → none
+- 12-11 10:32 settle by ly:AUTONOMY: offered the draft offer of dobby-tidy-notice-stalls-tick in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-11 10:22 board-write by ly:triage: changed T6 dobby-tidy-notice-stalls-tick: body, handle B1 → T6, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B4 dobby-land-notice-ends-episode into dobby-tidy-notice-stalls-tick; merged B11 dobby-watch-drop-hides-stop into dobby-tidy-notice-stalls-tick, because triage: notes B1, B4, B11 all change internal/dobbyengine, so one group becomes one darn task, profile solid for a bundle
 
 ## beam-ready-skips-owner-check
 
@@ -124,13 +132,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:15 board-write by ly:orch: changed T13 seedchild-override-record-torn: released, status draft → none
 - 12-11 10:14 board-write by ly:orch: changed T13 seedchild-override-record-torn: profile none → light
 - 12-11 10:14 board-write by ly:orch: changed T13 seedchild-override-record-torn: handle B10 → T13, kind note → task, status none → draft
-
-## dobby-tidy-notice-stalls-tick
-
-- 12-11 12:14 run-start by ly:DOBBY: started the run's first pass
-- 12-11 10:44 board-write by ly:orch: changed T6 dobby-tidy-notice-stalls-tick: released, status draft → none
-- 12-11 10:32 settle by ly:AUTONOMY: offered the draft offer of dobby-tidy-notice-stalls-tick in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-11 10:22 board-write by ly:triage: changed T6 dobby-tidy-notice-stalls-tick: body, handle B1 → T6, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B4 dobby-land-notice-ends-episode into dobby-tidy-notice-stalls-tick; merged B11 dobby-watch-drop-hides-stop into dobby-tidy-notice-stalls-tick, because triage: notes B1, B4, B11 all change internal/dobbyengine, so one group becomes one darn task, profile solid for a bundle
 
 ## tenter-placeholders-state-probe
 
