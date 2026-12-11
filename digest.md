@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:23:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:24:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## arbiter-attempt-torn-record
+
+- 12-11 12:24 landing by ly:DOBBY: arbiter-attempt-torn-record: landed as 8452222a75d2
+- 12-11 12:14 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-11 12:14 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-11 12:14 settle by arbiter: circling accept: Code-Bouncer round 1
+- 12-11 12:14 settle by arbiter: decision add: No test seam, because The closure is the one line func(data []byte) error { return fsx.AtomicWriteBytes(recordPath, data) }. The replace verb's tests run on decisionFake, so reaching the real closure needs a hub fixture this bug fix does not otherwise need. The same fsx.AtomicWriteBytes call is pinned through restoreRecord by TestRestoreRecordReplacesTheFileWhole, which fails on a revert to a truncating os.WriteFile.
+- 12-11 12:11 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 11:58 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:15 board-write by ly:orch: changed T17 arbiter-attempt-torn-record: released, status draft → none
+- 12-11 10:14 board-write by ly:orch: changed T17 arbiter-attempt-torn-record: depends_on
+- 12-11 10:05 board-write by ly:triage: changed T17 arbiter-attempt-torn-record: body, handle B2 → T17, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B6 decision-record-inplace-write into arbiter-attempt-torn-record, because triage: B2 and B6 both change the loom packages (loom label), so they bundle into one darn task, profile solid for a bundle
 
 ## loop-failed-stop-dropped
 
@@ -96,18 +109,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:44 board-write by ly:orch: changed T6 dobby-tidy-notice-stalls-tick: released, status draft → none
 - 12-11 10:32 settle by ly:AUTONOMY: offered the draft offer of dobby-tidy-notice-stalls-tick in one batched draft-offer item, because its entries stood unchanged for the quiet window
 - 12-11 10:22 board-write by ly:triage: changed T6 dobby-tidy-notice-stalls-tick: body, handle B1 → T6, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B4 dobby-land-notice-ends-episode into dobby-tidy-notice-stalls-tick; merged B11 dobby-watch-drop-hides-stop into dobby-tidy-notice-stalls-tick, because triage: notes B1, B4, B11 all change internal/dobbyengine, so one group becomes one darn task, profile solid for a bundle
-
-## arbiter-attempt-torn-record
-
-- 12-11 12:14 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-11 12:14 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-11 12:14 settle by arbiter: circling accept: Code-Bouncer round 1
-- 12-11 12:14 settle by arbiter: decision add: No test seam, because The closure is the one line func(data []byte) error { return fsx.AtomicWriteBytes(recordPath, data) }. The replace verb's tests run on decisionFake, so reaching the real closure needs a hub fixture this bug fix does not otherwise need. The same fsx.AtomicWriteBytes call is pinned through restoreRecord by TestRestoreRecordReplacesTheFileWhole, which fails on a revert to a truncating os.WriteFile.
-- 12-11 12:11 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 11:58 run-start by ly:DOBBY: started the run's first pass
-- 12-11 10:15 board-write by ly:orch: changed T17 arbiter-attempt-torn-record: released, status draft → none
-- 12-11 10:14 board-write by ly:orch: changed T17 arbiter-attempt-torn-record: depends_on
-- 12-11 10:05 board-write by ly:triage: changed T17 arbiter-attempt-torn-record: body, handle B2 → T17, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B6 decision-record-inplace-write into arbiter-attempt-torn-record, because triage: B2 and B6 both change the loom packages (loom label), so they bundle into one darn task, profile solid for a bundle
 
 ## tenter-placeholders-state-probe
 
@@ -989,7 +990,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 13:01 board-write by ly:orch: changed T1 perch-cost-followup: handle E5 → T1, kind note → task, status none → draft
 - 12-10 13:01 board-write by ly:orch: changed E5 perch-cost-followup: body, labels, title
 - 12-10 12:56 board-write by ly:triage: changed E5 perch-cost-followup: triage_skip, because E5 left out of triage under rule 8: its work is the operator deciding on a study report, much manual input from the operator
-- 12-10 12:24 board-write by ly:orch: created E5 perch-cost-followup (note)
 
 ## board-pusher-never-pushes
 
@@ -1024,7 +1024,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## arras-code-perch-yield
 
 - 12-10 12:37 landing by ly:DOBBY: arras-code-perch-yield: landed as 1769d680c127
-- 12-10 12:23 settle by ly:orch: decision add: Widen the study to the whole Code perch, darn included, because The operator finds the perch strong but slow and very expensive: code review and its fixer cost about 2,260 USD in the week of the 2026-12-02 spend study, more than the darn writer.
 
 ## Events with no entry
 
