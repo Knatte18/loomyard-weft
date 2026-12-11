@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T16:00:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T16:02:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tented-token-renew-ahead
@@ -1287,7 +1287,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 16:04 settle by ly:orch: hold lift
 - 12-10 16:04 settle by ly:orch: decision add: Run now on last week's transcripts, because The fixer has not changed, so last week's transcripts serve; only the cost after the cuts needs new runs.
 - 12-10 16:03 settle by ly:orch: decision add: Fixer context and split estimate, because The operator suspects one fixer doing everything carries a large context into every turn and fork.
-- 12-10 16:01 settle by ly:orch: decision add: Input window and fixer forks, because Two tenter runs do not compare with the 2026-12-02 week. The fixer's forks check its fixes and stay; the figures show whether their inherited context is large enough that a cold checker would cost less.
 
 ## ts-loomcli-queue-flows
 
@@ -1298,10 +1297,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-10 16:13 landing by ly:DOBBY: role-cache-ttl-at-launch: landed as 798a0a1967e6
 - 12-10 16:13 board-write by operator: removed T5 role-cache-ttl-at-launch
-- 12-10 16:00 settle by ly:AUTONOMY: relayed the answerer's answer to question #7134 to ly:role-cache-ttl-at-launch:darn, because the answerer answered within the run's records
 
 ## Events with no entry
 
+- 12-11 16:02 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 15:59 board-write by operator: changed E5 tented-token-ren-followup-53dc8a: depends_on; changed T13 dobby-friction-reflection: depends_on; removed T12 tented-token-renew-ahead
 - 12-11 15:59 board-write by operator: changed T22 farm-over-ssh-only: depends_on; changed T6 friction-handoff-close-window: depends_on; changed T13 dobby-friction-reflection: depends_on; removed T16 autonomy-levels-matrix; removed T19 farm-node-carrie-followup-8a4e8d; removed T15 raddle-files-released
 - 12-11 15:55 board-write by operator: created T6 friction-handoff-close-window (task); created T10 friction-reflect-stub (task); created T13 dobby-friction-reflection (task)
