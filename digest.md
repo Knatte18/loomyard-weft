@@ -1,17 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T22:00:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T22:00:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T2 farm-socket-peer-checks
-
-- 12-11 21:53 board-write by ly:orch: changed T2 farm-socket-peer-checks: released, status draft → none
-- 12-11 21:53 board-write by ly:orch: changed T2 farm-socket-peer-checks: depends_on
-- 12-11 21:53 board-write by ly:orch: changed T2 farm-socket-peer-checks: labels, profile none → light, recipe none → darn
-- 12-11 21:53 board-write by ly:orch: changed T2 farm-socket-peer-checks: handle E3 → T2, kind note → task, status none → draft
 
 ## autonomy-cells-overrides
 
+- 12-11 22:00 landing by ly:DOBBY: autonomy-cells-overrides: landed as 4195a476c7a3
 - 12-11 21:47 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-11 21:47 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 21:47 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
@@ -28,6 +22,13 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 19:48 board-write by operator: replaced the decision record of T6 autonomy-cells-overrides
 - 12-11 19:48 settle by ly:orch: decision add: Drop the slack-operator-only narrowing, because The operator asked the orch to write something to Slack and the narrowing refused it; the operator then ordered the rule removed. This run already rewrites the row and its Slack wiring, so removing it here avoids a second run over the same files.
 - 12-11 18:47 run-start by ly:DOBBY: started the run's first pass
+
+## T2 farm-socket-peer-checks
+
+- 12-11 21:53 board-write by ly:orch: changed T2 farm-socket-peer-checks: released, status draft → none
+- 12-11 21:53 board-write by ly:orch: changed T2 farm-socket-peer-checks: depends_on
+- 12-11 21:53 board-write by ly:orch: changed T2 farm-socket-peer-checks: labels, profile none → light, recipe none → darn
+- 12-11 21:53 board-write by ly:orch: changed T2 farm-socket-peer-checks: handle E3 → T2, kind note → task, status none → draft
 
 ## tented-verbs-via-broker
 
