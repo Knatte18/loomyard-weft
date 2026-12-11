@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:24:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:27:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## kwinplace-no-user-journal
+
+- 12-11 18:27 settle by ly:AUTONOMY: started an answerer for question #7510 from ly:kwinplace-no-user-journal:darn, because the answerer-start row gives lym the start at the run's level
+- 12-11 18:24 board-write by ly:orch: changed T13 kwinplace-no-user-journal: body
+- 12-11 18:23 run-start by ly:DOBBY: started the run's first pass
+- 12-11 18:23 board-write by ly:orch: changed T13 kwinplace-no-user-journal: released, status draft → none
+- 12-11 18:23 board-write by ly:orch: changed T13 kwinplace-no-user-journal: profile none → light, recipe none → darn
+- 12-11 18:23 board-write by ly:orch: changed T13 kwinplace-no-user-journal: handle B1 → T13, kind note → task, status none → draft
 
 ## pr-record-committer-doc
 
@@ -42,14 +51,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 18:02 board-write by ly:orch: changed T2 autonomy-forwards-prune: profile none → light, recipe none → darn
 - 12-11 18:02 board-write by ly:orch: changed T2 autonomy-forwards-prune: handle E8 → T2, kind note → task, status none → draft
 - 12-11 18:01 board-write by ly:orch: created E8 autonomy-forwards-prune (note)
-
-## T13 kwinplace-no-user-journal
-
-- 12-11 18:24 board-write by ly:orch: changed T13 kwinplace-no-user-journal: body
-- 12-11 18:23 run-start by ly:DOBBY: started the run's first pass
-- 12-11 18:23 board-write by ly:orch: changed T13 kwinplace-no-user-journal: released, status draft → none
-- 12-11 18:23 board-write by ly:orch: changed T13 kwinplace-no-user-journal: profile none → light, recipe none → darn
-- 12-11 18:23 board-write by ly:orch: changed T13 kwinplace-no-user-journal: handle B1 → T13, kind note → task, status none → draft
 
 ## dobby-friction-reflection
 
