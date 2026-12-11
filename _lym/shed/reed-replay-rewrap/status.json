@@ -70,6 +70,28 @@
       "routed_to": "Run-Shed",
       "reason": "child awaiting → running at Code-Burler-Review",
       "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child running → awaiting at Code-Bouncer",
+      "at": "2026-12-11T08:58:31Z",
+      "started_at": "2026-12-11T08:58:31Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child running → awaiting at Code-Bouncer",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child awaiting → running at Code-Burler-Review",
+      "at": "2026-12-11T08:59:35Z",
+      "started_at": "2026-12-11T08:59:35Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child awaiting → running at Code-Burler-Review",
+      "machine": "neve"
     }
   ]
 }
