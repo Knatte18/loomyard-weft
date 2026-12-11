@@ -1,0 +1,16 @@
+{
+  "slug": "tenter-placeholders-state-probe",
+  "handle": "T10",
+  "title": "Fill every tenter placeholder, give each session its TMPDIR, and refuse a tent that can write lym's per-user state",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "109f4bdaf8c8212b3cbe93ccf4b8f619226a84c6",
+  "landing_time": "2026-12-11T12:44:30Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
