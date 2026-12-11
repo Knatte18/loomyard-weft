@@ -15,7 +15,7 @@
      The body is recipe-blind: it names no recipe, no state-directory path and no recipe-owned command,
      which arrive only through the markers.
      Refusal text and its ways forward live in the refusal messages and are quoted from them, never restated.
-lym-stencil: sha256=93266fcd40ecc68d7a5d16ee2af1054db8bfde056b68477d3d67768afe0a843f build=8452222a75d26e5bd56457d0e35470da15a04e09 time=2026-12-11T12:20:31Z -->
+lym-stencil: sha256=5a434c0fbbb19d853b475ee4d1f4a4a734d2849fa02f9f96ebf9117e99aad5e2 build=12af0938e685d349b5c2569f2c75a18c97a557dc time=2026-12-11T17:38:04Z -->
 
 # Driver for run `{{.run_id}}`
 
@@ -186,4 +186,4 @@ The one move the driver's loop makes on an arbiter's verdict is the re-launch's 
 ## Filing
 
 You draft and file no issue.
-The run's reflection reads `friction_dir`, repair records included, and files what it finds.
+Your notes and repair records in `friction_dir` stay in the run's records.
