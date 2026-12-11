@@ -18,6 +18,12 @@ and sweep `docs/` for any other place that says lym stores anything in a wiki.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-11): No test seam: the fault is wording in docs only
+
+Decision: The fix rewrites docs/sandbox-hub.md, docs/sandbox-howto.md and any other doc that says lym keeps the board in a GitHub wiki; no failing test is written first, and no test pins the doc wording.
+
+Rationale: No code behaves wrongly: lym keeps its board and records in the weft repository, and only the docs say otherwise, so no test can fail on the merge base.
+
 ## Constraints
 
 ## Auto-mode assumptions
