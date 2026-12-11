@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T16:27:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T16:27:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-github-writ-followup-63b137
@@ -1309,6 +1309,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 16:27 board-write by operator: changed T7 tent-creel-dobby: depends_on; changed T1 strand-identity-tent-check: depends_on; changed T2 tent-github-writ-followup-63b137: depends_on; removed T5 tent-credentials-out
 - 12-11 16:08 board-write by operator: changed T6 friction-handoff-close-window: depends_on; removed T11 language-format-lint
 - 12-11 16:02 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 15:59 board-write by operator: changed E5 tented-token-ren-followup-53dc8a: depends_on; changed T13 dobby-friction-reflection: depends_on; removed T12 tented-token-renew-ahead
