@@ -1,86 +1,86 @@
-# Realign every Bolt onto a squashed board branch from its last-held tip
+# Realign a Bolt onto a squashed board branch from its last-held tip
 
-Once origin's board branch history is squashed, origin's tip no longer descends from the tip any Bolt holds.
-Without this change every Bolt meeting that tip takes the ordinary replay path,
-which counts the whole old history as local commits and ends diverged.
-This change adds one verdict in `fabriccore` for that case and has the three code paths that meet origin's board branch consult it:
-the Bolt pull rule, `JudgeBranch` in the origin reconcile, and the rejected-push retry.
+When origin's board branch is squashed, its tip no longer descends from the tip a Bolt last held.
+Today every such Bolt ends in `BoltSkipDiverged`.
+This change adds one `fabriccore` verdict for that case and moves or replays the Bolt onto origin's squashed tip.
+It drops no local commit.
 
 ## What changes
 
-- **`gitrepo.Repo.FirstParentChain`** reads a whole first-parent chain, root first.
-  Each commit comes with its tree, author name and email, author and committer dates in UTC, and full message.
-  It runs `git log -z` with a unit-separated format, so a message can hold any text.
-- **Effective days and the squash trailer** (`internal/fabriccore/boltsquashday.go`).
-  `EffectiveDays` gives each commit the UTC day of its committer date,
-  raised to its predecessor's day and capped at today, reading the chain oldest first.
-  `SquashTrailer` reads `Lym-Bolt-Squash: <yyyy-mm-dd>` or `Lym-Bolt-Squash: baseline`.
-  `ChainFoldsDay` reports whether a chain has folded a day:
-  a commit whose trailer names that day folds it, and a baseline folds every day up to its own effective day.
-  The daily squash builds its fold rule on these functions.
-- **The realign verdict** (`internal/fabriccore/boltrealign.go`).
-  `GatherRealignFacts` takes every value of the board's tracking reflog, newest first.
-  It takes the newest value the local head descends from as the last-held tip.
-  When origin's tip does not descend from that tip, it also reads:
-  - the tip's effective day on its own chain;
-  - whether origin's chain holds the tip's twin, a commit with the same tree, message, author and dates;
-  - whether origin's chain has folded the tip's day;
-  - the local commits past the tip.
+The three judges that meet the board branch's origin now consult the verdict:
 
-  `RealignVerdict` then decides:
-  - a head at the last-held tip **moves** onto origin's tip when origin holds the twin or has folded the day;
-  - a head past it has its own commits **replayed** from the last-held tip when origin holds the twin;
-  - every other case **keeps** the ordinary replay, which ends in the diverged skip as before.
-- **The mover** (`internal/fabricengine/boltrealign.go`).
-  A realign is a records replay handed an explicit base, the last-held tip.
-  `ReplayFacts.Base` makes the replay count the commits past that base and use it as the base of the by-entry merges.
-  A head standing at the base is a pick of no commits, so the move is the replay's `reset --keep` onto origin's tip.
-  So the move refuses over an uncommitted change in its way exactly as a replay does, and a conflict restores the starting tip.
-- **The Bolt pull** asks the new `bolt_realign` field under its locks, once the head and its upstream each hold commits the other lacks.
-  A board the verdict places gets its `records_replay` action with `Base` set.
-  The ended-set candidates and the diverged wording then use the commits past the last-held tip, not the whole old history.
-- **The origin reconcile** reads the realign facts for a Bolt branch that is neither behind nor ahead.
-  `JudgeBranch` reads such a branch as `needs_replay`.
-  `readOriginEnded` counts only the commits past the last-held tip for it.
-  `reconcileRecordsBranch` judges the verdict again under the board write lock and the push lock before it replays.
-- **The rejected-push retry** calls `realignOrReplayBoltOntoUpstream` in place of `replayBoltOntoUpstream`.
-  Under the locks it already holds, it judges the verdict and realigns, or falls back to the old replay.
-  `pushclassified.go` stays at its capped length.
+- the Bolt pull rule in `internal/fabriccore/boltpull.go`, run from `fabricengine.Bolt.Pull`;
+- `fabriccore.JudgeBranch` in the origin reconcile, for the Bolt, which reads `needs_replay` when the verdict places the branch;
+- the rejected-push retry `retryBoltPush`, through `realignOrReplayBoltOntoUpstream`.
 
-## Design decisions
+The verdict, `RealignVerdict` in `internal/fabriccore/boltrealign.go`, has three outcomes:
 
-- The whole reflog is read through `gitrepo.Repo.Reflog`, not through `fabriccore.TrackingValues`.
-  The latter stops at the newest push entry,
-  so the machine that pushed the squash would find only the squash itself, never the tip it read before that push.
-- The reflog values are probed newest first and the walk stops at the first one the head holds.
-  The common case therefore costs two or three ancestry checks.
-  The chains are read only when origin's tip does not descend from the last-held tip.
-- The tracking ref is the one under `refs/remotes/origin/` for the branch HEAD names.
-  A detached board HEAD reads no facts and keeps the ordinary path.
-- No new branch state: a placed Bolt reads `needs_replay`, the state such a branch had before.
-  The new facts travel on `BranchFacts.Realign` to the ended-set read and to the move, which judges again under its locks.
-  A Bolt another process already realigned is then level and is left alone.
-- A Bolt whose tracking ref keeps no reflog fails the realign read rather than guessing.
-  The board stores are non-bare clones, where `core.logAllRefUpdates` defaults to true.
-- Expiring the reflog entries once a realign succeeds is not part of this change.
-  The daily squash builds it with its reflog expiry.
+- **Move.** The local head is the last-held tip, and origin's first-parent chain holds that tip's twin or has folded its effective day.
+  The branch moves onto origin's tip.
+- **Replay.** The head is past the last-held tip, and origin's chain holds the tip's twin.
+  The commits past the tip are replayed onto origin's tip through the existing Bolt replayers, with the tip as the explicit base.
+  The ended set covers those commits only.
+- **Keep.** Every other case keeps today's path, including `BoltSkipDiverged` with its way forward.
+  So does an origin tip that descends from the last-held tip.
+
+A twin is a commit with the same tree, message, author and dates, whatever its SHA and parents.
+
+The last-held tip is the newest value of the tracking ref's reflog that the local head descends from or equals.
+The engine reads every value through `gitrepo.Repo.Reflog`, not through `fabriccore.TrackingValues`.
+`TrackingValues` stops at the push entry that `recordLandedPush` writes, so the machine that pushed the squash would lose the tip it held before that push.
+
+The mover, `realignBolt` in the new `internal/fabricengine/boltrealign.go`, runs under the board write lock and the repository's push lock.
+It judges the verdict again under them, so a Bolt another process already realigned is left alone.
+The new file holds the retry's consult and the mover because `cmd/lym/filelength_test.go` caps `pushclassified.go` at its length.
+A replay conflict restores the starting tip or sets a commit aside under a `set-aside/` tag, as the replay does today.
+
+### Supporting pieces
+
+- `internal/fabriccore/boltsquashday.go` holds the pure rules the verdict reads:
+  - `EffectiveDays` gives each commit its UTC committer day, raised to its predecessor's effective day and capped at today, the chain read root first.
+  - `SquashTrailer` reads the `Lym-Bolt-Squash: <yyyy-mm-dd>` and `Lym-Bolt-Squash: baseline` trailers.
+  - `ChainFoldsDay` says whether a chain has folded a day. A baseline commit folds every day up to its own effective day.
+- `GatherRealignFacts` fills the snapshot through four injected reads, so `fabriccore` stays free of git and I/O.
+- `gitrepo` gains `AncestorSHAs`, which answers which of many commits a tip holds in one `git rev-list`,
+  and `FirstParentChain`, which returns each first-parent commit's tree, author, dates and message.
+  Both are pinned in `cmd/lym/gitrepoboundary_test.go`.
+- `Action.Base` on a board records replay now names the commit a realign counts and applies the local commits from.
+  The origin reconcile counts a realigned Bolt's ended set and a conflict stop's commits from that base.
+
+## Bounds
+
+The verdict never drops a local commit:
+
+- A rollback of origin to an older squashed tip holds no twin of a newer last-held tip and has not folded its day, so it stays diverged.
+- A Bolt absent past git's reflog expiry that holds commits it never pushed has no twin to replay onto, and stays diverged.
+  Once a fetch moves the tracking ref past the last-held tip, gc drops that reflog entry after 30 days by default.
+- The step that expires a Bolt's reflog entries after a successful realign is not part of this change.
 
 ## Tests
 
-- `TestRealignVerdict` (tier 0) walks a fake board history from reflog values to the verdict.
-  Its rows:
-  a squash with local commits, replayed from the twin;
-  a squash with none and the tip's twin on origin, moved;
-  a squash with none and the tip's day folded, moved;
-  the squashing machine's own realign, its reflog values ending in its push of the squash;
-  an ordinary divergence after an earlier squash, left to the ordinary replay;
-  a rollback to an older squashed tip, left diverged;
-  and an absent Bolt with commits past the window, left diverged.
-- `TestEffectiveDays`, `TestSquashTrailer` and `TestChainFoldsDay` (tier 0) pin the day and trailer rules.
-- `TestBoltAndHubPullFlows` gains rows for the realign read, its failure, and the replay with `Base`,
-  and a check that the realign carries only the commits past its last-held tip.
-- `TestOriginJudge` gains a placed Bolt row.
-- `TestFirstParentReads` (tier 1) covers the chain read on a real repository, a signed commit and an invalid tip.
+- Tier0 table tests in `fabriccore` pin the verdict:
+  - a squash with local commits, replayed from the twin;
+  - a squash with none and the tip's twin on origin, moved;
+  - a squash with none and the tip's day folded, moved;
+  - the squashing machine's own realign, its reflog values ending in its push of the squash;
+  - an ordinary divergence after an earlier squash, left to today's replay;
+  - a rollback to an older squashed tip, left diverged;
+  - an absent Bolt with commits past the window, left diverged.
+- Further tier0 rows cover `EffectiveDays`, `SquashTrailer` and `ChainFoldsDay`.
+- `internal/gitrepo` has tests for `AncestorSHAs` and `FirstParentChain`.
+- `broadreconcile_test.go` adds an origin reconcile case.
+
+## To check by hand
+
+- No engine-level test drives a realign through the Bolt pull or the push retry end to end.
+  The verdict and the reconcile are covered, and the mover is exercised only through the reconcile case in `internal/fabricengine/broadreconcile_test.go`.
+- `GatherRealignFacts` in `internal/fabriccore/boltrealign.go` reads the whole ancestry of the head.
+  Whenever a last-held tip is found and origin's tip does not descend from it, it also reads both whole first-parent chains, messages included.
+  That happens on every call, whatever the head is, including while the verdict keeps the diverged path.
+  Check that this cost is acceptable on a long board branch.
+  The doc comment on `GatherRealignFacts` limits the chain reads to a head at the tip, which the code does not;
+  only the effective-day and folded-day computation is so limited.
+- No regression check ran for this change.
 
 ## Merge danger
 
