@@ -1,6 +1,6 @@
 # Record a window moved by hand as its new home
 
-`window-home-follows-move` · Task · feature, termwindow, dobby · running · Friction-Reflect
+`window-home-follows-move` · Task · feature, termwindow, dobby · done
 
 ## Seen
 
