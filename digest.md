@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:35:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:36:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## sandbox-doc-wiki-stale
+
+- 12-11 08:36 run-start by ly:DOBBY: started the run's first pass
+- 12-11 08:01 board-write by ly:orch: changed T11 sandbox-doc-wiki-stale: released, status draft → none
+- 12-11 08:00 board-write by ly:orch: changed T11 sandbox-doc-wiki-stale: profile none → docs, recipe none → darn
+- 12-11 08:00 board-write by ly:orch: changed T11 sandbox-doc-wiki-stale: handle B8 → T11, kind note → task, status none → draft
+- 12-11 07:44 board-write by ly:orch: created B8 sandbox-doc-wiki-stale (note)
 
 ## tenting-read-fails-closed
 
@@ -119,13 +127,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 08:01 board-write by ly:orch: changed T12 ts-worktree-no-node-modules: released, status draft → none
 - 12-11 08:00 board-write by ly:orch: changed T12 ts-worktree-no-node-modules: profile none → solid, recipe none → darn
 - 12-11 08:00 board-write by ly:orch: changed T12 ts-worktree-no-node-modules: handle B9 → T12, kind note → task, priority, status none → draft
-
-## T11 sandbox-doc-wiki-stale
-
-- 12-11 08:01 board-write by ly:orch: changed T11 sandbox-doc-wiki-stale: released, status draft → none
-- 12-11 08:00 board-write by ly:orch: changed T11 sandbox-doc-wiki-stale: profile none → docs, recipe none → darn
-- 12-11 08:00 board-write by ly:orch: changed T11 sandbox-doc-wiki-stale: handle B8 → T11, kind note → task, status none → draft
-- 12-11 07:44 board-write by ly:orch: created B8 sandbox-doc-wiki-stale (note)
 
 ## prebuilt-prune-live
 
@@ -610,8 +611,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 10:45 board-write by operator: changed S1 ts-loomcli-collapse: handle T6 → S1, kind task → note, labels, profile solid → none, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-10 10:45 board-write by operator: changed T6 ts-loomcli-collapse: discussed, record_body_sha256
 - 12-10 10:06 run-start by ly:DOBBY: started the run's first pass
-- 12-10 08:35 board-write by ly:orch: changed T6 ts-loomcli-collapse: released, status draft → none
-- 12-10 08:35 board-write by ly:orch: changed T6 ts-loomcli-collapse: depends_on
 
 ## held-notice-during-answerer
 
@@ -634,8 +633,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 09:40 settle by ly:AUTONOMY: relayed the answerer's answer to question #7043 to ly:ts-cmdlym-one-parse:darn, because the answerer answered within the run's records
 - 12-10 09:40 settle by ly:AUTONOMY: started an answerer for question #7043 from ly:ts-cmdlym-one-parse:darn, because the answerer-start row gives lym the start at the run's level
 - 12-10 09:26 run-start by ly:DOBBY: started the run's first pass
-- 12-10 08:35 board-write by ly:orch: changed T7 ts-cmdlym-one-parse: released, status draft → none
-- 12-10 08:35 board-write by ly:orch: created T7 ts-cmdlym-one-parse (task)
 
 ## ts-loomcli-pusher
 
@@ -647,7 +644,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 09:10 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-10 09:09 settle by ly:AUTONOMY: started an answerer for question #7034 from ly:ts-loomcli-pusher:darn, because the answerer-start row gives lym the start at the run's level
 - 12-10 09:07 run-start by ly:DOBBY: started the run's first pass
-- 12-10 08:35 board-write by ly:orch: changed T5 ts-loomcli-pusher: released, status draft → none
 
 ## setup-context-cu-followup-303c9b
 
@@ -686,7 +682,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 08:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-10 08:56 settle by ly:AUTONOMY: started an answerer for question #7030 from ly:ts-gatecli-task-gate:darn, because the answerer-start row gives lym the start at the run's level
 - 12-10 08:54 run-start by ly:DOBBY: started the run's first pass
-- 12-10 08:35 board-write by ly:orch: changed T4 ts-gatecli-task-gate: released, status draft → none
 
 ## weaver-default-implementer
 
