@@ -112,6 +112,12 @@ Rationale: lym sets it rather than the policy, so a policy that drops it still n
 - D2 reads a code run's account from its session's run record;
   that a code run started by a tented verb can find and read that record is unread.
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-2-review.md; fixer report: _lym/reviews/code/round-2-fixer-report.md.
+  - code-run-lookup-by-strand-name-stale-record (class design, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - One test of the tenter line lym builds, at the lowest tier that holds `internal/shuttleengine` tests,
