@@ -5255,3 +5255,4 @@
 {"time":"2026-12-11T14:54:02.463555431Z","id":"ed92bb0b2f654d03","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.hub_max_runs changed in the machine layer; its value is not recorded","why":"operator: raise hub max runs to 9"}
 {"time":"2026-12-11T14:54:04.255025692Z","id":"bde944a846eeb6f9","machine":"neve","actor":"ly:DOBBY","slug":"language-format-lint","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T14:54:05.074184585Z","id":"ac1d229b60f6ca92","machine":"neve","actor":"ly:DOBBY","slug":"tented-token-renew-ahead","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-11T14:58:05.99176078Z","id":"b132d51a40a116a2","machine":"neve","actor":"ly:orch","handle":"E10","slug":"farm-over-ssh-only","kind":"board-write","what":"created E10 farm-over-ssh-only (note)","why":""}
