@@ -4542,3 +4542,4 @@
 {"time":"2026-12-11T08:02:22.408731513Z","id":"b1a9a70a5181b20b","machine":"neve","actor":"ly:orch","handle":"T9","slug":"sync-field-never-clears","kind":"board-write","what":"changed T9 sync-field-never-clears: released","why":""}
 {"time":"2026-12-11T08:06:34.217813894Z","id":"6c0be4bf6e19f000","machine":"neve","actor":"ly:DOBBY","slug":"sync-field-never-clears","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T08:06:52.109611096Z","id":"9072acf5fa07809c","machine":"neve","actor":"ly:AUTONOMY","slug":"tent-policy-probe","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-11T08:11:02.888040632Z","id":"3d49bf0a97ae9b31","machine":"neve","actor":"ly:DOBBY","slug":"tenting-read-fails-closed","kind":"run-start","what":"started the run's first pass","why":""}
