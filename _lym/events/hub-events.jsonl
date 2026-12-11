@@ -4461,3 +4461,4 @@
 {"time":"2026-12-11T07:39:03.457212026Z","id":"bb205b203c6dd4a0","machine":"neve","actor":"ly:intake","handle":"B4","slug":"prebuilt-prune-live","kind":"intake-import","what":"folded issue #432 into B4 prebuilt-prune-live","why":""}
 {"time":"2026-12-11T07:39:07.084810884Z","id":"77e1bf83f42932e2","machine":"neve","actor":"ly:intake","handle":"B6","slug":"finalize-spent-fixer-range","kind":"intake-import","what":"imported issue #433 as note B6 finalize-spent-fixer-range","why":""}
 {"time":"2026-12-11T07:39:10.564490663Z","id":"b3477b7cf01f0ff7","machine":"neve","actor":"ly:intake","handle":"B7","slug":"halt-note-repeat-history","kind":"intake-import","what":"imported issue #434 as note B7 halt-note-repeat-history","why":""}
+{"time":"2026-12-11T07:39:14.617736431Z","id":"4f614e364a3f0593","machine":"neve","actor":"ly:intake","handle":"B4","slug":"prebuilt-prune-live","kind":"board-write","what":"changed B4 prebuilt-prune-live: labels","why":""}
