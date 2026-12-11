@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:59:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:59:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-over-ssh-only
+
+- 12-11 15:59 run-start by ly:DOBBY: started the run's first pass
+- 12-11 15:14 board-write by ly:orch: changed T22 farm-over-ssh-only: released, status draft → none
+- 12-11 15:14 board-write by ly:orch: changed T22 farm-over-ssh-only: profile none → solid
+- 12-11 15:14 board-write by ly:orch: changed T22 farm-over-ssh-only: depends_on, handle E10 → T22, kind note → task, status none → draft
+- 12-11 15:14 board-write by ly:orch: changed E10 farm-over-ssh-only: body
+- 12-11 14:58 board-write by ly:orch: created E10 farm-over-ssh-only (note)
 
 ## close-window-after-run-shed
 
@@ -207,14 +216,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 15:14 board-write by ly:orch: removed E5 deploy-needs-operator-approval
 - 12-11 10:52 board-write by ly:orch: changed E5 deploy-needs-operator-approval: project none → closed-area
 - 12-11 10:52 board-write by ly:orch: created E5 deploy-needs-operator-approval (note)
-
-## T22 farm-over-ssh-only
-
-- 12-11 15:14 board-write by ly:orch: changed T22 farm-over-ssh-only: released, status draft → none
-- 12-11 15:14 board-write by ly:orch: changed T22 farm-over-ssh-only: profile none → solid
-- 12-11 15:14 board-write by ly:orch: changed T22 farm-over-ssh-only: depends_on, handle E10 → T22, kind note → task, status none → draft
-- 12-11 15:14 board-write by ly:orch: changed E10 farm-over-ssh-only: body
-- 12-11 14:58 board-write by ly:orch: created E10 farm-over-ssh-only (note)
 
 ## T18 creel-cross-hub-followup-1d10bf
 
