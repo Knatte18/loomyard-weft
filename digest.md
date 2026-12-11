@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:12:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:12:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenter-policy-drift-check
 
+- 12-11 19:12 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-11 19:12 settle by tackler: driver restep at failed of Friction-Reflect: tackler resume, to Finalize
 - 12-11 19:12 settle by tackler: driver spawn at failed of Friction-Reflect: tackler spawned, to attempt-1
 - 12-11 18:40 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7530 to ly:tenter-policy-drift-check:darn, because the orch answered the forward of the question
