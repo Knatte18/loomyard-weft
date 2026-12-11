@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:49:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:50:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## reed-status-bar-two-rows
+
+- 12-11 12:50 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-11 12:40 board-write by ly:triage: changed T3 reed-status-bar-two-rows: body, handle E7 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged E6 autonomy-buttons-per-level into reed-status-bar-two-rows, because E7 and E6: both change reed status bar, one group of two notes makes one darn task
+- 12-11 12:01 board-write by ly:orch: created E7 reed-status-bar-two-rows (note)
 
 ## gate-slot-inherit-any-holder
 
@@ -78,11 +84,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:44 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: released, status draft → none
 - 12-11 10:43 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: profile none → light
 - 12-11 10:43 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: handle B2 → T23, kind note → task, status none → draft
-
-## T3 reed-status-bar-two-rows
-
-- 12-11 12:40 board-write by ly:triage: changed T3 reed-status-bar-two-rows: body, handle E7 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged E6 autonomy-buttons-per-level into reed-status-bar-two-rows, because E7 and E6: both change reed status bar, one group of two notes makes one darn task
-- 12-11 12:01 board-write by ly:orch: created E7 reed-status-bar-two-rows (note)
 
 ## E9 ts-farm-node-too-followup-f07ee1
 
@@ -967,7 +968,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 12:57 settle by ly:AUTONOMY: handed question #7082 on to ly:orch, because the answerer escalated: Design choice the record leaves open. The entry's Decision lists "Keep Haiku workers under 100k context" among the rules to ship and allows a drop only "Where lym's shipped text already says the same"; it says nothing on a conflict with heddle's placement rule 4, so choosing between (a) ship with a Pattern-Departure trailer, (b) drop, or (c) ship without model and bound is the orch's call, and recording it with lym loom decision add is beyond the answerer. Also for the orch: the darn drops "A task body works without hub config", "A trivial change ... takes `speed`", "The orch note holds only current state" and the test part of "Never run a test, trial or python" as already said by the orch role or board policy, but the entry introduces those very rules as ones "which neither lym's orch role nor its board policy carries". That contradiction needs the orch's check before the drops stand.
 - 12-10 12:57 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-10 12:57 settle by ly:AUTONOMY: started an answerer for question #7082 from ly:heddle-shared-operator-layer:darn, because the answerer-start row gives lym the start at the run's level
-- 12-10 12:50 run-start by ly:DOBBY: started the run's first pass
 
 ## B2 relaunch-gets-no-prompt
 
