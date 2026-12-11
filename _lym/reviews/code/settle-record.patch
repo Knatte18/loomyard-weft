@@ -1,0 +1,2137 @@
+diff --git a/contracts/stencils/webster/webster-template-master.md b/contracts/stencils/webster/webster-template-master.md
+index 97ccf6c02..784979968 100644
+--- a/contracts/stencils/webster/webster-template-master.md
++++ b/contracts/stencils/webster/webster-template-master.md
+@@ -183,7 +183,7 @@ You message your parent only on the `waiting` rung below and under "A parent dec
+ - `recover-batch <NN>` refuses with `{"recovery_exhausted": true}` → the batch has had its two recoveries, so no third can run.
+   Write `outcome: stuck` to `{{.outcome_path}}`, with a `stuck_reason` quoting the refusal's message, and stop.
+   Do NOT call `recover-batch` for that batch again, and do NOT begin the next batch.
+-- `begin-batch <NN>` or `recover-batch <NN>` refuses with `{"rename_tool_missing": true}` → the batch holds a symbol Rename pair and the hub lists no rename tool, or a `language.rename_checks` command fails on this machine; either is the operator's to set.
++- `begin-batch <NN>` or `recover-batch <NN>` refuses with `{"rename_tool_missing": true}` → the batch holds a symbol Rename pair and the hub lists no rename tool, or a `language.rename_checks` command fails on this machine, or `shuttle.tenting` is on and no tenter can start the check; each is the operator's to set.
+   Write `outcome: stuck` to `{{.outcome_path}}`, with a `stuck_reason` quoting the refusal's message, and stop.
+ - `recover-batch <NN>` refuses with `{"audit_not_acceptable": true}` → the batch failed on read-only fabric references that `recover-batch` would accept in line, but its evidence does not hold, such as a worktree with changes.
+   Master cannot clean the tree: write `outcome: stuck` to `{{.outcome_path}}`, with a `stuck_reason` quoting the refusal's message, and stop.
+diff --git a/docs/overview.md b/docs/overview.md
+index 34bed59d9..a9df42e16 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -766,6 +766,11 @@ User-facing modules each get one `lym <module>` namespace:
+   resume a session that runs inside tenter where a launch now would not, or the other way, once it is idle.
+   A restart into tenter that tenter refuses leaves the session running as it is.
+   The same switch starts the operator's own session from `lym claude run` and `lym claude login` under `tenter run`.
++  It also runs, under the same `_tenter/` policy, the code lym's own programs start in a worktree, since an LLM wrote it:
++  gate tier commands and build steps, a plan card's Verify line that is not one gate call, Drift's capture and compare,
++  the hardener's dev deploy and the language rename checks, each after a check start of tenter.
++  With the switch on and no `tenter`, or a start tenter refuses, such a step fails with its way forward and never runs outside tenter;
++  a farm run is never wrapped, since the farm isolates it.
+   `lym shuttle run --advisor <model>` gives that one run Claude Code's advisor tool with the named model, an alias such as `opus` or a full model id;
+   no lym config key sets an advisor, and the codex engine refuses one.
+   A launch spec's context cap bounds the session's context in tokens:
+@@ -1170,9 +1175,9 @@ User-facing modules each get one `lym <module>` namespace:
+   ✅ Implemented. See the `internal/areaengine` and `internal/areacli` package documentation.
+ - **gate** — the tier runner:
+   `lym gate test` runs the numbered tiers the hub declares in `gate.tiers` over explicit targets or `--all`, each tier taking the hub-wide gate slots it asks for, bounded by its `gate.tiers.<tier>.timeout_min`, counted by its counter, of a counter kind `internal/langtable` declares, and logged with a summary line and a run record under the board;
+-  while `shuttle.tenting` is on, each tier command and build step that runs on this machine runs inside tenter, reading the gate's policy from `_tenter-gate/` in the Bolt checkout,
+-  whose `grants.yaml` must allow no network access, `network.access: none`, which lym does not check;
+-  with no tenter to run, off Linux or with none on PATH, or no such directory, the call warns once and runs without tenter, and a farm run is never wrapped;
++  while `shuttle.tenting` is on, each tier command and build step that runs on this machine runs inside tenter, reading the one policy every session reads, `_tenter/` in the Bolt checkout,
++  so the llm tier's sessions get the network that policy grants;
++  with no tenter to run, off Linux or with none on PATH, or a check start tenter refuses, the call refuses with the way forward and runs no tier, and a farm run is never wrapped;
+   a `--card` scope under the `go` scoper takes the cards' packages and every package whose build or tests reach one of them,
+   and it also vets those packages under each other tier tag that adds a file to one of them,
+   so a tag-set compile break fails at the card;
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 07e94364a..3b4049b12 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -336,7 +336,7 @@ and leaves the rest of the report as it was.
+   Outcome: open; `lym claude login` now hands Claude the terminal as its standard output (`area-claude-login-print`); questions 1, 2, 3, 5 and 6 are acted on, as entries of the area's grant list `area.grants`: the area shell's own rc file, `/dev/tty`, the machine id written by `lym area start`, `~/.ssh/config` and the public keys, and a PATH built from the execute rows with LYM_ variables kept by name; question 8 is acted on, as a walk up a directory's ancestors for an area hub reads every process's cgroup once instead of once per ancestor, and a pass over the hub records once instead of once per hub; question 4, Claude Code's state home, waits on its own task, and questions 7 and 9 are not acted on.
+ 
+ - [llm-code-run-unconfined](llm-code-run-unconfined.md) — every path by which lym, outside any tent, starts a process that runs code or config an LLM may have written in a worktree or in Bolt, with what closes each and one proposed change per path.
+-  Outcome: open; proposed changes 2 and 8 are made: `GOTOOLCHAIN=local` and `-mod=readonly` on the gate's prebuild, source key and package expansion and on `impactset`'s `go list` calls, and `GOTOOLCHAIN=local` on the farm's hub-side Go calls; path 15 is closed as far as VS Code allows: lym launches task worktrees with no trust flag and records no trust, and the operator declines trust for them; the other proposed changes are not made.
++  Outcome: open; proposed changes 2 and 8 are made: `GOTOOLCHAIN=local` and `-mod=readonly` on the gate's prebuild, source key and package expansion and on `impactset`'s `go list` calls, and `GOTOOLCHAIN=local` on the farm's hub-side Go calls; path 15 is closed as far as VS Code allows: lym launches task worktrees with no trust flag and records no trust, and the operator declines trust for them; paths 1, 3, 4, 5 and 6 are closed: while `shuttle.tenting` is on, gate tier commands and build steps, raw card Verify lines, Drift's capture and compare, the hardener's dev deploy and the rename checks run under tenter with the hub's one `_tenter/`, and a step tenter cannot start fails instead of running unconfined; the other proposed changes are not made.
+ 
+ ## quarry — code search
+ 
+diff --git a/docs/research/llm-code-run-unconfined.md b/docs/research/llm-code-run-unconfined.md
+index f5df03bb7..e5a1806de 100644
+--- a/docs/research/llm-code-run-unconfined.md
++++ b/docs/research/llm-code-run-unconfined.md
+@@ -11,6 +11,10 @@ outcome: >-
+   and on `impactset`'s `go list` calls, and `GOTOOLCHAIN=local` on the farm's hub-side Go calls;
+   path 15 is closed as far as VS Code allows: lym launches task worktrees with no trust flag and records no trust,
+   a test pins that, and the operator declines trust for them, since VS Code cannot force restricted mode;
++  paths 1, 3, 4, 5 and 6 are closed, against the earlier decision that the gate runs unconfined:
++  while `shuttle.tenting` is on, gate tier commands and build steps, raw card Verify lines, Drift's capture and compare,
++  the hardener's dev deploy and the rename checks run under tenter with the hub's one `_tenter/`,
++  `_tenter-gate/` is gone, and a step tenter cannot start fails instead of running unconfined;
+   the other proposed changes are not made.
+ ```
+ 
+diff --git a/internal/cardverify/doc.go b/internal/cardverify/doc.go
+index ce486ff7a..ecfacf421 100644
+--- a/internal/cardverify/doc.go
++++ b/internal/cardverify/doc.go
+@@ -23,6 +23,12 @@
+ // No line sees agentname.StrandNameEnv,
+ // so a gate call inside a line runs in-process and never takes the capped form of a strand.
+ //
++// A line other than a gate call runs inside the tenter the Runner's Confine returns, since an LLM wrote the line;
++// a Confine error fails the line before it takes a slot, so no such line runs outside tenter in its place.
++// tenter passes on only the variables its policy keeps.
++// A slot-held line's Go flags and slot variable are therefore set again inside tenter.
++// A gate call runs as written: the gate confines the tier commands it runs itself.
++//
+ // The package runs only lines a plan card already holds, which the plan gate checked.
+ // It adds no slot rule beyond the gate-call form and the slotted form.
+ package cardverify
+diff --git a/internal/cardverify/runner.go b/internal/cardverify/runner.go
+index 199c06e99..d64d05313 100644
+--- a/internal/cardverify/runner.go
++++ b/internal/cardverify/runner.go
+@@ -17,6 +17,8 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/planparser"
+ 	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/shell"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/verifyrun"
+ )
+ 
+@@ -49,6 +51,10 @@ type Runner struct {
+ 	// Tied, when set, makes a line run tied to the calling process.
+ 	// It is called with the line's process tree once the line runs, so a caller can record the tree.
+ 	Tied func(proc.TreeRecord)
++	// Confine, when set, returns the tenter a line other than a gate call runs inside.
++	// It is called once per such line, before the line takes a slot, and its error fails the line unrun.
++	// Nil runs every line outside tenter.
++	Confine func() (tenting.Confinement, error)
+ }
+ 
+ // RunLine runs one `**Verify:**` line through verifyrun in the worktree, writing its output to out.
+@@ -73,9 +79,13 @@ func (r Runner) runLine(ctx context.Context, line, site string, out io.Writer) s
+ 		r.phase(false)
+ 		return r.execute(ctx, line, env, out, 0)
+ 	}
++	confinement, err := r.confinement()
++	if err != nil {
++		return fmt.Sprintf("failed to start: %v", err)
++	}
+ 	if r.Slots == nil {
+ 		r.phase(false)
+-		return r.execute(ctx, line, env, out, r.timeout())
++		return r.execute(ctx, confinement.Line(shell.Posix(), line), env, out, r.timeout())
+ 	}
+ 	r.phase(true)
+ 	lease, err := r.acquire(ctx, site)
+@@ -92,7 +102,16 @@ func (r Runner) runLine(ctx context.Context, line, site string, out io.Writer) s
+ 		return fmt.Sprintf("could not acquire a gate slot: read gate limits: %v", err)
+ 	}
+ 	r.phase(false)
+-	return r.execute(ctx, line, gateslot.HolderEnv(env, lease, limits.Tier0Parallel), out, r.timeout())
++	env = gateslot.HolderEnv(env, lease, limits.Tier0Parallel)
++	return r.execute(ctx, confinement.LineWithEnv(shell.Posix(), line, gateslot.HolderVars(env)), env, out, r.timeout())
++}
++
++// confinement returns the tenter Confine returns, and the zero Confinement when Confine is nil.
++func (r Runner) confinement() (tenting.Confinement, error) {
++	if r.Confine == nil {
++		return tenting.Confinement{}, nil
++	}
++	return r.Confine()
+ }
+ 
+ func (r Runner) phase(slotWait bool) {
+diff --git a/internal/cardverify/runner_test.go b/internal/cardverify/runner_test.go
+index 9e20b9af9..ccccc5d33 100644
+--- a/internal/cardverify/runner_test.go
++++ b/internal/cardverify/runner_test.go
+@@ -18,6 +18,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/planparser"
+ 	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -67,11 +68,67 @@ func TestRunner(t *testing.T) {
+ 		if got := runner.RunLine(context.Background(), "lym gate test --wait ./x", io.Discard); got != "" {
+ 			t.Errorf("RunLine(gate call) = %q; want a pass", got)
+ 		}
++		unconfinable := runner
++		unconfinable.Confine = func() (tenting.Confinement, error) {
++			return tenting.Confinement{}, errors.New("a gate call reads no tenter")
++		}
++		if got := unconfinable.RunLine(context.Background(), "lym gate test --wait ./x", io.Discard); got != "" {
++			t.Errorf("RunLine(gate call) with a failing Confine = %q; want a pass, since the gate confines its own tiers", got)
++		}
+ 		if got := runner.RunLine(context.Background(), "lym gate test ./x", io.Discard); !strings.Contains(got, "could not acquire a gate slot") {
+ 			t.Errorf("RunLine(gate call without --wait) = %q; want it slot-held", got)
+ 		}
+ 	})
+ 
++	t.Run("a raw line runs inside the tenter Confine returns, and a Confine error fails it unrun", func(t *testing.T) {
++		t.Parallel()
++		stubDir := t.TempDir()
++		argsFile := filepath.Join(stubDir, "args")
++		// The stub records its arguments and runs what follows its `--`, as `tenter run` does.
++		stub := "#!/bin/sh\nprintf '%s\\n' \"$@\" > '" + argsFile + "'\nwhile [ \"$1\" != -- ]; do shift; done\nshift\nexec \"$@\"\n"
++		tenterPath := filepath.Join(stubDir, "tenter")
++		if err := os.WriteFile(tenterPath, []byte(stub), 0o755); err != nil {
++			t.Fatal(err)
++		}
++		worktree := t.TempDir()
++		confined := Runner{Worktree: worktree, Confine: func() (tenting.Confinement, error) { return tenting.Confinement{Tenter: tenterPath}, nil }}
++
++		if got := confined.RunLine(context.Background(), "touch ran", io.Discard); got != "" {
++			t.Fatalf("RunLine(confined) = %q; want a pass", got)
++		}
++		if args, err := os.ReadFile(argsFile); err != nil || string(args) != "run\n--\nsh\n-c\ntouch ran\n" {
++			t.Errorf("tenter args = %q, %v; want run -- sh -c 'touch ran'", args, err)
++		}
++		if _, err := os.Stat(filepath.Join(worktree, "ran")); err != nil {
++			t.Errorf("the line did not run in the worktree: %v", err)
++		}
++
++		// As tenter does under a policy that keeps PATH alone, this stub passes the program no other variable.
++		scrubbing := filepath.Join(stubDir, "scrubbing-tenter")
++		if err := os.WriteFile(scrubbing, []byte("#!/bin/sh\nwhile [ \"$1\" != -- ]; do shift; done\nshift\nexec env -i PATH=\"$PATH\" \"$@\"\n"), 0o755); err != nil {
++			t.Fatal(err)
++		}
++		slotted := Runner{
++			Worktree: worktree,
++			Slots:    newPool(t, func() (gateslot.Limits, error) { return gateslot.Limits{Slots: 1, Tier0Parallel: 6}, nil }),
++			Confine:  func() (tenting.Confinement, error) { return tenting.Confinement{Tenter: scrubbing}, nil },
++		}
++		holderVars := `test -n "$` + gateslot.InheritEnv + `" && case "$GOFLAGS" in *"-p=6 -trimpath"*) true;; *) exit 9;; esac`
++		if got := slotted.RunLine(context.Background(), holderVars, io.Discard); got != "" {
++			t.Errorf("RunLine(confined, slot-held) = %q; want the slot variable and the Go flags set inside tenter", got)
++		}
++
++		refused := Runner{Worktree: worktree, Confine: func() (tenting.Confinement, error) {
++			return tenting.Confinement{}, errors.New("tenter refused the start")
++		}}
++		if got := refused.RunLine(context.Background(), "touch refused", io.Discard); got != "failed to start: tenter refused the start" {
++			t.Errorf("RunLine(refused) = %q; want %q", got, "failed to start: tenter refused the start")
++		}
++		if _, err := os.Stat(filepath.Join(worktree, "refused")); !errors.Is(err, os.ErrNotExist) {
++			t.Errorf("the refused line ran (stat: %v); want it not run", err)
++		}
++	})
++
+ 	t.Run("unslotted lines", func(t *testing.T) {
+ 		t.Parallel()
+ 		missing := filepath.Join(t.TempDir(), "nope")
+diff --git a/internal/driftcli/wiring.go b/internal/driftcli/wiring.go
+index d128f10bb..8b17e0589 100644
+--- a/internal/driftcli/wiring.go
++++ b/internal/driftcli/wiring.go
+@@ -159,6 +159,7 @@ func (w *worktree) captureRequest(step driftengine.CommandStep) driftengine.Capt
+ 		WaitDir:     waitDir,
+ 		Timeout:     stepTimeout(step),
+ 		Now:         time.Now,
++		Confine:     hubgeom.CodeRunConfiner(w.location),
+ 	}
+ }
+ 
+@@ -175,6 +176,7 @@ func (w *worktree) compareRequest(step driftengine.CommandStep) driftengine.Comp
+ 		WaitDir:     waitDir,
+ 		Timeout:     stepTimeout(step),
+ 		Now:         time.Now,
++		Confine:     hubgeom.CodeRunConfiner(w.location),
+ 	}
+ }
+ 
+diff --git a/internal/driftengine/capture.go b/internal/driftengine/capture.go
+index 217486c8e..991c5cd48 100644
+--- a/internal/driftengine/capture.go
++++ b/internal/driftengine/capture.go
+@@ -19,6 +19,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+ 
+ // CaptureHaltPrefix opens every Drift-Baseline Stuck reason on a failed or refused capture.
+@@ -42,6 +43,9 @@ type CaptureRequest struct {
+ 	// A capture given a slot that the pool reports as held runs in it and acquires none;
+ 	// the wiring reads it from the process environment, since the engine never does.
+ 	InheritedSlot string
++	// Confine returns the tenter the command runs inside; its error refuses the command unstarted.
++	// Nil runs the command outside tenter.
++	Confine func() (tenting.Confinement, error)
+ 	// Sleep is the wait of a current capture for the capture lock; nil sleeps for real.
+ 	Sleep func(context.Context, time.Duration) error
+ 	// Check is the precondition a main capture runs under its lock; its error is returned untouched.
+@@ -67,6 +71,7 @@ func lockHeldRefusal(lockPath string) error {
+ // It takes its gate slot before the lock, so a capture waiting for a slot holds no lock and writes no record,
+ // and a lock holder always holds its slot.
+ // A refusal of the lock or of Check is returned with no record written.
++// A Confine error yields a failed record and the error, and leaves the baseline where it is.
+ // A command still holding the {skip_file} placeholder is refused before the slot, the lock and the baseline backup.
+ // No record is written for it.
+ // A command that fails, times out or writes no file under the baseline directory yields a failed record.
+@@ -95,6 +100,7 @@ func RunCapture(ctx context.Context, req CaptureRequest) (CaptureRecord, error)
+ 		MetaDir:       p.BaselineMetaDir,
+ 		Timeout:       req.Timeout,
+ 		Now:           req.Now,
++		Confine:       req.Confine,
+ 	}
+ 	slot, err := acquireSlot(ctx, run)
+ 	if err != nil {
+@@ -120,6 +126,13 @@ func RunCapture(ctx context.Context, req CaptureRequest) (CaptureRecord, error)
+ 	}
+ 
+ 	rec := CaptureRecord{State: CaptureRunning, Pid: os.Getpid(), Head: head}
++	// The tenter is resolved before the backup, so a tenter that cannot start leaves the baseline in place.
++	confinement, err := confineStep(run)
++	if err != nil {
++		return failCapture(p, rec, req.Now, err)
++	}
++	run.Confine = func() (tenting.Confinement, error) { return confinement, nil }
++
+ 	if err := WriteCapture(p, rec); err != nil {
+ 		return CaptureRecord{}, err
+ 	}
+@@ -322,6 +335,7 @@ func CaptureCurrent(ctx context.Context, req CaptureRequest) (CurrentCapture, er
+ 		Now:           req.Now,
+ 		OnSlot:        func(time.Time) {},
+ 		OnStart:       func(int, time.Time) {},
++		Confine:       req.Confine,
+ 	}
+ 	slot, err := acquireSlot(ctx, run)
+ 	if err != nil {
+diff --git a/internal/driftengine/capture_test.go b/internal/driftengine/capture_test.go
+index 5de96a64e..da59e01ae 100644
+--- a/internal/driftengine/capture_test.go
++++ b/internal/driftengine/capture_test.go
+@@ -21,6 +21,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -740,6 +741,30 @@ func TestRunCapture(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("a tenter that cannot start the command records the refusal and leaves the baseline untouched", func(t *testing.T) {
++		t.Parallel()
++		f := newCaptureFixture(t, "echo x > {baseline_dir}/p.json")
++		p := f.req.Paths
++		writeTree(t, p.BaselineDir, map[string]string{"old.json": "old"})
++		f.req.Confine = func() (tenting.Confinement, error) { return tenting.Confinement{}, errors.New("no tenter is on PATH") }
++
++		_, err := RunCapture(context.Background(), f.req)
++
++		var refusal *stepRefusal
++		if want := "drift: the drift capture command cannot start: no tenter is on PATH"; !errors.As(err, &refusal) || err.Error() != want {
++			t.Errorf("RunCapture() error = %v; want the refusal %q", err, want)
++		}
++		if rec, found, _ := ReadCapture(p); !found || rec.State != CaptureFailed || rec.Pid != os.Getpid() || err == nil || rec.Reason != err.Error() {
++			t.Errorf("ReadCapture() = %+v, %v; want a failed record of this process holding the refusal", rec, found)
++		}
++		if got := readFile(t, filepath.Join(p.BaselineDir, "old.json")); got != "old" {
++			t.Errorf("baseline/old.json = %q; want the baseline untouched", got)
++		}
++		if _, err := os.Stat(p.BaselineDir + ".1"); !errors.Is(err, os.ErrNotExist) {
++			t.Errorf("a baseline backup exists; want a refused command to move no baseline")
++		}
++	})
++
+ 	t.Run("OnEnd is called once with the final record while the capture lock is held", func(t *testing.T) {
+ 		t.Parallel()
+ 		f := newCaptureFixture(t, "exit 3")
+diff --git a/internal/driftengine/compare.go b/internal/driftengine/compare.go
+index 795f9c8e9..76ad0d94a 100644
+--- a/internal/driftengine/compare.go
++++ b/internal/driftengine/compare.go
+@@ -15,6 +15,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+ 
+ // CompareRequest is the input of a compare run.
+@@ -38,6 +39,9 @@ type CompareRequest struct {
+ 	// LockRetry bounds how long a compare retries a compare marker a reader's probe holds before it refuses.
+ 	// It must be positive: a zero bound refuses even a free marker.
+ 	LockRetry time.Duration
++	// Confine returns the tenter the command runs inside; its error refuses the command unstarted.
++	// Nil runs the command outside tenter.
++	Confine func() (tenting.Confinement, error)
+ }
+ 
+ // CompareResult is how a compare run ended.
+@@ -91,6 +95,7 @@ func RunCompare(ctx context.Context, req CompareRequest) (CompareResult, error)
+ 		Now:         req.Now,
+ 		OnSlot:      func(time.Time) {},
+ 		OnStart:     func(int, time.Time) {},
++		Confine:     req.Confine,
+ 	}
+ 	slot, err := acquireSlot(ctx, run)
+ 	if err != nil {
+diff --git a/internal/driftengine/compare_test.go b/internal/driftengine/compare_test.go
+index 6a052c6aa..7fb4cb9b4 100644
+--- a/internal/driftengine/compare_test.go
++++ b/internal/driftengine/compare_test.go
+@@ -6,6 +6,7 @@ package driftengine
+ 
+ import (
+ 	"context"
++	"errors"
+ 	"os"
+ 	"path/filepath"
+ 	"strings"
+@@ -14,6 +15,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -66,6 +68,38 @@ func TestRunCompare(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("a tenter that cannot start the command refuses it unrun", func(t *testing.T) {
++		t.Parallel()
++		req, pool := newCompareFixture(t, "touch ran")
++		req.Confine = func() (tenting.Confinement, error) { return tenting.Confinement{}, errors.New("no tenter is on PATH") }
++		_, err := RunCompare(context.Background(), req)
++		var refusal *stepRefusal
++		if want := "drift: the drift compare command cannot start: no tenter is on PATH"; !errors.As(err, &refusal) || err.Error() != want {
++			t.Errorf("RunCompare() error = %v; want the refusal %q", err, want)
++		}
++		if _, statErr := os.Stat(filepath.Join(req.AnchorDir, "ran")); !errors.Is(statErr, os.ErrNotExist) {
++			t.Errorf("the command ran (stat ran: %v); want it not run", statErr)
++		}
++		if !slotFree(t, pool) {
++			t.Errorf("the slot is still held after the refusal")
++		}
++	})
++
++	t.Run("the step's env and the slot variable reach the command inside tenter", func(t *testing.T) {
++		t.Parallel()
++		// As tenter does under a policy that keeps PATH alone, this stub passes the program no other variable.
++		scrubbing := filepath.Join(t.TempDir(), "tenter")
++		if err := os.WriteFile(scrubbing, []byte("#!/bin/sh\nwhile [ \"$1\" != -- ]; do shift; done\nshift\nexec env -i PATH=\"$PATH\" \"$@\"\n"), 0o755); err != nil {
++			t.Fatal(err)
++		}
++		req, _ := newCompareFixture(t, `test "$DRIFT_PROBE" = set && test -n "$`+gateslot.InheritEnv+`"`)
++		req.Step.Env = map[string]string{"DRIFT_PROBE": "set"}
++		req.Confine = func() (tenting.Confinement, error) { return tenting.Confinement{Tenter: scrubbing}, nil }
++		if got, err := RunCompare(context.Background(), req); err != nil || !got.Passed {
++			t.Errorf("RunCompare() = %+v, %v; want a pass", got, err)
++		}
++	})
++
+ 	t.Run("the command sees the baseline directory", func(t *testing.T) {
+ 		t.Parallel()
+ 		req, _ := newCompareFixture(t, "echo {baseline_dir} > seen.txt")
+diff --git a/internal/driftengine/doc.go b/internal/driftengine/doc.go
+index 75784b4ac..07baf3b37 100644
+--- a/internal/driftengine/doc.go
++++ b/internal/driftengine/doc.go
+@@ -43,7 +43,11 @@
+ // Every capture and compare takes its gate slot before any lock;
+ // a run waiting for a slot holds no lock, and a lock holder always holds its slot.
+ // A request's InheritedSlot is the slot a gate holds around the run, and the run then acquires none.
++// A request's Confine names the tenter the command runs inside, since the command runs the task's code;
++// its error refuses the command before it starts, so the command never runs outside tenter in its place.
++// The step's env and the slot variables are set again inside tenter, which passes on only what its policy keeps.
+ // RunCapture is the main capture.
++// It resolves Confine before it moves the baseline, and a Confine error is a failed record with the baseline in place.
+ // It moves a non-empty baseline directory, with its metadata directory, to a numbered backup,
+ // so no baseline is deleted or overwritten.
+ // The record ends `passed` for exit 0 with a file under the baseline directory, else `failed` with the reason.
+diff --git a/internal/driftengine/steprun.go b/internal/driftengine/steprun.go
+index 2f26956ef..8c281ef3c 100644
+--- a/internal/driftengine/steprun.go
++++ b/internal/driftengine/steprun.go
+@@ -23,6 +23,8 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/shell"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/verifyrun"
+ )
+ 
+@@ -72,6 +74,8 @@ type stepRun struct {
+ 	OnStart func(pid int, at time.Time)
+ 	// Now is the clock the callbacks' times come from.
+ 	Now func() time.Time
++	// Confine returns the tenter the command runs inside; nil runs it outside tenter.
++	Confine func() (tenting.Confinement, error)
+ }
+ 
+ // stepOutcome is how a drift command ended.
+@@ -101,6 +105,8 @@ type heldSlot struct {
+ // This lets a capture hold its slot before it takes the capture lock.
+ // A step whose dir is no existing directory is refused with a stepRefusal before its command starts,
+ // so a shell never fails to start in a missing directory.
++// The command runs inside the tenter the run's Confine returns, and a Confine error is such a refusal too.
++// The step's env and the slot holder's variables are set inside tenter as well.
+ func runStep(ctx context.Context, run stepRun) (stepOutcome, error) {
+ 	command, err := renderCommand(run)
+ 	if err != nil {
+@@ -110,6 +116,10 @@ func runStep(ctx context.Context, run stepRun) (stepOutcome, error) {
+ 	if err != nil {
+ 		return stepOutcome{}, missingDirRefusal(run, err)
+ 	}
++	confinement, err := confineStep(run)
++	if err != nil {
++		return stepOutcome{}, err
++	}
+ 	if err := os.MkdirAll(filepath.Dir(run.LogPath), 0o755); err != nil {
+ 		return stepOutcome{}, fmt.Errorf("drift: create the log directory: %w", err)
+ 	}
+@@ -128,10 +138,13 @@ func runStep(ctx context.Context, run stepRun) (stepOutcome, error) {
+ 	if run.Slot.inherited != "" {
+ 		environ = append(environ, gateslot.InheritEnv+"="+run.Slot.inherited)
+ 	}
++	environ = gateslot.HolderEnv(environ, run.Slot.lease, run.Slot.limits.Tier0Parallel)
++	// The holder's variables follow the step's env, so the Go flags that merge both win.
++	inside := append(renderEnv(run.Step.Env), gateslot.HolderVars(environ)...)
+ 	shellName, shellFlag := verifyrun.ShellFor(runtime.GOOS)
+-	cmd := exec.Command(shellName, shellFlag, command)
++	cmd := exec.Command(shellName, shellFlag, confinement.LineWithEnv(shell.Posix(), command, inside))
+ 	cmd.Dir = dir
+-	cmd.Env = gateslot.HolderEnv(environ, run.Slot.lease, run.Slot.limits.Tier0Parallel)
++	cmd.Env = environ
+ 	cmd.Stdout, cmd.Stderr = logFile, logFile
+ 
+ 	logger.Info("drift: spawning a command", "site", run.Site, "dir", cmd.Dir, "command", command, "log", run.LogPath)
+@@ -280,6 +293,19 @@ func missingDirRefusal(run stepRun, cause error) error {
+ 	return &stepRefusal{cause: fmt.Errorf("drift: the %s command cannot start: config key %q: %w; way forward: lym config drift --set %s.dir=<dir> from the prime, then %s", run.Site, keyName(run.Name+".dir"), cause, run.Name, again)}
+ }
+ 
++// confineStep returns the tenter the run's Confine returns, and the zero Confinement when Confine is nil.
++// A Confine error is a stepRefusal, since the command has not started; it carries the error's way forward.
++func confineStep(run stepRun) (tenting.Confinement, error) {
++	if run.Confine == nil {
++		return tenting.Confinement{}, nil
++	}
++	confinement, err := run.Confine()
++	if err != nil {
++		return tenting.Confinement{}, &stepRefusal{cause: fmt.Errorf("drift: the %s command cannot start: %w", run.Site, err)}
++	}
++	return confinement, nil
++}
++
+ // acquireSlot returns the slot the run's command runs in.
+ // A run whose InheritedSlot the pool reports as held takes that slot and acquires none.
+ // A command inside a gate is such a run.
+diff --git a/internal/gatecli/build.go b/internal/gatecli/build.go
+index 1c5d31177..ae076a653 100644
+--- a/internal/gatecli/build.go
++++ b/internal/gatecli/build.go
+@@ -127,9 +127,10 @@ func (e *execution) attemptBuild(run tierRun, env []string, preface []byte) (bui
+ 
+ 	var logBuffer bytes.Buffer
+ 	logBuffer.Write(preface)
+-	cmd := gaterun.NewShellChild(buildCtx, step.Command, e.request.confinement)
++	buildEnv := slices.Concat(env, renderBuildEnv(step))
++	cmd := gaterun.NewShellChild(buildCtx, step.Command, e.request.confinement, confinedEnv(buildEnv, e.request.hubEnv.Entries(), renderBuildEnv(step)))
+ 	cmd.Dir = dir
+-	cmd.Env = slices.Concat(env, renderBuildEnv(step))
++	cmd.Env = buildEnv
+ 	cmd.Stdout = io.MultiWriter(e.out, &logBuffer)
+ 	cmd.Stderr = io.MultiWriter(e.out, &logBuffer)
+ 	logger.Info("gate test: spawning the build", "before", tierName(run.number), "dir", dir, "command", step.Command)
+diff --git a/internal/gatecli/cardverify.go b/internal/gatecli/cardverify.go
+index 6b71e073d..64efa8b7b 100644
+--- a/internal/gatecli/cardverify.go
++++ b/internal/gatecli/cardverify.go
+@@ -28,6 +28,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/planparser"
+ 	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+ 
+ // cardVerifyCmd builds `lym gate card-verify <card id>` over seams, the bounds and launcher of a capped call's front.
+@@ -129,8 +130,14 @@ func (t cardTarget) line() string {
+ }
+ 
+ // runner returns the card-verify runner over the card's worktree, holding the hub's pool and wait directory inside a hub.
++// A line other than a gate call runs inside the tenter the worktree's code runs inside.
+ func (t cardTarget) runner() cardverify.Runner {
+-	runner := cardverify.Runner{Worktree: t.location.WorktreePath()}
++	runner := cardverify.Runner{
++		Worktree: t.location.WorktreePath(),
++		Confine: func() (tenting.Confinement, error) {
++			return codeRunConfinement(t.location, t.inHub, t.location.WorktreePath())
++		},
++	}
+ 	if t.inHub {
+ 		runner.Slots = hubgeom.GateSlots(t.location)
+ 		runner.WaitDir = gateslot.WaitDir(t.location.AnchorPath())
+diff --git a/internal/gatecli/cli.go b/internal/gatecli/cli.go
+index f1e542252..0ae90d2ea 100644
+--- a/internal/gatecli/cli.go
++++ b/internal/gatecli/cli.go
+@@ -259,7 +259,7 @@ type testRequest struct {
+ 	// hubEnv is the hub's env.yaml variables, which the call's children run with.
+ 	hubEnv envconfig.Config
+ 	// confinement is the tenter the call's local tier commands and build step run inside.
+-	// confinementResolved is set once it is resolved, so a call resolves it, and warns of a missing tenter, once.
++	// confinementResolved is set once it is resolved, so a call resolves it, and checks a start of tenter, once.
+ 	confinement         tenting.Confinement
+ 	confinementResolved bool
+ 	// sessionEnv is the environment of the session that started the call, against which each tier's env is compared.
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 887aad19e..629e89f7b 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -11,13 +11,26 @@
+ // # Confinement
+ //
+ // While `shuttle.tenting` is on, each tier command and build step a call runs on this machine runs inside tenter.
+-// `test` and `red-first` alike resolve the confinement once per call.
+-// tenter reads the gate's own policy from `_tenter-gate/` in the hub's Bolt checkout, which the operator writes,
+-// so the policy that confines an agent's code lies outside every worktree.
+-// Its `grants.yaml` must allow no network access, `network.access: none`, so a gate's test run has no network;
+-// lym does not check the policy.
+-// With the switch on and no tenter to run or no such directory, the call prints one warning and runs without tenter.
+-// Off Linux no tenter runs.
++// So does a `card-verify` line that is not one gate call.
++// `test` and `red-first` alike resolve the confinement once per call, through `shuttleengine.CodeRunConfinement`.
++// tenter reads the one policy every session of the hub reads, `_tenter/` in the hub's Bolt checkout,
++// so the policy that confines an agent's code lies outside every worktree,
++// and the llm tier's sessions get the network that policy grants.
++// The policy's `worktree` placeholder holds the root the call's shells run under, a plain git worktree's own included.
++// A red-first run in a checkout of the base keeps the worktree's root there.
++// The checkout holds no `.git` for a `read_only` entry to name.
++// A Python or TypeScript checkout also links its installed packages from the worktree.
++// The policy therefore needs a grant of its own for the checkout under lym's temp root.
++// A check start of tenter comes first.
++// The call refuses, with the way forward, when the switch is on and no tenter runs, off Linux included.
++// It refuses the same way when tenter refuses the check start, and it never runs a shell outside tenter in its place.
++// A red-first run in a checkout of the base makes a second check start there before its first tier.
++// That start lists the checkout and writes beside it, and a failure refuses the call, naming the grant to add.
++// tenter passes on only the variables its policy keeps.
++// The variables the gate sets for a tier command or a build step are therefore set again inside tenter.
++// They are the hub env module's variables and the tier's or the build's own env.
++// They are also `GOFLAGS`, the run marker, the slot, the prebuilt binary and the build-server switches.
++// Any other variable the call inherited reaches the code only when the policy keeps it.
+ // A farm run is never wrapped: the farm runs it in a namespace of its own.
+ //
+ // # Verb
+@@ -719,8 +732,8 @@
+ // Bound: a process that cleared its environment, or runs where no environment is readable by pid, escapes that kill;
+ // on Windows the shell's kill-on-close job ends its tree instead.
+ // A shell run inside tenter passes the entry on to nothing it starts.
+-// Neither the process cap nor that kill then sees its processes;
+-// tenter ends its PID namespace when the shell ends.
++// That kill then sees none of its processes.
++// With tenter's namespaces layer, tenter ends its PID namespace when the shell ends.
+ //
+ // The `go list` that expands a tier's package pattern sets `GOTOOLCHAIN=local` and appends `-mod=readonly` to GOFLAGS,
+ // so the worktree's go.mod picks no other Go release and the listing rewrites neither go.mod nor go.sum.
+diff --git a/internal/gatecli/farmattempt.go b/internal/gatecli/farmattempt.go
+index 7adcde4a8..680be2ded 100644
+--- a/internal/gatecli/farmattempt.go
++++ b/internal/gatecli/farmattempt.go
+@@ -274,7 +274,7 @@ type farmBuildStep struct {
+ // The request leaves the exclude patterns to the caller.
+ func farmRunRequest(ctx context.Context, run tierRun, env []string, request testRequest, build farmBuildStep, treeDir string, identity buildvcs.Identity) (farmwire.RunRequest, []string, string) {
+ 	commandEnv := tierCommandEnv(run, env, request)
+-	sentEnv := farmEnv(commandEnv, gateSetEnvNames(run, request), request.sessionEnv, request.root, treeDir)
++	sentEnv := farmEnv(commandEnv, gateSetEnvNames(request.hubEnv.Entries(), renderTierEnv(run.tier)), request.sessionEnv, request.root, treeDir)
+ 	var commands []string
+ 	var sent []farmwire.TierCommand
+ 	buildKey := ""
+@@ -413,15 +413,15 @@ func pathOnFarm(root, treeDir, file string) (string, bool) {
+ 	return path.Join(treeDir, filepath.ToSlash(relative)), true
+ }
+ 
+-// gateSetEnvNames returns the names of the variables the gate sets for a call of run itself.
+-// They are the hub env module's, the tier's and the build-server switches.
+-// They are also the `GOFLAGS` the tier's test cache rewrites, the run marker and the prebuilt binary's.
+-func gateSetEnvNames(run tierRun, request testRequest) []string {
++// gateSetEnvNames returns the names of the variables the gate sets for a command itself.
++// They are those of hubEnv, the hub env module's entries, of ownEnv, the command's own, and the build-server switches.
++// They are also the `GOFLAGS` a tier's test cache rewrites, the run marker and the prebuilt binary's.
++func gateSetEnvNames(hubEnv, ownEnv []string) []string {
+ 	names := []string{"GOFLAGS", enclosingGateEnv, gateslot.PrebuiltLymEnv}
+ 	for _, switchOff := range proc.BuildServerOffEnv {
+ 		names = append(names, switchOff.Name)
+ 	}
+-	for _, entry := range slices.Concat(request.hubEnv.Entries(), renderTierEnv(run.tier)) {
++	for _, entry := range slices.Concat(hubEnv, ownEnv) {
+ 		name, _, _ := strings.Cut(entry, "=")
+ 		names = append(names, name)
+ 	}
+diff --git a/internal/gatecli/redfirst.go b/internal/gatecli/redfirst.go
+index 6338e25f7..5055c15a6 100644
+--- a/internal/gatecli/redfirst.go
++++ b/internal/gatecli/redfirst.go
+@@ -181,8 +181,10 @@ func runRedFirst(ctx context.Context, out io.Writer, request redFirstRequest) in
+ 	if err != nil {
+ 		return output.Err(out, fmt.Sprintf("%s: cannot read the env config: %v; way forward: take the step it names, then re-run the same command", redFirstVerb, err))
+ 	}
+-	request.run.resolveConfinement(redFirstVerb, location, inHub)
+ 	root := location.WorktreePath()
++	if refusal := request.run.resolveConfinement(redFirstVerb, location, inHub, root); refusal != "" {
++		return output.Err(out, refusal)
++	}
+ 	var module goModule
+ 	if kind.readModule != nil {
+ 		if module, err = kind.readModule(cfg, root); err != nil {
+diff --git a/internal/gatecli/redfirstcheckout.go b/internal/gatecli/redfirstcheckout.go
+index 9774eceb9..69a094013 100644
+--- a/internal/gatecli/redfirstcheckout.go
++++ b/internal/gatecli/redfirstcheckout.go
+@@ -30,6 +30,8 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymtemp"
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+ 
+ // checkoutRedFirstCall is one run of a diff's changed tests in a checkout of its base, once the diff is resolved.
+@@ -113,6 +115,7 @@ type checkoutVerdict struct {
+ // It exits so too when no tier's run ran any of the changed tests.
+ // It exits so too when no test is red and no tier's run ran one of them.
+ // It exits 1 when the worktree holds no installed packages and no declared build step passes and makes them.
++// It exits 1 too when a check start of tenter in the checkout fails.
+ // A run that judged none of its tests exits 1, as one that wrote no readable JUnit file or timed out.
+ // The build's and the tier runs' output and failure reports go to the verb's stderr as they come.
+ func (c checkoutRedFirstCall) run(ctx context.Context, out io.Writer, labels []string, language checkoutLanguage) int {
+@@ -152,6 +155,9 @@ func (c checkoutRedFirstCall) run(ctx context.Context, out io.Writer, labels []s
+ 	if err != nil {
+ 		return output.Err(out, fmt.Sprintf("%s: %v; way forward: re-run the same command", redFirstVerb, err))
+ 	}
++	if refusal := checkoutReachRefusal(c.request.run.confinement, checkout); refusal != "" {
++		return output.Err(out, refusal)
++	}
+ 
+ 	printLine(&lockedWriter{w: stderr}, fmt.Sprintf("%s: running %s on the code of %s in a checkout of it; "+
+ 		"%d changed test-side files keep their working-tree text, and %d worktree directories link their %s in",
+@@ -224,6 +230,33 @@ func (c checkoutRedFirstCall) run(ctx context.Context, out io.Writer, labels []s
+ 	return redFirstVerdictExit(out, c.base, labels, red, unjudgedCode, nil)
+ }
+ 
++// checkoutProbeLine fails in a shell that may not list its working directory or write in the directory above it.
++// A tier run reads the checkout and writes under lym's temp root, in the checkout or beside it.
++const checkoutProbeLine = "ls . >/dev/null && : >../probe"
++
++// checkoutReachRefusal makes a check start of tenter under confinement in checkout that runs checkoutProbeLine.
++// It returns the refusal of a start that fails, and "" when it passes or confinement is none.
++// tenter starts a program in a directory its policy grants nothing of, so an empty line would pass there.
++func checkoutReachRefusal(confinement tenting.Confinement, checkout string) string {
++	if confinement.Tenter == "" {
++		return ""
++	}
++	report, err := confinement.CheckLine(checkout, checkoutProbeLine)
++	if err != nil {
++		// With no config directory of a hub, tenter looks for one in the checkout itself, which no approval covers.
++		wayForward := "run the command in a worktree of a hub, or turn " + shuttleengine.TentingKey + " of the shuttle config off"
++		if confinement.ConfigDir != "" {
++			wayForward = "grant that root in the hub's _tenter policy and approve it with " + confinement.ApproveLine()
++		}
++		return fmt.Sprintf("%s: %v, so the base's checkout under lym's temp root runs no test; way forward: %s, then re-run the same command",
++			redFirstVerb, err, wayForward)
++	}
++	if report.NotEnforced != "" {
++		logger.Warn("gate red-first: the base's checkout runs under "+tenting.Program+", which does not enforce: "+report.NotEnforced, "checkout", checkout, "layers", report.NotEnforced)
++	}
++	return ""
++}
++
+ // judgeCheckoutRun judges one tier's run of tier from its exitCode and the JUnit file it wrote at junitPath.
+ // It reads the file whatever the exit code, since a tier's exit can read 0 for a run that collected no test.
+ // A file that cannot be read judged none of the tests, and one that holds no test case ran none of them.
+@@ -311,9 +344,10 @@ func (c checkoutRedFirstCall) buildInWorktree(ctx context.Context, stderr io.Wri
+ 	timeout := time.Duration(step.TimeoutMin) * c.request.run.timeoutUnit
+ 	buildCtx, cancel := withTimeoutMin(ctx, timeout, elapsedSinceNow(), time.After)
+ 	defer cancel()
+-	cmd := gaterun.NewShellChild(buildCtx, step.Command, c.request.run.confinement)
++	buildEnv := gateslot.HolderEnv(slices.Concat(gateEnv(os.Environ(), c.hubEnv), renderBuildEnv(step)), lease, tier0Parallel)
++	cmd := gaterun.NewShellChild(buildCtx, step.Command, c.request.run.confinement, confinedEnv(buildEnv, c.hubEnv.Entries(), renderBuildEnv(step)))
+ 	cmd.Dir = dir
+-	cmd.Env = gateslot.HolderEnv(slices.Concat(gateEnv(os.Environ(), c.hubEnv), renderBuildEnv(step)), lease, tier0Parallel)
++	cmd.Env = buildEnv
+ 	cmd.Stdout = stderr
+ 	cmd.Stderr = stderr
+ 	logger.Info("gate red-first: spawning the build in the worktree", "dir", dir, "command", step.Command)
+diff --git a/internal/gatecli/redfirstdotnet.go b/internal/gatecli/redfirstdotnet.go
+index 4bbd658dd..b1c57fce1 100644
+--- a/internal/gatecli/redfirstdotnet.go
++++ b/internal/gatecli/redfirstdotnet.go
+@@ -67,6 +67,7 @@ type projectTests struct {
+ // It exits so too when no tier of the key takes {targets}.
+ // It exits so too when a project's tier run discovered no test, as its filter selected none or a restore or build failed.
+ // A run that started tests and judged none of them exits 1.
++// It exits 1 too when a check start of tenter in the checkout fails.
+ // The tier runs' output and failure reports go to the verb's stderr as they come.
+ func (c dotnetRedFirstCall) run(ctx context.Context, out io.Writer) int {
+ 	tests, err := c.changedTests()
+@@ -102,6 +103,9 @@ func (c dotnetRedFirstCall) run(ctx context.Context, out io.Writer) int {
+ 	if err != nil {
+ 		return output.Err(out, fmt.Sprintf("%s: %v; way forward: re-run the same command", redFirstVerb, err))
+ 	}
++	if refusal := checkoutReachRefusal(c.request.run.confinement, checkout); refusal != "" {
++		return output.Err(out, refusal)
++	}
+ 
+ 	stderr := c.request.run.stderr
+ 	if stderr == nil {
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index de24b7c59..0b84f1462 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -123,7 +123,9 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 	request.busyQuit = cfg.Limits().BusyQuit
+ 	request.memoryQuit = cfg.MemoryQuit()
+ 	request.hubEnv = hubEnv
+-	request.resolveConfinement("gate test", location, inHub)
++	if refusal := request.resolveConfinement("gate test", location, inHub, root); refusal != "" {
++		return output.Err(out, refusal)
++	}
+ 	request.sessionEnv = os.Environ()
+ 	request.tierTestsUnread = !scopeKindOf(cfg).readsTierTests
+ 
+diff --git a/internal/gatecli/tenting.go b/internal/gatecli/tenting.go
+index 9b57d3e14..c2d4fe9cc 100644
+--- a/internal/gatecli/tenting.go
++++ b/internal/gatecli/tenting.go
+@@ -1,70 +1,41 @@
+-// tenting.go resolves the tenter a gate call's local tier commands and build step run inside.
++// tenting.go resolves the tenter a gate call's local shells and a card's raw Verify line run inside.
+ 
+ package gatecli
+ 
+ import (
+ 	"fmt"
+-	"io"
+-	"os"
+-	"path/filepath"
+ 
+-	"github.com/Knatte18/loomyard/internal/configengine"
+-	"github.com/Knatte18/loomyard/internal/fabriclayout"
+-	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+-	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+ 
+-// gateConfinement returns the tenter a gate call at location runs its local shells inside, with the gate's own policy.
+-// The tenting switch is read through the worktree's config layers, so a worktree may turn it on for itself alone.
+-// The policy is the gate config directory in the hub's Bolt checkout, outside every worktree,
+-// so no agent edits the policy that confines its own code.
+-// With the switch off it returns the zero Confinement.
+-// With it on and no tenter to run, or no gate config directory, it prints one warning to stderr, opening with verb.
+-// It then returns the zero Confinement, so the call runs its shells outside tenter.
+-func gateConfinement(verb string, location *lymcwd.Location, inHub bool, stderr io.Writer) tenting.Confinement {
+-	switchName := configengine.KeyName(shuttleengine.ConfigSpec().Name, shuttleengine.TentingKey)
+-	cfg, err := shuttleengine.LoadConfig(configDirs(location, inHub), shuttleengine.ConfigSpec().Name)
+-	if err != nil {
+-		warnUnconfined(stderr, verb, fmt.Sprintf("%s could not be read (%v)", switchName, err), "take the step the error names")
+-		return tenting.Confinement{}
+-	}
+-	if !cfg.Tenting {
+-		return tenting.Confinement{}
+-	}
+-	tenterPath := tenting.Look()
+-	if tenterPath == "" {
+-		warnUnconfined(stderr, verb, fmt.Sprintf("%s is on but %s", switchName, tenting.Absence()), "run the gate on Linux with "+tenting.Program+" on PATH")
+-		return tenting.Confinement{}
+-	}
+-	if !inHub {
+-		warnUnconfined(stderr, verb, fmt.Sprintf("%s is on but the worktree lies in no hub, whose Bolt checkout holds %s", switchName, lymdirs.TenterGateConfigDirName), "run the gate from a worktree of a hub")
+-		return tenting.Confinement{}
++// resolveConfinement sets the tenter the call's local shells run inside, unless the call has resolved it already,
++// so a call resolves it, and checks a start of tenter, once.
++// root is the tree the shells run under.
++// It returns the refusal's text, opening with verb, the name of the call, or "" once the confinement is set.
++func (request *testRequest) resolveConfinement(verb string, location *lymcwd.Location, inHub bool, root string) string {
++	if request.confinementResolved {
++		return ""
+ 	}
+-	configDir := filepath.Join(fabriclayout.BoltDir(location.HubPath), lymdirs.TenterGateConfigDirName)
+-	if info, err := os.Stat(configDir); err != nil || !info.IsDir() {
+-		warnUnconfined(stderr, verb, fmt.Sprintf("%s is on but the gate's tenter config directory %s does not exist", switchName, configDir), "create it with the gate's grants.yaml")
+-		return tenting.Confinement{}
++	confinement, err := codeRunConfinement(location, inHub, root)
++	if err != nil {
++		return fmt.Sprintf("%s: %v, then re-run the same command", verb, err)
+ 	}
+-	return tenting.Confinement{Tenter: tenterPath, ConfigDir: configDir}
++	request.confinement, request.confinementResolved = confinement, true
++	return ""
+ }
+ 
+-// resolveConfinement sets the tenter the call's local shells run inside, unless the call has resolved it already,
+-// so a call resolves it, and warns of a missing tenter, once.
+-// The warning opens with verb, the name of the call.
+-func (request *testRequest) resolveConfinement(verb string, location *lymcwd.Location, inHub bool) {
+-	if request.confinementResolved {
+-		return
+-	}
+-	request.confinement, request.confinementResolved = gateConfinement(verb, location, inHub, request.stderr), true
++// confinedEnv returns the entries of env the gate set itself, which a shell inside tenter must get again.
++// hubEnv holds the hub env module's entries, and ownEnv those of the tier or the build step.
++// The slot the command runs in is among them.
++func confinedEnv(env, hubEnv, ownEnv []string) []string {
++	return callEnvEntries(env, append(gateSetEnvNames(hubEnv, ownEnv), gateslot.InheritEnv))
+ }
+ 
+-// warnUnconfined prints and logs the warning that a gate call runs its shells outside tenter because of cause.
+-// The warning opens with verb, the name of the call.
+-func warnUnconfined(stderr io.Writer, verb, cause, wayForward string) {
+-	line := fmt.Sprintf("%s: %s, so this call runs its tier commands and build step without tenter; way forward: %s", verb, cause, wayForward)
+-	logger.Warn(line)
+-	printLine(stderr, line)
++// codeRunConfinement returns the tenter code in the tree at root runs inside, read through location's config layers.
++// Its error names the way forward, and the code must not run.
++func codeRunConfinement(location *lymcwd.Location, inHub bool, root string) (tenting.Confinement, error) {
++	return shuttleengine.CodeRunConfinement(configDirs(location, inHub), root)
+ }
+diff --git a/internal/gatecli/test_integration_test.go b/internal/gatecli/test_integration_test.go
+index d54804dbf..4c18b2824 100644
+--- a/internal/gatecli/test_integration_test.go
++++ b/internal/gatecli/test_integration_test.go
+@@ -31,6 +31,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+@@ -45,6 +46,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/permkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
++	"github.com/Knatte18/loomyard/internal/yamlengine"
+ )
+ 
+ const (
+@@ -1749,6 +1751,63 @@ func TestGateTest_CheckoutRootMovesTheBuildAndTierDirs(t *testing.T) {
+ 	}
+ }
+ 
++// TestGate_ARefusedTenterStartRunsNothing pins that `test` and `red-first` refuse when tenter refuses the check start.
++// A stub tenter that refuses is first on PATH, which t.Setenv sets, so it is not parallel.
++func TestGate_ARefusedTenterStartRunsNothing(t *testing.T) {
++	tiergate.Require(t, 1)
++	if runtime.GOOS != "linux" {
++		t.Skip("tenter runs on Linux alone")
++	}
++
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	gateConfig := scenarioConfig(t, func(cfg map[string]any) {
++		cfg["gates"] = map[string]any{"rf": map[string]any{"tiers": []int{0}, "scope": "diff"}}
++	})
++	if err := os.WriteFile(configengine.ConfigFile(h.BoardDir(), "gate"), gateConfig, 0o644); err != nil {
++		t.Fatal(err)
++	}
++	pairs := []yamlengine.KV{{Key: shuttleengine.TentingKey, Value: "true"}}
++	if _, err := configengine.Set(fabricengine.ConfigDirs(h.Location), shuttleengine.ConfigSpec(), configengine.LayerWorktree, pairs); err != nil {
++		t.Fatal(err)
++	}
++	stubDir := t.TempDir()
++	if err := os.WriteFile(filepath.Join(stubDir, "tenter"), []byte("#!/bin/sh\nexit 125\n"), 0o755); err != nil {
++		t.Fatal(err)
++	}
++	t.Setenv("PATH", stubDir+string(os.PathListSeparator)+os.Getenv("PATH"))
++	record := filepath.Join(t.TempDir(), "standin.json")
++	t.Setenv(helperEnv, helperRoleStandIn)
++	t.Setenv(helperRecordEnv, record)
++	t.Setenv(gateslot.InheritEnv, "")
++	t.Setenv(enclosingGateEnv, "")
++	t.Setenv(agentname.StrandNameEnv, "")
++
++	ctx := lymcwd.WithCwd(context.Background(), h.Location.AnchorPath())
++	var stderr bytes.Buffer
++	request := testRequest{
++		goBinary: os.Args[0], samplePeriod: defaultSamplePeriod, preTierCeiling: defaultPreTierCeiling, timeoutUnit: time.Minute,
++		rerunDelay: defaultRerunDelay, pipeWaitDelay: defaultPipeWaitDelay, stderr: &stderr,
++	}
++	run := request
++	run.tiers, run.targets = []int{0}, []string{"./pkg"}
++	calls := map[string]func(out *bytes.Buffer) int{
++		"gate test": func(out *bytes.Buffer) int { return runTest(ctx, out, run) },
++		"gate red-first": func(out *bytes.Buffer) int {
++			return runRedFirst(ctx, out, redFirstRequest{gate: "rf", run: request})
++		},
++	}
++	for verb, call := range calls {
++		var out bytes.Buffer
++		code := call(&out)
++		if code != 1 || !strings.Contains(out.String(), verb+": shuttle: tenter refused the start") {
++			t.Errorf("%s = exit %d, %q; want exit 1 and the refused start", verb, code, out.String())
++		}
++	}
++	if ran := (&runningGate{record: record}).records(t); len(ran) != 0 {
++		t.Errorf("the stand-in ran %d times; want no tier command run", len(ran))
++	}
++}
++
+ // TestGateRunner starts the gate helper as `run-detached` over run directories the test writes itself.
+ // The stand-in is the tier command.
+ // The runner reads its lease and polls for a slot at the short periods of runnerEnv.
+diff --git a/internal/gatecli/tierrun.go b/internal/gatecli/tierrun.go
+index 44160e2cf..b1bc53952 100644
+--- a/internal/gatecli/tierrun.go
++++ b/internal/gatecli/tierrun.go
+@@ -802,6 +802,7 @@ func runCommandStep(ctx context.Context, run tierRun, step commandStep, inv invo
+ 
+ 	outcome := gaterun.RunCommand(ctx, gaterun.Command{
+ 		Tier: tierName(run.number), Line: command, Dir: dir, Env: step.env, Output: counter, Confinement: request.confinement,
++		Inside:      confinedEnv(step.env, request.hubEnv.Entries(), renderTierEnv(step.tier)),
+ 		MemoryLimit: run.tier.MemoryLimit(), MemoryMB: run.tier.MemoryMB,
+ 		SessionCapKey: configengine.KeyName(reedengine.ConfigSpec().Name, reedengine.PaneMemoryMaxKey),
+ 	}, guards)
+diff --git a/internal/gatecli/tierrun_test.go b/internal/gatecli/tierrun_test.go
+index 73eaef659..d709068eb 100644
+--- a/internal/gatecli/tierrun_test.go
++++ b/internal/gatecli/tierrun_test.go
+@@ -22,6 +22,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/gaterun"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -331,6 +332,47 @@ func TestRunBuild(t *testing.T) {
+ 	}
+ }
+ 
++// TestConfinedShellsGetTheGatesVariables pins that a confined tier command and build step see the gate's variables.
++// The stand-in tenter passes on none of its own environment but PATH.
++func TestConfinedShellsGetTheGatesVariables(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	if runtime.GOOS == "windows" {
++		t.Skip("tenter runs on Linux alone")
++	}
++
++	dir := t.TempDir()
++	scrubbing := filepath.Join(dir, "tenter")
++	if err := os.WriteFile(scrubbing, []byte("#!/bin/sh\nwhile [ \"$1\" != -- ]; do shift; done\nshift\nexec env -i PATH=\"$PATH\" \"$@\"\n"), 0o755); err != nil {
++		t.Fatal(err)
++	}
++	// check exits 0 only when the shell holds the Go flags, the run marker, the slot and the command's own variable.
++	check := `[ -n "$GOFLAGS" ] && [ "$` + enclosingGateEnv + `" = 1 ] && [ "$` + gateslot.InheritEnv + `" = slot ] && [ "$OWN" = own ]`
++	env := []string{"PATH=" + os.Getenv("PATH"), "GOFLAGS=-trimpath", enclosingGateEnv + "=1", gateslot.InheritEnv + "=slot"}
++	own := map[string]string{"OWN": "own"}
++	request := testRequest{
++		root: dir, stderr: io.Discard, timeoutUnit: time.Minute, pipeWaitDelay: defaultPipeWaitDelay,
++		confinement: tenting.Confinement{Tenter: scrubbing},
++	}
++
++	run := tierRun{
++		number:      0,
++		tier:        gateslot.Tier{Command: check, Env: own, Counter: counterGoJSON, TimeoutMin: 1},
++		invocations: []invocation{{dir: dir}},
++	}
++	if result := runTier(context.Background(), io.Discard, run, env, request); result.record.ExitCode != 0 {
++		t.Errorf("runTier() inside tenter exit = %d, log %q; want 0", result.record.ExitCode, result.log)
++	}
++
++	e := &execution{
++		ctx: context.Background(), out: io.Discard, request: request, runLogDir: t.TempDir(),
++		cfg: gateslot.Config{Build: gateslot.BuildStep{Command: check, Env: own, Dir: dir, TimeoutMin: 1}},
++	}
++	if _, ok := e.runBuild(tierRun{number: 0}, env); !ok {
++		t.Errorf("runBuild() inside tenter = not ok, exit %d; want ok", e.buildExit)
++	}
++}
++
+ // TestRunTierProcessCap pins the tier run's wiring of the process cap.
+ // A tripped cap fails a command that exited 0 and marks the result so no rerun follows.
+ // A run whose environment carries no run marker starts no cap.
+diff --git a/internal/gaterun/child_unix.go b/internal/gaterun/child_unix.go
+index 97eab4449..aaf59c313 100644
+--- a/internal/gaterun/child_unix.go
++++ b/internal/gaterun/child_unix.go
+@@ -30,13 +30,14 @@ const coreDumpAbortLimit = 1
+ 
+ // NewShellChild returns the command that runs command through the platform shell under ctx, inside confinement.
+ // The zero confinement runs command outside tenter.
++// Each NAME=value entry of inside is set again inside tenter, to the value the returned command's environment holds.
+ // It first lowers this process's soft core file size limit to coreDumpAbortLimit, which the shell inherits.
+ // Every process the shell starts inherits it too,
+ // so a test that ends a child with a core-dumping signal on purpose leaves no core dump and wakes no crash handler.
+-func NewShellChild(ctx context.Context, command string, confinement tenting.Confinement) *exec.Cmd {
++func NewShellChild(ctx context.Context, command string, confinement tenting.Confinement, inside []string) *exec.Cmd {
+ 	limitCoreDumps()
+ 	shellName, shellFlag := verifyrun.ShellFor(runtime.GOOS)
+-	return exec.CommandContext(ctx, shellName, shellFlag, confinement.Line(shell.Posix(), command))
++	return exec.CommandContext(ctx, shellName, shellFlag, confinement.LineWithEnv(shell.Posix(), command, inside))
+ }
+ 
+ // limitCoreDumps sets this process's soft core file size limit to coreDumpAbortLimit, or to its hard limit when lower.
+diff --git a/internal/gaterun/child_windows.go b/internal/gaterun/child_windows.go
+index 9e162a60f..83645fe5f 100644
+--- a/internal/gaterun/child_windows.go
++++ b/internal/gaterun/child_windows.go
+@@ -20,8 +20,8 @@ import (
+ // The shell starts in the below-normal priority class, which every process it starts inherits,
+ // so an interactive program wins the CPU over a gate run at once.
+ // It logs the shell and its priority class at debug level.
+-// tenter runs on Linux alone, so the confinement is not applied here.
+-func NewShellChild(ctx context.Context, command string, _ tenting.Confinement) *exec.Cmd {
++// tenter runs on Linux alone, so the confinement and the variables to set inside it are not applied here.
++func NewShellChild(ctx context.Context, command string, _ tenting.Confinement, _ []string) *exec.Cmd {
+ 	shellName, shellFlag := verifyrun.ShellFor(runtime.GOOS)
+ 	cmd := exec.CommandContext(ctx, shellName, shellFlag, command)
+ 	startInLowPriorityClass(cmd)
+diff --git a/internal/gaterun/command.go b/internal/gaterun/command.go
+index 1a2296d30..e48834fa7 100644
+--- a/internal/gaterun/command.go
++++ b/internal/gaterun/command.go
+@@ -36,6 +36,9 @@ type Command struct {
+ 	TierOnlyLog bool
+ 	// Confinement is the tenter the shell line runs inside; the zero value runs it outside tenter.
+ 	Confinement tenting.Confinement
++	// Inside holds the entries of Env that must also reach the line inside tenter.
++	// tenter passes on only the variables its policy keeps.
++	Inside []string
+ }
+ 
+ // Guards are the bounds a command runs under.
+@@ -98,7 +101,7 @@ func RunCommand(ctx context.Context, command Command, guards Guards) Outcome {
+ 		}
+ 	}
+ 
+-	cmd := NewShellChild(ctx, command.Line, command.Confinement)
++	cmd := NewShellChild(ctx, command.Line, command.Confinement, command.Inside)
+ 	cmd.Dir = command.Dir
+ 	cmd.Env = command.Env
+ 	cmd.Stdout = command.Output
+diff --git a/internal/gaterun/doc.go b/internal/gaterun/doc.go
+index 06ade3b8f..6162203b3 100644
+--- a/internal/gaterun/doc.go
++++ b/internal/gaterun/doc.go
+@@ -38,8 +38,9 @@
+ //
+ // A command given a tenter confinement runs its line through `tenter run` inside that shell.
+ // tenter passes on only the environment names its policy keeps,
+-// so the per-child tag the process cap and the leftover sweep look for does not reach the processes inside it.
+-// tenter ends every process in its PID namespace once the line ends.
++// so the entries the command names as needed inside are set again there, the run marker the process cap reads among them.
++// The per-child tag the leftover sweep looks for is not set again and does not reach the processes inside tenter.
++// With its namespaces layer, tenter ends every process in its PID namespace once the line ends.
+ //
+ // A tier's or the build's shell that exits ends its run with its own exit code.
+ // This holds even while a leftover process holds its output pipe.
+diff --git a/internal/gateslot/pool.go b/internal/gateslot/pool.go
+index 9ea77c7df..18d30db60 100644
+--- a/internal/gateslot/pool.go
++++ b/internal/gateslot/pool.go
+@@ -624,6 +624,19 @@ func HolderEnv(base []string, lease *Lease, tier0Parallel int) []string {
+ 	return env
+ }
+ 
++// HolderVars returns the entries of env that a slot holder's child is given for its slot: its Go flags,
++// and the lock path of the slot it runs inside.
++// A caller whose child gets only the variables named to it passes these on.
++func HolderVars(env []string) []string {
++	var vars []string
++	for _, entry := range env {
++		if key, _, _ := strings.Cut(entry, "="); strings.EqualFold(key, goFlagsEnvName) || key == InheritEnv {
++			vars = append(vars, entry)
++		}
++	}
++	return vars
++}
++
+ // InheritEnv returns a copy of base with InheritEnv replaced by the first held slot's lock path,
+ // so a nested gate run inside the lease runs without acquiring.
+ // It appends no GOFLAGS: a tier's command and env set its own parallelism.
+diff --git a/internal/hardencli/cli.go b/internal/hardencli/cli.go
+index 0100656b1..f6c99c33c 100644
+--- a/internal/hardencli/cli.go
++++ b/internal/hardencli/cli.go
+@@ -19,12 +19,14 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabriccli"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/hardenshed"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/loomcli"
+ 	"github.com/Knatte18/loomyard/internal/loomengine"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/yamlengine"
+ )
+ 
+@@ -43,10 +45,16 @@ const singleRepoFlag = "single-repo"
+ // notHardenerWayForward closes the refusal of a verb run outside a hardener run's worktree.
+ const notHardenerWayForward = "way forward: run lym harden sandbox in a hardener run's worktree"
+ 
++// The program and arguments of the dev deploy, which builds and runs the worktree's own deploy tool.
++var (
++	devDeployProgram = "go"
++	devDeployArgs    = []string{"run", "./tools/deploy", "-dev"}
++)
++
+ // cliDeps holds the seams a test replaces.
+ type cliDeps struct {
+-	// Deploy rebuilds the `.dev-bin` lym from the worktree at worktreeRoot.
+-	Deploy func(worktreeRoot string) error
++	// Deploy rebuilds the `.dev-bin` lym from the worktree at worktreeRoot, inside confinement.
++	Deploy func(worktreeRoot string, confinement tenting.Confinement) error
+ }
+ 
+ // Command returns the cobra command tree for the harden module.
+@@ -55,10 +63,24 @@ func Command() *cobra.Command {
+ }
+ 
+ // deployDevBin rebuilds the `.dev-bin` lym with `go run ./tools/deploy -dev` in the worktree, and waits for it.
+-func deployDevBin(worktreeRoot string) error {
+-	cmd := exec.Command("go", "run", "./tools/deploy", "-dev")
++// It runs inside confinement, since the deploy tool it builds and runs is the worktree's code;
++// the zero confinement runs it outside tenter.
++func deployDevBin(worktreeRoot string, confinement tenting.Confinement) error {
++	program := devDeployProgram
++	if confinement.Tenter != "" {
++		// Inside tenter a bare name is looked up on the PATH the policy keeps, so it is resolved on this process's PATH first.
++		if resolved, err := exec.LookPath(program); err == nil {
++			program = resolved
++		}
++	}
++	program, args := confinement.Argv(program, devDeployArgs, nil)
++	cmd := exec.Command(program, args...)
+ 	cmd.Dir = worktreeRoot
+-	logger.Info("hardencli: deploying the .dev-bin lym", "dir", worktreeRoot)
++	if confinement.ConfigDir != "" {
++		// The config directory is tenter's own variable, set on the process the deploy starts, which is tenter.
++		cmd.Env = append(os.Environ(), tenting.ConfigDirEnv+"="+confinement.ConfigDir)
++	}
++	logger.Info("hardencli: deploying the .dev-bin lym", "dir", worktreeRoot, "exe", program, "args", args)
+ 	if combined, err := cmd.CombinedOutput(); err != nil {
+ 		return fmt.Errorf("go run ./tools/deploy -dev: %w: %s", err, combined)
+ 	}
+@@ -266,7 +288,13 @@ func sandboxDeps(target sandboxTarget, deps cliDeps, singleRepo bool) hardenshed
+ 			}
+ 			return identity, err
+ 		},
+-		Deploy: func() error { return deps.Deploy(worktreeRoot) },
++		Deploy: func() error {
++			confinement, err := hubgeom.CodeRunConfiner(target.location)()
++			if err != nil {
++				return fmt.Errorf("deploy the .dev-bin lym: %w", err)
++			}
++			return deps.Deploy(worktreeRoot, confinement)
++		},
+ 	}
+ 	if singleRepo {
+ 		sandbox.Seed = func(dir string) (string, string, error) {
+diff --git a/internal/hardencli/cli_integration_test.go b/internal/hardencli/cli_integration_test.go
+index 433682036..68612c490 100644
+--- a/internal/hardencli/cli_integration_test.go
++++ b/internal/hardencli/cli_integration_test.go
+@@ -6,6 +6,7 @@ package hardencli
+ import (
+ 	"bytes"
+ 	"encoding/json"
++	"fmt"
+ 	"os"
+ 	"os/exec"
+ 	"path/filepath"
+@@ -18,22 +19,75 @@ import (
+ 	"gopkg.in/yaml.v3"
+ 
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/hardenshed"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/yamlengine"
+ )
+ 
++// TestSandboxNew_DeploysInsideTenter pins the deploy's confinement while `shuttle.tenting` is on.
++// A stub tenter is first on PATH, which t.Setenv sets, so it is not parallel.
++func TestSandboxNew_DeploysInsideTenter(t *testing.T) {
++	tiergate.Require(t, 1)
++	if runtime.GOOS != "linux" {
++		t.Skip("tenter runs on Linux alone")
++	}
++
++	hub := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	hubforge.AddPair(t, hub, "tented")
++	location, err := lymcwd.ResolveWorktree(hub.PairCodeWorktree("tented"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := shedrun.WriteSeed(location, shedrun.SelfRunID, shedrun.Seed{Recipe: shedrun.RecipeHardener, Driver: shedrun.DriverGo}); err != nil {
++		t.Fatal(err)
++	}
++	pairs := []yamlengine.KV{{Key: shuttleengine.TentingKey, Value: "true"}}
++	if _, err := configengine.Set(fabricengine.ConfigDirs(location), shuttleengine.ConfigSpec(), configengine.LayerWorktree, pairs); err != nil {
++		t.Fatal(err)
++	}
++	stubDir := t.TempDir()
++	tenterPath := filepath.Join(stubDir, "tenter")
++	t.Setenv("PATH", stubDir+string(os.PathListSeparator)+os.Getenv("PATH"))
++
++	var deployed []tenting.Confinement
++	deps := cliDeps{Deploy: func(_ string, confinement tenting.Confinement) error {
++		deployed = append(deployed, confinement)
++		return nil
++	}}
++	// newSandbox runs `harden sandbox new` under a tenter whose every start exits with status.
++	newSandbox := func(status int) (int, string) {
++		if err := os.WriteFile(tenterPath, []byte(fmt.Sprintf("#!/bin/sh\nexit %d\n", status)), 0o755); err != nil {
++			t.Fatal(err)
++		}
++		var out bytes.Buffer
++		code := clihelp.ExecuteIn(newCommand(deps), location.AnchorPath(), &out, []string{"sandbox", "new"})
++		return code, out.String()
++	}
++
++	if code, out := newSandbox(125); code == 0 || !strings.Contains(out, "tenter refused the start") || len(deployed) != 0 {
++		t.Errorf("`harden sandbox new` under a refusing tenter = exit %d, %q, %d deploys; want the refusal and no deploy", code, out, len(deployed))
++	}
++	if code, out := newSandbox(0); code != 0 || len(deployed) != 1 || deployed[0].Tenter != tenterPath {
++		t.Errorf("`harden sandbox new` = exit %d, %q, deploys %+v; want one deploy inside %s", code, out, deployed, tenterPath)
++	}
++}
++
+ func TestSandboxVerbs(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+ 	hub := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+ 	deploys := 0
+-	deps := cliDeps{Deploy: func(string) error { deploys++; return nil }}
++	deps := cliDeps{Deploy: func(string, tenting.Confinement) error { deploys++; return nil }}
+ 	pairOf := func(t *testing.T, slug, recipe string) *lymcwd.Location {
+ 		t.Helper()
+ 		hubforge.AddPair(t, hub, slug)
+diff --git a/internal/hardencli/doc.go b/internal/hardencli/doc.go
+index 23b17c6c1..425ab08a1 100644
+--- a/internal/hardencli/doc.go
++++ b/internal/hardencli/doc.go
+@@ -14,6 +14,9 @@
+ // With `--single-repo` it is a one-repository hub cloned from one local bare repository.
+ // That repository holds the records and the board under `refs/lym/`.
+ // Its prime records commit a `loom.yaml` that turns Tier 2 self-reporting off.
++// It rebuilds the worktree's `.dev-bin` lym with `go run ./tools/deploy -dev` when that binary is stale.
++// That runs the worktree's own deploy tool, so it runs inside tenter while `shuttle.tenting` is on.
++// When tenter cannot start it, `new` fails and runs nothing outside tenter.
+ // It prints the hub's path, the absolute path of the `.dev-bin` lym and `single_repo`, as JSON.
+ // It writes only under the root.
+ //
+diff --git a/internal/hubgeom/coderun.go b/internal/hubgeom/coderun.go
+new file mode 100644
+index 000000000..0d7fef007
+--- /dev/null
++++ b/internal/hubgeom/coderun.go
+@@ -0,0 +1,19 @@
++// coderun.go implements CodeRunConfiner, which tells an engine the tenter a worktree's code runs inside.
++
++package hubgeom
++
++import (
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/tenting"
++)
++
++// CodeRunConfiner returns the reader of the tenter that lym's own programs run code of l's worktree inside.
++// Each call reads the tenting switch through l's config layers and, with it on, makes a check start of tenter.
++// An error it returns names its way forward, and the code it was read for must not run.
++func CodeRunConfiner(l *lymcwd.Location) func() (tenting.Confinement, error) {
++	return func() (tenting.Confinement, error) {
++		return shuttleengine.CodeRunConfinement(fabricengine.ConfigDirs(l), l.WorktreePath())
++	}
++}
+diff --git a/internal/hubgeom/doc.go b/internal/hubgeom/doc.go
+index a80beace9..1b9fb2ca6 100644
+--- a/internal/hubgeom/doc.go
++++ b/internal/hubgeom/doc.go
+@@ -11,6 +11,8 @@
+ // ReconcileGeometry reports false for a repository with no hub-level board lym dir, which never reconciles.
+ // GateSlots is the one constructor of a hub's gate-slot pool, over the Bolt checkout's slot directory.
+ // Its limits are read from the Bolt checkout's gate.yaml and this machine's override at each acquire.
++// CodeRunConfiner tells an engine the reader of the tenter a worktree's code runs inside;
++// that reader starts tenter once for a check each time it is called.
+ //
+ // ReedGeometry also tells reed the hub's spawn order (spawnorder.go), a lazy closure over the Location.
+ // The closure skips prunable and unresolvable worktrees.
+diff --git a/internal/hubgeom/webstergeom.go b/internal/hubgeom/webstergeom.go
+index 68435c90d..1d32cc341 100644
+--- a/internal/hubgeom/webstergeom.go
++++ b/internal/hubgeom/webstergeom.go
+@@ -24,6 +24,7 @@ import (
+ // FrictionDir is loom's friction directory, set whether or not friction notes are on.
+ // DecisionRecordPath is the location's decision record, where the task's declared PATTERN changes are read from.
+ // GateConfig loads the hub's gate config over the hub's config dirs at each call.
++// CodeRunConfinement reads the tenter a card's raw Verify line runs inside at each call.
+ func WebsterGeometry(l *lymcwd.Location) websterengine.Geometry {
+ 	anchorPath := l.AnchorPath()
+ 	return websterengine.Geometry{
+@@ -42,6 +43,7 @@ func WebsterGeometry(l *lymcwd.Location) websterengine.Geometry {
+ 		GateSlots:          GateSlots(l),
+ 		GateWaitDir:        gateslot.WaitDir(anchorPath),
+ 		GateConfig:         func() (gateslot.Config, error) { return gateslot.LoadConfig(fabricengine.ConfigDirs(l)) },
++		CodeRunConfinement: CodeRunConfiner(l),
+ 		ParentName:         parentNameOrEmpty(l, "webster prompts"),
+ 		DecisionRecordPath: loomengine.DiscussionDecisionRecord(l),
+ 	}
+diff --git a/internal/languageconfig/doc.go b/internal/languageconfig/doc.go
+index ae974de58..3ce4e920a 100644
+--- a/internal/languageconfig/doc.go
++++ b/internal/languageconfig/doc.go
+@@ -46,6 +46,10 @@
+ // The empty list runs no check.
+ // When language.rename_tools lists a rule, such a batch then goes ahead with a warning that the tool was not checked.
+ // In a hub a check runs with the variables of the env module, as the implementer that runs the tool does.
++// It runs inside the tenter RenameCheckRunnerWithEnv is given, since it builds or lints the worktree's code;
++// a check that tenter cannot start fails, and never runs outside tenter in its place.
++// Its error matches ErrRenameCheckUnconfined, so the refusal gives tenter's way forward and blames no rename tool.
++// The check's variables are set inside tenter too.
+ //
+ // Load never resolves cwd itself: the caller hands it the directories (see PATTERN-cwd-resolution).
+ package languageconfig
+diff --git a/internal/languageconfig/renamecheck.go b/internal/languageconfig/renamecheck.go
+index dd41ed62f..b020d3b0a 100644
+--- a/internal/languageconfig/renamecheck.go
++++ b/internal/languageconfig/renamecheck.go
+@@ -8,10 +8,13 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"os"
++	"slices"
+ 	"strings"
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/shell"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/verifyrun"
+ )
+ 
+@@ -26,6 +29,10 @@ const renameCheckOutputTail = 200
+ // ErrRenameToolUnrunnable marks a rename check command that did not exit 0.
+ var ErrRenameToolUnrunnable = errors.New("the hub's rename tool does not run on this machine")
+ 
++// ErrRenameCheckUnconfined marks a rename check that did not run because the tenter it runs in could not be resolved.
++// It says nothing about the rename tool, and the error that wraps it names its own way forward.
++var ErrRenameCheckUnconfined = errors.New("resolve the tenter the check runs in")
++
+ // RenameCheckRunner runs one rename check command with dir as its working directory.
+ // It returns the command's exit code and its combined output;
+ // err is non-nil only when the command could not run to an exit, as on a failed start or a timeout.
+@@ -39,21 +46,28 @@ func RunRenameCheck(command, dir string) (int, string, error) {
+ }
+ 
+ // RenameCheckRunnerWithEnv returns a runner whose commands get the parent's environment and the entries of vars.
++// They run inside the tenter confine returns, since a check runs the worktree's code.
+ // Each entry is NAME=value and replaces an inherited one of its name.
+ // The .NET build-server switches are set last, so a check that builds leaves no build server behind.
+-// vars is called before each command, and its error is returned as err without running the command.
++// The entries and the switches are set inside tenter too, which passes on only the variables its policy keeps.
++// vars and confine are called before each command, and an error of either is returned as err without running it;
++// an error of confine matches ErrRenameCheckUnconfined.
+ // The command is bounded by the same timeout as one run with the parent's environment alone.
+-func RenameCheckRunnerWithEnv(vars func() ([]string, error)) RenameCheckRunner {
++func RenameCheckRunnerWithEnv(vars func() ([]string, error), confine func() (tenting.Confinement, error)) RenameCheckRunner {
+ 	return func(command, dir string) (int, string, error) {
+ 		entries, err := vars()
+ 		if err != nil {
+ 			return -1, "", fmt.Errorf("load the check's environment: %w", err)
+ 		}
+-		env := append(os.Environ(), entries...)
++		confinement, err := confine()
++		if err != nil {
++			return -1, "", fmt.Errorf("%w: %w", ErrRenameCheckUnconfined, err)
++		}
++		set := slices.Clone(entries)
+ 		for _, v := range proc.BuildServerOffEnv {
+-			env = append(env, v.Name+"="+v.Value)
++			set = append(set, v.Name+"="+v.Value)
+ 		}
+-		return runRenameCheckIn(env, command, dir)
++		return runRenameCheckIn(append(os.Environ(), set...), confinement.LineWithEnv(shell.Posix(), command, set), dir)
+ 	}
+ }
+ 
+@@ -71,11 +85,16 @@ func runRenameCheckIn(env []string, command, dir string) (int, string, error) {
+ // Its error wraps ErrRenameToolUnrunnable and names the command, the directory and the exit code or cause.
+ // For a non-zero exit it also quotes the tail of the command's output.
+ // It does the same for an exit code of -1 with no error, which it words as a kill by a signal.
++// A check whose error matches ErrRenameCheckUnconfined never ran,
++// so its error keeps that match and does not wrap ErrRenameToolUnrunnable.
+ // An empty checks runs nothing and returns nil.
+ func CheckRenameTools(checks []string, dir string, run RenameCheckRunner) error {
+ 	key := RenameChecksKeyName()
+ 	for _, command := range checks {
+ 		code, output, err := run(command, dir)
++		if errors.Is(err, ErrRenameCheckUnconfined) {
++			return fmt.Errorf("%s command `%s` from %s did not run: %w", key, command, dir, err)
++		}
+ 		if err != nil {
+ 			return fmt.Errorf("%w: %s command `%s` from %s did not run to an exit: %w", ErrRenameToolUnrunnable, key, command, dir, err)
+ 		}
+diff --git a/internal/languageconfig/renamecheck_run_test.go b/internal/languageconfig/renamecheck_run_test.go
+index 7730403c5..6575943f2 100644
+--- a/internal/languageconfig/renamecheck_run_test.go
++++ b/internal/languageconfig/renamecheck_run_test.go
+@@ -4,10 +4,14 @@
+ package languageconfig_test
+ 
+ import (
++	"errors"
++	"os"
++	"path/filepath"
+ 	"strings"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/languageconfig"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -22,10 +26,16 @@ func TestRunRenameCheck(t *testing.T) {
+ 		wantOutput string
+ 		// vars are the entries added to the environment; nil runs with the parent's environment alone.
+ 		vars []string
++		// confineErr is the error the runner's tenter reader returns; it runs with vars, and its command must not run.
++		confineErr error
++		// scrubbed runs the command inside a stub tenter that passes on PATH alone.
++		scrubbed bool
+ 	}{
+-		{"a passing command runs from the directory", "pwd", 0, "{dir}", nil},
+-		{"a failing command reports its exit code and its standard error", "echo no rope >&2; exit 3", 3, "no rope", nil},
+-		{"an added variable reaches the command", `echo "$RENAME_CHECK_PROBE"`, 0, "added", []string{"RENAME_CHECK_PROBE=added"}},
++		{name: "an added variable reaches a command inside tenter", command: `echo "$RENAME_CHECK_PROBE"`, wantOutput: "added", vars: []string{"RENAME_CHECK_PROBE=added"}, scrubbed: true},
++		{name: "a passing command runs from the directory", command: "pwd", wantOutput: "{dir}"},
++		{name: "a failing command reports its exit code and its standard error", command: "echo no rope >&2; exit 3", want: 3, wantOutput: "no rope"},
++		{name: "an added variable reaches the command", command: `echo "$RENAME_CHECK_PROBE"`, wantOutput: "added", vars: []string{"RENAME_CHECK_PROBE=added"}},
++		{name: "a tenter that cannot start the check runs nothing", command: "touch ran", want: -1, vars: []string{}, confineErr: errors.New("no tenter is on PATH")},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -34,11 +44,31 @@ func TestRunRenameCheck(t *testing.T) {
+ 
+ 			run := languageconfig.RunRenameCheck
+ 			if tt.vars != nil {
+-				run = languageconfig.RenameCheckRunnerWithEnv(func() ([]string, error) { return tt.vars, nil })
++				var confinement tenting.Confinement
++				if tt.scrubbed {
++					confinement.Tenter = filepath.Join(t.TempDir(), "tenter")
++					stub := "#!/bin/sh\nwhile [ \"$1\" != -- ]; do shift; done\nshift\nexec env -i PATH=\"$PATH\" \"$@\"\n"
++					if err := os.WriteFile(confinement.Tenter, []byte(stub), 0o755); err != nil {
++						t.Fatal(err)
++					}
++				}
++				run = languageconfig.RenameCheckRunnerWithEnv(
++					func() ([]string, error) { return tt.vars, nil },
++					func() (tenting.Confinement, error) { return confinement, tt.confineErr },
++				)
+ 			}
+ 
+ 			code, output, err := run(tt.command, dir)
+ 
++			if tt.confineErr != nil {
++				if want := "resolve the tenter the check runs in: no tenter is on PATH"; err == nil || err.Error() != want || code != tt.want {
++					t.Errorf("run(%q) = %d, %v; want %d and the error %q", tt.command, code, err, tt.want, want)
++				}
++				if _, statErr := os.Stat(filepath.Join(dir, "ran")); !errors.Is(statErr, os.ErrNotExist) {
++					t.Errorf("the command ran (stat ran: %v); want it not run", statErr)
++				}
++				return
++			}
+ 			if err != nil {
+ 				t.Fatalf("RunRenameCheck(%q) error = %v; want nil", tt.command, err)
+ 			}
+diff --git a/internal/loomcli/driftwiring.go b/internal/loomcli/driftwiring.go
+index ec3c25758..6fbe1b4ec 100644
+--- a/internal/loomcli/driftwiring.go
++++ b/internal/loomcli/driftwiring.go
+@@ -450,6 +450,7 @@ func driftCaptureRequest(location *lymcwd.Location, paths driftengine.Paths, poo
+ 		InheritedSlot: os.Getenv(gateslot.InheritEnv),
+ 		Timeout:       time.Duration(step.TimeoutMin) * time.Minute,
+ 		Now:           time.Now,
++		Confine:       hubgeom.CodeRunConfiner(location),
+ 	}
+ }
+ 
+@@ -466,6 +467,7 @@ func driftCompareRequest(location *lymcwd.Location, paths driftengine.Paths, poo
+ 		WaitDir:     waitDir,
+ 		Timeout:     time.Duration(step.TimeoutMin) * time.Minute,
+ 		Now:         time.Now,
++		Confine:     hubgeom.CodeRunConfiner(location),
+ 	}
+ }
+ 
+diff --git a/internal/loomcli/wiring.go b/internal/loomcli/wiring.go
+index 493f387d4..a50133e83 100644
+--- a/internal/loomcli/wiring.go
++++ b/internal/loomcli/wiring.go
+@@ -901,7 +901,7 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
+ 		// Deliver sends a Weaver strand the decision entries recorded since it began.
+ 		Deliver:        weaverDeliver(location),
+ 		LanguageSkills: languageSkills,
+-		Rename:         websterengine.RenameTooling{Tools: language.RenameTools, Checks: language.RenameChecks, Run: languageconfig.RenameCheckRunnerWithEnv(hubgeom.EnvEntries(location))},
++		Rename:         websterengine.RenameTooling{Tools: language.RenameTools, Checks: language.RenameChecks, Run: languageconfig.RenameCheckRunnerWithEnv(hubgeom.EnvEntries(location), hubgeom.CodeRunConfiner(location))},
+ 		FrictionDir:    frictionDir,
+ 	}
+ 	// implementerSeam reads the run's implementer state; every closure reads on demand.
+diff --git a/internal/loomcli/wiring_test.go b/internal/loomcli/wiring_test.go
+index f50c58816..a70f6774e 100644
+--- a/internal/loomcli/wiring_test.go
++++ b/internal/loomcli/wiring_test.go
+@@ -355,13 +355,17 @@ func TestWire_DefaultConfig(t *testing.T) {
+ 		}
+ 
+ 		// The same value must also sit verbatim in c.env.WebsterDeps.
+-		// A func field cannot be compared, so the gate config readers are checked for presence.
+-		// They are then cleared from the copies compared.
++		// A func field cannot be compared, so each reader is checked for presence.
++		// It is then cleared from the copies compared.
+ 		envGeom, runGeom := c.env.WebsterDeps.Geom, deps.Geom
+ 		if envGeom.GateConfig == nil || runGeom.GateConfig == nil {
+ 			t.Error("a webster geometry carries no GateConfig reader; want hubgeom.WebsterGeometry's")
+ 		}
++		if envGeom.CodeRunConfinement == nil || runGeom.CodeRunConfinement == nil {
++			t.Error("a webster geometry carries no CodeRunConfinement reader; want hubgeom.WebsterGeometry's")
++		}
+ 		envGeom.GateConfig, runGeom.GateConfig = nil, nil
++		envGeom.CodeRunConfinement, runGeom.CodeRunConfinement = nil, nil
+ 		if !reflect.DeepEqual(envGeom, runGeom) {
+ 			t.Error("c.env.WebsterDeps is not the same value stored in c.runDeps")
+ 		}
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index 0856f0169..28feec773 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -18,11 +18,8 @@ const DotLymDirName = ".lym"
+ // BoltDirName is the name of the Bolt checkout inside a hub.
+ const BoltDirName = "_bolt"
+ 
+-// TenterGateConfigDirName is the directory in the hub's Bolt checkout that holds the policy a gate's tenter reads.
+-// The operator writes it; lym never does.
+-const TenterGateConfigDirName = "_tenter-gate"
+-
+ // TenterConfigDirName is the directory in the hub's Bolt checkout that holds the policy every agent's tenter reads.
++// The tenter lym's own programs run a worktree's code inside reads it too.
+ // The operator writes it from outside tenter; lym and its agents only read it.
+ const TenterConfigDirName = "_tenter"
+ 
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index 04fade536..7e81d9793 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -70,6 +70,18 @@
+ // A session opened with no run record is not compared.
+ // A session whose record names no session, or whose engine resumes none, is never restarted.
+ //
++// CodeRunConfinement answers the tenter that lym's own programs run a worktree's code inside, under the same switch.
++// That code is an LLM's even when a program outside every tent starts it.
++// The code reads the same `_tenter/` policy with the same placeholder values, after a check start from the worktree root.
++// With the switch on and no `tenter` found, or a check start tenter refuses, it is an error with the way forward,
++// and the caller runs nothing: such code never falls back to running outside tenter.
++// Without tenter's namespaces layer, tenter starts the program in a process group of its own,
++// so a timeout or cancel that kills the caller's shell leaves that group running.
++// tenter passes on only the variables its policy keeps.
++// The variables lym sets for the code it runs are set again inside tenter.
++// That holds for a card's line, a drift step, a rename check, a gate's tier command and a build step.
++// Any other variable the code needs, one a gate call inherited included, is one the policy keeps.
++//
+ // # Structure
+ //
+ // The pure, hermetic half derives nothing and spawns nothing:
+diff --git a/internal/shuttleengine/template.yaml b/internal/shuttleengine/template.yaml
+index 3f9617ea6..33151fd3a 100644
+--- a/internal/shuttleengine/template.yaml
++++ b/internal/shuttleengine/template.yaml
+@@ -12,6 +12,6 @@ submit_settle_ms: 300  # milliseconds between the two input-box reads that must
+ submit_redraw_settle_ms: 300  # milliseconds for the first step of the doubling interval at which the input box is read after an Enter to confirm the send, so Claude Code has redrawn it; 0 reads at once, negative is a config error
+ engine: claude  # the engine for a spec that names none; must be a registered engine name, and an empty value is a config error
+ deny_python: true  # switches the python guard of internal/shellguard's table for every engine: a deny for the python interpreter (python, python3, python3.<minor>, optionally path-prefixed) run as a shell command in every lym-spawned session, and the system-prompt sentence announcing that deny; the hook reads this key from the hub's config on each matching call, so false lets Python through in running sessions at once, while the sentence follows the value a session launched with; on by default because what Python runs differs from machine to machine and it is often very slow; turn it off for a hub whose work needs Python, such as a Python target repo or OCR, with lym config shuttle --layer default --set deny_python=false from the prime worktree
+-tenting: false  # starts every LLM session lym launches, the orch's included, inside tenter, the standalone confinement program, looked up on PATH at each launch, every session reading the one policy in _tenter in the hub's Bolt checkout, with this machine's worktree and Bolt checkout paths, and the git common directories of both, given to the placeholders that policy declares; a start tenter refuses, such as one on a policy not approved with tenter approve, starts no session, and one tenter lets go on without some layers warns, and tells the run's parent where the launching program sends it notices; with it on and no tenter to run, off Linux or with none on PATH, a session starts without tenter and the launch logs a warning; off starts every session as before, whether or not tenter is installed; a change of the switch restarts each running session lym waits on, the orch's included, with its session resumed, inside or outside tenter as the switch now says, once the session is idle, and a restart into tenter that tenter refuses leaves the session running as it is; the same switch starts lym claude's operator session under tenter, and runs each tier command and build step of lym gate test and lym gate red-first on this machine inside tenter with the policy in _tenter-gate in the hub's Bolt checkout, whose grants.yaml must allow no network access (network.access: none), which lym does not check, warning once and running without tenter when that directory is missing; a single worktree's local layer may turn it on for that worktree alone
++tenting: false  # starts every LLM session lym launches, the orch's included, inside tenter, the standalone confinement program, looked up on PATH at each launch, every session reading the one policy in _tenter in the hub's Bolt checkout, with this machine's worktree and Bolt checkout paths, and the git common directories of both, given to the placeholders that policy declares; a start tenter refuses, such as one on a policy not approved with tenter approve, starts no session, and one tenter lets go on without some layers warns, and tells the run's parent where the launching program sends it notices; with it on and no tenter to run, off Linux or with none on PATH, a session starts without tenter and the launch logs a warning; off starts every session as before, whether or not tenter is installed; a change of the switch restarts each running session lym waits on, the orch's included, with its session resumed, inside or outside tenter as the switch now says, once the session is idle, and a restart into tenter that tenter refuses leaves the session running as it is; the same switch starts lym claude's operator session under tenter, and runs the code lym's own programs start in a worktree inside tenter under that same _tenter policy: each tier command and build step of lym gate test and lym gate red-first on this machine, a plan card's Verify line that is not one gate call, drift's capture and compare, the hardener's dev deploy and the language rename checks; with it on and no tenter to run, or a check start tenter refuses, such a step fails with its way forward and never runs outside tenter, and a farm run is never wrapped; a single worktree's local layer may turn it on for that worktree alone
+ edit_loop_edits: 3  # edits of one file by one agent (the session, or one of its subagents or forks) within shuttle.edit_loop_window_s that make an edit loop, counting only an edit that leaves the file with content an earlier edit of it in the window left, so a fixer or writer that edits one file many times while making progress never counts; an autonomous run's wait then sends its parent one notice and the session keeps running, and the count restarts; 0 turns the watch off and installs no edit hook, negative is a config error
+ edit_loop_window_s: 300  # seconds the edits of an edit loop fall within; 0 or negative is a config error while shuttle.edit_loop_edits is above 0
+diff --git a/internal/shuttleengine/tenter.go b/internal/shuttleengine/tenter.go
+index 8721a63fa..7f706a9fd 100644
+--- a/internal/shuttleengine/tenter.go
++++ b/internal/shuttleengine/tenter.go
+@@ -1,5 +1,6 @@
+ // tenter.go starts every session a runner launches inside tenter, the standalone confinement program.
+-// The shuttle config's tenting switch turns it on.
++// It also resolves the tenter lym's own programs run a worktree's code inside.
++// The shuttle config's tenting switch turns both on.
+ 
+ package shuttleengine
+ 
+@@ -8,14 +9,90 @@ import (
+ 	"fmt"
+ 	"strings"
+ 
++	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/shell"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+ 
+-// TentingKey is the shuttle.yaml key that switches starting LLM sessions and gate runs inside tenter.
++// TentingKey is the shuttle.yaml key that switches starting LLM sessions, and the code lym runs for them, inside tenter.
+ const TentingKey = "tenting"
+ 
++// sessionStartRefused names what a refused check start stops for a session launch.
++const sessionStartRefused = "no session starts under it"
++
++// codeRunRefused names what a refused check start stops for code lym runs in a worktree.
++const codeRunRefused = "lym runs no code of the worktree under it"
++
++// CodeRunConfinement returns the tenter that code an LLM may have written runs inside when lym's own program starts it.
++// Such code runs in the worktree at worktreeRoot, as a gate's tier commands do.
++// The tenting switch is read through the config layers under dirs.
++// With it off the zero Confinement comes back, and the code runs outside tenter.
++// With it on the code reads the policy every session of the hub reads, in the Bolt checkout dirs names,
++// and a check start of tenter from worktreeRoot comes first.
++// With it on and no tenter to run, or a check start tenter refuses, it fails with the way forward;
++// the code then does not run, and never runs outside tenter in its place.
++// A start tenter lets go on without some layers is logged at Warn.
++// Without tenter's namespaces layer, tenter starts the program in a process group of its own,
++// so a timeout or cancel that kills the caller's shell leaves that group running.
++func CodeRunConfinement(dirs configengine.Dirs, worktreeRoot string) (tenting.Confinement, error) {
++	cfg, err := LoadConfig(dirs, ConfigSpec().Name)
++	if err != nil {
++		wayForward := ""
++		// Some config errors name their own step, which a second one would compete with.
++		if !strings.Contains(err.Error(), "way forward:") {
++			wayForward = "; way forward: fix the config file the error names"
++		}
++		return tenting.Confinement{}, fmt.Errorf("shuttle: read %s: %w%s", keyName(TentingKey), err, wayForward)
++	}
++	return codeRunConfinement(cfg.Tenting, cfg.BoltDir, worktreeRoot, tenterSeams{})
++}
++
++// codeRunConfinement resolves CodeRunConfinement's answer for the switch's value on and the Bolt checkout at boltDir.
++// seams replace how tenter is found and a start checked; a nil field keeps the real one.
++func codeRunConfinement(on bool, boltDir, worktreeRoot string, seams tenterSeams) (tenting.Confinement, error) {
++	if !on {
++		return tenting.Confinement{}, nil
++	}
++	tenterPath := tenting.Look()
++	if seams.find != nil {
++		tenterPath = seams.find()
++	}
++	if tenterPath == "" {
++		return tenting.Confinement{}, fmt.Errorf("shuttle: %s is on but %s, so lym runs no code of the worktree; way forward: install %s on PATH on Linux, or turn %s off", keyName(TentingKey), tenting.Absence(), tenting.Program, keyName(TentingKey))
++	}
++	confinement, err := tenting.ForAgent(tenterPath, boltDir, worktreeRoot)
++	if err != nil {
++		return tenting.Confinement{}, fmt.Errorf("shuttle: resolve the tenter a worktree's code runs in: %w", err)
++	}
++	report, err := checkStart(confinement, worktreeRoot, seams.check, codeRunRefused)
++	if err != nil {
++		return tenting.Confinement{}, err
++	}
++	if report.NotEnforced != "" {
++		logger.Warn("shuttle: a worktree's code runs under "+tenting.Program+", which does not enforce: "+report.NotEnforced, "worktree", worktreeRoot, "layers", report.NotEnforced)
++	}
++	return confinement, nil
++}
++
++// checkStart makes a check start of tenter under confinement from dir through check, nil meaning the real one.
++// A start tenter refuses is an error matching tenting.ErrRefused that names the operator's approval as the way forward;
++// stopped names what the refusal stops.
++// A check that cannot start tenter is an error too.
++func checkStart(confinement tenting.Confinement, dir string, check func(tenting.Confinement, string) (tenting.Check, error), stopped string) (tenting.Check, error) {
++	if check == nil {
++		check = tenting.Confinement.Check
++	}
++	report, err := check(confinement, dir)
++	if errors.Is(err, tenting.ErrRefused) {
++		return tenting.Check{}, fmt.Errorf("shuttle: %w, so %s; way forward: for a config not approved or a layer missing since its approval, review and approve it with %s from your own terminal, outside tenter; for any other refusal, fix what tenter names", err, stopped, confinement.ApproveLine())
++	}
++	if err != nil {
++		return tenting.Check{}, fmt.Errorf("shuttle: check the tenter start: %w; way forward: make the %s on PATH runnable", err, tenting.Program)
++	}
++	return report, nil
++}
++
+ // tenterSeams replaces how a runner finds tenter and checks a start in it; a nil field keeps the real one.
+ type tenterSeams struct {
+ 	// find answers the path of tenter, "" for none.
+@@ -89,16 +166,9 @@ func (r *Runner) checkTenterStart(tenterPath string) (tenting.Confinement, tenti
+ 	if err != nil {
+ 		return tenting.Confinement{}, tenting.Check{}, fmt.Errorf("shuttle: resolve the tenter the session starts in: %w", err)
+ 	}
+-	check := r.tenter.check
+-	if check == nil {
+-		check = tenting.Confinement.Check
+-	}
+-	report, err := check(confinement, r.paneCwd)
+-	if errors.Is(err, tenting.ErrRefused) {
+-		return tenting.Confinement{}, tenting.Check{}, fmt.Errorf("shuttle: %w, so no session starts under it; way forward: for a config not approved or a layer missing since its approval, review and approve it with %s from your own terminal, outside tenter; for any other refusal, fix what tenter names", err, confinement.ApproveLine())
+-	}
++	report, err := checkStart(confinement, r.paneCwd, r.tenter.check, sessionStartRefused)
+ 	if err != nil {
+-		return tenting.Confinement{}, tenting.Check{}, fmt.Errorf("shuttle: check the session's tenter start: %w", err)
++		return tenting.Confinement{}, tenting.Check{}, err
+ 	}
+ 	return confinement, report, nil
+ }
+diff --git a/internal/shuttleengine/tenter_test.go b/internal/shuttleengine/tenter_test.go
+index 675771639..f09a6dbc9 100644
+--- a/internal/shuttleengine/tenter_test.go
++++ b/internal/shuttleengine/tenter_test.go
+@@ -178,6 +178,64 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 	})
+ }
+ 
++func TestCodeRunConfinement(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const tenter = "/opt/bin/tenter"
++	bolt := t.TempDir()
++	worktree := t.TempDir()
++	refusal := errors.Join(tenting.ErrRefused, errors.New("tenter: config directory not approved"))
++	tests := []struct {
++		name     string
++		on       bool
++		tenter   string
++		checkErr error
++		// wantConfigDir is the confinement's config directory; empty wants the zero Confinement.
++		wantConfigDir string
++		// wantErr is a part of the error's text, which names its way forward; empty wants no error.
++		wantErr string
++	}{
++		{name: "SwitchOffRunsOutsideAnInstalledTenter", tenter: tenter},
++		{name: "SwitchOnRunsUnderTheHubsOnePolicy", on: true, tenter: tenter, wantConfigDir: filepath.Join(bolt, lymdirs.TenterConfigDirName)},
++		{name: "SwitchOnWithNoTenterRunsNothing", on: true, wantErr: "way forward: install tenter on PATH on Linux, or turn shuttle.tenting off"},
++		{name: "ARefusedStartRunsNothing", on: true, tenter: tenter, checkErr: refusal, wantErr: "so lym runs no code of the worktree under it; way forward: for a config not approved"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			checkedFrom := ""
++			seams := tenterSeams{
++				find: func() string { return tt.tenter },
++				check: func(_ tenting.Confinement, dir string) (tenting.Check, error) {
++					checkedFrom = dir
++					return tenting.Check{}, tt.checkErr
++				},
++			}
++
++			got, err := codeRunConfinement(tt.on, bolt, worktree, seams)
++
++			if tt.wantErr != "" {
++				if err == nil || !strings.Contains(err.Error(), tt.wantErr) || got.Tenter != "" {
++					t.Errorf("codeRunConfinement() = %+v, %v; want no confinement and an error holding %q", got, err, tt.wantErr)
++				}
++				return
++			}
++			if err != nil {
++				t.Fatalf("codeRunConfinement() error = %v", err)
++			}
++			if tt.wantConfigDir == "" {
++				if got.Tenter != "" || checkedFrom != "" {
++					t.Errorf("codeRunConfinement() = %+v, checked from %q; want the zero Confinement and no check", got, checkedFrom)
++				}
++				return
++			}
++			if got.Tenter != tt.tenter || got.ConfigDir != tt.wantConfigDir || checkedFrom != worktree {
++				t.Errorf("codeRunConfinement() = %+v, checked from %q; want tenter %s, config dir %s, checked from %s", got, checkedFrom, tt.tenter, tt.wantConfigDir, worktree)
++			}
++		})
++	}
++}
++
+ // fixed returns a pane line that does not depend on the session's worktree.
+ func fixed(line string) func(string) string {
+ 	return func(string) string { return line }
+diff --git a/internal/tenting/tenting.go b/internal/tenting/tenting.go
+index 12350eb34..63d4b355e 100644
+--- a/internal/tenting/tenting.go
++++ b/internal/tenting/tenting.go
+@@ -14,6 +14,7 @@ import (
+ 	"os"
+ 	"os/exec"
+ 	"path/filepath"
++	"regexp"
+ 	"runtime"
+ 	"slices"
+ 	"strings"
+@@ -62,6 +63,9 @@ const (
+ 	innerFlag  = "-c"
+ )
+ 
++// shellName matches a variable name a POSIX shell can expand.
++var shellName = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
++
+ // setFlag is `tenter run`'s flag that gives a placeholder its value for one start.
+ const setFlag = "--set"
+ 
+@@ -139,14 +143,14 @@ func ForAgent(tenterPath, boltDir, worktreeRoot string) (Confinement, error) {
+ 	if declared[PlaceholderGitCommonDir] {
+ 		geometry, err := dotgit.Read(worktreeRoot)
+ 		if err != nil {
+-			return Confinement{}, fmt.Errorf("tenting: find the git common directory of %s for the placeholder %s: %w", worktreeRoot, PlaceholderGitCommonDir, err)
++			return Confinement{}, fmt.Errorf("tenting: find the git common directory of %s for the placeholder %s: %w; way forward: repair the .git entry of %s", worktreeRoot, PlaceholderGitCommonDir, err, worktreeRoot)
+ 		}
+ 		values[PlaceholderGitCommonDir] = geometry.CommonDir
+ 	}
+ 	if declared[PlaceholderBoltGitCommonDir] {
+ 		geometry, err := dotgit.Read(boltDir)
+ 		if err != nil {
+-			return Confinement{}, fmt.Errorf("tenting: find the git common directory of %s for the placeholder %s: %w", boltDir, PlaceholderBoltGitCommonDir, err)
++			return Confinement{}, fmt.Errorf("tenting: find the git common directory of %s for the placeholder %s: %w; way forward: repair the .git entry of %s", boltDir, PlaceholderBoltGitCommonDir, err, boltDir)
+ 		}
+ 		values[PlaceholderBoltGitCommonDir] = geometry.CommonDir
+ 	}
+@@ -166,7 +170,7 @@ func DeclaredPlaceholders(configDir string) (map[string]bool, error) {
+ 		return map[string]bool{}, nil
+ 	}
+ 	if err != nil {
+-		return nil, fmt.Errorf("tenting: read %s: %w", path, err)
++		return nil, fmt.Errorf("tenting: read %s: %w; way forward: make the file readable", path, err)
+ 	}
+ 	var file struct {
+ 		Placeholders map[string]yaml.Node `yaml:"placeholders"`
+@@ -185,6 +189,18 @@ func DeclaredPlaceholders(configDir string) (map[string]bool, error) {
+ // A non-empty ConfigDir is set for tenter alone, as a command-scoped assignment.
+ // The zero Confinement returns line unchanged.
+ func (c Confinement) Line(sh shell.Shell, line string) string {
++	return c.LineWithEnv(sh, line, nil)
++}
++
++// LineWithEnv returns the line, in sh's dialect, that runs line through a POSIX shell inside c.
++// The variable each NAME=value entry of env names is set for that shell.
++// tenter passes on only the variables its policy keeps, so they are set inside the confinement, through env.
++// The returned line holds each name alone, so a log of it shows no value:
++// the value is the one the outer shell holds, which the caller sets in that shell's environment.
++// A name the shell cannot expand is left out.
++// A non-empty ConfigDir is set for tenter alone.
++// The zero Confinement returns line unchanged.
++func (c Confinement) LineWithEnv(sh shell.Shell, line string, env []string) string {
+ 	if c.Tenter == "" {
+ 		return line
+ 	}
+@@ -192,7 +208,18 @@ func (c Confinement) Line(sh shell.Shell, line string) string {
+ 	for _, name := range slices.Sorted(maps.Keys(c.Values)) {
+ 		words = append(words, setFlag, sh.Quote(name+"="+c.Values[name]))
+ 	}
+-	wrapped := strings.Join(words, " ") + " -- " + sh.Quote(innerShell) + " " + innerFlag + " " + sh.Quote(line)
++	words = append(words, "--")
++	if len(env) > 0 {
++		words = append(words, sh.Quote(envProgram))
++		for _, entry := range env {
++			// The name is checked before it goes into the line unquoted.
++			if name, _, _ := strings.Cut(entry, "="); shellName.MatchString(name) {
++				words = append(words, name+`="$`+name+`"`)
++			}
++		}
++	}
++	words = append(words, sh.Quote(innerShell), innerFlag, sh.Quote(line))
++	wrapped := strings.Join(words, " ")
+ 	if c.ConfigDir == "" {
+ 		return wrapped
+ 	}
+@@ -263,9 +290,19 @@ func (c Confinement) ApproveLine() string {
+ // The check runs in the caller's namespaces and environment, less any inherited ConfigDirEnv,
+ // so it predicts a pane's start only when the caller runs outside tenter and the pane inherits no ConfigDirEnv.
+ func (c Confinement) Check(dir string) (Check, error) {
++	return c.CheckLine(dir, checkLine)
++}
++
++// CheckLine starts tenter under c once from dir, running line through a POSIX shell.
++// A caller can so prove what a start from dir may reach before code depends on it.
++// It answers the layers tenter reports it does not enforce.
++// A start tenter refuses, or a line that exits non-zero, is an error that matches ErrRefused.
++// That error holds the start's standard error.
++// A tenter that cannot be started at all is an error that does not match ErrRefused.
++func (c Confinement) CheckLine(dir, line string) (Check, error) {
+ 	ctx, cancel := context.WithTimeout(context.Background(), checkTimeout)
+ 	defer cancel()
+-	program, args := c.Argv(innerShell, []string{innerFlag, checkLine}, nil)
++	program, args := c.Argv(innerShell, []string{innerFlag, line}, nil)
+ 	cmd := exec.CommandContext(ctx, program, args...)
+ 	cmd.Dir = dir
+ 	// An inherited config directory would steer tenter away from the one c names, or the one dir leads it to.
+diff --git a/internal/tenting/tenting_test.go b/internal/tenting/tenting_test.go
+index ab26c0578..3b89ef9d0 100644
+--- a/internal/tenting/tenting_test.go
++++ b/internal/tenting/tenting_test.go
+@@ -21,28 +21,38 @@ func TestConfinement_Line(t *testing.T) {
+ 		name        string
+ 		confinement tenting.Confinement
+ 		line        string
++		env         []string
+ 		want        string
+ 	}{
+-		{"ZeroLeavesTheLineAlone", tenting.Confinement{}, "go test ./x", "go test ./x"},
+-		{"RunsTheLineThroughShInsideTenter", tenting.Confinement{Tenter: "/opt/bin/tenter"}, "A=1 claude 'go'", `'/opt/bin/tenter' run -- 'sh' -c 'A=1 claude '\''go'\'''`},
++		{"ZeroLeavesTheLineAlone", tenting.Confinement{}, "go test ./x", []string{"A=1"}, "go test ./x"},
++		{"RunsTheLineThroughShInsideTenter", tenting.Confinement{Tenter: "/opt/bin/tenter"}, "A=1 claude 'go'", nil, `'/opt/bin/tenter' run -- 'sh' -c 'A=1 claude '\''go'\'''`},
++		{
++			"SetsTheEntriesInsideTenterByNameAlone",
++			tenting.Confinement{Tenter: "/opt/bin/tenter"},
++			"go test ./x",
++			[]string{"FEED_TOKEN=secret", "EMPTY=", "a;b=1"},
++			`'/opt/bin/tenter' run -- 'env' FEED_TOKEN="$FEED_TOKEN" EMPTY="$EMPTY" 'sh' -c 'go test ./x'`,
++		},
+ 		{
+ 			"SetsTheConfigDirForTenterAlone",
+ 			tenting.Confinement{Tenter: "/opt/bin/tenter", ConfigDir: "/srv/policy/gate"},
+ 			"go test ./x",
++			nil,
+ 			`TENTER_CONFIG_DIR='/srv/policy/gate' '/opt/bin/tenter' run -- 'sh' -c 'go test ./x'`,
+ 		},
+ 		{
+ 			"SetsEachPlaceholderInNameOrder",
+ 			tenting.Confinement{Tenter: "/opt/bin/tenter", Values: map[string]string{"worktree": "/w/it's", "bolt": "/h/checkout"}},
+ 			"claude",
++			nil,
+ 			`'/opt/bin/tenter' run --set 'bolt=/h/checkout' --set 'worktree=/w/it'\''s' -- 'sh' -c 'claude'`,
+ 		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			if got := tt.confinement.Line(shell.Posix(), tt.line); got != tt.want {
+-				t.Errorf("Line(%q) = %q; want %q", tt.line, got, tt.want)
++			if got := tt.confinement.LineWithEnv(shell.Posix(), tt.line, tt.env); got != tt.want {
++				t.Errorf("LineWithEnv(%q, %q) = %q; want %q", tt.line, tt.env, got, tt.want)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/webstercli/wiring.go b/internal/webstercli/wiring.go
+index 6029548e9..330b1e32e 100644
+--- a/internal/webstercli/wiring.go
++++ b/internal/webstercli/wiring.go
+@@ -249,7 +249,7 @@ func (c *websterCLI) wireHub(loc *lymcwd.Location, stencilsDir, planDir, targetD
+ 	c.batcher = activeBatcher
+ 	c.languageSkills = languageSkills
+ 	c.gateTiers = gateTiers
+-	c.rename = websterengine.RenameTooling{Tools: language.RenameTools, Checks: language.RenameChecks, Run: languageconfig.RenameCheckRunnerWithEnv(hubgeom.EnvEntries(loc))}
++	c.rename = websterengine.RenameTooling{Tools: language.RenameTools, Checks: language.RenameChecks, Run: languageconfig.RenameCheckRunnerWithEnv(hubgeom.EnvEntries(loc), hubgeom.CodeRunConfiner(loc))}
+ 	return nil
+ }
+ 
+diff --git a/internal/websterengine/beginbatch_test.go b/internal/websterengine/beginbatch_test.go
+index 67c699577..d0da1e3c3 100644
+--- a/internal/websterengine/beginbatch_test.go
++++ b/internal/websterengine/beginbatch_test.go
+@@ -60,8 +60,27 @@ func TestBeginBatch_Refusals(t *testing.T) {
+ 		wantNotText []string
+ 		// proceeds marks a row whose call passes the rename-tool check and so may end in no error or in a refusal of its own.
+ 		proceeds bool
+-		check    func(t *testing.T, fx *beginFixture)
++		// unconfined marks a row whose rename check never ran, since no tenter could start it.
++		unconfined bool
++		check      func(t *testing.T, fx *beginFixture)
+ 	}{
++		{
++			name: "a rename check no tenter can start refuses with the tenter's way forward",
++			prepare: func(t *testing.T, fx *beginFixture) {
++				fx.Deps.Batches[0].Cards[0].Pairs = []planparser.MovePair{{Old: "sub#Foo", New: "plan:sub#Bar"}}
++				fx.Deps.Rename = websterengine.RenameTooling{
++					Tools:  []string{"rename Python symbols with rope"},
++					Checks: []string{"import rope"},
++					Run: func(string, string) (int, string, error) {
++						return -1, "", fmt.Errorf("%w: %w", languageconfig.ErrRenameCheckUnconfined, errors.New("no tenter is on PATH; way forward: install tenter"))
++					},
++				}
++			},
++			unconfined:  true,
++			wantIs:      websterengine.ErrRenameToolMissing,
++			wantText:    []string{"sub#Foo", "1-json-flag", "way forward: install tenter, then re-run `lym webster begin-batch 1`"},
++			wantNotText: []string{"make the rename tool run"},
++		},
+ 		{
+ 			name: "a symbol Rename pair under an empty rename tool list refuses and records no batch",
+ 			prepare: func(t *testing.T, fx *beginFixture) {
+@@ -340,8 +359,8 @@ func TestBeginBatch_Refusals(t *testing.T) {
+ 			if tt.wantIs != nil && !errors.Is(err, tt.wantIs) {
+ 				t.Errorf("BeginBatch() error = %v; want errors.Is(err, %v)", err, tt.wantIs)
+ 			}
+-			// Of the refused rows, only the one that scripts a rename check runner refuses on a failed check.
+-			wantUnrunnable := fx.Deps.Rename.Run != nil
++			// Of the refused rows, only one that scripts a rename check runner which ran refuses on a failed check.
++			wantUnrunnable := fx.Deps.Rename.Run != nil && !tt.unconfined
+ 			if got := errors.Is(err, languageconfig.ErrRenameToolUnrunnable); got != wantUnrunnable {
+ 				t.Errorf("errors.Is(BeginBatch() error, ErrRenameToolUnrunnable) = %v; want %v", got, wantUnrunnable)
+ 			}
+diff --git a/internal/websterengine/geometry.go b/internal/websterengine/geometry.go
+index 00e3bc7d6..147f6b94b 100644
+--- a/internal/websterengine/geometry.go
++++ b/internal/websterengine/geometry.go
+@@ -12,6 +12,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/planindex"
+ 	"github.com/Knatte18/loomyard/internal/runplan"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/verifytree"
+ )
+ 
+@@ -69,6 +70,10 @@ type Geometry struct {
+ 	// It is read at each call, so an edit between two arrivals takes effect.
+ 	// A refusal it returns names `lym config gate`.
+ 	GateConfig func() (gateslot.Config, error)
++	// CodeRunConfinement is the told reader of the tenter a card's raw Verify line runs inside at a record-batch re-run.
++	// It is read once per such line, and its error fails the line before it runs.
++	// Nil runs every line outside tenter, as standalone mode does.
++	CodeRunConfinement func() (tenting.Confinement, error)
+ 	// ParentName is the told parent agent name the master and recovery prompts render their parent directive from.
+ 	// Empty means no parent, which renders the no-parent variant.
+ 	ParentName string
+diff --git a/internal/websterengine/recordbatch.go b/internal/websterengine/recordbatch.go
+index c48edc337..05cf86c26 100644
+--- a/internal/websterengine/recordbatch.go
++++ b/internal/websterengine/recordbatch.go
+@@ -580,7 +580,7 @@ func RecordBatch(deps RecordDeps, batchNumber int) (*RecordResult, error) {
+ 	// a policy warning is only safe to carry once the work is evidenced.
+ 	// A FAILED report takes its policy findings as warnings with no re-run.
+ 	if report.Status == ReportStatusOK && (len(policy) > 0 || len(bs.AuditWarnings) > 0) {
+-		runner := cardverify.Runner{Worktree: deps.Geom.PaneCwd, Slots: deps.Geom.GateSlots, WaitDir: deps.Geom.GateWaitDir, Timeout: deps.VerifyTimeout}
++		runner := cardverify.Runner{Worktree: deps.Geom.PaneCwd, Slots: deps.Geom.GateSlots, WaitDir: deps.Geom.GateWaitDir, Timeout: deps.VerifyTimeout, Confine: deps.Geom.CodeRunConfinement}
+ 		if failures := rerunCardVerifies(batch.Cards, runner); len(failures) > 0 {
+ 			var earlier []string
+ 			for _, w := range bs.AuditWarnings {
+diff --git a/internal/websterengine/renametooling.go b/internal/websterengine/renametooling.go
+index 8906a3201..4bf2484c0 100644
+--- a/internal/websterengine/renametooling.go
++++ b/internal/websterengine/renametooling.go
+@@ -33,6 +33,8 @@ type RenameTooling struct {
+ // A refusal wraps ErrRenameToolMissing and names the first symbol pair and its card.
+ // It ends with a way forward the caller extends with the step that re-runs it.
+ // A failed check's refusal also wraps languageconfig.ErrRenameToolUnrunnable.
++// A check that no tenter could start wraps languageconfig.ErrRenameCheckUnconfined instead,
++// and its refusal ends with that error's way forward.
+ func CheckRenameTooling(plan *planparser.Plan, cards []planparser.Card, rename RenameTooling, dir string) error {
+ 	for _, card := range cards {
+ 		pairs := planparser.SymbolRenamePairs(plan, []planparser.Card{card})
+@@ -47,6 +49,10 @@ func CheckRenameTooling(plan *planparser.Plan, cards []planparser.Card, rename R
+ 			run = languageconfig.RunRenameCheck
+ 		}
+ 		if err := languageconfig.CheckRenameTools(rename.Checks, dir, run); err != nil {
++			if errors.Is(err, languageconfig.ErrRenameCheckUnconfined) {
++				// The cause comes last, so its way forward closes the refusal.
++				return fmt.Errorf("%w: symbol pair %s -> %s on card %s: %w", ErrRenameToolMissing, pairs[0].Old, pairs[0].New, card.ID(), err)
++			}
+ 			// The pair follows the cause, so a stop reason that clips the text keeps the quoted output.
+ 			return fmt.Errorf("%w: %w (symbol pair %s -> %s on card %s); way forward: make the rename tool run on this machine, or correct %s with \"lym config language\" from the prime, after fixing any config file the cause names", ErrRenameToolMissing, err, pairs[0].Old, pairs[0].New, card.ID(), languageconfig.RenameChecksKeyName())
+ 		}

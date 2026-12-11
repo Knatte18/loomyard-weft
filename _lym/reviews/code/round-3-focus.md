@@ -1,0 +1,8 @@
+---
+round: 3
+focus:
+  - "Which variables that lym itself sets reach a gate tier command or build step inside tenter? Look at internal/gaterun/child_unix.go and child_windows.go (NewShellChild), internal/gaterun/command.go, internal/gatecli/tierrun.go (runCommandStep), internal/gatecli/build.go and internal/gatecli/redfirstcheckout.go. Settle it for GOFLAGS from gateslot.TierEnv and HolderEnv, LYM_GATE_TEST_PID, LYM_GATE_SLOT, the proc.BuildServerOffEnv switches and the env module's entries, against a tenter policy that keeps none of them."
+  - "Is every site that wraps a command in tenter covered for the variables lym sets? Enumerate the callers of tenting.Confinement.Line, LineWithEnv and NewShellChild across internal/, check whether a test with an environment-clearing stub tenter pins the gate's path, and check that internal/shuttleengine/doc.go and internal/gatecli/doc.go describe what the code does."
+  - "What does a red-first caller see when the _tenter policy does not grant the base checkout under lym's temp root? Look at internal/gatecli/redfirstcheckout.go (checkoutRedFirstCall.run) and internal/gatecli/tenting.go (codeRunConfinement): which working directory the check start uses, which the tier runs use, and whether a refusal names tenter's cause and a way forward."
+  - "Do the CodeRunConfinement doc comment in internal/shuttleengine/tenter.go and the CodeRunConfinement paragraph in internal/shuttleengine/doc.go state that without tenter's namespaces layer a timeout or cancel leaves the wrapped program's process group running, as rulings arbiter-r1-ee6ce5 and parent-802753 ask?"
+---
