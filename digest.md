@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:43:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:44:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T28 drift-active-skips-slot-wait
 
+- 12-11 10:44 board-write by ly:orch: changed T28 drift-active-skips-slot-wait: profile none → light
 - 12-11 10:43 board-write by ly:orch: changed T28 drift-active-skips-slot-wait: handle B11 → T28, kind note → task, status none → draft
 
 ## T27 gatefixer-await-error-kills
