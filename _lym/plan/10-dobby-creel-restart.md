@@ -1,8 +1,8 @@
 # Card 10 — The prime dobby keeps creel's daemon up while tenting is on
 
 **Create:**
-- `plan:internal/beamcli#ensureCreelWhileTenting` -> `func ensureCreelWhileTenting(prime *lymcwd.Location) error`
-- `plan:internal/creelcli#ErrDaemonNotSpawnedUnderTest` -> `var ErrDaemonNotSpawnedUnderTest error`
+- `internal/beamcli#ensureCreelWhileTenting`
+- `internal/creelcli#ErrDaemonNotSpawnedUnderTest`
 
 **Edit:**
 - `internal/beamcli#primeTick`

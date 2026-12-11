@@ -111,3 +111,17 @@ Reads:
 - `internal/loomcli/start.go` lines 82-118: startLLMDriverArm
 - `internal/loomcli/resume.go` lines 291-368: resumeCmd's bootstrap lock and refuseRestart use
 - `internal/strandbroker/rundir.go`: RunRequest, RunResult and the run directory's three files
+
+## Batch 10-dobby-creel-restart, attempt 1
+
+Card 10: ensureCreelWhileTenting is in internal/beamcli/dobbyprime.go and primeTick joins its error beside ensureSlackRelay's.
+creelcli.ErrDaemonNotSpawnedUnderTest is spawnDaemon's refusal under go test; creelengine's connect wraps it with %w, so errors.Is matches.
+TestHubDobbyDeps_PrimeTickEnsuresRelay sets shuttle.tenting through configengine.Set at the end, so its earlier ticks run with the switch off.
+The gate's cold fixer reworded a doc.go line: the fabric-vocabulary guard flags "host-side" as a fabric-sense phrase.
+
+Reads:
+- `internal/beamcli/dobbyprime.go`: hubLogins reads shuttle.tenting through LoadConfig and TentingUnreadable; primeTick joins the tick's errors.
+- `internal/beamcli/dobbydeps_integration_test.go` lines 374-447: TestHubDobbyDeps_PrimeTickEnsuresRelay, whose rig the creel assertions extend.
+- `internal/beamcli/dobbydeps_integration_test.go` lines 523-562: startCreelDaemon, which runs creel's daemon in process for a hub.
+- `internal/creelcli/spawn.go` lines 53-84: spawnDaemon and its refusal under go test.
+- `internal/creelcli/goclient.go` lines 74-80: StartHubDaemon, which reaches the daemon and starts one when none answers.

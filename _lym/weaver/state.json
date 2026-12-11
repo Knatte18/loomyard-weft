@@ -1,7 +1,7 @@
 {
   "runGuid": "4af476d919ecd60d07cba232afb61469",
   "planRecordsCommit": "e424811c6f7681368c3ee25425836f0abee81300",
-  "planFingerprint": "95089c91e264c8acba2ac10477eb847570952f391097f1f31bfa7ae9d6b66a8d",
+  "planFingerprint": "a03b050c955ab0819fa4b661adf9b7b97d14244e4f14c0dc1f3a52b3415c0122",
   "planFileHashes": {
     "00-overview.md": "e521b852912c684f26815f7b6cf84bb3d2b97279e09b22046338df7f86449ae4",
     "01-reed-record-bound-panes.md": "c2cb2ee48257c26bf9614d4bd1c863ddf712eb09e5ca214779cdbb55077471b5",
@@ -13,7 +13,7 @@
     "07-strandbroker-handler.md": "d71472e83be114a4d7228e2088b6366c736b86d3bc5aab488bda36770627e249",
     "08-loom-broker-runner.md": "105b76ab62e950ee7f57e165da7a1a18de167f4fd4acb2539eee80bce0b23ebe",
     "09-creel-daemon-broker.md": "0b55184d9a2fcb416bffd3abd2096a71fb2e4aaa97debbc4e886a935600ba525",
-    "10-dobby-creel-restart.md": "dc7633370ec920931cd9b7e522c28027255f8e12c31fed430f0dd117b82e0d0a"
+    "10-dobby-creel-restart.md": "bc2b17deb959e70faf2f77cab0227b0ac5d9d3e5120987ced77970dc3d174280"
   },
   "planOverviewFrameHash": "d5a88f29f4482c941834ff56a1edbe7237ad99df23f4741815e3d1f107045474",
   "partition": [
@@ -365,6 +365,30 @@
         "b0da7dffeda56c6413229c9946642aa2b06202df"
       ]
     },
+    "10": {
+      "slug": "dobby-creel-restart",
+      "cards": [
+        "10-dobby-creel-restart"
+      ],
+      "cardHashes": {
+        "10-dobby-creel-restart": "bc2b17deb959e70faf2f77cab0227b0ac5d9d3e5120987ced77970dc3d174280"
+      },
+      "startSha": "912fed772522c955f7bb39f6bd63413bf56f3111",
+      "kind": "strand",
+      "spawnedAt": "2026-12-11T20:10:37Z",
+      "begunAt": "2026-12-11T20:10:37Z",
+      "endedAt": "2026-12-11T20:13:40Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "10-dobby-creel-restart",
+        "status": "done",
+        "head_sha": "3542c18161429cff7c811721fc651cb1086a1b08"
+      },
+      "cardShas": [
+        "3542c18161429cff7c811721fc651cb1086a1b08"
+      ]
+    },
     "3": {
       "slug": "shuttle-broker-entries",
       "cards": [
@@ -605,15 +629,26 @@
         "Added after Discussion (parent, 2026-12-11): Guards exempt the broker's spec forwarder by file"
       ],
       "beganAt": "2026-12-11T20:00:33Z"
+    },
+    {
+      "batch": 10,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/strand-broker-daemon/_lym/weaver/reports/10-dobby-creel-restart-a1.yaml",
+      "strandGuid": "b4f1588ec6d276a6e5ee3ac7a07f56d6",
+      "strandName": "ly:strand-broker-daemon:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-11T20:10:37Z"
     }
   ],
   "batchEnds": {
     "1": "b0da7dffeda56c6413229c9946642aa2b06202df",
+    "10": "3542c18161429cff7c811721fc651cb1086a1b08",
     "3": "d4c05419d0dac6a79ea7374daf5eb34b910e34aa",
     "4": "a219a1346c589b067479c596866a0233ae759971",
     "6": "80e9816a403284d2a783330ca1be8df6a03d28e1",
     "7": "87a457ba921478c7b01a8fef0931f6bb61d0ad55",
     "8": "912fed772522c955f7bb39f6bd63413bf56f3111"
   },
-  "lastEnd": "912fed772522c955f7bb39f6bd63413bf56f3111"
+  "lastEnd": "3542c18161429cff7c811721fc651cb1086a1b08"
 }
