@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-11 14:07 UTC; every age below is as of then.
+Rendered 2026-12-11 14:08 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -10,11 +10,11 @@ Autonomy **full** · Triage cadence _batch_ (default) · Triage types _bug_ (def
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Ready (1)
+## Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T3 | **Reed status bar over two rows**<br>• the bar is crowded; split buttons and fields over two rows | [`reed-status-bar-two-rows`](design-reed-status-bar-two-rows.md) | darn · solid |  | 1 |  | 2h<br>0m | reed |
+| T3 | **Reed status bar over two rows**<br>• the bar is crowded; split buttons and fields over two rows | [`reed-status-bar-two-rows`](design-reed-status-bar-two-rows.md) | darn · solid | starting · Worktree-Create | neve |  | 2h<br>0m | reed |
 
 ## Research (1)
 
@@ -29,8 +29,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 | B1 |  | **Worktree-Teardown fails on read-only directories in scratch**<br>• Weft removal fails with Permission denied when scratch holds a read-only cache tree; make it writable before removal | [`teardown-readonly-scratch`](design-teardown-readonly-scratch.md) |  | 2h<br>2h | landing, fabric |
 | B2 |  | **Farm gate fails on node skips when no node toolchain was carried**<br>• farmPrograms counts node as carried while farmDependencies carries nothing without package-lock.json | [`farm-node-carried-without-lock`](design-farm-node-carried-without-lock.md) |  | 1h<br>1h | farm, gate |
 | B3 |  | **Pair teardown and a refused boot end the shared tmux server on an unlocked or failed listing**<br>• EndSessionByName and endServerWithoutReedSessionLocked still run kill-server on a failed listing, and EndSessionByName takes no server lock | [`end-session-kills-shared-server`](design-end-session-kills-shared-server.md) |  | 1h<br>39m | reed |
-| B4 |  | **Edit-loop notice fires on Code-Burler-Fix runs that go on**<br>• three edit-loop notices in 30 min, all from code-burler-fix, none stuck | [`edit-loop-notice-fires-on-fixers`](design-edit-loop-notice-fires-on-fixers.md) |  | 37m<br>32m | shuttle |
-| B5 |  | **A raddle task never waits on another task**<br>• lym tells the orch to give a promoted Sketch depends_on, which stalls its raddle run | [`raddle-task-never-waits`](design-raddle-task-never-waits.md) |  | 8m<br>8m | board, stencil |
+| B4 |  | **Edit-loop notice fires on Code-Burler-Fix runs that go on**<br>• three edit-loop notices in 30 min, all from code-burler-fix, none stuck | [`edit-loop-notice-fires-on-fixers`](design-edit-loop-notice-fires-on-fixers.md) |  | 38m<br>33m | shuttle |
+| B5 |  | **A raddle task never waits on another task**<br>• lym tells the orch to give a promoted Sketch depends_on, which stalls its raddle run | [`raddle-task-never-waits`](design-raddle-task-never-waits.md) |  | 9m<br>9m | board, stencil |
 
 ## Enhancements (7)
 
