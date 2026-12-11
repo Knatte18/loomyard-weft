@@ -49,3 +49,25 @@ Reads:
 - `internal/creelengine/protocol.go`: the verbs, Request, Response and maxRequestBytes
 - `internal/creelengine/server_test.go` lines 32-120: the rig and its options
 - `internal/creelengine/server_test.go` lines 1014-1067: the other-area rows of TestDaemon_Protocol and the end of its table
+
+## Batch 06-strandbroker-rules, attempt 1
+
+Card 6 landed as internal/strandbroker: request.go (Request, Spec, Answer, kinds), facts.go (Record, Pane, Worktree,
+BrokeredRun, Facts, Action and the listing types), refusal.go (Refusal with a Rule, every refusal names a way forward),
+place.go, decide.go and decidestart.go, rundir.go (RunRequest, RunResult, RunDir and the three files).
+Beyond the card's names: Verb constants VerbStart, VerbList, VerbEnd and VerbRelaunch are what Decide takes
+(card 7 maps creel's broker-* verbs onto them); StrandTarget is an Action's target with the record's binding only when
+that pane is live, so a held, unbound or stale-bound strand carries an empty binding; Facts also carries
+TenterAbsence and TentingKeyName (the shell renders the key through configengine's helper).
+Record.Worktree holds the worktree's root path, matched to Worktree.Path; Worktree.Beam is declared but no rule reads it.
+A typed start with an empty Engine is refused, since only a named provider engine is known to start an LLM session;
+card 7 and 8 clients must name the engine.
+An ungated start needs both a spec and a non-empty prompt.
+The prime's owner is runproc.HubOwner, whose value is _bolt.
+The gate's cold fixer rewraps comments and may replace literals after a run; read the files again before editing.
+
+Reads:
+- `internal/shuttleengine/spec.go` lines 21-170: shuttleengine.Spec fields the broker's Spec mirrors
+- `internal/reedengine/identity.go` lines 50-300: StrandIdentityDir and ScanStrandIdentities, the per-anchor identity records filtered by Socket
+- `internal/lymdirs/dirs.go` lines 225-250: ReedIdentityDirName and BrokerRunDirName
+- `internal/creelengine/broker.go` lines 1-60: the Broker seam and BrokerPeer that card 7's shell implements

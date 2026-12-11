@@ -2,35 +2,35 @@
 
 **Create:**
 - `internal/strandbroker/doc.go`
-- `plan:internal/strandbroker#Request` -> `type Request struct`
-- `plan:internal/strandbroker#Spec` -> `type Spec struct`
-- `plan:internal/strandbroker#Answer` -> `type Answer struct`
-- `plan:internal/strandbroker#Record` -> `type Record struct`
-- `plan:internal/strandbroker#Worktree` -> `type Worktree struct`
-- `plan:internal/strandbroker#BrokeredRun` -> `type BrokeredRun struct`
-- `plan:internal/strandbroker#Facts` -> `type Facts struct`
-- `plan:internal/strandbroker#Action` -> `type Action struct`
-- `plan:internal/strandbroker#GatedKind` -> `type GatedKind string`
-- `plan:internal/strandbroker#KindWebster` -> `const KindWebster GatedKind = "webster"`
-- `plan:internal/strandbroker#KindLoomStep` -> `const KindLoomStep GatedKind = "loom-step"`
-- `plan:internal/strandbroker#KindLoomArbiter` -> `const KindLoomArbiter GatedKind = "loom-arbiter"`
-- `plan:internal/strandbroker#KindLoomDriver` -> `const KindLoomDriver GatedKind = "loom-driver"`
-- `plan:internal/strandbroker#RelaunchKind` -> `type RelaunchKind string`
-- `plan:internal/strandbroker#RelaunchReplay` -> `const RelaunchReplay RelaunchKind = "replay"`
-- `plan:internal/strandbroker#RelaunchAccount` -> `const RelaunchAccount RelaunchKind = "account"`
-- `plan:internal/strandbroker#RelaunchLoomResume` -> `const RelaunchLoomResume RelaunchKind = "loom-resume"`
-- `plan:internal/strandbroker#Place` -> `func Place(ancestry []int, panes []Pane, records []Record, socket string) (Record, error)`
-- `plan:internal/strandbroker#Pane` -> `type Pane struct`
-- `plan:internal/strandbroker#Decide` -> `func Decide(verb string, caller Record, req Request, facts Facts) (Action, error)`
-- `plan:internal/strandbroker#RunRequest` -> `type RunRequest struct`
-- `plan:internal/strandbroker#RunResult` -> `type RunResult struct`
-- `plan:internal/strandbroker#RunnerVerb` -> `const RunnerVerb = "broker-run"`
-- `plan:internal/strandbroker#RunDir` -> `func RunDir(id string) (string, error)`
-- `plan:internal/strandbroker#WriteRunRequest` -> `func WriteRunRequest(dir string, request RunRequest, prompt string) error`
-- `plan:internal/strandbroker#ReadRunRequest` -> `func ReadRunRequest(dir string) (RunRequest, string, error)`
-- `plan:internal/strandbroker#WriteRunResult` -> `func WriteRunResult(dir string, result RunResult) error`
-- `plan:internal/strandbroker#ReadRunResult` -> `func ReadRunResult(dir string) (RunResult, bool, error)`
-- `plan:internal/strandbroker#TestDecide` -> `func TestDecide(t *testing.T)`
+- `internal/strandbroker#Request`
+- `internal/strandbroker#Spec`
+- `internal/strandbroker#Answer`
+- `internal/strandbroker#Record`
+- `internal/strandbroker#Worktree`
+- `internal/strandbroker#BrokeredRun`
+- `internal/strandbroker#Facts`
+- `internal/strandbroker#Action`
+- `internal/strandbroker#GatedKind`
+- `internal/strandbroker#KindWebster`
+- `internal/strandbroker#KindLoomStep`
+- `internal/strandbroker#KindLoomArbiter`
+- `internal/strandbroker#KindLoomDriver`
+- `internal/strandbroker#RelaunchKind`
+- `internal/strandbroker#RelaunchReplay`
+- `internal/strandbroker#RelaunchAccount`
+- `internal/strandbroker#RelaunchLoomResume`
+- `internal/strandbroker#Place`
+- `internal/strandbroker#Pane`
+- `internal/strandbroker#Decide`
+- `internal/strandbroker#RunRequest`
+- `internal/strandbroker#RunResult`
+- `internal/strandbroker#RunnerVerb`
+- `internal/strandbroker#RunDir`
+- `internal/strandbroker#WriteRunRequest`
+- `internal/strandbroker#ReadRunRequest`
+- `internal/strandbroker#WriteRunResult`
+- `internal/strandbroker#ReadRunResult`
+- `internal/strandbroker_test#TestDecide`
 
 **Extends:**
 - `docs/overview.md`

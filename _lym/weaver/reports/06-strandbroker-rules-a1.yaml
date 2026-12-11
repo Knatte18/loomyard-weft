@@ -1,0 +1,29 @@
+status: OK
+head_sha: 80e9816a403284d2a783330ca1be8df6a03d28e1
+journal: |
+  Card 6 landed as internal/strandbroker: request.go (Request, Spec, Answer, kinds), facts.go (Record, Pane, Worktree,
+  BrokeredRun, Facts, Action and the listing types), refusal.go (Refusal with a Rule, every refusal names a way forward),
+  place.go, decide.go and decidestart.go, rundir.go (RunRequest, RunResult, RunDir and the three files).
+  Beyond the card's names: Verb constants VerbStart, VerbList, VerbEnd and VerbRelaunch are what Decide takes
+  (card 7 maps creel's broker-* verbs onto them); StrandTarget is an Action's target with the record's binding only when
+  that pane is live, so a held, unbound or stale-bound strand carries an empty binding; Facts also carries
+  TenterAbsence and TentingKeyName (the shell renders the key through configengine's helper).
+  Record.Worktree holds the worktree's root path, matched to Worktree.Path; Worktree.Beam is declared but no rule reads it.
+  A typed start with an empty Engine is refused, since only a named provider engine is known to start an LLM session;
+  card 7 and 8 clients must name the engine.
+  An ungated start needs both a spec and a non-empty prompt.
+  The prime's owner is runproc.HubOwner, whose value is _bolt.
+  The gate's cold fixer rewraps comments and may replace literals after a run; read the files again before editing.
+reads:
+  - path: internal/shuttleengine/spec.go
+    lines: 21-170
+    holds: "shuttleengine.Spec fields the broker's Spec mirrors"
+  - path: internal/reedengine/identity.go
+    lines: 50-300
+    holds: "StrandIdentityDir and ScanStrandIdentities, the per-anchor identity records filtered by Socket"
+  - path: internal/lymdirs/dirs.go
+    lines: 225-250
+    holds: "ReedIdentityDirName and BrokerRunDirName"
+  - path: internal/creelengine/broker.go
+    lines: 1-60
+    holds: "the Broker seam and BrokerPeer that card 7's shell implements"

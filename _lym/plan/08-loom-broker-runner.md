@@ -28,11 +28,11 @@
 - `internal/loomengine#LoomBootstrapLock`
 - `internal/loomcli#newWiredPairFixture`
 - `internal/webstercli#RunAndSync`
-- `plan:internal/strandbroker#RunnerVerb`
-- `plan:internal/strandbroker#ReadRunRequest`
-- `plan:internal/strandbroker#WriteRunResult`
-- `plan:internal/strandbroker#ReadRunResult`
-- `plan:internal/strandbroker#WriteRunRequest`
+- `internal/strandbroker#RunnerVerb`
+- `internal/strandbroker#ReadRunRequest`
+- `internal/strandbroker#WriteRunResult`
+- `internal/strandbroker#ReadRunResult`
+- `internal/strandbroker#WriteRunRequest`
 - `internal/shuttleengine#Runner.RequireTenter`
 - `internal/shuttleengine#RevivalWrapRequiringTenter`
 - `internal/shuttleengine#Runner.RelaunchUnderAccount`

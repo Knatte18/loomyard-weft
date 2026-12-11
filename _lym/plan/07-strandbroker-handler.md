@@ -17,11 +17,11 @@
 - `internal/strandbroker/doc.go`
 
 **Uses:**
-- `plan:internal/strandbroker#Place`
-- `plan:internal/strandbroker#Decide`
-- `plan:internal/strandbroker#RunnerVerb`
-- `plan:internal/strandbroker#WriteRunRequest`
-- `plan:internal/strandbroker#ReadRunResult`
+- `internal/strandbroker#Place`
+- `internal/strandbroker#Decide`
+- `internal/strandbroker#RunnerVerb`
+- `internal/strandbroker#WriteRunRequest`
+- `internal/strandbroker#ReadRunResult`
 - `internal/creelengine#Broker`
 - `internal/creelengine#BrokerPeer`
 - `internal/reedengine#ScanStrandIdentities`
