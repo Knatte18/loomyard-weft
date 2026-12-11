@@ -1,0 +1,17 @@
+{
+  "slug": "creel-sender-spoof-check",
+  "handle": "T19",
+  "title": "Refuse a creel post whose claimed sender does not match its peer",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f33f06d4d7eaa22d5f4f49289340beee5ecd5141",
+  "landing_time": "2026-12-11T21:22:23Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
