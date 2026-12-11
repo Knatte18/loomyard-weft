@@ -1,11 +1,11 @@
 {
-  "current_producer": "Code-Bouncer",
+  "current_producer": "Drift-Recheck",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Code-Bouncer",
-    "last": "Code-Burler-Fix → bounced to Code-Bouncer",
+    "now": "Drift-Recheck",
+    "last": "Code-Bouncer → done",
     "wait": ""
   },
   "history": [
@@ -202,6 +202,13 @@
       "started_at": "2026-12-11T14:35:47Z",
       "budget_exempt": true,
       "routed_to": "Code-Bouncer"
+    },
+    {
+      "producer": "Code-Bouncer",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/reed-status-bar-two-rows/_lym/reviews/code/round-2-bouncer-ledger.md",
+      "at": "2026-12-11T14:36:08Z",
+      "started_at": "2026-12-11T14:35:48Z"
     }
   ],
   "product": {

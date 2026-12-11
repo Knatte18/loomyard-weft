@@ -1,0 +1,2314 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index cb05f8b1b..b1b57d7ca 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -727,7 +727,7 @@ User-facing modules each get one `lym <module>` namespace:
+   `attach` hands the operator's stdio to a `tmux attach-session` child in place, pre-flighting through checking tmux's floor version,
+   booting the session if cold and checking server/session liveness,
+   and `watchdog` is the detached per-hub name-repair and reap daemon that blocks for its process lifetime.
+-  The watchdog also computes the status bar's sync field and each session's Slack and autonomy toggle state in its own process,
++  The watchdog also computes the status bar's sync field and each session's Slack and autonomy state in its own process,
+   and sets each in tmux user options when it changes or a fresh session may lack it;
+   the bar draws only those options, so a redraw starts no process.
+   In both cases every fallible step runs pre-flight, on the envelope, and only the terminal-handover/daemon tail itself is exempt from emitting JSON.
+@@ -979,7 +979,7 @@ User-facing modules each get one `lym <module>` namespace:
+   `--take-hold` moves another machine's hold over the same subjects here and is denied to agents.
+   It calls each owning module's function in-process and has no engine package of its own.
+   ✅ Implemented. See the `internal/adoptcli` package documentation.
+-- **beam** — the making, landing, starting and stopping of a beam, a long-lived pair that groups board work, and dobby, the daemon every self-driven beam and the prime run (`internal/beamcli` + `internal/dobbyengine`; `lym beam create <slug>`, which makes a root-driven beam, whose tasks and landing the dobby and orch of the nearest self-driven worktree above it drive, the prime's at the top, while `lym adopt <slug>` makes it self-driven with its own, `lym beam ready <slug>`, which flags the beam ready to merge so the dobby that drives it writes the land request once nothing works under it, under `beam.pull_request: review` only after the operator approves or merges the beam's pull request, which the verb opens or updates, and is final: no verb takes the flag back, `lym beam land <slug>`, which writes the land request the beam's pawl run consumes at Beam-Await, so the beam merges into its parent at once and any wait for the operator's review ends, and refuses a beam not flagged ready, `lym beam merge-parent <slug>`, which files a darn task in the beam, its Code-Review perch on only when the merge conflicts, whose run merges the beam's parent branch into the beam, `lym beam start [slug] [--all]`, `lym beam stop [slug] [--all]`, whose `--all` takes the whole hub down on this machine from a detached process, and `lym beam status`, from the prime and from any beam, and the hidden `lym beam dobby` and `lym beam autonomy-step`, which a click on the autonomy toggle on reed's status bar runs).
++- **beam** — the making, landing, starting and stopping of a beam, a long-lived pair that groups board work, and dobby, the daemon every self-driven beam and the prime run (`internal/beamcli` + `internal/dobbyengine`; `lym beam create <slug>`, which makes a root-driven beam, whose tasks and landing the dobby and orch of the nearest self-driven worktree above it drive, the prime's at the top, while `lym adopt <slug>` makes it self-driven with its own, `lym beam ready <slug>`, which flags the beam ready to merge so the dobby that drives it writes the land request once nothing works under it, under `beam.pull_request: review` only after the operator approves or merges the beam's pull request, which the verb opens or updates, and is final: no verb takes the flag back, `lym beam land <slug>`, which writes the land request the beam's pawl run consumes at Beam-Await, so the beam merges into its parent at once and any wait for the operator's review ends, and refuses a beam not flagged ready, `lym beam merge-parent <slug>`, which files a darn task in the beam, its Code-Review perch on only when the merge conflicts, whose run merges the beam's parent branch into the beam, `lym beam start [slug] [--all]`, `lym beam stop [slug] [--all]`, whose `--all` takes the whole hub down on this machine from a detached process, and `lym beam status`, from the prime and from any beam, and the hidden `lym beam dobby` and `lym beam autonomy-set`, which a click on an autonomy button on reed's status bar runs).
+   Create runs from the beam's parent worktree, claims the root when none is recorded, records this machine as a board project's owner with the beam flag and the pawl recipe, and starts the beam's pawl run as a detached first pass, whose Worktree-Create makes the pair, forked from the parent beam of a nested beam, whose Record-Write writes the project record from the project entry's body under `_lym/project/<slug>/`, and whose Beam-Up marks it.
+   Before it starts that run, create removes a done batten run under the same slug whose pair is gone and whose child ran motif, reporting `motif_run_cleared`;
+   any other done run is refused, naming `lym batten cleanup --apply`, until the parent's dobby removes it.
+@@ -1129,7 +1129,7 @@ User-facing modules each get one `lym <module>` namespace:
+   While the presence is `slack`, the turn-end hook of an orch whose button is on posts each turn's final reply to its channel.
+   While the orch's autonomy is `halts` or `full`, the hook posts only a reply that opens with `[operator]`.
+   reed's status bar shows the session orch's button and the presence as the `slack` and `away` toggles; a click on `slack` flips that orch's button, and on `away` switches the presence; a click that fails shows why on the bar, and in the trace log when the click runs in a lym worktree.
+-  Beside them, in a prime's or a beam's session, the bar shows the orch's `beam.autonomy` as the `auto off`, `auto halts` or `auto full` toggle, and a click steps the level off, halts, full and back to off through `lym config beam`.
++  Beside them, in a prime's or a beam's session, the bar shows one button per `beam.autonomy` level, `off`, `halts` and `full`, after the label `auto`, with the current level lit, and a click on a button sets that level through `lym config beam`.
+   While the presence is `slack`, each worktree's dobby leaves `SLACK` one line for a run waiting at PR-Review or Sampler-Session, every `slack.remind_after_min` minutes of the wait.
+   ✅ Implemented. See the `internal/slackengine` and `internal/slackcli` package documentation.
+ - **area** — a hub's closed area:
+@@ -2304,7 +2304,8 @@ At `off` the operator settles every halt and takes every step.
+ At `halts` the orch settles every halt and run-level call, and the operator still makes and releases tasks from notes, bar a motif run's Sketch.
+ At `full` the orch also builds every buildable note itself and never stops to ask; only a knock-off, a stop that waits for the operator, reaches them.
+ A notice stamped `true` reads as `halts`, `false` as `off` and `unattended` as `full`.
+-The `auto off`, `auto halts` and `auto full` toggle on reed's status bar steps the level off, halts, full and back to off.
++Reed's status bar shows one button per level, `off`, `halts` and `full`, after the label `auto`, with the current level lit;
++a click on a button sets that level at once.
+ Four per-task settings, read up a note's board chain as `beam.autonomy` is, decide when a beam's dobby sends its orch the notes it triages:
+ 
+ - `beam.triage_cadence` is `immediate`, `batch` or `off`: a covered note is listed at once, with the other fresh notes, or never.
+diff --git a/internal/beamcli/autonomytoggle.go b/internal/beamcli/autonomytoggle.go
+index 9b4f0ae72..ac5985aba 100644
+--- a/internal/beamcli/autonomytoggle.go
++++ b/internal/beamcli/autonomytoggle.go
+@@ -1,4 +1,4 @@
+-// autonomytoggle.go implements the hidden `autonomy-step` verb behind reed's autonomy toggle, which a click on it runs.
++// autonomytoggle.go implements the hidden `autonomy-set` verb that a click on one of reed's autonomy buttons runs.
+ 
+ package beamcli
+ 
+@@ -7,7 +7,6 @@ import (
+ 	"os"
+ 	"os/exec"
+ 	"path/filepath"
+-	"slices"
+ 	"strings"
+ 
+ 	"github.com/spf13/cobra"
+@@ -21,59 +20,63 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
+ 	"github.com/Knatte18/loomyard/internal/selfexec"
+-	"github.com/Knatte18/loomyard/internal/stopclass"
+ )
+ 
+-// autonomyStepWhy is the reason the toggle's config write records in the hub's event record.
+-const autonomyStepWhy = "the autonomy toggle on reed's status bar"
++// autonomySetWhy is the reason the click's config write records in the hub's event record.
++const autonomySetWhy = "an autonomy button on reed's status bar"
+ 
+-// autonomyStepLockName names the lock file that serialises the toggle's clicks in one worktree.
+-const autonomyStepLockName = "autonomy-step.lock"
++// autonomySetLockName names the lock file that serialises the autonomy buttons' clicks in one worktree.
++const autonomySetLockName = "autonomy-set.lock"
+ 
+-// nextAutonomy returns the level a click on the toggle sets: off steps to halts, halts to full, and full back to off.
+-func nextAutonomy(level dobbyengine.AutonomyLevel) dobbyengine.AutonomyLevel {
+-	levels := stopclass.Levels()
+-	return levels[(slices.Index(levels, level)+1)%len(levels)]
++// autonomyButtonLevels maps the word of each autonomy button on reed's status bar to the level a click on it sets.
++var autonomyButtonLevels = map[string]dobbyengine.AutonomyLevel{
++	reedengine.AutonomyButtonOff:   dobbyengine.AutonomyOff,
++	reedengine.AutonomyButtonHalts: dobbyengine.AutonomyHalts,
++	reedengine.AutonomyButtonFull:  dobbyengine.AutonomyFull,
+ }
+ 
+-// autonomyStepCmd returns the hidden `beam autonomy-step` verb.
+-func autonomyStepCmd() *cobra.Command {
++// autonomySetCmd returns the hidden `beam autonomy-set` verb.
++func autonomySetCmd() *cobra.Command {
+ 	var socketPath, tmuxPath, client string
+ 	cmd := &cobra.Command{
+-		Use:         reedengine.AutonomyStepVerb + " --socket <path> --tmux <path> --client <name>",
+-		Short:       "step the autonomy level of this worktree's orch, as a click on reed's autonomy toggle asks",
++		Use:         reedengine.AutonomySetVerb + " <button> --socket <path> --tmux <path> --client <name>",
++		Short:       "set the autonomy level of this worktree's orch to the level of the clicked autonomy button on reed's bar",
+ 		Hidden:      true,
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceInternal},
+-		Long: `autonomy-step is what a click on reed's autonomy toggle runs, from the clicked
+-session's orch worktree, the prime's or a beam's. It reads the level the orch
+-runs at and sets the next one, off to halts, halts to full and full back to off,
+-through "lym config beam --set autonomy=<level>", the same write a hand edit
+-makes, so the change is committed and the orch reads it at its next decision.
++		Long: `autonomy-set is what a click on one of reed's autonomy buttons, off, halts or
++full, runs, from the clicked session's orch worktree, the prime's or a beam's.
++<button> is the clicked button's word, as the bar names its range. The verb sets
++the orch's level to that button's level through
++"lym config beam --set autonomy=<level>", the same write a hand edit makes, so
++the change is committed and the orch reads it at its next decision. A click on
++the level the orch already runs at writes nothing.
+ 
+-It then asks reed's watchdog to push the new level to the bar at once, and shows
+-the new level, or the failure, on the clicking client's status bar on the server
+-at --socket and redraws it. The click discards what the verb
+-prints, so the bar and the lym log are the only places the outcome shows.`,
+-		Args: cobra.NoArgs,
++It then asks reed's watchdog to push the level to the bar at once, and shows the
++level, or the failure, on the clicking client's status bar on the server at
++--socket and redraws it. The click discards what the verb prints, so the bar and
++the lym log are the only places the outcome shows.`,
++		Args: cobra.ExactArgs(1),
+ 		RunE: func(cmd *cobra.Command, args []string) error {
+ 			if clihelp.ShouldAbort(cmd.Context()) {
+ 				return nil
+ 			}
+-			var message string
+-			var next dobbyengine.AutonomyLevel
+ 			var worktree, hubPath string
+-			dir, err := lymcwd.Getwd()
+-			if err == nil {
+-				next, worktree, hubPath, err = stepAutonomy(dir, selfexec.LymBinary, nil)
++			level, known := autonomyButtonLevels[args[0]]
++			err := fmt.Errorf("beam: no autonomy button %q; way forward: click off, halts or full on the bar of the prime's or a beam's session", args[0])
++			if known {
++				var dir string
++				dir, err = lymcwd.Getwd()
++				if err == nil {
++					worktree, hubPath, err = setAutonomy(dir, level, selfexec.LymBinary, nil)
++				}
+ 			}
+ 			if hubPath != "" {
+ 				reedengine.RequestBarRefresh(hubPath)
+ 			}
++			message := "lym: " + autonomyName() + " of " + worktree + " is now " + string(level)
+ 			if err != nil {
+-				logger.Warn("beam: a click on the autonomy toggle failed", "err", err)
++				logger.Warn("beam: a click on an autonomy button failed", "err", err)
+ 				message = "lym: " + err.Error()
+-			} else {
+-				message = "lym: " + autonomyName() + " of " + worktree + " is now " + string(next)
+ 			}
+ 			reedengine.ShowToggleOutcome(tmuxPath, socketPath, client, message)
+ 			return nil
+@@ -88,56 +91,60 @@ prints, so the bar and the lym log are the only places the outcome shows.`,
+ 	return cmd
+ }
+ 
+-// stepAutonomy sets the autonomy level of the orch whose worktree holds dir to the next level.
++// setAutonomy sets the autonomy level of the orch whose worktree holds dir to level.
+ // It writes through a `config beam --set` child of the binary lymBinary resolves, run in the worktree's anchor.
+-// The child gets env as its environment, or this process's when env is nil, and the step waits for it to end.
+-// A per-worktree lock spans the read and the write, so each of two quick clicks takes its own step.
+-// It returns the level it set, the worktree's name and the path of the worktree's hub.
++// The child gets env as its environment, or this process's when env is nil, and the set waits for it to end.
++// When the orch already reads level, it writes nothing.
++// A per-worktree lock spans the read and the write, so two quick clicks never interleave their write and read-back.
++// It returns the worktree's name and the path of the worktree's hub.
+ // The hub path is empty only when dir resolves to no worktree.
+ // A failed write is an error naming the child's first line of output and the way forward.
+ // So is a write whose level cannot be read back.
+ // So is a write the orch does not read because a local override of the key wins over it.
+-func stepAutonomy(dir string, lymBinary func() (string, error), env []string) (next dobbyengine.AutonomyLevel, worktree, hubPath string, err error) {
++func setAutonomy(dir string, level dobbyengine.AutonomyLevel, lymBinary func() (string, error), env []string) (worktree, hubPath string, err error) {
+ 	location, err := lymcwd.ResolveWorktree(dir)
+ 	if err != nil {
+-		return "", "", "", fmt.Errorf("beam: %s is no lym worktree: %w; way forward: click the autonomy toggle on the bar of the prime's or a beam's session", dir, err)
++		return "", "", fmt.Errorf("beam: %s is no lym worktree: %w; way forward: click an autonomy button on the bar of the prime's or a beam's session", dir, err)
+ 	}
+ 	hubPath = location.HubPath
+-	lockPath := lock.TrackedLockPath(location.AnchorPath(), autonomyStepLockName)
++	lockPath := lock.TrackedLockPath(location.AnchorPath(), autonomySetLockName)
+ 	if err := os.MkdirAll(filepath.Dir(lockPath), 0o755); err != nil {
+-		return "", "", hubPath, fmt.Errorf("beam: create the directory of the autonomy toggle's lock: %w", err)
++		return "", hubPath, fmt.Errorf("beam: create the directory of the autonomy buttons' lock: %w", err)
+ 	}
+-	stepLock, err := lock.AcquireWriteLock(lockPath)
++	setLock, err := lock.AcquireWriteLock(lockPath)
+ 	if err != nil {
+-		return "", "", hubPath, fmt.Errorf("beam: lock the autonomy toggle's step: %w", err)
++		return "", hubPath, fmt.Errorf("beam: lock the autonomy buttons' write: %w", err)
+ 	}
+-	defer stepLock.Release()
++	defer setLock.Release()
+ 
+-	next = nextAutonomy(hubgeom.Autonomy(location, location.WorktreeName))
++	if current, _, read := hubgeom.AutonomyWithRefusal(location, location.WorktreeName); read && current == level {
++		logger.Info("beam: the orch already reads the clicked autonomy level, writing nothing", "level", level, "worktree", location.WorktreeName)
++		return location.WorktreeName, hubPath, nil
++	}
+ 	exe, err := lymBinary()
+ 	if err != nil {
+-		return "", "", hubPath, err
++		return "", hubPath, err
+ 	}
+-	setting := beamsetting.AutonomyKey + "=" + string(next)
+-	command := exec.Command(exe, "config", beamsetting.Module, "--set", setting, "--why", autonomyStepWhy)
++	setting := beamsetting.AutonomyKey + "=" + string(level)
++	command := exec.Command(exe, "config", beamsetting.Module, "--set", setting, "--why", autonomySetWhy)
+ 	command.Dir = location.AnchorPath()
+ 	command.Env = env
+-	logger.Info("beam: setting the autonomy level for the autonomy toggle", "exe", exe, "args", command.Args[1:], "dir", command.Dir)
++	logger.Info("beam: setting the autonomy level an autonomy button asks for", "exe", exe, "args", command.Args[1:], "dir", command.Dir)
+ 	combined, err := command.CombinedOutput()
+ 	logger.Info("beam: the autonomy level write ended", "output", string(combined), "err", err)
+ 	if err != nil {
+ 		firstLine, _, _ := strings.Cut(strings.TrimSpace(string(combined)), "\n")
+-		return "", "", hubPath, fmt.Errorf("beam: %s was not set to %s: %v %s; way forward: run `lym config %s --set %s` in %s",
+-			autonomyName(), next, err, firstLine, beamsetting.Module, setting, command.Dir)
++		return "", hubPath, fmt.Errorf("beam: %s was not set to %s: %v %s; way forward: run `lym config %s --set %s` in %s",
++			autonomyName(), level, err, firstLine, beamsetting.Module, setting, command.Dir)
+ 	}
+ 	effective, _, read := hubgeom.AutonomyWithRefusal(location, location.WorktreeName)
+ 	if !read {
+-		return "", "", hubPath, fmt.Errorf("beam: %s was set to %s, but the level the orch reads cannot be read back; way forward: fix the cause the lym log of %s names, then click again",
+-			autonomyName(), next, command.Dir)
++		return "", hubPath, fmt.Errorf("beam: %s was set to %s, but the level the orch reads cannot be read back; way forward: fix the cause the lym log of %s names, then click again",
++			autonomyName(), level, command.Dir)
+ 	}
+-	if effective != next {
+-		return "", "", hubPath, fmt.Errorf("beam: %s was set to %s, but the orch still reads %s; way forward: unset the local override with `lym config %s --layer local --unset %s` in %s",
+-			autonomyName(), next, effective, beamsetting.Module, beamsetting.AutonomyKey, command.Dir)
++	if effective != level {
++		return "", hubPath, fmt.Errorf("beam: %s was set to %s, but the orch still reads %s; way forward: unset the local override with `lym config %s --layer local --unset %s` in %s",
++			autonomyName(), level, effective, beamsetting.Module, beamsetting.AutonomyKey, command.Dir)
+ 	}
+-	return next, location.WorktreeName, hubPath, nil
++	return location.WorktreeName, hubPath, nil
+ }
+diff --git a/internal/beamcli/autonomytoggle_integration_test.go b/internal/beamcli/autonomytoggle_integration_test.go
+index 25261dfbd..5a925b072 100644
+--- a/internal/beamcli/autonomytoggle_integration_test.go
++++ b/internal/beamcli/autonomytoggle_integration_test.go
+@@ -1,4 +1,4 @@
+-// autonomytoggle_integration_test.go drives the autonomy toggle's step against a real hub pair and the built lym binary.
++// autonomytoggle_integration_test.go drives the autonomy buttons' write against a real hub pair and the built lym binary.
+ 
+ package beamcli
+ 
+@@ -18,10 +18,12 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// TestStepAutonomy_WritesTheLevelOfTheBeamItRunsIn pins the write behind a click on the autonomy toggle.
+-// From a beam's anchor each step sets the beam's next level, where the level read looks, and leaves the prime's alone.
+-// A local override that wins over the write makes the step an error naming the way forward.
+-func TestStepAutonomy_WritesTheLevelOfTheBeamItRunsIn(t *testing.T) {
++// TestSetAutonomy_WritesTheLevelOfTheBeamItRunsIn pins the write behind a click on an autonomy button.
++// From a beam's anchor each click sets the beam's level to the clicked one, where the level read looks.
++// It leaves the prime's level alone.
++// A click on the level the beam already reads keeps it.
++// A local override that wins over the write makes the click an error naming the way forward.
++func TestSetAutonomy_WritesTheLevelOfTheBeamItRunsIn(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+@@ -42,16 +44,17 @@ func TestStepAutonomy_WritesTheLevelOfTheBeamItRunsIn(t *testing.T) {
+ 	}
+ 	lymBinary := func() (string, error) { return lym, nil }
+ 
+-	for _, want := range []dobbyengine.AutonomyLevel{dobbyengine.AutonomyHalts, dobbyengine.AutonomyFull} {
+-		next, worktree, hubPath, err := stepAutonomy(beam.AnchorPath(), lymBinary, env)
+-		if err != nil || next != want || worktree != "b" || hubPath != beam.HubPath {
+-			t.Fatalf("stepAutonomy() = %q, %q, %q, %v; want %q, \"b\", %q, nil", next, worktree, hubPath, err, want, beam.HubPath)
++	clicks := []dobbyengine.AutonomyLevel{dobbyengine.AutonomyFull, dobbyengine.AutonomyFull, dobbyengine.AutonomyHalts, dobbyengine.AutonomyOff}
++	for _, want := range clicks {
++		worktree, hubPath, err := setAutonomy(beam.AnchorPath(), want, lymBinary, env)
++		if err != nil || worktree != "b" || hubPath != beam.HubPath {
++			t.Fatalf("setAutonomy(%q) = %q, %q, %v; want \"b\", %q, nil", want, worktree, hubPath, err, beam.HubPath)
+ 		}
+ 		if got := hubgeom.Autonomy(beam, beam.WorktreeName); got != want {
+-			t.Errorf("the beam's autonomy = %q after the step; want %q", got, want)
++			t.Errorf("the beam's autonomy = %q after a click on %q; want %q", got, want, want)
+ 		}
+ 		if got := hubgeom.Autonomy(prime, prime.WorktreeName); got != dobbyengine.AutonomyOff {
+-			t.Errorf("the prime's autonomy = %q after the beam's step; want %q", got, dobbyengine.AutonomyOff)
++			t.Errorf("the prime's autonomy = %q after the beam's click on %q; want %q", got, want, dobbyengine.AutonomyOff)
+ 		}
+ 	}
+ 
+@@ -61,9 +64,9 @@ func TestStepAutonomy_WritesTheLevelOfTheBeamItRunsIn(t *testing.T) {
+ 	if out, err := override.CombinedOutput(); err != nil {
+ 		t.Fatalf("set the local override: %v\n%s", err, out)
+ 	}
+-	_, _, _, err = stepAutonomy(beam.AnchorPath(), lymBinary, env)
++	_, _, err = setAutonomy(beam.AnchorPath(), dobbyengine.AutonomyFull, lymBinary, env)
+ 	const wayForward = "lym config beam --layer local --unset autonomy"
+ 	if err == nil || !strings.Contains(err.Error(), wayForward) {
+-		t.Errorf("stepAutonomy() under a local override = %v; want an error naming %q", err, wayForward)
++		t.Errorf("setAutonomy() under a local override = %v; want an error naming %q", err, wayForward)
+ 	}
+ }
+diff --git a/internal/beamcli/autonomytoggle_test.go b/internal/beamcli/autonomytoggle_test.go
+index cb5a5aca4..9e7650d8b 100644
+--- a/internal/beamcli/autonomytoggle_test.go
++++ b/internal/beamcli/autonomytoggle_test.go
+@@ -1,4 +1,4 @@
+-// autonomytoggle_test.go pins the levels the autonomy toggle steps through.
++// autonomytoggle_test.go pins the level a click on each of reed's autonomy buttons sets.
+ 
+ package beamcli
+ 
+@@ -9,24 +9,27 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-func TestAutonomyToggle_StepsOffHaltsFullAndBackToOff(t *testing.T) {
++func TestAutonomyButtonLevels_SetTheClickedButtonsLevel(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+ 	tests := []struct {
+-		name     string
+-		level    dobbyengine.AutonomyLevel
+-		wantNext dobbyengine.AutonomyLevel
++		name      string
++		button    string
++		wantLevel dobbyengine.AutonomyLevel
++		wantKnown bool
+ 	}{
+-		{"Off", dobbyengine.AutonomyOff, dobbyengine.AutonomyHalts},
+-		{"Halts", dobbyengine.AutonomyHalts, dobbyengine.AutonomyFull},
+-		{"Full", dobbyengine.AutonomyFull, dobbyengine.AutonomyOff},
++		{"Off", "autonomy-off", dobbyengine.AutonomyOff, true},
++		{"Halts", "autonomy-halts", dobbyengine.AutonomyHalts, true},
++		{"Full", "autonomy-full", dobbyengine.AutonomyFull, true},
++		{"BareLevelIsNoButton", "halts", "", false},
++		{"RetiredToggleIsNoButton", "autonomy", "", false},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			if got := nextAutonomy(tt.level); got != tt.wantNext {
+-				t.Errorf("nextAutonomy(%q) = %q; want %q", tt.level, got, tt.wantNext)
++			if got, known := autonomyButtonLevels[tt.button]; got != tt.wantLevel || known != tt.wantKnown {
++				t.Errorf("autonomyButtonLevels[%q] = %q, %v; want %q, %v", tt.button, got, known, tt.wantLevel, tt.wantKnown)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/beamcli/cli.go b/internal/beamcli/cli.go
+index 6a2f80d03..09458305f 100644
+--- a/internal/beamcli/cli.go
++++ b/internal/beamcli/cli.go
+@@ -46,7 +46,7 @@ status run from the hub's prime worktree and from any beam, ready, land and
+ merge-parent from anywhere in the hub, and all act on the prime's location.`,
+ 		RunE: clihelp.GroupRunE,
+ 	}
+-	beam.AddCommand(createCmd(), describeCmd(), prCmd(), readyCmd(), landCmd(), mergeParentCmd(), startCmd(), stopCmd(), statusCmd(), dobbyCmd(), autonomyStepCmd())
++	beam.AddCommand(createCmd(), describeCmd(), prCmd(), readyCmd(), landCmd(), mergeParentCmd(), startCmd(), stopCmd(), statusCmd(), dobbyCmd(), autonomySetCmd())
+ 	return beam
+ }
+ 
+diff --git a/internal/beamcli/doc.go b/internal/beamcli/doc.go
+index 300cc1cfc..767735745 100644
+--- a/internal/beamcli/doc.go
++++ b/internal/beamcli/doc.go
+@@ -10,8 +10,9 @@
+ //   - `lym beam stop [slug] [--all]` brings them down, and with `--all` the whole hub on this machine;
+ //   - `lym beam status` shows every local dobby and orch;
+ //   - the hidden `lym beam dobby` is the dobby process itself;
+-//   - the hidden `lym beam autonomy-step`, which a click on reed's autonomy toggle runs,
+-//     steps the orch's `beam.autonomy` level, writing through `lym config beam --set` as a hand edit would.
++//   - the hidden `lym beam autonomy-set <button>`, which a click on one of reed's autonomy buttons runs,
++//     sets the orch's `beam.autonomy` level to the clicked button's.
++//     It writes through `lym config beam --set` as a hand edit would.
+ //
+ // The verbs only call each owning module's function in-process, so no module learns another's state.
+ // The daemon's engine is `internal/dobbyengine`, and this package wires its seams over the hub.
+diff --git a/internal/reedcli/barpush.go b/internal/reedcli/barpush.go
+index 8098367b0..7175e174f 100644
+--- a/internal/reedcli/barpush.go
++++ b/internal/reedcli/barpush.go
+@@ -56,15 +56,15 @@ func productionBarSources() barSources {
+ 	return barSources{sync: fabriccli.SyncStatusLine, slack: slackcli.BarLine, autonomy: autonomyStateLine}
+ }
+ 
+-// autonomyToggleWords maps each beam.autonomy level to the word of the autonomy state line that draws it.
+-var autonomyToggleWords = map[dobbyengine.AutonomyLevel]string{
+-	dobbyengine.AutonomyOff:   reedengine.AutonomyToggleOff,
+-	dobbyengine.AutonomyHalts: reedengine.AutonomyToggleHalts,
+-	dobbyengine.AutonomyFull:  reedengine.AutonomyToggleFull,
++// autonomyButtonWords maps each beam.autonomy level to the word of the autonomy state line that lights its button.
++var autonomyButtonWords = map[dobbyengine.AutonomyLevel]string{
++	dobbyengine.AutonomyOff:   reedengine.AutonomyButtonOff,
++	dobbyengine.AutonomyHalts: reedengine.AutonomyButtonHalts,
++	dobbyengine.AutonomyFull:  reedengine.AutonomyButtonFull,
+ }
+ 
+ // autonomyStateLine returns the word of the beam.autonomy level of the orch that runs in the worktree at orchDir.
+-// It returns the empty line, which draws no autonomy toggle, for an empty orchDir or a directory that is no worktree.
++// It returns the empty line, which draws no autonomy button, for an empty orchDir or a directory that is no worktree.
+ // It does the same for a level that cannot be read.
+ func autonomyStateLine(orchDir string) string {
+ 	if orchDir == "" {
+@@ -78,7 +78,7 @@ func autonomyStateLine(orchDir string) string {
+ 	if !read {
+ 		return ""
+ 	}
+-	return autonomyToggleWords[level]
++	return autonomyButtonWords[level]
+ }
+ 
+ // barRoster is the set of sessions whose fields the bar push computes, each with the directory of its orch.
+diff --git a/internal/reedcli/barpush_test.go b/internal/reedcli/barpush_test.go
+index 0525b8255..ee852b834 100644
+--- a/internal/reedcli/barpush_test.go
++++ b/internal/reedcli/barpush_test.go
+@@ -20,8 +20,8 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// TestAutonomyToggleWords_DrawsEachLevel pins the word the bar draws for each beam.autonomy level.
+-func TestAutonomyToggleWords_DrawsEachLevel(t *testing.T) {
++// TestAutonomyButtonWords_DrawsEachLevel pins the word the bar draws for each beam.autonomy level.
++func TestAutonomyButtonWords_DrawsEachLevel(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+@@ -37,8 +37,8 @@ func TestAutonomyToggleWords_DrawsEachLevel(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			if got := autonomyToggleWords[tt.level]; got != tt.want {
+-				t.Errorf("autonomyToggleWords[%v] = %q; want %q", tt.level, got, tt.want)
++			if got := autonomyButtonWords[tt.level]; got != tt.want {
++				t.Errorf("autonomyButtonWords[%v] = %q; want %q", tt.level, got, tt.want)
+ 			}
+ 		})
+ 	}
+@@ -59,7 +59,7 @@ func TestRunBarPush_PushesOnItsCadenceAndAtOnceOnASignal(t *testing.T) {
+ 
+ 	synctest.Test(t, func(t *testing.T) {
+ 		var mu sync.Mutex
+-		autonomy := reedengine.AutonomyToggleHalts
++		autonomy := reedengine.AutonomyButtonHalts
+ 		sources := barSources{
+ 			sync: func(hubPath string, _ time.Time) string { return "sync of " + hubPath },
+ 			slack: func(orchDir string) string {
+@@ -121,7 +121,7 @@ func TestRunBarPush_PushesOnItsCadenceAndAtOnceOnASignal(t *testing.T) {
+ 		time.Sleep(16 * time.Second)
+ 		synctest.Wait()
+ 		mu.Lock()
+-		autonomy = reedengine.AutonomyToggleFull
++		autonomy = reedengine.AutonomyButtonFull
+ 		mu.Unlock()
+ 		// A signal a second after the 15s run runs it at once, at 16s, and the base brings the next to 21s.
+ 		events <- fswatch.Event{Name: reedengine.BarSignalFileName, Op: "write"}
+@@ -151,16 +151,16 @@ func TestRunBarPush_PushesOnItsCadenceAndAtOnceOnASignal(t *testing.T) {
+ 		<-done
+ 
+ 		halts := reedengine.BarState{Sync: "sync of /hub", Sessions: map[string]reedengine.SessionBarState{
+-			"loomyard": {Slack: "slack-on away-off", Autonomy: reedengine.AutonomyToggleHalts},
++			"loomyard": {Slack: "slack-on away-off", Autonomy: reedengine.AutonomyButtonHalts},
+ 			"task-a":   {Slack: "away-off"},
+ 		}}
+ 		full := reedengine.BarState{Sync: "sync of /hub", Sessions: map[string]reedengine.SessionBarState{
+-			"loomyard": {Slack: "slack-on away-off", Autonomy: reedengine.AutonomyToggleFull},
++			"loomyard": {Slack: "slack-on away-off", Autonomy: reedengine.AutonomyButtonFull},
+ 			"task-a":   {Slack: "away-off"},
+ 		}}
+ 		withBeam := reedengine.BarState{Sync: "sync of /hub", Sessions: map[string]reedengine.SessionBarState{
+-			"beam-b":   {Slack: "slack-on away-off", Autonomy: reedengine.AutonomyToggleFull},
+-			"loomyard": {Slack: "slack-on away-off", Autonomy: reedengine.AutonomyToggleFull},
++			"beam-b":   {Slack: "slack-on away-off", Autonomy: reedengine.AutonomyButtonFull},
++			"loomyard": {Slack: "slack-on away-off", Autonomy: reedengine.AutonomyButtonFull},
+ 			"task-a":   {Slack: "away-off"},
+ 		}}
+ 		both := []string{"loomyard", "task-a"}
+diff --git a/internal/reedcli/doc.go b/internal/reedcli/doc.go
+index a917fd827..17380a382 100644
+--- a/internal/reedcli/doc.go
++++ b/internal/reedcli/doc.go
+@@ -10,12 +10,13 @@
+ // The notice names the strand, the pane and the killed process from the kernel journal.
+ // A daemon that starts afresh counts a pane's earlier kills as new and tells them again.
+ // The daemon also runs the bar push (barpush.go).
+-// It computes the status bar's sync field and each session's Slack and autonomy toggle lines in its own process.
++// It computes the status bar's sync field and each session's Slack and autonomy state lines in its own process.
+ // It reads them from the hub's records and sets each in the hub's tmux server.
+ // A field is set when it changes, and again when a fresh session may lack it.
+ // The bar draws only those options, so a redraw starts no process.
+ // The push wakes on its own backed-off cadence and on a session the daemon enters.
+-// It also wakes on the bar refresh signal a toggle's click writes and the discover signal a cold session boot writes.
++// It also wakes on the bar refresh signal that a click on a toggle or an autonomy button writes.
++// So does the discover signal a cold session boot writes.
+ //
+ // In a task pair, `down` first calls `pairteardown.Teardown.EndBeforeSessionDown`, then kills the session.
+ // The pre-step reads local state only and never waits at the network gate.
+diff --git a/internal/reedcli/smoke_selvage_keepalive_test.go b/internal/reedcli/smoke_selvage_keepalive_test.go
+index 2810052fa..1f500543d 100644
+--- a/internal/reedcli/smoke_selvage_keepalive_test.go
++++ b/internal/reedcli/smoke_selvage_keepalive_test.go
+@@ -71,7 +71,7 @@ func TestSmokeSelvage(t *testing.T) {
+ 	}
+ 
+ 	// StatusLinePinsIdentityAndPosition checks the status-bar pins that pinGeometryOptionsLocked sets after `up`.
+-	// `#{status}` reads "3" (the three-line bar) and `#{status-position}` reads "bottom".
++	// `#{status}` reads "4" (one per line of the bar) and `#{status-position}` reads "bottom".
+ 	// The bar's content is not a pane, so the assertion is a `display-message -p` readback rather than a pane-content poll.
+ 	//
+ 	// On Windows the identity values are not asserted directly:
+@@ -138,8 +138,8 @@ func TestSmokeSelvage(t *testing.T) {
+ 			return
+ 		}
+ 
+-		if got := readOption("status"); got != "3" {
+-			t.Errorf("#{status} = %q; want \"3\"", got)
++		if got := readOption("status"); got != "4" {
++			t.Errorf("#{status} = %q; want \"4\"", got)
+ 		}
+ 		if got := readOption("status-position"); got != "bottom" {
+ 			t.Errorf("#{status-position} = %q; want \"bottom\"", got)
+diff --git a/internal/reedengine/attach_test.go b/internal/reedengine/attach_test.go
+index ae6067b96..07961644c 100644
+--- a/internal/reedengine/attach_test.go
++++ b/internal/reedengine/attach_test.go
+@@ -215,9 +215,9 @@ func TestAttachArgv_PreflightOnAKnownGoodSession(t *testing.T) {
+ 	// They also include the window marker and the strand pane's four options:
+ 	// @strand, @lym_strand_name, @lym_warn and @strand_color.
+ 	// They also include the status interval.
+-	// They also unset the Slack toggle pin, the RC pin and the autonomy toggle pin.
++	// They also unset the Slack toggle pin, the RC pin and the autonomy buttons' pin.
+ 	// The console marker goes on the recorded Selvage pane.
+-	wantSetOptionCalls := 21 + wantShellPins
++	wantSetOptionCalls := 22 + wantShellPins
+ 	if setOptions := fake.ArgvFor("set-option"); len(setOptions) != wantSetOptionCalls {
+ 		t.Fatalf("AttachArgv() issued %d set-option calls, want %d: %v", len(setOptions), wantSetOptionCalls, setOptions)
+ 	}
+diff --git a/internal/reedengine/bar.go b/internal/reedengine/bar.go
+index 56964fe93..1d83cb37b 100644
+--- a/internal/reedengine/bar.go
++++ b/internal/reedengine/bar.go
+@@ -1,4 +1,4 @@
+-// bar.go declares the tmux format strings of reed's three-line status bar.
++// bar.go declares the tmux format strings of reed's status bar, one per line.
+ // The strings follow the default status-format shape of tmux 3.6:
+ // list mode, the #{W:}, #{P:} and #{S:} loops, and the < and > markers.
+ // They read strands through the pane user options @strand and @strand_color and the window user option @lym_strands.
+@@ -12,13 +12,13 @@
+ // Line 2 ends with the hub's sync field, then the current session's check mark, before the clock.
+ // The sync field is the server-global @lym_sync_status.
+ // The check mark is read from the session user options @lym_check, @lym_check_state and @lym_check_start.
+-// Line 3 is the follow button, the slack toggle, the RC button, the away toggle and the autonomy toggle.
+-// The action row comes after them.
++// Line 3 is the follow button, the slack toggle, the RC button, the away toggle and the autonomy buttons.
++// Line 4 is the action row alone, so a long row never crowds the toggles off the bar.
+ // The slack toggle is the button of the orch whose session it is, drawn only in a prime's or a beam's session.
+ // The toggles read the Slack state from the session option @lym_slack_state.
+ // A task's session has no orch, so its state line holds no slack word and the bar draws the away toggle alone.
+-// The autonomy toggle shows the beam.autonomy level of the session's orch.
+-// It reads it from the session option @lym_autonomy_state, so it too is drawn only in a prime's or a beam's session.
++// The autonomy buttons are one per beam.autonomy level, off, halts and full, the orch's current level lit.
++// They read it from the session option @lym_autonomy_state, so they too are drawn only in a prime's or a beam's session.
+ // The hub's watchdog computes the sync field and both state lines and pushes each when it changes or may be missing,
+ // so the bar runs no `#()` job and a redraw starts no process.
+ // The RC button belongs to the agent of the window's active pane.
+@@ -45,20 +45,25 @@ const (
+ 	AwayToggleLit    = "away-on"
+ )
+ 
+-// The words of the autonomy state line the autonomy toggle reads, one per beam.autonomy level.
+-// A line with none of them draws no autonomy toggle.
++// autonomyButtonPrefix starts the word of each autonomy button.
++const autonomyButtonPrefix = "autonomy-"
++
++// The words of the autonomy buttons, one per beam.autonomy level.
++// Each is the word of the autonomy state line that lights its button, and the name of its button's user range.
++// A state line with none of them draws no autonomy button.
+ // The state line is what the hub's watchdog pushes into @lym_autonomy_state.
+ const (
+-	AutonomyToggleOff   = "autonomy-off"
+-	AutonomyToggleHalts = "autonomy-halts"
+-	AutonomyToggleFull  = "autonomy-full"
++	AutonomyButtonOff   = autonomyButtonPrefix + "off"
++	AutonomyButtonHalts = autonomyButtonPrefix + "halts"
++	AutonomyButtonFull  = autonomyButtonPrefix + "full"
+ )
+ 
+ // RemoteControlOnVerb is the name of the `orch` verb a click on the RC button runs.
+ const RemoteControlOnVerb = "rc-on"
+ 
+-// AutonomyStepVerb is the name of the hidden `beam` verb a click on the autonomy toggle runs.
+-const AutonomyStepVerb = "autonomy-step"
++// AutonomySetVerb is the name of the hidden `beam` verb a click on an autonomy button runs.
++// The click hands it the clicked button's word.
++const AutonomySetVerb = "autonomy-set"
+ 
+ const (
+ 	// strandColorFormat expands to a strand pane's @strand_color, or white when the pane has none.
+@@ -194,36 +199,34 @@ const (
+ 	// awayToggleFormat is the away toggle: a user range labelled away, lit green while the state line holds AwayToggleLit.
+ 	awayToggleFormat = "#[range=user|" + awayToggleRange + " #{?#{m:*" + AwayToggleLit + "*," + slackState + "},bg=green fg=black bold," + unlitButtonStyle + "}] " + awayToggleRange + " #[norange list=on default] "
+ 
+-	// autonomyStateOption is the session user option holding the autonomy state line the autonomy toggle reads.
++	// autonomyStateOption is the session user option holding the autonomy state line the autonomy buttons read.
+ 	// The hub's watchdog pushes it.
+ 	// Like the bar's other options it is display only, and no Go decision reads it.
+ 	autonomyStateOption = "@lym_autonomy_state"
+ 
+-	// autonomyToggleRange names the user range of the autonomy toggle, which a click dispatches on.
+-	autonomyToggleRange = "autonomy"
+-
+ 	// autonomyState expands to the session's autonomy state line.
+ 	// Like slackState it is only matched, never drawn.
+ 	autonomyState = "#{" + autonomyStateOption + "}"
+ 
+-	// autonomyFullCondition is true while the state line holds AutonomyToggleFull.
+-	// autonomyHaltsCondition is true while it holds AutonomyToggleHalts.
+-	autonomyFullCondition  = "#{m:*" + AutonomyToggleFull + "*," + autonomyState + "}"
+-	autonomyHaltsCondition = "#{m:*" + AutonomyToggleHalts + "*," + autonomyState + "}"
++	// Each autonomy level's condition is true while the state line holds the word of that level's button.
++	autonomyOffCondition   = "#{m:*" + AutonomyButtonOff + "*," + autonomyState + "}"
++	autonomyHaltsCondition = "#{m:*" + AutonomyButtonHalts + "*," + autonomyState + "}"
++	autonomyFullCondition  = "#{m:*" + AutonomyButtonFull + "*," + autonomyState + "}"
+ 
+-	// autonomyToggleShownCondition is true while the state line holds any autonomy word:
++	// autonomyShownCondition is true while the state line holds any autonomy word:
+ 	// the session is the prime's or a beam's, whose orch reads beam.autonomy.
+-	autonomyToggleShownCondition = "#{||:#{m:*" + AutonomyToggleOff + "*," + autonomyState + "},#{||:" + autonomyHaltsCondition + "," + autonomyFullCondition + "}}"
++	autonomyShownCondition = "#{||:" + autonomyOffCondition + ",#{||:" + autonomyHaltsCondition + "," + autonomyFullCondition + "}}"
+ 
+-	// autonomyButtonFormat is the drawn autonomy toggle: a user range labelled auto and the level, off, halts or full.
+-	// It is lit green at halts and red at full, so a hub left at full stands out.
+-	autonomyButtonFormat = "#[range=user|" + autonomyToggleRange +
+-		" #{?" + autonomyFullCondition + ",bg=red fg=white bold,#{?" + autonomyHaltsCondition + ",bg=green fg=black bold," + unlitButtonStyle + "}}]" +
+-		" auto #{?" + autonomyFullCondition + ",full,#{?" + autonomyHaltsCondition + ",halts,off}} #[norange list=on default] "
++	// autonomyOffButtonFormat, autonomyHaltsButtonFormat and autonomyFullButtonFormat are the autonomy buttons:
++	// each a user range named by its word and labelled with its level.
++	// Only the button of the current level is lit: off white, halts green and full red, so a hub left at full stands out.
++	autonomyOffButtonFormat   = "#[range=user|" + AutonomyButtonOff + " #{?" + autonomyOffCondition + ",bg=white fg=black bold," + unlitButtonStyle + "}] off #[norange list=on default] "
++	autonomyHaltsButtonFormat = "#[range=user|" + AutonomyButtonHalts + " #{?" + autonomyHaltsCondition + ",bg=green fg=black bold," + unlitButtonStyle + "}] halts #[norange list=on default] "
++	autonomyFullButtonFormat  = "#[range=user|" + AutonomyButtonFull + " #{?" + autonomyFullCondition + ",bg=red fg=white bold," + unlitButtonStyle + "}] full #[norange list=on default] "
+ 
+-	// autonomyToggleFormat is the autonomy toggle of the session's orch.
+-	// It is drawn only while autonomyToggleShownCondition holds.
+-	autonomyToggleFormat = "#{?" + autonomyToggleShownCondition + "," + autonomyButtonFormat + ",}"
++	// autonomyButtonsFormat is the autonomy buttons of the session's orch, after the plain label auto.
++	// They are drawn only while autonomyShownCondition holds.
++	autonomyButtonsFormat = "#{?" + autonomyShownCondition + ",auto " + autonomyOffButtonFormat + autonomyHaltsButtonFormat + autonomyFullButtonFormat + ",}"
+ 
+ 	// remoteControlRange names the user range of the RC button, which a click dispatches on.
+ 	remoteControlRange = "rc"
+@@ -246,14 +249,15 @@ const (
+ 	// It is drawn only while remoteControlShownCondition holds.
+ 	remoteControlToggleFormat = "#{?" + remoteControlShownCondition + "," + remoteControlButtonFormat + ",}"
+ 
+-	// statusFormatActions is status-format[2].
+-	// It holds the follow button, the slack toggle, the RC button, the away toggle and the autonomy toggle.
+-	// The action row comes after them.
++	// statusFormatToggles is status-format[2].
++	// It holds the follow button, the slack toggle, the RC button, the away toggle and the autonomy buttons.
++	statusFormatToggles = listPrologueFormat + followButtonFormat + slackToggleFormat + remoteControlToggleFormat + awayToggleFormat + autonomyButtonsFormat
++
++	// statusFormatActions is status-format[3], the action row.
+ 	// A window whose active pane carries @strand draws the row in buttonRowAgentOption;
+ 	// every other window draws the row in buttonRowPlainOption.
+ 	// Both options are unset until the render sets them, so the row is empty until then.
+-	statusFormatActions = listPrologueFormat + followButtonFormat + slackToggleFormat + remoteControlToggleFormat + awayToggleFormat + autonomyToggleFormat +
+-		"#{?#{@strand},#{E:" + buttonRowAgentOption + "},#{E:" + buttonRowPlainOption + "}}"
++	statusFormatActions = listPrologueFormat + "#{?#{@strand},#{E:" + buttonRowAgentOption + "},#{E:" + buttonRowPlainOption + "}}"
+ 
+ 	// statusIntervalSeconds is the bar's redraw interval in seconds.
+ 	// Each redraw moves the clock, the wait marks' minutes and the check mark's seconds on.
+diff --git a/internal/reedengine/bar_integration_test.go b/internal/reedengine/bar_integration_test.go
+index 8f88988be..f7a8a8585 100644
+--- a/internal/reedengine/bar_integration_test.go
++++ b/internal/reedengine/bar_integration_test.go
+@@ -1,6 +1,6 @@
+ //go:build linux
+ 
+-// bar_integration_test.go checks the three-line status bar against a real tmux server and an attached client.
++// bar_integration_test.go checks the status bar against a real tmux server and an attached client.
+ // It asserts which button is lit, which windows get a button, the wait mark, the session line and the check mark.
+ // The formats are expanded with display-message -c <client>.
+ // The client's own session and current window are therefore the context.
+@@ -85,7 +85,8 @@ func (f *barFixture) expand(t *testing.T, format string) string {
+ 	return strings.TrimSpace(mustTmuxOutput(t, f.e, "display-message", "-c", f.client, "-p", format))
+ }
+ 
+-// TestBar_ThreeLinesExpandAsAClientRendersThem expands each status line for one attached client, one rig for all steps.
++// TestBar_ThreeLinesExpandAsAClientRendersThem expands the window, session and toggle lines for one attached client.
++// One rig serves all steps.
+ // Line 1 lights the shell button or the current window's button, and gives every visible window one button.
+ // Own windows take their segment's color, are underscored until first selected, and carry their strands' wait marks.
+ // The overview window's button comes first in the plain unlit style.
+diff --git a/internal/reedengine/bar_test.go b/internal/reedengine/bar_test.go
+index 1903f72df..e74bbf429 100644
+--- a/internal/reedengine/bar_test.go
++++ b/internal/reedengine/bar_test.go
+@@ -38,8 +38,9 @@ func sessionLoopTwoFormats(format string, loopStart int) int {
+ 	return -1
+ }
+ 
+-// TestStatusFormatActions_TogglesFollowTheFollowButton pins line 3's slack toggle, RC button and away toggle.
+-// They come after the follow button and before the action row.
++// TestStatusFormatToggles_TogglesFollowTheFollowButton pins line 3's toggles and autonomy buttons.
++// They are the slack toggle, the RC button, the away toggle and the autonomy buttons.
++// They come after the follow button, and the action row is line 4 alone.
+ // Each is a user range with its own label.
+ // The slack and away toggles light green only on their own word of the session's pushed Slack state line.
+ // The slack toggle is drawn only while the Slack state line holds slack-on or slack-off.
+@@ -49,10 +50,10 @@ func sessionLoopTwoFormats(format string, loopStart int) int {
+ // It also needs the session to carry the button directory.
+ // It lights green while the active pane carries the RC pane option.
+ // The away toggle is always drawn.
+-// The autonomy toggle follows the away toggle and reads its own pushed state line.
+-// It is drawn only while that line holds an autonomy word, and it shows the level as its label:
+-// lit red at full, green at halts and unlit at off.
+-func TestStatusFormatActions_TogglesFollowTheFollowButton(t *testing.T) {
++// The autonomy buttons end the line and read their own pushed state line.
++// They are drawn only while that line holds an autonomy word, after the label auto, one button per level.
++// Only the current level's button is lit: off white, halts green and full red.
++func TestStatusFormatToggles_TogglesFollowTheFollowButton(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+@@ -60,21 +61,34 @@ func TestStatusFormatActions_TogglesFollowTheFollowButton(t *testing.T) {
+ 	const autonomyJob = "#{@lym_autonomy_state}"
+ 	const litStyle = "bg=green fg=black bold,"
+ 	const rcShownWhen = "#{?#{&&:#{@lym_strand_name},#{&&:#{@lym_rc_click_command},#{@lym_button_dir}}},"
+-	const autonomyFull = "#{m:*autonomy-full*," + autonomyJob + "}"
++	const autonomyOff = "#{m:*autonomy-off*," + autonomyJob + "}"
+ 	const autonomyHalts = "#{m:*autonomy-halts*," + autonomyJob + "}"
+-	const autonomyShownWhen = "#{?#{||:#{m:*autonomy-off*," + autonomyJob + "},#{||:" + autonomyHalts + "," + autonomyFull + "}},"
+-	markers := []string{"#[range=user|follow ", "#[range=user|slack ", rcShownWhen, "#[range=user|rc ", "#[range=user|away ", autonomyShownWhen, "#{?#{@strand},"}
++	const autonomyFull = "#{m:*autonomy-full*," + autonomyJob + "}"
++	const autonomyShownWhen = "#{?#{||:" + autonomyOff + ",#{||:" + autonomyHalts + "," + autonomyFull + "}},"
++	markers := []string{"#[range=user|follow ", "#[range=user|slack ", rcShownWhen, "#[range=user|rc ", "#[range=user|away ", autonomyShownWhen}
+ 	at := make([]int, len(markers))
+ 	for i, marker := range markers {
+-		at[i] = strings.Index(statusFormatActions, marker)
++		at[i] = strings.Index(statusFormatToggles, marker)
+ 		if at[i] < 0 {
+-			t.Fatalf("statusFormatActions = %q, want it to hold %q", statusFormatActions, marker)
++			t.Fatalf("statusFormatToggles = %q, want it to hold %q", statusFormatToggles, marker)
+ 		}
+ 		if i > 0 && at[i] <= at[i-1] {
+-			t.Fatalf("%q at %d, %q at %d, want line 3 in the order follow, slack, RC, away, autonomy, action row", markers[i-1], at[i-1], marker, at[i])
++			t.Fatalf("%q at %d, %q at %d, want line 3 in the order follow, slack, RC, away, autonomy", markers[i-1], at[i-1], marker, at[i])
+ 		}
+ 	}
+ 
++	wantAutonomy := autonomyShownWhen + "auto " +
++		"#[range=user|autonomy-off #{?" + autonomyOff + ",bg=white fg=black bold,bg=colour236 fg=white}] off #[norange list=on default] " +
++		"#[range=user|autonomy-halts #{?" + autonomyHalts + ",bg=green fg=black bold,bg=colour236 fg=white}] halts #[norange list=on default] " +
++		"#[range=user|autonomy-full #{?" + autonomyFull + ",bg=red fg=white bold,bg=colour236 fg=white}] full #[norange list=on default] ,}"
++	if got := statusFormatToggles[at[5]:]; got != wantAutonomy {
++		t.Errorf("autonomy buttons = %q; want %q", got, wantAutonomy)
++	}
++	const wantActions = "#[list=on align=left]#[list=left-marker]<#[list=right-marker]>#[list=on]#{?#{@strand},#{E:@lym_buttons_agent},#{E:@lym_buttons_plain}}"
++	if statusFormatActions != wantActions {
++		t.Errorf("statusFormatActions = %q; want the action row alone, %q", statusFormatActions, wantActions)
++	}
++
+ 	tests := []struct {
+ 		name      string
+ 		segment   string
+@@ -85,22 +99,16 @@ func TestStatusFormatActions_TogglesFollowTheFollowButton(t *testing.T) {
+ 		tail      string
+ 	}{
+ 		{
+-			"Slack", statusFormatActions[at[1]:at[2]], "slack", "#{?#{m:*slack-on*," + slackJob + "}," + litStyle, "away-on",
++			"Slack", statusFormatToggles[at[1]:at[2]], "slack", "#{?#{m:*slack-on*," + slackJob + "}," + litStyle, "away-on",
+ 			"#{?#{||:#{m:*slack-on*," + slackJob + "},#{m:*slack-off*," + slackJob + "}},", ",}",
+ 		},
+-		{"RC", statusFormatActions[at[3]:at[4]], "RC", "#{?#{@lym_rc}," + litStyle, "slack-", rcShownWhen, ",}"},
+-		{"Away", statusFormatActions[at[4]:at[5]], "away", "#{?#{m:*away-on*," + slackJob + "}," + litStyle, "slack-on", "", ""},
+-		{
+-			"Autonomy", statusFormatActions[at[5]+len(autonomyShownWhen) : at[6]],
+-			"auto #{?" + autonomyFull + ",full,#{?" + autonomyHalts + ",halts,off}}",
+-			"#[range=user|autonomy #{?" + autonomyFull + ",bg=red fg=white bold,#{?" + autonomyHalts + "," + litStyle, "slack-",
+-			autonomyShownWhen, ",}",
+-		},
++		{"RC", statusFormatToggles[at[3]:at[4]], "RC", "#{?#{@lym_rc}," + litStyle, "slack-", rcShownWhen, ",}"},
++		{"Away", statusFormatToggles[at[4]:at[5]], "away", "#{?#{m:*away-on*," + slackJob + "}," + litStyle, "slack-on", "", ""},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			if !strings.Contains(statusFormatActions, tt.shownWhen+tt.segment) {
++			if !strings.Contains(statusFormatToggles, tt.shownWhen+tt.segment) {
+ 				t.Errorf("%s toggle = %q, want it directly after the condition %q", tt.name, tt.segment, tt.shownWhen)
+ 			}
+ 			if !strings.Contains(tt.segment, tt.lit) {
+@@ -137,7 +145,7 @@ func TestStatusFormats_SessionLoopsTakeOneFormat(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	loops := 0
+-	for name, format := range map[string]string{"statusFormatButtons": statusFormatButtons, "statusFormatSessions": statusFormatSessions, "statusFormatActions": statusFormatActions} {
++	for name, format := range map[string]string{"statusFormatButtons": statusFormatButtons, "statusFormatSessions": statusFormatSessions, "statusFormatToggles": statusFormatToggles, "statusFormatActions": statusFormatActions} {
+ 		for from := 0; ; {
+ 			at := strings.Index(format[from:], "#{S:")
+ 			if at < 0 {
+diff --git a/internal/reedengine/bindings.go b/internal/reedengine/bindings.go
+index d1557fc72..80b61160c 100644
+--- a/internal/reedengine/bindings.go
++++ b/internal/reedengine/bindings.go
+@@ -3,7 +3,7 @@
+ // Alt+Up and Alt+Down step across windows in index order,
+ // and a left click on the shell button returns to the strands' window.
+ // The click dispatches on the shell, window and session ranges.
+-// It also dispatches on the follow button, the Slack toggles, the RC button, the autonomy toggle and the button ranges.
++// It also dispatches on the follow button, the Slack toggles, the RC button, the autonomy buttons and the button ranges.
+ // The builder is pure.
+ // pinBindingsLocked issues its argvs, each non-fatal.
+ // Its caller is the geometry pin path that boot and the attach pre-flight run.
+@@ -11,6 +11,7 @@
+ // Every op under the blocking op lock re-pins when the stamp is absent or unparseable.
+ // It also re-pins when another build's stamp has a commit time not after the running build's,
+ // so a deploy reaches a running server at its first reed op.
++// That re-pin also gives every session pinned to another count of status lines this build's count.
+ // Alt+Up, Alt+Down and the shell and window clicks write the follow state off.
+ // The follow button toggles it.
+ // @lym_follow is the one option these bindings write that a Go decision reads.
+@@ -20,6 +21,8 @@ package reedengine
+ import (
+ 	"os/exec"
+ 	"path/filepath"
++	"runtime"
++	"strconv"
+ 	"strings"
+ 	"time"
+ 
+@@ -62,10 +65,13 @@ const slackToggleCondition = "#{||:#{==:#{mouse_status_range}," + slackToggleRan
+ // The click reads it through `#{E:...}` inside run-shell, like followCommandOption.
+ const remoteControlClickCommandOption = "@lym_rc_click_command"
+ 
+-// autonomyClickCommandOption is the server-global user option holding the shell line a click on the autonomy toggle runs.
++// autonomyClickCommandOption is the server-global user option holding the shell line a click on an autonomy button runs.
+ // The click reads it through `#{E:...}` inside run-shell, like followCommandOption.
+ const autonomyClickCommandOption = "@lym_autonomy_click_command"
+ 
++// autonomyButtonCondition is true for a click on any autonomy button.
++const autonomyButtonCondition = "#{m:" + autonomyButtonPrefix + "*,#{mouse_status_range}}"
++
+ // bindingsBuildOption is the server-global user option naming the build whose bindings the server holds.
+ // Its value is the build's VCS commit time in RFC 3339 UTC, a space, then its revision label.
+ // It is unset when no build pinned them, or when the one that did carries no VCS stamp.
+@@ -151,7 +157,7 @@ func followClickCommand(followJump bool) string {
+ // That branch runs the line pinned in buttonCommandOption, resolved through the session's own options.
+ // When slackClick holds, a click on a Slack toggle then runs the line pinned in slackToggleCommandOption the same way.
+ // When remoteControlClick holds, a click on the RC button then runs the line pinned in remoteControlClickCommandOption.
+-// When autonomyClick holds, a click on the autonomy toggle then runs the line pinned in autonomyClickCommandOption.
++// When autonomyClick holds, a click on an autonomy button then runs the line pinned in autonomyClickCommandOption.
+ // Each reports that its line is pinned; when false its branch is not bound.
+ func bindingArgvs(switchPrev, switchNext string, followJump, buttonClick, slackClick, remoteControlClick, autonomyClick bool) [][]string {
+ 	argvs := [][]string{
+@@ -183,7 +189,7 @@ func bindingArgvs(switchPrev, switchNext string, followJump, buttonClick, slackC
+ 		click = append(click, `\;`, "if-shell", "-F", "#{==:#{mouse_status_range},"+remoteControlRange+"}", `run-shell -b "#{E:`+remoteControlClickCommandOption+`}"`)
+ 	}
+ 	if autonomyClick {
+-		click = append(click, `\;`, "if-shell", "-F", "#{==:#{mouse_status_range},"+autonomyToggleRange+"}", `run-shell -b "#{E:`+autonomyClickCommandOption+`}"`)
++		click = append(click, `\;`, "if-shell", "-F", autonomyButtonCondition, `run-shell -b "#{E:`+autonomyClickCommandOption+`}"`)
+ 	}
+ 	return append(argvs, click)
+ }
+@@ -214,7 +220,7 @@ func (e *Engine) pinGlobalLineLocked(option, line, what string) {
+ // The button click line is set in buttonCommandOption and unset the same way.
+ // The Slack toggle click line in slackToggleCommandOption is set and unset the same way.
+ // The RC click line in remoteControlClickCommandOption is too, and the RC button is not drawn while it is unset.
+-// So is the autonomy toggle's click line in autonomyClickCommandOption.
++// So is the autonomy buttons' click line in autonomyClickCommandOption.
+ // This binary's build stamp is then set in bindingsBuildOption, ahead of the bindings themselves.
+ // It is unset for a binary with no VCS stamp.
+ // Assumes the op lock is already held.
+@@ -240,6 +246,8 @@ func (e *Engine) pinBindingsLocked() {
+ }
+ 
+ // repinStaleBindingsLocked re-pins the global status formats and the navigation bindings another build pinned.
++// It also re-pins the status line count of every session another build pinned to a different count.
++// The formats are server-wide, but each session draws only as many lines as its own count.
+ // It acts only when `bindingsStale` finds the stamp in `bindingsBuildOption` stale against this binary.
+ // A binary with no VCS stamp reads nothing.
+ // A failed read, for example when no server is up, is logged at Debug and pins nothing.
+@@ -262,9 +270,37 @@ func (e *Engine) repinStaleBindingsLocked() {
+ 			logger.Warn("reed: failed to re-pin a status bar option another build pinned", "socket", e.Socket(), "session", e.SessionName(), "option", argv[2], "err", err)
+ 		}
+ 	}
++	e.repinSessionLineCountsLocked()
+ 	e.pinBindingsLocked()
+ }
+ 
++// repinSessionLineCountsLocked gives one status line per status format to every reed session pinned to another count.
++// A session whose status is not a number, such as `on` or `off`, is left as it is:
++// no build gave it a multi-line bar.
++// Off Windows a session an operator tmux config created is not listed, so its own bar is left alone.
++// A failed listing or pin is logged via logger.Warn and ignored.
++// Assumes the op lock is already held.
++func (e *Engine) repinSessionLineCountsLocked() {
++	lineCount := strconv.Itoa(len(statusFormats))
++	listing, err := e.tmux.output(listSessionsArgv(runtime.GOOS, "#{status}\t#{session_name}")...)
++	if err != nil {
++		logger.Warn("reed: could not list the sessions to re-pin their status line count", "socket", e.Socket(), "session", e.SessionName(), "err", err)
++		return
++	}
++	for _, line := range strings.Split(strings.TrimRight(listing, "\r\n"), "\n") {
++		status, name, ok := strings.Cut(strings.TrimRight(line, "\r"), "\t")
++		if !ok || status == lineCount {
++			continue
++		}
++		if _, err := strconv.Atoi(status); err != nil {
++			continue
++		}
++		if err := e.tmux.run("set-option", "-t", exactSessionWindowTarget(name), "status", lineCount); err != nil {
++			logger.Warn("reed: failed to re-pin a session's status line count another build pinned", "socket", e.Socket(), "session", e.SessionName(), "target", name, "err", err)
++		}
++	}
++}
++
+ // bindingLines holds the shell lines the bindings run; an empty one is not pinned.
+ type bindingLines struct {
+ 	// switchPrev and switchNext are the lines of M-Left and M-Right, and follow the follow button's jump.
+@@ -275,7 +311,7 @@ type bindingLines struct {
+ 	slackToggle string
+ 	// remoteControlClick is the line of a click on the RC button.
+ 	remoteControlClick string
+-	// autonomyClick is the line of a click on the autonomy toggle.
++	// autonomyClick is the line of a click on an autonomy button.
+ 	autonomyClick string
+ }
+ 
+diff --git a/internal/reedengine/bindings_integration_test.go b/internal/reedengine/bindings_integration_test.go
+index 1ab18753e..4dfa519de 100644
+--- a/internal/reedengine/bindings_integration_test.go
++++ b/internal/reedengine/bindings_integration_test.go
+@@ -225,9 +225,9 @@ func (f *bindingsFixture) assertTmuxPath(t *testing.T, path string) {
+ // Two clicks of a test then never merge into a DoubleClick1Status event the bindings do not take.
+ const doubleClickGap = 350 * time.Millisecond
+ 
+-// click presses and releases the left mouse button on the status line row (0, 1 or 2) of the three-line bar.
++// click presses and releases the left mouse button on the status line row of the bar, 0 being its top line.
+ // The click lands on the first cell of label in that line's text.
+-// The row sits 2 - row lines above the client's last row.
++// The bar's last line is the client's last row, and each line above it one row higher.
+ func (f *bindingsFixture) click(t *testing.T, row int, label string) {
+ 	t.Helper()
+ 	if wait := doubleClickGap - time.Since(f.lastClick); wait > 0 {
+@@ -240,7 +240,7 @@ func (f *bindingsFixture) click(t *testing.T, row int, label string) {
+ 		t.Fatalf("status line %d reads %q, want it to contain %q", row, text, label)
+ 	}
+ 	x := len([]rune(text[:at])) + 2
+-	y := bindingsClientRows - 2 + row
++	y := bindingsClientRows - (len(statusFormats) - 1) + row
+ 	f.send(t, "\x1b[<0;"+strconv.Itoa(x)+";"+strconv.Itoa(y)+"M\x1b[<0;"+strconv.Itoa(x)+";"+strconv.Itoa(y)+"m")
+ 	f.lastClick = time.Now()
+ }
+@@ -366,7 +366,7 @@ func TestBindings_KeysAndClicksThroughARealClient(t *testing.T) {
+ 	beamDir := t.TempDir()
+ 	f.useButtonRow(t, beamDir)
+ 	f.removeRecord(t)
+-	f.click(t, 2, "HALT")
++	f.click(t, 3, "HALT")
+ 	pressed := f.awaitRecording(t, "the HALT button")
+ 	gotDir, _ := filepath.EvalSymlinks(pressed.dir)
+ 	wantDir, _ := filepath.EvalSymlinks(beamDir)
+@@ -390,7 +390,7 @@ func TestBindings_KeysAndClicksThroughARealClient(t *testing.T) {
+ 	if err := os.Remove(beamDir); err != nil {
+ 		t.Fatalf("remove the run directory: %v", err)
+ 	}
+-	f.click(t, 2, "HALT")
++	f.click(t, 3, "HALT")
+ 	f.awaitRecording(t, "the HALT button with its run directory gone")
+ 	time.Sleep(settleDelay)
+ 	if got := f.display(t, f.strandWindow, "#{pane_in_mode}"); got != "0" {
+@@ -427,13 +427,13 @@ func TestBindings_KeysAndClicksThroughARealClient(t *testing.T) {
+ 	}
+ 
+ 	// A click on the unlit follow button turns follow on and runs the jump line with the told socket, session and tmux path.
+-	// The session shows three status lines only because it is given them, since reed pins that on its own session alone.
++	// The session shows the bar's status lines only because it is given them, since reed pins that on its own session alone.
+ 	const oddSession = "sp ace's #1"
+ 	if err := f.e.tmux.run("new-session", "-d", "-s", oddSession); err != nil {
+ 		t.Fatalf("new-session %q: %v", oddSession, err)
+ 	}
+-	if err := f.e.tmux.run("set-option", "-t", "="+oddSession+":", "status", "3"); err != nil {
+-		t.Fatalf("status 3 on %q: %v", oddSession, err)
++	if err := f.e.tmux.run("set-option", "-t", "="+oddSession+":", "status", strconv.Itoa(len(statusFormats))); err != nil {
++		t.Fatalf("status on %q: %v", oddSession, err)
+ 	}
+ 	if err := f.e.tmux.run("switch-client", "-c", f.client, "-t", "="+oddSession); err != nil {
+ 		t.Fatalf("switch-client to %q: %v", oddSession, err)
+diff --git a/internal/reedengine/bindings_test.go b/internal/reedengine/bindings_test.go
+index d98bb29f8..04de71a7f 100644
+--- a/internal/reedengine/bindings_test.go
++++ b/internal/reedengine/bindings_test.go
+@@ -91,11 +91,15 @@ func TestBindingArgvs_BindsTheFiveAltKeysAndTheStatusClickInTheRootTableOnly(t *
+ 
+ 		click := clickArgv(t, bindingArgvs(prev, next, true, true, true, true, true))
+ 		joined := strings.Join(click, " ")
+-		for _, rangeType := range []string{"shell", "window", "session", "follow", "rc", "autonomy"} {
++		for _, rangeType := range []string{"shell", "window", "session", "follow", "rc"} {
+ 			if !strings.Contains(joined, "#{==:#{mouse_status_range},"+rangeType+"}") {
+ 				t.Errorf("status click binding %q does not dispatch on range %q", joined, rangeType)
+ 			}
+ 		}
++		// The autonomy buttons have one range per level, so one prefix match dispatches them.
++		if !strings.Contains(joined, "#{m:autonomy-*,#{mouse_status_range}}") {
++			t.Errorf("status click binding %q does not dispatch on the autonomy ranges", joined)
++		}
+ 		if strings.Contains(joined, "mouse_status_range},pane}") {
+ 			t.Errorf("status click binding %q dispatches on the retired pane range", joined)
+ 		}
+@@ -112,7 +116,7 @@ func TestBindingArgvs_BindsTheFiveAltKeysAndTheStatusClickInTheRootTableOnly(t *
+ 		buttonBranch := []string{`\;`, "if-shell", "-F", "#{m:lymbtn*,#{mouse_status_range}}", `run-shell -b "#{E:@lym_button_command}"`}
+ 		slackBranch := []string{`\;`, "if-shell", "-F", "#{||:#{==:#{mouse_status_range},slack},#{==:#{mouse_status_range},away}}", `run-shell -b "#{E:@lym_slack_toggle_command}"`}
+ 		rcBranch := []string{`\;`, "if-shell", "-F", "#{==:#{mouse_status_range},rc}", `run-shell -b "#{E:@lym_rc_click_command}"`}
+-		autonomyBranch := []string{`\;`, "if-shell", "-F", "#{==:#{mouse_status_range},autonomy}", `run-shell -b "#{E:@lym_autonomy_click_command}"`}
++		autonomyBranch := []string{`\;`, "if-shell", "-F", "#{m:autonomy-*,#{mouse_status_range}}", `run-shell -b "#{E:@lym_autonomy_click_command}"`}
+ 		tests := []struct {
+ 			name                                            string
+ 			buttonClick, slackClick, rcClick, autonomyClick bool
+@@ -241,7 +245,7 @@ func TestPinGlobalLineLocked(t *testing.T) {
+ }
+ 
+ // TestPinBindingsLocked_PinsTheToggleLinesOnlyWhenEverythingResolves pins the click options of the three toggles.
+-// They are the Slack toggle's, the RC button's and the autonomy toggle's.
++// They are the Slack toggle's, the RC button's and the autonomy buttons'.
+ // It also pins the click's toggle branches.
+ // A resolved socket, tmux binary and executable pin each toggle's lines and bind its branch.
+ // Any one failing to resolve unsets every toggle line and binds no toggle branch.
+@@ -337,7 +341,8 @@ func TestPinBindingsLocked_PinsTheToggleLinesOnlyWhenEverythingResolves(t *testi
+ 
+ // TestBindingsBuildStamp pins the bindings' build stamp.
+ // It covers when a stamp is stale and what the pin writes.
+-// It also covers the op lock leaving the bindings alone when the stamp is unreadable.
++// It also covers the op lock leaving the bindings alone when the stamp is unreadable,
++// and its stale re-pin setting the status line count of sessions pinned to another count.
+ func TestBindingsBuildStamp(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -425,6 +430,38 @@ func TestBindingsBuildStamp(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("StaleRepinSetsTheLineCountOfSessionsPinnedToAnotherCount", func(t *testing.T) {
++		t.Parallel()
++		e := newTestEngine(t)
++		e.build = running
++		fake := installFakeTmux(t, e)
++		fake.answerFormat("#{"+bindingsBuildOption+"}", bindingsBuildStamp(older), nil)
++		fake.answer("list-sessions", "3\tolder build\n4\tcurrent\non\tdefault bar\noff\tno bar\n\tunexpanded status\n", nil)
++
++		if err := e.withOpLock(func() error { return nil }); err != nil {
++			t.Fatalf("withOpLock() = %v; want nil", err)
++		}
++
++		const listFormat = "#{status}\t#{session_name}"
++		wantListing := []string{"list-sessions", "-f", reedSessionFilter, "-F", listFormat}
++		if runtime.GOOS == "windows" {
++			wantListing = []string{"list-sessions", "-F", listFormat}
++		}
++		if got := fake.LastArgv("list-sessions"); !slices.Equal(got, wantListing) {
++			t.Errorf("withOpLock session listing = %q; want %q", got, wantListing)
++		}
++		var got [][]string
++		for _, call := range fake.ArgvFor("set-option") {
++			if slices.Contains(call, "status") {
++				got = append(got, call)
++			}
++		}
++		want := [][]string{{"set-option", "-t", "=older build:", "status", "4"}}
++		if !slices.EqualFunc(got, want, slices.Equal[[]string]) {
++			t.Errorf("withOpLock status line count pins = %q; want %q", got, want)
++		}
++	})
++
+ 	// This subtest reads the process-global logger output, so it does not run in parallel.
+ 	t.Run("FailedFormatRepinIsNonFatal", func(t *testing.T) {
+ 		e := newTestEngine(t)
+@@ -446,7 +483,7 @@ func TestBindingsBuildStamp(t *testing.T) {
+ 		if fake.Count("bind-key") == 0 {
+ 			t.Error("withOpLock issued no bind-key call after the failed format pins; want the bindings still re-pinned")
+ 		}
+-		if got, want := strings.Count(logs.String(), "failed to re-pin a status bar option"), 3; got != want {
++		if got, want := strings.Count(logs.String(), "failed to re-pin a status bar option"), len(statusFormats); got != want {
+ 			t.Errorf("log holds %d failed-pin Warns; want %d, one per failed status format", got, want)
+ 		}
+ 	})
+diff --git a/internal/reedengine/buttonrow.go b/internal/reedengine/buttonrow.go
+index 90400e172..9a8193ab4 100644
+--- a/internal/reedengine/buttonrow.go
++++ b/internal/reedengine/buttonrow.go
+@@ -22,10 +22,10 @@ const (
+ 	// A prime's or a beam's session that draws no button holds its own anchor here, for the toggles' clicks.
+ 	buttonDirOption = "@lym_button_dir"
+ 
+-	// orchDirOption is the session user option holding the directory the autonomy toggle's click changes into.
++	// orchDirOption is the session user option holding the directory an autonomy button's click changes into.
+ 	// The directory is one word quoted in reed's shell dialect.
+ 	// It is the session's own anchor for the prime and a beam.
+-	// It holds no directory for a task, whose session draws no autonomy toggle.
++	// It holds no directory for a task, whose session draws no autonomy buttons.
+ 	// Like the bar's other options it is display only, and no Go decision reads it.
+ 	orchDirOption = "@lym_orch_dir"
+ 
+@@ -73,7 +73,7 @@ func buttonRangeFormat(index int, label string) string {
+ // It also returns the orch directory: the session's own anchor for the prime and a beam, and empty for a task.
+ // The plain row is drawn in a window whose active pane is no strand pane; the agent row is drawn in every window.
+ // A standalone geometry, a failed button context, an unresolvable shell or a failed beam lookup yields empty rows.
+-// In each case the spec is zero, and line 3 shows no action row.
++// In each case the spec is zero, and the action row is empty.
+ // The orch directory is returned whenever the button context was read, with or without rows.
+ // Reed's entries come before the machine's, each valid entry numbered in that order.
+ // An entry using {beam} is left out, with a Warn, when the beam's directory is absent on this machine.
+diff --git a/internal/reedengine/doc.go b/internal/reedengine/doc.go
+index 4b5a7cedd..34ac11ab3 100644
+--- a/internal/reedengine/doc.go
++++ b/internal/reedengine/doc.go
+@@ -200,7 +200,8 @@
+ // The daemon also pushes the status bar's computed fields through PushBarState (barstate.go):
+ // the server-global @lym_sync_status and each session's @lym_slack_state and @lym_autonomy_state.
+ // The bar only draws those options and runs no `#()` job, so a redraw starts no process.
+-// A toggle's click writes the bar signal BarSignalFileName through RequestBarRefresh, and the push wakes on it.
++// A click on a toggle or an autonomy button writes the bar signal BarSignalFileName through RequestBarRefresh,
++// and the push wakes on it.
+ // The push also wakes on the discover signal, after which it sets every field again.
+ //
+ // # Multiplexer contract surface
+diff --git a/internal/reedengine/lock.go b/internal/reedengine/lock.go
+index 044e775f6..01430bba8 100644
+--- a/internal/reedengine/lock.go
++++ b/internal/reedengine/lock.go
+@@ -217,8 +217,8 @@ func (e *Engine) ShellPath() string {
+ // told tmux identity, then told anchor shape, then told worktree-root shape and liveness, then MkdirAll, then the lock.
+ // The worktree-root liveness check runs last, because it is the only validator that touches the filesystem.
+ // The two cheap contract refusals therefore fire first on a geometry that is wrong in several ways at once.
+-// Under the lock and before fn, it re-pins the server's navigation bindings when an older build pinned them,
+-// so a deployed binary reaches a running server at its first op.
++// Under the lock and before fn, it re-pins the status bar and the navigation bindings an older build pinned.
++// A deployed binary thus reaches a running server at its first op.
+ func (e *Engine) withOpLock(fn func() error) error {
+ 	if err := validateToldTmuxIdentity(e.geom); err != nil {
+ 		return err
+diff --git a/internal/reedengine/panebin.go b/internal/reedengine/panebin.go
+index e76bf9c46..659b0be3f 100644
+--- a/internal/reedengine/panebin.go
++++ b/internal/reedengine/panebin.go
+@@ -276,12 +276,12 @@ func composeRemoteControlClickCommand(sh shell.Shell, executablePath func() (str
+ 	return sh.Chain(sh.DiscardOutput(sh.ChangeDirToWord("#{"+buttonDirOption+"}")), sh.DiscardOutput(strings.Join(words, " ")), sh.ExitSuccess()), true
+ }
+ 
+-// composeAutonomyClickCommand returns the shell line the click binding runs for the autonomy toggle, on sh's dialect.
+-// It changes into the session's orch directory, the worktree whose level the toggle shows.
+-// Then it runs the absolute path of this binary with `beam` and AutonomyStepVerb.
++// composeAutonomyClickCommand returns the shell line the click binding runs for the autonomy buttons, on sh's dialect.
++// It changes into the session's orch directory, the worktree whose level the buttons show.
++// Then it runs the absolute path of this binary with `beam`, AutonomySetVerb and the clicked button's range name.
+ // The line also carries the told socket and tmux paths and the clicking client, so the verb can redraw its bar.
+ // Every pinned token is quoted once and then has each # doubled, since the click format-expands the line.
+-// #{q:client_name} is left for that expansion as its own word.
++// #{q:mouse_status_range} and #{q:client_name} are left for that expansion, each as its own word.
+ // A failed directory change ends the line before the verb, which writes the level of whatever worktree it starts in.
+ // The output of both steps is discarded and the line ends with status zero, so tmux opens no view mode.
+ // An executable path that does not resolve, or names the running test binary, logs a named logger.Warn.
+@@ -294,7 +294,7 @@ func composeAutonomyClickCommand(sh shell.Shell, executablePath func() (string,
+ 	}
+ 	pinned := func(token string) string { return strings.ReplaceAll(token, "#", "##") }
+ 	words := []string{
+-		pinned(sh.Invoke(exe)), "beam", AutonomyStepVerb,
++		pinned(sh.Invoke(exe)), "beam", AutonomySetVerb, "#{q:mouse_status_range}",
+ 		"--socket", pinned(sh.Quote(socketPath)),
+ 		"--tmux", pinned(sh.Quote(tmuxPath)),
+ 		"--client", "#{q:client_name}",
+diff --git a/internal/reedengine/panebin_test.go b/internal/reedengine/panebin_test.go
+index 8c791c5ad..7845188f0 100644
+--- a/internal/reedengine/panebin_test.go
++++ b/internal/reedengine/panebin_test.go
+@@ -532,7 +532,7 @@ func TestComposeSwitchCommand(t *testing.T) {
+ 			func(sh shell.Shell, executablePath func() (string, error)) (string, bool) {
+ 				return composeAutonomyClickCommand(sh, executablePath, socketPath, tmuxPath)
+ 			},
+-			`cd #{@lym_orch_dir} >/dev/null 2>&1 || exit 0; '/opt/it'\''s##here/lym' beam autonomy-step --socket '/tmp/tmux-1000/it'\''s##socket' --tmux '/usr/local/it'\''s##bin/tmux' --client #{q:client_name} >/dev/null 2>&1; exit 0`,
++			`cd #{@lym_orch_dir} >/dev/null 2>&1 || exit 0; '/opt/it'\''s##here/lym' beam autonomy-set #{q:mouse_status_range} --socket '/tmp/tmux-1000/it'\''s##socket' --tmux '/usr/local/it'\''s##bin/tmux' --client #{q:client_name} >/dev/null 2>&1; exit 0`,
+ 		},
+ 		{
+ 			"autonomy click/pwsh",
+@@ -540,7 +540,7 @@ func TestComposeSwitchCommand(t *testing.T) {
+ 			func(sh shell.Shell, executablePath func() (string, error)) (string, bool) {
+ 				return composeAutonomyClickCommand(sh, executablePath, socketPath, tmuxPath)
+ 			},
+-			`Set-Location -LiteralPath #{@lym_orch_dir} *> $null || exit 0; & '/opt/it''s##here/lym' beam autonomy-step --socket '/tmp/tmux-1000/it''s##socket' --tmux '/usr/local/it''s##bin/tmux' --client #{q:client_name} *> $null; exit 0`,
++			`Set-Location -LiteralPath #{@lym_orch_dir} *> $null || exit 0; & '/opt/it''s##here/lym' beam autonomy-set #{q:mouse_status_range} --socket '/tmp/tmux-1000/it''s##socket' --tmux '/usr/local/it''s##bin/tmux' --client #{q:client_name} *> $null; exit 0`,
+ 		},
+ 	}
+ 	for _, tt := range slackTests {
+diff --git a/internal/reedengine/slacktoggle.go b/internal/reedengine/slacktoggle.go
+index a58846135..4c7e24b16 100644
+--- a/internal/reedengine/slacktoggle.go
++++ b/internal/reedengine/slacktoggle.go
+@@ -1,5 +1,5 @@
+ // slacktoggle.go holds the engine-less redraw a toggle's click asks for once it has changed the state the toggle shows.
+-// The Slack toggles and the autonomy toggle end their clicks through it.
++// The Slack toggles and the autonomy buttons end their clicks through it.
+ 
+ package reedengine
+ 
+diff --git a/internal/reedengine/windowsize.go b/internal/reedengine/windowsize.go
+index b5803296b..d165ab043 100644
+--- a/internal/reedengine/windowsize.go
++++ b/internal/reedengine/windowsize.go
+@@ -1,4 +1,4 @@
+-// windowsize.go pins the geometry options of a reed session: the three-line status bar, window-size latest,
++// windowsize.go pins the geometry options of a reed session: the status bar's lines, window-size latest,
+ // and the session shell options.
+ // Every tmux call here is non-fatal.
+ // A failure is logged with logger.Warn and answered with a safe fallback, never returned as an error.
+@@ -10,6 +10,7 @@ import (
+ 	"os"
+ 	"os/exec"
+ 	"runtime"
++	"strconv"
+ 
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/shell"
+@@ -90,20 +91,25 @@ func (e *Engine) primeGeometry() bool {
+ 	return e.geom.DiscoverSignalPath != "" && e.geom.NameSlug == ""
+ }
+ 
++// statusFormats are the status bar's lines from top to bottom, each pinned as the status-format of its index.
++// A session's status option draws exactly these lines.
++var statusFormats = []string{statusFormatButtons, statusFormatSessions, statusFormatToggles, statusFormatActions}
++
+ // statusFormatPinArgvs returns the global pins of every status format, the bar style and the redraw interval, in order.
+ // The status formats are one tmux array, so each is pinned with -g.
+ // A per-session index would drop the global lines for that session.
+ func statusFormatPinArgvs() [][]string {
+-	return [][]string{
+-		{"set-option", "-g", "status-format[0]", statusFormatButtons},
+-		{"set-option", "-g", "status-format[1]", statusFormatSessions},
+-		{"set-option", "-g", "status-format[2]", statusFormatActions},
+-		{"set-option", "-g", "status-style", statusBarStyle},
+-		{"set-option", "-g", "status-interval", statusIntervalSeconds},
++	argvs := make([][]string, 0, len(statusFormats)+2)
++	for i, format := range statusFormats {
++		argvs = append(argvs, []string{"set-option", "-g", "status-format[" + strconv.Itoa(i) + "]", format})
+ 	}
++	return append(argvs,
++		[]string{"set-option", "-g", "status-style", statusBarStyle},
++		[]string{"set-option", "-g", "status-interval", statusIntervalSeconds},
++	)
+ }
+ 
+-// pinGeometryOptionsLocked pins the three-line status bar and this session's window to "window-size latest".
++// pinGeometryOptionsLocked pins the status bar's lines and this session's window to "window-size latest".
+ // It pins the session shell options when shellPath is non-empty.
+ // In a hub that runs in a closed area those options start the shell with no startup file.
+ // It also marks a prime session with "@lym_prime_session", which line 2 of the bar lists first.
+@@ -130,7 +136,7 @@ func (e *Engine) pinGeometryOptionsLocked(target, shellPath string) {
+ 		option string
+ 		argv   []string
+ 	}{
+-		{"status", []string{"set-option", "-t", target, "status", "3"}},
++		{"status", []string{"set-option", "-t", target, "status", strconv.Itoa(len(statusFormats))}},
+ 		{"status-position", []string{"set-option", "-t", target, "status-position", "bottom"}},
+ 	}
+ 	if e.primeGeometry() {
+diff --git a/internal/reedengine/windowsize_test.go b/internal/reedengine/windowsize_test.go
+index 30fe3e0da..976bee722 100644
+--- a/internal/reedengine/windowsize_test.go
++++ b/internal/reedengine/windowsize_test.go
+@@ -39,12 +39,13 @@ func wantButtonRowArgv(target, plain, agent, specJSON, dirWord, orchDirWord stri
+ 
+ // TestPinGeometryOptionsLocked drives pinGeometryOptionsLocked against the fake tmux.
+ // It records every set-option argv issued.
+-// It asserts the three-line bar's pins plus the window-size pin are all issued with the expected target and value:
+-// all three status formats global, status 3 and status-position on the session, and no pane-border pin.
++// It asserts the bar's pins plus the window-size pin are all issued with the expected target and value.
++// Every status format is global, the status line count, one per format, and status-position are on the session.
++// No pane-border pin is issued.
+ // It asserts that no call's failure stops the calls after it,
+ // and that no window-resized hook is set or unset, whatever the watchdog value.
+ //
+-//testtiming:keep pins the set-option calls issued to pin the geometry: the three global status formats, status 3 and the position on the session, the prime mark on the prime's session alone, window-size and no pane-border pin, no failure stopping the calls after it, and no window-resized hook call on every watchdog value; its covering tests run this code without asserting it
++//testtiming:keep pins the set-option calls issued to pin the geometry: the global status formats, the status line count and the position on the session, the prime mark on the prime's session alone, window-size and no pane-border pin, no failure stopping the calls after it, and no window-resized hook call on every watchdog value; its covering tests run this code without asserting it
+ func TestPinGeometryOptionsLocked(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Run("AllOptionsIssued", func(t *testing.T) {
+@@ -58,10 +59,11 @@ func TestPinGeometryOptionsLocked(t *testing.T) {
+ 		wantOptions := [][]string{
+ 			{"set-option", "-g", "status-format[0]", statusFormatButtons},
+ 			{"set-option", "-g", "status-format[1]", statusFormatSessions},
+-			{"set-option", "-g", "status-format[2]", statusFormatActions},
++			{"set-option", "-g", "status-format[2]", statusFormatToggles},
++			{"set-option", "-g", "status-format[3]", statusFormatActions},
+ 			{"set-option", "-g", "status-style", statusBarStyle},
+ 			{"set-option", "-g", "status-interval", "5"},
+-			{"set-option", "-t", target, "status", "3"},
++			{"set-option", "-t", target, "status", "4"},
+ 			{"set-option", "-t", target, "status-position", "bottom"},
+ 			// The fixture's geometry tells no button context, so the row renders empty.
+ 			wantButtonRowArgv(target, "", "", "", "", ""),
+@@ -292,8 +294,8 @@ func TestPinGeometryOptionsLocked(t *testing.T) {
+ 			wantCalls int
+ 			wantWarn  string
+ 		}{
+-			{"Pair", false, func(call int, _ []string) bool { return call == 1 }, 15, ""},
+-			{"PrimeMark", true, func(_ int, args []string) bool { return slices.Contains(args, primeSessionOption) }, 16, primeSessionOption},
++			{"Pair", false, func(call int, _ []string) bool { return call == 1 }, 16, ""},
++			{"PrimeMark", true, func(_ int, args []string) bool { return slices.Contains(args, primeSessionOption) }, 17, primeSessionOption},
+ 		}
+ 		for _, tt := range tests {
+ 			t.Run(tt.name, func(t *testing.T) {
+@@ -347,8 +349,8 @@ func TestPinGeometryOptionsLocked(t *testing.T) {
+ 
+ 		e.pinGeometryOptionsLocked(exactSessionWindowTarget(e.SessionName()), "")
+ 
+-		if got := fake.Count("set-option"); got != 15 {
+-			t.Errorf("set-option calls = %d, want 15 (every pin still attempted)", got)
++		if got := fake.Count("set-option"); got != 16 {
++			t.Errorf("set-option calls = %d, want 16 (every pin still attempted)", got)
+ 		}
+ 		if got, want := fake.Count("bind-key"), bindKeyArgvCount(); got != want {
+ 			t.Errorf("bind-key calls = %d, want all %d still issued", got, want)
+diff --git a/internal/testkit/tmuxrec/testdata/session-ends.json b/internal/testkit/tmuxrec/testdata/session-ends.json
+index 09ea73ad8..ba8b2d360 100644
+--- a/internal/testkit/tmuxrec/testdata/session-ends.json
++++ b/internal/testkit/tmuxrec/testdata/session-ends.json
+@@ -1,7 +1,7 @@
+ {
+   "source": {
+     "command": "lym gate test --tier 2 --host local ./internal/testkit/tmuxrec -- -run TestRecordings_RealTmux -tmuxrec.write \u003cdir\u003e",
+-    "date": "2026-12-10",
++    "date": "2026-12-11",
+     "tmux": "tmux 3.6",
+     "os": "linux"
+   },
+@@ -83,7 +83,7 @@
+         "#{pid} #{start_time}"
+       ],
+       "capture": true,
+-      "out": "{pid:1} 1796933241\n"
++      "out": "{pid:1} 1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -137,7 +137,7 @@
+         "#{window_id} #{pane_id} #{window_name}"
+       ],
+       "capture": true,
+-      "out": "@0 %0 tmux\n"
++      "out": "@0 %0 bash\n"
+     },
+     {
+       "kind": "tmux",
+@@ -147,7 +147,7 @@
+         "#{pid} #{start_time}"
+       ],
+       "capture": true,
+-      "out": "{pid:1} 1796933241\n"
++      "out": "{pid:1} 1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -227,7 +227,16 @@
+         "set-option",
+         "-g",
+         "status-format[2]",
+-        "#[list=on align=left]#[list=left-marker]\u003c#[list=right-marker]\u003e#[list=on]#[range=user|follow #{?#{!=:#{@lym_follow},off},bg=green fg=black bold,bg=colour236 fg=white}] follow #[norange list=on default] #{?#{||:#{m:*slack-on*,#{@lym_slack_state}},#{m:*slack-off*,#{@lym_slack_state}}},#[range=user|slack #{?#{m:*slack-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] slack #[norange list=on default] ,}#{?#{\u0026\u0026:#{@lym_strand_name},#{\u0026\u0026:#{@lym_rc_click_command},#{@lym_button_dir}}},#[range=user|rc #{?#{@lym_rc},bg=green fg=black bold,bg=colour236 fg=white}] RC #[norange list=on default] ,}#[range=user|away #{?#{m:*away-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] away #[norange list=on default] #{?#{||:#{m:*autonomy-off*,#{@lym_autonomy_state}},#{||:#{m:*autonomy-halts*,#{@lym_autonomy_state}},#{m:*autonomy-full*,#{@lym_autonomy_state}}}},#[range=user|autonomy #{?#{m:*autonomy-full*,#{@lym_autonomy_state}},bg=red fg=white bold,#{?#{m:*autonomy-halts*,#{@lym_autonomy_state}},bg=green fg=black bold,bg=colour236 fg=white}}] auto #{?#{m:*autonomy-full*,#{@lym_autonomy_state}},full,#{?#{m:*autonomy-halts*,#{@lym_autonomy_state}},halts,off}} #[norange list=on default] ,}#{?#{@strand},#{E:@lym_buttons_agent},#{E:@lym_buttons_plain}}"
++        "#[list=on align=left]#[list=left-marker]\u003c#[list=right-marker]\u003e#[list=on]#[range=user|follow #{?#{!=:#{@lym_follow},off},bg=green fg=black bold,bg=colour236 fg=white}] follow #[norange list=on default] #{?#{||:#{m:*slack-on*,#{@lym_slack_state}},#{m:*slack-off*,#{@lym_slack_state}}},#[range=user|slack #{?#{m:*slack-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] slack #[norange list=on default] ,}#{?#{\u0026\u0026:#{@lym_strand_name},#{\u0026\u0026:#{@lym_rc_click_command},#{@lym_button_dir}}},#[range=user|rc #{?#{@lym_rc},bg=green fg=black bold,bg=colour236 fg=white}] RC #[norange list=on default] ,}#[range=user|away #{?#{m:*away-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] away #[norange list=on default] #{?#{||:#{m:*autonomy-off*,#{@lym_autonomy_state}},#{||:#{m:*autonomy-halts*,#{@lym_autonomy_state}},#{m:*autonomy-full*,#{@lym_autonomy_state}}}},auto #[range=user|autonomy-off #{?#{m:*autonomy-off*,#{@lym_autonomy_state}},bg=white fg=black bold,bg=colour236 fg=white}] off #[norange list=on default] #[range=user|autonomy-halts #{?#{m:*autonomy-halts*,#{@lym_autonomy_state}},bg=green fg=black bold,bg=colour236 fg=white}] halts #[norange list=on default] #[range=user|autonomy-full #{?#{m:*autonomy-full*,#{@lym_autonomy_state}},bg=red fg=white bold,bg=colour236 fg=white}] full #[norange list=on default] ,}"
++      ]
++    },
++    {
++      "kind": "tmux",
++      "args": [
++        "set-option",
++        "-g",
++        "status-format[3]",
++        "#[list=on align=left]#[list=left-marker]\u003c#[list=right-marker]\u003e#[list=on]#{?#{@strand},#{E:@lym_buttons_agent},#{E:@lym_buttons_plain}}"
+       ]
+     },
+     {
+@@ -255,7 +264,7 @@
+         "-t",
+         "={session}:",
+         "status",
+-        "3"
++        "4"
+       ]
+     },
+     {
+@@ -478,7 +487,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999222\n"
+     },
+     {
+       "kind": "tmux",
+@@ -579,7 +588,7 @@
+         "#{window_id} #{window_index} #{?#{@lym_hidden},1,0} #{?#{@lym_shell_check_failed},1,0} #{window_name}"
+       ],
+       "capture": true,
+-      "out": "@0 0 0 0 tmux\n"
++      "out": "@0 0 0 0 bash\n"
+     },
+     {
+       "kind": "tmux",
+@@ -682,7 +691,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999222\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1001,7 +1010,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999222\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1044,7 +1053,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 220,
++      "age_ms": 819,
+       "known": true
+     },
+     {
+@@ -1065,7 +1074,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999222\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1125,12 +1134,12 @@
+         "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
+       ],
+       "capture": true,
+-      "out": "{session}\t$0 {pid:1} 1796933241 @1 1 0 1 %2 0 {pid:4} tr:pr-reviewer\tsleep\t{shell}\n{session}\t$0 {pid:1} 1796933241 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++      "out": "{session}\t$0 {pid:1} 1796999222 @1 1 0 1 %2 0 {pid:4} tr:pr-reviewer\tsleep\t{shell}\n{session}\t$0 {pid:1} 1796999222 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
+     },
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 250,
++      "age_ms": 849,
+       "known": true
+     },
+     {
+@@ -1151,7 +1160,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999222\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1194,7 +1203,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 260,
++      "age_ms": 880,
+       "known": true
+     },
+     {
+@@ -1215,7 +1224,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999222\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1258,7 +1267,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 280,
++      "age_ms": 910,
+       "known": true
+     },
+     {
+@@ -1270,12 +1279,12 @@
+         "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
+       ],
+       "capture": true,
+-      "out": "{session}\t$0 {pid:1} 1796933241 @1 1 0 1 %2 1 {pid:4} tr:pr-reviewer\tbash\t{shell}\n{session}\t$0 {pid:1} 1796933241 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++      "out": "{session}\t$0 {pid:1} 1796999222 @1 1 0 1 %2 1 {pid:4} tr:pr-reviewer\tbash\t{shell}\n{session}\t$0 {pid:1} 1796999222 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
+     },
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 280,
++      "age_ms": 910,
+       "known": true
+     },
+     {
+@@ -1296,7 +1305,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999222\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1339,7 +1348,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 299,
++      "age_ms": 939,
+       "known": true
+     },
+     {
+@@ -1360,7 +1369,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999222\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1403,7 +1412,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 320,
++      "age_ms": 969,
+       "known": true
+     },
+     {
+@@ -1424,7 +1433,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999222\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1531,12 +1540,12 @@
+         "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
+       ],
+       "capture": true,
+-      "out": "{session}\t$0 {pid:1} 1796933241 @0 1 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++      "out": "{session}\t$0 {pid:1} 1796999222 @0 1 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
+     },
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 349,
++      "age_ms": 1059,
+       "known": true
+     },
+     {
+@@ -1557,7 +1566,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999222\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1600,7 +1609,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 369,
++      "age_ms": 1079,
+       "known": true
+     }
+   ],
+diff --git a/internal/testkit/tmuxrec/testdata/session-not-started.json b/internal/testkit/tmuxrec/testdata/session-not-started.json
+index d61261e13..8c6d36960 100644
+--- a/internal/testkit/tmuxrec/testdata/session-not-started.json
++++ b/internal/testkit/tmuxrec/testdata/session-not-started.json
+@@ -1,7 +1,7 @@
+ {
+   "source": {
+     "command": "lym gate test --tier 2 --host local ./internal/testkit/tmuxrec -- -run TestRecordings_RealTmux -tmuxrec.write \u003cdir\u003e",
+-    "date": "2026-12-10",
++    "date": "2026-12-11",
+     "tmux": "tmux 3.6",
+     "os": "linux"
+   },
+@@ -83,7 +83,7 @@
+         "#{pid} #{start_time}"
+       ],
+       "capture": true,
+-      "out": "{pid:1} 1796933241\n"
++      "out": "{pid:1} 1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -137,7 +137,7 @@
+         "#{window_id} #{pane_id} #{window_name}"
+       ],
+       "capture": true,
+-      "out": "@0 %0 tmux\n"
++      "out": "@0 %0 bash\n"
+     },
+     {
+       "kind": "tmux",
+@@ -147,7 +147,7 @@
+         "#{pid} #{start_time}"
+       ],
+       "capture": true,
+-      "out": "{pid:1} 1796933241\n"
++      "out": "{pid:1} 1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -227,7 +227,16 @@
+         "set-option",
+         "-g",
+         "status-format[2]",
+-        "#[list=on align=left]#[list=left-marker]\u003c#[list=right-marker]\u003e#[list=on]#[range=user|follow #{?#{!=:#{@lym_follow},off},bg=green fg=black bold,bg=colour236 fg=white}] follow #[norange list=on default] #{?#{||:#{m:*slack-on*,#{@lym_slack_state}},#{m:*slack-off*,#{@lym_slack_state}}},#[range=user|slack #{?#{m:*slack-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] slack #[norange list=on default] ,}#{?#{\u0026\u0026:#{@lym_strand_name},#{\u0026\u0026:#{@lym_rc_click_command},#{@lym_button_dir}}},#[range=user|rc #{?#{@lym_rc},bg=green fg=black bold,bg=colour236 fg=white}] RC #[norange list=on default] ,}#[range=user|away #{?#{m:*away-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] away #[norange list=on default] #{?#{||:#{m:*autonomy-off*,#{@lym_autonomy_state}},#{||:#{m:*autonomy-halts*,#{@lym_autonomy_state}},#{m:*autonomy-full*,#{@lym_autonomy_state}}}},#[range=user|autonomy #{?#{m:*autonomy-full*,#{@lym_autonomy_state}},bg=red fg=white bold,#{?#{m:*autonomy-halts*,#{@lym_autonomy_state}},bg=green fg=black bold,bg=colour236 fg=white}}] auto #{?#{m:*autonomy-full*,#{@lym_autonomy_state}},full,#{?#{m:*autonomy-halts*,#{@lym_autonomy_state}},halts,off}} #[norange list=on default] ,}#{?#{@strand},#{E:@lym_buttons_agent},#{E:@lym_buttons_plain}}"
++        "#[list=on align=left]#[list=left-marker]\u003c#[list=right-marker]\u003e#[list=on]#[range=user|follow #{?#{!=:#{@lym_follow},off},bg=green fg=black bold,bg=colour236 fg=white}] follow #[norange list=on default] #{?#{||:#{m:*slack-on*,#{@lym_slack_state}},#{m:*slack-off*,#{@lym_slack_state}}},#[range=user|slack #{?#{m:*slack-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] slack #[norange list=on default] ,}#{?#{\u0026\u0026:#{@lym_strand_name},#{\u0026\u0026:#{@lym_rc_click_command},#{@lym_button_dir}}},#[range=user|rc #{?#{@lym_rc},bg=green fg=black bold,bg=colour236 fg=white}] RC #[norange list=on default] ,}#[range=user|away #{?#{m:*away-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] away #[norange list=on default] #{?#{||:#{m:*autonomy-off*,#{@lym_autonomy_state}},#{||:#{m:*autonomy-halts*,#{@lym_autonomy_state}},#{m:*autonomy-full*,#{@lym_autonomy_state}}}},auto #[range=user|autonomy-off #{?#{m:*autonomy-off*,#{@lym_autonomy_state}},bg=white fg=black bold,bg=colour236 fg=white}] off #[norange list=on default] #[range=user|autonomy-halts #{?#{m:*autonomy-halts*,#{@lym_autonomy_state}},bg=green fg=black bold,bg=colour236 fg=white}] halts #[norange list=on default] #[range=user|autonomy-full #{?#{m:*autonomy-full*,#{@lym_autonomy_state}},bg=red fg=white bold,bg=colour236 fg=white}] full #[norange list=on default] ,}"
++      ]
++    },
++    {
++      "kind": "tmux",
++      "args": [
++        "set-option",
++        "-g",
++        "status-format[3]",
++        "#[list=on align=left]#[list=left-marker]\u003c#[list=right-marker]\u003e#[list=on]#{?#{@strand},#{E:@lym_buttons_agent},#{E:@lym_buttons_plain}}"
+       ]
+     },
+     {
+@@ -255,7 +264,7 @@
+         "-t",
+         "={session}:",
+         "status",
+-        "3"
++        "4"
+       ]
+     },
+     {
+@@ -478,7 +487,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -579,7 +588,7 @@
+         "#{window_id} #{window_index} #{?#{@lym_hidden},1,0} #{?#{@lym_shell_check_failed},1,0} #{window_name}"
+       ],
+       "capture": true,
+-      "out": "@0 0 0 0 tmux\n"
++      "out": "@0 0 0 0 bash\n"
+     },
+     {
+       "kind": "tmux",
+@@ -682,7 +691,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1001,7 +1010,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1044,7 +1053,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 229,
++      "age_ms": 770,
+       "known": true
+     },
+     {
+@@ -1065,7 +1074,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1134,7 +1143,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1241,12 +1250,12 @@
+         "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
+       ],
+       "capture": true,
+-      "out": "{session}\t$0 {pid:1} 1796933241 @0 1 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++      "out": "{session}\t$0 {pid:1} 1796999221 @0 1 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
+     },
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 309,
++      "age_ms": 880,
+       "known": true
+     },
+     {
+@@ -1267,7 +1276,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1310,7 +1319,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 320,
++      "age_ms": 900,
+       "known": true
+     }
+   ],
+diff --git a/internal/testkit/tmuxrec/testdata/session-paste.json b/internal/testkit/tmuxrec/testdata/session-paste.json
+index 0f124e843..941267d18 100644
+--- a/internal/testkit/tmuxrec/testdata/session-paste.json
++++ b/internal/testkit/tmuxrec/testdata/session-paste.json
+@@ -1,7 +1,7 @@
+ {
+   "source": {
+     "command": "lym gate test --tier 2 --host local ./internal/testkit/tmuxrec -- -run TestRecordings_RealTmux -tmuxrec.write \u003cdir\u003e",
+-    "date": "2026-12-10",
++    "date": "2026-12-11",
+     "tmux": "tmux 3.6",
+     "os": "linux"
+   },
+@@ -83,7 +83,7 @@
+         "#{pid} #{start_time}"
+       ],
+       "capture": true,
+-      "out": "{pid:1} 1796933241\n"
++      "out": "{pid:1} 1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -147,7 +147,7 @@
+         "#{pid} #{start_time}"
+       ],
+       "capture": true,
+-      "out": "{pid:1} 1796933241\n"
++      "out": "{pid:1} 1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -227,7 +227,16 @@
+         "set-option",
+         "-g",
+         "status-format[2]",
+-        "#[list=on align=left]#[list=left-marker]\u003c#[list=right-marker]\u003e#[list=on]#[range=user|follow #{?#{!=:#{@lym_follow},off},bg=green fg=black bold,bg=colour236 fg=white}] follow #[norange list=on default] #{?#{||:#{m:*slack-on*,#{@lym_slack_state}},#{m:*slack-off*,#{@lym_slack_state}}},#[range=user|slack #{?#{m:*slack-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] slack #[norange list=on default] ,}#{?#{\u0026\u0026:#{@lym_strand_name},#{\u0026\u0026:#{@lym_rc_click_command},#{@lym_button_dir}}},#[range=user|rc #{?#{@lym_rc},bg=green fg=black bold,bg=colour236 fg=white}] RC #[norange list=on default] ,}#[range=user|away #{?#{m:*away-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] away #[norange list=on default] #{?#{||:#{m:*autonomy-off*,#{@lym_autonomy_state}},#{||:#{m:*autonomy-halts*,#{@lym_autonomy_state}},#{m:*autonomy-full*,#{@lym_autonomy_state}}}},#[range=user|autonomy #{?#{m:*autonomy-full*,#{@lym_autonomy_state}},bg=red fg=white bold,#{?#{m:*autonomy-halts*,#{@lym_autonomy_state}},bg=green fg=black bold,bg=colour236 fg=white}}] auto #{?#{m:*autonomy-full*,#{@lym_autonomy_state}},full,#{?#{m:*autonomy-halts*,#{@lym_autonomy_state}},halts,off}} #[norange list=on default] ,}#{?#{@strand},#{E:@lym_buttons_agent},#{E:@lym_buttons_plain}}"
++        "#[list=on align=left]#[list=left-marker]\u003c#[list=right-marker]\u003e#[list=on]#[range=user|follow #{?#{!=:#{@lym_follow},off},bg=green fg=black bold,bg=colour236 fg=white}] follow #[norange list=on default] #{?#{||:#{m:*slack-on*,#{@lym_slack_state}},#{m:*slack-off*,#{@lym_slack_state}}},#[range=user|slack #{?#{m:*slack-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] slack #[norange list=on default] ,}#{?#{\u0026\u0026:#{@lym_strand_name},#{\u0026\u0026:#{@lym_rc_click_command},#{@lym_button_dir}}},#[range=user|rc #{?#{@lym_rc},bg=green fg=black bold,bg=colour236 fg=white}] RC #[norange list=on default] ,}#[range=user|away #{?#{m:*away-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] away #[norange list=on default] #{?#{||:#{m:*autonomy-off*,#{@lym_autonomy_state}},#{||:#{m:*autonomy-halts*,#{@lym_autonomy_state}},#{m:*autonomy-full*,#{@lym_autonomy_state}}}},auto #[range=user|autonomy-off #{?#{m:*autonomy-off*,#{@lym_autonomy_state}},bg=white fg=black bold,bg=colour236 fg=white}] off #[norange list=on default] #[range=user|autonomy-halts #{?#{m:*autonomy-halts*,#{@lym_autonomy_state}},bg=green fg=black bold,bg=colour236 fg=white}] halts #[norange list=on default] #[range=user|autonomy-full #{?#{m:*autonomy-full*,#{@lym_autonomy_state}},bg=red fg=white bold,bg=colour236 fg=white}] full #[norange list=on default] ,}"
++      ]
++    },
++    {
++      "kind": "tmux",
++      "args": [
++        "set-option",
++        "-g",
++        "status-format[3]",
++        "#[list=on align=left]#[list=left-marker]\u003c#[list=right-marker]\u003e#[list=on]#{?#{@strand},#{E:@lym_buttons_agent},#{E:@lym_buttons_plain}}"
+       ]
+     },
+     {
+@@ -255,7 +264,7 @@
+         "-t",
+         "={session}:",
+         "status",
+-        "3"
++        "4"
+       ]
+     },
+     {
+@@ -478,7 +487,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -682,7 +691,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1001,7 +1010,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1044,7 +1053,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 210,
++      "age_ms": 810,
+       "known": true
+     },
+     {
+@@ -1065,7 +1074,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1125,12 +1134,12 @@
+         "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
+       ],
+       "capture": true,
+-      "out": "{session}\t$0 {pid:1} 1796933241 @1 1 0 1 %2 0 {pid:4} tr:pr-reviewer\tsleep\t{shell}\n{session}\t$0 {pid:1} 1796933241 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++      "out": "{session}\t$0 {pid:1} 1796999221 @1 1 0 1 %2 0 {pid:4} tr:pr-reviewer\tsleep\t{shell}\n{session}\t$0 {pid:1} 1796999221 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
+     },
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 229,
++      "age_ms": 839,
+       "known": true
+     },
+     {
+@@ -1151,7 +1160,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1194,7 +1203,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 250,
++      "age_ms": 849,
+       "known": true
+     },
+     {
+@@ -1215,7 +1224,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1287,12 +1296,12 @@
+         "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
+       ],
+       "capture": true,
+-      "out": "{session}\t$0 {pid:1} 1796933241 @1 1 0 1 %2 0 {pid:4} tr:pr-reviewer\tsleep\t{shell}\n{session}\t$0 {pid:1} 1796933241 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++      "out": "{session}\t$0 {pid:1} 1796999221 @1 1 0 1 %2 0 {pid:4} tr:pr-reviewer\tsleep\t{shell}\n{session}\t$0 {pid:1} 1796999221 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
+     },
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 289,
++      "age_ms": 880,
+       "known": true
+     },
+     {
+@@ -1313,7 +1322,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1356,7 +1365,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 299,
++      "age_ms": 900,
+       "known": true
+     },
+     {
+@@ -1377,7 +1386,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1420,7 +1429,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 320,
++      "age_ms": 949,
+       "known": true
+     },
+     {
+@@ -1441,7 +1450,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1548,12 +1557,12 @@
+         "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
+       ],
+       "capture": true,
+-      "out": "{session}\t$0 {pid:1} 1796933241 @0 1 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++      "out": "{session}\t$0 {pid:1} 1796999221 @0 1 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
+     },
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 369,
++      "age_ms": 1069,
+       "known": true
+     },
+     {
+@@ -1574,7 +1583,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1617,7 +1626,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 390,
++      "age_ms": 1099,
+       "known": true
+     }
+   ],
+diff --git a/internal/testkit/tmuxrec/testdata/session-start-stop.json b/internal/testkit/tmuxrec/testdata/session-start-stop.json
+index 58f735443..c44339f26 100644
+--- a/internal/testkit/tmuxrec/testdata/session-start-stop.json
++++ b/internal/testkit/tmuxrec/testdata/session-start-stop.json
+@@ -1,7 +1,7 @@
+ {
+   "source": {
+     "command": "lym gate test --tier 2 --host local ./internal/testkit/tmuxrec -- -run TestRecordings_RealTmux -tmuxrec.write \u003cdir\u003e",
+-    "date": "2026-12-10",
++    "date": "2026-12-11",
+     "tmux": "tmux 3.6",
+     "os": "linux"
+   },
+@@ -83,7 +83,7 @@
+         "#{pid} #{start_time}"
+       ],
+       "capture": true,
+-      "out": "{pid:1} 1796933241\n"
++      "out": "{pid:1} 1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -147,7 +147,7 @@
+         "#{pid} #{start_time}"
+       ],
+       "capture": true,
+-      "out": "{pid:1} 1796933241\n"
++      "out": "{pid:1} 1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -227,7 +227,16 @@
+         "set-option",
+         "-g",
+         "status-format[2]",
+-        "#[list=on align=left]#[list=left-marker]\u003c#[list=right-marker]\u003e#[list=on]#[range=user|follow #{?#{!=:#{@lym_follow},off},bg=green fg=black bold,bg=colour236 fg=white}] follow #[norange list=on default] #{?#{||:#{m:*slack-on*,#{@lym_slack_state}},#{m:*slack-off*,#{@lym_slack_state}}},#[range=user|slack #{?#{m:*slack-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] slack #[norange list=on default] ,}#{?#{\u0026\u0026:#{@lym_strand_name},#{\u0026\u0026:#{@lym_rc_click_command},#{@lym_button_dir}}},#[range=user|rc #{?#{@lym_rc},bg=green fg=black bold,bg=colour236 fg=white}] RC #[norange list=on default] ,}#[range=user|away #{?#{m:*away-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] away #[norange list=on default] #{?#{||:#{m:*autonomy-off*,#{@lym_autonomy_state}},#{||:#{m:*autonomy-halts*,#{@lym_autonomy_state}},#{m:*autonomy-full*,#{@lym_autonomy_state}}}},#[range=user|autonomy #{?#{m:*autonomy-full*,#{@lym_autonomy_state}},bg=red fg=white bold,#{?#{m:*autonomy-halts*,#{@lym_autonomy_state}},bg=green fg=black bold,bg=colour236 fg=white}}] auto #{?#{m:*autonomy-full*,#{@lym_autonomy_state}},full,#{?#{m:*autonomy-halts*,#{@lym_autonomy_state}},halts,off}} #[norange list=on default] ,}#{?#{@strand},#{E:@lym_buttons_agent},#{E:@lym_buttons_plain}}"
++        "#[list=on align=left]#[list=left-marker]\u003c#[list=right-marker]\u003e#[list=on]#[range=user|follow #{?#{!=:#{@lym_follow},off},bg=green fg=black bold,bg=colour236 fg=white}] follow #[norange list=on default] #{?#{||:#{m:*slack-on*,#{@lym_slack_state}},#{m:*slack-off*,#{@lym_slack_state}}},#[range=user|slack #{?#{m:*slack-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] slack #[norange list=on default] ,}#{?#{\u0026\u0026:#{@lym_strand_name},#{\u0026\u0026:#{@lym_rc_click_command},#{@lym_button_dir}}},#[range=user|rc #{?#{@lym_rc},bg=green fg=black bold,bg=colour236 fg=white}] RC #[norange list=on default] ,}#[range=user|away #{?#{m:*away-on*,#{@lym_slack_state}},bg=green fg=black bold,bg=colour236 fg=white}] away #[norange list=on default] #{?#{||:#{m:*autonomy-off*,#{@lym_autonomy_state}},#{||:#{m:*autonomy-halts*,#{@lym_autonomy_state}},#{m:*autonomy-full*,#{@lym_autonomy_state}}}},auto #[range=user|autonomy-off #{?#{m:*autonomy-off*,#{@lym_autonomy_state}},bg=white fg=black bold,bg=colour236 fg=white}] off #[norange list=on default] #[range=user|autonomy-halts #{?#{m:*autonomy-halts*,#{@lym_autonomy_state}},bg=green fg=black bold,bg=colour236 fg=white}] halts #[norange list=on default] #[range=user|autonomy-full #{?#{m:*autonomy-full*,#{@lym_autonomy_state}},bg=red fg=white bold,bg=colour236 fg=white}] full #[norange list=on default] ,}"
++      ]
++    },
++    {
++      "kind": "tmux",
++      "args": [
++        "set-option",
++        "-g",
++        "status-format[3]",
++        "#[list=on align=left]#[list=left-marker]\u003c#[list=right-marker]\u003e#[list=on]#{?#{@strand},#{E:@lym_buttons_agent},#{E:@lym_buttons_plain}}"
+       ]
+     },
+     {
+@@ -255,7 +264,7 @@
+         "-t",
+         "={session}:",
+         "status",
+-        "3"
++        "4"
+       ]
+     },
+     {
+@@ -478,7 +487,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -682,7 +691,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1001,7 +1010,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1044,7 +1053,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 209,
++      "age_ms": 770,
+       "known": true
+     },
+     {
+@@ -1065,7 +1074,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1125,12 +1134,12 @@
+         "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
+       ],
+       "capture": true,
+-      "out": "{session}\t$0 {pid:1} 1796933241 @1 1 0 1 %2 0 {pid:4} tr:pr-reviewer\tsleep\t{shell}\n{session}\t$0 {pid:1} 1796933241 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++      "out": "{session}\t$0 {pid:1} 1796999221 @1 1 0 1 %2 0 {pid:4} tr:pr-reviewer\tsleep\t{shell}\n{session}\t$0 {pid:1} 1796999221 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
+     },
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 229,
++      "age_ms": 790,
+       "known": true
+     },
+     {
+@@ -1151,7 +1160,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1194,7 +1203,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 250,
++      "age_ms": 820,
+       "known": true
+     },
+     {
+@@ -1215,7 +1224,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1258,7 +1267,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 269,
++      "age_ms": 850,
+       "known": true
+     },
+     {
+@@ -1279,7 +1288,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1386,12 +1395,12 @@
+         "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
+       ],
+       "capture": true,
+-      "out": "{session}\t$0 {pid:1} 1796933241 @0 1 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++      "out": "{session}\t$0 {pid:1} 1796999221 @0 1 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
+     },
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 319,
++      "age_ms": 950,
+       "known": true
+     },
+     {
+@@ -1412,7 +1421,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1455,7 +1464,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 339,
++      "age_ms": 989,
+       "known": true
+     },
+     {
+@@ -1501,7 +1510,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1820,7 +1829,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1863,7 +1872,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 469,
++      "age_ms": 1380,
+       "known": true
+     },
+     {
+@@ -1884,7 +1893,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -1944,12 +1953,12 @@
+         "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
+       ],
+       "capture": true,
+-      "out": "{session}\t$0 {pid:1} 1796933241 @2 1 0 1 %3 0 {pid:5} tr:pr-reviewer\tsleep\t{shell}\n{session}\t$0 {pid:1} 1796933241 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++      "out": "{session}\t$0 {pid:1} 1796999221 @2 1 0 1 %3 0 {pid:5} tr:pr-reviewer\tsleep\t{shell}\n{session}\t$0 {pid:1} 1796999221 @0 0 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
+     },
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 489,
++      "age_ms": 1410,
+       "known": true
+     },
+     {
+@@ -1970,7 +1979,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -2013,7 +2022,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 509,
++      "age_ms": 1430,
+       "known": true
+     },
+     {
+@@ -2034,7 +2043,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -2077,7 +2086,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 519,
++      "age_ms": 1440,
+       "known": true
+     },
+     {
+@@ -2098,7 +2107,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -2205,12 +2214,12 @@
+         "#{session_name}\t#{session_id} #{pid} #{session_created} #{window_id} #{window_active} #{?#{@lym_strands},1,0} #{?#{@lym_own},1,0} #{pane_id} #{pane_dead} #{pane_pid} #{pane_title}\t#{pane_current_command}\t#{pane_start_command}"
+       ],
+       "capture": true,
+-      "out": "{session}\t$0 {pid:1} 1796933241 @0 1 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
++      "out": "{session}\t$0 {pid:1} 1796999221 @0 1 1 0 %1 0 {pid:3} {host}\tbash\tbash\n"
+     },
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 569,
++      "age_ms": 1500,
+       "known": true
+     },
+     {
+@@ -2231,7 +2240,7 @@
+         "#{session_id}|#{pid}|#{session_created}"
+       ],
+       "capture": true,
+-      "out": "$0|{pid:1}|1796933241\n"
++      "out": "$0|{pid:1}|1796999221\n"
+     },
+     {
+       "kind": "tmux",
+@@ -2274,7 +2283,7 @@
+     {
+       "kind": "pane-age",
+       "pid": "{pid:3}",
+-      "age_ms": 579,
++      "age_ms": 1520,
+       "known": true
+     }
+   ],
