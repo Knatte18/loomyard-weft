@@ -1,0 +1,9 @@
+contracts/orchrole/orch-role.md
+contracts/orchrole/role-findings.md
+contracts/stencils/autonomy/autonomy-kind-run-notice.md
+contracts/stencils/friction/friction-template-reflection.md
+docs/overview.md
+internal/boardcli/intake.go
+internal/landingshed/finalize.go
+internal/landingshed/finalize_pr.go
+plugins/ly/skills/board/SKILL.md
