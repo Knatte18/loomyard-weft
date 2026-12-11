@@ -1,6 +1,6 @@
 # One table of what each autonomy level lets the orch decide
 
-`autonomy-levels-matrix` · Task · enhancement, orch, heddle, docs · running · Friction-Reflect
+`autonomy-levels-matrix` · Task · enhancement, orch, heddle, docs · done
 
 ## Seen
 
