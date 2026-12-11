@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T21:09:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T21:09:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E5 creel-mail-sender-identity
+
+- 12-11 21:09 board-write by ly:orch: removed E5 creel-mail-sender-identity
 
 ## E2 farm-cpu-cap
 
