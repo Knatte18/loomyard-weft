@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:06:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:07:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 autonomy-levels-matrix
+
+- 12-11 15:07 board-write by ly:orch: changed E3 autonomy-levels-matrix: body
+- 12-11 14:12 board-write by ly:orch: changed E3 autonomy-levels-matrix: body
+- 12-11 11:59 board-write by ly:orch: changed E3 autonomy-levels-matrix: body
+- 12-11 11:59 board-write by ly:orch: created E3 autonomy-levels-matrix (note)
 
 ## T14 tenter-config-di-followup-9cd3e7
 
@@ -195,12 +202,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 14:10 board-write by ly:orch: changed T13 edit-loop-notice-fires-on-fixers: handle B4 → T13, kind note → task, status none → draft
 - 12-11 13:35 board-write by ly:orch: changed B4 edit-loop-notice-fires-on-fixers: body
 - 12-11 13:30 board-write by ly:orch: created B4 edit-loop-notice-fires-on-fixers (note)
-
-## E3 autonomy-levels-matrix
-
-- 12-11 14:12 board-write by ly:orch: changed E3 autonomy-levels-matrix: body
-- 12-11 11:59 board-write by ly:orch: changed E3 autonomy-levels-matrix: body
-- 12-11 11:59 board-write by ly:orch: created E3 autonomy-levels-matrix (note)
 
 ## T1 strand-identity-tent-check
 
