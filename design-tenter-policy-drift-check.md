@@ -1,6 +1,6 @@
 # Check that the tenter config lym writes matches tenter's lym-agent test data
 
-`tenter-policy-drift-check` · Task · enhancement, shuttle
+`tenter-policy-drift-check` · Task · enhancement, shuttle · starting · Worktree-Create
 
 Depends on: [`strand-identity-tent-check`](design-strand-identity-tent-check.md)
 

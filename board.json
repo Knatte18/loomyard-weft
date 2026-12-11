@@ -346,6 +346,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\ntenter tests escapes against a copy of lym's agent grants, `cli/testdata/lym-agent/grants.yaml` in Knatte18/tenter.\nIf lym's `_tenter/` config changes and that copy does not, tenter's tests prove the wrong policy.\n\n## Idea\n\nA lym test compares the grants lym writes for an agent with tenter's lym-agent test data at the tenter version in `go.mod`, and fails on any difference.\nA change to lym's grants then goes with a matching change in tenter.",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-11T17:21:01Z",
       "revised": "2026-12-11T18:07:23Z",
       "released": "2026-12-11T18:07:54Z",
