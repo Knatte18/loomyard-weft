@@ -1,6 +1,6 @@
 # Orch session title is lym's skill-load launch prompt, not the strand name
 
-`session-title-strand-name` · Task · bug, shuttle, claude, orch · running · Darn-Write
+`session-title-strand-name` · Task · bug, shuttle, claude, orch · running · Code-Burler-Review
 
 Imported from [issue #442](https://github.com/Knatte18/loomyard/issues/442).
 

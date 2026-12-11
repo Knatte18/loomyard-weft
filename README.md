@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-11 16:47 UTC; every age below is as of then.
+Rendered 2026-12-11 16:55 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -18,7 +18,7 @@ As read on `neve`.
 | Intake | every `60` min, triage wait `24` h; automatic, since the root's autonomy is full |
 | Default recipe | `darn` |
 | Default profiles | arras `solid`, darn `light`, motif `solid`, raddle `light`, tapestry `solid` |
-| Re-login | `A [1]` 19d 3h left, until Dec 30 19:48 UTC; `B [2]` 16d 16h left, until Dec 28 09:40 UTC |
+| Re-login | `A [1]` 19d 2h left, until Dec 30 19:48 UTC; `B [2]` 16d 16h left, until Dec 28 09:40 UTC |
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
@@ -33,8 +33,8 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Refuse PR-Review, beam pr verbs and pair teardown GitHub writes inside a tent** | [`tent-github-writ-followup-63b137`](design-tent-github-writ-followup-63b137.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 2h<br>1h | landing, git |
-| T7 | **Alert on tenter budgets, budget tented Slack posts, and refuse tented-to-untented creel mail** | [`tent-creel-dobby`](design-tent-creel-dobby.md)<br>[Sketch](decision-tent-creel-dobby.md) | darn · light | Darn-Write | neve | `A [1]` | 2h<br>2h | creel, dobby, slack, shuttle, docs, pattern |
+| T2 | **Refuse PR-Review, beam pr verbs and pair teardown GitHub writes inside a tent** | [`tent-github-writ-followup-63b137`](design-tent-github-writ-followup-63b137.md) | darn · light | landing · Finalize | neve | `B [2]` | 2h<br>1h | landing, git |
+| T7 | **Alert on tenter budgets, budget tented Slack posts, and refuse tented-to-untented creel mail** | [`tent-creel-dobby`](design-tent-creel-dobby.md)<br>[Sketch](decision-tent-creel-dobby.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 3h<br>2h | creel, dobby, slack, shuttle, docs, pattern |
 
 ### Layer A (1)
 
@@ -59,7 +59,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | `parked` **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• **Parked**: Operator 2026-12-07: waits a long time; tenter takes over the area<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | T7 |  | 5d<br>2h | shed, creel, slack, farm |
+| R2 |  | `parked` **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• **Parked**: Operator 2026-12-07: waits a long time; tenter takes over the area<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | T7 |  | 5d<br>3h | shed, creel, slack, farm |
 
 ### Enhancements (1)
 
@@ -67,33 +67,32 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | `parked` **Give a tented Codex session a chatgpt trusted route**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• chatgpt route, base URL on the command line, pinned token file under a placeholder lym fills | [`tented-codex-route`](design-tented-codex-route.md) |  | 2h<br>2h | codex, shuttle |
 
-## [P0 Root: entries under no project](project-root.md) (10)
+## [P0 Root: entries under no project](project-root.md) (9)
 
 Owner `neve`
 
-### Running (6)
+### Running (5)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **gate test: --tier refusal for tier3 and for a package target gives no pointer** | [`gate-tier-refusal-pointer`](design-gate-tier-refusal-pointer.md) | darn · speed | Darn-Write | neve | `B [2]` | 2m<br>2m | gate |
-| T5 | **Orch session title is lym's skill-load launch prompt, not the strand name** | [`session-title-strand-name`](design-session-title-strand-name.md) | darn · light | Darn-Write | neve | `B [2]` | 2m<br>2m | shuttle, claude, orch |
-| T6 | **Hand a run's friction notes on at Land, and close the task window after Run-Shed** | [`friction-handoff-close-window`](design-friction-handoff-close-window.md)<br>[Sketch](decision-friction-handoff-close-window.md) | darn · light | landing · Finalize | neve | `B [2]` | 51m<br>51m | batten, friction, cwd, reed, termwindow, docs |
-| T11 | **Autonomy levels by presence, one overview, and cells the operator can change**<br>• halts for the operator at the machine, full for away with Slack knock-offs that wait; one resolved table with config overrides | [`autonomy-presence-levels`](design-autonomy-presence-levels.md) | motif | Discussion-Burler-Review | neve | `B [2]` | 1h<br>21m | orch, slack, loom, heddle, docs |
+| T4 | **gate test: --tier refusal for tier3 and for a package target gives no pointer** | [`gate-tier-refusal-pointer`](design-gate-tier-refusal-pointer.md) | darn · speed | landing · Finalize | neve | `B [2]` | 10m<br>10m | gate |
+| T5 | **Orch session title is lym's skill-load launch prompt, not the strand name** | [`session-title-strand-name`](design-session-title-strand-name.md) | darn · light | Code-Burler-Review | neve | `A [1]` | 10m<br>10m | shuttle, claude, orch |
+| T11 | **Autonomy levels by presence, one overview, and cells the operator can change**<br>• halts for the operator at the machine, full for away with Slack knock-offs that wait; one resolved table with config overrides | [`autonomy-presence-levels`](design-autonomy-presence-levels.md) | motif | Discussion-Burler-Fix | neve | `A [1]` | 1h<br>29m | orch, slack, loom, heddle, docs |
 | T12 | **Release raddle-filed parts once their park lifts** | [`raddle-files-rel-followup-772b50`](design-raddle-files-rel-followup-772b50.md) | darn · light | Darn-Write | neve | `B [2]` | 1h<br>1h | board, loom, shed |
-| T14 | **Verify claude auth status renews a token 15 minutes before expiry** | [`tented-token-ren-followup-53dc8a`](design-tented-token-ren-followup-53dc8a.md) | darn · research | starting · Worktree-Create | neve |  | 1h<br>0m | shuttle, claude |
+| T14 | **Verify claude auth status renews a token 15 minutes before expiry** | [`tented-token-ren-followup-53dc8a`](design-tented-token-ren-followup-53dc8a.md) | darn · research | landing · Finalize | neve | `B [2]` | 1h<br>8m | shuttle, claude |
+
+### Ready (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T10 | **Turn loom's Friction-Reflect row into a stub that reflects nothing** | [`friction-reflect-stub`](design-friction-reflect-stub.md)<br>[Sketch](decision-friction-reflect-stub.md) | darn · light |  | 1 |  | 59m<br>59m | loom, friction, shed, docs |
 
 ### Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T10 | **Turn loom's Friction-Reflect row into a stub that reflects nothing** | [`friction-reflect-stub`](design-friction-reflect-stub.md)<br>[Sketch](decision-friction-reflect-stub.md) | darn · light | T6 |  |  | 51m<br>51m | loom, friction, shed, docs |
+| T13 | **Reflect friction notes of several runs in one dobby agent** | [`dobby-friction-reflection`](design-dobby-friction-reflection.md)<br>[Sketch](decision-dobby-friction-reflection.md) | darn · light | T10 |  |  | 59m<br>59m | dobby, friction, loom, cwd, stencil, pattern, docs |
 | T18 | **Accept a cross-machine reply from the orch a message was forwarded to** | [`creel-cross-hub-followup-1d10bf`](design-creel-cross-hub-followup-1d10bf.md) | darn · light | T7 |  |  | 2h<br>1h | creel |
-
-### Layer B (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T13 | **Reflect friction notes of several runs in one dobby agent** | [`dobby-friction-reflection`](design-dobby-friction-reflection.md)<br>[Sketch](decision-dobby-friction-reflection.md) | darn · light | T10 |  |  | 51m<br>51m | dobby, friction, loom, cwd, stencil, pattern, docs |
 
 ### Research (1)
 
@@ -105,4 +104,4 @@ Owner `neve`
 
 | # | Entry | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| T22 | **Reach the farm over outbound SSH alone**<br>• Carry the farm-to-listener connection in an ssh -R forward, for callers that take no inbound connection | [`farm-over-ssh-only`](design-farm-over-ssh-only.md) |  | 1h<br>1h | farm, gate |
+| T6 | **Hand a run's friction notes on at Land, and close the task window after Run-Shed** | [`friction-handoff-close-window`](design-friction-handoff-close-window.md)<br>[Sketch](decision-friction-handoff-close-window.md) |  | 59m<br>59m | batten, friction, cwd, reed, termwindow, docs |
