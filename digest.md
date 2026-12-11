@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:39:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:40:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E1 tented-codex-route
+
+- 12-11 14:40 board-write by ly:triage: changed E1 tented-codex-route: triage_skip, because E1 tented-codex-route: its work waits on the operator lifting the Codex hold, outside this machine's agents (triage rule 8).
 
 ## tent-account-dir
 
