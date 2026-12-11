@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T16:56:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:03:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## friction-handoff-close-window
@@ -1310,9 +1310,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 17:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 17:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 17:33 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F7: accept the one-time manual end of old-build board pushers that summary.md's To check by hand section describes; every pusher of this build and later exits on a replaced binary, so the step is needed once per hub at this deploy and leaves no lasting work. F1-F6 were fixed in round 1, no BLOCKING finding is open and the gate is green.
-- 12-10 17:02 run-start by ly:DOBBY: started the run's first pass
-- 12-10 17:02 board-write by ly:orch: changed T6 hub-events-commits-unpushed: released, status draft → none
-- 12-10 17:02 board-write by ly:orch: changed T6 hub-events-commits-unpushed: body, issues, labels, title; merged B1 bolt-lym-commits-unpushed into hub-events-commits-unpushed
 
 ## E4 tenting-restarts-sessions
 
@@ -1332,13 +1329,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 17:05 settle by ly:AUTONOMY: relayed the answerer's answer to question #7152 to ly:ts-gatecli-task-followup-10b2e5:darn, because the answerer answered within the run's records
 - 12-10 17:05 settle by ly:AUTONOMY: batched the held-turn notice #7154 of ly:ts-gatecli-task-followup-10b2e5:darn, because an answerer works on its question #7152
 - 12-10 17:04 settle by ly:AUTONOMY: started an answerer for question #7152 from ly:ts-gatecli-task-followup-10b2e5:darn, because the answerer-start row gives lym the start at the run's level
-- 12-10 17:02 run-start by ly:DOBBY: started the run's first pass
-- 12-10 17:02 board-write by ly:orch: changed T2 ts-gatecli-task-followup-10b2e5: released, status draft → none
-- 12-10 17:02 board-write by ly:orch: changed T2 ts-gatecli-task-followup-10b2e5: profile none → research, recipe none → darn
-- 12-10 17:02 board-write by ly:orch: changed T2 ts-gatecli-task-followup-10b2e5: handle E3 → T2, kind note → task, status none → draft
 
 ## Events with no entry
 
+- 12-11 17:03 board-write by operator: removed T14 tented-token-ren-followup-53dc8a; removed T4 gate-tier-refusal-pointer; removed T5 session-title-strand-name
 - 12-11 16:55 board-write by operator: changed T10 friction-reflect-stub: depends_on; removed T6 friction-handoff-close-window
 - 12-11 16:44 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-11 16:41 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
