@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:16:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:18:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-credentials-out
+
+- 12-11 15:18 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:07 board-write by ly:orch: changed T5 tent-credentials-out: released, status draft → none
 
 ## P1 typescript-hubs
 
@@ -309,10 +314,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 09:56 run-start by ly:DOBBY: started the run's first pass
 - 12-11 09:56 board-write by ly:orch: changed T2 tmux-verbs-outside-tent: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
 - 12-11 09:55 board-write by ly:orch: created T2 tmux-verbs-outside-tent (task), because operator 2026-12-11 go-ahead item 1 (tenter answers): design open, motif
-
-## T5 tent-credentials-out
-
-- 12-11 14:07 board-write by ly:orch: changed T5 tent-credentials-out: released, status draft → none
 
 ## closed-area
 
@@ -1249,8 +1250,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## heddle-shared-operator-layer
 
 - 12-10 15:40 landing by ly:DOBBY: heddle-shared-operator-layer: landed as 981307e7fa8b
-- 12-10 15:18 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-10 15:17 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
 
 ## B2 relaunch-gets-no-prompt
 

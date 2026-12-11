@@ -5304,3 +5304,4 @@
 {"time":"2026-12-11T15:14:14.528219272Z","id":"67cffe1aa2c97ef7","machine":"neve","actor":"ly:orch","handle":"T22","slug":"farm-over-ssh-only","kind":"board-write","what":"changed T22 farm-over-ssh-only: released, status draft → none","why":""}
 {"time":"2026-12-11T15:14:17.949153772Z","id":"915a64719ab213e5","machine":"neve","actor":"ly:orch","handle":"E5","slug":"deploy-needs-operator-approval","kind":"board-write","what":"removed E5 deploy-needs-operator-approval","why":""}
 {"time":"2026-12-11T15:16:52.183459174Z","id":"9df3479db4c904f4","machine":"neve","actor":"ly:orch","handle":"P1","slug":"typescript-hubs","kind":"board-write","what":"removed P1 typescript-hubs","why":""}
+{"time":"2026-12-11T15:18:29.695643552Z","id":"5f95868627ccbd5d","machine":"neve","actor":"ly:DOBBY","slug":"tent-credentials-out","kind":"run-start","what":"started the run's first pass","why":""}
