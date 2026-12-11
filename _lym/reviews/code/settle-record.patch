@@ -1,0 +1,173 @@
+diff --git a/internal/gatecli/cli.go b/internal/gatecli/cli.go
+index 66270e783..57542d2e6 100644
+--- a/internal/gatecli/cli.go
++++ b/internal/gatecli/cli.go
+@@ -10,6 +10,8 @@ import (
+ 	"io"
+ 	"os"
+ 	"path/filepath"
++	"strconv"
++	"strings"
+ 	"time"
+ 
+ 	"github.com/spf13/cobra"
+@@ -142,7 +144,7 @@ Examples:
+ 	testCmd.Flags().StringVarP(&dir, "dir", "C", "", "directory the tiers run in, with explicit targets only; defaults to each tier's own dir")
+ 	testCmd.Flags().StringVar(&tags, "tags", "", "refused: name the tier that compiles the tags with --tier")
+ 	testCmd.Flags().StringVar(&gate, "gate", "", "key of "+keyName(gatesKey)+" whose tiers and scope the call runs; goes with none of --tier, --upto, --all and --base")
+-	testCmd.Flags().IntSliceVar(&tiers, "tier", nil, "tier number to run; repeatable, default 0")
++	testCmd.Flags().Var(&tierFlagValue{numbers: &tiers}, "tier", "tier number to run, such as 3 for tier3; repeatable, default 0")
+ 	testCmd.Flags().IntVar(&upto, "upto", 0, "run every declared tier numbered 0 through N but the manual ones")
+ 	testCmd.Flags().StringArrayVar(&cards, "card", nil, "plan card id whose packages, and the packages that depend on them, are the scope; under --gate card every tier runs the cards' packages alone, and the guard step only the guard tests of the tiers the key lists or they cover; under --gate batch a tier above tier0 that does not cover tier0 runs the cards' packages alone; repeatable")
+ 	testCmd.Flags().BoolVar(&mainPackages, gateslot.MainPackagesFlag, false, "with --card under the go scoper, add every package main of tier0's module to the scope")
+@@ -170,6 +172,53 @@ Examples:
+ 	return cmd
+ }
+ 
++// tierFlagValue is the value of the repeatable --tier flag: the tier numbers in the order typed.
++// Each comma-separated word must be a number;
++// any other word, such as a tier's name, is refused with the number form as its way forward,
++// so a caller who typed the name succeeds on the next try.
++type tierFlagValue struct {
++	numbers *[]int
++}
++
++// Set implements pflag.Value by appending the numbers of one --tier value.
++func (v *tierFlagValue) Set(value string) error {
++	words := strings.Split(value, ",")
++	parsed := make([]int, 0, len(words))
++	for _, word := range words {
++		number, err := strconv.Atoi(strings.TrimSpace(word))
++		if err != nil {
++			return errors.New(tierNumberRefusal(strings.TrimSpace(word)))
++		}
++		parsed = append(parsed, number)
++	}
++	*v.numbers = append(*v.numbers, parsed...)
++	return nil
++}
++
++// String implements pflag.Value.
++func (v *tierFlagValue) String() string {
++	words := make([]string, len(*v.numbers))
++	for i, number := range *v.numbers {
++		words[i] = strconv.Itoa(number)
++	}
++	return "[" + strings.Join(words, ",") + "]"
++}
++
++// Type implements pflag.Value.
++func (v *tierFlagValue) Type() string {
++	return "intSlice"
++}
++
++// tierNumberRefusal is the refusal for a --tier word that is no number.
++// A word that is a tier's name gets that tier's number in its example, and any other word tier0's.
++func tierNumberRefusal(word string) string {
++	example := 0
++	if number, err := strconv.Atoi(strings.TrimPrefix(word, tierNamePrefix)); err == nil {
++		example = number
++	}
++	return fmt.Sprintf("--tier takes a tier number, and %q is none; way forward: pass the number alone, as in --tier %d for %s, then re-run the same command", word, example, tierName(example))
++}
++
+ // testRequest is one `lym gate test` invocation after flag parsing.
+ type testRequest struct {
+ 	// goBinary is the go command a prebuilding tier builds `lym` with.
+diff --git a/internal/gatecli/cli_test.go b/internal/gatecli/cli_test.go
+index e30c7d1c5..96add764c 100644
+--- a/internal/gatecli/cli_test.go
++++ b/internal/gatecli/cli_test.go
+@@ -127,6 +127,7 @@ func TestGateTest_RefusesBeforeResolvingTheHub(t *testing.T) {
+ 		{name: "--gate with --upto names --upto", args: []string{"test", "--gate", "card", "--upto", "1"}, wantError: "drop --upto"},
+ 		{name: "--gate with --all names --all", args: []string{"test", "--gate", "card", "--all"}, wantError: "drop --all"},
+ 		{name: "--gate with --base names --base", args: []string{"test", "--gate", "card", "--base", "main"}, wantError: "drop --base"},
++		{name: "a tier name for --tier names its number", args: []string{"test", "--tier", "tier3", "./pkg"}, wantError: `--tier takes a tier number, and "tier3" is none; way forward: pass the number alone, as in --tier 3 for tier3`},
+ 		{name: "a negative --upto names no tier", args: []string{"test", "--upto", "-1"}, wantError: "--upto -1 names no tier"},
+ 		{name: "--main-packages without --card names --card", args: []string{"test", "--main-packages"}, wantError: "--card <id>"},
+ 		{name: "-C directory does not exist", args: []string{"test", "-C", missingDir, "./pkg"}, wantError: "does not exist"},
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 43e482086..393689073 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -179,13 +179,15 @@
+ // `--all` sets `{targets}` to the tier's `all_targets`.
+ // A command holding neither `{targets}` nor `{test_targets}` runs once, whole, under any scope, and says so on stderr.
+ // Explicit targets that no listed tier's command takes are refused before any slot.
++// When every such command holds `{args}`, the refusal also names a filter after `--` as the way to select tests.
+ // Beside a `--gate` key of scope `marked`, explicit targets instead narrow its guard step, as Held tests below says.
+ // A stderr line or slot label that names a list of targets or packages names a short list whole.
+ // A longer one reads as its count and, per directory below the list's common directory, how many lie there,
+ // so an agent reading the line over a wide scope pays for a few words, not every target.
+ // The budget re-run line keeps every package in the run log, and the tiers' command lines still carry every target.
+ // Flag-shape refusals need no config and run before hub resolution:
+-// `--tags`; a negative `--upto`; `-C` without explicit targets; `--gate` beside `--tier`, `--upto`, `--all` or `--base`;
++// `--tags`; a `--tier` word that is no number, whose refusal names the number form; a negative `--upto`;
++// `-C` without explicit targets; `--gate` beside `--tier`, `--upto`, `--all` or `--base`;
+ // more than one scope form; and `--main-packages` without `--card`.
+ // A run agent is a call whose environment names a strand through `agentname.StrandNameEnv`.
+ // Under the `go` scoper, once the config is loaded, its call is refused in one case:
+diff --git a/internal/gatecli/tiers.go b/internal/gatecli/tiers.go
+index 3eeda84d4..f7c30d21c 100644
+--- a/internal/gatecli/tiers.go
++++ b/internal/gatecli/tiers.go
+@@ -90,9 +90,26 @@ func (run tierRun) greenArgs() []string {
+ 	return run.unheldArgs
+ }
+ 
++// tierNamePrefix is the word before a tier's number in its gate.yaml key and label.
++const tierNamePrefix = "tier"
++
+ // tierName returns the gate.yaml key and the label of tier number.
+ func tierName(number int) string {
+-	return "tier" + strconv.Itoa(number)
++	return tierNamePrefix + strconv.Itoa(number)
++}
++
++// filterInPlaceOfTargets is the way-forward clause that selects tests by a filter after `--` instead of by targets.
++// It names the call form over the tiers numbered numbers.
++// It is empty when a command of theirs holds no {args}, since such a command takes no words after `--`.
++func filterInPlaceOfTargets(numbers []int, tiers map[int]gateslot.Tier) string {
++	flags := make([]string, len(numbers))
++	for i, number := range numbers {
++		if !strings.Contains(tiers[number].Command, "{args}") {
++			return ""
++		}
++		flags[i] = "--tier " + strconv.Itoa(number)
++	}
++	return fmt.Sprintf(", or select tests by a filter after \"--\" in their place, which fills each command's {args}, as in lym gate test %s -- <a filter selecting the tests>", strings.Join(flags, " "))
+ }
+ 
+ // planTierRuns builds the run list of request over cfg and the scope sc without touching the disk.
+@@ -216,7 +233,7 @@ func planTierRuns(cfg gateslot.Config, request testRequest, sc scope) ([]tierRun
+ 	}
+ 	if sc.form == scopeTargets && len(wholeTiers) == len(kept) {
+ 		names := tierNames(kept)
+-		return nil, fmt.Errorf("gate test: no command of %s holds {targets} or {test_targets}, so its targets, %s, reach no tier this call runs; way forward: drop the targets to run %s whole, or name with --tier a tier whose command takes targets, then re-run the same command; to add {targets} to a tier's command, run \"lym config gate\" from the prime%s", names, renderTargetList(request.targets, " ", "targets"), names, roleClause)
++		return nil, fmt.Errorf("gate test: no command of %s holds {targets} or {test_targets}, so its targets, %s, reach no tier this call runs; way forward: drop the targets to run %s whole%s, or name with --tier a tier whose command takes targets, then re-run the same command; to add {targets} to a tier's command, run \"lym config gate\" from the prime%s", names, renderTargetList(request.targets, " ", "targets"), names, filterInPlaceOfTargets(kept, tiers), roleClause)
+ 	}
+ 
+ 	if sc.form == scopeCard && scopeKindOf(cfg).vetsCardTagTiers {
+diff --git a/internal/gatecli/tiers_test.go b/internal/gatecli/tiers_test.go
+index 91b885ef1..a24d9275f 100644
+--- a/internal/gatecli/tiers_test.go
++++ b/internal/gatecli/tiers_test.go
+@@ -621,7 +621,17 @@ func TestPlanTierRuns(t *testing.T) {
+ 			name:    "explicit targets that no listed tier's command takes",
+ 			mutate:  wholeTier0,
+ 			request: testRequest{targets: []string{"./a", "./b"}},
+-			exact:   `gate test: no command of tier0 holds {targets} or {test_targets}, so its targets, ./a ./b, reach no tier this call runs; way forward: drop the targets to run tier0 whole, or name with --tier a tier whose command takes targets, then re-run the same command; to add {targets} to a tier's command, run "lym config gate" from the prime` + roleClause,
++			exact:   `gate test: no command of tier0 holds {targets} or {test_targets}, so its targets, ./a ./b, reach no tier this call runs; way forward: drop the targets to run tier0 whole, or select tests by a filter after "--" in their place, which fills each command's {args}, as in lym gate test --tier 0 -- <a filter selecting the tests>, or name with --tier a tier whose command takes targets, then re-run the same command; to add {targets} to a tier's command, run "lym config gate" from the prime` + roleClause,
++		},
++		{
++			name: "explicit targets that no listed tier's command takes, and no {args} to filter by",
++			mutate: func(cfg *gateslot.Config) {
++				t0 := cfg.Tiers["tier0"]
++				t0.Command = "make test"
++				cfg.Tiers["tier0"] = t0
++			},
++			request: testRequest{targets: []string{"./a"}},
++			exact:   `gate test: no command of tier0 holds {targets} or {test_targets}, so its targets, ./a, reach no tier this call runs; way forward: drop the targets to run tier0 whole, or name with --tier a tier whose command takes targets, then re-run the same command; to add {targets} to a tier's command, run "lym config gate" from the prime` + roleClause,
+ 		},
+ 		{name: "an undeclared tier", request: testRequest{tiers: []int{5}}, want: "declares no tier5"},
+ 		{
