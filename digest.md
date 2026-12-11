@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## bolt-squash-daily
 
+- 12-11 21:22 knock-off by ly:DOBBY: knock-off bolt-squash-daily Run-Shed/20261211T210122.855744805Z-1: failed at Run-Shed with settle: orch for 20 minutes; nothing settled it since its chase fell due at 2026-12-11T21:11:47Z; way forward: reply here with how to settle it
 - 12-11 21:11 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
 - 12-11 21:01 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 21:01 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
