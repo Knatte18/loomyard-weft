@@ -80,8 +80,7 @@
       ],
       "issues": [],
       "depends_on": [
-        "tented-verbs-via-broker",
-        "creel-sender-spoof-check"
+        "tented-verbs-via-broker"
       ],
       "isolated": false,
       "brief": "Step-by-step trial of the Landlock area on lyt, way out first",
@@ -153,29 +152,6 @@
       "triage_skip": "triage agent 2026-12-11: waits on the operator hold on Codex (codex-web-hook-probe); no hub runs Codex under tenter yet."
     },
     {
-      "id": 2726,
-      "handle": "T19",
-      "slug": "creel-sender-spoof-check",
-      "title": "Refuse a creel post whose claimed sender does not match its peer",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "creel"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\ntenter's lym-agent policy grants a tented session connect on every hub's creel socket, by design (ten:orch, 2026-12-11).\ntenter therefore cannot stop a tented session from posting to creel under another strand's name; only creel's daemon can.\n\n## Idea\n\nThe daemon checks each post's claimed sender against the peer it reads (SO_PEERCRED, pidfd, the strand identity record), and refuses a mismatch.\nA test posts from a tented session under another strand's name and expects the refusal.",
-      "status": "done",
-      "created": "2026-12-11T17:15:13Z",
-      "revised": "2026-12-11T18:07:38Z",
-      "released": "2026-12-11T18:08:08Z",
-      "profile": "solid",
-      "project": "closed-area"
-    },
-    {
       "id": 2736,
       "handle": "T6",
       "slug": "autonomy-cells-overrides",
@@ -205,7 +181,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `autonomy-presence-levels`.\n\nTakes: The record's D1, D2, D3, D7, D8, D9, D11 and D12 whole, and D10 but for the \"Reaching Slack\" step, which `autonomy-slack-knockoffs` built. It finds the `slack-operator-only` row's text already changed by that part and gives the row its D7 enforcement, `text` naming `contracts/orchrole/orch-role.md`, while `internal/slackcli/wiring.go` moves to the resolved cell like every other caller. Of D3 it builds the `reports` flags and the orch-role report rule; the rule that a report line reaches Slack only inside a reply rests on the hook and relay the earlier part built.\nDelivers: The moved cells, the `blocking-escalate` row, the `reports` flags, a per-row unread verdict and enforcement field in `internal/stopclass`; per-cell overrides under `beam.autonomy_cells`, resolved per cell over the beam chain and the prime's Bolt file, refused outside each row's allowed verdicts and from a task strand's worktree-layer write; `stopclass.Decide` answering the resolved cell for every caller; the Bouncer's one `FullAutonomy` hook split into the spent-budget escalation asking `blocking-escalate` and the hard-cap operator-alone mark asking `accept-held`, with `ExtraRoundOpen` no longer reading the mark; the circling refusal naming an override, an unread place or an unread level, never a change of level; the resolved table in `lym beam autonomy` and its JSON, in the `docs/overview.md` block and in the Bolt page `AUTONOMY.md` the board render writes and the README links; orch role, board-policy and autonomy-stencil prose that names rows and drops every step where the orch changes the level; D12's glossary lines; and `PATTERN-autonomy-table`'s new text and background.\nExports: The one interface the plan fixes is the reading `stopclass.Decide` takes: the level, whether it read, the overrides read with it and whether an override place was unread; its production callers are every current `Decide` site in `internal/sheddriver`, `internal/arbiterstop`, `internal/slackcli`, `internal/loomcli`, `internal/driftengine`, `internal/dobbyengine`, `internal/shedarbiter`, `internal/orchroute`, `internal/autonomyengine`, `internal/loomengine` and `internal/boardengine`, all moved in this part. The per-cell resolver in `internal/dobbyengine` beside `LookupAutonomy`: production caller the `hubgeom.Autonomy*` readers, this part. The `beamsetting` key constant for `autonomy_cells`: production callers `dobbyengine.ConfigSpec`, `configChangeNotice` in `internal/landingshed` and `hubgeom.BoardSettingKeys`, this part. The `blocking-escalate` action and the two Bouncer hooks: set by the wiring in `internal/loomcli` and read by `internal/shedadapters`, this part. `stopclass.RenderActions` over resolved cells and the enforcement: production callers `internal/beamcli/autonomytable.go` and the `AUTONOMY.md` render in `internal/boardengine`, this part.\n\nThe part changes these packages:\n\n- internal/stopclass (about 450 changed lines)\n- internal/beamsetting (about 40 changed lines)\n- internal/dobbyengine (about 380 changed lines)\n- internal/hubgeom (about 60 changed lines)\n- internal/configcli (about 160 changed lines)\n- internal/configreg (about 20 changed lines)\n- internal/landingshed (about 20 changed lines)\n- internal/boardengine (about 260 changed lines)\n- internal/beamcli (about 220 changed lines)\n- internal/sheddriver (about 40 changed lines)\n- internal/arbiterstop (about 50 changed lines)\n- internal/slackcli (about 15 changed lines)\n- internal/loomcli (about 200 changed lines)\n- internal/driftengine (about 15 changed lines)\n- internal/shedarbiter (about 15 changed lines)\n- internal/orchroute (about 10 changed lines)\n- internal/autonomyengine (about 60 changed lines)\n- internal/loomengine (about 20 changed lines)\n- internal/shedadapters (about 150 changed lines)\n- internal/shedrecipe (about 15 changed lines)\n- internal/testkit/envkit (about 5 changed lines)\n- contracts/orchrole (about 90 changed lines)\n- internal/heddleengine (about 25 changed lines)\n- contracts/stencils/autonomy (about 25 changed lines)\n- docs (about 80 changed lines)\n- pattern (about 15 changed lines)\n",
-      "status": "running · Weave · Weaver",
+      "status": "done",
       "created": "2026-12-11T17:39:13Z",
       "revised": "2026-12-11T17:39:13Z",
       "released": "2026-12-11T17:39:13Z",
@@ -237,20 +213,27 @@
     },
     {
       "id": 2745,
-      "handle": "E3",
+      "handle": "T2",
       "slug": "farm-socket-peer-checks",
       "title": "Check the farm socket peer's worktree and render its tier commands in the listener",
-      "kind": "note",
+      "kind": "task",
       "labels": [
-        "enhancement"
+        "enhancement",
+        "farm",
+        "gate"
       ],
       "issues": [],
-      "depends_on": [],
+      "recipe": "darn",
+      "depends_on": [
+        "tented-verbs-via-broker"
+      ],
       "isolated": false,
       "brief": "the listener trusts a lease request's worktree label and relays the caller's own command lines",
       "body": "## Seen\n\nA tented session reaches the farm listener's unix socket. The listener (internal/farmlisten/socket.go) does not check the worktree a LeaseRequest names against the connecting process: it is a free-text label for the queue report. A RunRequest carries the caller's own shell lines, which the listener relays as sent, checking only the toolchain version. TestSocket_TentedPeer in internal/farmlisten pins what a tented peer gets today.\n\n## Idea\n\nRead the peer by SO_PEERCRED and refuse a LeaseRequest whose worktree is not the peer's own. Have the listener render a tier's commands from the hub config for that worktree, so a request carrying its own command lines is refused. Both change the socket protocol and gateslot's lease path. A tented session can already run any code on the farm through its own tree's tests, so weigh what the command check bounds against the farm sandbox before taking it on.",
       "created": "2026-12-11T19:05:02Z",
-      "revised": "2026-12-11T19:05:02Z",
+      "revised": "2026-12-11T21:53:49Z",
+      "released": "2026-12-11T21:53:50Z",
+      "profile": "light",
       "project": "closed-area"
     },
     {
