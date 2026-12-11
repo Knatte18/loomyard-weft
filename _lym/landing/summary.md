@@ -1,40 +1,47 @@
-# Run Finalize's gate over the whole tree again
+# Run Finalize's landing gate over the whole tree again
 
-This reverts 5199821a0, which narrowed Finalize's landing gate to the packages the change reaches from its merge base, at every tier,
-and moved the whole-tree run to the periodic board tidy.
-What a change reaches is hard to know from the import graph, so the last step before landing runs every tier over the whole tree again.
-A break the reach analysis misses now stops the landing instead of surfacing later on the main branch.
+Finalize's landing gate runs tiers 1 and 2 over the whole tree at every landing, as it did before commit `5199821a0`.
+That commit narrowed every tier to the packages the change reaches and their dependents,
+and left the whole-tree run to the board-tidy upkeep.
+What a change impacts is hard to know, so the last step before landing runs everything:
+a failure the reach analysis misses must stop the landing, not surface later on main.
 
 ## What changes
 
-- `internal/landingshed`: Finalize narrows as it did before 5199821a0.
-  It runs over the diff only when the merge-in brought no parent commits onto a tree another verify passed.
-  When the merge-in brought parent commits, it narrows tier0 alone, from the task's merge base before the merge-in, and runs tiers 1 and 2 whole.
-  The fixer and the fix review verify with the key's call as it is.
-  The narrowing choice moves out of `finalize.go` into the new `finalize_narrowing.go`.
-- `internal/gatecli`, `internal/gatecore`, `internal/gateslot` and `internal/verifytree`: the `--tier0-base` flag, `Tier0BaseShares`, `Tier0BaseCall` and `verifytree.PassesOnTree` return, with their tests.
-  `gateslot.AdoptGateKey` is removed again.
-- `internal/dobbyengine`, `internal/beamcli` and the board-tidy stencils: the board tidy runs the single `upkeep` call again, `UpkeepCall` in place of `UpkeepCalls`.
-  The `adopt` call over the whole tree, which stood in for the landing gate, is dropped.
-- The farm rig tests in `internal/gatecli` no longer name `upkeep` in their `//lym:only` marker, since every landing runs them again.
-- `pattern/PATTERN-gate-slot.md`, `pattern/PATTERN-test-speed.md`, the gate template's comment and the package docs describe the gate as above.
-- `docs/research/run-time-savings-study.md` and its index entry record rank 2 as declined, with the reason.
+- `internal/landingshed`: `gateAndFix` no longer runs the key's call with `--diff`.
+  `narrowedGate` in the new `finalize_narrowing.go` narrows tier0 alone.
+  It does so when a merge base was read before the merge-in, the key has scope all, and the change trusts narrowing.
+  Tier0 then runs over the diff from that merge base, and every other tier runs whole.
+  Every other pass runs the key's call as it is.
+  `changeTrustsNarrowing` keeps its rules: no narrowing for a beam's landing, a high-risk change or an untrusted file.
+- `internal/gatecli`, `internal/gatecore` and `internal/gateslot`: `lym gate test` takes `--tier0-base <rev>` for a `--gate` key of scope all.
+  `tier0BaseScope` and `gatecore.Tier0BaseShares` run tier0 over the impacted set of the diff from the revision to the working tree.
+  The guard step covers the tier0 guard tests outside that set.
+  A derivation that falls back, a call with no tier0 or a hub under another scoper runs every tier whole.
+  Explicit targets win over the flag, and a notice says so.
+  `gateslot.Tier0BaseCall` replaces `gateslot.DiffCall`, and `verifytree.PassesOnTree` is gone.
+  Only the landing gate stops passing `--diff`; the flag stays for its other callers.
+- `internal/dobbyengine`, `internal/beamcli`, and the board-tidy upkeep fragments:
+  the board-tidy agent's upkeep step runs one gate call again, `gateslot.UpkeepGateKey`.
+  The whole-tree call of `gateslot.AdoptGateKey` and the list of calls added as a stand-in for the landing gate are dropped.
+  `TidyPromptInput.UpkeepCalls` and `Deps.UpkeepCalls` return to `UpkeepCall`, and the stencil marker to `upkeep_call`.
+- `pattern/PATTERN-gate-slot.md`, `pattern/PATTERN-test-speed.md`, the gate template, the package docs and the research notes
+  describe a Finalize gate that runs whole, with tier0's narrowing only.
+
+Work that landed after `5199821a0` stays.
 
 ## Design decisions
 
-- Work landed since 5199821a0 stays.
-  The `darn-guards` key, its markers and its template and pattern text are kept in the two files where the revert conflicted.
-  The later dobby wiring change in `internal/beamcli/dobbydeps.go` is kept as well.
-- The board tidy keeps its `upkeep` step, which ran before 5199821a0 and runs the tests that need not stop a task.
-  Only the parts added as a stand-in for the landing gate are dropped: the `adopt` call and the `upkeep` marker on the farm rigs.
-- The revert would have grown `internal/landingshed/finalize.go` past its file-length ratchet entry.
-  Moving the narrowing choice and `changeTrustsNarrowing` to `finalize_narrowing.go` shrinks it instead, and the entry is lowered to match.
+- Tier0 keeps the narrowing it had before `5199821a0`, since the break between two commits that each passed alone still reaches tier0 through the merge-in diff.
+- An up-to-date merge no longer skips tier 1 and 2 over a diff, since no landing gate runs `--diff` now.
+  The verify record's per-tree skip of a passed tree is unchanged.
 
-## Check by hand
+## To check by hand
 
-- No gate time was measured here.
-  The landing gate's time per run returns to what it was before 5199821a0, with tier 2 run whole at every landing whose merge-in brings parent commits.
-- A caller that passes `--tier0-base` to `lym gate test` works again.
+- Land one change through Finalize and confirm the gate runs tiers 1 and 2 whole and tier0 over the merge-in diff.
+- Confirm the board-tidy prompt renders its upkeep step with the single call.
+  The affected tests are `internal/dobbyengine/tidy_test.go`, `internal/gatecli/scopes_integration_test.go`
+  and `internal/landingshed/verifygate_integration_test.go`; none of them was run for this description.
 
 ## Merge danger
 
