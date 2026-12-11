@@ -1,7 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:46:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:46:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## reed-status-bar-two-rows
+
+- 12-11 14:46 landing by ly:DOBBY: reed-status-bar-two-rows: landed as c9f578fc52ae
+- 12-11 14:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-11 14:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-11 14:33 settle by arbiter: circling continue: Code-Bouncer round 1
+- 12-11 14:07 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:07 board-write by ly:orch: changed T3 reed-status-bar-two-rows: depends_on
+- 12-11 12:50 board-write by ly:orch: changed T3 reed-status-bar-two-rows: released, status draft → none
+- 12-11 12:50 board-write by ly:orch: changed T3 reed-status-bar-two-rows: depends_on
+- 12-11 12:50 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-11 12:40 board-write by ly:triage: changed T3 reed-status-bar-two-rows: body, handle E7 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged E6 autonomy-buttons-per-level into reed-status-bar-two-rows, because E7 and E6: both change reed status bar, one group of two notes makes one darn task
+- 12-11 12:01 board-write by ly:orch: created E7 reed-status-bar-two-rows (note)
 
 ## T11 language-format-lint
 
@@ -86,19 +100,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 14:11 board-write by ly:orch: changed E9 ts-farm-node-too-followup-f07ee1: body, triage_skip
 - 12-11 12:40 board-write by ly:triage: changed E9 ts-farm-node-too-followup-f07ee1: triage_skip, because E9: skip rule, its work waits on another machine (the farm)
 - 12-11 12:02 board-write by operator: created E9 ts-farm-node-too-followup-f07ee1 (note)
-
-## reed-status-bar-two-rows
-
-- 12-11 14:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-11 14:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-11 14:33 settle by arbiter: circling continue: Code-Bouncer round 1
-- 12-11 14:07 run-start by ly:DOBBY: started the run's first pass
-- 12-11 14:07 board-write by ly:orch: changed T3 reed-status-bar-two-rows: depends_on
-- 12-11 12:50 board-write by ly:orch: changed T3 reed-status-bar-two-rows: released, status draft → none
-- 12-11 12:50 board-write by ly:orch: changed T3 reed-status-bar-two-rows: depends_on
-- 12-11 12:50 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-11 12:40 board-write by ly:triage: changed T3 reed-status-bar-two-rows: body, handle E7 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged E6 autonomy-buttons-per-level into reed-status-bar-two-rows, because E7 and E6: both change reed status bar, one group of two notes makes one darn task
-- 12-11 12:01 board-write by ly:orch: created E7 reed-status-bar-two-rows (note)
 
 ## tent-github-writes
 
