@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:14:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:16:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P1 typescript-hubs
+
+- 12-11 15:16 board-write by ly:orch: removed P1 typescript-hubs
+- 12-11 09:07 board-write by ly:orch: created P1 typescript-hubs (project), because operator 2026-12-11: every TypeScript entry goes in its own project
 
 ## E5 deploy-needs-operator-approval
 
@@ -858,10 +863,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: profile none → solid, recipe none → darn
 - 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: handle B1 → T5, kind note → task, status none → draft
 - 12-10 20:16 board-write by ly:orch: created B1 reed-replay-rewrap (note)
-
-## P1 typescript-hubs
-
-- 12-11 09:07 board-write by ly:orch: created P1 typescript-hubs (project), because operator 2026-12-11: every TypeScript entry goes in its own project
 
 ## daemon-in-tent
 
