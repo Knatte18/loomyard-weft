@@ -15,5 +15,6 @@
     "Card 8's tented start answers a live driver as joined",
     "Card 8's tented arbiter settles no rulings again"
   ],
-  "merged": true
+  "merged": true,
+  "settled": true
 }
