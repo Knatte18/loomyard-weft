@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:42:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:42:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E6 verify-auth-status-renew-lead
 
+- 12-11 15:42 board-write by ly:orch: changed E6 verify-auth-status-renew-lead: depends_on
 - 12-11 15:42 board-write by ly:orch: created E6 verify-auth-status-renew-lead (note)
 
 ## tented-token-renew-ahead
