@@ -5129,3 +5129,4 @@
 {"time":"2026-12-11T13:58:43.972701467Z","id":"b44cb3be4570db24","machine":"neve","actor":"ly:orch","handle":"T2","slug":"tmux-verbs-outside-tent","kind":"board-write","what":"changed T2 tmux-verbs-outside-tent: depends_on","why":""}
 {"time":"2026-12-11T13:58:44.327107531Z","id":"e2d41ede4a8057c0","machine":"neve","actor":"ly:DOBBY","slug":"tmux-verbs-outside-tent","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T13:58:58.327893912Z","id":"6ddc5c8c13deddfd","machine":"neve","actor":"ly:orch","handle":"B5","slug":"raddle-task-never-waits","kind":"board-write","what":"created B5 raddle-task-never-waits (note)","why":""}
+{"time":"2026-12-11T14:06:46.497825931Z","id":"a74032d90098394b","machine":"neve","actor":"ly:AUTONOMY","slug":"tmux-verbs-outside-tent","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}

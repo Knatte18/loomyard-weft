@@ -1,14 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T13:58:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:06:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## B5 raddle-task-never-waits
-
-- 12-11 13:58 board-write by ly:orch: created B5 raddle-task-never-waits (note)
 
 ## tmux-verbs-outside-tent
 
+- 12-11 14:06 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 13:58 run-start by ly:DOBBY: started the run's first pass
 - 12-11 13:58 board-write by ly:orch: changed T2 tmux-verbs-outside-tent: depends_on
 - 12-11 12:20 board-write by ly:orch: changed T2 tmux-verbs-outside-tent: depends_on
@@ -19,6 +16,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 09:56 run-start by ly:DOBBY: started the run's first pass
 - 12-11 09:56 board-write by ly:orch: changed T2 tmux-verbs-outside-tent: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
 - 12-11 09:55 board-write by ly:orch: created T2 tmux-verbs-outside-tent (task), because operator 2026-12-11 go-ahead item 1 (tenter answers): design open, motif
+
+## B5 raddle-task-never-waits
+
+- 12-11 13:58 board-write by ly:orch: created B5 raddle-task-never-waits (note)
 
 ## P7 closed-area
 
