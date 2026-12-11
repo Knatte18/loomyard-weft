@@ -209,7 +209,7 @@
       "isolated": false,
       "brief": "Weft removal fails with Permission denied when scratch holds a read-only cache tree; make it writable before removal",
       "body": "## Seen\n\nRun `tent-policy-prob-followup-5959d9` blocked at Worktree-Teardown on 2026-12-11.\nThe weft worktree was deregistered, but removing its directory failed with Permission denied.\nUnder `.lym/scratch/timing/worst` in that worktree, 1159 directories had mode `dr-xr-xr-x`:\n`cache/`, `synced/`, `data/`, `marketplaces/` (including `.git/objects`) and `store/`.\nThis looks like a read-only module or plugin cache that a timing run wrote into scratch.\nRemoveAll cannot delete the children of a directory without owner write, so a resume fails the same way.\nAfter `chmod -R u+w` on the leftover tree, the resume failed again at the session-shutdown step.\nThat step runs `git status` in the weft directory, which git no longer knew: \"fatal: not a git repository\".\nThe run finished only after the directory had been deleted by hand.\n\n## Idea\n\nBefore its removal fails, the teardown makes every directory under the worktree owner-writable and then retries.\nThe directory belongs to the run, so nothing outside it is touched.\nA resume treats a weft directory that git has deregistered as a directory to remove, not as a worktree to check.\nA test covers a worktree whose scratch holds a read-only directory tree.\n",
-      "status": "running · Friction-Reflect",
+      "status": "done",
       "created": "2026-12-11T11:10:44Z",
       "revised": "2026-12-11T14:10:35Z",
       "released": "2026-12-11T14:10:53Z",

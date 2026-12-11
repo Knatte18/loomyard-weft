@@ -1,6 +1,6 @@
 # Worktree-Teardown fails on read-only directories in scratch
 
-`teardown-readonly-scratch` · Task · bug, landing, fabric · running · Friction-Reflect
+`teardown-readonly-scratch` · Task · bug, landing, fabric · done
 
 ## Seen
 
