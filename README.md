@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-11 09:27 UTC; every age below is as of then.
+Rendered 2026-12-11 09:44 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -24,7 +24,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 ## [P1 Node and TypeScript hubs](project-typescript-hubs.md) (3)
 
-`typescript-hubs` · Age 19m · Owner `neve`
+`typescript-hubs` · Age 36m · Owner `neve`
 
 lym supports hubs whose repository is Node and TypeScript: gate, farm, worktrees, skills and setup.
 
@@ -32,16 +32,16 @@ lym supports hubs whose repository is Node and TypeScript: gate, farm, worktrees
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **A new TypeScript hub needs its gate, lens and farm config typed by hand** | [`hub-language-setup-by-hand`](design-hub-language-setup-by-hand.md) | darn · solid | T1 |  |  | 1h<br>16m | config, gate |
+| T9 | **A new TypeScript hub needs its gate, lens and farm config typed by hand** | [`hub-language-setup-by-hand`](design-hub-language-setup-by-hand.md) | darn · solid | T1 |  |  | 1h<br>33m | config, gate |
 
 ### Enhancements (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E3 |  | **Run a TypeScript hub's vitest tiers on the farm** | [`ts-farm-node-toolchain`](design-ts-farm-node-toolchain.md) |  | 1h<br>6m | gate, farm |
-| E8 |  | **No TypeScript comment, testing or build skills for agent sessions** | [`ts-language-skills-missing`](design-ts-language-skills-missing.md) |  | 1h<br>19m | shuttle |
+| E3 |  | **Run a TypeScript hub's vitest tiers on the farm** | [`ts-farm-node-toolchain`](design-ts-farm-node-toolchain.md) |  | 1h<br>24m | gate, farm |
+| E8 |  | **No TypeScript comment, testing or build skills for agent sessions** | [`ts-language-skills-missing`](design-ts-language-skills-missing.md) |  | 1h<br>36m | shuttle |
 
-## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (7)
+## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (8)
 
 [`closed-area`](design-closed-area.md) · Age 2w · Owner `neve`
 
@@ -51,20 +51,20 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Detect a _tenter/ change at the Bolt pull** | [`tenter-config-di-followup-606710`](design-tenter-config-di-followup-606710.md) | darn · solid | starting · Worktree-Create | neve |  | 13h<br>36m | fabric, shuttle, config |
-| T6 | **Close the reed launch-script window tented sessions can rewrite** | [`reed-replay-rewr-followup-f23a98`](design-reed-replay-rewr-followup-f23a98.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 27m<br>16m | reed, shuttle |
+| T1 | **Detect a _tenter/ change at the Bolt pull** | [`tenter-config-di-followup-606710`](design-tenter-config-di-followup-606710.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 13h<br>54m | fabric, shuttle, config |
+| T6 | **Close the reed launch-script window tented sessions can rewrite** | [`reed-replay-rewr-followup-f23a98`](design-reed-replay-rewr-followup-f23a98.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 45m<br>33m | reed, shuttle |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Probe write grants beneath guarded directories** | [`tent-policy-prob-followup-5959d9`](design-tent-policy-prob-followup-5959d9.md) | darn · solid | T1 |  |  | 1h<br>16m | shuttle |
+| T7 | **Probe write grants beneath guarded directories** | [`tent-policy-prob-followup-5959d9`](design-tent-policy-prob-followup-5959d9.md) | darn · solid | T1 |  |  | 1h<br>33m | shuttle |
 
 ### Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T8 | **Build tenter into the lym binary, used only around agent launch** | [`tenter-in-lym-binary`](design-tenter-in-lym-binary.md) | darn · solid | T1<br>T7<br>T6 |  |  | 16h<br>16m | shuttle, cli |
+| T8 | **Build tenter into the lym binary, used only around agent launch** | [`tenter-in-lym-binary`](design-tenter-in-lym-binary.md) | darn · solid | T1<br>T7<br>T6 |  |  | 16h<br>33m | shuttle, cli |
 
 ### Research (1)
 
@@ -72,23 +72,23 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | R2 |  | `parked` **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• **Parked**: Operator 2026-12-07: waits a long time; tenter takes over the area<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | E1 |  | 4d<br>1h | shed, creel, slack, farm |
 
-### Enhancements (2)
+### Enhancements (3)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | **Network policy for lym under tenter: starting _tenter section, account placeholder, alerts and outside channels**<br>• A starting _tenter network section, the account placeholder, tenter alerts to the orch, and the exfil channels outside the network. | [`area-network-policy`](design-area-network-policy.md) |  | 3d<br>36m | shuttle, claude |
+| E1 |  | **Network policy for lym under tenter: starting _tenter section, account placeholder, alerts and outside channels**<br>• A starting _tenter network section, the account placeholder, tenter alerts to the orch, and the exfil channels outside the network. | [`area-network-policy`](design-area-network-policy.md) |  | 3d<br>54m | shuttle, claude |
 | E2 |  | **Decide whether the closed area reads its hub-wide grants from Bolt** | [`tenter-config-di-followup-9cd3e7`](design-tenter-config-di-followup-9cd3e7.md) |  | 13h<br>13h | config |
+| E4 |  | **Admit per-worktree state a confined session must not reach in PATTERN-lym-files** | [`pattern-lym-files-confined-state`](design-pattern-lym-files-confined-state.md) |  | 0m<br>0m | reed |
 
-## [P0 Root: entries under no project](project-root.md) (6)
+## [P0 Root: entries under no project](project-root.md) (5)
 
 Owner `neve`
 
-### Running (2)
+### Running (1)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Run watch posts halted for a run at Code-Bouncer that is running** | [`run-watch-halted-while-running`](design-run-watch-halted-while-running.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 27m<br>16m | dobby |
-| T3 | **Exit note on the fresh restart after a late resume refusal** | [`orch-exit-resume-followup-299ff4`](design-orch-exit-resume-followup-299ff4.md) | darn · light | Describe | neve | `B [2]` | 1h<br>16m | orch |
+| T2 | **Run watch posts halted for a run at Code-Bouncer that is running** | [`run-watch-halted-while-running`](design-run-watch-halted-while-running.md) | darn · light | landing · Finalize | neve | `B [2]` | 44m<br>34m | dobby |
 
 ### Research (2)
 
@@ -101,11 +101,11 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  | 3d<br>23h | gate |
+| E6 |  | **Set gate.farm.toolchains to send uv and node on the loomyard hub** | [`farm-uv-go-tiers-followup-1e9e5f`](design-farm-uv-go-tiers-followup-1e9e5f.md) |  | 3d<br>1d | gate |
 | E11 |  | **A task that asks its writer to wire a sandbox hub is refused at the clone** | [`trial-writer-cannot-wire-hub`](design-trial-writer-cannot-wire-hub.md) |  | 1h<br>1h | fabric, loom |
 
 ### Done (1)
 
 | # | Entry | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| T12 | **A fresh TypeScript task worktree has no node_modules, so npx fetches strangers** | [`ts-worktree-no-node-modules`](design-ts-worktree-no-node-modules.md) |  | 1h<br>1h | gate, shuttle |
+| T3 | **Exit note on the fresh restart after a late resume refusal** | [`orch-exit-resume-followup-299ff4`](design-orch-exit-resume-followup-299ff4.md) |  | 1h<br>34m | orch |

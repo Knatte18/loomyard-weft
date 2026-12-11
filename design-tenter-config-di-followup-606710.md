@@ -1,8 +1,6 @@
 # Detect a _tenter/ change at the Bolt pull
 
-`tenter-config-di-followup-606710` · Task · enhancement, fabric, shuttle, config · starting · Worktree-Create
-
-Depends on: [`ts-worktree-no-node-modules`](design-ts-worktree-no-node-modules.md)
+`tenter-config-di-followup-606710` · Task · enhancement, fabric, shuttle, config · running · Code-Burler-Fix
 
 Two fabricengine gaps left by the closed-area runs, built in one run.
 

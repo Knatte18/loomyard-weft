@@ -165,7 +165,6 @@
       "recipe": "darn",
       "depends_on": [
         "tenter-config-di-followup-606710",
-        "ts-worktree-no-node-modules",
         "tent-policy-prob-followup-5959d9",
         "reed-replay-rewr-followup-f23a98"
       ],
@@ -211,13 +210,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "ts-worktree-no-node-modules"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Two fabricengine gaps left by the closed-area runs, built in one run.\n\n## Detect a _tenter/ change at the Bolt pull\n\nA Bolt pull that brings in a change to `_tenter/` is caught only at the next launch's or restart's tenter check start\n(`Runner.checkTenterStart` in `internal/shuttleengine/tenter.go`), which refuses and stops with `tenter approve` as the way forward.\nRunning sessions keep the policy approved at their start.\n\nGive fabricengine's Bolt pull paths (`Pull` and `PullThenCommitWritten`) a changed-paths result.\nEach pull caller reads it above fabric and, when the `_tenter/` directory changed,\ntells the orch the tenter approve line, so lym stops cleanly with the approval as the way forward.\n\n## No detached pusher inside a tent\n\n`fabricengine.SpawnDetachedPush`, which a fabric commit and a status push call, starts a detached pusher with no check for a tent.\nA lym verb a tented agent runs that commits records through fabric so starts a pusher inside the tent, where it ends with the session.\nThe board and run pushers already start none inside a tent (`tenting.Inside`) and leave the start to the dobby tick.\n\nGive `SpawnDetachedPush` the same check: return nil inside a tent, so the dobby tick or the next unconfined push carries the commits.\n`internal/tenting` imports nothing above fabric, so fabricengine may import it; the test fits a fabric broad flow test.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-10T20:00:13Z",
       "revised": "2026-12-11T08:50:15Z",
       "released": "2026-12-11T08:50:17Z",
@@ -237,8 +234,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "tenter-config-di-followup-606710",
-        "ts-worktree-no-node-modules"
+        "tenter-config-di-followup-606710"
       ],
       "isolated": false,
       "brief": "",
@@ -248,29 +244,6 @@
       "released": "2026-12-11T09:10:59Z",
       "profile": "solid",
       "project": "closed-area"
-    },
-    {
-      "id": 2617,
-      "handle": "T12",
-      "slug": "ts-worktree-no-node-modules",
-      "title": "A fresh TypeScript task worktree has no node_modules, so npx fetches strangers",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "gate",
-        "shuttle"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.\n\nA task worktree gets no node_modules until the first gate call runs gate.build. The darn writer, before that call, ran `npx tsc --noEmit` in its worktree; npx found no local tsc, downloaded the unrelated registry package `tsc@2.0.4` and ran it, which printed that it is not the TypeScript compiler. The session ran no other type check before committing.\n\nSo an agent that checks its own work in a fresh worktree gets no check, and executes a package nobody chose. To weigh: install at worktree creation, run gate.build before the first writer session, or give sessions an npm setting that stops npx from installing.",
-      "status": "done",
-      "created": "2026-12-11T07:57:00Z",
-      "revised": "2026-12-11T08:00:53Z",
-      "released": "2026-12-11T08:01:03Z",
-      "profile": "solid"
     },
     {
       "id": 2620,
@@ -306,7 +279,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "ts-worktree-no-node-modules",
         "tenter-config-di-followup-606710"
       ],
       "isolated": false,
@@ -353,7 +325,7 @@
       "isolated": false,
       "brief": "",
       "body": "When an orch left in its pane is resumed and the session refuses the resume only at its first turn end, the watcher restarts it through OrchRestart.Fresh with an empty launchNote. The orch then comes back without the note that tells the operator how to end a beam or the hub. To carry the note there, the watcher has to know that the session it replaces came from an exit relaunch. A closure variable in internal/orchcli/watch.go does not survive the watcher's re-exec onto a new binary, so a durable form needs a new orchengine.State field, and ResetForFreshLaunch must decide whether to keep or clear it. The run left this out because the board entry asks only for the note on the exit relaunch's own launch.\n\nThe arbiter of run orch-exit-resumes left this work outside the run when it ruled finding F1 of round 1 at Code-Bouncer: Accept the gap. The exit note joins the exit relaunch's resume and its missing-transcript fresh fallback, as the board entry asks. The watcher's later fresh restart after a refusal seen at the first turn end stays the shared existing path and carries no note, as before this change.\n",
-      "status": "running · Describe",
+      "status": "done",
       "created": "2026-12-11T08:16:03Z",
       "revised": "2026-12-11T09:10:31Z",
       "released": "2026-12-11T09:10:51Z",
@@ -399,7 +371,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nOn 2026-12-11 the dobby's run watch posted three stop lines for runs that were running, each at Code-Bouncer:\n\n- `[run watch] orch-exit-resumes: halted; batten running at Run-Shed; child running at Code-Bouncer; since 2026-12-11T08:15:11Z`\n- `[run watch] reed-replay-rewrap: halted; batten running at Run-Shed; child running at Code-Bouncer; since 2026-12-11T08:50:03Z`\n- the same for `reed-replay-rewrap` again, since 08:58:31Z.\n\nA `lym batten status` read right after each showed `state: running`, an empty `error` and no pause reason.\nThe line's derived state (`runfsm.State(reading.Run)`) reads `halted` while batten and the child both read running,\nand `watchStop` in `internal/dobbyengine/runwatch.go` takes a derived `Halted` as a stop on its own.\nEach such line wakes the orch through the autonomy module for a stop that is not there.\n\n## Idea\n\nFind why the derived state reads halted around a Code-Bouncer step while batten and the child run,\nand make the run watch post a stop only for a run that stopped.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "landing · Finalize",
       "created": "2026-12-11T08:59:54Z",
       "revised": "2026-12-11T09:10:30Z",
       "released": "2026-12-11T09:10:49Z",
@@ -445,6 +417,25 @@
       "created": "2026-12-11T07:57:00Z",
       "revised": "2026-12-11T09:20:22Z",
       "project": "typescript-hubs"
+    },
+    {
+      "id": 2632,
+      "handle": "E4",
+      "slug": "pattern-lym-files-confined-state",
+      "title": "Admit per-worktree state a confined session must not reach in PATTERN-lym-files",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "reed"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "PATTERN-lym-files says a worktree's never-tracked state lives under `.lym`,\nand the machine-wide section takes only facts of the machine.\nRun `reed-replay-rewr-followup-f23a98` put reed's launch scripts in a lymdirs directory outside `.lym`,\nbecause a confined session is granted the worktree's `.lym` and must not reach the scripts;\nit landed with a Pattern-Departure trailer naming PATTERN-lym-files.\n\n## Idea\n\nAmend PATTERN-lym-files to admit per-worktree state that a confined session must not reach,\nkept under the per-user lym state directory in a named lymdirs directory.\nUpdate PATTERN.md's entry line and the Durable and ephemeral state and Machine-wide state rules in `pattern/PATTERN-lym-files.md`,\nand drop the departure once the rule covers it.\n",
+      "created": "2026-12-11T09:44:12Z",
+      "revised": "2026-12-11T09:44:12Z",
+      "project": "closed-area"
     }
   ],
   "prime_owner": "neve",
