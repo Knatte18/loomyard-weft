@@ -1,0 +1,210 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index ae3ce7d61..659dfb1a4 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -398,7 +398,7 @@ and leaves the rest of the report as it was.
+ - [retro-20261116-115411](retro/retro-20261116-115411/report.md) — ten runs landed up to 2026-11-16T11:54:11Z, audited from their transcripts, with four proposals to the agent environment, most severe first.
+   Outcome: all four proposals were acted on: the reviewer's diff is staged in pieces (`0acf880f6`), refusals say nothing ran (`a3b16a709`), and a rubric line was added and the clause deleted (`7ecfcaeb3`).
+ - [bug-hunt-runs](bug-hunt-runs.md) — a read-only hunt for faults that break a run or lose data in the run engine's packages, the most harmful filed as bug notes and the rest listed with why they were left.
+-  Outcome: open; nothing has yet acted on the study.
++  Outcome: open; arbiter-attempt-torn-record and decision-record-inplace-write are fixed, the arbiter records and the decision record now written through an atomic replace.
+ 
+ ## rewrite — clean-room rewrites
+ 
+diff --git a/docs/research/bug-hunt-runs.md b/docs/research/bug-hunt-runs.md
+index 23bea5e25..45488991e 100644
+--- a/docs/research/bug-hunt-runs.md
++++ b/docs/research/bug-hunt-runs.md
+@@ -6,7 +6,8 @@ commit: 61479d0b2
+ by: bug-hunt-runs, darn writer on claude-opus-5-5
+ status: open
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  open; arbiter-attempt-torn-record and decision-record-inplace-write are fixed,
++  the arbiter records and the decision record now written through an atomic replace.
+ ```
+ 
+ A read-only hunt for faults that break a run or lose data, in the packages that drive a run.
+diff --git a/internal/loomcli/decision.go b/internal/loomcli/decision.go
+index 28e7b2c90..29563082d 100644
+--- a/internal/loomcli/decision.go
++++ b/internal/loomcli/decision.go
+@@ -38,6 +38,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/discussionparser"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/fsx"
+ 	"github.com/Knatte18/loomyard/internal/gatefixer"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+@@ -341,7 +342,7 @@ type decisionDeps struct {
+ 	recordRel string
+ 	// lockRecord takes the run's decision lock, waiting while another holder has it, and returns its release.
+ 	lockRecord func() (release func() error, err error)
+-	// writeRecord writes data as the decision record's working copy.
++	// writeRecord replaces the decision record's working copy whole with data, so a reader never sees a partial record.
+ 	writeRecord func(data []byte) error
+ 	// commitReplace commits the record alone with msg and trailers; committed is false when nothing was staged.
+ 	commitReplace func(msg string, trailers []fabriclayout.Trailer) (committed bool, err error)
+@@ -863,8 +864,7 @@ func decisionCallerRefusal(deps decisionDeps, by string) string {
+ 	return fmt.Sprintf("the caller %q is a task session; way forward: a design call after the Discussion is the parent's to record; ask %s to run the verb; the operator's own unnamed shell may always run it", deps.strandName, parent.Name)
+ }
+ 
+-// decisionParentUnresolved returns the refusal text for the named caller.
+-// It covers the case where the orchs that may record on the run could not be resolved.
++// decisionParentUnresolved returns the refusal for caller when the orchs that may record on the run are unresolved.
+ func decisionParentUnresolved(caller string, err error) string {
+ 	return fmt.Sprintf("the caller %q is a named session; way forward: the run's parent could not be resolved (%s); the operator's own unnamed shell may still run the verb", caller, err)
+ }
+@@ -891,10 +891,10 @@ func readPriorRecord(path string) ([]byte, bool, error) {
+ 	return data, err == nil, err
+ }
+ 
+-// restoreRecord writes prior back to path, or removes the file when it did not exist before.
++// restoreRecord replaces path whole with prior, never in place, or removes the file when it did not exist before.
+ func restoreRecord(path string, prior []byte, existed bool) error {
+ 	if existed {
+-		return os.WriteFile(path, prior, 0o644)
++		return fsx.AtomicWriteBytes(path, prior)
+ 	}
+ 	if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
+ 		return err
+@@ -1794,7 +1794,7 @@ func newDecisionDeps(target *lymcwd.Location, recipe, strandName string) (decisi
+ 		recordUnderLym: filepath.ToSlash(recordUnderLym),
+ 		recordRel:      filepath.ToSlash(record.rel),
+ 		lockRecord:     func() (func() error, error) { return holdDecisionLock(recordPath) },
+-		writeRecord:    func(data []byte) error { return os.WriteFile(recordPath, data, 0o644) },
++		writeRecord:    func(data []byte) error { return fsx.AtomicWriteBytes(recordPath, data) },
+ 		commitReplace: func(msg string, trailers []fabriclayout.Trailer) (bool, error) {
+ 			_, committed, err := fabricengine.CommitAnchoredPathsWithTrailers(fabricengine.NewMutations(""), target, []string{record.rel}, msg, trailers, fabricengine.EnvSyncOptions())
+ 			return committed, err
+diff --git a/internal/loomcli/decision_test.go b/internal/loomcli/decision_test.go
+index 8f75f8d89..6bdfd55bf 100644
+--- a/internal/loomcli/decision_test.go
++++ b/internal/loomcli/decision_test.go
+@@ -38,6 +38,40 @@ import (
+ 
+ const decisionPriorRecord = "# Record\n\n## Decisions\n\n### First\n\nDecision: a.\n"
+ 
++// TestRestoreRecordReplacesTheFileWhole pins that restoring a record swaps in a new file.
++func TestRestoreRecordReplacesTheFileWhole(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	path := filepath.Join(t.TempDir(), "decision-record.md")
++	if err := os.WriteFile(path, []byte("written\n"), 0o644); err != nil {
++		t.Fatalf("write record: %v", err)
++	}
++	// A path stat on Windows reads the file ID only when compared, after the swap,
++	// so the ID is read through a handle, closed before the swap.
++	record, err := os.Open(path)
++	if err != nil {
++		t.Fatalf("open record: %v", err)
++	}
++	before, err := record.Stat()
++	record.Close()
++	if err != nil {
++		t.Fatalf("stat record: %v", err)
++	}
++	if err := restoreRecord(path, []byte(decisionPriorRecord), true); err != nil {
++		t.Fatalf("restoreRecord = %v; want nil", err)
++	}
++	after, err := os.Stat(path)
++	if err != nil {
++		t.Fatalf("stat restored record: %v", err)
++	}
++	if os.SameFile(before, after) {
++		t.Errorf("restoreRecord rewrote the record in place; want a new file swapped in")
++	}
++	if got, err := os.ReadFile(path); err != nil || string(got) != decisionPriorRecord {
++		t.Errorf("record = %q, %v; want %q", got, err, decisionPriorRecord)
++	}
++}
++
+ // decisionFake is a decisionDeps over a temp record.
+ // Its append writes the entry at the end of the file, and the test sets its outcomes.
+ type decisionFake struct {
+diff --git a/internal/loomengine/arbiter.go b/internal/loomengine/arbiter.go
+index a50cdb5c3..bcf11a5bb 100644
+--- a/internal/loomengine/arbiter.go
++++ b/internal/loomengine/arbiter.go
+@@ -22,6 +22,7 @@ import (
+ 	"gopkg.in/yaml.v3"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/fsx"
+ 	"github.com/Knatte18/loomyard/internal/hubevents"
+ 	"github.com/Knatte18/loomyard/internal/sheddriver"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+@@ -395,15 +396,13 @@ func RemoveArbiterMarker(path string) error {
+ }
+ 
+ // writeArbiterJSON creates path's directory and writes v there as indented JSON.
++// It replaces the file whole, so a kill or a full disk mid-write leaves the prior record and never a torn one.
+ func writeArbiterJSON(path string, v any) error {
+ 	data, err := json.MarshalIndent(v, "", "  ")
+ 	if err != nil {
+ 		return fmt.Errorf("loom: encode arbiter record %q: %w", path, err)
+ 	}
+-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+-		return fmt.Errorf("loom: create arbiter record directory: %w", err)
+-	}
+-	if err := os.WriteFile(path, append(data, '\n'), 0o644); err != nil {
++	if err := fsx.AtomicWriteBytes(path, append(data, '\n')); err != nil {
+ 		return fmt.Errorf("loom: write arbiter record %q: %w", path, err)
+ 	}
+ 	return nil
+diff --git a/internal/loomengine/arbiter_test.go b/internal/loomengine/arbiter_test.go
+index 6ad85a44a..79d34895d 100644
+--- a/internal/loomengine/arbiter_test.go
++++ b/internal/loomengine/arbiter_test.go
+@@ -112,6 +112,7 @@ func TestSettleEventDraft(t *testing.T) {
+ // TestArbiterAttempts pins attempt write and read, where the directory is filled in and never serialized.
+ // It also pins listing in attempt order and that an absent directory lists none.
+ // A subdirectory with no attempt.json is refused by name.
++// A rewrite replaces attempt.json with a new file instead of rewriting it in place.
+ func TestArbiterAttempts(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -150,6 +151,42 @@ func TestArbiterAttempts(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("a rewrite swaps in a new attempt.json and reads back the new deadline", func(t *testing.T) {
++		t.Parallel()
++		dir := filepath.Join(t.TempDir(), "attempt-1")
++		path := filepath.Join(dir, "attempt.json")
++		if err := WriteArbiterAttempt(dir, attempt(1)); err != nil {
++			t.Fatalf("WriteArbiterAttempt = %v; want nil", err)
++		}
++		// A path stat on Windows reads the file ID only when compared, after the swap,
++		// so the ID is read through a handle, closed before the swap.
++		record, err := os.Open(path)
++		if err != nil {
++			t.Fatalf("open attempt.json: %v", err)
++		}
++		before, err := record.Stat()
++		record.Close()
++		if err != nil {
++			t.Fatalf("stat attempt.json: %v", err)
++		}
++		extended := attempt(1)
++		extended.Deadline = extended.Deadline.Add(time.Hour)
++		if err := WriteArbiterAttempt(dir, extended); err != nil {
++			t.Fatalf("WriteArbiterAttempt(extended) = %v; want nil", err)
++		}
++		after, err := os.Stat(path)
++		if err != nil {
++			t.Fatalf("stat rewritten attempt.json: %v", err)
++		}
++		if os.SameFile(before, after) {
++			t.Errorf("WriteArbiterAttempt rewrote attempt.json in place; want a new file swapped in")
++		}
++		got, err := ReadArbiterAttempt(dir)
++		if err != nil || !got.Deadline.Equal(extended.Deadline) {
++			t.Errorf("ReadArbiterAttempt deadline = %v, %v; want %v", got.Deadline, err, extended.Deadline)
++		}
++	})
++
+ 	t.Run("list sorts by number, ignores files and lists none for an absent directory", func(t *testing.T) {
+ 		t.Parallel()
+ 		root := filepath.Join(t.TempDir(), "arbiter")
