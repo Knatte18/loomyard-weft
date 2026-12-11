@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:03:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:04:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gate-tier-refusal-pointer
+
+- 12-11 17:04 landing by ly:DOBBY: gate-tier-refusal-pointer: landed as 8d54ca18f562
+- 12-11 16:45 run-start by ly:DOBBY: started the run's first pass
+- 12-11 16:45 board-write by ly:orch: changed T4 gate-tier-refusal-pointer: released, status draft → none
+- 12-11 16:44 board-write by ly:orch: changed T4 gate-tier-refusal-pointer: profile none → speed
+- 12-11 16:44 board-write by ly:orch: changed T4 gate-tier-refusal-pointer: handle E2 → T4, kind note → task, status none → draft
 
 ## session-title-strand-name
 
@@ -58,13 +66,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 16:46 board-write by ly:orch: changed T12 raddle-files-rel-followup-772b50: profile none → light
 - 12-11 16:46 board-write by ly:orch: changed T12 raddle-files-rel-followup-772b50: handle E4 → T12, kind note → task, status none → draft
 - 12-11 15:38 board-write by operator: created E4 raddle-files-rel-followup-772b50 (note)
-
-## gate-tier-refusal-pointer
-
-- 12-11 16:45 run-start by ly:DOBBY: started the run's first pass
-- 12-11 16:45 board-write by ly:orch: changed T4 gate-tier-refusal-pointer: released, status draft → none
-- 12-11 16:44 board-write by ly:orch: changed T4 gate-tier-refusal-pointer: profile none → speed
-- 12-11 16:44 board-write by ly:orch: changed T4 gate-tier-refusal-pointer: handle E2 → T4, kind note → task, status none → draft
 
 ## escalation-forward-settled
 
