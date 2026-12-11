@@ -5066,3 +5066,4 @@
 {"time":"2026-12-11T13:05:29.862282883Z","id":"76b9b950e8e611b5","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-11T13:05:35.287576085Z","id":"f5a008ff76bded5b","machine":"neve","actor":"ly:AUTONOMY","slug":"autonomy-mailbox-head-blocks","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-11T13:07:33.96711649Z","id":"c21f559161e02d91","machine":"neve","actor":"ly:DOBBY","slug":"subagents-cd-despite-rule","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-11T13:16:44.032964788Z","id":"3dbaa3e259305ba4","machine":"neve","actor":"ly:DOBBY","slug":"running-project-body-uneditable","kind":"run-start","what":"started the run's first pass","why":""}

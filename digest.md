@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T13:07:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T13:16:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## running-project-body-uneditable
+
+- 12-11 13:16 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:48 board-write by ly:orch: changed T29 running-project-body-uneditable: released, status draft → none
+- 12-11 10:48 board-write by ly:orch: changed T29 running-project-body-uneditable: profile none → light
+- 12-11 10:48 board-write by ly:orch: changed T29 running-project-body-uneditable: handle E7 → T29, kind note → task, status none → draft
 
 ## subagents-cd-despite-rule
 
@@ -388,12 +395,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E6 farm-uv-go-tiers-followup-1e9e5f
 
 - 12-11 10:48 board-write by ly:orch: removed E6 farm-uv-go-tiers-followup-1e9e5f
-
-## T29 running-project-body-uneditable
-
-- 12-11 10:48 board-write by ly:orch: changed T29 running-project-body-uneditable: released, status draft → none
-- 12-11 10:48 board-write by ly:orch: changed T29 running-project-body-uneditable: profile none → light
-- 12-11 10:48 board-write by ly:orch: changed T29 running-project-body-uneditable: handle E7 → T29, kind note → task, status none → draft
 
 ## hub-language-setup-by-hand
 
