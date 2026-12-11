@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## tent-credentials-out
 
+- 12-11 16:18 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 16:18 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-11 16:18 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 at the hard cap; F11 closed by the verifier, no open BLOCKING finding, gate green. Arbiter rulings: F12 accepted, docs/tenter-network.md is on main (c9dc0a4cc) and names LYM_GITHUB_API_URL and the github-api route, so the reference resolves when this branch lands; F13 accepted, revivalLine is the tested seam since RevivalWrap only loads config and the account and calls it with tenterSeams{}.
 - 12-11 16:09 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
