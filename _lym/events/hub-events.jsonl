@@ -4938,3 +4938,4 @@
 {"time":"2026-12-11T11:50:51.085581695Z","id":"61c4513b1dd7e84e","machine":"neve","actor":"ly:orch","kind":"config-change","what":"gate.tiers.tier1.farm absent → true in the default layer","why":""}
 {"time":"2026-12-11T11:50:53.442004951Z","id":"60242b08137b67b0","machine":"neve","actor":"ly:orch","handle":"T5","slug":"ts-farm-node-toolchain","kind":"board-write","what":"changed T5 ts-farm-node-toolchain: released","why":""}
 {"time":"2026-12-11T11:52:17.44150618Z","id":"a8d3ddd8aae9a8fa","machine":"neve","actor":"ly:DOBBY","slug":"ts-farm-node-toolchain","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-11T11:52:38.074038858Z","id":"a96c8c2ac1e790ea","machine":"neve","actor":"operator","kind":"board-write","what":"changed T17 arbiter-attempt-torn-record: depends_on; changed T20 loop-failed-stop-dropped: depends_on; removed T16 circling-decision-torn-wedge","why":""}

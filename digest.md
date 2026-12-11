@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T11:52:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T11:52:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## ts-farm-node-toolchain
@@ -991,6 +991,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 11:52 board-write by operator: changed T17 arbiter-attempt-torn-record: depends_on; changed T20 loop-failed-stop-dropped: depends_on; removed T16 circling-decision-torn-wedge
 - 12-11 11:40 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `tenter-config-di-followup-9cd3e7`, `close-window-after-run-shed`, `deploy-needs-operator-approval`, `teardown-readonly-scratch`; notes gone: none, because No two notes share a group and none is marked due, so each waits for a later line. E2, E4 and E5 each need a Discussion before code and so form groups of their own; E4 may need a project because its work spans loom recipes, batten's Land and the dobby; B1 is a lone teardown fix with no other note in its package.
 - 12-11 11:39 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-11 11:10 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
