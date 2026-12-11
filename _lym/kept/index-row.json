@@ -1,0 +1,16 @@
+{
+  "slug": "code-round2-verify-fix",
+  "handle": "T17",
+  "title": "Check a continued BLOCKING fix with the Bouncer's verify, not a full second round",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "85740efc1be568c9904f62f2553daff934d74adc",
+  "landing_time": "2026-12-11T18:20:04Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
