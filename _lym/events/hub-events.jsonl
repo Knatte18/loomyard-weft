@@ -4525,3 +4525,4 @@
 {"time":"2026-12-11T08:00:55.592397417Z","id":"d81ba430cbaf4dbd","machine":"neve","actor":"ly:orch","handle":"T3","slug":"tenting-read-fails-closed","kind":"board-write","what":"changed T3 tenting-read-fails-closed: released, status draft → none","why":""}
 {"time":"2026-12-11T08:00:56.533297568Z","id":"512c45a9fad1f4b4","machine":"neve","actor":"ly:DOBBY","slug":"tenting-read-fails-closed","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T08:00:56.675541994Z","id":"20c77db42d8ec121","machine":"neve","actor":"ly:orch","handle":"T4","slug":"prebuilt-prune-live","kind":"board-write","what":"changed T4 prebuilt-prune-live: released, status draft → none","why":""}
+{"time":"2026-12-11T08:00:57.731865336Z","id":"aeb02cf284dd9298","machine":"neve","actor":"ly:orch","handle":"T5","slug":"reed-replay-rewrap","kind":"board-write","what":"changed T5 reed-replay-rewrap: released, status draft → none","why":""}

@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:00:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:00:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 reed-replay-rewrap
+
+- 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: released, status draft → none
+- 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: profile none → solid, recipe none → darn
+- 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: handle B1 → T5, kind note → task, status none → draft
+- 12-10 20:16 board-write by ly:orch: created B1 reed-replay-rewrap (note)
 
 ## T4 prebuilt-prune-live
 
@@ -55,12 +62,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 08:00 board-write by ly:orch: changed T7 daemon-in-tent: profile none → solid, recipe none → darn
 - 12-11 08:00 board-write by ly:orch: changed T7 daemon-in-tent: handle B2 → T7, kind note → task, status none → draft
 - 12-10 20:16 board-write by ly:orch: created B2 daemon-in-tent (note)
-
-## T5 reed-replay-rewrap
-
-- 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: profile none → solid, recipe none → darn
-- 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: handle B1 → T5, kind note → task, status none → draft
-- 12-10 20:16 board-write by ly:orch: created B1 reed-replay-rewrap (note)
 
 ## E8 ts-language-skills-missing
 
