@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:35:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:35:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenter-policy-drift-check
+
+- 12-11 18:35 run-start by ly:DOBBY: started the run's first pass
+- 12-11 18:07 board-write by ly:orch: changed T14 tenter-policy-drift-check: released, status draft → none
+- 12-11 18:07 board-write by ly:orch: changed T14 tenter-policy-drift-check: profile none → light, recipe none → darn
+- 12-11 18:07 board-write by ly:orch: changed T14 tenter-policy-drift-check: depends_on, handle E4 → T14, kind note → task, status none → draft
+- 12-11 17:21 board-write by ly:orch: created E4 tenter-policy-drift-check (note)
 
 ## tented-tmpdir-per-session
 
@@ -158,13 +166,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 18:07 board-write by ly:orch: changed T19 creel-sender-spoof-check: handle F1 → T19, kind note → task, status none → draft
 - 12-11 17:15 board-write by ly:orch: changed F1 creel-sender-spoof-check: depends_on
 - 12-11 17:15 board-write by ly:orch: created F1 creel-sender-spoof-check (note)
-
-## T14 tenter-policy-drift-check
-
-- 12-11 18:07 board-write by ly:orch: changed T14 tenter-policy-drift-check: released, status draft → none
-- 12-11 18:07 board-write by ly:orch: changed T14 tenter-policy-drift-check: profile none → light, recipe none → darn
-- 12-11 18:07 board-write by ly:orch: changed T14 tenter-policy-drift-check: depends_on, handle E4 → T14, kind note → task, status none → draft
-- 12-11 17:21 board-write by ly:orch: created E4 tenter-policy-drift-check (note)
 
 ## creel-cross-hub-followup-1d10bf
 
