@@ -1,6 +1,6 @@
 # Farm gate fails on node skips when no node toolchain was carried
 
-`farm-node-carried-without-lock` · Task · bug, farm, gate · starting · Open-Window
+`farm-node-carried-without-lock` · Task · bug, farm, gate · starting · Open-IDE
 
 ## Seen
 
