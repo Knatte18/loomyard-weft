@@ -1,0 +1,176 @@
+diff --git a/internal/gatefixer/await.go b/internal/gatefixer/await.go
+index 4fb2d7612..aa70937a6 100644
+--- a/internal/gatefixer/await.go
++++ b/internal/gatefixer/await.go
+@@ -17,6 +17,10 @@ import (
+ // pollTick is how often Await re-reads the fixer's state.
+ const pollTick = time.Second
+ 
++// pollFailureLimit is how many polls in a row may fail to read the fixer's state before Await returns the failure.
++// A read that fails for a moment then never ends a healthy fixer.
++const pollFailureLimit = 5
++
+ // Result is one bounded wait's outcome.
+ type Result struct {
+ 	// Status is StatusRunning when the wait elapsed first, else StatusDone or StatusDead.
+@@ -33,7 +37,7 @@ type Result struct {
+ 	Warnings []string
+ }
+ 
+-// Await blocks up to wait for rec's fixer to reach a terminal classification, polling once a second on deps.Clock.
++// Await blocks for about wait for rec's fixer to reach a terminal classification, polling once a second on deps.Clock.
+ // The fixer is done once rec.ReplyPath exists.
+ // A fixer whose newest turn the usage limit ended is held while a Starter with the UsageLimitHolder capability holds it.
+ // It is dead in three cases, checked in this order.
+@@ -48,6 +52,8 @@ type Result struct {
+ // The strand is read before the timeout.
+ // A fixer a stop ended is therefore never reported as slow, however long the stop lasted.
+ // A wait that elapses first returns StatusRunning.
++// A poll that fails to read the fixer's state is read again on the next tick, past the wait if need be.
++// Await returns the failure once pollFailureLimit polls in a row failed.
+ // Every terminal result stops the strand; only done also reads the reply and removes the run directory.
+ // A failed stop, reply read or removal is a warning.
+ // Await never marks rec terminal: the caller does, through its store.
+@@ -97,12 +103,22 @@ func Await(deps Deps, rec *Record, timeout, wait time.Duration) (*Result, error)
+ 
+ 	deadline := clock.Now().Add(wait)
+ 	var status, deadReason string
++	// A failing poll ignores the deadline: a wait that returned running mid-failure would restart the count,
++	// so a read that never recovers would never end the fixer.
++	failures := 0
+ 	for {
+ 		var terminal bool
+ 		status, deadReason, terminal, err = classify()
+ 		if err != nil {
+-			return nil, err
++			failures++
++			if failures >= pollFailureLimit {
++				return nil, err
++			}
++			logger.Warn("gatefixer: a poll of the fixer's state failed; it is read again on the next tick", "strand", rec.StrandGUID, "failures", failures, "error", err)
++			clock.Sleep(pollTick)
++			continue
+ 		}
++		failures = 0
+ 		if terminal || clock.Now().After(deadline) {
+ 			break
+ 		}
+diff --git a/internal/gatefixer/await_test.go b/internal/gatefixer/await_test.go
+index 5408b8e46..19d4bab8f 100644
+--- a/internal/gatefixer/await_test.go
++++ b/internal/gatefixer/await_test.go
+@@ -13,6 +13,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
++	"github.com/Knatte18/loomyard/internal/reedengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -309,6 +310,51 @@ func TestAwait(t *testing.T) {
+ 		}
+ 	})
+ 
++	// The reed status read fails on each of the row's failingReads, counted from 1;
++	// every other read finds the fixer's strand live.
++	// The fake clock advances a second per poll, so a wait of 5s ends on the first successful poll from the seventh on.
++	pollFailureRows := []struct {
++		name            string
++		failingReads    []int
++		wait            time.Duration
++		wantErr         bool
++		wantStatusReads int
++	}{
++		{"FailuresBelowTheLimitAreReadAgainAndKeepFixerRunning", []int{1, 2, 3, 4}, 0, false, 5},
++		{"FailuresReachingTheLimitAreAnError", []int{1, 2, 3, 4, 5}, 0, true, 5},
++		{"ASuccessfulPollResetsTheFailureCount", []int{1, 2, 3, 4, 6, 7, 8, 9}, 5 * time.Second, false, 10},
++	}
++	for _, tt := range pollFailureRows {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			fx := newFixture(t)
++			rec := fx.spawn(t)
++			strands := fx.reed.Strands
++			statusReads := 0
++			fx.reed.StatusFn = func() (reedengine.StatusResult, error) {
++				statusReads++
++				if slices.Contains(tt.failingReads, statusReads) {
++					return reedengine.StatusResult{}, os.ErrDeadlineExceeded
++				}
++				return reedengine.StatusResult{Strands: strands}, nil
++			}
++
++			result, err := Await(fx.deps, rec, timeout, tt.wait)
++			if gotErr := err != nil; gotErr != tt.wantErr {
++				t.Fatalf("Await() = %+v, %v; want error %v", result, err, tt.wantErr)
++			}
++			if !tt.wantErr && result.Status != StatusRunning {
++				t.Errorf("Await().Status = %q; want %q", result.Status, StatusRunning)
++			}
++			if statusReads != tt.wantStatusReads {
++				t.Errorf("reed status reads = %d; want %d", statusReads, tt.wantStatusReads)
++			}
++			if len(fx.stopper.guids) != 0 {
++				t.Errorf("stopped = %v; want nothing stopped", fx.stopper.guids)
++			}
++		})
++	}
++
+ 	errorRows := []struct {
+ 		name    string
+ 		mutate  func(rec *Record)
+diff --git a/internal/gatefixer/doc.go b/internal/gatefixer/doc.go
+index 9673d16a0..7ae8023b2 100644
+--- a/internal/gatefixer/doc.go
++++ b/internal/gatefixer/doc.go
+@@ -31,6 +31,8 @@
+ // A Starter with the WaitReader capability also leaves out the time the fixer waited on gate calls of its own.
+ // A gone strand whose shuttle run lym recorded as interrupted is dead as interrupted, never as timed out.
+ // A machine stop leaves a run recorded that way.
++// A poll that fails to read the fixer's state is read again on the next tick.
++// Only a bounded run of failed polls in a row ends Await with an error.
+ // Every terminal result stops the strand.
+ // Await never marks a record terminal; the caller does.
+ // Registrar builds the Deps.Register seam that registers a fixer's pane process with runproc,
+diff --git a/internal/gatefixer/fixer.go b/internal/gatefixer/fixer.go
+index 5fb062b73..6897decef 100644
+--- a/internal/gatefixer/fixer.go
++++ b/internal/gatefixer/fixer.go
+@@ -12,7 +12,9 @@ type Fixer interface {
+ 	// Without one, it spawns a strand under spec and records it in store.
+ 	// It reports whether this call spawned the fixer.
+ 	SpawnOrAttach(store Store, spec Spec) (*Record, bool, error)
+-	// Await blocks up to wait for rec's fixer to reach a terminal classification, bounding its run by timeout.
++	// Await blocks for about wait for rec's fixer to reach a terminal classification, bounding its run by timeout.
++	// A run of failing polls may carry the wait past wait by a few poll ticks.
++	// It ends when a poll succeeds or the failure is returned.
+ 	Await(rec *Record, timeout, wait time.Duration) (*Result, error)
+ 	// Stop ends rec's strand, and is a no-op for one that is already gone.
+ 	Stop(rec *Record) error
+diff --git a/internal/websterengine/planfixer.go b/internal/websterengine/planfixer.go
+index 2ce84ed24..e24059d47 100644
+--- a/internal/websterengine/planfixer.go
++++ b/internal/websterengine/planfixer.go
+@@ -196,7 +196,7 @@ func FixPlanSpawnOrAttach(deps FixPlanDeps, st *State, clk Clock) (*PlanFixerSta
+ 	return rec, true, nil
+ }
+ 
+-// FixPlanAwait blocks up to wait for rec's plan fixer to reach a terminal state.
++// FixPlanAwait blocks for about wait for rec's plan fixer to reach a terminal state.
+ // The fixer's timeout is the webster.recovery_timeout_min setting.
+ // On done, the verdict is the reply's first line after "verdict: ",
+ // and a reply without a known verdict reads as PlanFixVerdictPlanWriter.
+diff --git a/internal/websterengine/verifyfixer.go b/internal/websterengine/verifyfixer.go
+index a8eccf14d..f0ac5fc60 100644
+--- a/internal/websterengine/verifyfixer.go
++++ b/internal/websterengine/verifyfixer.go
+@@ -253,7 +253,8 @@ func FixVerifySpawnOrAttach(deps FixVerifyDeps, st *State, clk Clock) (*VerifyFi
+ 	return st.VerifyFixers[len(st.VerifyFixers)-1], spawned, nil
+ }
+ 
+-// FixVerifyAwait blocks up to wait for rec's cold fixer to reach a terminal classification, polling on the shared tick.
++// FixVerifyAwait blocks for about wait for rec's cold fixer to reach a terminal classification.
++// It polls on the shared tick.
+ // The fixer is done once its reply file exists.
+ // It is dead, checked in this order, when its newest turn ended without one (DeadReasonAsking);
+ // when its strand is gone (DeadReasonDied, or gatefixer.DeadReasonInterrupted for a run recorded as interrupted);
