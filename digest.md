@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:50:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:51:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## creel-cross-hub-followup-1d10bf
+
+- 12-11 17:51 landing by ly:DOBBY: creel-cross-hub-followup-1d10bf: landed as 64fee3ed7029
+- 12-11 17:29 run-start by ly:DOBBY: started the run's first pass
+- 12-11 15:08 board-write by ly:orch: changed T18 creel-cross-hub-followup-1d10bf: released, status draft → none
+- 12-11 15:08 board-write by ly:orch: changed T18 creel-cross-hub-followup-1d10bf: profile none → light
+- 12-11 15:08 board-write by ly:orch: changed T18 creel-cross-hub-followup-1d10bf: depends_on, handle E6 → T18, kind note → task, status none → draft
+- 12-11 14:41 board-write by operator: created E6 creel-cross-hub-followup-1d10bf (note)
 
 ## autonomy-slack-knockoffs
 
@@ -94,14 +103,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 17:05 run-start by ly:DOBBY: started the run's first pass
 - 12-11 17:05 board-write by ly:orch: changed T4 run-time-savings-study: released, status draft → none
 - 12-11 17:05 board-write by ly:orch: created T4 run-time-savings-study (task)
-
-## creel-cross-hub-followup-1d10bf
-
-- 12-11 17:29 run-start by ly:DOBBY: started the run's first pass
-- 12-11 15:08 board-write by ly:orch: changed T18 creel-cross-hub-followup-1d10bf: released, status draft → none
-- 12-11 15:08 board-write by ly:orch: changed T18 creel-cross-hub-followup-1d10bf: profile none → light
-- 12-11 15:08 board-write by ly:orch: changed T18 creel-cross-hub-followup-1d10bf: depends_on, handle E6 → T18, kind note → task, status none → draft
-- 12-11 14:41 board-write by operator: created E6 creel-cross-hub-followup-1d10bf (note)
 
 ## strand-identity-tent-check
 
