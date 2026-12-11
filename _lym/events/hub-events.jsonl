@@ -5258,3 +5258,4 @@
 {"time":"2026-12-11T14:58:05.99176078Z","id":"b132d51a40a116a2","machine":"neve","actor":"ly:orch","handle":"E10","slug":"farm-over-ssh-only","kind":"board-write","what":"created E10 farm-over-ssh-only (note)","why":""}
 {"time":"2026-12-11T14:58:46.377892695Z","id":"2334717136d6d1d5","machine":"neve","actor":"operator","handle":"T2","slug":"board-raddle-wait-render-warn","kind":"board-write","what":"removed T2 board-raddle-wait-render-warn","why":""}
 {"time":"2026-12-11T14:58:53.594399905Z","id":"6bd9dfa9a51a583a","machine":"neve","actor":"ly:DOBBY","slug":"board-raddle-wait-render-warn","kind":"landing","what":"board-raddle-wait-render-warn: landed as 74a1be0c65dc","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-11T15:03:32.9323748Z","id":"70b27c9f0b09038a","machine":"neve","actor":"operator","kind":"board-write","what":"changed T7 tent-creel-dobby: depends_on; removed T14 creel-cross-hub-followup-213ce0","why":""}
