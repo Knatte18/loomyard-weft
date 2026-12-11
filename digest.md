@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:48:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:49:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T20 dag-batcher-run-followup-963d71
+
+- 12-11 15:49 board-write by operator: removed T20 dag-batcher-run-followup-963d71
+- 12-11 15:09 run-start by ly:DOBBY: started the run's first pass
+- 12-11 15:09 board-write by ly:orch: changed T20 dag-batcher-run-followup-963d71: released, status draft → none
+- 12-11 15:08 board-write by ly:orch: changed T20 dag-batcher-run-followup-963d71: profile none → solid
+- 12-11 15:08 board-write by ly:orch: changed T20 dag-batcher-run-followup-963d71: handle E13 → T20, kind note → task, status none → draft
+- 12-11 13:39 board-write by operator: created E13 dag-batcher-run-followup-963d71 (note)
 
 ## tented-token-renew-ahead
 
@@ -184,14 +193,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 15:14 board-write by ly:orch: changed T22 farm-over-ssh-only: depends_on, handle E10 → T22, kind note → task, status none → draft
 - 12-11 15:14 board-write by ly:orch: changed E10 farm-over-ssh-only: body
 - 12-11 14:58 board-write by ly:orch: created E10 farm-over-ssh-only (note)
-
-## dag-batcher-run-followup-963d71
-
-- 12-11 15:09 run-start by ly:DOBBY: started the run's first pass
-- 12-11 15:09 board-write by ly:orch: changed T20 dag-batcher-run-followup-963d71: released, status draft → none
-- 12-11 15:08 board-write by ly:orch: changed T20 dag-batcher-run-followup-963d71: profile none → solid
-- 12-11 15:08 board-write by ly:orch: changed T20 dag-batcher-run-followup-963d71: handle E13 → T20, kind note → task, status none → draft
-- 12-11 13:39 board-write by operator: created E13 dag-batcher-run-followup-963d71 (note)
 
 ## T18 creel-cross-hub-followup-1d10bf
 
