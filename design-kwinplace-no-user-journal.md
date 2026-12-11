@@ -1,6 +1,6 @@
 # kwinplace never sees its script markers when the user has no per-user journal
 
-`kwinplace-no-user-journal` · Task · bug, reed · starting · Worktree-Create
+`kwinplace-no-user-journal` · Task · bug, reed · running · Darn-Write
 
 Imported from [issue #445](https://github.com/Knatte18/loomyard/issues/445).
 
