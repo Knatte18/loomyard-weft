@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T20:41:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T20:41:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 git-under-tent-freeze
+
+- 12-11 20:41 board-write by ly:triage: changed E4 git-under-tent-freeze: triage_skip, because Triage skip of E4 git-under-tent-freeze: its body says it waits on tenter's freeze verb, which no agent here builds.
+- 12-11 19:59 board-write by ly:orch: created E4 git-under-tent-freeze (note)
 
 ## T1 piecer-verdict-yaml-unread
 
@@ -113,10 +118,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 19:26 board-write by ly:orch: changed T2 finalize-gate-reruns-on-move: released, status draft → none
 - 12-11 19:26 board-write by ly:orch: changed T2 finalize-gate-reruns-on-move: profile none → solid, recipe none → darn
 - 12-11 19:26 board-write by ly:orch: changed T2 finalize-gate-reruns-on-move: depends_on, handle B2 → T2, kind note → task, status none → draft
-
-## E4 git-under-tent-freeze
-
-- 12-11 19:59 board-write by ly:orch: created E4 git-under-tent-freeze (note)
 
 ## bolt-squash-realign
 
