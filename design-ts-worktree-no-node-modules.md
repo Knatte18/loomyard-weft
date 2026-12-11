@@ -1,6 +1,6 @@
 # A fresh TypeScript task worktree has no node_modules, so npx fetches strangers
 
-`ts-worktree-no-node-modules` · Task · bug, gate, shuttle
+`ts-worktree-no-node-modules` · Task · bug, gate, shuttle · starting · Worktree-Create
 
 Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.
 
