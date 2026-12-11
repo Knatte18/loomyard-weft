@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:14:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:15:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## orch-exit-resumes
+
+- 12-11 08:15 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: accept the gap. The board entry's fresh fallback is the one launchOrch already has, so the exit note joins the exit relaunch's own launch, resumed or fresh. The watcher's later restart after a refusal seen at the first turn end is the existing fresh restart that every resume shares, and it stays as before. No BLOCKING finding is open, the live gate is not red, and the fixer already fixed F2.
+- 12-11 08:01 run-start by ly:DOBBY: started the run's first pass
+- 12-11 08:00 board-write by ly:orch: changed T8 orch-exit-resumes: released, status draft → none
+- 12-11 08:00 board-write by ly:orch: changed T8 orch-exit-resumes: profile none → light, recipe none → darn
+- 12-11 08:00 board-write by ly:orch: changed T8 orch-exit-resumes: handle B3 → T8, kind note → task, status none → draft
+- 12-11 07:59 board-write by ly:orch: created B3 orch-exit-resumes (note)
 
 ## typescript-hub-trial
 
@@ -61,14 +70,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 08:00 board-write by ly:orch: changed T9 sync-field-never-clears: profile none → solid, recipe none → darn
 - 12-11 08:00 board-write by ly:orch: changed T9 sync-field-never-clears: handle B5 → T9, kind note → task, status none → draft
 - 12-11 07:22 board-write by ly:orch: created B5 sync-field-never-clears (note)
-
-## orch-exit-resumes
-
-- 12-11 08:01 run-start by ly:DOBBY: started the run's first pass
-- 12-11 08:00 board-write by ly:orch: changed T8 orch-exit-resumes: released, status draft → none
-- 12-11 08:00 board-write by ly:orch: changed T8 orch-exit-resumes: profile none → light, recipe none → darn
-- 12-11 08:00 board-write by ly:orch: changed T8 orch-exit-resumes: handle B3 → T8, kind note → task, status none → draft
-- 12-11 07:59 board-write by ly:orch: created B3 orch-exit-resumes (note)
 
 ## daemon-in-tent
 
