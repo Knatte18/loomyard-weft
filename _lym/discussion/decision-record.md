@@ -385,3 +385,7 @@ Rationale: The operator asked the orch to write something to Slack and the narro
 <!-- lym:ruling parent-a24249 -->
 - Ruled by parent on 2026-12-11, on finding F2: Accept the gap: the cell check runs on writes only, as the plan's Shared Decisions state, and the lookup reads a refused cell as unset with a warning; no read-only check path.
 <!-- /lym:ruling parent-a24249 -->
+
+<!-- lym:ruling parent-5be984 -->
+- Ruled by parent on 2026-12-11, on finding F3: Accept the gap: a beam is a board project entry in the normal flow and TaskSettingChainFromBoard reads its file; no beam marker in parentOfChain.
+<!-- /lym:ruling parent-5be984 -->
