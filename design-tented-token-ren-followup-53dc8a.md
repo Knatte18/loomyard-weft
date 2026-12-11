@@ -1,6 +1,6 @@
 # Verify claude auth status renews a token 15 minutes before expiry
 
-`tented-token-ren-followup-53dc8a` · Task · enhancement, shuttle, claude
+`tented-token-ren-followup-53dc8a` · Task · enhancement, shuttle, claude · starting · Worktree-Create
 
 ## Seen
 
