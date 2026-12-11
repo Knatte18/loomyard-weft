@@ -1,0 +1,17 @@
+{
+  "slug": "sync-field-never-clears",
+  "handle": "T9",
+  "title": "The sync field counts from the last empty ledger, not the oldest unpushed work",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "28e8ef6f240af104d162749989a6aa11fcc7f44b",
+  "landing_time": "2026-12-11T08:48:20Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
