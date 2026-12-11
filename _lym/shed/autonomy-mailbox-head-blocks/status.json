@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-11T12:49:11Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/autonomy-mailbox-head-blocks/_lym/landing/summary.md",
+      "at": "2026-12-11T12:53:03Z",
+      "started_at": "2026-12-11T12:49:12Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-11T12:52:36.707145461Z",
+          "end": "2026-12-11T12:52:36.720014801Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-11T12:52:36.76930864Z",
+          "end": "2026-12-11T12:52:57.908991456Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-11T12:52:57.993223684Z",
+          "end": "2026-12-11T12:53:01.454548119Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-11T12:53:01.586181846Z",
+          "end": "2026-12-11T12:53:01.846373165Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-11T12:53:01.982787092Z",
+          "end": "2026-12-11T12:53:01.983008266Z"
+        }
+      ]
     }
   ],
   "product": {
