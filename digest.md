@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T20:08:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T20:08:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## strand-broker-daemon
 
+- 12-11 20:08 settle by ly:AUTONOMY: handed question #7608 on to ly:orch, because the answerer escalated: The records do not answer this, and two of the hand-on cases hold. D5 (decision record, "D5 — A started or relaunched run is held by a detached host runner") lets an ungated spec carry `HandWrittenPrompt`, so the forwarding itself is stated. Neither the entry nor the record, nor card 8 (`_lym/plan/08-loom-broker-runner.md`), names the two guard tests, `handWrittenDirectory` in `internal/shuttleengine/promptengine_enforcement_test.go`, or `skippedPlaces` in `internal/shuttleparity/producers_test.go`. The Scope section lists `internal/loomcli`, `internal/shuttleengine` and others, but not `internal/shuttleparity`. Which way to satisfy the guards is therefore a design choice the record leaves open: widening the prompt-engine rule's allowed directory to `internal/loomcli` loosens a repo-wide rule, and skipping `internal/loomcli/brokerrun.go` in the parity list exempts a launch-spec producer from the parity check. Other ways are possible, such as moving the forwarding into an already allowed or listed place. Editing `internal/shuttleparity` also widens the run's scope. The orch should decide the guard change, or whether the forwarding moves.
 - 12-11 20:08 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-11 20:08 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 20:07 settle by ly:AUTONOMY: batched the held-turn notice #7609 of ly:strand-broker-daemon:weaver, because an answerer works on its question #7608
