@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:22:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:25:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## S1 autonomy-presence-levels
+
+- 12-11 17:25 board-write by ly:orch: replaced the decision record of S1 autonomy-presence-levels
+- 12-11 17:19 landing by ly:DOBBY: autonomy-presence-levels: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get autonomy-presence-levels shows it
+- 12-11 17:18 board-write by operator: changed S1 autonomy-presence-levels: handle T11 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
+- 12-11 17:18 board-write by operator: changed T11 autonomy-presence-levels: discussed, record_body_sha256
+- 12-11 16:26 run-start by ly:DOBBY: started the run's first pass
+- 12-11 16:26 board-write by ly:orch: changed T11 autonomy-presence-levels: released, status draft → none
+- 12-11 16:26 board-write by ly:orch: created T11 autonomy-presence-levels (task); merged E3 autonomy-levels-followup-952e81 into autonomy-presence-levels
 
 ## raddle-files-rel-followup-772b50
 
@@ -19,15 +29,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E4 tenter-policy-drift-check
 
 - 12-11 17:21 board-write by ly:orch: created E4 tenter-policy-drift-check (note)
-
-## autonomy-presence-levels
-
-- 12-11 17:19 landing by ly:DOBBY: autonomy-presence-levels: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get autonomy-presence-levels shows it
-- 12-11 17:18 board-write by operator: changed S1 autonomy-presence-levels: handle T11 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-11 17:18 board-write by operator: changed T11 autonomy-presence-levels: discussed, record_body_sha256
-- 12-11 16:26 run-start by ly:DOBBY: started the run's first pass
-- 12-11 16:26 board-write by ly:orch: changed T11 autonomy-presence-levels: released, status draft → none
-- 12-11 16:26 board-write by ly:orch: created T11 autonomy-presence-levels (task); merged E3 autonomy-levels-followup-952e81 into autonomy-presence-levels
 
 ## F2 farm-listener-tent-test
 
@@ -512,7 +513,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 18:56 board-write by ly:orch: changed P7 closed-area: body, because Operator 2026-12-10: only LLMs run under tenter, never code; the gate leaves tenter
 - 12-10 18:30 board-write by ly:orch: changed P7 closed-area: body, because Bring P7 body up to what tenter-wraps-each-agent built in c8d19684a, per the board tidy report
 - 12-10 18:30 board-write by ly:orch: changed P7 closed-area: brief, because Bring P7 up to what tenter-wraps-each-agent built in c8d19684a, per the board tidy report
-- 12-10 17:24 board-write by ly:orch: changed P7 closed-area: body, record_body_sha256, title; replaced the decision record of P7 closed-area
 
 ## B5 raddle-task-never-waits
 
@@ -1314,8 +1314,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 17:32 settle by ly:AUTONOMY: started an answerer for question #7160 from ly:tenter-wraps-each-agent:darn, because the answerer-start row gives lym the start at the run's level
 - 12-10 17:32 settle by ly:orch: decision add: A tenting switch chooses tenter, not PATH, because The operator wants confinement to be a choice, not a side effect of what is installed, and wants to try it on single test runs inside lym before a whole hub.
 - 12-10 17:28 settle by ly:orch: decision add: Every LLM and every gate test run under tenter, because Code an agent wrote must never run unconfined: a test can read secrets and send them out if lym gate test runs it outside tenter. The orch is an LLM that reads agents' text, so an agent could steer an unconfined orch with bypass permissions.
-- 12-10 17:24 run-start by ly:DOBBY: started the run's first pass
-- 12-10 17:24 board-write by ly:orch: changed T1 tenter-wraps-each-agent: released, status draft → none
 
 ## ts-loomcli-families
 
@@ -1474,6 +1472,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 18:27 board-write by operator: changed R2 area-trial-lyt: depends_on; changed E2 tenter-config-dir-in-bolt: depends_on; changed E3 tenter-in-lym-binary: depends_on; changed E4 tenting-restarts-sessions: depends_on; removed T1 tenter-wraps-each-agent
 - 12-10 18:24 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-10 18:23 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-10 17:23 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `tenter-in-lym-binary`; notes gone: none, because The line lists one note, tenter-in-lym-binary, marked new and not due, so it forms a group of one and waits for a later line; it also depends on tenter-wraps-each-agent, which the orch keeps.
-- 12-10 17:23 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
