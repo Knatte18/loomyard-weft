@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T06:49:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T06:49:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## worktree-config-no-exec
 
+- 12-11 06:49 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-11 06:49 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 06:49 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 06:49 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2: fail closed (option a). The board entry's goal names the worktree turning tenting off for itself, which study path 11 says reaches every gate call and lym claude start. So gateConfinement and operatorLaunchInTenter refuse on a shuttle config ErrInvalid instead of running unconfined, and one gatecli test row proves it. F1 is resolved and verified green.
