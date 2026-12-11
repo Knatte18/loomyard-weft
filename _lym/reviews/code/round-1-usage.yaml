@@ -1,6 +1,25 @@
 round: 1
-fan: ""
-fix_fan: ""
+fan: review-code
+fix_fan: fix-code
+fans_recorded: true
+lenses:
+    - code-correctness
+    - code-affected-set
+    - code-scope
+review:
+    engine: claude
+    model: opus
+    effort: medium
+    start: 2026-12-11T18:51:27Z
+    end: 2026-12-11T19:56:27.351442346+01:00
+    wall_seconds: 300.351442346
+    tokens_known: true
+    fresh_tokens: 200516
+    cache_read_tokens: 3519623
+    forks: 3
+    fork_fresh_tokens: 28688
+    fork_cache_read_tokens: 1030538
+    fork_fresh_share: 0.14307087713698657
 seed:
     - engine: claude
       model: sonnet
@@ -11,3 +30,4 @@ seed:
       tokens_known: true
       fresh_tokens: 16035
       cache_read_tokens: 71221
+attempt: "1"
