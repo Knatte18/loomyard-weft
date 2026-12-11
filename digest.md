@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:59:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:59:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 run-watch-halted-while-running
+
+- 12-11 08:59 board-write by ly:orch: created B1 run-watch-halted-while-running (note), because three false run-watch stop lines on 2026-12-11 for runs that batten status read as running
 
 ## reed-replay-rewrap
 
