@@ -1,0 +1,552 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index bf161e403..5557e7d27 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -51,7 +51,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/reedengine/lifecycle.go":        1299,
+ 	"internal/shedadapters/bouncer.go":        2412,
+ 	"internal/sheddriver/drive.go":            1148,
+-	"internal/shuttleengine/run.go":           1911,
++	"internal/shuttleengine/run.go":           1906,
+ 	"internal/shuttleengine/send.go":          1088,
+ 	"internal/shuttleengine/wait.go":          2206,
+ 	"internal/websterengine/recoverbatch.go":  1037,
+diff --git a/docs/research/README.md b/docs/research/README.md
+index e0c1d8296..7ae142ec8 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -62,7 +62,7 @@ and leaves the rest of the report as it was.
+ - [bug-hunt-gate](bug-hunt-gate.md) — faults read in the gate, gate slot, cold fixer, farm and drift packages, with the eleven filed as bug notes, those left unfiled and the places found sound.
+   Outcome: open; nothing has yet acted on the study.
+ - [bug-hunt-sessions](bug-hunt-sessions.md) — faults read in the session, mail, orch, autonomy, dobby and beam packages, with the twelve filed as bug notes, those left unfiled and the places found sound.
+-  Outcome: open; three of the twelve filed faults are fixed (dobby-tidy-notice-stalls-tick, dobby-land-notice-ends-episode, dobby-watch-drop-hides-stop), and the other nine stay open.
++  Outcome: open; four of the twelve filed faults are fixed (dobby-tidy-notice-stalls-tick, dobby-land-notice-ends-episode, dobby-watch-drop-hides-stop, shuttle-run-record-stale-save), and the other eight stay open.
+ 
+ ## burler — review rounds, lenses and fixers
+ 
+diff --git a/docs/research/bug-hunt-sessions.md b/docs/research/bug-hunt-sessions.md
+index 0b3d1f46c..ce300abc0 100644
+--- a/docs/research/bug-hunt-sessions.md
++++ b/docs/research/bug-hunt-sessions.md
+@@ -6,8 +6,8 @@ commit: b23ba7951
+ by: bug-hunt-sessions, darn writer on claude-opus-5-5 with claude-sonnet-5-5 readers
+ status: open
+ outcome: >-
+-  open; three of the twelve filed faults are fixed (dobby-tidy-notice-stalls-tick, dobby-land-notice-ends-episode,
+-  dobby-watch-drop-hides-stop), and the other nine stay open.
++  open; four of the twelve filed faults are fixed (dobby-tidy-notice-stalls-tick, dobby-land-notice-ends-episode,
++  dobby-watch-drop-hides-stop, shuttle-run-record-stale-save), and the other eight stay open.
+ ```
+ 
+ A read-only hunt for faults no test caught in the packages that run agent sessions, carry mail between them and drive runs from the dobby.
+diff --git a/internal/shuttleengine/attach.go b/internal/shuttleengine/attach.go
+index 99dc58ac8..cd2bd04b5 100644
+--- a/internal/shuttleengine/attach.go
++++ b/internal/shuttleengine/attach.go
+@@ -313,9 +313,17 @@ func (r *Runner) reconstruct(candidate attachCandidate, normalized Spec, gate Ga
+ 	}
+ 
+ 	// The attaching process now waits on the run, so liveness readers must see its pid.
++	// The pid alone is written over the record as it stands, since another process may have changed it since the scan.
+ 	state := candidate.state
+ 	state.PID = os.Getpid()
+-	if err := saveRunState(candidate.runDir, state); err != nil {
++	err = updateRunState(candidate.runDir, func(rs RunState, found bool) (RunState, error) {
++		if !found {
++			rs = candidate.state
++		}
++		rs.PID = state.PID
++		return rs, nil
++	})
++	if err != nil {
+ 		logger.Warn("shuttle: attach: could not record the attaching pid", "runDir", candidate.runDir, "cause", err)
+ 	}
+ 
+diff --git a/internal/shuttleengine/dialog.go b/internal/shuttleengine/dialog.go
+index acd300ef2..17f14c30a 100644
+--- a/internal/shuttleengine/dialog.go
++++ b/internal/shuttleengine/dialog.go
+@@ -135,15 +135,9 @@ func (run *Run) notifyDialog() bool {
+ }
+ 
+ // persistDialogNotifiedOffset writes offset as RunState.DialogNotifiedOffset.
+-// It restores the previous value when the write fails.
++// A failed write leaves the previous value.
+ func (run *Run) persistDialogNotifiedOffset(offset int64) error {
+ 	run.recordMu.Lock()
+ 	defer run.recordMu.Unlock()
+-	previous := run.state.DialogNotifiedOffset
+-	run.state.DialogNotifiedOffset = offset
+-	if err := run.saveState(); err != nil {
+-		run.state.DialogNotifiedOffset = previous
+-		return err
+-	}
+-	return nil
++	return run.updateState(func(rs *RunState) { rs.DialogNotifiedOffset = offset })
+ }
+diff --git a/internal/shuttleengine/editloop.go b/internal/shuttleengine/editloop.go
+index f404e2fbc..b5be74d17 100644
+--- a/internal/shuttleengine/editloop.go
++++ b/internal/shuttleengine/editloop.go
+@@ -182,15 +182,9 @@ func (run *Run) watchEditLoops() {
+ }
+ 
+ // persistEditLoopNotifiedOffset writes offset as RunState.EditLoopNotifiedOffset.
+-// It restores the previous value when the write fails.
++// A failed write leaves the previous value.
+ func (run *Run) persistEditLoopNotifiedOffset(offset int64) error {
+ 	run.recordMu.Lock()
+ 	defer run.recordMu.Unlock()
+-	previous := run.state.EditLoopNotifiedOffset
+-	run.state.EditLoopNotifiedOffset = offset
+-	if err := run.saveState(); err != nil {
+-		run.state.EditLoopNotifiedOffset = previous
+-		return err
+-	}
+-	return nil
++	return run.updateState(func(rs *RunState) { rs.EditLoopNotifiedOffset = offset })
+ }
+diff --git a/internal/shuttleengine/gate_test.go b/internal/shuttleengine/gate_test.go
+index 0a292bd89..6bc61ad5e 100644
+--- a/internal/shuttleengine/gate_test.go
++++ b/internal/shuttleengine/gate_test.go
+@@ -571,6 +571,8 @@ var _ SessionSignalParser = (*signalingFakeEngine)(nil)
+ // These end the loop with no attempt: a live holder, a failing holder lookup, or an engine that cannot name a holder.
+ // So do a refused or unconfirming resume check, and a failing prepare, strand add or record save.
+ // That end names the gone strand and why the session was not resumed, and leaves no new strand behind.
++// A record a stop made terminal during the resume keeps naming the old strand and ends the wait as died.
++// The new strand and a removable old one are then removed.
+ //
+ //testtiming:keep pins that a re-prompt to a strand that takes no keys resumes the writer's session in a fresh strand and that every refusal or failure of the resume ends the loop instead
+ func TestGate_RepromptToGoneStrand(t *testing.T) {
+@@ -588,6 +590,7 @@ func TestGate_RepromptToGoneStrand(t *testing.T) {
+ 		addStrandErr error
+ 		saveFails    bool
+ 		neverReady   bool
++		stopped      bool
+ 		// oldStrand is the strand reed reports for the run's strand; the zero value is an untracked strand.
+ 		oldStrand reedengine.StrandStatus
+ 		// wantEndedEarly is a text the gate's EndedEarly holds; empty when the session resumes.
+@@ -620,6 +623,10 @@ func TestGate_RepromptToGoneStrand(t *testing.T) {
+ 			oldStrand: deadOwnWindow, wantEndedEarly: "record the resumed session's strand", wantAddCalls: 1, wantRemoved: []string{"strand-2"},
+ 		},
+ 		{name: "a resumed provider that never becomes ready", resumable: true, neverReady: true},
++		{
++			name: "a record a stop made terminal takes no new strand", resumable: true, stopped: true,
++			oldStrand: deadOwnWindow, wantAddCalls: 1, wantRemoved: []string{"strand-2", "strand-1"},
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -657,7 +664,17 @@ func TestGate_RepromptToGoneStrand(t *testing.T) {
+ 			if tt.neverReady {
+ 				fake.StartupScript = []StartupState{StartupPending}
+ 			}
++			var fx *fixture
+ 			fake.PrepareHook = func(dir string) {
++				if tt.stopped {
++					// A stop from outside the waiting process, which records a run stopped only while an output is missing.
++					if err := os.Remove(outputFile); err != nil {
++						t.Errorf("remove the output file: %v", err)
++					}
++					if err := fx.Runner.recordStop(dir, "strand-1", false); err != nil {
++						t.Errorf("record the stop: %v", err)
++					}
++				}
+ 				if err := WriteManifest(dir, Manifest{}); err != nil {
+ 					t.Errorf("write the manifest: %v", err)
+ 				}
+@@ -686,7 +703,7 @@ func TestGate_RepromptToGoneStrand(t *testing.T) {
+ 					engine = &signalingFakeEngine{resumable}
+ 				}
+ 			}
+-			fx := newFixture(t, reed, engine, withConfig(gateConfig))
++			fx = newFixture(t, reed, engine, withConfig(gateConfig))
+ 			stubInputSleep(t)
+ 
+ 			fc := newFakeClock(time.Now())
+@@ -699,6 +716,14 @@ func TestGate_RepromptToGoneStrand(t *testing.T) {
+ 				withRunState(RunState{RunID: "run-1", StrandGUID: "strand-1", SessionID: "session-1", EventsPath: eventsPath}),
+ 				withRunClock(mc, mc.Now().Add(time.Hour)),
+ 				withRunGate(GateSpec{{Gate: gate, Attempts: 3}}))
++			if tt.stopped {
++				// A stop marks only a record that exists, which a started run's always does.
++				record := run.state
++				record.OutputFiles = []string{outputFile}
++				if err := saveRunState(runDir, record); err != nil {
++					t.Fatalf("seed the record: %v", err)
++				}
++			}
+ 
+ 			result, err := run.Wait()
+ 			if tt.neverReady {
+@@ -716,6 +741,22 @@ func TestGate_RepromptToGoneStrand(t *testing.T) {
+ 			if err != nil {
+ 				t.Fatalf("Wait() error: %v", err)
+ 			}
++			if tt.stopped {
++				if result.Outcome != OutcomeDied {
++					t.Errorf("Outcome = %q, want %q", result.Outcome, OutcomeDied)
++				}
++				if got := removedStrandGUIDs(reed); !reflect.DeepEqual(got, tt.wantRemoved) {
++					t.Errorf("RemoveStrand calls = %v, want %v", got, tt.wantRemoved)
++				}
++				record, _, err := loadRunState(runDir)
++				if err != nil {
++					t.Fatalf("loadRunState: %v", err)
++				}
++				if record.Outcome != runOutcomeStopped || record.StrandGUID != "strand-1" {
++					t.Errorf("record = outcome %q, strand %q; want %q, strand-1", record.Outcome, record.StrandGUID, runOutcomeStopped)
++				}
++				return
++			}
+ 			if result.Outcome != OutcomeDone {
+ 				t.Errorf("Outcome = %q, want %q", result.Outcome, OutcomeDone)
+ 			}
+diff --git a/internal/shuttleengine/hold.go b/internal/shuttleengine/hold.go
+index c6d91b68b..e162b8c6a 100644
+--- a/internal/shuttleengine/hold.go
++++ b/internal/shuttleengine/hold.go
+@@ -246,10 +246,7 @@ func (run *Run) typedPromptUnstarted() bool {
+ func (run *Run) setOperatorHoldReminded(value bool) bool {
+ 	run.recordMu.Lock()
+ 	defer run.recordMu.Unlock()
+-	previous := run.state.OperatorHoldReminded
+-	run.state.OperatorHoldReminded = value
+-	if err := run.saveState(); err != nil {
+-		run.state.OperatorHoldReminded = previous
++	if err := run.updateState(func(rs *RunState) { rs.OperatorHoldReminded = value }); err != nil {
+ 		logger.Warn("shuttle: persist the missing-outputs reminder flag failed", "runDir", run.runDir, "strandGUID", run.state.StrandGUID, "error", err)
+ 		return false
+ 	}
+@@ -412,9 +409,7 @@ func (run *Run) setAPIContinued(value bool) bool {
+ 	if run.state.APIContinued == value {
+ 		return true
+ 	}
+-	run.state.APIContinued = value
+-	if err := run.saveState(); err != nil {
+-		run.state.APIContinued = !value
++	if err := run.updateState(func(rs *RunState) { rs.APIContinued = value }); err != nil {
+ 		logger.Warn("shuttle: persist the API-error continue flag failed", "runDir", run.runDir, "strandGUID", run.state.StrandGUID, "error", err)
+ 		return false
+ 	}
+@@ -434,12 +429,7 @@ func (run *Run) notifyHeld(held *heldTurnEnd) {
+ 		return
+ 	}
+ 	run.recordMu.Lock()
+-	previous := run.state.NotifiedOffset
+-	run.state.NotifiedOffset = held.offset
+-	err := run.saveState()
+-	if err != nil {
+-		run.state.NotifiedOffset = previous
+-	}
++	err := run.updateState(func(rs *RunState) { rs.NotifiedOffset = held.offset })
+ 	run.recordMu.Unlock()
+ 	if err != nil {
+ 		logger.Warn("shuttle: persist notified offset failed, skipping this hold notice", "runDir", run.runDir, "strandGUID", run.state.StrandGUID, "error", err)
+diff --git a/internal/shuttleengine/relaunch.go b/internal/shuttleengine/relaunch.go
+index b29e2ff42..131ba4c16 100644
+--- a/internal/shuttleengine/relaunch.go
++++ b/internal/shuttleengine/relaunch.go
+@@ -27,6 +27,8 @@ import (
+ // It does so too when the launch fails before the strand registers.
+ // When the new provider never becomes ready, the startup teardown finalizes the run:
+ // finished is then true, with the teardown's result and error.
++// A record a stop made terminal is left as it is: the new strand and a removable old one are removed.
++// finished is then true, with the stopped run's result.
+ func (run *Run) relaunchForReprompt(text string) (result Result, finished bool, err error) {
+ 	if run.state.SessionID == "" {
+ 		return Result{}, false, errors.New("the run records no session to resume")
+@@ -75,22 +77,17 @@ func (run *Run) relaunchForReprompt(text string) (result Result, finished bool,
+ 	goneStrandGUID := run.state.StrandGUID
+ 	logger.Warn("shuttle: gate: the re-prompt's strand was gone; resumed the session in a fresh strand", "runDir", run.runDir, "oldStrandGUID", goneStrandGUID, "strandGUID", strand.GUID, "sessionID", launch.SessionID)
+ 
+-	run.recordMu.Lock()
+-	previous := run.state
+-	run.state.StrandGUID, run.state.StrandName = strand.GUID, strand.Name
+-	run.state.SessionID = launch.SessionID
+-	run.state.Started = false
+-	run.state.PromptLine = ""
+-	run.state.RecordsSessionStarts = launch.RecordsSessionStarts
+-	run.state.Tented = launch.Tented
+-	run.state.GuardedPaths = launch.GuardedPaths
+-	run.state.TranscriptCopied = transcriptCopied
+-	run.state.LaunchOffset = startupEventsOffset
+-	saveErr := run.saveState()
+-	if saveErr != nil {
+-		run.state = previous
+-	}
+-	run.recordMu.Unlock()
++	stopped, saveErr := run.updateRelaunchRecord(func(rs *RunState) {
++		rs.StrandGUID, rs.StrandName = strand.GUID, strand.Name
++		rs.SessionID = launch.SessionID
++		rs.Started = false
++		rs.PromptLine = ""
++		rs.RecordsSessionStarts = launch.RecordsSessionStarts
++		rs.Tented = launch.Tented
++		rs.GuardedPaths = launch.GuardedPaths
++		rs.TranscriptCopied = transcriptCopied
++		rs.LaunchOffset = startupEventsOffset
++	})
+ 	if saveErr != nil {
+ 		// No record names the new strand, so nothing could find or stop it later.
+ 		if _, rerr := runner.reed.RemoveStrand(strand.GUID, false); rerr != nil {
+@@ -98,6 +95,13 @@ func (run *Run) relaunchForReprompt(text string) (result Result, finished bool,
+ 		}
+ 		return Result{}, false, fmt.Errorf("record the resumed session's strand in %s: %w", run.runDir, saveErr)
+ 	}
++	if stopped {
++		// The record still names the old strand, so ending the stopped relaunch would not reach the new one.
++		if _, rerr := runner.reed.RemoveStrand(strand.GUID, false); rerr != nil {
++			logger.Warn("shuttle: gate: remove the resumed session's strand after a stop (non-fatal)", "strandGUID", strand.GUID, "error", rerr)
++		}
++		return run.endStoppedRelaunch(false)
++	}
+ 
+ 	// The run directory's record stands when the copy cannot be kept, so a failure here never fails the resume.
+ 	if err := copyManifest(runDirRoot(runner.cfg, runner.anchorPath), run.state.RunID, run.runDir); err != nil {
+diff --git a/internal/shuttleengine/run.go b/internal/shuttleengine/run.go
+index b696dc8a6..a8d02be3c 100644
+--- a/internal/shuttleengine/run.go
++++ b/internal/shuttleengine/run.go
+@@ -914,8 +914,7 @@ func (run *Run) loadSkillsThenPrompt(promptLine string) (Result, error) {
+ 		// This holds for a reader that never Waits on this Run.
+ 		run.offset = sentAt
+ 		run.recordMu.Lock()
+-		run.state.PromptOffset = sentAt
+-		err := run.saveState()
++		err := run.updateState(func(rs *RunState) { rs.PromptOffset = sentAt })
+ 		run.recordMu.Unlock()
+ 		if err != nil {
+ 			return run.abandonStartup(OutcomeDied, fmt.Errorf("shuttle: persist the prompt offset after loading skills: %w", err))
+@@ -1072,11 +1071,7 @@ func (run *Run) typePendingPrompt(deadline time.Time) (bool, error) {
+ 	if record.PromptOffset == 0 {
+ 		offset := eventsSize(record.EventsPath)
+ 		run.recordMu.Lock()
+-		record.PromptOffset = offset
+-		err := saveRunState(run.runDir, record)
+-		if err == nil {
+-			run.state.PromptOffset = offset
+-		}
++		err := run.updateState(func(rs *RunState) { rs.PromptOffset = offset })
+ 		run.recordMu.Unlock()
+ 		if err != nil {
+ 			return false, fmt.Errorf("shuttle: persist the prompt offset in %s before delivering the pending prompt: %w", run.runDir, err)
+diff --git a/internal/shuttleengine/stop.go b/internal/shuttleengine/stop.go
+index ba31e533c..5b9874ab1 100644
+--- a/internal/shuttleengine/stop.go
++++ b/internal/shuttleengine/stop.go
+@@ -27,10 +27,28 @@ func stopOutcome(outcome string, outputFiles []string) string {
+ 	return runOutcomeStopped
+ }
+ 
+-// saveState persists run.state to run.json.
+-// The caller holds run.recordMu, which guards the stop mark, run.state.Outcome and every save of run.state.
+-func (run *Run) saveState() error {
+-	return saveRunState(run.runDir, run.state)
++// updateState applies change to the run's record in one hold of its lock, then to the handle's copy.
++// Every field change leaves alone keeps what the record holds, so a stop, a set-aside or a usage-limit wait survives.
++// The write also carries every ended usage-limit wait an earlier failed write left out, and the run stops holding them.
++// An absent record is written from the handle's copy with change applied.
++// A failed read or write returns its error with the record and the handle's copy as they were.
++// The caller holds run.recordMu, which guards the stop mark, run.state.Outcome and every write of run.state.
++func (run *Run) updateState(change func(rs *RunState)) error {
++	err := updateRunState(run.runDir, func(rs RunState, found bool) (RunState, error) {
++		if !found {
++			rs = run.state
++		}
++		run.foldUnrecordedUsageWaits(&rs)
++		change(&rs)
++		return rs, nil
++	})
++	if err != nil {
++		return err
++	}
++	run.foldUnrecordedUsageWaits(&run.state)
++	run.unrecordedUsageWaits = nil
++	change(&run.state)
++	return nil
+ }
+ 
+ // Stop removes the run's strand, when it is removable, and records the stop.
+diff --git a/internal/shuttleengine/stop_test.go b/internal/shuttleengine/stop_test.go
+index 7291a8ab3..56ae47567 100644
+--- a/internal/shuttleengine/stop_test.go
++++ b/internal/shuttleengine/stop_test.go
+@@ -623,3 +623,131 @@ func TestStop_MarkedHandleFinalizesStoppedUnlessDone(t *testing.T) {
+ 		})
+ 	}
+ }
++
++// TestRun_RecordWritesKeepFieldsAnotherProcessWrote pins that a waiter's own field write keeps the rest of run.json.
++// Another process first records an interrupted stop, a set-aside and a usage-limit wait over the copy the writer holds.
++func TestRun_RecordWritesKeepFieldsAnotherProcessWrote(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name  string
++		write func(t *testing.T, fx *fixture, run *Run)
++		// written reports whether the record holds the writer's own field.
++		written     func(rs RunState) bool
++		wantOutcome string
++	}{
++		{
++			name:        "MarkStarted",
++			write:       func(_ *testing.T, _ *fixture, run *Run) { run.markStarted() },
++			written:     func(rs RunState) bool { return rs.Started },
++			wantOutcome: runOutcomeStopped,
++		},
++		{
++			name: "APIContinued",
++			write: func(t *testing.T, _ *fixture, run *Run) {
++				if !run.setAPIContinued(true) {
++					t.Fatal("setAPIContinued(true) = false; want the record to take it")
++				}
++			},
++			written:     func(rs RunState) bool { return rs.APIContinued },
++			wantOutcome: runOutcomeStopped,
++		},
++		{
++			name: "OperatorHoldReminded",
++			write: func(t *testing.T, _ *fixture, run *Run) {
++				if !run.setOperatorHoldReminded(true) {
++					t.Fatal("setOperatorHoldReminded(true) = false; want the record to take it")
++				}
++			},
++			written:     func(rs RunState) bool { return rs.OperatorHoldReminded },
++			wantOutcome: runOutcomeStopped,
++		},
++		{
++			name:        "HoldNotice",
++			write:       func(_ *testing.T, _ *fixture, run *Run) { run.notifyHeld(&heldTurnEnd{message: "held", offset: 40}) },
++			written:     func(rs RunState) bool { return rs.NotifiedOffset == 40 },
++			wantOutcome: runOutcomeStopped,
++		},
++		{
++			name: "DialogNotice",
++			write: func(t *testing.T, _ *fixture, run *Run) {
++				if err := run.persistDialogNotifiedOffset(30); err != nil {
++					t.Fatalf("persistDialogNotifiedOffset(30) error = %v", err)
++				}
++			},
++			written:     func(rs RunState) bool { return rs.DialogNotifiedOffset == 30 },
++			wantOutcome: runOutcomeStopped,
++		},
++		{
++			name: "EditLoopNotice",
++			write: func(t *testing.T, _ *fixture, run *Run) {
++				if err := run.persistEditLoopNotifiedOffset(20); err != nil {
++					t.Fatalf("persistEditLoopNotifiedOffset(20) error = %v", err)
++				}
++			},
++			written:     func(rs RunState) bool { return rs.EditLoopNotifiedOffset == 20 },
++			wantOutcome: runOutcomeStopped,
++		},
++		{
++			name: "Finalize",
++			write: func(t *testing.T, _ *fixture, run *Run) {
++				if _, err := run.finalize(OutcomeDied); err != nil {
++					t.Fatalf("finalize(died) error = %v", err)
++				}
++			},
++			written:     func(rs RunState) bool { return rs.Outcome == string(OutcomeDied) },
++			wantOutcome: string(OutcomeDied),
++		},
++		{
++			name: "AttachPID",
++			write: func(t *testing.T, fx *fixture, run *Run) {
++				if _, err := fx.Runner.reconstruct(attachCandidate{runDir: run.runDir, state: run.state}, Spec{}, GateSpec{}); err != nil {
++					t.Fatalf("reconstruct() error = %v", err)
++				}
++			},
++			written:     func(rs RunState) bool { return rs.PID == os.Getpid() },
++			wantOutcome: runOutcomeStopped,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			fx := newFixture(t, &fakeReed{}, &fakeEngine{}, withConfig(fastConfig))
++			fx.Runner.notifier = func(string) error { return nil }
++			run := fx.newRun(Spec{KeepPane: true},
++				withRunState(RunState{RunID: "run-1", StrandGUID: "strand-1", SessionID: "session-1", Outcome: runOutcomeRunning}))
++			if err := saveRunState(run.runDir, run.state); err != nil {
++				t.Fatalf("save the run record: %v", err)
++			}
++			start := time.Date(2026, 12, 1, 10, 0, 0, 0, time.UTC)
++			wait := UsageLimitWait{Start: start, End: start.Add(time.Hour), Offset: 25}
++			err := updateRunState(run.runDir, func(rs RunState, _ bool) (RunState, error) {
++				rs.Outcome, rs.Interrupted, rs.NoResume = runOutcomeStopped, true, true
++				rs.UsageLimitWaits = append(rs.UsageLimitWaits, wait)
++				return rs, nil
++			})
++			if err != nil {
++				t.Fatalf("write the other process's fields: %v", err)
++			}
++
++			tt.write(t, fx, run)
++
++			record, found, err := loadRunState(run.runDir)
++			if err != nil || !found {
++				t.Fatalf("read the run record: found %v, error %v", found, err)
++			}
++			if !tt.written(record) {
++				t.Errorf("record = %+v; want the writer's own field written", record)
++			}
++			if record.Outcome != tt.wantOutcome || !record.Interrupted || !record.NoResume {
++				t.Errorf("record outcome = %q, Interrupted = %v, NoResume = %v; want %q, true, true",
++					record.Outcome, record.Interrupted, record.NoResume, tt.wantOutcome)
++			}
++			if len(record.UsageLimitWaits) != 1 || !record.UsageLimitWaits[0].Start.Equal(start) || record.UsageLimitWaits[0].Offset != wait.Offset {
++				t.Errorf("recorded waits = %+v; want the other process's one wait from %v at offset %d", record.UsageLimitWaits, start, wait.Offset)
++			}
++		})
++	}
++}
+diff --git a/internal/shuttleengine/wait.go b/internal/shuttleengine/wait.go
+index 782fda55b..813ec6ce8 100644
+--- a/internal/shuttleengine/wait.go
++++ b/internal/shuttleengine/wait.go
+@@ -610,8 +610,8 @@ func gateEntryError(name, problem string) error {
+ // so a later tick re-sends it until the run deadline.
+ // When maxNoInputBoxReprompts such failures follow each other from a pane with no input box, the loop finalizes done.
+ // The attempts spent so far are kept.
+-// A re-prompt whose strand can take no keys resumes the writer's session in a fresh strand.
+-// The re-prompt is its first turn and counts as a delivered re-prompt.
++// A re-prompt whose strand can take no keys is the first turn of the writer's session, resumed in a fresh strand.
++// It then counts as delivered, unless a stop made the run's record terminal, which ends the loop.
+ // A resume refused or failed before its strand registers ends the loop, naming both failures.
+ // Any other re-prompt send failure ends the loop.
+ // A pending result sends its Send text when non-empty and keeps polling.
+@@ -1638,8 +1638,9 @@ func (run *Run) checkLivenessTick(started *bool, startupDeadline time.Time, even
+ // The save is best-effort: a failure costs a later attach one extra startup probe, never this run's correctness.
+ func (run *Run) markStarted() {
+ 	run.recordMu.Lock()
++	err := run.updateState(func(rs *RunState) { rs.Started = true })
++	// The provider is past its gates whether or not the record took it.
+ 	run.state.Started = true
+-	err := run.saveState()
+ 	run.recordMu.Unlock()
+ 	if err != nil {
+ 		logger.Warn("shuttle: persist run started failed (non-fatal)", "runDir", run.runDir, "strandGUID", run.state.StrandGUID, "error", err)
+@@ -2025,7 +2026,7 @@ func (run *Run) evaluateGate(final bool) (*GateOutcome, error) {
+ // finalize returns early with (result, err) when AuditForks fails.
+ // A write placed after the audit would leave a run that classified OutcomeDone persisted at "running";
+ // that is the live-but-idle state the sentinel exists to prevent, when its pane is still alive on a later resume.
+-// The write is best-effort: a saveRunState failure is logged with logger.Warn, never returned as an error;
++// The write is best-effort: a failed record write is logged with logger.Warn, never returned as an error;
+ // the run already reached its outcome, and failing a successful run over a bookkeeping write would invert the cost.
+ // The accepted residual is that such a record keeps "running";
+ // if its pane is also still live and idle, it stays attachable for that one run.
+@@ -2074,8 +2075,7 @@ func (run *Run) finalize(outcome Outcome) (Result, error) {
+ 	if stopped {
+ 		recorded = stopOutcome(recorded, run.spec.OutputFiles)
+ 	}
+-	run.state.Outcome = recorded
+-	saveErr := run.saveState()
++	saveErr := run.updateState(func(rs *RunState) { rs.Outcome = recorded })
+ 	run.recordMu.Unlock()
+ 	if saveErr != nil {
+ 		logger.Warn("shuttle: persist run outcome failed (non-fatal)", "runDir", run.runDir, "strandGUID", run.state.StrandGUID, "outcome", recorded, "error", saveErr)
