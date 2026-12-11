@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T20:34:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T20:34:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## strand-broker-daemon
 
+- 12-11 20:34 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 20:34 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F3 keeps both brokerrun.go exemptions the decision record's parent entry asks for, and the fixer adds the missing Loosened-Check trailers in a new commit citing that entry's cause; F8 accepts the Pattern-Departure trailers as harmless, no work. F1, F2, F4-F7, F9, F10 were fixed in round 1 and need round 2's review.
 - 12-11 20:08 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7608 to ly:strand-broker-daemon:weaver, because the orch answered the forward of the question
 - 12-11 20:08 board-write by operator: replaced the decision record of T8 strand-broker-daemon
