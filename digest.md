@@ -1,23 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:07:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:08:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T7 tent-creel-dobby
-
-- 12-11 14:07 board-write by ly:orch: changed T7 tent-creel-dobby: released, status draft → none
-
-## tent-github-writes
-
-- 12-11 14:07 run-start by ly:DOBBY: started the run's first pass
-- 12-11 14:07 board-write by ly:orch: changed T6 tent-github-writes: released, status draft → none
-
-## T5 tent-credentials-out
-
-- 12-11 14:07 board-write by ly:orch: changed T5 tent-credentials-out: released, status draft → none
 
 ## tmux-verbs-outside-tent
 
+- 12-11 14:08 settle by ly:AUTONOMY: started an answerer for question #7392 from ly:tmux-verbs-outside-tent:raddle, because the answerer-start row gives lym the start at the run's level
 - 12-11 14:07 settle by ly:AUTONOMY: batched the held-turn notice #7391 of ly:tmux-verbs-outside-tent:raddle, because its last question was answered at 2026-12-11T14:07:43Z and it has posted nothing since
 - 12-11 14:07 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7386 to ly:tmux-verbs-outside-tent:raddle, because the orch answered the forward of the question
 - 12-11 14:07 settle by ly:AUTONOMY: handed question #7386 on to ly:orch, because the answerer escalated: The question asks to approve the raddle proposal at /home/knatte/Code/loomyard-LYMHUB/tmux-verbs-outside-tent/_lym/raddle/proposal.yaml or to name what to change in it. A raddle split's approval is the orch's alone, so the answerer hands it on. The proposal also asks whether to replace the decision record's stale Pattern-Departure trailer constraint (pattern-lym-files-confined-state landed as 71a086ae8), which is a change to the record the orch decides.
@@ -34,6 +22,19 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 09:56 run-start by ly:DOBBY: started the run's first pass
 - 12-11 09:56 board-write by ly:orch: changed T2 tmux-verbs-outside-tent: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
 - 12-11 09:55 board-write by ly:orch: created T2 tmux-verbs-outside-tent (task), because operator 2026-12-11 go-ahead item 1 (tenter answers): design open, motif
+
+## T7 tent-creel-dobby
+
+- 12-11 14:07 board-write by ly:orch: changed T7 tent-creel-dobby: released, status draft → none
+
+## tent-github-writes
+
+- 12-11 14:07 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:07 board-write by ly:orch: changed T6 tent-github-writes: released, status draft → none
+
+## T5 tent-credentials-out
+
+- 12-11 14:07 board-write by ly:orch: changed T5 tent-credentials-out: released, status draft → none
 
 ## tent-account-dir
 
