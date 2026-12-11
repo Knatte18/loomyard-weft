@@ -195,6 +195,12 @@ Outside a tent no verb asks the broker, and every verb reaches reed in-process a
 A session started tented keeps its tent mark until the switch restart reaches it, so once the switch is off it still asks the broker,
 and has `start` and `relaunch` refused (D3) until its restart; the refusal names that restart, or the host shell, as the way forward.
 
+### Added after Discussion (parent, 2026-12-11): Tented list, status and remove go through the broker
+
+Decision: Card 10 does not refuse lym reed list, status and remove, nor lym orch status and stop, inside a tent. A card routes them through shuttleengines.Access: they answer from the brokered Reed's list and send end through the brokered runner. Only verbs whose reed work no broker request covers are refused.
+
+Rationale: D6 and the Scope license refusing only the attach, window and follow verbs. The orch stencil, row notices, creel's way forward and help texts send tented agents to these verbs, so refusing them would point those texts at refusals.
+
 ## Constraints
 
 - Landlock ABI 9 controls a pathname unix socket connect: tenter's ruleset handles `LANDLOCK_ACCESS_FS_RESOLVE_UNIX` and tenter needs ABI 9 for its landlock layer (tenter repository, internal/landlock/ruleset.go and internal/landlock/kernel.go, `minimumLandlockABI = 9`).
