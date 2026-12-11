@@ -3,6 +3,17 @@
 The important events of the 24 hours up to 2026-12-11T06:41:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## gitexec-hardening
+
+- 12-11 06:41 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-10 20:06 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-10 20:06 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-10 20:06 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-10 20:05 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: option (a). The board entry puts lym's hooks directory outside every worktree and grant, so option (b)'s read and exec grant on <state>/lym/git-hooks contradicts it. Accept that lym's post-checkout drift warning neither installs nor runs inside a closed area; the next fixer documents that in internal/gitexec/doc.go and the PATTERN-gitrepo-client-boundary background, adding no area grant. Continue also lets a fresh round review round 1's contract changes (F2, F7).
+- 12-10 19:27 run-start by ly:DOBBY: started the run's first pass
+- 12-10 19:27 board-write by ly:orch: changed T4 gitexec-hardening: released, status draft → none
+- 12-10 19:27 board-write by ly:orch: created T4 gitexec-hardening (task)
+
 ## tenter-config-dir-in-bolt
 
 - 12-10 20:17 landing by ly:DOBBY: tenter-config-dir-in-bolt: landed as 523033968066
@@ -57,16 +68,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 19:27 board-write by ly:orch: changed T6 tent-policy-probe: released, status draft → none
 - 12-10 19:27 board-write by ly:orch: changed T6 tent-policy-probe: depends_on
 - 12-10 19:27 board-write by ly:orch: created T6 tent-policy-probe (task)
-
-## gitexec-hardening
-
-- 12-10 20:06 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-10 20:06 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-10 20:06 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-10 20:05 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: option (a). The board entry puts lym's hooks directory outside every worktree and grant, so option (b)'s read and exec grant on <state>/lym/git-hooks contradicts it. Accept that lym's post-checkout drift warning neither installs nor runs inside a closed area; the next fixer documents that in internal/gitexec/doc.go and the PATTERN-gitrepo-client-boundary background, adding no area grant. Continue also lets a fresh round review round 1's contract changes (F2, F7).
-- 12-10 19:27 run-start by ly:DOBBY: started the run's first pass
-- 12-10 19:27 board-write by ly:orch: changed T4 gitexec-hardening: released, status draft → none
-- 12-10 19:27 board-write by ly:orch: created T4 gitexec-hardening (task)
 
 ## E4 tenter-config-di-followup-606710
 
