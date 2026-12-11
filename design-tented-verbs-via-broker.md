@@ -1,6 +1,6 @@
 # Route every reed call a tented lym verb makes through creel's strand broker
 
-`tented-verbs-via-broker` · Task · feature, shuttle, creel, loom, webster, shed, arbiter, burler, gate, weaver, batten, reed, orch, docs, pattern · running · Ahead-Check
+`tented-verbs-via-broker` · Task · feature, shuttle, creel, loom, webster, shed, arbiter, burler, gate, weaver, batten, reed, orch, docs, pattern · running · Ahead-Check · plans ahead of strand-broker-daemon
 
 Decision record: [Sketch](decision-tented-verbs-via-broker.md)
 

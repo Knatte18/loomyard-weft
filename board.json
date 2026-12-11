@@ -160,6 +160,9 @@
       "created": "2026-12-11T14:08:32Z",
       "revised": "2026-12-11T14:08:32Z",
       "released": "2026-12-11T14:10:59Z",
+      "ahead_of": [
+        "strand-broker-daemon"
+      ],
       "profile": "solid",
       "project": "closed-area",
       "discussed": true,
@@ -339,7 +342,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Aim\n\nProve live that KWin's `callDBus` reaches the exported `org.loomyard.KWinPlace.Report` method,\nthe session-bus back channel kwinplace-no-user-journal landed without a live run.\nIts arbiter accepted that gap (finding F3 of round 1 at Code-Bouncer),\nrelying on the journal fallback the decision record keeps.\n\n## Who runs what\n\nThe writer cannot reach the session bus or a live KWin session from its pane, so the operator runs the trials from a host shell:\n\n1. On a Plasma 6 Wayland desktop, from the lym repository checkout on `main` after the landing:\n   `lym gate test --tier 3 ./internal/kwinplace -- -run TestContract_TheRealKWinAnswersAsRecorded`\n2. On the domain-user machine whose UID sends KWin's script markers to the system journal (issue #445),\n   after updating lym there: `lym reed retile` in a hub with live panes, and whether the panes tile.\n\nCap: one run of each, no repeats.\nThe writer asks the operator for each run, waits for the output pasted back,\nand commits a report of what was run, where, and what it answered.\nThe writer runs neither command itself and changes no code;\na failure becomes a bug note naming the output.\n",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Open-Window",
       "created": "2026-12-11T18:57:55Z",
       "revised": "2026-12-11T19:26:42Z",
       "released": "2026-12-11T19:26:54Z",

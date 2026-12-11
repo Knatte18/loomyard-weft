@@ -35,7 +35,7 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T4 | **Start every git child with safe.bareRepository, submodule.recurse and diff.ignoreSubmodules set**<br>• Three more fixed -c overrides in gitexec that narrow tenter route B1. | [`gitexec-submodule-bare-guards`](design-gitexec-submodule-bare-guards.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 24m<br>24m | git |
 | T8 | **Serve the strand broker from creel's daemon with detached host runners, and keep the daemon up while tenting is on** | [`strand-broker-daemon`](design-strand-broker-daemon.md)<br>[Sketch](decision-strand-broker-daemon.md) | arras · solid | Weave · Weaver | neve | `A [1]` | 5h<br>5h | creel, reed, loom, webster, process, dobby, shuttle |
-| T9 | **Route every reed call a tented lym verb makes through creel's strand broker** | [`tented-verbs-via-broker`](design-tented-verbs-via-broker.md)<br>[Sketch](decision-tented-verbs-via-broker.md) | arras · solid | Ahead-Check | neve | `A [1]` | 5h<br>5h | shuttle, creel, loom, webster, shed, arbiter, burler, gate, weaver, batten, reed, orch, docs, pattern |
+| T9 | **Route every reed call a tented lym verb makes through creel's strand broker** | [`tented-verbs-via-broker`](design-tented-verbs-via-broker.md)<br>[Sketch](decision-tented-verbs-via-broker.md) | arras · solid | Ahead-Check · plans ahead of strand-broker-daemon | neve | `A [1]` | 5h<br>5h | shuttle, creel, loom, webster, shed, arbiter, burler, gate, weaver, batten, reed, orch, docs, pattern |
 | T20 | **Test what the gate farm listener accepts from a tented session** | [`farm-listener-tent-test`](design-farm-listener-tent-test.md) | darn · light | landing · Finalize | neve | `A [1]` | 2h<br>1h | farm, gate |
 
 ### Layer A (1)
@@ -66,16 +66,16 @@ Owner `neve`
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T1 | **Run Finalize over the whole tree again**<br>• Revert 5199821a0: Finalize gates the whole tree at every landing. | [`finalize-whole-tree-again`](design-finalize-whole-tree-again.md) | darn · light | Darn-Write | neve | `B [2]` | 44m<br>44m | landing, gate |
-| T3 | **Prove the kwinplace session-bus back channel live** | [`kwinplace-no-use-followup-7ae50c`](design-kwinplace-no-use-followup-7ae50c.md) | darn · driver | starting · Worktree-Create | neve |  | 29m<br>0m | reed |
-| T5 | **Realign every Bolt onto a squashed board branch from its last-held tip** | [`bolt-squash-realign`](design-bolt-squash-realign.md)<br>[Sketch](decision-bolt-squash-realign.md) | darn · solid | Darn-Write | neve | `A [1]` | 15m<br>15m | fabric, git |
+| T3 | **Prove the kwinplace session-bus back channel live** | [`kwinplace-no-use-followup-7ae50c`](design-kwinplace-no-use-followup-7ae50c.md) | darn · driver | starting · Open-Window | neve |  | 29m<br>1m | reed |
+| T5 | **Realign every Bolt onto a squashed board branch from its last-held tip** | [`bolt-squash-realign`](design-bolt-squash-realign.md)<br>[Sketch](decision-bolt-squash-realign.md) | darn · solid | Darn-Write | neve | `A [1]` | 16m<br>16m | fabric, git |
 | T6 | **Move the halts and full cells, add cell overrides every Decide caller resolves, and show the resolved table** | [`autonomy-cells-overrides`](design-autonomy-cells-overrides.md)<br>[Sketch](decision-autonomy-cells-overrides.md) | arras · solid | Plan-Burler-Review | neve | `B [2]` | 1h<br>1h | orch, config, dobby, loom, shed, arbiter, board, landing, drift, cwd, slack, heddle, stencil, pattern, docs |
 
 ### Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Finalize gate reruns every time the parent branch moves, docs-only moves included** | [`finalize-gate-reruns-on-move`](design-finalize-gate-reruns-on-move.md) | darn · solid | T1 |  |  | 1h<br>0m | landing, gate |
-| T7 | **Fold the board branch's history daily from the prime dobby, verified and pushed leased** | [`bolt-squash-daily`](design-bolt-squash-daily.md)<br>[Sketch](decision-bolt-squash-daily.md) | arras · solid | T5<br>T6<br>T8 |  |  | 15m<br>15m | fabric, git, dobby, pattern, docs |
+| T2 | **Finalize gate reruns every time the parent branch moves, docs-only moves included** | [`finalize-gate-reruns-on-move`](design-finalize-gate-reruns-on-move.md) | darn · solid | T1 |  |  | 1h<br>1m | landing, gate |
+| T7 | **Fold the board branch's history daily from the prime dobby, verified and pushed leased** | [`bolt-squash-daily`](design-bolt-squash-daily.md)<br>[Sketch](decision-bolt-squash-daily.md) | arras · solid | T5<br>T6<br>T8 |  |  | 16m<br>16m | fabric, git, dobby, pattern, docs |
 
 ### Research (1)
 
