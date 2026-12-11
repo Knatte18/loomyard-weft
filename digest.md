@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T13:04:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T13:04:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## shuttle-run-record-stale-save
+
+- 12-11 13:04 landing by ly:DOBBY: shuttle-run-record-stale-save: landed as 43c4dc4d4a38
+- 12-11 12:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 12:42 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:44 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: released, status draft → none
+- 12-11 10:43 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: profile none → light
+- 12-11 10:43 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: handle B2 → T23, kind note → task, status none → draft
 
 ## drift-active-skips-slot-wait
 
@@ -19,14 +28,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:50 board-write by ly:orch: changed T15 weaver-stops-after-parent-step: body, issues, labels, title; merged B1 intended-drift-reprompts-halt into weaver-stops-after-parent-step
 - 12-11 10:44 board-write by ly:orch: changed T15 weaver-stops-after-parent-step: released, status draft → none
 - 12-11 10:43 board-write by ly:orch: created T15 weaver-stops-after-parent-step (task); merged B1 weaver-reset-no-run-transition into weaver-stops-after-parent-step; merged B3 weaver-reentry-skips-parent-step into weaver-stops-after-parent-step
-
-## shuttle-run-record-stale-save
-
-- 12-11 12:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 12:42 run-start by ly:DOBBY: started the run's first pass
-- 12-11 10:44 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: released, status draft → none
-- 12-11 10:43 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: profile none → light
-- 12-11 10:43 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: handle B2 → T23, kind note → task, status none → draft
 
 ## gatefixer-await-error-kills
 
