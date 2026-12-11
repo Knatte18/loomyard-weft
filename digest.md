@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:40:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:40:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## creel-cross-hub-followup-213ce0
+
+- 12-11 14:40 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F4: the machine path stays out of this run, filed as follow-up work; the board entry prescribes the fix only for HubMail, ReplyWith and the deliver request, and the machine path needs a holder field on the Slack relay's envelope. The fixer corrects the change description's Mail across machines bullet to say that a forwardee that is an orch, which requireOrchSender admits, still has its cross-machine reply refused by machineinbound.go's reply guard, and why the machine path keeps the old check. Round 2 also re-reviews the round-1 fix of the design finding F1.
+- 12-11 14:26 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:10 board-write by ly:orch: changed T14 creel-cross-hub-followup-213ce0: released, status draft → none
+- 12-11 14:10 board-write by ly:orch: changed T14 creel-cross-hub-followup-213ce0: profile none → solid, recipe none → darn
+- 12-11 14:10 board-write by ly:orch: changed T14 creel-cross-hub-followup-213ce0: handle E10 → T14, kind note → task, status none → draft
+- 12-11 12:33 board-write by operator: created E10 creel-cross-hub-followup-213ce0 (note)
 
 ## T12 tented-token-renew-ahead
 
@@ -121,14 +130,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 14:10 board-write by ly:orch: changed T11 farm-node-carried-without-lock: profile none → light, recipe none → darn
 - 12-11 14:10 board-write by ly:orch: changed T11 farm-node-carried-without-lock: handle B2 → T11, kind note → task, status none → draft
 - 12-11 12:11 board-write by ly:orch: created B2 farm-node-carried-without-lock (note)
-
-## creel-cross-hub-followup-213ce0
-
-- 12-11 14:26 run-start by ly:DOBBY: started the run's first pass
-- 12-11 14:10 board-write by ly:orch: changed T14 creel-cross-hub-followup-213ce0: released, status draft → none
-- 12-11 14:10 board-write by ly:orch: changed T14 creel-cross-hub-followup-213ce0: profile none → solid, recipe none → darn
-- 12-11 14:10 board-write by ly:orch: changed T14 creel-cross-hub-followup-213ce0: handle E10 → T14, kind note → task, status none → draft
-- 12-11 12:33 board-write by operator: created E10 creel-cross-hub-followup-213ce0 (note)
 
 ## E7 farm-node-carrie-followup-8a4e8d
 
