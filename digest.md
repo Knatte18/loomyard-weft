@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:35:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:35:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## board-raddle-wait-render-warn
+
+- 12-11 14:35 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 at the hard cap holds no BLOCKING finding and no red live gate; its one finding F1 (LOW, decision, carried F3: post-save render warning only on stderr) is already settled by the decision record's ruling arbiter-r1-38217f, which keeps the code as it stands and filed the follow-up board note board-raddle-wai-followup-38217f. The judge's verdict is CONVERGED and every other round-1 key is resolved.
+- 12-11 14:32 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-11 14:31 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-11 14:31 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F3: the stderr logger.Warn on a saved write whose render failed meets the goal's 'saved write's result with a render warning'; carrying the warning in every write report and the CLI JSON warning key widens scope and is filed as follow-up. Continue, not accept: F1 (design-wrong) and F2, F4-F7 were fixed in round 1 by seven commits that no fresh review has read, and the judge's own verdict was CONTINUE.
+- 12-11 14:10 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:10 board-write by ly:orch: changed T2 board-raddle-wait-render-warn: released, status draft → none
+- 12-11 14:10 board-write by ly:orch: created T2 board-raddle-wait-render-warn (task); merged E1 board-note-slug-followup-c3fbd1 into board-raddle-wait-render-warn; merged B5 raddle-task-never-waits into board-raddle-wait-render-warn
 
 ## T11 language-format-lint
 
@@ -63,15 +73,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E9 tent-github-writ-followup-63b137
 
 - 12-11 14:32 board-write by operator: created E9 tent-github-writ-followup-63b137 (note)
-
-## board-raddle-wait-render-warn
-
-- 12-11 14:32 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-11 14:31 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-11 14:31 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F3: the stderr logger.Warn on a saved write whose render failed meets the goal's 'saved write's result with a render warning'; carrying the warning in every write report and the CLI JSON warning key widens scope and is filed as follow-up. Continue, not accept: F1 (design-wrong) and F2, F4-F7 were fixed in round 1 by seven commits that no fresh review has read, and the judge's own verdict was CONTINUE.
-- 12-11 14:10 run-start by ly:DOBBY: started the run's first pass
-- 12-11 14:10 board-write by ly:orch: changed T2 board-raddle-wait-render-warn: released, status draft → none
-- 12-11 14:10 board-write by ly:orch: created T2 board-raddle-wait-render-warn (task); merged E1 board-note-slug-followup-c3fbd1 into board-raddle-wait-render-warn; merged B5 raddle-task-never-waits into board-raddle-wait-render-warn
 
 ## E8 board-raddle-wai-followup-38217f
 
