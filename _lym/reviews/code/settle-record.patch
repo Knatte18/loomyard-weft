@@ -1,0 +1,1036 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index d34c24d12..765c7272a 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -58,7 +58,7 @@ and leaves the rest of the report as it was.
+ ## bug-hunt — code read for faults no test caught
+ 
+ - [bug-hunt-fabric](bug-hunt-fabric.md) — faults read in the fabric, board, push and hub reconcile packages, with the twelve filed as bug notes, those left unfiled and the places found sound.
+-  Outcome: open; nothing has yet acted on the study.
++  Outcome: open; `board-note-slug-path-escape`, `board-write-error-after-save`, `board-replay-skips-write-checks`, `boardserve-refuses-landed-write` and `boardserve-exit-skips-drain` are fixed, except that a file write failing after the save still returns an error; the other filed faults stay open.
+ - [bug-hunt-gate](bug-hunt-gate.md) — faults read in the gate, gate slot, cold fixer, farm and drift packages, with the eleven filed as bug notes, those left unfiled and the places found sound.
+   Outcome: open; nothing has yet acted on the study.
+ - [bug-hunt-sessions](bug-hunt-sessions.md) — faults read in the session, mail, orch, autonomy, dobby and beam packages, with the twelve filed as bug notes, those left unfiled and the places found sound.
+diff --git a/docs/research/bug-hunt-fabric.md b/docs/research/bug-hunt-fabric.md
+index 1a59747c8..187adb683 100644
+--- a/docs/research/bug-hunt-fabric.md
++++ b/docs/research/bug-hunt-fabric.md
+@@ -6,7 +6,9 @@ commit: 61479d0b2
+ by: bug-hunt-fabric, darn writer on claude-opus-5-5 with claude-sonnet-5-5 readers
+ status: open
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  open; `board-note-slug-path-escape`, `board-write-error-after-save`, `board-replay-skips-write-checks`,
++  `boardserve-refuses-landed-write` and `boardserve-exit-skips-drain` are fixed,
++  except that a file write failing after the save still returns an error; the other filed faults stay open.
+ ```
+ 
+ A read-only hunt for faults no test caught in the fabric and records layer.
+diff --git a/internal/boardcli/serveopen.go b/internal/boardcli/serveopen.go
+index 065a5f2c9..647944fbc 100644
+--- a/internal/boardcli/serveopen.go
++++ b/internal/boardcli/serveopen.go
+@@ -75,7 +75,8 @@ func serveCommand(config func() boardengine.Config, location func() *lymcwd.Loca
+ 		Long: `Serve the hub's board on a loopback port: the viewer page, the board's live changes and the page's writes.
+ "lym board open" starts it, so run it by hand only to see its behavior.
+ At most one server runs per hub: a second serve prints {"ok":true,"running":true} and exits 0.
+-The server exits, finishing the requests in flight, when its binary is replaced or no request comes for a long time.
++The server exits when its binary is replaced or no request comes for a long time.
++On exit it waits a bounded time for the requests in flight, then closes their connections.
+ Takes no argument, and is refused from a run's agent session.`,
+ 		Args: cobra.NoArgs,
+ 		RunE: clihelp.WrapRun(func(out io.Writer, args []string) int {
+@@ -109,13 +110,15 @@ func runServe(ctx context.Context, opts boardserve.Options, out io.Writer) int {
+ func serveOptions(boardConfig boardengine.Config, hub string) boardserve.Options {
+ 	boardConfig.StrandName = ""
+ 	return boardserve.Options{
+-		Paths:     boardserve.Paths(fabriclayout.HubScratchDir(hub)),
+-		Board:     boardengine.New(boardConfig),
+-		BoardPath: boardConfig.Path,
+-		LockWait:  boardserve.DefaultLockWait,
+-		IdleBound: boardserve.DefaultIdleBound,
+-		PollBound: boardserve.DefaultPollBound,
+-		Log:       os.Stderr,
++		Paths:         boardserve.Paths(fabriclayout.HubScratchDir(hub)),
++		Board:         boardengine.New(boardConfig),
++		BoardPath:     boardConfig.Path,
++		LockWait:      boardserve.DefaultLockWait,
++		IdleBound:     boardserve.DefaultIdleBound,
++		PollBound:     boardserve.DefaultPollBound,
++		ReadBound:     boardserve.DefaultReadBound,
++		ShutdownBound: boardserve.DefaultShutdownBound,
++		Log:           os.Stderr,
+ 		Register: func() error {
+ 			return runproc.Register(fabriclayout.RunProcDir(hub), runproc.HubOwner, runproc.SelfRecord(runproc.RoleBoardServer))
+ 		},
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index f67bcc791..041846dba 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -12,6 +12,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/fsx"
+ 	flock "github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/shedrun"
+@@ -106,6 +107,7 @@ func (b *Board) boardCriticalSection(fn func(store *Store) (any, error), afterSa
+ // It marks what that strand writes when its listing holds outsider text.
+ // It refuses a triage strand's net change its record does not allow.
+ // The strand its record names may then make the one task of its create write.
++// It refuses a write whose entries the board cannot render, so nothing is saved for it.
+ // It saves board.json and runs afterSave when non-nil.
+ // It then moves or removes the decision record files of the entries the write renamed or removed,
+ // and it renders the outputs.
+@@ -234,6 +236,9 @@ func (b *Board) boardCriticalSectionRollingBack(fn func(store *Store) (any, erro
+ 	if err := checkParkedReleases(loaded, store.Tasks()); err != nil {
+ 		return nil, err
+ 	}
++	if err := checkRenders(store.Tasks(), store.primeOwner, store.holds, b.out, now); err != nil {
++		return nil, err
++	}
+ 
+ 	// Save before the derived .md view (JSON is authoritative).
+ 	if err := store.Save(); err != nil {
+@@ -275,6 +280,22 @@ func (b *Board) boardCriticalSectionRollingBack(fn func(store *Store) (any, erro
+ 	return result, recordErr
+ }
+ 
++// checkRenders refuses entries the board cannot render into files in its directory:
++// a render that fails, or one that names a file outside the board directory.
++// A write that saved such entries would fail at its render after the save, and so would every later write.
++func checkRenders(tasks []Task, primeOwner string, holds []Hold, out Outputs, now time.Time) error {
++	files, err := Render(tasks, primeOwner, holds, out, now)
++	if err != nil {
++		return fmt.Errorf("render: %w: nothing was saved", err)
++	}
++	for relPath := range files {
++		if err := fsx.PathGuard(relPath); err != nil {
++			return fmt.Errorf("render: write %s: %w: nothing was saved; rename or remove the entry whose slug names that file", relPath, err)
++		}
++	}
++	return nil
++}
++
+ // UpsertTask creates or updates the task identified by fields["slug"] under the write lock;
+ // field validation (allowlist, slug shape) is the store's job.
+ func (b *Board) UpsertTask(fields map[string]any) (Task, error) {
+diff --git a/internal/boardengine/board.html b/internal/boardengine/board.html
+index a03d703eb..82e461270 100644
+--- a/internal/boardengine/board.html
++++ b/internal/boardengine/board.html
+@@ -849,7 +849,10 @@ textarea { min-height: 6rem; font-family: ui-monospace, SFMono-Regular, Menlo, m
+     }).then(function (result) {
+       var answer = result.body;
+       if (answer.ok) {
+-        applyEntry(answer.entry);
++        // A write that landed may come back with a warning in place of its entry; the next board read brings it.
++        if (answer.entry) {
++          applyEntry(answer.entry);
++        }
+         delete state.messages[slug];
+         delete state.stale[slug];
+         delete state.forms[slug];
+diff --git a/internal/boardengine/board_test.go b/internal/boardengine/board_test.go
+index c00d943f6..c45254e81 100644
+--- a/internal/boardengine/board_test.go
++++ b/internal/boardengine/board_test.go
+@@ -131,6 +131,55 @@ func TestRerender(t *testing.T) {
+ 	}
+ }
+ 
++// TestStoredSlugNamingAPathOutsideTheBoard pins how the board treats a stored entry whose slug the slug rule refuses.
++// Such a slug's file names reach outside the board directory.
++// Removing the entry leaves the file its decision record path names outside the board.
++// A write whose render that slug fails saves nothing, and a rename of the entry to an admitted slug lands.
++func TestStoredSlugNamingAPathOutsideTheBoard(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	t.Run("AWriteItsRenderRefusesSavesNothing", func(t *testing.T) {
++		t.Parallel()
++		var boardPath string
++		b := newProjectBoard(t, func(cfg *boardengine.Config) { boardPath = cfg.Path })
++		seedBoardJSON(t, boardPath, `{"id":0,"slug":"x/../y","title":"Escaping","kind":"note","labels":["bug"],"body":"A body."}`)
++		before, err := os.ReadFile(filepath.Join(boardPath, "board.json"))
++		if err != nil {
++			t.Fatalf("read board.json: %v", err)
++		}
++
++		if _, err := b.UpsertTask(map[string]any{"slug": "fresh", "kind": "note", "labels": bugLabels}); err == nil || !strings.Contains(err.Error(), "nothing was saved") {
++			t.Fatalf("UpsertTask() error = %v; want a render refusal saying nothing was saved", err)
++		}
++		if after, err := os.ReadFile(filepath.Join(boardPath, "board.json")); err != nil || string(after) != string(before) {
++			t.Errorf("board.json after the refused write = %q, %v; want it unchanged", after, err)
++		}
++
++		if _, err := b.Rename("x/../y", "fixed"); err != nil {
++			t.Errorf("Rename() to an admitted slug error = %v; want nil, since the board renders once the slug is gone", err)
++		}
++	})
++
++	t.Run("RemovalLeavesTheFileOutsideTheBoard", func(t *testing.T) {
++		t.Parallel()
++		var boardPath string
++		b := newProjectBoard(t, func(cfg *boardengine.Config) { boardPath = cfg.Path })
++		seedBoardJSON(t, boardPath, `{"id":0,"slug":"x/../../victim","title":"Escaping","kind":"note","labels":["bug"]}`)
++		victim := filepath.Join(filepath.Dir(boardPath), "victim.md")
++		if err := os.WriteFile(victim, []byte("outside the board\n"), 0o644); err != nil {
++			t.Fatalf("write the file outside the board: %v", err)
++		}
++
++		if err := b.RemoveTask("x/../../victim"); err != nil {
++			t.Fatalf("RemoveTask() error = %v; want nil", err)
++		}
++		if got, err := os.ReadFile(victim); err != nil || string(got) != "outside the board\n" {
++			t.Errorf("file outside the board = %q, %v; want it untouched", got, err)
++		}
++	})
++}
++
+ // TestHealthCheck asserts HealthCheck passes while a store file is readable, whatever its content;
+ // it fails for an absent board dir or no store file.
+ func TestHealthCheck(t *testing.T) {
+diff --git a/internal/boardengine/decision.go b/internal/boardengine/decision.go
+index 87ead9c0a..62605ecd7 100644
+--- a/internal/boardengine/decision.go
++++ b/internal/boardengine/decision.go
+@@ -139,9 +139,13 @@ func (b *Board) DecisionRecord(selector any) ([]byte, bool, error) {
+ // Only a rename's failure is returned, as a *DecisionRecordError.
+ // Each slug of loaded that after lacks loses its record file;
+ // a failed removal is logged and returns no error, since an orphaned file is unread while its slug carries no flag.
++// A slug whose record name is no plain file name is logged and left; a board stored before slugs were checked holds one.
++// Its record path would name a file outside the board directory, which is never moved or removed.
+ func followDecisionRecords(boardPath string, loaded, after []Task, renamedFrom, renamedTo string) error {
+ 	var renameErr error
+-	if renamedFrom != "" {
++	if renamedFrom != "" && !plainDecisionFile(renamedFrom) {
++		logger.Warn("boardengine: a renamed entry's old slug names no plain file, so its decision record is left in place", "slug", renamedFrom)
++	} else if renamedFrom != "" {
+ 		oldPath := filepath.Join(boardPath, DecisionFileName(renamedFrom))
+ 		newPath := filepath.Join(boardPath, DecisionFileName(renamedTo))
+ 		err := os.Rename(oldPath, newPath)
+@@ -163,6 +167,10 @@ func followDecisionRecords(boardPath string, loaded, after []Task, renamedFrom,
+ 		if kept[task.Slug] {
+ 			continue
+ 		}
++		if !plainDecisionFile(task.Slug) {
++			logger.Warn("boardengine: a removed entry's slug names no plain file, so no decision record is removed for it", "slug", task.Slug)
++			continue
++		}
+ 		path := filepath.Join(boardPath, DecisionFileName(task.Slug))
+ 		if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
+ 			logger.Warn("boardengine: a removed entry's decision record could not be removed", "slug", task.Slug, "path", path, "error", err)
+@@ -174,6 +182,12 @@ func followDecisionRecords(boardPath string, loaded, after []Task, renamedFrom,
+ 	return nil
+ }
+ 
++// plainDecisionFile reports whether the decision record name of slug names a file directly in the board directory.
++func plainDecisionFile(slug string) bool {
++	name := DecisionFileName(slug)
++	return filepath.Base(name) == name
++}
++
+ // checkDiscussedPayload judges the discussed key of an upsert payload against the stored entry fields["slug"] names.
+ // The entry counts as unflagged when the store holds none.
+ // A bool equal to the stored value, false for a new entry, is dropped from fields; any other value is refused.
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index a0d1a8983..626961b15 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -128,7 +128,13 @@
+ //
+ // # Slug rule
+ //
+-// ValidateEntrySlug is the length limit and root reservation every new slug passes.
++// ValidateEntrySlug is the length limit, file-name rule and root reservation every new slug passes, a note's included.
++// The file-name rule refuses a path separator or "..", since the board joins slugs into the names of its files.
++// A rename target passes the same three.
++// A board storing a slug from before the file-name rule takes a rename or removal of its entry.
++// That rename or removal moves or removes no decision record.
++// While that entry renders a file outside the board directory, every other write is refused before its save.
++// Such a file comes from the body or the project overview of a slug with a ".." path segment.
+ // Config.ValidateSlug is how the board applies the pair slug rule to the task and project slugs a write makes.
+ // A write makes a slug when it adds a task or project, promotes a note, or renames an entry.
+ // A write that leaves an entry's slug and kind as they were is never judged,
+@@ -432,7 +438,7 @@
+ // A write without them is refused with the plain `lym board promote` as the way forward.
+ // The sketch label is refused on a task whose recipe is not `raddle`, or on a project.
+ // That refusal applies only to a write that adds the label, makes the entry a task or project, or changes its recipe.
+-// The Bolt replayer admits an entry through the run lock and the kind and label checks only, never the promotion rule.
++// The Bolt replayer never runs the promotion rule.
+ //
+ // # Raddle store
+ //
+@@ -536,7 +542,11 @@
+ // It also claims the files directly in a raddle store directory.
+ // The by-entry merge of fields is `internal/entrymerge`'s.
+ // Apply re-applies a local board commit onto the board checked out at origin's tip, one change at a time.
+-// A change passes the board's own checks, the run lock included.
++// A change passes the kind, label and dependency checks and the run lock, and an add passes the slug rule too.
++// A removal or a change of a project's kind is refused while an open entry names the project as its project.
++// Removals and those kind changes apply after the other entry changes, so their order in the commit decides nothing.
++// A removal that lands drops the removed slug from every ahead_of and order.
++// The promotion, park, task-creation and raddle store rules run only on a direct write.
+ // An added entry takes the next id of origin's board.json and a handle free there, never its local one.
+ // A decision record the commit writes for an entry origin does not hold is reported lost and not written.
+ // A path of any other shape is refused.
+diff --git a/internal/boardengine/rename.go b/internal/boardengine/rename.go
+index db609386b..b6689663a 100644
+--- a/internal/boardengine/rename.go
++++ b/internal/boardengine/rename.go
+@@ -27,6 +27,7 @@ type RenameResult struct {
+ // The entry keeps its id, handle, position and every other field, and no entry's dates are revised by the rename.
+ // It refuses an absent entry, an entry a run holds, a front task, a beam, or an entry whose pair exists.
+ // It also refuses a target that is empty, longer than MaxSlugLength, or already an entry's slug.
++// So it does a target holding a path separator or "..".
+ // Body and brief text is never rewritten; the result names the entries that still mention the old slug.
+ // Every refusal still comes before the save.
+ // The entry's decision record file follows it.
+@@ -49,6 +50,7 @@ func (b *Board) Rename(selector any, to string) (RenameResult, error) {
+ // It rewrites every other entry's depends_on, ahead_of, project and order to match.
+ // It refuses an absent entry, an entry a run holds, a front task, a beam, or an entry whose pair exists.
+ // It also refuses a target that is empty, longer than MaxSlugLength, or already an entry's slug.
++// So it does a target holding a path separator or "..".
+ // The run-held refusal is a *RunLockedError.
+ func (s *Store) Rename(selector any, to string) (RenameResult, error) {
+ 	current, found := s.GetTask(selector)
+@@ -73,6 +75,9 @@ func (s *Store) Rename(selector any, to string) (RenameResult, error) {
+ 	if err := validateSlugLength(to); err != nil {
+ 		return RenameResult{}, fmt.Errorf("%w: pick a shorter target slug", err)
+ 	}
++	if err := validateSlugIsFileName(to); err != nil {
++		return RenameResult{}, err
++	}
+ 	if err := validateSlugNotReserved(to); err != nil {
+ 		return RenameResult{}, err
+ 	}
+diff --git a/internal/boardengine/rename_test.go b/internal/boardengine/rename_test.go
+index c23f5f574..97ff213d4 100644
+--- a/internal/boardengine/rename_test.go
++++ b/internal/boardengine/rename_test.go
+@@ -169,6 +169,7 @@ func TestRename_Refusals(t *testing.T) {
+ 		{"EmptyTarget", "old", "", "non-empty slug", false, nil},
+ 		{"TargetTooLong", "old", strings.Repeat("x", boardengine.MaxSlugLength+1), "pick a shorter target slug", false, nil},
+ 		{"TargetIsRootSubject", "old", boardengine.RootSubject, "reserved for the root project", false, nil},
++		{"TargetLeavesTheBoardDirectory", "old", "a/../../README", "path separator", false, nil},
+ 		{"RunHeldSource", "waiter", "fresh", `"waiter" is held by a run`, true, nil},
+ 		{"BeamProject", "beamer", "fresh", "lym board upsert", false, func(t *testing.T) (*boardengine.Board, string) {
+ 			var boardPath string
+diff --git a/internal/boardengine/replay.go b/internal/boardengine/replay.go
+index 8f41251f5..ab894e4a5 100644
+--- a/internal/boardengine/replay.go
++++ b/internal/boardengine/replay.go
+@@ -3,7 +3,10 @@
+ //
+ // It is the board's implementation of the registry fabricengine declares for a records replay.
+ // A commit's entry-level changes are re-applied one by one onto the board at origin's tip.
+-// Each goes through the board's own write checks, so a change only one side made never conflicts.
++// Each passes the kind, label and dependency checks and the run lock, and an add also passes the slug rule.
++// A removal and a change of a project's kind pass the project removal rule.
++// A removal that lands leaves no ahead_of or order naming the removed entry.
++// A change only one side made never conflicts.
+ // The by-entry merge itself is internal/entrymerge's.
+ 
+ package boardengine
+@@ -310,8 +313,10 @@ type replayRun struct {
+ 	refusedAdds map[string]bool
+ 	// lostAdds holds the slugs of the added entries origin already held under a different entry, whose add was reported lost.
+ 	lostAdds map[string]bool
+-	result   fabriclayout.ReplayResult
+-	applied  bool
++	// removed holds the slugs of the entries the replay removed.
++	removed []string
++	result  fabriclayout.ReplayResult
++	applied bool
+ 	// The holds and machine registry of the merge base, the commit's parent and the commit.
+ 	baseHolds, parentHolds, commitHolds          []Hold
+ 	baseMachines, parentMachines, commitMachines Registry
+@@ -440,10 +445,14 @@ func (r *replayRun) changeRegistry() {
+ // so origin never holds a done marker without the entries it marks.
+ // It loads the board config from the request's directory, and a store from origin's board.json there.
+ // It applies each change against its parent on its own, on the board as earlier kept changes left it.
++// Removals and the changes that take a project to another kind apply after the other entry changes.
++// A refused one runs again for as long as another of them lands, so their order in the commit decides nothing.
+ // The hub's prime_owner record replays like an entry field, reported lost under the entry name prime.
+ // Where both sides changed the same field of an entry or the same design file since the merge base,
+ // or the change touches an entry origin removed, origin's side is kept for that change and it is reported lost.
+-// A change the board's own checks refuse, the run lock included, is reported refused.
++// A change the replay's checks refuse is reported refused.
++// They are the kind, label and dependency checks and the run lock;
++// an add also meets the slug rule, and a removal or a change of a project's kind the project rule.
+ // So is a later change that depends on an entry a refused change added.
+ // The rest of the commit still lands.
+ // An added entry takes a handle free on origin's board,
+@@ -530,19 +539,28 @@ func (FabricReplay) Apply(req fabriclayout.ReplayRequest) (fabriclayout.ReplayRe
+ 	// The hold check runs before any board.json change, so an adopt commit lands all or nothing.
+ 	if !run.refuseOverAnotherMachinesNewHold() {
+ 		inCommit := make(map[string]bool, len(commitTasks))
++		var departures []replayStep
+ 		for _, commit := range commitTasks {
+ 			inCommit[commit.Slug] = true
+-			if before, existed := parent[commit.Slug]; existed {
+-				run.changeEntry(before, commit)
+-			} else {
++			before, existed := parent[commit.Slug]
++			switch {
++			case !existed:
+ 				run.addEntry(commit)
++			case before.Kind == KindProject && commit.Kind != KindProject:
++				departures = append(departures, replayStep{commit.Slug, func() (string, error) { return run.changeEntry(before, commit) }})
++			default:
++				if field, err := run.changeEntry(before, commit); err != nil {
++					run.refuse(commit.Slug, field, err)
++				}
+ 			}
+ 		}
+ 		for _, before := range parentTasks {
+ 			if !inCommit[before.Slug] {
+-				run.removeEntry(before)
++				departures = append(departures, replayStep{before.Slug, func() (string, error) { return "", run.removeEntry(before) }})
+ 			}
+ 		}
++		run.settle(departures)
++		run.dropRemovedReferences()
+ 
+ 		run.changePrimeOwner(basePrime, parentPrime, commitPrime)
+ 		run.changeHolds()
+@@ -658,6 +676,7 @@ func (r *replayRun) refusedDependency(entry Task) (string, bool) {
+ }
+ 
+ // addEntry appends commit's entry with a fresh id and no handle when origin holds no entry of its slug.
++// An entry whose slug ValidateEntrySlug refuses is reported refused.
+ // Where origin holds one, each field commit's entry carries differently is reported lost.
+ // The outsider mark is no loss, since it is sticky and the commit's entry sets it on origin's.
+ func (r *replayRun) addEntry(commit Task) {
+@@ -685,6 +704,11 @@ func (r *replayRun) addEntry(commit Task) {
+ 		r.refuse(incoming.Slug, "", fmt.Errorf("depends on %q, whose own change was refused", dep))
+ 		return
+ 	}
++	if err := ValidateEntrySlug(incoming.Slug); err != nil {
++		r.refusedAdds[incoming.Slug] = true
++		r.refuse(incoming.Slug, "", err)
++		return
++	}
+ 	if err := normalizeTask(&incoming); err != nil {
+ 		r.refusedAdds[incoming.Slug] = true
+ 		r.refuse(incoming.Slug, "", err)
+@@ -719,13 +743,49 @@ func (r *replayRun) changePrimeOwner(base, before, commit string) {
+ 	r.applied = true
+ }
+ 
++// replayStep is one change of a commit that takes an entry, or a project's kind, off the board.
++// apply makes the change, or returns the refused fields and the reason, having changed no entry.
++type replayStep struct {
++	slug  string
++	apply func() (field string, err error)
++}
++
++// settle applies each step that passes its checks, and runs the refused ones again for as long as one more passes.
++// A project that leaves with its members is thereby judged by the board the commit leaves, whatever its entry order.
++// A step still refused then is reported refused.
++func (r *replayRun) settle(steps []replayStep) {
++	for len(steps) > 0 {
++		var waiting []replayStep
++		var refused, lost []fabriclayout.ReplayFinding
++		for _, step := range steps {
++			mark := len(r.result.Lost)
++			field, err := step.apply()
++			if err == nil {
++				continue
++			}
++			waiting = append(waiting, step)
++			refused = append(refused, fabriclayout.ReplayFinding{Entry: step.slug, Field: field, Reason: err.Error()})
++			// A refused step may run again, so its losses are held back until its last run.
++			lost = append(lost, r.result.Lost[mark:]...)
++			r.result.Lost = r.result.Lost[:mark]
++		}
++		if len(waiting) == len(steps) {
++			r.result.Refused = append(r.result.Refused, refused...)
++			r.result.Lost = append(r.result.Lost, lost...)
++			return
++		}
++		steps = waiting
++	}
++}
++
+ // changeEntry applies the fields commit changed against before onto origin's entry as one change.
+ // A field origin already holds is skipped.
+ // A field origin changed since the merge base to a third value keeps origin's value and is reported lost.
+ // When origin no longer holds the entry, the change is reported lost.
+-func (r *replayRun) changeEntry(before, commit Task) {
++// A change a check refuses changes nothing and returns the changed fields with the reason.
++func (r *replayRun) changeEntry(before, commit Task) (string, error) {
+ 	if len(replayFields.Changed(before, commit)) == 0 {
+-		return
++		return "", nil
+ 	}
+ 
+ 	origin, index, held := r.originEntry(commit.Slug)
+@@ -735,7 +795,7 @@ func (r *replayRun) changeEntry(before, commit Task) {
+ 			reason = "origin removed the entry"
+ 		}
+ 		r.lost(commit.Slug, "", reason, "")
+-		return
++		return "", nil
+ 	}
+ 
+ 	incoming, applied, losses := replayFields.Change(r.base[commit.Slug], before, cloneTasks([]Task{origin})[0], commit)
+@@ -743,59 +803,82 @@ func (r *replayRun) changeEntry(before, commit Task) {
+ 		r.lost(loss.Entry, loss.Field, loss.Reason, loss.Local)
+ 	}
+ 	if len(applied) == 0 {
+-		return
++		return "", nil
+ 	}
+ 	if commit.Revised.After(incoming.Revised) {
+ 		incoming.Revised = commit.Revised
+ 	}
+ 	label := strings.Join(applied, ", ")
+ 	if dep, refused := r.refusedDependency(incoming); refused {
+-		r.refuse(commit.Slug, label, fmt.Errorf("depends on %q, whose own change was refused", dep))
+-		return
++		return label, fmt.Errorf("depends on %q, whose own change was refused", dep)
+ 	}
+ 	if err := normalizeTask(&incoming); err != nil {
+-		r.refuse(commit.Slug, label, err)
+-		return
++		return label, err
+ 	}
+ 	if err := r.store.validateWrite(r.store.tasks, incoming); err != nil {
+-		r.refuse(commit.Slug, label, err)
+-		return
++		return label, err
+ 	}
+ 	after := cloneTasks(r.store.tasks)
+ 	after[index] = incoming
++	if origin.Kind == KindProject && incoming.Kind != KindProject {
++		if err := checkRemovedProject(commit.Slug, after); err != nil {
++			return label, err
++		}
++	}
+ 	if err := checkRunLocks(r.origin, after, *r.store.vocab); err != nil {
+-		r.refuse(commit.Slug, label, err)
+-		return
++		return label, err
+ 	}
+ 	r.store.tasks[index] = incoming
+ 	r.applied = true
++	return "", nil
+ }
+ 
+ // removeEntry removes before's entry from origin's board when origin still holds it unchanged.
+ // An entry origin changed is kept and reported lost.
+-// A removal that a dependent entry or the run lock refuses is reported refused.
+-func (r *replayRun) removeEntry(before Task) {
++// A removal that a dependent entry, an open member of the removed project or the run lock refuses returns the reason.
++func (r *replayRun) removeEntry(before Task) error {
+ 	origin, index, held := r.originEntry(before.Slug)
+ 	if !held {
+-		return
++		return nil
+ 	}
+ 	if !replayFields.Same(origin, before) {
+ 		r.lost(before.Slug, "", "origin changed the entry this commit removes", "")
+-		return
++		return nil
+ 	}
+ 	for _, task := range r.store.tasks {
+ 		if slices.Contains(task.DependsOn, before.Slug) {
+-			r.refuse(before.Slug, "", fmt.Errorf("dangling dependency: %q depends on the entry", task.Slug))
+-			return
++			return fmt.Errorf("dangling dependency: %q depends on the entry", task.Slug)
+ 		}
+ 	}
+ 	after := slices.Delete(cloneTasks(r.store.tasks), index, index+1)
++	if err := checkRemovedProject(before.Slug, after); err != nil {
++		return err
++	}
++	// The run lock judges the board without the references the removal drops.
++	dropReferences(after, []string{before.Slug})
+ 	if err := checkRunLocks(r.origin, after, *r.store.vocab); err != nil {
+-		r.refuse(before.Slug, "", err)
+-		return
++		return err
+ 	}
+ 	r.store.tasks = slices.Delete(r.store.tasks, index, index+1)
++	r.removed = append(r.removed, before.Slug)
+ 	r.applied = true
++	return nil
++}
++
++// dropRemovedReferences drops each removed slug from every remaining entry's ahead_of and order.
++// It runs once every removal is settled,
++// so an entry the commit also removes or changes still compares equal to the one the commit was made against.
++func (r *replayRun) dropRemovedReferences() {
++	dropReferences(r.store.tasks, r.removed)
++}
++
++// dropReferences drops each of slugs from the ahead_of and order of every entry in tasks.
++func dropReferences(tasks []Task, slugs []string) {
++	removed := func(slug string) bool { return slices.Contains(slugs, slug) }
++	for i := range tasks {
++		tasks[i].AheadOf = slices.DeleteFunc(tasks[i].AheadOf, removed)
++		tasks[i].Order = slices.DeleteFunc(tasks[i].Order, removed)
++	}
+ }
+ 
+ // applyDesignFile writes the commit's side of one design file, decision record or raddle store file into boardDir.
+diff --git a/internal/boardengine/replay_test.go b/internal/boardengine/replay_test.go
+index f66fbe151..2b745bcf8 100644
+--- a/internal/boardengine/replay_test.go
++++ b/internal/boardengine/replay_test.go
+@@ -619,6 +619,80 @@ func TestFabricReplay(t *testing.T) {
+ 			commit:      []Task{replayEntry("a")},
+ 			wantEntries: map[string]string{"a": "a", "b": ""},
+ 		},
++		{
++			name:        "RemovalOfAProjectWithAnOpenMemberIsRefused",
++			base:        []Task{replayEntry("p", asProject), replayEntry("a", withProject("p"))},
++			origin:      []Task{replayEntry("p", asProject), replayEntry("a", withProject("p"))},
++			parent:      []Task{replayEntry("p", asProject), replayEntry("a", withProject("p"))},
++			commit:      []Task{replayEntry("a", withProject("p"))},
++			wantEmpty:   true,
++			wantRefused: map[string]string{"p": "open members"},
++			wantEntries: map[string]string{"p": "p", "a": "a"},
++		},
++		{
++			name:        "KindChangeOfAProjectWithAnOpenMemberIsRefused",
++			base:        []Task{replayEntry("p", asProject), replayEntry("a", withProject("p"))},
++			origin:      []Task{replayEntry("p", asProject), replayEntry("a", withProject("p"))},
++			parent:      []Task{replayEntry("p", asProject), replayEntry("a", withProject("p"))},
++			commit:      []Task{replayEntry("p"), replayEntry("a", withProject("p"))},
++			wantEmpty:   true,
++			wantRefused: map[string]string{"p": "open members"},
++			wantEntries: map[string]string{"p": "p", "a": "a"},
++			check: func(t *testing.T, _ string, got map[string]Task) {
++				if got["p"].Kind != KindProject {
++					t.Errorf("p.kind = %q; want it still a project", got["p"].Kind)
++				}
++			},
++		},
++		{
++			name:        "KindChangeOfAProjectBesideItsMemberLeavingItLands",
++			base:        []Task{replayEntry("p", asProject), replayEntry("a", withProject("p"))},
++			origin:      []Task{replayEntry("p", asProject), replayEntry("a", withProject("p"))},
++			parent:      []Task{replayEntry("p", asProject), replayEntry("a", withProject("p"))},
++			commit:      []Task{replayEntry("p"), replayEntry("a")},
++			wantEntries: map[string]string{"p": "p", "a": "a"},
++			check: func(t *testing.T, _ string, got map[string]Task) {
++				if got["p"].Kind != KindTask || got["a"].Project != "" {
++					t.Errorf("p.kind = %q, a.project = %q; want task and none", got["p"].Kind, got["a"].Project)
++				}
++			},
++		},
++		{
++			name:        "RemovalOfAProjectTogetherWithItsMemberLands",
++			base:        []Task{replayEntry("p", asProject, withOrder("a")), replayEntry("a", withProject("p"))},
++			origin:      []Task{replayEntry("p", asProject, withOrder("a")), replayEntry("a", withProject("p"))},
++			parent:      []Task{replayEntry("p", asProject, withOrder("a")), replayEntry("a", withProject("p"))},
++			commit:      nil,
++			wantEntries: map[string]string{"p": "", "a": ""},
++		},
++		{
++			name: "RemovalLeavesNoOrderOrAheadOfNamingTheRemovedEntry",
++			base: []Task{replayEntry("p", asProject, withOrder("a", "b")), replayEntry("a", withProject("p")), replayEntry("b", withProject("p")),
++				replayEntry("c", withStatus(runLocked), withAheadOf("b"))},
++			origin: []Task{replayEntry("p", asProject, withOrder("a", "b")), replayEntry("a", withProject("p")), replayEntry("b", withProject("p")),
++				replayEntry("c", withStatus(runLocked), withAheadOf("b"))},
++			parent: []Task{replayEntry("p", asProject, withOrder("a", "b")), replayEntry("a", withProject("p")), replayEntry("b", withProject("p")),
++				replayEntry("c", withStatus(runLocked), withAheadOf("b"))},
++			commit:      []Task{replayEntry("p", asProject, withOrder("a", "b")), replayEntry("a", withProject("p")), replayEntry("c", withStatus(runLocked), withAheadOf("b"))},
++			wantEntries: map[string]string{"p": "p", "a": "a", "b": "", "c": "c"},
++			check: func(t *testing.T, _ string, got map[string]Task) {
++				if want := []string{"a"}; !reflect.DeepEqual(got["p"].Order, want) {
++					t.Errorf("p.order = %v; want %v", got["p"].Order, want)
++				}
++				if len(got["c"].AheadOf) != 0 {
++					t.Errorf("c.ahead_of = %v; want it empty", got["c"].AheadOf)
++				}
++			},
++		},
++		{
++			name:        "AddedEntryWhoseSlugLeavesTheBoardDirectoryIsRefused",
++			base:        []Task{replayEntry("b", withTitle("B"))},
++			origin:      []Task{replayEntry("b", withTitle("B"))},
++			parent:      []Task{replayEntry("b", withTitle("B"))},
++			commit:      []Task{replayEntry("b", withTitle("B2")), replayEntry("x/../y")},
++			wantRefused: map[string]string{"x/../y": "path separator"},
++			wantEntries: map[string]string{"b": "B2", "x/../y": ""},
++		},
+ 		{
+ 			name:        "RemovalOfAnEntryOriginChangedIsLost",
+ 			base:        []Task{replayEntry("a"), replayEntry("b", withTitle("B"))},
+diff --git a/internal/boardengine/task.go b/internal/boardengine/task.go
+index b4ad95997..9ad2d7fe2 100644
+--- a/internal/boardengine/task.go
++++ b/internal/boardengine/task.go
+@@ -519,12 +519,26 @@ func validateSlugNotReserved(slug string) error {
+ 	return nil
+ }
+ 
+-// ValidateEntrySlug applies the length limit and the root reservation every board write applies to a new slug.
++// validateSlugIsFileName returns an error when slug holds a path separator or "..".
++// The board joins every entry's slug into the names of its files in the board directory.
++// Such a slug would name a file outside it.
++func validateSlugIsFileName(slug string) error {
++	if strings.ContainsAny(slug, `/\`) || strings.Contains(slug, "..") {
++		return fmt.Errorf("slug %q holds a path separator or \"..\", and a slug names files in the board directory: pick a slug of letters, digits and dashes", slug)
++	}
++	return nil
++}
++
++// ValidateEntrySlug applies the length limit, root reservation and file-name rule every write applies to a new slug.
++// The file-name rule refuses a path separator or "..", whatever the entry's kind.
+ // A caller that plans entries checks their slugs with it before a write refuses one.
+ func ValidateEntrySlug(slug string) error {
+ 	if err := validateSlugLength(slug); err != nil {
+ 		return err
+ 	}
++	if err := validateSlugIsFileName(slug); err != nil {
++		return err
++	}
+ 	return validateSlugNotReserved(slug)
+ }
+ 
+@@ -632,8 +646,11 @@ func ApplyPatch(existing Task, fields map[string]any) (Task, error) {
+ 	if err := validateSlugLength(result.Slug); err != nil {
+ 		return Task{}, err
+ 	}
+-	// An entry already stored under the reserved slug stays patchable; only a patch that moves an entry onto it is refused.
++	// An entry already stored under a refused slug stays patchable; only a patch that moves an entry onto one is refused.
+ 	if result.Slug != existing.Slug {
++		if err := validateSlugIsFileName(result.Slug); err != nil {
++			return Task{}, err
++		}
+ 		if err := validateSlugNotReserved(result.Slug); err != nil {
+ 			return Task{}, err
+ 		}
+diff --git a/internal/boardengine/task_test.go b/internal/boardengine/task_test.go
+index d8cf94816..464d2a42c 100644
+--- a/internal/boardengine/task_test.go
++++ b/internal/boardengine/task_test.go
+@@ -98,6 +98,15 @@ func TestNewTask(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("slug that would name a file outside the board directory is rejected", func(t *testing.T) {
++		for _, slug := range []string{"a/b", `a\b`, "a/../../README", "..", "a..b"} {
++			_, err := boardengine.NewTask(map[string]any{"slug": slug, "kind": boardengine.KindNote}, 1)
++			if err == nil || !strings.Contains(err.Error(), "path separator") {
++				t.Errorf("NewTask(slug %q) error = %v; want one containing %q", slug, err, "path separator")
++			}
++		}
++	})
++
+ 	t.Run("slug at MaxSlugLength is accepted", func(t *testing.T) {
+ 		fields := map[string]any{
+ 			"slug": strings.Repeat("a", 32),
+diff --git a/internal/boardserve/doc.go b/internal/boardserve/doc.go
+index e70076974..21105909a 100644
+--- a/internal/boardserve/doc.go
++++ b/internal/boardserve/doc.go
+@@ -27,6 +27,9 @@
+ // The server adds only the entry revision check under the write lock;
+ // the refusal to release a task a run holds; and the rule that release, draft and undraft take a task.
+ // A refusal that the entry changed or vanished answers 409 with the fresh entry, and any other refusal answers 422.
++// A write that landed answers 200 with the entry as the board holds it.
++// The 200 carries a warning in the entry's place when the board cannot be read back.
++// It does too when the board lists the entry apart from its entries, as it does a project.
+ //
+ // # Lifecycle
+ //
+@@ -36,5 +39,8 @@
+ // It writes both, with its pid, to the state file, which only its owner can read.
+ // A launcher page in the same directory sends a browser to the server with the token in the address fragment.
+ // The server ends when its binary was replaced or no API request that carried the token came within the idle bound.
+-// It then releases the lock so a new server can start, and finishes the requests in flight before it returns.
++// It then finishes the requests in flight, and it closes those still open once the shutdown bound passes.
++// Only then does it release the lock so a new server can start.
++// A handler still running at the bound, such as one waiting on the board's write lock, may outlive that release.
++// A request's read is bounded too, so a client that stalls while it sends a body holds no connection open for good.
+ package boardserve
+diff --git a/internal/boardserve/run.go b/internal/boardserve/run.go
+index ae8ecba82..eee3411fd 100644
+--- a/internal/boardserve/run.go
++++ b/internal/boardserve/run.go
+@@ -30,6 +30,11 @@ const (
+ 	DefaultIdleBound = 30 * time.Minute
+ 	// DefaultPollBound is how long a long poll waits for a change before it answers "unchanged".
+ 	DefaultPollBound = 25 * time.Second
++	// DefaultReadBound is how long a connection may take to send a whole request, its body included.
++	// It stays above DefaultPollBound, since a request's read deadline still runs while its long poll waits.
++	DefaultReadBound = time.Minute
++	// DefaultShutdownBound is how long an exiting server waits for its requests in flight before it closes their connections.
++	DefaultShutdownBound = 30 * time.Second
+ )
+ 
+ // The watch loop's timer starts at watchBaseInterval and doubles to watchCeilingInterval while the board is unchanged.
+@@ -85,6 +90,10 @@ type Options struct {
+ 	IdleBound time.Duration
+ 	// PollBound is how long a long poll waits for a change.
+ 	PollBound time.Duration
++	// ReadBound is how long a connection may take to send a whole request; it must exceed PollBound.
++	ReadBound time.Duration
++	// ShutdownBound is how long an exiting server waits for its requests in flight before it closes their connections.
++	ShutdownBound time.Duration
+ 	// Log receives the server's log lines; the first names the server's pid.
+ 	Log io.Writer
+ 	// Register records the server process once it holds the lock.
+@@ -101,8 +110,10 @@ type Options struct {
+ 
+ // Run serves the board until it is replaced, idle or ctx ends, and returns nil when it exits cleanly.
+ // It returns ErrRunning, having written nothing, when another server holds the hub's lock.
+-// On exit the server stops taking connections and releases the lock so a new server can start.
+-// It returns only after the requests in flight finished.
++// On exit the server stops taking connections and waits for the requests in flight to finish.
++// Once ShutdownBound passes it closes the connections still open instead.
++// Only then does it release the lock so a new server can start, and return.
++// A handler still running at the bound, such as one waiting on the board's write lock, may outlive that release.
+ func Run(ctx context.Context, opts Options) error {
+ 	if err := os.MkdirAll(opts.Paths.Dir, 0o755); err != nil {
+ 		return fmt.Errorf("create the board server state directory: %w", err)
+@@ -157,7 +168,7 @@ func Run(ctx context.Context, opts Options) error {
+ 		return err
+ 	}
+ 
+-	httpServer := &http.Server{Handler: server, ReadHeaderTimeout: readHeaderTimeout}
++	httpServer := &http.Server{Handler: server, ReadHeaderTimeout: readHeaderTimeout, ReadTimeout: opts.ReadBound}
+ 	serveCtx, stopServing := context.WithCancel(ctx)
+ 	defer stopServing()
+ 	serveErrors := make(chan error, 1)
+@@ -171,18 +182,24 @@ func Run(ctx context.Context, opts Options) error {
+ 
+ 	httpServer.SetKeepAlivesEnabled(false)
+ 	_ = listener.Close()
+-	lockHeld = false
+-	if err := serverLock.Release(); err != nil {
+-		return err
+-	}
+ 	server.beginDrain()
+-	// Shutdown reports the listener this function already closed; what it waits for is the requests in flight.
+-	_ = httpServer.Shutdown(context.Background())
++	// The lock stays held while the requests in flight end, up to ShutdownBound,
++	// so no new server serves beside a write that ends within it.
++	shutdownCtx, cancelShutdown := context.WithTimeout(context.Background(), opts.ShutdownBound)
++	// Shutdown also reports the listener this function already closed; what it waits for is the requests in flight.
++	shutdownErr := httpServer.Shutdown(shutdownCtx)
++	cancelShutdown()
++	if errors.Is(shutdownErr, context.DeadlineExceeded) {
++		fmt.Fprintf(opts.Log, "lym board serve closes the requests still in flight after %s\n", opts.ShutdownBound)
++		_ = httpServer.Close()
++	}
+ 
++	lockHeld = false
++	exitErr := serverLock.Release()
+ 	if serveErr := <-serveErrors; !errors.Is(serveErr, net.ErrClosed) && !errors.Is(serveErr, http.ErrServerClosed) {
+-		return fmt.Errorf("serve the board: %w", serveErr)
++		exitErr = errors.Join(exitErr, fmt.Errorf("serve the board: %w", serveErr))
+ 	}
+-	return nil
++	return exitErr
+ }
+ 
+ // currentRevision returns the board revision the server last answered or was told of.
+diff --git a/internal/boardserve/run_test.go b/internal/boardserve/run_test.go
+index 44d1722e6..8016c2418 100644
+--- a/internal/boardserve/run_test.go
++++ b/internal/boardserve/run_test.go
+@@ -11,11 +11,13 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"io"
++	"net"
+ 	"net/http"
+ 	"os"
+ 	"regexp"
+ 	"runtime"
+ 	"slices"
++	"strconv"
+ 	"strings"
+ 	"sync"
+ 	"sync/atomic"
+@@ -176,13 +178,15 @@ func newRunFixture(t *testing.T) *runFixture {
+ 
+ 	fixture := &runFixture{clock: newFakeClock(), board: board, boardPath: boardPath}
+ 	fixture.opts = Options{
+-		Paths:     paths,
+-		Board:     board,
+-		BoardPath: boardPath,
+-		LockWait:  50 * time.Millisecond,
+-		IdleBound: 10 * time.Minute,
+-		PollBound: time.Minute,
+-		Log:       logFile,
++		Paths:         paths,
++		Board:         board,
++		BoardPath:     boardPath,
++		LockWait:      50 * time.Millisecond,
++		IdleBound:     10 * time.Minute,
++		PollBound:     time.Minute,
++		ReadBound:     time.Hour,
++		ShutdownBound: time.Minute,
++		Log:           logFile,
+ 		Register: func() error {
+ 			fixture.registerCalls.Add(1)
+ 			return nil
+@@ -477,10 +481,12 @@ func TestRun(t *testing.T) {
+ 
+ 		fixture.replaced.Store(true)
+ 		fixture.clock.advance(time.Second)
+-		waitUntil(t, "the exiting server to release its lock", func() bool {
+-			live, err := Live(fixture.opts.Paths)
+-			return !live && err == nil
++		waitUntil(t, "the exiting server to stop taking connections", func() bool {
++			return Probe(st, time.Second) != nil
+ 		})
++		if live, err := Live(fixture.opts.Paths); !live || err != nil {
++			t.Errorf("Live while a write is in flight = %v, %v; want true, since the server keeps its lock until its requests end", live, err)
++		}
+ 		if running.exited() {
+ 			t.Fatalf("Run returned while a write was still blocked in the board's write section")
+ 		}
+@@ -493,6 +499,41 @@ func TestRun(t *testing.T) {
+ 			t.Errorf("board.json does not hold the write that was in flight")
+ 		}
+ 		running.waitForExit(t)
++		if live, err := Live(fixture.opts.Paths); live || err != nil {
++			t.Errorf("Live after Run returned = %v, %v; want false", live, err)
++		}
++	})
++
++	t.Run("ShutdownBoundEndsARequestWhoseBodyStalls", func(t *testing.T) {
++		t.Parallel()
++		fixture := newRunFixture(t)
++		fixture.opts.ShutdownBound = 50 * time.Millisecond
++		running := fixture.start(t)
++		st := waitForServer(t, fixture.opts.Paths)
++		fixture.clock.waitRegistrations(t, 1)
++
++		address := net.JoinHostPort(loopbackHost, strconv.Itoa(st.Port))
++		conn, err := net.Dial("tcp", address)
++		if err != nil {
++			t.Fatalf("dial the server: %v", err)
++		}
++		t.Cleanup(func() { conn.Close() })
++		reads := fixture.clock.nowReads()
++		// The header declares a body of 100 bytes, and the client sends one.
++		header := fmt.Sprintf("POST %s HTTP/1.1\r\nHost: %s\r\nAuthorization: Bearer %s\r\nContent-Type: application/json\r\nContent-Length: 100\r\n\r\n{",
++			routeWrite, address, st.Token)
++		if _, err := io.WriteString(conn, header); err != nil {
++			t.Fatalf("send the stalled request: %v", err)
++		}
++		// The server stamps the request with the clock before its handler reads the body.
++		fixture.clock.waitNowReads(t, reads+1)
++
++		fixture.replaced.Store(true)
++		fixture.clock.advance(time.Second)
++		running.waitForExit(t)
++		if live, err := Live(fixture.opts.Paths); live || err != nil {
++			t.Errorf("Live after Run returned = %v, %v; want false", live, err)
++		}
+ 	})
+ 
+ 	t.Run("ExitAnswersAWaitingLongPollUnchanged", func(t *testing.T) {
+diff --git a/internal/boardserve/server.go b/internal/boardserve/server.go
+index ee3dbee6b..75a938a46 100644
+--- a/internal/boardserve/server.go
++++ b/internal/boardserve/server.go
+@@ -295,6 +295,7 @@ func namesFile(view boardengine.BoardView, name string) bool {
+ }
+ 
+ // serveWrite answers POST /api/write: it checks the transport, decodes the request and applies it.
++// A write that landed answers 200 with the entry, or with a warning in its place when the entry could not be read back.
+ func (s *Server) serveWrite(w http.ResponseWriter, r *http.Request) {
+ 	if r.Method != http.MethodPost {
+ 		refuse(w, http.StatusMethodNotAllowed, "the write route takes POST")
+@@ -323,7 +324,11 @@ func (s *Server) serveWrite(w http.ResponseWriter, r *http.Request) {
+ 		return
+ 	}
+ 
+-	entry, err := s.applyWrite(request)
++	entry, warning, err := s.applyWrite(request)
++	if err == nil && entry == nil {
++		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "warning": warning})
++		return
++	}
+ 	if err == nil {
+ 		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "entry": entry})
+ 		return
+diff --git a/internal/boardserve/server_test.go b/internal/boardserve/server_test.go
+index b5981ef0e..6d4c6fa0b 100644
+--- a/internal/boardserve/server_test.go
++++ b/internal/boardserve/server_test.go
+@@ -111,6 +111,7 @@ func write(t *testing.T, server *Server, payload map[string]any) *httptest.Respo
+ type answer struct {
+ 	OK        bool                   `json:"ok"`
+ 	Error     string                 `json:"error"`
++	Warning   string                 `json:"warning"`
+ 	Entry     *boardengine.ViewEntry `json:"entry"`
+ 	Revision  string                 `json:"revision"`
+ 	Unchanged bool                   `json:"unchanged"`
+@@ -354,6 +355,19 @@ func TestServer(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("WriteThatLandedWithNoEntryToAnswerAnswersSuccessWithAWarning", func(t *testing.T) {
++		t.Parallel()
++		server, board, _ := newTestServer(t, time.Minute)
++		recorder := write(t, server, map[string]any{"op": "create", "slug": "new-project", "fields": map[string]any{"kind": "project", "title": "New project", "labels": []any{"bug"}}})
++		got := decode(t, recorder)
++		if recorder.Code != http.StatusOK || !got.OK || got.Entry != nil || !strings.Contains(got.Warning, "landed") {
++			t.Errorf("answer = %d %+v; want 200, no entry and a warning that the write landed", recorder.Code, got)
++		}
++		if _, found, err := board.GetTask("new-project"); err != nil || !found {
++			t.Errorf("GetTask(new-project) = found %v, %v; want the project on the board", found, err)
++		}
++	})
++
+ 	t.Run("EditWithTheRevisionAWriteAnsweredIsSaved", func(t *testing.T) {
+ 		t.Parallel()
+ 		server, board, _ := newTestServer(t, time.Minute)
+diff --git a/internal/boardserve/write.go b/internal/boardserve/write.go
+index 4aadb740b..ec9ea7fb2 100644
+--- a/internal/boardserve/write.go
++++ b/internal/boardserve/write.go
+@@ -119,12 +119,14 @@ func checkRequest(request writeRequest) error {
+ // The write runs on a board that expects request.Revision.
+ // Its write section refuses a stale revision under the write lock.
+ // A stale refusal is a *boardengine.StaleEntryError or a *staleView; any other error is the board's own refusal.
+-func (s *Server) applyWrite(request writeRequest) (boardengine.ViewEntry, error) {
++// Once the write landed it returns no error.
++// The entry is nil and the warning says why when the board cannot be read after it.
++// So it is when the view lists the entry apart from its entries, as it does a project.
++func (s *Server) applyWrite(request writeRequest) (entry *boardengine.ViewEntry, warning string, err error) {
+ 	if err := checkRequest(request); err != nil {
+-		return boardengine.ViewEntry{}, err
++		return nil, "", err
+ 	}
+ 	expecting := s.cfg.Board.Expecting(request.Slug, request.Revision)
+-	var err error
+ 	switch request.Op {
+ 	case opCreate, opEdit:
+ 		fields := map[string]any{"slug": request.Slug}
+@@ -138,17 +140,17 @@ func (s *Server) applyWrite(request writeRequest) (boardengine.ViewEntry, error)
+ 		err = s.setStatus(expecting, request)
+ 	}
+ 	if err != nil {
+-		return boardengine.ViewEntry{}, err
++		return nil, "", err
+ 	}
+ 	view, err := s.cfg.Board.View()
+ 	if err != nil {
+-		return boardengine.ViewEntry{}, fmt.Errorf("read the board after the write: %w", err)
++		return nil, fmt.Sprintf("the %s of entry %q landed, but the board could not be read after it: %v: reload the board to see the entry", request.Op, request.Slug, err), nil
+ 	}
+-	entry, found := entryOf(view, request.Slug)
++	written, found := entryOf(view, request.Slug)
+ 	if !found {
+-		return boardengine.ViewEntry{}, fmt.Errorf("entry %q is not on the board after the write", request.Slug)
++		return nil, fmt.Sprintf("the %s of entry %q landed, and the board lists the entry apart from its entries: reload the board to see it", request.Op, request.Slug), nil
+ 	}
+-	return entry, nil
++	return &written, "", nil
+ }
+ 
+ // promote makes the note request.Slug a task.
