@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:33:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:33:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## language-format-lint
 
+- 12-11 15:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 15:33 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F5 in scope, since the operator decision (2026-12-11) says a tree that differs from a green tree only by the step's formatting keeps that green result with no tier run again, and names no exception for Finalize: formattedCarries keeps RanOnTree from the entry it copies so Finalize's exact-tree lookup takes a pass carried over a format commit, while an inert carry stays excluded; F6 accepted as is, since the operator decision that the gate never checks formatting is the cause of the gofmt test's removal and no measurement can add to it. F1, the round's only BLOCKING finding, is closed by the verifier.
 - 12-11 14:54 run-start by ly:DOBBY: started the run's first pass
 - 12-11 14:48 board-write by ly:orch: changed T11 language-format-lint: body, brief, labels, profile none → solid, recipe motif → darn, title
