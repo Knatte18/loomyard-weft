@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## tenting-read-fails-closed
 
+- 12-11 08:35 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 08:35 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 08:34 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep operatorLaunchInTenter's refusal on any failed shuttle config load; the board entry's goal says lym claude stays confined when the shuttle config fails to load, the gate's CodeRunConfinement already refuses on any failed load, and the default layer cannot be told on from off once the stack fails. F2 and F3 were fixed by the round's fixer; no BLOCKING finding, live gate not red, so the ruling leaves no fixer work.
 - 12-11 08:11 run-start by ly:DOBBY: started the run's first pass
