@@ -94,24 +94,25 @@
     },
     {
       "id": 2533,
-      "handle": "E1",
+      "handle": "T4",
       "slug": "area-network-policy",
       "title": "Network policy for lym under tenter: starting _tenter section, account placeholder, alerts and outside channels",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "shuttle",
         "claude"
       ],
       "issues": [],
+      "recipe": "motif",
       "depends_on": [],
       "isolated": false,
       "brief": "A starting _tenter network section, the account placeholder, tenter alerts to the orch, and the exfil channels outside the network.",
       "body": "## What was decided (operator, 2026-12-08)\n\nAgents must never be able to send the local source code anywhere in bulk.\nResearch agents keep access to the source, since research is often about what fits the code.\ntenter's project `netconfine` builds the mechanism:\na network namespace with loopback only, whose only way out is a Unix socket to a proxy tenter runs outside;\ntrusted hosts unlimited, every other public host allowed but logged with upload budgets, localhost, LAN and metadata denied.\n\n## Where the policy lives (operator, 2026-12-10)\n\nWhile the layered switch `shuttle.tenting` is on, lym starts each LLM session it spawns, the orch's included, through the standalone `tenter` binary,\nand runs the worktree code its own programs start inside it too, such as gate tier commands, card Verify lines, Drift and rename checks (c8d19684a, 54b780b01).\nlym's programs that run no LLM and no agent-written code, such as the dobby and creel's daemon, run outside it.\nThe policy is tenter's own config in the hub's `_tenter/` directory in Bolt, which the operator edits by hand\nand lym's agents may read but never edit.\nlym fills only `TENTER_CONFIG_DIR` and the config's placeholders at each agent start.\nSo lym writes no grant list and no `env` or `network` section.\n\nBuilt (523033968): every agent start sets `TENTER_CONFIG_DIR=\u003cbolt\u003e/_tenter`,\nand passes the placeholders `worktree`, `bolt`, `git_common_dir` and `bolt_git_common_dir` as `tenter run --set`,\neach only when the policy's `grants.yaml` declares it under `placeholders`.\nThe account placeholder below is not built yet.\n\n## Idea\n\n- Ship a starting `_tenter/` network section in lym's docs for the operator to copy:\n  the environment keep list, trusted hosts Anthropic's API and GitHub for the hub's own repositories,\n  and package registries as budgeted public hosts.\n  Gates read the same `_tenter/` policy as agents (54b780b01), so the section also covers what gate tiers reach.\n- Code sessions run Claude Code with `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, so the policy needs no telemetry hosts.\n- Credentials for trusted hosts stay outside the confined agent, as tenter's proxy injects them:\n  git origins move from ssh to HTTPS through the proxy, Claude reaches the API through `ANTHROPIC_BASE_URL`.\n- Operator decision (2026-12-09): every Claude run in LoomYard uses one of the operator's several subscription logins,\n  never an API key.\n  The api.anthropic.com route forwards the program's own Authorization, pinned by tenter's `tenter-route-auth-pin`:\n  a placeholder lym fills per agent start names the credentials file of the agent's own account and the JSON field holding its token,\n  and the route refuses any other token.\n  That file lies outside every write grant; settle how Claude Code's token refresh writes it from outside the confinement.\n  Built (e6a21ef9b): a session launch is refused when its tent can write the account's `.credentials.json`,\n  so a session under tenter cannot refresh its token in that file itself.\n- GitHub's route strips the program's credentials, injects the hub's token from a file outside the confinement,\n  and allows pushes only to the hub's own repositories by path.\n- The dobby, outside tenter, watches tenter's events file and sends a budget alert to the hub's orch over creel and to Slack.\n- lym closes the channels outside the network that an agent reaches:\n  what the Slack relay forwards, creel to a less confined hub, and `lym selfreport`.\n  Built (7a399a741): lym's host-side git runs no repository hook and no program the repository config names.\n\n## Waits on\n\ntenter's tag of `netconfine`, which ten:orch posts to ly:orch.\n",
+      "status": "draft",
       "created": "2026-12-08T09:13:16Z",
-      "revised": "2026-12-11T08:50:39Z",
-      "project": "closed-area",
-      "triage_skip": "triage agent 2026-12-08: waits on tenter network policy, built by the tenter hub, and on area-to-tenter; its scope spans shuttle, slack, creel, selfreport and git, so it likely needs a project or Discussion once tenter lands."
+      "revised": "2026-12-11T11:01:47Z",
+      "project": "closed-area"
     },
     {
       "id": 2595,
@@ -415,7 +416,7 @@
       "isolated": false,
       "brief": "",
       "body": "`parentlock.ProcessAlive` (`internal/parentlock/store.go:92-98`) decides whether a lock holder, a queue ticket owner, a landing-queue entry or a gate mark leader is live.\nIt calls `proc.IsAlive`, which sends signal 0, then compares the process start time to the recorded one.\nOn Linux an exited process that its parent has not yet reaped is a zombie: it still answers signal 0 and `/proc/\u003cpid\u003e/stat` still holds its start time, so it reads as live.\n`proc.IsRunning` (`internal/proc/proc_linux.go:31-37`) exists to exclude zombies and is not used here.\n\nA holder that died while its parent has not reaped it keeps the parent lock, and the queue behind it stalls, for as long as the parent leaves it unreaped.\nOn Windows `proc.StartTime` always returns \"\", so the recorded and current values always match and a recycled pid reads as the dead holder.\n\nFix in one line: check `proc.IsRunning` in place of `proc.IsAlive`.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-11T10:04:32Z",
       "revised": "2026-12-11T10:04:32Z",
       "released": "2026-12-11T10:15:10Z",
@@ -436,6 +437,7 @@
       "isolated": false,
       "brief": "",
       "body": "`Resume` in `internal/tenderengine/resume.go` reads the board's adopt hold with `readBoltHold` at line 140, outside the pause record's lock,\nand then acts on that snapshot inside the locked `liftEntries` update (lines 159-181): `hold.Standing` decides which bolt-hold entries are kept and which replacement entries are written.\n\nA hub-wide `lym tender resume` that reads the hold as not standing, followed by an adopt whose hold the dobby writes into the pause record before the resume's update runs,\nlifts those fresh bolt-hold entries and writes no replacements.\nTheir sessions get resume lines and their pair pushes spawn while the adopt hold stands, until the dobby rewrites the hold at its next tick.\nThe refusal of a slug resume at lines 144-152 has the same read-then-act shape.\n\nFix in one line: read the adopt hold inside the pause record's update.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-11T10:04:32Z",
       "revised": "2026-12-11T10:04:32Z",
       "released": "2026-12-11T10:15:13Z",
