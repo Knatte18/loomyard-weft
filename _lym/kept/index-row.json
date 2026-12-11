@@ -1,0 +1,17 @@
+{
+  "slug": "worktree-config-no-exec",
+  "handle": "T5",
+  "title": "Worktree config layer refuses executable keys and shuttle.tenting",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "44a3bf285e7de5640384aa98bb4c3f17b83c61cd",
+  "landing_time": "2026-12-11T07:13:14Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
