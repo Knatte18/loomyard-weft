@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:35:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:39:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenter-placeholders-state-probe
@@ -962,7 +962,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 12:42 board-write by ly:orch: changed T5 heddle-shared-operator-layer: profile none → light
 - 12-10 12:42 board-write by ly:orch: changed T5 heddle-shared-operator-layer: handle E4 → T5, kind note → task, status none → draft
 - 12-10 12:42 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
-- 12-10 12:38 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
 
 ## B2 relaunch-gets-no-prompt
 
@@ -1022,31 +1021,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 12:57 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 12:57 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 12:56 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F1: the board entry asks that the board pusher never wait unbounded on a lock or gate. The board write lock in commitDirty is the one wait still unbounded in practice and lock.AcquireWriteLockWithin already exists, so PusherSync bounds it and a timeout reads as owed (ErrPushLockBusy). The gap is accepted for pauserecord.Admit (a pause is the operator's hold, attemptPush checks it first, and the wait ends with the pause) and for the push-round lock (its holder's git push runs under gitexec's timeout and stall bound).
-- 12-10 12:37 run-start by ly:DOBBY: started the run's first pass
-- 12-10 12:37 run-start by ly:DOBBY: started the run's first pass
 
 ## lym-tenter-verb
 
 - 12-10 12:50 landing by ly:DOBBY: lym-tenter-verb: landed as 367c52a6c8fc
-- 12-10 12:38 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-10 12:38 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-10 12:38 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-10 12:38 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at a decision escalation, round 1. F1: accept lym's inherited root persistent flags in the tenter subtree, as tenter's cli package doc lets a host do, and have the fixer correct the PATTERN section and landing summary that claim every flag is tenter's. F3: accept that lym's package initialisers run in the subtree's processes, since Go cannot skip an imported init, and have the fixer state it in the PATTERN section; the lazy logger open is filed as follow-up work.
-
-## E8 lym-tenter-verb-followup-50513b
-
-- 12-10 12:38 board-write by operator: created E8 lym-tenter-verb-followup-50513b (note)
-
-## E7 lym-tenter-verb-followup-53e266
-
-- 12-10 12:38 board-write by operator: created E7 lym-tenter-verb-followup-53e266 (note)
-
-## arras-code-perch-yield
-
-- 12-10 12:37 landing by ly:DOBBY: arras-code-perch-yield: landed as 1769d680c127
 
 ## Events with no entry
 
+- 12-11 12:39 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-11 12:34 board-write by operator: changed T1 area-network-policy: depends_on; changed T12 beam-ready-skips-owner-check: depends_on; removed T6 dobby-tidy-notice-stalls-tick
 - 12-11 12:23 board-write by operator: removed T17 arbiter-attempt-torn-record; removed T20 loop-failed-stop-dropped
 - 12-11 12:23 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
@@ -1148,5 +1130,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 12:57 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `perch-cost-followup`; notes waiting: `ts-gatecli-task-followup-10b2e5`, `hub-events-commits-unpushed`, `lym-tenter-verb-followup-53e266`, `lym-tenter-verb-followup-50513b`; notes gone: none, because Each note touches a different package (gate, dobby/board, loom, cli, logger), so every group holds one note, and none is marked due, so none becomes a task yet; E5 got triage_skip because its work is the operator deciding on the perch study's report.
 - 12-10 12:56 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-10 12:50 board-write by operator: changed P7 closed-area: order; changed E2 tenter-config-dir-in-bolt: depends_on; removed T1 lym-tenter-verb
-- 12-10 12:37 board-write by operator: changed E5 perch-cost-followup: depends_on; removed T5 arras-code-perch-yield
 

@@ -5021,3 +5021,4 @@
 {"time":"2026-12-11T12:35:47.66380481Z","id":"e6cec3e7a9f298ae","machine":"neve","actor":"ly:orch","slug":"tenter-placeholders-state-probe","kind":"settle","what":"circling continue: Code-Bouncer round 1","why":""}
 {"time":"2026-12-11T12:35:49.685088288Z","id":"048a84155479a0b4","machine":"neve","actor":"ly:orch","slug":"tenter-placeholders-state-probe","kind":"settle","what":"resume","why":""}
 {"time":"2026-12-11T12:35:51.052122357Z","id":"c3dd7766211b95e3","machine":"neve","actor":"ly:AUTONOMY","slug":"tenter-placeholders-state-probe","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-11T12:39:41.069297811Z","id":"93dfbbeadff05a96","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
