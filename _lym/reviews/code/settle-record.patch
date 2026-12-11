@@ -1,0 +1,414 @@
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index 8a1a8a141..31d47585a 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -306,10 +306,10 @@ whatever `beam.gate_host` and a tier's `gate.tiers.<tier>.farm` say;
+ they run on the hub's machine while no farm is up, or when a bar or a failed farm attempt keeps a tier run there.
+ A test of theirs that skips on the farm for a program or host capability the farm lacks stays skipped there,
+ named in the call's output, and is not run again on the hub's machine.
+-A test that skips there for a program the farm run carries fails the run instead:
+-the toolchain program of the hub's language, or of a language `gate.farm.toolchains` names.
+-Such a language counts only when the run could read the dependencies its lock files name,
+-so `typescript` does not count without a readable `package-lock.json`.
++A test that skips there for a program the farm run had on PATH fails the run instead:
++the toolchain program of the hub's language, or of another language whose toolchain the run got.
++The farm's result of the run names those toolchains,
++so a language `gate.farm.toolchains` names counts only when the farm listener could read its toolchain on the hub's machine.
+ A call's own `--host` replaces that placement.
+ 
+ On any other call, a passing farm run whose tests skipped for a program or host capability the farm lacks
+diff --git a/internal/farmserve/runner.go b/internal/farmserve/runner.go
+index 930ab8c93..37b670cf6 100644
+--- a/internal/farmserve/runner.go
++++ b/internal/farmserve/runner.go
+@@ -229,6 +229,7 @@ func runRequest(ctx context.Context, opts RunnerOptions, request farmwire.RunReq
+ 		patterns = append(patterns, extra.lang.toolchain.crashReportPattern())
+ 	}
+ 	result.CrashReports = copyCrashReportsToOutput(opts.Output, temp, patterns)
++	result.ExtraToolchains = request.ExtraToolchains
+ 	return result, nil
+ }
+ 
+diff --git a/internal/farmwire/doc.go b/internal/farmwire/doc.go
+index d85ac6b10..c94d0bb50 100644
+--- a/internal/farmwire/doc.go
++++ b/internal/farmwire/doc.go
+@@ -100,6 +100,7 @@
+ // A caller sends no Provision to a farm whose Hello names another protocol version.
+ // The farm answers with a ProvisionState once it holds what the Provision named, or once it failed to.
+ // A run request names the toolchain its builds and commands use, and the toolchains of other languages it also gets.
++// The run's RunResult names those other toolchains again, as the run had them on PATH.
+ // A lease request's dependency of such a language names its language,
+ // and the run's data then carries a dependency stream per language that has missing ones, the run's own first.
+ //
+diff --git a/internal/farmwire/messages.go b/internal/farmwire/messages.go
+index dc15b13cc..5e9beb6d9 100644
+--- a/internal/farmwire/messages.go
++++ b/internal/farmwire/messages.go
+@@ -3,7 +3,7 @@
+ package farmwire
+ 
+ // ProtocolVersion is the version of the protocol past its frozen part.
+-const ProtocolVersion = 12
++const ProtocolVersion = 13
+ 
+ // HandshakeVersion is the version of the frozen part: the handshake, a stored pairing and a handoff.
+ const HandshakeVersion = 1
+diff --git a/internal/farmwire/pairing_test.go b/internal/farmwire/pairing_test.go
+index 3a56c3a54..ed924f9d0 100644
+--- a/internal/farmwire/pairing_test.go
++++ b/internal/farmwire/pairing_test.go
+@@ -202,7 +202,7 @@ func TestDecodePairing(t *testing.T) {
+ 			{farmwire.RunResult{}, []string{
+ 				"started", "exit_code", "guard_kills", "process_cap", "memory_cap", "timed_out", "stray_files",
+ 				"low_free_space", "refusal", "unpack_seconds", "prebuild_seconds", "command_seconds", "build_reused,omitempty",
+-				"crash_reports,omitempty",
++				"crash_reports,omitempty", "extra_toolchains,omitempty",
+ 			}},
+ 			{farmwire.QueueHolder{}, []string{"run_id", "worktree", "tier", "priority", "since", "slots", "expected_seconds"}},
+ 			{farmwire.QueueReport{}, []string{"slots", "holders", "queued", "hold,omitempty"}},
+diff --git a/internal/farmwire/runmessages.go b/internal/farmwire/runmessages.go
+index d294b612c..508bf25a9 100644
+--- a/internal/farmwire/runmessages.go
++++ b/internal/farmwire/runmessages.go
+@@ -195,6 +195,9 @@ type RunResult struct {
+ 	// CrashReports names the crash reports of the run's crashed runtimes that the run's output holds.
+ 	// The farm bounds how many it takes, so there may be more than it names.
+ 	CrashReports []string `json:"crash_reports,omitempty"`
++	// ExtraToolchains are the toolchains of other languages whose programs the run's PATH held beside its own toolchain's.
++	// The caller judges by them which programs a skipped test found missing though the run had them.
++	ExtraToolchains []Toolchain `json:"extra_toolchains,omitempty"`
+ }
+ 
+ // QueueHolder is one run that holds or waits for slots on the farm.
+diff --git a/internal/gatecli/farmattempt.go b/internal/gatecli/farmattempt.go
+index fdd9fb319..d665f7f3c 100644
+--- a/internal/gatecli/farmattempt.go
++++ b/internal/gatecli/farmattempt.go
+@@ -752,6 +752,7 @@ func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []strin
+ 	}
+ 	farm.record.Host = answer.Machine
+ 	farm.record.TransferSec = transfer.Seconds()
++	farm.farmExtraToolchains = result.ExtraToolchains
+ 	if dependenciesSent {
+ 		for _, dep := range sentMissing {
+ 			farm.record.SentDependencies = append(farm.record.SentDependencies, dep.Name+"@"+dep.Version)
+diff --git a/internal/gatecli/farmattempt_test.go b/internal/gatecli/farmattempt_test.go
+index 1b0fc19dd..f74ec0585 100644
+--- a/internal/gatecli/farmattempt_test.go
++++ b/internal/gatecli/farmattempt_test.go
+@@ -200,6 +200,18 @@ func TestRunFarmAttemptJudgesOnTheCallersSide(t *testing.T) {
+ 				}
+ 			},
+ 		},
++		{
++			name: "the extra toolchains the farm run had are kept for the carried-program check",
++			lease: endedLease{
++				result: farmwire.RunResult{Started: true, ExtraToolchains: []farmwire.Toolchain{{Language: "typescript", Version: "v22.12.0"}}},
++			},
++			check: func(t *testing.T, got tierResult, _ string) {
++				want := []farmwire.Toolchain{{Language: "typescript", Version: "v22.12.0"}}
++				if !slices.Equal(got.farmExtraToolchains, want) {
++					t.Errorf("farmExtraToolchains = %v; want %v", got.farmExtraToolchains, want)
++				}
++			},
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/gatecli/farmchoice.go b/internal/gatecli/farmchoice.go
+index 813551ab4..c4cd7f703 100644
+--- a/internal/gatecli/farmchoice.go
++++ b/internal/gatecli/farmchoice.go
+@@ -42,8 +42,6 @@ type placement struct {
+ 	farmThreads int
+ 	// choice is the weighing that placed the run, nil when it weighed none.
+ 	choice *gateslot.ChoiceRecord
+-	// toolchains are the languages besides the hub's whose dependencies the farm request carries.
+-	toolchains []string
+ }
+ 
+ // machineWait is a tier run's wait for slots on one machine, running in its own goroutine.
+@@ -94,7 +92,7 @@ func (e *execution) placeTier(run tierRun) placement {
+ 	case err != nil:
+ 		return placement{cause: err.Error()}
+ 	}
+-	dependencies, toolchains, cause := e.farmDependencies(run)
++	dependencies, cause := e.farmDependencies(run)
+ 	if cause != "" {
+ 		return placement{cause: cause}
+ 	}
+@@ -113,9 +111,7 @@ func (e *execution) placeTier(run tierRun) placement {
+ 	var last *gateslot.ChoiceRecord
+ 	farmUp := true
+ 	place := func(grant machineGrant, choice *gateslot.ChoiceRecord) placement {
+-		placed := e.placed(grant, view, choice, farmUp)
+-		placed.toolchains = toolchains
+-		return placed
++		return e.placed(grant, view, choice, farmUp)
+ 	}
+ 	for {
+ 		choice, record, weighed := e.weighMachines(run, records, host, view, farmUp, current)
+@@ -249,17 +245,15 @@ func (e *execution) localQueue() (gateslot.LocalQueue, error) {
+ 
+ // farmDependencies returns the dependencies of the hub's language that the worktree names, which a farm request carries.
+ // It adds those of each other language whose toolchain the farm config names, each naming its language.
+-// toolchains are the languages besides the hub's whose dependencies it read, which the request so carries.
+ // A non-empty cause says why the run cannot go to the farm: a file naming the hub language's that cannot be read,
+ // or a request that would not fit in one frame.
+-// Another language's that cannot be read are left out with a warning, and that language is not among toolchains.
+-func (e *execution) farmDependencies(run tierRun) ([]farmwire.Dependency, []string, string) {
++// Another language's that cannot be read are left out with a warning.
++func (e *execution) farmDependencies(run tierRun) ([]farmwire.Dependency, string) {
+ 	language := farmLanguage(e.cfg)
+ 	dependencies, err := farmlisten.WorktreeDependencies(e.cfg.Languages, language, e.request.root, e.worktreeToolchain)
+ 	if err != nil {
+-		return nil, nil, err.Error()
++		return nil, err.Error()
+ 	}
+-	var toolchains []string
+ 	for _, name := range e.cfg.Farm.Toolchains {
+ 		extra := farmwire.Language(name)
+ 		if extra == language {
+@@ -270,7 +264,6 @@ func (e *execution) farmDependencies(run tierRun) ([]farmwire.Dependency, []stri
+ 			logger.Warn("gate test: the farm run gets no dependency of a language besides the hub's", "language", extra, "cause", err)
+ 			continue
+ 		}
+-		toolchains = append(toolchains, name)
+ 		for _, dep := range found {
+ 			dep.Language = extra
+ 			dependencies = append(dependencies, dep)
+@@ -285,10 +278,10 @@ func (e *execution) farmDependencies(run tierRun) ([]farmwire.Dependency, []stri
+ 	}
+ 	// The listener relays the request to the farm as one frame.
+ 	if len(encoded) > farmwire.MaxFrameBytes {
+-		return nil, nil, fmt.Sprintf("the lease request naming the %d dependencies of the worktree takes %d bytes, over the farm's cap of %d bytes",
++		return nil, fmt.Sprintf("the lease request naming the %d dependencies of the worktree takes %d bytes, over the farm's cap of %d bytes",
+ 			len(dependencies), len(encoded), farmwire.MaxFrameBytes)
+ 	}
+-	return dependencies, toolchains, ""
++	return dependencies, ""
+ }
+ 
+ // worktreeToolchain returns this machine's toolchain of the hub's farm language as it resolves in the worktree.
+diff --git a/internal/gatecli/farmchoice_test.go b/internal/gatecli/farmchoice_test.go
+index 6a4a3451d..fb17fba44 100644
+--- a/internal/gatecli/farmchoice_test.go
++++ b/internal/gatecli/farmchoice_test.go
+@@ -375,7 +375,7 @@ func TestFarmDependencies(t *testing.T) {
+ 			}
+ 			e := &execution{request: testRequest{root: root}, cfg: gateslot.Config{Scoper: tt.scoper, Languages: langtable.Shipped()}}
+ 
+-			dependencies, _, cause := e.farmDependencies(tierRun{number: 1})
++			dependencies, cause := e.farmDependencies(tierRun{number: 1})
+ 
+ 			if len(dependencies) != tt.wantModules || (tt.wantCause == "") != (cause == "") || !strings.Contains(cause, tt.wantCause) {
+ 				t.Errorf("farmDependencies() = %d dependencies, cause %q; want %d dependencies and a cause holding %q",
+diff --git a/internal/gatecli/farmdoc.go b/internal/gatecli/farmdoc.go
+index 196d3c880..c4650a268 100644
+--- a/internal/gatecli/farmdoc.go
++++ b/internal/gatecli/farmdoc.go
+@@ -226,9 +226,9 @@
+ // A tier whose counter kind cannot select tests is rerun whole instead.
+ // So is one whose command takes no targets or no `{args}`.
+ // The pass of an upkeep call with no `--host` that holds such skips stands on the farm, the skips named.
+-// It fails when a test skipped for a program the farm run carries:
+-// the program of the hub's language, or of a language `gate.farm.toolchains` names.
+-// Such a language counts when this machine could read its dependencies, even if it then could not send them.
++// It fails when a test skipped for a program the farm run had on PATH:
++// the program of the hub's language, or of another language whose toolchain the farm's run result names the run got.
++// A language `gate.farm.toolchains` names counts only when the listener gave the run its toolchain.
+ // A test skips so when its skip reason, such as a lookup error it prints, says the program is not on PATH.
+ // A host capability is missing when the reason names Landlock or the user bus.
+ // That rerun is the tier's one rerun in the call.
+diff --git a/internal/gatecli/farmroute.go b/internal/gatecli/farmroute.go
+index 61266eaa3..2c150d18b 100644
+--- a/internal/gatecli/farmroute.go
++++ b/internal/gatecli/farmroute.go
+@@ -253,7 +253,7 @@ func (e *execution) placeRun(run tierRun) (end runEnd, done bool, held *heldSlot
+ 	case placed.farm != nil:
+ 		record.Machine = gateslot.MachineFarm.String()
+ 		e.notePlacement(run, record)
+-		end = e.runFarm(run, placed.farm, wait, placed.farmMachine, placed.farmThreads, placed.toolchains)
++		end = e.runFarm(run, placed.farm, wait, placed.farmMachine, placed.farmThreads)
+ 		e.startReported = end.fallback != ""
+ 		if end.fallback == "" {
+ 			return end, true, nil
+@@ -357,7 +357,6 @@ func ensureFarmListener(location *lymcwd.Location) error {
+ // runFarm runs run on the farm under lease, which it releases, and returns how the run ended.
+ // wait is when the wait for the lease started.
+ // machine names the farm machine, and threads is its thread count, 0 when unknown.
+-// toolchains are the languages besides the hub's whose dependencies the farm request carried.
+ // The farm runs the tier with the farm's parallel, and a rerun here with this machine's.
+ // A runEnd with fallback set says nothing ran, and the lease is already released.
+ // An attempt with no verdict keeps its own record and is rerun once on this machine.
+@@ -366,12 +365,12 @@ func ensureFarmListener(location *lymcwd.Location) error {
+ // The skipped tests alone then run on this machine once the lease is released.
+ // When the tier's counter kind cannot select them, the whole tier is rerun on this machine.
+ // On an upkeep call with no --host such a pass stands with its skips named.
+-// A test that skipped for a program the farm run carries fails the pass instead.
++// A test that skipped for a program the farm run had on PATH, as its result names its toolchains, fails the pass instead.
+ // The budget re-run of an attempt whose verdict stands runs on the farm under the same lease, as a follow-up run,
+ // so it adds no slot holder on either machine.
+ // A budget re-run the farm cannot start runs on local slots of its own once the lease is released.
+ // So does one that ends with no verdict on the farm.
+-func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait, machine string, threads int, toolchains []string) runEnd {
++func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait, machine string, threads int) runEnd {
+ 	release := sync.OnceFunc(func() {
+ 		if err := lease.Release(); err != nil {
+ 			logger.Warn("gate test: could not release the farm lease", "dir", e.request.root, "cause", err)
+@@ -411,7 +410,7 @@ func (e *execution) runFarm(run tierRun, lease farmLease, wait slotWait, machine
+ 	cause, signal, pressured := farmRerunCause(result, skipsStand || movable)
+ 	if cause == "" {
+ 		var line string
+-		if result, line = failOnCarriedToolSkips(result, farmPrograms(e.cfg, toolchains), runLabel(run)); line != "" {
++		if result, line = failOnCarriedToolSkips(result, farmPrograms(e.cfg, result.farmExtraToolchains), runLabel(run)); line != "" {
+ 			printLine(e.request.stderr, line)
+ 		}
+ 		checked := e.checkBudget(run, result, e.rerunOnFarm(followUpLease{farmLease: lease, sentBase: result.sentBase}, tree, machine, threads, release))
+@@ -541,14 +540,18 @@ func farmRerunCause(result tierResult, toolSkipsStand bool) (cause, signal strin
+ 	return "", "", false
+ }
+ 
+-// farmPrograms returns the toolchain programs a farm run of the hub under cfg has on PATH.
+-// They are its own language's and those of each language of toolchains, as their farm blocks list them.
+-// toolchains are the languages besides the hub's whose dependencies the run's farm request carried;
+-// a language `gate.farm.toolchains` names whose dependencies the request left out adds no program.
+-func farmPrograms(cfg gateslot.Config, toolchains []string) []string {
++// farmPrograms returns the toolchain programs a farm run of the hub under cfg had on PATH.
++// They are its own language's and those of the language of each of extras, as their farm blocks list them.
++// extras are the toolchains of other languages that the run's result names it got;
++// a language `gate.farm.toolchains` names whose toolchain the run did not get adds no program.
++func farmPrograms(cfg gateslot.Config, extras []farmwire.Toolchain) []string {
++	languages := []farmwire.Language{farmLanguage(cfg)}
++	for _, extra := range extras {
++		languages = append(languages, extra.Language)
++	}
+ 	var programs []string
+-	for _, name := range append([]string{string(farmLanguage(cfg))}, toolchains...) {
+-		if farm, ok := cfg.Languages.FarmOf(name); ok {
++	for _, language := range languages {
++		if farm, ok := cfg.Languages.FarmOf(string(language)); ok {
+ 			programs = append(programs, farm.Programs...)
+ 		}
+ 	}
+@@ -556,7 +559,7 @@ func farmPrograms(cfg gateslot.Config, toolchains []string) []string {
+ }
+ 
+ // failOnCarriedToolSkips fails result, a passing farm attempt, when a test of it skipped for a program of programs.
+-// programs are the toolchain programs the farm run has on PATH.
++// programs are the toolchain programs the farm run had on PATH.
+ // A test that finds such a program missing shows a farm run that lost a toolchain it was given,
+ // and a pass would leave that test unrun with nothing to end it.
+ // The failing line names those skips, goes to the log, joins the causes and is returned.
+@@ -582,8 +585,8 @@ func failOnCarriedToolSkips(result tierResult, programs []string, label string)
+ 		return result, ""
+ 	}
+ 	list := strings.Join(named, ", ")
+-	line := fmt.Sprintf("gate test: %s skipped %s on the farm, whose runs carry %s on PATH, so it fails; "+
+-		"way forward: find why the farm run lacks %s, such as a toolchain this machine's farm listener could not read, "+
++	line := fmt.Sprintf("gate test: %s skipped %s on the farm, whose run had %s on PATH, so it fails; "+
++		"way forward: find why the farm run lacks %s, such as a toolchain distribution the farm holds incomplete, "+
+ 		"or re-run the same command with --%s %s", label, describeToolSkips(carried), list, list, hostFlag, beamsetting.GateHostLocal)
+ 	result.log = append(result.log, line+"\n"...)
+ 	result.causes = append(result.causes, line)
+diff --git a/internal/gatecli/farmroute_test.go b/internal/gatecli/farmroute_test.go
+index df94b7b31..e0c05e834 100644
+--- a/internal/gatecli/farmroute_test.go
++++ b/internal/gatecli/farmroute_test.go
+@@ -5,7 +5,6 @@ package gatecli
+ 
+ import (
+ 	"errors"
+-	"os"
+ 	"path/filepath"
+ 	"slices"
+ 	"strings"
+@@ -280,51 +279,40 @@ func TestFailOnCarriedToolSkips(t *testing.T) {
+ 	}
+ 	dotnetSkip := skip("a_test.go:9: dotnet is not on PATH")
+ 	nodeSkip := skip("a_test.go:12: node is not on PATH")
++	gotDotnet := []farmwire.Toolchain{{Language: "dotnet", Version: "10.0.115"}}
++	gotNode := []farmwire.Toolchain{{Language: "typescript", Version: "v22.12.0"}}
+ 	goHub := gateslot.Config{Scoper: "go", Languages: langtable.Shipped()}
+ 	goHubWithDotnet := gateslot.Config{Scoper: "go", Languages: langtable.Shipped(), Farm: gateslot.FarmConfig{Toolchains: []string{"dotnet"}}}
+ 	goHubWithTypescript := gateslot.Config{Scoper: "go", Languages: langtable.Shipped(), Farm: gateslot.FarmConfig{Toolchains: []string{"typescript"}}}
+ 	dotnetHub := gateslot.Config{Scoper: "dotnet", Languages: langtable.Shipped()}
+-	const npmLock = `{"lockfileVersion":3,"packages":{"":{}}}`
+ 	tests := []struct {
+ 		name string
+ 		cfg  gateslot.Config
+-		// npmLock is the content of the package-lock.json the worktree holds; empty writes none.
+-		npmLock  string
++		// result is the farm attempt, whose farmExtraToolchains are those its run's result names.
+ 		result   tierResult
+ 		wantExit int
+ 		// wantLine is a part of the failing line, empty when the result stands.
+ 		wantLine string
+ 	}{
+ 		{
+-			"a pass whose test skipped for a program of the farm config's toolchains fails", goHubWithDotnet, "", tierResult{toolSkips: dotnetSkip}, 1,
+-			"tier1 skipped 1 test for a missing program or host capability (first example.com/p TestA: a_test.go:9: dotnet is not on PATH) on the farm, whose runs carry dotnet on PATH, so it fails",
++			"a pass whose test skipped for a program of a toolchain the run got fails", goHubWithDotnet, tierResult{toolSkips: dotnetSkip, farmExtraToolchains: gotDotnet}, 1,
++			"tier1 skipped 1 test for a missing program or host capability (first example.com/p TestA: a_test.go:9: dotnet is not on PATH) on the farm, whose run had dotnet on PATH, so it fails",
+ 		},
+-		{"a pass whose test skipped for a program the farm run lacks stands", goHub, "", tierResult{toolSkips: dotnetSkip}, 0, ""},
+-		{"a pass whose test skipped for the hub language's program fails", dotnetHub, "", tierResult{toolSkips: dotnetSkip}, 1, "carry dotnet on PATH"},
+-		{"a pass whose test skipped for a program of a toolchain whose dependencies the request carried fails", goHubWithTypescript, npmLock, tierResult{toolSkips: nodeSkip}, 1, "carry node on PATH"},
+-		{"a pass whose test skipped for a program of a toolchain whose dependencies the request left out stands", goHubWithTypescript, "", tierResult{toolSkips: nodeSkip}, 0, ""},
+-		{"a lookup error names its program", goHub, "", tierResult{toolSkips: skip(`a_test.go:3: exec: "go": executable file not found in $PATH`)}, 1, "carry go on PATH"},
+-		{"a word between the program and not on PATH is passed over", goHub, "", tierResult{toolSkips: skip("a_test.go:37: go toolchain not on PATH")}, 1, "carry go on PATH"},
+-		{"a no-binary line names its program", goHub, "", tierResult{toolSkips: skip("a_test.go:30: no go binary on PATH")}, 1, "carry go on PATH"},
+-		{"a not-found-on-PATH line names its program", goHubWithDotnet, "", tierResult{toolSkips: skip("a_test.go:9: dotnet not found on PATH; set X to override")}, 1, "carry dotnet on PATH"},
+-		{"a failing run keeps its exit code", goHubWithDotnet, "", tierResult{record: gateslot.RunRecord{ExitCode: 2, Failed: 1}, toolSkips: dotnetSkip}, 2, ""},
++		{"a pass whose test skipped for a program the farm run lacks stands", goHub, tierResult{toolSkips: dotnetSkip}, 0, ""},
++		{"a pass whose test skipped for the hub language's program fails", dotnetHub, tierResult{toolSkips: dotnetSkip}, 1, "had dotnet on PATH"},
++		{"a pass whose test skipped for node fails when the run got the typescript toolchain", goHubWithTypescript, tierResult{toolSkips: nodeSkip, farmExtraToolchains: gotNode}, 1, "had node on PATH"},
++		{"a pass whose test skipped for a program of a configured toolchain the run did not get stands", goHubWithTypescript, tierResult{toolSkips: nodeSkip}, 0, ""},
++		{"a lookup error names its program", goHub, tierResult{toolSkips: skip(`a_test.go:3: exec: "go": executable file not found in $PATH`)}, 1, "had go on PATH"},
++		{"a word between the program and not on PATH is passed over", goHub, tierResult{toolSkips: skip("a_test.go:37: go toolchain not on PATH")}, 1, "had go on PATH"},
++		{"a no-binary line names its program", goHub, tierResult{toolSkips: skip("a_test.go:30: no go binary on PATH")}, 1, "had go on PATH"},
++		{"a not-found-on-PATH line names its program", goHubWithDotnet, tierResult{toolSkips: skip("a_test.go:9: dotnet not found on PATH; set X to override"), farmExtraToolchains: gotDotnet}, 1, "had dotnet on PATH"},
++		{"a failing run keeps its exit code", goHubWithDotnet, tierResult{record: gateslot.RunRecord{ExitCode: 2, Failed: 1}, toolSkips: dotnetSkip, farmExtraToolchains: gotDotnet}, 2, ""},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			root := t.TempDir()
+-			if tt.npmLock != "" {
+-				if err := os.WriteFile(filepath.Join(root, "package-lock.json"), []byte(tt.npmLock), 0o644); err != nil {
+-					t.Fatal(err)
+-				}
+-			}
+-			e := &execution{request: testRequest{root: root}, cfg: tt.cfg}
+-			_, toolchains, cause := e.farmDependencies(tierRun{number: 1})
+-			if cause != "" {
+-				t.Fatalf("farmDependencies() cause = %q; want none", cause)
+-			}
+ 
+-			got, line := failOnCarriedToolSkips(tt.result, farmPrograms(tt.cfg, toolchains), "tier1")
++			got, line := failOnCarriedToolSkips(tt.result, farmPrograms(tt.cfg, tt.result.farmExtraToolchains), "tier1")
+ 
+ 			if got.record.ExitCode != tt.wantExit {
+ 				t.Errorf("failOnCarriedToolSkips() exit = %d; want %d", got.record.ExitCode, tt.wantExit)
+diff --git a/internal/gatecli/tierrun.go b/internal/gatecli/tierrun.go
+index c28a8476e..f2625a071 100644
+--- a/internal/gatecli/tierrun.go
++++ b/internal/gatecli/tierrun.go
+@@ -17,6 +17,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/gatecore"
+ 	"github.com/Knatte18/loomyard/internal/gaterun"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+@@ -70,6 +71,8 @@ type tierResult struct {
+ 	rerunWait slotWait
+ 	// sentBase is the base tree a farm attempt that finished sent to the farm; empty when it sent the whole tree.
+ 	sentBase string
++	// farmExtraToolchains are the toolchains of languages besides the hub's that a farm attempt's run had on PATH.
++	farmExtraToolchains []farmwire.Toolchain
+ 	// packageTimes holds the measured time of each package the run's counter read; nil for a counter that reads none.
+ 	packageTimes map[string]packageTime
+ 	// budgetOnly is set when the run's only failure is a budget finding.
