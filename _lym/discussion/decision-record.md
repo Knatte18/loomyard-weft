@@ -38,3 +38,9 @@ and with several siblings landing close together a task can wait on gate reruns 
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-43e16d -->
+- Ruled by arbiter on 2026-12-11, on finding F3, at round 1 at Code-Bouncer of run finalize-gate-reruns-on-move: Expected item 1 is met by the existing parent lock and landing queue, which hold the parent still for the locked Finalize gate. The lock-free pre-verify stays lock-free by design, and its rerun over a non-inert parent move is accepted. No code change.
+<!-- /lym:ruling arbiter-r1-43e16d -->
