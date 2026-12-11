@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:59:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T20:03:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## finalize-gate-reruns-on-move
+
+- 12-11 20:03 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F3: Expected item 1 is met by the existing parent lock and landing queue, which hold the parent still during the locked Finalize gate and batch siblings; the lock-free pre-verify is deliberately lockless and its rerun over a non-inert parent move is an accepted gap, while inert-only moves now carry. F1 and F2 fixed; no BLOCKING finding; live gate green.
+- 12-11 19:49 run-start by ly:DOBBY: started the run's first pass
+- 12-11 19:26 board-write by ly:orch: changed T2 finalize-gate-reruns-on-move: released, status draft → none
+- 12-11 19:26 board-write by ly:orch: changed T2 finalize-gate-reruns-on-move: profile none → solid, recipe none → darn
+- 12-11 19:26 board-write by ly:orch: changed T2 finalize-gate-reruns-on-move: depends_on, handle B2 → T2, kind note → task, status none → draft
 
 ## E4 git-under-tent-freeze
 
@@ -41,13 +49,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 19:48 board-write by operator: replaced the decision record of T6 autonomy-cells-overrides
 - 12-11 19:48 settle by ly:orch: decision add: Drop the slack-operator-only narrowing, because The operator asked the orch to write something to Slack and the narrowing refused it; the operator then ordered the rule removed. This run already rewrites the row and its Slack wiring, so removing it here avoids a second run over the same files.
 - 12-11 18:47 run-start by ly:DOBBY: started the run's first pass
-
-## finalize-gate-reruns-on-move
-
-- 12-11 19:49 run-start by ly:DOBBY: started the run's first pass
-- 12-11 19:26 board-write by ly:orch: changed T2 finalize-gate-reruns-on-move: released, status draft → none
-- 12-11 19:26 board-write by ly:orch: changed T2 finalize-gate-reruns-on-move: profile none → solid, recipe none → darn
-- 12-11 19:26 board-write by ly:orch: changed T2 finalize-gate-reruns-on-move: depends_on, handle B2 → T2, kind note → task, status none → draft
 
 ## E2 farm-cpu-cap
 
@@ -1287,7 +1288,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 08:50 board-write by ly:orch: changed T1 tenter-config-di-followup-606710: released, status draft → none, because autonomy draft offer #7274: no operator hold found in the entry or closed-area body
 - 12-11 08:50 board-write by ly:orch: changed T1 tenter-config-di-followup-606710: depends_on, because autonomy draft offer #7274: no operator hold in the entry or project; wait on the tasks sharing a module label
 - 12-11 08:39 board-write by ly:triage: changed T1 tenter-config-di-followup-606710: body, handle E4 → T1, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E12 fabric-push-in-tent into tenter-config-di-followup-606710, because triage agent: E4 and E12 both change internal/fabricengine (Bolt pull paths and SpawnDetachedPush), so the same-package rule bundles them into one darn task with profile solid
-- 12-10 20:00 board-write by operator: created E4 tenter-config-di-followup-606710 (note)
 
 ## run-watch-halted-while-running
 
@@ -1530,9 +1530,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## tenter-config-dir-in-bolt
 
 - 12-10 20:17 landing by ly:DOBBY: tenter-config-dir-in-bolt: landed as 523033968066
-- 12-10 20:00 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-10 20:00 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-10 19:59 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter, round 2 at the hard cap, cause decision, no BLOCKING finding, live gate not red. Ruling F2: the board entry settles it (lym and every agent never write _tenter/, the operator edits it by hand), so the move of hub-wide config into _tenter/ is the operator's hand edit and the closed area keeps its machine-local grants file, as ruling arbiter-r1-9cd3e7 states; no fixer work. Ruling F1: the gap is accepted for this run; a pulled _tenter/ change stops at the next launch's or restart's tenter check with tenter approve as the way forward, as the summary's Limits states, and detection at the Bolt pull is filed as follow-up work.
 
 ## Events with no entry
 
