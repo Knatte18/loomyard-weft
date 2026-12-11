@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "46578070a5c7fda784cb4089f20e638d",
+    "sessionId": "4486611a-0347-4e61-8b1e-652b33ad9bfe",
+    "engine": "claude",
+    "spawnedAt": "2026-12-11T20:32:14Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/bolt-squash-daily/.lym/shuttle/8e70e5ce63401566b46f4e98fc5d015a",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/bolt-squash-daily/.lym/shuttle/8e70e5ce63401566b46f4e98fc5d015a/events.jsonl",
+    "eventsOffset": 2164,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/bolt-squash-daily/_lym/kept/gatefix/Plan-Write-7-0/plan/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/bolt-squash-daily/_lym/kept/gatefix/Plan-Write-7-0/plan/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-11T20:32:40Z",
+    "verdict": "passed"
+  }
+]
