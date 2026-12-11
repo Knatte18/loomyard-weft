@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-11 17:21 UTC; every age below is as of then.
+Rendered 2026-12-11 17:25 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -65,24 +65,25 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | `parked` **Give a tented Codex session a chatgpt trusted route**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• chatgpt route, base URL on the command line, pinned token file under a placeholder lym fills | [`tented-codex-route`](design-tented-codex-route.md) |  | 3h<br>3h | codex, shuttle |
-| E4 |  | **Check that the tenter config lym writes matches tenter's lym-agent test data** | [`tenter-policy-drift-check`](design-tenter-policy-drift-check.md) |  | 0m<br>0m | shuttle |
+| E4 |  | **Check that the tenter config lym writes matches tenter's lym-agent test data** | [`tenter-policy-drift-check`](design-tenter-policy-drift-check.md) |  | 4m<br>4m | shuttle |
 
 ### Features (2)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F1 |  | **Refuse a creel post whose claimed sender does not match its peer** | [`creel-sender-spoof-check`](design-creel-sender-spoof-check.md) | T8 |  | 6m<br>6m | creel |
-| F2 |  | **Test what the gate farm listener accepts from a tented session** | [`farm-listener-tent-test`](design-farm-listener-tent-test.md) |  |  | 6m<br>6m | farm, gate |
+| F1 |  | **Refuse a creel post whose claimed sender does not match its peer** | [`creel-sender-spoof-check`](design-creel-sender-spoof-check.md) | T8 |  | 10m<br>10m | creel |
+| F2 |  | **Test what the gate farm listener accepts from a tented session** | [`farm-listener-tent-test`](design-farm-listener-tent-test.md) |  |  | 10m<br>10m | farm, gate |
 
 ## [P0 Root: entries under no project](project-root.md) (8)
 
 Owner `neve`
 
-### Running (2)
+### Running (3)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Find where arras and darn runs can save more time**<br>• Research: read timing, cost and fixer reports plus row code, rank the places a run still loses time, file each worthwhile proposal as a note | [`run-time-savings-study`](design-run-time-savings-study.md) | darn · research | Darn-Write | neve | `B [2]` | 15m<br>15m | loom, shed, landing, gate, report |
+| T2 | **Autonomy levels by presence, one overview, and cells the operator can change**<br>• halts for the operator at the machine, full for away with Slack knock-offs that wait; one resolved table with config overrides | [`autonomy-presence-levels`](design-autonomy-presence-levels.md)<br>[Sketch](decision-autonomy-presence-levels.md) | raddle | starting · Worktree-Create | neve |  | 1h<br>0m | orch, slack, loom, heddle, docs |
+| T4 | **Find where arras and darn runs can save more time**<br>• Research: read timing, cost and fixer reports plus row code, rank the places a run still loses time, file each worthwhile proposal as a note | [`run-time-savings-study`](design-run-time-savings-study.md) | darn · research | Darn-Write | neve | `B [2]` | 20m<br>20m | loom, shed, landing, gate, report |
 | T10 | **Turn loom's Friction-Reflect row into a stub that reflects nothing** | [`friction-reflect-stub`](design-friction-reflect-stub.md)<br>[Sketch](decision-friction-reflect-stub.md) | darn · light | landing · Finalize | neve | `A [1]` | 1h<br>1h | loom, friction, shed, docs |
 
 ### Layer A (2)
@@ -91,12 +92,6 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T13 | **Reflect friction notes of several runs in one dobby agent** | [`dobby-friction-reflection`](design-dobby-friction-reflection.md)<br>[Sketch](decision-dobby-friction-reflection.md) | darn · light | T10 |  |  | 1h<br>1h | dobby, friction, loom, cwd, stencil, pattern, docs |
 | T18 | **Accept a cross-machine reply from the orch a message was forwarded to** | [`creel-cross-hub-followup-1d10bf`](design-creel-cross-hub-followup-1d10bf.md) | darn · light | T7 |  |  | 2h<br>2h | creel |
-
-### Sketches (1)
-
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| S1 |  | **Autonomy levels by presence, one overview, and cells the operator can change**<br>• halts for the operator at the machine, full for away with Slack knock-offs that wait; one resolved table with config overrides | [`autonomy-presence-levels`](design-autonomy-presence-levels.md)<br>[Sketch](decision-autonomy-presence-levels.md) |  | 1h<br>2m | orch, slack, loom, heddle, docs |
 
 ### Research (1)
 
@@ -108,11 +103,5 @@ Owner `neve`
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Drop the stub Friction-Reflect row once no run can stand at it**<br>• the stub row stays only so a status naming it resumes; drop it once no hub holds such a run | [`drop-friction-reflect-row`](design-drop-friction-reflect-row.md) |  | 15m<br>15m | loom, shed, friction |
-| E3 |  | **Release raddle-filed drafts when a park lift meets their filing in the board replay** | [`raddle-files-rel-followup-51b9b4`](design-raddle-files-rel-followup-51b9b4.md) |  | 11m<br>11m | board |
-
-### Done (1)
-
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T12 | **Release raddle-filed parts once their park lifts** | [`raddle-files-rel-followup-772b50`](design-raddle-files-rel-followup-772b50.md) |  | 1h<br>1h | board, loom, shed |
+| E2 |  | **Drop the stub Friction-Reflect row once no run can stand at it**<br>• the stub row stays only so a status naming it resumes; drop it once no hub holds such a run | [`drop-friction-reflect-row`](design-drop-friction-reflect-row.md) |  | 20m<br>20m | loom, shed, friction |
+| E3 |  | **Release raddle-filed drafts when a park lift meets their filing in the board replay** | [`raddle-files-rel-followup-51b9b4`](design-raddle-files-rel-followup-51b9b4.md) |  | 16m<br>16m | board |

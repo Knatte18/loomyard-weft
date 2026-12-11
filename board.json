@@ -288,29 +288,6 @@
       "profile": "light"
     },
     {
-      "id": 2717,
-      "handle": "T12",
-      "slug": "raddle-files-rel-followup-772b50",
-      "title": "Release raddle-filed parts once their park lifts",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "board",
-        "loom",
-        "shed"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Raddle files its tasks released, but a part that stands under a park is filed draft, since the board refuses to release a parked task.\nWhen the park is lifted, that part stays draft until someone releases it by hand, and the autonomy module never offers a draft the raddle store lists as filed.\nRelease such parts automatically when their park lifts, so that every raddle-filed task reaches the queue as the operator decision of 2026-12-11 intends.\nTask raddle-files-released left this out because its entry does not ask for it.\n\nThe arbiter of run raddle-files-released left this work outside the run when it ruled finding F3 of round 1 at Code-Bouncer: Option (a). Accept the gap: a part under a park is filed draft, because the board refuses to release a parked task. After the park lifts it stays draft until someone releases it by hand, and the autonomy module never offers it. The code and the docs that already state this stay as they are.\n",
-      "status": "done",
-      "created": "2026-12-11T15:38:34Z",
-      "revised": "2026-12-11T15:38:34Z",
-      "released": "2026-12-11T16:46:20Z",
-      "profile": "light"
-    },
-    {
       "id": 2720,
       "handle": "T10",
       "slug": "friction-reflect-stub",
@@ -370,10 +347,10 @@
     },
     {
       "id": 2722,
-      "handle": "S1",
+      "handle": "T2",
       "slug": "autonomy-presence-levels",
       "title": "Autonomy levels by presence, one overview, and cells the operator can change",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "sketch",
         "orch",
@@ -383,13 +360,15 @@
         "docs"
       ],
       "issues": [],
+      "recipe": "raddle",
       "depends_on": [],
       "isolated": false,
       "brief": "halts for the operator at the machine, full for away with Slack knock-offs that wait; one resolved table with config overrides",
       "body": "## Seen\n\n`lym beam autonomy` prints what each level lets the orch decide.\n`halts` and `full` both let the orch settle every run-level call;\nthey differ mostly in board work, hub config and deploy, which is not what the operator feels at the screen.\nUnder `halts` the operator still releases raddle's tasks, removes or merges notes and makes tasks.\nUnder `full` four cells stay with the operator:\nsetting `beam.autonomy`, ending a pull request's review or landing a beam,\ngiving an entry a profile or project whose chain sets `beam.autonomy`,\nand accepting a review round over an open BLOCKING finding, a red gate or an unreadable input, which holds the run as a knock-off.\nThe Slack relay posts the orch's replies that open with `[operator]`, and in practice those carry far more than what needs the operator.\n\n## Operator decisions (2026-12-11)\n\n- The levels mean presence.\n  `halts` is the level for when the operator sits at the machine, and it must be enough there.\n  `full` is only for when the operator is away.\n- Only the operator sets the level, by hand; lym never changes it.\n- At `halts` the orch settles every run-level call, accepting a review round over an open BLOCKING finding included, and reports it in short afterwards.\n  It also does routine board work by standing rules: releasing the tasks raddle filed, filing follow-up notes,\n  and making tasks of notes the operator approved.\n  The operator is asked, in chat, only about scope, new directions, hub config, heddle and deploy.\n- At `full` the orch decides everything it can.\n  What neither lym nor the orch can decide goes to Slack, and that item waits for the operator's answer, however many hours that takes;\n  everything else goes on meanwhile.\n  A Slack post at `full` therefore means the item is urgent.\n- At `full` the operator can talk with the orch over Slack or Remote Control, and the level stays `full`;\n  a message from the operator is never read as presence.\n  Slack carries the operator's messages in to the orch and the orch's replies to them out.\n- Slack gets only what needs the operator: the knock-offs and the orch's direct replies to the operator's own messages.\n  Today's `[operator]` replies carry much more than that; the change narrows what reaches Slack to those two kinds.\n\n## One overview, and rules the operator can change\n\nThe table already has one source: `internal/stopclass/actions.go`.\nCode that enforces a cell reads it through `stopclass.Decide`, and `lym beam autonomy` prints it.\nNot every cell is enforced in code: some live only as text in the orch's role and the stencils, so the table and the behaviour can drift apart.\n\n- Every cell the table lists is enforced in code through `stopclass.Decide`, or the table says it is enforced by text only and names that text.\n- The operator changes a cell through config, never by editing code or text:\n  a per-cell override in `beam.yaml`, for example `beam.autonomy_cells.\u003caction\u003e.\u003clevel\u003e: orch`.\n  The code marks which cells may be overridden and to which deciders; an override outside that is refused.\n  The orch's role and stencils render their autonomy lines from the resolved table, so an override reaches them too.\n- The overview shows the resolved table, with each overridden cell and the layer it comes from:\n  in `lym beam autonomy` and as a readable page the operator can open, such as a section in the Bolt README.\n\n## Open for Discussion\n\n- Which cells of the table move from the operator to the orch at `halts`, cell by cell.\n- How much the orch reports of what it settles itself, at `halts` in chat and at `full` afterwards.\n- Whether an item waiting on the operator at `full` holds only itself or also the run it concerns.\n- How Slack tells a knock-off apart from a reply, and how an operator answer on Slack reaches the waiting item.\n- Which cells may be overridden, the shape of the override key, and where the readable overview lives.\n\nThe accept over an open BLOCKING finding at `full`, held today, moves to the orch at both `halts` and `full`.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-11T15:36:59Z",
-      "revised": "2026-12-11T17:18:41Z",
-      "released": "2026-12-11T16:26:02Z",
+      "revised": "2026-12-11T17:25:37Z",
+      "released": "2026-12-11T17:25:37Z",
       "discussed": true,
       "record_body_sha256": "f514aa2962a052f657acf091aef868f7e9d04ac7a6dab6886223d9218c56b85f"
     },

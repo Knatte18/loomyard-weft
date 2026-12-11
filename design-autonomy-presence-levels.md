@@ -1,6 +1,6 @@
 # Autonomy levels by presence, one overview, and cells the operator can change
 
-`autonomy-presence-levels` · Note · sketch, orch, slack, loom, heddle, docs
+`autonomy-presence-levels` · Task · sketch, orch, slack, loom, heddle, docs · starting · Worktree-Create
 
 Decision record: [Sketch](decision-autonomy-presence-levels.md)
 
