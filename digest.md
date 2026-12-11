@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:44:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:44:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T23 shuttle-run-record-stale-save
+
+- 12-11 10:44 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: released, status draft → none
+- 12-11 10:43 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: profile none → light
+- 12-11 10:43 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: handle B2 → T23, kind note → task, status none → draft
 
 ## T15 weaver-stops-after-parent-step
 
@@ -62,11 +68,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 10:43 board-write by ly:orch: changed T24 reed-down-kills-shared-server: profile none → light
 - 12-11 10:43 board-write by ly:orch: changed T24 reed-down-kills-shared-server: handle B6 → T24, kind note → task, status none → draft
-
-## T23 shuttle-run-record-stale-save
-
-- 12-11 10:43 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: profile none → light
-- 12-11 10:43 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: handle B2 → T23, kind note → task, status none → draft
 
 ## hub-language-setup-by-hand
 
