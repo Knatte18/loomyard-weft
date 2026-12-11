@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:49:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:50:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E6 farm-uv-go-tiers-followup-1e9e5f
@@ -935,6 +935,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 10:50 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
 - 12-11 10:39 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-11 10:34 settle by ly:triage: the triage agent settled its line: tasks made: `gate-slot-inherit-any-holder` (`card-line-kill-reused-pgid`, `gate-slot-inherit-any-holder`, `gate-run-record-name-collision`, `gate-slot-hold-bound-doc`, `card-verify-plan-edit-doc`), `farm-tree-store-wipe-sibling` (`farm-junit-fifo-hangs-run`, `farm-dep-fetch-no-deadline`, `farm-tree-store-wipe-sibling`, `farm-results-over-relay-buffer`); notes skipped: none; notes waiting: `tenter-config-di-followup-9cd3e7`, `close-window-after-run-shed`, `shuttle-run-record-stale-save`, `reed-down-kills-shared-server`, `autonomy-mailbox-head-blocks`, `orch-usage-limit-lost-on-save`, `creel-machine-dedup-loses-mail`, `gatefixer-await-error-kills`, `drift-active-skips-slot-wait`; notes gone: none, because Bundled the five gate notes touching internal/gatecli and internal/gateslot into draft darn task gate-slot-inherit-any-holder, and the four farm notes into draft darn task farm-tree-store-wipe-sibling, both profile solid. Every other note is alone in its package (gatefixer, driftengine, shuttleengine, reedengine, autonomyengine, orchengine, creelengine, the closed area config, batten/loom) and none is marked due, so each waits for a later line.
 - 12-11 10:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
