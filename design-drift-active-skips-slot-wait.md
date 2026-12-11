@@ -1,6 +1,6 @@
 # A drift capture waiting for a gate slot reads as idle, so its step can be killed
 
-`drift-active-skips-slot-wait` · Task · bug, drift
+`drift-active-skips-slot-wait` · Task · bug, drift · starting · Worktree-Create
 
 `driftengine.Active` (`internal/driftengine/spawn.go:446-455`) says it reports whether a capture or a compare is running or queued for a slot.
 It probes only the capture lock and the compare marker.
