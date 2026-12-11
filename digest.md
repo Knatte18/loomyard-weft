@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:07:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:07:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T19 creel-sender-spoof-check
+
+- 12-11 18:07 board-write by ly:orch: changed T19 creel-sender-spoof-check: handle F1 → T19, kind note → task, status none → draft
+- 12-11 17:15 board-write by ly:orch: changed F1 creel-sender-spoof-check: depends_on
+- 12-11 17:15 board-write by ly:orch: created F1 creel-sender-spoof-check (note)
 
 ## T18 finalize-recurring-flakes
 
@@ -167,11 +173,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F2 farm-listener-tent-test
 
 - 12-11 17:15 board-write by ly:orch: created F2 farm-listener-tent-test (note)
-
-## F1 creel-sender-spoof-check
-
-- 12-11 17:15 board-write by ly:orch: changed F1 creel-sender-spoof-check: depends_on
-- 12-11 17:15 board-write by ly:orch: created F1 creel-sender-spoof-check (note)
 
 ## tent-github-writ-followup-63b137
 
