@@ -1,6 +1,6 @@
 # A running beam project's body cannot be corrected by anyone
 
-`running-project-body-uneditable` · Task · enhancement, board · running · Code-Burler-Fix
+`running-project-body-uneditable` · Task · enhancement, board · landing · Finalize
 
 Imported from [issue #435](https://github.com/Knatte18/loomyard/issues/435).
 

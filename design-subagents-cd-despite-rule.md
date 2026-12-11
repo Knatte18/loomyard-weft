@@ -1,6 +1,6 @@
 # Agents and read-only subagents cd away from the worktree root despite the no-cd rule
 
-`subagents-cd-despite-rule` · Task · enhancement, shuttle, stencil · landing · Finalize
+`subagents-cd-despite-rule` · Task · enhancement, shuttle, stencil · done
 
 Imported from [issue #438](https://github.com/Knatte18/loomyard/issues/438).
 

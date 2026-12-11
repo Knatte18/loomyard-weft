@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-tmux-verbs-outside-tent.md)
 
-Depends on: [`tented-token-expiry-restart`](design-tented-token-expiry-restart.md), [`reed-down-kills-shared-server`](design-reed-down-kills-shared-server.md), [`area-network-policy`](design-area-network-policy.md)
+Depends on: [`tented-token-expiry-restart`](design-tented-token-expiry-restart.md), [`area-network-policy`](design-area-network-policy.md)
 
 lym verbs a session runs reach reed's tmux server directly, through `$TMUX_TMPDIR` or `/tmp/tmux-<uid>` (`internal/reedengine/socketfile.go`):
 `lym shuttle await-forks`, `shuttle run`, `agent` and `open`, loom's agent steps, burler, webster,

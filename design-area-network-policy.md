@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-area-network-policy.md)
 
-Depends on: [`tented-token-expiry-restart`](design-tented-token-expiry-restart.md), [`reed-down-kills-shared-server`](design-reed-down-kills-shared-server.md)
+Depends on: [`tented-token-expiry-restart`](design-tented-token-expiry-restart.md)
 
 ## What was decided (operator, 2026-12-08)
 

@@ -1,6 +1,6 @@
 # Restart a tented session whose Claude token expired, renewing the login outside the tent
 
-`tented-token-expiry-restart` · Task · enhancement, shuttle, claude · running · Code-Burler-Fix
+`tented-token-expiry-restart` · Task · enhancement, shuttle, claude · landing · Finalize
 
 A Claude session outlives its access token.
 lym never renews a token, since only Claude Code renews it (`internal/shuttleengine/claudeengine/selfreading.go`),
