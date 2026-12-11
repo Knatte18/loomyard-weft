@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:49:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:49:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T16 ts-farm-node-too-followup-f07ee1
+## ts-farm-node-too-followup-f07ee1
 
+- 12-11 14:49 landing by ly:DOBBY: ts-farm-node-too-followup-f07ee1: landed as ba825d219ad5
 - 12-11 14:49 board-write by operator: removed T16 ts-farm-node-too-followup-f07ee1
 - 12-11 14:34 run-start by ly:DOBBY: started the run's first pass
 - 12-11 14:12 board-write by ly:orch: changed T16 ts-farm-node-too-followup-f07ee1: released, status draft → none
