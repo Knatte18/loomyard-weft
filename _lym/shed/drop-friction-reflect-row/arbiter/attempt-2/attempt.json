@@ -1,0 +1,20 @@
+{
+  "number": 2,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 15,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-11T19:54:13.327439577+01:00",
+  "deadline": "2026-12-11T20:24:13.327439577+01:00",
+  "strand_guid": "f9dec341f129738252b51fb8fb84901e",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/drop-friction-reflect-row/_lym/shed/drop-friction-reflect-row/drive-reports/drive-envelope-20261211-195413-fb41.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/drop-friction-reflect-row/_lym/shed/drop-friction-reflect-row/drive-reports/drive-report-20261211-195413-2f70.md",
+  "snapshot": {
+    "head": "20e1d25de8a1b0219752b6662cdc38df5e59166c",
+    "branch": "drop-friction-reflect-row",
+    "dirty": {}
+  }
+}

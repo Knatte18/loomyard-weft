@@ -1,0 +1,9 @@
+verdict: resume
+reason: |-
+  Cause decision at round 2, which is at the perch's hard cap. The extra round is closed. The round has no BLOCKING finding, its live gate is green and no input failed to read (escalation front matter: live_red false, unreadable false; the BLOCKING list and the Refusal section both read none).
+  Both open findings are LOW, decision-class holds carried from round 1. The decision record's rulings already settle each one: F1 (the timing-span maps keep legacyFrictionReflectRow) by arbiter-r1-63a846, and F2 (the precondition check covered only the owner machine's hubs) by arbiter-r1-eb1012. The round-2 review says it carried them only because no added entry was listed for it to quote. The code matches ruling arbiter-r1-63a846: the name is a report-local constant, and no loom constant or recipe row names it.
+  Round 1's gating design finding is resolved. skipsCheck (internal/loomcli/prepush.go:252) now skips only while Finalize has not reached the done state, and the DoneAtFinalize test row covers that case. The judge's verdict is CONVERGED. The worktree is clean at 20e1d25de.
+  The record answers every finding and no fixer work is left, so I accepted. I listed no new rulings, because the existing ones already settle both findings.
+verbs:
+  - |-
+    lym loom circling accept drop-friction-reflect-row --why "Round 2 at the hard cap, cause decision, no BLOCKING finding, live gate green, every input read. Both open LOW decision findings are carried holds that the decision record's rulings already settle: F1 (legacyFrictionReflectRow kept in reportengine's timing-span maps) by arbiter-r1-63a846, F2 (precondition check covered only the owner machine's hubs) by arbiter-r1-eb1012. Round 1's skipsCheck design finding is resolved in prepush.go with the DoneAtFinalize test row, and the judge's verdict is CONVERGED."
