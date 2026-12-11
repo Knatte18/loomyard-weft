@@ -1,6 +1,6 @@
 # gate test: --tier refusal for tier3 and for a package target gives no pointer
 
-`gate-tier-refusal-pointer` · Task · enhancement, gate · running · Drift-Baseline
+`gate-tier-refusal-pointer` · Task · enhancement, gate · running · Darn-Write
 
 Imported from [issue #443](https://github.com/Knatte18/loomyard/issues/443).
 

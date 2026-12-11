@@ -1,6 +1,6 @@
 # Release raddle-filed parts once their park lifts
 
-`raddle-files-rel-followup-772b50` · Note · enhancement, board, loom, shed
+`raddle-files-rel-followup-772b50` · Task · enhancement, board, loom, shed
 
 Raddle files its tasks released, but a part that stands under a park is filed draft, since the board refuses to release a parked task.
 When the park is lifted, that part stays draft until someone releases it by hand, and the autonomy module never offers a draft the raddle store lists as filed.

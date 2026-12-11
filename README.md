@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-11 16:45 UTC; every age below is as of then.
+Rendered 2026-12-11 16:46 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -67,19 +67,25 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | `parked` **Give a tented Codex session a chatgpt trusted route**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• chatgpt route, base URL on the command line, pinned token file under a placeholder lym fills | [`tented-codex-route`](design-tented-codex-route.md) |  | 2h<br>2h | codex, shuttle |
 
-## [P0 Root: entries under no project](project-root.md) (11)
+## [P0 Root: entries under no project](project-root.md) (10)
 
 Owner `neve`
 
-### Running (5)
+### Running (4)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **gate test: --tier refusal for tier3 and for a package target gives no pointer** | [`gate-tier-refusal-pointer`](design-gate-tier-refusal-pointer.md) | darn · speed | Drift-Baseline | neve |  | 1m<br>1m | gate |
-| T5 | **Orch session title is lym's skill-load launch prompt, not the strand name** | [`session-title-strand-name`](design-session-title-strand-name.md) | darn · light | starting · Worktree-Create | neve |  | 1m<br>1m | shuttle, claude, orch |
+| T4 | **gate test: --tier refusal for tier3 and for a package target gives no pointer** | [`gate-tier-refusal-pointer`](design-gate-tier-refusal-pointer.md) | darn · speed | Darn-Write | neve | `B [2]` | 1m<br>1m | gate |
+| T5 | **Orch session title is lym's skill-load launch prompt, not the strand name** | [`session-title-strand-name`](design-session-title-strand-name.md) | darn · light | starting · Open-IDE | neve |  | 1m<br>1m | shuttle, claude, orch |
 | T6 | **Hand a run's friction notes on at Land, and close the task window after Run-Shed** | [`friction-handoff-close-window`](design-friction-handoff-close-window.md)<br>[Sketch](decision-friction-handoff-close-window.md) | darn · light | landing · Finalize | neve | `B [2]` | 50m<br>50m | batten, friction, cwd, reed, termwindow, docs |
-| T11 | **Autonomy levels by presence, one overview, and cells the operator can change**<br>• halts for the operator at the machine, full for away with Slack knock-offs that wait; one resolved table with config overrides | [`autonomy-presence-levels`](design-autonomy-presence-levels.md) | motif | Discussion-Burler-Review | neve | `B [2]` | 1h<br>19m | orch, slack, loom, heddle, docs |
-| T22 | **Reach the farm over outbound SSH alone**<br>• Carry the farm-to-listener connection in an ssh -R forward, for callers that take no inbound connection | [`farm-over-ssh-only`](design-farm-over-ssh-only.md) | darn · solid | landing · Finalize | neve | `B [2]` | 1h<br>1h | farm, gate |
+| T11 | **Autonomy levels by presence, one overview, and cells the operator can change**<br>• halts for the operator at the machine, full for away with Slack knock-offs that wait; one resolved table with config overrides | [`autonomy-presence-levels`](design-autonomy-presence-levels.md) | motif | Discussion-Burler-Review | neve | `B [2]` | 1h<br>20m | orch, slack, loom, heddle, docs |
+
+### Ready (2)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T12 | **Release raddle-filed parts once their park lifts** | [`raddle-files-rel-followup-772b50`](design-raddle-files-rel-followup-772b50.md) | darn · light |  | 1 |  | 1h<br>1h | board, loom, shed |
+| T14 | **Verify claude auth status renews a token 15 minutes before expiry** | [`tented-token-ren-followup-53dc8a`](design-tented-token-ren-followup-53dc8a.md) | darn · research |  | 2 |  | 1h<br>0m | shuttle, claude |
 
 ### Layer A (2)
 
@@ -100,9 +106,8 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | R1 | L | `parked` **Probe a Codex session web call before a Codex web hook**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11) | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) |  | 5d<br>4d | codex, claude |
 
-### Enhancements (2)
+### Done (1)
 
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| E4 |  | **Release raddle-filed parts once their park lifts** | [`raddle-files-rel-followup-772b50`](design-raddle-files-rel-followup-772b50.md) |  | 1h<br>1h | board, loom, shed |
-| E5 |  | **Verify claude auth status renews a token 15 minutes before expiry** | [`tented-token-ren-followup-53dc8a`](design-tented-token-ren-followup-53dc8a.md) |  | 1h<br>58m | shuttle, claude |
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T22 | **Reach the farm over outbound SSH alone**<br>• Carry the farm-to-listener connection in an ssh -R forward, for callers that take no inbound connection | [`farm-over-ssh-only`](design-farm-over-ssh-only.md) |  | 1h<br>1h | farm, gate |
