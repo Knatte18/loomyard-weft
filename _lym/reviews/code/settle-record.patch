@@ -1,0 +1,574 @@
+diff --git a/docs/research/run-time-savings-study.md b/docs/research/run-time-savings-study.md
+index d30dee8d9..b5596fcd7 100644
+--- a/docs/research/run-time-savings-study.md
++++ b/docs/research/run-time-savings-study.md
+@@ -288,7 +288,7 @@ Its runs took 119 to 375 minutes of active time.
+ - **Card and batch overhead.**
+   Weaver batch sessions started a median of 27 minutes after their row began, since the batches of one row run in turn.
+   [implementer-time-breakdown](implementer-time-breakdown.md) holds that phase's open cuts,
+-  and [weaver-parallel-study](weaver/weaver-parallel-study.md) declined parallel batches.
++  and [weaver-parallel-study](weaver-parallel-study.md) declined parallel batches.
+ - **Code-Burler-Fix.**
+   Its row took a median of 1001 s, four times darn's, over an implementer's larger diff.
+ 
+diff --git a/internal/creelengine/crossmachine.go b/internal/creelengine/crossmachine.go
+index 812ac05fe..f7c7cbff4 100644
+--- a/internal/creelengine/crossmachine.go
++++ b/internal/creelengine/crossmachine.go
+@@ -52,24 +52,33 @@ const MachineEnvelopeLead = "[lym-bridge]"
+ // MachineEnvelopeTented is the field that ends the envelope line of a message whose sender ran inside a tent.
+ const MachineEnvelopeTented = "tented=1"
+ 
++// MachineEnvelopeDeliveredToKey opens the envelope field of a reply from an orch the answered message was forwarded to.
++// The field names the orch of the replying machine that message was delivered to.
++const MachineEnvelopeDeliveredToKey = "delivered-to="
++
+ // MachineEnvelopeWidth returns the byte length of the longest envelope line a post from the local orch from to to takes.
+-// The line is "[lym-bridge] from=<machine>::<from> to=<to> id=<id> reply-to=<id> tented=1".
++// The line is "[lym-bridge] from=<machine>::<from> to=<to> id=<id> reply-to=<id> delivered-to=<deliveredTo> tented=1".
++// An empty deliveredTo leaves out the delivered-to field.
+ // It takes a machine name of the longest length and the widest ids.
+-func MachineEnvelopeWidth(from, to string) int {
++func MachineEnvelopeWidth(from, to, deliveredTo string) int {
+ 	machine := strings.Repeat("m", machinename.MaxNameLength)
+-	line := fmt.Sprintf("%s from=%s to=%s id=%d reply-to=%d %s",
+-		MachineEnvelopeLead, agentname.FormatMachineAddress(machine, from), to, int64(math.MaxInt64), int64(math.MaxInt64), MachineEnvelopeTented)
+-	return len(line)
++	line := fmt.Sprintf("%s from=%s to=%s id=%d reply-to=%d",
++		MachineEnvelopeLead, agentname.FormatMachineAddress(machine, from), to, int64(math.MaxInt64), int64(math.MaxInt64))
++	if deliveredTo != "" {
++		line += " " + MachineEnvelopeDeliveredToKey + deliveredTo
++	}
++	return len(line + " " + MachineEnvelopeTented)
+ }
+ 
+ // widestMachineLine renders the longest line the receiving creel can show for a post from the local orch from to to.
++// deliveredTo is the delivered-to field's orch, empty when the envelope carries none.
+ // The body is led by the envelope's width, so the envelope and the body fit the cap together.
+ // The stamp trails the line here, which measures the same as the stamp after the sender.
+-func widestMachineLine(from, to, body string) string {
++func widestMachineLine(from, to, deliveredTo, body string) string {
+ 	machine := strings.Repeat("m", machinename.MaxNameLength)
+ 	line := MessageLine(Message{
+ 		ID: math.MaxInt64, From: agentname.FormatMachineAddress(machine, from), ExpectReply: true,
+-		Body: strings.Repeat("e", MachineEnvelopeWidth(from, to)) + body,
++		Body: strings.Repeat("e", MachineEnvelopeWidth(from, to, deliveredTo)) + body,
+ 	})
+ 	return line + " " + StampMachineUntrusted
+ }
+@@ -109,7 +118,7 @@ func (s *Store) postMachine(sender Sender, receiver, body string, opts PostOptio
+ 	if err := bridge.SendReady(sender.Name); err != nil {
+ 		return 0, nil, err
+ 	}
+-	if err := validateMachineLine(sender.Name, address.Name.String(), body); err != nil {
++	if err := validateMachineLine(sender.Name, address.Name.String(), "", body); err != nil {
+ 		return 0, nil, err
+ 	}
+ 	if err := s.spendSlackBudget(sender, body); err != nil {
+@@ -150,11 +159,12 @@ func requireOrchSender(sender Sender) error {
+ // validateMachineLine refuses an empty body.
+ // It also refuses one whose line is over the cap once the bridge envelope and stamp are counted.
+ // from and to are the local orch's and the receiving orch's names without a machine.
+-func validateMachineLine(from, to, body string) error {
++// deliveredTo is the envelope's delivered-to orch, empty when it carries none.
++func validateMachineLine(from, to, deliveredTo, body string) error {
+ 	if err := validateBodyPresent(body); err != nil {
+ 		return err
+ 	}
+-	if widest := widestMachineLine(from, to, body); len(widest) > boundaryClaimBudget {
++	if widest := widestMachineLine(from, to, deliveredTo, body); len(widest) > boundaryClaimBudget {
+ 		return fmt.Errorf("creel: the message's line is %d bytes with the bridge envelope and stamp, over the %d-byte limit; "+
+ 			"way forward: shorten the message or split it into several posts", len(widest), boundaryClaimBudget)
+ 	}
+@@ -172,6 +182,9 @@ func errNoBridge() error {
+ // answers is the local id the reply answers.
+ // It runs the sender checks of a post to another machine first, and journals nothing when one refuses.
+ // The daily Slack budget of tented senders is among them.
++// A reply from an orch the message was forwarded to names the orch the message was delivered to.
++// The asking machine accepts a reply only from that orch or from one that names it.
++// The delivered-to orch's own reply names none, so an asking machine that does not know the field still reads it.
+ // It arms the machine hour timer and answers the id of the new message.
+ func (s *Store) replyAcrossMachinesLocked(sender Sender, original *Message, answers int64, text string) (int64, error) {
+ 	bridge := s.bridge
+@@ -188,7 +201,11 @@ func (s *Store) replyAcrossMachinesLocked(sender Sender, original *Message, answ
+ 	if err != nil {
+ 		return 0, err
+ 	}
+-	if err := validateMachineLine(sender.Name, address.Name.String(), text); err != nil {
++	deliveredTo := ""
++	if original.DeliveredTo != sender.Name {
++		deliveredTo = original.DeliveredTo
++	}
++	if err := validateMachineLine(sender.Name, address.Name.String(), deliveredTo, text); err != nil {
+ 		return 0, err
+ 	}
+ 	if err := s.spendSlackBudget(sender, text); err != nil {
+@@ -197,7 +214,7 @@ func (s *Store) replyAcrossMachinesLocked(sender Sender, original *Message, answ
+ 	id := s.state.newID()
+ 	if err := s.writer.append(record{
+ 		Event: eventMachineOutbound, ID: id, From: sender.Name, To: original.From, ReceivingMachine: original.SendingMachine,
+-		Kind: kindReply, Body: text, ReplyTo: original.SendingID, Answers: answers, Tented: sender.Tented,
++		Kind: kindReply, Body: text, ReplyTo: original.SendingID, Answers: answers, DeliveredTo: deliveredTo, Tented: sender.Tented,
+ 	}); err != nil {
+ 		s.refundSlackBudget(sender, text)
+ 		return 0, err
+diff --git a/internal/creelengine/doc.go b/internal/creelengine/doc.go
+index 7ca7e8f67..79e83ac28 100644
+--- a/internal/creelengine/doc.go
++++ b/internal/creelengine/doc.go
+@@ -487,4 +487,9 @@
+ // The mail is stamped trusted when its sender is an orch.
+ // Bound: this verb is the one edge through which mail reaches an orch stamped `(other machine, trusted orch)`.
+ // A message from another machine is forwarded only to a strand of this hub.
++// A reply from an orch the answered message was forwarded to names the orch the message was delivered to,
++// and the relay carries that name in the bridge envelope.
++// A reply naming no such orch counts its sender as that orch.
++// The delivery of a reply is refused unless it names a message this hub sent from its receiver to that orch.
++// So an orch the replying machine forwarded the message to may answer it, and its reply ends the asker's wait.
+ package creelengine
+diff --git a/internal/creelengine/fold.go b/internal/creelengine/fold.go
+index b5ed6e061..324fcb632 100644
+--- a/internal/creelengine/fold.go
++++ b/internal/creelengine/fold.go
+@@ -198,6 +198,9 @@ type machineOutboundEntry struct {
+ 	ExpectReply bool
+ 	Posted      time.Time
+ 	State       outboundState
++	// DeliveredTo is the local orch the answered message was delivered to.
++	// Only a reply from an orch that message was forwarded to sets it.
++	DeliveredTo string
+ 	// HoldReason is the last reason the relay held the message, empty while none.
+ 	HoldReason string
+ 	// Tented says the sender ran inside a tent.
+@@ -585,7 +588,7 @@ func (p *pool) applyMachineOutbound(rec record, day string) {
+ 		entry = &machineOutboundEntry{
+ 			ID: rec.ID, From: rec.From, To: rec.To, ReceivingMachine: rec.ReceivingMachine, Kind: cmp.Or(rec.Kind, kindMail), Body: rec.Body,
+ 			ReplyTo: rec.ReplyTo, Answers: rec.Answers, ExpectReply: rec.ExpectReply, Posted: rec.At, State: outboundPending,
+-			Tented: rec.Tented, origin: day,
++			DeliveredTo: rec.DeliveredTo, Tented: rec.Tented, origin: day,
+ 		}
+ 		p.machineOutbound[rec.ID] = entry
+ 	}
+@@ -679,7 +682,7 @@ func (p *pool) applyCarried(rec record, day string) bool {
+ 			entry = &machineOutboundEntry{
+ 				ID: rec.ID, From: rec.From, To: rec.To, ReceivingMachine: rec.ReceivingMachine, Kind: cmp.Or(rec.Kind, kindMail), Body: rec.Body,
+ 				ReplyTo: rec.ReplyTo, Answers: rec.Answers, ExpectReply: rec.ExpectReply, Posted: rec.OrigAt, State: outboundPending,
+-				HoldReason: rec.Reason, Tented: rec.Tented, origin: day,
++				DeliveredTo: rec.DeliveredTo, HoldReason: rec.Reason, Tented: rec.Tented, origin: day,
+ 			}
+ 			p.machineOutbound[rec.ID] = entry
+ 		}
+@@ -842,7 +845,7 @@ func (p *pool) carryRecords(cutoffDay string, now time.Time) []record {
+ 			carried = append(carried, record{
+ 				Event: eventCarried, At: now, Of: eventMachineOutbound, ID: entry.ID, From: entry.From, To: entry.To, ReceivingMachine: entry.ReceivingMachine,
+ 				Kind: entry.Kind, Body: entry.Body, ReplyTo: entry.ReplyTo, Answers: entry.Answers, ExpectReply: entry.ExpectReply, OrigAt: entry.Posted,
+-				Reason: entry.HoldReason, Tented: entry.Tented,
++				DeliveredTo: entry.DeliveredTo, Reason: entry.HoldReason, Tented: entry.Tented,
+ 			})
+ 		}
+ 	}
+diff --git a/internal/creelengine/journal.go b/internal/creelengine/journal.go
+index d1d2ada00..62ac55a64 100644
+--- a/internal/creelengine/journal.go
++++ b/internal/creelengine/journal.go
+@@ -153,7 +153,7 @@ type record struct {
+ 	// RemotePosted is when the sending hub posted an inbound message.
+ 	RemotePosted time.Time `json:"remote_posted,omitzero"`
+ 	// DeliveredTo is the receiver the delivery of an inbound message named; it never changes.
+-	// On an outbound reply from a strand the inbound message was forwarded to, it is that message's receiver.
++	// A reply to an inbound message from a strand it was forwarded to sets it to that message's receiver.
+ 	DeliveredTo string `json:"delivered_to,omitempty"`
+ 	// Answers is the id of the local message an outbound reply answers.
+ 	Answers int64 `json:"answers,omitempty"`
+diff --git a/internal/creelengine/machineinbound.go b/internal/creelengine/machineinbound.go
+index 3c7ec84c7..0162afbb8 100644
+--- a/internal/creelengine/machineinbound.go
++++ b/internal/creelengine/machineinbound.go
+@@ -29,8 +29,11 @@ type MachineMail struct {
+ 	// SendingID is the id the sending machine gave the message.
+ 	SendingID int64 `json:"sending_id"`
+ 	// ReplyTo is the id of the message of this hub the message answers, 0 for mail.
+-	ReplyTo int64  `json:"reply_to,omitempty"`
+-	Body    string `json:"body"`
++	ReplyTo int64 `json:"reply_to,omitempty"`
++	// DeliveredTo is the name, on the sending machine, of the orch the answered message was delivered to.
++	// Only a reply from an orch that message was forwarded to sets it.
++	DeliveredTo string `json:"delivered_to,omitempty"`
++	Body        string `json:"body"`
+ 	// Posted is when the sending machine posted the message.
+ 	Posted time.Time `json:"posted"`
+ 	// Tented marks a message whose envelope says its sender ran inside a tent.
+@@ -44,7 +47,9 @@ type MachineMail struct {
+ // It refuses a sender other than the relay's program.
+ // It refuses a sender address that does not parse or names this machine.
+ // It refuses a receiver that is no orch of this hub, an empty body and a line over the cap.
+-// A reply-to must name a message this hub sent to the sender address from the receiver.
++// A reply-to must name a message this hub sent from the receiver to the orch the message was delivered to:
++// the delivered-to orch on the sender's machine when the mail names one, and the sender address otherwise.
++// So an orch the other machine forwarded the message to may answer it.
+ // A reply then ends the wait on that message.
+ // The mail is stamped trusted when the sender is an orch.
+ // Mail a tented sender sent to an orch whose last launch was untented is dropped:
+@@ -69,7 +74,7 @@ func (s *Store) DeliverMachine(sender Sender, mail MachineMail) (int64, error) {
+ 		return 0, fmt.Errorf("creel: %s is no orch of this hub, and only an orch takes mail from another machine; way forward: post anew with lym creel post %s \"<text>\"",
+ 			mail.Receiver, agentname.FormatMachineAddress(current, s.geom.Shortname+":orch"))
+ 	}
+-	if err := validateMachineLine(address.Name.String(), mail.Receiver, mail.Body); err != nil {
++	if err := validateMachineLine(address.Name.String(), mail.Receiver, mail.DeliveredTo, mail.Body); err != nil {
+ 		return 0, err
+ 	}
+ 	refuseTented := false
+@@ -112,9 +117,13 @@ func (s *Store) DeliverMachine(sender Sender, mail MachineMail) (int64, error) {
+ 		kind := kindMail
+ 		if mail.ReplyTo != 0 {
+ 			kind = kindReply
+-			if sent := s.state.machineOutbound[mail.ReplyTo]; sent == nil || sent.To != mail.Sender || sent.From != mail.Receiver {
++			holder := mail.Sender
++			if mail.DeliveredTo != "" {
++				holder = agentname.FormatMachineAddress(address.Machine, mail.DeliveredTo)
++			}
++			if sent := s.state.machineOutbound[mail.ReplyTo]; sent == nil || sent.To != holder || sent.From != mail.Receiver {
+ 				return fmt.Errorf("creel: the reply names message #%d, which %s never sent to %s or which is no longer kept; way forward: post anew with lym creel post %s \"<text>\"",
+-					mail.ReplyTo, mail.Receiver, mail.Sender, agentname.FormatMachineAddress(current, mail.Receiver))
++					mail.ReplyTo, mail.Receiver, holder, agentname.FormatMachineAddress(current, mail.Receiver))
+ 			}
+ 		}
+ 		id = s.state.newID()
+diff --git a/internal/creelengine/machinemail.go b/internal/creelengine/machinemail.go
+index 1e7a5f529..6a6621f6f 100644
+--- a/internal/creelengine/machinemail.go
++++ b/internal/creelengine/machinemail.go
+@@ -51,7 +51,10 @@ type MachineOutbound struct {
+ 	ReceivingMachine string `json:"receiving_machine"`
+ 	Body             string `json:"body"`
+ 	// ReplyTo is the id the other machine gave the message this one answers, 0 for mail.
+-	ReplyTo     int64     `json:"reply_to,omitempty"`
++	ReplyTo int64 `json:"reply_to,omitempty"`
++	// DeliveredTo is the local orch the answered message was delivered to, carried in the envelope.
++	// Only a reply from an orch that message was forwarded to sets it.
++	DeliveredTo string    `json:"delivered_to,omitempty"`
+ 	ExpectReply bool      `json:"expect_reply,omitempty"`
+ 	Posted      time.Time `json:"posted"`
+ 	// Tented marks a message whose sender ran inside a tent, which the envelope carries to the receiving machine.
+@@ -129,7 +132,7 @@ func (s *Store) TakeMachineOutbound(sender Sender) ([]MachineOutbound, error) {
+ 		for _, entry := range remaining {
+ 			taken = append(taken, MachineOutbound{
+ 				ID: entry.ID, From: entry.From, To: entry.To, ReceivingMachine: entry.ReceivingMachine, Body: entry.Body,
+-				ReplyTo: entry.ReplyTo, ExpectReply: entry.ExpectReply, Posted: entry.Posted, Tented: entry.Tented,
++				ReplyTo: entry.ReplyTo, DeliveredTo: entry.DeliveredTo, ExpectReply: entry.ExpectReply, Posted: entry.Posted, Tented: entry.Tented,
+ 			})
+ 		}
+ 		return nil
+diff --git a/internal/creelengine/machinemail_test.go b/internal/creelengine/machinemail_test.go
+index 6eb1a473c..282ff9fa7 100644
+--- a/internal/creelengine/machinemail_test.go
++++ b/internal/creelengine/machinemail_test.go
+@@ -418,7 +418,8 @@ func TestStore_MachineInbound(t *testing.T) {
+ 				t.Errorf("unread mail = %+v; want one untrusted message", unread)
+ 			}
+ 		}},
+-		{"AReplyToANeverSentIdIsRefusedAndAValidOneEndsTheWaitAndStillArrivesAsMail", func(t *testing.T, e *env) {
++		{"AReplyNotFromTheOrchAskedOrItsForwardeeIsRefusedAndAValidOneEndsTheWaitAndStillArrivesAsMail", func(t *testing.T, e *env) {
++			const forwardee = "osl::zz:pay:orch"
+ 			asked, waiter, err := e.store.PostWait(strand(orch), remoteOrch, "question")
+ 			must(t, err)
+ 			bad := machineMail(remoteOrch, 3, "stray")
+@@ -429,6 +430,10 @@ func TestStore_MachineInbound(t *testing.T) {
+ 			stranger.ReplyTo = asked
+ 			_, err = e.store.DeliverMachine(program(slack), stranger)
+ 			wantErr(t, err, "never sent to osl::yy:orch")
++			wrongHolder := machineMail(forwardee, 4, "forwarded from an orch not asked")
++			wrongHolder.ReplyTo, wrongHolder.DeliveredTo = asked, "zz:other:orch"
++			_, err = e.store.DeliverMachine(program(slack), wrongHolder)
++			wantErr(t, err, "never sent to osl::zz:other:orch")
+ 			reply := machineMail(remoteOrch, 5, "the answer")
+ 			reply.ReplyTo = asked
+ 			replyID := e.deliverMachine(t, reply)
+@@ -440,8 +445,18 @@ func TestStore_MachineInbound(t *testing.T) {
+ 			if outcome := awaitOutcome(t, late); outcome.Kind != creelengine.OutcomeReply || outcome.Message.Body != "the answer" {
+ 				t.Errorf("a wait registered after the reply ended with %+v; want the reply at once", outcome)
+ 			}
+-			if unread := e.unreadOf(t, orch); len(unread) != 1 || unread[0].Kind != "reply" || unread[0].ReplyTo != asked {
+-				t.Errorf("unread mail = %+v; want the reply to #%d as mail", unread, asked)
++			forwarded, forwardedWaiter, err := e.store.PostWait(strand(orch), remoteOrch, "a question the other machine forwards")
++			must(t, err)
++			fromForwardee := machineMail(forwardee, 5, "the forwardee's answer")
++			fromForwardee.ReplyTo, fromForwardee.DeliveredTo = forwarded, "zz:orch"
++			forwardeeID := e.deliverMachine(t, fromForwardee)
++			if outcome := awaitOutcome(t, forwardedWaiter); outcome.Kind != creelengine.OutcomeReply || outcome.Message.ID != forwardeeID {
++				t.Errorf("the wait on the forwarded question ended with %+v; want the forwardee's reply #%d", outcome, forwardeeID)
++			}
++			unread := e.unreadOf(t, orch)
++			if len(unread) != 2 || unread[0].Kind != "reply" || unread[0].ReplyTo != asked ||
++				unread[1].From != forwardee || unread[1].ReplyTo != forwarded {
++				t.Errorf("unread mail = %+v; want the reply to #%d and the forwardee's reply to #%d as mail", unread, asked, forwarded)
+ 			}
+ 		}},
+ 		{"AReplyToMachineMailJournalsMachineOutboundWhoseTakeAnswersTheSendingIdAndStartsNoHub", func(t *testing.T, e *env) {
+@@ -449,10 +464,18 @@ func TestStore_MachineInbound(t *testing.T) {
+ 			id := e.deliverMachine(t, machineMail(remoteOrch, 7, "question"))
+ 			replyID, err := e.store.Reply(strand(orch), id, "answer")
+ 			must(t, err)
++			forwarded := e.deliverMachine(t, machineMail(remoteOrch, 8, "a question for the other orch"))
++			must(t, e.store.Forward(strand(orch), forwarded, orch2))
++			forwardeeID, err := e.store.Reply(strand(orch2), forwarded, "the other orch's answer")
++			must(t, err)
+ 			taken, err := e.store.TakeMachineOutbound(program(slack))
+ 			must(t, err)
+-			if len(taken) != 1 || taken[0].ID != replyID || taken[0].ReplyTo != 7 || taken[0].To != remoteOrch || taken[0].ReceivingMachine != "osl" {
+-				t.Errorf("take answered %+v; want the reply #%d to %s answering sending id 7", taken, replyID, remoteOrch)
++			if len(taken) != 2 || taken[0].ID != replyID || taken[0].ReplyTo != 7 || taken[0].To != remoteOrch || taken[0].ReceivingMachine != "osl" ||
++				taken[0].DeliveredTo != "" {
++				t.Errorf("take answered %+v; want first the reply #%d to %s answering sending id 7 with no delivered-to", taken, replyID, remoteOrch)
++			}
++			if len(taken) == 2 && (taken[1].ID != forwardeeID || taken[1].From != orch2 || taken[1].ReplyTo != 8 || taken[1].DeliveredTo != orch) {
++				t.Errorf("take answered %+v; want second the reply #%d from %s answering sending id 8 delivered to %s", taken, forwardeeID, orch2, orch)
+ 			}
+ 			if slices.Contains(eventsOf(e.store.Log(creelengine.LogFilter{})), "outbound") {
+ 				t.Error("the reply wrote a per-hub outbound record; want a machine-outbound one alone")
+diff --git a/internal/creelengine/verbs_test.go b/internal/creelengine/verbs_test.go
+index ee1cd9bb7..e9bda7aaa 100644
+--- a/internal/creelengine/verbs_test.go
++++ b/internal/creelengine/verbs_test.go
+@@ -430,7 +430,7 @@ func TestStore_Mail(t *testing.T) {
+ 			wantErr(t, err, "started without the Slack bridge", address, "way forward")
+ 			widest := len(creelengine.MessageLine(creelengine.Message{
+ 				ID: math.MaxInt64, From: agentname.FormatMachineAddress(strings.Repeat("m", 63), orch), ExpectReply: true,
+-			})) + len(" "+creelengine.StampMachineUntrusted) + creelengine.MachineEnvelopeWidth(orch, "zz:orch")
++			})) + len(" "+creelengine.StampMachineUntrusted) + creelengine.MachineEnvelopeWidth(orch, "zz:orch", "")
+ 			tests := []struct {
+ 				name     string
+ 				sender   creelengine.Sender
+diff --git a/internal/slackengine/bridgein.go b/internal/slackengine/bridgein.go
+index 69f42e200..792f54268 100644
+--- a/internal/slackengine/bridgein.go
++++ b/internal/slackengine/bridgein.go
+@@ -347,13 +347,14 @@ func (r *bridgeReader) handleEnvelope(ctx context.Context, channelID string, ent
+ // Any other error, a lost connection included, holds the cursor for the next poll.
+ func (r *bridgeReader) deliver(ctx context.Context, channelID string, entry BridgeEntry, envelope BridgeEnvelope, body string, posted time.Time) (bool, bool, error) {
+ 	_, err := r.mailbox.DeliverMachine(creelengine.MachineMail{
+-		Sender:    formatBridgeAddress(envelope.From),
+-		Receiver:  entry.LocalOrch,
+-		SendingID: envelope.ID,
+-		ReplyTo:   envelope.ReplyTo,
+-		Tented:    envelope.Tented,
+-		Body:      body,
+-		Posted:    posted,
++		Sender:      formatBridgeAddress(envelope.From),
++		Receiver:    entry.LocalOrch,
++		SendingID:   envelope.ID,
++		ReplyTo:     envelope.ReplyTo,
++		DeliveredTo: envelope.DeliveredTo,
++		Tented:      envelope.Tented,
++		Body:        body,
++		Posted:      posted,
+ 	})
+ 	switch {
+ 	case creelengine.IsDaemonRefusal(err):
+diff --git a/internal/slackengine/bridgein_test.go b/internal/slackengine/bridgein_test.go
+index 52b264abb..7a58ebd16 100644
+--- a/internal/slackengine/bridgein_test.go
++++ b/internal/slackengine/bridgein_test.go
+@@ -244,16 +244,19 @@ func TestBridgeReceive(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+-	t.Run("AMessageOfThePinnedAppIsDeliveredOnceFromItsSenderAndARereadDeliversNothingNew", func(t *testing.T) {
++	t.Run("AReplyOfThePinnedAppIsDeliveredOnceWithItsReplyToAndDeliveredToAndARereadDeliversNothingNew", func(t *testing.T) {
+ 		t.Parallel()
+ 		r := newReceiveRun(t, testMachine)
+ 		posted := r.minutesAgo(10)
+-		r.peerSays(posted, 7, 0, "hello &lt;there&gt;")
++		text := "[lym-bridge] from=" + peerOrch + " to=" + homeOrch + " id=7 reply-to=3 delivered-to=ly:orch-2\nhello &lt;there&gt;"
++		r.slack.add(bridgeChannelID, slackengine.Message{TS: posted, User: peerBot, BotID: peerBotID, Text: text})
+ 		if !r.mustRead() {
+ 			t.Fatalf("Read reported no delivery")
+ 		}
+ 		postedAt := time.Unix(r.clock.Now().Add(-10*time.Minute).Unix(), int64(time.Microsecond)).UTC()
+-		want := []creelengine.MachineMail{{Sender: peerOrch, Receiver: primeOrch, SendingID: 7, Body: "hello <there>", Posted: postedAt}}
++		want := []creelengine.MachineMail{{
++			Sender: peerOrch, Receiver: primeOrch, SendingID: 7, ReplyTo: 3, DeliveredTo: "ly:orch-2", Body: "hello <there>", Posted: postedAt,
++		}}
+ 		if diff := cmp.Diff(want, r.deliveredMail()); diff != "" {
+ 			t.Errorf("delivered mail mismatch (-want +got):\n%s", diff)
+ 		}
+diff --git a/internal/slackengine/bridgemessage.go b/internal/slackengine/bridgemessage.go
+index f643e70ab..00241f51d 100644
+--- a/internal/slackengine/bridgemessage.go
++++ b/internal/slackengine/bridgemessage.go
+@@ -14,11 +14,12 @@ import (
+ const (
+ 	// bridgeEnvelopePrefix opens the first line of every bridge message.
+ 	bridgeEnvelopePrefix = creelengine.MachineEnvelopeLead
+-	// bridgeFromKey, bridgeToKey, bridgeIDKey and bridgeReplyToKey open the fields of the envelope line, in that order.
+-	bridgeFromKey    = "from="
+-	bridgeToKey      = "to="
+-	bridgeIDKey      = "id="
+-	bridgeReplyToKey = "reply-to="
++	// bridgeFromKey to bridgeDeliveredToKey open the fields of the envelope line, in the order listed.
++	bridgeFromKey        = "from="
++	bridgeToKey          = "to="
++	bridgeIDKey          = "id="
++	bridgeReplyToKey     = "reply-to="
++	bridgeDeliveredToKey = creelengine.MachineEnvelopeDeliveredToKey
+ 	// bridgeChannelPrefix opens the name of every bridge channel.
+ 	bridgeChannelPrefix = "bridge-"
+ 	// bridgeEndSeparator joins the two ends of a bridge channel's name.
+@@ -33,6 +34,9 @@ type BridgeEnvelope struct {
+ 	ID int64
+ 	// ReplyTo is the id the receiving machine gave the message this one answers, 0 for mail.
+ 	ReplyTo int64
++	// DeliveredTo is the name, on the sending machine, of the orch the answered message was delivered to.
++	// Only a reply from an orch that message was forwarded to sets it, so the receiving machine accepts that reply.
++	DeliveredTo string
+ 	// Tented reports whether the sender ran inside a tent.
+ 	Tented bool
+ }
+@@ -40,7 +44,8 @@ type BridgeEnvelope struct {
+ // FormatBridgeMessage returns the text of a bridge message: the envelope line, a newline and body as given.
+ // The line reads `[lym-bridge] from=<machine>::<name> to=<machine>::<name> id=<id>`.
+ // When ReplyTo is set, ` reply-to=<id>` follows the id.
+-// When Tented is set, ` tented=1` ends the line, after any reply-to.
++// When DeliveredTo is set as well, ` delivered-to=<name>` follows the reply-to.
++// When Tented is set, ` tented=1` ends the line.
+ // The caller escapes body for Slack.
+ func FormatBridgeMessage(envelope BridgeEnvelope, body string) string {
+ 	line := strings.Join([]string{
+@@ -51,6 +56,9 @@ func FormatBridgeMessage(envelope BridgeEnvelope, body string) string {
+ 	}, " ")
+ 	if envelope.ReplyTo != 0 {
+ 		line += " " + bridgeReplyToKey + strconv.FormatInt(envelope.ReplyTo, 10)
++		if envelope.DeliveredTo != "" {
++			line += " " + bridgeDeliveredToKey + envelope.DeliveredTo
++		}
+ 	}
+ 	if envelope.Tented {
+ 		line += " " + creelengine.MachineEnvelopeTented
+@@ -67,12 +75,14 @@ func formatBridgeAddress(address agentname.MachineAddress) string {
+ // It answers the envelope, the body after the first line and true.
+ // It answers false for a first line that is not exactly the envelope FormatBridgeMessage writes:
+ // the prefix, then `from=`, `to=` and `id=` in that order, an optional `reply-to=`, and an optional `tented=1` last.
++// An optional `delivered-to=` may follow a reply-to and no other field.
+ // Each id is a positive integer, and each address parses as a cross-machine address under the machine name rule.
++// A delivered-to name parses as an agent name.
+ // It judges no machine as this one's.
+ func ParseBridgeMessage(text string) (BridgeEnvelope, string, bool) {
+ 	line, body, _ := strings.Cut(text, "\n")
+ 	fields := strings.Split(line, " ")
+-	if len(fields) < 4 || len(fields) > 6 || fields[0] != bridgeEnvelopePrefix {
++	if len(fields) < 4 || len(fields) > 7 || fields[0] != bridgeEnvelopePrefix {
+ 		return BridgeEnvelope{}, "", false
+ 	}
+ 	from, fromOK := parseBridgeAddress(fields[1], bridgeFromKey)
+@@ -90,6 +100,14 @@ func ParseBridgeMessage(text string) (BridgeEnvelope, string, bool) {
+ 		}
+ 		envelope.ReplyTo = replyTo
+ 		optional = optional[1:]
++		if len(optional) > 0 && strings.HasPrefix(optional[0], bridgeDeliveredToKey) {
++			deliveredTo := strings.TrimPrefix(optional[0], bridgeDeliveredToKey)
++			if _, err := agentname.Parse(deliveredTo); err != nil {
++				return BridgeEnvelope{}, "", false
++			}
++			envelope.DeliveredTo = deliveredTo
++			optional = optional[1:]
++		}
+ 	}
+ 	if len(optional) > 0 {
+ 		if optional[0] != creelengine.MachineEnvelopeTented {
+diff --git a/internal/slackengine/bridgemessage_test.go b/internal/slackengine/bridgemessage_test.go
+index 900425485..098558b19 100644
+--- a/internal/slackengine/bridgemessage_test.go
++++ b/internal/slackengine/bridgemessage_test.go
+@@ -54,6 +54,12 @@ func TestBridgeMessage(t *testing.T) {
+ 			"answer from a tent",
+ 			"[lym-bridge] from=osl-1046::ly:orch to=neve::zz:pay:orch id=16 reply-to=9 tented=1",
+ 		},
++		{
++			"ForwardeesReplyPutsDeliveredToBetweenReplyToAndTented",
++			slackengine.BridgeEnvelope{From: from, To: to, ID: 17, ReplyTo: 9, DeliveredTo: "ly:orch-2", Tented: true},
++			"answer from the orch it was forwarded to",
++			"[lym-bridge] from=osl-1046::ly:orch to=neve::zz:pay:orch id=17 reply-to=9 delivered-to=ly:orch-2 tented=1",
++		},
+ 		{
+ 			"SeveralLineBodyComesBackWhole",
+ 			slackengine.BridgeEnvelope{From: from, To: to, ID: 14},
+@@ -94,6 +100,10 @@ func TestBridgeMessage(t *testing.T) {
+ 		{"TentedWithAnotherValue", "[lym-bridge] from=osl::ly:orch to=neve::zz:orch id=3 tented=0\nbody"},
+ 		{"FieldAfterTented", "[lym-bridge] from=osl::ly:orch to=neve::zz:orch id=3 tented=1 more=1\nbody"},
+ 		{"ExtraField", "[lym-bridge] from=osl::ly:orch to=neve::zz:orch id=3 reply-to=2 more=1\nbody"},
++		{"DeliveredToWithoutReplyTo", "[lym-bridge] from=osl::ly:orch to=neve::zz:orch id=3 delivered-to=ly:orch-2\nbody"},
++		{"DeliveredToAfterTented", "[lym-bridge] from=osl::ly:orch to=neve::zz:orch id=3 reply-to=2 tented=1 delivered-to=ly:orch-2\nbody"},
++		{"DeliveredToNamingNoAgent", "[lym-bridge] from=osl::ly:orch to=neve::zz:orch id=3 reply-to=2 delivered-to=orch\nbody"},
++		{"FieldAfterDeliveredTo", "[lym-bridge] from=osl::ly:orch to=neve::zz:orch id=3 reply-to=2 delivered-to=ly:orch-2 more=1\nbody"},
+ 	}
+ 	for _, tt := range refused {
+ 		t.Run("Refuses"+tt.name, func(t *testing.T) {
+@@ -108,9 +118,12 @@ func TestBridgeMessage(t *testing.T) {
+ 		t.Parallel()
+ 		sender := bridgeAddress(strings.Repeat("m", 63), "ly", "", "orch")
+ 		receiver := bridgeAddress("osl", "zz", "", "orch")
+-		text := slackengine.FormatBridgeMessage(slackengine.BridgeEnvelope{From: sender, To: receiver, ID: math.MaxInt64, ReplyTo: math.MaxInt64, Tented: true}, "body")
++		const deliveredTo = "ly:payments:orch"
++		text := slackengine.FormatBridgeMessage(slackengine.BridgeEnvelope{
++			From: sender, To: receiver, ID: math.MaxInt64, ReplyTo: math.MaxInt64, DeliveredTo: deliveredTo, Tented: true,
++		}, "body")
+ 		line, _, _ := strings.Cut(text, "\n")
+-		if bound := creelengine.MachineEnvelopeWidth("ly:orch", "osl::zz:orch"); len(line) > bound {
++		if bound := creelengine.MachineEnvelopeWidth("ly:orch", "osl::zz:orch", deliveredTo); len(line) > bound {
+ 			t.Errorf("the widest envelope line is %d bytes; want at most creel's bound of %d", len(line), bound)
+ 		}
+ 	})
+diff --git a/internal/slackengine/bridgeout.go b/internal/slackengine/bridgeout.go
+index f3a6e51c1..128d26477 100644
+--- a/internal/slackengine/bridgeout.go
++++ b/internal/slackengine/bridgeout.go
+@@ -233,7 +233,7 @@ func (s *bridgeSender) sendOne(ctx context.Context, message creelengine.MachineO
+ 		}
+ 	}
+ 
+-	envelope := BridgeEnvelope{From: local, To: peer, ID: message.ID, ReplyTo: message.ReplyTo, Tented: message.Tented}
++	envelope := BridgeEnvelope{From: local, To: peer, ID: message.ID, ReplyTo: message.ReplyTo, DeliveredTo: message.DeliveredTo, Tented: message.Tented}
+ 	text := FormatBridgeMessage(envelope, slackEscape.Replace(message.Body))
+ 	timestamp, err := s.slack.PostTimestamped(ctx, channelID, text, Sender{Username: formatBridgeAddress(local), IconEmoji: orchIcon})
+ 	if err != nil {
+diff --git a/internal/slackengine/bridgeout_test.go b/internal/slackengine/bridgeout_test.go
+index 7ec215d0a..e77268bc8 100644
+--- a/internal/slackengine/bridgeout_test.go
++++ b/internal/slackengine/bridgeout_test.go
+@@ -222,18 +222,20 @@ func TestBridgeSend(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("OrchWhoseButtonIsOffIsReportedButtonOffAndAnotherOrchsMailStillPosts", func(t *testing.T) {
++	t.Run("OrchWhoseButtonIsOffIsReportedButtonOffAndAnotherOrchsReplyStillPostsWithItsReplyToAndDeliveredTo", func(t *testing.T) {
+ 		t.Parallel()
+ 		b := newBridgeRun(t)
+ 		b.approve()
+ 		b.setButton(primeOrch, false)
+-		other := creelengine.MachineOutbound{ID: 2, From: paymentsOrch, To: peerOrch, ReceivingMachine: "osl", Body: "x", Posted: b.clock.Now()}
++		other := creelengine.MachineOutbound{
++			ID: 2, From: paymentsOrch, To: peerOrch, ReceivingMachine: "osl", ReplyTo: 4, DeliveredTo: primeOrch, Body: "x", Posted: b.clock.Now(),
++		}
+ 		b.mailbox.setPending(b.message(1, "a"), other)
+ 		if !b.mustSend() {
+ 			t.Fatalf("Send reported no post for the orch whose button is on")
+ 		}
+ 		b.wantReports(1, "button-off")
+-		want := fmt.Sprintf("[lym-bridge] from=%s::%s to=%s id=2\nx", testMachine, paymentsOrch, peerOrch)
++		want := fmt.Sprintf("[lym-bridge] from=%s::%s to=%s id=2 reply-to=4 delivered-to=%s\nx", testMachine, paymentsOrch, peerOrch, primeOrch)
+ 		if posts := b.posts(); len(posts) != 1 || posts[0].Arg != want {
+ 			t.Errorf("posts = %+v; want only %q", posts, want)
+ 		}
+diff --git a/internal/slackengine/doc.go b/internal/slackengine/doc.go
+index dfc5fd51f..88e1acfe1 100644
+--- a/internal/slackengine/doc.go
++++ b/internal/slackengine/doc.go
+@@ -38,6 +38,8 @@
+ // A bridge message is mail between the orchs of two machines, posted in a bridge channel.
+ // Its first line is the envelope: `[lym-bridge] from=<machine>::<name> to=<machine>::<name> id=<id>`.
+ // A reply has ` reply-to=<id>` added, and the body follows.
++// A reply from an orch the answered message was forwarded to also has ` delivered-to=<name>` after the reply-to.
++// It names the orch of the replying machine the message was delivered to.
+ // `FormatBridgeMessage` writes the envelope, and `ParseBridgeMessage` is its sole parser.
+ //
+ // # The relay
