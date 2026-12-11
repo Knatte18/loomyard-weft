@@ -1,32 +1,29 @@
-# Show the repeat count and last time on a folded halt note history row
+# Show repeat count and last time on folded halt note history rows
 
-The status history folds a repeated identical step, such as a budget-exempt Stuck, into its last entry, counting it in `Repeats` and `LastAt`.
-The halt note's history rows carried only producer, outcome, first time and route.
-A note written at a second or third halt of the same step therefore ended on the first halt's row and time, and read as a stale copy of the first note.
+A halt note written for a repeated halt now shows that the halt is a repeat and when the newest one happened.
 
-## What changes
+The status history folds a repeated budget-exempt Stuck into its last entry, counting it in `Repeats` and `LastAt`.
+The halt note dropped both, so each later note ended on the first halt's time and read as stale.
+A folded row now renders like this, with `routed to <producer>` still last when the row has a route:
 
-- `haltnote.Row` gains `Repeats` and `LastAt`.
-  `Render` writes a folded row as `- <producer> / <outcome> / <at> / repeats <N>, last at <time>`,
-  with the `routed to <producer>` field after it when the row has one.
-  An unfolded row renders as before.
-- `Parse` reads each field after the third by its prefix, so it reads the route and the fold in either order and skips a field it does not know.
-- `writeHaltNote` in `internal/loomcli/halt.go` copies `Repeats` and `LastAt` from each status history entry into its row.
+```
+- <producer> / stuck / <first time> / repeats <N>, last at <time>
+```
 
-## Design decisions
+Closes #434
 
-- The fold field sits before the route so a row reads in time order: when the step ran, how often it repeated, then where the run went.
-- The friction note `internal/loomcli/entryobservation.go` writes through `writeHistoryRows` is left as it is; the requirement covers the halt note only.
+## Design notes
 
-## Tests
-
-- `TestWriteHaltNote_NamesAnomalyProducerReasonAndHistory` gains a row whose history holds a Stuck folded twice; it fails on the base, whose note lacks the fold field.
-- `TestRenderParse` gains a folded, routed row that renders with both fields and parses back to the same `Note`.
+- Rows that fold nothing render as before.
+- `haltnote.Parse` now recognizes the fields after the time by their prefix instead of by position,
+  and reads the new field into `Row.Repeats` and `Row.LastAt`.
+- `history_entries:` is unchanged, so it can stay the same from one repeat halt to the next.
+- A binary without this change reads the new field of a folded row as part of `Row.RoutedTo`.
+  The halt note reader in `internal/reportengine` does not use history rows, so its stop report is unaffected.
 
 ## Merge danger
 
 **Door:** one-way
-**Blast radius:** friction
+**Blast radius:** haltnote
 
-A halt note written by this build and read by an older binary's `Parse` puts the fold field into `RoutedTo` for a folded row, since the old parser takes the fourth field as the route.
-Reverting the change does not rewrite notes already on disk.
+A revert does not rewrite halt notes already written with the new field.
