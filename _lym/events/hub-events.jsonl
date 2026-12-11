@@ -4412,3 +4412,4 @@
 {"time":"2026-12-11T06:41:47.336087992Z","id":"8e869a366d6ed688","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"orch.threshold_tokens absent → 160000 in the default layer","why":""}
 {"time":"2026-12-11T06:41:47.336087993Z","id":"890677276b8a28c4","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"weaver.ladder absent → [sonnet[medium] opus[medium]] in the default layer","why":""}
 {"time":"2026-12-11T06:41:47.927250809Z","id":"41a73e8d86e28b80","machine":"neve","actor":"ly:DOBBY","slug":"drop-hub-max-runs","kind":"landing","what":"drop-hub-max-runs: landed as 5f89d4a37325","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-11T06:42:34.080640207Z","id":"f1d4c952f78f6632","machine":"neve","actor":"ly:board-tidy","handle":"E1","slug":"area-network-policy","kind":"board-write","what":"changed E1 area-network-policy: body","why":""}
