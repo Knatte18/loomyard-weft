@@ -100,44 +100,16 @@
         "shuttle"
       ],
       "issues": [],
-      "depends_on": [
-        "strand-identity-tent-check"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "the tented TMPDIR is per worktree and never swept; key it per session with cleanup",
       "body": "## Seen\n\nRun `tenter-placeholders-state-probe` (2026-12-11) gives each tented start the TMPDIR placeholder as a session directory under lym's temp root.\nThat directory is keyed on the worktree root, so every start from one worktree shares it, and no sweep removes it.\nA revival rebuilds its tenter line from a stored line and knows no session identity, so it could not key on a session.\nThe run's parent accepted the per-worktree directory as a ruling.\n\n## Idea\n\nKey the directory per session once a revival can reach a session key, such as the strand GUID a run start records.\nRemove the directory when its session ends or its worktree is torn down.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-11T12:35:38Z",
       "revised": "2026-12-11T15:06:08Z",
       "released": "2026-12-11T15:06:33Z",
       "profile": "light",
       "project": "closed-area"
-    },
-    {
-      "id": 2702,
-      "handle": "T1",
-      "slug": "strand-identity-tent-check",
-      "title": "Write reed's strand identity records and refuse a tent that can reach a tmux socket or lym's guarded state",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "reed",
-        "shuttle",
-        "cwd"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `tmux-verbs-outside-tent`.\n\nTakes: D7 whole; D2's record steps: reed writes the record at add (`addStrandLocked`, strand.go:383), creates none at resume, replay or relaunch, and removes it with the strand beside `removeLaunchScripts` (`removeStrandLocked`, strand.go:472-507, and the dead-name reclaim at strand.go:427), filed as `\u003csocket key\u003e/\u003cguid\u003e` under a new `internal/lymdirs` directory beside `ReedLaunchDirName` under `standalonestate.UserStateDir()`, written by atomic rename under `withOpLock` (lock.go:222); it sets the binding in `launchStrandLocked` (spawn.go:84-100), which every add, resume, replay and relaunch reaches, only on a record whose worktree is its engine's anchor and whose socket is its own server; it clears the binding where reconcile clears a gone pane (reconcile.go:274-280), in `killStrandPanes` (strand.go:811), at a hold (`EndStrandProcess`, hold.go:53) and at a server rebirth (`clearAllPaneBindings`, reconcile.go:161), and `clearConflictingPaneBindings` (reconcile.go:188) leaves the record as it is; `panebin_enforcement_test.go` names a new bind site if one is added. D5's one step here: the broker run directory, a new `internal/lymdirs` name under the per-user lym state directory. D8's step here: with `shuttle.tenting` off no D7 check runs. shuttleengine must not import hubgeom (hubgeom imports shuttleengine), so creel's hub socket directory is composed from `creelengine.SocketDirName` and `lymdirs.CreelSocketRootName`; the tmux socket directories come from exported helpers over `internal/reedengine/socketfile.go`; the connect and bind probe is a hidden `lym` verb in reedcli, run under the same confinement through tenting's check beside `probeScript`; `RevivalWrap`'s signature stays, so reedcli, battencli and areacli need no edit. `pattern-lym-files-confined-state` landed in 71a086ae8, so the record's constraint that the change carries a Pattern-Departure trailer no longer applies.\nDelivers: a strand identity record per strand added from now on, with its pane binding kept by reed; the identity and broker run directories named in `internal/lymdirs` with its package doc naming both; `guardedPaths` holding both, the two tmux socket directories, reed's socket directory and creel's hub socket directory; the canary sockets, the socket listing and the hidden connect and bind probe at every launch, revival and code-run confinement resolved outside a tent, with revival and code-run checks passing the guarded paths they compute; the refusal naming the path or socket and the `_tenter/` grant to narrow; no canary for a confinement resolved inside a tent.\nExports: the identity record writer and binding setter, whose production callers are reedengine's add, launch, reconcile, hold and remove paths in this part; the identity and broker run directory names in `internal/lymdirs`, whose production caller is shuttleengine's `guardedPaths` in this part and reedengine's record writer for the first; exported tmux socket directory resolvers in reedengine, whose production caller is shuttleengine's check start in this part; the hidden probe verb, whose production caller is the check start through tenting in this part.\n\nThe part changes these packages:\n\n- internal/reedengine (about 520 changed lines)\n- internal/lymdirs (about 20 changed lines)\n- internal/shuttleengine (about 230 changed lines)\n- internal/tenting (about 140 changed lines)\n- internal/reedcli (about 130 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-11T14:08:32Z",
-      "revised": "2026-12-11T14:11:04Z",
-      "released": "2026-12-11T14:10:57Z",
-      "profile": "light",
-      "project": "closed-area",
-      "discussed": true,
-      "record_body_sha256": "b81d7c2ae4bbea09a0b3692282c9892f443441582b454f8126d979af84376694"
     },
     {
       "id": 2703,
@@ -157,13 +129,11 @@
       ],
       "issues": [],
       "recipe": "arras",
-      "depends_on": [
-        "strand-identity-tent-check"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `tmux-verbs-outside-tent`.\n\nTakes: the identity records and directory names strand-identity-tent-check lands. D1 but the tented verb's retry: `internal/strandbroker` (new) mounted through `internal/creelcli`'s `daemonOptions` (daemon.go:93-109) the way `Delivery` is (seam.go:32-59), its verbs added to creel's protocol (protocol.go:15-118) and `dispatch` (server.go:389-558), `creelengine` still importing neither reedengine nor shuttleengine (seam_enforcement_test.go); the peer from `readPeer` (peer_linux.go:26) handed across the seam; each dobby tick in `primeTick` (beamcli/dobbyprime.go:54-63) starting creel's daemon through `creelcli.StartHubDaemon` (goclient.go:74-80) when none answers while `shuttle.tenting` is on. D2's placement steps: the caller's pane from peer credentials and pidfd and the pane pids the daemon reads from reed's server, the record found by a scan under the server's socket key matching pane id and live pid, fields parsed through `internal/agentname`, every refusal D2 names. D3 but the client: the closed request set, `end` and `relaunch` resolved from the target's record, reed handed the record's binding as the pane an end kills and the previous pane a relaunch replaces (spawn.go:94-101); reed's reconcile counting a live record-bound pane as tracked (reconcile.go:96-103); reed's resume restoring `paneId` from a live record binding before `planResumeLaunches` (lifecycle.go:195, 814-818); the switch-off and no-tenter refusals. D4 whole. D5 but the tented verb's join: the typed ungated spec and its refusals, the gated kinds `webster`, `loom-step`, `loom-arbiter` and `loom-driver`, the joined running run, the broker run directory with prompt and result, and a hidden detached host runner verb in loomcli resolved through `selfexec.LymBinary`, reaped with `proc.Reap` and registered with `runproc.ChildRecord` under a new runproc role, which runs `websterengine.Run` under webstercli's exported deps, `shedverbs.RunUntilStop` as `driverStep` does (drivewiring.go:420-428), the arbiter's start (shedarbiter/call.go:376), `startLLMDriverArm` (start.go:82), an ungated start after shuttle's attach probe (attach.go:97-241), and the relaunch kinds `replay` through `RevivalWrap`, `account` through shuttleengine's account move (accountrelaunch.go) and `loom-resume` through `resumeParkedDriver` (driverresume.go:103). D8's step here: `start` and `relaunch` refused with the switch off, naming the restart or the host shell. D9: the run files the note.\nDelivers: creel's daemon serving `start`, `list`, `end` and `relaunch` to callers placed by kernel and identity record within D4's scope; host runners that hold brokered runs outside every tent and record their outcome, verdict and envelope in the broker run directory; reed's reap and resume sparing and restoring record-bound panes; the dobby restarting creel's daemon while tenting is on; the package docs of creelengine, creelcli and strandbroker; the D9 note in `closed-area`.\nExports: creelengine's broker verbs and broker seam, whose production caller is the daemon's `dispatch` and whose filler is creelcli's `daemonOptions` in this part; strandbroker's handler, whose production caller is creelcli in this part; reedengine's record scan and its end and relaunch given a pane, whose production caller is strandbroker in this part, and the reap and resume record reads, called by reedengine itself in this part; the hidden host runner verb and the runproc role, whose production caller is strandbroker's spawn in this part; webstercli's exported run deps, whose production caller is the host runner in this part; the tenting-gated creel start, whose production caller is beamcli's `primeTick` in this part.\n\nThe part changes these packages:\n\n- internal/strandbroker (about 1600 changed lines)\n- internal/creelengine (about 550 changed lines)\n- internal/creelcli (about 220 changed lines)\n- internal/reedengine (about 300 changed lines)\n- internal/loomcli (about 350 changed lines)\n- internal/webstercli (about 60 changed lines)\n- internal/shuttleengine (about 60 changed lines)\n- internal/runproc (about 20 changed lines)\n- internal/beamcli (about 120 changed lines)\n",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Open-Window",
       "created": "2026-12-11T14:08:32Z",
       "revised": "2026-12-11T14:08:32Z",
       "released": "2026-12-11T14:10:58Z",
@@ -316,9 +286,7 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "strand-identity-tent-check"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\ntenter's lym-agent policy grants a tented session connect on Bolt's farm listener, by design (ten:orch, 2026-12-11).\nWhat the listener then accepts is lym's to test, not tenter's.\n\n## Idea\n\nA test connects from a tented session to the farm listener and checks that it accepts only a gate tier request for the caller's own worktree.\nA request naming another worktree, a raw command or a config change is refused.",
@@ -340,13 +308,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "strand-identity-tent-check"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\ntenter tests escapes against a copy of lym's agent grants, `cli/testdata/lym-agent/grants.yaml` in Knatte18/tenter.\nIf lym's `_tenter/` config changes and that copy does not, tenter's tests prove the wrong policy.\n\n## Idea\n\nA lym test compares the grants lym writes for an agent with tenter's lym-agent test data at the tenter version in `go.mod`, and fails on any difference.\nA change to lym's grants then goes with a matching change in tenter.",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Seed-Child",
       "created": "2026-12-11T17:21:01Z",
       "revised": "2026-12-11T18:07:23Z",
       "released": "2026-12-11T18:07:54Z",

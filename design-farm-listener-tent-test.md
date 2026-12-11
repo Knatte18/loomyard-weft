@@ -2,8 +2,6 @@
 
 `farm-listener-tent-test` · Task · feature, farm, gate
 
-Depends on: [`strand-identity-tent-check`](design-strand-identity-tent-check.md)
-
 ## Seen
 
 tenter's lym-agent policy grants a tented session connect on Bolt's farm listener, by design (ten:orch, 2026-12-11).

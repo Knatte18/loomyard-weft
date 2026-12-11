@@ -1,10 +1,8 @@
 # Serve the strand broker from creel's daemon with detached host runners, and keep the daemon up while tenting is on
 
-`strand-broker-daemon` · Task · feature, creel, reed, loom, webster, process, dobby, shuttle · starting · Worktree-Create
+`strand-broker-daemon` · Task · feature, creel, reed, loom, webster, process, dobby, shuttle · starting · Open-Window
 
 Decision record: [Sketch](decision-strand-broker-daemon.md)
-
-Depends on: [`strand-identity-tent-check`](design-strand-identity-tent-check.md)
 
 Filed from the Sketch `tmux-verbs-outside-tent`.
 
