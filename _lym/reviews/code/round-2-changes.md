@@ -1,0 +1,12 @@
+internal/arbiterstop/heldround.go
+internal/beamcli/autonomytable_test.go
+internal/boardengine/autonomypage.go
+internal/boardengine/beammodes_test.go
+internal/dobbyengine/reportflush.go
+internal/dobbyengine/tidy.go
+internal/shedadapters/bouncer.go
+internal/shedadapters/bouncer_escalation_test.go
+internal/shedadapters/bouncerdecision.go
+internal/slackcli/doc.go
+internal/stopclass/cells.go
+pattern/PATTERN-autonomy-table.md
