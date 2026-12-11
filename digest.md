@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T07:13:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T07:19:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F1 window-home-follows-move
+
+- 12-11 07:19 board-write by ly:orch: created F1 window-home-follows-move (note)
 
 ## worktree-config-no-exec
 
