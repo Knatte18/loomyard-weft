@@ -1,6 +1,8 @@
 # Test what the gate farm listener accepts from a tented session
 
-`farm-listener-tent-test` · Note · feature, farm, gate
+`farm-listener-tent-test` · Task · feature, farm, gate
+
+Depends on: [`strand-identity-tent-check`](design-strand-identity-tent-check.md)
 
 ## Seen
 

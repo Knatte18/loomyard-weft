@@ -1,6 +1,6 @@
 # Narrow Finalize's tier 1 and tier 2 to the task diff and its dependents
 
-`finalize-narrow-tiers` · Task · enhancement, landing, gate, loom, shed · running · Code-Burler-Review
+`finalize-narrow-tiers` · Task · enhancement, landing, gate, loom, shed · running · Code-Burler-Fix
 
 Two Finalize time savings from `docs/research/run-time-savings-study.md`, ranks 2 and 4.
 Both change `internal/landingshed`'s Finalize.

@@ -1,6 +1,8 @@
 # Write the change description while Finalize merges and gates
 
-`describe-beside-finalize` · Note · enhancement, landing, loom, shed
+`describe-beside-finalize` · Task · enhancement, landing, loom, shed
+
+Depends on: [`finalize-narrow-tiers`](design-finalize-narrow-tiers.md), [`drop-friction-reflect-row`](design-drop-friction-reflect-row.md)
 
 ## Seen
 

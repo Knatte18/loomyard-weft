@@ -1,6 +1,6 @@
 # Squash old weft history periodically
 
-`weft-history-squash` · Task · enhancement, fabric, git · starting · Worktree-Create
+`weft-history-squash` · Task · enhancement, fabric, git · running · Discussion-Write
 
 ## Seen
 

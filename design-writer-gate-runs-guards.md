@@ -1,6 +1,8 @@
 # Run the whole-repository guards in the writer's gate keys
 
-`writer-gate-runs-guards` · Note · enhancement, gate, darn, landing
+`writer-gate-runs-guards` · Task · enhancement, gate, darn, landing
+
+Depends on: [`finalize-narrow-tiers`](design-finalize-narrow-tiers.md)
 
 From `docs/research/run-time-savings-study.md`, rank 1.
 
