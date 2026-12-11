@@ -12,10 +12,10 @@ The settlement table, resolved with the operator's cell overrides, is the one ov
 In:
 
 - New cell values in `internal/stopclass/actions.go` at `halts` and `full`, the `reports` flag on run-level rows, a row for the Bouncer's escalation, and an unread verdict per row.
-- Narrowing what the Slack relay posts at `halts` and `full` to knock-offs and the orch's replies to the operator's own Slack messages.
-- Carrying a Slack thread reply under a knock-off to the orch with the knock-off's header.
+- Narrowing what lym and the orch send to Slack at `halts` and `full` to knock-offs, their reminders and the orch's replies to the operator's own Slack messages.
+- Carrying a Slack thread reply under a knock-off to the orch with the knock-off's header, and one under a dobby reminder line with that line.
 - An enforcement field on every row, and a test that holds it.
-- Per-cell overrides under the new beam key `beam.autonomy_cells.<action>.<level>`, refused outside what the code allows.
+- Per-cell overrides under the new beam key `beam.autonomy_cells`, one entry `<action>@<level>` per cell, refused outside what the code allows.
 - `stopclass.Decide` answering the resolved cell for every caller.
 - The resolved table in `lym beam autonomy` and a Bolt page, `AUTONOMY.md` (new), that the board render writes.
 - Orch role, board-policy and autonomy-stencil prose that names table rows in place of levels, and drops every step where the orch changes the level.
@@ -24,7 +24,7 @@ In:
 Out:
 
 - Releasing a raddle-filed part once its park lifts: the note `raddle-files-rel-followup-772b50` owns it.
-- Dropping a forward whose round is already settled: task `escalation-forward-settled` owns it.
+- Dropping a forward whose round is already settled: commit b9333ae2c on main, from task `escalation-forward-settled`, owns it.
 - Any change to the presence state (terminal or slack), the Slack button, or the category of beam.autonomy itself.
 - Overrides read from a board entry's `run_settings` or from a task worktree's files.
 
@@ -57,7 +57,7 @@ At `full` only `set-autonomy`, `profile-or-project` and `end-review` stay with t
 Every row that stays `operator` at `halts` falls under one of the operator's five kinds:
 
 - scope: `cancel`;
-- new directions: `task-from-note`, `release-draft`, `darn-from-triage`, `darn-from-note`, `motif-from-note`, `note-remove-merge`, `project-or-wide`, `profile-triage-keys`, `set-triage-keys`, `intake-by-orch` and `other-hub`;
+- new directions: `task-from-note`, `release-draft`, `darn-from-triage`, `darn-from-note`, `motif-from-note`, `note-remove-merge`, `tidy-remove-note`, `project-or-wide`, `profile-triage-keys`, `set-triage-keys`, `intake-by-orch` and `other-hub`;
 - hub config: `set-autonomy`, `profile-or-project`, `set-hub-wide-key`, `end-review` and `adopt`, which moves the machine that owns runs;
 - heddle: `heddle-rule`;
 - deploy: `deploy`.
@@ -65,20 +65,37 @@ Every row that stays `operator` at `halts` falls under one of the operator's fiv
 The orch role says that the operator's approval of a note covers making its task and releasing it.
 Filing a follow-up note is `scope-note`, now the orch's.
 
-`held` stays a verdict only an override or an unread level gives `accept-held` (D8, D9).
+`held` stays a verdict only an override, an unread level or an unread override place gives `accept-held` (D8, D9).
 Its four readers keep their meaning under it:
-the refusal in `internal/loomcli/circling.go`, the operator-only check of `internal/sheddriver`, the hold in `internal/arbiterstop` and the Bouncer wiring.
-The refusal's way forward in `internal/loomcli/circling.go` names the `accept-held` override that set `held`, and never a change of level.
+the refusal in `internal/loomcli/circling.go`, the operator-only check of `internal/sheddriver`, the hold in `internal/arbiterstop` and the Bouncer's hard-cap operator-alone mark.
+The Bouncer's spent-budget escalation stops reading it, as below.
+The refusal in `internal/loomcli/circling.go` names one of three ways forward, and never a change of level:
+under a read level with every override place read, the `accept-held` override that set `held`;
+under a read level with an unread override place, that place and its fix, as D9 names it;
+under an unread level, the cause of the failed read and the fix of the beam.autonomy value, as the reading of `acceptHeld` in `internal/loomcli/circling.go` already names.
 
 The Bouncer's escalation over an open BLOCKING finding gets a row of its own, `blocking-escalate`:
 "hand a round past its spent budget with an open BLOCKING finding, a red gate or an unreadable input to the run's parent instead of accepting it".
 It reads `none`, `none`, `lym`, with `lym` when the level did not read.
-The wiring in `internal/loomcli` asks this row, no longer `accept-held`, so the Bouncer escalates at `full` as it does today, and the orch then settles the accept.
+
+The one `FullAutonomy` hook the wiring in `internal/loomcli` gives the Bouncer splits in two, each asking its own row:
+
+- The spent-budget escalation, `blockingEscalates` (`internal/shedadapters/bouncer.go:1624-1628`), asks `blocking-escalate`, no longer `accept-held`.
+  So the Bouncer escalates at `full` as it does today, and the orch then settles the accept.
+- The hard-cap operator-alone mark, `awaitsOperator` (`internal/shedadapters/bouncer.go:1771-1794`), asks `accept-held` and marks the round only where `accept-held` reads `held`.
+  `arbiterstop.AwaitsOperator` (`internal/arbiterstop/extraround.go:41-47`) and `internal/sheddriver/drive.go:822` read that mark.
+  At `full` with no override the round therefore goes to the orch, not to the operator alone.
+
+`ExtraRoundOpen` in `internal/arbiterstop/extraround.go` stops reading the operator-alone mark (`extraround.go:27`), so `hard-cap-extend`'s `lym` cell at `full` still acts.
+It opens the extra round on a round at or past the perch's hard cap with an open BLOCKING finding, every input read and no grant yet.
+The Bouncer records in the escalation record that the round is at or past the hard cap, beside the operator-alone mark, as `awaitsOperator` already reads it (`bouncer.go:1779`).
+`AwaitsOperator` keeps its rule: the round goes to the operator alone only while the mark is set and the extra round is closed.
 
 Rationale: the operator decided that at `halts` the orch settles every run-level call, an accept over an open BLOCKING finding included, and that `full`'s held accept moves to the orch.
 A queue move orders work the operator already released, and a scope note files a note while the run keeps its scope: both are run-level calls.
 The Bouncer's escalation hung on `accept-held` reading `held`.
 A row of its own keeps lym from accepting over BLOCKING at `full` once the orch takes the accept.
+The hard-cap mark routes a round to the operator alone, which is the accept's taker, so it follows `accept-held`.
 
 ### D3 — What the orch reports of what it settles
 
@@ -86,7 +103,8 @@ These rows gain `reports`: `resume`, `design-question`, `accept-held`, `scope-no
 They join the rows that already carry it.
 For a reporting cell the orch writes one pane line once the step is taken: the step, its entry and its why, as `contracts/orchrole/orch-role.md` already says.
 That holds at `halts` and at `full` alike.
-A report line never opens with `[operator]` and never goes to Slack.
+A report line never opens with `[operator]`.
+It is never posted to Slack as a post of its own, and reaches Slack only inside a reply's final text, as D5's Bound states.
 
 Rationale: an operator at the machine sees the pane, and an operator who comes back reads the same lines.
 
@@ -99,41 +117,93 @@ It holds only what it concerns:
 - A board step left to the operator, such as an end of review, holds that entry's step.
 
 Every other run, entry and item goes on.
-The dobby reminds of an open knock-off under slack.remind_after_min while the presence is slack, as it does today, until the item's end event.
+While the presence is slack, the dobby reminds under slack.remind_after_min, as it does today, until the item's end event, of two kinds of item:
+
+- A knock-off post it made itself.
+  That is a halt stamped `settle: operator` (`internal/dobbyengine/knockoff.go:400-404`),
+  or at `full` a stall that is not slowness alone, once its chase has stood beam.halt_chase_min (`knockoff.go:659-670`).
+  Such a stall includes a halt stamped `settle: orch` (`knockoff.go:522-528`),
+  and an unstamped halt while no driver or arbiter is live to settle it (`internal/dobbyengine/stopstall.go:102-117`).
+  A stall's post gets no reminder while a pause record covers the run, since `holdKnockOffs` marks its stall held and `openPosts` drops it (`knockoff.go:443-487`).
+  A `settle: operator` halt's post keeps its reminders while the run is paused, as `openPosts` keeps it while the run stands at that halt.
+- A wait at a row the wiring lists, PR-Review or Sampler-Session (`internal/beamcli/dobbydeps.go:904`).
+
+A `held`, `split ready` or `merge ready` line gets no knock-off reminder, since the dobby records none of them.
+Nor does a knock-off the orch relays;
+a halt it relays is reminded of only through the dobby's own post of it as a stall.
+Its reminder lines open with no knock-off opener and reach Slack as they do today, since the relay filters nothing (D5).
+A thread reply under a reminder line reaches the orch with that line quoted (D6).
 With the presence at terminal the item still waits, and the operator at the machine sees it in the pane.
 
 Rationale: the operator decided that a waiting item waits however long it takes while everything else goes on.
-The hold machinery and the reminder exist, so the decision confirms them and adds no time-out.
+The hold machinery exists, and so does the reminder of the knock-offs and waits the dobby reminds of, so the decision confirms them and adds no time-out.
 
-### D5 — Slack gets only knock-offs and direct replies
+### D5 — Slack gets only knock-offs, their reminders and direct replies
 
-At a level where the `slack-operator-only` row reads `lym`, `halts` and `full`, the relay posts two kinds into the channel:
+At a level where the `slack-operator-only` row reads `lym`, `halts` and `full`, lym and the orch send the channel two kinds:
 
 - **Knock-off**: a post to `<shortname>:SLACK` whose text opens with one of the knock-off openers in `internal/creelengine/slackpost.go`:
   `[operator] knock-off`, `[operator] held`, `[operator] split ready` or `[operator] merge ready`.
+  The legacy `[operator] severe halt` (`creelengine.LegacyKnockOffPhrase`) still reads as a knock-off, as a sender on an earlier build or role text writes it.
   The dobby posts them, and so does the orch with `lym creel post`.
 - **Reply**: the final text of an orch turn that ends with an operator answer pending.
-  An answer is pending once creel has delivered the orch mail from `<shortname>:SLACK` carrying an operator message.
-  Every delivery path counts: typed into an idle pane, handed over at a tool boundary, or read through a reminder by id.
-  The turn-end hook in `internal/slackcli/hook.go` posts the final text of a turn that ends with an answer pending.
-  Every turn end clears the pending answer, whether or not it posted.
+  An answer is pending when creel's journal holds a `read` event, by the orch strand, of a message from `<shortname>:SLACK`
+  whose subject does not open with the relay's notice prefix `[slack relay]`, after the last turn end the hook recorded.
+  The relay mails its own `[slack relay]` notices to orch strands from that same program mailbox, such as `internal/slackengine/outbound.go:413`.
+  Every mail the relay posts there opens with the prefix, but the operator's forwarded text, which carries none (`inbound.go:767-777`).
+  The prefix is `relayNoticePrefix`, unexported in `internal/slackengine/inbound.go`;
+  slackengine exports it as `slackengine.RelayNoticePrefix` (new) for `internal/slackcli` to read.
+  Every delivery path journals the read through `journalReadLocked` (`internal/creelengine/verbs.go:807-815`):
+  typed into an idle pane, at `markNoticeRead` (`internal/creelengine/deliver.go:821-833`);
+  handed over by creel's claim at a tool boundary or at a Stop, or read by id through a reminder, at a reading's `Ack` (`internal/creelengine/verbs.go:854`).
+  The hook sends the Stop claim at `internal/creelcli/hookread.go:155`.
+  The turn-end hook in `internal/slackcli/hook.go` is a separate short-lived process.
+  It queries creel's log for those events, as its prompt hook already queries the log (`internal/slackcli/hook.go:143`).
+  `creelengine.LogFilter` holds ID, From, To and Since and no event field (`internal/creelengine/log.go:69-74`).
+  A read event's log entry takes From from the message's sender, To from its holder and Subject from its first line (`internal/creelengine/fold.go` `logEntryFor`).
+  So the hook queries `LogFilter{From: <shortname>:SLACK, To: <orch strand>, Since: <last turn end>}`
+  and keeps the entries whose Event is `read` and whose Subject does not open with the prefix.
+  It records each turn end's time in a file per orch strand in the Slack relay's state directory, beside its outbox file, and reads it at the next turn end.
+  It posts the final text of a turn that ends with an answer pending.
+  Every turn end records its time, whether or not it posted.
+  The Slack turn hook runs before creel's Stop delivery inside the merged Stop command (`creelStopHookCommand` in `internal/shuttleengine/claudeengine/settings.go`).
+  So mail handed over at a Stop is journaled after the recorded turn end, and the end of the turn that mail continues posts the answer.
 
 The turn-end hook no longer posts a reply because it opens with `slackengine.OperatorMarker`:
 at `halts` and `full` a turn with no answer pending posts nothing, whatever it opens with.
-The row's text becomes "post to Slack only knock-offs and the orch's replies to the operator's own Slack messages".
+A hook that finds no recorded turn end reads the current time as the last one, so its first turn end posts nothing.
+The row's text becomes "post to Slack only knock-offs, their reminders and the orch's replies to the operator's own Slack messages".
 At `off` the hook still posts every reply while the presence is slack.
+
+The narrowing is a rule of what is sent, not a filter in the relay.
+The relay posts every message `outboundRoute` accepts (`internal/slackengine/outbound.go` `postMessages`), and stays as it is.
+A filter on the openers would also drop the turn-end hook's replies, which the hook posts to `<shortname>:SLACK` from the orch strand, and the dobby's reminder lines.
+Under the rule:
+
+- the turn-end hook posts only a reply as above;
+- the dobby posts knock-offs and its wait and knock-off reminder lines (`internal/dobbyengine/waitreminder.go:222,247`), which open with no opener and still post, since each concerns an item that waits on the operator;
+- the orch posts to the relay only knock-offs, as its role says.
+
 The relay's own `[slack relay]` notices go to the orch, not the operator, and its `[lym-bridge]` posts carry orch-to-orch mail between machines.
 Both are relay plumbing outside this rule and stay as they are.
 
-Bound: a reply reaches Slack only from a turn that ends after an operator message was delivered and before the next turn end.
+Bound: a reply reaches Slack only from a turn that ends after a forwarded operator message was delivered and before the next turn end.
+It follows only such a message, never a relay notice.
 It posts that turn's final text once, which can hold status the turn also handled.
 The orch role says to end such a turn with the answer.
+Claude Code's hooks reference states that the Stop hook does not run when the user interrupts the turn.
+So a turn the operator interrupts fires no turn-end hook and posts nothing;
+its pending answer carries over, and the next turn's final text posts in its place.
 A knock-off reaches Slack only as an explicit post to the relay's program.
+Nothing in code bounds what reaches the channel through the relay:
+any orch strand or hub program that `outboundRoute` accepts can still post any line to `<shortname>:SLACK`, an orch's own `lym creel post` of a status line included.
+The role text alone holds the orch to knock-offs.
 
 Rationale: the operator decided Slack carries only what needs them.
 Under the marker rule the orch's whole reply went to Slack whenever it opened with `[operator]`.
 The orch's role already posts each knock-off to the relay with `lym creel post`, so posting the marked reply as well sent the ask twice.
 Keying the reply on creel's delivery covers an operator message that arrives mid-turn, which a prompt mark misses.
+The relay cannot tell a reply from a status line, since both come from the orch strand, so a relay filter would cost the replies.
 
 ### D6 — Telling a knock-off from a reply, and an answer reaching its item
 
@@ -143,14 +213,38 @@ An operator answer reaches the waiting item through the orch:
 
 - A thread reply under a post that opens with a knock-off opener is forwarded with the parent post's header line quoted first, marked as the post it answers.
   The forwarding lives in `internal/slackengine/inbound.go`.
-- The header is read by the one parser `knockOffHeader` uses, widened to all four openers.
-  It also strips the relay's sender envelope wherever the posted text carries one.
+  `Replies` returns the thread's parent as its first message (`internal/slackengine/inbound.go:89-91`).
+  `readThread` skips it today (`inbound.go:632`), and `handle` would drop it as a bot's message (`inbound.go:682`).
+  `readThread` keeps that first message as the parent of the thread's replies and reads the header from it.
+- `scanThreads` reads only the threads whose parent was posted within `threadRetention`, 24 hours
+  (`internal/slackengine/inbound.go:590-600`, `internal/slackengine/channelmap.go:13`), and a knock-off can wait longer (D4).
+  So `readThread` also takes as a parent a dobby reminder line (`internal/dobbyengine/waitreminder.go:222,247`):
+  `<slug>: knock-off <key> open for N minutes`, or `<slug>: waiting at <row> for N minutes`.
+  A thread reply under one is forwarded with that line quoted first, marked as the post it answers.
+  The knock-off reminder line names the slug and the knock-off's key, and the wait line names the slug and the row the run waits at.
+  The two lines' format moves into one exported formatter and parser in `internal/slackengine`, which `waitreminder.go` formats through;
+  `internal/dobbyengine` already imports slackengine (`internal/dobbyengine/knockoff.go:29`).
+  A reply under a knock-off or a reminder line posted more than `threadRetention` earlier is not read, and nothing tells the operator so.
+  A top-level message naming the slug always reaches the orch.
+  A reminder line inside the window exists only while the presence is slack (D4)
+  and `slack.remind_after_min` is under 1440 minutes, a bound `internal/slackengine/config.go` does not set.
+  So past `threadRetention`, an answer to a knock-off the dobby reminds of, or to a reminded wait, goes under its latest reminder line or top-level naming the slug.
+  An answer to any other knock-off, such as a `held`, `split ready` or `merge ready` line, reaches the orch past `threadRetention` only as a top-level message naming the slug;
+  a thread reply under it is not read.
+- The posted parent carries no sender envelope: the relay posts the sender in Slack's username field (`internal/slackengine/outbound.go:242-253`).
+  The envelope `ParseBridgeMessage` reads belongs to bridge messages (`internal/slackengine/bridgein.go:276`).
+  The posted text is escaped, and opens with a mention `<@U...> ` when one is due (`outbound.go:211-216`, `internal/slackengine/knockoffmention.go:117`).
+  The parser drops a leading Slack mention and reads the unescaped first line.
+- The header is read by one exported parser in `internal/creelengine` that returns the kind phrase, the slug and the key, over the four openers and the legacy `severe halt` opener.
+  `slackengine.knockOffHeader` and the digest in `internal/reportengine` call it, and `creelengine.openingSlug` becomes a call to it.
+- A `thread_broadcast` reply is skipped in the thread read (`inbound.go:635`).
+  It reaches the orch through the top-level read without the parent's header, and the orch matches it by the slug it names, as a top-level message.
 - A top-level message reaches the orch as today, and the orch matches it by the slug it names.
 
 The orch then settles the item on the operator's word: it resumes, lifts the hold or takes the step.
 The item's end event ends the dobby's reminders.
 
-Bound: the relay quotes only the header line of a lym-posted parent and nothing else from it.
+Bound: the relay quotes only the header line of a knock-off parent, or the one line of a reminder parent, and nothing else from it.
 The operator's text stays data the orch reads as the operator's word, as inbound mail is today.
 
 Rationale: the header already exists and the dobby already parses it, so a reader tells the kinds apart with no new marker.
@@ -160,15 +254,27 @@ A thread reply is the natural Slack answer, and quoting its parent's header ties
 
 Each row of the table declares its enforcement:
 
-- `code`: production Go outside `internal/stopclass` asks `stopclass.Decide` for the row, directly or through a value it maps to the row, and acts on the verdict.
+- `code`: production Go outside `internal/stopclass` asks `stopclass.Decide` for the row, directly or through a value it maps to the row, and acts on the verdict of every one of its cells.
 - `text`: the orch or an agent honours the cell by reading the table.
   The row names the shipped file whose rule points it at the table, such as `contracts/orchrole/orch-role.md`, `internal/heddleengine/board-policy.md` or an autonomy stencil.
 
-A row whose cells the orch takes on judgment, through generic verbs such as board writes or `lym config`, is `text`.
+A row is `code` when Go acts on every one of its cells.
+A row with any cell the orch or the operator takes on judgment is `text`, naming its file.
+That covers a row whose cells the orch takes through generic verbs such as board writes or `lym config`.
+It also covers a mixed row:
+`darn-from-triage` and `tidy-remove-note` have a `lym` cell Go acts on (`internal/dobbyengine/triage.go:86`, `internal/dobbyengine/tidy.go:343`) and `operator` cells the role text holds;
+`motif-from-note` has a `lym` cell the triage agent's prompt carries (`internal/dobbyengine/triageagent.go:77`) and `operator` cells the role text holds.
+A row whose text also binds the orch's own steps through role text is `text`, naming its file, even when Go acts on its `lym` cells.
+`slack-operator-only` is such a row, naming `contracts/orchrole/orch-role.md`:
+the role text alone holds the orch's own posts to knock-offs (D5),
+and the turn-end hook still asks `Decide` for its `lym` cells (`internal/slackcli/wiring.go:154-155`).
+`resume` and `design-question`, which `rowOf` in `internal/autonomyengine/item.go` references, are `text` too, since the orch takes them on judgment.
+The `lym` cells of a `text` row are still asked of `Decide`.
 Code cannot tell the operator's word from the orch's own call, so a verb cannot refuse such a step.
 `lym beam autonomy`, the overview block and the Bolt page show the field as a column, naming the file for `text`.
 
 The test reads a `code` row as held when production Go outside `internal/stopclass` and `internal/beamcli`'s table renderer references the row's constant.
+The reference scan holds `code` rows only.
 A `text` row is held when the file it names exists.
 Bound: a reference is not proof the site asks `Decide`; review holds that.
 
@@ -177,21 +283,44 @@ Enforcing the operator's word in code needs an identity check lym does not have.
 
 ### D8 — Cell overrides in config
 
-The operator overrides a cell with `beam.autonomy_cells.<action>.<level>: <verdict>`, `<action>` a row id and `<level>` one of `off`, `halts` and `full`.
+The operator overrides a cell with `beam.autonomy_cells.<action>@<level>: <verdict>`, `<action>` a row id and `<level>` one of `off`, `halts` and `full`,
+as in `lym config beam --set autonomy_cells.accept-held@full=held`.
 The key is new to the beam module's template, an empty map, declared as a per-name map in the module's `ConfigSpec` and classified Guard.
+Each cell is one dot-free name under it holding a scalar, a shape `configengine` already carries:
+`splitPerNameKey` in `internal/yamlengine` takes a dot-free name under a per-name map (`internal/yamlengine/set.go:560-568`),
+and `configengine.templateValueAt` judges a name under a per-name map holding no template entry as a scalar (`internal/configengine/layers.go:543-545`).
+A two-level key `<action>.<level>` would be unknown to `lym config beam --set`:
+`splitPerNameEntryKey` needs a template entry holding the rest of the key (`set.go:610-626`), and such an entry would itself read as an override.
+The env module declares `vars` as a per-name map of scalars with an empty template entry
+(`internal/envconfig/template.yaml:5`, `internal/envconfig/config.go:51-52`),
+and its set, prune and check run through the same `yamlengine` and `configengine` paths.
+The `autonomy_cells` map takes the same shape in the beam module, and the D8 `internal/configcli` acceptance criterion's `lym config beam --set` covers it.
+Unverified here: no prune or check test over `env.vars` was read; the evidence is that the key ships and loads.
 Guard closes it to the local override layer, so `lym config beam --layer local` refuses it.
 It is no per-task key: `beamsetting.TaskKeys` does not list it, and it has a lookup of its own.
+`beamsetting` gains a key constant for it.
+`configChangeNotice` in `internal/landingshed/finalize.go` leaves out a beam key that equals that constant or opens with it followed by a dot,
+so a task branch's change to it is never named in the landing notice.
+`configengine.ChangedKeys` reports leaf keys such as `autonomy_cells.accept-held@full` (`internal/configengine/changedkeys.go:92-103`),
+and the exact match over `unnamedBeamKeys` (`finalize.go:950`) covers only scalar keys.
 
 Resolution is per cell, at call time, nearest place first, over the places the per-task chain in `internal/dobbyengine/tasksetting.go` passes through.
 It reads only the tracked beam.yaml of each beam on the chain whose worktree is on this machine, then the prime's Bolt beam.yaml.
 It never reads a task worktree's files, a board entry's `run_settings` or a local or machine layer.
 A board write or a run profile holding the key is refused.
 A cell no place sets keeps its table verdict.
+A place whose file does not read or parse is unread.
+So is a beam on the chain whose worktree is not on this machine, which the chain passes over (`internal/dobbyengine/tasksetting.go:54-56`).
+D9 says what a cell answers while a place is unread.
 
-The code marks, per row, the verdicts a cell may be overridden to:
+The code marks, per row and column, the verdicts a cell may be overridden to.
+Narrowest first, an overridable cell's verdicts run `held`, `operator`, `orch`.
 
 - A row whose every cell is `operator`, `orch` or `held` may take `operator` or `orch` in any column.
-  `accept-held` also takes `held`.
+  `accept-held` also takes `held` at `full` alone.
+  There `blocking-escalate` and `held-round-hold` read `lym`, so the Bouncer escalates the round and lym holds a run the round leaves with no pass.
+  At `off` and `halts` both read `none`, so a `held` cell there would leave lym's automatic and budget accepts passing the round,
+  and at the hard cap the run with no pass and no hold.
   An `orch` override keeps the row's `reports` flag.
 - `set-autonomy`, `profile-or-project` and `end-review` take no override.
   `set-autonomy`'s text names `beam.autonomy_cells` beside the level key.
@@ -202,11 +331,20 @@ The code marks, per row, the verdicts a cell may be overridden to:
 So does the config check on a file holding one.
 The lookup reads a refused cell as unset, logs a warning, and `lym beam autonomy` shows it as refused with the same way forward.
 
-Bound: an override can move a cell only between the verdicts its row allows.
+Bound: an override can move a cell only between the verdicts its row allows at that column.
 It can never give the orch the level, the level's guards or the end of a review.
 It can never let lym's machinery act where the table gives it nothing.
-A run's agents cannot set one, since task worktree files are never read.
-A `lym config beam` write in the prime or a beam worktree is taken whoever runs it.
+A `held` override narrows only at `full`, where the Bouncer and the hold both act on it.
+A run's agents cannot set one through their own worktree, since task worktree files are never read.
+The prime's Bolt file refuses a task session's write: a write there goes through the default layer, which `refuseHubWrite` guards (`internal/configcli/configcli.go:270-280`, `internal/configcli/hubwide.go:67-79`).
+A beam's tracked beam.yaml takes a worktree-layer write from any session that reaches the worktree, since that layer runs no such guard (`configcli.go:288-293`).
+So `internal/configcli` refuses a worktree-layer `--set` or `--unset` of `beam.autonomy_cells` from a task strand,
+one whose name carries a slug (`agentname.TaskSlug`) and is no orch strand (`creelengine.IsOrchStrand`).
+Its way forward: the operator or the beam's orch runs the write in the beam's worktree.
+A beam's orch passes, though its name carries the beam's slug (`internal/slackengine/outbound.go:243-245`).
+Like the hub-wide guard, the refusal reads the strand name the caller passes and guards a mistaken write, not a determined agent:
+a hand edit of the file is not refused.
+Any other `lym config beam` write in the prime or a beam worktree is taken whoever runs it.
 Only the `set-autonomy` row, which is `text`, keeps the orch from writing the key there.
 Each such write is a commit of the Bolt or beam file, carrying its `--why`.
 
@@ -216,7 +354,7 @@ A task worktree's beam.yaml is a copy of its parent's from the fork, so reading 
 
 ### D9 — Every caller gets the resolved cell
 
-`stopclass.Decide` answers the resolved cell: it takes the overrides the caller read with the level and applies them before the column.
+`stopclass.Decide` answers the resolved cell: it takes the overrides the caller read with the level, and whether any override place was unread, and applies them before the column.
 No caller asks the shipped cell and applies an override itself.
 The overrides are read at the same call as the level.
 The autonomy module, `internal/orchroute`, `internal/loomcli`, `internal/sheddriver`, `internal/arbiterstop` and the dobby's sites all get the resolved verdict.
@@ -225,7 +363,15 @@ The forward-file stencils the module fills therefore carry it too.
 Each row's unread field becomes a verdict, the answer when the level did not read, and no override applies then.
 Every row keeps the answer its unread level gives it today, and `accept-held`'s is `held`.
 
-Bound: a broken override file or an unread level never grants more than the shipped unread verdict, and `accept-held` stays refused when the level did not read.
+When the level reads but a place on the chain is unread, as D8 defines it, each overridable cell answers the narrowest verdict an override may give it at that column.
+It never answers the shipped cell alone, and `lym beam autonomy` shows the place as unread with its way forward:
+fix the file the read error names, or make the absent beam's worktree on this machine, as `AccountBeamAbsentError` already says (`internal/dobbyengine/tasksetting.go:74-83`).
+So `accept-held` answers `held` at `full` and `operator` at `off` and `halts`, and every other overridable cell answers `operator`.
+A cell closed to overrides keeps its shipped verdict.
+
+Bound: an unread level answers each row's unread verdict, and `accept-held` stays refused when the level did not read.
+An unread override place answers each overridable cell's narrowest allowed verdict, so a narrowing override in a file that does not read, or in a beam absent from this machine, is never lost.
+A refused override reads as unset and keeps the shipped cell.
 
 Rationale: PATTERN-autonomy-table puts the answer in one place, and a caller that applied overrides itself would be a second copy.
 An unread level column stops naming the most restrictive answer once `accept-held` reads `orch` at `full`, so the row names the verdict directly.
@@ -247,8 +393,8 @@ Rationale: a row id ties the prose to the resolved cell with no copy of it, and 
 
 `lym beam autonomy` prints the resolved table of the worktree it runs in.
 Its columns are the row id, the action, `off`, `halts`, `full` and the enforcement.
-An overridden cell reads its verdict and the place that set it, and a refused override reads as D8 says.
-The JSON output carries the same per cell: verdict, shipped verdict, source place.
+An overridden cell reads its verdict and the place that set it, a refused override reads as D8 says, and an unread place reads as D9 says.
+The JSON output carries the same per cell: verdict, shipped verdict, and the source place or the unread place.
 `stopclass.RenderActions` takes the resolved cells and the enforcement.
 With no overrides it renders the shipped table, which is the block between the `lym:autonomy-table` markers in `docs/overview.md`.
 
@@ -266,7 +412,7 @@ The board render already re-renders on a write to a key it shows.
 `internal/heddleengine/glossary.md` changes these lines, and `internal/heddleengine/glossary-core.md` changes those of them it carries:
 
 - **halts**: autonomy's middle level, beam.autonomy `halts`, for an operator at the machine: the orch settles every run-level call, reports the ones the table marks in the pane, and asks the operator in chat only about scope, new directions, hub config, heddle and deploy. Never: on, true.
-- **full autonomy**: autonomy's highest level, `beam.autonomy: full`, for an operator who is away: the orch decides all it can, and only a knock-off or a reply to the operator's own message reaches them, on Slack; "full auto" and "auto full" are fine. Never: unattended mode, overnight mode, autopilot.
+- **full autonomy**: autonomy's highest level, `beam.autonomy: full`, for an operator who is away: the orch decides all it can, and only a knock-off, its reminders or a reply to the operator's own message reaches them, on Slack; "full auto" and "auto full" are fine. Never: unattended mode, overnight mode, autopilot.
 - **knock-off**: an item that waits for the operator, however long, holding only itself; posted to Slack when the slack button is on, as a line opening `[operator]` and its kind. Never: severe halt, critical halt, blocker.
 - **cell override** (new): an operator's `beam.autonomy_cells` value that changes one cell of the settlement table, within the verdicts the code allows for that row. Never: rule override, policy.
 
@@ -287,7 +433,9 @@ Rationale: the design changes what `halts`, full autonomy and a knock-off mean, 
   - beam is a per-worktree module, so the run may change its template and code.
   - Setting a hub's own override in its Bolt beam.yaml is the operator's act from the prime, never the run's.
 - PATTERN-refusal-way-forward: each new refusal names its way forward (D2, D8).
-- PATTERN-sole-parsers: the knock-off header keeps one parser, widened in D6.
+- PATTERN-sole-parsers: three readers parse the `[operator] <kind> <slug>` opener today:
+  `creelengine.openingSlug` (`internal/creelengine/slackpost.go:110-122`), `slackengine.knockOffHeader` (`internal/slackengine/knockoffmention.go:43-61`) and the digest in `internal/reportengine`.
+  D6 makes the widened reader one exported parser in `internal/creelengine`, which the other two call.
 - Commit 4b3bfd58d already files raddle's tasks released.
   The entry's "the operator still releases raddle's tasks" describes the code before it, so D2 adds no row for it.
 
@@ -296,14 +444,19 @@ Rationale: the design changes what `halts`, full autonomy and a knock-off mean, 
 - D2's choice of cells that move at `halts`, and the kind each kept row falls under, are mine.
 - D3's set of reporting rows is mine.
 - D5 applies the narrowing at `halts` and `full` only and keeps `off` as it is, since the `slack-operator-only` row gives nothing at `off`.
+- D5 keeps the relay unfiltered and holds the orch to knock-offs by its role text, since a relay filter would drop the replies.
 - D6 uses the thread and the existing header rather than an answer id.
-- D8 takes the override key's shape from the entry's example, reads it per cell from beam and prime files only, and classifies it Guard.
+- D6 reads a reply under a dobby reminder line rather than keeping each open knock-off's thread read past 24 hours.
+  A knock-off the dobby does not remind of is then answered past 24 hours only top-level, naming the slug.
+- D8 takes the override key from the entry's example, joining the row id and the level into one name so `configengine` carries it.
+  It reads the key per cell from beam and prime files only, and classifies it Guard.
+- D8 allows `held` on `accept-held` at `full` only, where lym's machinery acts on it.
 - D11 puts the readable page in `AUTONOMY.md` in Bolt, linked from the README, rather than a README section.
 
 ## Open risks
 
-- Task `escalation-forward-settled`, at Describe, edits `internal/loomcli/circling.go` and the autonomy module's forwarding.
-  A late landing of it can conflict with this run's edits in those files; there is no conflict of design.
+- Commit b9333ae2c on main edits `internal/loomcli/circling.go` and `contracts/orchrole/role-run-calls.md`, which D1 and D2 change.
+  The run's merge of its parent meets it; there is no conflict of design.
 
 ## Acceptance criteria
 
@@ -315,23 +468,38 @@ Rationale: the design changes what `halts`, full autonomy and a knock-off mean, 
   - the moved cells, the `blocking-escalate` row and the `reports` flags of D2 and D3;
   - each row's unread verdict, `accept-held`'s being `held`;
   - that an allowed override changes the answer of `stopclass.Decide`, and that a disallowed one is refused and leaves the shipped cell;
-  - that a row closed to overrides refuses every override, and that an unread level ignores overrides.
+  - that `accept-held` takes `held` at `full`, and that a `held` override at `halts` is refused and leaves the shipped cell;
+  - that a row closed to overrides refuses every override, and that an unread level ignores overrides;
+  - that a level that reads with an unread override place answers each overridable cell's narrowest allowed verdict.
 - D7: a tier0 test in `internal/stopclass` fails on a row with no enforcement and on a `code` row whose constant no production Go outside the package and the renderer references.
   It also fails on a `text` row whose named file does not exist.
-- D8: a tier1 test in `internal/dobbyengine` resolves a cell set in a beam's beam.yaml and another in the prime's Bolt beam.yaml.
+- D8: a tier0 test in `internal/dobbyengine`, beside `internal/dobbyengine/tasksetting_test.go`, resolves a cell set in a beam's beam.yaml and another in the prime's Bolt beam.yaml; it runs at tier1 only if it needs a real hub.
   It expects the nearest place to win per cell, with its source named.
   It expects a task worktree's file to be ignored, and a `run_settings` value and a local-layer value of the key to be refused.
+  It expects a beam absent from this machine, and a place whose file does not parse, to be reported unread.
+- D8: one broad test in `internal/configcli`, at the tier of its existing refusal tests, reaches both refusals of an override outside a row's allowed verdicts:
+  the `lym config beam --set` and the config check of a file holding one.
+  It expects each to name the allowed verdicts as its way forward.
+  It also expects a worktree-layer set of the key from a task strand refused, naming the operator or the beam's orch as the way forward, and the same set from a beam's orch taken.
 - D2, D9: the existing circling accept flow test, tier1 in `internal/loomcli`, expects an accept over an open BLOCKING finding at `full` to pass.
-  It expects the accept refused, with a way forward naming the override, under an override setting `accept-held` to `held` at `full`, and when the level did not read.
+  It expects the accept refused under an override setting `accept-held` to `held` at `full`, with a way forward naming the override.
+  It expects the accept refused when the level did not read, with a way forward naming the cause of the failed read and the fix of the beam.autonomy value.
+  It expects the accept refused at `full` under an override place that does not parse, with a way forward naming that place and its fix.
 - D2: the Bouncer's flow test at the tier it has today expects a round past its spent budget with an open BLOCKING finding at `full` to escalate, not be accepted by lym.
+  It expects a hard-cap round with an open BLOCKING finding at `full` not to be marked as the operator's alone, and the arbiter's extra round still to open for it.
 - D5: one tier0 test of the hooks in `internal/slackcli` at `full` with the presence at slack.
   It expects the reply of a turn that ends after the relay's operator mail was delivered mid-turn to be posted.
   It expects the next turn, started by other mail and opening with `[operator]`, to post nothing.
+  It expects a turn that ends after a `[slack relay]` notice was read, with no operator mail read, to post nothing.
 - D6: a test in `internal/slackengine`, at the tier of the existing inbound tests, expects a thread reply under an `[operator] held` post to reach the orch with the parent's header line quoted first.
+  It expects the same of a parent that opens with a mention of the operator.
+  It expects a thread reply under a knock-off reminder line, and one under a wait reminder line, to reach the orch with that line quoted first.
 - D11: `TestOverviewAutonomyTable_MatchesTheRenderer` in `internal/beamcli` holds the shipped block with its new columns.
   A tier0 test of `lym beam autonomy`'s JSON expects an overridden cell to carry its verdict, its shipped verdict and its source.
 - D11: a board render test in `internal/boardengine` expects `AUTONOMY.md` with an overridden cell and its source, and the README's link to it.
+  It expects a `lym config beam` write of `autonomy_cells` in the prime to re-render `AUTONOMY.md`.
 - D4: Review: `contracts/orchrole/orch-role.md` and the autonomy stencils say a knock-off at `full` holds only its item and waits with no time-out.
+- D5: Review: `contracts/orchrole/orch-role.md` says the orch posts to the relay only knock-offs.
 - D12: Review: `internal/heddleengine/glossary.md` and `internal/heddleengine/glossary-core.md` carry D12's lines.
 - D11: Review: `docs/overview.md`'s Autonomy section describes overrides, the enforcement column and the Bolt page.
 
@@ -342,5 +510,4 @@ Rationale: the design changes what `halts`, full autonomy and a knock-off mean, 
 ## Notes for the plan writer
 
 - PATTERN-autonomy-table's background gains overrides, the enforcement field, the unread verdict, the Bolt page and the rule that prose names rows by id.
-- `internal/landingshed/finalize.go` lists the beam keys a landing treats specially; check where the new key belongs there.
 - `internal/beamcli/autonomytable.go` maps setting keys to display names and prints the table; the toggle beside it is the operator's level switch.
