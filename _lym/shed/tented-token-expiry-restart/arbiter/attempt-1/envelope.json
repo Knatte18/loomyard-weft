@@ -1,0 +1,28 @@
+{
+  "verdict": "resume",
+  "reason": "Review escalation at Code-Bouncer round 1, cause decision, with no refusal named. The task's scope is closed and the rulings are open at autonomy full.\nThe one BLOCKING finding, F1, is closed: the verification at round-1-verification.md confirms commits 8abb5a8b2 and a2fdccee4 fixed it, and the ledger marks renewal-runs-inside-tent resolved.\nThe one decision finding is F2: once F1 is fixed, a run whose waiting process is inside a tent gets no renewal.\nThe decision record settles how far this reaches. It says that when the login is not renewed, the session is not restarted and the orch gets one notice naming lym claude login \u003caccount\u003e, and that the run lands detection and the notice even if the command cannot be shown to renew.\nA renewal refused because the waiter is inside a tent is such a non-renewal, so option (a), accepting the gap, keeps the task inside the board entry's goal and the record.\nOption (b), a host-side renewal route through a process outside every tent, needs a design the record does not hold and would widen the scope. It is filed as a follow-up.\nThe ruling leaves the fixer one piece of work: the Design decisions bullet that F2 option (a) names in the change description. The round is below the hard cap, so I ruled F2 in scope and continued.\nRound 2 also re-reviews the large round-1 fixes for F3 to F8, which the judge's CONTINUE gated on (F4, F6).",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue tented-token-expiry-restart --in-scope F2 --why \"Arbiter ruling on F2: accept option (a). ...\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/tented-token-expiry-restart/_lym/shed/tented-token-expiry-restart/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/tented-token-expiry-restart/_lym/shed/tented-token-expiry-restart/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step tented-token-expiry-restart --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F2",
+      "call": "Accept the gap (option a). A run whose waiting process is inside a tent, such as a loom-driven producer run, gets the detection and the one notice and is never renewed. This is the record's not-renewed path. The fixer adds a Design decisions bullet to the change description that says so.",
+      "follow_up": {
+        "title": "Renew a failed login for runs waited on from inside a tent",
+        "body": "A tented session's failed login is now renewed only when the process waiting on its run is outside every tent. A run waited on from inside a tent, such as a producer run that a tented loom driver's background loop waits on, gets only the notice naming lym claude login \u003caccount\u003e. To renew those runs, a process outside every tent, such as the hub's dobby, has to run the renewal for them. That needs a design of its own, which the run tented-token-expiry-restart did not hold, so its ruling on review finding F2 accepted the gap.",
+        "labels": [
+          "shuttle",
+          "claude"
+        ]
+      }
+    }
+  ]
+}
