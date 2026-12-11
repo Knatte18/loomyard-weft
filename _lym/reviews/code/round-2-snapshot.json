@@ -7,5 +7,6 @@
       "title": "Back channel over D-Bus with godbus; the journal stays as fallback",
       "digest": "5ea281bf49c58f2e46eb19c2847bcfd3b1ac4b449a6c780236f9af54cfc9b706"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
