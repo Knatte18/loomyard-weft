@@ -3,6 +3,11 @@
 The important events of the 24 hours up to 2026-12-11T09:56:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## T12 bug-hunt-fabric
+
+- 12-11 09:56 board-write by ly:orch: changed T12 bug-hunt-fabric: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
+- 12-11 09:56 board-write by ly:orch: created T12 bug-hunt-fabric (task), because operator 2026-12-11 go-ahead item 6
+
 ## trial-writer-cannot-wire-hub
 
 - 12-11 09:56 run-start by ly:DOBBY: started the run's first pass
@@ -55,10 +60,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T13 bug-hunt-runs
 
 - 12-11 09:56 board-write by ly:orch: created T13 bug-hunt-runs (task), because operator 2026-12-11 go-ahead item 6
-
-## T12 bug-hunt-fabric
-
-- 12-11 09:56 board-write by ly:orch: created T12 bug-hunt-fabric (task), because operator 2026-12-11 go-ahead item 6
 
 ## run-watch-halted-while-running
 
