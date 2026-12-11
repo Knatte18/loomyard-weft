@@ -1,6 +1,6 @@
 # Raddle files its tasks released, not as drafts
 
-`raddle-files-released` · Task · enhancement, loom, shed · starting · Seed-Child
+`raddle-files-released` · Task · enhancement, loom, shed · starting · Open-Window
 
 ## Operator decision (2026-12-11)
 
