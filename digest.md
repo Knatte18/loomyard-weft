@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T11:50:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T11:52:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T5 ts-farm-node-toolchain
+## ts-farm-node-toolchain
 
+- 12-11 11:52 run-start by ly:DOBBY: started the run's first pass
 - 12-11 11:50 board-write by ly:orch: changed T5 ts-farm-node-toolchain: released
 - 12-11 11:29 board-write by ly:orch: changed T5 ts-farm-node-toolchain: released, status draft → none
 - 12-11 11:29 board-write by ly:orch: changed T5 ts-farm-node-toolchain: profile none → driver, recipe none → darn, triage_skip
