@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:11:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:11:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T15 ts-language-skills-missing
+
+- 12-11 14:11 board-write by ly:orch: changed T15 ts-language-skills-missing: handle E8 → T15, kind note → task, status none → draft
+- 12-11 12:27 board-write by ly:orch: changed E8 ts-language-skills-missing: body, triage_skip
+- 12-11 11:29 board-write by ly:orch: changed E8 ts-language-skills-missing: body
+- 12-11 09:07 board-write by ly:orch: changed E8 ts-language-skills-missing: project none → typescript-hubs, because operator 2026-12-11: every TypeScript entry goes in its own project
+- 12-11 07:58 board-write by ly:triage: changed E8 ts-language-skills-missing: triage_skip, because triage: ts-language-skills-missing (E8) waits on work outside this repository, so the skip rule applies
 
 ## T1 strand-identity-tent-check
 
@@ -366,13 +374,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:44 board-write by ly:orch: changed T6 dobby-tidy-notice-stalls-tick: released, status draft → none
 - 12-11 10:32 settle by ly:AUTONOMY: offered the draft offer of dobby-tidy-notice-stalls-tick in one batched draft-offer item, because its entries stood unchanged for the quiet window
 - 12-11 10:22 board-write by ly:triage: changed T6 dobby-tidy-notice-stalls-tick: body, handle B1 → T6, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B4 dobby-land-notice-ends-episode into dobby-tidy-notice-stalls-tick; merged B11 dobby-watch-drop-hides-stop into dobby-tidy-notice-stalls-tick, because triage: notes B1, B4, B11 all change internal/dobbyengine, so one group becomes one darn task, profile solid for a bundle
-
-## E8 ts-language-skills-missing
-
-- 12-11 12:27 board-write by ly:orch: changed E8 ts-language-skills-missing: body, triage_skip
-- 12-11 11:29 board-write by ly:orch: changed E8 ts-language-skills-missing: body
-- 12-11 09:07 board-write by ly:orch: changed E8 ts-language-skills-missing: project none → typescript-hubs, because operator 2026-12-11: every TypeScript entry goes in its own project
-- 12-11 07:58 board-write by ly:triage: changed E8 ts-language-skills-missing: triage_skip, because triage: ts-language-skills-missing (E8) waits on work outside this repository, so the skip rule applies
 
 ## arbiter-attempt-torn-record
 
