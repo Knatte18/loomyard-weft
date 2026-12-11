@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T13:28:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T13:28:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## reed-down-kills-shared-server
+
+- 12-11 13:28 landing by ly:DOBBY: reed-down-kills-shared-server: landed as 68aec13a6170
+- 12-11 12:47 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:44 board-write by ly:orch: changed T24 reed-down-kills-shared-server: released, status draft → none
+- 12-11 10:43 board-write by ly:orch: changed T24 reed-down-kills-shared-server: profile none → light
+- 12-11 10:43 board-write by ly:orch: changed T24 reed-down-kills-shared-server: handle B6 → T24, kind note → task, status none → draft
 
 ## E12 tented-renew-host-route
 
@@ -185,13 +193,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:43 board-write by ly:orch: changed T21 creel-cross-hub-reply-sender: body, title; merged B12 creel-machine-dedup-loses-mail into creel-cross-hub-reply-sender
 - 12-11 10:32 settle by ly:AUTONOMY: offered the draft offer of creel-cross-hub-reply-sender in one batched draft-offer item, because its entries stood unchanged for the quiet window
 - 12-11 10:22 board-write by ly:triage: changed T21 creel-cross-hub-reply-sender: body, handle B3 → T21, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged B9 creel-journal-torn-mid-file into creel-cross-hub-reply-sender, because triage: notes B3 and B9 both change internal/creelengine, so one group becomes one darn task, profile solid for a bundle
-
-## reed-down-kills-shared-server
-
-- 12-11 12:47 run-start by ly:DOBBY: started the run's first pass
-- 12-11 10:44 board-write by ly:orch: changed T24 reed-down-kills-shared-server: released, status draft → none
-- 12-11 10:43 board-write by ly:orch: changed T24 reed-down-kills-shared-server: profile none → light
-- 12-11 10:43 board-write by ly:orch: changed T24 reed-down-kills-shared-server: handle B6 → T24, kind note → task, status none → draft
 
 ## E9 ts-farm-node-too-followup-f07ee1
 
