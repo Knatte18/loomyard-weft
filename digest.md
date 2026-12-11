@@ -1,20 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:24:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:24:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## bug-hunt-sessions
+
+- 12-11 10:24 landing by ly:DOBBY: bug-hunt-sessions: landed as 76d2af5ab038
+- 12-11 10:24 board-write by operator: removed T14 bug-hunt-sessions
+- 12-11 10:13 run-start by ly:DOBBY: started the run's first pass
+- 12-11 09:56 board-write by ly:orch: changed T14 bug-hunt-sessions: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
+- 12-11 09:56 board-write by ly:orch: created T14 bug-hunt-sessions (task), because operator 2026-12-11 go-ahead item 6
 
 ## E4 close-window-after-run-shed
 
 - 12-11 10:24 board-write by ly:orch: changed E4 close-window-after-run-shed: body
 - 12-11 10:18 board-write by ly:orch: changed E4 close-window-after-run-shed: body, title
 - 12-11 10:13 board-write by ly:orch: created E4 close-window-after-run-shed (note)
-
-## T14 bug-hunt-sessions
-
-- 12-11 10:24 board-write by operator: removed T14 bug-hunt-sessions
-- 12-11 10:13 run-start by ly:DOBBY: started the run's first pass
-- 12-11 09:56 board-write by ly:orch: changed T14 bug-hunt-sessions: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
-- 12-11 09:56 board-write by ly:orch: created T14 bug-hunt-sessions (task), because operator 2026-12-11 go-ahead item 6
 
 ## bug-hunt-gate
 
