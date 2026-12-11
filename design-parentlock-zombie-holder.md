@@ -1,6 +1,6 @@
 # A zombie parent-lock holder reads as live and stalls the queue
 
-`parentlock-zombie-holder` · Task · bug, landing, process · running · Darn-Write
+`parentlock-zombie-holder` · Task · bug, landing, process · landing · Finalize
 
 `parentlock.ProcessAlive` (`internal/parentlock/store.go:92-98`) decides whether a lock holder, a queue ticket owner, a landing-queue entry or a gate mark leader is live.
 It calls `proc.IsAlive`, which sends signal 0, then compares the process start time to the recorded one.
