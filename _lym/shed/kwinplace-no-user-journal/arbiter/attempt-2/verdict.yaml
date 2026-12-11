@@ -1,0 +1,9 @@
+verdict: resume
+reason: |-
+  Cause decision, round 2, at the perch's hard cap; no BLOCKING finding, live gate not red, no unreadable input, no refusal, judge verdict CONVERGED. Round 1's five other findings are resolved. The one open finding, F1 (LOW, decision), carries round-1 F3: the bus back channel is not proven against a live KWin. The decision record's ruling arbiter-r1-7ae50c already accepts that gap, and the decision record keeps the journal fallback for exactly this reason. The reviewer kept F1 open only because no added entry settles it. No run agent can run the tier-3 contract test on a live Plasma desktop. I rule F1 the same way as that ruling. This leaves no fixer work, so I accepted the round. Board note kwinplace-no-use-followup-7ae50c already carries the live run, so this ruling files no second follow-up.
+verbs:
+  - |-
+    lym loom circling accept kwinplace-no-user-journal --why "Arbiter ruling F1 (round 2, carries round-1 F3): accept the gap of no live tier-3 run, as ruling arbiter-r1-7ae50c already does, relying on the journal fallback the decision record keeps; board note kwinplace-no-use-followup-7ae50c already carries the live run. No fixer work, no BLOCKING finding, live gate not red, round at the hard cap with judge verdict CONVERGED."
+rulings:
+  - finding: F1
+    call: Accept the gap, as ruling arbiter-r1-7ae50c does; the change lands without a live tier-3 run, relying on the journal fallback the decision record keeps, and board note kwinplace-no-use-followup-7ae50c carries the live run.
