@@ -1,7 +1,28 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:21:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:24:19Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## kwinplace-no-user-journal
+
+- 12-11 19:24 landing by ly:DOBBY: kwinplace-no-user-journal: landed as b650d953c5f8
+- 12-11 19:04 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-11 19:04 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-11 19:04 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-11 19:04 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F1 (round 2, carries round-1 F3): accept the gap of no live tier-3 run, as ruling arbiter-r1-7ae50c already does, relying on the journal fallback the decision record keeps; board note kwinplace-no-use-followup-7ae50c already carries the live run. No fixer work, no BLOCKING finding, live gate not red, round at the hard cap with judge verdict CONVERGED.
+- 12-11 18:57 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-11 18:57 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-11 18:57 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F3: accept the gap of no live tier-3 run; the decision record keeps the journal as fallback because the change can be proven live only by the hand-run contract test, and a board note carries that run. No fixer work from the ruling; continue so round 2 re-reviews the round-1 fixes of F1 (design-wrong), F2, F4 and F5, per the judge's CONTINUE.
+- 12-11 18:27 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7510 to ly:kwinplace-no-user-journal:darn, because the orch answered the forward of the question
+- 12-11 18:27 settle by ly:orch: decision add: Back channel over D-Bus with godbus; the journal stays as fallback, because Only a back channel off the journal makes tiling work for a domain user whose messages land in the system journal; godbus is the standard pure-Go D-Bus library. Keeping the journal as fallback limits the regression risk on machines where it works today, since the change can be proven live only by the hand-run contract test.
+- 12-11 18:27 settle by ly:AUTONOMY: handed question #7510 on to ly:orch, because the answerer escalated: The question is a design choice the records leave open, and it would add a third-party dependency. The decision record's Scope, Decisions, Constraints and Open risks sections are empty, with no "Added after Discussion" entries. The entry's Idea section (lines 36-43 of the record) lists the D-Bus back channel and the journal-readability check as options, not a choice. It says only that the second is worth doing either way. Nothing in the entry or the record allows the godbus/dbus/v5 dependency or says whether the journal stays as a fallback. Adding the dependency widens the run's scope, so the orch decides.
+- 12-11 18:27 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-11 18:27 settle by ly:AUTONOMY: started an answerer for question #7510 from ly:kwinplace-no-user-journal:darn, because the answerer-start row gives lym the start at the run's level
+- 12-11 18:24 board-write by ly:orch: changed T13 kwinplace-no-user-journal: body
+- 12-11 18:23 run-start by ly:DOBBY: started the run's first pass
+- 12-11 18:23 board-write by ly:orch: changed T13 kwinplace-no-user-journal: released, status draft → none
+- 12-11 18:23 board-write by ly:orch: changed T13 kwinplace-no-user-journal: profile none → light, recipe none → darn
+- 12-11 18:23 board-write by ly:orch: changed T13 kwinplace-no-user-journal: handle B1 → T13, kind note → task, status none → draft
 
 ## writer-gate-runs-guards
 
@@ -103,26 +124,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 19:07 run-start by ly:DOBBY: started the run's first pass
 - 12-11 19:03 board-write by ly:orch: changed T4 gitexec-submodule-bare-guards: released, status draft → none
 - 12-11 19:03 board-write by ly:orch: created T4 gitexec-submodule-bare-guards (task)
-
-## kwinplace-no-user-journal
-
-- 12-11 19:04 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-11 19:04 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-11 19:04 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-11 19:04 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F1 (round 2, carries round-1 F3): accept the gap of no live tier-3 run, as ruling arbiter-r1-7ae50c already does, relying on the journal fallback the decision record keeps; board note kwinplace-no-use-followup-7ae50c already carries the live run. No fixer work, no BLOCKING finding, live gate not red, round at the hard cap with judge verdict CONVERGED.
-- 12-11 18:57 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-11 18:57 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-11 18:57 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F3: accept the gap of no live tier-3 run; the decision record keeps the journal as fallback because the change can be proven live only by the hand-run contract test, and a board note carries that run. No fixer work from the ruling; continue so round 2 re-reviews the round-1 fixes of F1 (design-wrong), F2, F4 and F5, per the judge's CONTINUE.
-- 12-11 18:27 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7510 to ly:kwinplace-no-user-journal:darn, because the orch answered the forward of the question
-- 12-11 18:27 settle by ly:orch: decision add: Back channel over D-Bus with godbus; the journal stays as fallback, because Only a back channel off the journal makes tiling work for a domain user whose messages land in the system journal; godbus is the standard pure-Go D-Bus library. Keeping the journal as fallback limits the regression risk on machines where it works today, since the change can be proven live only by the hand-run contract test.
-- 12-11 18:27 settle by ly:AUTONOMY: handed question #7510 on to ly:orch, because the answerer escalated: The question is a design choice the records leave open, and it would add a third-party dependency. The decision record's Scope, Decisions, Constraints and Open risks sections are empty, with no "Added after Discussion" entries. The entry's Idea section (lines 36-43 of the record) lists the D-Bus back channel and the journal-readability check as options, not a choice. It says only that the second is worth doing either way. Nothing in the entry or the record allows the godbus/dbus/v5 dependency or says whether the journal stays as a fallback. Adding the dependency widens the run's scope, so the orch decides.
-- 12-11 18:27 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-11 18:27 settle by ly:AUTONOMY: started an answerer for question #7510 from ly:kwinplace-no-user-journal:darn, because the answerer-start row gives lym the start at the run's level
-- 12-11 18:24 board-write by ly:orch: changed T13 kwinplace-no-user-journal: body
-- 12-11 18:23 run-start by ly:DOBBY: started the run's first pass
-- 12-11 18:23 board-write by ly:orch: changed T13 kwinplace-no-user-journal: released, status draft → none
-- 12-11 18:23 board-write by ly:orch: changed T13 kwinplace-no-user-journal: profile none → light, recipe none → darn
-- 12-11 18:23 board-write by ly:orch: changed T13 kwinplace-no-user-journal: handle B1 → T13, kind note → task, status none → draft
 
 ## farm-listener-tent-test
 
@@ -1498,7 +1499,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 19:24 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-10 19:24 settle by ly:AUTONOMY: handed question #7190 on to ly:orch, because the answerer escalated: The answer would change the run's scope, and no record grants that. The board entry and the decision record both hold the operator's section "Restart running sessions when the switch changes (operator, 2026-12-10)" (decision record lines 87-94). It requires lym to restart each running LLM session, the orch included, with `--resume <session id>` when `shuttle.tenting` turns on or off, waiting for any turn in progress to end. The record has no `Added after Discussion` entry, and its Scope and Decisions sections are empty, so no record drops that section or moves it to a board note. Dropping an operator-stated part of the task is a scope and design call for the orch, and only the orch can record it with `lym loom decision add`.
 - 12-10 19:24 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-10 19:24 settle by ly:AUTONOMY: started an answerer for question #7190 from ly:tenter-config-dir-in-bolt:darn, because the answerer-start row gives lym the start at the run's level
 
 ## go-toolchain-local
 
@@ -1673,5 +1673,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 19:31 settle by ly:AUTONOMY: dropped ly:vscode-restricted:darn's reply #7207, because its forward has no entry in the relay record
 - 12-10 19:26 settle by ly:AUTONOMY: dropped ly:tenter-config-dir-in-bolt:darn's reply #7198, because its forward has no entry in the relay record
 - 12-10 19:24 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `gate-out-of-tenter`; notes gone: none, because gate-out-of-tenter is the line's only note, alone in its gate group and marked new rather than due, so it waits for a later line instead of becoming a task.
-- 12-10 19:24 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
