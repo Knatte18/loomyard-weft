@@ -1,6 +1,8 @@
 # Reed status bar over two rows
 
-`reed-status-bar-two-rows` · Task · enhancement, reed · draft
+`reed-status-bar-two-rows` · Task · enhancement, reed
+
+Depends on: [`tmux-verbs-outside-tent`](design-tmux-verbs-outside-tent.md), [`reed-down-kills-shared-server`](design-reed-down-kills-shared-server.md)
 
 ## Seen
 

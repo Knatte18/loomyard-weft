@@ -24,9 +24,10 @@ and lym's agents may read but never edit.
 lym fills only `TENTER_CONFIG_DIR` and the config's placeholders at each agent start.
 So lym writes no grant list and no `env` or `network` section.
 
-Built (523033968): every agent start sets `TENTER_CONFIG_DIR=<bolt>/_tenter`,
-and passes the placeholders `worktree`, `bolt`, `git_common_dir` and `bolt_git_common_dir` as `tenter run --set`,
-each only when the policy's `grants.yaml` declares it under `placeholders`.
+Built (523033968, 109f4bdaf): every agent start sets `TENTER_CONFIG_DIR=<bolt>/_tenter`,
+and passes the placeholders `worktree`, `bolt`, `git_common_dir`, `bolt_git_common_dir`, `git_dir`, `records`, `records_git_dir`,
+`lym_bin_dir`, `tenter_bin_dir`, `lym_temp`, `creel_dir` and `tmpdir` as `tenter run --set`,
+each only when the policy's `grants.yaml` declares it under `placeholders`, and sets `TMPDIR` inside the tent.
 The account placeholder below is not built yet.
 
 ## Idea
