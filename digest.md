@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:20:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:20:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 tmux-verbs-outside-tent
+
+- 12-11 12:20 board-write by ly:orch: changed T2 tmux-verbs-outside-tent: depends_on
+- 12-11 10:53 board-write by ly:orch: changed T2 tmux-verbs-outside-tent: depends_on, handle S1 → T2, kind note → task, recipe none → raddle, released
+- 12-11 10:53 landing by ly:DOBBY: tmux-verbs-outside-tent: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get tmux-verbs-outside-tent shows it
+- 12-11 10:53 board-write by operator: changed S1 tmux-verbs-outside-tent: handle T2 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
+- 12-11 10:53 board-write by operator: changed T2 tmux-verbs-outside-tent: discussed, record_body_sha256
+- 12-11 09:56 run-start by ly:DOBBY: started the run's first pass
+- 12-11 09:56 board-write by ly:orch: changed T2 tmux-verbs-outside-tent: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
+- 12-11 09:55 board-write by ly:orch: created T2 tmux-verbs-outside-tent (task), because operator 2026-12-11 go-ahead item 1 (tenter answers): design open, motif
 
 ## T1 area-network-policy
 
@@ -231,16 +242,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 09:55 board-write by ly:orch: changed T4 pattern-lym-files-confined-state: profile none → light, recipe none → darn, because operator 2026-12-11 go-ahead item 4
 - 12-11 09:55 board-write by ly:orch: changed T4 pattern-lym-files-confined-state: depends_on, handle E4 → T4, kind note → task, status none → draft, because operator 2026-12-11 go-ahead item 4
 - 12-11 09:44 board-write by ly:orch: created E4 pattern-lym-files-confined-state (note), because F2 ruling on reed-replay-rewr-followup-f23a98: the pattern change is work the run does not do
-
-## T2 tmux-verbs-outside-tent
-
-- 12-11 10:53 board-write by ly:orch: changed T2 tmux-verbs-outside-tent: depends_on, handle S1 → T2, kind note → task, recipe none → raddle, released
-- 12-11 10:53 landing by ly:DOBBY: tmux-verbs-outside-tent: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get tmux-verbs-outside-tent shows it
-- 12-11 10:53 board-write by operator: changed S1 tmux-verbs-outside-tent: handle T2 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-11 10:53 board-write by operator: changed T2 tmux-verbs-outside-tent: discussed, record_body_sha256
-- 12-11 09:56 run-start by ly:DOBBY: started the run's first pass
-- 12-11 09:56 board-write by ly:orch: changed T2 tmux-verbs-outside-tent: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
-- 12-11 09:55 board-write by ly:orch: created T2 tmux-verbs-outside-tent (task), because operator 2026-12-11 go-ahead item 1 (tenter answers): design open, motif
 
 ## E5 deploy-needs-operator-approval
 
