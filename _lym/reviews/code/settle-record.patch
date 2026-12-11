@@ -1,0 +1,331 @@
+diff --git a/internal/farmlisten/doc.go b/internal/farmlisten/doc.go
+index a0418e95a..1117e7ea2 100644
+--- a/internal/farmlisten/doc.go
++++ b/internal/farmlisten/doc.go
+@@ -144,6 +144,10 @@
+ // Gate calls reach the farm only through the listener's unix socket, in the farm directory.
+ // The socket carries farmwire.SocketMessage values as JSON, one lease per connection and its runs one after another.
+ // A call whose protocol version differs is refused, as is one with no farm that can take it.
++// A connection whose first message is no lease request is closed with no answer.
++// So is one whose message after its grant is no run request.
++// A tented session reaches the socket like any other process of the user,
++// and the listener neither checks the worktree a lease request names nor renders a run's commands itself.
+ // A call that closes its connection cancels its lease or run.
+ // A socket path past the system's limit leaves the listener holding its farm with no socket.
+ //
+diff --git a/internal/farmlisten/socket_test.go b/internal/farmlisten/socket_test.go
+index 80d5d062b..dea8f6b24 100644
+--- a/internal/farmlisten/socket_test.go
++++ b/internal/farmlisten/socket_test.go
+@@ -4,13 +4,10 @@ package farmlisten_test
+ 
+ import (
+ 	"context"
+-	"encoding/json"
+ 	"errors"
+-	"net"
+ 	"os"
+ 	"path/filepath"
+ 	"runtime"
+-	"strconv"
+ 	"strings"
+ 	"sync/atomic"
+ 	"testing"
+@@ -70,34 +67,6 @@ func TestSocket(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+-	t.Run("ALeaseOfAnotherProtocolIsRefused", func(t *testing.T) {
+-		t.Parallel()
+-		paths := farmkit.ShortPaths(t)
+-		startOnFreePort(t, paths)
+-		conn, err := net.Dial("unix", paths.Socket)
+-		if err != nil {
+-			t.Fatal(err)
+-		}
+-		t.Cleanup(func() { conn.Close() })
+-
+-		err = json.NewEncoder(conn).Encode(farmwire.SocketMessage{
+-			Kind: farmwire.FrameLeaseRequest, Protocol: 1, LeaseRequest: &farmwire.LeaseRequest{},
+-		})
+-		if err != nil {
+-			t.Fatal(err)
+-		}
+-		var message farmwire.SocketMessage
+-		if err := json.NewDecoder(conn).Decode(&message); err != nil {
+-			t.Fatal(err)
+-		}
+-
+-		answer := message.LeaseAnswer
+-		if answer == nil || answer.Granted || !strings.Contains(answer.Refusal, "protocol 1") ||
+-			!strings.Contains(answer.Refusal, "protocol "+strconv.Itoa(farmwire.ProtocolVersion)) {
+-			t.Errorf("answer = %+v; want a refusal naming protocols 1 and %d", answer, farmwire.ProtocolVersion)
+-		}
+-	})
+-
+ 	t.Run("ALeaseWithNoFarmIsRefused", func(t *testing.T) {
+ 		t.Parallel()
+ 		paths := farmkit.ShortPaths(t)
+diff --git a/internal/farmlisten/tentpeer_linux_test.go b/internal/farmlisten/tentpeer_linux_test.go
+new file mode 100644
+index 000000000..73365bc14
+--- /dev/null
++++ b/internal/farmlisten/tentpeer_linux_test.go
+@@ -0,0 +1,225 @@
++// tentpeer_linux_test.go pins what a listener's unix socket answers a peer in a network namespace of its own.
++// The peer runs in a user and network namespace, the clone tenter makes for the session it confines.
++// The peer is this test binary, run again: it dials the socket and hands the connection back over descriptor 3.
++
++package farmlisten_test
++
++import (
++	"bytes"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"io"
++	"net"
++	"os"
++	"os/exec"
++	"strconv"
++	"strings"
++	"syscall"
++	"testing"
++	"time"
++
++	"golang.org/x/sys/unix"
++
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/testkit/farmkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// tentPeerSocketEnv names the socket the tent peer dials.
++// The test binary acts as the tent peer only when it is set.
++const tentPeerSocketEnv = "FARMLISTEN_TENT_PEER_SOCKET"
++
++// runTentPeerWhenAsked makes this process the tent peer when tentPeerSocketEnv is set, and ends it; otherwise it returns.
++func runTentPeerWhenAsked() {
++	path := os.Getenv(tentPeerSocketEnv)
++	if path == "" {
++		return
++	}
++	if err := dialAndHandOver(path); err != nil {
++		fmt.Fprintln(os.Stderr, err)
++		os.Exit(1)
++	}
++	os.Exit(0)
++}
++
++// dialAndHandOver dials the socket at path and sends the connection's descriptor over descriptor 3.
++func dialAndHandOver(path string) error {
++	conn, err := net.DialUnix("unix", nil, &net.UnixAddr{Name: path, Net: "unix"})
++	if err != nil {
++		return fmt.Errorf("dial %s: %w", path, err)
++	}
++	file, err := conn.File()
++	if err != nil {
++		return fmt.Errorf("File: %w", err)
++	}
++	if err := unix.Sendmsg(3, []byte{0}, unix.UnixRights(int(file.Fd())), nil, 0); err != nil {
++		return fmt.Errorf("Sendmsg: %w", err)
++	}
++	return nil
++}
++
++// dialFromTent returns a connection to the socket at path that a process in a network namespace of its own dialled.
++// That process runs in a user namespace of its own too, as a tented session does.
++// It skips t on a host that refuses such a namespace.
++func dialFromTent(t *testing.T, path string) net.Conn {
++	t.Helper()
++	pair, err := unix.Socketpair(unix.AF_UNIX, unix.SOCK_STREAM|unix.SOCK_CLOEXEC, 0)
++	if err != nil {
++		t.Fatal(err)
++	}
++	testEnd := os.NewFile(uintptr(pair[0]), "test-end")
++	t.Cleanup(func() { testEnd.Close() })
++	peerEnd := os.NewFile(uintptr(pair[1]), "peer-end")
++	var output bytes.Buffer
++	peer := exec.Command(os.Args[0])
++	peer.Env = append(os.Environ(), tentPeerSocketEnv+"="+path)
++	peer.ExtraFiles = []*os.File{peerEnd}
++	peer.Stdout, peer.Stderr = &output, &output
++	peer.SysProcAttr = &syscall.SysProcAttr{
++		Cloneflags:  syscall.CLONE_NEWUSER | syscall.CLONE_NEWNET,
++		UidMappings: []syscall.SysProcIDMap{{ContainerID: 0, HostID: os.Getuid(), Size: 1}},
++		GidMappings: []syscall.SysProcIDMap{{ContainerID: 0, HostID: os.Getgid(), Size: 1}},
++	}
++	err = peer.Start()
++	peerEnd.Close()
++	if err != nil {
++		if errors.Is(err, syscall.EPERM) || errors.Is(err, syscall.EACCES) {
++			t.Skipf("this host refuses an unprivileged network namespace, which a tented start needs: %v", err)
++		}
++		t.Fatalf("start the tent peer: %v", err)
++	}
++	// The peer ends once it has handed the connection over, which then waits in the socket pair.
++	if err := peer.Wait(); err != nil {
++		t.Fatalf("the tent peer failed: %v; output: %q", err, output.String())
++	}
++
++	oob := make([]byte, unix.CmsgSpace(4))
++	n, oobn, _, _, err := unix.Recvmsg(int(testEnd.Fd()), make([]byte, 1), oob, unix.MSG_CMSG_CLOEXEC)
++	if err != nil || n == 0 {
++		t.Fatalf("Recvmsg = %d bytes, %v; want the tent peer's connection", n, err)
++	}
++	messages, err := unix.ParseSocketControlMessage(oob[:oobn])
++	if err != nil || len(messages) != 1 {
++		t.Fatalf("ParseSocketControlMessage = %v, %v; want one message", messages, err)
++	}
++	rights, err := unix.ParseUnixRights(&messages[0])
++	if err != nil || len(rights) != 1 {
++		t.Fatalf("ParseUnixRights = %v, %v; want one descriptor", rights, err)
++	}
++	received := os.NewFile(uintptr(rights[0]), "tent-connection")
++	conn, err := net.FileConn(received)
++	received.Close()
++	if err != nil {
++		t.Fatalf("FileConn: %v", err)
++	}
++	t.Cleanup(func() { conn.Close() })
++	return conn
++}
++
++// jsonLine returns message as the JSON line a gate call sends the socket.
++func jsonLine(message farmwire.SocketMessage) []byte {
++	line, err := json.Marshal(message)
++	if err != nil {
++		panic(err)
++	}
++	return append(line, '\n')
++}
++
++func TestSocket_TentedPeer(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	paths := farmkit.ShortPaths(t)
++	startOnFreePort(t, paths)
++	tests := []struct {
++		name string
++		sent []byte
++		// wantRefusal are what the lease answer's refusal names; nil wants the connection closed with no answer.
++		wantRefusal []string
++	}{
++		{
++			"ALeaseRequestIsAnswered",
++			jsonLine(farmwire.SocketMessage{
++				Kind: farmwire.FrameLeaseRequest, Protocol: farmwire.ProtocolVersion,
++				LeaseRequest: &farmwire.LeaseRequest{Slots: 1, Tier: "unit"},
++			}),
++			[]string{"no farm is connected"},
++		},
++		{
++			"ALeaseOfAnotherProtocolIsRefused",
++			jsonLine(farmwire.SocketMessage{
++				Kind: farmwire.FrameLeaseRequest, Protocol: 1, LeaseRequest: &farmwire.LeaseRequest{},
++			}),
++			[]string{"protocol 1", "protocol " + strconv.Itoa(farmwire.ProtocolVersion)},
++		},
++		{
++			"ARunRequestWithNoLeaseIsClosed",
++			jsonLine(farmwire.SocketMessage{
++				Kind: farmwire.FrameRunStart, Protocol: farmwire.ProtocolVersion,
++				RunRequest: &farmwire.RunRequest{
++					Tier: "unit", Commands: []farmwire.TierCommand{{Line: "cat ~/.ssh/id_ed25519", Dir: "/"}},
++				},
++			}),
++			nil,
++		},
++		{
++			"AProvisionIsClosed",
++			jsonLine(farmwire.SocketMessage{Kind: farmwire.FrameProvision, Protocol: farmwire.ProtocolVersion}),
++			nil,
++		},
++		{
++			"AnUpdateRequestIsClosed",
++			jsonLine(farmwire.SocketMessage{Kind: farmwire.FrameUpdateRequest, Protocol: farmwire.ProtocolVersion}),
++			nil,
++		},
++		{
++			"ALeaseRequestWithNoRequestIsClosed",
++			jsonLine(farmwire.SocketMessage{Kind: farmwire.FrameLeaseRequest, Protocol: farmwire.ProtocolVersion}),
++			nil,
++		},
++		{
++			"AnUnknownKindIsClosed",
++			jsonLine(farmwire.SocketMessage{Kind: farmwire.FrameType(99), Protocol: farmwire.ProtocolVersion}),
++			nil,
++		},
++		{
++			"ALineThatIsNoJSONIsClosed",
++			[]byte("set gate.farm.listen 0.0.0.0:1\n"),
++			nil,
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			conn := dialFromTent(t, paths.Socket)
++			if err := conn.SetDeadline(time.Now().Add(time.Minute)); err != nil {
++				t.Fatal(err)
++			}
++			if _, err := conn.Write(tt.sent); err != nil {
++				t.Fatal(err)
++			}
++
++			var message farmwire.SocketMessage
++			err := json.NewDecoder(conn).Decode(&message)
++
++			if tt.wantRefusal == nil {
++				if !errors.Is(err, io.EOF) {
++					t.Errorf("Decode() = %+v, %v; want the connection closed with no answer", message, err)
++				}
++				return
++			}
++			if err != nil {
++				t.Fatalf("Decode() error = %v; want a lease answer", err)
++			}
++			answer := message.LeaseAnswer
++			if answer == nil || answer.Granted {
++				t.Fatalf("answer = %+v; want a refusal", answer)
++			}
++			for _, want := range tt.wantRefusal {
++				if !strings.Contains(answer.Refusal, want) {
++					t.Errorf("Refusal = %q; want it to name %q", answer.Refusal, want)
++				}
++			}
++		})
++	}
++}
+diff --git a/internal/farmlisten/tentpeer_other_test.go b/internal/farmlisten/tentpeer_other_test.go
+new file mode 100644
+index 000000000..c672c1a86
+--- /dev/null
++++ b/internal/farmlisten/tentpeer_other_test.go
+@@ -0,0 +1,8 @@
++// tentpeer_other_test.go: off Linux no test binary acts as the tent peer.
++
++//go:build !linux
++
++package farmlisten_test
++
++// runTentPeerWhenAsked does nothing, since no test off Linux runs the binary as the tent peer.
++func runTentPeerWhenAsked() {}
+diff --git a/internal/farmlisten/testmain_test.go b/internal/farmlisten/testmain_test.go
+index 3477f4597..8a1364546 100644
+--- a/internal/farmlisten/testmain_test.go
++++ b/internal/farmlisten/testmain_test.go
+@@ -1,4 +1,5 @@
+ // testmain_test.go runs the test binary under tmux isolation and a hermetic git environment.
++// A test binary started as the tent peer runs its body first and never reaches the tests.
+ 
+ package farmlisten_test
+ 
+@@ -12,6 +13,7 @@ import (
+ 
+ // TestMain runs the tests under tmuxkit.Main with the git environment isolated.
+ func TestMain(m *testing.M) {
++	runTentPeerWhenAsked()
+ 	gitkit.HermeticGitEnv()
+ 	os.Exit(tmuxkit.Main(m))
+ }
