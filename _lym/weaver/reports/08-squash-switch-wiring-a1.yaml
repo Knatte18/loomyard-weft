@@ -1,0 +1,24 @@
+status: OK
+head_sha: 69830733492c6570075c6543c54dac1e50379b78
+journal: |
+  Cards 8 and 9 are committed and the card gate and the batch gate passed.
+  fabric.bolt_squash is Config.BoltSquash, CrossPair, shipped false in template.yaml.
+  hubBoltSquash(prime, geom) sits in dobbyprime.go; its Squash maps the verb's result field for field
+  and appends the result's Losses through boardengine.AppendReplayLosses.
+  dobbydeps.go gained no line: deps.BoltSquash joined the existing prime-only assignment line.
+  PATTERN-bolt-squash.md is new, and PATTERN-fabric-boundary changed in PATTERN.md and its background file.
+  The board note weft-archive-tag-expiry (kind note, label enhancement) is filed.
+reads:
+  - path: "internal/fabricengine/config.go"
+    holds: "Config, the key constants and ConfigSpec with its Categories map."
+  - path: "internal/beamcli/dobbyprime.go"
+    holds: "The prime-only seams, hubCacheTrim among them, and the file header naming them."
+  - path: "internal/beamcli/dobbydeps.go"
+    lines: "655-668"
+    holds: "The prime-only assignment block of hubDobbyDepsStarting."
+  - path: "internal/fabricengine/boltsquash.go"
+    lines: "20-115"
+    holds: "BoltSquashOutcome, BoltSquashResult and Bolt.Squash."
+  - path: "internal/dobbyengine/boltsquash.go"
+    lines: "33-58"
+    holds: "BoltSquashDeps and BoltSquashReport, which the beamcli seam fills."

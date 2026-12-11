@@ -1,8 +1,8 @@
 # Card 8 — squash-switch-wiring
 
 **Create:**
-- `plan:internal/beamcli#hubBoltSquash` -> `func hubBoltSquash(prime *lymcwd.Location, geom dobbyengine.Geometry) dobbyengine.BoltSquashDeps`
-- `plan:internal/fabricengine_test#TestLoadConfig_ReadsTheBoltSquashSwitch` -> `func TestLoadConfig_ReadsTheBoltSquashSwitch(t *testing.T)`
+- `internal/beamcli#hubBoltSquash`
+- `internal/fabricengine_test#TestLoadConfig_ReadsTheBoltSquashSwitch`
 
 **Edit:**
 - `internal/fabricengine#Config`

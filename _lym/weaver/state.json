@@ -1,7 +1,7 @@
 {
   "runGuid": "a324086ed72489fa12f5a1c6902cde1d",
   "planRecordsCommit": "5376f02c90a9a174856fb0e144ee2f6fb852c43b",
-  "planFingerprint": "cb22fd0439aec525c5124f3a42b426286dd8b56f49001ceae4b05f7e0954c09e",
+  "planFingerprint": "52147d331da21253ccc3f36789aa9ecb48f7e9f4a6dae5107314dd5a8aff043a",
   "planFileHashes": {
     "00-overview.md": "c7a9dcb5893ee3ce33efb27ad5da89baa4571ea31fd9d864a39fdf2442097aa4",
     "01-chain-committer-identity.md": "ef948910aeb90c66c1b54628656673c72c9895b83d64f4b12d575b237752c73a",
@@ -11,7 +11,7 @@
     "05-bolt-squash-verb.md": "09cfc7750db1bd096d5f068e890cc1728f4a914681279b6cc3bbd948b6de4807",
     "06-squash-event-kind.md": "df737e666918dcd36fe6573107c67b88cf9767a04ae1848fd262564dd5475c13",
     "07-dobby-daily-squash.md": "0c55fdd4382e7f2267e8989ae818f38633b6b322b127b6107f2143e9e09db4f4",
-    "08-squash-switch-wiring.md": "6acb7c757d56ab8445121d63db77d8c887e9fc572904f6f45b1a05c7c0ad9dc4",
+    "08-squash-switch-wiring.md": "1832e4d45f39cc9a3c8e28689c0d063e1c3d6c823b585fd407d45788035f9894",
     "09-pattern-docs-note.md": "ad93e8ccdfbd4fc7d0f7db4f6325fa52cfe92830a3c252ceb107fa073a049d0a"
   },
   "planOverviewFrameHash": "48962f56ce3ca3871e7d64eb2d30f502ae65e532c84ca1403fbd4c4b61277800",
@@ -389,6 +389,32 @@
       "cardShas": [
         "1669fc4c1c7d0dc88dae44b446c7f0d6cffd9a98"
       ]
+    },
+    "8": {
+      "slug": "squash-switch-wiring",
+      "cards": [
+        "08-squash-switch-wiring",
+        "09-pattern-docs-note"
+      ],
+      "cardHashes": {
+        "08-squash-switch-wiring": "1832e4d45f39cc9a3c8e28689c0d063e1c3d6c823b585fd407d45788035f9894",
+        "09-pattern-docs-note": "ad93e8ccdfbd4fc7d0f7db4f6325fa52cfe92830a3c252ceb107fa073a049d0a"
+      },
+      "startSha": "1669fc4c1c7d0dc88dae44b446c7f0d6cffd9a98",
+      "kind": "strand",
+      "spawnedAt": "2026-12-11T23:15:25Z",
+      "begunAt": "2026-12-11T23:15:25Z",
+      "endedAt": "2026-12-11T23:18:15Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "08-squash-switch-wiring",
+        "status": "done",
+        "head_sha": "69830733492c6570075c6543c54dac1e50379b78"
+      },
+      "cardShas": [
+        "69830733492c6570075c6543c54dac1e50379b78"
+      ]
     }
   },
   "attempts": [
@@ -431,13 +457,24 @@
       "strandName": "ly:bolt-squash-daily:weaver",
       "outcome": "done",
       "beganAt": "2026-12-11T23:12:04Z"
+    },
+    {
+      "batch": 8,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/bolt-squash-daily/_lym/weaver/reports/08-squash-switch-wiring-a1.yaml",
+      "strandGuid": "c275cdc64989f9a5d5bedbf6e34165dc",
+      "strandName": "ly:bolt-squash-daily:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-11T23:15:25Z"
     }
   ],
   "batchEnds": {
     "1": "a2fe92a7d4113e17534f0b20edba97c68d8dc1fd",
     "2": "c3881c85324f577f507d93f4d52cf37f362a2e34",
     "5": "dda5c929ee14435684c30030da632077ea23871d",
-    "7": "1669fc4c1c7d0dc88dae44b446c7f0d6cffd9a98"
+    "7": "1669fc4c1c7d0dc88dae44b446c7f0d6cffd9a98",
+    "8": "69830733492c6570075c6543c54dac1e50379b78"
   },
-  "lastEnd": "1669fc4c1c7d0dc88dae44b446c7f0d6cffd9a98"
+  "lastEnd": "69830733492c6570075c6543c54dac1e50379b78"
 }

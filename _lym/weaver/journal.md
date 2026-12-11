@@ -72,3 +72,20 @@ Reads:
 - `internal/dobbyengine/loop.go` lines 56-280: Deps with the seams Owner and PauseCovers, and the daemon struct's trim fields; tick at ~870-990 and the binary check in loop
 - `internal/dobbyengine/cachetrim_test.go`: newCacheTrimHarness, the model for the squash test harness
 - `internal/dobbyengine/events.go` lines 14-30: EventRecorder and daemon.recordEvent
+
+## Batch 08-squash-switch-wiring, attempt 1
+
+Cards 8 and 9 are committed and the card gate and the batch gate passed.
+fabric.bolt_squash is Config.BoltSquash, CrossPair, shipped false in template.yaml.
+hubBoltSquash(prime, geom) sits in dobbyprime.go; its Squash maps the verb's result field for field
+and appends the result's Losses through boardengine.AppendReplayLosses.
+dobbydeps.go gained no line: deps.BoltSquash joined the existing prime-only assignment line.
+PATTERN-bolt-squash.md is new, and PATTERN-fabric-boundary changed in PATTERN.md and its background file.
+The board note weft-archive-tag-expiry (kind note, label enhancement) is filed.
+
+Reads:
+- `internal/fabricengine/config.go`: Config, the key constants and ConfigSpec with its Categories map.
+- `internal/beamcli/dobbyprime.go`: The prime-only seams, hubCacheTrim among them, and the file header naming them.
+- `internal/beamcli/dobbydeps.go` lines 655-668: The prime-only assignment block of hubDobbyDepsStarting.
+- `internal/fabricengine/boltsquash.go` lines 20-115: BoltSquashOutcome, BoltSquashResult and Bolt.Squash.
+- `internal/dobbyengine/boltsquash.go` lines 33-58: BoltSquashDeps and BoltSquashReport, which the beamcli seam fills.
