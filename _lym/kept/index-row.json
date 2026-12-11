@@ -1,0 +1,17 @@
+{
+  "slug": "reed-down-kills-shared-server",
+  "handle": "T24",
+  "title": "reed Down kills the hub-shared tmux server on an unlocked empty check",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "68aec13a6170b3dff948a1436aaa23b8d0d13692",
+  "landing_time": "2026-12-11T13:27:37Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
