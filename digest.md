@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:33:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:35:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## strand-broker-daemon
+
+- 12-11 18:35 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:10 board-write by ly:orch: changed T8 strand-broker-daemon: released, status draft → none
 
 ## weft-history-squash
 
@@ -637,10 +642,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T9 tented-verbs-via-broker
 
 - 12-11 14:10 board-write by ly:orch: changed T9 tented-verbs-via-broker: released, status draft → none
-
-## T8 strand-broker-daemon
-
-- 12-11 14:10 board-write by ly:orch: changed T8 strand-broker-daemon: released, status draft → none
 
 ## tmux-verbs-outside-tent
 
