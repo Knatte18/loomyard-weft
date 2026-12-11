@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:30:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:33:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## kwinplace-no-use-followup-7ae50c
@@ -1515,15 +1515,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-10 19:35 landing by ly:DOBBY: vscode-restricted: landed as d5247f32e17c
 - 12-10 19:35 board-write by operator: removed T7 vscode-restricted
-- 12-10 19:32 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7205 to ly:vscode-restricted:darn, because the orch answered the forward of the question
-- 12-10 19:31 settle by ly:orch: decision add: No bug fixed: the test pins existing untrusted launches, because lym already launches task windows untrusted; the run guards that against regression and documents it.
-- 12-10 19:31 settle by ly:AUTONOMY: handed question #7205 on to ly:orch, because the answerer escalated: The asker wants a decision recorded under a title opening 'No bug fixed', which waives the red-first check. The answerer may not record a decision or grant what the record does not state. The record's 'Added after Discussion (parent, 2026-12-10)' entry, Option C, implies the test pins existing behaviour: its rationale says "task windows already open restricted". It does not say the run fixes no bug, though, and it does not exempt the run from the red-first check, while the board entry still carries the `bug` label. Whether to record 'No bug fixed' or to relabel the entry is a design choice the record leaves open, so the orch decides it.
-- 12-10 19:31 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-10 19:31 settle by ly:AUTONOMY: started an answerer for question #7205 from ly:vscode-restricted:darn, because the answerer-start row gives lym the start at the run's level
-- 12-10 19:31 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7199 to ly:vscode-restricted:darn, because the orch answered the forward of the question
 
 ## Events with no entry
 
+- 12-11 19:33 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 19:29 board-write by operator: changed R2 area-trial-lyt: depends_on; removed T20 farm-listener-tent-test
 - 12-11 19:21 board-write by operator: changed T1 finalize-whole-tree-again: depends_on; removed T15 writer-gate-runs-guards
 - 12-11 19:20 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
@@ -1662,6 +1657,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 20:24 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-10 20:17 board-write by operator: changed P7 closed-area: order; changed R2 area-trial-lyt: depends_on; changed E1 area-network-policy: depends_on; changed T3 tent-gate-family: depends_on; changed T5 worktree-config-no-exec: depends_on; changed T6 tent-policy-probe: depends_on; changed B1 reed-replay-rewrap: depends_on; changed B2 daemon-in-tent: depends_on; removed T2 tenter-config-dir-in-bolt
 - 12-10 19:50 board-write by operator: changed T3 tent-gate-family: depends_on; removed T1 go-toolchain-local
-- 12-10 19:32 settle by ly:AUTONOMY: dropped ly:vscode-restricted:darn's reply #7212, because its forward has no entry in the relay record
-- 12-10 19:31 settle by ly:AUTONOMY: dropped ly:vscode-restricted:darn's reply #7207, because its forward has no entry in the relay record
 
