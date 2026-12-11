@@ -1,0 +1,17 @@
+{
+  "slug": "creel-cross-hub-followup-1d10bf",
+  "handle": "T18",
+  "title": "Accept a cross-machine reply from the orch a message was forwarded to",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "64fee3ed7029803007484afbeebccacfd8510b21",
+  "landing_time": "2026-12-11T17:49:06Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
