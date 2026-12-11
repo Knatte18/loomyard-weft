@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:47:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:48:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 subagents-cd-despite-rule
+
+- 12-11 10:48 board-write by ly:orch: changed T9 subagents-cd-despite-rule: handle E5 → T9, kind note → task, status none → draft
 
 ## hub-language-setup-by-hand
 
