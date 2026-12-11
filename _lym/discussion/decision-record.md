@@ -94,4 +94,11 @@ A re-step of a Weave row that stopped on a drift awaiting an amend refuses at on
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - drift-handoff-on-any-needs-parent (class design, severity MEDIUM, open in rounds 1)
+  - drift-paragraph-vs-write-once-report (class consistency, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
