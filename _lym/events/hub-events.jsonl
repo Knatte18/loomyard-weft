@@ -4987,3 +4987,4 @@
 {"time":"2026-12-11T12:16:27.374672506Z","id":"a217703e40d705d3","machine":"neve","actor":"ly:DOBBY","slug":"creel-cross-hub-reply-sender","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T12:16:39.5524129Z","id":"302489262fe160c8","machine":"neve","actor":"operator","handle":"T19","slug":"board-note-slug-path-escape","kind":"board-write","what":"removed T19 board-note-slug-path-escape","why":""}
 {"time":"2026-12-11T12:16:45.496589237Z","id":"efad298d566ad166","machine":"neve","actor":"ly:DOBBY","slug":"board-note-slug-path-escape","kind":"landing","what":"board-note-slug-path-escape: landed as 6eadb4a3eeff","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-11T12:19:52.296402726Z","id":"cdb7ee80a5782a6d","machine":"neve","actor":"operator","handle":"T4","slug":"area-network-policy","kind":"board-write","what":"changed T4 area-network-policy: discussed, record_body_sha256","why":""}

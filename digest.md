@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:16:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:19:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 area-network-policy
+
+- 12-11 12:19 board-write by operator: changed T4 area-network-policy: discussed, record_body_sha256
+- 12-11 11:09 run-start by ly:DOBBY: started the run's first pass
+- 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: released
+- 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: released, status draft → none
+- 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: recipe none → motif, triage_skip
+- 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: handle E1 → T4, kind note → task, status none → draft
+- 12-10 17:26 board-write by ly:orch: changed E1 area-network-policy: body
 
 ## board-note-slug-path-escape
 
@@ -203,15 +213,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 09:55 board-write by ly:orch: changed T5 trial-writer-cannot-wire-hub: profile none → light, recipe none → darn, because operator 2026-12-11 go-ahead item 5
 - 12-11 09:55 board-write by ly:orch: changed T5 trial-writer-cannot-wire-hub: handle E11 → T5, kind note → task, status none → draft, because operator 2026-12-11 go-ahead item 5
 - 12-11 09:55 board-write by ly:orch: changed E11 trial-writer-cannot-wire-hub: body, because operator 2026-12-11 go-ahead item 5: catch at filing
-
-## area-network-policy
-
-- 12-11 11:09 run-start by ly:DOBBY: started the run's first pass
-- 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: released
-- 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: released, status draft → none
-- 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: recipe none → motif, triage_skip
-- 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: handle E1 → T4, kind note → task, status none → draft
-- 12-10 17:26 board-write by ly:orch: changed E1 area-network-policy: body
 
 ## pattern-lym-files-confined-state
 
@@ -1003,7 +1004,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 12:38 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 12:38 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 12:38 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings at a decision escalation, round 1. F1: accept lym's inherited root persistent flags in the tenter subtree, as tenter's cli package doc lets a host do, and have the fixer correct the PATTERN section and landing summary that claim every flag is tenter's. F3: accept that lym's package initialisers run in the subtree's processes, since Go cannot skip an imported init, and have the fixer state it in the PATTERN section; the lazy logger open is filed as follow-up work.
-- 12-10 12:16 board-write by ly:orch: changed T1 lym-tenter-verb: body
 
 ## E8 lym-tenter-verb-followup-50513b
 
