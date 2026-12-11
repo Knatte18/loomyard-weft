@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:59:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T16:00:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-node-carrie-followup-8a4e8d
+
+- 12-11 16:00 landing by ly:DOBBY: farm-node-carrie-followup-8a4e8d: landed as 737130622d57
+- 12-11 15:30 run-start by ly:DOBBY: started the run's first pass
+- 12-11 15:08 board-write by ly:orch: changed T19 farm-node-carrie-followup-8a4e8d: released, status draft → none
+- 12-11 15:08 board-write by ly:orch: changed T19 farm-node-carrie-followup-8a4e8d: profile none → light
+- 12-11 15:08 board-write by ly:orch: changed T19 farm-node-carrie-followup-8a4e8d: depends_on, handle E7 → T19, kind note → task, status none → draft
+- 12-11 14:23 board-write by operator: created E7 farm-node-carrie-followup-8a4e8d (note)
 
 ## autonomy-levels-matrix
 
@@ -175,14 +184,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 14:10 board-write by ly:orch: changed T10 end-session-kills-shared-server: depends_on
 - 12-11 14:10 board-write by ly:orch: changed T10 end-session-kills-shared-server: profile none → light, recipe none → darn
 - 12-11 14:10 board-write by ly:orch: changed T10 end-session-kills-shared-server: handle B3 → T10, kind note → task, status none → draft
-
-## farm-node-carrie-followup-8a4e8d
-
-- 12-11 15:30 run-start by ly:DOBBY: started the run's first pass
-- 12-11 15:08 board-write by ly:orch: changed T19 farm-node-carrie-followup-8a4e8d: released, status draft → none
-- 12-11 15:08 board-write by ly:orch: changed T19 farm-node-carrie-followup-8a4e8d: profile none → light
-- 12-11 15:08 board-write by ly:orch: changed T19 farm-node-carrie-followup-8a4e8d: depends_on, handle E7 → T19, kind note → task, status none → draft
-- 12-11 14:23 board-write by operator: created E7 farm-node-carrie-followup-8a4e8d (note)
 
 ## tent-github-writes
 
@@ -1286,7 +1287,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 16:04 settle by ly:orch: decision add: Run now on last week's transcripts, because The fixer has not changed, so last week's transcripts serve; only the cost after the cuts needs new runs.
 - 12-10 16:03 settle by ly:orch: decision add: Fixer context and split estimate, because The operator suspects one fixer doing everything carries a large context into every turn and fork.
 - 12-10 16:01 settle by ly:orch: decision add: Input window and fixer forks, because Two tenter runs do not compare with the 2026-12-02 week. The fixer's forks check its fixes and stay; the figures show whether their inherited context is large enough that a cold checker would cost less.
-- 12-10 16:00 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7129 to ly:review-spend-remeasure:darn, because the orch answered the forward of the question
 
 ## ts-loomcli-queue-flows
 
@@ -1298,7 +1298,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 16:13 landing by ly:DOBBY: role-cache-ttl-at-launch: landed as 798a0a1967e6
 - 12-10 16:13 board-write by operator: removed T5 role-cache-ttl-at-launch
 - 12-10 16:00 settle by ly:AUTONOMY: relayed the answerer's answer to question #7134 to ly:role-cache-ttl-at-launch:darn, because the answerer answered within the run's records
-- 12-10 16:00 settle by ly:AUTONOMY: started an answerer for question #7134 from ly:role-cache-ttl-at-launch:darn, because the answerer-start row gives lym the start at the run's level
 
 ## Events with no entry
 
