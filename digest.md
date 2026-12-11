@@ -1,7 +1,31 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T20:52:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T20:55:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 tented-verbs-via-broker
+
+- 12-11 20:55 board-write by operator: replaced the decision record of T9 tented-verbs-via-broker
+- 12-11 20:47 knock-off by ly:DOBBY: knock-off tented-verbs-via-broker Run-Shed/20261211T202636.876149586Z-1: failed at Run-Shed with settle: orch for 20 minutes; nothing settled it since its chase fell due at 2026-12-11T20:36:44Z; way forward: reply here with how to settle it
+- 12-11 20:36 settle by ly:AUTONOMY: mailed ly:orch the run-notice item with its orch instruction, because the orch verdict of the item's row
+- 12-11 20:36 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
+- 12-11 20:27 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 20:27 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-11 20:27 settle by tackler: driver spawn at failed of Run-Shed: tackler spawned, to attempt-1
+- 12-11 20:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 20:09 settle by ly:orch: resume
+- 12-11 20:09 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-11 20:09 settle by ly:orch: goto Plan-Write, because Parent ruling F3 routes reed list/status/remove and orch status/stop through shuttleengines.Access instead of refusing them; the fixer reports it changes cards 2, 4 and 10 and the overview's orchcli decision, so the plan is rewritten.
+- 12-11 20:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 20:09 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-11 20:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 20:05 board-write by operator: replaced the decision record of T9 tented-verbs-via-broker
+- 12-11 20:05 settle by ly:orch: decision add: Brokered attach joins only running runs, because The overview's Shared Decision on joining a run already states running-only matching. Harvesting a finished run needs a consumed mark the broker does not record, which is new scope for the broker task.
+- 12-11 20:05 board-write by operator: replaced the decision record of T9 tented-verbs-via-broker
+- 12-11 20:05 settle by ly:orch: decision add: Tented list, status and remove go through the broker, because D6 and the Scope license refusing only the attach, window and follow verbs. The orch stencil, row notices, creel's way forward and help texts send tented agents to these verbs, so refusing them would point those texts at refusals.
+- 12-11 20:05 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 19:25 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:10 board-write by ly:orch: changed T9 tented-verbs-via-broker: released, status draft → none
 
 ## strand-broker-daemon
 
@@ -47,29 +71,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 20:51 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-11 20:41 board-write by ly:triage: changed T1 piecer-verdict-yaml-unread: body, handle B2 → T1, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B1 dependency-park-chases-orch into piecer-verdict-yaml-unread, because Triage bundle of B1 dependency-park-chases-orch and B2 piecer-verdict-yaml-unread: both dobby bugs from one 2026-12-11 run, same dobbyengine package, bundle rule.
 - 12-11 20:37 board-write by ly:orch: created B2 piecer-verdict-yaml-unread (note)
-
-## tented-verbs-via-broker
-
-- 12-11 20:47 knock-off by ly:DOBBY: knock-off tented-verbs-via-broker Run-Shed/20261211T202636.876149586Z-1: failed at Run-Shed with settle: orch for 20 minutes; nothing settled it since its chase fell due at 2026-12-11T20:36:44Z; way forward: reply here with how to settle it
-- 12-11 20:36 settle by ly:AUTONOMY: mailed ly:orch the run-notice item with its orch instruction, because the orch verdict of the item's row
-- 12-11 20:36 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
-- 12-11 20:27 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 20:27 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-11 20:27 settle by tackler: driver spawn at failed of Run-Shed: tackler spawned, to attempt-1
-- 12-11 20:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 20:09 settle by ly:orch: resume
-- 12-11 20:09 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-11 20:09 settle by ly:orch: goto Plan-Write, because Parent ruling F3 routes reed list/status/remove and orch status/stop through shuttleengines.Access instead of refusing them; the fixer reports it changes cards 2, 4 and 10 and the overview's orchcli decision, so the plan is rewritten.
-- 12-11 20:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 20:09 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-11 20:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 20:05 board-write by operator: replaced the decision record of T9 tented-verbs-via-broker
-- 12-11 20:05 settle by ly:orch: decision add: Brokered attach joins only running runs, because The overview's Shared Decision on joining a run already states running-only matching. Harvesting a finished run needs a consumed mark the broker does not record, which is new scope for the broker task.
-- 12-11 20:05 board-write by operator: replaced the decision record of T9 tented-verbs-via-broker
-- 12-11 20:05 settle by ly:orch: decision add: Tented list, status and remove go through the broker, because D6 and the Scope license refusing only the attach, window and follow verbs. The orch stencil, row notices, creel's way forward and help texts send tented agents to these verbs, so refusing them would point those texts at refusals.
-- 12-11 20:05 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 19:25 run-start by ly:DOBBY: started the run's first pass
-- 12-11 14:10 board-write by ly:orch: changed T9 tented-verbs-via-broker: released, status draft → none
 
 ## E4 git-under-tent-freeze
 
