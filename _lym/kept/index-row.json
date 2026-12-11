@@ -1,0 +1,16 @@
+{
+  "slug": "raddle-files-released",
+  "handle": "T15",
+  "title": "Raddle files its tasks released, not as drafts",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "4b3bfd58d6233d2852d664339d48532552155340",
+  "landing_time": "2026-12-11T15:55:40Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
