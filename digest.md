@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:40:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:40:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T12 tented-token-renew-ahead
+
+- 12-11 14:40 board-write by ly:triage: changed T12 tented-token-renew-ahead: body, handle E6 → T12, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged E12 tented-renew-host-route into tented-token-renew-ahead, because E6 tented-token-renew-ahead and E12 tented-renew-host-route both change tented login renewal in internal/shuttleengine: one group of two notes becomes one darn task, profile solid for a bundle (triage rules 2-3).
+- 12-11 12:53 board-write by ly:orch: changed E6 tented-token-renew-ahead: depends_on
+- 12-11 12:53 board-write by ly:orch: created E6 tented-token-renew-ahead (note)
 
 ## tent-account-dir
 
@@ -367,11 +373,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:50 board-write by ly:orch: changed T15 weaver-stops-after-parent-step: body, issues, labels, title; merged B1 intended-drift-reprompts-halt into weaver-stops-after-parent-step
 - 12-11 10:44 board-write by ly:orch: changed T15 weaver-stops-after-parent-step: released, status draft → none
 - 12-11 10:43 board-write by ly:orch: created T15 weaver-stops-after-parent-step (task); merged B1 weaver-reset-no-run-transition into weaver-stops-after-parent-step; merged B3 weaver-reentry-skips-parent-step into weaver-stops-after-parent-step
-
-## E6 tented-token-renew-ahead
-
-- 12-11 12:53 board-write by ly:orch: changed E6 tented-token-renew-ahead: depends_on
-- 12-11 12:53 board-write by ly:orch: created E6 tented-token-renew-ahead (note)
 
 ## beam-ready-skips-owner-check
 
