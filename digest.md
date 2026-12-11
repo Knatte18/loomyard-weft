@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:03:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:04:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T18 anchor-resume-drops-edits
+
+- 12-11 12:04 board-write by operator: removed T18 anchor-resume-drops-edits
+- 12-11 10:46 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:15 board-write by ly:orch: changed T18 anchor-resume-drops-edits: released, status draft → none
+- 12-11 10:06 board-write by ly:triage: changed T18 anchor-resume-drops-edits: body, handle B2 → T18, kind note → task, priority, profile none → solid, recipe none → darn, status none → draft; merged B3 droplocal-resets-unread-tip into anchor-resume-drops-edits; merged B4 pull-replays-ended-runs into anchor-resume-drops-edits; merged B5 prune-failed-probe-reads-clean into anchor-resume-drops-edits; merged B7 remove-any-error-reads-no-origin into anchor-resume-drops-edits; merged B11 ledger-prune-drops-handovers into anchor-resume-drops-edits; merged B16 archive-tag-noop-recorded into anchor-resume-drops-edits, because Triage: B2, B3, B4, B5, B7, B11 and B16 all carry the fabric module label, so they form one group and one bundled darn task, profile solid.
 
 ## loop-failed-stop-dropped
 
@@ -223,12 +230,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 09:10 board-write by ly:orch: changed T9 hub-language-setup-by-hand: profile none → solid, recipe none → darn, because operator 2026-12-11 triage go-ahead on items 1-7
 - 12-11 09:10 board-write by ly:orch: changed T9 hub-language-setup-by-hand: handle E9 → T9, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
 - 12-11 09:07 board-write by ly:orch: changed E9 hub-language-setup-by-hand: project none → typescript-hubs, because operator 2026-12-11: every TypeScript entry goes in its own project
-
-## anchor-resume-drops-edits
-
-- 12-11 10:46 run-start by ly:DOBBY: started the run's first pass
-- 12-11 10:15 board-write by ly:orch: changed T18 anchor-resume-drops-edits: released, status draft → none
-- 12-11 10:06 board-write by ly:triage: changed T18 anchor-resume-drops-edits: body, handle B2 → T18, kind note → task, priority, profile none → solid, recipe none → darn, status none → draft; merged B3 droplocal-resets-unread-tip into anchor-resume-drops-edits; merged B4 pull-replays-ended-runs into anchor-resume-drops-edits; merged B5 prune-failed-probe-reads-clean into anchor-resume-drops-edits; merged B7 remove-any-error-reads-no-origin into anchor-resume-drops-edits; merged B11 ledger-prune-drops-handovers into anchor-resume-drops-edits; merged B16 archive-tag-noop-recorded into anchor-resume-drops-edits, because Triage: B2, B3, B4, B5, B7, B11 and B16 all carry the fabric module label, so they form one group and one bundled darn task, profile solid.
 
 ## T28 drift-active-skips-slot-wait
 
@@ -774,7 +775,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 17:05 settle by ly:AUTONOMY: relayed the answerer's answer to question #7153 to ly:ts-loomcli-families:darn, because the answerer answered within the run's records
 - 12-10 17:04 settle by ly:AUTONOMY: started an answerer for question #7153 from ly:ts-loomcli-families:darn, because the answerer-start row gives lym the start at the run's level
 - 12-10 16:51 run-start by ly:DOBBY: started the run's first pass
-- 12-10 12:04 board-write by ly:orch: changed T4 ts-loomcli-families: released, status draft → none
 
 ## hub-events-commits-unpushed
 
@@ -820,7 +820,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 16:29 settle by ly:AUTONOMY: relayed the answerer's answer to question #7150 to ly:ts-loomcli-parent-push:darn, because the answerer answered within the run's records
 - 12-10 16:28 settle by ly:AUTONOMY: started an answerer for question #7150 from ly:ts-loomcli-parent-push:darn, because the answerer-start row gives lym the start at the run's level
 - 12-10 16:16 run-start by ly:DOBBY: started the run's first pass
-- 12-10 12:04 board-write by ly:orch: changed T3 ts-loomcli-parent-push: released, status draft → none
 
 ## review-spend-remeasure
 
@@ -851,8 +850,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 12:06 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-10 12:06 settle by ly:AUTONOMY: batched the held-turn notice #7062 of ly:ts-loomcli-queue-flows:darn, because an answerer works on its question #7061
 - 12-10 12:06 settle by ly:AUTONOMY: started an answerer for question #7061 from ly:ts-loomcli-queue-flows:darn, because the answerer-start row gives lym the start at the run's level
-- 12-10 12:04 run-start by ly:DOBBY: started the run's first pass
-- 12-10 12:04 board-write by ly:orch: changed T2 ts-loomcli-queue-flows: released, status draft → none
 
 ## role-cache-ttl-at-launch
 
@@ -1009,9 +1006,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-10 12:05 landing by ly:DOBBY: ts-loomcli-collapse: landed, commit unknown
 - 12-10 12:04 board-write by operator: removed T1 ts-loomcli-collapse
-- 12-10 12:04 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-10 12:04 board-write by operator: changed T1 ts-loomcli-collapse: status running · Raddle-File → done
-- 12-10 12:04 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7053 to ly:ts-loomcli-collapse:raddle, because the orch answered the forward of the question
 
 ## Events with no entry
 
@@ -1110,5 +1104,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 12:50 board-write by operator: changed P7 closed-area: order; changed E2 tenter-config-dir-in-bolt: depends_on; removed T1 lym-tenter-verb
 - 12-10 12:37 board-write by operator: changed E5 perch-cost-followup: depends_on; removed T5 arras-code-perch-yield
 - 12-10 12:07 settle by ly:AUTONOMY: dropped ly:ts-loomcli-queue-flows:darn's reply #7067, because its forward has no entry in the relay record
-- 12-10 12:04 board-write by operator: created T2 ts-loomcli-queue-flows (task); created T3 ts-loomcli-parent-push (task); created T4 ts-loomcli-families (task)
 
