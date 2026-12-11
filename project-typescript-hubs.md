@@ -1,6 +1,6 @@
 # P1 Node and TypeScript hubs
 
-Rendered 2026-12-11 14:38 UTC; every age below is as of then.
+Rendered 2026-12-11 14:45 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 `typescript-hubs` · Age 5h · Owner `neve`
@@ -14,4 +14,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T16 | **Exercise the Node distribution send to a farm that lacks it** | [`ts-farm-node-too-followup-f07ee1`](design-ts-farm-node-too-followup-f07ee1.md) | darn · driver | Code-Bouncer | neve | `A [1]` | 2h<br>26m | gate, farm |
+| T16 | **Exercise the Node distribution send to a farm that lacks it** | [`ts-farm-node-too-followup-f07ee1`](design-ts-farm-node-too-followup-f07ee1.md) | darn · driver | landing · Finalize | neve | `A [1]` | 2h<br>33m | gate, farm |

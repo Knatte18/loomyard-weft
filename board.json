@@ -224,7 +224,7 @@
       "isolated": false,
       "brief": "the bar is crowded; split buttons and fields over two rows",
       "body": "## Seen\n\nReed's status bar has gained so many buttons and fields that it is getting crowded (operator, 2026-12-11).\n\nIt shows the orch's `beam.autonomy` as one toggle, `auto off`, `auto halts` or `auto full`.\nA click steps the level off, halts, full and back to off.\nReaching a given level can take two clicks and passes through a level the operator did not want, if only for a moment.\n\n## Idea\n\n- One button per autonomy level, `off`, `halts` and `full`, with the current level marked (operator, 2026-12-11).\n  A click sets that level at once.\n- Spread the status bar over two rows, for example one for buttons and one for status fields,\n  so the added buttons fit.\n",
-      "status": "landing · Finalize",
+      "status": "done",
       "created": "2026-12-11T12:01:24Z",
       "revised": "2026-12-11T14:07:41Z",
       "released": "2026-12-11T12:50:35Z",
@@ -247,7 +247,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nThe ts-farm-node-toolchain trial ran a TypeScript hub's vitest tier on the farm,\nbut the farm already held Node v22.24.0, so the listener never sent a node-dist toolchain:\nno \"farmlisten: sending a farm this machine's toolchain distribution\" line.\nThe arbiter of that run accepted the gap (F1, round 1, Code-Bouncer).\n\n## Trial\n\nShow that a gate call whose Node version the farm lacks sends that Node distribution to the farm, and that the tier then passes there.\n\n- Input: one TypeScript sandbox repository with a vitest tier, the one the ts-farm-node-toolchain trial used.\n- The caller's PATH names one Node version the farm's toolchain store does not hold,\n  a release tarball from nodejs.org unpacked under the task worktree's `.scratch/`.\n  Nothing is removed from the farm's store, and nothing outside the worktree is installed.\n- Runs: one `lym gate test` of the vitest tier routed to the farm, and at most one repeat if the first fails for a reason outside the send.\n- Who runs it: the writer, from its pane, in the task worktree.\n  The writer may unpack the tarball into `.scratch/` and put its `bin` first on PATH for that gate call only;\n  every other rule and shell guard of the writer's stays.\n- Report: `docs/research/ts-farm-node-dist-send.md`, with the farmlisten lines, the Node version sent, and the tier result.\n",
-      "status": "running · Code-Bouncer",
+      "status": "landing · Finalize",
       "created": "2026-12-11T12:02:49Z",
       "revised": "2026-12-11T14:11:58Z",
       "released": "2026-12-11T14:12:04Z",
@@ -270,7 +270,7 @@
       "isolated": false,
       "brief": "",
       "body": "A cross-hub reply is now accepted only from the strand the asking hub sent the message to (sent.To). When the receiving hub forwards that message to another of its strands, only the forwardee holds it and may reply, and the asking hub refuses that reply, so its wait never resolves with the answer. Closing the gap needs the reply to carry the strand the answered message was delivered to (HubMail has no such field; ReplyWith in verbs.go and the deliver request would carry DeliveredTo), and Deliver to compare sent.To with it while the replying hub vouches for the holder. The machine path has the same limit. This was left out because it adds a wire field and a trust rule beyond the one-line sender check the fix asked for.\n\nThe arbiter of run creel-cross-hub-reply-sender left this work outside the run when it ruled finding F2 of round 1 at Code-Bouncer: Keep the sent.To check the board entry prescribes; state in the Deliver doc comment and doc.go's cross-hub reply line that a reply from a strand the receiving hub forwarded the message to is refused, so that strand answers by posting anew, and add a crosshub_test.go row that forwards the inbound message and pins the refusal.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Describe",
       "created": "2026-12-11T12:33:02Z",
       "revised": "2026-12-11T14:10:39Z",
       "released": "2026-12-11T14:10:55Z",
@@ -299,22 +299,25 @@
     },
     {
       "id": 2691,
-      "handle": "E6",
+      "handle": "T12",
       "slug": "tented-token-renew-ahead",
       "title": "Renew a tented session token before it expires",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "shuttle",
         "claude"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "renew an idle tented session token near expiresAt, outside the tent",
-      "body": "## Seen\n\nA tented session that renews its token in memory but cannot save it may already have rotated the refresh token stored in `.credentials.json`.\nThen only an operator `/login` recovers the account.\nThe tented-token-expiry-restart run renews only after an authentication failure (decision by parent, 2026-12-11).\n\n## Idea\n\nWhen a tented session token is within about 15 minutes of `expiresAt` and the session is idle,\nlym renews it outside the tent through Claude Code and resumes the session, as the tenting-switch restart does.\n",
+      "body": "## Seen\n\nA tented session that renews its token in memory but cannot save it may already have rotated the refresh token stored in `.credentials.json`.\nThen only an operator `/login` recovers the account.\nThe tented-token-expiry-restart run renews only after an authentication failure (decision by parent, 2026-12-11).\n\nThat run renews an expired login by running Claude Code from the process that waits on the run.\nWhen that process runs inside a tent, as a loom-driven producer run does, the renewal cannot store a token,\nso such a run gets only the detection and the one notice naming `lym claude login` (ruling by parent, 2026-12-11).\n\n## Idea\n\n- When a tented session token is within about 15 minutes of `expiresAt` and the session is idle,\n  lym renews it outside the tent through Claude Code and resumes the session, as the tenting-switch restart does.\n- A process outside every tent, such as the hub dobby, runs the renewal for a run whose waiting process is tented,\n  both for the ahead-of-expiry renewal and for the renewal after an authentication failure.\n",
+      "status": "draft",
       "created": "2026-12-11T12:53:53Z",
-      "revised": "2026-12-11T12:53:54Z"
+      "revised": "2026-12-11T14:40:27Z",
+      "profile": "solid"
     },
     {
       "id": 2692,
@@ -338,25 +341,6 @@
       "revised": "2026-12-11T14:10:47Z",
       "released": "2026-12-11T14:10:51Z",
       "profile": "light"
-    },
-    {
-      "id": 2694,
-      "handle": "E12",
-      "slug": "tented-renew-host-route",
-      "title": "Renew a tented waiter run login from outside every tent",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "shuttle",
-        "claude"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "a run waited on from inside a tent gets no login renewal",
-      "body": "## Seen\n\nThe tented-token-expiry-restart run renews an expired login by running Claude Code from the process that waits on the run.\nWhen that process runs inside a tent, as a loom-driven producer run does, the renewal cannot store a token,\nso such a run gets only the detection and the one notice naming `lym claude login` (ruling by parent, 2026-12-11).\n\n## Idea\n\nA process outside every tent, such as the hub dobby, runs the renewal for a run whose waiting process is tented.\n",
-      "created": "2026-12-11T13:24:47Z",
-      "revised": "2026-12-11T13:24:49Z"
     },
     {
       "id": 2696,
@@ -456,7 +440,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `area-network-policy`.\n\nTakes: D1 whole but the overview rows, D9 and D10. The doc test reads `docs/tenter-network.md`'s YAML block from a new test-only package `internal/tenternetdoc` through `tenter.ParsePolicy` (github.com/Knatte18/tenter/tenter), with the operator's marks filled. gitkit's `dropProtocolKeysFromConfigEnvList` (hermetic.go) widens to `url.*`. `intakeClose` and `intakeImport` (internal/boardcli/intake.go) read `tenting.Inside()`. The Finalize refusal is a non-transient `HaltKind` (internal/landingshed/handback.go) returned through `landingHalt` before `PushTask` and the pull-request writes in finalize_pr.go, its mark read through a Deps field loomcli's landingdeps.go wires; sheddriver's transient check needs no edit. D1's `LYM_GITHUB_API_URL` and `account_dir` are the names tent-credentials-out and tent-account-dir build; the doc only names them.\nDelivers: `docs/tenter-network.md` with the block, setup steps and statements; its tier0 test; gitkit's `url.*` drop; the intake close refusal, the import's skipped close, the stencil's close steps; Finalize's halting refusal; `lym selfreport create` refusing inside a tent; the D10 note in `closed-area`.\nExports: the new landing `HaltKind`, whose production caller is landingshed's Finalize in this part; the landing Deps field for the tent mark, whose production caller is loomcli's landingdeps.go in this part.\n\nThe part changes these packages:\n\n- docs (about 220 changed lines)\n- internal/tenternetdoc (about 60 changed lines)\n- internal/gitkit (about 25 changed lines)\n- internal/boardcli (about 40 changed lines)\n- internal/landingshed (about 60 changed lines)\n- internal/loomcli (about 15 changed lines)\n- internal/selfreportcli (about 30 changed lines)\n- contracts/stencils/beam (about 10 changed lines)\n",
-      "status": "running · Describe",
+      "status": "landing · Finalize",
       "created": "2026-12-11T13:53:53Z",
       "revised": "2026-12-11T13:53:53Z",
       "released": "2026-12-11T14:07:44Z",
@@ -643,7 +627,8 @@
       "body": "A tented Codex session reaches no model API under the starting network section in `docs/tenter-network.md`: it holds only the `anthropic`, `github` and `github-api` trusted routes.\n\nA Codex session under tenter needs:\n\n- a `chatgpt` trusted route to the Codex backend, with the headers and allow patterns the Codex CLI sends;\n- a base URL lym passes on the Codex command line, pointing at that route on the proxy port;\n- a pinned token file under a placeholder lym fills at each start, as `account_dir` is for Claude.\n\nCodex is on operator hold (`codex-web-hook-probe`), and no hub runs Codex under tenter yet, so the route waits until it does.\n",
       "created": "2026-12-11T14:15:48Z",
       "revised": "2026-12-11T14:15:48Z",
-      "project": "closed-area"
+      "project": "closed-area",
+      "triage_skip": "triage agent 2026-12-11: waits on the operator hold on Codex (codex-web-hook-probe); no hub runs Codex under tenter yet."
     },
     {
       "id": 2707,
@@ -682,7 +667,7 @@
       "isolated": false,
       "brief": "New beam.gate_host value farm-first: tier1+ to a free farm slot, this machine as reserve; README shows the setting",
       "body": "## What the operator decided\n\n`beam.gate_host` gets a new value, `farm-first`, beside `auto`, `local` and `farm`, which keep their meaning.\nUnder `farm-first`, a tier run of tier1 or above goes to the farm whenever the farm has a free slot for it.\nThis machine's pool is the reserve: a run waits here only while the farm has no free slot, or the farm is no candidate.\nTier0 and a tier whose `farm` is false place as under `auto`.\nThe farm runs a full tier about three times as fast as this machine,\nand keeping tier1 off this machine leaves its slots to tier0.\n\nThe Bolt README's Settings table has one Farm row that shows where tier runs go:\n`off` when `gate.farm.enabled` is false, else the value of `beam.gate_host`, such as `auto`, `local`, `farm` or `farm-first`,\nwith the layer the value comes from, as the other settings there show theirs.\nIt replaces today's on/off.\n\n## What happens now\n\n`gateslot.ChooseMachine` in `internal/gateslot/chooser.go` sends an `auto` run to the machine with the earlier expected finish,\nfrom the median run times of the latest runs per host, tier and gate key, plus each queue's expected wait.\nOn 2026-12-11 under `auto`, tier1 calls split evenly between the two machines,\nand every tier1 run the weighing kept on this machine had a free farm slot.\nA small targeted tier1 run measured 13 to 16 s here against 18 s on the farm,\nsince the farm's run time includes sending the worktree.\n\n## The change\n\n- Add `farm-first` to the values of `beam.gate_host` in `internal/beamsetting`, its config validation and every help and doc text listing the values.\n- Under `farm-first`, when the farm is a candidate and its queue report shows as many free slots as the run asks for, with no request queued ahead of it,\n  place a tier1-or-above run on the farm without weighing finishes.\n  When the farm has no such free slot, weigh as `auto` does, so a run never waits on a full farm while this machine is free.\n- A run under `farm-first` that waits locally moves to the farm as soon as a farm slot frees, at the waiting loop's next re-weighing.\n- The placement record names `farm-first` as what decided, so `lym gate report` and a run record show it.\n- The Bolt README's Farm row shows `off` or the `beam.gate_host` value, with its layer, in place of on/off.\n- `auto`, `local`, `farm`, pinned `--host` calls and the bars in `farmBar` are unchanged.\n\n## Tests\n\nOne test of the placement under `farm-first` with a free farm slot and faster local medians, expecting the farm for tier1;\none with a full farm, expecting the `auto` weighing;\nthe README render test shows the Farm row as `off` with the farm disabled and as the `beam.gate_host` value with it enabled.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-11T14:26:12Z",
       "revised": "2026-12-11T14:34:26Z",
       "released": "2026-12-11T14:26:14Z",
@@ -747,6 +732,24 @@
       "created": "2026-12-11T14:34:59Z",
       "revised": "2026-12-11T14:35:40Z",
       "released": "2026-12-11T14:35:00Z"
+    },
+    {
+      "id": 2712,
+      "handle": "E6",
+      "slug": "creel-cross-hub-followup-1d10bf",
+      "title": "Accept a cross-machine reply from the orch a message was forwarded to",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "creel"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Mail across machines still accepts a reply only from the orch the asking machine sent the message to (machineinbound.go's reply guard compares sent.To with mail.Sender). When the receiving hub forwards machine mail to another orch, that orch's reply is refused, so the asker's wait never ends with the answer. Closing this needs the delivered-to strand carried on the machine-outbound reply record (replyAcrossMachinesLocked), through the Slack relay's envelope, and checked in the machine-inbound reply guard, like HubMail.DeliveredTo on the hub path. The run that built the hub path left this out because it needs a new field on the relay envelope.\n\nThe arbiter of run creel-cross-hub-followup-213ce0 left this work outside the run when it ruled finding F4 of round 1 at Code-Bouncer: Accept the machine-path gap. machineinbound.go's reply guard (sent.To != mail.Sender) and replyAcrossMachinesLocked stay unchanged in this run. The fixer rewrites the Mail across machines bullet in the change description to say that the machine path keeps the old check, so a reply from a forwardee that is an orch (forward.go lets machine mail be forwarded to any strand, and requireOrchSender admits any orch) is still refused by the asking machine. The bullet also says why: the Slack relay's envelope carries no holder field. The old reason, that a forwardee that is no orch cannot reply across machines in any case, comes out.\n",
+      "created": "2026-12-11T14:41:01Z",
+      "revised": "2026-12-11T14:41:01Z"
     }
   ],
   "prime_owner": "neve",
