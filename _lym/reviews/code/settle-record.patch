@@ -1,0 +1,634 @@
+diff --git a/cmd/lym/rawgitmutation_test.go b/cmd/lym/rawgitmutation_test.go
+index a04683f44..67c0b4777 100644
+--- a/cmd/lym/rawgitmutation_test.go
++++ b/cmd/lym/rawgitmutation_test.go
+@@ -3,7 +3,7 @@
+ // Its production source never constructs a raw gitrepo handle or calls gitexec.Run directly.
+ // The one grandfathered read-only exemption is on this file's allowlist.
+ //
+-// The guard bans the two tokens `gitrepo.New(` and `gitexec.Run(`, not per-verb method names.
++// The guard bans the tokens `gitrepo.New(`, `gitrepo.NewBare(` and `gitexec.Run(`, not per-verb method names.
+ // A verb-name ban would flag legitimate calls to mutating verbs, such as `.ResetHard(` on an engine-declared interface.
+ // It would also miss a raw `gitexec.Run(` bypass, which carries no method token.
+ 
+@@ -27,6 +27,7 @@ var rawGitMutationScanPackages = []string{
+ // A file is exempt only when it is on the allowlist.
+ var rawGitMutationBannedTokens = []string{
+ 	"gitrepo.New(",
++	"gitrepo.NewBare(",
+ 	"gitexec.Run(",
+ }
+ 
+@@ -41,8 +42,8 @@ var rawGitMutationAllowlist = []scankit.Entry{
+ const rawGitMutationMinScannedFiles = 4
+ 
+ // TestNoRawGitMutation_WebsterProductionSource walks the non-test .go files of internal/websterengine.
+-// It fails if one contains the raw substring "gitrepo.New(" or "gitexec.Run(" and is not allowlisted.
+-// Those two tokens are the construction and call forms a raw, fabric-bypassing git mutation carries.
++// It fails if one contains the raw substring "gitrepo.New(", "gitrepo.NewBare(" or "gitexec.Run(" and is not allowlisted.
++// Those tokens are the construction and call forms a raw, fabric-bypassing git mutation carries.
+ // A narrowed gate runs it only when a file under internal/websterengine or scankit changes; a whole gate always runs it.
+ //
+ //lym:guard
+diff --git a/internal/battencli/cancel_integration_test.go b/internal/battencli/cancel_integration_test.go
+index 68b362bb2..71a02b6b5 100644
+--- a/internal/battencli/cancel_integration_test.go
++++ b/internal/battencli/cancel_integration_test.go
+@@ -125,7 +125,7 @@ func originRecord(t *testing.T, h *hubforge.Hub, slug string) (record shedengine
+ 	t.Helper()
+ 	branch := strings.TrimSpace(mustRunGit(t, h.PrimeRecords(), "rev-parse", "--abbrev-ref", "HEAD"))
+ 	rel := filepath.ToSlash(filepath.Join(h.Location.AnchorRel, shedrun.StatusRel(h.Location, slug)))
+-	data, err := gitexec.Run([]string{"show", branch + ":" + rel}, h.RecordsBare)
++	data, err := gitexec.Run([]string{"--git-dir=.", "show", branch + ":" + rel}, h.RecordsBare)
+ 	if err != nil {
+ 		return shedengine.Status{}, false
+ 	}
+diff --git a/internal/boardengine/sync_integration_test.go b/internal/boardengine/sync_integration_test.go
+index 1af84fc38..e76777438 100644
+--- a/internal/boardengine/sync_integration_test.go
++++ b/internal/boardengine/sync_integration_test.go
+@@ -68,7 +68,7 @@ func writeBoardFile(t *testing.T, dir, name, content string) {
+ func bareRemoteHead(t *testing.T, bareRemote string) string {
+ 	t.Helper()
+ 
+-	stdout, _, code, err := gitexec.RunGit([]string{"rev-parse", "main"}, bareRemote)
++	stdout, _, code, err := gitexec.RunGit([]string{"--git-dir=.", "rev-parse", "main"}, bareRemote)
+ 	if err != nil {
+ 		t.Fatalf("git rev-parse main (bare) error = %v", err)
+ 	}
+diff --git a/internal/fabricengine/broadrig_test.go b/internal/fabricengine/broadrig_test.go
+index 5a0b8fd93..31dcd0e95 100644
+--- a/internal/fabricengine/broadrig_test.go
++++ b/internal/fabricengine/broadrig_test.go
+@@ -223,7 +223,7 @@ func mustBreakOrigin(t *testing.T, repoRoot string) {
+ // archiveTagsAt lists the archive tags of the repository at repoRoot.
+ func archiveTagsAt(t *testing.T, repoRoot string) []string {
+ 	t.Helper()
+-	out, err := gitexec.Run([]string{"tag", "--list", "archive/*"}, repoRoot)
++	out, err := gitexec.Run(gitArgsFor(repoRoot, []string{"tag", "--list", "archive/*"}), repoRoot)
+ 	if err != nil {
+ 		t.Fatalf("list archive tags in %s: %v", repoRoot, err)
+ 	}
+@@ -319,10 +319,23 @@ func headBranch(t *testing.T, dir string) string {
+ 	return gitkit.CurrentBranch(t, dir)
+ }
+ 
++// gitArgsFor returns args prefixed with the explicit git-dir option when dir is a bare repository.
++// Under safe.bareRepository=explicit git refuses a bare repository the call does not name.
++// A checkout has a .git entry; a bare repository has none and holds HEAD at its top.
++func gitArgsFor(dir string, args []string) []string {
++	if _, err := os.Lstat(filepath.Join(dir, ".git")); err == nil {
++		return args
++	}
++	if _, err := os.Stat(filepath.Join(dir, "HEAD")); err != nil {
++		return args
++	}
++	return append([]string{"--git-dir=."}, args...)
++}
++
+ // refAt returns the commit ref names in the repository at repo, peeling a tag, or "" when ref names nothing.
+ func refAt(t *testing.T, repo, ref string) string {
+ 	t.Helper()
+-	out, err := gitexec.Run([]string{"rev-parse", "--verify", "--quiet", ref + "^{commit}"}, repo)
++	out, err := gitexec.Run(gitArgsFor(repo, []string{"rev-parse", "--verify", "--quiet", ref + "^{commit}"}), repo)
+ 	var gitErr *gitexec.GitError
+ 	if errors.As(err, &gitErr) && gitErr.ExitCode == 1 {
+ 		return ""
+diff --git a/internal/fabricengine/broadsync_test.go b/internal/fabricengine/broadsync_test.go
+index c539c7626..9bec77a25 100644
+--- a/internal/fabricengine/broadsync_test.go
++++ b/internal/fabricengine/broadsync_test.go
+@@ -58,7 +58,7 @@ func newSyncPair(t *testing.T, slug string) syncPair {
+ // syncGit runs git in dir and returns its trimmed output, failing the test when git fails.
+ func syncGit(t *testing.T, dir string, args ...string) string {
+ 	t.Helper()
+-	out, err := gitexec.Run(args, dir)
++	out, err := gitexec.Run(gitArgsFor(dir, args), dir)
+ 	if err != nil {
+ 		t.Fatalf("git %s in %s: %v", strings.Join(args, " "), dir, err)
+ 	}
+diff --git a/internal/fabricengine/seedlocalbares.go b/internal/fabricengine/seedlocalbares.go
+index 899df097c..f02597233 100644
+--- a/internal/fabricengine/seedlocalbares.go
++++ b/internal/fabricengine/seedlocalbares.go
+@@ -53,7 +53,7 @@ func seedReadmeBare(reader *snapshotReader, cwd, bare string) error {
+ 	if err := initQuietBare(reader, cwd, bare); err != nil {
+ 		return err
+ 	}
+-	return commitReadmeOnMain(reader.repo(bare), bare)
++	return commitReadmeOnMain(gitrepo.NewBare(bare), bare)
+ }
+ 
+ // initQuietBare creates a bare repository at bare on main, with background maintenance off.
+@@ -61,7 +61,7 @@ func initQuietBare(reader *snapshotReader, cwd, bare string) error {
+ 	if err := reader.repo(cwd).Init(bare, gitrepo.InitQuery{Bare: true, InitialBranch: seededBranch}); err != nil {
+ 		return fmt.Errorf("init bare repository %s: %w", bare, err)
+ 	}
+-	repo := reader.repo(bare)
++	repo := gitrepo.NewBare(bare)
+ 	for _, setting := range [][2]string{{"gc.auto", "0"}, {"maintenance.auto", "false"}} {
+ 		if err := repo.SetConfig(setting[0], setting[1]); err != nil {
+ 			return fmt.Errorf("configure bare repository %s: %w", bare, err)
+diff --git a/internal/gitexec/confine.go b/internal/gitexec/confine.go
+index 231ff08e9..359253030 100644
+--- a/internal/gitexec/confine.go
++++ b/internal/gitexec/confine.go
+@@ -19,7 +19,14 @@ import (
+ const unconfinedSubcommand = "config"
+ 
+ // fixedOverrides are the config overrides every confined child gets besides the hooks directory.
+-var fixedOverrides = []string{"-c", "core.fsmonitor=false"}
++// They turn the file system monitor off and keep git out of submodules.
++// They also take a bare repository only when --git-dir names it.
++var fixedOverrides = []string{
++	"-c", "core.fsmonitor=false",
++	"-c", "safe.bareRepository=explicit",
++	"-c", "submodule.recurse=false",
++	"-c", "diff.ignoreSubmodules=all",
++}
+ 
+ // noDiffProgramFlags are the flags, per subcommand, that turn off a diff's external diff program and textconv filter.
+ var noDiffProgramFlags = map[string][]string{
+@@ -78,6 +85,7 @@ func HooksDir() (string, error) {
+ 
+ // confinedArgs returns the arguments git is started with to run args in cwd.
+ // They set lym's hooks directory and turn the file system monitor off.
++// They take a bare repository only when --git-dir names it and keep git out of submodules.
+ // They override the ssh command, signing programs, filters, merge drivers and credential helpers a repository sets.
+ // They also turn off the external diff and textconv of a diff subcommand.
+ // A `git config` call is returned unchanged.
+diff --git a/internal/gitexec/confine_unix_test.go b/internal/gitexec/confine_unix_test.go
+index 216ab6bd4..61e5ade9e 100644
+--- a/internal/gitexec/confine_unix_test.go
++++ b/internal/gitexec/confine_unix_test.go
+@@ -2,13 +2,16 @@
+ 
+ // confine_unix_test.go drives real git through a repository whose own config and hooks name programs.
+ // Each program is a shell script that leaves a marker when it runs.
++// It also drives git at a bare repository and at a submodule, neither of which the call names.
+ 
+ package gitexec_test
+ 
+ import (
++	"errors"
+ 	"os"
+ 	"path/filepath"
+ 	"reflect"
++	"strings"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gitexec"
+@@ -107,3 +110,59 @@ func TestRun_StartsNoProgramTheRepositoryNames(t *testing.T) {
+ 		t.Errorf("programs that ran = %q; want only lym's own hook, %q", ran, want)
+ 	}
+ }
++
++// TestRun_EntersNoRepositoryTheCallDoesNotName enforces `PATTERN-gitrepo-client-boundary` on bares and submodules.
++// A bare repository is refused as the directory git runs in and taken once the call names it with --git-dir.
++// A status and a grep in a repository whose own config asks for submodules reach nothing inside a modified one.
++func TestRun_EntersNoRepositoryTheCallDoesNotName(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	root := t.TempDir()
++	run := func(dir string, args ...string) string {
++		t.Helper()
++		out, err := gitexec.Run(args, dir)
++		if err != nil {
++			t.Fatalf("Run(%q) in %s = %v; want nil", args, dir, err)
++		}
++		return strings.TrimSpace(out)
++	}
++
++	bare := filepath.Join(root, "planted.git")
++	run(root, "init", "-q", "--bare", bare)
++	var gitErr *gitexec.GitError
++	if _, err := gitexec.Run([]string{"rev-parse", "--is-bare-repository"}, bare); !errors.As(err, &gitErr) {
++		t.Errorf("Run(rev-parse) in a bare repository = %v; want a *GitError refusing it", err)
++	}
++	if got := run(bare, "--git-dir=.", "rev-parse", "--is-bare-repository"); got != "true" {
++		t.Errorf("Run(--git-dir=. rev-parse --is-bare-repository) = %q; want %q", got, "true")
++	}
++
++	work := filepath.Join(root, "work")
++	sub := filepath.Join(work, "sub")
++	run(root, "init", "-q", work)
++	run(root, "init", "-q", sub)
++	if err := os.WriteFile(filepath.Join(sub, "f"), []byte("1\n"), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	run(sub, "add", "f")
++	run(sub, "commit", "-q", "-m", "sub")
++	run(work, "add", "sub")
++	run(work, "commit", "-q", "-m", "work")
++	run(work, "config", "diff.ignoreSubmodules", "none")
++	run(work, "config", "submodule.recurse", "true")
++	run(work, "config", "submodule.active", ".")
++	if err := os.WriteFile(filepath.Join(work, ".gitmodules"), []byte("[submodule \"sub\"]\n\tpath = sub\n\turl = ./sub\n"), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	run(work, "add", ".gitmodules")
++	run(work, "commit", "-q", "-m", "gitmodules")
++	if err := os.WriteFile(filepath.Join(sub, "f"), []byte("2\n"), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := gitexec.Run([]string{"grep", "-l", "-e", "2"}, work); !errors.As(err, &gitErr) || gitErr.ExitCode != 1 {
++		t.Errorf("Run(grep -l -e 2) with submodule.recurse set = %v; want a *GitError with exit code 1 (no match outside the submodule)", err)
++	}
++	if got := run(work, "status", "--porcelain"); got != "" {
++		t.Errorf("Run(status --porcelain) with a modified submodule = %q; want no change reported", got)
++	}
++}
+diff --git a/internal/gitexec/doc.go b/internal/gitexec/doc.go
+index 8260b925d..b706bf74f 100644
+--- a/internal/gitexec/doc.go
++++ b/internal/gitexec/doc.go
+@@ -66,7 +66,14 @@
+ // A `git config` call, the config listing the overrides are built from and the `--version` probe start unconfined.
+ // So does the read of a remote's URL by `remote get-url`; none of the four runs a hook or a program the config names.
+ // Every other git child starts with core.hooksPath set to lym's own hooks directory.
+-// It also starts with core.fsmonitor off.
++// It also starts with core.fsmonitor off and safe.bareRepository set to explicit.
++// It starts with submodule.recurse off and diff.ignoreSubmodules set to all too.
++// So git takes a bare repository only when the call names it with --git-dir.
++// It never takes one it finds from the directory it runs in.
++// A command that would recurse into a submodule stays out of it, and a status or diff reports no change inside one.
++// Bound: an add and the diff plumbing still enter a gitlink whatever those keys say.
++// A filter driver a nested repository's own config defines, picked by a `.gitattributes` there, still runs.
++// A `.git` file's gitdir line still sends git to whatever directory it names.
+ // The hooks directory sits under the per-user lym state directory, outside every worktree.
+ // It holds lym's post-checkout hook alone.
+ // Bound: a closed area grants no access to lym's hooks directory.
+diff --git a/internal/gitrepo/doc.go b/internal/gitrepo/doc.go
+index 2b92fb10a..781464f3f 100644
+--- a/internal/gitrepo/doc.go
++++ b/internal/gitrepo/doc.go
+@@ -53,6 +53,8 @@
+ // # The Repo API
+ //
+ // New(path) wraps an existing checkout with no validation and no I/O, so it cannot fail.
++// NewBare(path) wraps a bare repository the same way and names it to git with --git-dir on every run.
++// gitexec's git takes no bare repository a call does not name.
+ // Clone and Init make a new repository and take its directory, since no repository exists there to wrap.
+ // gitrepo does not manage repo topology.
+ //
+diff --git a/internal/gitrepo/fetch_integration_test.go b/internal/gitrepo/fetch_integration_test.go
+index 07e119720..314de0d15 100644
+--- a/internal/gitrepo/fetch_integration_test.go
++++ b/internal/gitrepo/fetch_integration_test.go
+@@ -40,7 +40,7 @@ func TestFetch_RemoteAdvanced_UpdatesTrackingRefWithoutMovingHEAD(t *testing.T)
+ 	if err := repoB.Push(gitrepo.RefNamespace{}); err != nil {
+ 		t.Fatalf("Push() from clone B error = %v; want nil", err)
+ 	}
+-	remoteHead, stderr, code, err := runGit(t, bareRemote, "rev-parse", "main")
++	remoteHead, stderr, code, err := runGit(t, bareRemote, "--git-dir=.", "rev-parse", "main")
+ 	if err != nil {
+ 		t.Fatalf("git rev-parse main (bare) error = %v", err)
+ 	}
+diff --git a/internal/gitrepo/gitrepo.go b/internal/gitrepo/gitrepo.go
+index b96079492..dbaaa3659 100644
+--- a/internal/gitrepo/gitrepo.go
++++ b/internal/gitrepo/gitrepo.go
+@@ -57,45 +57,59 @@ type Repo struct {
+ 	geometryValue dotgit.Geometry
+ 	geometryErr   error
+ 
++	// gitDirArgs are the global options every git run of this handle starts with.
++	// A bare repository's handle names its directory with --git-dir: lym's git takes no bare repository a call does not name.
++	gitDirArgs []string
++
+ 	// pushSleep replaces the production backoff sleep of the plain push primitives;
+-	// it is nil in every handle New returns and set only by this package's tests.
++	// it is nil in every handle New and NewBare return and set only by this package's tests.
+ 	pushSleep func(time.Duration)
+ }
+ 
++// bareGitDirArgs name the directory git runs in as the repository, which every git run in a bare repository needs.
++var bareGitDirArgs = []string{"--git-dir=."}
++
+ // New returns a Repo wrapping the git checkout at path. It performs no I/O.
+ func New(path string) *Repo {
+ 	return &Repo{path: path}
+ }
+ 
++// NewBare returns a Repo wrapping the bare repository at path. It performs no I/O.
++// Every git run of the handle names path as the repository.
++// lym's git takes no bare repository a call does not name.
++func NewBare(path string) *Repo {
++	return &Repo{path: path, gitDirArgs: bareGitDirArgs}
++}
++
+ // run executes a git subcommand against this Repo's checkout.
+ func (r *Repo) run(args ...string) (stdout, stderr string, code int, err error) {
+ 	//gitexec:raw — the raw half of the gitrepo checked/raw pair, by design; each of its callers carries its own justification
+-	return gitexec.RunGit(args, r.path)
++	return gitexec.RunGit(slices.Concat(r.gitDirArgs, args), r.path)
+ }
+ 
+ // runChecked executes a git subcommand against this Repo's checkout.
+ // A non-zero exit is a failure;
+ // it returns *gitexec.GitError, recoverable via errors.As, when git ran and rejected the command.
+ func (r *Repo) runChecked(args ...string) (string, error) {
+-	return gitexec.Run(args, r.path)
++	return gitexec.Run(slices.Concat(r.gitDirArgs, args), r.path)
+ }
+ 
+ // runCheckedStdin executes a git subcommand against this Repo's checkout with stdin on its standard input.
+ // It fails as runChecked does.
+ func (r *Repo) runCheckedStdin(stdin string, args ...string) (string, error) {
+-	return gitexec.RunStdin(args, r.path, stdin)
++	return gitexec.RunStdin(slices.Concat(r.gitDirArgs, args), r.path, stdin)
+ }
+ 
+ // runCheckedEnv executes a git subcommand against this Repo's checkout with env added to its environment.
+ // It fails as runChecked does.
+ func (r *Repo) runCheckedEnv(env []string, args ...string) (string, error) {
+-	return gitexec.RunWithEnv(args, r.path, env)
++	return gitexec.RunWithEnv(slices.Concat(r.gitDirArgs, args), r.path, env)
+ }
+ 
+ // runCheckedWithin executes a remote git subcommand against this Repo's checkout, bounded by deadline.
+ // It fails as runChecked does.
+ func (r *Repo) runCheckedWithin(deadline time.Duration, args ...string) (string, error) {
+-	return gitexec.RunWithin(args, r.path, deadline)
++	return gitexec.RunWithin(slices.Concat(r.gitDirArgs, args), r.path, deadline)
+ }
+ 
+ // geometry reads the checkout's git dir and common dir through dotgit on first use.
+@@ -158,7 +172,7 @@ func (r *Repo) StageAndCommit(msg string, files []string) (sha string, committed
+ 		return "", false, fmt.Errorf("gitrepo: git add: %w", err)
+ 	}
+ 
+-	diffArgs := append([]string{"diff", "--cached", "--quiet", "--"}, files...)
++	diffArgs := append([]string{"diff", "--cached", "--quiet", "--ignore-submodules=none", "--"}, files...)
+ 	_, diffErr := r.runChecked(diffArgs...)
+ 	var gitErr *gitexec.GitError
+ 	switch {
+@@ -192,7 +206,7 @@ func (r *Repo) NewPathsIn(pathspec []string) ([]string, error) {
+ 	if err != nil {
+ 		return nil, fmt.Errorf("gitrepo: git ls-files --others: %w", err)
+ 	}
+-	staged, err := r.runChecked(append([]string{"diff", "--cached", "--name-only", "--no-renames", "--diff-filter=A", "-z", "--"}, pathspec...)...)
++	staged, err := r.runChecked(append([]string{"diff", "--cached", "--name-only", "--no-renames", "--ignore-submodules=none", "--diff-filter=A", "-z", "--"}, pathspec...)...)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("gitrepo: git diff --cached --diff-filter=A: %w", err)
+ 	}
+@@ -214,7 +228,7 @@ func (r *Repo) CommitEmpty(msg string) (sha string, err error) {
+ 	_, err = r.CurrentSHA()
+ 	switch {
+ 	case err == nil:
+-		_, diffErr := r.runChecked("diff", "--cached", "--quiet")
++		_, diffErr := r.runChecked("diff", "--cached", "--quiet", "--ignore-submodules=none")
+ 		var gitErr *gitexec.GitError
+ 		switch {
+ 		case diffErr == nil:
+@@ -286,7 +300,7 @@ func (r *Repo) StageAllAndCommit(msg string) (sha string, committed bool, err er
+ 		return "", false, fmt.Errorf("gitrepo: git add -A: %w", err)
+ 	}
+ 
+-	_, diffErr := r.runChecked("diff", "--cached", "--quiet")
++	_, diffErr := r.runChecked("diff", "--cached", "--quiet", "--ignore-submodules=none")
+ 	var gitErr *gitexec.GitError
+ 	switch {
+ 	case diffErr == nil:
+diff --git a/internal/gitrepo/gitrepo_test.go b/internal/gitrepo/gitrepo_test.go
+index 2f767b426..319a1210d 100644
+--- a/internal/gitrepo/gitrepo_test.go
++++ b/internal/gitrepo/gitrepo_test.go
+@@ -274,6 +274,21 @@ func TestCommitAndReadPrimitives(t *testing.T) {
+ 				t.Errorf("HEAD after clean-tree StageAllAndCommit = %q; want unchanged %q", headAfter, headBefore)
+ 			}
+ 		}},
++		{"StageAllAndCommit commits a staged submodule bump", func(t *testing.T) {
++			if err := os.Mkdir(filepath.Join(dir, "sub"), 0o755); err != nil {
++				t.Fatalf("mkdir sub: %v", err)
++			}
++			head := requireCurrentSHA(t, repo)
++			gitkit.MustRun(t, dir, "git", "update-index", "--add", "--cacheinfo", "160000,"+head+",sub")
++
++			sha, committed, err := repo.StageAllAndCommit("bump sub")
++			if err != nil {
++				t.Fatalf("StageAllAndCommit() error = %v; want nil", err)
++			}
++			if !committed || sha == "" {
++				t.Errorf("StageAllAndCommit() = (%q, %v); want a real commit of the submodule bump", sha, committed)
++			}
++		}},
+ 		{"ChangedFilesSince returns the files changed since a commit", func(t *testing.T) {
+ 			base := requireCurrentSHA(t, repo)
+ 			writeFile(t, dir, "a.txt", "changed")
+diff --git a/internal/gitrepo/merge.go b/internal/gitrepo/merge.go
+index 38926a570..9eb8bc075 100644
+--- a/internal/gitrepo/merge.go
++++ b/internal/gitrepo/merge.go
+@@ -98,7 +98,7 @@ func (r *Repo) mergeWithoutCommit(ref string, flags ...string) (MergeOutcome, er
+ 		return MergeStaged, fmt.Errorf("gitrepo: merge %s in %s: %w", ref, r.path, mergeErr)
+ 	}
+ 
+-	_, stagedErr := r.runChecked("diff", "--cached", "--quiet")
++	_, stagedErr := r.runChecked("diff", "--cached", "--quiet", "--ignore-submodules=none")
+ 	var gitErr *gitexec.GitError
+ 	var staged bool
+ 	switch {
+diff --git a/internal/gitrepo/push_destination_integration_test.go b/internal/gitrepo/push_destination_integration_test.go
+index e3fdfca5b..bc502f8b5 100644
+--- a/internal/gitrepo/push_destination_integration_test.go
++++ b/internal/gitrepo/push_destination_integration_test.go
+@@ -61,7 +61,7 @@ func TestPushRebaseFree_ADefaultPushGoesToTheRemoteTheSettingsPick(t *testing.T)
+ 				if remote == tt.wantRemote {
+ 					wantCommit = commit
+ 				}
+-				if got := branchSHA(t, bare, "refs/heads/feature"); got != wantCommit {
++				if got := bareBranchSHA(t, bare, "refs/heads/feature"); got != wantCommit {
+ 					t.Errorf("%s's feature = %q; want %q", remote, got, wantCommit)
+ 				}
+ 				if got := branchSHA(t, clone, "refs/remotes/"+remote+"/feature"); got != wantCommit {
+@@ -82,10 +82,10 @@ func TestPushRebaseFree_ADefaultPushGoesToTheRemoteTheSettingsPick(t *testing.T)
+ 			t.Fatalf("PushRebaseFree() error = %v; want nil", err)
+ 		}
+ 
+-		if got := branchSHA(t, origin, "refs/lym/heads/feature"); got != commit {
++		if got := bareBranchSHA(t, origin, "refs/lym/heads/feature"); got != commit {
+ 			t.Errorf("origin's refs/lym/heads/feature = %q; want %q", got, commit)
+ 		}
+-		if got := branchSHA(t, origin, "refs/heads/feature"); got != "" {
++		if got := bareBranchSHA(t, origin, "refs/heads/feature"); got != "" {
+ 			t.Errorf("origin's refs/heads/feature = %q; want none", got)
+ 		}
+ 		if got := strings.TrimSpace(gitkit.Git(t, clone, "config", "branch.feature.merge")); got != "refs/lym/heads/feature" {
+@@ -146,7 +146,7 @@ func TestPush_AFailedRecordAfterALandedTransferStillSucceeds(t *testing.T) {
+ 			if err := call(); err != nil {
+ 				t.Errorf("%s error = %v; want nil, since the transfer landed", tt.name, err)
+ 			}
+-			if got := branchSHA(t, origin, "refs/heads/"+tt.branch); got != want {
++			if got := bareBranchSHA(t, origin, "refs/heads/"+tt.branch); got != want {
+ 				t.Errorf("origin's %s = %q; want %q", tt.branch, got, want)
+ 			}
+ 		})
+@@ -179,7 +179,7 @@ func TestPushBranch_APushWithNoTrackingRefToWriteLandsAndRecordsNothing(t *testi
+ 				t.Fatalf("PushBranch(%q, feature) error = %v; want nil", remote, err)
+ 			}
+ 
+-			if got := branchSHA(t, second, "refs/heads/feature"); got != commit {
++			if got := bareBranchSHA(t, second, "refs/heads/feature"); got != commit {
+ 				t.Errorf("the pushed-to remote's feature = %q; want %q", got, commit)
+ 			}
+ 			if got := gitkit.Git(t, clone, "for-each-ref", "refs/remotes"); got != trackingBefore {
+diff --git a/internal/gitrepo/push_test.go b/internal/gitrepo/push_test.go
+index 44eaa4a8d..e650d3b30 100644
+--- a/internal/gitrepo/push_test.go
++++ b/internal/gitrepo/push_test.go
+@@ -80,7 +80,7 @@ func upstreamRef(t *testing.T, dir string) string {
+ func remoteBranchSHA(t *testing.T, bareRemote, branch string) string {
+ 	t.Helper()
+ 
+-	stdout, stderr, code, err := runGit(t, bareRemote, "rev-parse", branch)
++	stdout, stderr, code, err := runGit(t, bareRemote, "--git-dir=.", "rev-parse", branch)
+ 	if err != nil {
+ 		t.Fatalf("git rev-parse %s (bare) error = %v", branch, err)
+ 	}
+@@ -430,7 +430,7 @@ func TestUpdateRemoteBranchLeased(t *testing.T) {
+ 			if got := remoteBranchSHA(t, bareRemote, "refs/lym/heads/namespaced"); got != firstSHA {
+ 				t.Errorf("bare remote refs/lym/heads/namespaced = %q; want %q", got, firstSHA)
+ 			}
+-			if got := branchSHA(t, bareRemote, "refs/heads/namespaced"); got != "" {
++			if got := bareBranchSHA(t, bareRemote, "refs/heads/namespaced"); got != "" {
+ 				t.Errorf("bare remote refs/heads/namespaced = %q; want none", got)
+ 			}
+ 		}},
+diff --git a/internal/gitrepo/pushround_integration_test.go b/internal/gitrepo/pushround_integration_test.go
+index e9a537be8..a88165d5d 100644
+--- a/internal/gitrepo/pushround_integration_test.go
++++ b/internal/gitrepo/pushround_integration_test.go
+@@ -138,11 +138,11 @@ func TestPushRound_SendsTheQueuedBranchesOfARepositoryInOnePush(t *testing.T) {
+ 						t.Errorf("PushBranch(%s) = %v; want a failure matching %v", branch, errs[i], wantErr)
+ 					}
+ 					for _, ref := range []string{"refs/heads/" + branch, "refs/remotes/origin/" + branch} {
+-						location := bareRemote
++						location, globalArgs := bareRemote, []string{"--git-dir=."}
+ 						if strings.HasPrefix(ref, "refs/remotes/") {
+-							location = clonePath
++							location, globalArgs = clonePath, nil
+ 						}
+-						if got, _, code, _ := runGit(t, location, "rev-parse", "--verify", "--quiet", ref); code == 0 && strings.TrimSpace(got) == tips[i] {
++						if got, _, code, _ := runGit(t, location, append(globalArgs, "rev-parse", "--verify", "--quiet", ref)...); code == 0 && strings.TrimSpace(got) == tips[i] {
+ 							t.Errorf("%s holds %s; want the failed push's tip absent", ref, tips[i])
+ 						}
+ 					}
+diff --git a/internal/gitrepo/remoterefslock_integration_test.go b/internal/gitrepo/remoterefslock_integration_test.go
+index 92bcedabc..a4973e493 100644
+--- a/internal/gitrepo/remoterefslock_integration_test.go
++++ b/internal/gitrepo/remoterefslock_integration_test.go
+@@ -196,7 +196,20 @@ const originLandedTick = 20 * time.Millisecond
+ // branchSHA returns the full SHA that ref resolves to in the repository at dir, or "" when the ref does not exist.
+ func branchSHA(t *testing.T, dir, ref string) string {
+ 	t.Helper()
+-	stdout, _, code, err := runGit(t, dir, "rev-parse", "--verify", "--quiet", ref)
++	return verifiedSHA(t, dir, ref)
++}
++
++// bareBranchSHA returns the full SHA that ref resolves to in the bare repository at dir.
++// It returns "" when the ref does not exist.
++func bareBranchSHA(t *testing.T, dir, ref string) string {
++	t.Helper()
++	return verifiedSHA(t, dir, ref, "--git-dir=.")
++}
++
++// verifiedSHA resolves ref in dir with git's global options globalArgs set, and returns "" when the ref does not exist.
++func verifiedSHA(t *testing.T, dir, ref string, globalArgs ...string) string {
++	t.Helper()
++	stdout, _, code, err := runGit(t, dir, append(globalArgs, "rev-parse", "--verify", "--quiet", ref)...)
+ 	if err != nil {
+ 		t.Fatalf("git rev-parse %s in %s error = %v", ref, dir, err)
+ 	}
+@@ -229,7 +242,7 @@ func pushUnderHeldLock(t *testing.T, clone, bareRemote, branch, want string, cal
+ 		callErr = call()
+ 	}()
+ 	deadline := time.Now().Add(originLandedWithin)
+-	for branchSHA(t, bareRemote, "refs/heads/"+branch) != want {
++	for bareBranchSHA(t, bareRemote, "refs/heads/"+branch) != want {
+ 		select {
+ 		case <-done:
+ 			t.Fatalf("the push returned with error %v before origin's %s read %q; want its transfer to land while the lock is held", callErr, branch, want)
+diff --git a/internal/gitrepo/reset.go b/internal/gitrepo/reset.go
+index cdd76bf47..650f9ce74 100644
+--- a/internal/gitrepo/reset.go
++++ b/internal/gitrepo/reset.go
+@@ -108,7 +108,7 @@ func (r *Repo) CherryPick(sha string) error {
+ 		return wrapped
+ 	}
+ 
+-	_, err = r.runChecked("diff", "--cached", "--quiet", "HEAD")
++	_, err = r.runChecked("diff", "--cached", "--quiet", "--ignore-submodules=none", "HEAD")
+ 	switch {
+ 	case err == nil:
+ 	case errors.As(err, &gitErr) && gitErr.ExitCode == 1:
+diff --git a/internal/gitrepo/treereads.go b/internal/gitrepo/treereads.go
+index db4e6ede0..e52c2f0f4 100644
+--- a/internal/gitrepo/treereads.go
++++ b/internal/gitrepo/treereads.go
+@@ -165,7 +165,7 @@ func (r *Repo) ChangedPaths(from, to string, q DiffQuery) ([]string, error) {
+ 	if !validRev(from) || !validRev(to) {
+ 		return nil, ErrInvalidSHA
+ 	}
+-	args := []string{"diff", "--name-only", "-z", "--no-renames"}
++	args := []string{"diff", "--name-only", "-z", "--no-renames", "--ignore-submodules=none"}
+ 	if q.Filter != "" {
+ 		args = append(args, "--diff-filter="+q.Filter)
+ 	}
+@@ -181,7 +181,7 @@ func (r *Repo) ChangedPaths(from, to string, q DiffQuery) ([]string, error) {
+ // A non-empty pathspec limits them to the paths it matches.
+ // A rename counts as a deletion and an addition.
+ func (r *Repo) StagedPaths(pathspec []string) ([]string, error) {
+-	stdout, err := r.runChecked(append([]string{"diff", "--cached", "--name-only", "-z", "--no-renames", "--"}, pathspec...)...)
++	stdout, err := r.runChecked(append([]string{"diff", "--cached", "--name-only", "-z", "--no-renames", "--ignore-submodules=none", "--"}, pathspec...)...)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("gitrepo: list the staged paths of %s: %w", r.path, err)
+ 	}
+diff --git a/internal/loomcli/pusher_integration_test.go b/internal/loomcli/pusher_integration_test.go
+index eeff0bc66..df2fb5e9e 100644
+--- a/internal/loomcli/pusher_integration_test.go
++++ b/internal/loomcli/pusher_integration_test.go
+@@ -55,7 +55,7 @@ func TestPusherDeps_BoardPushCommitsTheBoardWrite(t *testing.T) {
+ 	if err != nil {
+ 		t.Fatalf("CurrentBranch() = %v; want nil", err)
+ 	}
+-	if got, err := gitrepo.New(h.RecordsBare).ResolveSHA("refs/heads/" + branch); err != nil || got != head {
++	if got, err := gitrepo.NewBare(h.RecordsBare).ResolveSHA("refs/heads/" + branch); err != nil || got != head {
+ 		t.Errorf("origin's board = %q, %v; want the pushed commit %q", got, err, head)
+ 	}
+ 
+diff --git a/internal/pairteardown/teardown_integration_test.go b/internal/pairteardown/teardown_integration_test.go
+index 5c435a937..78a962b60 100644
+--- a/internal/pairteardown/teardown_integration_test.go
++++ b/internal/pairteardown/teardown_integration_test.go
+@@ -376,7 +376,7 @@ func TestRun_RemovalsEndTheSessionAndRemoveThePair(t *testing.T) {
+ 			if res.Removal.ArchiveTag == "" {
+ 				t.Fatal("Removal.ArchiveTag is empty")
+ 			}
+-			out, err := gitexec.Run([]string{"show", "refs/tags/" + res.Removal.ArchiveTag + ":" + rel}, p.h.RecordsBare)
++			out, err := gitexec.Run([]string{"--git-dir=.", "show", "refs/tags/" + res.Removal.ArchiveTag + ":" + rel}, p.h.RecordsBare)
+ 			if err != nil {
+ 				t.Fatalf("show the report in the archive tag: %v", err)
+ 			}
+diff --git a/pattern/PATTERN-gitrepo-client-boundary.md b/pattern/PATTERN-gitrepo-client-boundary.md
+index efd823b24..847f25184 100644
+--- a/pattern/PATTERN-gitrepo-client-boundary.md
++++ b/pattern/PATTERN-gitrepo-client-boundary.md
+@@ -65,7 +65,7 @@ It is the only production caller of `goGit()`.
+ 
+ ## Repository programs
+ 
+-Rule: Starting git: every child but the unconfined spawns `gitexec`'s package doc names takes `core.hooksPath` from lym's own hooks directory, runs with the file system monitor off and with no external diff or textconv on a diff, and has the program-running keys `gitexec`'s package doc lists overridden where a repository scope sets them. (test)
++Rule: Starting git: every child but the unconfined spawns `gitexec`'s package doc names takes `core.hooksPath` from lym's own hooks directory, runs with the file system monitor off and with no external diff or textconv on a diff, takes a bare repository only when the call names it with `--git-dir`, stays out of submodules, and has the program-running keys `gitexec`'s package doc lists overridden where a repository scope sets them. (test)
+ 
+ A hook or a program-running config key an agent writes in a worktree would otherwise run at lym's next git call,
+ outside every tent.
+@@ -80,6 +80,8 @@ outside every tent.
+   Each takes the operator's own value from the system, global or command scope,
+   or else one that runs no program of the repository's.
+   So the operator's credential helpers, which Bolt's pushes use, keep working.
++- A bare repository planted where lym runs git is refused, never read:
++  a call into a bare repository names it with `--git-dir`, as every handle `gitrepo.NewBare` returns does.
+ - `gitexec`'s package doc names what -c cannot reach.
+ - `internal/gitexec/confine_unix_test.go` drives real git through a repository
+   whose hooks, config and attributes name a program each.
