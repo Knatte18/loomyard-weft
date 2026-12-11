@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:43:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:43:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## reed-replay-rewr-followup-f23a98
 
+- 12-11 09:43 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 09:43 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2: the board entry's design asks for launch scripts under a lymdirs-named directory tenter's policy does not grant to sessions, which no .lym placement gives; a declared PATTERN change is not recordable once scope closed, so the departure from PATTERN-lym-files is accepted for this task and the fixer adds a new commit (no amend) carrying a Pattern-Departure: PATTERN-lym-files trailer with the reason, keeping the background bullet and leaving PATTERN.md's entry line and the rule lines unchanged. F1 is closed; F3-F9 were fixed this round and go to round 2's re-review.
 - 12-11 09:11 run-start by ly:DOBBY: started the run's first pass
 - 12-11 09:10 run-start by ly:DOBBY: started the run's first pass
