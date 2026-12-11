@@ -1,6 +1,6 @@
 # Run Finalize over the whole tree again
 
-`finalize-whole-tree-again` · Task · enhancement, landing, gate · running · Code-Bouncer
+`finalize-whole-tree-again` · Task · enhancement, landing, gate · done
 
 ## Seen
 
