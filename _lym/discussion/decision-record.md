@@ -200,6 +200,12 @@ Rationale: Codex is on operator hold (`codex-web-hook-probe`), and no hub runs C
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 2: converged; each finding below was fixed or disputed by the round's fixer, and no fresh reviewer has seen the result; the fixer report says which.
+  Review: _lym/reviews/code/round-2-review.md; fixer report: _lym/reviews/code/round-2-fixer-report.md.
+  - unguarded-github-writers-in-tent (class consistency, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - A tier0 test loads the YAML block of `docs/tenter-network.md` (new) through tenter's public policy loader,
