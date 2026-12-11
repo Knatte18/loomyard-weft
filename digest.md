@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:33:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:34:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T13 gate-farm-first
+
+- 12-11 14:34 board-write by ly:orch: changed T13 gate-farm-first: body, title
+- 12-11 14:28 board-write by ly:orch: changed T13 gate-farm-first: body, brief, labels, title
+- 12-11 14:26 board-write by ly:orch: changed T13 gate-farm-first: released, status draft → none
+- 12-11 14:26 board-write by ly:orch: created T13 gate-farm-first (task)
 
 ## reed-status-bar-two-rows
 
@@ -73,12 +80,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 11:29 board-write by ly:orch: changed E8 ts-language-skills-missing: body
 - 12-11 09:07 board-write by ly:orch: changed E8 ts-language-skills-missing: project none → typescript-hubs, because operator 2026-12-11: every TypeScript entry goes in its own project
 - 12-11 07:58 board-write by ly:triage: changed E8 ts-language-skills-missing: triage_skip, because triage: ts-language-skills-missing (E8) waits on work outside this repository, so the skip rule applies
-
-## T13 gate-farm-first
-
-- 12-11 14:28 board-write by ly:orch: changed T13 gate-farm-first: body, brief, labels, title
-- 12-11 14:26 board-write by ly:orch: changed T13 gate-farm-first: released, status draft → none
-- 12-11 14:26 board-write by ly:orch: created T13 gate-farm-first (task)
 
 ## creel-cross-hub-followup-213ce0
 
@@ -1181,8 +1182,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 14:51 run-start by ly:DOBBY: started the run's first pass
 - 12-10 14:35 board-write by ly:orch: changed T6 cache-ttl-audit: body
 - 12-10 14:34 board-write by ly:orch: changed T6 cache-ttl-audit: body
-- 12-10 14:34 board-write by ly:orch: changed T6 cache-ttl-audit: released, status draft → none
-- 12-10 14:34 board-write by ly:orch: created T6 cache-ttl-audit (task)
 
 ## orch-skill-load-after-compact
 
@@ -1325,5 +1324,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 14:56 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-10 14:50 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-10 14:45 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-10 14:34 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
