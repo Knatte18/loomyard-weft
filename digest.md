@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:36:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:38:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gate-farm-first
+
+- 12-11 14:38 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:34 board-write by ly:orch: changed T13 gate-farm-first: body, title
+- 12-11 14:28 board-write by ly:orch: changed T13 gate-farm-first: body, brief, labels, title
+- 12-11 14:26 board-write by ly:orch: changed T13 gate-farm-first: released, status draft → none
+- 12-11 14:26 board-write by ly:orch: created T13 gate-farm-first (task)
 
 ## board-raddle-wait-render-warn
 
@@ -44,13 +52,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 14:11 board-write by ly:orch: changed E9 ts-farm-node-too-followup-f07ee1: body, triage_skip
 - 12-11 12:40 board-write by ly:triage: changed E9 ts-farm-node-too-followup-f07ee1: triage_skip, because E9: skip rule, its work waits on another machine (the farm)
 - 12-11 12:02 board-write by operator: created E9 ts-farm-node-too-followup-f07ee1 (note)
-
-## T13 gate-farm-first
-
-- 12-11 14:34 board-write by ly:orch: changed T13 gate-farm-first: body, title
-- 12-11 14:28 board-write by ly:orch: changed T13 gate-farm-first: body, brief, labels, title
-- 12-11 14:26 board-write by ly:orch: changed T13 gate-farm-first: released, status draft → none
-- 12-11 14:26 board-write by ly:orch: created T13 gate-farm-first (task)
 
 ## reed-status-bar-two-rows
 
@@ -1163,7 +1164,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## root-driven-beam
 
 - 12-10 15:46 landing by ly:DOBBY: root-driven-beam: landed as 8c8c73e4721e
-- 12-10 14:37 run-start by ly:DOBBY: started the run's first pass
 
 ## sonnet-fan-bench
 
@@ -1174,7 +1174,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 14:41 settle by ly:AUTONOMY: handed question #7095 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open, and two of its options would widen the run's scope. The entry's Cap fixes the inputs as "two landed arras runs from docs/research/arras-code-perch-yield.md's sample" and says "Opus is not run again: the runs' recorded Opus rounds are the baseline". The decision record holds only the entry's body; its Decisions and Added-after-Discussion sections are empty, so nothing records what to do when that sample has no recorded Opus Code-Review round or only one run with a Discussion-Review round. The proposal takes Code-Review inputs from outside that study's sample (the darn sample) and Discussion/Plan inputs older than it (raddle-recipe); the alternatives add two Opus rounds the Cap rules out, or change the comparison from Sonnet-vs-Opus to Sonnet-vs-Sonnet. Each departs from the Cap, so the choice is the orch's.
 - 12-10 14:41 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-10 14:41 settle by ly:AUTONOMY: started an answerer for question #7095 from ly:sonnet-fan-bench:darn, because the answerer-start row gives lym the start at the run's level
-- 12-10 14:37 run-start by ly:DOBBY: started the run's first pass
 
 ## heddle-shared-operator-layer
 
@@ -1215,7 +1214,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-10 14:59 landing by ly:DOBBY: perch-cost-followup: landed as 9f3c9b021b5c
 - 12-10 14:59 board-write by operator: removed T1 perch-cost-followup
-- 12-10 14:37 run-start by ly:DOBBY: started the run's first pass
 
 ## Events with no entry
 
