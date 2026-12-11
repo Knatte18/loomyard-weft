@@ -151,3 +151,21 @@ Reads:
 - `internal/stopclass/cells.go`: Cell, Reading, AllowedOverrides, and now ResolvedCell and ResolveCells.
 - `internal/beamcli/autonomytable.go`: the autonomy view, its JSON cell types, readAutonomy, autonomyViewOf and autonomyTable.
 - `internal/beamcli/autonomytable_test.go`: the overview block comparison and the JSON cells test.
+
+## Batch 14-autonomy-page, attempt 1
+
+Card 14 passed its gate after the cold fixer fixed test expectations only.
+boardengine.BeamModes gained RootCells and TableKeys; hubgeom.BeamModes fills them, and AutonomyWithRefusal returns an empty Overrides map, not nil.
+The page, AutonomyPageFile and the link text live in internal/boardengine/autonomypage.go; renderFiles calls addAutonomyPage.
+render.go stays at its ratchet entry, 1110 lines (maps.Copy replaced the design loop).
+BoardSettingKeys lists beam.autonomy_cells, so a worktree-layer write of it re-renders the board;
+TestConfigOverRealHub's write rows now run git clean -fdq in the Bolt checkout after their own assertions.
+Keep comment lines under 120 characters and one sentence per line.
+
+Reads:
+- `internal/boardengine/beammodes.go` lines 20-70: BeamModes and BeamMode types; settingCells at about 324 builds the Settings table cells.
+- `internal/boardengine/render.go` lines 120-160: renderFiles, where the rendered file set is built.
+- `internal/boardengine/replay.go` lines 110-120: isBoardOverview, the replay's claim of overview files.
+- `internal/hubgeom/beammodes.go` lines 37-93: BoardSettingKeys and BeamModes, which fills the modes.
+- `internal/stopclass/actions.go` lines 589-674: RenderActions and the cell renderer that shows an override's source.
+- `internal/configcli/boardrefresh_integration_test.go`: TestConfigWriteRerendersTheBoard, the config-write re-render cases.

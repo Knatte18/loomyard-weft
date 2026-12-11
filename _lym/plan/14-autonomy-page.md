@@ -1,8 +1,8 @@
 # Card 14 — autonomy-page
 
 **Create:**
-- `plan:internal/boardengine#AutonomyPageFile` -> `const AutonomyPageFile = "AUTONOMY.md"`
-- `plan:internal/boardengine#renderAutonomyPage` -> `func renderAutonomyPage(modes *BeamModes) string`
+- `internal/boardengine#AutonomyPageFile`
+- `internal/boardengine#renderAutonomyPage`
 
 **Edit:**
 - `internal/boardengine#BeamModes`
