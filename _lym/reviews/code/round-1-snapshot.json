@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "904517475cdecffe15e3afb8e2946b8e72df1401",
+  "added_decisions": [
+    {
+      "title": "Renewal runs Claude Code outside the tent; lym never makes the token grant",
+      "digest": "f31d0fa4b2bf6b45c5400397f166f01320cdbc95eaabfd1bbcba803e4c515877"
+    }
+  ]
+}
