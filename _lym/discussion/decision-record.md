@@ -46,3 +46,7 @@ Fix: return the saved write's result with a render warning instead of an error w
 - Ruled by arbiter on 2026-12-11, on finding F3, at round 1 at Code-Bouncer of run board-raddle-wait-render-warn: Accept the gap: the logger.Warn on stderr and in the trace for a saved write whose render failed meets the goal's render warning. The run's next round keeps it as it stands and does not build the warning into write reports.
   Follow-up work outside the run, filed as the board note board-raddle-wai-followup-38217f (Carry the board's post-save render warning in write results).
 <!-- /lym:ruling arbiter-r1-38217f -->
+
+<!-- lym:ruling parent-c534b8 -->
+- Ruled by parent on 2026-12-11, on finding F1: Accept the stderr-only render warning, as arbiter ruling arbiter-r1-38217f did; the report-carried warning stays in board-raddle-wai-followup-38217f.
+<!-- /lym:ruling parent-c534b8 -->
