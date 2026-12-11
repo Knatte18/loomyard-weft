@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:39:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:39:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## sandbox-doc-wiki-stale
 
+- 12-11 08:39 settle by ly:AUTONOMY: handed question #7265 on to ly:orch, because the answerer escalated: The asker wants a 'No test seam' decision recorded, so the bug's failing-test step is waived for a docs-only fix. The records do not state that waiver. The entry's Idea asks only to rewrite the prerequisites in docs/sandbox-hub.md and sweep docs/ for wiki mentions. It carries the labels bug and docs and the profile docs, but says nothing about tests. The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and the run has no plan. Whether a docs-only bug may skip the failing test is a design choice the record leaves open. Granting it means recording a decision, which an answerer never does. The orch decides whether to record it.
 - 12-11 08:39 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-11 08:39 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 08:39 settle by ly:AUTONOMY: batched the held-turn notice #7266 of ly:sandbox-doc-wiki-stale:darn, because an answerer works on its question #7265
