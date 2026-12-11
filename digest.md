@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:07:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:07:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T14 tenter-policy-drift-check
+
+- 12-11 18:07 board-write by ly:orch: changed T14 tenter-policy-drift-check: depends_on, handle E4 → T14, kind note → task, status none → draft
+- 12-11 17:21 board-write by ly:orch: created E4 tenter-policy-drift-check (note)
 
 ## T12 raddle-files-rel-followup-51b9b4
 
@@ -145,10 +150,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 16:46 board-write by ly:orch: changed T12 raddle-files-rel-followup-772b50: profile none → light
 - 12-11 16:46 board-write by ly:orch: changed T12 raddle-files-rel-followup-772b50: handle E4 → T12, kind note → task, status none → draft
 - 12-11 15:38 board-write by operator: created E4 raddle-files-rel-followup-772b50 (note)
-
-## E4 tenter-policy-drift-check
-
-- 12-11 17:21 board-write by ly:orch: created E4 tenter-policy-drift-check (note)
 
 ## F2 farm-listener-tent-test
 
