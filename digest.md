@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## strand-broker-daemon
 
+- 12-11 20:07 settle by ly:AUTONOMY: batched the held-turn notice #7609 of ly:strand-broker-daemon:weaver, because an answerer works on its question #7608
 - 12-11 20:07 settle by ly:AUTONOMY: started an answerer for question #7608 from ly:strand-broker-daemon:weaver, because the answerer-start row gives lym the start at the run's level
 - 12-11 19:09 board-write by operator: replaced the decision record of T8 strand-broker-daemon
 - 12-11 19:09 settle by ly:orch: decision add: No-tenter refusal names the lym binary, because lym carries tenter in-process, so the binary is what the operator must fix; naming a PATH install would point at something lym never runs.
