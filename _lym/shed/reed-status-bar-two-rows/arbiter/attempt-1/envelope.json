@@ -1,0 +1,14 @@
+{
+  "verdict": "resume",
+  "reason": "Cause budget at round 1, every input read, live gate green. The one open BLOCKING ledger entry,\ntmuxrec-recordings-hand-edited (review F2, relabeled BLOCKING by the judge under PATTERN-test-stand-ins),\nis not deferred by the fixer report, so the accept is closed and the continue is open; the budget rules\nthen call for a continue. The fixer reports F2 fixed in 1b812faea (the four recordings recorded again from\nreal tmux, source date 2026-12-11, escaping as the recorder writes it), but the verifier left the entry open\nunchecked because F2 was MEDIUM in the review it verified against; round 2's focus already asks whether every\nchanged recording line came from a real run. The F1 fix (repinSessionLineCountsLocked) also adds new\ncross-session behaviour the ledger says needs a fresh review, so another round is worth it.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue reed-status-bar-two-rows"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/reed-status-bar-two-rows/_lym/shed/reed-status-bar-two-rows/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/reed-status-bar-two-rows/_lym/shed/reed-status-bar-two-rows/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step reed-status-bar-two-rows --until-stop --arbiter-attempt 1"
+}

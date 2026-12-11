@@ -1,0 +1,13 @@
+verdict: resume
+reason: |-
+  Cause budget at round 1, every input read, live gate green. The one open BLOCKING ledger entry,
+  tmuxrec-recordings-hand-edited (review F2, relabeled BLOCKING by the judge under PATTERN-test-stand-ins),
+  is not deferred by the fixer report, so the accept is closed and the continue is open; the budget rules
+  then call for a continue. The fixer reports F2 fixed in 1b812faea (the four recordings recorded again from
+  real tmux, source date 2026-12-11, escaping as the recorder writes it), but the verifier left the entry open
+  unchecked because F2 was MEDIUM in the review it verified against; round 2's focus already asks whether every
+  changed recording line came from a real run. The F1 fix (repinSessionLineCountsLocked) also adds new
+  cross-session behaviour the ledger says needs a fresh review, so another round is worth it.
+verbs:
+  - |-
+    lym loom circling continue reed-status-bar-two-rows
