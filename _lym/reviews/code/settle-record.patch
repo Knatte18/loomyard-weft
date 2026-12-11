@@ -1,0 +1,702 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 84f49200b..1c5e380f2 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -28,7 +28,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/battencli/arm.go":               1223,
+ 	"internal/battencli/wire.go":              1778,
+ 	"internal/battenshed/innerrun.go":         1275,
+-	"internal/beamcli/dobbydeps.go":           1334,
++	"internal/beamcli/dobbydeps.go":           1329,
+ 	"internal/boardcli/cli.go":                1550,
+ 	"internal/boardengine/render.go":          1110,
+ 	"internal/boardengine/store.go":           1298,
+diff --git a/docs/overview.md b/docs/overview.md
+index 6be3f07f8..fc67606b2 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -372,7 +372,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/failuretrace/        traces a failed Parent-Align or Finalize verify log to the plan cards, batch commit ranges and untraced locations the landing failure record carries
+ ├── internal/darnengine/          the darn recipe's hub-wide `darn.yaml` config and the verify command every darn verify reads
+ ├── internal/desktophook/         the hub-wide `desktop.yaml` config with its window placement keys, the machine's window command, run after `lym reed window` and `lym ide` open a window and cancellable by its caller, and the machine's added status-bar buttons
+-├── internal/kwinplace/           the KWin and kscreen boundary, the plan that opens a terminal window straight on its KDE Plasma desktop, the flow that puts it into a free tile of the tiling the operator set there, and the retile that puts a hub's windows back in their places
++├── internal/kwinplace/           the KWin and kscreen boundary, the plan that opens a terminal window straight on its KDE Plasma desktop, the flow that puts it into a free tile of the tiling the operator set there, the retile that puts a hub's windows back in their places, and the timed read that homes a window moved by hand where it stands
+ ├── internal/desktoplauncher/     the desktop launchers that run `lym machine start`, one per hub and one for every hub, and one per registered Claude account that runs `lym claude login <n>`: a `.desktop` file on Linux, a `.cmd` file on the Windows desktop, through `wsl.exe` under WSL, and the sole namer of where they live
+ ├── internal/samplerengine/       the sampler recipe's hub-wide `sampler.yaml` config
+ ├── internal/heddleengine/        heddle's instruction layers, the one lym ships in its binary and the repository's `heddle.json`, each entry's condition on the files the repository tracks, lym's rules for where an instruction lives, their rendering into a worktree's CLAUDE and AGENTS files, its `.claude/settings.local.json`, its `board-policy` skill and a session's system prompt, the Bolt checkout's files of what each kind of target receives, `ORCH.md` of what an orch session reads at its launch among them, indexed by `HEDDLE.md`, and the hub-wide `heddle.yaml` that turns the hub's overrides of shipped entries on
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index 9feb05402..e4e33d670 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -632,12 +632,7 @@ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, sta
+ 		if err != nil {
+ 			return dobbyengine.Deps{}, err
+ 		}
+-		var relayEpisodes logger.EpisodeSet
+-		deps.Tick = func(ctx context.Context, _ dobbyengine.TickInput) (bool, error) {
+-			restartHubPushers(prime, startPusher, runpusher.TargetRefused, func(t runpusher.Target) error { return settleRefusedParent(prime, t) })
+-			tickAutonomy(ctx, module)
+-			return false, errors.Join(carrier.Tick(), ensureSlackRelay(prime, &relayEpisodes))
+-		}
++		deps.Tick = primeTick(prime, module, carrier, startPusher)
+ 		deps.CheckBinary = holdReexec(carrier.HoldsReexec, deps.CheckBinary)
+ 		deps.PushSummary = hubPushSummary(prime)
+ 		if intake, err := hubIntakeDeps(prime, boardDir); err != nil {
+diff --git a/internal/beamcli/dobbyprime.go b/internal/beamcli/dobbyprime.go
+index 602e95252..e73cdaf7a 100644
+--- a/internal/beamcli/dobbyprime.go
++++ b/internal/beamcli/dobbyprime.go
+@@ -1,19 +1,42 @@
+-// dobbyprime.go fills the seams the hub wiring gives the prime's dobby alone that read the hub's gate config:
+-// the upkeep checks' gate call and the build cache trim.
++// dobbyprime.go fills seams the hub wiring gives the prime's dobby alone:
++// its Tick, and the upkeep checks' gate call and the build cache trim, which read the hub's gate config.
+ 
+ package beamcli
+ 
+ import (
+ 	"context"
++	"errors"
+ 	"fmt"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/autonomyengine"
+ 	"github.com/Knatte18/loomyard/internal/buildcache"
++	"github.com/Knatte18/loomyard/internal/dobbyengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/hibernateengine"
++	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/reedcli"
++	"github.com/Knatte18/loomyard/internal/runpusher"
+ )
+ 
++// primeTick returns the prime dobby's Tick.
++// It restarts the hub's pushers through startPusher and settles a parent target whose push is refused.
++// It runs the autonomy module's tick.
++// It also reads where the hub's terminal windows stand, at most every few minutes and off the tick.
++// It carries the hub's hibernate request and keeps the Slack relay up, and returns their errors joined.
++func primeTick(prime *lymcwd.Location, module *autonomyengine.Module, carrier *hibernateengine.Carrier, startPusher func(runpusher.Target) (bool, error)) func(context.Context, dobbyengine.TickInput) (bool, error) {
++	var relayEpisodes logger.EpisodeSet
++	windowHomes := reedcli.NewWindowHomeReader(prime)
++	return func(ctx context.Context, input dobbyengine.TickInput) (bool, error) {
++		restartHubPushers(prime, startPusher, runpusher.TargetRefused, func(t runpusher.Target) error { return settleRefusedParent(prime, t) })
++		tickAutonomy(ctx, module)
++		windowHomes.Tick(ctx, input.Now)
++		return false, errors.Join(carrier.Tick(), ensureSlackRelay(prime, &relayEpisodes))
++	}
++}
++
+ // hubUpkeepCall renders the gate call of the upkeep checks the prime's board-tidy agent runs, from prime's gate config.
+ // Under a language row without Go's extras it renders none, since only those find the marked tests.
+ func hubUpkeepCall(prime *lymcwd.Location) func() (string, error) {
+diff --git a/internal/beamcli/doc.go b/internal/beamcli/doc.go
+index 590a9726e..94916a524 100644
+--- a/internal/beamcli/doc.go
++++ b/internal/beamcli/doc.go
+@@ -306,6 +306,8 @@
+ // The dobby's working directory is the hub root and never a worktree.
+ // Only the prime's dobby carries the hub's hibernate request and Slack relay.
+ // It alone also trims the build cache of the scoper the hub's gate config names.
++// Its `Tick` alone also starts a read of where the hub's terminal windows stand, at most every few minutes.
++// The read records a window moved by hand into a tile of another desktop as homed there.
+ // Inside a closed area its relay starts and its presence reads go through the area's supervisor.
+ // It also restarts the hub's pushers at the start of its `Tick`, the one hub-wide pusher restart:
+ // the prime's, the board's, the landing target's and that of each beam pair with parent work.
+diff --git a/internal/kwinplace/doc.go b/internal/kwinplace/doc.go
+index 945a526a2..0c98dc4d3 100644
+--- a/internal/kwinplace/doc.go
++++ b/internal/kwinplace/doc.go
+@@ -78,7 +78,16 @@
+ //
+ // A placement runs in a detached process of its own, which Spawn starts,
+ // so the verb that opened the window returns at once.
+-// Nothing watches a placed window once its placement ends.
++// Nothing watches a placed window once its placement ends, but a read on a timer records where the hub's windows stand.
++// It records a window that stands in a tile of another desktop than its home as homed there,
++// so the next placement or retile puts it back where the operator moved it.
++// It finds each window through its session's terminal clients, as a placement finds its parent orch's window.
++// While the window an entry names is open, it takes no other window for that entry.
++// It holds the placement lock while it queries and writes, and it moves no window.
++// A window keeps its home while its placement runs or it is minimized.
++// It keeps it too while its worktree's mode is off or cannot be read.
++// So does one on several desktops or on all, on another screen or in no tile.
++// So does one that stands where it was last placed or seen, so a window put past its full home keeps that home.
+ //
+ // A retile, run by hand, puts the hub's open windows back on their home desktops under the same placement lock.
+ // A window already in a tile of its home stays in it.
+diff --git a/internal/kwinplace/homeread.go b/internal/kwinplace/homeread.go
+new file mode 100644
+index 000000000..9943103d6
+--- /dev/null
++++ b/internal/kwinplace/homeread.go
+@@ -0,0 +1,204 @@
++// homeread.go records a hub window the operator moved into a tile of another desktop as homed there.
++
++package kwinplace
++
++import (
++	"context"
++	"fmt"
++	"maps"
++	"slices"
++
++	"github.com/Knatte18/loomyard/internal/beamsetting"
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// HomeReadRequest is a hub whose open windows are read for the desktops they now stand on.
++type HomeReadRequest struct {
++	// BoltDir is the hub's Bolt checkout, under which the remembered places are kept.
++	BoltDir string
++	// Mode returns the window placement mode in force for the window of a worktree: off, same or next.
++	Mode func(worktree string) (string, error)
++	// Clients returns the process ids of the terminal clients attached to the session of a worktree.
++	Clients func(worktree string) ([]int, error)
++}
++
++// RehomedWindow is a window of the hub that a read found in a tile of another desktop than its home.
++type RehomedWindow struct {
++	Worktree string
++	// Desktop is the name of the desktop it is now homed on.
++	Desktop string
++}
++
++// movedWindow is a remembered window that stands in a tile of a desktop its entry does not record it on.
++type movedWindow struct {
++	worktree string
++	// pid is the window process the entry named when it was read.
++	pid    int
++	window Window
++	to     Desktop
++}
++
++// RecordMovedHomes records each open window of the hub that was moved into a tile of another desktop as homed there.
++// The next placement or retile then puts it back where it stands now.
++// It moves no window, and it holds the placement lock throughout, so no placement runs between its query and its write.
++// It queries nothing when no placed window's worktree has a mode that places, and queried reports whether it did.
++// A window is found through the process trees of its session's terminal clients, never by its title alone.
++// While the window its entry names is open, no other window is taken for it.
++// A window keeps its home while its placement runs or it is minimized.
++// It keeps it too while its worktree's mode is off or cannot be read.
++// So does a window that sits on several desktops or on all, on another screen than the tiling one, or in no tile.
++// So does one that stands where it was last placed or seen, as one put past its full home does.
++// A window seen back on its home, in a tile or not, is recorded as last seen there.
++// The windows sitting on a desktop that took one are ordered as they stand there.
++// The write is one locked update of the places file.
++// An entry that has since taken a newer window is left unchanged.
++// It returns the windows it homed anew.
++func (f Flow) RecordMovedHomes(ctx context.Context, req HomeReadRequest) (rehomed []RehomedWindow, queried bool, err error) {
++	path := PlacesPath(req.BoltDir)
++	remembered := ReadPlaces(path)
++	if !slices.ContainsFunc(slices.Collect(maps.Keys(remembered)), func(worktree string) bool {
++		return remembered[worktree].Settled() && modePlaces(req.Mode, worktree)
++	}) {
++		return nil, false, nil
++	}
++	tilingOutput, err := f.ReadTilingOutput(ctx)
++	if err != nil {
++		return nil, false, fmt.Errorf("kwinplace: read the tiling screen: %w", err)
++	}
++	release, err := f.lockPlacements(ctx)
++	if err != nil {
++		return nil, false, err
++	}
++	defer release()
++
++	snap, _, err := f.Query(ctx, tilingOutput, f.now(), defaultScriptLockWait)
++	if err != nil {
++		return nil, false, err
++	}
++	moved := planMovedWindows(snap, ReadPlaces(path), tilingOutput, req, f.parentPID)
++	if len(moved) == 0 {
++		return nil, true, nil
++	}
++	err = writePlaces(path, func(places Places) Places {
++		rehomed = nil
++		found := map[string]Window{}
++		takers := map[string]bool{}
++		for _, m := range moved {
++			entry, remembers := places[m.worktree]
++			if !remembers || entry.PID != m.pid || !entry.Settled() {
++				continue
++			}
++			if snap.homeOf(entry) != m.to.ID {
++				rehome(places, &entry, m.to.ID, snap.Desktops)
++				entry.Output = tilingOutput
++				found[m.worktree], takers[m.to.ID] = m.window, true
++				rehomed = append(rehomed, RehomedWindow{Worktree: m.worktree, Desktop: m.to.Name})
++			}
++			entry.LastDesktop = m.to.ID
++			places[m.worktree] = entry
++		}
++		for desktop := range takers {
++			renumber(places, desktop, sittingOn(snap, places, desktop, found))
++		}
++		return places
++	})
++	if err != nil {
++		return nil, true, err
++	}
++	return rehomed, true, nil
++}
++
++// modePlaces reports whether the worktree's mode can be read and is one that places its window.
++func modePlaces(mode func(string) (string, error), worktree string) bool {
++	inForce, err := mode(worktree)
++	return err == nil && inForce != beamsetting.WindowPlacementOff
++}
++
++// planMovedWindows returns the remembered windows whose desktop is to be recorded.
++// Such a window stands in a tile of a desktop it was not last recorded on.
++// A window back on its home counts in a tile or not, and one with no home among the desktops counts wherever it is tiled.
++// They come in worktree order.
++// parentOf returns the parent process of a process, and false when it is not known.
++func planMovedWindows(snap Snapshot, places Places, tilingOutput string, req HomeReadRequest, parentOf func(pid int) (int, bool)) []movedWindow {
++	var moved []movedWindow
++	for _, worktree := range slices.Sorted(maps.Keys(places)) {
++		entry := places[worktree]
++		if !entry.Settled() {
++			continue
++		}
++		clients, err := req.Clients(worktree)
++		if err != nil {
++			logger.Debug("kwinplace: the session's terminal clients were not listed, so its window keeps its home", "worktree", worktree, "error", err)
++			continue
++		}
++		window, found := sessionWindow(snap, clients, entry, parentOf)
++		desktop := desktopOf(window)
++		if !found || window.Minimized || window.Output != tilingOutput || desktop == "" {
++			continue
++		}
++		home := snap.homeOf(entry)
++		if desktop == entry.LastDesktop && home != "" {
++			continue
++		}
++		to := slices.IndexFunc(snap.Desktops, func(d Desktop) bool { return d.ID == desktop })
++		if _, tiled := zoneHolding(snap.Tiles[desktop], window.InternalID); to < 0 || !tiled && desktop != home {
++			continue
++		}
++		// The mode may be read from the worktree's settings on disk, so it is asked last.
++		if !modePlaces(req.Mode, worktree) {
++			continue
++		}
++		moved = append(moved, movedWindow{worktree: worktree, pid: entry.PID, window: window, to: snap.Desktops[to]})
++	}
++	return moved
++}
++
++// sessionWindow returns the window that shows a session whose terminal clients are clients.
++// A client's window is the one KWin reports for the nearest process up its ancestor chain, the client itself included.
++// The window of entry's process is taken when it is the only window of some client's process.
++// Otherwise none is found while the window entry names is open, since a retile would move that window.
++// Once it is closed, the first client, in the order given, whose chain reaches a process with windows decides.
++// A deciding process with several windows finds none, since which of them shows the session is not known.
++func sessionWindow(snap Snapshot, clients []int, entry Entry, parentOf func(pid int) (int, bool)) (Window, bool) {
++	var first []Window
++	for _, client := range clients {
++		_, windows := windowsUpFrom(snap, client, parentOf)
++		if len(windows) == 1 && windows[0].PID == entry.PID {
++			return windows[0], true
++		}
++		if len(first) == 0 {
++			first = windows
++		}
++	}
++	if _, open := windowIn(snap, entry.PID, entry.Title); open || len(first) != 1 {
++		return Window{}, false
++	}
++	return first[0], true
++}
++
++// sittingOn returns the worktrees whose placed windows sit on desktop and are homed there, in the order they stand.
++// found holds the windows already known for their worktrees; any other worktree's window is the one its entry names.
++// A minimized window is left out, so it keeps its position as an absent one does.
++func sittingOn(snap Snapshot, places Places, desktop string, found map[string]Window) []string {
++	var windows []Window
++	owner := map[string]string{}
++	for worktree, entry := range places {
++		if !entry.Settled() || entry.Home != desktop {
++			continue
++		}
++		window, open := found[worktree]
++		if !open {
++			window, open = windowIn(snap, entry.PID, entry.Title)
++		}
++		if !open || window.Minimized || desktopOf(window) != desktop {
++			continue
++		}
++		windows = append(windows, window)
++		owner[window.InternalID] = worktree
++	}
++	var sitting []string
++	for _, id := range CurrentOrder(snap.Tiles[desktop], windows) {
++		sitting = append(sitting, owner[id])
++	}
++	return sitting
++}
+diff --git a/internal/kwinplace/homeread_test.go b/internal/kwinplace/homeread_test.go
+new file mode 100644
+index 000000000..b626f2d5f
+--- /dev/null
++++ b/internal/kwinplace/homeread_test.go
+@@ -0,0 +1,235 @@
++// homeread_test.go pins which moved windows a read of the hub's windows homes anew, over hand-built snapshots.
++
++package kwinplace
++
++import (
++	"context"
++	"errors"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/google/go-cmp/cmp"
++)
++
++// TestFlow_RecordMovedHomes starts each case from window 1, homed on d2, standing in the first tile of d3.
++// Its session's one terminal client, process 950, runs under the window's process.
++func TestFlow_RecordMovedHomes(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	// The walk up a client's ancestors stops before process 1, so the window's process takes another id.
++	const windowPID = 9
++	movable := func(desktops ...string) Window {
++		window := planWindow(1, desktops...)
++		window.PID = windowPID
++		return window
++	}
++
++	tests := []struct {
++		name  string
++		setup func(h *flowHarness, entry *Entry)
++		// clients answers the session's terminal clients of t1; nil means process 950.
++		clients func(h *flowHarness) ([]int, error)
++		// mode answers each worktree's mode; nil means same.
++		mode     func(string) (string, error)
++		wantHome string
++		// wantPID and wantLast are the saved entry's window process and last desktop, unchecked when zero.
++		wantPID  int
++		wantLast string
++		want     []RehomedWindow
++	}{
++		{
++			name: "AWindowInATileOfAnotherDesktopIsHomedThere",
++			// Window 3, homed on d3 under key 1, stands in the tile after window 1.
++			setup: func(h *flowHarness, _ *Entry) {
++				h.windows = append(h.windows, planWindow(3, "d3"))
++				h.tiles["d3"] = tilesHolding("w1", "w3", "")
++				h.seed(homed(3, "d3", 1))
++			},
++			wantHome: "d3",
++			want:     []RehomedWindow{{Worktree: "t1", Desktop: "B2"}},
++		},
++		{
++			name:     "AWindowStandingWhereItWasLastPutKeepsItsHome",
++			setup:    func(_ *flowHarness, entry *Entry) { entry.LastDesktop = "d3" },
++			wantHome: "d2",
++		},
++		{
++			name: "AWindowSeenBackOnItsHomeIsRecordedThere",
++			setup: func(h *flowHarness, entry *Entry) {
++				entry.LastDesktop = "d3"
++				h.windows = []Window{movable("d2")}
++			},
++			wantHome: "d2",
++			wantLast: "d2",
++		},
++		{
++			name: "TheEntrysOwnWindowDecidesOverAnEarlierClient",
++			setup: func(h *flowHarness, _ *Entry) {
++				h.windows = append(h.windows, planWindow(8, "d1"))
++				h.tiles["d1"] = tilesHolding("w8", "", "")
++				h.parents[960] = 8
++			},
++			clients:  func(*flowHarness) ([]int, error) { return []int{960, 950}, nil },
++			wantHome: "d3",
++			want:     []RehomedWindow{{Worktree: "t1", Desktop: "B2"}},
++		},
++		{
++			name: "AnotherTerminalBesideTheEntrysOpenWindowKeepsItsHome",
++			setup: func(h *flowHarness, _ *Entry) {
++				h.windows = append(h.windows, planWindow(8, "d1"))
++				h.tiles["d1"] = tilesHolding("w8", "", "")
++				h.parents[960] = 8
++			},
++			clients:  func(*flowHarness) ([]int, error) { return []int{960}, nil },
++			wantHome: "d2",
++		},
++		{
++			name: "AnEntryThatTookANewerWindowDuringTheReadIsLeftAlone",
++			clients: func(h *flowHarness) ([]int, error) {
++				// The newer window is settled too, so only its process id tells it apart.
++				return []int{950}, errors.Join(RecordOpen(h.path, "t1", 77, "T77!", h.now), Settle(h.path, "t1", 77, "", h.now))
++			},
++			wantHome: "d2",
++			wantPID:  77,
++		},
++		{
++			name:     "AWindowWithNoHomeIsHomedWhereItIsTiled",
++			setup:    func(_ *flowHarness, entry *Entry) { entry.Home = "" },
++			wantHome: "d3",
++			want:     []RehomedWindow{{Worktree: "t1", Desktop: "B2"}},
++		},
++		{
++			name: "AWindowInATileOfItsHomeKeepsIt",
++			setup: func(h *flowHarness, _ *Entry) {
++				h.windows = []Window{movable("d2")}
++				h.tiles["d2"] = tilesHolding("w1", "", "")
++			},
++			wantHome: "d2",
++		},
++		{
++			name:     "AnUntiledWindowKeepsItsHome",
++			setup:    func(h *flowHarness, _ *Entry) { h.tiles["d3"] = tilesHolding("", "", "") },
++			wantHome: "d2",
++		},
++		{
++			name:     "AWindowOnEveryDesktopKeepsItsHome",
++			setup:    func(h *flowHarness, _ *Entry) { h.windows = []Window{movable("d1", "d2", "d3")} },
++			wantHome: "d2",
++		},
++		{
++			name:     "AMinimizedWindowKeepsItsHome",
++			setup:    func(h *flowHarness, _ *Entry) { h.windows[0].Minimized = true },
++			wantHome: "d2",
++		},
++		{
++			name:     "AWindowOnAnotherScreenKeepsItsHome",
++			setup:    func(h *flowHarness, _ *Entry) { h.windows[0].Output = "HDMI" },
++			wantHome: "d2",
++		},
++		{
++			name:     "AWindowWhosePlacementRunsKeepsItsHome",
++			setup:    func(_ *flowHarness, entry *Entry) { entry.SettledBy = 0 },
++			wantHome: "d2",
++		},
++		{
++			name:     "AWorktreeWhoseModeIsOffKeepsItsHome",
++			mode:     offFor("t1"),
++			wantHome: "d2",
++		},
++		{
++			name: "AModeThatDoesNotReadKeepsItsHome",
++			mode: func(worktree string) (string, error) {
++				if worktree == "t1" {
++					return "", errors.New("mode unreadable")
++				}
++				return "same", nil
++			},
++			wantHome: "d2",
++		},
++		{
++			name:     "ASessionWithNoClientKeepsItsHome",
++			clients:  func(*flowHarness) ([]int, error) { return nil, nil },
++			wantHome: "d2",
++		},
++		{
++			name:     "ASessionWhoseClientsAreNotListedKeepsItsHome",
++			clients:  func(*flowHarness) ([]int, error) { return nil, errors.New("tmux broke") },
++			wantHome: "d2",
++		},
++		{
++			name: "AClientWhoseProcessShowsSeveralWindowsKeepsItsHome",
++			setup: func(h *flowHarness, entry *Entry) {
++				// Neither window reads as the entry's own.
++				entry.Title = "closed"
++				second := movable("d1")
++				second.InternalID = "w1b"
++				h.windows = append(h.windows, second)
++			},
++			wantHome: "d2",
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			h := newFlowHarness(t)
++			h.windows = []Window{movable("d3")}
++			h.parents[950] = windowPID
++			h.tiles["d3"] = tilesHolding("w1", "", "")
++			entry := homed(1, "d2", 0)
++			entry.PID, entry.SettledBy = windowPID, windowPID
++			if tt.setup != nil {
++				tt.setup(h, &entry)
++			}
++			h.seed(entry)
++			// Window 2 is closed; its entry holds key 0 of d3.
++			h.seed(homed(2, "d3", 0))
++			clients := tt.clients
++			if clients == nil {
++				clients = func(*flowHarness) ([]int, error) { return []int{950}, nil }
++			}
++			mode := tt.mode
++			if mode == nil {
++				mode = func(string) (string, error) { return "same", nil }
++			}
++
++			got, _, err := h.flow.RecordMovedHomes(context.Background(), HomeReadRequest{
++				BoltDir: h.req.BoltDir,
++				Mode:    mode,
++				Clients: func(worktree string) ([]int, error) {
++					if worktree != "t1" {
++						return nil, nil
++					}
++					return clients(h)
++				},
++			})
++			if err != nil {
++				t.Fatalf("RecordMovedHomes() error = %v", err)
++			}
++			if diff := cmp.Diff(tt.want, got); diff != "" {
++				t.Errorf("RecordMovedHomes() mismatch (-want +got):\n%s", diff)
++			}
++			if len(h.applies) != 0 {
++				t.Errorf("applies = %v; want none", h.applies)
++			}
++			saved := ReadPlaces(h.path)["t1"]
++			if saved.Home != tt.wantHome {
++				t.Errorf("home of t1 = %q; want %q", saved.Home, tt.wantHome)
++			}
++			if tt.wantPID != 0 && saved.PID != tt.wantPID {
++				t.Errorf("window process of t1 = %d; want %d", saved.PID, tt.wantPID)
++			}
++			if tt.wantLast != "" && saved.LastDesktop != tt.wantLast {
++				t.Errorf("last desktop of t1 = %q; want %q", saved.LastDesktop, tt.wantLast)
++			}
++			if tt.want == nil {
++				return
++			}
++			want := entry
++			want.Home, want.HomeName, want.HomeNumber, want.OrderKey, want.LastDesktop, want.Output = "d3", "B2", 3, 1, "d3", "DP"
++			if diff := cmp.Diff(want, saved); diff != "" {
++				t.Errorf("entry of t1 mismatch (-want +got):\n%s", diff)
++			}
++		})
++	}
++}
+diff --git a/internal/reedcli/doc.go b/internal/reedcli/doc.go
+index 32ba4fbc3..a917fd827 100644
+--- a/internal/reedcli/doc.go
++++ b/internal/reedcli/doc.go
+@@ -53,4 +53,8 @@
+ // `retile`, run by hand, puts the hub's open terminal windows back into free tiles of their home desktops.
+ // It reads each window's placement mode as `place-window` does.
+ // A window whose mode is off or cannot be read stays where it is.
++//
++// WindowHomeReader, which the prime's dobby ticks, reads every few minutes where the hub's terminal windows stand.
++// It records a window the operator moved into a tile of another desktop as homed there.
++// It reads the desktop config and placement modes `retile` reads.
+ package reedcli
+diff --git a/internal/reedcli/homeread.go b/internal/reedcli/homeread.go
+new file mode 100644
+index 000000000..4f1f5080f
+--- /dev/null
++++ b/internal/reedcli/homeread.go
+@@ -0,0 +1,88 @@
++// homeread.go reads, on a timer, where the hub's terminal windows stand, through internal/kwinplace.
++// A window moved by hand into a tile of another desktop is recorded as homed there.
++
++package reedcli
++
++import (
++	"context"
++	"sync/atomic"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/kwinplace"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++)
++
++// windowHomeReadInterval is the least time between the starts of two reads of where the hub's windows stand.
++const windowHomeReadInterval = 3 * time.Minute
++
++// WindowHomeReader keeps the home of each terminal window of a hub on the desktop the operator moved it to.
++// The next machine start or retile then puts the window back where the operator left it.
++// A window counts once it stands in a tile of that desktop.
++// It reads on a timer alone: Tick starts a read once the interval has passed since the last one started.
++// Each read runs on a goroutine of its own and never two at once, so a slow KWin holds up no caller.
++// Tick is not safe for concurrent use.
++type WindowHomeReader struct {
++	prime *lymcwd.Location
++	// last is when the last read started, zero before the first.
++	last time.Time
++	// reading reports that a read runs; only that read touches failures.
++	reading  atomic.Bool
++	failures logger.Episode
++}
++
++// NewWindowHomeReader returns the reader of the windows of the hub whose prime worktree is prime.
++func NewWindowHomeReader(prime *lymcwd.Location) *WindowHomeReader {
++	return &WindowHomeReader{prime: prime}
++}
++
++// Tick starts a read at now when none runs and the interval has passed since the last one started.
++// The read follows the prime's desktop config and each worktree's placement mode, as retile does,
++// and it ends when ctx does.
++// A read that fails is logged once per episode, and every window keeps its home.
++// A read cut short because ctx ended counts as no failure.
++func (r *WindowHomeReader) Tick(ctx context.Context, now time.Time) {
++	if r.reading.Load() || now.Sub(r.last) < windowHomeReadInterval {
++		return
++	}
++	r.last = now
++	r.reading.Store(true)
++	go func() {
++		defer r.reading.Store(false)
++		r.read(ctx)
++	}()
++}
++
++// read records the hub's windows that were moved into a tile of another desktop as homed there.
++func (r *WindowHomeReader) read(ctx context.Context) {
++	rehomed, queried, err := recordMovedWindowHomes(ctx, r.prime)
++	if err != nil {
++		if ctx.Err() == nil {
++			r.failures.Fail("reedcli: where the hub's windows stand was not read; every window keeps its home", "hub", r.prime.HubPath, "error", err)
++		}
++		return
++	}
++	// A read that asked KWin nothing says nothing of whether it answers again.
++	if !queried {
++		return
++	}
++	r.failures.Recover("reedcli: where the hub's windows stand reads again", "hub", r.prime.HubPath)
++	for _, window := range rehomed {
++		logger.Info("reedcli: a window moved by hand is homed on the desktop it stands on", "worktree", window.Worktree, "desktop", window.Desktop)
++	}
++}
++
++// recordMovedWindowHomes records the windows of the hub of prime that were moved into a tile of another desktop.
++// Each is recorded as homed there, and the ones homed anew are returned.
++// queried reports whether KWin was asked where the windows stand.
++func recordMovedWindowHomes(ctx context.Context, prime *lymcwd.Location) (rehomed []kwinplace.RehomedWindow, queried bool, err error) {
++	flow, retile, err := retileFlow(prime)
++	if err != nil {
++		return nil, false, err
++	}
++	return flow.RecordMovedHomes(ctx, kwinplace.HomeReadRequest{
++		BoltDir: retile.BoltDir,
++		Mode:    retile.Mode,
++		Clients: func(worktree string) ([]int, error) { return sessionClientPIDs(prime.HubPath, worktree) },
++	})
++}
+diff --git a/internal/reedcli/retile.go b/internal/reedcli/retile.go
+index 1bac3cbb6..9e3e67337 100644
+--- a/internal/reedcli/retile.go
++++ b/internal/reedcli/retile.go
+@@ -100,8 +100,9 @@ A window is not taken home while its placement still runs, when window
+ placement is off for its worktree, when it is minimized, when it has no
+ home desktop or its home is no longer a desktop, and when its home has no
+ free tile left for it. A window moved by hand to another desktop takes
+-that desktop as its home once another window is placed, and retile then
+-leaves it there. Last, each of the hub's windows that sits in no tile goes
++that desktop as its home once another window is placed, or within a few
++minutes when it stands in a tile there, and retile then leaves it there.
++Last, each of the hub's windows that sits in no tile goes
+ into the first free tile of the desktop it is on or a later one, and stays
+ where it is when none has one.
+ 
