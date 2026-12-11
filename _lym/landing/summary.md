@@ -1,63 +1,70 @@
-# Keep a live run's prebuilt lym; name only the fixer's spent-halt commits
+# Keep a live run's prebuilt binary and name only the fixer's commits
 
-This change fixes two faults that each halted a landing for the wrong reason.
+Two defects showed up when Finalize halted on a test run that had been hibernated for hours.
 
-## The prebuilt store pruned a binary a live run still used
+**The prebuilt store pruned a binary that a live run was still using.**
+The prune judged an entry by its modification time alone, so a suspended host made a binary in use look stale.
+The run's tests then failed on the missing file, and Finalize spent its fixer attempts on them.
 
-`storePrebuilt` (`internal/gaterun/prebuild.go`) marked a stored binary as used once, when a run took it.
-`pruneStore` then removed every other entry whose modification time was more than `prebuiltRetention` (2h) old.
-Nothing told the prune which binaries live runs still held.
-A suspended or hibernated host ages a binary that a run still uses, so a gate in another worktree could delete it mid-run.
-Every test that ran `lym` then failed with `lymbin: the prebuilt lym binary is missing or not executable`.
-The removal was never logged.
+**The spent-fixer halt named commits the fixer never made.**
+Its range ran to the current HEAD, so it took in later parent merges and other commits.
 
-- **Hold per run.** A run takes a shared lock on a hold file beside the stored binary (`<entry>.hold`, path from `lock.TrackedFileLockPath`).
-  It holds the lock until the cleanup that `PrebuildLym` returns, which both callers already defer.
-  The prune removes an entry past its retention only once it takes that lock exclusive, so a held binary stays however old it looks.
-  An old hold file is pruned the same way, under its own lock.
-  A run that takes its hold on a hold file the prune is removing sees the file gone after locking and locks a fresh one.
-- **Logging.** Each pruned entry is logged, and so is each entry kept past its retention because a live run holds it.
-- **A vanished binary judges no code.** A failed tier run whose prebuilt binary is gone once its commands end prints and logs a new line, `gateslot.PrebuiltLostLine`.
-  It does so in `gatecli`'s `runInvocations` and in `gaterun.RunAttempt`, which a farm runs.
-  `verifytree` marks such a log `PrebuiltLost` and counts it in `Result.Unjudged`.
-  The landing gate's `checkResult` runs such a call once more before any fixer, as it already did for a gate config refusal.
-  A rerun that loses its binary again halts with the new halt kind `prebuilt-lost`, which is transient, and spends no fixer attempt.
-  A detached run's cold fixer skips such a run too.
+Closes #432
+Closes #433
 
-## The spent halt named commits the fixer never made
+## What changes
 
-`endSpent` (`internal/landingshed/finalize.go`) named the fixer's commits as the range from the attempt record's `Baseline` to the current task HEAD.
-A Finalize entry resumed after the first spent halt still read that HEAD.
-After a parent merge, the range grew to cover the merge and every commit made after the fixer ended.
-
-- After each fixer turn, the fixer loop writes the HEAD the turn ended at into the attempt record's new `FixerHead` field.
-- The spent halt names `Baseline..FixerHead`.
-  It names no range when no fixer turn of the entry ended, or when the range is empty.
-- `rebaseAfterParentMerge`, which moves `Baseline` past a parent merge onto a let-through change, clears `FixerHead` with it.
+- A run holds the stored binary until its cleanup. The prune and the farm cache trim leave a held binary in place.
+- The prune logs what it removes. The farm cache trim can stay over its target when the excess is held.
+- A failed run whose binary vanished is reported as having judged no code.
+  Parent-Align, Finalize and the verify after a fixer turn run such a call once more.
+  A second loss there is not handed to a fixer, and a landing halt for it has the new `prebuilt-lost` halt kind.
+  PR-Review does not rerun: it halts on the first loss.
+- `prebuilt-lost` is a transient halt kind, beside `budget-only` and `memory-pressure`.
+- The spent halt names `Baseline..FixerHead`, where `FixerHead` is the HEAD at the end of the fixer's last turn.
 
 ## Design decisions
 
-- The hold is an OS file lock, not a lease file with a time.
-  A lock dies with its process, so a crashed run leaves no stale hold, and no clock is read across a suspend.
-- A lost binary leads to one rerun at Finalize rather than a rerun inside `lym gate test`.
-  The hold keeps the binary from vanishing in the first place, so the line is a safety net; the rerun gets a binary of its own.
-- `gatecli/tierrun.go` sat over the file length cap, so its empty-tier check moved unchanged to `gatecli/emptytier.go`, beside the existing `emptytier_test.go`.
-  The file now sits under the cap, and its ratchet entry is removed.
-  `finalize.go` shrank, and its ratchet entry dropped to 1701.
+- **The hold is a file lock, not a timestamp refresh.**
+  A run takes a shared lock on `<binary>.hold`, which lasts through a suspend and ends with the process.
+  A second lock beside the store directory keeps removals from running while a hold is being taken.
+  A removal that cannot take that lock at once does nothing.
+- **Two separate output lines.**
+  Each failed run that lost its binary prints a notice.
+  The call prints the line that marks it unjudged only when no other failed run judged the code.
+  A memory pressure stop among the unjudged runs takes precedence.
+- **A lost binary outweighs that run's own failures.**
+  A run that lost its binary counts as unjudged even if some of its failures are real.
+  Where the call is rerun, the rerun judges them; elsewhere they wait for the next run.
+- **Some spent halts name no range.**
+  That is so when no fixer turn was recorded, including attempt records written before this change.
+  It is also so after Finalize moves the baseline past a parent merge, which clears `FixerHead`.
+- The empty-tier check moves unchanged from `internal/gatecli/tierrun.go` to `emptytier.go`, for the file length cap.
 
-## Tests
+## To check by hand
 
-- `gaterun`: a held entry survives a prune past its retention and is pruned once released.
-  A missing entry is reported as not held.
-  `LostPrebuiltLine` names only a missing binary.
-- `verifytree`: a log holding the prebuilt-lost line yields `PrebuiltLost` and an unjudged result.
-- `landingshed`: a lost binary reruns the call once, and a pass passes the gate; a second loss halts with no fixer.
-  `prebuilt-lost` is a transient halt kind.
-  A spent entry resumed after a parent merge names only `Baseline..FixerHead`.
-  An entry whose fixer ended no turn names no range.
-  A spent cap records the last turn's head.
+- **The farm cache trim and holds** (`internal/farmserve/trim.go`).
+  The concern is that the trim ignores holds.
+  It now removes prebuilt binaries through `gaterun.RemoveUnheldPrebuilt` and never lists hold files on their own.
+- **The fixer's head after an unchecked turn** (`internal/landingshed/fixerrun.go`).
+  The concern is that a turn that never reaches the post-turn check, such as a timeout, leaves its commits out of the range.
+  The head is now also recorded when the session ends.
+  A process killed in the middle of a session still records nothing for that turn.
+- **Tests for the hold and the lost-binary output** (`internal/gaterun`, `internal/gatecli`).
+  The concern is that no test pins that a run takes the hold or prints the notice.
+  Check that the added tests cover both, including the copies path.
+- **How the lost-binary line is read** (`internal/gatecli/closing.go`, `internal/verifytree/verify.go`).
+  The concern is that one run's lost binary marks the whole call unjudged, hiding another run's real failure.
+  The notice and the closing line are now separate, as described above.
+- **Removing the hold file** (`removeUnheld` in `internal/gaterun/prebuild.go`).
+  The concern is that the prune unlinks a hold file that a run is locking.
+  The entry's lock is released before the removal, because Windows deletes no open file.
+  Only the exclusive store lock keeps a new hold out in that gap.
+- **Mixed binary versions.**
+  A binary built before this change prunes by age alone and ignores holds.
+  While such binaries share a store, a held entry older than the retention can still be removed.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** gate
+**Blast radius:** verification
