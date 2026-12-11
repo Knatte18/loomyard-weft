@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T20:34:47Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T20:36:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## strand-broker-daemon
@@ -1563,6 +1563,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 20:36 board-write by operator: changed E4 git-under-tent-freeze: depends_on; removed T1 pane-scope-delegate
 - 12-11 20:28 settle by ly:AUTONOMY: dropped ly:orch's reply #7629, because its forward has no entry in the relay record
 - 12-11 19:56 board-write by operator: changed T7 bolt-squash-daily: depends_on; removed T5 bolt-squash-realign
 - 12-11 19:49 board-write by operator: changed T2 finalize-gate-reruns-on-move: depends_on; removed T1 finalize-whole-tree-again
