@@ -1,0 +1,16 @@
+{
+  "slug": "seedchild-override-record-torn",
+  "handle": "T13",
+  "title": "A torn Seed-Child override record leaves stale run settings",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "820cdc6ef6a06df4473544d75ceff1e363020ff4",
+  "landing_time": "2026-12-11T12:14:16Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
