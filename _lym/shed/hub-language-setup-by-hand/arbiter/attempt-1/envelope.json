@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated at cause decision for one decision finding, F3: the presets set no farm key though the goal lists the farm keys among what the operator copies.\nThe board entry and the decision record leave F3 open (the record's Scope and Decisions are empty), and the rulings are open at autonomy full, so F3 is ruled here.\nThe ruling keeps the task within the goal: docs/gate-farm.md's Pairing section makes `lym config gate --set farm.enabled=true` part of pairing a farm,\nand gate.farm.toolchains names the languages a farm serves on a given hub, not one fixed per language row, so neither belongs in a language preset;\nboth hub guides already say \"The preset sets no farm key, since a hub sends tier runs to a farm only once [the farm](#the-farm) is paired.\"\nThe ruling leaves no fixer work.\nThe round has no open BLOCKING finding: F1, its one BLOCKING entry, is resolved in the ledger and closed in round-1-verification.md (commit b8c2bc205).\nThe escalation brief reads live_red false and unreadable false, and the fixer reports the gate passing after F2, F4 and F5 were fixed with red-checked tests (b8c2bc205..b8168fe01);\nthe F2 diff in internal/configcli/preset.go goes on past a recorded *fabricengine.PushFailedError only when the write succeeded, and carries the error in a notice field.\nWith no fixer work left, no open BLOCKING finding and a green gate below the hard cap, the round is accepted; the accept verb answered ok.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept hub-language-setup-by-hand --why \"Arbiter ruling F3: the presets set no farm key, accepted as a gap, since docs/gate-farm.md makes gate.farm.enabled part of pairing and gate.farm.toolchains is hub-specific. F1, the round's one BLOCKING finding, is closed by the verifier; F2, F4 and F5 are fixed in b8c2bc205..b8168fe01 with red-checked tests; the live gate is green, so no fixer work is left.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/hub-language-setup-by-hand/_lym/shed/hub-language-setup-by-hand/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/hub-language-setup-by-hand/_lym/shed/hub-language-setup-by-hand/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step hub-language-setup-by-hand --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F3",
+      "call": "Gap accepted: the language presets set no farm key, since gate.farm.enabled is set as part of pairing a farm (docs/gate-farm.md, Pairing) and gate.farm.toolchains depends on the hub's farm, not on its language row; the code and both hub guides stay as they are."
+    }
+  ]
+}
