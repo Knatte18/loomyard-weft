@@ -1,6 +1,6 @@
 # The orch watcher loses a usage limit when the tick that read it fails to save
 
-`orch-usage-limit-lost-on-save` · Task · bug, orch · starting · Worktree-Create
+`orch-usage-limit-lost-on-save` · Task · bug, orch · running · Darn-Write
 
 `internal/orchengine/watcher.go:343` advances `w.cursor` in memory before the state save at `:370-373`, and `recordUsageLimit` at `:368` runs only on the tick that read the turn end. When that save fails, the next tick reloads the state from disk without the limit and never reads the turn end again.
 
