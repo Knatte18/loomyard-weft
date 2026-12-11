@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T20:39:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T20:40:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## kwinplace-no-use-followup-7ae50c
 
+- 12-11 20:40 settle by ly:orch: hold: Writer waits on the operator's run of lym reed retile on OSL46; the orch resumes it and relays the output when it arrives.
 - 12-11 20:39 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-11 20:39 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
 - 12-11 20:33 settle by ly:AUTONOMY: batched the held-turn notice #7638 of ly:kwinplace-no-use-followup-7ae50c:darn, because its last question was answered at 2026-12-11T20:32:55Z and it has posted nothing since
