@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:11:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:12:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## window-home-follows-move
+
+- 12-11 08:12 landing by ly:DOBBY: window-home-follows-move: landed as 6e637c55afd2
+- 12-11 07:40 run-start by ly:DOBBY: started the run's first pass
+- 12-11 07:40 board-write by ly:orch: changed T1 window-home-follows-move: released, status draft → none
+- 12-11 07:40 board-write by ly:orch: changed T1 window-home-follows-move: profile none → solid, recipe none → darn
+- 12-11 07:40 board-write by ly:orch: changed T1 window-home-follows-move: handle F1 → T1, kind note → task, status none → draft
+- 12-11 07:22 board-write by ly:orch: changed F1 window-home-follows-move: body
+- 12-11 07:19 board-write by ly:orch: created F1 window-home-follows-move (note)
 
 ## tenting-read-fails-closed
 
@@ -124,15 +134,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 07:45 board-write by ly:orch: removed E5 heddle-ignore-vs-exclude
 - 12-11 07:34 board-write by ly:orch: created E5 heddle-ignore-vs-exclude (note)
-
-## window-home-follows-move
-
-- 12-11 07:40 run-start by ly:DOBBY: started the run's first pass
-- 12-11 07:40 board-write by ly:orch: changed T1 window-home-follows-move: released, status draft → none
-- 12-11 07:40 board-write by ly:orch: changed T1 window-home-follows-move: profile none → solid, recipe none → darn
-- 12-11 07:40 board-write by ly:orch: changed T1 window-home-follows-move: handle F1 → T1, kind note → task, status none → draft
-- 12-11 07:22 board-write by ly:orch: changed F1 window-home-follows-move: body
-- 12-11 07:19 board-write by ly:orch: created F1 window-home-follows-move (note)
 
 ## tent-gate-family
 
