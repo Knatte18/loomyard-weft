@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T11:10:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T11:10:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 teardown-readonly-scratch
+
+- 12-11 11:10 board-write by ly:orch: created B1 teardown-readonly-scratch (note)
 
 ## tent-policy-prob-followup-5959d9
 
