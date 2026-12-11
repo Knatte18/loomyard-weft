@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T20:47:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T20:51:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## piecer-verdict-yaml-unread
+
+- 12-11 20:51 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-11 20:41 board-write by ly:triage: changed T1 piecer-verdict-yaml-unread: body, handle B2 → T1, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B1 dependency-park-chases-orch into piecer-verdict-yaml-unread, because Triage bundle of B1 dependency-park-chases-orch and B2 piecer-verdict-yaml-unread: both dobby bugs from one 2026-12-11 run, same dobbyengine package, bundle rule.
+- 12-11 20:37 board-write by ly:orch: created B2 piecer-verdict-yaml-unread (note)
 
 ## tented-verbs-via-broker
 
@@ -30,11 +36,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 20:41 board-write by ly:triage: changed E4 git-under-tent-freeze: triage_skip, because Triage skip of E4 git-under-tent-freeze: its body says it waits on tenter's freeze verb, which no agent here builds.
 - 12-11 19:59 board-write by ly:orch: created E4 git-under-tent-freeze (note)
-
-## T1 piecer-verdict-yaml-unread
-
-- 12-11 20:41 board-write by ly:triage: changed T1 piecer-verdict-yaml-unread: body, handle B2 → T1, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B1 dependency-park-chases-orch into piecer-verdict-yaml-unread, because Triage bundle of B1 dependency-park-chases-orch and B2 piecer-verdict-yaml-unread: both dobby bugs from one 2026-12-11 run, same dobbyengine package, bundle rule.
-- 12-11 20:37 board-write by ly:orch: created B2 piecer-verdict-yaml-unread (note)
 
 ## kwinplace-no-use-followup-7ae50c
 
