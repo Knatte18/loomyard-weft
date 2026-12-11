@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:09:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:09:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T2 tmux-verbs-outside-tent
+## tmux-verbs-outside-tent
 
+- 12-11 14:09 landing by ly:DOBBY: tmux-verbs-outside-tent: landed, commit unknown
 - 12-11 14:09 board-write by operator: removed T2 tmux-verbs-outside-tent
 - 12-11 14:08 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 14:08 board-write by operator: changed T2 tmux-verbs-outside-tent: status running · Raddle-File → done
