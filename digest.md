@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T07:34:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T07:34:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E5 heddle-ignore-vs-exclude
+
+- 12-11 07:34 board-write by ly:orch: created E5 heddle-ignore-vs-exclude (note)
 
 ## F2 typescript-hub-trial
 
