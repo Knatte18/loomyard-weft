@@ -1,6 +1,6 @@
 # Delegate the pane scopes and refuse git_check tents without one
 
-`pane-scope-delegate` · Note · enhancement, reed, shuttle
+`pane-scope-delegate` · Task · enhancement, reed, shuttle · starting · Worktree-Create
 
 ## Seen
 

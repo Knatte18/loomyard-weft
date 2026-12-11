@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-bolt-squash-daily.md)
 
-Depends on: [`bolt-squash-realign`](design-bolt-squash-realign.md), [`autonomy-cells-overrides`](design-autonomy-cells-overrides.md), [`strand-broker-daemon`](design-strand-broker-daemon.md)
+Depends on: [`autonomy-cells-overrides`](design-autonomy-cells-overrides.md), [`strand-broker-daemon`](design-strand-broker-daemon.md)
 
 Filed from the Sketch `weft-history-squash`.
 
