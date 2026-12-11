@@ -126,6 +126,7 @@
       "isolated": false,
       "brief": "",
       "body": "Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.\n\nThe writer, reviewer and fixer on the TypeScript hub loaded only the language-neutral skills (scribe:prose, scribe:code-quality, scribe:testing).\nThe scribe plugin had no TypeScript skills, so `language.skills` had nothing to name, and docs/typescript-hub.md does not mention the key.\n\n## Decision (operator, 2026-12-11)\n\nThe TypeScript skills are written in the scribe plugin, the same way as its golang, python and csharp sets;\nThey landed in scribe (ecc6f66) on 2026-12-11:\n`scribe:typescript-comments`, `scribe:typescript-testing` and `scribe:typescript-build`.\n\n## Work in lym\n\nThe typescript preset of `lym config preset` names those three in `language.skills`,\nand docs/typescript-hub.md documents the key.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-11T07:57:01Z",
       "revised": "2026-12-11T14:11:53Z",
       "released": "2026-12-11T14:12:02Z",
