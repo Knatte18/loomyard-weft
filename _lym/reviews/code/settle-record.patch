@@ -1,0 +1,486 @@
+diff --git a/internal/creelcli/doc.go b/internal/creelcli/doc.go
+index d46a34141..eefae24e2 100644
+--- a/internal/creelcli/doc.go
++++ b/internal/creelcli/doc.go
+@@ -102,6 +102,9 @@
+ // It reads whether a strand's last launch ran inside tenter from its shuttle run record.
+ // For an orch it reads the run directory its orch state names.
+ // It places the hub's Slack budget file under the per-user state directory, outside every tent.
++// It lists the live panes of the hub's reed server that a strand identity record binds by pane id and pid.
++// The daemon places a tented sender by them,
++// and a program or EXTERNAL sender it finds in no strand pane while the hub's switch is on or cannot be read.
+ //
+ // The daemon also mounts the strand broker, built over each worktree's reed and shuttle read per call.
+ // The broker places a caller by its kernel credentials and its pane's strand identity record, never by a name it sends.
+diff --git a/internal/creelcli/tenting.go b/internal/creelcli/tenting.go
+index 7cb0e53a6..d587e5f4a 100644
+--- a/internal/creelcli/tenting.go
++++ b/internal/creelcli/tenting.go
+@@ -1,5 +1,6 @@
+ // tenting.go implements creelengine's Tenting seam over the hub's shuttle and creel configs and its run records.
+ // It reads the hub's tenting switch, a strand's last launch record and the tented senders' Slack budget settings.
++// It also lists the reed server's panes that the strand identity records bind.
+ 
+ package creelcli
+ 
+@@ -19,6 +20,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/orchengine"
+ 	"github.com/Knatte18/loomyard/internal/orchroute"
++	"github.com/Knatte18/loomyard/internal/reedengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/standalonestate"
+ )
+@@ -135,6 +137,41 @@ func (t *hubTenting) SlackBudgetPath() string {
+ 	return t.budgetPath
+ }
+ 
++// PlacedPanes lists the live panes of the hub's reed server that a strand identity record binds, each with its strand.
++// It lists the server through the prime's reed engine, and scans the records of that server's socket.
++func (t *hubTenting) PlacedPanes() ([]creelengine.PlacedPane, error) {
++	prime, err := lymcwd.NamedWorktree(t.hubPath, t.primeName())
++	if err != nil {
++		return nil, err
++	}
++	reed, _, err := wireReed(prime, reedengine.Outside{})
++	if err != nil {
++		return nil, err
++	}
++	panes, err := reed.ListServerPanes()
++	if err != nil {
++		return nil, fmt.Errorf("creel: list the panes of the hub's reed server: %w", err)
++	}
++	records, err := reedengine.ScanStrandIdentities(reedengine.ServerSocketPath(reed.Socket()))
++	if err != nil {
++		return nil, err
++	}
++	return placedPanes(panes.Bindings(), records), nil
++}
++
++// placedPanes pairs each live pane of bindings with the strand of every record that binds the same pane id and pid.
++func placedPanes(bindings []reedengine.PaneBinding, records []reedengine.StrandIdentity) []creelengine.PlacedPane {
++	var placed []creelengine.PlacedPane
++	for _, binding := range bindings {
++		for _, record := range records {
++			if record.Binding != nil && *record.Binding == binding {
++				placed = append(placed, creelengine.PlacedPane{PID: binding.PanePID, Strand: record.Name})
++			}
++		}
++	}
++	return placed
++}
++
+ // RelaunchWayForward names the hub's tenting switch and the relaunch of receiver that bring it under tenter.
+ func (t *hubTenting) RelaunchWayForward(receiver string) string {
+ 	return fmt.Sprintf("turn %s on in the receiver's hub while it is off, and relaunch %s under tenter, with tenter on its PATH",
+diff --git a/internal/creelcli/tenting_test.go b/internal/creelcli/tenting_test.go
+index e929120ec..1b5098320 100644
+--- a/internal/creelcli/tenting_test.go
++++ b/internal/creelcli/tenting_test.go
+@@ -1,20 +1,40 @@
+-// tenting_test.go covers the hub's Tenting seam where it needs no hub:
+-// what it reads of an orch from the orch's state and the launch record that state names.
++// tenting_test.go covers the hub's Tenting seam where it needs no hub.
++// It covers what the seam reads of an orch from the orch's state and the launch record that state names.
++// It also covers how the seam pairs the reed server's live panes with the strand identity records.
+ 
+ package creelcli
+ 
+ import (
+ 	"os"
+ 	"path/filepath"
++	"reflect"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/creelengine"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/orchengine"
+ 	"github.com/Knatte18/loomyard/internal/orchroute"
++	"github.com/Knatte18/loomyard/internal/reedengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
++func TestPlacedPanes_PairsARecordWithTheLivePaneOfItsIDAndPID(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	bindings := []reedengine.PaneBinding{{PaneID: "%1", PanePID: 100}, {PaneID: "%2", PanePID: 200}}
++	records := []reedengine.StrandIdentity{
++		{Name: "repo:alpha:driver", Binding: &reedengine.PaneBinding{PaneID: "%1", PanePID: 100}},
++		{Name: "repo:orch", Binding: &reedengine.PaneBinding{PaneID: "%2", PanePID: 999}},
++		{Name: "repo:beta:driver", Binding: &reedengine.PaneBinding{PaneID: "%3", PanePID: 200}},
++		{Name: "repo:held:driver"},
++	}
++	got := placedPanes(bindings, records)
++	want := []creelengine.PlacedPane{{PID: 100, Strand: "repo:alpha:driver"}}
++	if !reflect.DeepEqual(got, want) {
++		t.Errorf("placedPanes() = %+v; want %+v", got, want)
++	}
++}
++
+ func TestHubTenting_ReadsTheOrchsLaunchRecord(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/creelengine/doc.go b/internal/creelengine/doc.go
+index fc64f8d87..b676fa462 100644
+--- a/internal/creelengine/doc.go
++++ b/internal/creelengine/doc.go
+@@ -81,6 +81,17 @@
+ // A program or EXTERNAL sender is tented when it runs in a strand's pane whose last launch was tented.
+ // One in no pane is judged by its namespace alone, so a program claim exempts nothing.
+ // What cannot be read counts as tented, and off Linux no sender is.
++// A tented session can rewrite its worktree's reed state.
++// So a tented sender is also placed by the strand identity records, which lie where no tent writes.
++// Options.Tenting lists the live panes they bind.
++// A program or EXTERNAL sender judged untented is placed the same way when reed's state finds it in no strand pane.
++// That holds while the hub's switch is on or cannot be read.
++// A tented session that strips its own strand from reed's state finds no pane by it.
++// A sender in a strand's pane is judged by that strand's launch record, so an untented strand without a record posts on.
++// The sender is refused when reed's state gives its pane another strand than the records do, or no strand.
++// It is also refused when no record binds the pane reed's state gives a strand.
++// The refusal covers every verb but deliver, confirm and the broker's, its own inbox reads included,
++// so a tented strand with no record reads no mail until it has one.
+ // A receiver strand is tented when the record of its session's last launch says so, an orch by its orch state's run.
+ // A receiver whose record cannot be read counts as untented.
+ //
+diff --git a/internal/creelengine/identity.go b/internal/creelengine/identity.go
+index 86f8aa980..3923e916d 100644
+--- a/internal/creelengine/identity.go
++++ b/internal/creelengine/identity.go
+@@ -1,10 +1,13 @@
+ // identity.go resolves who is calling a request from the connecting peer's process ancestry and what the client claims.
++// It also checks the pane of a tented peer against the strand identity records.
+ 
+ package creelengine
+ 
+ import (
+ 	"errors"
+ 	"fmt"
++	"slices"
++	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
+ )
+@@ -165,10 +168,18 @@ func paneOfPeer(peerPID int, strands []Strand, strandsErr error, parentPID func(
+ 		}
+ 		panes[strand.PanePID] = strand
+ 	}
+-	pid := peerPID
++	if pid, found := firstAncestor(peerPID, parentPID, func(pid int) bool { return panes[pid] != nil }); found {
++		return panes[pid], ""
++	}
++	return nil, unreadable
++}
++
++// firstAncestor walks pid's ancestry, pid itself first, and answers the first process that matches.
++// The walk ends at a process whose parent cannot be read, one that is its own parent, or maxAncestryDepth.
++func firstAncestor(pid int, parentPID func(int) (int, bool), matches func(pid int) bool) (int, bool) {
+ 	for depth := 0; pid > 0 && depth < maxAncestryDepth; depth++ {
+-		if strand, ok := panes[pid]; ok {
+-			return strand, ""
++		if matches(pid) {
++			return pid, true
+ 		}
+ 		parent, ok := parentPID(pid)
+ 		if !ok || parent == pid {
+@@ -176,5 +187,48 @@ func paneOfPeer(peerPID int, strands []Strand, strandsErr error, parentPID func(
+ 		}
+ 		pid = parent
+ 	}
+-	return nil, unreadable
++	return 0, false
++}
++
++// PlacedPane is a live pane of the hub's reed server and the strand whose identity record binds it.
++type PlacedPane struct {
++	// PID is the pid of the pane's process.
++	PID int
++	// Strand is the full name of the strand the record names.
++	Strand string
++}
++
++// checkTentedPlacement refuses a peer whose pane reed's state places otherwise than the strand identity records.
++// A tented session can rewrite reed's state to take another strand's name or to leave its own pane unnamed.
++// The records lie where no tent writes.
++// strands are the hub's strands by reed's state, and placed the panes the records bind.
++// parentPID reads a process's parent.
++// The peer passes when a record that binds its pane names the strand reed's state gives that pane.
++// It also passes when neither places it in any pane.
++func checkTentedPlacement(peerPID int, strands []Strand, placed []PlacedPane, parentPID func(int) (int, bool)) error {
++	recorded := map[int][]string{}
++	for _, pane := range placed {
++		recorded[pane.PID] = append(recorded[pane.PID], pane.Strand)
++	}
++	var names []string
++	if pid, found := firstAncestor(peerPID, parentPID, func(pid int) bool { return len(recorded[pid]) > 0 }); found {
++		names = recorded[pid]
++	}
++	stated := ""
++	if pane, _ := paneOfPeer(peerPID, strands, nil, parentPID); pane != nil {
++		stated = pane.Name
++	}
++	switch {
++	case stated == "" && len(names) == 0, slices.Contains(names, stated):
++		return nil
++	case len(names) == 0:
++		return fmt.Errorf("creel: the calling process sits in the pane reed's state gives %s, and no strand identity record binds that pane, so it cannot be told from another strand; nothing was done; way forward: remove %s and add it anew, since only the add writes its record",
++			stated, stated)
++	case stated == "":
++		return fmt.Errorf("creel: the calling process sits in the pane of %s by the strand identity records, but reed's state lists no strand in that pane; nothing was done",
++			strings.Join(names, " and "))
++	default:
++		return fmt.Errorf("creel: the calling process sits in the pane of %s by the strand identity records, but reed's state gives that pane to %s; nothing was done",
++			strings.Join(names, " and "), stated)
++	}
+ }
+diff --git a/internal/creelengine/identity_test.go b/internal/creelengine/identity_test.go
+index 48290cc93..e0e65c67e 100644
+--- a/internal/creelengine/identity_test.go
++++ b/internal/creelengine/identity_test.go
+@@ -97,6 +97,49 @@ func TestResolveSender(t *testing.T) {
+ 		})
+ 	}
+ 
++	t.Run("TentedPeerIsPlacedByTheIdentityRecords", func(t *testing.T) {
++		t.Parallel()
++		placed := func(pid int, names ...string) []PlacedPane {
++			var panes []PlacedPane
++			for _, name := range names {
++				panes = append(panes, PlacedPane{PID: pid, Strand: name})
++			}
++			return panes
++		}
++		tests := []struct {
++			name    string
++			peer    int
++			strands []Strand
++			placed  []PlacedPane
++			// wantErr is part of the refusal, empty when the peer passes.
++			wantErr string
++		}{
++			{"AStrandTheRecordsPlaceAsItselfPasses", 1001, strands, placed(100, alpha), ""},
++			{"AStrandWhosePaneOneOfSeveralRecordsNamesPasses", 1001, strands, placed(100, beta, alpha), ""},
++			{"APeerNeitherPlacesInAnyPanePasses", 5000, strands, placed(100, alpha), ""},
++			{"AStrandReedsStateRenamedIsRefused", 1001, []Strand{live(orch, 100), live(beta, 200)}, placed(100, alpha),
++				"pane of " + alpha + " by the strand identity records, but reed's state gives that pane to " + orch},
++			{"APaneReedsStateNoLongerListsIsRefused", 1001, []Strand{live(beta, 200)}, placed(100, alpha),
++				"pane of " + alpha + " by the strand identity records, but reed's state lists no strand in that pane"},
++			{"APaneNoRecordBindsIsRefused", 1001, strands, placed(200, beta), "no strand identity record binds that pane"},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				err := checkTentedPlacement(tt.peer, tt.strands, tt.placed, parentPID)
++				if tt.wantErr == "" {
++					if err != nil {
++						t.Errorf("checkTentedPlacement() = %v; want nil", err)
++					}
++					return
++				}
++				if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
++					t.Errorf("checkTentedPlacement() = %v; want an error containing %q", err, tt.wantErr)
++				}
++			})
++		}
++	})
++
+ 	t.Run("InvalidShortnameCannotNameAnExternalSender", func(t *testing.T) {
+ 		t.Parallel()
+ 		for _, goos := range []string{linux, mac} {
+diff --git a/internal/creelengine/server.go b/internal/creelengine/server.go
+index 43362a221..9f7653132 100644
+--- a/internal/creelengine/server.go
++++ b/internal/creelengine/server.go
+@@ -307,8 +307,36 @@ func (d *daemon) serve(conn *net.UnixConn) {
+ 	}
+ }
+ 
++// placementChecked reports whether sender's pane is checked against the strand identity records.
++// A tented sender is checked.
++// So is a program or EXTERNAL sender judged untented when reed's state finds it in no strand pane.
++// That holds while the hub's tenting switch is on or cannot be read.
++// A tented session can strip its own strand from reed's state and sign as a program.
++// No pane is then found for it, so only the records tell where it runs.
++// A sender in a strand's pane is judged by that strand's launch record, so an untented strand without a record posts on.
++// A daemon with no tenting seam checks nobody.
++func (d *daemon) placementChecked(peer peerProcess, sender Sender, strands []Strand, strandsErr error) bool {
++	if d.opts.Tenting == nil {
++		return false
++	}
++	if sender.Tented {
++		return true
++	}
++	if sender.Kind == KindStrand {
++		return false
++	}
++	if pane, _ := paneOfPeer(peer.pid, strands, strandsErr, d.opts.ParentPID); pane != nil {
++		return false
++	}
++	on, err := d.opts.Tenting.HubTenting()
++	return on || err != nil
++}
++
+ // resolve decides who sent the request from the connecting peer and its claim, and whether it runs inside a tent.
+ // It refuses a peer inside another hub's area and one whose process cannot be read.
++// It refuses a placementChecked peer whose pane reed's state places otherwise than the strand identity records.
++// It refuses such a peer whose records cannot be read too.
++// The placement refusal covers every verb that resolve serves, reads included.
+ // It also refuses one whose process exited before the daemon read it, reaped or not.
+ // The exit is polled after every read of the peer's process, so a pid reused since never stands for the peer.
+ func (d *daemon) resolve(conn *net.UnixConn, req Request) (Sender, error) {
+@@ -326,6 +354,15 @@ func (d *daemon) resolve(conn *net.UnixConn, req Request) (Sender, error) {
+ 		return Sender{}, err
+ 	}
+ 	sender.Tented = d.senderTented(peer, sender, strands, strandsErr)
++	if d.placementChecked(peer, sender, strands, strandsErr) {
++		placed, err := d.opts.Tenting.PlacedPanes()
++		if err != nil {
++			return Sender{}, fmt.Errorf("creel: the strand identity records that place the calling process cannot be read (%w); nothing was done", err)
++		}
++		if err := checkTentedPlacement(peer.pid, strands, placed, d.opts.ParentPID); err != nil {
++			return Sender{}, err
++		}
++	}
+ 	gone, err := peer.gone()
+ 	if err != nil {
+ 		return Sender{}, fmt.Errorf("creel: the calling process %d cannot be told alive (%w), so only %s and %s are served to it; nothing was done", peer.pid, err, VerbDeliver, VerbConfirm)
+diff --git a/internal/creelengine/tenting.go b/internal/creelengine/tenting.go
+index c60bb684a..3eef3db6a 100644
+--- a/internal/creelengine/tenting.go
++++ b/internal/creelengine/tenting.go
+@@ -18,6 +18,7 @@ import (
+ // A nil Tenting reads the hub's switch off and every launch untented, and spends no Slack budget.
+ type Tenting interface {
+ 	// HubTenting reports whether this hub has the tenting switch on, under which each strand it launches runs in a tent.
++	// A program or EXTERNAL sender found in no strand pane is placed by the identity records while it is on.
+ 	HubTenting() (bool, error)
+ 	// StrandTented reports whether the record of the last launch of strand's session says it ran inside tenter.
+ 	// An orch is read from the run directory its orch state names.
+@@ -29,6 +30,9 @@ type Tenting interface {
+ 	SlackBudgetPath() string
+ 	// RelaunchWayForward names what brings receiver under tenter: the hub's switch and a relaunch of its session.
+ 	RelaunchWayForward(receiver string) string
++	// PlacedPanes lists the live panes of the hub's reed server that a strand identity record binds, by pane id and pid.
++	// The records lie under the per-user state directory, where no tent writes.
++	PlacedPanes() ([]PlacedPane, error)
+ }
+ 
+ // ErrTentedSlackBudget marks the refusal of a tented sender's post to Slack that would pass the day's byte budget.
+diff --git a/internal/creelengine/tenting_test.go b/internal/creelengine/tenting_test.go
+index 87da86680..f60afa48a 100644
+--- a/internal/creelengine/tenting_test.go
++++ b/internal/creelengine/tenting_test.go
+@@ -25,6 +25,16 @@ type tentingFake struct {
+ 	tented, unreadable map[string]bool
+ 	dailyBytes         int64
+ 	budgetPath         string
++	// placed and placedErr are what the strand identity records answer of the live panes they bind.
++	placed    []creelengine.PlacedPane
++	placedErr error
++}
++
++func (f *tentingFake) PlacedPanes() ([]creelengine.PlacedPane, error) { return f.placed, f.placedErr }
++
++// placedAs returns the panes the strand identity records bind when they place the test process's pane as strand.
++func placedAs(strand string) []creelengine.PlacedPane {
++	return []creelengine.PlacedPane{{PID: os.Getpid(), Strand: strand}}
+ }
+ 
+ func (f *tentingFake) HubTenting() (bool, error) { return f.hubOn, f.hubErr }
+@@ -53,25 +63,40 @@ func tented(sender creelengine.Sender) creelengine.Sender {
+ func TestDaemon_TentedSenderMail(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
++	relaunchBeta := "relaunch " + beta + " under tenter"
++	betaTented := map[string]bool{beta: true}
+ 	tests := []struct {
+ 		name string
+-		// pane is the strand whose pane the test process sits in, empty for none.
+-		pane        string
+-		claim       creelengine.Claim
+-		tenting     *tentingFake
+-		wantRefused bool
++		// pane is the strand reed's state gives the pane the test process sits in, empty for none.
++		pane  string
++		claim creelengine.Claim
++		// tenting places the test process's pane as pane by the strand identity records, unless it sets placed itself.
++		tenting *tentingFake
++		// wantErr is part of the refusal, empty when the post is delivered.
++		wantErr string
+ 	}{
+-		{"AStrandOfATentedHubIsRefusedMailToAnUntentedStrand", alpha, strandClaim(alpha), &tentingFake{hubOn: true}, true},
+-		{"AStrandOfATentedHubReachesATentedStrand", alpha, strandClaim(alpha), &tentingFake{hubOn: true, tented: map[string]bool{beta: true}}, false},
+-		{"AStrandWhoseHubSwitchCannotBeReadCountsAsTented", alpha, strandClaim(alpha), &tentingFake{hubErr: errors.New("shuttle.yaml does not parse")}, true},
+-		{"AStrandOfAnUntentedHubReachesAnUntentedStrand", alpha, strandClaim(alpha), &tentingFake{}, false},
+-		{"GuardsTheGoal_AProgramClaimFromATentedOrchsPaneIsRefusedMailToAnUntentedRun", orch, programClaim("ly:LOOM"), &tentingFake{tented: map[string]bool{orch: true}}, true},
+-		{"AProgramClaimFromAPaneWhoseLaunchRecordCannotBeReadCountsAsTented", orch, programClaim("ly:LOOM"), &tentingFake{unreadable: map[string]bool{orch: true}}, true},
+-		{"AProgramSenderInNoPaneOutsideEveryTentIsDelivered", "", programClaim("ly:LOOM"), &tentingFake{hubOn: true}, false},
++		{"AStrandOfATentedHubIsRefusedMailToAnUntentedStrand", alpha, strandClaim(alpha), &tentingFake{hubOn: true}, relaunchBeta},
++		{"AStrandOfATentedHubReachesATentedStrand", alpha, strandClaim(alpha), &tentingFake{hubOn: true, tented: betaTented}, ""},
++		{"AStrandWhoseHubSwitchCannotBeReadCountsAsTented", alpha, strandClaim(alpha), &tentingFake{hubErr: errors.New("shuttle.yaml does not parse")}, relaunchBeta},
++		{"AStrandOfAnUntentedHubReachesAnUntentedStrand", alpha, strandClaim(alpha), &tentingFake{}, ""},
++		{"GuardsTheGoal_AProgramClaimFromATentedOrchsPaneIsRefusedMailToAnUntentedRun", orch, programClaim("ly:LOOM"), &tentingFake{tented: map[string]bool{orch: true}}, relaunchBeta},
++		{"AProgramClaimFromAPaneWhoseLaunchRecordCannotBeReadCountsAsTented", orch, programClaim("ly:LOOM"), &tentingFake{unreadable: map[string]bool{orch: true}}, relaunchBeta},
++		{"AProgramSenderInNoPaneOutsideEveryTentIsDelivered", "", programClaim("ly:LOOM"), &tentingFake{hubOn: true}, ""},
++		{"GuardsTheGoal_ATentedSessionPostingUnderAnotherStrandsNameIsRefused", orch, strandClaim(orch),
++			&tentingFake{hubOn: true, tented: betaTented, placed: placedAs(alpha)}, "reed's state gives that pane to " + orch},
++		{"GuardsTheGoal_AProgramClaimFromAPaneReedsStateNoLongerListsIsRefused", "", programClaim("ly:LOOM"),
++			&tentingFake{hubOn: true, placed: placedAs(alpha)}, "reed's state lists no strand in that pane"},
++		{"AnUntentedOrchsProgramClaimWithNoIdentityRecordIsDelivered", orch, programClaim("ly:LOOM"),
++			&tentingFake{hubOn: true, placed: []creelengine.PlacedPane{}}, ""},
++		{"ATentedSenderWhoseIdentityRecordsCannotBeReadIsRefused", alpha, strandClaim(alpha),
++			&tentingFake{hubOn: true, tented: betaTented, placedErr: errors.New("the records directory cannot be listed")}, "the records directory cannot be listed"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
++			if tt.tenting.placed == nil && tt.pane != "" {
++				tt.tenting.placed = placedAs(tt.pane)
++			}
+ 			r := newRig(t, false)
+ 			var strands []creelengine.Strand
+ 			for _, name := range []string{alpha, beta, orch, orch2} {
+@@ -83,23 +108,29 @@ func TestDaemon_TentedSenderMail(t *testing.T) {
+ 			}
+ 			r.del.SetStrands(strands...)
+ 			r.tenting = tt.tenting
+-			r.start()
++			daemon := r.start()
+ 			client := r.client(tt.claim, nil, creelfake.NewClock(epoch))
+ 			got := result(t, callAsync(client, creelengine.Request{Verb: creelengine.VerbPost, Receiver: beta, Text: "push the tree"}, 0))
+-			if tt.wantRefused {
+-				if got.err == nil || !strings.Contains(got.err.Error(), "relaunch "+beta+" under tenter") {
+-					t.Errorf("post to %s error = %v; want a refusal naming the relaunch of %s", beta, got.err, beta)
++			// A sender refused at placement is refused every verb, so the journal is read once the daemon ends.
++			must(t, daemon.stop())
++			store, err := creelengine.OpenStore(r.geom, r.del, r.clock)
++			must(t, err)
++			t.Cleanup(func() { _ = store.Close() })
++			refused := tt.wantErr != ""
++			if refused {
++				if got.err == nil || !strings.Contains(got.err.Error(), tt.wantErr) {
++					t.Errorf("post to %s error = %v; want a refusal containing %q", beta, got.err, tt.wantErr)
+ 				}
+ 			} else if got.err != nil {
+ 				t.Errorf("post to %s error = %v; want it delivered", beta, got.err)
+ 			}
+ 			posted := 0
+-			for _, entry := range mustCall(t, client, creelengine.Request{Verb: creelengine.VerbLog, Receiver: beta}).Log {
++			for _, entry := range store.Log(creelengine.LogFilter{To: beta}) {
+ 				if entry.Event == "posted" {
+ 					posted++
+ 				}
+ 			}
+-			if want := map[bool]int{true: 0, false: 1}[tt.wantRefused]; posted != want {
++			if want := map[bool]int{true: 0, false: 1}[refused]; posted != want {
+ 				t.Errorf("posts journaled to %s = %d; want %d", beta, posted, want)
+ 			}
+ 		})
+@@ -183,7 +214,7 @@ func TestDaemon_CrossHubTentedMail(t *testing.T) {
+ 		t.Run(name, func(t *testing.T) {
+ 			t.Parallel()
+ 			p := newHubPair(t)
+-			p.sending.tenting = &tentingFake{hubOn: true}
++			p.sending.tenting = &tentingFake{hubOn: true, placed: placedAs(alpha)}
+ 			p.receiving.tenting = &tentingFake{tented: map[string]bool{rcvAlpha: receiverTented}}
+ 			p.unpark()
+ 			p.startSending()
