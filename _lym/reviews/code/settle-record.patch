@@ -1,0 +1,1176 @@
+diff --git a/internal/battencli/cancel_integration_test.go b/internal/battencli/cancel_integration_test.go
+index ae5cc5ed6..68b362bb2 100644
+--- a/internal/battencli/cancel_integration_test.go
++++ b/internal/battencli/cancel_integration_test.go
+@@ -284,7 +284,7 @@ func TestCancelIntegration_KeptPairJudgeOnly(t *testing.T) {
+ 	// With the run's landing standing, the cancel is refused before its intent is committed.
+ 	setLanding := func(landings []pushledger.Landing) {
+ 		t.Helper()
+-		err := pushledger.Update(h.Path, pushledger.LandingKey, time.Unix(1, 0), func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
++		err := pushledger.Update(h.Path, pushledger.LandingKey, func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
+ 			return pushledger.Entry{Landings: landings}, len(landings) > 0, nil
+ 		})
+ 		if err != nil {
+diff --git a/internal/battencli/catchuppush_integration_test.go b/internal/battencli/catchuppush_integration_test.go
+index 887236cb7..3c9731b28 100644
+--- a/internal/battencli/catchuppush_integration_test.go
++++ b/internal/battencli/catchuppush_integration_test.go
+@@ -154,7 +154,7 @@ func TestPushOwedForCatchUp(t *testing.T) {
+ 		sibling := f.h.PairRecordsSibling("alpha")
+ 		below := gitkit.CommitFile(t, sibling, "below.txt", "below\n", "records below the hold")
+ 		held := gitkit.CommitFile(t, sibling, "held.txt", "held\n", "held records")
+-		err := pushledger.Update(f.h.Location.HubPath, pushledger.LandingKey, time.Unix(1, 0), func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
++		err := pushledger.Update(f.h.Location.HubPath, pushledger.LandingKey, func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
+ 			landing := pushledger.Landing{Run: "alpha", Tip: held, RecordsCommit: held, ParentBranch: "main", At: time.Unix(1, 0)}
+ 			return pushledger.Entry{Landings: []pushledger.Landing{landing}}, true, nil
+ 		})
+diff --git a/internal/battencli/land.go b/internal/battencli/land.go
+index 0fea7c155..7a7137215 100644
+--- a/internal/battencli/land.go
++++ b/internal/battencli/land.go
+@@ -158,7 +158,7 @@ func landDeps(location *lymcwd.Location, slug string, locateTask func() (*lymcwd
+ 			return fab.HeadOnOrigin(parent)
+ 		},
+ 		PushLanded: func() error {
+-			err := pushledger.Update(location.HubPath, pushledger.LandingKey, time.Now(), func(entry pushledger.Entry, _ bool) (pushledger.Entry, bool, error) {
++			err := pushledger.Update(location.HubPath, pushledger.LandingKey, func(entry pushledger.Entry, _ bool) (pushledger.Entry, bool, error) {
+ 				entry.PushNow = true
+ 				return entry, true, nil
+ 			})
+diff --git a/internal/battencli/landpull_integration_test.go b/internal/battencli/landpull_integration_test.go
+index 01a472caf..aa3cd464a 100644
+--- a/internal/battencli/landpull_integration_test.go
++++ b/internal/battencli/landpull_integration_test.go
+@@ -55,7 +55,7 @@ func TestLandDeps_PullWithAnOwedLandingPush(t *testing.T) {
+ 			if tt.landed {
+ 				gitkit.Git(t, prime, "push")
+ 			} else {
+-				err := pushledger.Update(h.Location.HubPath, pushledger.LandingKey, time.Unix(1, 0), func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
++				err := pushledger.Update(h.Location.HubPath, pushledger.LandingKey, func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
+ 					return pushledger.Entry{Landings: []pushledger.Landing{{Run: "a-run", Tip: tip, ParentBranch: "main", At: time.Unix(1, 0)}}}, true, nil
+ 				})
+ 				if err != nil {
+diff --git a/internal/battencli/teardownpush_integration_test.go b/internal/battencli/teardownpush_integration_test.go
+index 1d886cf82..bcd4865d7 100644
+--- a/internal/battencli/teardownpush_integration_test.go
++++ b/internal/battencli/teardownpush_integration_test.go
+@@ -172,7 +172,7 @@ func TestTeardownPushSeams_PushWakesThePairsPusher(t *testing.T) {
+ 		t.Fatalf("level() with both tips on origin = %v, %v; want true, nil", got, err)
+ 	}
+ 
+-	err = pushledger.Update(h.Path, pushledger.LandingKey, time.Unix(1, 0), func(cur pushledger.Entry, _ bool) (pushledger.Entry, bool, error) {
++	err = pushledger.Update(h.Path, pushledger.LandingKey, func(cur pushledger.Entry, _ bool) (pushledger.Entry, bool, error) {
+ 		cur.Landings = []pushledger.Landing{{Run: "task1", Tip: "tip", ParentBranch: "main", At: time.Unix(1, 0)}}
+ 		return cur, true, nil
+ 	})
+diff --git a/internal/battencli/wire.go b/internal/battencli/wire.go
+index e06d2e4cf..e8f96d194 100644
+--- a/internal/battencli/wire.go
++++ b/internal/battencli/wire.go
+@@ -1733,7 +1733,7 @@ func teardownPushSeams(location *lymcwd.Location, slug string, locateTask func()
+ 			return err
+ 		}
+ 		key := pushledger.RecordsKey(fabricengine.RecordsWorktree(taskLocation))
+-		err = pushledger.Update(taskLocation.HubPath, key, time.Now(), func(entry pushledger.Entry, _ bool) (pushledger.Entry, bool, error) {
++		err = pushledger.Update(taskLocation.HubPath, key, func(entry pushledger.Entry, _ bool) (pushledger.Entry, bool, error) {
+ 			entry.Worktree, entry.Slug, entry.PushNow = taskLocation.WorktreePath(), slug, true
+ 			return entry, true, nil
+ 		})
+diff --git a/internal/beamcli/deps_integration_test.go b/internal/beamcli/deps_integration_test.go
+index ecd3cc4ad..2a15ccda8 100644
+--- a/internal/beamcli/deps_integration_test.go
++++ b/internal/beamcli/deps_integration_test.go
+@@ -50,7 +50,7 @@ func TestHubLandDeps_PushBeamRefusesWhileTheBeamHoldsLandings(t *testing.T) {
+ 	setEntry := func(keep bool) {
+ 		t.Helper()
+ 		entry := pushledger.Entry{Landings: []pushledger.Landing{{Run: "member", Tip: tip, ParentBranch: added.Branch, At: time.Unix(1, 0)}}}
+-		err := pushledger.Update(h.Path, key, time.Unix(1, 0), func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
++		err := pushledger.Update(h.Path, key, func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
+ 			return entry, keep, nil
+ 		})
+ 		if err != nil {
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index 9feb05402..b81076a1a 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -401,7 +401,7 @@ func restartHubPushers(prime *lymcwd.Location, start func(runpusher.Target) (boo
+ 			runpusher.RestartPusher(func() (bool, error) { return start(target) }, runpusher.LockPath(target))
+ 		}
+ 	}
+-	if err := runpusher.PruneLedger(prime.HubPath, time.Now()); err != nil {
++	if err := runpusher.PruneLedger(prime.HubPath); err != nil {
+ 		pruneEpisodes.Fail(prime.HubPath, "beamcli: the push ledger was not pruned", "hub", prime.HubPath, "error", err)
+ 		return
+ 	}
+diff --git a/internal/beamcli/dobbydeps_test.go b/internal/beamcli/dobbydeps_test.go
+index b7e274108..80ffd4d18 100644
+--- a/internal/beamcli/dobbydeps_test.go
++++ b/internal/beamcli/dobbydeps_test.go
+@@ -155,7 +155,7 @@ func TestRestartHubPushers(t *testing.T) {
+ 			if err := os.Mkdir(entry.Worktree, 0o755); err != nil {
+ 				t.Fatalf("Mkdir() = %v; want nil", err)
+ 			}
+-			err := pushledger.Update(prime.HubPath, pushledger.Key("beam-records"), time.Unix(1, 0), func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
++			err := pushledger.Update(prime.HubPath, pushledger.Key("beam-records"), func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
+ 				return entry, true, nil
+ 			})
+ 			if err != nil {
+diff --git a/internal/beamcli/dobbyleftover_integration_test.go b/internal/beamcli/dobbyleftover_integration_test.go
+index faea68464..30b1cd9c7 100644
+--- a/internal/beamcli/dobbyleftover_integration_test.go
++++ b/internal/beamcli/dobbyleftover_integration_test.go
+@@ -108,7 +108,7 @@ func TestTearDownLeftovers_RemovesALandedAndACancelledPairAndTheirWorkspaceFolde
+ 	tip := gitkit.CommitFile(t, h.PairCodeWorktree(landed), "ahead.txt", "ahead\n", "test: a tip origin lacks")
+ 	setLanding := func(landings []pushledger.Landing) {
+ 		t.Helper()
+-		err := pushledger.Update(h.Path, pushledger.LandingKey, time.Unix(1, 0), func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
++		err := pushledger.Update(h.Path, pushledger.LandingKey, func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
+ 			return pushledger.Entry{Landings: landings}, len(landings) > 0, nil
+ 		})
+ 		if err != nil {
+diff --git a/internal/boardengine/sync.go b/internal/boardengine/sync.go
+index fa330e394..b95ff1565 100644
+--- a/internal/boardengine/sync.go
++++ b/internal/boardengine/sync.go
+@@ -70,7 +70,7 @@ func settleOwedPush(boardPath string) error {
+ 	if err != nil || unpushed {
+ 		return err
+ 	}
+-	return pushledger.Update(hubPath, pushledger.BoardKey, time.Now(), func(cur pushledger.Entry, found bool) (pushledger.Entry, bool, error) {
++	return pushledger.Update(hubPath, pushledger.BoardKey, func(cur pushledger.Entry, found bool) (pushledger.Entry, bool, error) {
+ 		if found && (!cur.FirstOwed.Equal(owed.FirstOwed) || !cur.LastAttempt.Equal(owed.LastAttempt)) {
+ 			return cur, true, nil
+ 		}
+diff --git a/internal/boardengine/sync_integration_test.go b/internal/boardengine/sync_integration_test.go
+index 8a0de791a..1af84fc38 100644
+--- a/internal/boardengine/sync_integration_test.go
++++ b/internal/boardengine/sync_integration_test.go
+@@ -169,7 +169,7 @@ func stepSyncSkipPushCommitsLocallyButDoesNotPush(t *testing.T, f *syncFixture)
+ func stepSyncDirtyBoardCommitsAndPushes(t *testing.T, f *syncFixture) {
+ 	hubPath := filepath.Dir(f.boardPath)
+ 	owedSince := time.Date(2026, 12, 9, 9, 13, 0, 0, time.UTC)
+-	err := pushledger.Update(hubPath, pushledger.BoardKey, owedSince, func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
++	err := pushledger.Update(hubPath, pushledger.BoardKey, func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
+ 		return pushledger.Entry{FirstOwed: owedSince, IntervalS: 60}, true, nil
+ 	})
+ 	if err != nil {
+diff --git a/internal/dobbyengine/pushsummary.go b/internal/dobbyengine/pushsummary.go
+index b4257e748..bccd36ca9 100644
+--- a/internal/dobbyengine/pushsummary.go
++++ b/internal/dobbyengine/pushsummary.go
+@@ -85,7 +85,7 @@ func (d *daemon) summarisePushes(ctx context.Context, now time.Time) error {
+ 		entry := entries[key]
+ 		switch {
+ 		case entry.Owed():
+-			first := owedSince(entry)
++			first := entry.OwedSince()
+ 			earliest(first)
+ 			line, retried, err := d.owedLine(key, entry, first, now)
+ 			if err != nil {
+@@ -223,14 +223,6 @@ func (d *daemon) owedLine(key pushledger.Key, entry pushledger.Entry, first, now
+ 	}
+ }
+ 
+-// owedSince returns when the entry's push became owed, from its oldest landing when it records no first-owed time.
+-func owedSince(entry pushledger.Entry) time.Time {
+-	if !entry.FirstOwed.IsZero() || len(entry.Landings) == 0 {
+-		return entry.FirstOwed
+-	}
+-	return entry.Landings[0].At
+-}
+-
+ // targetName names the branches of one push target as the summary shows them.
+ func targetName(key pushledger.Key, entry pushledger.Entry) string {
+ 	switch {
+diff --git a/internal/dobbyengine/pushsummary_test.go b/internal/dobbyengine/pushsummary_test.go
+index 4eac4c14d..703c12d77 100644
+--- a/internal/dobbyengine/pushsummary_test.go
++++ b/internal/dobbyengine/pushsummary_test.go
+@@ -61,7 +61,7 @@ func newSummaryHarness(t *testing.T) *summaryHarness {
+ // write replaces the ledger entry of key; keep false removes it.
+ func (h *summaryHarness) write(key pushledger.Key, entry pushledger.Entry, keep bool) {
+ 	h.t.Helper()
+-	err := pushledger.Update(h.hub, key, h.start, func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
++	err := pushledger.Update(h.hub, key, func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
+ 		return entry, keep, nil
+ 	})
+ 	if err != nil {
+diff --git a/internal/fabriccli/anchordeps.go b/internal/fabriccli/anchordeps.go
+index 87251be7b..ad34488f2 100644
+--- a/internal/fabriccli/anchordeps.go
++++ b/internal/fabriccli/anchordeps.go
+@@ -649,9 +649,8 @@ func queueBackstop(location *lymcwd.Location, boltDir, branch string) error {
+ 			if err != nil {
+ 				return err
+ 			}
+-			now := time.Now()
+-			landing := pushledger.Landing{Run: slug, Tip: tip, RecordsCommit: records, ParentBranch: branch, At: now}
+-			return runpusher.RecordLanding(parent, landing, now)
++			landing := pushledger.Landing{Run: slug, Tip: tip, RecordsCommit: records, ParentBranch: branch, At: time.Now()}
++			return runpusher.RecordLanding(parent, landing)
+ 		},
+ 	})
+ 	if err != nil {
+diff --git a/internal/fabriccli/pushsyncstatus_integration_test.go b/internal/fabriccli/pushsyncstatus_integration_test.go
+index ac5d7e00d..cff3ea01b 100644
+--- a/internal/fabriccli/pushsyncstatus_integration_test.go
++++ b/internal/fabriccli/pushsyncstatus_integration_test.go
+@@ -67,7 +67,7 @@ func TestCommand_PushStatusAndSyncStatusFlow(t *testing.T) {
+ 
+ 		requireLine("sync: 0m · 42s")
+ 
+-		err := pushledger.Update(h.Path, pushledger.LandingKey, time.Now(), func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
++		err := pushledger.Update(h.Path, pushledger.LandingKey, func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
+ 			return pushledger.Entry{FirstOwed: time.Now(), IntervalS: 120}, true, nil
+ 		})
+ 		if err != nil {
+diff --git a/internal/fabriccli/removelanding_integration_test.go b/internal/fabriccli/removelanding_integration_test.go
+index f307ba741..bd34f4723 100644
+--- a/internal/fabriccli/removelanding_integration_test.go
++++ b/internal/fabriccli/removelanding_integration_test.go
+@@ -46,7 +46,7 @@ func addLandedPair(t *testing.T, h *hubforge.Hub, slug string) landedPair {
+ 
+ func writeRemoveLedger(t *testing.T, h *hubforge.Hub, key pushledger.Key, entry pushledger.Entry) {
+ 	t.Helper()
+-	err := pushledger.Update(h.Path, key, time.Unix(1, 0), func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
++	err := pushledger.Update(h.Path, key, func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
+ 		return entry, true, nil
+ 	})
+ 	if err != nil {
+diff --git a/internal/fabriccli/syncstatus.go b/internal/fabriccli/syncstatus.go
+index 19eefd0f6..6179ea403 100644
+--- a/internal/fabriccli/syncstatus.go
++++ b/internal/fabriccli/syncstatus.go
+@@ -20,7 +20,7 @@ import (
+ const syncStatusUnread = "sync: ?"
+ 
+ // SyncStatusLine returns the sync field of the hub at hubPath, `sync: <minutes>m · <seconds>s`.
+-// The minutes are those since the hub last had nothing owed to origin.
++// The minutes are those the oldest work still owed to origin has waited.
+ // The seconds are the push interval the prime's configuration sets.
+ // It returns the empty string for a directory with no Bolt checkout.
+ // It returns `sync: ?` when the configuration or the ledger does not read, and logs that failure at Debug.
+diff --git a/internal/loomcli/aheadawait_integration_test.go b/internal/loomcli/aheadawait_integration_test.go
+index 130acb35b..f804b1371 100644
+--- a/internal/loomcli/aheadawait_integration_test.go
++++ b/internal/loomcli/aheadawait_integration_test.go
+@@ -374,7 +374,7 @@ func TestAwait_AheadAwaitParksMergesAndSettlesOverARealHub(t *testing.T) {
+ 				tip := a.forkFromUnpushedParentCommit()
+ 				now := time.Now()
+ 				landing := pushledger.Landing{Run: "landed-run", Tip: tip, ParentBranch: a.parentBranch, At: now}
+-				if err := runpusher.RecordLanding(runpusher.LandingTarget(a.h.Location), landing, now); err != nil {
++				if err := runpusher.RecordLanding(runpusher.LandingTarget(a.h.Location), landing); err != nil {
+ 					a.t.Fatalf("record the owed landing: %v", err)
+ 				}
+ 				failure := fabriclayout.FailedPush{Repo: fabriclayout.RepoCode, RepoPath: a.h.PrimeWorktree(), Branch: a.parentBranch, Prime: true, Class: fabriclayout.PushFailureTransport}
+diff --git a/internal/loomcli/landingdeps.go b/internal/loomcli/landingdeps.go
+index ea9bb8712..99a1f0b10 100644
+--- a/internal/loomcli/landingdeps.go
++++ b/internal/loomcli/landingdeps.go
+@@ -1190,8 +1190,7 @@ func recordHeldLanding(l *lymcwd.Location, slug string, parent runpusher.Target,
+ // A standing landing of the run is replaced.
+ // Every value is an argument, so a caller may record a run other than its own.
+ func writeLedgerLanding(parent runpusher.Target, branch, slug, tip, records string) error {
+-	now := time.Now()
+-	return runpusher.RecordLanding(parent, pushledger.Landing{Run: slug, Tip: tip, RecordsCommit: records, ParentBranch: branch, At: now}, now)
++	return runpusher.RecordLanding(parent, pushledger.Landing{Run: slug, Tip: tip, RecordsCommit: records, ParentBranch: branch, At: time.Now()})
+ }
+ 
+ // oldestHeldRecords returns the records commit a new landing of the run slug on parent must hold.
+diff --git a/internal/loomcli/landlocally_integration_test.go b/internal/loomcli/landlocally_integration_test.go
+index 156734c73..a85eda857 100644
+--- a/internal/loomcli/landlocally_integration_test.go
++++ b/internal/loomcli/landlocally_integration_test.go
+@@ -426,8 +426,7 @@ func TestLocalLanding_FlowOverOneHub(t *testing.T) {
+ 		deps.PullRequest.API = func(string) (pullrequest.API, error) {
+ 			gitkit.CommitFile(t, f.h.PrimeWorktree(), "stray.txt", "stray\n", "an unrecorded commit")
+ 			owed := gitkit.CommitFile(t, f.h.PrimeWorktree(), "owed.txt", "owed\n", "a commit whose landing is owed")
+-			now := time.Now()
+-			if err := runpusher.RecordLanding(target, pushledger.Landing{Run: "phantom", Tip: owed, ParentBranch: f.branch, At: now}, now); err != nil {
++			if err := runpusher.RecordLanding(target, pushledger.Landing{Run: "phantom", Tip: owed, ParentBranch: f.branch, At: time.Now()}); err != nil {
+ 				t.Fatalf("RecordLanding: %v", err)
+ 			}
+ 			return api, nil
+diff --git a/internal/loomcli/parentpush_integration_test.go b/internal/loomcli/parentpush_integration_test.go
+index 332b02b19..d7f1544de 100644
+--- a/internal/loomcli/parentpush_integration_test.go
++++ b/internal/loomcli/parentpush_integration_test.go
+@@ -158,7 +158,7 @@ func (f *parentFixture) land(slug string, target runpusher.Target) (tip, records
+ 	tip = f.merge(slug, target.Location.WorktreePath())
+ 	records = gitkit.CommitFile(f.t, f.h.PairRecordsSibling(slug), "finalize.txt", slug+"\n", "finalize records")
+ 	landing := pushledger.Landing{Run: slug, Tip: tip, RecordsCommit: records, ParentBranch: f.branch, At: time.Now()}
+-	if err := runpusher.RecordLanding(target, landing, time.Now()); err != nil {
++	if err := runpusher.RecordLanding(target, landing); err != nil {
+ 		f.t.Fatalf("RecordLanding(%s): %v", slug, err)
+ 	}
+ 	return tip, records
+@@ -366,7 +366,7 @@ func TestParentPush_HeldLandingsSettleWithTheirDoneWrites(t *testing.T) {
+ 
+ 		for _, settled := range []pushledger.Landing{{Run: doneRun, Tip: doneTip}, {Run: run, Tip: tip}} {
+ 			settled.ParentBranch, settled.At = f.branch, time.Now()
+-			if err := runpusher.RecordLanding(target, settled, time.Now()); err != nil {
++			if err := runpusher.RecordLanding(target, settled); err != nil {
+ 				t.Fatalf("RecordLanding(%s): %v", settled.Run, err)
+ 			}
+ 			if landings := f.entry(pushledger.LandingKey).Landings; len(landings) != 0 {
+@@ -448,7 +448,7 @@ func TestParentPush_HeldLandingsSettleWithTheirDoneWrites(t *testing.T) {
+ 		tip := gitkit.RevParse(t, prime, "HEAD")
+ 
+ 		landing := pushledger.Landing{Run: doneRun, Tip: tip, ParentBranch: f.branch, At: time.Now()}
+-		if err := runpusher.RecordLanding(target, landing, time.Now()); err != nil {
++		if err := runpusher.RecordLanding(target, landing); err != nil {
+ 			t.Fatalf("RecordLanding: %v", err)
+ 		}
+ 
+@@ -539,7 +539,7 @@ func TestParentPush_DroppedAndUnrecordedLandingsOnThePrime(t *testing.T) {
+ 
+ 		f.pass(target)
+ 		f.requireRefusal(tip, "lym loom resume")
+-		if err := runpusher.RecordLanding(target, pushledger.Landing{Run: run, Tip: tip, ParentBranch: f.branch, At: time.Now()}, time.Now()); err != nil {
++		if err := runpusher.RecordLanding(target, pushledger.Landing{Run: run, Tip: tip, ParentBranch: f.branch, At: time.Now()}); err != nil {
+ 			t.Fatalf("RecordLanding: %v", err)
+ 		}
+ 		f.settleRefused(target)
+diff --git a/internal/loomcli/prepush.go b/internal/loomcli/prepush.go
+index b0798d3df..404942a76 100644
+--- a/internal/loomcli/prepush.go
++++ b/internal/loomcli/prepush.go
+@@ -155,7 +155,7 @@ func rescueRunTips(location *lymcwd.Location, clock func() time.Time) func(repos
+ 			pushed = append(pushed, rescued{Rescue: rescue, opened: opened})
+ 		}
+ 		if len(pushed) > 0 {
+-			err := pushledger.Update(location.HubPath, key, now, func(current pushledger.Entry, found bool) (pushledger.Entry, bool, error) {
++			err := pushledger.Update(location.HubPath, key, func(current pushledger.Entry, found bool) (pushledger.Entry, bool, error) {
+ 				if !found {
+ 					current.Worktree = location.WorktreePath()
+ 					current.Slug = slug
+diff --git a/internal/loomcli/pusher.go b/internal/loomcli/pusher.go
+index 910e05df3..edca0545f 100644
+--- a/internal/loomcli/pusher.go
++++ b/internal/loomcli/pusher.go
+@@ -6,7 +6,6 @@ package loomcli
+ import (
+ 	"fmt"
+ 	"path/filepath"
+-	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+@@ -179,7 +178,7 @@ func primeOfHubHolding(worktree string) (*lymcwd.Location, error) {
+ 
+ // markPushNow asks the pusher of t to push without waiting out its interval.
+ func markPushNow(deps runpusher.Deps, t runpusher.Target) error {
+-	return pushledger.Update(deps.HubPath, deps.Key, time.Now(), func(entry pushledger.Entry, _ bool) (pushledger.Entry, bool, error) {
++	return pushledger.Update(deps.HubPath, deps.Key, func(entry pushledger.Entry, _ bool) (pushledger.Entry, bool, error) {
+ 		entry.PushNow = true
+ 		if t.Kind == runpusher.KindRecords {
+ 			entry.Worktree = t.Location.WorktreePath()
+diff --git a/internal/loomcli/pusher_test.go b/internal/loomcli/pusher_test.go
+index 90ece9830..32b53968d 100644
+--- a/internal/loomcli/pusher_test.go
++++ b/internal/loomcli/pusher_test.go
+@@ -98,7 +98,7 @@ func TestPusherDeps(t *testing.T) {
+ 		if ahead, err := deps.Ahead(); ahead || err != nil {
+ 			t.Errorf("Ahead() with no landing = %v, %v; want false, nil", ahead, err)
+ 		}
+-		err := pushledger.Update(landingHub, pushledger.LandingKey, time.Unix(1, 0), func(entry pushledger.Entry, _ bool) (pushledger.Entry, bool, error) {
++		err := pushledger.Update(landingHub, pushledger.LandingKey, func(entry pushledger.Entry, _ bool) (pushledger.Entry, bool, error) {
+ 			entry.Landings = []pushledger.Landing{{Run: "task"}}
+ 			return entry, true, nil
+ 		})
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index 2d57b97e2..e381db345 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -97,7 +97,7 @@ const HandOverDirName = "hand-over"
+ const PusherDirName = "pusher"
+ 
+ // PushLedgerDirName is the directory under the hub's board-level `.lym` that holds the ledger of owed pushes.
+-// It holds one entry per push target, the ledger lock and the time the hub last had nothing owed.
++// It holds one entry per push target, the ledger lock and the hub's last milestone.
+ const PushLedgerDirName = "push-ledger"
+ 
+ // IgnoreCheckDirName is the directory under the hub's board-level `.lym` that holds scratch repositories.
+diff --git a/internal/pairteardown/handover_integration_test.go b/internal/pairteardown/handover_integration_test.go
+index 1724ee431..94d2e91e7 100644
+--- a/internal/pairteardown/handover_integration_test.go
++++ b/internal/pairteardown/handover_integration_test.go
+@@ -321,7 +321,7 @@ func TestHandOverOwnedElsewhere(t *testing.T) {
+ // writeLedgerEntry replaces the entry of key in the ledger of the hub at hubPath, removing it when entry is nil.
+ func writeLedgerEntry(t *testing.T, hubPath string, key pushledger.Key, entry *pushledger.Entry) {
+ 	t.Helper()
+-	err := pushledger.Update(hubPath, key, time.Unix(1, 0), func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
++	err := pushledger.Update(hubPath, key, func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
+ 		if entry == nil {
+ 			return pushledger.Entry{}, false, nil
+ 		}
+diff --git a/internal/pairteardown/landingstands.go b/internal/pairteardown/landingstands.go
+index 049b38ba4..114f4bbea 100644
+--- a/internal/pairteardown/landingstands.go
++++ b/internal/pairteardown/landingstands.go
+@@ -8,7 +8,6 @@ import (
+ 	"fmt"
+ 	"io/fs"
+ 	"os"
+-	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+@@ -110,7 +109,7 @@ func (t *Teardown) dropPairLedgerEntry(slug string) {
+ 		if _, found := entries[key]; !found {
+ 			return
+ 		}
+-		err = pushledger.Update(t.prime.HubPath, key, time.Now(), func(entry pushledger.Entry, _ bool) (pushledger.Entry, bool, error) {
++		err = pushledger.Update(t.prime.HubPath, key, func(entry pushledger.Entry, _ bool) (pushledger.Entry, bool, error) {
+ 			return entry, len(entry.Landings) > 0, nil
+ 		})
+ 	}
+diff --git a/internal/pairteardown/teardown_test.go b/internal/pairteardown/teardown_test.go
+index cae4d6a9e..fcd94ee73 100644
+--- a/internal/pairteardown/teardown_test.go
++++ b/internal/pairteardown/teardown_test.go
+@@ -417,7 +417,7 @@ func useLedger(t *testing.T, td *Teardown, name string, entry pushledger.Entry)
+ 	if name != "" {
+ 		key = pushledger.RecordsKey(fabricengine.RecordsWorktreePath(td.prime, name))
+ 	}
+-	err := pushledger.Update(hub, key, time.Unix(1, 0), func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
++	err := pushledger.Update(hub, key, func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
+ 		return entry, true, nil
+ 	})
+ 	if err != nil {
+diff --git a/internal/pushledger/doc.go b/internal/pushledger/doc.go
+index c5aa05030..b2a645cf8 100644
+--- a/internal/pushledger/doc.go
++++ b/internal/pushledger/doc.go
+@@ -10,9 +10,10 @@
+ // A landing stands until the push of its parent branch settles or drops it.
+ // The standing entry is therefore the pending record of that landing.
+ //
+-// Beside the entries the ledger keeps the time the hub last had no owed target,
+-// so an owed period counts from its first owed entry.
+-// It also keeps the hub's last milestone.
++// An owed entry dates its oldest unpushed work by its first-owed time and its landings,
++// and a landed push that leaves work behind moves the first-owed time up to that attempt.
++// The hub's sync field counts from the oldest such date across the entries.
++// Beside the entries the ledger keeps the hub's last milestone.
+ // A milestone is a point other machines need the hub's work at, such as a row's end, a stop, a landing or a board change.
+ // Every target owed at a milestone pushes then.
+ // A missing ledger directory reads as an empty ledger.
+diff --git a/internal/pushledger/ledger.go b/internal/pushledger/ledger.go
+index 8e88836e1..dd08e4ac9 100644
+--- a/internal/pushledger/ledger.go
++++ b/internal/pushledger/ledger.go
+@@ -1,4 +1,4 @@
+-// ledger.go reads and writes the ledger's entries, the hub's clear time and its last milestone.
++// ledger.go reads and writes the ledger's entries and the hub's last milestone.
+ 
+ package pushledger
+ 
+@@ -20,10 +20,12 @@ import (
+ 
+ const (
+ 	ledgerLockName    = "ledger.lock"
+-	clearFileName     = "clear.json"
+ 	milestoneFileName = "milestone.json"
+ 	entrySuffix       = ".json"
+ 	lockSuffix        = ".lock"
++	// retiredClearFileName is a hub-wide time file that ledgers on existing machines may still hold.
++	// No code writes or reads it, and the entry reads skip it, since it is no entry.
++	retiredClearFileName = "clear.json"
+ )
+ 
+ // Key names one push target of a hub.
+@@ -47,7 +49,9 @@ type Entry struct {
+ 	Worktree string `json:"worktree,omitempty"`
+ 	// Slug names the run the target belongs to.
+ 	Slug string `json:"slug,omitempty"`
+-	// FirstOwed is when the target's push first became owed, zero while no push is.
++	// FirstOwed is when the oldest work the target's push still owes became owed, or earlier; zero while no push is owed.
++	// A landed push that leaves work behind moves it to the time that attempt fell due.
++	// Every commit made before then went with the push.
+ 	FirstOwed time.Time `json:"first_owed,omitzero"`
+ 	// LastAttempt is when the push was last tried.
+ 	LastAttempt time.Time `json:"last_attempt,omitzero"`
+@@ -82,6 +86,16 @@ func (e Entry) Owed() bool {
+ 	return len(e.Landings) > 0 || !e.FirstOwed.IsZero()
+ }
+ 
++// OwedSince returns when the oldest work the entry's push still owes became owed.
++// It is the earlier of the first-owed time and the oldest landing, zero when the entry records neither.
++func (e Entry) OwedSince() time.Time {
++	since := e.FirstOwed
++	for _, landing := range e.Landings {
++		since = earliest(since, landing.At)
++	}
++	return since
++}
++
+ // Landing is one run's landing on a parent branch whose push is still owed.
+ type Landing struct {
+ 	// Run is the landed run's slug.
+@@ -96,7 +110,7 @@ type Landing struct {
+ 	At time.Time `json:"at"`
+ }
+ 
+-// timeRecord is a hub file holding one time: when the hub last had no owed target, or its last milestone.
++// timeRecord is the hub file holding its last milestone.
+ type timeRecord struct {
+ 	At time.Time `json:"at"`
+ }
+@@ -123,9 +137,7 @@ func Read(hubPath string, key Key) (Entry, bool, error) {
+ // Update replaces the entry of key with what mutate makes of it, or removes it when mutate answers keep false.
+ // The ledger lock is held across the read, mutate and the write, so mutate must not write the ledger itself.
+ // An error from mutate writes nothing.
+-// The hub's clear time becomes now when the write leaves no entry owed.
+-// It also becomes now when the write takes the hub from no owed entry to one.
+-func Update(hubPath string, key Key, now time.Time, mutate func(cur Entry, found bool) (next Entry, keep bool, err error)) error {
++func Update(hubPath string, key Key, mutate func(cur Entry, found bool) (next Entry, keep bool, err error)) error {
+ 	dir := ledgerDir(hubPath)
+ 	if err := os.MkdirAll(dir, 0o755); err != nil {
+ 		return fmt.Errorf("create the push ledger: %w", err)
+@@ -136,12 +148,10 @@ func Update(hubPath string, key Key, now time.Time, mutate func(cur Entry, found
+ 	}
+ 	defer held.Release()
+ 
+-	entries, err := readEntries(hubPath)
++	cur, found, err := Read(hubPath, key)
+ 	if err != nil {
+ 		return err
+ 	}
+-	cur, found := entries[key]
+-	owedBefore := anyOwed(entries)
+ 	next, keep, err := mutate(cur, found)
+ 	if err != nil {
+ 		return err
+@@ -152,33 +162,14 @@ func Update(hubPath string, key Key, now time.Time, mutate func(cur Entry, found
+ 		if err := state.WriteJSON(path, path+lockSuffix, next); err != nil {
+ 			return fmt.Errorf("write the push ledger entry %s: %w", key, err)
+ 		}
+-		entries[key] = next
+-	} else {
+-		if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
+-			return fmt.Errorf("remove the push ledger entry %s: %w", key, err)
+-		}
+-		delete(entries, key)
+-	}
+-
+-	if owedBefore && anyOwed(entries) {
+ 		return nil
+ 	}
+-	clearPath := filepath.Join(dir, clearFileName)
+-	if err := state.WriteJSON(clearPath, clearPath+lockSuffix, timeRecord{At: now}); err != nil {
+-		return fmt.Errorf("write the push ledger's clear time: %w", err)
++	if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
++		return fmt.Errorf("remove the push ledger entry %s: %w", key, err)
+ 	}
+ 	return nil
+ }
+ 
+-func anyOwed(entries map[Key]Entry) bool {
+-	for _, entry := range entries {
+-		if entry.Owed() {
+-			return true
+-		}
+-	}
+-	return false
+-}
+-
+ // List returns every entry of the hub's ledger by key, read as one snapshot.
+ func List(hubPath string) (map[Key]Entry, error) {
+ 	dir := ledgerDir(hubPath)
+@@ -203,7 +194,7 @@ func readEntries(hubPath string) (map[Key]Entry, error) {
+ 	entries := map[Key]Entry{}
+ 	for _, file := range files {
+ 		name, isEntry := strings.CutSuffix(file.Name(), entrySuffix)
+-		if !isEntry || file.Name() == clearFileName || file.Name() == milestoneFileName {
++		if !isEntry || file.Name() == retiredClearFileName || file.Name() == milestoneFileName {
+ 			continue
+ 		}
+ 		unescaped, err := url.PathUnescape(name)
+@@ -221,16 +212,6 @@ func readEntries(hubPath string) (map[Key]Entry, error) {
+ 	return entries, nil
+ }
+ 
+-// LastClear returns when the hub last had no owed target, zero when no time was written.
+-func LastClear(hubPath string) (time.Time, error) {
+-	path := filepath.Join(ledgerDir(hubPath), clearFileName)
+-	record, _, err := state.ReadJSON[timeRecord](path, path+lockSuffix)
+-	if err != nil {
+-		return time.Time{}, fmt.Errorf("read the push ledger's clear time: %w", err)
+-	}
+-	return record.At, nil
+-}
+-
+ // MilestonePath returns the file holding the hub's last milestone, which a waiting pusher watches.
+ func MilestonePath(hubPath string) string {
+ 	return filepath.Join(ledgerDir(hubPath), milestoneFileName)
+diff --git a/internal/pushledger/ledger_test.go b/internal/pushledger/ledger_test.go
+index f04a46d8c..42b64380b 100644
+--- a/internal/pushledger/ledger_test.go
++++ b/internal/pushledger/ledger_test.go
+@@ -1,9 +1,10 @@
+-// ledger_test.go pins the ledger over a temp hub: its writes, the clear time, the milestone and the reads over landings.
++// ledger_test.go pins the ledger over a temp hub: its writes, the milestone and the reads over landings.
+ 
+ package pushledger_test
+ 
+ import (
+ 	"os"
++	"path/filepath"
+ 	"slices"
+ 	"strings"
+ 	"testing"
+@@ -15,10 +16,10 @@ import (
+ 
+ var epoch = time.Date(2026, 11, 20, 9, 0, 0, 0, time.UTC)
+ 
+-// put writes entry at key at the time epoch plus after.
+-func put(t *testing.T, hub string, key pushledger.Key, after time.Duration, entry pushledger.Entry) {
++// put writes entry at key.
++func put(t *testing.T, hub string, key pushledger.Key, entry pushledger.Entry) {
+ 	t.Helper()
+-	err := pushledger.Update(hub, key, epoch.Add(after), func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
++	err := pushledger.Update(hub, key, func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
+ 		return entry, true, nil
+ 	})
+ 	if err != nil {
+@@ -26,10 +27,10 @@ func put(t *testing.T, hub string, key pushledger.Key, after time.Duration, entr
+ 	}
+ }
+ 
+-// drop removes the entry of key at the time epoch plus after.
+-func drop(t *testing.T, hub string, key pushledger.Key, after time.Duration) {
++// drop removes the entry of key.
++func drop(t *testing.T, hub string, key pushledger.Key) {
+ 	t.Helper()
+-	err := pushledger.Update(hub, key, epoch.Add(after), func(cur pushledger.Entry, _ bool) (pushledger.Entry, bool, error) {
++	err := pushledger.Update(hub, key, func(cur pushledger.Entry, _ bool) (pushledger.Entry, bool, error) {
+ 		return cur, false, nil
+ 	})
+ 	if err != nil {
+@@ -37,21 +38,13 @@ func drop(t *testing.T, hub string, key pushledger.Key, after time.Duration) {
+ 	}
+ }
+ 
+-func requireClear(t *testing.T, hub string, want time.Time) {
+-	t.Helper()
+-	got, err := pushledger.LastClear(hub)
+-	if err != nil || !got.Equal(want) {
+-		t.Errorf("LastClear() = %v, %v; want %v, nil", got, err, want)
+-	}
+-}
+-
+ func TestUpdate_WritesAndRemovesTheEntry(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	hub := t.TempDir()
+ 	key := pushledger.RecordsKey("/hub/task-records")
+ 
+-	put(t, hub, key, 0, pushledger.Entry{Slug: "task", FirstOwed: epoch, IntervalS: 60})
++	put(t, hub, key, pushledger.Entry{Slug: "task", FirstOwed: epoch, IntervalS: 60})
+ 
+ 	got, found, err := pushledger.Read(hub, key)
+ 	if err != nil || !found || got.Slug != "task" || got.IntervalS != 60 || !got.FirstOwed.Equal(epoch) {
+@@ -70,66 +63,13 @@ func TestUpdate_WritesAndRemovesTheEntry(t *testing.T) {
+ 		t.Errorf("List() = %+v, %v; want the one entry under task-records", listed, err)
+ 	}
+ 
+-	drop(t, hub, key, time.Minute)
++	drop(t, hub, key)
+ 
+ 	if _, found, err := pushledger.Read(hub, key); err != nil || found {
+ 		t.Errorf("Read() after the removal found %t, error %v; want nothing", found, err)
+ 	}
+ }
+ 
+-func TestUpdate_KeepsTheClearTime(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-
+-	owed := pushledger.Entry{FirstOwed: epoch}
+-	tests := []struct {
+-		name string
+-		act  func(t *testing.T, hub string)
+-		// want is the clear time's offset from epoch.
+-		want time.Duration
+-	}{
+-		{name: "AFirstOwedEntryOnAnEmptyHubSetsIt", want: time.Minute, act: func(t *testing.T, hub string) {
+-			put(t, hub, "one", time.Minute, owed)
+-		}},
+-		{name: "ASecondOwedEntryLeavesIt", want: time.Minute, act: func(t *testing.T, hub string) {
+-			put(t, hub, "one", time.Minute, owed)
+-			put(t, hub, "two", 2*time.Minute, owed)
+-		}},
+-		{name: "ARemovalWhileAnotherStandsOwedLeavesIt", want: time.Minute, act: func(t *testing.T, hub string) {
+-			put(t, hub, "one", time.Minute, owed)
+-			put(t, hub, "two", 2*time.Minute, owed)
+-			drop(t, hub, "one", 3*time.Minute)
+-		}},
+-		{name: "TheLastOwedEntryGoingSetsIt", want: 2 * time.Minute, act: func(t *testing.T, hub string) {
+-			put(t, hub, "one", time.Minute, owed)
+-			drop(t, hub, "one", 2*time.Minute)
+-		}},
+-		{name: "ANewOwedEntryHoursAfterAClearSetsIt", want: 5 * time.Hour, act: func(t *testing.T, hub string) {
+-			put(t, hub, "one", time.Minute, owed)
+-			drop(t, hub, "one", 2*time.Minute)
+-			put(t, hub, "one", 5*time.Hour, owed)
+-		}},
+-		{name: "AnEntryHoldingOnlyHeldRecordsIsNotOwed", want: 2 * time.Minute, act: func(t *testing.T, hub string) {
+-			put(t, hub, "one", time.Minute, owed)
+-			put(t, hub, "one", 2*time.Minute, pushledger.Entry{HeldRecords: "abc"})
+-		}},
+-		{name: "AnEntryHoldingOnlyDroppedIsNotOwed", want: 2 * time.Minute, act: func(t *testing.T, hub string) {
+-			put(t, hub, "one", time.Minute, owed)
+-			put(t, hub, "one", 2*time.Minute, pushledger.Entry{Dropped: map[string]string{"run": "abc"}})
+-		}},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-			hub := t.TempDir()
+-
+-			tt.act(t, hub)
+-
+-			requireClear(t, hub, epoch.Add(tt.want))
+-		})
+-	}
+-}
+-
+ func TestOwedTipsAndHeldRecordsCommit(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -137,12 +77,12 @@ func TestOwedTipsAndHeldRecordsCommit(t *testing.T) {
+ 	landing := func(run, tip, records string, after time.Duration) pushledger.Landing {
+ 		return pushledger.Landing{Run: run, Tip: tip, RecordsCommit: records, ParentBranch: "trunk", At: epoch.Add(after)}
+ 	}
+-	put(t, hub, pushledger.LandingKey, 0, pushledger.Entry{Landings: []pushledger.Landing{
++	put(t, hub, pushledger.LandingKey, pushledger.Entry{Landings: []pushledger.Landing{
+ 		landing("first", "tip1", "records1", time.Minute),
+ 		landing("second", "tip2", "records2", 2*time.Minute),
+ 		landing("first", "tip3", "records3", 3*time.Minute),
+ 	}})
+-	put(t, hub, "gone-records", 0, pushledger.Entry{Slug: "gone", HeldRecords: "held"})
++	put(t, hub, "gone-records", pushledger.Entry{Slug: "gone", HeldRecords: "held"})
+ 
+ 	tips, err := pushledger.OwedTips(hub, pushledger.LandingKey)
+ 	if want := []string{"tip1", "tip2", "tip3"}; err != nil || !slices.Equal(tips, want) {
+@@ -171,7 +111,7 @@ func TestRead_AcceptsAnUnknownKey(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	hub := t.TempDir()
+-	put(t, hub, pushledger.BoardKey, 0, pushledger.Entry{Slug: "task"})
++	put(t, hub, pushledger.BoardKey, pushledger.Entry{Slug: "task"})
+ 	path := pushledger.EntryPath(hub, pushledger.BoardKey)
+ 	written, err := os.ReadFile(path)
+ 	if err != nil {
+@@ -204,8 +144,19 @@ func TestEmptyHub_ReadsAsAnEmptyLedger(t *testing.T) {
+ 	if _, held, err := pushledger.HeldRecordsCommit(hub, "task"); err != nil || held {
+ 		t.Errorf("HeldRecordsCommit() held %t, error %v; want nothing", held, err)
+ 	}
+-	requireClear(t, hub, time.Time{})
+ 	if milestone, err := pushledger.LastMilestone(hub); err != nil || !milestone.IsZero() {
+ 		t.Errorf("LastMilestone() = %v, %v; want none", milestone, err)
+ 	}
++
++	// A ledger on an existing machine may still hold the retired hub-wide clear-time file, which is no entry.
++	retired := filepath.Join(filepath.Dir(pushledger.EntryPath(hub, pushledger.BoardKey)), "clear.json")
++	if err := os.MkdirAll(filepath.Dir(retired), 0o755); err != nil {
++		t.Fatalf("create the ledger: %v", err)
++	}
++	if err := os.WriteFile(retired, []byte(`{"at": "2026-12-10T08:59:25+01:00"}`), 0o644); err != nil {
++		t.Fatalf("write the retired clear-time file: %v", err)
++	}
++	if listed, err := pushledger.List(hub); err != nil || len(listed) != 0 {
++		t.Errorf("List() beside the retired clear-time file = %+v, %v; want none", listed, err)
++	}
+ }
+diff --git a/internal/pushledger/syncstatus.go b/internal/pushledger/syncstatus.go
+index 1690dc00e..a200b8b17 100644
+--- a/internal/pushledger/syncstatus.go
++++ b/internal/pushledger/syncstatus.go
+@@ -8,7 +8,9 @@ import (
+ )
+ 
+ // SyncStatus returns the hub's sync field, `sync: <minutes>m · <seconds>s`, at now.
+-// The minutes are those since the hub last had no owed entry, zero while none is owed.
++// The minutes are those the oldest owed work has waited, zero while none is owed.
++// An owed entry's work dates from its first-owed time or its oldest landing, whichever is earlier,
++// so the field drops as soon as the push of that work lands, even while other work stays owed.
+ // The seconds are the longest push interval in force across the owed entries, or base while none is owed.
+ // An entry that is held and not owed counts towards neither.
+ // An unreadable ledger is returned as its error.
+@@ -17,27 +19,29 @@ func SyncStatus(hubPath string, now time.Time, base time.Duration) (string, erro
+ 	if err != nil {
+ 		return "", err
+ 	}
+-	owed := false
++	var oldest time.Time
+ 	var longest time.Duration
+ 	for _, entry := range entries {
+ 		if !entry.Owed() {
+ 			continue
+ 		}
+-		owed = true
++		oldest = earliest(oldest, entry.OwedSince())
+ 		longest = max(longest, time.Duration(entry.IntervalS)*time.Second)
+ 	}
+ 	minutes := 0
+-	if owed {
+-		cleared, err := LastClear(hubPath)
+-		if err != nil {
+-			return "", err
+-		}
+-		if !cleared.IsZero() {
+-			minutes = int(now.Sub(cleared) / time.Minute)
+-		}
++	if !oldest.IsZero() {
++		minutes = int(now.Sub(oldest) / time.Minute)
+ 	}
+ 	if longest == 0 {
+ 		longest = base
+ 	}
+ 	return fmt.Sprintf("sync: %dm · %ds", minutes, int(longest/time.Second)), nil
+ }
++
++// earliest returns the earlier of a and b, where a zero time stands for no time at all.
++func earliest(a, b time.Time) time.Time {
++	if a.IsZero() || (!b.IsZero() && b.Before(a)) {
++		return b
++	}
++	return a
++}
+diff --git a/internal/pushledger/syncstatus_test.go b/internal/pushledger/syncstatus_test.go
+index 8cdff684b..9a8b66f29 100644
+--- a/internal/pushledger/syncstatus_test.go
++++ b/internal/pushledger/syncstatus_test.go
+@@ -16,19 +16,25 @@ func TestSyncStatus(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+-	cleared := time.Date(2026, 11, 1, 12, 0, 0, 0, time.UTC)
++	// The status is read 7 minutes past start.
++	start := time.Date(2026, 11, 1, 12, 0, 0, 0, time.UTC)
+ 	tests := []struct {
+ 		name    string
+ 		entries []pushledger.Entry
+ 		want    string
+ 	}{
+ 		{"EmptyLedger", nil, "sync: 0m · 60s"},
+-		{"TwoOwedShowTheLongestInterval", []pushledger.Entry{
+-			{FirstOwed: cleared, IntervalS: 60},
+-			{FirstOwed: cleared, IntervalS: 240},
++		{"TwoOwedShowTheLongestIntervalAndTheOldestWork", []pushledger.Entry{
++			{FirstOwed: start.Add(5 * time.Minute), IntervalS: 60},
++			{FirstOwed: start, IntervalS: 240},
+ 		}, "sync: 7m · 240s"},
+-		// A refused target's entry stands as any owed one does.
+-		{"ARefusedTargetsEntryKeepsCounting", []pushledger.Entry{{FirstOwed: cleared, IntervalS: 60}}, "sync: 7m · 60s"},
++		// The hub last had no owed entry before start, but the work still owed dates from 4 minutes past start.
++		{"CountsFromTheOldestOwedWorkNotFromTheLastEmptyLedger", []pushledger.Entry{
++			{FirstOwed: start.Add(4 * time.Minute), IntervalS: 60},
++		}, "sync: 3m · 60s"},
++		{"ALandingCountsFromWhenItLanded", []pushledger.Entry{
++			{FirstOwed: start.Add(6 * time.Minute), Landings: []pushledger.Landing{{Run: "task", Tip: "abc", At: start.Add(2 * time.Minute)}}},
++		}, "sync: 5m · 60s"},
+ 		{"HeldRecordsOnly", []pushledger.Entry{{HeldRecords: "abc"}}, "sync: 0m · 60s"},
+ 		{"DroppedOnly", []pushledger.Entry{{Dropped: map[string]string{"run": "abc"}}}, "sync: 0m · 60s"},
+ 	}
+@@ -38,7 +44,7 @@ func TestSyncStatus(t *testing.T) {
+ 			hub := t.TempDir()
+ 			for i, entry := range tt.entries {
+ 				key := pushledger.Key(string(rune('a' + i)))
+-				err := pushledger.Update(hub, key, cleared, func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
++				err := pushledger.Update(hub, key, func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
+ 					return entry, true, nil
+ 				})
+ 				if err != nil {
+@@ -46,7 +52,7 @@ func TestSyncStatus(t *testing.T) {
+ 				}
+ 			}
+ 
+-			got, err := pushledger.SyncStatus(hub, cleared.Add(7*time.Minute), time.Minute)
++			got, err := pushledger.SyncStatus(hub, start.Add(7*time.Minute), time.Minute)
+ 
+ 			if err != nil || got != tt.want {
+ 				t.Errorf("SyncStatus() = %q, %v; want %q, nil", got, err, tt.want)
+@@ -65,7 +71,7 @@ func TestSyncStatus(t *testing.T) {
+ 			t.Fatalf("write the entry: %v", err)
+ 		}
+ 
+-		if got, err := pushledger.SyncStatus(hub, cleared, time.Minute); err == nil {
++		if got, err := pushledger.SyncStatus(hub, start, time.Minute); err == nil {
+ 			t.Errorf("SyncStatus() = %q, nil; want an error", got)
+ 		}
+ 	})
+diff --git a/internal/runpusher/newdeps_integration_test.go b/internal/runpusher/newdeps_integration_test.go
+index f9f935c33..fca69070d 100644
+--- a/internal/runpusher/newdeps_integration_test.go
++++ b/internal/runpusher/newdeps_integration_test.go
+@@ -18,7 +18,7 @@ func TestNewDeps_WaitWakesOnAPushNowMarkOrAMilestone(t *testing.T) {
+ 
+ 	write := func(t *testing.T, deps Deps, entry pushledger.Entry) {
+ 		t.Helper()
+-		err := pushledger.Update(deps.HubPath, deps.Key, time.Now(), func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
++		err := pushledger.Update(deps.HubPath, deps.Key, func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
+ 			return entry, true, nil
+ 		})
+ 		if err != nil {
+diff --git a/internal/runpusher/parent.go b/internal/runpusher/parent.go
+index 60367e902..265c4781b 100644
+--- a/internal/runpusher/parent.go
++++ b/internal/runpusher/parent.go
+@@ -12,7 +12,6 @@ import (
+ 	"regexp"
+ 	"slices"
+ 	"strings"
+-	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/pushledger"
+@@ -211,7 +210,7 @@ func prepareParent(t Target, deps Deps) error {
+ 			return err
+ 		}
+ 		landing := pushledger.Landing{Run: run, Tip: commits[run], RecordsCommit: records, ParentBranch: branch, At: deps.Now()}
+-		if err := RecordLanding(t, landing, deps.Now()); err != nil {
++		if err := RecordLanding(t, landing); err != nil {
+ 			return err
+ 		}
+ 	}
+@@ -801,7 +800,7 @@ func clearRecordedGap(deps Deps) error {
+ // That applies only to a run whose board entry is done or gone.
+ // A failed read of that is logged and the landing recorded.
+ // A pusher that does not start is logged, since the next tick starts it.
+-func RecordLanding(parent Target, landing pushledger.Landing, now time.Time) error {
++func RecordLanding(parent Target, landing pushledger.Landing) error {
+ 	settled, err := landingSettled(parent, landing.Run, landing.Tip)
+ 	if err != nil {
+ 		logger.Warn("runpusher: could not tell whether the landing is settled already, so it is recorded",
+@@ -811,7 +810,7 @@ func RecordLanding(parent Target, landing pushledger.Landing, now time.Time) err
+ 		logger.Info("runpusher: the landing is settled already, so it is not recorded", "run", landing.Run, "tip", landing.Tip)
+ 		return nil
+ 	}
+-	err = pushledger.Update(parent.Location.HubPath, ledgerKey(parent), now, func(entry pushledger.Entry, _ bool) (pushledger.Entry, bool, error) {
++	err = pushledger.Update(parent.Location.HubPath, ledgerKey(parent), func(entry pushledger.Entry, _ bool) (pushledger.Entry, bool, error) {
+ 		entry.Landings = slices.DeleteFunc(entry.Landings, func(l pushledger.Landing) bool { return l.Run == landing.Run })
+ 		entry.Landings = append(entry.Landings, landing)
+ 		delete(entry.Dropped, landing.Run)
+diff --git a/internal/runpusher/parentseams.go b/internal/runpusher/parentseams.go
+index 6537206d7..eaf08b31c 100644
+--- a/internal/runpusher/parentseams.go
++++ b/internal/runpusher/parentseams.go
+@@ -292,7 +292,7 @@ func parentSeams(t Target) ParentDeps {
+ 				}
+ 			}
+ 			pairKey := pushledger.RecordsKey(fabricengine.RecordsWorktree(pair))
+-			return pushledger.Update(hubPath, pairKey, time.Now(), func(entry pushledger.Entry, _ bool) (pushledger.Entry, bool, error) {
++			return pushledger.Update(hubPath, pairKey, func(entry pushledger.Entry, _ bool) (pushledger.Entry, bool, error) {
+ 				entry.Worktree, entry.Slug = pair.WorktreePath(), run
+ 				if records != "" {
+ 					entry.HeldRecords = records
+@@ -307,7 +307,7 @@ func parentSeams(t Target) ParentDeps {
+ 				return err
+ 			}
+ 			target := Target{Location: pair, Slug: run, Pair: true}
+-			err = pushledger.Update(hubPath, ledgerKey(target), time.Now(), func(entry pushledger.Entry, _ bool) (pushledger.Entry, bool, error) {
++			err = pushledger.Update(hubPath, ledgerKey(target), func(entry pushledger.Entry, _ bool) (pushledger.Entry, bool, error) {
+ 				entry.Worktree, entry.Slug, entry.PushNow = pair.WorktreePath(), run, true
+ 				return entry, true, nil
+ 			})
+diff --git a/internal/runpusher/run.go b/internal/runpusher/run.go
+index 7b9eb7a52..bb0e83868 100644
+--- a/internal/runpusher/run.go
++++ b/internal/runpusher/run.go
+@@ -326,10 +326,10 @@ func noteDeclined(ctx context.Context, deps Deps, why decline, err error) {
+ 	switch {
+ 	case why.reason != "":
+ 		logger.Info("runpusher: the pusher leaves an owed push unpushed", "target", deps.Key, "reason", why.reason)
+-		_, writeErr = recordDeclined(deps.HubPath, deps.Key, deps.Now(), why)
++		_, writeErr = recordDeclined(deps.HubPath, deps.Key, why)
+ 	case err != nil && ctx.Err() == nil:
+ 		logger.Info("runpusher: the pusher stopped on a failure", "target", deps.Key, "error", err)
+-		writeErr = recordFailure(deps.HubPath, deps.Key, deps.Now(), err)
++		writeErr = recordFailure(deps.HubPath, deps.Key, err)
+ 	}
+ 	if writeErr != nil {
+ 		logger.Warn("runpusher: why the pusher stopped is not written to the push ledger", "target", deps.Key, "error", writeErr)
+@@ -339,12 +339,12 @@ func noteDeclined(ctx context.Context, deps Deps, why decline, err error) {
+ // recordFailure writes failure as the last failure of the target's entry.
+ // It drops an older reason the entry records, bar a stop of the pre-push check, since the failure is what holds now.
+ // It writes nothing to an entry that is absent or owes no push.
+-func recordFailure(hubPath string, key pushledger.Key, now time.Time, failure error) error {
++func recordFailure(hubPath string, key pushledger.Key, failure error) error {
+ 	entry, found, err := pushledger.Read(hubPath, key)
+ 	if err != nil || !found || !entry.Owed() {
+ 		return err
+ 	}
+-	return pushledger.Update(hubPath, key, now, func(entry pushledger.Entry, found bool) (pushledger.Entry, bool, error) {
++	return pushledger.Update(hubPath, key, func(entry pushledger.Entry, found bool) (pushledger.Entry, bool, error) {
+ 		if found && entry.Owed() {
+ 			entry.LastFailure = failure.Error()
+ 			if !entry.CheckStop {
+@@ -358,7 +358,7 @@ func recordFailure(hubPath string, key pushledger.Key, now time.Time, failure er
+ // recordDeclined writes why into the target's entry as why no pusher pushes it, and reports whether it changed the entry.
+ // It writes nothing to an entry that is absent or owes no push.
+ // A stop of the pre-push check the entry records is kept over a reason that is none.
+-func recordDeclined(hubPath string, key pushledger.Key, now time.Time, why decline) (changed bool, err error) {
++func recordDeclined(hubPath string, key pushledger.Key, why decline) (changed bool, err error) {
+ 	writes := func(entry pushledger.Entry, found bool) bool {
+ 		return found && entry.Owed() && (why.checkStop || !entry.CheckStop) &&
+ 			(entry.Declined != why.reason || entry.CheckStop != why.checkStop)
+@@ -368,7 +368,7 @@ func recordDeclined(hubPath string, key pushledger.Key, now time.Time, why decli
+ 	if err != nil || !writes(entry, found) {
+ 		return false, err
+ 	}
+-	err = pushledger.Update(hubPath, key, now, func(entry pushledger.Entry, found bool) (pushledger.Entry, bool, error) {
++	err = pushledger.Update(hubPath, key, func(entry pushledger.Entry, found bool) (pushledger.Entry, bool, error) {
+ 		if !writes(entry, found) {
+ 			return entry, found, nil
+ 		}
+@@ -607,6 +607,8 @@ func later(a, b time.Time) time.Time {
+ // The attempt's time is when it fell due, so the interval counts from then and not from the push's end.
+ // A landed push returns the interval to the base, clears the failure and forgets the rescue branches,
+ // so a later divergence opens new ones.
++// It also moves the first-owed time up to the attempt's time:
++// the push carried every commit made before then, so work still owed after it can be no older.
+ // A network failure keeps the base interval, since the machine's wait on the host paces the retry.
+ // Any other owed failure doubles the interval up to the ceiling.
+ func recordAttempt(t Target, deps Deps, pushErr error, attemptedAt time.Time) error {
+@@ -615,6 +617,7 @@ func recordAttempt(t Target, deps Deps, pushErr error, attemptedAt time.Time) er
+ 		entry.LastFailure = ""
+ 		switch {
+ 		case pushErr == nil:
++			entry.FirstOwed = attemptedAt
+ 			entry.IntervalS = int(baseInterval(deps) / time.Second)
+ 			entry.Rescues = nil
+ 		case isOwed(deps, pushErr) && deps.NetworkFailure != nil && deps.NetworkFailure(pushErr):
+@@ -639,7 +642,7 @@ func settleLevelEntry(t Target, deps Deps) error {
+ 	if err != nil || !found {
+ 		return err
+ 	}
+-	return pushledger.Update(deps.HubPath, deps.Key, deps.Now(), func(entry pushledger.Entry, found bool) (pushledger.Entry, bool, error) {
++	return pushledger.Update(deps.HubPath, deps.Key, func(entry pushledger.Entry, found bool) (pushledger.Entry, bool, error) {
+ 		switch {
+ 		case !found:
+ 			return entry, false, nil
+@@ -662,7 +665,7 @@ func settleLevelEntry(t Target, deps Deps) error {
+ 
+ // updateEntry writes the target's entry as mutate changes it, creating it when absent.
+ func updateEntry(t Target, deps Deps, mutate func(*pushledger.Entry)) error {
+-	return pushledger.Update(deps.HubPath, deps.Key, deps.Now(), func(entry pushledger.Entry, _ bool) (pushledger.Entry, bool, error) {
++	return pushledger.Update(deps.HubPath, deps.Key, func(entry pushledger.Entry, _ bool) (pushledger.Entry, bool, error) {
+ 		nameTarget(&entry, t, deps.Key)
+ 		mutate(&entry)
+ 		return entry, true, nil
+diff --git a/internal/runpusher/run_test.go b/internal/runpusher/run_test.go
+index 98e53aa7e..104257ff8 100644
+--- a/internal/runpusher/run_test.go
++++ b/internal/runpusher/run_test.go
+@@ -98,7 +98,7 @@ func pop(queue *[]bool, fallback bool) bool {
+ func (f *runFake) seed(t *testing.T, entry pushledger.Entry) {
+ 	t.Helper()
+ 
+-	err := pushledger.Update(f.hub, f.targetKey(), f.now, func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
++	err := pushledger.Update(f.hub, f.targetKey(), func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
+ 		return entry, true, nil
+ 	})
+ 	if err != nil {
+@@ -238,6 +238,25 @@ func TestRun(t *testing.T) {
+ 			name: "ATipMovedDuringThePushWaitsForTheNextMilestoneOrTheMaxAge", wantPushes: 2, wantLocks: 1, wantWaits: seconds(600),
+ 			setup: func(_ *testing.T, f *runFake, _ context.CancelFunc) { f.ahead = aheadTimes(2) },
+ 		},
++		{
++			// The board gains commits faster than it pushes, so it stays ahead after every push;
++			// the work still owed dates from the landed attempt, not from when the target first fell behind.
++			name: "ALandedPushThatLeavesWorkOwedMovesTheFirstOwedTimeToTheAttempt", wantPushes: 1, wantErr: context.Canceled, wantLocks: 1,
++			wantWaits: seconds(55),
++			setup: func(t *testing.T, f *runFake, cancel context.CancelFunc) {
++				f.key = pushledger.BoardKey
++				f.ahead = aheadTimes(2)
++				f.pushTakes = 5 * time.Second
++				f.seed(t, pushledger.Entry{FirstOwed: f.now.Add(-20 * time.Hour), LastAttempt: f.now.Add(-2 * time.Minute), IntervalS: 60})
++				f.onWait = cancel
++			},
++			check: func(t *testing.T, f *runFake) {
++				entry, found, err := pushledger.Read(f.hub, pushledger.BoardKey)
++				if err != nil || !found || !entry.FirstOwed.Equal(fakeStart) || !entry.LastAttempt.Equal(fakeStart) {
++					t.Errorf("ledger entry = %+v, %v, %v; want first owed and last attempt at the attempt, %v", entry, found, err, fakeStart)
++				}
++			},
++		},
+ 		{
+ 			name: "AMilestoneMarkedForAnotherTargetEndsTheWait", wantPushes: 1, wantLocks: 1, wantWaits: seconds(600),
+ 			setup: func(t *testing.T, f *runFake, _ context.CancelFunc) {
+diff --git a/internal/runpusher/start.go b/internal/runpusher/start.go
+index a145037ac..0bff63a8e 100644
+--- a/internal/runpusher/start.go
++++ b/internal/runpusher/start.go
+@@ -92,7 +92,7 @@ func StartIfAhead(t Target) (bool, error) {
+ // every records target of the hub owed by then pushes with t, the pushes of one repository in one round.
+ func MarkMilestone(t Target, now time.Time) error {
+ 	key := ledgerKey(t)
+-	err := pushledger.Update(t.Location.HubPath, key, now, func(entry pushledger.Entry, _ bool) (pushledger.Entry, bool, error) {
++	err := pushledger.Update(t.Location.HubPath, key, func(entry pushledger.Entry, _ bool) (pushledger.Entry, bool, error) {
+ 		nameTarget(&entry, t, key)
+ 		entry.PushNow = true
+ 		return entry, true, nil
+@@ -250,7 +250,7 @@ func (s starter) pairHeld(t Target, ledger Deps) (string, error) {
+ 
+ // declineStart writes reason into the target's owed entry as why no pusher pushes it, and logs it when it changes.
+ func declineStart(ledger Deps, reason string) error {
+-	changed, err := recordDeclined(ledger.HubPath, ledger.Key, ledger.Now(), decline{reason: reason})
++	changed, err := recordDeclined(ledger.HubPath, ledger.Key, decline{reason: reason})
+ 	if changed {
+ 		logger.Info("runpusher: no pusher starts for an owed push", "target", ledger.Key, "reason", reason)
+ 	}
+diff --git a/internal/runpusher/start_test.go b/internal/runpusher/start_test.go
+index 1a1e90946..5b07187bd 100644
+--- a/internal/runpusher/start_test.go
++++ b/internal/runpusher/start_test.go
+@@ -309,7 +309,7 @@ func TestStartMilestone(t *testing.T) {
+ // seedEntry writes entry as the ledger's entry of key.
+ func seedEntry(t *testing.T, hub string, key pushledger.Key, entry pushledger.Entry) {
+ 	t.Helper()
+-	err := pushledger.Update(hub, key, time.Unix(2, 0), func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
++	err := pushledger.Update(hub, key, func(pushledger.Entry, bool) (pushledger.Entry, bool, error) {
+ 		return entry, true, nil
+ 	})
+ 	if err != nil {
+@@ -351,7 +351,7 @@ func TestPruneLedger(t *testing.T) {
+ 		seedEntry(t, hub, key, entry)
+ 	}
+ 
+-	if err := PruneLedger(hub, time.Unix(3, 0)); err == nil || !strings.Contains(err.Error(), unreadable) {
++	if err := PruneLedger(hub); err == nil || !strings.Contains(err.Error(), unreadable) {
+ 		t.Fatalf("PruneLedger() = %v; want the failed read of %s", err, unreadable)
+ 	}
+ 
+diff --git a/internal/runpusher/targetreads.go b/internal/runpusher/targetreads.go
+index 0ad5a1963..af56b4bb7 100644
+--- a/internal/runpusher/targetreads.go
++++ b/internal/runpusher/targetreads.go
+@@ -9,7 +9,6 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"syscall"
+-	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/boardengine"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+@@ -144,7 +143,7 @@ func boardRefused(hubPath string) (bool, error) {
+ // An entry holding landings is kept, since its pending writes wait for the push.
+ // The board and landing entries name no worktree of their own and are kept.
+ // A failed worktree read keeps its entry and is returned with every other failure.
+-func PruneLedger(hubPath string, now time.Time) error {
++func PruneLedger(hubPath string) error {
+ 	entries, err := pushledger.List(hubPath)
+ 	if err != nil {
+ 		return err
+@@ -159,7 +158,7 @@ func PruneLedger(hubPath string, now time.Time) error {
+ 		case err != nil:
+ 			failures = append(failures, err)
+ 		case gone:
+-			failures = append(failures, pushledger.Update(hubPath, key, now, func(current pushledger.Entry, found bool) (pushledger.Entry, bool, error) {
++			failures = append(failures, pushledger.Update(hubPath, key, func(current pushledger.Entry, found bool) (pushledger.Entry, bool, error) {
+ 				return current, found && len(current.Landings) > 0, nil
+ 			}))
+ 		}
