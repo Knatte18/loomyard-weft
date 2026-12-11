@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T13:49:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T13:49:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T30 dag-batcher-run-stops
+## dag-batcher-run-stops
 
+- 12-11 13:49 landing by ly:DOBBY: dag-batcher-run-stops: landed as bbd12c5724c8
 - 12-11 13:49 board-write by operator: removed T30 dag-batcher-run-stops
 - 12-11 13:42 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-11 13:42 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
