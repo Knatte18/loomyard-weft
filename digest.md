@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## dag-batcher-run-stops
 
+- 12-11 13:42 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 13:42 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-11 13:42 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 at the hard cap, cause decision: no BLOCKING finding, live gate not red, every input read. The one open finding, F1 (LOW, decision; the issue #440 gap for dependencies no ref expresses), is already settled by ruling arbiter-r1-963d71 in the decision record, which accepts the gap and files follow-up board note dag-batcher-run-followup-963d71; the review asks only that the parent close it on that ruling. F2, F3 and F4 are resolved; the judge's verdict is CONVERGED.
 - 12-11 13:39 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
