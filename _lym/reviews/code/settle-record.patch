@@ -1,0 +1,406 @@
+diff --git a/internal/claudecli/doc.go b/internal/claudecli/doc.go
+index bb4de588a..06940ed8d 100644
+--- a/internal/claudecli/doc.go
++++ b/internal/claudecli/doc.go
+@@ -43,6 +43,7 @@
+ // In a hub it reads the policy in `_tenter/` in the Bolt checkout that every agent of the hub reads.
+ // This machine's paths fill the placeholders that policy declares.
+ // A policy lym cannot read or resolve refuses the start.
++// So does a shuttle config that does not load, since the switch may be on in the hub's default layer.
+ // Under tenter, Claude is looked up on the operator's PATH,
+ // and its account's variables are set through `env`, which the policy must let the session run.
+ // Given no account, either verb lists the registered accounts and their hub letters on standard error.
+diff --git a/internal/claudecli/machine.go b/internal/claudecli/machine.go
+index 39e2832cd..fafd98139 100644
+--- a/internal/claudecli/machine.go
++++ b/internal/claudecli/machine.go
+@@ -316,8 +316,9 @@ func stdinIsTerminal(in io.Reader) bool {
+ // The switch is read through the worktree's config layers.
+ // A nil location has no layers to turn the switch on, so it keeps its default, off, and launch is returned unchanged.
+ // Inside tenter the launch's variables are set again, since tenter passes on only the variables its policy keeps.
+-// With the switch on and no tenter to run, or a switch that cannot be read, it prints a warning to stderr.
++// With the switch on and no tenter to run, it prints a warning to stderr.
+ // It then returns launch unchanged, so the session starts without tenter.
++// A switch that cannot be read is an error naming the way forward, and no session starts, since the switch may be on.
+ // With the switch on and tenter found, a policy that cannot be read or resolved is an error, and no session starts.
+ func operatorLaunchInTenter(launch shuttleengine.OperatorLaunch, location *lymcwd.Location, stderr io.Writer) (shuttleengine.OperatorLaunch, error) {
+ 	if location == nil {
+@@ -326,8 +327,7 @@ func operatorLaunchInTenter(launch shuttleengine.OperatorLaunch, location *lymcw
+ 	switchName := configengine.KeyName(shuttleengine.ConfigSpec().Name, shuttleengine.TentingKey)
+ 	cfg, err := shuttleengine.LoadConfig(fabricengine.ConfigDirs(location), shuttleengine.ConfigSpec().Name)
+ 	if err != nil {
+-		warnOperatorUnconfined(stderr, fmt.Sprintf("%s could not be read (%v)", switchName, err))
+-		return launch, nil
++		return shuttleengine.OperatorLaunch{}, fmt.Errorf("the session does not start: %w", shuttleengine.TentingUnreadable(err))
+ 	}
+ 	if !cfg.Tenting {
+ 		return launch, nil
+diff --git a/internal/claudecli/machine_test.go b/internal/claudecli/machine_test.go
+new file mode 100644
+index 000000000..27a123084
+--- /dev/null
++++ b/internal/claudecli/machine_test.go
+@@ -0,0 +1,51 @@
++// machine_test.go covers the confinement the operator's session that `lym claude login` and `run` start gets in a hub.
++
++package claudecli
++
++import (
++	"bytes"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/hubforge"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/yamlengine"
++)
++
++// TestOperatorLaunchInTenter_AShuttleConfigThatFailsToLoadRefusesTheStart pins a refusal in place of an unconfined start.
++// The hub's default layer turns tenting on, and a local file the load refuses sits above it.
++func TestOperatorLaunchInTenter_AShuttleConfigThatFailsToLoadRefusesTheStart(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
++	dirs := fabricengine.ConfigDirs(h.Location)
++	pairs := []yamlengine.KV{{Key: shuttleengine.TentingKey, Value: "true"}}
++	if _, err := configengine.Set(dirs, shuttleengine.ConfigSpec(), configengine.LayerDefault, pairs); err != nil {
++		t.Fatal(err)
++	}
++	// Only the hub's default layer may set the switch, so the load refuses a local file that turns it off.
++	local := configengine.LocalFile(dirs.Anchor, shuttleengine.ConfigSpec().Name)
++	if err := os.MkdirAll(filepath.Dir(local), 0o755); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(local, []byte(shuttleengine.TentingKey+": false\n"), 0o644); err != nil {
++		t.Fatal(err)
++	}
++
++	var stderr bytes.Buffer
++	got, err := operatorLaunchInTenter(shuttleengine.OperatorLaunch{Binary: "claude"}, h.Location, &stderr)
++
++	const wantPrefix = "the session does not start: shuttle: read shuttle.tenting: "
++	if err == nil || !strings.HasPrefix(err.Error(), wantPrefix) || !strings.Contains(err.Error(), "way forward:") {
++		t.Errorf("operatorLaunchInTenter() = %+v, %v; want a refusal opening %q that names a way forward", got, err, wantPrefix)
++	}
++	if stderr.Len() != 0 {
++		t.Errorf("operatorLaunchInTenter() stderr = %q; want no warning, since the session does not start", stderr.String())
++	}
++}
+diff --git a/internal/gatecli/cli.go b/internal/gatecli/cli.go
+index 0ae90d2ea..96fe9c3f1 100644
+--- a/internal/gatecli/cli.go
++++ b/internal/gatecli/cli.go
+@@ -282,6 +282,9 @@ type testRequest struct {
+ 	memoryQuit int64
+ 	// memoryGuarding is whether the memory guard applies to this run.
+ 	memoryGuarding bool
++	// goNotices is set when the hub's language row takes Go's extras.
++	// Only then does a tier run log and print its `-trimpath` line, and print its started line.
++	goNotices bool
+ 	// held are the sorted names of the `//lym:only` tests whose marker does not name the call's --gate key.
+ 	// Every listed tier run skips them and the guard step leaves them out; empty without --gate or under another scoper.
+ 	held []string
+diff --git a/internal/gatecli/copies_test.go b/internal/gatecli/copies_test.go
+index 90922df30..371750562 100644
+--- a/internal/gatecli/copies_test.go
++++ b/internal/gatecli/copies_test.go
+@@ -89,6 +89,7 @@ func TestRunTierCopies(t *testing.T) {
+ 				out: &out,
+ 				request: testRequest{
+ 					root: dir, stderr: &stderr, copies: tt.copies, timeoutUnit: 30 * time.Second, pipeWaitDelay: defaultPipeWaitDelay,
++					goNotices: true,
+ 				},
+ 				location:  &lymcwd.Location{HubPath: t.TempDir(), WorktreeName: "work"},
+ 				pool:      pool,
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 629e89f7b..d4c38b6a3 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -91,8 +91,9 @@
+ // A failed copy is labelled `copy <i>` in the report.
+ // A copy is a tier run of its own, never a raw test binary, and the green record carries none.
+ //
+-// Every tier run prints one started line, built by `gateslot.FormatStartedLine`;
+-// `gateslot.ParseStartedLines` is its sole parser.
++// On a hub whose language row takes Go's extras, every tier run prints one started line.
++// `gateslot.FormatStartedLine` builds it, and `gateslot.ParseStartedLines` is its sole parser.
++// The line counts Go test binaries, so a hub of another language prints none.
+ //
+ // Under the `--card` scope form, when no run failed, the verb closes with a stderr line.
+ // The line names each declared tier that no tier run of the call is or covers, manual tiers included;
+@@ -683,6 +684,7 @@
+ // When a tier's last GOFLAGS entry enables it, the verb prints a line naming the tier and its GOFLAGS value.
+ // The line gives the way forward, locating the repository from the working directory or `go.mod`.
+ // The line opens the tier's log and goes to stderr just before the tier's summary line.
++// Only a hub whose language row takes Go's extras gets the line, though every hub's tiers get the flag.
+ //
+ // # Test result cache
+ //
+diff --git a/internal/gatecli/farmattempt.go b/internal/gatecli/farmattempt.go
+index 680be2ded..6ebf66364 100644
+--- a/internal/gatecli/farmattempt.go
++++ b/internal/gatecli/farmattempt.go
+@@ -590,7 +590,9 @@ func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []strin
+ 	envLine, trimpathNote := "", ""
+ 	if len(run.invocations) > 0 {
+ 		envLine = envOverrideLine(tierName(run.number), renderTierEnv(run.tier), request.sessionEnv)
+-		trimpathNote = trimpathLine(tierName(run.number), tierEnv)
++		if request.goNotices {
++			trimpathNote = trimpathLine(tierName(run.number), tierEnv)
++		}
+ 	}
+ 	if envLine != "" {
+ 		printLine(request.stderr, envLine)
+diff --git a/internal/gatecli/farmattempt_test.go b/internal/gatecli/farmattempt_test.go
+index a92f2a7c2..46fa2e995 100644
+--- a/internal/gatecli/farmattempt_test.go
++++ b/internal/gatecli/farmattempt_test.go
+@@ -174,7 +174,7 @@ func TestRunFarmAttemptJudgesOnTheCallersSide(t *testing.T) {
+ 			}
+ 			request := testRequest{
+ 				root: root, stderr: &stderr, sessionEnv: []string{"GOFLAGS=-v"},
+-				timeoutUnit: time.Minute, farmGrace: time.Minute, farmSetup: time.Minute,
++				timeoutUnit: time.Minute, farmGrace: time.Minute, farmSetup: time.Minute, goNotices: true,
+ 			}
+ 
+ 			got := runFarmAttempt(t.Context(), &out, run, tt.env, request, farmBuildStep{}, tt.lease, tree)
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index 99bad2987..3e4eaf656 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -121,6 +121,7 @@ func runTest(ctx context.Context, out io.Writer, request testRequest) int {
+ 	request.root = root
+ 	request.busyQuit = cfg.Limits().BusyQuit
+ 	request.memoryQuit = cfg.MemoryQuit()
++	request.goNotices = cfg.GoExtras()
+ 	request.hubEnv = hubEnv
+ 	if refusal := request.resolveConfinement("gate test", location, inHub, root); refusal != "" {
+ 		return output.Err(out, refusal)
+@@ -779,7 +780,8 @@ func (e *execution) runInSlots(run tierRun, env []string, wait slotWait, copiesR
+ }
+ 
+ // report writes the tier's run record and log, and prints its summary line to stderr.
+-// It also prints the tier's `-trimpath` line when it has one, and a started line for the tier run, or for each copy.
++// It also prints the tier's `-trimpath` line when it has one.
++// On a hub whose language row takes Go's extras, it prints a started line for the tier run, or for each copy.
+ // A run whose tests skipped for a missing program or host capability names them in a line after its summary line.
+ // It returns the tier's exit code.
+ // A refusal is answered instead, so its stdout stays one JSON envelope, and it halts the call.
+@@ -818,7 +820,9 @@ func (e *execution) report(run tierRun, result tierResult, wait slotWait) runEnd
+ 	if len(result.toolSkips) > 0 {
+ 		printLine(e.request.stderr, toolSkipLine(runLabel(run), result.toolSkipHost(), record.ExitCode, result.toolSkips))
+ 	}
+-	e.printStartedLines(run, result)
++	if e.request.goNotices {
++		e.printStartedLines(run, result)
++	}
+ 	if record.ExitCode != 0 {
+ 		e.addFailedRuns(run, result, logPath)
+ 	}
+diff --git a/internal/gatecli/test_integration_test.go b/internal/gatecli/test_integration_test.go
+index be24bcead..dca6b71ad 100644
+--- a/internal/gatecli/test_integration_test.go
++++ b/internal/gatecli/test_integration_test.go
+@@ -1646,6 +1646,7 @@ func TestGateTest_LiveFlowsOverOneHub(t *testing.T) {
+ // TestGateTest_UnsetDirFollowsTheAnchor runs a shared build and three tiers over a hub anchored below its root.
+ // It shows the build and each tier start their shell in the directory their dir resolves to.
+ // It does so in the hub's worktree and in a plain git worktree of the hub's repository.
++// The hub's language is Go, so each tier run prints its started line.
+ func TestGateTest_UnsetDirFollowsTheAnchor(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+@@ -1678,6 +1679,14 @@ func TestGateTest_UnsetDirFollowsTheAnchor(t *testing.T) {
+ 	if want := []string{anchor, anchor, filepath.Join(prime, "sub"), prime}; !slices.Equal(cwdsOf(g), want) {
+ 		t.Errorf("build, tier0, tier2 and tier6 ran in %q; want the build and tier0, which set no dir, in the anchor, tier2, whose dir is sub, in sub under the worktree root, and tier6, whose dir is ., in the worktree root: %q", cwdsOf(g), want)
+ 	}
++	var startedRuns []string
++	// The helper process writes the call's stdout and stderr to the one stdout.
++	for _, started := range gateslot.ParseStartedLines(g.stdout.String()) {
++		startedRuns = append(startedRuns, started.Run)
++	}
++	if want := []string{"tier0", "tier2", "tier6"}; !slices.Equal(startedRuns, want) {
++		t.Errorf("started lines name the runs %q; want one per tier run: %q", startedRuns, want)
++	}
+ 
+ 	// A plain git worktree of the hub's repository, outside the hub, runs the same tiers under the hub's config.
+ 	// Each tier runs in its dir under the plain worktree's root.
+@@ -1702,6 +1711,7 @@ func TestGateTest_UnsetDirFollowsTheAnchor(t *testing.T) {
+ // TestGateTest_CheckoutRootMovesTheBuildAndTierDirs pins that a request's checkout root moves the shared build's dir.
+ // It moves the tiers' dirs too, since both resolve against the root.
+ // The hub's language is dotnet, whose row runs the shared build in a checkout.
++// That row takes no Go extras, so the tiers print neither the `-trimpath` line nor a started line.
+ // It runs in this process, whose environment sets the stand-in's role and record file, so it is not parallel.
+ func TestGateTest_CheckoutRootMovesTheBuildAndTierDirs(t *testing.T) {
+ 	tiergate.Require(t, 1)
+@@ -1749,6 +1759,12 @@ func TestGateTest_CheckoutRootMovesTheBuildAndTierDirs(t *testing.T) {
+ 	if !slices.Equal(cwds, want) {
+ 		t.Errorf("the build, tier0 and tier2 ran in %q; want the checkout's sub, backend and sub: %q", cwds, want)
+ 	}
++	if started := gateslot.ParseStartedLines(stderr.String()); len(started) != 0 {
++		t.Errorf("started lines = %+v on a dotnet hub; want none", started)
++	}
++	if strings.Contains(stderr.String(), "-trimpath makes runtime.Caller") {
++		t.Errorf("stderr = %q on a dotnet hub; want no -trimpath line", stderr.String())
++	}
+ }
+ 
+ // TestGate_ARefusedTenterStartRunsNothing pins that `test` and `red-first` refuse when tenter refuses the check start.
+diff --git a/internal/gatecli/tierrun.go b/internal/gatecli/tierrun.go
+index 1274cca1c..31ed4a4df 100644
+--- a/internal/gatecli/tierrun.go
++++ b/internal/gatecli/tierrun.go
+@@ -203,8 +203,8 @@ func runTierChecked(ctx context.Context, out io.Writer, run tierRun, env []strin
+ // The tier's gate.tiers.<tier>.timeout_min bounds the prebuild and every invocation together, counted from the call;
+ // a tier that outlives it has its process tree killed, exits 1 and prints and logs gateslot.TierTimeoutLine.
+ // env is the environment every command gets, before the tier's own env is added.
+-// When the resulting GOFLAGS carries `-trimpath`, it logs a line saying so before the first command,
+-// and it returns that line for the caller to print.
++// When the resulting GOFLAGS carries `-trimpath` on a hub whose language row takes Go's extras, it logs a line saying so.
++// The line comes before the first command, and it returns that line for the caller to print.
+ // The tier's own command gets tierCommandEnv's environment, and a covered tier's share gets env with that tier's own env.
+ // A passing `vstest` invocation that reported no test prints the line naming it to stderr and the log.
+ // A failed run prints and logs each run-level message its test results files report, such as a test host crash.
+@@ -225,7 +225,7 @@ func runTierCommands(ctx context.Context, out io.Writer, run tierRun, env []stri
+ 
+ 	tierEnv := slices.Concat(env, renderTierEnv(run.tier))
+ 	trimpathNote := ""
+-	if len(run.invocations) > 0 {
++	if len(run.invocations) > 0 && request.goNotices {
+ 		trimpathNote = trimpathLine(tierName(run.number), tierEnv)
+ 	}
+ 	if trimpathNote != "" {
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index 53623916b..c3c40586e 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -40,7 +40,8 @@
+ //
+ // A `lym gate test --copies` call takes one lease of its copies' slots together through AcquireSlots.
+ // It never runs BilledTier, the tier that drives a billed LLM session.
+-// Every tier run prints a started line built by FormatStartedLine, which ParseStartedLines alone reads back.
++// On a hub whose language row takes Go's extras, every tier run prints a started line built by FormatStartedLine.
++// ParseStartedLines alone reads it back.
+ //
+ // An OS lock is released by process death, so a crashed holder never leaks a slot.
+ // Its holder record stays on disk, but Holders trusts a record only while its lock is held.
+diff --git a/internal/gateslot/language.go b/internal/gateslot/language.go
+index 5f2baba83..aaf4c3f11 100644
+--- a/internal/gateslot/language.go
++++ b/internal/gateslot/language.go
+@@ -26,6 +26,7 @@ func (c Config) RedFirstMode() langtable.RedFirstKind {
+ // goExtrasByKind holds, for each gate extras kind, whether the gate takes Go's extras.
+ // They are the guard step, the `//lym:only` markers and the comment lint.
+ // They also hold the carry-over of a green package entry and the tmux tier's prebuild.
++// A tier run's `-trimpath` line and started line come with them too.
+ var goExtrasByKind = map[langtable.ExtrasKind]bool{
+ 	langtable.ExtrasNone: false,
+ 	langtable.ExtrasGo:   true,
+diff --git a/internal/hardenshed/live.go b/internal/hardenshed/live.go
+index ccc9c9113..a2023e008 100644
+--- a/internal/hardenshed/live.go
++++ b/internal/hardenshed/live.go
+@@ -38,7 +38,8 @@ type LiveRun struct {
+ 	Passed bool
+ 	// Output is the call's output, its started lines included.
+ 	Output string
+-	// Refused is the refusal text when the call refused before running any tier, empty otherwise.
++	// Refused is the error text of a call that halted with an ok-false envelope and printed no started line.
++	// It is empty for every other call.
+ 	Refused string
+ }
+ 
+@@ -57,7 +58,9 @@ type LiveDeps struct {
+ 	// Concurrency is the copies the copies call asks for; one or less runs none.
+ 	Concurrency int
+ 	// Run makes one `lym gate test` call of the gate key with the copies and packages, as a call taking its own slots.
+-	// A spawn or wait failure is its error; a refusal before any tier ran is LiveRun.Refused.
++	// A spawn or wait failure is its error.
++	// A call that halted with an ok-false envelope and printed no started line is LiveRun.Refused.
++	// On a hub that builds Go, such a call halted before any tier run reported its outcome.
+ 	Run func(key string, copies int, packages []string) (LiveRun, error)
+ }
+ 
+@@ -71,7 +74,7 @@ type LiveRunReport struct {
+ 	FailingLines []string `json:"failing_lines,omitempty"`
+ 	// Clamp is the line the call printed when the pool held fewer copies than were asked for.
+ 	Clamp string `json:"clamp,omitempty"`
+-	// Refused is the refusal text of a call that refused before running any tier.
++	// Refused is the error text of a call that halted with an ok-false envelope and printed no started line.
+ 	Refused string `json:"refused,omitempty"`
+ }
+ 
+diff --git a/internal/langtable/langtable.go b/internal/langtable/langtable.go
+index eb9345d9b..a403e6aae 100644
+--- a/internal/langtable/langtable.go
++++ b/internal/langtable/langtable.go
+@@ -78,6 +78,7 @@ const (
+ 	ExtrasNone ExtrasKind = iota
+ 	// ExtrasGo adds Go's steps: the guard step, the `//lym:only` markers and the comment lint.
+ 	// It also adds the carry-over of a green package entry and the tmux tier's prebuild.
++	// A tier run's `-trimpath` line and started line come with it too.
+ 	ExtrasGo
+ )
+ 
+diff --git a/internal/loomcli/hardenwiring.go b/internal/loomcli/hardenwiring.go
+index 96ffec9a0..31f96e285 100644
+--- a/internal/loomcli/hardenwiring.go
++++ b/internal/loomcli/hardenwiring.go
+@@ -272,7 +272,9 @@ func hardenLiveEnv(env []string) []string {
+ // Output is stderr followed by stdout, since the summary lines, the started lines and the failure report go to stderr.
+ // Refused is the error of stdout's last non-empty line when it is a JSON object with ok false and a non-empty error.
+ // It is set only when stderr holds no started line.
+-// Every tier run that reports prints a started line, so that matches only a call halted before any tier ran.
++// On a hub whose language row takes Go's extras, every tier run that reports prints a started line.
++// There that matches only a call halted before any tier run reported its outcome.
++// On a hub of another language, which prints none, a call that ran tiers and then halted this way also reads as refused.
+ func hardenLiveRun(exitCode int, stdout, stderr []byte) hardenshed.LiveRun {
+ 	run := hardenshed.LiveRun{Passed: exitCode == 0, Output: string(stderr) + string(stdout)}
+ 	if run.Passed || len(gateslot.ParseStartedLines(string(stderr))) > 0 {
+diff --git a/internal/shuttleengine/tenter.go b/internal/shuttleengine/tenter.go
+index 7f706a9fd..eaf27ab4b 100644
+--- a/internal/shuttleengine/tenter.go
++++ b/internal/shuttleengine/tenter.go
+@@ -32,22 +32,31 @@ const codeRunRefused = "lym runs no code of the worktree under it"
+ // and a check start of tenter from worktreeRoot comes first.
+ // With it on and no tenter to run, or a check start tenter refuses, it fails with the way forward;
+ // the code then does not run, and never runs outside tenter in its place.
++// A switch that cannot be read fails the same way.
+ // A start tenter lets go on without some layers is logged at Warn.
+ // Without tenter's namespaces layer, tenter starts the program in a process group of its own,
+ // so a timeout or cancel that kills the caller's shell leaves that group running.
+ func CodeRunConfinement(dirs configengine.Dirs, worktreeRoot string) (tenting.Confinement, error) {
+ 	cfg, err := LoadConfig(dirs, ConfigSpec().Name)
+ 	if err != nil {
+-		wayForward := ""
+-		// Some config errors name their own step, which a second one would compete with.
+-		if !strings.Contains(err.Error(), "way forward:") {
+-			wayForward = "; way forward: fix the config file the error names"
+-		}
+-		return tenting.Confinement{}, fmt.Errorf("shuttle: read %s: %w%s", keyName(TentingKey), err, wayForward)
++		return tenting.Confinement{}, TentingUnreadable(err)
+ 	}
+ 	return codeRunConfinement(cfg.Tenting, cfg.BoltDir, worktreeRoot, tenterSeams{})
+ }
+ 
++// TentingUnreadable returns the error saying the tenting switch cannot be read, wrapping err, the config load's failure.
++// The switch may be on in the hub's default layer however an upper layer fails,
++// so a caller that gets this error starts nothing it would start inside tenter.
++// The error ends with the way forward, fixing the config file err names, unless err names its own.
++func TentingUnreadable(err error) error {
++	wayForward := ""
++	// Some config errors name their own step, which a second one would compete with.
++	if !strings.Contains(err.Error(), "way forward:") {
++		wayForward = "; way forward: fix the config file the error names"
++	}
++	return fmt.Errorf("shuttle: read %s: %w%s", keyName(TentingKey), err, wayForward)
++}
++
+ // codeRunConfinement resolves CodeRunConfinement's answer for the switch's value on and the Bolt checkout at boltDir.
+ // seams replace how tenter is found and a start checked; a nil field keeps the real one.
+ func codeRunConfinement(on bool, boltDir, worktreeRoot string, seams tenterSeams) (tenting.Confinement, error) {
