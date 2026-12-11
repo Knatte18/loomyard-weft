@@ -117,6 +117,12 @@ Rationale: the run directories a note names are gone with the task worktree.
   The agent's attempt directory goes with the worktree, so it writes no report, and the record is cleared with every note kept.
 - A starter dobby that stays down while its worktree stands holds the machine's reflection until its record's deadline has passed by 24 hours.
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - spec-test-dropped-assertions (class consistency, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - A tier 0 `dobbyengine` test of the reflection step: below the threshold nothing starts; at it one agent starts over copies in an attempt directory; two dobbies sharing the directory start one; a report stops the strand and deletes only the covered notes, leaving a note that arrived later; a deadline stops the strand, keeps every note and delays the next start; an empty model starts nothing and still settles one in flight; a dobby that is not the starter, with the starter's worktree present, leaves the record alone (D3, D4).
