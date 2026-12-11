@@ -27,3 +27,9 @@ or reed stores the unwrapped line and always wraps it at start.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-7b10b5 -->
+- Ruled by arbiter on 2026-12-11, on finding F3, at round 1 at Code-Bouncer of run reed-replay-rewrap: Keep every revived line inside tenter: no field of reed.json can be trusted to exempt a strand. The fixer rewrites the landing summary's "until their owners replace them" so it says these strands stay tented until the lym build changes, and states that an opened session's end steps run inside tenter after a revival.
+<!-- /lym:ruling arbiter-r1-7b10b5 -->
