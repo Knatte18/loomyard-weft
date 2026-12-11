@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:02:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:02:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## daemon-in-tent
+
+- 12-11 09:02 landing by ly:DOBBY: daemon-in-tent: landed as 78bfa8cbbe6c
+- 12-11 08:01 run-start by ly:DOBBY: started the run's first pass
+- 12-11 08:00 board-write by ly:orch: changed T7 daemon-in-tent: released, status draft → none
+- 12-11 08:00 board-write by ly:orch: changed T7 daemon-in-tent: profile none → solid, recipe none → darn
+- 12-11 08:00 board-write by ly:orch: changed T7 daemon-in-tent: handle B2 → T7, kind note → task, status none → draft
+- 12-10 20:16 board-write by ly:orch: created B2 daemon-in-tent (note)
 
 ## B1 run-watch-halted-while-running
 
@@ -176,14 +185,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 07:40 board-write by ly:orch: changed T1 window-home-follows-move: handle F1 → T1, kind note → task, status none → draft
 - 12-11 07:22 board-write by ly:orch: changed F1 window-home-follows-move: body
 - 12-11 07:19 board-write by ly:orch: created F1 window-home-follows-move (note)
-
-## daemon-in-tent
-
-- 12-11 08:01 run-start by ly:DOBBY: started the run's first pass
-- 12-11 08:00 board-write by ly:orch: changed T7 daemon-in-tent: released, status draft → none
-- 12-11 08:00 board-write by ly:orch: changed T7 daemon-in-tent: profile none → solid, recipe none → darn
-- 12-11 08:00 board-write by ly:orch: changed T7 daemon-in-tent: handle B2 → T7, kind note → task, status none → draft
-- 12-10 20:16 board-write by ly:orch: created B2 daemon-in-tent (note)
 
 ## E8 ts-language-skills-missing
 
