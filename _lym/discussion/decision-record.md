@@ -61,3 +61,11 @@ The repository's own tool config, such as `pyproject.toml` or `.prettierrc`, dec
 <!-- lym:ruling arbiter-r1-fb5b4b -->
 - Ruled by arbiter on 2026-12-11, on finding F6, at round 1 at Code-Bouncer of run language-format-lint: Keep the removal of TestGofmt_ModuleFilesAreFormatted and its Loosened-Check trailer as they are. The operator decided the gate never checks formatting, and that decision is the cause of the removal. No measured cause exists to add, so this leaves no fixer work.
 <!-- /lym:ruling arbiter-r1-fb5b4b -->
+
+<!-- lym:ruling arbiter-r2-a361ce -->
+- Ruled by arbiter on 2026-12-11, on finding F12, at round 2 at Code-Bouncer of run language-format-lint: Keep the removal of TestGofmt_ModuleFilesAreFormatted and its Loosened-Check trailer as they are, as ruling arbiter-r1-fb5b4b says; the operator decision that the gate never checks formatting is the removal's cause, no measured cause exists, and this ruling closes the held finding with no fixer work.
+<!-- /lym:ruling arbiter-r2-a361ce -->
+
+<!-- lym:ruling arbiter-r2-afeb55 -->
+- Ruled by arbiter on 2026-12-11, on finding F11, at round 2 at Code-Bouncer of run language-format-lint: Answered by the fix in place at a6dcfa9e1 (commit c0df1439c); formattedCarries keeps RanOnTree from the copied entry as ruling arbiter-r1-bc9b1c asked, the test covers both the carried pass and the inert carry, and no further fixer work is left.
+<!-- /lym:ruling arbiter-r2-afeb55 -->
