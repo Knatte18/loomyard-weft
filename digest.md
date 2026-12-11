@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:03:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:03:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T4 gitexec-submodule-bare-guards
 
+- 12-11 19:03 board-write by ly:orch: changed T4 gitexec-submodule-bare-guards: released, status draft → none
 - 12-11 19:03 board-write by ly:orch: created T4 gitexec-submodule-bare-guards (task)
 
 ## farm-listener-tent-test
