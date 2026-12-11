@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:07:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:07:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T18 finalize-recurring-flakes
+
+- 12-11 18:07 board-write by ly:orch: changed T18 finalize-recurring-flakes: profile none → solid, recipe none → darn
+- 12-11 18:07 board-write by ly:orch: changed T18 finalize-recurring-flakes: depends_on, handle E9 → T18, kind note → task, status none → draft
 
 ## T17 code-round2-verify-fix
 
@@ -53,10 +58,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 18:07 board-write by ly:orch: changed T19 creel-sender-spoof-check: handle F1 → T19, kind note → task, status none → draft
 - 12-11 17:15 board-write by ly:orch: changed F1 creel-sender-spoof-check: depends_on
 - 12-11 17:15 board-write by ly:orch: created F1 creel-sender-spoof-check (note)
-
-## T18 finalize-recurring-flakes
-
-- 12-11 18:07 board-write by ly:orch: changed T18 finalize-recurring-flakes: depends_on, handle E9 → T18, kind note → task, status none → draft
 
 ## weft-history-squash
 
