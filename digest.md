@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:03:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:03:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tented-token-ren-followup-53dc8a
+
+- 12-11 17:03 landing by ly:DOBBY: tented-token-ren-followup-53dc8a: landed as 1ccd04f4a41e
+- 12-11 16:46 run-start by ly:DOBBY: started the run's first pass
+- 12-11 16:46 board-write by ly:orch: changed T14 tented-token-ren-followup-53dc8a: released, status draft → none
+- 12-11 16:46 board-write by ly:orch: changed T14 tented-token-ren-followup-53dc8a: profile none → research
+- 12-11 16:46 board-write by ly:orch: changed T14 tented-token-ren-followup-53dc8a: handle E5 → T14, kind note → task, status none → draft
+- 12-11 16:46 board-write by ly:orch: changed E5 tented-token-ren-followup-53dc8a: body, triage_skip
+- 12-11 16:39 board-write by ly:triage: changed E5 tented-token-ren-followup-53dc8a: triage_skip, because Triage rule 8 on E5 tented-token-ren-followup-53dc8a: its work waits on a live account credential outside this machine's agents.
+- 12-11 15:47 board-write by ly:orch: changed E5 tented-token-ren-followup-53dc8a: depends_on; merged E6 verify-auth-status-renew-lead into tented-token-ren-followup-53dc8a
+- 12-11 15:42 board-write by operator: created E5 tented-token-ren-followup-53dc8a (note)
 
 ## friction-handoff-close-window
 
@@ -37,17 +49,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 15:14 board-write by ly:orch: changed T22 farm-over-ssh-only: depends_on, handle E10 → T22, kind note → task, status none → draft
 - 12-11 15:14 board-write by ly:orch: changed E10 farm-over-ssh-only: body
 - 12-11 14:58 board-write by ly:orch: created E10 farm-over-ssh-only (note)
-
-## tented-token-ren-followup-53dc8a
-
-- 12-11 16:46 run-start by ly:DOBBY: started the run's first pass
-- 12-11 16:46 board-write by ly:orch: changed T14 tented-token-ren-followup-53dc8a: released, status draft → none
-- 12-11 16:46 board-write by ly:orch: changed T14 tented-token-ren-followup-53dc8a: profile none → research
-- 12-11 16:46 board-write by ly:orch: changed T14 tented-token-ren-followup-53dc8a: handle E5 → T14, kind note → task, status none → draft
-- 12-11 16:46 board-write by ly:orch: changed E5 tented-token-ren-followup-53dc8a: body, triage_skip
-- 12-11 16:39 board-write by ly:triage: changed E5 tented-token-ren-followup-53dc8a: triage_skip, because Triage rule 8 on E5 tented-token-ren-followup-53dc8a: its work waits on a live account credential outside this machine's agents.
-- 12-11 15:47 board-write by ly:orch: changed E5 tented-token-ren-followup-53dc8a: depends_on; merged E6 verify-auth-status-renew-lead into tented-token-ren-followup-53dc8a
-- 12-11 15:42 board-write by operator: created E5 tented-token-ren-followup-53dc8a (note)
 
 ## raddle-files-rel-followup-772b50
 
