@@ -25,7 +25,7 @@
      loom-fragment-arbiter-no-fix otherwise.
      The body is recipe-blind: it names no recipe and no row;
      they arrive only through the stop envelope and the files it points at.
-lym-stencil: sha256=4f7f72a465389cf36617f279e510cfca592217b979ff45ab65bdf9d4fd38c6b9 build=a35c0681caa8ac6dd610bb1434646834e2ff80ef time=2026-12-06T18:58:44Z -->
+lym-stencil: sha256=c3b17159b2ba02122f9d837cd64f341d5a0d79a19751116bee2786bbe925f6af build=4195a476c7a373abc69fd8a2d7f2050a41330356 time=2026-12-11T21:59:23Z -->
 
 # Arbiter for run `{{.run_id}}`
 
@@ -136,8 +136,10 @@ Where your rulings are closed, you list none: a resume that carries rulings is h
 
 The segment's extra round is {{.extra_round}}.
 
-Where it is open, the round stands at its perch's hard cap with a BLOCKING finding open, and it goes to the operator unless you grant the segment one more round.
-The escalation brief's decide step and the parent notice name the round as the operator's alone, because the Bouncer writes them before any grant.
+Where it is open, the round stands at its perch's hard cap with a BLOCKING finding open, and it goes to the orch unless you grant the segment one more round.
+It goes to the operator alone only where the `accept-held` row reads held.
+The escalation brief's decide step and the parent notice name the round as the operator's alone only in that held case,
+because the Bouncer writes them before any grant.
 Where the extra round is open, you run the verb below in their place; their way forward stands only once you hand on.
 Judge whether that round is worth it: whether the open BLOCKING findings look one fixer round short of closing.
 
