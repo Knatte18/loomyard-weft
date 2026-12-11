@@ -1,6 +1,6 @@
 # Bug hunt: sessions, mail and the dobby
 
-`bug-hunt-sessions` · Task · research, reed, shuttle, creel, dobby
+`bug-hunt-sessions` · Task · research, reed, shuttle, creel, dobby · starting · Worktree-Create
 
 A read-only bug hunt in one area of lym's code, approved by the operator on 2026-12-11.
 Several of the day's bug fixes, such as the sync field that never cleared and the run watch that posted halted for running runs,

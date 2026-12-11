@@ -237,7 +237,7 @@
       "isolated": false,
       "brief": "",
       "body": "Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.\n\n`lym fabric clone` of a repository holding package.json, package-lock.json and vitest tests leaves gate.scoper none and no tiers. The operator then sets, from docs/typescript-hub.md, the scoper, the build command, a whole tier0 block, inert paths, refuse_raw, the farm keys and lenses.lens_set. A preset per language row, applied on request, would replace the copying.",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-11T07:57:01Z",
       "revised": "2026-12-11T09:10:46Z",
       "released": "2026-12-11T09:11:04Z",
@@ -474,6 +474,7 @@
       "isolated": false,
       "brief": "",
       "body": "A read-only bug hunt in one area of lym's code, approved by the operator on 2026-12-11.\nSeveral of the day's bug fixes, such as the sync field that never cleared and the run watch that posted halted for running runs,\nwere faults no test caught; this hunt looks for more of them before they show.\n\n## Area\n\nSessions, mail and the dobby: `internal/reedengine`, `shuttleengine`, `shuttlecli`, `creelengine`, `creelcli`, `orchengine`, `orchcli`, `dobbyengine`, `autonomyengine` and `beamcli`.\n\n## What the writer does\n\n- Read the area's packages and the callers that drive them, looking for faults that break a run or lose data:\n  races and missed locks, errors swallowed or logged and dropped, state files written without an atomic replace,\n  a stale record read as current, a retry or wait with no bound, a path built from session-writable input without a check,\n  and a doc comment or package doc that says something the code does not do.\n- Confirm each fault in the code by reading it, citing file and line; run no test, bench, model session or lym verb that writes.\n- File each confirmed fault as its own bug note with `lym board upsert`, `\"kind\":\"note\"`, the label `bug` and the module labels it touches,\n  its body stating what the code does, where, and what goes wrong, with no fix design beyond one line.\n  File at most 12 notes; rank by harm and drop the rest into the report.\n  Before filing, run `lym board find --text` for the fault and skip one an open entry already holds.\n- Commit a report at `docs/research/bug-hunt-sessions.md`: the packages read, each filed note's slug with one line, the faults left unfiled and why,\n  and the places read and found sound.\n\n## Caps\n\nOne writer session, reading code only.\nNo measurements, no model runs, no repeats.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-11T09:56:15Z",
       "revised": "2026-12-11T09:56:15Z",
       "released": "2026-12-11T09:56:37Z",
@@ -549,10 +550,10 @@
     },
     {
       "id": 2647,
-      "handle": "B8",
+      "handle": "T1",
       "slug": "parentlock-zombie-holder",
       "title": "A zombie parent-lock holder reads as live and stalls the queue",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "landing",
@@ -563,15 +564,17 @@
       "isolated": false,
       "brief": "",
       "body": "`parentlock.ProcessAlive` (`internal/parentlock/store.go:92-98`) decides whether a lock holder, a queue ticket owner, a landing-queue entry or a gate mark leader is live.\nIt calls `proc.IsAlive`, which sends signal 0, then compares the process start time to the recorded one.\nOn Linux an exited process that its parent has not yet reaped is a zombie: it still answers signal 0 and `/proc/\u003cpid\u003e/stat` still holds its start time, so it reads as live.\n`proc.IsRunning` (`internal/proc/proc_linux.go:31-37`) exists to exclude zombies and is not used here.\n\nA holder that died while its parent has not reaped it keeps the parent lock, and the queue behind it stalls, for as long as the parent leaves it unreaped.\nOn Windows `proc.StartTime` always returns \"\", so the recorded and current values always match and a recycled pid reads as the dead holder.\n\nFix in one line: check `proc.IsRunning` in place of `proc.IsAlive`.\n",
+      "status": "draft",
       "created": "2026-12-11T10:04:32Z",
-      "revised": "2026-12-11T10:04:32Z"
+      "revised": "2026-12-11T10:04:32Z",
+      "profile": "light"
     },
     {
       "id": 2648,
-      "handle": "B9",
+      "handle": "T3",
       "slug": "tender-resume-hold-unlocked",
       "title": "Tender resume reads the adopt hold outside the pause record lock",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "tender"
@@ -581,8 +584,10 @@
       "isolated": false,
       "brief": "",
       "body": "`Resume` in `internal/tenderengine/resume.go` reads the board's adopt hold with `readBoltHold` at line 140, outside the pause record's lock,\nand then acts on that snapshot inside the locked `liftEntries` update (lines 159-181): `hold.Standing` decides which bolt-hold entries are kept and which replacement entries are written.\n\nA hub-wide `lym tender resume` that reads the hold as not standing, followed by an adopt whose hold the dobby writes into the pause record before the resume's update runs,\nlifts those fresh bolt-hold entries and writes no replacements.\nTheir sessions get resume lines and their pair pushes spawn while the adopt hold stands, until the dobby rewrites the hold at its next tick.\nThe refusal of a slug resume at lines 144-152 has the same read-then-act shape.\n\nFix in one line: read the adopt hold inside the pause record's update.\n",
+      "status": "draft",
       "created": "2026-12-11T10:04:32Z",
-      "revised": "2026-12-11T10:04:32Z"
+      "revised": "2026-12-11T10:04:32Z",
+      "profile": "light"
     },
     {
       "id": 2649,
@@ -662,6 +667,25 @@
       "created": "2026-12-11T10:05:43Z",
       "revised": "2026-12-11T10:06:55Z",
       "profile": "solid"
+    },
+    {
+      "id": 2654,
+      "handle": "E4",
+      "slug": "close-window-after-run-shed",
+      "title": "Close a run window right after Run-Shed, reflect friction after",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "batten",
+        "loom"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nWith `beam.max_runs` 3 and the window tiling set to 3, four task windows can stand at once.\nA landing run keeps its window open for a while, and the next run's window opens beside it.\n\nThe window lives until batten's `Worktree-Teardown` kills the pair's session.\nBefore that, the run walks loom's `Finalize`, which merges the task branch into its parent,\nthen loom's `Friction-Reflect`, an agent session,\nthen batten's `Land`: pull into the prime, deploy, board prune and the ready notice.\nThe slot frees before the window closes, so the next run starts while the old window still stands.\n\n## Idea\n\n- Batten gains a `Close-Window` row and a `Close-IDE` row, the counterparts of `Open-Window` and `Open-IDE`,\n  each gated on the same setting as its opener.\n  They run right after `Run-Shed`, before anything else.\n- `Friction-Reflect` leaves the loom recipes and runs after the windows close, as a batten row:\n  order `Run-Shed`, `Close-Window`, `Close-IDE`, `Friction-Reflect`, `Land`, `Worktree-Teardown`.\n  It runs without a window; its work still shows in the run's records.\n- A run's slot frees only once its window is closed, so the tiling never holds more windows than `beam.max_runs`.\n\n## Open points\n\n- Row names are durable on-disk identities: moving `Friction-Reflect` and adding rows must keep resume working\n  for a run in flight at either recipe's old shape.\n- Check where the dobby frees the slot today against where the window closes,\n  and make the two agree.\n",
+      "created": "2026-12-11T10:13:57Z",
+      "revised": "2026-12-11T10:13:57Z"
     }
   ],
   "prime_owner": "neve",
