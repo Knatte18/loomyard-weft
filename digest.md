@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:10:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:10:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T12 teardown-readonly-scratch
+
+- 12-11 14:10 board-write by ly:orch: changed T12 teardown-readonly-scratch: handle B1 → T12, kind note → task, status none → draft
+- 12-11 11:20 board-write by ly:orch: changed B1 teardown-readonly-scratch: body
+- 12-11 11:10 board-write by ly:orch: created B1 teardown-readonly-scratch (note)
 
 ## T11 farm-node-carried-without-lock
 
@@ -466,11 +472,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:15 board-write by ly:orch: changed T3 tender-resume-hold-unlocked: released, status draft → none
 - 12-11 10:14 board-write by ly:orch: changed T3 tender-resume-hold-unlocked: profile none → light
 - 12-11 10:14 board-write by ly:orch: changed T3 tender-resume-hold-unlocked: handle B9 → T3, kind note → task, status none → draft
-
-## B1 teardown-readonly-scratch
-
-- 12-11 11:20 board-write by ly:orch: changed B1 teardown-readonly-scratch: body
-- 12-11 11:10 board-write by ly:orch: created B1 teardown-readonly-scratch (note)
 
 ## tent-policy-prob-followup-5959d9
 
