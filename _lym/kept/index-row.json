@@ -1,0 +1,16 @@
+{
+  "slug": "fresh-hub-reconcile-notice",
+  "handle": "T13",
+  "title": "A fresh clone warns that the build changed what the new hub config means",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "57465e7f87d2971cddb04a3ee2a32cb25738a7a6",
+  "landing_time": "2026-12-11T09:15:58Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
