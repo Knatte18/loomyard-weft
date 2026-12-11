@@ -1,6 +1,8 @@
 # Squash old weft history periodically
 
-`weft-history-squash` · Task · enhancement, fabric, git · running · Discussion-Burler-Review
+`weft-history-squash` · Task · sketch, fabric, git
+
+Decision record: [Sketch](decision-weft-history-squash.md)
 
 ## Seen
 

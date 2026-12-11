@@ -1,6 +1,6 @@
 # Test what the gate farm listener accepts from a tented session
 
-`farm-listener-tent-test` · Task · feature, farm, gate
+`farm-listener-tent-test` · Task · feature, farm, gate · starting · Worktree-Create
 
 ## Seen
 

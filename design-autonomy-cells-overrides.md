@@ -1,10 +1,8 @@
 # Move the halts and full cells, add cell overrides every Decide caller resolves, and show the resolved table
 
-`autonomy-cells-overrides` · Task · feature, orch, config, dobby, loom, shed, arbiter, board, landing, drift, cwd, slack, heddle, stencil, pattern, docs · starting · Worktree-Create
+`autonomy-cells-overrides` · Task · feature, orch, config, dobby, loom, shed, arbiter, board, landing, drift, cwd, slack, heddle, stencil, pattern, docs · running · Plan-Write
 
 Decision record: [Sketch](decision-autonomy-cells-overrides.md)
-
-Depends on: [`autonomy-slack-knockoffs`](design-autonomy-slack-knockoffs.md)
 
 Filed from the Sketch `autonomy-presence-levels`.
 
