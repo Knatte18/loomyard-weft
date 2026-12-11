@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:20:16Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:20:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 ts-farm-node-toolchain
+
+- 12-11 09:20 board-write by ly:orch: created E3 ts-farm-node-toolchain (note); merged F1 ts-gui-testing into ts-farm-node-toolchain, because operator 2026-12-11: take TS farm support in, with no GUI testing
+- 12-11 09:07 board-write by ly:orch: changed E7 ts-farm-node-toolchain: project none → typescript-hubs, because operator 2026-12-11: every TypeScript entry goes in its own project
+- 12-11 07:58 board-write by ly:triage: changed E7 ts-farm-node-toolchain: triage_skip, because triage: ts-farm-node-toolchain (E7) waits on machine setup outside the agents, so the skip rule applies
 
 ## F1 ts-gui-testing
 
@@ -93,11 +99,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 09:07 board-write by ly:orch: changed E8 ts-language-skills-missing: project none → typescript-hubs, because operator 2026-12-11: every TypeScript entry goes in its own project
 - 12-11 07:58 board-write by ly:triage: changed E8 ts-language-skills-missing: triage_skip, because triage: ts-language-skills-missing (E8) waits on work outside this repository, so the skip rule applies
-
-## E7 ts-farm-node-toolchain
-
-- 12-11 09:07 board-write by ly:orch: changed E7 ts-farm-node-toolchain: project none → typescript-hubs, because operator 2026-12-11: every TypeScript entry goes in its own project
-- 12-11 07:58 board-write by ly:triage: changed E7 ts-farm-node-toolchain: triage_skip, because triage: ts-farm-node-toolchain (E7) waits on machine setup outside the agents, so the skip rule applies
 
 ## P1 typescript-hubs
 
@@ -750,7 +751,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 09:20 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-10 09:20 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 09:20 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-10 09:20 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3 (decision): accept the gap. The board entry asks for ranks 1 and 4 built and measured two calls a side with figures in the change description; that is done and reported honestly, and the 20 s figure at a load near 30 is a target the run cannot force. F3 leaves no fixer work. Continue, not accept: round 1 still holds open BLOCKING F1 and gating F2, whose fixes are on the branch and need round 2's review.
 
 ## weaver-default-implementer
 
