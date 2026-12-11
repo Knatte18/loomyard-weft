@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:10:48Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:10:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 board-raddle-wait-render-warn
+
+- 12-11 14:10 board-write by ly:orch: changed T2 board-raddle-wait-render-warn: released, status draft → none
+- 12-11 14:10 board-write by ly:orch: created T2 board-raddle-wait-render-warn (task); merged E1 board-note-slug-followup-c3fbd1 into board-raddle-wait-render-warn; merged B5 raddle-task-never-waits into board-raddle-wait-render-warn
 
 ## T7 tent-creel-dobby
 
@@ -39,10 +44,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 14:10 board-write by ly:orch: changed T11 farm-node-carried-without-lock: profile none → light, recipe none → darn
 - 12-11 14:10 board-write by ly:orch: changed T11 farm-node-carried-without-lock: handle B2 → T11, kind note → task, status none → draft
 - 12-11 12:11 board-write by ly:orch: created B2 farm-node-carried-without-lock (note)
-
-## T2 board-raddle-wait-render-warn
-
-- 12-11 14:10 board-write by ly:orch: created T2 board-raddle-wait-render-warn (task); merged E1 board-note-slug-followup-c3fbd1 into board-raddle-wait-render-warn; merged B5 raddle-task-never-waits into board-raddle-wait-render-warn
 
 ## tmux-verbs-outside-tent
 
