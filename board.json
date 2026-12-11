@@ -294,27 +294,6 @@
       "profile": "light"
     },
     {
-      "id": 2662,
-      "handle": "T26",
-      "slug": "orch-usage-limit-lost-on-save",
-      "title": "The orch watcher loses a usage limit when the tick that read it fails to save",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "orch"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "`internal/orchengine/watcher.go:343` advances `w.cursor` in memory before the state save at `:370-373`, and `recordUsageLimit` at `:368` runs only on the tick that read the turn end. When that save fails, the next tick reloads the state from disk without the limit and never reads the turn end again.\n\n`UsageLimitAt` stays zero, so the watcher neither holds creel deliveries nor types the wake line at the limit's end, and it may start a cycle into a session that cannot answer.\n\nFix in one line: commit the cursor only after the save succeeds.",
-      "status": "done",
-      "created": "2026-12-11T10:21:41Z",
-      "revised": "2026-12-11T10:21:41Z",
-      "released": "2026-12-11T10:44:35Z",
-      "profile": "light"
-    },
-    {
       "id": 2667,
       "handle": "T9",
       "slug": "subagents-cd-despite-rule",
@@ -356,32 +335,12 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #435](https://github.com/Knatte18/loomyard/issues/435).\n\n## Seen\n\nA beam project's body could not be corrected while its beam runs.\nThe project entry (status `running · Beam-Await`) carried a typo in its body: a person's initials written the wrong way round.\n\n- From the beam's orch, `lym board upsert` on the project was refused: the entry is claimed, so it takes no scope edits.\n- From the prime's orch, the same upsert was refused too: the project has a project record, so its body takes no edit from anyone while it runs.\n\nNo session, the operator's included, can fix a plain typo in a running project's body.\n\n## Workaround\n\nThe beam's orch appended the correction to the project record with\n`lym loom decision add \u003cproject\u003e --by operator`, saying the body's wording is wrong and how to read it.\nThe body keeps the typo until the beam ends.\n\n## Expected\n\nA project's body can be corrected while its beam runs, at least by the operator or by an orch on the operator's word.\nFor example, the board could allow an edit to a running project's body that leaves its scope unchanged,\nor let `lym board upsert --record-file` (or a sibling verb) update the body and the record together.\nFailing that, the refusal should name the decision-record route itself, so the orch does not have to ask another orch to learn it.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-11T10:25:07Z",
       "revised": "2026-12-11T10:25:07Z",
       "released": "2026-12-11T10:48:54Z",
       "profile": "light",
       "outsider_text": true
-    },
-    {
-      "id": 2673,
-      "handle": "T27",
-      "slug": "gatefixer-await-error-kills",
-      "title": "One failed status or events read kills a working cold fixer and spends an attempt",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "gate"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "`rowWrap.wait` (`internal/gatefixer/rowgate.go:332-344`) treats any error `Await` returns as the fixer's death.\nIt stops the strand, then marks the record `dead` with reason `died`.\n`Await`'s `classify` (`internal/gatefixer/await.go:65-95`) returns an error for any failed read along the way.\nThat covers a reply stat that fails with anything but not-exist, an events file read or parse in `TurnEndedAfter`, and a failed `reed` status read in `StrandLive`.\n\nWhat goes wrong: one transient read failure while a healthy fixer works kills that fixer.\nThe gate then reports that the cold fixer ended without a reply.\n`rowStore.budget` (`internal/gatefixer/rowstore.go:119-132`) counts every terminal record but an interrupted one as spent, so the glitch also uses up one of the visit's fixer attempts.\n\nFix in one line: retry a failed poll on the next tick, up to a bound, before ending the fixer.\n",
-      "status": "done",
-      "created": "2026-12-11T10:33:08Z",
-      "revised": "2026-12-11T10:33:08Z",
-      "released": "2026-12-11T10:44:38Z",
-      "profile": "light"
     },
     {
       "id": 2675,
