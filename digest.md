@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T13:18:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T13:21:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## gatefixer-await-error-kills
@@ -1037,6 +1037,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 13:21 board-write by operator: removed T25 autonomy-mailbox-head-blocks; removed T28 drift-active-skips-slot-wait
 - 12-11 13:16 board-write by operator: removed T26 orch-usage-limit-lost-on-save; removed T27 gatefixer-await-error-kills
 - 12-11 13:05 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 13:04 board-write by operator: changed T1 area-network-policy: depends_on; changed T2 tmux-verbs-outside-tent: depends_on; removed T23 shuttle-run-record-stale-save
