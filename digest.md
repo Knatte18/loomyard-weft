@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:49:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:49:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## halt-note-repeat-history
+
+- 12-11 08:49 landing by ly:DOBBY: halt-note-repeat-history: landed as 6221661db86c
+- 12-11 08:22 run-start by ly:DOBBY: started the run's first pass
+- 12-11 08:22 run-start by ly:DOBBY: started the run's first pass
+- 12-11 08:01 board-write by ly:orch: changed T10 halt-note-repeat-history: released, status draft → none
+- 12-11 08:00 board-write by ly:orch: changed T10 halt-note-repeat-history: profile none → light, recipe none → darn
+- 12-11 08:00 board-write by ly:orch: changed T10 halt-note-repeat-history: handle B7 → T10, kind note → task, status none → draft
 
 ## T9 sync-field-never-clears
 
@@ -58,14 +67,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 08:39 board-write by ly:triage: changed T1 tenter-config-di-followup-606710: body, handle E4 → T1, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E12 fabric-push-in-tent into tenter-config-di-followup-606710, because triage agent: E4 and E12 both change internal/fabricengine (Bolt pull paths and SpawnDetachedPush), so the same-package rule bundles them into one darn task with profile solid
 - 12-10 20:00 board-write by operator: created E4 tenter-config-di-followup-606710 (note)
-
-## halt-note-repeat-history
-
-- 12-11 08:22 run-start by ly:DOBBY: started the run's first pass
-- 12-11 08:22 run-start by ly:DOBBY: started the run's first pass
-- 12-11 08:01 board-write by ly:orch: changed T10 halt-note-repeat-history: released, status draft → none
-- 12-11 08:00 board-write by ly:orch: changed T10 halt-note-repeat-history: profile none → light, recipe none → darn
-- 12-11 08:00 board-write by ly:orch: changed T10 halt-note-repeat-history: handle B7 → T10, kind note → task, status none → draft
 
 ## tent-policy-probe
 
