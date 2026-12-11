@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:14:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:14:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## arbiter-attempt-torn-record
 
+- 12-11 12:14 settle by arbiter: circling accept: Code-Bouncer round 1
 - 12-11 12:14 settle by arbiter: decision add: No test seam, because The closure is the one line func(data []byte) error { return fsx.AtomicWriteBytes(recordPath, data) }. The replace verb's tests run on decisionFake, so reaching the real closure needs a hub fixture this bug fix does not otherwise need. The same fsx.AtomicWriteBytes call is pinned through restoreRecord by TestRestoreRecordReplacesTheFileWhole, which fails on a revert to a truncating os.WriteFile.
 - 12-11 12:11 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 11:58 run-start by ly:DOBBY: started the run's first pass
