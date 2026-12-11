@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T21:01:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T21:01:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## bolt-squash-daily
 
+- 12-11 21:01 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 21:01 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-11 21:01 settle by tackler: driver spawn at failed of Run-Shed: tackler spawned, to attempt-1
 - 12-11 20:10 run-start by ly:DOBBY: started the run's first pass
