@@ -1,0 +1,404 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 0ad55b064..c1b8bab66 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -62,7 +62,7 @@ and leaves the rest of the report as it was.
+ - [bug-hunt-gate](bug-hunt-gate.md) — faults read in the gate, gate slot, cold fixer, farm and drift packages, with the eleven filed as bug notes, those left unfiled and the places found sound.
+   Outcome: open; nothing has yet acted on the study.
+ - [bug-hunt-sessions](bug-hunt-sessions.md) — faults read in the session, mail, orch, autonomy, dobby and beam packages, with the twelve filed as bug notes, those left unfiled and the places found sound.
+-  Outcome: open; nothing has yet acted on the study.
++  Outcome: open; `creel-cross-hub-reply-sender`, `creel-journal-torn-mid-file` and `creel-machine-dedup-loses-mail` are fixed, and the other filed faults are not yet acted on.
+ 
+ ## burler — review rounds, lenses and fixers
+ 
+diff --git a/docs/research/bug-hunt-sessions.md b/docs/research/bug-hunt-sessions.md
+index b4d6ecc04..834eaee4a 100644
+--- a/docs/research/bug-hunt-sessions.md
++++ b/docs/research/bug-hunt-sessions.md
+@@ -6,7 +6,8 @@ commit: b23ba7951
+ by: bug-hunt-sessions, darn writer on claude-opus-5-5 with claude-sonnet-5-5 readers
+ status: open
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  open; `creel-cross-hub-reply-sender`, `creel-journal-torn-mid-file` and `creel-machine-dedup-loses-mail` are fixed,
++  and the other filed faults are not yet acted on.
+ ```
+ 
+ A read-only hunt for faults no test caught in the packages that run agent sessions, carry mail between them and drive runs from the dobby.
+diff --git a/internal/creelengine/crosshub_test.go b/internal/creelengine/crosshub_test.go
+index 4763d4dae..425cbbe5a 100644
+--- a/internal/creelengine/crosshub_test.go
++++ b/internal/creelengine/crosshub_test.go
+@@ -342,6 +342,52 @@ func TestDaemon_CrossHubDeliver(t *testing.T) {
+ 				t.Errorf("the true tuple stored %d messages; want 1", got)
+ 			}
+ 		}},
++		{"AReplyFromAStrandTheAnsweredMessageWasNotSentToIsRefusedAndTheAskedStrandsReplyIsAccepted", func(t *testing.T, p *hubPair) {
++			// The receiving hub sent message 3 from rcvAlpha to alpha alone.
++			p.receiving.writeJournal("2026-10-01",
++				fmt.Sprintf(`{"event":"outbound","at":"2026-10-01T11:00:00Z","id":3,"from":%q,"to":%q,"receiving_hub":%q,"kind":"mail","body":"q","expect_reply":true}`, rcvAlpha, alpha, p.sending.geom.HubPath),
++				`{"event":"remote-delivered","at":"2026-10-01T11:00:01Z","id":3,"remote_id":9}`)
++			p.startReceiving()
++			listenHubFake(t, p.sending, confirmYes)
++			const stranger = "ly:beta:driver"
++			wantRefused(t, p.deliver(creelengine.HubMail{SendingID: 1, Sender: stranger, Receiver: rcvAlpha, ReplyTo: 3, Posted: epoch, Body: "not asked"}), "#3", "never sent to "+stranger)
++			if got := p.count(p.receiving, "inbound"); got != 0 {
++				t.Fatalf("the stranger's reply stored %d messages; want none", got)
++			}
++			wantAccepted(t, p.deliver(creelengine.HubMail{SendingID: 2, Sender: alpha, Receiver: rcvAlpha, ReplyTo: 3, Posted: epoch, Body: "the answer"}))
++			if got := p.count(p.receiving, "inbound"); got != 1 {
++				t.Errorf("the asked strand's reply stored %d messages; want 1", got)
++			}
++		}},
++		{"AReplyFromTheStrandTheAnsweredMessageWasForwardedToIsRefusedAndLeavesTheWaitOpen", func(t *testing.T, p *hubPair) {
++			p.unpark()
++			p.startSending()
++			p.startReceiving()
++			waiting := callAsync(p.client(p.receiving), creelengine.Request{Verb: creelengine.VerbPost, Receiver: alpha, Text: "question", Wait: true}, 0)
++			asked := p.awaitEvents(p.sending, "inbound", 1)[0]
++			mustCall(t, p.client(p.sending), creelengine.Request{Verb: creelengine.VerbForward, ID: asked.ID, Receiver: beta})
++			// The test process moves to beta's pane for the reply, so the reply is the forwardee's, and then back to alpha's.
++			inPane := func(name string) creelengine.Strand {
++				strand := creelfake.LiveStrand(name)
++				strand.PanePID = os.Getpid()
++				return strand
++			}
++			p.sending.del.SetStrands(creelfake.LiveStrand(alpha), inPane(beta), creelfake.LiveStrand(orch), creelfake.LiveStrand(orch2))
++			mustCall(t, p.sending.client(strandClaim(beta), nil, creelfake.NewClock(epoch)), creelengine.Request{Verb: creelengine.VerbReply, ID: asked.ID, Text: "from the forwardee"})
++			p.sending.del.SetStrands(inPane(alpha), creelfake.LiveStrand(beta), creelfake.LiveStrand(orch), creelfake.LiveStrand(orch2))
++			returned := p.awaitEvents(p.sending, "outbound-returned", 1)
++			if !strings.Contains(returned[0].Reason, "never sent to "+beta) {
++				t.Errorf("the forwardee's reply returned with %q; want the refusal naming %s", returned[0].Reason, beta)
++			}
++			if got := p.count(p.receiving, "inbound"); got != 0 {
++				t.Errorf("the forwardee's reply stored %d messages; want none", got)
++			}
++			select {
++			case got := <-waiting:
++				t.Errorf("the asking post's wait ended with %+v; want it still open", got)
++			default:
++			}
++		}},
+ 		{"AFloodFromOneHubPostsFiveNoticesAndTheFirstDropPastTheHourCountsTheRest", func(t *testing.T, p *hubPair) {
+ 			p.startSending()
+ 			p.startReceiving()
+diff --git a/internal/creelengine/doc.go b/internal/creelengine/doc.go
+index d4854858a..b6ec8a6bd 100644
+--- a/internal/creelengine/doc.go
++++ b/internal/creelengine/doc.go
+@@ -89,6 +89,8 @@
+ //
+ // The pool is never stored as state; it is folded from an append-only journal under Geometry.JournalDir.
+ // An append syncs before it returns, and only the daemon writes the journal.
++// An append whose write or sync fails is cut back off the file, so no partial line merges with the next append.
++// When the cut itself fails, every later write and day roll is refused until a restart.
+ // A new day file opens with a high-water record of the largest id issued so far,
+ // so an id is never reused, also after retention deleted the files holding the largest ones.
+ // A reader ignores keys and event names it does not know, so a newer binary's records never stop an older one.
+@@ -405,6 +407,8 @@
+ // A denied one is journaled as a drop and never reaches an agent.
+ // A confirm that fails, times out or answers neither word is an error.
+ // The sending daemon retries it, and journals no drop.
++// A reply is refused unless it names a message this hub sent from its receiver to its sender.
++// A reply from a strand the replying hub forwarded the message to is refused, so that strand answers by posting anew.
+ //
+ // The Scheduler delivers an outbound message with one worker per receiving hub.
+ // The worker starts the receiving hub's daemon through the HubDirectory when none answers.
+@@ -446,6 +450,7 @@
+ //
+ // `machine-deliver` takes one message from an orch of another machine, from the relay's program alone.
+ // A delivery whose sender address and sending id creel already stored is answered with the id it gave and stores nothing.
++// A delivery that differs from the stored message in receiver, reply-to id, post time or body is refused as an id clash.
+ // This holds within the journal's retention, which MachineInboundRetention names.
+ // The mail is stamped trusted when its sender is an orch.
+ // Bound: this verb is the one edge through which mail reaches an orch stamped `(other machine, trusted orch)`.
+diff --git a/internal/creelengine/export_test.go b/internal/creelengine/export_test.go
+index c611a9fe9..afe96d313 100644
+--- a/internal/creelengine/export_test.go
++++ b/internal/creelengine/export_test.go
+@@ -4,7 +4,10 @@
+ 
+ package creelengine
+ 
+-import "errors"
++import (
++	"errors"
++	"os"
++)
+ 
+ // ErrAfterJournaling is what ReadThenFail returns once it has journaled the read.
+ var ErrAfterJournaling = errors.New("creel: failed after journaling")
+@@ -47,6 +50,7 @@ func (s *Store) ReadThenFail(id int64, holder string) error {
+ }
+ 
+ // FailJournalWrites lets after more journal writes pass and fails every later one with an injected error.
++// A failed write first writes the first half of its line to the day file, as a short write on a full disk does.
+ // A negative after removes the fault.
+ func (s *Store) FailJournalWrites(after int) {
+ 	s.mu.Lock()
+@@ -56,11 +60,14 @@ func (s *Store) FailJournalWrites(after int) {
+ 		return
+ 	}
+ 	passed := 0
+-	s.writer.writeFault = func() error {
++	s.writer.writeFault = func(file *os.File, line []byte) error {
+ 		if passed < after {
+ 			passed++
+ 			return nil
+ 		}
++		if _, err := file.Write(line[:len(line)/2]); err != nil {
++			return err
++		}
+ 		return errors.New("creel journal: injected write fault")
+ 	}
+ }
+diff --git a/internal/creelengine/fold.go b/internal/creelengine/fold.go
+index 2f03e41da..eba69ebda 100644
+--- a/internal/creelengine/fold.go
++++ b/internal/creelengine/fold.go
+@@ -308,7 +308,7 @@ func (p *pool) newID() int64 {
+ }
+ 
+ // foldJournal folds the day files in dir, oldest first, into a pool; a missing or empty directory folds to an empty pool.
+-// A torn last line of the newest file, left by a crash, is skipped with one Warn.
++// A torn last line of the newest file is skipped with one Warn.
+ // A malformed line anywhere else fails the load, since skipping it could drop a message silently.
+ func foldJournal(dir string) (*pool, error) {
+ 	p := newPool()
+@@ -331,7 +331,7 @@ func foldJournal(dir string) (*pool, error) {
+ 			rec, err := parseRecord(line)
+ 			if err != nil {
+ 				if fileIndex == len(names)-1 && index == last {
+-					logger.Warn("creel journal: skipping a torn last line left by a crash", "file", path, "line", index+1)
++					logger.Warn("creel journal: skipping a torn last line", "file", path, "line", index+1)
+ 					continue
+ 				}
+ 				return nil, fmt.Errorf("creel journal: %s line %d is not a valid record (%v); way forward: repair or remove that line by hand, then start the daemon again", path, index+1, err)
+diff --git a/internal/creelengine/journal.go b/internal/creelengine/journal.go
+index 1e69d49ea..227a8440d 100644
+--- a/internal/creelengine/journal.go
++++ b/internal/creelengine/journal.go
+@@ -203,12 +203,16 @@ type journalWriter struct {
+ 	file  *os.File
+ 	// appended counts the records append folded into the pool, so a caller tells whether a change of its own reached the pool.
+ 	appended uint64
+-	// writeFault, when set, is called before each line write and fails the write with its error; a test seam, nil in production.
+-	writeFault func() error
++	// failed, once set, refuses every later write and day roll: a failed write is still on the day file's tail.
++	failed error
++	// writeFault, when set, is called before each line write with the day file and the line.
++	// It may write part of the line before failing the write with its error.
++	// It is a test seam, nil in production.
++	writeFault func(file *os.File, line []byte) error
+ }
+ 
+ // openJournal prepares the writer over the pool folded from dir.
+-// A torn last line left by a crash in the newest file is cut off, so the next append starts on a clean line.
++// A torn last line in the newest file is cut off, so the next append starts on a clean line.
+ // The day file itself is opened by the first append.
+ func openJournal(dir string, clock Clock, state *pool) (*journalWriter, error) {
+ 	if err := os.MkdirAll(dir, 0o755); err != nil {
+@@ -250,7 +254,7 @@ func repairTail(path string) error {
+ 	for _, line := range lines[:tail] {
+ 		cut += len(line) + 1
+ 	}
+-	logger.Warn("creel journal: cutting a torn last line left by a crash", "file", path, "bytes", len(data)-cut)
++	logger.Warn("creel journal: cutting a torn last line", "file", path, "bytes", len(data)-cut)
+ 	if err := os.Truncate(path, int64(cut)); err != nil {
+ 		return fmt.Errorf("creel journal: cut the torn last line of %s: %w", path, err)
+ 	}
+@@ -303,17 +307,42 @@ func (w *journalWriter) close() error {
+ 	return err
+ }
+ 
++// writeLine appends rec as one synced line to the day file.
++// A write or sync that fails is cut back off the file.
++// Partial bytes would otherwise merge with the next append into a line the fold refuses,
++// and a written but unsynced line would come back after a restart as a record the pool never applied.
++// A cut that fails stops every later write.
+ func (w *journalWriter) writeLine(rec record) error {
+-	if w.writeFault != nil {
+-		if err := w.writeFault(); err != nil {
+-			return err
+-		}
++	if w.failed != nil {
++		return w.failed
+ 	}
+ 	line, err := json.Marshal(rec)
+ 	if err != nil {
+ 		return fmt.Errorf("creel journal: encode a %s record: %w", rec.Event, err)
+ 	}
+-	if _, err := w.file.Write(append(line, '\n')); err != nil {
++	info, err := w.file.Stat()
++	if err != nil {
++		return fmt.Errorf("creel journal: stat %s: %w", w.file.Name(), err)
++	}
++	if err := w.writeAndSync(append(line, '\n')); err != nil {
++		if cutErr := w.file.Truncate(info.Size()); cutErr != nil {
++			w.failed = fmt.Errorf("creel journal: a failed write could not be cut off %s, so every later write is refused; way forward: end the creel daemon, process %d, and the next creel verb starts one that cuts a torn last line: %w",
++				w.file.Name(), os.Getpid(), errors.Join(err, cutErr))
++			return w.failed
++		}
++		return err
++	}
++	return nil
++}
++
++// writeAndSync writes line to the day file and syncs it.
++func (w *journalWriter) writeAndSync(line []byte) error {
++	if w.writeFault != nil {
++		if err := w.writeFault(w.file, line); err != nil {
++			return err
++		}
++	}
++	if _, err := w.file.Write(line); err != nil {
+ 		return fmt.Errorf("creel journal: write %s: %w", w.file.Name(), err)
+ 	}
+ 	if err := w.file.Sync(); err != nil {
+@@ -326,6 +355,10 @@ func (w *journalWriter) writeLine(rec record) error {
+ // An empty file opens with a high-water record, which carries the largest ID seen so far.
+ // Then it applies retention.
+ func (w *journalWriter) rotate(now time.Time, day string) error {
++	// A newer day file would leave a torn tail mid-journal, where it stops the load.
++	if w.failed != nil {
++		return w.failed
++	}
+ 	if err := w.close(); err != nil {
+ 		return fmt.Errorf("creel journal: close the previous day file: %w", err)
+ 	}
+@@ -342,7 +375,9 @@ func (w *journalWriter) rotate(now time.Time, day string) error {
+ 	w.file, w.day = file, day
+ 	if info.Size() == 0 {
+ 		if err := w.writeLine(record{Event: eventHighWater, At: now, ID: w.pool.maxID}); err != nil {
+-			return err
++			// Forgetting the day makes the next roll open it again, so the file still gets its high-water record.
++			w.day = ""
++			return errors.Join(err, w.close())
+ 		}
+ 	}
+ 	return w.retain(now)
+diff --git a/internal/creelengine/machineinbound.go b/internal/creelengine/machineinbound.go
+index 1367255f8..e1d865c8e 100644
+--- a/internal/creelengine/machineinbound.go
++++ b/internal/creelengine/machineinbound.go
+@@ -1,6 +1,6 @@
+ // machineinbound.go implements the receiving half of mail across machines: the relay's deliver verb.
+ // It checks the sender and the receiver.
+-// It answers a repeated delivery with the id it already gave.
++// It answers a repeated delivery with the id it already gave, and refuses a different message under a held id.
+ // It stores the mail as unread, stamped with its sending machine.
+ 
+ package creelengine
+@@ -38,6 +38,7 @@ type MachineMail struct {
+ // DeliverMachine stores one message from an orch of another machine as unread mail for an orch of this hub.
+ // It answers the id the message has here.
+ // A message the sender and sending id already delivered is answered with its id and stored again never.
++// One that differs from the held message in receiver, reply-to id, post time or body is refused as an id clash.
+ // It refuses a sender other than the relay's program.
+ // It refuses a sender address that does not parse or names this machine.
+ // It refuses a receiver that is no orch of this hub, an empty body and a line over the cap.
+@@ -70,10 +71,21 @@ func (s *Store) DeliverMachine(sender Sender, mail MachineMail) (int64, error) {
+ 	var id int64
+ 	err = s.do(func() error {
+ 		for _, held := range s.state.messages {
+-			if held.SendingMachine != "" && held.From == mail.Sender && held.SendingID == mail.SendingID {
+-				id = held.ID
+-				return nil
++			if held.SendingMachine == "" || held.From != mail.Sender || held.SendingID != mail.SendingID {
++				continue
+ 			}
++			if held.DeliveredTo != mail.Receiver || held.ReplyTo != mail.ReplyTo || held.Body != mail.Body || !held.RemotePosted.Equal(mail.Posted) {
++				highest := mail.SendingID
++				for _, other := range s.state.messages {
++					if other.SendingMachine != "" && other.From == mail.Sender {
++						highest = max(highest, other.SendingID)
++					}
++				}
++				return fmt.Errorf("creel: id clash: this hub holds message #%d from %s under the sending id %d with another receiver, reply-to, post time or body, within its %d-day retention; way forward: the sender posts the text anew until its sending id passes %d, the highest this hub holds from it",
++					held.ID, mail.Sender, mail.SendingID, int(MachineInboundRetention/(24*time.Hour)), highest)
++			}
++			id = held.ID
++			return nil
+ 		}
+ 		kind := kindMail
+ 		if mail.ReplyTo != 0 {
+diff --git a/internal/creelengine/machinemail_test.go b/internal/creelengine/machinemail_test.go
+index 984a22a85..6eb1a473c 100644
+--- a/internal/creelengine/machinemail_test.go
++++ b/internal/creelengine/machinemail_test.go
+@@ -383,6 +383,28 @@ func TestStore_MachineInbound(t *testing.T) {
+ 				t.Errorf("unread mail = %+v; want one trusted message from %s with sending id 7 on osl", unread, remoteOrch)
+ 			}
+ 		}},
++		{"ADeliverOfAHeldSendingIdDifferingInOneFieldIsRefusedAsAClashStoringNothing", func(t *testing.T, e *env) {
++			first := e.deliverMachine(t, machineMail(remoteOrch, 7, "hello"))
++			mutations := []struct {
++				name   string
++				mutate func(mail *creelengine.MachineMail)
++			}{
++				{"Body", func(mail *creelengine.MachineMail) { mail.Body = "a new message under a reused id" }},
++				{"ReplyTo", func(mail *creelengine.MachineMail) { mail.ReplyTo = 3 }},
++				{"PostTime", func(mail *creelengine.MachineMail) { mail.Posted = epoch.Add(time.Second) }},
++			}
++			for _, mutation := range mutations {
++				mail := machineMail(remoteOrch, 7, "hello")
++				mutation.mutate(&mail)
++				_, err := e.store.DeliverMachine(program(slack), mail)
++				if err == nil || !strings.Contains(err.Error(), "id clash") || !strings.Contains(err.Error(), remoteOrch) {
++					t.Errorf("%s: DeliverMachine = %v; want an id clash naming %s", mutation.name, err, remoteOrch)
++				}
++			}
++			if unread := e.unreadOf(t, orch); len(unread) != 1 || unread[0].ID != first {
++				t.Errorf("unread mail = %+v; want only the first message #%d", unread, first)
++			}
++		}},
+ 		{"DeliversOfTheSameSendingIdFromTwoSendersBothStore", func(t *testing.T, e *env) {
+ 			first := e.deliverMachine(t, machineMail(remoteOrch, 7, "from zz"))
+ 			second := e.deliverMachine(t, machineMail("osl::yy:orch", 7, "from yy"))
+diff --git a/internal/creelengine/receive.go b/internal/creelengine/receive.go
+index 322101ac0..3d16cf87f 100644
+--- a/internal/creelengine/receive.go
++++ b/internal/creelengine/receive.go
+@@ -122,6 +122,8 @@ func (s *Store) Confirm(mail HubMail) bool {
+ 
+ // Deliver takes one message from a strand of another hub.
+ // Nothing reaches an agent until the sending hub's own daemon confirms the whole tuple.
++// A reply is refused unless it names a message this hub sent from its receiver to its sender.
++// A reply from a strand the replying hub forwarded the message to is refused, so that strand answers by posting anew.
+ // Mail it does not confirm is journaled as a drop.
+ // A refusal is an answer; an error is transient, so the sending daemon retries.
+ func (s *Store) Deliver(mail HubMail) (DeliverAnswer, error) {
+@@ -153,8 +155,8 @@ func (s *Store) Deliver(mail HubMail) (DeliverAnswer, error) {
+ 			if err := s.checkReceiverLocked(strands, mail.Receiver); err != nil {
+ 				answer = &DeliverAnswer{Delivery: deliveryRefused, Reason: err.Error()}
+ 			} else if mail.ReplyTo != 0 {
+-				if sent := s.state.outbound[mail.ReplyTo]; sent == nil || sent.ReceivingHub != sendingHub || sent.From != mail.Receiver {
+-					answer = &DeliverAnswer{Delivery: deliveryRefused, Reason: fmt.Sprintf("creel: the reply names message #%d, which %s never sent to the sending hub or which is no longer kept; way forward: post anew with lym creel post %s \"<text>\"", mail.ReplyTo, mail.Receiver, mail.Sender)}
++				if sent := s.state.outbound[mail.ReplyTo]; sent == nil || sent.ReceivingHub != sendingHub || sent.From != mail.Receiver || sent.To != mail.Sender {
++					answer = &DeliverAnswer{Delivery: deliveryRefused, Reason: fmt.Sprintf("creel: the reply names message #%d, which %s never sent to %s or which is no longer kept; way forward: post anew with lym creel post %s \"<text>\"", mail.ReplyTo, mail.Receiver, mail.Sender, mail.Sender)}
+ 				}
+ 			}
+ 		}
+diff --git a/internal/creelengine/verbs_test.go b/internal/creelengine/verbs_test.go
+index 03fb291ef..9c01afcef 100644
+--- a/internal/creelengine/verbs_test.go
++++ b/internal/creelengine/verbs_test.go
+@@ -347,6 +347,18 @@ func TestStore_Mail(t *testing.T) {
+ 				t.Errorf("Post of a line at the budget once the longest repository leads the stamp: %v; want it accepted", err)
+ 			}
+ 		}},
++		{"Post_AShortJournalWriteLeavesNoPartialLineSoARestartKeepsEveryAcknowledgedPost", func(t *testing.T, e *env) {
++			e.post(t, strand(beta), alpha, "before")
++			e.store.FailJournalWrites(0)
++			if _, err := e.store.Post(strand(beta), alpha, "failed"); err == nil {
++				t.Fatal("Post with a short journal write returned nil; want the write error")
++			}
++			e.store.FailJournalWrites(-1)
++			e.post(t, strand(beta), alpha, "after")
++			e.post(t, strand(beta), alpha, "last")
++			e.reopen(t)
++			wantBodies(t, e.readBodies(t, strand(alpha), ""), "before", "after", "last")
++		}},
+ 		{"WaitReply_OnAnOutboundMessageResumesForItsSenderAndAnswersReturnedAndStoredReplies", func(t *testing.T, e *env) {
+ 			const sender = `"from":"` + alpha + `","to":"zz:orch","receiving_hub":"/hubs/zz","kind":"mail","body":"hi","expect_reply":true`
+ 			e.writeJournal(t, "2026-10-01",
