@@ -1,0 +1,16 @@
+{
+  "slug": "tent-policy-probe",
+  "handle": "T6",
+  "title": "Refuse a session launch whose tent can write lym-run files",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "e6a21ef9b492362749370df955bab117ce0ba5f4",
+  "landing_time": "2026-12-11T08:17:12Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
