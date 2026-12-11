@@ -1,7 +1,27 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:12:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:12:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## typescript-hub-trial
+
+- 12-11 08:12 landing by ly:DOBBY: typescript-hub-trial: landed as 28def90a06b0
+- 12-11 07:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 07:49 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7243 to ly:typescript-hub-trial:darn, because the orch answered the forward of the question
+- 12-11 07:49 settle by ly:orch: decision add: The orch wires and starts the ts hub, because lym refuses lym fabric clone, hub config writes and task creation on another board from a task session; the trial's aim is unchanged.
+- 12-11 07:48 settle by ly:AUTONOMY: handed question #7243 on to ly:orch, because the answerer escalated: The entry's Setup and The trial sections name the writer as the one who wires the hub ("The writer wires a sandbox hub with shortname `ts` ... with `lym fabric clone --shortname ts <weft-url> <warp-url>`") and starts the run ("The writer starts the run from its pane with `lym` in the `ts` hub's prime"). The question reports that the task session's sandbox refuses `lym fabric clone` outside a hub under its worktree's .lym/harden-sandbox, and proposes moving the clone, the hub config writes and the task filing and start to the orch or the operator, recorded with lym loom decision add. Neither the entry nor the decision record covers that change of runner or a fallback when the writer is refused, and the record's Decisions section is empty. Cases that hold: a design choice the record leaves open; the answer needs actions outside the run (a new hub under ~/Code, its config and board, and the start queue); and recording a decision is the orch's alone.
+- 12-11 07:48 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-11 07:48 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 07:48 settle by ly:AUTONOMY: batched the held-turn notice #7244 of ly:typescript-hub-trial:darn, because an answerer works on its question #7243
+- 12-11 07:47 settle by ly:AUTONOMY: started an answerer for question #7243 from ly:typescript-hub-trial:darn, because the answerer-start row gives lym the start at the run's level
+- 12-11 07:44 run-start by ly:DOBBY: started the run's first pass
+- 12-11 07:44 board-write by ly:orch: changed T2 typescript-hub-trial: released, status draft → none
+- 12-11 07:44 board-write by ly:orch: changed T2 typescript-hub-trial: body
+- 12-11 07:41 board-write by ly:orch: changed T2 typescript-hub-trial: profile none → driver, recipe none → darn
+- 12-11 07:41 board-write by ly:orch: changed T2 typescript-hub-trial: handle F2 → T2, kind note → task, status none → draft
+- 12-11 07:41 board-write by ly:orch: changed F2 typescript-hub-trial: body
+- 12-11 07:34 board-write by ly:orch: changed F2 typescript-hub-trial: body
+- 12-11 07:30 board-write by ly:orch: created F2 typescript-hub-trial (note)
 
 ## window-home-follows-move
 
@@ -106,25 +126,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E7 ts-farm-node-toolchain
 
 - 12-11 07:58 board-write by ly:triage: changed E7 ts-farm-node-toolchain: triage_skip, because triage: ts-farm-node-toolchain (E7) waits on machine setup outside the agents, so the skip rule applies
-
-## typescript-hub-trial
-
-- 12-11 07:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 07:49 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7243 to ly:typescript-hub-trial:darn, because the orch answered the forward of the question
-- 12-11 07:49 settle by ly:orch: decision add: The orch wires and starts the ts hub, because lym refuses lym fabric clone, hub config writes and task creation on another board from a task session; the trial's aim is unchanged.
-- 12-11 07:48 settle by ly:AUTONOMY: handed question #7243 on to ly:orch, because the answerer escalated: The entry's Setup and The trial sections name the writer as the one who wires the hub ("The writer wires a sandbox hub with shortname `ts` ... with `lym fabric clone --shortname ts <weft-url> <warp-url>`") and starts the run ("The writer starts the run from its pane with `lym` in the `ts` hub's prime"). The question reports that the task session's sandbox refuses `lym fabric clone` outside a hub under its worktree's .lym/harden-sandbox, and proposes moving the clone, the hub config writes and the task filing and start to the orch or the operator, recorded with lym loom decision add. Neither the entry nor the decision record covers that change of runner or a fallback when the writer is refused, and the record's Decisions section is empty. Cases that hold: a design choice the record leaves open; the answer needs actions outside the run (a new hub under ~/Code, its config and board, and the start queue); and recording a decision is the orch's alone.
-- 12-11 07:48 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-11 07:48 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 07:48 settle by ly:AUTONOMY: batched the held-turn notice #7244 of ly:typescript-hub-trial:darn, because an answerer works on its question #7243
-- 12-11 07:47 settle by ly:AUTONOMY: started an answerer for question #7243 from ly:typescript-hub-trial:darn, because the answerer-start row gives lym the start at the run's level
-- 12-11 07:44 run-start by ly:DOBBY: started the run's first pass
-- 12-11 07:44 board-write by ly:orch: changed T2 typescript-hub-trial: released, status draft → none
-- 12-11 07:44 board-write by ly:orch: changed T2 typescript-hub-trial: body
-- 12-11 07:41 board-write by ly:orch: changed T2 typescript-hub-trial: profile none → driver, recipe none → darn
-- 12-11 07:41 board-write by ly:orch: changed T2 typescript-hub-trial: handle F2 → T2, kind note → task, status none → draft
-- 12-11 07:41 board-write by ly:orch: changed F2 typescript-hub-trial: body
-- 12-11 07:34 board-write by ly:orch: changed F2 typescript-hub-trial: body
-- 12-11 07:30 board-write by ly:orch: created F2 typescript-hub-trial (note)
 
 ## E5 tent-policy-prob-followup-5959d9
 
