@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:45:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:47:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## close-window-after-run-shed
@@ -1285,12 +1285,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 15:51 landing by ly:DOBBY: heddle-text-cut: landed as 1fd1e575373c
 - 12-10 15:51 board-write by operator: removed T8 heddle-text-cut
 
-## root-driven-beam
-
-- 12-10 15:46 landing by ly:DOBBY: root-driven-beam: landed as 8c8c73e4721e
-
 ## Events with no entry
 
+- 12-11 15:47 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 15:45 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 15:40 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `escalation-forward-settled`, `autonomy-levels-followup-952e81`, `raddle-files-rel-followup-772b50`; notes gone: none, because Each note touches its own packages (E2 the dobby review forward and circling accept, E3 the orch autonomy table, E4 the raddle release on a park lift), so each is a group of one, and none is marked due, so all wait for a later line.
 - 12-11 15:39 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
@@ -1406,5 +1403,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 16:19 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-10 16:17 board-write by operator: changed T3 ts-loomcli-parent-push: depends_on; changed R3 review-spend-after-cuts: depends_on; removed T2 ts-loomcli-queue-flows; removed T7 review-spend-remeasure
 - 12-10 16:04 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `review-spend-after-cuts`; notes waiting: none; notes gone: none, because R3 review-spend-after-cuts needs at least 20 Code-Review runs started after 9f3c9b021, and it depends on review-spend-remeasure, which is still running, so it is not for now and got triage_skip. It also needs profile research, which a triage task cannot take.
-- 12-10 15:46 board-write by operator: changed T11 drop-hub-max-runs: depends_on; removed T9 root-driven-beam
 
