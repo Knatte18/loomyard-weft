@@ -1,10 +1,8 @@
 # Network policy for lym under tenter: starting _tenter section, account placeholder, alerts and outside channels
 
-`area-network-policy` · Task · sketch, shuttle, claude
+`area-network-policy` · Task · sketch, shuttle, claude · starting · Worktree-Create
 
 Decision record: [Sketch](decision-area-network-policy.md)
-
-Depends on: [`tented-token-expiry-restart`](design-tented-token-expiry-restart.md)
 
 ## What was decided (operator, 2026-12-08)
 

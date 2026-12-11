@@ -2,8 +2,6 @@
 
 `tented-renew-host-route` · Note · enhancement, shuttle, claude
 
-Depends on: [`tented-token-expiry-restart`](design-tented-token-expiry-restart.md)
-
 ## Seen
 
 The tented-token-expiry-restart run renews an expired login by running Claude Code from the process that waits on the run.

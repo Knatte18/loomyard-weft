@@ -105,12 +105,11 @@
       ],
       "issues": [],
       "recipe": "raddle",
-      "depends_on": [
-        "tented-token-expiry-restart"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "A starting _tenter network section, the account placeholder, tenter alerts to the orch, and the exfil channels outside the network.",
       "body": "## What was decided (operator, 2026-12-08)\n\nAgents must never be able to send the local source code anywhere in bulk.\nResearch agents keep access to the source, since research is often about what fits the code.\ntenter's project `netconfine` builds the mechanism:\na network namespace with loopback only, whose only way out is a Unix socket to a proxy tenter runs outside;\ntrusted hosts unlimited, every other public host allowed but logged with upload budgets, localhost, LAN and metadata denied.\n\n## Where the policy lives (operator, 2026-12-10)\n\nWhile the layered switch `shuttle.tenting` is on, lym starts each LLM session it spawns, the orch's included, through the standalone `tenter` binary,\nand runs the worktree code its own programs start inside it too, such as gate tier commands, card Verify lines, Drift and rename checks (c8d19684a, 54b780b01).\nlym's programs that run no LLM and no agent-written code, such as the dobby and creel's daemon, run outside it.\nThe policy is tenter's own config in the hub's `_tenter/` directory in Bolt, which the operator edits by hand\nand lym's agents may read but never edit.\nlym fills only `TENTER_CONFIG_DIR` and the config's placeholders at each agent start.\nSo lym writes no grant list and no `env` or `network` section.\n\nBuilt (523033968, 109f4bdaf): every agent start sets `TENTER_CONFIG_DIR=\u003cbolt\u003e/_tenter`,\nand passes the placeholders `worktree`, `bolt`, `git_common_dir`, `bolt_git_common_dir`, `git_dir`, `records`, `records_git_dir`,\n`lym_bin_dir`, `tenter_bin_dir`, `lym_temp`, `creel_dir` and `tmpdir` as `tenter run --set`,\neach only when the policy's `grants.yaml` declares it under `placeholders`, and sets `TMPDIR` inside the tent.\nThe account placeholder below is not built yet.\n\n## Idea\n\n- Ship a starting `_tenter/` network section in lym's docs for the operator to copy:\n  the environment keep list, trusted hosts Anthropic's API and GitHub for the hub's own repositories,\n  and package registries as budgeted public hosts.\n  Gates read the same `_tenter/` policy as agents (54b780b01), so the section also covers what gate tiers reach.\n- Code sessions run Claude Code with `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, so the policy needs no telemetry hosts.\n- Credentials for trusted hosts stay outside the confined agent, as tenter's proxy injects them:\n  git origins move from ssh to HTTPS through the proxy, Claude reaches the API through `ANTHROPIC_BASE_URL`.\n- Operator decision (2026-12-09): every Claude run in LoomYard uses one of the operator's several subscription logins,\n  never an API key.\n  The api.anthropic.com route forwards the program's own Authorization, pinned by tenter's `tenter-route-auth-pin`:\n  a placeholder lym fills per agent start names the credentials file of the agent's own account and the JSON field holding its token,\n  and the route refuses any other token.\n  That file lies outside every write grant; settle how Claude Code's token refresh writes it from outside the confinement.\n  Built (e6a21ef9b): a session launch is refused when its tent can write the account's `.credentials.json`,\n  so a session under tenter cannot refresh its token in that file itself.\n- GitHub's route strips the program's credentials, injects the hub's token from a file outside the confinement,\n  and allows pushes only to the hub's own repositories by path.\n- The dobby, outside tenter, watches tenter's events file and sends a budget alert to the hub's orch over creel and to Slack.\n- lym closes the channels outside the network that an agent reaches:\n  what the Slack relay forwards, creel to a less confined hub, and `lym selfreport`.\n  Built (7a399a741): lym's host-side git runs no repository hook and no program the repository config names.\n\n## Waits on\n\ntenter's tag of `netconfine`, which ten:orch posts to ly:orch.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-08T09:13:16Z",
       "revised": "2026-12-11T12:51:10Z",
       "released": "2026-12-11T12:20:27Z",
@@ -192,7 +191,6 @@
       "issues": [],
       "recipe": "raddle",
       "depends_on": [
-        "tented-token-expiry-restart",
         "area-network-policy"
       ],
       "isolated": false,
@@ -204,30 +202,6 @@
       "project": "closed-area",
       "discussed": true,
       "record_body_sha256": "44e1f007c59dec013b9965f4e97c316835dffce067340fb50cffb9514f098e07"
-    },
-    {
-      "id": 2635,
-      "handle": "T11",
-      "slug": "tented-token-expiry-restart",
-      "title": "Restart a tented session whose Claude token expired, renewing the login outside the tent",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "shuttle",
-        "claude"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "A Claude session outlives its access token.\nlym never renews a token, since only Claude Code renews it (`internal/shuttleengine/claudeengine/selfreading.go`),\nand since e6a21ef9b a launch is refused when its tent can write the account's `.credentials.json`.\nA tented session therefore cannot store a renewed token, and nothing in lym handles the expiry.\n\n## Idea\n\nDetect a tented session whose token expired or whose renewal failed,\nrenew the login outside the tent, and restart the session with its conversation resumed,\nthe way the tenting switch restart does (`internal/shuttleengine/tentingrestart.go`).\nA session that is not tented keeps renewing its own token as today.\n",
-      "status": "done",
-      "created": "2026-12-11T09:56:09Z",
-      "revised": "2026-12-11T09:56:09Z",
-      "released": "2026-12-11T09:56:25Z",
-      "profile": "solid",
-      "project": "closed-area"
     },
     {
       "id": 2654,
@@ -480,9 +454,7 @@
         "claude"
       ],
       "issues": [],
-      "depends_on": [
-        "tented-token-expiry-restart"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "renew an idle tented session token near expiresAt, outside the tent",
       "body": "## Seen\n\nA tented session that renews its token in memory but cannot save it may already have rotated the refresh token stored in `.credentials.json`.\nThen only an operator `/login` recovers the account.\nThe tented-token-expiry-restart run renews only after an authentication failure (decision by parent, 2026-12-11).\n\n## Idea\n\nWhen a tented session token is within about 15 minutes of `expiresAt` and the session is idle,\nlym renews it outside the tent through Claude Code and resumes the session, as the tenting-switch restart does.\n",
@@ -519,9 +491,7 @@
         "claude"
       ],
       "issues": [],
-      "depends_on": [
-        "tented-token-expiry-restart"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "a run waited on from inside a tent gets no login renewal",
       "body": "## Seen\n\nThe tented-token-expiry-restart run renews an expired login by running Claude Code from the process that waits on the run.\nWhen that process runs inside a tent, as a loom-driven producer run does, the renewal cannot store a token,\nso such a run gets only the detection and the one notice naming `lym claude login` (ruling by parent, 2026-12-11).\n\n## Idea\n\nA process outside every tent, such as the hub dobby, runs the renewal for a run whose waiting process is tented.\n",
