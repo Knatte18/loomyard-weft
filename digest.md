@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:05:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:07:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gitexec-submodule-bare-guards
+
+- 12-11 19:07 run-start by ly:DOBBY: started the run's first pass
+- 12-11 19:03 board-write by ly:orch: changed T4 gitexec-submodule-bare-guards: released, status draft → none
+- 12-11 19:03 board-write by ly:orch: created T4 gitexec-submodule-bare-guards (task)
 
 ## kwinplace-no-user-journal
 
@@ -22,11 +28,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 18:23 board-write by ly:orch: changed T13 kwinplace-no-user-journal: released, status draft → none
 - 12-11 18:23 board-write by ly:orch: changed T13 kwinplace-no-user-journal: profile none → light, recipe none → darn
 - 12-11 18:23 board-write by ly:orch: changed T13 kwinplace-no-user-journal: handle B1 → T13, kind note → task, status none → draft
-
-## T4 gitexec-submodule-bare-guards
-
-- 12-11 19:03 board-write by ly:orch: changed T4 gitexec-submodule-bare-guards: released, status draft → none
-- 12-11 19:03 board-write by ly:orch: created T4 gitexec-submodule-bare-guards (task)
 
 ## farm-listener-tent-test
 
@@ -1518,9 +1519,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## llm-code-run-unconfined
 
 - 12-10 19:13 landing by ly:DOBBY: llm-code-run-unconfined: landed as a73845d61da6
-- 12-10 19:05 run-start by ly:DOBBY: started the run's first pass
-- 12-10 19:05 board-write by ly:orch: changed T1 llm-code-run-unconfined: released, status draft → none, because Operator 2026-12-10 go-ahead: darn research that checks
-- 12-10 19:05 board-write by ly:orch: changed T1 llm-code-run-unconfined: profile light → research, because Operator 2026-12-10: darn research
 
 ## Events with no entry
 
