@@ -1,0 +1,16 @@
+{
+  "slug": "halt-note-repeat-history",
+  "handle": "",
+  "title": "",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "6221661db86ce38d8dacd90fe38a6e6381118f6e",
+  "landing_time": "2026-12-11T08:36:39Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
