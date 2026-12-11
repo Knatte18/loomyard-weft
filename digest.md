@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T13:39:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T13:40:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## dag-batcher-run-stops
@@ -1071,6 +1071,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 13:40 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 - 12-11 13:39 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-11 13:30 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 13:28 board-write by operator: changed T1 area-network-policy: depends_on; changed T2 tmux-verbs-outside-tent: depends_on; changed T3 reed-status-bar-two-rows: depends_on; removed T24 reed-down-kills-shared-server
