@@ -3,6 +3,15 @@
 The important events of the 24 hours up to 2026-12-11T12:57:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## T15 weaver-stops-after-parent-step
+
+- 12-11 12:57 board-write by operator: removed T15 weaver-stops-after-parent-step
+- 12-11 12:23 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:50 board-write by ly:orch: changed T15 weaver-stops-after-parent-step: profile light → solid
+- 12-11 10:50 board-write by ly:orch: changed T15 weaver-stops-after-parent-step: body, issues, labels, title; merged B1 intended-drift-reprompts-halt into weaver-stops-after-parent-step
+- 12-11 10:44 board-write by ly:orch: changed T15 weaver-stops-after-parent-step: released, status draft → none
+- 12-11 10:43 board-write by ly:orch: created T15 weaver-stops-after-parent-step (task); merged B1 weaver-reset-no-run-transition into weaver-stops-after-parent-step; merged B3 weaver-reentry-skips-parent-step into weaver-stops-after-parent-step
+
 ## shuttle-run-record-stale-save
 
 - 12-11 12:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
@@ -187,14 +196,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:14 board-write by ly:orch: changed T20 loop-failed-stop-dropped: depends_on
 - 12-11 10:14 board-write by ly:orch: changed T20 loop-failed-stop-dropped: profile none → light
 - 12-11 10:14 board-write by ly:orch: changed T20 loop-failed-stop-dropped: handle B12 → T20, kind note → task, status none → draft
-
-## weaver-stops-after-parent-step
-
-- 12-11 12:23 run-start by ly:DOBBY: started the run's first pass
-- 12-11 10:50 board-write by ly:orch: changed T15 weaver-stops-after-parent-step: profile light → solid
-- 12-11 10:50 board-write by ly:orch: changed T15 weaver-stops-after-parent-step: body, issues, labels, title; merged B1 intended-drift-reprompts-halt into weaver-stops-after-parent-step
-- 12-11 10:44 board-write by ly:orch: changed T15 weaver-stops-after-parent-step: released, status draft → none
-- 12-11 10:43 board-write by ly:orch: created T15 weaver-stops-after-parent-step (task); merged B1 weaver-reset-no-run-transition into weaver-stops-after-parent-step; merged B3 weaver-reentry-skips-parent-step into weaver-stops-after-parent-step
 
 ## T2 tmux-verbs-outside-tent
 
@@ -986,7 +987,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 12:57 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-10 12:57 settle by ly:AUTONOMY: handed question #7082 on to ly:orch, because the answerer escalated: Design choice the record leaves open. The entry's Decision lists "Keep Haiku workers under 100k context" among the rules to ship and allows a drop only "Where lym's shipped text already says the same"; it says nothing on a conflict with heddle's placement rule 4, so choosing between (a) ship with a Pattern-Departure trailer, (b) drop, or (c) ship without model and bound is the orch's call, and recording it with lym loom decision add is beyond the answerer. Also for the orch: the darn drops "A task body works without hub config", "A trivial change ... takes `speed`", "The orch note holds only current state" and the test part of "Never run a test, trial or python" as already said by the orch role or board policy, but the entry introduces those very rules as ones "which neither lym's orch role nor its board policy carries". That contradiction needs the orch's check before the drops stand.
 - 12-10 12:57 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-10 12:57 settle by ly:AUTONOMY: started an answerer for question #7082 from ly:heddle-shared-operator-layer:darn, because the answerer-start row gives lym the start at the run's level
 
 ## B2 relaunch-gets-no-prompt
 
