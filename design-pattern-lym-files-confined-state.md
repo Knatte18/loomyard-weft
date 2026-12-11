@@ -1,6 +1,6 @@
 # Admit per-worktree state a confined session must not reach in PATTERN-lym-files
 
-`pattern-lym-files-confined-state` · Task · enhancement, reed · running · Code-Burler-Review
+`pattern-lym-files-confined-state` · Task · enhancement, reed · landing · Finalize
 
 PATTERN-lym-files says a worktree's never-tracked state lives under `.lym`,
 and the machine-wide section takes only facts of the machine.

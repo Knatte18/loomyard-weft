@@ -192,7 +192,7 @@
       "isolated": false,
       "brief": "",
       "body": "The launch write probe tests a guarded directory at its own path only, so a tent policy that grants write on a subdirectory or file beneath the Claude plugin tree, a repository's hooks directory, lym's install directory or Bolt's config directories goes undetected. The tent-policy-probe run accepted this gap and documented it. Closing it means walking every directory beneath a guarded directory and append-testing every regular file there. Before that lands, measure the walk's time on a real account's plugin tree cache against the check's timeout.\n\nThe arbiter of run tent-policy-probe left this work outside the run when it ruled finding F5 of round 1 at Code-Bouncer: Accept the gap: keep probing a directory at its own path only. The fixer states in docs/research/llm-code-run-unconfined.md's outcome, its docs/research/README.md entry, the internal/shuttleengine package doc and the internal/tenting Check and probeScript doc that a write grant on a subdirectory or file beneath a guarded directory (such as one plugin's install directory or hooks/pre-commit) is not detected.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-11T07:56:44Z",
       "revised": "2026-12-11T09:10:41Z",
       "released": "2026-12-11T09:10:59Z",
@@ -236,7 +236,7 @@
       "isolated": false,
       "brief": "",
       "body": "Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.\n\n`lym fabric clone` of a repository holding package.json, package-lock.json and vitest tests leaves gate.scoper none and no tiers. The operator then sets, from docs/typescript-hub.md, the scoper, the build command, a whole tier0 block, inert paths, refuse_raw, the farm keys and lenses.lens_set. A preset per language row, applied on request, would replace the copying.",
-      "status": "running · Code-Bouncer",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-11T07:57:01Z",
       "revised": "2026-12-11T09:10:46Z",
       "released": "2026-12-11T09:11:04Z",
@@ -260,7 +260,7 @@
       "isolated": false,
       "brief": "",
       "body": "Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.\n\nThe task asked its writer to clone a sandbox hub, configure it and start one run there.\n`lym fabric clone` is refused from a task session outside `.lym/harden-sandbox`; hub-wide config writes and task creation are refused to it too.\nThe writer stopped and the orch ran the three steps.\n\n## Decision (operator, 2026-12-11)\n\nCatch it when the task is filed:\na task write whose body asks the writer to clone a hub, write hub-wide config or create tasks on another hub\ngets a warning naming those steps as the orch's or the operator's,\nso the body moves them into the steps someone outside the run takes before it starts.\nNo trial profile gains the power to build a hub.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "landing · Finalize",
       "created": "2026-12-11T07:57:01Z",
       "revised": "2026-12-11T09:55:52Z",
       "released": "2026-12-11T09:56:33Z",
@@ -324,7 +324,7 @@
       "isolated": false,
       "brief": "",
       "body": "PATTERN-lym-files says a worktree's never-tracked state lives under `.lym`,\nand the machine-wide section takes only facts of the machine.\nRun `reed-replay-rewr-followup-f23a98` put reed's launch scripts in a lymdirs directory outside `.lym`,\nbecause a confined session is granted the worktree's `.lym` and must not reach the scripts;\nit landed with a Pattern-Departure trailer naming PATTERN-lym-files.\n\n## Idea\n\nAmend PATTERN-lym-files to admit per-worktree state that a confined session must not reach,\nkept under the per-user lym state directory in a named lymdirs directory.\nUpdate PATTERN.md's entry line and the Durable and ephemeral state and Machine-wide state rules in `pattern/PATTERN-lym-files.md`,\nand drop the departure once the rule covers it.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "landing · Finalize",
       "created": "2026-12-11T09:44:12Z",
       "revised": "2026-12-11T09:55:46Z",
       "released": "2026-12-11T09:56:31Z",
@@ -423,7 +423,7 @@
       "isolated": false,
       "brief": "",
       "body": "A read-only bug hunt in one area of lym's code, approved by the operator on 2026-12-11.\nSeveral of the day's bug fixes, such as the sync field that never cleared and the run watch that posted halted for running runs,\nwere faults no test caught; this hunt looks for more of them before they show.\n\n## Area\n\nThe gate and the farm: `internal/gatecli`, `gaterun`, `gatecore`, `gatefixer`, `gateslot`, `farmlisten`, `farmserve`, `farmwire`, `farmcore`, `cardverify`, `verifyrun` and `driftengine`.\n\n## What the writer does\n\n- Read the area's packages and the callers that drive them, looking for faults that break a run or lose data:\n  races and missed locks, errors swallowed or logged and dropped, state files written without an atomic replace,\n  a stale record read as current, a retry or wait with no bound, a path built from session-writable input without a check,\n  and a doc comment or package doc that says something the code does not do.\n- Confirm each fault in the code by reading it, citing file and line; run no test, bench, model session or lym verb that writes.\n- File each confirmed fault as its own bug note with `lym board upsert`, `\"kind\":\"note\"`, the label `bug` and the module labels it touches,\n  its body stating what the code does, where, and what goes wrong, with no fix design beyond one line.\n  File at most 12 notes; rank by harm and drop the rest into the report.\n  Before filing, run `lym board find --text` for the fault and skip one an open entry already holds.\n- Commit a report at `docs/research/bug-hunt-gate.md`: the packages read, each filed note's slug with one line, the faults left unfiled and why,\n  and the places read and found sound.\n\n## Caps\n\nOne writer session, reading code only.\nNo measurements, no model runs, no repeats.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-11T09:56:17Z",
       "revised": "2026-12-11T09:56:17Z",
       "released": "2026-12-11T09:56:38Z",
@@ -448,6 +448,7 @@
       "isolated": false,
       "brief": "",
       "body": "Six findings in the shed packages, each with a one-line fix.\nMost are records written with a truncating `os.WriteFile`, which a kill or a full disk leaves empty or partial.\n\n## A torn circling decision file wedges the review round\n\n`createCirclingDecision` (`internal/shedadapters/circling.go:194-212`) opens `round-N-circling-decision.md` with `O_CREATE|O_EXCL`, then renders the frontmatter and writes it into the open file.\nA failed render or write, a full disk, or a kill between the open and the write leaves an empty or partial file on disk; nothing removes it.\n`readCirclingFile` (`circling.go:309`) then fails on that file with \"must open with a --- frontmatter delimiter line\" and reports it as existing,\nso the Bouncer's read of the round fails, and every retry of `RecordCirclingDecision`, `recordAutoAccept` or `recordAutoContinue` returns `ErrCirclingDecided` because of `O_EXCL`.\nThe round cannot be decided again until someone deletes the file by hand.\nA reader running beside the operator verb that records the decision can also see the empty file mid-write.\n\n`settleCirclingAccept` (`circling.go:346-366`) rewrites the same file with a truncating `os.WriteFile` at line 362, so a kill there loses an accept already recorded.\n\nFix: write the decision through a temp file and a no-replace rename (`os.Link` or rename-no-replace), and the settle through an atomic replace.\n\n## A torn tackler attempt record fails the driver at every tackler stop\n\n`writeRecordJSON` (`internal/sheddriver/recordjson.go:15-27`) writes the tackler's `attempt.json` (`tacklerrecords.go:74`), its envelope (`tacklerrecords.go:204`) and its in-flight marker (`tacklerrecords.go:249`) with a truncating `os.WriteFile`.\n\nA kill between the truncate and the write leaves a torn record.\n`ListTacklerAttempts` (`tacklerrecords.go:95-116`) returns the first unreadable attempt's error, and both the driver's settle path and its fact gathering list attempts on every pass.\nThe driver then fails on that error at each tackler stop of the run until someone deletes the attempt directory by hand, and the tackler spawn count it reads from the listing is lost with it.\n\nFix: write the records through `fsx.AtomicWriteBytes`.\n\n## A merge record read error replaces the record and drops its task base\n\nThe `AlignTip` seam the dependency-await rows get (`internal/shedrecipe/entries_dependencyawait.go:85-93`) reads the merge record with `landingshed.ReadMergeRecord`\nand, when that read returns any error, writes a fresh record holding only `ParentBranch`, `MergedTip` and `AlignedTip`.\n`ReadMergeRecord` (`internal/landingshed/mergerecord.go:64-77`) returns an error for a decode failure and for every I/O error other than a missing file, such as a permission or EIO error.\nSo a read failure on a record that exists and is sound replaces it, and its `TaskBase` is lost.\n\nThe next re-align of the after-plan row (`entries_dependencyawait.go:130-138`) then finds no task base and refuses, and its way forward is `goto Plan-Write`, which throws the plan away and writes it anew.\nThe comment above the seam justifies the replace for a record \"no later pass could read\", which holds for a decode failure only.\n\nFix: replace the record only on a decode failure, and return any other read error.\n\n## A torn step envelope record reads as a finished step\n\nThe step recorder writes `\u003ctrace_id\u003e.json`, a step's envelope record, with a truncating `os.WriteFile` (`internal/shedverbs/steprecord.go:93`), and its in-flight record the same way (`steprecord.go:79`).\nThe envelope file's existence is what marks a step finished:\n`lastStepOf` sets `Finished` and `EnvelopePath` when the file stats (`steprecord.go:195-198`), `RunningStepPID` skips a step with one (`steprecord.go:115`),\nand `loopExitStop` writes the interrupted record only when the file does not exist (`internal/shedverbs/loopwait.go:732`).\n\nA step child killed mid-write leaves a truncated envelope.\n`runChild` (`internal/shedverbs/loop.go:629-634`) fails to decode it and falls back to an interrupted result, but `loopExitStop` then skips its own record because the torn file exists,\nand `lastStepOf` reports the step finished with an envelope path that does not parse.\nThe step's real outcome is lost and readers of the last step take it as finished.\n\nFix: write both records through `writeFileAtomically`, which the same package already uses for the pid and envelope files (`looppid.go:101-121`).\n\n## The arbiter applied mark outlives a failed relaunch status write\n\n`ConsumeAttempt` (`internal/shedarbiter/consume.go:57-63`) gives `shedengine.Relaunch` an `Admit` hook that writes the attempt's applied mark with `loomengine.MarkArbiterApplied`.\n`Relaunch` calls `Admit` inside the status update's mutate callback (`internal/shedengine/goto.go:288`), before the new status is written.\nWhen that status write then fails (full disk, rename error), the goto never lands but the applied mark stays on disk.\nA retry refuses the attempt as already applied, so the arbiter's resume verdict is lost and the run waits on its parent.\n\nThe function's doc says the mark and the move \"land under one hold of the status lock\", which reads as if they land together; they share the lock, not the outcome.\n\nFix: remove the applied mark when the status write fails, or write the mark only after the write succeeds while the lock is still held.\n\n## Shed docs omit the cancelled state and misstate a yield\n\nTwo doc statements in `internal/shedengine` say what the code does not do.\n\n- The package doc (`internal/shedengine/doc.go:24`) says \"The persisted states are running, paused, done, blocked, failed and awaiting.\"\n  `StateCancelled` is also persisted (`status.go:20`, `status.go:29`, accepted at `status.go:39`), and the engine resumes a cancelled run like a halt.\n- `Run`'s doc (`run.go:526`) says \"A yield ends the loop with RunYielded, and the run is left exactly as it was.\", and the package doc (`doc.go:23`) says \"Shed persists nothing\" on a yield.\n  On a resumed blocked, failed or awaiting run, the resume write before the producer's call (`run.go:322-326`) has already set `running` and cleared the error,\n  so a yield there leaves the status `running` with a free run lock, which readers take for a crashed driver.\n\nFix: name `cancelled` among the persisted states, and either restore the status on a yield after a resume write or say in both docs that it stays `running`.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-11T10:04:19Z",
       "revised": "2026-12-11T10:05:33Z",
       "released": "2026-12-11T10:14:57Z",
@@ -777,6 +778,93 @@
       "body": "`internal/creelengine/machineinbound.go:72-76` treats any held message with the same sender and sending id as the one being delivered and answers accepted with its id, without comparing body, receiver or reply-to. The cross-hub path compares the whole message and refuses a clash (`receive.go:229-254`).\n\nWhen the sending machine's creel ids restart, after its journal is reset, within the retention window, a new message carrying an old id is answered accepted, the relay settles it delivered, and its text is lost.\n\nFix in one line: compare the whole message and refuse a clash, as the cross-hub path does.",
       "created": "2026-12-11T10:21:44Z",
       "revised": "2026-12-11T10:21:44Z"
+    },
+    {
+      "id": 2667,
+      "handle": "E5",
+      "slug": "subagents-cd-despite-rule",
+      "title": "Agents and read-only subagents cd away from the worktree root despite the no-cd rule",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "shuttle",
+        "stencil"
+      ],
+      "issues": [
+        438
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #438](https://github.com/Knatte18/loomyard/issues/438).\n\n## What happened\n\nDuring a Darn-Write row, the agent ran a Bash call that listed the file sizes of `internal/loomcli` and began with a `cd` into that directory.\nThe session's working directory moved, and a second `cd` back to the worktree root restored it.\nNothing was written in between.\nTwo of its read-only subagents made the same slip in their first listing call.\n\n## Why it is abnormal\n\nSessions are told not to `cd`, and a moved working directory can send later relative paths to the wrong place.\nThe same slip in the agent and in two subagents suggests the rule does not reach them reliably.\n\n## What to do\n\nConsider stating the no-`cd` rule in the brief that read-only subagents get, with the alternative: an absolute path, `git -C \u003cdir\u003e` or `env -C \u003cdir\u003e`.\nThe note does not show whether those subagents' briefs already carried the rule, so check that first.\n\nProvenance: task `bug-hunt-runs`, note `Darn-Write.md`.\n",
+      "created": "2026-12-11T10:24:53Z",
+      "revised": "2026-12-11T10:24:53Z",
+      "outsider_text": true
+    },
+    {
+      "id": 2668,
+      "handle": "B1",
+      "slug": "weaver-reset-no-run-transition",
+      "title": "weaver reset records no Run-Transition, so the next resume waits for a dropped code tip",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "weaver",
+        "loom"
+      ],
+      "issues": [
+        436
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #436](https://github.com/Knatte18/loomyard/issues/436).\n\n## What was seen\n\nA darn run stopped at Weave because a begun batch held a card that gained a dependency through an `--amends-plan` decision.\nThe only way forward Weaver offers is `lym weaver reset`, which moved the task branch back to the start commit and dropped the batch's committed card (58413c7fd).\nAfter `lym weaver reset` and `lym loom goto --to Plan-Burler-Review`, `lym loom resume` refused:\n\n```\nrun \"\u003cslug\u003e\" cannot act: the code tip 58413c7fd... the run's last transition names is not on origin yet;\nway forward: run \"lym loom resume\" again once the code push lands\n```\n\nThe dropped commit is on no branch, so that push never lands.\n\n## Cause\n\n- The `code_tip` check in `runfsm/act.go` reads the newest commit carrying a `Run-Transition` trailer on origin's records branch (`fabricengine.OriginCodeTip` → `lastTransitionCommitOn`).\n  That commit still named `Warp-SHA: 58413c7fd`.\n- `weavercli/reset.go` commits its records without a `Run-Transition` trailer.\n  `webstercli/reset.go` adds that trailer for this exact case; Weaver's reset has no equivalent.\n- `lym loom goto` left `status.json` uncommitted, so it recorded no new transition either.\n- After `CodeTipGrace`, dobby's `settleCodeTip` would run `ReturnToPreviousTransition`.\n  The previous transition names the same dropped tip, so the give-up would most likely undo the goto and leave the same wait.\n\n## Workaround\n\n`lym loom commit-records` in the task worktree commits the dirty `status.json` with a `Run-Transition` trailer naming the current code tip.\nOnce the pusher has pushed the records branch, `lym loom resume` goes on.\n\n## Expected\n\n`lym weaver reset` records a transition naming the start commit, as `lym webster reset` does,\nso the resume after it passes the `code_tip` check.\n",
+      "created": "2026-12-11T10:25:01Z",
+      "revised": "2026-12-11T10:25:01Z",
+      "outsider_text": true
+    },
+    {
+      "id": 2669,
+      "handle": "E7",
+      "slug": "running-project-body-uneditable",
+      "title": "A running beam project's body cannot be corrected by anyone",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "board"
+      ],
+      "issues": [
+        435
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #435](https://github.com/Knatte18/loomyard/issues/435).\n\n## Seen\n\nA beam project's body could not be corrected while its beam runs.\nThe project entry (status `running · Beam-Await`) carried a typo in its body: a person's initials written the wrong way round.\n\n- From the beam's orch, `lym board upsert` on the project was refused: the entry is claimed, so it takes no scope edits.\n- From the prime's orch, the same upsert was refused too: the project has a project record, so its body takes no edit from anyone while it runs.\n\nNo session, the operator's included, can fix a plain typo in a running project's body.\n\n## Workaround\n\nThe beam's orch appended the correction to the project record with\n`lym loom decision add \u003cproject\u003e --by operator`, saying the body's wording is wrong and how to read it.\nThe body keeps the typo until the beam ends.\n\n## Expected\n\nA project's body can be corrected while its beam runs, at least by the operator or by an orch on the operator's word.\nFor example, the board could allow an edit to a running project's body that leaves its scope unchanged,\nor let `lym board upsert --record-file` (or a sibling verb) update the body and the record together.\nFailing that, the refusal should name the decision-record route itself, so the orch does not have to ask another orch to learn it.\n",
+      "created": "2026-12-11T10:25:07Z",
+      "revised": "2026-12-11T10:25:07Z",
+      "outsider_text": true
+    },
+    {
+      "id": 2670,
+      "handle": "B3",
+      "slug": "weaver-reentry-skips-parent-step",
+      "title": "Weaver's re-entered attempt is not told the parent settled its needs-parent stop, so it reports NEEDS_PARENT again",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "weaver",
+        "stencil"
+      ],
+      "issues": [
+        437
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #437](https://github.com/Knatte18/loomyard/issues/437).\n\n## What was seen\n\nA Weave batch failed its drift gate on one intended cell, and the run stopped for the parent with `lym drift amend` as the way forward.\nThe parent ran `lym drift amend`, which recorded the amendment in `_lym/drift/scope.json`, and resumed the run.\nBoth attempts that started after the amend reported `NEEDS_PARENT` with no code change and did not let the batch gate run,\nso the run blocked again on a stop already settled.\nA read-only `lym drift check` on the batch head printed `would_pass: true`.\n\n## Cause\n\n- A `NEEDS_PARENT` report stops the attempt before the gate counts (`weaverengine/strand.go:244`),\n  and the needs-parent stop re-enters the same batch on the same rung (`weaverengine/resume.go:378`).\n- The re-entered attempt sees only the earlier failure through `{{.failure_digest}}` (`weaverengine/render.go:156`,\n  the \"Why this attempt exists\" section of `contracts/stencils/weaver/weaver-template-batch.md`).\n  Nothing tells it that the parent has since taken the step, so it repeats that only the parent's amend clears the gate.\n\n## Workaround\n\nA `lym loom decision add --by parent` stating that the amendment is recorded and that the batch reports OK and lets the gate run;\ndecisions reach every batch prompt through `citedDecisions` (`weaverengine/render.go:233`).\nThen `lym loom resume`.\n\n## Expected\n\nThe re-entry after a settled needs-parent stop tells the attempt which step the parent took,\nsuch as the drift amendments recorded since the stop, and the attempt lets the gate run before it reports `NEEDS_PARENT` again.\n",
+      "created": "2026-12-11T10:25:13Z",
+      "revised": "2026-12-11T10:25:13Z",
+      "outsider_text": true
     }
   ],
   "prime_owner": "neve",
