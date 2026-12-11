@@ -1,0 +1,14 @@
+---
+round: 1
+focus:
+  - "internal/boardengine/raddlefile.go releaseUnparkedRaddleParts, beam shape: the filing holds every part draft until Raddle-File step 4 has made the project a beam (internal/loomshed/raddlefile.go). Settle what a park lifted between the filing write and the beam's creation does, including a halted or retried CreateBeam, and whether the result keeps the rule that no part starts under the parent before its beam exists."
+  - "releaseUnparkedRaddleParts selection: settle whether 'draft before and after, park lifted, listed in Filed' picks exactly the parts the Goal names. Weigh a filed task set back to draft by hand and parked later, and every way a write can end a park (own park cleared, project park cleared at any depth, project field moved or removed, parked entry removed or finished, kind changed)."
+  - "Renames and identity: Filed holds slugs as they were at filing time. Settle what happens on park lift for a filed part renamed since, in the same write or an earlier one, and for a slug the store matches as a Sketch rather than as filed (RaddleStore.Holds returns the first match)."
+  - "internal/boardengine/board.go write order: the release is added to the lifting write before the checks run. Settle whether any later check (run locks, project rules, raddle waits, parked releases, task creation, triage or intake strand) can now refuse a park lift that was accepted before, or misattribute the release to the writing session, and whether the unreadable-store refusal reaches only the writes the commit message and doc.go say it does."
+  - "Write paths that save board.json without boardCriticalSectionRollingBack (replay.go, writePushed in board.go, holdwrite.go, registrysetter.go): settle whether any can lift a park, or merge a lift with a filing made on another machine, and leave a filed part draft."
+  - "internal/boardengine/raddlefile_test.go: settle which behaviours the new code and its comments claim (unreadable-store refusal, own-park lift, lift by moving project, release stamp) have a test that fails without them."
+  - "Prose changed in internal/loomshed/doc.go, internal/loomshed/raddlefile.go (comment and raddleFiledNotice), internal/boardengine/doc.go and internal/autonomyengine/release.go: settle whether each sentence still says what it means after the inserted clause (the antecedent of 'So the parent's dobby starts each', and what 'starts once' attaches to in the notice), matches the code for the beam shape, and follows the repository's comment convention. Also check whether any doc or stencil outside the diff's files still describes a parked part as needing a hand release."
+---
+
+Seed focus from the decision record (Goal only; the other sections are empty and there is no plan) and a first read of the one commit in range.
+The entries are questions to settle, not findings.
