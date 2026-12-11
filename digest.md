@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:34:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:34:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T15 ts-language-skills-missing
+## ts-language-skills-missing
 
+- 12-11 14:34 landing by ly:DOBBY: ts-language-skills-missing: landed as 41f7fa28fbef
 - 12-11 14:34 board-write by operator: removed T15 ts-language-skills-missing
 - 12-11 14:28 run-start by ly:DOBBY: started the run's first pass
 - 12-11 14:12 board-write by ly:orch: changed T15 ts-language-skills-missing: released, status draft → none

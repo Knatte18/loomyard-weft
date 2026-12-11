@@ -5218,3 +5218,4 @@
 {"time":"2026-12-11T14:34:26.944362792Z","id":"077c72bb127409fa","machine":"neve","actor":"ly:orch","handle":"T13","slug":"gate-farm-first","kind":"board-write","what":"changed T13 gate-farm-first: body, title","why":""}
 {"time":"2026-12-11T14:34:35.919568399Z","id":"e2bfea3fe28e8d65","machine":"neve","actor":"ly:DOBBY","slug":"ts-farm-node-too-followup-f07ee1","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T14:34:49.070332705Z","id":"cd3d5fb1495ff84b","machine":"neve","actor":"operator","handle":"T15","slug":"ts-language-skills-missing","kind":"board-write","what":"removed T15 ts-language-skills-missing","why":""}
+{"time":"2026-12-11T14:34:55.166843135Z","id":"576f1f1ed2e98f74","machine":"neve","actor":"ly:DOBBY","slug":"ts-language-skills-missing","kind":"landing","what":"ts-language-skills-missing: landed as 41f7fa28fbef","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
