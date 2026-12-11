@@ -1,6 +1,6 @@
 # Realign every Bolt onto a squashed board branch from its last-held tip
 
-`bolt-squash-realign` · Task · feature, fabric, git
+`bolt-squash-realign` · Task · feature, fabric, git · starting · Worktree-Create
 
 Decision record: [Sketch](decision-bolt-squash-realign.md)
 
