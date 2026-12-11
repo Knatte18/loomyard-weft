@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T20:32:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T20:32:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## kwinplace-no-use-followup-7ae50c
 
+- 12-11 20:32 settle by ly:AUTONOMY: batched the held-turn notice #7633 of ly:kwinplace-no-use-followup-7ae50c:darn, because an answerer works on its question #7632
 - 12-11 20:32 settle by ly:AUTONOMY: started an answerer for question #7632 from ly:kwinplace-no-use-followup-7ae50c:darn, because the answerer-start row gives lym the start at the run's level
 - 12-11 20:30 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 20:11 settle by ly:AUTONOMY: batched the held-turn notice #7625 of ly:kwinplace-no-use-followup-7ae50c:darn, because its last question was answered at 2026-12-11T19:29:46Z and it has posted nothing since
