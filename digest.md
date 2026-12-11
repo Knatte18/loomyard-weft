@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## area-network-policy
 
+- 12-11 13:53 settle by ly:AUTONOMY: handed question #7374 on to ly:orch, because the answerer escalated: The question asks to approve the raddle proposal at /home/knatte/Code/loomyard-LYMHUB/area-network-policy/_lym/raddle/proposal.yaml or to name what to change in it. A raddle split's approval is the orch's alone, so this case hands it on to the orch.
 - 12-11 13:53 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-11 13:52 settle by ly:AUTONOMY: started an answerer for question #7374 from ly:area-network-policy:raddle, because the answerer-start row gives lym the start at the run's level
 - 12-11 13:52 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
