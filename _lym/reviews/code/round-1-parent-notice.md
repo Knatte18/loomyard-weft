@@ -1,0 +1,1 @@
+Review segment of task `reed-status-bar-two-rows` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/reed-status-bar-two-rows/_lym/reviews/code/round-1-escalation.md` with a one-shot fork. Way forward: decide with "lym loom circling accept reed-status-bar-two-rows" or "lym loom circling continue reed-status-bar-two-rows".
