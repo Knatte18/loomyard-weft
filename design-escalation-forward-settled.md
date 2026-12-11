@@ -1,6 +1,6 @@
 # Drop a review escalation forward whose round is settled before the orch acts
 
-`escalation-forward-settled` · Task · enhancement, loom, orch · starting · Worktree-Create
+`escalation-forward-settled` · Task · enhancement, loom, orch · running · Darn-Write
 
 ## Seen
 
