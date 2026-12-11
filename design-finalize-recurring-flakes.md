@@ -1,8 +1,6 @@
 # Fix the tier 2 tests that fail Finalize again and again
 
-`finalize-recurring-flakes` · Task · enhancement, gate, landing, testkit
-
-Depends on: [`finalize-narrow-tiers`](design-finalize-narrow-tiers.md)
+`finalize-recurring-flakes` · Task · enhancement, gate, landing, testkit · starting · Worktree-Create
 
 From `docs/research/run-time-savings-study.md`, rank 5.
 

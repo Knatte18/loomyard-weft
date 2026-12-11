@@ -246,13 +246,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "finalize-narrow-tiers"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "the stub row stays only so a status naming it resumes; drop it once no hub holds such a run",
       "body": "loom's `Friction-Reflect` row is a stub: its producer returns Done at once and spawns no agent.\nIt stays in every loom recipe (arras, tapestry through arras, darn, hardener, sampler) as the sole terminal after `Finalize`,\nonly because row names are durable on-disk identities and shed maps no renamed or removed row:\na status that names `Friction-Reflect`, or `Finalize` with it next, must still resume to the run's end.\n\nOnce no run whose status names `Friction-Reflect` can remain in any hub, drop the row:\n\n- make `Finalize` the sole terminal with an empty `on_done` in each loom recipe, and drop the row from `terminals`;\n- drop `loomshed.NameFrictionReflect`, `loomshed.NewFrictionReflect` and its `InterruptPolicies` entry, and shedrecipe's `FrictionReflect` registry row;\n- drop the row from reportengine's timing-span maps and from the recipe, shape, progress and checklist tests that name it.\n\nFirst check that no hub holds a run whose status names `Friction-Reflect`, or names `Finalize` with it next.\n",
-      "status": "starting · Worktree-Create",
+      "status": "starting · Seed-Child",
       "created": "2026-12-11T17:05:26Z",
       "revised": "2026-12-11T18:07:19Z",
       "released": "2026-12-11T18:07:48Z",
@@ -367,41 +365,15 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "finalize-narrow-tiers"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "79 of 334 darn runs failed Finalize only on cmd/lym and internal/pattern guards the darn-write key never runs; about 1.8 min a run",
       "body": "From `docs/research/run-time-savings-study.md`, rank 1.\n\nIn the week of 2026-12-05 to 2026-12-11, 79 of 334 landed darn runs had Finalize tier 2 failures only in `cmd/lym` and `internal/pattern`, and 99 had one there.\nThe most frequent: `TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet` (67 runs), `TestCLIForm_EveryCommand` (21), `TestOverview_RealFilePassesCheck` (15).\nThe repository-wide guards carry `//lym:only parent-align finalize` (for example `cmd/lym/filelength_test.go:106`), and the `darn-write` and `code-burler-fix` keys run scope `own`, so neither package runs before Finalize unless the diff changes it.\nEach such failure costs a landing fixer session (median 359 s), a fix review and a second whole-tree call (median 181 s), about 9.5 minutes.\n\n## Change\n\nRun the `cmd/lym` and `internal/pattern` guard tests once the writer is done, before Code-Review, whatever the diff,\nand hand a failure to a gate fixer session, never back to the writer:\nthe guards fail as often there as in Finalize, and a writer turn is the dearest turn a run has.\nThe guards cost about 9 s a call.\nThe saving is Finalize's landing fixer and its second whole-tree call, moved earlier to a cheaper fixer on a smaller tree.\n\nFinalize keeps running every tier on the whole tree; this change adds the early guard pass, it narrows nothing.\nSize: small to medium; find where a gate fixer already runs in darn and reuse it.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-11T17:26:15Z",
       "revised": "2026-12-11T18:19:24Z",
       "released": "2026-12-11T18:07:57Z",
       "profile": "light"
-    },
-    {
-      "id": 2730,
-      "handle": "T5",
-      "slug": "finalize-narrow-tiers",
-      "title": "Narrow Finalize's tier 1 and tier 2 to the task diff and its dependents",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "landing",
-        "gate",
-        "loom",
-        "shed"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "511 of 565 Finalize calls ran tier 2 over the whole tree, 2 calls a run; narrowing saves 0.4 to 3.3 min a run by host",
-      "body": "Two Finalize time savings from `docs/research/run-time-savings-study.md`, ranks 2 and 4.\nBoth change `internal/landingshed`'s Finalize.\n\n## Narrow tiers 1 and 2 to the task diff and its dependents\n\nIn the week of 2026-12-05 to 2026-12-11, 511 of 565 Finalize gate calls ran tier 2 over the whole tree, about 40,800 tests, at 2.0 calls a run (183 after a failed call, 101 after a passed one).\nWhole-tree tier 2 took a median of 259 s on this machine and 97 s on the farm; the 25 narrowed runs took 127 s and 84 s.\n`internal/landingshed/finalize.go:1223-1232` narrows the whole call only when the merge-in brought no parent commits and another key passed the same tree;\nwith parent commits only tier 0 is narrowed to the task's merge base, and tiers 1 and 2 run whole.\n\nChange: narrow tiers 1 and 2 in Finalize as tier 0 is narrowed, to the packages the task's diff from its merge base changes and their dependents,\nkeeping the refusals that force a whole run (beam landing, high-risk path, untrusted file), and run the whole tree on a schedule instead.\nSaving: about 3.3 minutes a run at last week's host mix, about 0.4 when every tier 2 run reaches the farm; it also shortens the parent lock hold.\nOnly 25 narrowed tier 2 runs are on record, so the ratio is rough.\nIf `writer-gate-runs-guards` lands first, fewer second calls remain and the saving sits nearer the low end.\nSize: medium.\n\n## Write the change description while Finalize merges and gates\n\nIn the same week, Describe ran in 297 of 334 landed darn runs at a median of 69 s (p90 108 s), between the Code-Review segment and Finalize.\nFinalize parses the description first (`internal/landingshed/finalize.go:324-407`) but needs it only for the landing commit and the pull request,\nwhile its merge-in, queue entry and pre-verify gate run unlocked for minutes.\n\nChange: start Describe when Finalize starts, and read the description just before the landing commit, before the parent lock is taken;\na failed Describe holds the run there as it does today.\nSaving: about 1.0 minute a run.\nSize: medium: row order in the darn recipe and Finalize's read of the description.\n",
-      "status": "done",
-      "created": "2026-12-11T17:26:15Z",
-      "revised": "2026-12-11T17:37:04Z",
-      "released": "2026-12-11T17:37:06Z",
-      "profile": "solid"
     },
     {
       "id": 2733,
@@ -417,12 +389,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "finalize-narrow-tiers"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "106 darn runs had a Finalize tier 2 failure outside the guards, led by TestArea and TestRunnerMode; 0.5 to 1 min a run, rough",
       "body": "From `docs/research/run-time-savings-study.md`, rank 5.\n\nIn the week of 2026-12-05 to 2026-12-11, 106 landed darn runs had a failing Finalize tier 2 test outside `cmd/lym` and `internal/pattern`, and 45 of 296 landings carry a `## Flaky test failures` section.\nRecurring by distinct run: `internal/areacli` `TestArea` (14, timeouts on a live tmux server or a supervisor record), `internal/farmserve` `TestRunnerMode` (11, killed by its memory cap), `internal/autonomyengine` `TestModule_RelaysAQuestionThroughTheOrch` (8), `internal/gatecli` `TestGateTest_DetachedRun_FrontLifeCycle` and `TestFarmFlowsOnOneLiveFarm` (6 each), `internal/loomcli` `TestSmokeProviderlessHubFlows` (6).\nA failure that passes on its re-run costs that re-run; one that fails twice costs a landing fixer session and a second whole-tree call.\n\nChange: fix those tests one by one, `TestArea` and `TestRunnerMode` first.\nSaving: rough, 0.5 to 1 minute a run.\nSize: small per test.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-11T17:26:15Z",
       "revised": "2026-12-11T18:07:36Z",
       "released": "2026-12-11T18:08:06Z",
