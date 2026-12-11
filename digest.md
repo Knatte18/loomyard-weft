@@ -3,6 +3,10 @@
 The important events of the 24 hours up to 2026-12-11T14:07:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## T6 tent-github-writes
+
+- 12-11 14:07 board-write by ly:orch: changed T6 tent-github-writes: released, status draft → none
+
 ## tent-account-dir
 
 - 12-11 14:07 run-start by ly:DOBBY: started the run's first pass
