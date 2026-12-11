@@ -1,4 +1,4 @@
-# Add gate_host farm-first and show gate_host in the Bolt README
+# Add gate_host farm-first and show it in the Bolt README Farm row
 
 `gate-farm-first` · Task · enhancement, gate, farm, board
 
@@ -11,8 +11,10 @@ Tier0 and a tier whose `farm` is false place as under `auto`.
 The farm runs a full tier about three times as fast as this machine,
 and keeping tier1 off this machine leaves its slots to tier0.
 
-The Bolt README shows the hub's `beam.gate_host` in its Settings section, with the layer it comes from,
-as the other settings there show theirs.
+The Bolt README's Settings table has one Farm row that shows where tier runs go:
+`off` when `gate.farm.enabled` is false, else the value of `beam.gate_host`, such as `auto`, `local`, `farm` or `farm-first`,
+with the layer the value comes from, as the other settings there show theirs.
+It replaces today's on/off.
 
 ## What happens now
 
@@ -31,11 +33,11 @@ since the farm's run time includes sending the worktree.
   When the farm has no such free slot, weigh as `auto` does, so a run never waits on a full farm while this machine is free.
 - A run under `farm-first` that waits locally moves to the farm as soon as a farm slot frees, at the waiting loop's next re-weighing.
 - The placement record names `farm-first` as what decided, so `lym gate report` and a run record show it.
-- The Bolt README's Settings section shows `beam.gate_host` and its layer.
+- The Bolt README's Farm row shows `off` or the `beam.gate_host` value, with its layer, in place of on/off.
 - `auto`, `local`, `farm`, pinned `--host` calls and the bars in `farmBar` are unchanged.
 
 ## Tests
 
 One test of the placement under `farm-first` with a free farm slot and faster local medians, expecting the farm for tier1;
 one with a full farm, expecting the `auto` weighing;
-the README render test shows the gate host setting.
+the README render test shows the Farm row as `off` with the farm disabled and as the `beam.gate_host` value with it enabled.

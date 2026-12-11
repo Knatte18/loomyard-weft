@@ -1,6 +1,6 @@
 # Reed status bar over two rows
 
-`reed-status-bar-two-rows` · Task · enhancement, reed · running · Code-Burler-Fix
+`reed-status-bar-two-rows` · Task · enhancement, reed · running · Code-Burler-Review
 
 ## Seen
 

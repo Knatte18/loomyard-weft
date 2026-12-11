@@ -2,8 +2,6 @@
 
 `ts-farm-node-too-followup-f07ee1` · Task · enhancement, gate, farm
 
-Depends on: [`farm-node-carried-without-lock`](design-farm-node-carried-without-lock.md)
-
 ## Seen
 
 The ts-farm-node-toolchain trial ran a TypeScript hub's vitest tier on the farm,
