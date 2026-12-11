@@ -4947,3 +4947,4 @@
 {"time":"2026-12-11T11:59:32.803259281Z","id":"f7037178d50ff28f","machine":"neve","actor":"ly:orch","handle":"E3","slug":"autonomy-levels-matrix","kind":"board-write","what":"changed E3 autonomy-levels-matrix: body","why":""}
 {"time":"2026-12-11T11:59:34.285547626Z","id":"aa26f44f5edf61d6","machine":"neve","actor":"ly:orch","handle":"F1","slug":"autonomy-follows-presence","kind":"board-write","what":"created F1 autonomy-follows-presence (note)","why":""}
 {"time":"2026-12-11T12:01:24.771707162Z","id":"10597bfcdeb8db9d","machine":"neve","actor":"ly:orch","handle":"E6","slug":"autonomy-buttons-per-level","kind":"board-write","what":"created E6 autonomy-buttons-per-level (note)","why":""}
+{"time":"2026-12-11T12:01:27.079156287Z","id":"ae39e4a22f484ff3","machine":"neve","actor":"ly:orch","handle":"E7","slug":"reed-status-bar-two-rows","kind":"board-write","what":"created E7 reed-status-bar-two-rows (note)","why":""}
