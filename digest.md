@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:10:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:10:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T8 tenter-in-lym-binary
+
+- 12-11 09:10 board-write by ly:orch: changed T8 tenter-in-lym-binary: profile none → solid, recipe none → darn, triage_skip, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 09:10 board-write by ly:orch: changed T8 tenter-in-lym-binary: handle E3 → T8, kind note → task, priority, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-10 18:24 board-write by ly:orch: changed E3 tenter-in-lym-binary: triage_skip, because Triage of E3 tenter-in-lym-binary: the operator already ruled it low priority and later, so it is no task now; E4 waits for T1
+- 12-10 17:28 board-write by ly:orch: changed E3 tenter-in-lym-binary: priority
+- 12-10 17:09 board-write by ly:orch: changed E3 tenter-in-lym-binary: depends_on
+- 12-10 17:09 board-write by ly:orch: created E3 tenter-in-lym-binary (note)
 
 ## T7 tent-policy-prob-followup-5959d9
 
@@ -37,14 +46,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 09:10 board-write by ly:orch: changed T9 hub-language-setup-by-hand: handle E9 → T9, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
 - 12-11 09:07 board-write by ly:orch: changed E9 hub-language-setup-by-hand: project none → typescript-hubs, because operator 2026-12-11: every TypeScript entry goes in its own project
-
-## T8 tenter-in-lym-binary
-
-- 12-11 09:10 board-write by ly:orch: changed T8 tenter-in-lym-binary: handle E3 → T8, kind note → task, priority, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
-- 12-10 18:24 board-write by ly:orch: changed E3 tenter-in-lym-binary: triage_skip, because Triage of E3 tenter-in-lym-binary: the operator already ruled it low priority and later, so it is no task now; E4 waits for T1
-- 12-10 17:28 board-write by ly:orch: changed E3 tenter-in-lym-binary: priority
-- 12-10 17:09 board-write by ly:orch: changed E3 tenter-in-lym-binary: depends_on
-- 12-10 17:09 board-write by ly:orch: created E3 tenter-in-lym-binary (note)
 
 ## E8 ts-language-skills-missing
 
