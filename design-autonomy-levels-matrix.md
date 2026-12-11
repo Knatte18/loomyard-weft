@@ -1,6 +1,6 @@
 # One table of what each autonomy level lets the orch decide
 
-`autonomy-levels-matrix` · Note · enhancement, orch, heddle, docs
+`autonomy-levels-matrix` · Task · enhancement, orch, heddle, docs
 
 ## Seen
 
@@ -18,6 +18,16 @@ The orch rules and the board-policy skill say that tasks are made, released and 
 docs/overview.md (Autonomy) says the orch at `full` builds every buildable note itself and never stops to ask.
 The autonomy module's forwards follow the overview, so the orch meets two rule sets that disagree and takes the stricter one.
 Neither says which decisions each level hands the orch.
+
+Three times on 2026-12-11 a review escalation forwarded to the orch had already been accepted by the time the orch's `circling accept` ran,
+which refused with "not awaiting".
+The forward asked the orch to settle a round that something else settled first.
+
+## Operator decisions (2026-12-11)
+
+- Only the operator sets the autonomy level, by hand; lym never changes it on its own, such as from the operator's presence.
+- `full` is full: at `full` the orch decides every cell of the table itself and never stops to ask the operator,
+  reporting afterwards where the table says so.
 
 ## Idea
 

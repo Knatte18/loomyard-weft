@@ -1,9 +1,9 @@
 # P1 Node and TypeScript hubs
 
-Rendered 2026-12-11 15:02 UTC; every age below is as of then.
+Rendered 2026-12-11 15:09 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-`typescript-hubs` · Age 5h · Owner `neve`
+`typescript-hubs` · Age 6h · Owner `neve`
 
 lym supports hubs whose repository is Node and TypeScript: gate, farm, worktrees, skills and setup.
 

@@ -1,8 +1,8 @@
 # Key a tented session TMPDIR per session and clean it up
 
-`tented-tmpdir-per-session` · Note · enhancement, shuttle
+`tented-tmpdir-per-session` · Task · enhancement, shuttle
 
-Depends on: [`tent-account-dir`](design-tent-account-dir.md)
+Depends on: [`tent-account-dir`](design-tent-account-dir.md), [`strand-identity-tent-check`](design-strand-identity-tent-check.md)
 
 ## Seen
 

@@ -1,6 +1,6 @@
 # Add gate_host farm-first and show it in the Bolt README Farm row
 
-`gate-farm-first` · Task · enhancement, gate, farm, board · running · Code-Bouncer
+`gate-farm-first` · Task · enhancement, gate, farm, board · landing · Finalize
 
 ## What the operator decided
 

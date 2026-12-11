@@ -63,7 +63,7 @@
       "revised": "2026-12-07T15:55:42Z",
       "released": "2026-12-07T10:32:40Z",
       "profile": "light",
-      "parked": "Operator hold (2026-12-07): waits until Claude account A2 has run out; Codex is to be looked at then"
+      "parked": "Codex is disabled; not now (operator, 2026-12-11)"
     },
     {
       "id": 2461,
@@ -93,21 +93,26 @@
     },
     {
       "id": 2603,
-      "handle": "E2",
+      "handle": "T14",
       "slug": "tenter-config-di-followup-9cd3e7",
       "title": "Decide whether the closed area reads its hub-wide grants from Bolt",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "config"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "tent-account-dir",
+        "tent-github-writes"
+      ],
       "isolated": false,
       "brief": "",
       "body": "The area still builds tenter's ruleset from the machine-local area-\u003chub key\u003e.grants.yaml, so the area's hub-wide grants do not follow the hub to another machine. This run ruled that its record's move of hub-wide config into _tenter/ is the operator's hand edit for agent starts and leaves the area alone. Whether the area should read its hub-wide grants from _tenter/ in Bolt, keeping machine-specific values local, is open work for its own task.\n\nThe arbiter of run tenter-config-dir-in-bolt left this work outside the run when it ruled finding F8 of round 1 at Code-Bouncer: The move of hub-wide config into _tenter/ is the operator's hand edit of _tenter/, which lym never writes; the closed area keeps building its rules from its own machine-local area-\u003chub key\u003e.grants.yaml, and this run adds no areaengine change.\n",
       "created": "2026-12-10T19:54:04Z",
-      "revised": "2026-12-10T19:54:04Z",
+      "revised": "2026-12-11T15:06:11Z",
+      "released": "2026-12-11T15:06:36Z",
+      "profile": "solid",
       "project": "closed-area"
     },
     {
@@ -133,22 +138,24 @@
     },
     {
       "id": 2654,
-      "handle": "E4",
+      "handle": "T17",
       "slug": "close-window-after-run-shed",
       "title": "Reflect friction at hub level, after the run lands",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "batten",
         "loom"
       ],
       "issues": [],
+      "recipe": "motif",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nWith `beam.max_runs` 3 and the window tiling set to 3, four task windows can stand at once.\nA landing run keeps its window open for a while, and the next run's window opens beside it.\n\nThe window lives until batten's `Worktree-Teardown` kills the pair's session.\nBefore that, the run walks loom's `Finalize`, which merges the task branch into its parent,\nthen loom's `Friction-Reflect`, an agent session,\nthen batten's `Land`: pull into the prime, deploy, board prune and the ready notice.\n\n`Friction-Reflect` has nothing to do with the task's own change.\nIt reads the friction notes the run's agents left about lym and files lym problems through `lym selfreport create`;\nit never changes the run's outcome.\nIt sits in the run only because the notes live in the task worktree, which teardown deletes.\n\n## Idea\n\n- `Friction-Reflect` leaves the loom recipes, so a run ends at `Finalize`.\n- Batten's `Land` moves the run's friction notes out of the task worktree into a hub-level friction directory,\n  each run's notes under its slug, before `Worktree-Teardown` deletes the worktree.\n- The dobby runs the reflection at hub level over the collected notes of several runs, batched like the board tidy:\n  one agent, so one friction seen in several runs is filed once.\n- Once a reflection has covered notes and written its report, it deletes them, rather than archiving them as today,\n  so the hub-level directory does not grow.\n  Notes that reached the directory after the reflection began stay for the next one.\n\n## Open points\n\n- Whether batten also gains `Close-Window` and `Close-IDE` rows right after `Run-Shed`:\n  with the reflection gone, the window stands only through `Land`, so their worth depends on how long `Land` takes.\n- Check where the dobby frees a run's slot against where the window closes.\n- Row names are durable on-disk identities, and a deploy gives every hub on the machine the new binary at once,\n  whatever repository it serves.\n  A run in flight in any hub, with `Friction-Reflect` as its current or next row, must still resume and end:\n  for example, the loom recipes keep a `Friction-Reflect` row that only hands its run's notes on and reports done,\n  until no run of the old shape can remain.\n",
       "created": "2026-12-11T10:13:57Z",
-      "revised": "2026-12-11T10:24:07Z"
+      "revised": "2026-12-11T15:08:32Z",
+      "released": "2026-12-11T15:08:53Z"
     },
     {
       "id": 2680,
@@ -172,10 +179,10 @@
     },
     {
       "id": 2683,
-      "handle": "E3",
+      "handle": "T16",
       "slug": "autonomy-levels-matrix",
       "title": "One table of what each autonomy level lets the orch decide",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "orch",
@@ -186,69 +193,34 @@
       "depends_on": [],
       "isolated": false,
       "brief": "off, halts and full per kind of decision, in one place the orch prompt and board-policy point at",
-      "body": "## Seen\n\nOn 2026-12-11 the loomyard hub ran at `beam.autonomy` full.\nThe orch still asked the operator to move a task first in its queue, to change gate and beam capacity, and to add a heddle rule.\nLater the same day, still at full, the orch:\n\n- left notes unbundled when the autonomy module's triage forward told it to bundle them into draft tasks,\n  citing the board-policy rule that the operator decides which notes become tasks;\n- proposed a triage of root notes in chat and waited for the operator's go-ahead before making the tasks;\n- asked the operator before releasing raddle's filed drafts, where the module's draft offer let it release them.\n\nThe operator's verdict: the orch does not run full auto (operator, 2026-12-11).\nThe orch rules and the board-policy skill say that tasks are made, released and moved only on the operator's go-ahead.\ndocs/overview.md (Autonomy) says the orch at `full` builds every buildable note itself and never stops to ask.\nThe autonomy module's forwards follow the overview, so the orch meets two rule sets that disagree and takes the stricter one.\nNeither says which decisions each level hands the orch.\n\n## Idea\n\nWrite one overview of the autonomy levels as a table: one row per kind of decision, and one column each for `off`, `halts` and `full`.\nEach cell says who decides, the orch or the operator, and whether the orch reports afterwards.\nRows to cover, at least:\n\n- halts and run-level calls, Discussion approvals and review escalations\n- making a task from a note, releasing it, and its place in the queue\n- deleting or merging notes, and triage\n- intake of GitHub issues\n- capacity settings, such as `beam.max_runs`, `beam.gate_host` and a tier's `farm`\n- heddle rules and other hub config\n- deploy, adopt, and mail to other hubs\n\nThe table lives in one place, and both the orch prompt and the board-policy skill point at it instead of restating it.\nThe rules that say \"only on the operator's go-ahead\" name the level they apply to, so at `full` they give way to the table.\nThe orch prompt states the hub's current level, so the orch reads its powers from the table, not from memory.\n",
+      "body": "## Seen\n\nOn 2026-12-11 the loomyard hub ran at `beam.autonomy` full.\nThe orch still asked the operator to move a task first in its queue, to change gate and beam capacity, and to add a heddle rule.\nLater the same day, still at full, the orch:\n\n- left notes unbundled when the autonomy module's triage forward told it to bundle them into draft tasks,\n  citing the board-policy rule that the operator decides which notes become tasks;\n- proposed a triage of root notes in chat and waited for the operator's go-ahead before making the tasks;\n- asked the operator before releasing raddle's filed drafts, where the module's draft offer let it release them.\n\nThe operator's verdict: the orch does not run full auto (operator, 2026-12-11).\nThe orch rules and the board-policy skill say that tasks are made, released and moved only on the operator's go-ahead.\ndocs/overview.md (Autonomy) says the orch at `full` builds every buildable note itself and never stops to ask.\nThe autonomy module's forwards follow the overview, so the orch meets two rule sets that disagree and takes the stricter one.\nNeither says which decisions each level hands the orch.\n\nThree times on 2026-12-11 a review escalation forwarded to the orch had already been accepted by the time the orch's `circling accept` ran,\nwhich refused with \"not awaiting\".\nThe forward asked the orch to settle a round that something else settled first.\n\n## Operator decisions (2026-12-11)\n\n- Only the operator sets the autonomy level, by hand; lym never changes it on its own, such as from the operator's presence.\n- `full` is full: at `full` the orch decides every cell of the table itself and never stops to ask the operator,\n  reporting afterwards where the table says so.\n\n## Idea\n\nWrite one overview of the autonomy levels as a table: one row per kind of decision, and one column each for `off`, `halts` and `full`.\nEach cell says who decides, the orch or the operator, and whether the orch reports afterwards.\nRows to cover, at least:\n\n- halts and run-level calls, Discussion approvals and review escalations\n- making a task from a note, releasing it, and its place in the queue\n- deleting or merging notes, and triage\n- intake of GitHub issues\n- capacity settings, such as `beam.max_runs`, `beam.gate_host` and a tier's `farm`\n- heddle rules and other hub config\n- deploy, adopt, and mail to other hubs\n\nThe table lives in one place, and both the orch prompt and the board-policy skill point at it instead of restating it.\nThe rules that say \"only on the operator's go-ahead\" name the level they apply to, so at `full` they give way to the table.\nThe orch prompt states the hub's current level, so the orch reads its powers from the table, not from memory.\n",
       "created": "2026-12-11T11:59:16Z",
-      "revised": "2026-12-11T14:12:14Z"
-    },
-    {
-      "id": 2684,
-      "handle": "F1",
-      "slug": "autonomy-follows-presence",
-      "title": "Autonomy level follows whether the operator is at the machine",
-      "kind": "note",
-      "labels": [
-        "feature",
-        "orch"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "halts while the operator is present, full while away, suggested or switched by lym",
-      "body": "## Seen\n\nOn 2026-12-11 the operator sat at the machine while the loomyard hub's `beam.autonomy` was full.\nHalts would have fitted then: the operator was there to make and release tasks.\nFull is meant for when the operator is away, and the level was not changed back when they returned.\n\n## Idea\n\nlym helps the level follow the operator's presence: `halts` while the operator is at the machine, `full` while away.\nThis could be a suggestion in the orch or on reed's status bar, or a switch the operator turns on.\nlym already sees presence through Slack presence and through operator input in the orch pane.\n",
-      "created": "2026-12-11T11:59:34Z",
-      "revised": "2026-12-11T11:59:34Z"
-    },
-    {
-      "id": 2689,
-      "handle": "T14",
-      "slug": "creel-cross-hub-followup-213ce0",
-      "title": "Accept a cross-hub reply from the strand a message was forwarded to",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "creel"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "A cross-hub reply is now accepted only from the strand the asking hub sent the message to (sent.To). When the receiving hub forwards that message to another of its strands, only the forwardee holds it and may reply, and the asking hub refuses that reply, so its wait never resolves with the answer. Closing the gap needs the reply to carry the strand the answered message was delivered to (HubMail has no such field; ReplyWith in verbs.go and the deliver request would carry DeliveredTo), and Deliver to compare sent.To with it while the replying hub vouches for the holder. The machine path has the same limit. This was left out because it adds a wire field and a trust rule beyond the one-line sender check the fix asked for.\n\nThe arbiter of run creel-cross-hub-reply-sender left this work outside the run when it ruled finding F2 of round 1 at Code-Bouncer: Keep the sent.To check the board entry prescribes; state in the Deliver doc comment and doc.go's cross-hub reply line that a reply from a strand the receiving hub forwarded the message to is refused, so that strand answers by posting anew, and add a crosshub_test.go row that forwards the inbound message and pins the refusal.\n",
-      "status": "done",
-      "created": "2026-12-11T12:33:02Z",
-      "revised": "2026-12-11T14:10:39Z",
-      "released": "2026-12-11T14:10:55Z",
+      "revised": "2026-12-11T15:07:49Z",
+      "released": "2026-12-11T15:08:50Z",
       "profile": "solid"
     },
     {
       "id": 2690,
-      "handle": "E11",
+      "handle": "T3",
       "slug": "tented-tmpdir-per-session",
       "title": "Key a tented session TMPDIR per session and clean it up",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "shuttle"
       ],
       "issues": [],
       "depends_on": [
-        "tent-account-dir"
+        "tent-account-dir",
+        "strand-identity-tent-check"
       ],
       "isolated": false,
       "brief": "the tented TMPDIR is per worktree and never swept; key it per session with cleanup",
       "body": "## Seen\n\nRun `tenter-placeholders-state-probe` (2026-12-11) gives each tented start the TMPDIR placeholder as a session directory under lym's temp root.\nThat directory is keyed on the worktree root, so every start from one worktree shares it, and no sweep removes it.\nA revival rebuilds its tenter line from a stored line and knows no session identity, so it could not key on a session.\nThe run's parent accepted the per-worktree directory as a ruling.\n\n## Idea\n\nKey the directory per session once a revival can reach a session key, such as the strand GUID a run start records.\nRemove the directory when its session ends or its worktree is torn down.\n",
       "created": "2026-12-11T12:35:38Z",
-      "revised": "2026-12-11T13:56:00Z",
+      "revised": "2026-12-11T15:06:08Z",
+      "released": "2026-12-11T15:06:33Z",
+      "profile": "light",
       "project": "closed-area"
     },
     {
@@ -291,7 +263,7 @@
       "isolated": false,
       "brief": "EndSessionByName and endServerWithoutReedSessionLocked still run kill-server on a failed listing, and EndSessionByName takes no server lock",
       "body": "`internal/reedengine/overlay.go` `endSessionByNameVia`, which pair teardown calls, ends a session by name, lists the server and runs `kill-server` on an empty or failed listing. It takes no lock, so a sibling worktree booting its session at that moment loses it, and a transient listing error ends every live sibling. `internal/reedengine/tmuxconf.go` `endServerWithoutReedSessionLocked` runs under a boot (so under the hub server lock) but still treats any listing error as no session.\n\nThe reed-down-kills-shared-server fix (68aec13a6) gave `Down` the hub server lock (`acquireServerLock`, `reed-server.lock` in `Geometry.LogsDir`) and a listing rule in `endSessionAndEmptyServerLocked` (`internal/reedengine/serverlock.go`): an empty listing or an `IsNoServer` error ends the server; any other listing error scans the socket's processes with `socketProcesses`, ending the server only when none is found and leaving it up with a Warn on a found process or a failed scan. Apply the same lock and listing rule here: `EndSessionByName` has no Geometry, so its caller needs to hand it the hub logs dir or the lock path.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-11T12:55:06Z",
       "revised": "2026-12-11T14:10:47Z",
       "released": "2026-12-11T14:10:51Z",
@@ -299,10 +271,10 @@
     },
     {
       "id": 2696,
-      "handle": "E13",
+      "handle": "T20",
       "slug": "dag-batcher-run-followup-963d71",
       "title": "Declared card dependencies in the plan format",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "webster"
@@ -313,7 +285,9 @@
       "brief": "",
       "body": "Issue #440 asked that the batcher never place a card in a batch ahead of the cards it depends on, either by inferring the dependency or by a plan check that rejects undeclared ones. Task dag-batcher-run-stops infers what a card's refs signal, including an edge around refs the plan's language cannot parse. A dependency no ref expresses, such as one card relying on another card's measured figures, still gets no edge. Closing that needs a declared-dependency field in the plan format, a plan check that rejects a card whose undeclared dependency it can detect, and the dag batcher honouring declared edges. The plan format has no such field today, so this is a format change for its own task.\n\nThe arbiter of run dag-batcher-run-stops left this work outside the run when it ruled finding F1 of round 1 at Code-Bouncer: Accept the gap. The dag batcher orders cards by the dependencies their refs signal, including the new edge around a card that names an unparsed glyph ref. A dependency no ref expresses stays invisible to the batcher, as the landing summary states. This run adds no plan check for undeclared dependencies.\n",
       "created": "2026-12-11T13:39:39Z",
-      "revised": "2026-12-11T13:39:39Z"
+      "revised": "2026-12-11T13:39:39Z",
+      "released": "2026-12-11T15:09:03Z",
+      "profile": "solid"
     },
     {
       "id": 2697,
@@ -423,8 +397,7 @@
       "recipe": "darn",
       "depends_on": [
         "tent-credentials-out",
-        "tent-github-writes",
-        "creel-cross-hub-followup-213ce0"
+        "tent-github-writes"
       ],
       "isolated": false,
       "brief": "",
@@ -563,22 +536,26 @@
     },
     {
       "id": 2707,
-      "handle": "E7",
+      "handle": "T19",
       "slug": "farm-node-carrie-followup-8a4e8d",
       "title": "Judge farm-carried programs from provisioned toolchains",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "farm",
         "gate"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "gate-farm-first"
+      ],
       "isolated": false,
       "brief": "",
       "body": "farmPrograms in internal/gatecli/farmroute.go counts a configured language's programs as carried when farmDependencies read its dependencies. But the farm run's PATH comes from RunRequest.ExtraToolchains, which internal/farmlisten/socket.go sets from the listener's Provision.Extras (built in internal/gatecli/farm.go farmExtraToolchains). That leaves two wrong cases. A hub with a readable package-lock.json whose listener provisioned no node still fails a pass on a node skip. And a hub with no lock no longer catches a provisioned toolchain that went missing on the farm. Judging carried programs from the toolchains the run actually got would close both. That may need the lease grant or run result in farmwire to carry the list back to internal/gatecli. The run farm-node-carried-without-lock kept the dependency-read signal its board entry prescribed.\n\nThe arbiter of run farm-node-carried-without-lock left this work outside the run when it ruled finding F1 of round 1 at Code-Bouncer: Keep the code: the board entry's Idea prescribes the dependency read as the carried-toolchain signal, and the gap it leaves (a readable lock with no provisioned toolchain, or a missing lock hiding a lost toolchain) is accepted for this task.\n",
       "created": "2026-12-11T14:23:44Z",
-      "revised": "2026-12-11T14:23:44Z"
+      "revised": "2026-12-11T15:08:13Z",
+      "released": "2026-12-11T15:08:58Z",
+      "profile": "light"
     },
     {
       "id": 2708,
@@ -598,7 +575,7 @@
       "isolated": false,
       "brief": "New beam.gate_host value farm-first: tier1+ to a free farm slot, this machine as reserve; README shows the setting",
       "body": "## What the operator decided\n\n`beam.gate_host` gets a new value, `farm-first`, beside `auto`, `local` and `farm`, which keep their meaning.\nUnder `farm-first`, a tier run of tier1 or above goes to the farm whenever the farm has a free slot for it.\nThis machine's pool is the reserve: a run waits here only while the farm has no free slot, or the farm is no candidate.\nTier0 and a tier whose `farm` is false place as under `auto`.\nThe farm runs a full tier about three times as fast as this machine,\nand keeping tier1 off this machine leaves its slots to tier0.\n\nThe Bolt README's Settings table has one Farm row that shows where tier runs go:\n`off` when `gate.farm.enabled` is false, else the value of `beam.gate_host`, such as `auto`, `local`, `farm` or `farm-first`,\nwith the layer the value comes from, as the other settings there show theirs.\nIt replaces today's on/off.\n\n## What happens now\n\n`gateslot.ChooseMachine` in `internal/gateslot/chooser.go` sends an `auto` run to the machine with the earlier expected finish,\nfrom the median run times of the latest runs per host, tier and gate key, plus each queue's expected wait.\nOn 2026-12-11 under `auto`, tier1 calls split evenly between the two machines,\nand every tier1 run the weighing kept on this machine had a free farm slot.\nA small targeted tier1 run measured 13 to 16 s here against 18 s on the farm,\nsince the farm's run time includes sending the worktree.\n\n## The change\n\n- Add `farm-first` to the values of `beam.gate_host` in `internal/beamsetting`, its config validation and every help and doc text listing the values.\n- Under `farm-first`, when the farm is a candidate and its queue report shows as many free slots as the run asks for, with no request queued ahead of it,\n  place a tier1-or-above run on the farm without weighing finishes.\n  When the farm has no such free slot, weigh as `auto` does, so a run never waits on a full farm while this machine is free.\n- A run under `farm-first` that waits locally moves to the farm as soon as a farm slot frees, at the waiting loop's next re-weighing.\n- The placement record names `farm-first` as what decided, so `lym gate report` and a run record show it.\n- The Bolt README's Farm row shows `off` or the `beam.gate_host` value, with its layer, in place of on/off.\n- `auto`, `local`, `farm`, pinned `--host` calls and the bars in `farmBar` are unchanged.\n\n## Tests\n\nOne test of the placement under `farm-first` with a free farm slot and faster local medians, expecting the farm for tier1;\none with a full farm, expecting the `auto` weighing;\nthe README render test shows the Farm row as `off` with the farm disabled and as the `beam.gate_host` value with it enabled.\n",
-      "status": "running · Code-Bouncer",
+      "status": "landing · Finalize",
       "created": "2026-12-11T14:26:12Z",
       "revised": "2026-12-11T14:34:26Z",
       "released": "2026-12-11T14:26:14Z",
@@ -606,40 +583,49 @@
     },
     {
       "id": 2709,
-      "handle": "E8",
+      "handle": "T21",
       "slug": "board-raddle-wai-followup-38217f",
       "title": "Carry the board's post-save render warning in write results",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "board"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "gate-farm-first"
+      ],
       "isolated": false,
       "brief": "",
       "body": "When RenderToDisk fails after a board write has saved, boardCriticalSectionRollingBack now logs a warning through logger.Warn and returns the result. A lym board caller reading JSON output gets no `warning` key, and Go callers such as the web server get nothing. Carrying the warning in the write reports (for example WriteReport and PromoteResult) and printing it under the board CLI's existing `warning` key would change every write method's return path. That is wider than the task that added the warning, so the ruling left it out.\n\nThe arbiter of run board-raddle-wait-render-warn left this work outside the run when it ruled finding F3 of round 1 at Code-Bouncer: Accept the gap: the logger.Warn on stderr and in the trace for a saved write whose render failed meets the goal's render warning. The run's next round keeps it as it stands and does not build the warning into write reports.\n",
       "created": "2026-12-11T14:31:59Z",
-      "revised": "2026-12-11T14:31:59Z"
+      "revised": "2026-12-11T15:08:26Z",
+      "released": "2026-12-11T15:09:00Z",
+      "profile": "solid"
     },
     {
       "id": 2710,
-      "handle": "E9",
+      "handle": "T2",
       "slug": "tent-github-writ-followup-63b137",
       "title": "Refuse PR-Review, beam pr verbs and pair teardown GitHub writes inside a tent",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "landing",
         "git"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "tent-github-writes",
+        "tent-credentials-out"
+      ],
       "isolated": false,
       "brief": "",
       "body": "Only the intake close, the intake import's close, Finalize's landing and lym selfreport create refuse inside a tent. Four writers attempt GitHub writes inside a tent with no tent check: PR-Review (internal/landingshed/prreview.go pushTask, findOrOpenPullRequest, Edit, SetDraft, closeIfOpen), lym beam pr, ready and pr close (internal/beamcli/pr.go), and pair teardown's pull-request close (internal/pairteardown/pullrequest.go). Their push fails at the github route, with a way forward that does not apply, and their REST calls bypass the github-api route. Each should refuse before its first GitHub write and name the host-shell step, as Finalize's halting refusal does. Task tent-github-writes left this out because its board entry delivers only the four refusals.\n\nThe arbiter of run tent-github-writes left this work outside the run when it ruled finding F2 of round 1 at Code-Bouncer: Option (a), narrow the claims. The fixer rewords docs/tenter-network.md: the \"writes none\" bullet, the \"routes allow no GitHub write\" line and \"What tenting disables\". After the change they claim only the four refusals, and they say that PR-Review's task push and pull-request writes, lym beam pr, lym beam ready, lym beam pr close and pair teardown's pull-request close are not refused inside a tent: the github route refuses their push, and their REST calls do not go through the github-api route. It also drops the blanket clause \"a tent makes no GitHub write\" from the doc comments that carry it (landingshed deps.go Tented, handback.go's tented HaltKind, boardcli doc.go, intake.go and intakestart.go). No new guard is built in this task.\n",
       "created": "2026-12-11T14:32:40Z",
-      "revised": "2026-12-11T14:32:40Z",
+      "revised": "2026-12-11T15:06:05Z",
+      "released": "2026-12-11T15:06:31Z",
+      "profile": "light",
       "project": "closed-area"
     },
     {
@@ -667,21 +653,25 @@
     },
     {
       "id": 2712,
-      "handle": "E6",
+      "handle": "T18",
       "slug": "creel-cross-hub-followup-1d10bf",
       "title": "Accept a cross-machine reply from the orch a message was forwarded to",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "creel"
       ],
       "issues": [],
-      "depends_on": [],
+      "depends_on": [
+        "tent-creel-dobby"
+      ],
       "isolated": false,
       "brief": "",
       "body": "Mail across machines still accepts a reply only from the orch the asking machine sent the message to (machineinbound.go's reply guard compares sent.To with mail.Sender). When the receiving hub forwards machine mail to another orch, that orch's reply is refused, so the asker's wait never ends with the answer. Closing this needs the delivered-to strand carried on the machine-outbound reply record (replyAcrossMachinesLocked), through the Slack relay's envelope, and checked in the machine-inbound reply guard, like HubMail.DeliveredTo on the hub path. The run that built the hub path left this out because it needs a new field on the relay envelope.\n\nThe arbiter of run creel-cross-hub-followup-213ce0 left this work outside the run when it ruled finding F4 of round 1 at Code-Bouncer: Accept the machine-path gap. machineinbound.go's reply guard (sent.To != mail.Sender) and replyAcrossMachinesLocked stay unchanged in this run. The fixer rewrites the Mail across machines bullet in the change description to say that the machine path keeps the old check, so a reply from a forwardee that is an orch (forward.go lets machine mail be forwarded to any strand, and requireOrchSender admits any orch) is still refused by the asking machine. The bullet also says why: the Slack relay's envelope carries no holder field. The old reason, that a forwardee that is no orch cannot reply across machines in any case, comes out.\n",
       "created": "2026-12-11T14:41:01Z",
-      "revised": "2026-12-11T14:41:01Z"
+      "revised": "2026-12-11T15:08:10Z",
+      "released": "2026-12-11T15:08:55Z",
+      "profile": "light"
     },
     {
       "id": 2713,
@@ -701,6 +691,29 @@
       "body": "## Seen\n\nThe farm server on the farm machine dials the hub's listener on the caller's machine (`internal/farmserve`, `docs/gate-farm.md`),\nso the caller must take an inbound TCP connection on the listener's port.\nA managed work laptop whose firewall the operator cannot open, such as OSL-1046, can reach the farm machine over SSH on the same LAN,\nbut never takes that inbound connection, so it cannot use the farm at all.\nThe caller already opens SSH to the farm machine to start the server, so a route from the caller to the farm exists.\n\n## Idea\n\nCarry the farm's connection to the listener inside the caller's SSH session, so the caller needs only outbound SSH:\nthe caller keeps an SSH session to the farm machine with a reverse forward (`ssh -R`) of a port on the farm's loopback to the listener,\nand tells the farm server to dial that loopback port.\nA hub opts in per machine, such as with a `gate.farm.transport: ssh` key on the machine layer; the direct dial stays the default.\nThe SSH session's life follows the listener's, and a dropped session reconnects as the farm's dial loop does today.\n",
       "created": "2026-12-11T14:58:05Z",
       "revised": "2026-12-11T14:58:05Z"
+    },
+    {
+      "id": 2714,
+      "handle": "T15",
+      "slug": "raddle-files-released",
+      "title": "Raddle files its tasks released, not as drafts",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "loom",
+        "shed"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "Approved raddle proposals put their tasks straight into the queue",
+      "body": "## Operator decision (2026-12-11)\n\nRaddle files its tasks released, never as drafts.\nRaddle's splits are tuned well enough that its tasks go straight into the parent's queue once its proposal is approved.\n\n## What happens now\n\n`internal/loomshed/raddlefile.go` files every task as a draft, \"so a release stays the operator's\",\nand its closing line tells the reader that every filed task is draft until the operator releases it with `lym board set-status`.\n`internal/loomshed/doc.go` says the same.\nThe autonomy module then forwards a draft offer for each filed task, and the orch or the operator releases each one by hand.\n\n## The change\n\n- Raddle files each task released, in the order of its proposal, with the `depends_on` the proposal gives it,\n  so the parent's dobby starts each task once the tasks it depends on have landed.\n- The proposal's approval stays as it is: nothing is filed before it.\n- The closing line names the filed tasks as released.\n- No draft offer is forwarded for a task raddle filed.\n- The raddle stencil, `docs/` and the board skill drop every statement that raddle's tasks wait as drafts.\n",
+      "status": "starting · Worktree-Create",
+      "created": "2026-12-11T15:07:53Z",
+      "revised": "2026-12-11T15:07:53Z",
+      "released": "2026-12-11T15:08:47Z",
+      "profile": "light"
     }
   ],
   "prime_owner": "neve",
