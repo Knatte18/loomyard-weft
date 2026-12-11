@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:35:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:35:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E11 tented-tmpdir-per-session
+
+- 12-11 12:35 board-write by ly:orch: created E11 tented-tmpdir-per-session (note)
 
 ## tenter-placeholders-state-probe
 
