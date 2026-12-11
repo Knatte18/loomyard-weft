@@ -52,3 +52,10 @@ Fix: compare the whole message and refuse a clash, as the cross-hub path does.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-213ce0 -->
+- Ruled by arbiter on 2026-12-11, on finding F2, at round 1 at Code-Bouncer of run creel-cross-hub-reply-sender: Keep the sent.To check the board entry prescribes; state in the Deliver doc comment and doc.go's cross-hub reply line that a reply from a strand the receiving hub forwarded the message to is refused, so that strand answers by posting anew, and add a crosshub_test.go row that forwards the inbound message and pins the refusal.
+  Follow-up work outside the run, filed as the board note creel-cross-hub-followup-213ce0 (Accept a cross-hub reply from the strand a message was forwarded to).
+<!-- /lym:ruling arbiter-r1-213ce0 -->
