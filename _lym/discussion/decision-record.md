@@ -32,3 +32,10 @@ A test covers a hub that lists `typescript` with no `package-lock.json`.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-8a4e8d -->
+- Ruled by arbiter on 2026-12-11, on finding F1, at round 1 at Code-Bouncer of run farm-node-carried-without-lock: Keep the code: the board entry's Idea prescribes the dependency read as the carried-toolchain signal, and the gap it leaves (a readable lock with no provisioned toolchain, or a missing lock hiding a lost toolchain) is accepted for this task.
+  Follow-up work outside the run, filed as the board note farm-node-carrie-followup-8a4e8d (Judge farm-carried programs from provisioned toolchains).
+<!-- /lym:ruling arbiter-r1-8a4e8d -->
