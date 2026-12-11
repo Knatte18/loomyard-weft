@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:18:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:19:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## pattern-lym-files-confined-state
+
+- 12-11 10:19 run-start by ly:DOBBY: started the run's first pass
+- 12-11 09:56 board-write by ly:orch: changed T4 pattern-lym-files-confined-state: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
+- 12-11 09:55 board-write by ly:orch: changed T4 pattern-lym-files-confined-state: profile none → light, recipe none → darn, because operator 2026-12-11 go-ahead item 4
+- 12-11 09:55 board-write by ly:orch: changed T4 pattern-lym-files-confined-state: depends_on, handle E4 → T4, kind note → task, status none → draft, because operator 2026-12-11 go-ahead item 4
+- 12-11 09:44 board-write by ly:orch: created E4 pattern-lym-files-confined-state (note), because F2 ruling on reed-replay-rewr-followup-f23a98: the pattern change is work the run does not do
 
 ## E4 close-window-after-run-shed
 
@@ -131,13 +139,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 09:55 board-write by ly:orch: changed T5 trial-writer-cannot-wire-hub: profile none → light, recipe none → darn, because operator 2026-12-11 go-ahead item 5
 - 12-11 09:55 board-write by ly:orch: changed T5 trial-writer-cannot-wire-hub: handle E11 → T5, kind note → task, status none → draft, because operator 2026-12-11 go-ahead item 5
 - 12-11 09:55 board-write by ly:orch: changed E11 trial-writer-cannot-wire-hub: body, because operator 2026-12-11 go-ahead item 5: catch at filing
-
-## T4 pattern-lym-files-confined-state
-
-- 12-11 09:56 board-write by ly:orch: changed T4 pattern-lym-files-confined-state: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
-- 12-11 09:55 board-write by ly:orch: changed T4 pattern-lym-files-confined-state: profile none → light, recipe none → darn, because operator 2026-12-11 go-ahead item 4
-- 12-11 09:55 board-write by ly:orch: changed T4 pattern-lym-files-confined-state: depends_on, handle E4 → T4, kind note → task, status none → draft, because operator 2026-12-11 go-ahead item 4
-- 12-11 09:44 board-write by ly:orch: created E4 pattern-lym-files-confined-state (note), because F2 ruling on reed-replay-rewr-followup-f23a98: the pattern change is work the run does not do
 
 ## tmux-verbs-outside-tent
 
@@ -832,11 +833,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 10:46 landing by ly:DOBBY: ts-loomcli-collapse: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get ts-loomcli-collapse shows it
 - 12-10 10:45 board-write by operator: changed S1 ts-loomcli-collapse: handle T6 → S1, kind task → note, labels, profile solid → none, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-10 10:45 board-write by operator: changed T6 ts-loomcli-collapse: discussed, record_body_sha256
-
-## held-notice-during-answerer
-
-- 12-10 10:19 landing by ly:DOBBY: held-notice-during-answerer: landed as c096833ec300
-- 12-10 10:19 board-write by operator: removed T11 held-notice-during-answerer
 
 ## Events with no entry
 
