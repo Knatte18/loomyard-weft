@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T16:45:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T16:45:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T5 session-title-strand-name
+
+- 12-11 16:45 board-write by ly:orch: changed T5 session-title-strand-name: released, status draft → none
+- 12-11 16:45 board-write by ly:orch: changed T5 session-title-strand-name: profile none → light
+- 12-11 16:44 board-write by ly:orch: changed T5 session-title-strand-name: handle B1 → T5, kind note → task, status none → draft
 
 ## gate-tier-refusal-pointer
 
@@ -9,11 +15,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 16:45 board-write by ly:orch: changed T4 gate-tier-refusal-pointer: released, status draft → none
 - 12-11 16:44 board-write by ly:orch: changed T4 gate-tier-refusal-pointer: profile none → speed
 - 12-11 16:44 board-write by ly:orch: changed T4 gate-tier-refusal-pointer: handle E2 → T4, kind note → task, status none → draft
-
-## T5 session-title-strand-name
-
-- 12-11 16:45 board-write by ly:orch: changed T5 session-title-strand-name: profile none → light
-- 12-11 16:44 board-write by ly:orch: changed T5 session-title-strand-name: handle B1 → T5, kind note → task, status none → draft
 
 ## escalation-forward-settled
 
