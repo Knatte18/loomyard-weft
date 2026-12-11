@@ -4945,3 +4945,4 @@
 {"time":"2026-12-11T11:58:26.99154655Z","id":"9abc46c7234a5d4e","machine":"neve","actor":"ly:DOBBY","slug":"parentlock-zombie-holder","kind":"landing","what":"parentlock-zombie-holder: landed as 95776c9ad03c","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-11T11:59:16.054101512Z","id":"c7bac2cd84500b9d","machine":"neve","actor":"ly:orch","handle":"E3","slug":"autonomy-levels-matrix","kind":"board-write","what":"created E3 autonomy-levels-matrix (note)","why":""}
 {"time":"2026-12-11T11:59:32.803259281Z","id":"f7037178d50ff28f","machine":"neve","actor":"ly:orch","handle":"E3","slug":"autonomy-levels-matrix","kind":"board-write","what":"changed E3 autonomy-levels-matrix: body","why":""}
+{"time":"2026-12-11T11:59:34.285547626Z","id":"aa26f44f5edf61d6","machine":"neve","actor":"ly:orch","handle":"F1","slug":"autonomy-follows-presence","kind":"board-write","what":"created F1 autonomy-follows-presence (note)","why":""}
