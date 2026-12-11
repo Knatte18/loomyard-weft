@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:10:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:10:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 run-watch-halted-while-running
+
+- 12-11 09:10 board-write by ly:orch: changed T2 run-watch-halted-while-running: handle B1 → T2, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 08:59 board-write by ly:orch: created B1 run-watch-halted-while-running (note), because three false run-watch stop lines on 2026-12-11 for runs that batten status read as running
 
 ## E10 new-board-no-feature-type
 
@@ -33,10 +38,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 08:00 board-write by ly:orch: changed T7 daemon-in-tent: profile none → solid, recipe none → darn
 - 12-11 08:00 board-write by ly:orch: changed T7 daemon-in-tent: handle B2 → T7, kind note → task, status none → draft
 - 12-10 20:16 board-write by ly:orch: created B2 daemon-in-tent (note)
-
-## B1 run-watch-halted-while-running
-
-- 12-11 08:59 board-write by ly:orch: created B1 run-watch-halted-while-running (note), because three false run-watch stop lines on 2026-12-11 for runs that batten status read as running
 
 ## reed-replay-rewrap
 
