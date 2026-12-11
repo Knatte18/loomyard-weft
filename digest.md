@@ -3,15 +3,16 @@
 The important events of the 24 hours up to 2026-12-11T14:40:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E1 tented-codex-route
-
-- 12-11 14:40 board-write by ly:triage: changed E1 tented-codex-route: triage_skip, because E1 tented-codex-route: its work waits on the operator lifting the Codex hold, outside this machine's agents (triage rule 8).
-
 ## tent-account-dir
 
+- 12-11 14:40 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 14:39 settle by arbiter: circling continue: Code-Bouncer round 1, because F2 is settled by the decision record's Goal, which names reaching a code run's session record through the strand's GUID and FindRun (rundir.go): ruled in scope as choice (a). The fixer resolves LYM_STRAND_NAME to the live strand's GUID through reedengine.LoadState of the worktree's .lym (as sweepOrphansOpportunistic reads it), looks the run up with FindRun/findRunByStrand, matches an opened session's strand.json by that GUID, and drops findRunningRunByStrandName's newest-running-record pick, so a stale running record under a reused role name is never chosen; TestTentAccount gains a stale-record row. Round 1 holds no BLOCKING finding and the live gate is not red.
 - 12-11 14:07 run-start by ly:DOBBY: started the run's first pass
 - 12-11 14:07 board-write by ly:orch: changed T4 tent-account-dir: released, status draft → none
+
+## E1 tented-codex-route
+
+- 12-11 14:40 board-write by ly:triage: changed E1 tented-codex-route: triage_skip, because E1 tented-codex-route: its work waits on the operator lifting the Codex hold, outside this machine's agents (triage rule 8).
 
 ## gate-farm-first
 
