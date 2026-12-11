@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "1ae8253833a5a923d19e749838915b9b",
+    "sessionId": "20c6e3cc-2394-4339-b967-cd688ec79a0e",
+    "engine": "claude",
+    "spawnedAt": "2026-12-11T11:08:42Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/tender-resume-hold-unlocked/.lym/shuttle/fa15b6c62ddb2100c11ad81b63aa8e72",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/tender-resume-hold-unlocked/.lym/shuttle/fa15b6c62ddb2100c11ad81b63aa8e72/events.jsonl",
+    "eventsOffset": 2244,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tender-resume-hold-unlocked/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/tender-resume-hold-unlocked/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-11T11:10:46Z",
+    "verdict": "passed"
+  }
+]
