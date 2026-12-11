@@ -1,0 +1,21 @@
+verdict: resume
+reason: |-
+  Decision escalation at round 1, below the hard cap, no refusal named.
+  The verifier closed both BLOCKING findings (F1, F2) with commits a8aba4d51 and a6a10c70d, so no BLOCKING finding is open.
+  The one decision finding, F5 (grants beneath a guarded directory go unseen), is settled by neither the board entry nor the decision record, and the task's scope is closed, so I ruled it.
+  Accepting the gap keeps the task within the board entry's goal. Building the walk would depend on measuring the probe's time over a real account's plugin cache against checkTimeout, which the run cannot confirm.
+  So the gap is accepted, and the ruling gives the fixer doc work: the change description already states the gap, but the study's outcome, the research README entry and the shuttleengine package doc do not.
+  I continued with F5 ruled in scope rather than accepting. The F3, F4, F6, F7 and F8 fixes are substantial (the probe now chmods owned paths and follows dangling links) and nobody has reviewed them yet. The judge's verdict for the round was CONTINUE.
+verbs:
+  - |-
+    lym loom circling continue tent-policy-probe --in-scope F5 --why "Arbiter ruling on F5: accept the gap; a directory stays probed at its own path, and the next round's fixer states in the study's outcome (docs/research/llm-code-run-unconfined.md), its docs/research/README.md entry, the internal/shuttleengine package doc and the tenting Check/probeScript doc that a write grant on a subdirectory or file beneath a guarded directory is not detected. Building the walk is filed as follow-up work, since its cost on a real account's plugin tree must be measured against checkTimeout. BLOCKING F1 and F2 are verified closed; round 2 re-reviews the F3, F4, F6, F7 and F8 fixes."
+rulings:
+  - finding: F5
+    call: |-
+      Accept the gap: keep probing a directory at its own path only. The fixer states in docs/research/llm-code-run-unconfined.md's outcome, its docs/research/README.md entry, the internal/shuttleengine package doc and the internal/tenting Check and probeScript doc that a write grant on a subdirectory or file beneath a guarded directory (such as one plugin's install directory or hooks/pre-commit) is not detected.
+    follow_up:
+      title: Probe write grants beneath guarded directories
+      body: |-
+        The launch write probe tests a guarded directory at its own path only, so a tent policy that grants write on a subdirectory or file beneath the Claude plugin tree, a repository's hooks directory, lym's install directory or Bolt's config directories goes undetected. The tent-policy-probe run accepted this gap and documented it. Closing it means walking every directory beneath a guarded directory and append-testing every regular file there. Before that lands, measure the walk's time on a real account's plugin tree cache against the check's timeout.
+      labels:
+        - shuttle
