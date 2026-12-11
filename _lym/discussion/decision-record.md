@@ -58,3 +58,10 @@ The orch prompt states the hub's current level, so the orch reads its powers fro
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-952e81 -->
+- Ruled by arbiter on 2026-12-11, on finding F12, at round 1 at Code-Bouncer of run autonomy-levels-matrix: Keep ActionAcceptHeld's full cell held; a held round is a knock-off, which the overview's Autonomy section already says is the only thing reaching the operator at full, and changing the accept verb's enforcement is outside this task.
+  Follow-up work outside the run, filed as the board note autonomy-levels-followup-952e81 (Decide whether accepting over a BLOCKING finding stays held at full).
+<!-- /lym:ruling arbiter-r1-952e81 -->
