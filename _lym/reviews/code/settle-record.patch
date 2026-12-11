@@ -1,0 +1,767 @@
+diff --git a/PATTERN.md b/PATTERN.md
+index 02f0b18b8..51869ec6d 100644
+--- a/PATTERN.md
++++ b/PATTERN.md
+@@ -62,7 +62,7 @@
+ ## Processes and waits
+ 
+ - `PATTERN-child-processes` — Starting or ending a process: logged via `internal/logger`; its starter waits on it, bar a double fork's middle; a run's processes register in and end only via `internal/runproc`, orphans via `EndProcess`; lym named via `selfexec.LymBinary`; only an area supervisor subreaps. — [background](pattern/PATTERN-child-processes.md)
+-- `PATTERN-closed-area` — Running a hub in an area: supervisor-booted; tenter confines, lym handing it its whole grant list as rules and holding no Landlock or seccomp code; grants set by `areaengine`; a narrowed task session starts no hub-wide daemon; host exits are supervisor verbs. — [background](pattern/PATTERN-closed-area.md)
++- `PATTERN-closed-area` — Running a hub in an area: supervisor-booted; tenter confines, lym handing it its whole grant list as rules and holding no Landlock or seccomp code; grants set by `areaengine`; a narrowed task session or a process inside a tent starts no hub-wide daemon; host exits are supervisor verbs. — [background](pattern/PATTERN-closed-area.md)
+ - `PATTERN-daemon-wakeups` — Waiting: an unbounded wait wakes at most once a second and backs off while idle; a wait an agent blocks on takes its cap from the keep-warm resolver. (test) — [background](pattern/PATTERN-daemon-wakeups.md)
+ 
+ ## Testing
+diff --git a/docs/overview.md b/docs/overview.md
+index 6be3f07f8..9ed801c35 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1085,6 +1085,7 @@ User-facing modules each get one `lym <module>` namespace:
+   Every Claude session shuttle launches gets the sentence that tells it to follow `[creel]` mail and how to reply through one `append-system-prompt.txt` file;
+   it names the session's own hub and the stamps of mail from another hub.
+   The first verb of a hub starts its daemon, which folds its pool from an append-only journal, names a sender from the connecting process's ancestry, and delivers through shuttle only into a pane that reads idle.
++  A process inside a tent starts none, so a verb that finds no daemon there is refused with the way forward.
+   A post that expects a reply (`post --expect-reply`, or `--wait-reply`) is chased when its holder read it and did not answer:
+   two content-free `CREEL` chases a quarter of an hour of the holder's running time apart, then a journaled `unanswered` outcome that answers a waiting `--wait-reply` and, for a sender that will read it, a notice.
+   Notices and the orch's typed lines go through creel: batten, loom, burler, webster and hibernate post their notices as mail to the orch strand, signed as their own program.
+@@ -1209,6 +1210,7 @@ User-facing modules each get one `lym <module>` namespace:
+   The setup script does every step of the farm that needs root: it installs the OS packages, creates the farm user and its RAM root,
+   and authorizes the paired hubs' public keys for the farm user alone; the farm server runs as that user and refuses to start as root.
+   `lym gate farm start`, which a gate call runs in the background while no farm is connected, writes the hub's start script on the farm machine over SSH and starts it.
++  A gate call inside a tent runs none, and logs a warning when one was due.
+   The start script runs the installed `lymfarm` once its probe passes, and otherwise fetches it from the listener by its SHA-256 and checks it first;
+   a start that finds a farm server running hands that server its pairing.
+   At each connection the listener sends a farm of another build the `lymfarm` beside `lym`,
+diff --git a/internal/boardengine/spawn.go b/internal/boardengine/spawn.go
+index ce25b8161..3bd7b9b47 100644
+--- a/internal/boardengine/spawn.go
++++ b/internal/boardengine/spawn.go
+@@ -14,6 +14,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+ 	"github.com/Knatte18/loomyard/internal/selfexec"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+ 
+ // DeferrableSyncFlag is the hidden flag that marks a detached board sync as deferrable:
+@@ -23,11 +24,17 @@ const DeferrableSyncFlag = "deferrable"
+ // SpawnSync starts the board's background pusher for the board at boardPath, the one every board write starts.
+ // A pusher already running takes the change at its next pass, and the started one exits.
+ // With FABRIC_SKIP_GIT or FABRIC_SKIP_PUSH set it returns nil without spawning, since the pusher would push.
++// Inside a tent it returns nil without spawning, since the pusher would end with the tent's session;
++// the dobby's tick starts it.
+ // In a test binary it returns nil without spawning, since forking the running binary would re-run the suite.
+ func SpawnSync(boardPath string) error {
+ 	if options := fabricengine.EnvSyncOptions(); options.SkipGit || options.SkipPush {
+ 		return nil
+ 	}
++	if tenting.Inside() {
++		logger.Info("boardengine: no board pusher inside a tent, so the dobby's tick starts it", "boardPath", boardPath)
++		return nil
++	}
+ 	if testing.Testing() && !spawnUnderTest {
+ 		return nil
+ 	}
+diff --git a/internal/boardengine/spawn_linux_test.go b/internal/boardengine/spawn_linux_test.go
+index ea446a0c6..9a39953a7 100644
+--- a/internal/boardengine/spawn_linux_test.go
++++ b/internal/boardengine/spawn_linux_test.go
+@@ -15,6 +15,7 @@ import (
+ 
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/testkit/logcapture"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -22,7 +23,7 @@ import (
+ // TestSpawnSync_RegistersUnderTheHubOwner covers what SpawnSync, the call of every board sync caller, starts:
+ // the board pusher's command line with no push-now mark, registered under the hub owner with role sync.
+ // A record directory that cannot be written logs a warning and still spawns the child.
+-// With FABRIC_SKIP_GIT or FABRIC_SKIP_PUSH set it spawns no child and registers none.
++// With FABRIC_SKIP_GIT or FABRIC_SKIP_PUSH set, or inside a tent, it spawns no child and registers none.
+ // It is not parallel: it replaces package variables, sets the environment and captures the process-wide logger.
+ func TestSpawnSync_RegistersUnderTheHubOwner(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -45,6 +46,7 @@ func TestSpawnSync_RegistersUnderTheHubOwner(t *testing.T) {
+ 		{name: "UnwritableRecordDirStillSpawns", blocked: true},
+ 		{name: "SkipGitSpawnsNone", skipEnv: "FABRIC_SKIP_GIT"},
+ 		{name: "SkipPushSpawnsNone", skipEnv: "FABRIC_SKIP_PUSH"},
++		{name: "InsideATentSpawnsNone", skipEnv: tenting.InsideEnv},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/claudecli/machine.go b/internal/claudecli/machine.go
+index 39e2832cd..3788c215d 100644
+--- a/internal/claudecli/machine.go
++++ b/internal/claudecli/machine.go
+@@ -316,6 +316,7 @@ func stdinIsTerminal(in io.Reader) bool {
+ // The switch is read through the worktree's config layers.
+ // A nil location has no layers to turn the switch on, so it keeps its default, off, and launch is returned unchanged.
+ // Inside tenter the launch's variables are set again, since tenter passes on only the variables its policy keeps.
++// The launch is marked as a session, so a lym verb it runs knows it runs inside the tent.
+ // With the switch on and no tenter to run, or a switch that cannot be read, it prints a warning to stderr.
+ // It then returns launch unchanged, so the session starts without tenter.
+ // With the switch on and tenter found, a policy that cannot be read or resolved is an error, and no session starts.
+@@ -346,6 +347,7 @@ func operatorLaunchInTenter(launch shuttleengine.OperatorLaunch, location *lymcw
+ 	if err != nil {
+ 		return shuttleengine.OperatorLaunch{}, fmt.Errorf("%s is on but the policy the session starts under cannot be resolved, so the session does not start: %w; way forward: fix what it names, or turn %s off", switchName, err, switchName)
+ 	}
++	confinement.Session = true
+ 	launch.Binary, launch.Args = confinement.Argv(binary, launch.Args, launch.Env)
+ 	if confinement.ConfigDir != "" {
+ 		// The config directory is tenter's own variable, set on the process the launch starts, which is tenter.
+diff --git a/internal/creelcli/doc.go b/internal/creelcli/doc.go
+index 582ff1c9d..2ecbbc6f6 100644
+--- a/internal/creelcli/doc.go
++++ b/internal/creelcli/doc.go
+@@ -7,6 +7,7 @@
+ // Every operator verb resolves the mode from its cwd and refuses a standalone directory, since creel needs a hub.
+ // Every creel command skips the root pre-run's stencil-seed pass, so a verb's stderr carries only creel's own lines.
+ // The first verb of a hub starts its daemon detached, and `daemon` is what that spawn runs.
++// A process inside a tent starts none, so a verb that finds no daemon there is refused with the way forward.
+ // A Go caller with no request to send starts the daemon through `StartHubDaemon`.
+ //
+ // `read` prints plain text by default and one JSON envelope line with `--envelope`, for programs.
+diff --git a/internal/creelcli/spawn.go b/internal/creelcli/spawn.go
+index 5b62ca908..1a5fe466a 100644
+--- a/internal/creelcli/spawn.go
++++ b/internal/creelcli/spawn.go
+@@ -56,6 +56,7 @@ func openAppendCapped(path string) (*os.File, error) {
+ // A background wait reaps the daemon and sends its exit on that channel.
+ // A log that cannot be opened leaves the daemon's stderr null.
+ // For a hub that runs in an area, a process outside that area is refused before anything starts.
++// So is a process inside a tent, where the daemon would end with the tent's session.
+ // Under go test it starts nothing and returns an error, so no test re-executes the test binary.
+ func spawnDaemon(hubPath, logPath string) (creelengine.Spawn, error) {
+ 	if testing.Testing() {
+diff --git a/internal/fabriccli/fabric.go b/internal/fabriccli/fabric.go
+index d2291f890..77cc2c716 100644
+--- a/internal/fabriccli/fabric.go
++++ b/internal/fabriccli/fabric.go
+@@ -28,6 +28,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/pairteardown"
+ 	"github.com/Knatte18/loomyard/internal/pauserecord"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/weftname"
+ 	"github.com/spf13/cobra"
+ )
+@@ -527,8 +528,7 @@ func runAdd(ctx context.Context, out io.Writer, args []string, opts fabricengine
+ 		}
+ 		return errWithRecord(out, r.Mutated(), err)
+ 	}
+-	// Add pushes nothing:
+-	// the new pair's branches go out through a detached push, so the verb returns without waiting on the remote.
++	// Add pushes nothing: the new pair's branches go out through a detached push, so the verb does not wait on the remote.
+ 	// A failed spawn leaves the pair whole with its branches local,
+ 	// and the pair's next detached push carries them, so it is reported but never fails the verb.
+ 	rec := fabricengine.NewMutations(l.HubPath)
+@@ -545,7 +545,7 @@ func runAdd(ctx context.Context, out io.Writer, args []string, opts fabricengine
+ 	}
+ 	if err != nil {
+ 		fields["push_error"] = err.Error()
+-	} else {
++	} else if !tenting.Inside() {
+ 		rec.Append(fabriclayout.KindPushSpawned, codeWorktree, "detached")
+ 		rec.Append(fabriclayout.KindPushSpawned, recordsWorktree, "detached")
+ 	}
+@@ -1028,7 +1028,7 @@ func removeFields(r fabriclayout.RemoveResult, session pairteardown.SessionResul
+ 
+ // addOptionsFromEnv returns the AddOptions for a CLI-driven `lym fabric add`:
+ // the named parent and the adopt-local choice, with the origin probes always on.
+-// The new pair's detached push is gated by FABRIC_SKIP_GIT and FABRIC_SKIP_PUSH alone, as every detached push is.
++// No option gates the new pair's detached push: the skip variables and a tent skip it, as they do every detached push.
+ func addOptionsFromEnv(parent string, adoptLocal bool) fabricengine.AddOptions {
+ 	return fabricengine.AddOptions{Parent: parent, AdoptLocal: adoptLocal}
+ }
+diff --git a/internal/fabricengine/spawn.go b/internal/fabricengine/spawn.go
+index f5c98b73b..be95f4875 100644
+--- a/internal/fabricengine/spawn.go
++++ b/internal/fabricengine/spawn.go
+@@ -15,6 +15,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+ 	"github.com/Knatte18/loomyard/internal/selfexec"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+ 
+ // ErrSpawnUnderTest is returned by SpawnDetachedPush in a test binary, where forking the binary would re-run the suite.
+@@ -23,6 +24,8 @@ var ErrSpawnUnderTest = errors.New("fabricengine: detached push not spawned unde
+ // SpawnDetachedPush launches the detached, windowless pusher of the worktree req names.
+ // A pusher already running takes the worktree's commits, and the new one exits.
+ // It returns nil, forking no child, when FABRIC_SKIP_GIT or FABRIC_SKIP_PUSH is set or both paths are empty.
++// Inside a tent it returns nil, forking no child, since the pusher would end with the tent's session;
++// the commits stay local until a pusher of the worktree starts outside a tent.
+ // It returns ErrSpawnUnderTest, forking no child, in a test binary.
+ func SpawnDetachedPush(req fabriclayout.PushSpawn) error {
+ 	if os.Getenv("FABRIC_SKIP_GIT") == "1" || os.Getenv("FABRIC_SKIP_PUSH") == "1" {
+@@ -31,6 +34,10 @@ func SpawnDetachedPush(req fabriclayout.PushSpawn) error {
+ 	if req.WarpPath == "" && req.WeftPath == "" {
+ 		return nil
+ 	}
++	if tenting.Inside() {
++		logger.Info("fabricengine: no detached push inside a tent, so the commits wait for a pusher started outside it", "warp", req.WarpPath, "weft", req.WeftPath)
++		return nil
++	}
+ 	if testing.Testing() {
+ 		return ErrSpawnUnderTest
+ 	}
+@@ -88,6 +95,7 @@ func absoluteOrAsGiven(path string) string {
+ 
+ // SpawnStatusPush starts the pusher of the status records at l and reports what it requested.
+ // In the hub's prime the request names the records side only; in a task pair it names both sides.
++// Inside a tent the result reports no spawn, since none is made there.
+ // gateSlug is not read: the pusher judges its own pause.
+ // A failed or never-run push leaves the commits local; the pusher's next start carries them.
+ func SpawnStatusPush(l *lymcwd.Location, gateSlug string) (fabriclayout.SpawnResult, error) {
+@@ -95,7 +103,7 @@ func SpawnStatusPush(l *lymcwd.Location, gateSlug string) (fabriclayout.SpawnRes
+ 	if err != nil {
+ 		return fabriclayout.SpawnResult{}, err
+ 	}
+-	return fabriclayout.SpawnResult{Request: req, Spawned: true}, spawnDetachedPushFn(req)
++	return fabriclayout.SpawnResult{Request: req, Spawned: !tenting.Inside()}, spawnDetachedPushFn(req)
+ }
+ 
+ func statusPushRequest(l *lymcwd.Location) (fabriclayout.PushSpawn, error) {
+diff --git a/internal/gatecli/farmssh.go b/internal/gatecli/farmssh.go
+index 091d0d181..826d5ddb8 100644
+--- a/internal/gatecli/farmssh.go
++++ b/internal/gatecli/farmssh.go
+@@ -423,6 +423,9 @@ func offersSlots(farm farmlisten.Farm, slots int) bool {
+ 	return farm.Slots >= slots
+ }
+ 
++// farmStartFromHost is the way past a refusal, inside a tent, to start the farm's listener or its server.
++const farmStartFromHost = "run `lym gate farm start` from a host shell outside any tent"
++
+ // farmStartCmd builds `lym gate farm start`.
+ func farmStartCmd() *cobra.Command {
+ 	return &cobra.Command{
+@@ -441,7 +444,8 @@ its server then drains, ending once its active runs have, and the server started
+ A farm's server keeps the larger count, so hubs that name different counts never replace each other's server.
+ A lower count holds once the running server is stopped as the farm user on the farm machine and started again.
+ Concurrent starts run one, and a later one answers that a start runs.
+-A gate call that may send tier runs to the farm runs start in the background while no farm is connected, at most once a minute.`,
++A gate call that may send tier runs to the farm runs start in the background while no farm is connected, at most once a minute.
++A gate call inside a tent runs none, and logs a warning when one was due.`,
+ 		Args: cobra.NoArgs,
+ 		RunE: func(cmd *cobra.Command, _ []string) error {
+ 			if clihelp.ShouldAbort(cmd.Context()) {
+@@ -484,7 +488,7 @@ func runFarmStart(ctx context.Context, out io.Writer) int {
+ 	if _, live, err := readListener(farmPaths(location)); err != nil {
+ 		return refuse("read the farm listener's state: %v; way forward: re-run the same command", err)
+ 	} else if !live {
+-		if err := hubgeom.RefuseHubDaemonFromNarrowedSession("farm listener"); err != nil {
++		if err := hubgeom.RefuseHubDaemonFromSession("farm listener", farmStartFromHost); err != nil {
+ 			return refuse("%v", err)
+ 		}
+ 	}
+@@ -536,6 +540,7 @@ func lastFarmStart(paths farmlisten.Paths) time.Time {
+ // and no gate call started the server within the start retry span.
+ // It touches the start stamp first, so the gate calls of the next retry span start none.
+ // The start's output goes to the start log in the hub's farm directory, emptied first once it passes farmStartLogCap.
++// When a start is due inside a tent, it refuses, since the start would end with the tent's session.
+ func startFarmInBackground(location *lymcwd.Location, cfg gateslot.Config) error {
+ 	if cfg.Farm.SSH == "" {
+ 		return nil
+@@ -555,6 +560,9 @@ func startFarmInBackground(location *lymcwd.Location, cfg gateslot.Config) error
+ 	if !due {
+ 		return nil
+ 	}
++	if err := hubgeom.RefuseHubDaemonInTent("farm start", farmStartFromHost); err != nil {
++		return err
++	}
+ 	if err := os.WriteFile(stamp, nil, 0o600); err != nil {
+ 		return err
+ 	}
+diff --git a/internal/gatecli/pair.go b/internal/gatecli/pair.go
+index c2457022c..3e46ff096 100644
+--- a/internal/gatecli/pair.go
++++ b/internal/gatecli/pair.go
+@@ -158,7 +158,7 @@ func runFarmPair(ctx context.Context, out io.Writer, destination, listenHost str
+ 	refuse := func(format string, args ...any) int {
+ 		return output.Err(out, "gate farm pair: "+fmt.Sprintf(format, args...))
+ 	}
+-	if err := hubgeom.RefuseHubDaemonFromNarrowedSession("farm listener"); err != nil {
++	if err := hubgeom.RefuseHubDaemonFromSession("farm listener", "re-run `lym gate farm pair` from a host shell outside any tent"); err != nil {
+ 		return refuse("%v", err)
+ 	}
+ 
+@@ -509,8 +509,9 @@ func writeMachineKey(dirs configengine.Dirs, key, value string) error {
+ // One with an active run is instead waited for until it has drained, so no run in flight is cut.
+ // It fails when the started listener cannot bind, exits or records nothing within bound.
+ // It refuses in an area session narrowed to one pair, from whose domain the listener could serve no other pair.
++// It refuses inside a tent too, where the listener would end with the tent's session and no farm could reach it.
+ func startFarmListener(location *lymcwd.Location, bound time.Duration) error {
+-	if err := hubgeom.RefuseHubDaemonFromNarrowedSession("farm listener"); err != nil {
++	if err := hubgeom.RefuseHubDaemonFromSession("farm listener", farmStartFromHost); err != nil {
+ 		return err
+ 	}
+ 	paths := farmPaths(location)
+diff --git a/internal/hubgeom/areaboot.go b/internal/hubgeom/areaboot.go
+index b25e83a48..813ca21da 100644
+--- a/internal/hubgeom/areaboot.go
++++ b/internal/hubgeom/areaboot.go
+@@ -1,6 +1,6 @@
+ // areaboot.go tells reed how the tmux server of a hub that runs in a closed area is started.
+ // It also refuses the start of such a hub's processes from outside its area,
+-// and the start of a hub-wide daemon from a session narrowed to one pair.
++// and the start of a hub-wide daemon from a session narrowed to one pair or from inside a tent.
+ 
+ package hubgeom
+ 
+@@ -16,6 +16,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/standalonestate"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+ 
+ // areaBoot answers the server boot reed is told for the hub at hubPath, a canonical path.
+@@ -77,12 +78,13 @@ func warnUnusedAreaFile(hubPath string) {
+ 
+ // RefuseSpawnOutsideArea refuses the start of a process of the hub at hubPath, a canonical path.
+ // It refuses when this process is a session narrowed to its own folders, since the process would inherit that domain.
++// It refuses inside a tent, where the process would end with the tent's session.
+ // It refuses when the hub runs in an area and this process is outside it.
+ // It refuses too when the hub's area.enabled is on while it has no area file.
+ // It answers nil inside the hub's own area, for a hub with no area, and everywhere but Linux.
+ // It fails when it cannot tell whether the hub is an area hub, or read its switch.
+ func RefuseSpawnOutsideArea(hubPath string) error {
+-	if err := RefuseHubDaemonFromNarrowedSession("hub-wide daemon"); err != nil {
++	if err := RefuseHubDaemonFromSession("hub-wide daemon", "run `lym beam start` from a host shell outside any tent"); err != nil {
+ 		return err
+ 	}
+ 	inside, outside, err := areaStanding(areaengine.HostProc().NewAreaJudge(), hubPath)
+@@ -138,6 +140,28 @@ func RefuseHubDaemonFromNarrowedSession(daemon string) error {
+ 		"way forward: start it from a session that keeps the area's domain, such as the prime's or the orch's", daemon)
+ }
+ 
++// RefuseHubDaemonInTent refuses the start of the hub daemon named daemon from a process inside a tent.
++// The daemon would live in the tent's PID namespace and behind its network, and end with the tent's session,
++// so it answers nil only outside a tent.
++// wayForward is the step that starts the daemon instead, which the refusal ends with.
++func RefuseHubDaemonInTent(daemon, wayForward string) error {
++	if !tenting.Inside() {
++		return nil
++	}
++	return fmt.Errorf("hubgeom: this process runs inside a tent, so a %s it started would end with the tent's session "+
++		"and sit behind the tent's network; way forward: %s", daemon, wayForward)
++}
++
++// RefuseHubDaemonFromSession refuses the start of the hub daemon named daemon from a session that cannot host it:
++// one narrowed to its own pair, or one inside a tent.
++// tentWayForward is the step that starts the daemon instead, which the refusal inside a tent ends with.
++func RefuseHubDaemonFromSession(daemon, tentWayForward string) error {
++	if err := RefuseHubDaemonFromNarrowedSession(daemon); err != nil {
++		return err
++	}
++	return RefuseHubDaemonInTent(daemon, tentWayForward)
++}
++
+ // areaStanding answers where this process stands to the area of the hub at hubPath, a canonical path:
+ // inside that area, or outside the area of a hub that runs in one.
+ // Both are false for a hub with no area, and everywhere but Linux.
+diff --git a/internal/hubgeom/areaboot_linux_test.go b/internal/hubgeom/areaboot_linux_test.go
+index e6ce50241..da167e490 100644
+--- a/internal/hubgeom/areaboot_linux_test.go
++++ b/internal/hubgeom/areaboot_linux_test.go
+@@ -11,6 +11,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/areaengine"
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -20,6 +21,8 @@ import (
+ // It redirects the user config directory through t.Setenv, which is process-global state, so it does not run in parallel.
+ func TestSwitchOnWithoutAreaFileRefusesBootAndSpawn(t *testing.T) {
+ 	tiergate.Require(t, 0)
++	// A test binary that inherits the tent mark would get the tent refusal instead of the one under test.
++	t.Setenv(tenting.InsideEnv, "")
+ 	for _, name := range []string{"HOME", "XDG_CONFIG_HOME", "LOCALAPPDATA"} {
+ 		t.Setenv(name, t.TempDir())
+ 	}
+diff --git a/internal/hubgeom/areaboot_test.go b/internal/hubgeom/areaboot_test.go
+index d98a934e8..81c0d32dc 100644
+--- a/internal/hubgeom/areaboot_test.go
++++ b/internal/hubgeom/areaboot_test.go
+@@ -1,4 +1,5 @@
+-// areaboot_test.go tests how a process tells it belongs to a session narrowed to one pair, and the refusal that follows.
++// areaboot_test.go tests how a process tells it belongs to a session narrowed to one pair or runs inside a tent,
++// and the refusal of a hub daemon that follows.
+ 
+ package hubgeom
+ 
+@@ -7,9 +8,49 @@ import (
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentname"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
++// TestRefuseHubDaemonInTent pins that a process inside a tent refuses every hub daemon start, naming its way forward,
++// and that a process outside one refuses none.
++// It sets the session's variables through t.Setenv, which is process-global state, so it does not run in parallel.
++func TestRefuseHubDaemonInTent(t *testing.T) {
++	tiergate.Require(t, 0)
++	tests := []struct {
++		name        string
++		tentEnv     string
++		wantRefused bool
++	}{
++		{name: "OutsideATent"},
++		{name: "InsideATent", tentEnv: "1", wantRefused: true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Setenv(SessionNarrowedEnv, "")
++			t.Setenv(tenting.InsideEnv, tt.tentEnv)
++
++			err := RefuseHubDaemonFromSession("farm listener", "take the step the caller names")
++			if (err != nil) != tt.wantRefused {
++				t.Fatalf("RefuseHubDaemonFromSession() = %v; want a refusal %v", err, tt.wantRefused)
++			}
++			if !tt.wantRefused {
++				return
++			}
++			for _, want := range []string{"farm listener", "inside a tent", "way forward: take the step the caller names"} {
++				if !strings.Contains(err.Error(), want) {
++					t.Errorf("RefuseHubDaemonFromSession() = %v; want it to name %q", err, want)
++				}
++			}
++			// The tent check runs before any area read, so a process inside a tent needs no hub fixture.
++			spawnErr := RefuseSpawnOutsideArea(t.TempDir())
++			if spawnErr == nil || !strings.Contains(spawnErr.Error(), "inside a tent") || !strings.Contains(spawnErr.Error(), "way forward: run `lym beam start`") {
++				t.Errorf("RefuseSpawnOutsideArea() = %v; want the refusal inside a tent naming `lym beam start`", spawnErr)
++			}
++		})
++	}
++}
++
+ // TestNarrowedSession pins which processes count as a narrowed session, the pair slug each answers,
+ // and that the hub-daemon refusal holds exactly for them, naming its way forward.
+ // It sets the session's variables through t.Setenv, which is process-global state, so it does not run in parallel.
+diff --git a/internal/hubgeom/doc.go b/internal/hubgeom/doc.go
+index 1b9fb2ca6..0894f8fda 100644
+--- a/internal/hubgeom/doc.go
++++ b/internal/hubgeom/doc.go
+@@ -32,6 +32,8 @@
+ // A session inside an area may narrow below the hub's domain to its own pair, and NarrowedSession tells whether it did.
+ // A hub-wide daemon started from it would serve the whole hub from that narrow domain.
+ // RefuseHubDaemonFromNarrowedSession refuses such a start, and RefuseSpawnOutsideArea runs that check first.
++// A process inside a tent starts no hub daemon either, since the daemon would end with the tent's session.
++// RefuseHubDaemonInTent refuses that start, and RefuseHubDaemonFromSession runs both checks.
+ //
+ // The Slack tellers place the files of a hub that runs in a closed area in its area state directory.
+ // The forwarding file is the one exception, and stays in the hub.
+diff --git a/internal/runpusher/doc.go b/internal/runpusher/doc.go
+index 738cfabc3..2954918f1 100644
+--- a/internal/runpusher/doc.go
++++ b/internal/runpusher/doc.go
+@@ -31,6 +31,8 @@
+ // A pusher it started for another target would serve it from the session's domain, which reaches no other pair;
+ // the board's pusher needs only the Bolt checkout, which the domain grants.
+ // The dobby's tick starts those pushers instead.
++// A process inside a tent starts no pusher, since the pusher would end with the tent's session;
++// the push waits for a start outside the tent.
+ // A process with FABRIC_SKIP_GIT or FABRIC_SKIP_PUSH set starts none.
+ // The spawn is detached and runs in the hub's Bolt directory.
+ // It is registered under the hub's owner with the push role, so a run's teardown, cancel or hand-over never ends it.
+diff --git a/internal/runpusher/start.go b/internal/runpusher/start.go
+index a145037ac..8bb8dd435 100644
+--- a/internal/runpusher/start.go
++++ b/internal/runpusher/start.go
+@@ -20,6 +20,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/pushledger"
+ 	"github.com/Knatte18/loomyard/internal/runproc"
+ 	"github.com/Knatte18/loomyard/internal/selfexec"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+ 
+ // restartEpisodes keeps one failure episode per key, so a start that fails on every tick warns once.
+@@ -45,6 +46,8 @@ type starter struct {
+ 	skipped func() bool
+ 	// session answers the slug of the pair this process's area session is narrowed to, and whether it is narrowed.
+ 	session func() (slug string, narrowed bool)
++	// tented reports whether this process runs inside a tent.
++	tented func() bool
+ 	// pairGone reports whether the pair t names no longer stands.
+ 	pairGone func(t Target) (bool, error)
+ 	// lockFree reports whether nobody holds the pusher lock at path.
+@@ -73,6 +76,8 @@ type starter struct {
+ // A process with FABRIC_SKIP_GIT or FABRIC_SKIP_PUSH set starts none.
+ // A process of an area session narrowed to one pair starts only that pair's pusher and the board's.
+ // Its domain reaches no other target, and the dobby's next tick starts the others.
++// A process inside a tent starts none and reads no condition.
++// A pusher it started would end with the tent's session, so the push waits for a start outside the tent.
+ // A pair whose worktree no longer stands starts none and reads no other condition.
+ // A worktree stands while it holds its `.git` entry.
+ // Two racing starts may both spawn: the loser exits at the lock.
+@@ -144,6 +149,7 @@ func newStarter() starter {
+ 			return options.SkipGit || options.SkipPush
+ 		},
+ 		session:  hubgeom.NarrowedSession,
++		tented:   tenting.Inside,
+ 		pairGone: func(t Target) (bool, error) { return worktreeGone(t.Location.WorktreePath()) },
+ 		lockFree: func(path string) (bool, error) {
+ 			release, acquired, err := tryLock(path)
+@@ -166,6 +172,10 @@ func (s starter) start(t Target, ifAhead bool) (bool, error) {
+ 	if s.skipped() {
+ 		return false, nil
+ 	}
++	if s.tented() {
++		logger.Info("runpusher: no pusher starts inside a tent, so the push waits for a start outside it", "target", ledgerKey(t))
++		return false, nil
++	}
+ 	if slug, narrowed := s.session(); narrowed && t.Kind != KindBoard && (!t.Pair || t.Slug != slug) {
+ 		return false, nil
+ 	}
+diff --git a/internal/runpusher/start_test.go b/internal/runpusher/start_test.go
+index 1a1e90946..1afb34b55 100644
+--- a/internal/runpusher/start_test.go
++++ b/internal/runpusher/start_test.go
+@@ -32,6 +32,8 @@ type startFake struct {
+ 	// narrowed and sessionSlug are the area session this process belongs to.
+ 	narrowed    bool
+ 	sessionSlug string
++	// tented is whether this process runs inside a tent.
++	tented bool
+ 	// failing names the read that fails: gone, lock, stands, paused, marked, ahead or spawn.
+ 	failing string
+ 	reads   []string
+@@ -52,6 +54,7 @@ func (f *startFake) starter() starter {
+ 	return starter{
+ 		skipped: func() bool { return f.skipped },
+ 		session: func() (string, bool) { return f.sessionSlug, f.narrowed },
++		tented:  func() bool { return f.tented },
+ 		pairGone: func(Target) (bool, error) {
+ 			if f.failing == "gone" {
+ 				return false, errFakeRead
+@@ -187,6 +190,8 @@ func TestStart(t *testing.T) {
+ 			name: "ANarrowedSessionReadsNothingForThePrime", target: "prime", wantNoReads: true,
+ 			setup: func(f *startFake) { f.narrowed, f.sessionSlug = true, "pair-slug" },
+ 		},
++		{name: "InsideATentReadsNothingForItsPair", target: "pair", ifAhead: true, setup: func(f *startFake) { f.tented = true }, wantNoReads: true},
++		{name: "InsideATentReadsNothingForTheBoard", target: "board", setup: func(f *startFake) { f.tented = true }, wantNoReads: true},
+ 		{name: "AGonePairReadsNothingElse", target: "pair", setup: func(f *startFake) { f.gone = true }, wantNoReads: true},
+ 		{
+ 			name: "IfAheadWithAGonePairWritesNothing", target: "pair", ifAhead: true,
+diff --git a/internal/shuttleengine/tenter.go b/internal/shuttleengine/tenter.go
+index 7f706a9fd..8da1af7c2 100644
+--- a/internal/shuttleengine/tenter.go
++++ b/internal/shuttleengine/tenter.go
+@@ -156,6 +156,7 @@ func (r *Runner) launchWithTenter(role string, launch Launch) (Launch, error) {
+ }
+ 
+ // checkTenterStart resolves the confinement a session started now runs in under the tenter at tenterPath.
++// The confinement marks the session, so a lym verb it runs knows it runs inside the tent.
+ // It then makes a check start of tenter under it from the pane's working directory.
+ // It answers the confinement and what the check reported.
+ // A start tenter refuses, such as one on a config not approved, is an error matching tenting.ErrRefused.
+@@ -166,6 +167,7 @@ func (r *Runner) checkTenterStart(tenterPath string) (tenting.Confinement, tenti
+ 	if err != nil {
+ 		return tenting.Confinement{}, tenting.Check{}, fmt.Errorf("shuttle: resolve the tenter the session starts in: %w", err)
+ 	}
++	confinement.Session = true
+ 	report, err := checkStart(confinement, r.paneCwd, r.tenter.check, sessionStartRefused)
+ 	if err != nil {
+ 		return tenting.Confinement{}, tenting.Check{}, err
+diff --git a/internal/shuttleengine/tenter_test.go b/internal/shuttleengine/tenter_test.go
+index f09a6dbc9..c8c896634 100644
+--- a/internal/shuttleengine/tenter_test.go
++++ b/internal/shuttleengine/tenter_test.go
+@@ -60,8 +60,8 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 	}
+ 	const tenter = "/opt/bin/tenter"
+ 	launch := Launch{Cmd: "launch-cmd", ResumeCmd: "resume-cmd", SessionID: "s1"}
+-	wrappedCmd := `'/opt/bin/tenter' run -- 'sh' -c 'launch-cmd'`
+-	wrappedResumeCmd := `'/opt/bin/tenter' run -- 'sh' -c 'resume-cmd'`
++	wrappedCmd := `'/opt/bin/tenter' run -- 'env' 'LYM_TENTED=1' 'sh' -c 'launch-cmd'`
++	wrappedResumeCmd := `'/opt/bin/tenter' run -- 'env' 'LYM_TENTED=1' 'sh' -c 'resume-cmd'`
+ 	tentingCfg := fastConfig
+ 	tentingCfg.Tenting = true
+ 
+@@ -78,7 +78,7 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 	inHub.BoltDir = bolt
+ 	// hubLine is the pane line of a session in the hub, whose worktree is known once its fixture exists.
+ 	hubLine := func(worktree, line string) string {
+-		return "TENTER_CONFIG_DIR='" + configDir + "' '/opt/bin/tenter' run --set 'bolt=" + bolt + "' --set 'worktree=" + worktree + "' -- 'sh' -c '" + line + "'"
++		return "TENTER_CONFIG_DIR='" + configDir + "' '/opt/bin/tenter' run --set 'bolt=" + bolt + "' --set 'worktree=" + worktree + "' -- 'env' 'LYM_TENTED=1' 'sh' -c '" + line + "'"
+ 	}
+ 	refusal := errors.Join(tenting.ErrRefused, errors.New("tenter: config directory not approved"))
+ 
+diff --git a/internal/tenting/tenting.go b/internal/tenting/tenting.go
+index 63d4b355e..dc8df9357 100644
+--- a/internal/tenting/tenting.go
++++ b/internal/tenting/tenting.go
+@@ -2,6 +2,7 @@
+ // It finds tenter on PATH and renders the shell line or the argument list that runs a program under `tenter run`.
+ // It resolves the config directory and placeholder values an agent of a hub starts with.
+ // It checks a start before it is made, so a refusal or a missing layer is known before the session starts.
++// It marks an agent session's start, so a lym verb the session runs can tell it runs inside the tent.
+ // It decides nothing about when to confine: each caller reads its own switch and hands a Confinement on.
+ package tenting
+ 
+@@ -34,6 +35,13 @@ const Program = "tenter"
+ // ConfigDirEnv is the environment variable that names the directory tenter reads its policy from.
+ const ConfigDirEnv = "TENTER_CONFIG_DIR"
+ 
++// InsideEnv is the environment variable an agent session started inside tenter carries, set to insideValue.
++// tenter marks no process it confines, so a lym verb the session runs reads this mark to tell it runs inside the tent.
++const InsideEnv = "LYM_TENTED"
++
++// insideValue is the value InsideEnv carries inside a tent.
++const insideValue = "1"
++
+ // grantsFileName is the file in a config directory that holds tenter's policy.
+ const grantsFileName = "grants.yaml"
+ 
+@@ -94,6 +102,14 @@ type Confinement struct {
+ 	ConfigDir string
+ 	// Values gives placeholders of the config directory their values for this start, by name.
+ 	Values map[string]string
++	// Session marks a start that runs an agent's session: the program inside the confinement carries InsideEnv.
++	Session bool
++}
++
++// Inside reports whether this process runs inside a tent an agent session was started in.
++// Every process the session starts inherits the mark, unless it clears it.
++func Inside() bool {
++	return os.Getenv(InsideEnv) != ""
+ }
+ 
+ // Check is what tenter reports of a start it lets go on.
+@@ -198,6 +214,7 @@ func (c Confinement) Line(sh shell.Shell, line string) string {
+ // The returned line holds each name alone, so a log of it shows no value:
+ // the value is the one the outer shell holds, which the caller sets in that shell's environment.
+ // A name the shell cannot expand is left out.
++// A Session start also sets InsideEnv inside the confinement.
+ // A non-empty ConfigDir is set for tenter alone.
+ // The zero Confinement returns line unchanged.
+ func (c Confinement) LineWithEnv(sh shell.Shell, line string, env []string) string {
+@@ -209,8 +226,11 @@ func (c Confinement) LineWithEnv(sh shell.Shell, line string, env []string) stri
+ 		words = append(words, setFlag, sh.Quote(name+"="+c.Values[name]))
+ 	}
+ 	words = append(words, "--")
+-	if len(env) > 0 {
++	if len(env) > 0 || c.Session {
+ 		words = append(words, sh.Quote(envProgram))
++		if c.Session {
++			words = append(words, sh.Quote(InsideEnv+"="+insideValue))
++		}
+ 		for _, entry := range env {
+ 			// The name is checked before it goes into the line unquoted.
+ 			if name, _, _ := strings.Cut(entry, "="); shellName.MatchString(name) {
+@@ -247,6 +267,7 @@ func Absence() string {
+ // tenter passes on only the variables its policy keeps,
+ // so a non-empty env is set inside the confinement by starting program through env:
+ // an empty value removes its variable, and any other sets it.
++// A Session start also sets InsideEnv inside the confinement.
+ // The zero Confinement returns program and args unchanged and leaves env to the caller.
+ // A ConfigDir is not set, since an argument list sets the program's environment, not tenter's:
+ // the caller sets ConfigDirEnv in tenter's own environment.
+@@ -254,6 +275,13 @@ func (c Confinement) Argv(program string, args []string, env map[string]string)
+ 	if c.Tenter == "" {
+ 		return program, args
+ 	}
++	if c.Session {
++		env = maps.Clone(env)
++		if env == nil {
++			env = map[string]string{}
++		}
++		env[InsideEnv] = insideValue
++	}
+ 	argv := append(c.runArgs(), "--")
+ 	if len(env) > 0 {
+ 		names := slices.Sorted(maps.Keys(env))
+diff --git a/internal/tenting/tenting_test.go b/internal/tenting/tenting_test.go
+index 3b89ef9d0..c17fa1061 100644
+--- a/internal/tenting/tenting_test.go
++++ b/internal/tenting/tenting_test.go
+@@ -47,6 +47,14 @@ func TestConfinement_Line(t *testing.T) {
+ 			nil,
+ 			`'/opt/bin/tenter' run --set 'bolt=/h/checkout' --set 'worktree=/w/it'\''s' -- 'sh' -c 'claude'`,
+ 		},
++		{"MarksASessionInsideTenter", tenting.Confinement{Tenter: "/opt/bin/tenter", Session: true}, "claude", nil, `'/opt/bin/tenter' run -- 'env' 'LYM_TENTED=1' 'sh' -c 'claude'`},
++		{
++			"MarksASessionBeforeItsEntries",
++			tenting.Confinement{Tenter: "/opt/bin/tenter", Session: true},
++			"claude",
++			[]string{"FEED_TOKEN=secret"},
++			`'/opt/bin/tenter' run -- 'env' 'LYM_TENTED=1' FEED_TOKEN="$FEED_TOKEN" 'sh' -c 'claude'`,
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -84,6 +92,13 @@ func TestConfinement_Argv(t *testing.T) {
+ 			"/opt/bin/tenter",
+ 			[]string{"run", "--set", "worktree=/w", "--", "/usr/bin/claude", "--continue"},
+ 		},
++		{
++			"MarksASession",
++			tenting.Confinement{Tenter: "/opt/bin/tenter", Session: true},
++			map[string]string{"X": ""},
++			"/opt/bin/tenter",
++			[]string{"run", "--", "env", "-u", "X", "LYM_TENTED=1", "/usr/bin/claude", "--continue"},
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/testkit/tmuxkit/tmuxkit.go b/internal/testkit/tmuxkit/tmuxkit.go
+index 37f987d64..04f8cb59e 100644
+--- a/internal/testkit/tmuxkit/tmuxkit.go
++++ b/internal/testkit/tmuxkit/tmuxkit.go
+@@ -102,6 +102,10 @@ import (
+ // The state package's tests run through this kit, so the kit cannot import that package's constant.
+ const lymStateHomeEnv = "LYM_STATE_HOME"
+ 
++// tentedEnv names the mark of a session inside a tent.
++// Packages its owner imports run their tests through this kit, so the kit cannot import the owner's constant.
++const tentedEnv = "LYM_TENTED"
++
+ const (
+ 	// maxSocketPath is the longest usable socket path: sockaddr_un's 108-byte sun_path less its terminating NUL.
+ 	maxSocketPath = 107
+@@ -605,6 +609,7 @@ func checkSocketPath(dir string, uid int) error {
+ // so no process a test starts, a `lym creel daemon` included, writes the operator's per-user state or machine file;
+ // a test that sets the variable itself still wins.
+ // It clears lym's own state base variable, which a closed area sets and which would win over `XDG_STATE_HOME`.
++// It clears the mark of a session inside a tent, under which no daemon or pusher a test expects would start.
+ // `XDG_DESKTOP_DIR` points at dir on every platform.
+ // So no dobby a test starts writes a launcher on the operator's desktop.
+ func setTempEnv(dir string) {
+@@ -612,6 +617,7 @@ func setTempEnv(dir string) {
+ 	os.Setenv("GIT_CEILING_DIRECTORIES", dir)
+ 	os.Setenv("XDG_STATE_HOME", dir)
+ 	os.Unsetenv(lymStateHomeEnv)
++	os.Unsetenv(tentedEnv)
+ 	os.Setenv("XDG_CONFIG_HOME", dir)
+ 	os.Setenv("XDG_DESKTOP_DIR", dir)
+ 	if runtime.GOOS == "windows" {
+diff --git a/pattern/PATTERN-closed-area.md b/pattern/PATTERN-closed-area.md
+index c6507fa8e..b8a118935 100644
+--- a/pattern/PATTERN-closed-area.md
++++ b/pattern/PATTERN-closed-area.md
+@@ -5,7 +5,7 @@ and the confinement that fences the area is tenter's, never lym's own code.
+ 
+ ## Closed area
+ 
+-Rule: Running a hub in an area: supervisor-booted; tenter confines, lym handing it its whole grant list as rules and holding no Landlock or seccomp code; grants set by `areaengine`; a narrowed task session starts no hub-wide daemon; host exits are supervisor verbs.
++Rule: Running a hub in an area: supervisor-booted; tenter confines, lym handing it its whole grant list as rules and holding no Landlock or seccomp code; grants set by `areaengine`; a narrowed task session or a process inside a tent starts no hub-wide daemon; host exits are supervisor verbs.
+ 
+ - Confinement by tenter: the launcher and each attach client restrict themselves with `tenter.Restrict`,
+   over the rules `areaengine.Ruleset` builds and the supervisor hands them.
+@@ -20,3 +20,10 @@ Rule: Running a hub in an area: supervisor-booted; tenter confines, lym handing
+   so such a daemon would serve the whole hub from one pair's folders and could not reach the hub's tmux socket.
+   `hubgeom.RefuseHubDaemonFromNarrowedSession` refuses the start, which `TestNarrowedSession` in `internal/hubgeom` holds;
+   `runpusher` starts only the session's own pair's pusher, which its `TestStart` holds.
++- No daemon from a tent: a process inside a tent starts no hub daemon,
++  since the daemon would live in the tent's PID namespace and behind its network, and end with the session.
++  tenter marks no process it confines, so every agent session lym starts inside tenter carries `tenting.InsideEnv`.
++  `hubgeom.RefuseHubDaemonFromSession` refuses the creel daemon, the dobby and the farm listener,
++  naming the step that starts the daemon from a host shell, which `TestRefuseHubDaemonInTent` in `internal/hubgeom` holds.
++  The board and run pushers start none and leave the start to a process outside the tent,
++  which `TestStart` in `internal/runpusher` and `TestSpawnSync_RegistersUnderTheHubOwner` in `internal/boardengine` hold.
