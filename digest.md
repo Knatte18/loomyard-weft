@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T13:21:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T13:21:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## autonomy-mailbox-head-blocks
+
+- 12-11 13:21 landing by ly:DOBBY: autonomy-mailbox-head-blocks: landed as c3d5a1d5981f
+- 12-11 13:05 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 12:47 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:44 board-write by ly:orch: changed T25 autonomy-mailbox-head-blocks: released, status draft → none
+- 12-11 10:43 board-write by ly:orch: changed T25 autonomy-mailbox-head-blocks: profile none → light
+- 12-11 10:43 board-write by ly:orch: changed T25 autonomy-mailbox-head-blocks: handle B7 → T25, kind note → task, status none → draft
 
 ## drift-active-skips-slot-wait
 
@@ -47,14 +56,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:48 board-write by ly:orch: changed T9 subagents-cd-despite-rule: released, status draft → none
 - 12-11 10:48 board-write by ly:orch: changed T9 subagents-cd-despite-rule: profile none → light
 - 12-11 10:48 board-write by ly:orch: changed T9 subagents-cd-despite-rule: handle E5 → T9, kind note → task, status none → draft
-
-## autonomy-mailbox-head-blocks
-
-- 12-11 13:05 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 12:47 run-start by ly:DOBBY: started the run's first pass
-- 12-11 10:44 board-write by ly:orch: changed T25 autonomy-mailbox-head-blocks: released, status draft → none
-- 12-11 10:43 board-write by ly:orch: changed T25 autonomy-mailbox-head-blocks: profile none → light
-- 12-11 10:43 board-write by ly:orch: changed T25 autonomy-mailbox-head-blocks: handle B7 → T25, kind note → task, status none → draft
 
 ## shuttle-run-record-stale-save
 
