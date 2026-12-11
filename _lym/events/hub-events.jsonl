@@ -5388,3 +5388,4 @@
 {"time":"2026-12-11T16:08:09.207719382Z","id":"4dbde4b4d53b48da","machine":"neve","actor":"ly:DOBBY","slug":"friction-handoff-close-window","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T16:08:23.656721349Z","id":"e051c252fa014b64","machine":"neve","actor":"operator","kind":"board-write","what":"changed T6 friction-handoff-close-window: depends_on; removed T11 language-format-lint","why":""}
 {"time":"2026-12-11T16:08:40.562200818Z","id":"10beb5b40b7d1814","machine":"neve","actor":"ly:DOBBY","slug":"language-format-lint","kind":"landing","what":"language-format-lint: landed as 1ab8c53b598e","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-11T16:08:55.078742979Z","id":"82ade2deca78a82f","machine":"neve","actor":"go-rule","slug":"tent-credentials-out","kind":"settle","what":"driver hand-over at awaiting of Code-Bouncer: handed over to a fresh driver","why":""}
