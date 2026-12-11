@@ -1,0 +1,15 @@
+internal/areacli/inside.go
+internal/battencli/wire.go
+internal/reedcli/cli.go
+internal/reedengine/doc.go
+internal/reedengine/lock.go
+internal/reedengine/lock_test.go
+internal/reedengine/panebin.go
+internal/reedengine/spawn.go
+internal/reedengine/spawn_test.go
+internal/reedengine/strand_integration_test.go
+internal/reedengine/strandops_integration_test.go
+internal/shuttleengine/doc.go
+internal/shuttleengine/tenter.go
+internal/shuttleengine/tenter_test.go
+pattern/PATTERN-sole-parsers.md
