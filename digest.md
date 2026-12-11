@@ -1,7 +1,30 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:48:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:48:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenter-placeholders-state-probe
+
+- 12-11 12:48 landing by ly:DOBBY: tenter-placeholders-state-probe: landed as 109f4bdaf8c8
+- 12-11 12:42 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-11 12:42 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-11 12:42 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 at the hard cap: the verifier closed F1 (BLOCKING), since f19fbe9ab lands the PATTERN-lym-files Temp root change that ruling parent-696837 ordered. The live gate is not red. Arbiter ruling on F2 (MEDIUM, decision): keep the per-worktree session directory, as ruling parent-dfbf2b already does. Follow-up board note tented-tmpdir-per-session already filed. The ruling leaves no fixer work.
+- 12-11 12:35 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 12:35 settle by ly:orch: resume
+- 12-11 12:35 settle by ly:orch: circling continue: Code-Bouncer round 1
+- 12-11 12:35 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 12:35 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 12:35 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 12:35 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-11 12:35 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-11 12:12 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7325 to ly:tenter-placeholders-state-probe:darn, because the orch answered the forward of the question
+- 12-11 12:12 settle by ly:orch: decision add: account_dir left to area-network-policy; placeholder readings follow tenter's lym-agent policy, because Two runs filling one placeholder would conflict, and area-network-policy holds the full design. Tenter's policy is what consumes the placeholders, so its meaning wins over the entry's shorter wording.
+- 12-11 12:12 settle by ly:AUTONOMY: handed question #7325 on to ly:orch, because the answerer escalated: The run's records do not settle this. The decision record holds only the Goal, a copy of the entry's body, and its Scope, Decisions and other sections are empty, with no Added after Discussion entries and no plan. The body's list under "Fill every placeholder tenter's policy uses" names `account_dir` ("the session's Claude account config directory"), so dropping it changes the run's scope. The call rests on another run's state (area-network-policy's decision record, Scope and D2), which needs a view across runs. The FYI choices also depart from the body's wording without a record line behind them: the body says `records` and `records_git_dir` are "Bolt's checkout and its git common directory" and `creel_dir` is "creel's flag directory", while darn chose the records worktree, its admin dir and creel's socket root. That is a design choice the record leaves open. Cases that hold: a view across runs, a design choice the record leaves open, and a change to the run's scope. The orch should decide on dropping account_dir and confirm or overrule the records, records_git_dir, lym_temp and creel_dir readings.
+- 12-11 12:12 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-11 12:11 settle by ly:AUTONOMY: started an answerer for question #7325 from ly:tenter-placeholders-state-probe:darn, because the answerer-start row gives lym the start at the run's level
+- 12-11 12:06 run-start by ly:DOBBY: started the run's first pass
+- 12-11 09:56 board-write by ly:orch: changed T10 tenter-placeholders-state-probe: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
+- 12-11 09:56 board-write by ly:orch: created T10 tenter-placeholders-state-probe (task), because operator 2026-12-11 go-ahead item 1 (tenter answers)
 
 ## creel-cross-hub-reply-sender
 
@@ -34,28 +57,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:44 board-write by ly:orch: changed T24 reed-down-kills-shared-server: released, status draft → none
 - 12-11 10:43 board-write by ly:orch: changed T24 reed-down-kills-shared-server: profile none → light
 - 12-11 10:43 board-write by ly:orch: changed T24 reed-down-kills-shared-server: handle B6 → T24, kind note → task, status none → draft
-
-## tenter-placeholders-state-probe
-
-- 12-11 12:42 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-11 12:42 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-11 12:42 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 at the hard cap: the verifier closed F1 (BLOCKING), since f19fbe9ab lands the PATTERN-lym-files Temp root change that ruling parent-696837 ordered. The live gate is not red. Arbiter ruling on F2 (MEDIUM, decision): keep the per-worktree session directory, as ruling parent-dfbf2b already does. Follow-up board note tented-tmpdir-per-session already filed. The ruling leaves no fixer work.
-- 12-11 12:35 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 12:35 settle by ly:orch: resume
-- 12-11 12:35 settle by ly:orch: circling continue: Code-Bouncer round 1
-- 12-11 12:35 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 12:35 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 12:35 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 12:35 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-11 12:35 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-11 12:12 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7325 to ly:tenter-placeholders-state-probe:darn, because the orch answered the forward of the question
-- 12-11 12:12 settle by ly:orch: decision add: account_dir left to area-network-policy; placeholder readings follow tenter's lym-agent policy, because Two runs filling one placeholder would conflict, and area-network-policy holds the full design. Tenter's policy is what consumes the placeholders, so its meaning wins over the entry's shorter wording.
-- 12-11 12:12 settle by ly:AUTONOMY: handed question #7325 on to ly:orch, because the answerer escalated: The run's records do not settle this. The decision record holds only the Goal, a copy of the entry's body, and its Scope, Decisions and other sections are empty, with no Added after Discussion entries and no plan. The body's list under "Fill every placeholder tenter's policy uses" names `account_dir` ("the session's Claude account config directory"), so dropping it changes the run's scope. The call rests on another run's state (area-network-policy's decision record, Scope and D2), which needs a view across runs. The FYI choices also depart from the body's wording without a record line behind them: the body says `records` and `records_git_dir` are "Bolt's checkout and its git common directory" and `creel_dir` is "creel's flag directory", while darn chose the records worktree, its admin dir and creel's socket root. That is a design choice the record leaves open. Cases that hold: a view across runs, a design choice the record leaves open, and a change to the run's scope. The orch should decide on dropping account_dir and confirm or overrule the records, records_git_dir, lym_temp and creel_dir readings.
-- 12-11 12:12 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-11 12:11 settle by ly:AUTONOMY: started an answerer for question #7325 from ly:tenter-placeholders-state-probe:darn, because the answerer-start row gives lym the start at the run's level
-- 12-11 12:06 run-start by ly:DOBBY: started the run's first pass
-- 12-11 09:56 board-write by ly:orch: changed T10 tenter-placeholders-state-probe: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
-- 12-11 09:56 board-write by ly:orch: created T10 tenter-placeholders-state-probe (task), because operator 2026-12-11 go-ahead item 1 (tenter answers)
 
 ## shuttle-run-record-stale-save
 
