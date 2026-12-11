@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:33:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:34:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## beam-ready-skips-owner-check
@@ -1033,6 +1033,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 12:34 board-write by operator: changed T1 area-network-policy: depends_on; changed T12 beam-ready-skips-owner-check: depends_on; removed T6 dobby-tidy-notice-stalls-tick
 - 12-11 12:23 board-write by operator: removed T17 arbiter-attempt-torn-record; removed T20 loop-failed-stop-dropped
 - 12-11 12:23 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 12:20 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
