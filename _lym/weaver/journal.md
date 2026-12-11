@@ -22,3 +22,18 @@ Reads:
 - `internal/shedadapters/escalationfacts.go` lines 14-130: EscalationFacts and ReadEscalationFacts.
 - `internal/arbiterstop/extraround.go`: ExtraRoundOpen and AwaitsOperator.
 - `internal/loomcli/wiring.go` lines 928-950: the shedrecipe.Env literal where the two Bouncer hooks are set.
+
+## Batch 04-decide-takes-a-reading, attempt 1
+
+Decide now takes stopclass.Reading; every caller passes Reading{Level, Read} built from what it held, so no verdict changed.
+actions.go was rewritten whole because each row's unread literal changed from a Level to a Verdict.
+The first gate run's cold fixer split two over-long comment lines in stopclass_test.go; keep comment lines under 120 characters.
+Card 5 removes the slack-operator-only row and its two internal/slackcli Decide sites; card 8 hands the resolved reading to the accept-held callers and the autonomy module's rowOf callers.
+internal/loomcli/wiring.go stays at 1663 lines, its ratchet entry.
+
+Reads:
+- `internal/stopclass/actions.go` lines 182-214: actionRow, actionOrder and the start of actionTable, where a row's unread verdict and noOverride are set
+- `internal/stopclass/actions.go` lines 468-489: Decide, the one reader of a row's verdict
+- `internal/stopclass/cells.go`: Cell, ParseCell, Override, RefusedOverride, UnreadPlace, Reading and AllowedOverrides
+- `internal/stopclass/stopclass_test.go` lines 120-260: TestDecide_ActionRows, the table of every row's verdicts, allowed override sets and unread verdict
+- `internal/loomcli/wiring.go` lines 928-950: the verdictFailingClosed closure and the shedrecipe.Env literal where the two Bouncer hooks are set

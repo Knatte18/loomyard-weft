@@ -30,8 +30,8 @@
 
 **Uses:**
 - `internal/shedadapters/doc.go`
-- `plan:internal/stopclass#Cell`
-- `plan:internal/stopclass#Override`
+- `internal/stopclass#Cell`
+- `internal/stopclass#Override`
 - `internal/beamsetting#AutonomyCellsKey`
 - `internal/loomcli#writeConfigFile`
 

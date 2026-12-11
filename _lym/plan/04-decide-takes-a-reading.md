@@ -1,15 +1,15 @@
 # Card 4 — decide-takes-a-reading
 
 **Create:**
-- `plan:internal/stopclass#Cell` -> `type Cell struct`
-- `plan:internal/stopclass#CellSeparator` -> `const CellSeparator = "@"`
-- `plan:internal/stopclass#Cell.Name` -> `func (c Cell) Name() string`
-- `plan:internal/stopclass#ParseCell` -> `func ParseCell(name string) (Cell, bool)`
-- `plan:internal/stopclass#Override` -> `type Override struct`
-- `plan:internal/stopclass#RefusedOverride` -> `type RefusedOverride struct`
-- `plan:internal/stopclass#UnreadPlace` -> `type UnreadPlace struct`
-- `plan:internal/stopclass#Reading` -> `type Reading struct`
-- `plan:internal/stopclass#AllowedOverrides` -> `func AllowedOverrides(cell Cell) []Verdict`
+- `internal/stopclass#Cell`
+- `internal/stopclass#CellSeparator`
+- `internal/stopclass#Cell.Name`
+- `internal/stopclass#ParseCell`
+- `internal/stopclass#Override`
+- `internal/stopclass#RefusedOverride`
+- `internal/stopclass#UnreadPlace`
+- `internal/stopclass#Reading`
+- `internal/stopclass#AllowedOverrides`
 
 **Edit:**
 - `internal/stopclass#Decide` -> `func Decide(action Action, reading Reading) Verdict`

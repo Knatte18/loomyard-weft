@@ -54,7 +54,7 @@
 **Uses:**
 - `plan:internal/dobbyengine#LookupAutonomyCells`
 - `plan:internal/dobbyengine#AutonomyCells.Reading`
-- `plan:internal/stopclass#Reading`
+- `internal/stopclass#Reading`
 - `internal/arbiterstop/doc.go`
 - `internal/autonomyengine/doc.go`
 

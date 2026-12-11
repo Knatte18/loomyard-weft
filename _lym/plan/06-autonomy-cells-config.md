@@ -25,9 +25,9 @@
 
 **Uses:**
 - `internal/beamsetting#AutonomyCellsKey`
-- `plan:internal/stopclass#Cell`
-- `plan:internal/stopclass#ParseCell`
-- `plan:internal/stopclass#AllowedOverrides`
+- `internal/stopclass#Cell`
+- `internal/stopclass#ParseCell`
+- `internal/stopclass#AllowedOverrides`
 - `internal/dobbyengine#LoadConfig`
 - `internal/configreg/doc.go`
 - `internal/landingshed/doc.go`

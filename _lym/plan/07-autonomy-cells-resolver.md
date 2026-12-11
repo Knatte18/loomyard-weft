@@ -20,10 +20,10 @@
 - `internal/hubgeom#TaskSettingChainFromBoard`
 - `plan:internal/dobbyengine#checkAutonomyCell`
 - `internal/beamsetting#AutonomyCellsKey`
-- `plan:internal/stopclass#Reading`
-- `plan:internal/stopclass#Override`
-- `plan:internal/stopclass#RefusedOverride`
-- `plan:internal/stopclass#UnreadPlace`
+- `internal/stopclass#Reading`
+- `internal/stopclass#Override`
+- `internal/stopclass#RefusedOverride`
+- `internal/stopclass#UnreadPlace`
 
 **Intent:**
 Resolve `beam.autonomy_cells` per cell, at call time, nearest place first, over the per-task chain (D8), in a new file `internal/dobbyengine/autonomycells.go` beside `LookupAutonomy`.

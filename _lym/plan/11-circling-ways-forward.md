@@ -17,7 +17,7 @@
 - `internal/loomcli/doc.go`
 - `internal/arbiterstop/doc.go`
 - `internal/beamsetting#AutonomyCellsKey`
-- `plan:internal/stopclass#Reading`
+- `internal/stopclass#Reading`
 
 **After:**
 - `9-cells-move`

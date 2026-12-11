@@ -25,7 +25,7 @@
 - `internal/beamcli#autonomyTableKeys`
 
 **Uses:**
-- `plan:internal/stopclass#Reading`
+- `internal/stopclass#Reading`
 - `plan:internal/stopclass#enforcement`
 
 **After:**

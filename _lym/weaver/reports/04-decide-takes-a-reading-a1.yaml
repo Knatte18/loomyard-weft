@@ -1,0 +1,23 @@
+status: OK
+head_sha: 185425e4940d1c169ce66e92298d033f3f3829c8
+journal: |
+  Decide now takes stopclass.Reading; every caller passes Reading{Level, Read} built from what it held, so no verdict changed.
+  actions.go was rewritten whole because each row's unread literal changed from a Level to a Verdict.
+  The first gate run's cold fixer split two over-long comment lines in stopclass_test.go; keep comment lines under 120 characters.
+  Card 5 removes the slack-operator-only row and its two internal/slackcli Decide sites; card 8 hands the resolved reading to the accept-held callers and the autonomy module's rowOf callers.
+  internal/loomcli/wiring.go stays at 1663 lines, its ratchet entry.
+reads:
+  - path: internal/stopclass/actions.go
+    lines: 182-214
+    holds: "actionRow, actionOrder and the start of actionTable, where a row's unread verdict and noOverride are set"
+  - path: internal/stopclass/actions.go
+    lines: 468-489
+    holds: "Decide, the one reader of a row's verdict"
+  - path: internal/stopclass/cells.go
+    holds: "Cell, ParseCell, Override, RefusedOverride, UnreadPlace, Reading and AllowedOverrides"
+  - path: internal/stopclass/stopclass_test.go
+    lines: 120-260
+    holds: "TestDecide_ActionRows, the table of every row's verdicts, allowed override sets and unread verdict"
+  - path: internal/loomcli/wiring.go
+    lines: 928-950
+    holds: "the verdictFailingClosed closure and the shedrecipe.Env literal where the two Bouncer hooks are set"
