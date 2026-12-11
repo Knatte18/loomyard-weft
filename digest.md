@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:29:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:29:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## creel-cross-hub-followup-1d10bf
+
+- 12-11 17:29 run-start by ly:DOBBY: started the run's first pass
+- 12-11 15:08 board-write by ly:orch: changed T18 creel-cross-hub-followup-1d10bf: released, status draft → none
+- 12-11 15:08 board-write by ly:orch: changed T18 creel-cross-hub-followup-1d10bf: profile none → light
+- 12-11 15:08 board-write by ly:orch: changed T18 creel-cross-hub-followup-1d10bf: depends_on, handle E6 → T18, kind note → task, status none → draft
+- 12-11 14:41 board-write by operator: created E6 creel-cross-hub-followup-1d10bf (note)
 
 ## strand-identity-tent-check
 
@@ -347,13 +355,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 15:14 board-write by ly:orch: removed E5 deploy-needs-operator-approval
 - 12-11 10:52 board-write by ly:orch: changed E5 deploy-needs-operator-approval: project none → closed-area
 - 12-11 10:52 board-write by ly:orch: created E5 deploy-needs-operator-approval (note)
-
-## T18 creel-cross-hub-followup-1d10bf
-
-- 12-11 15:08 board-write by ly:orch: changed T18 creel-cross-hub-followup-1d10bf: released, status draft → none
-- 12-11 15:08 board-write by ly:orch: changed T18 creel-cross-hub-followup-1d10bf: profile none → light
-- 12-11 15:08 board-write by ly:orch: changed T18 creel-cross-hub-followup-1d10bf: depends_on, handle E6 → T18, kind note → task, status none → draft
-- 12-11 14:41 board-write by operator: created E6 creel-cross-hub-followup-1d10bf (note)
 
 ## R1 codex-web-hook-probe
 
