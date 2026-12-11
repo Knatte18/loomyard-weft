@@ -17,6 +17,12 @@ Size: medium.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-11): Drop the code change: the read shows no saving
+
+Decision: The run changes no code. It records its read of the round-2 runs in docs/research/run-time-savings-study.md under rank 3, as outcome declined with the figures, and updates that study's README index entry.
+
+Rationale: The Bouncer already verifies BLOCKING fixes before escalation (closeVerifiedBlocking, internal/shedadapters/bouncerverify.go). 64 of 67 round-1 continues carry decision-class findings that need a fixer, and 17 of 31 round-2 BLOCKING findings are defects a verify of the round-1 fix would not see, so the proposed saving does not exist.
+
 ## Constraints
 
 ## Auto-mode assumptions
