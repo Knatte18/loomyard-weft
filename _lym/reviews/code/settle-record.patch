@@ -1,0 +1,1016 @@
+diff --git a/go.mod b/go.mod
+index e4f25d3d7..effdeb5de 100644
+--- a/go.mod
++++ b/go.mod
+@@ -10,6 +10,7 @@ require (
+ 	github.com/fsnotify/fsnotify v1.9.0
+ 	github.com/go-git/go-billy/v5 v5.9.0
+ 	github.com/go-git/go-git/v5 v5.19.1
++	github.com/godbus/dbus/v5 v5.2.4
+ 	github.com/gofrs/flock v0.8.1
+ 	github.com/google/go-cmp v0.7.0
+ 	github.com/google/go-github/v75 v75.0.0
+diff --git a/go.sum b/go.sum
+index 52016d8fb..7ad91dc91 100644
+--- a/go.sum
++++ b/go.sum
+@@ -4,8 +4,6 @@ github.com/BurntSushi/toml v1.6.0 h1:dRaEfpa2VI55EwlIW72hMRHdWouJeRF7TPYhI+AUQjk
+ github.com/BurntSushi/toml v1.6.0/go.mod h1:ukJfTF/6rtPPRCnwkur4qwRxa8vTRFBF0uk2lLoLwho=
+ github.com/Knatte18/quarry v0.6.0 h1:S75wfO+FjNzDL3kVJj8MURigevSvFa4DMjuhEdxNpFA=
+ github.com/Knatte18/quarry v0.6.0/go.mod h1:QnsFRrR13enh62fqZoZh7kuAmOtmMcHeqrZSHvVsbuA=
+-github.com/Knatte18/tenter v0.2.0 h1:xfeThDf/4uldjTVttroN9UjRe/tIJJmOzsejqzs7tKE=
+-github.com/Knatte18/tenter v0.2.0/go.mod h1:0umSKyZWi0qgZg8QeSHbAzSFagfnaA6rReVCnroMlBc=
+ github.com/Knatte18/tenter v0.2.1-0.20261211110638-0ef5f7ef7fb3 h1:Fl1aY39a/2zU7OxuJHC//+8zpv6HZwaIuTVHz7URkj0=
+ github.com/Knatte18/tenter v0.2.1-0.20261211110638-0ef5f7ef7fb3/go.mod h1:0umSKyZWi0qgZg8QeSHbAzSFagfnaA6rReVCnroMlBc=
+ github.com/Microsoft/go-winio v0.5.2/go.mod h1:WpS1mjBmmwHBEWmogvA2mj8546UReBk4v8QkMxJ6pZY=
+@@ -43,6 +41,8 @@ github.com/go-git/go-git-fixtures/v4 v4.3.2-0.20231010084843-55a94097c399 h1:eMj
+ github.com/go-git/go-git-fixtures/v4 v4.3.2-0.20231010084843-55a94097c399/go.mod h1:1OCfN199q1Jm3HZlxleg+Dw/mwps2Wbk9frAWm+4FII=
+ github.com/go-git/go-git/v5 v5.19.1 h1:nX27AnaU43/K5bKktKwgBmR9lawoYVe1Ckg0rgzzN00=
+ github.com/go-git/go-git/v5 v5.19.1/go.mod h1:Pb1v0c7/g8aGQJwx9Us09W85yGoyvSwuhEGMH7zjDKQ=
++github.com/godbus/dbus/v5 v5.2.4 h1:F2gUCy++NMIxGmo9J+z5le/+ZC8W1OgeR51P4i9ZB/U=
++github.com/godbus/dbus/v5 v5.2.4/go.mod h1:3AAv2+hPq5rdnr5txxxRwiGjPXamgoIHgz9FPBfOp3c=
+ github.com/gofrs/flock v0.8.1 h1:+gYjHKf32LDeiEEFhQaotPbLuUXjY5ZqxKgXy7n59aw=
+ github.com/gofrs/flock v0.8.1/go.mod h1:F1TvTiK9OcQqauNUHlbJvyl9Qa1QvF/gOUDKA14jxHU=
+ github.com/golang/groupcache v0.0.0-20241129210726-2c02b8208cf8 h1:f+oWsMOmNPc8JmEHVZIycC7hBoQxHH9pNKQORJNozsQ=
+diff --git a/internal/kwinplace/apply.js b/internal/kwinplace/apply.js
+index 5bfd78973..92c3d2915 100644
+--- a/internal/kwinplace/apply.js
++++ b/internal/kwinplace/apply.js
+@@ -1,7 +1,8 @@
+ // apply.js moves the told windows to a desktop of the tiling output, snaps the told windows into the tiles that stand there
+-// and reports the result to the journal.
++// and reports the result.
+ // It never splits, removes or resizes a tile.
+ // Each line is the marker, the run id, a kind and one JSON object; the "end" line is the last.
++// Each line goes to the journal, and with the "end" line the whole report goes to the told report target, if any.
+ 
+ const input = __LYM_KWINPLACE_INPUT__;
+ 
+@@ -9,8 +10,16 @@ const input = __LYM_KWINPLACE_INPUT__;
+     // workspace.clientArea's option for the area windows are placed in, which leaves out panels.
+     const PLACEMENT_AREA = 0;
+ 
++    // reported holds the lines logged so far.
++    const reported = [];
++
+     function report(kind, value) {
+-        console.log("lym-kwinplace " + input.runId + " " + kind + " " + JSON.stringify(value));
++        const line = "lym-kwinplace " + input.runId + " " + kind + " " + JSON.stringify(value);
++        console.log(line);
++        reported.push(line);
++        if (kind === "end" && input.report.destination !== "") {
++            callDBus(input.report.destination, input.report.path, input.report.interface, input.report.method, reported.join("\n"));
++        }
+     }
+ 
+     function rectOf(r) {
+diff --git a/internal/kwinplace/arm.js b/internal/kwinplace/arm.js
+index 3b7669b01..252466888 100644
+--- a/internal/kwinplace/arm.js
++++ b/internal/kwinplace/arm.js
+@@ -1,8 +1,9 @@
+ // arm.js waits for KWin to add the told Konsole window and keeps the focus where it was, so the window opens in the background.
+ // Told a desktop, it puts the window on that desktop and output as KWin manages it, before its first frame shows.
+ // It unloads itself once KWin has activated the window and the focus is handed back, or once the focus guard runs out.
+-// It reports to the journal only that it waits, or why it does not.
++// It reports only that it waits, or why it does not.
+ // Each line is the marker, the run id, a kind and one JSON object; the "end" line is the last.
++// Each line goes to the journal, and with the "end" line the whole report goes to the told report target, if any.
+ 
+ const input = __LYM_KWINPLACE_INPUT__;
+ 
+@@ -12,8 +13,16 @@ const input = __LYM_KWINPLACE_INPUT__;
+     // and the guard ends before the placement that follows unloads the script, which counts a loaded script as a miss.
+     const FOCUS_GUARD_MS = 200;
+ 
++    // reported holds the lines logged so far.
++    const reported = [];
++
+     function report(kind, value) {
+-        console.log("lym-kwinplace " + input.runId + " " + kind + " " + JSON.stringify(value));
++        const line = "lym-kwinplace " + input.runId + " " + kind + " " + JSON.stringify(value);
++        console.log(line);
++        reported.push(line);
++        if (kind === "end" && input.report.destination !== "") {
++            callDBus(input.report.destination, input.report.path, input.report.interface, input.report.method, reported.join("\n"));
++        }
+     }
+ 
+     function unloadSelf() {
+diff --git a/internal/kwinplace/busreport.go b/internal/kwinplace/busreport.go
+new file mode 100644
+index 000000000..f40723c0b
+--- /dev/null
++++ b/internal/kwinplace/busreport.go
+@@ -0,0 +1,154 @@
++// busreport.go receives a script's report over the session bus, on a connection the running process opens for one run.
++
++package kwinplace
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"strings"
++	"sync"
++	"time"
++
++	"github.com/godbus/dbus/v5"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// The object, interface and method a script sends its report to on the receiving connection.
++const (
++	reportObjectPath = "/org/loomyard/KWinPlace"
++	reportInterface  = "org.loomyard.KWinPlace"
++	reportMethod     = "Report"
++)
++
++// ReportTarget is where a script sends its whole report over the session bus once it logs its end marker.
++// The zero ReportTarget sends nothing, and the report is then read from the journal alone.
++type ReportTarget struct {
++	// Destination is the bus name of the connection that receives the report, "" for none.
++	Destination string `json:"destination"`
++	// Path is the object path the report is sent to.
++	Path string `json:"path"`
++	// Interface is the interface of the method that receives the report.
++	Interface string `json:"interface"`
++	// Method is the method that receives the report as one string, its lines joined by newlines.
++	Method string `json:"method"`
++}
++
++// reportTargetFor returns the target that sends a script's report to the connection named destination.
++func reportTargetFor(destination string) ReportTarget {
++	return ReportTarget{Destination: destination, Path: reportObjectPath, Interface: reportInterface, Method: reportMethod}
++}
++
++// reportChannel is a back channel that carries a script run's report past the journal.
++type reportChannel interface {
++	// Destination returns the bus name a script sends its report to.
++	Destination() string
++	// Lines returns the lines of the run runID received so far, in order, and whether its end marker is among them.
++	Lines(runID string) ([]string, bool)
++	// Close stops receiving reports.
++	Close() error
++}
++
++// reportInbox collects the reports scripts send to one connection.
++// It is safe for concurrent use.
++type reportInbox struct {
++	mu      sync.Mutex
++	reports []string
++}
++
++// Report receives one script's whole report, its lines joined by newlines.
++// The bus calls it; its exported name and signature are the method a script calls.
++func (i *reportInbox) Report(report string) *dbus.Error {
++	i.mu.Lock()
++	defer i.mu.Unlock()
++	i.reports = append(i.reports, report)
++	return nil
++}
++
++// lines returns the lines of the run runID among the reports received so far.
++func (i *reportInbox) lines(runID string) ([]string, bool) {
++	i.mu.Lock()
++	defer i.mu.Unlock()
++	return ReportLines([]byte(strings.Join(i.reports, "\n")), runID)
++}
++
++// sessionBusReports is a report channel over a private connection to the session bus.
++type sessionBusReports struct {
++	conn  *dbus.Conn
++	inbox *reportInbox
++}
++
++// openSessionBusReports connects to the running session bus and exports the method a script sends its report to.
++// It never starts a bus: with no session bus address to be found, it fails.
++// It waits at most within for a bus that accepts the connection but does not answer, and ends with ctx.
++// A connection that opens after the wait was given up on is closed at once;
++// one that never opens leaves its goroutine until the process ends.
++func openSessionBusReports(ctx context.Context, within time.Duration) (reportChannel, error) {
++	type opened struct {
++		channel reportChannel
++		err     error
++	}
++	results := make(chan opened)
++	abandoned := make(chan struct{})
++	go func() {
++		channel, err := dialSessionBusReports()
++		select {
++		case results <- opened{channel, err}:
++		case <-abandoned:
++			if err == nil {
++				if err := channel.Close(); err != nil {
++					logger.Warn("kwinplace: abandoned session bus connection not closed", "error", err)
++				}
++			}
++		}
++	}()
++
++	timer := time.NewTimer(within)
++	defer timer.Stop()
++	select {
++	case got := <-results:
++		return got.channel, got.err
++	case <-timer.C:
++		close(abandoned)
++		return nil, fmt.Errorf("kwinplace: the session bus did not answer within %v", within)
++	case <-ctx.Done():
++		close(abandoned)
++		return nil, ctx.Err()
++	}
++}
++
++// dialSessionBusReports opens the connection openSessionBusReports hands out, with no bound on how long a bus takes.
++func dialSessionBusReports() (reportChannel, error) {
++	conn, err := dbus.SessionBusPrivateNoAutoStartup()
++	if err != nil {
++		return nil, fmt.Errorf("kwinplace: connect to the session bus: %w", err)
++	}
++	// A connection from SessionBusPrivateNoAutoStartup is usable only once it has authenticated and said hello.
++	if err := conn.Auth(nil); err != nil {
++		return nil, errors.Join(fmt.Errorf("kwinplace: authenticate on the session bus: %w", err), conn.Close())
++	}
++	if err := conn.Hello(); err != nil {
++		return nil, errors.Join(fmt.Errorf("kwinplace: hello on the session bus: %w", err), conn.Close())
++	}
++	inbox := &reportInbox{}
++	if err := conn.Export(inbox, reportObjectPath, reportInterface); err != nil {
++		return nil, errors.Join(fmt.Errorf("kwinplace: export the report method on the session bus: %w", err), conn.Close())
++	}
++	return &sessionBusReports{conn: conn, inbox: inbox}, nil
++}
++
++// Destination returns the connection's unique bus name.
++func (s *sessionBusReports) Destination() string {
++	return s.conn.Names()[0]
++}
++
++// Lines returns the lines of the run runID among the reports received so far.
++func (s *sessionBusReports) Lines(runID string) ([]string, bool) {
++	return s.inbox.lines(runID)
++}
++
++// Close closes the connection, so a script that reports later reaches no one.
++func (s *sessionBusReports) Close() error {
++	return s.conn.Close()
++}
+diff --git a/internal/kwinplace/contract_test.go b/internal/kwinplace/contract_test.go
+index 8623b8b8a..8855e4f28 100644
+--- a/internal/kwinplace/contract_test.go
++++ b/internal/kwinplace/contract_test.go
+@@ -4,7 +4,9 @@
+ package kwinplace
+ 
+ import (
++	"context"
+ 	"encoding/json"
++	"errors"
+ 	"maps"
+ 	"os"
+ 	"os/exec"
+@@ -81,6 +83,10 @@ func requireOutputFields(t *testing.T, source string, kscreenJSON []byte) {
+ 	}
+ }
+ 
++// TestContract_TheRealKWinAnswersAsRecorded runs the query script in the real KWin with the journal left unread,
++// so its report must come over the session bus, and compares that report and qdbus6's answers with the recordings:
++//
++//	lym gate test --tier 3 ./internal/kwinplace -- -run TestContract_TheRealKWinAnswersAsRecorded
+ func TestContract_TheRealKWinAnswersAsRecorded(t *testing.T) {
+ 	tiergate.Require(t, 3)
+ 	t.Parallel()
+@@ -89,6 +95,13 @@ func TestContract_TheRealKWinAnswersAsRecorded(t *testing.T) {
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
++	busOnly := *runner
++	busOnly.exec = func(ctx context.Context, name string, args ...string) ([]byte, []byte, error) {
++		if name == journalctlProgram {
++			return nil, nil, errors.New("the journal is left unread in this test")
++		}
++		return execLogged(ctx, name, args...)
++	}
+ 	ctx := t.Context()
+ 	tilingOutput, err := runner.ReadTilingOutput(ctx)
+ 	if err != nil {
+@@ -101,7 +114,7 @@ func TestContract_TheRealKWinAnswersAsRecorded(t *testing.T) {
+ 	requireOutputFields(t, "real", kscreenJSON)
+ 	requireOutputFields(t, "recorded", readRecording(t, "neve-kscreen/kscreen.json"))
+ 
+-	lines, err := runner.runScript(ctx, func(runID string) string { return QueryScript(runID, tilingOutput) }, time.Minute)
++	lines, err := busOnly.runScript(ctx, func(runID string, to ReportTarget) string { return QueryScript(runID, to, tilingOutput) }, time.Minute)
+ 	if err != nil {
+ 		t.Fatalf("query run error = %v", err)
+ 	}
+@@ -147,7 +160,7 @@ func TestContract_TheRealKWinAnswersAsRecorded(t *testing.T) {
+ 	}
+ 	defer func(held *lock.FileLock) { held.Release() }(scriptLock)
+ 	plugin := pluginNamePrefix + "contract-" + randomRunID()
+-	file, err := writeScriptFile(QueryScript(randomRunID(), tilingOutput))
++	file, err := writeScriptFile(QueryScript(randomRunID(), ReportTarget{}, tilingOutput))
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+@@ -249,7 +262,7 @@ func TestContract_TheRealKWinAppliesAsRecorded(t *testing.T) {
+ 		Moved:        ids,
+ 		Snaps:        []Snap{{Window: ids[0], Tile: 0}},
+ 	}
+-	lines, err := runner.runScript(ctx, func(runID string) string { return ApplyScript(runID, order) }, time.Minute)
++	lines, err := runner.runScript(ctx, func(runID string, to ReportTarget) string { return ApplyScript(runID, to, order) }, time.Minute)
+ 	if err != nil {
+ 		t.Fatalf("apply run error = %v", err)
+ 	}
+diff --git a/internal/kwinplace/doc.go b/internal/kwinplace/doc.go
+index 0c98dc4d3..b5c68b41d 100644
+--- a/internal/kwinplace/doc.go
++++ b/internal/kwinplace/doc.go
+@@ -4,8 +4,15 @@
+ // It owns the KWin and kscreen boundary, the placement flow and the retile.
+ //
+ // It reaches KWin only by loading a generated script through qdbus6.
+-// A script returns nothing to its caller, so each script logs marker lines carrying a run id, ending with an end marker,
+-// and the package reads them from the user journal of the plasma-kwin_wayland.service unit.
++// A script returns nothing to its caller, so each script logs marker lines carrying a run id, ending with an end marker.
++// With the end marker it sends the whole report over the session bus to the running process.
++// That process exports the method the script calls on a connection it opens for the run.
++// The package takes the report from there or from the user journal of the plasma-kwin_wayland.service unit.
++// It takes it from whichever holds the end marker first.
++// The journal is the only channel left when the connection cannot be opened.
++// journald files the messages of a user whose UID it counts as a container's in the system journal.
++// SSSD may map a domain user to such a UID, and that user cannot read the system journal.
++// Such a user's run with no bus connection fails at once and names that cause.
+ //
+ // A window is placed only when the environment of the process that opens it passes the pre-launch checks.
+ // A caller opens a window through Session.OpenWindow over ThisSession, which runs the checks first.
+@@ -14,8 +21,7 @@
+ // Every script run holds a per-user script lock from before its load until its script has left KWin,
+ // so no two runs of this package overlap.
+ // A run records its plugin name beside the lock, and the next one unloads what a killed run left behind.
+-// The journal is the only channel back.
+-// A run reads the unit's lines from just before its load until its end marker shows.
++// A run reads the unit's journal lines from just before its load until its end marker shows on either channel.
+ // The one script that outlives its run is the arm script, which the run stops recording once it reports that it waits.
+ //
+ // The package never builds, splits or changes a desktop's tiling, and never creates a desktop.
+diff --git a/internal/kwinplace/query.js b/internal/kwinplace/query.js
+index 783cf2c9c..ce2cabcfd 100644
+--- a/internal/kwinplace/query.js
++++ b/internal/kwinplace/query.js
+@@ -1,11 +1,20 @@
+-// query.js reports KWin's desktops, outputs, tiles and normal windows to the journal, and changes nothing.
++// query.js reports KWin's desktops, outputs, tiles and normal windows, and changes nothing.
+ // Each line is the marker, the run id, a kind and one JSON object; the "end" line is the last.
++// Each line goes to the journal, and with the "end" line the whole report goes to the told report target, if any.
+ 
+ const input = __LYM_KWINPLACE_INPUT__;
+ 
+ (function () {
++    // reported holds the lines logged so far.
++    const reported = [];
++
+     function report(kind, value) {
+-        console.log("lym-kwinplace " + input.runId + " " + kind + " " + JSON.stringify(value));
++        const line = "lym-kwinplace " + input.runId + " " + kind + " " + JSON.stringify(value);
++        console.log(line);
++        reported.push(line);
++        if (kind === "end" && input.report.destination !== "") {
++            callDBus(input.report.destination, input.report.path, input.report.interface, input.report.method, reported.join("\n"));
++        }
+     }
+ 
+     function rectOf(r) {
+diff --git a/internal/kwinplace/report.go b/internal/kwinplace/report.go
+index 4eb176a7f..fc16bb9cb 100644
+--- a/internal/kwinplace/report.go
++++ b/internal/kwinplace/report.go
+@@ -1,4 +1,4 @@
+-// report.go reads the marker lines the KWin scripts log to the journal.
++// report.go reads the marker lines the KWin scripts report over the session bus or log to the journal.
+ 
+ package kwinplace
+ 
+diff --git a/internal/kwinplace/runner.go b/internal/kwinplace/runner.go
+index 18ebcc39c..9411a0816 100644
+--- a/internal/kwinplace/runner.go
++++ b/internal/kwinplace/runner.go
+@@ -1,8 +1,9 @@
+-// runner.go runs the KWin scripts through qdbus6, one at a time per user, and reads their reports from the journal.
++// runner.go runs the KWin scripts through qdbus6, one at a time per user, and reads their reports.
+ 
+ package kwinplace
+ 
+ import (
++	"bytes"
+ 	"context"
+ 	"crypto/rand"
+ 	"encoding/hex"
+@@ -39,6 +40,9 @@ const (
+ 	kwinJournalUnit  = "plasma-kwin_wayland.service"
+ )
+ 
++// journalAccessDeniedHint is what journalctl writes to standard error when it may open none of the user's journal files.
++const journalAccessDeniedHint = "No journal files were opened due to insufficient permissions"
++
+ // The production bounds of a script run.
+ const (
+ 	defaultCallTimeout    = 5 * time.Second
+@@ -49,9 +53,16 @@ const (
+ 	defaultUnloadPoll     = 250 * time.Millisecond
+ )
+ 
+-// ErrScriptTimeout reports that a script's end marker did not reach the journal in time.
++// ErrScriptTimeout reports that a script's end marker did not reach the session bus or the journal in time.
+ var ErrScriptTimeout = errors.New("kwinplace: no end marker within the bound")
+ 
++// ErrJournalUnreadable reports that this user may not read the user journal a script logs its report to.
++// It is returned alone only when no report channel on the session bus stood in for the journal;
++// with one open, it comes joined with ErrScriptTimeout when the report then never arrives.
++// journald files the messages of a user whose UID it counts as a container's in the system journal.
++// Such a user cannot read them back.
++var ErrJournalUnreadable = errors.New("kwinplace: the user journal is not readable by this user")
++
+ // ErrScriptMissedWindow reports that a script armed before a launch was still loaded when it was disarmed.
+ // Such a script unloads itself once it has moved its window, so it has not moved the window it was loaded for.
+ var ErrScriptMissedWindow = errors.New("kwinplace: the script armed before the launch was still loaded when it was disarmed")
+@@ -86,10 +97,12 @@ func (e *LeftoverScriptError) Unwrap() error {
+ // Runners sharing a state directory, in one process or many, run their scripts one at a time.
+ type Runner struct {
+ 	stateDir string
+-	exec     func(ctx context.Context, name string, args ...string) ([]byte, error)
+-	now      func() time.Time
+-	sleep    func(time.Duration)
+-	newRunID func() string
++	exec     func(ctx context.Context, name string, args ...string) (stdout, stderr []byte, err error)
++	// openReports opens the back channel a script run's report arrives on past the journal, within the bound given.
++	openReports func(ctx context.Context, within time.Duration) (reportChannel, error)
++	now         func() time.Time
++	sleep       func(time.Duration)
++	newRunID    func() string
+ 
+ 	callTimeout    time.Duration
+ 	scriptLockWait time.Duration
+@@ -108,6 +121,7 @@ func NewRunner() (*Runner, error) {
+ 	return &Runner{
+ 		stateDir:       stateDir,
+ 		exec:           execLogged,
++		openReports:    openSessionBusReports,
+ 		now:            time.Now,
+ 		sleep:          time.Sleep,
+ 		newRunID:       randomRunID,
+@@ -120,11 +134,14 @@ func NewRunner() (*Runner, error) {
+ 	}, nil
+ }
+ 
+-func execLogged(ctx context.Context, name string, args ...string) ([]byte, error) {
++func execLogged(ctx context.Context, name string, args ...string) ([]byte, []byte, error) {
+ 	logger.Debug("kwinplace: spawning", "program", name, "args", args)
+-	output, err := exec.CommandContext(ctx, name, args...).Output()
++	var stderr bytes.Buffer
++	command := exec.CommandContext(ctx, name, args...)
++	command.Stderr = &stderr
++	output, err := command.Output()
+ 	logger.Debug("kwinplace: ended", "program", name, "error", err)
+-	return output, err
++	return output, stderr.Bytes(), err
+ }
+ 
+ func randomRunID() string {
+@@ -161,7 +178,7 @@ func (r *Runner) Query(ctx context.Context, tilingOutput string, after time.Time
+ 		return cached.Snapshot, cached.EndedAt, nil
+ 	}
+ 
+-	lines, err := r.runLocked(ctx, func(runID string) string { return QueryScript(runID, tilingOutput) }, false)
++	lines, err := r.runLocked(ctx, func(runID string, to ReportTarget) string { return QueryScript(runID, to, tilingOutput) }, false)
+ 	if err != nil {
+ 		return Snapshot{}, time.Time{}, err
+ 	}
+@@ -178,7 +195,7 @@ func (r *Runner) Query(ctx context.Context, tilingOutput string, after time.Time
+ 
+ // Apply carries out order in KWin and returns what the script reports.
+ func (r *Runner) Apply(ctx context.Context, order ApplyOrder) (ApplyReport, error) {
+-	lines, err := r.runScript(ctx, func(runID string) string { return ApplyScript(runID, order) }, r.scriptLockWait)
++	lines, err := r.runScript(ctx, func(runID string, to ReportTarget) string { return ApplyScript(runID, to, order) }, r.scriptLockWait)
+ 	if err != nil {
+ 		return ApplyReport{}, err
+ 	}
+@@ -198,9 +215,9 @@ func (r *Runner) Arm(ctx context.Context, tilingOutput, desktop, title string, w
+ 	}
+ 	defer scriptLock.Release()
+ 	var plugin string
+-	lines, err := r.runLocked(ctx, func(runID string) string {
++	lines, err := r.runLocked(ctx, func(runID string, to ReportTarget) string {
+ 		plugin = pluginNamePrefix + runID
+-		return ArmScript(runID, plugin, tilingOutput, desktop, title)
++		return ArmScript(runID, to, plugin, tilingOutput, desktop, title)
+ 	}, true)
+ 	if err != nil {
+ 		return "", err
+@@ -264,7 +281,7 @@ func (r *Runner) ReadTilingOutput(ctx context.Context) (string, error) {
+ 
+ // runScript loads, runs and unloads one script under the script lock and returns the lines of its report.
+ // It waits at most within for the lock.
+-func (r *Runner) runScript(ctx context.Context, script func(runID string) string, within time.Duration) ([]string, error) {
++func (r *Runner) runScript(ctx context.Context, script func(runID string, to ReportTarget) string, within time.Duration) ([]string, error) {
+ 	scriptLock, err := r.lockScripts(ctx, within)
+ 	if err != nil {
+ 		return nil, err
+@@ -291,7 +308,9 @@ func (r *Runner) lockScripts(ctx context.Context, within time.Duration) (*lock.F
+ // A script is loaded only once the one an earlier run recorded as loaded has left KWin.
+ // A script run with keep stays loaded once its report has ended, and is then no longer recorded as loaded;
+ // every other run unloads its script however it ends.
+-func (r *Runner) runLocked(ctx context.Context, script func(runID string) string, keep bool) ([]string, error) {
++// The script is told to send its report to a report channel on the session bus.
++// With no such channel the report is read from the journal alone.
++func (r *Runner) runLocked(ctx context.Context, script func(runID string, to ReportTarget) string, keep bool) ([]string, error) {
+ 	loadedPath := filepath.Join(r.stateDir, loadedScriptFileName)
+ 	leftover, err := os.ReadFile(loadedPath)
+ 	if err != nil && !os.IsNotExist(err) {
+@@ -303,9 +322,18 @@ func (r *Runner) runLocked(ctx context.Context, script func(runID string) string
+ 		}
+ 	}
+ 
++	reports, busErr := r.openReports(ctx, r.callTimeout)
++	target := ReportTarget{}
++	if busErr != nil {
++		logger.Warn("kwinplace: no report channel on the session bus, so the report is read from the journal alone", "error", busErr)
++	} else {
++		defer reports.Close()
++		target = reportTargetFor(reports.Destination())
++	}
++
+ 	runID := r.newRunID()
+ 	plugin := pluginNamePrefix + runID
+-	file, err := writeScriptFile(script(runID))
++	file, err := writeScriptFile(script(runID, target))
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -334,7 +362,10 @@ func (r *Runner) runLocked(ctx context.Context, script func(runID string) string
+ 	if _, err := r.call(ctx, qdbusProgram, kwinService, scriptingObject+"/Script"+strconv.Itoa(id), "run"); err != nil {
+ 		return nil, err
+ 	}
+-	lines, err := r.readReport(ctx, runID, loadedAt)
++	lines, err := r.readReport(ctx, runID, loadedAt, reports)
++	if errors.Is(err, ErrJournalUnreadable) && busErr != nil {
++		err = fmt.Errorf("%w; no report channel on the session bus stood in for it: %v", err, busErr)
++	}
+ 	if err != nil || !keep {
+ 		return lines, err
+ 	}
+@@ -358,17 +389,48 @@ func writeScriptFile(script string) (string, error) {
+ 	return file.Name(), nil
+ }
+ 
+-func (r *Runner) readReport(ctx context.Context, runID string, since time.Time) ([]string, error) {
++// readReport returns the report lines of the run runID once its end marker has arrived.
++// Every poll looks on reports, nil for a run with no report channel, and in the unit's journal lines from since on.
++// The first that holds the end marker ends the wait.
++// With no report channel, a journalctl that fails fails the run,
++// and a user journal this user may not read fails it at once as ErrJournalUnreadable.
++// With one, the journal is no longer read for the run once either happens,
++// and a run whose report then never arrives ends with ErrScriptTimeout joined with the journal's error.
++func (r *Runner) readReport(ctx context.Context, runID string, since time.Time, reports reportChannel) ([]string, error) {
+ 	deadline := r.now().Add(r.journalWait)
++	readJournal := true
++	var journalErr error
+ 	for {
+-		journal, err := r.call(ctx, journalctlProgram, "--user", "-u", kwinJournalUnit, "--since", "@"+strconv.FormatInt(since.Unix(), 10), "-o", "cat")
+-		if err != nil {
++		if err := ctx.Err(); err != nil {
+ 			return nil, err
+ 		}
+-		if lines, ended := ReportLines(journal, runID); ended {
+-			return lines, nil
++		if reports != nil {
++			if lines, ended := reports.Lines(runID); ended {
++				return lines, nil
++			}
++		}
++		if readJournal {
++			journal, stderr, err := r.callCapturing(ctx, journalctlProgram, "--user", "-u", kwinJournalUnit, "--since", "@"+strconv.FormatInt(since.Unix(), 10), "-o", "cat")
++			if bytes.Contains(stderr, []byte(journalAccessDeniedHint)) {
++				err = fmt.Errorf("%w: journalctl says %q", ErrJournalUnreadable, strings.TrimSpace(string(stderr)))
++			}
++			switch {
++			case err != nil && reports == nil:
++				return nil, err
++			case err != nil:
++				logger.Info("kwinplace: the journal is not read for this run, whose report is awaited on the session bus", "error", err)
++				journalErr = err
++				readJournal = false
++			default:
++				if lines, ended := ReportLines(journal, runID); ended {
++					return lines, nil
++				}
++			}
+ 		}
+ 		if !r.now().Before(deadline) {
++			if journalErr != nil {
++				return nil, fmt.Errorf("%w; the journal was dropped from the wait: %w", ErrScriptTimeout, journalErr)
++			}
+ 			return nil, ErrScriptTimeout
+ 		}
+ 		r.sleep(r.journalPoll)
+@@ -410,18 +472,27 @@ func (r *Runner) unloadPlugin(ctx context.Context, plugin string) error {
+ 	}
+ }
+ 
+-// call runs one program under the per-call timeout; an answer that arrives past it is a failure.
++// call runs one program under the per-call timeout and returns its standard output.
++// An answer that arrives past the timeout is a failure.
+ func (r *Runner) call(ctx context.Context, name string, args ...string) ([]byte, error) {
++	output, _, err := r.callCapturing(ctx, name, args...)
++	return output, err
++}
++
++// callCapturing runs one program under the per-call timeout and returns its standard output and standard error.
++// Standard error is returned whether the program fails or not, since a program may say there what it could not do.
++// An answer that arrives past the timeout is a failure.
++func (r *Runner) callCapturing(ctx context.Context, name string, args ...string) ([]byte, []byte, error) {
+ 	callCtx, cancel := context.WithTimeout(ctx, r.callTimeout)
+ 	defer cancel()
+-	output, err := r.exec(callCtx, name, args...)
++	output, stderr, err := r.exec(callCtx, name, args...)
+ 	if ctxErr := callCtx.Err(); ctxErr != nil {
+ 		err = ctxErr
+ 	}
+ 	if err != nil {
+-		return nil, fmt.Errorf("kwinplace: %s %s: %w", name, strings.Join(args, " "), err)
++		return nil, stderr, fmt.Errorf("kwinplace: %s %s: %w", name, strings.Join(args, " "), err)
+ 	}
+-	return output, nil
++	return output, stderr, nil
+ }
+ 
+ // acquireWithin takes the lock at path through one blocking call of acquire.
+diff --git a/internal/kwinplace/runner_test.go b/internal/kwinplace/runner_test.go
+index 92e819471..53e64860f 100644
+--- a/internal/kwinplace/runner_test.go
++++ b/internal/kwinplace/runner_test.go
+@@ -1,5 +1,5 @@
+ // runner_test.go pins the script runs and the script lock.
+-// Recordings answer for qdbus6, journalctl and kscreen-doctor.
++// Recordings answer for qdbus6, journalctl, kscreen-doctor and the report channel on the session bus.
+ 
+ package kwinplace
+ 
+@@ -9,6 +9,7 @@ import (
+ 	"errors"
+ 	"os"
+ 	"path/filepath"
++	"reflect"
+ 	"slices"
+ 	"strings"
+ 	"sync"
+@@ -35,6 +36,12 @@ type recordedExec struct {
+ 
+ 	// journal is what journalctl answers.
+ 	journal []byte
++	// journalStderr is what journalctl writes to standard error.
++	journalStderr []byte
++	// journalReads counts the journalctl calls.
++	journalReads int
++	// scripts are the scripts loaded, in order.
++	scripts []string
+ 	// refuseLoad answers every load as one of a plugin name already loaded.
+ 	refuseLoad bool
+ 	// sticky keeps a script loaded through its unload.
+@@ -59,7 +66,19 @@ func newRecordedExec(t *testing.T) *recordedExec {
+ 	return &recordedExec{t: t, loaded: map[string]bool{}, journal: journal}
+ }
+ 
+-func (e *recordedExec) run(ctx context.Context, name string, args ...string) ([]byte, error) {
++func (e *recordedExec) run(ctx context.Context, name string, args ...string) ([]byte, []byte, error) {
++	if name == journalctlProgram {
++		output, err := e.answer(ctx, name, args...)
++		e.mu.Lock()
++		defer e.mu.Unlock()
++		return output, e.journalStderr, err
++	}
++	output, err := e.answer(ctx, name, args...)
++	return output, nil, err
++}
++
++// answer returns the recorded standard output of one call.
++func (e *recordedExec) answer(ctx context.Context, name string, args ...string) ([]byte, error) {
+ 	if err := ctx.Err(); err != nil {
+ 		return nil, err
+ 	}
+@@ -84,8 +103,13 @@ func (e *recordedExec) run(ctx context.Context, name string, args ...string) ([]
+ 		if e.hangLoad {
+ 			<-ctx.Done()
+ 		}
++		script, err := os.ReadFile(args[3])
++		if err != nil {
++			e.t.Errorf("read the loaded script: %v", err)
++		}
+ 		e.mu.Lock()
+ 		defer e.mu.Unlock()
++		e.scripts = append(e.scripts, string(script))
+ 		if e.refuseLoad || e.loaded[plugin] {
+ 			return readRecording(e.t, "neve-qdbus/load-taken.txt"), nil
+ 		}
+@@ -123,6 +147,7 @@ func (e *recordedExec) run(ctx context.Context, name string, args ...string) ([]
+ 		e.mu.Lock()
+ 		defer e.mu.Unlock()
+ 		e.journalArgs = slices.Clone(args)
++		e.journalReads++
+ 		if e.lateEnd {
+ 			e.lateEnd = false
+ 			return e.journal[:bytes.Index(e.journal, []byte(queryRunID+" end "))], nil
+@@ -150,6 +175,65 @@ func (e *recordedExec) isLoaded(plugin string) bool {
+ 	return e.loaded[plugin]
+ }
+ 
++func (e *recordedExec) readsOfTheJournal() int {
++	e.mu.Lock()
++	defer e.mu.Unlock()
++	return e.journalReads
++}
++
++func (e *recordedExec) loadedScripts() []string {
++	e.mu.Lock()
++	defer e.mu.Unlock()
++	return slices.Clone(e.scripts)
++}
++
++// reportDestination is the bus name the report channel stand-in gives, which the runner only hands to the script.
++const reportDestination = ":1.42"
++
++// errNoSessionBus is why a test runner opens no report channel on the session bus.
++var errNoSessionBus = errors.New("no session bus in this test")
++
++// recordedReports stands in for the report channel on the session bus, over the production inbox a script reports to.
++// A script sends over the bus the very lines it logs to the journal, so a journal recording stands in for its report.
++type recordedReports struct {
++	inbox *reportInbox
++
++	mu sync.Mutex
++	// later is the report the inbox receives once its first Lines call has answered.
++	later string
++}
++
++// newRecordedReports returns a channel whose inbox holds the report sent, and receives the report later after one read.
++func newRecordedReports(sent, later string) *recordedReports {
++	inbox := &reportInbox{}
++	if sent != "" {
++		inbox.Report(sent)
++	}
++	return &recordedReports{inbox: inbox, later: later}
++}
++
++// splitBeforeEndLine cuts the recorded report of the query run at the start of its end marker's line.
++func splitBeforeEndLine(report []byte) (head, tail string) {
++	end := bytes.Index(report, []byte(queryRunID+" end "))
++	lineStart := bytes.LastIndexByte(report[:end], '\n') + 1
++	return string(report[:lineStart]), string(report[lineStart:])
++}
++
++func (r *recordedReports) Destination() string { return reportDestination }
++
++func (r *recordedReports) Lines(runID string) ([]string, bool) {
++	lines, ended := r.inbox.lines(runID)
++	r.mu.Lock()
++	defer r.mu.Unlock()
++	if r.later != "" {
++		r.inbox.Report(r.later)
++		r.later = ""
++	}
++	return lines, ended
++}
++
++func (r *recordedReports) Close() error { return nil }
++
+ // armRunID is the run id of the arm runs the tests script, which no recording holds.
+ const armRunID = "a1b2c3d4e5f6"
+ 
+@@ -182,6 +266,7 @@ func newTestRunner(stateDir, runID string, answers *recordedExec) *Runner {
+ 	return &Runner{
+ 		stateDir:       stateDir,
+ 		exec:           answers.run,
++		openReports:    func(context.Context, time.Duration) (reportChannel, error) { return nil, errNoSessionBus },
+ 		now:            clock.now,
+ 		sleep:          clock.sleep,
+ 		newRunID:       func() string { return runID },
+@@ -353,6 +438,82 @@ func TestRunner_ScriptRuns(t *testing.T) {
+ 		requireUnloaded(t, stateDir, answers)
+ 	})
+ 
++	t.Run("ReportOnTheSessionBusStandsInForAnUnreadableJournal", func(t *testing.T) {
++		t.Parallel()
++		stateDir, answers, runner := setup(t)
++		answers.journal = nil
++		answers.journalStderr = readRecording(t, "domain-user-journal/stderr.txt")
++		// The script has not reported its end when the first poll runs, as on a real run.
++		head, tail := splitBeforeEndLine(readRecording(t, "neve-query/journal.txt"))
++		runner.openReports = func(context.Context, time.Duration) (reportChannel, error) {
++			return newRecordedReports(head, tail), nil
++		}
++		snapshot, _, err := runner.Query(t.Context(), "DP-2", time.Time{}, time.Minute)
++		if err != nil || len(snapshot.Desktops) != 10 {
++			t.Fatalf("Query() = %d desktops, %v; want 10 from the report on the session bus", len(snapshot.Desktops), err)
++		}
++		// The first poll reads the journal once, finds it unreadable and drops it; the next poll ends the run from the bus.
++		if got := answers.readsOfTheJournal(); got != 1 {
++			t.Errorf("journal reads = %d; want 1", got)
++		}
++		scripts := answers.loadedScripts()
++		if len(scripts) != 1 {
++			t.Fatalf("scripts loaded = %d; want 1", len(scripts))
++		}
++		want := map[string]any{
++			"destination": ":1.42",
++			"path":        "/org/loomyard/KWinPlace",
++			"interface":   "org.loomyard.KWinPlace",
++			"method":      "Report",
++		}
++		if got := scriptInput(t, scripts[0])["report"]; !reflect.DeepEqual(got, want) {
++			t.Errorf("script's report target = %v; want %v", got, want)
++		}
++		requireUnloaded(t, stateDir, answers)
++	})
++
++	t.Run("ReportInTheJournalAloneEndsARunThatHasABusChannel", func(t *testing.T) {
++		t.Parallel()
++		stateDir, answers, runner := setup(t)
++		runner.openReports = func(context.Context, time.Duration) (reportChannel, error) {
++			return newRecordedReports("", ""), nil
++		}
++		if err := query(runner, t.Context()); err != nil {
++			t.Errorf("Query() = %v; want the journal to end the run", err)
++		}
++		requireUnloaded(t, stateDir, answers)
++	})
++
++	t.Run("NoReportOnTheBusWithAnUnreadableJournalTimesOutNamingTheJournal", func(t *testing.T) {
++		t.Parallel()
++		stateDir, answers, runner := setup(t)
++		answers.journal = nil
++		answers.journalStderr = readRecording(t, "domain-user-journal/stderr.txt")
++		head, _ := splitBeforeEndLine(readRecording(t, "neve-query/journal.txt"))
++		runner.openReports = func(context.Context, time.Duration) (reportChannel, error) {
++			return newRecordedReports(head, ""), nil
++		}
++		err := query(runner, t.Context())
++		if !errors.Is(err, ErrScriptTimeout) || !errors.Is(err, ErrJournalUnreadable) {
++			t.Errorf("Query() = %v; want ErrScriptTimeout joined with ErrJournalUnreadable", err)
++		}
++		requireUnloaded(t, stateDir, answers)
++	})
++
++	t.Run("UnreadableJournalWithNoBusChannelFailsAtOnce", func(t *testing.T) {
++		t.Parallel()
++		stateDir, answers, runner := setup(t)
++		answers.journalStderr = readRecording(t, "domain-user-journal/stderr.txt")
++		err := query(runner, t.Context())
++		if !errors.Is(err, ErrJournalUnreadable) || !strings.Contains(err.Error(), errNoSessionBus.Error()) {
++			t.Errorf("Query() = %v; want ErrJournalUnreadable naming why the bus channel failed", err)
++		}
++		if got := answers.readsOfTheJournal(); got != 1 {
++			t.Errorf("journal reads = %d; want 1", got)
++		}
++		requireUnloaded(t, stateDir, answers)
++	})
++
+ 	t.Run("CancelStillUnloads", func(t *testing.T) {
+ 		t.Parallel()
+ 		stateDir, answers, runner := setup(t)
+diff --git a/internal/kwinplace/scripts.go b/internal/kwinplace/scripts.go
+index f72aa9cf0..2133c567d 100644
+--- a/internal/kwinplace/scripts.go
++++ b/internal/kwinplace/scripts.go
+@@ -21,21 +21,27 @@ var armScriptSource string
+ // scriptInputPlaceholder is what each script holds where its JSON input object goes.
+ const scriptInputPlaceholder = "__LYM_KWINPLACE_INPUT__"
+ 
++// Each script logs its report to the journal line by line.
++// With the end marker it also sends the whole report to the report target it is given.
++
+ // QueryScript returns the script that reports KWin's state.
+-// The script tags every line with runID and reads the tiles of the output named tilingOutput.
+-func QueryScript(runID, tilingOutput string) string {
++// The script tags every line with runID, sends its report to to and reads the tiles of the output named tilingOutput.
++func QueryScript(runID string, to ReportTarget, tilingOutput string) string {
+ 	return fillScript(queryScriptSource, struct {
+-		RunID        string `json:"runId"`
+-		TilingOutput string `json:"tilingOutput"`
+-	}{runID, tilingOutput})
++		RunID        string       `json:"runId"`
++		Report       ReportTarget `json:"report"`
++		TilingOutput string       `json:"tilingOutput"`
++	}{runID, to, tilingOutput})
+ }
+ 
+-// ApplyScript returns the script that carries out order and reports the result, tagging every line with runID.
+-func ApplyScript(runID string, order ApplyOrder) string {
++// ApplyScript returns the script that carries out order and reports the result.
++// The script tags every line with runID and sends its report to to.
++func ApplyScript(runID string, to ReportTarget, order ApplyOrder) string {
+ 	return fillScript(applyScriptSource, struct {
+-		RunID string `json:"runId"`
++		RunID  string       `json:"runId"`
++		Report ReportTarget `json:"report"`
+ 		ApplyOrder
+-	}{runID, order})
++	}{runID, to, order})
+ }
+ 
+ // ArmScript returns the script that waits for KWin to add the Konsole window whose caption holds title.
+@@ -43,16 +49,17 @@ func ApplyScript(runID string, order ApplyOrder) string {
+ // An empty desktop moves it nowhere.
+ // It hands the focus back to the window that held it should KWin give it to the new one.
+ // It then unloads itself, being loaded under plugin.
+-// The script tags every line with runID and reports once it waits.
+-func ArmScript(runID, plugin, tilingOutput, desktop, title string) string {
++// The script tags every line with runID and reports to to once it waits.
++func ArmScript(runID string, to ReportTarget, plugin, tilingOutput, desktop, title string) string {
+ 	return fillScript(armScriptSource, struct {
+-		RunID         string `json:"runId"`
+-		Plugin        string `json:"plugin"`
+-		TilingOutput  string `json:"tilingOutput"`
+-		Desktop       string `json:"desktop"`
+-		Title         string `json:"title"`
+-		ResourceClass string `json:"resourceClass"`
+-	}{runID, plugin, tilingOutput, desktop, title, konsoleResourceClass})
++		RunID         string       `json:"runId"`
++		Report        ReportTarget `json:"report"`
++		Plugin        string       `json:"plugin"`
++		TilingOutput  string       `json:"tilingOutput"`
++		Desktop       string       `json:"desktop"`
++		Title         string       `json:"title"`
++		ResourceClass string       `json:"resourceClass"`
++	}{runID, to, plugin, tilingOutput, desktop, title, konsoleResourceClass})
+ }
+ 
+ func fillScript(source string, input any) string {
+diff --git a/internal/kwinplace/scripts_test.go b/internal/kwinplace/scripts_test.go
+index c32ccec27..40893c08e 100644
+--- a/internal/kwinplace/scripts_test.go
++++ b/internal/kwinplace/scripts_test.go
+@@ -15,7 +15,7 @@ func TestApplyScript_AddressesWindowsByInternalID(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+-	script := ApplyScript("run1", ApplyOrder{
++	script := ApplyScript("run1", reportTargetFor(":1.7"), ApplyOrder{
+ 		TilingOutput: "DP-2",
+ 		Desktop:      "desktop-3",
+ 		Moved:        []string{"{c}", "{a}"},
+@@ -24,7 +24,13 @@ func TestApplyScript_AddressesWindowsByInternalID(t *testing.T) {
+ 
+ 	got := scriptInput(t, script)
+ 	want := map[string]any{
+-		"runId":        "run1",
++		"runId": "run1",
++		"report": map[string]any{
++			"destination": ":1.7",
++			"path":        "/org/loomyard/KWinPlace",
++			"interface":   "org.loomyard.KWinPlace",
++			"method":      "Report",
++		},
+ 		"tilingOutput": "DP-2",
+ 		"desktop":      "desktop-3",
+ 		"moved":        []any{"{c}", "{a}"},
+@@ -42,11 +48,12 @@ func TestArmScript_CarriesTheWindowTheDesktopAndTheScriptsOwnName(t *testing.T)
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+-	script := ArmScript("run3", "lym-kwinplace-run3", "DP-2", "desktop-3", "T1 [ly:P0] slug")
++	script := ArmScript("run3", ReportTarget{}, "lym-kwinplace-run3", "DP-2", "desktop-3", "T1 [ly:P0] slug")
+ 
+ 	got := scriptInput(t, script)
+ 	want := map[string]any{
+ 		"runId":         "run3",
++		"report":        map[string]any{"destination": "", "path": "", "interface": "", "method": ""},
+ 		"plugin":        "lym-kwinplace-run3",
+ 		"tilingOutput":  "DP-2",
+ 		"desktop":       "desktop-3",
+diff --git a/internal/kwinplace/testdata/recordings/domain-user-journal/source.yaml b/internal/kwinplace/testdata/recordings/domain-user-journal/source.yaml
+new file mode 100644
+index 000000000..424d15f04
+--- /dev/null
++++ b/internal/kwinplace/testdata/recordings/domain-user-journal/source.yaml
+@@ -0,0 +1,4 @@
++command: "journalctl --user -u plasma-kwin_wayland.service, standard error, as a domain (AD/SSSD) user of UID 1856216086 with no user journal, whose messages journald files in the system journal; quoted in GitHub issue #445"
++date: 2026-12-11
++machine: "the issue reporter's Plasma 6 Wayland machine"
++systemd: "259 (Ubuntu 259.9-0ubuntu0.1)"
+diff --git a/internal/kwinplace/testdata/recordings/domain-user-journal/stderr.txt b/internal/kwinplace/testdata/recordings/domain-user-journal/stderr.txt
+new file mode 100644
+index 000000000..4b8d587e4
+--- /dev/null
++++ b/internal/kwinplace/testdata/recordings/domain-user-journal/stderr.txt
+@@ -0,0 +1 @@
++No journal files were opened due to insufficient permissions.
+diff --git a/internal/kwinplace/testdata/recordings/neve-query/source.yaml b/internal/kwinplace/testdata/recordings/neve-query/source.yaml
+index 26acf7550..eedd37c66 100644
+--- a/internal/kwinplace/testdata/recordings/neve-query/source.yaml
++++ b/internal/kwinplace/testdata/recordings/neve-query/source.yaml
+@@ -3,3 +3,4 @@ date: 2026-11-28
+ machine: Neve
+ plasma: "6.6.6"
+ kwin: "6.6.6"
++standsInFor: "journal.txt also stands in for the report a script sends over the session bus, since a script sends the very lines it logs"
