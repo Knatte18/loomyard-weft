@@ -3,6 +3,10 @@
 The important events of the 24 hours up to 2026-12-11T08:16:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## E13 orch-exit-resume-followup-299ff4
+
+- 12-11 08:16 board-write by operator: created E13 orch-exit-resume-followup-299ff4 (note)
+
 ## orch-exit-resumes
 
 - 12-11 08:16 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
