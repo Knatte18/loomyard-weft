@@ -1,7 +1,22 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:01:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:01:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 drop-friction-reflect-row
+
+- 12-11 19:01 board-write by operator: removed T11 drop-friction-reflect-row
+- 12-11 18:54 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-11 18:54 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-11 18:54 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 at the hard cap, cause decision, no BLOCKING finding, live gate green, every input read. Both open LOW decision findings are carried holds that the decision record's rulings already settle: F1 (legacyFrictionReflectRow kept in reportengine's timing-span maps) by arbiter-r1-63a846, F2 (precondition check covered only the owner machine's hubs) by arbiter-r1-eb1012. Round 1's skipsCheck design finding is resolved in prepush.go with the DoneAtFinalize test row, and the judge's verdict is CONVERGED.
+- 12-11 18:52 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-11 18:52 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-11 18:51 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 keep the legacyFrictionReflectRow mapping in reportengine's timing-span maps, since dropping it makes every landed run's history count its last stretch under other with a names-no-phase finding, and the goal's loom constant is gone; F3 accept the gap: no status on this machine's hubs names Friction-Reflect and no run stands at Finalize, a Finalize run resumes and ends there under the new recipes, and a run stranded at Friction-Reflect elsewhere gets the goto shedengine names. No fixer work from either; continue so round 2 re-reviews the F1 fix the judge gated on.
+- 12-11 18:28 run-start by ly:DOBBY: started the run's first pass
+- 12-11 18:07 board-write by ly:orch: changed T11 drop-friction-reflect-row: released, status draft → none
+- 12-11 18:07 board-write by ly:orch: changed T11 drop-friction-reflect-row: profile none → light, recipe none → darn, triage_skip
+- 12-11 18:06 board-write by ly:orch: changed T11 drop-friction-reflect-row: depends_on, handle E2 → T11, kind note → task, status none → draft
+- 12-11 17:40 board-write by ly:triage: changed E2 drop-friction-reflect-row: triage_skip, because E2 drop-friction-reflect-row: triage_skip rule, work waits on runs in other hubs and machines draining
 
 ## farm-listener-tent-test
 
@@ -54,20 +69,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E2 kwinplace-no-use-followup-7ae50c
 
 - 12-11 18:57 board-write by operator: created E2 kwinplace-no-use-followup-7ae50c (note)
-
-## drop-friction-reflect-row
-
-- 12-11 18:54 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-11 18:54 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-11 18:54 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 at the hard cap, cause decision, no BLOCKING finding, live gate green, every input read. Both open LOW decision findings are carried holds that the decision record's rulings already settle: F1 (legacyFrictionReflectRow kept in reportengine's timing-span maps) by arbiter-r1-63a846, F2 (precondition check covered only the owner machine's hubs) by arbiter-r1-eb1012. Round 1's skipsCheck design finding is resolved in prepush.go with the DoneAtFinalize test row, and the judge's verdict is CONVERGED.
-- 12-11 18:52 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-11 18:52 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-11 18:51 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 keep the legacyFrictionReflectRow mapping in reportengine's timing-span maps, since dropping it makes every landed run's history count its last stretch under other with a names-no-phase finding, and the goal's loom constant is gone; F3 accept the gap: no status on this machine's hubs names Friction-Reflect and no run stands at Finalize, a Finalize run resumes and ends there under the new recipes, and a run stranded at Friction-Reflect elsewhere gets the goto shedengine names. No fixer work from either; continue so round 2 re-reviews the F1 fix the judge gated on.
-- 12-11 18:28 run-start by ly:DOBBY: started the run's first pass
-- 12-11 18:07 board-write by ly:orch: changed T11 drop-friction-reflect-row: released, status draft → none
-- 12-11 18:07 board-write by ly:orch: changed T11 drop-friction-reflect-row: profile none → light, recipe none → darn, triage_skip
-- 12-11 18:06 board-write by ly:orch: changed T11 drop-friction-reflect-row: depends_on, handle E2 → T11, kind note → task, status none → draft
-- 12-11 17:40 board-write by ly:triage: changed E2 drop-friction-reflect-row: triage_skip, because E2 drop-friction-reflect-row: triage_skip rule, work waits on runs in other hubs and machines draining
 
 ## raddle-files-rel-followup-51b9b4
 
