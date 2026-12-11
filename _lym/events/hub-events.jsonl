@@ -4528,3 +4528,4 @@
 {"time":"2026-12-11T08:00:57.731865336Z","id":"aeb02cf284dd9298","machine":"neve","actor":"ly:orch","handle":"T5","slug":"reed-replay-rewrap","kind":"board-write","what":"changed T5 reed-replay-rewrap: released, status draft → none","why":""}
 {"time":"2026-12-11T08:00:57.960513017Z","id":"2d8408e29395c3bb","machine":"neve","actor":"ly:DOBBY","slug":"prebuilt-prune-live","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T08:00:58.190563942Z","id":"209728fdb091ade2","machine":"neve","actor":"ly:DOBBY","slug":"reed-replay-rewrap","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-11T08:00:58.784952756Z","id":"ba10a7946aa51523","machine":"neve","actor":"ly:orch","handle":"T7","slug":"daemon-in-tent","kind":"board-write","what":"changed T7 daemon-in-tent: released, status draft → none","why":""}
