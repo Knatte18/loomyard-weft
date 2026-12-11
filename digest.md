@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:33:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:33:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## reed-status-bar-two-rows
 
+- 12-11 14:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 14:33 settle by arbiter: circling continue: Code-Bouncer round 1
 - 12-11 14:07 run-start by ly:DOBBY: started the run's first pass
 - 12-11 14:07 board-write by ly:orch: changed T3 reed-status-bar-two-rows: depends_on
