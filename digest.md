@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:30:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:30:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## run-time-savings-study
+
+- 12-11 17:30 landing by ly:DOBBY: run-time-savings-study: landed as 764fd4141e99
+- 12-11 17:05 run-start by ly:DOBBY: started the run's first pass
+- 12-11 17:05 board-write by ly:orch: changed T4 run-time-savings-study: released, status draft → none
+- 12-11 17:05 board-write by ly:orch: created T4 run-time-savings-study (task)
 
 ## tent-creel-dobby
 
@@ -80,12 +87,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 15:06 board-write by ly:orch: changed T2 tent-github-writ-followup-63b137: profile none → light
 - 12-11 15:06 board-write by ly:orch: changed T2 tent-github-writ-followup-63b137: depends_on, handle E9 → T2, kind note → task, status none → draft
 - 12-11 14:32 board-write by operator: created E9 tent-github-writ-followup-63b137 (note)
-
-## run-time-savings-study
-
-- 12-11 17:05 run-start by ly:DOBBY: started the run's first pass
-- 12-11 17:05 board-write by ly:orch: changed T4 run-time-savings-study: released, status draft → none
-- 12-11 17:05 board-write by ly:orch: created T4 run-time-savings-study (task)
 
 ## gate-tier-refusal-pointer
 
