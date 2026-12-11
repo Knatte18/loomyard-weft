@@ -1,6 +1,6 @@
 # Move lym's GitHub, Slack and area tokens out of every tent's reach, and route tented GitHub calls through the policy
 
-`tent-credentials-out` · Task · feature, git, cwd, shuttle, slack
+`tent-credentials-out` · Task · feature, git, cwd, shuttle, slack · starting · Worktree-Create
 
 Decision record: [Sketch](decision-tent-credentials-out.md)
 
