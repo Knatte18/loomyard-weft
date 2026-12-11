@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## autonomy-cells-overrides
 
+- 12-11 21:47 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 21:47 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-11 21:47 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter rulings at round 2 (hard cap, no BLOCKING finding, gate not red): F1 accept the gap, the autonomy-cell check runs on writes only and the lookup reads a refused cell as unset with a warning, as the record's rulings arbiter-r1-d8bb06 and parent-a24249 already rule; F2 accept the gap, a beam is read through its board entry by TaskSettingChainFromBoard, as rulings arbiter-r1-8bd3c6 and parent-5be984 already rule. Neither leaves fixer work.
 - 12-11 21:45 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
