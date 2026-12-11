@@ -7,5 +7,6 @@
       "title": "Ship the lym-agent policy in the repo and test it against tenter's testdata",
       "digest": "c602f019d3bf31edb3b979853db6460245c6e94097017422bf6cf7ff71110722"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
