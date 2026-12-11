@@ -1,6 +1,6 @@
 # A task that asks its writer to wire a sandbox hub is refused at the clone
 
-`trial-writer-cannot-wire-hub` · Task · enhancement, fabric, loom · landing · Finalize
+`trial-writer-cannot-wire-hub` · Task · enhancement, fabric, loom · done
 
 Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.
 

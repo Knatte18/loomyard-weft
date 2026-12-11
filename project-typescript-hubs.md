@@ -1,9 +1,9 @@
 # P1 Node and TypeScript hubs
 
-Rendered 2026-12-11 11:01 UTC; every age below is as of then.
+Rendered 2026-12-11 11:08 UTC; every age below is as of then.
 Under: [Board](README.md).
 
-`typescript-hubs` · Age 1h · Owner `neve`
+`typescript-hubs` · Age 2h · Owner `neve`
 
 lym supports hubs whose repository is Node and TypeScript: gate, farm, worktrees, skills and setup.
 
@@ -15,4 +15,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E3 |  | **Run a TypeScript hub's vitest tiers on the farm** | [`ts-farm-node-toolchain`](design-ts-farm-node-toolchain.md) |  | 3h<br>1h | gate, farm |
-| E8 |  | **No TypeScript comment, testing or build skills for agent sessions** | [`ts-language-skills-missing`](design-ts-language-skills-missing.md) |  | 3h<br>1h | shuttle |
+| E8 |  | **No TypeScript comment, testing or build skills for agent sessions** | [`ts-language-skills-missing`](design-ts-language-skills-missing.md) |  | 3h<br>2h | shuttle |
