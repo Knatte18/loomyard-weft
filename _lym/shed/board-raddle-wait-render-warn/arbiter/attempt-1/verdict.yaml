@@ -1,0 +1,19 @@
+verdict: resume
+reason: |-
+  Round 1 escalated with cause decision for F3 alone. The task's scope is closed, so decision add refuses; F3 is ruled under the open rulings.
+  F3 ruling: the board entry asks for the saved write's result with a render warning instead of an error. The diff returns the result and emits the warning through logger.Warn, which reaches stderr at the default threshold and the trace file. That meets the goal's core: no error is returned, so no retry runs into an entry that is already there or already gone. Carrying the warning in every write method's report and the CLI's JSON warning key would widen the change across every write method's return path, which is outside the task's scope. It is filed as follow-up.
+  No BLOCKING finding is open: the verifier closed F1 (rerender-swallows-render-error) at commit 45d70077e, and the trace logs open=[]. The escalation reads live_red false.
+  I chose continue, not accept. The judge's own verdict for round 1 was CONTINUE, because F1's design-wrong fix needs a fresh review. The fixer also landed F2 and F4-F7 in six more commits (F6 changes raddlefile repointing; F7 makes the web promote handler read the decision record), and no review has read them. The round is below the hard cap, and round-2-focus.md already targets these sites. F3 adds no fixer work, so no finding is ruled in scope.
+verbs:
+  - |-
+    lym loom circling continue board-raddle-wait-render-warn --why "Arbiter ruling F3: the stderr logger.Warn on a saved write whose render failed meets the goal's 'saved write's result with a render warning'; carrying the warning in every write report and the CLI JSON warning key widens scope and is filed as follow-up. Continue, not accept: F1 (design-wrong) and F2, F4-F7 were fixed in round 1 by seven commits that no fresh review has read, and the judge's own verdict was CONTINUE."
+rulings:
+  - finding: F3
+    call: |-
+      Accept the gap: the logger.Warn on stderr and in the trace for a saved write whose render failed meets the goal's render warning. The run's next round keeps it as it stands and does not build the warning into write reports.
+    follow_up:
+      title: Carry the board's post-save render warning in write results
+      body: |-
+        When RenderToDisk fails after a board write has saved, boardCriticalSectionRollingBack now logs a warning through logger.Warn and returns the result. A lym board caller reading JSON output gets no `warning` key, and Go callers such as the web server get nothing. Carrying the warning in the write reports (for example WriteReport and PromoteResult) and printing it under the board CLI's existing `warning` key would change every write method's return path. That is wider than the task that added the warning, so the ruling left it out.
+      labels:
+        - board
