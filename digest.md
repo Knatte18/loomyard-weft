@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:19:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:21:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 tenter-policy-drift-check
+
+- 12-11 17:21 board-write by ly:orch: created E4 tenter-policy-drift-check (note)
 
 ## autonomy-presence-levels
 
