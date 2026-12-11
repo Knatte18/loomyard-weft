@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:45:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:45:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## weft-history-squash
 
+- 12-11 18:45 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 18:45 settle by ly:orch: resume
 - 12-11 18:45 settle by ly:orch: circling continue: Discussion-Bouncer round 1
 - 12-11 18:45 settle by ly:orch: decision add: Operator confirms the design: squash at the first dobby action of a new day, because The entry asked for the operator on this data-risk design; the operator gave it in chat and named when the daily run fires.
