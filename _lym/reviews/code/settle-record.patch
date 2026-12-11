@@ -1,0 +1,1932 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index 2057c1fd2..ae8bcb610 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -304,7 +304,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/agentconfig/         the hub-wide `agents.yaml` config: the skills each role lym starts loads, and the effort of its Claude sessions and their subagents by role and model, a leaf
+ ├── internal/agentname/           the sole former, parser and validator of agent names (`<shortname>:<slug>:<role>`), a stdlib-only leaf
+ ├── internal/beamcli/             the beam CLI command (`lym beam`, the making and starting of beams from board project entries, and the wiring of their dobby, the prime's carrying the hibernate request and bringing back the Slack relay)
+-├── internal/dobbyengine/         dobby, the daemon of a self-driven beam worktree: it starts released tasks, its own and those of each root-driven beam it drives, drives their batten runs in passes, asks those beams' landings and spawns the board-tidy agent and a beam's describer agent; the prime's also starts and concludes the intake agent and trims the hub scoper's build cache, and tells the orch when the hub's tenter policy changes, and every dobby sends its own orch triage lines for the covered notes under its beam, or at full gives each line to a triage agent
++├── internal/dobbyengine/         dobby, the daemon of a self-driven beam worktree: it starts released tasks, its own and those of each root-driven beam it drives, drives their batten runs in passes, asks those beams' landings and spawns the board-tidy agent and a beam's describer agent; the prime's also starts and concludes the intake agent and trims the hub scoper's build cache, and tells the orch when the hub's tenter policy changes, renews the hub's account logins near their token's expiry while `shuttle.tenting` is on and tells the orch of an account whose login runs out within two days, and every dobby sends its own orch triage lines for the covered notes under its beam, or at full gives each line to a triage agent
+ ├── internal/boardcli/            the board CLI command
+ ├── internal/boardengine/         the board domain kernel
+ ├── internal/hubevents/           the hub's event record in Bolt: one JSON line per event, appended under the board's write lock and committed alone with digest.md, the rendered last day of important events, pruned by age, replayed by line id, and read by span; it owns the importance mark, and the web log beside the record, one line per web search or page fetch an agent asked for
+@@ -536,9 +536,12 @@ User-facing modules each get one `lym <module>` namespace:
+   The README's Settings section shows, as read on the machine it names, the settings an operator acts on:
+   the root's and each open beam's autonomy, pull-request setting, window mode and max runs,
+   beside each the hub's max runs across the prime and every beam on that machine,
+-  and under them a hub settings table with a row each for the gate slots, the farm, the intake and the default recipe and profiles.
++  and under them a hub settings table.
++  It has a row each for the gate slots, the farm, the intake and the default recipe and profiles,
++  and a re-login row naming, per account of the hub on the rendering machine, the time left until it needs a new login.
+   The farm row reads on or off alone, and the table holds no farm address and no account usage,
+   since the README may be pushed to a public remote; account usage shows in a beam's window and `lym beam status`.
++  The re-login row alone names the rendering machine's accounts.
+   A hub names its accounts by letter, and each machine maps the letters to its own account numbers.
+   `beam.account` is a letter or `auto`, and `beam.task_account` sets it for a project's tasks.
+   Under `auto`, each fresh session picks its account at launch by a forecast of the accounts' usage windows.
+@@ -1005,6 +1008,11 @@ User-facing modules each get one `lym <module>` namespace:
+   The prime's dobby also trims the build cache of the hub's scoper daily, and after a landing into any beam on the machine once six hours have passed since the last trim.
+   While `shuttle.tenting` is on, the prime's dobby also reads the Bolt checkout's `_tenter/` policy at most once a minute,
+   and it tells the orch the `lym tenter approve` line once for each change of its content it sees.
++  While `shuttle.tenting` is on, the prime's dobby also renews the hub's account logins from outside every tent:
++  at most once a minute, the one whose access token expires first within fifteen minutes.
++  An account whose renewal keeps failing is left alone for a delay that doubles from a minute up to an hour.
++  Whatever the switch, it tells the orch once per account whose login runs out within two days,
++  with a `[login]` line naming `lym claude login` for it.
+   Every dobby sends its own orch `[dobby triage]` lines on its beam's cadence, listing the covered notes under its beam, one line per level:
+   at `full` the line asks for draft tasks, which reach the orch as the autonomy module's draft offers,
+   and below it the orch proposes the bundles.
+diff --git a/docs/reference/claude-accounts.md b/docs/reference/claude-accounts.md
+index e48308016..9711e2071 100644
+--- a/docs/reference/claude-accounts.md
++++ b/docs/reference/claude-accounts.md
+@@ -341,6 +341,8 @@ so a beam never launches its first orch on an account that refuses it.
+   the time its current refusal ends, each window's use, reset and forecast, and its active sessions per kind.
+   That time is a usage limit's block's end or the reset of the window that refuses,
+   and it is none when nothing refuses or no known reset ends the refusal.
++  A `login:` line shows when the account's login runs out:
++  the time left and the moment, that it ran out with its `lym claude login` step, or that it is not known.
+   An account no hub letter maps to shows by its number alone, such as `[2]`.
+   In place of its admission it says that no session of the hub runs on it.
+   With pacing on, an account the hub's orchs run on names the orch reserve that keeps it for them.
+@@ -366,7 +368,7 @@ so a beam never launches its first orch on an account that refuses it.
+   lym takes the reading itself from Claude's account usage endpoint
+   as it weighs the account for an admission, a pick or the account views.
+   The request carries the access token in the account's `.credentials.json`.
+-  The token is never renewed, so one near its expiry is skipped, and a darwin login, held in the keychain, gives none.
++  The usage reader renews no token, so it skips one near its expiry, and a darwin login, held in the keychain, gives none.
+   A failed request is logged and the stored reading stands.
+   Each account is tried at most once per ten minutes across the machine's hubs.
+ 
+diff --git a/internal/beamcli/dobbydeps.go b/internal/beamcli/dobbydeps.go
+index 3e47a7032..d49229b17 100644
+--- a/internal/beamcli/dobbydeps.go
++++ b/internal/beamcli/dobbydeps.go
+@@ -663,7 +663,7 @@ func hubDobbyDepsStarting(prime *lymcwd.Location, geom dobbyengine.Geometry, sta
+ 	}
+ 	if geom.Slug == "" {
+ 		deps.UpkeepCall = hubUpkeepCall(prime)
+-		deps.TrimBuildCache, deps.TenterPolicy = hubCacheTrim(prime), hubTenterPolicy(prime)
++		deps.TrimBuildCache, deps.TenterPolicy, deps.Logins = hubCacheTrim(prime), hubTenterPolicy(prime), hubLogins(prime)
+ 		deps.MachineLandings = machineLandings(thisMachineNames(prime.HubPath), func(machines []string) ([]string, error) {
+ 			return battencli.MachineLandings(prime, parents, machines)
+ 		})
+diff --git a/internal/beamcli/dobbyprime.go b/internal/beamcli/dobbyprime.go
+index 2f0e02348..692427415 100644
+--- a/internal/beamcli/dobbyprime.go
++++ b/internal/beamcli/dobbyprime.go
+@@ -1,6 +1,6 @@
+-// dobbyprime.go fills seams the hub wiring gives the prime's dobby alone:
+-// its Tick, the upkeep checks' gate call and the build cache trim, which read the hub's gate config,
+-// and the watch of the hub's tenter policy.
++// dobbyprime.go fills seams the hub wiring gives the prime's dobby alone.
++// They are its Tick, and the upkeep checks' gate call and the build cache trim, which read the hub's gate config.
++// They are also the watch of the hub's tenter policy and the keep of the hub's account logins.
+ 
+ package beamcli
+ 
+@@ -17,14 +17,48 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/hibernateengine"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/reedcli"
+ 	"github.com/Knatte18/loomyard/internal/runpusher"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengines"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+ 
++// hubLogins returns the keep of the logins of prime's hub, through the engine registry's account keeper.
++// It reads the accounts at each keep.
++// It renews logins only while the tenting switch is on, since a session outside tenter stores the logins it renews.
++// With no engine keeping accounts it keeps nothing, and with one that keeps no logins it renews nothing.
++func hubLogins(prime *lymcwd.Location) dobbyengine.LoginDeps {
++	dirs := fabricengine.ConfigDirs(prime)
++	if _, kept := shuttleengines.AccountKeeper(dirs, hubgeom.EngineWorktree(prime)); !kept {
++		return dobbyengine.LoginDeps{}
++	}
++	return dobbyengine.LoginDeps{
++		Accounts: func() ([]shuttleengine.AccountUsage, error) {
++			overview, _, err := hubgeom.ReadAccountOverview(prime)
++			return overview.Accounts, err
++		},
++		Renew: func(due time.Time) error {
++			cfg, err := shuttleengine.LoadConfig(dirs, shuttleengine.ConfigSpec().Name)
++			if err != nil {
++				return shuttleengine.TentingUnreadable(err)
++			}
++			if !cfg.Tenting {
++				return nil
++			}
++			keeper, _ := shuttleengines.AccountKeeper(dirs, hubgeom.EngineWorktree(prime))
++			renewer, renews := keeper.(shuttleengine.LoginKeeper)
++			if !renews {
++				return nil
++			}
++			return renewer.RenewDueLogins(due)
++		},
++	}
++}
++
+ // hubTenterPolicy returns the watch of the tenter policy in the Bolt checkout of prime's hub.
+ // It reads the tenting switch at each read and watches nothing while the switch is off.
+ // tenter then confines no session, so no approval is due.
+diff --git a/internal/beamcli/doc.go b/internal/beamcli/doc.go
+index 767735745..916bb79ce 100644
+--- a/internal/beamcli/doc.go
++++ b/internal/beamcli/doc.go
+@@ -314,6 +314,9 @@
+ // It alone also trims the build cache of the scoper the hub's gate config names.
+ // It alone watches the hub's tenter policy while the tenting switch is on.
+ // Once the policy's content changed, it tells the orch the operator's approval.
++// It alone keeps the hub's account logins through the account keeper:
++// it renews one login a minute, the one that runs out first, while the tenting switch is on.
++// It also tells the orch of an account near its re-login.
+ // Its `Tick` alone also starts a read of where the hub's terminal windows stand, at most every few minutes.
+ // The read records a window moved by hand into a tile of another desktop as homed there.
+ // Inside a closed area its relay starts and its presence reads go through the area's supervisor.
+diff --git a/internal/boardengine/beammodes.go b/internal/boardengine/beammodes.go
+index c4b8e106c..ced52a351 100644
+--- a/internal/boardengine/beammodes.go
++++ b/internal/boardengine/beammodes.go
+@@ -86,6 +86,18 @@ type HubSettings struct {
+ 	// IntakeIntervalMin is beam.intake_interval_min and TriageWaitH is beam.triage_wait_h, as the prime resolves them.
+ 	IntakeIntervalMin SettingValue
+ 	TriageWaitH       SettingValue
++	// Logins holds each of the hub's accounts on this machine with when its login runs out, in the engine's order.
++	Logins []AccountLogin
++	// LoginsUnread reports that the hub's accounts did not read.
++	LoginsUnread bool
++}
++
++// AccountLogin is one of the hub's accounts and when its login runs out, so the operator must log it in again.
++type AccountLogin struct {
++	// Name is the account as views name it: its hub letters and its number.
++	Name string
++	// EndsAt is when the account's login runs out, the zero time when that is not known.
++	EndsAt time.Time
+ }
+ 
+ // HubAccount is one account, the usage its sessions last reported and the forecast of each window.
+@@ -191,6 +203,7 @@ const (
+ 	defaultProfilesLabel = "Default profiles"
+ 	farmLabel            = "Farm"
+ 	intakeLabel          = "Intake"
++	loginLabel           = "Re-login"
+ )
+ 
+ // The texts of the intake row saying whether intake runs on its own.
+@@ -240,6 +253,10 @@ const (
+ 	unnamedMachineText = "a machine whose name did not read"
+ 	// noProfilesText follows the default profiles label when the hub names none.
+ 	noProfilesText = "none"
++	// noAccountsText follows the re-login label when the hub has no account on this machine.
++	noAccountsText = "no account"
++	// unknownLoginText follows the name of an account whose login end is not known.
++	unknownLoginText = "not known"
+ 	// unreportedWindowText follows the label of a usage window the account has not reported.
+ 	unreportedWindowText = "not reported"
+ 	// absentWindowText follows the label of a usage window the account's plan lacks.
+@@ -318,8 +335,9 @@ func (b boardView) settingCells(project Task) []string {
+ 
+ // hubSettingsTable is the hub settings table under the beams' table, and the blank line after it.
+ // Its rows are the gate slots, the farm, the intake, the default recipe and each recipe's default run profile.
+-// It holds no farm address and no account usage:
+-// they describe one machine, and the README is pushed to the Bolt remote, which may be public.
++// The last row, the re-login row, names when each of the hub's accounts on this machine needs a new login.
++// The README is pushed to the Bolt remote, which may be public,
++// so the table holds no farm address and no account usage, and the re-login row alone names this machine's accounts.
+ func (b boardView) hubSettingsTable() []string {
+ 	hub := b.modes.Hub
+ 	slots := unreadText
+@@ -336,6 +354,7 @@ func (b boardView) hubSettingsTable() []string {
+ 		{intakeLabel, b.intakeText()},
+ 		{defaultRecipeLabel, codeSpan(b.out.DefaultRecipe)},
+ 		{defaultProfilesLabel, b.defaultProfilesText()},
++		{loginLabel, b.loginsText()},
+ 	}
+ 	lines := []string{tableRow([]string{columnHubSetting, columnValue}), tableRow([]string{"---", "---"})}
+ 	for _, row := range rows {
+@@ -383,6 +402,32 @@ func (b boardView) defaultProfilesText() string {
+ 	return strings.Join(named, ", ")
+ }
+ 
++// loginsText names each of the hub's accounts with the moment its login runs out.
++// It leads that moment with the time left until then, as of the render.
++// A login whose end is not known reads as not known, never as run out.
++func (b boardView) loginsText() string {
++	hub := b.modes.Hub
++	if hub.LoginsUnread {
++		return unreadText
++	}
++	var named []string
++	for _, login := range hub.Logins {
++		text := unknownLoginText
++		switch {
++		case login.EndsAt.IsZero():
++		case !login.EndsAt.After(b.now):
++			text = "ran out at " + login.EndsAt.UTC().Format(resetTimeLayout)
++		default:
++			text = durfmt.FormatTwoUnits(login.EndsAt.Sub(b.now)) + " left, until " + login.EndsAt.UTC().Format(resetTimeLayout)
++		}
++		named = append(named, codeSpan(login.Name)+" "+text)
++	}
++	if len(named) == 0 {
++		return noAccountsText
++	}
++	return strings.Join(named, "; ")
++}
++
+ // AccountUsageLines is account's usage at now as plain text lines, without the account's name:
+ // a line for an active usage limit's block, then one line per window led by the window's label.
+ // A read window's line gives its use, the age of the reading, whether the reading is stale, the forecast,
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 74fd9bd06..fef418dcd 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -200,8 +200,10 @@
+ // Intake runs on its own where the settlement table lets lym take the intake at the root's autonomy level.
+ // It has a row too for each recipe's default run profile.
+ // The farm row says on or off alone.
+-// The table holds no farm address and no account usage:
+-// they describe one machine, and the README is pushed to the Bolt remote, which may be public.
++// A re-login row names each of the hub's accounts on the machine with the time left until its login runs out.
++// An account whose login end is not known reads as not known.
++// The README is pushed to the Bolt remote, which may be public,
++// so the table holds no farm address and no account usage, and the re-login row alone names the machine's accounts.
+ // AccountUsageLines renders an account's usage as plain lines for a reader that stays on the machine.
+ // In the beams' table, the hub's max runs is the same in every row, as a code span with no source.
+ // A value that did not read costs its own cell, and an unread hub's max runs costs that cell in every row.
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index e7329b6c0..c101a82ab 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -621,6 +621,21 @@
+ //     the line names the operator's approval.
+ //     Without it the next launch or restart stops, unless this machine already approved that content.
+ //
++// The login keep:
++//
++//   - Only the dobby wired with Deps.Logins.Accounts, the prime's, runs it, right after the tenter policy watch,
++//     at most once a minute.
++//   - Deps.Logins.Renew renews, from the dobby outside every tent, the login whose access token expires first.
++//     It renews one account per keep, and only one whose token expires within fifteen minutes.
++//     It renews nothing while sessions start outside tenter, and backs off an account whose renewal keeps failing.
++//     A waiting run inside a tent cannot renew its session's login, and resumes the session on the token the keep stored.
++//   - An account whose login runs out within two days, or ran out, posts one line to the orch through Deps.Notice,
++//     naming the step that logs it in again.
++//     State.Logins keeps the login end each notice named, so a restarted dobby posts no account twice;
++//     a new login moves the end, and the account is noticed anew once it nears that one.
++//     An account whose login end is not known posts nothing and keeps the notice it got.
++//     A failed post records nothing, so the next keep posts again.
++//
+ // The description rewrite:
+ //
+ //   - A beam's dobby whose Deps.BeamDescribe.Record is set records each landing into its own beam as one to describe.
+diff --git a/internal/dobbyengine/logins.go b/internal/dobbyengine/logins.go
+new file mode 100644
+index 000000000..4c6c6153d
+--- /dev/null
++++ b/internal/dobbyengine/logins.go
+@@ -0,0 +1,109 @@
++// logins.go implements the prime dobby's keep of the hub's account logins.
++// It renews, one per keep, the login whose access token runs out first, for the tented sessions that cannot.
++// It posts the orch once per account whose login runs out within loginNoticeWithin, so the operator logs it in again.
++
++package dobbyengine
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/durfmt"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++)
++
++const (
++	// loginKeepInterval is the shortest time the dobby lets pass between two keeps of the hub's logins.
++	loginKeepInterval = time.Minute
++	// loginRenewAhead is how long before an access token expires the keep renews its login.
++	// A waiting run inside a tent renews its idle session's login as late as this before its expiry.
++	// It then finds the token the keep stored by then.
++	loginRenewAhead = 15 * time.Minute
++	// loginNoticeWithin is how long before an account's login runs out the orch is told to have the operator log it in.
++	loginNoticeWithin = 48 * time.Hour
++)
++
++// LoginDeps are the seams of the keep of the hub's account logins.
++type LoginDeps struct {
++	// Accounts reads the hub's accounts, each with when its login runs out and the step that logs it in again.
++	Accounts func() ([]shuttleengine.AccountUsage, error)
++	// Renew renews the login of the hub's account whose access token expires first before due, one account per call.
++	// It renews nothing while sessions start outside tenter, since they store the logins they renew.
++	Renew func(due time.Time) error
++}
++
++// LoginsState is the memory of the login notices the dobby posted, which a restarted dobby reads.
++type LoginsState struct {
++	// Noticed maps the name of each account whose notice went out to the login end the notice named.
++	// An account leaves the map once its login end changes or leaves the notice's span, so a new login is noticed anew.
++	// An end that reads as not known keeps the account's entry.
++	Noticed map[string]time.Time `json:"noticed,omitempty"`
++}
++
++// keepLogins renews the hub's login that runs out first and posts the orch the accounts that need a new login.
++// It runs at most once every loginKeepInterval, and only on the dobby wired with Deps.Logins.Accounts.
++// Renew renews the login whose access token expires first within loginRenewAhead.
++// Each account whose login runs out within loginNoticeWithin, or ran out, gets one line.
++// The line names the step that logs the account in again.
++// An account whose login end is not known gets none.
++// It keeps the notice it got, so it is not posted again once its end reads.
++// A failed post records nothing, so the next keep posts again; a failed renewal still lets the notices go out.
++// It returns the renewal's and the reads' errors joined.
++func (d *daemon) keepLogins(ctx context.Context, now time.Time) error {
++	keep := d.deps.Logins
++	if keep.Accounts == nil || (!d.lastLoginKeep.IsZero() && now.Sub(d.lastLoginKeep) < loginKeepInterval) {
++		return nil
++	}
++	d.lastLoginKeep = now
++	var renewErr error
++	if keep.Renew != nil {
++		renewErr = keep.Renew(now.Add(loginRenewAhead))
++	}
++	accounts, err := keep.Accounts()
++	if err != nil {
++		return errors.Join(renewErr, err)
++	}
++	current, _, err := ReadState(d.geom.StatePath)
++	if err != nil {
++		return errors.Join(renewErr, err)
++	}
++	noticed := map[string]time.Time{}
++	for _, account := range accounts {
++		ends := account.LoginEndsAt
++		prior, posted := current.Logins.Noticed[account.Name]
++		if ends.IsZero() {
++			// An end can read as not known for one keep, such as while the credentials file is rewritten.
++			if posted {
++				noticed[account.Name] = prior
++			}
++			continue
++		}
++		if ends.Sub(now) >= loginNoticeWithin {
++			continue
++		}
++		if posted && prior.Equal(ends) {
++			noticed[account.Name] = ends
++			continue
++		}
++		if d.post(ctx, loginNoticeLine(account, now)) {
++			noticed[account.Name] = ends
++		}
++	}
++	return errors.Join(renewErr, UpdateState(d.geom.StatePath, func(s *State) error {
++		s.Logins.Noticed = noticed
++		return nil
++	}))
++}
++
++// loginNoticeLine is the orch's line for account, whose login runs out soon or ran out, as of now.
++func loginNoticeLine(account shuttleengine.AccountUsage, now time.Time) string {
++	ends := account.LoginEndsAt.UTC().Format(time.RFC3339)
++	if !account.LoginEndsAt.After(now) {
++		return fmt.Sprintf("[login] the login of account %s ran out at %s, so no session runs on it; way forward: ask the operator to log it in again with %s",
++			account.Name, ends, account.LoginStep)
++	}
++	return fmt.Sprintf("[login] the login of account %s runs out in %s, at %s; way forward: ask the operator to log it in again with %s before then",
++		account.Name, durfmt.FormatTwoUnits(account.LoginEndsAt.Sub(now)), ends, account.LoginStep)
++}
+diff --git a/internal/dobbyengine/logins_test.go b/internal/dobbyengine/logins_test.go
+new file mode 100644
+index 000000000..b65b93a80
+--- /dev/null
++++ b/internal/dobbyengine/logins_test.go
+@@ -0,0 +1,121 @@
++// logins_test.go pins the prime dobby's keep of the hub's logins over fake account reads and a temp state record.
++// It pins the due time the renewal is asked for, which accounts post a notice, and that each posts once.
++
++package dobbyengine
++
++import (
++	"context"
++	"errors"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestKeepLogins(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
++	account := func(name string, endsIn time.Duration) shuttleengine.AccountUsage {
++		usage := shuttleengine.AccountUsage{Name: name, LoginStep: "`lym claude login " + name + "`"}
++		if endsIn != 0 {
++			usage.LoginEndsAt = now.Add(endsIn)
++		}
++		return usage
++	}
++
++	t.Run("AnAccountNearItsReloginIsNoticedOnceAndAgainAfterANewLogin", func(t *testing.T) {
++		t.Parallel()
++		var renewedFor []time.Time
++		accounts := []shuttleengine.AccountUsage{account("A", 47*time.Hour), account("B", 49*time.Hour), account("C", 0), account("D", -time.Hour)}
++		var posted []string
++		postErr := errors.New("creel down")
++		d := &daemon{
++			geom: Geometry{WorktreeName: "prime", StatePath: filepath.Join(t.TempDir(), StateFileName)},
++			deps: Deps{
++				Logins: LoginDeps{
++					Accounts: func() ([]shuttleengine.AccountUsage, error) { return accounts, nil },
++					Renew: func(due time.Time) error {
++						renewedFor = append(renewedFor, due)
++						return errors.New("account A was not renewed")
++					},
++				},
++				Notice: func(_ context.Context, line string) error {
++					posted = append(posted, line)
++					if strings.Contains(line, "account D") {
++						return postErr
++					}
++					return nil
++				},
++			},
++		}
++		keep := func(at time.Time) {
++			t.Helper()
++			if err := d.keepLogins(context.Background(), at); err == nil || !strings.Contains(err.Error(), "account A was not renewed") {
++				t.Errorf("keepLogins() at %v = %v; want the renewal's failure", at, err)
++			}
++		}
++
++		keep(now)
++		if want := []time.Time{now.Add(15 * time.Minute)}; !slices.Equal(renewedFor, want) {
++			t.Errorf("Renew due times = %v; want %v", renewedFor, want)
++		}
++		want := []string{
++			"[login] the login of account A runs out in 1d 23h, at 2026-12-13T11:00:00Z; way forward: ask the operator to log it in again with `lym claude login A` before then",
++			"[login] the login of account D ran out at 2026-12-11T11:00:00Z, so no session runs on it; way forward: ask the operator to log it in again with `lym claude login D`",
++		}
++		if !slices.Equal(posted, want) {
++			t.Errorf("posted = %q; want %q", posted, want)
++		}
++
++		// Within the interval nothing runs; past it, A's notice stands and D's failed post is tried again.
++		keep(now.Add(time.Minute))
++		if len(renewedFor) != 2 || len(posted) != 3 || !strings.Contains(posted[2], "account D") {
++			t.Errorf("after a second keep: renewals %v, posted %q; want a second renewal and only D posted again", renewedFor, posted)
++		}
++
++		// A new login of A moves its end; once that nears, A is noticed again.
++		accounts[0] = account("A", 30*time.Hour)
++		keep(now.Add(2 * time.Minute))
++		if got := posted[len(posted)-2]; !strings.Contains(got, "account A runs out in") {
++			t.Errorf("posted = %q; want A noticed again for its new login end", posted)
++		}
++
++		// An end that reads as not known for one keep does not post A again once it reads as before.
++		before := len(posted)
++		accounts[0] = account("A", 0)
++		keep(now.Add(3 * time.Minute))
++		accounts[0] = account("A", 30*time.Hour)
++		keep(now.Add(4 * time.Minute))
++		for _, line := range posted[before:] {
++			if strings.Contains(line, "account A") {
++				t.Errorf("posted %q after A's end read as not known for one keep; want A not posted again", line)
++			}
++		}
++	})
++
++	t.Run("AFailedAccountReadPostsNothing", func(t *testing.T) {
++		t.Parallel()
++		var posted []string
++		d := &daemon{
++			geom: Geometry{WorktreeName: "prime", StatePath: filepath.Join(t.TempDir(), StateFileName)},
++			deps: Deps{
++				Logins: LoginDeps{Accounts: func() ([]shuttleengine.AccountUsage, error) { return nil, errors.New("unreadable") }},
++				Notice: func(_ context.Context, line string) error {
++					posted = append(posted, line)
++					return nil
++				},
++			},
++		}
++		if err := d.keepLogins(context.Background(), now); err == nil {
++			t.Error("keepLogins() = nil; want the read's error")
++		}
++		if len(posted) != 0 {
++			t.Errorf("posted = %q; want nothing", posted)
++		}
++	})
++}
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index 5bf95bc40..cc7a88c1c 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -267,6 +267,9 @@ type Deps struct {
+ 	// TenterPolicy watches the hub's tenter policy and posts the operator's approval once it changed.
+ 	// The hub wiring gives it to the prime's dobby alone; a nil TenterPolicy.Fingerprint watches nothing.
+ 	TenterPolicy TenterPolicyDeps
++	// Logins renews the hub's logins that run out soon and reads when each account needs a new login.
++	// The hub wiring gives it to the prime's dobby alone; a nil Logins.Accounts keeps nothing.
++	Logins LoginDeps
+ }
+ 
+ // reexecLockWait is how long a re-exec waits for the dobby lock, which the process it replaced releases as it execs.
+@@ -602,6 +605,9 @@ type daemon struct {
+ 	// lastTenterPolicyRead is when the tenter policy was last read, and tenterPolicyFailures guards that step.
+ 	lastTenterPolicyRead time.Time
+ 	tenterPolicyFailures logger.Episode
++	// lastLoginKeep is when the hub's logins were last kept, and loginKeepFailures guards that step.
++	lastLoginKeep     time.Time
++	loginKeepFailures logger.Episode
+ }
+ 
+ // releaseLock releases the dobby lock when it is held.
+@@ -920,6 +926,7 @@ func (d *daemon) tick(ctx context.Context, now time.Time) error {
+ 	}
+ 	stepFailed(&d.cacheTrimFailures, d.geom.WorktreeName, "trim the build cache", d.trimBuildCache(ctx, now))
+ 	stepFailed(&d.tenterPolicyFailures, d.geom.WorktreeName, "watch the tenter policy", d.watchTenterPolicy(ctx, now))
++	stepFailed(&d.loginKeepFailures, d.geom.WorktreeName, "keep the hub's logins", d.keepLogins(ctx, now))
+ 	if scheduling {
+ 		d.clearDoneRuns(now)
+ 		if err := d.describeStep(ctx, now); err != nil {
+diff --git a/internal/dobbyengine/seam_enforcement_test.go b/internal/dobbyengine/seam_enforcement_test.go
+index d3b489757..8211661b6 100644
+--- a/internal/dobbyengine/seam_enforcement_test.go
++++ b/internal/dobbyengine/seam_enforcement_test.go
+@@ -24,6 +24,7 @@ var dobbyengineAllowedImports = []string{
+ 	"github.com/Knatte18/loomyard/internal/boardengine",
+ 	"github.com/Knatte18/loomyard/internal/configengine",
+ 	"github.com/Knatte18/loomyard/internal/desktoplauncher",
++	"github.com/Knatte18/loomyard/internal/durfmt",
+ 	"github.com/Knatte18/loomyard/internal/editdirective",
+ 	"github.com/Knatte18/loomyard/internal/envsource",
+ 	"github.com/Knatte18/loomyard/internal/hubevents",
+diff --git a/internal/dobbyengine/state.go b/internal/dobbyengine/state.go
+index e7c697aef..1e69fe5b8 100644
+--- a/internal/dobbyengine/state.go
++++ b/internal/dobbyengine/state.go
+@@ -82,6 +82,8 @@ type State struct {
+ 	CacheTrim CacheTrimState `json:"cache_trim,omitzero"`
+ 	// TenterPolicy is the prime's dobby's memory of the hub's tenter policy it last saw.
+ 	TenterPolicy TenterPolicyState `json:"tenter_policy,omitzero"`
++	// Logins is the prime's dobby's memory of the login notices it posted.
++	Logins LoginsState `json:"logins,omitzero"`
+ }
+ 
+ // PushPeriod is one stretch of time in which a push or a network wait stood owed.
+diff --git a/internal/hubgeom/beammodes.go b/internal/hubgeom/beammodes.go
+index e60c2529a..cc52e1272 100644
+--- a/internal/hubgeom/beammodes.go
++++ b/internal/hubgeom/beammodes.go
+@@ -74,6 +74,7 @@ func BeamModes(boardDir string, beams []string) (boardengine.BeamModes, error) {
+ 		Hub:     readHubSettings(primeDirs),
+ 	}
+ 	modes.Accounts = readEntryAccounts(prime, boardDir)
++	modes.Hub.Logins, modes.Hub.LoginsUnread = readAccountLogins(prime)
+ 	for _, slug := range beams {
+ 		mode, err := readBeamMode(prime, slug, desktop)
+ 		if errors.Is(err, errBeamWorktreeAbsent) {
+@@ -325,6 +326,26 @@ func ReadAccountOverview(prime *lymcwd.Location) (overview shuttleengine.Account
+ 	return overview, true, err
+ }
+ 
++// readAccountLogins reads when the login of each of the hub's accounts on this machine runs out.
++// It reads them through ReadAccountOverview.
++// With no engine keeping accounts it reads none.
++// Accounts that do not read are marked unread, with a warning.
++func readAccountLogins(prime *lymcwd.Location) ([]boardengine.AccountLogin, bool) {
++	overview, kept, err := ReadAccountOverview(prime)
++	if err != nil {
++		logger.Warn("hubgeom: the hub's accounts did not read, the board files show their logins as not read", "error", err)
++		return nil, true
++	}
++	if !kept {
++		return nil, false
++	}
++	var logins []boardengine.AccountLogin
++	for _, account := range overview.Accounts {
++		logins = append(logins, boardengine.AccountLogin{Name: account.Name, EndsAt: account.LoginEndsAt})
++	}
++	return logins, false
++}
++
+ // readMachineName returns this machine's name, or "" with a warning when it does not read.
+ func readMachineName() string {
+ 	name, err := machinename.Name()
+diff --git a/internal/hubgeom/doc.go b/internal/hubgeom/doc.go
+index 0894f8fda..52d0dde5b 100644
+--- a/internal/hubgeom/doc.go
++++ b/internal/hubgeom/doc.go
+@@ -109,6 +109,7 @@
+ // It reads the hub's gate.slots, gate.farm, beam.hub_max_runs and default run profiles once, through the prime's stack,
+ // and this machine's name.
+ // gate.farm reads as on or off alone, with no listener address, since the board files may be pushed to a public remote.
++// It also reads, through ReadAccountOverview, when the login of each of the hub's accounts on this machine runs out.
+ // ReadAccountOverview reads the hub's accounts on this machine through the engine registry's account keeper.
+ // Its result feeds the accounts block of a beam's window and status.
+ // While the hub sets `claude.account_letters`, those are only the registered accounts its letters map to.
+diff --git a/internal/lymdirs/dirs.go b/internal/lymdirs/dirs.go
+index 6eee8a70a..2d38f0853 100644
+--- a/internal/lymdirs/dirs.go
++++ b/internal/lymdirs/dirs.go
+@@ -191,7 +191,7 @@ const ReedLaunchDirName = "reed-launch"
+ // ClaudeRegistryDirName is the machine-wide Claude account directory under the per-user lym state directory.
+ // It is a sibling of the hub directory.
+ // It holds the registry of Claude account numbers, the usage records, the session ledger and the sample logs.
+-// It also holds the cached status lines.
++// It also holds the cached status lines and the login renewals' records.
+ // It holds their locks too.
+ const ClaudeRegistryDirName = "claude-accounts"
+ 
+@@ -210,6 +210,13 @@ const ClaudeSamplesDirName = "samples"
+ // It sits under the machine-wide Claude account directory.
+ const ClaudeStatusLineDirName = "statusline"
+ 
++// ClaudeLoginRenewalDirName is the directory that holds the login renewals' records, two per account config directory.
++// One is the lock every renewal of that directory's login holds while it runs Claude Code.
++// Two renewals so never spend one refresh token.
++// The other is the back-off of an account whose renewal keeps failing.
++// It sits under the machine-wide Claude account directory, which no tented session writes.
++const ClaudeLoginRenewalDirName = "login-renewal"
++
+ // HostWaitDirName is the machine-wide directory of host waits under the per-user lym state directory.
+ // It holds one wait record per remote host, which a network failure against the host starts.
+ // Every git network call of the machine to that host waits it out.
+diff --git a/internal/lymdirs/doc.go b/internal/lymdirs/doc.go
+index 727a4a558..85f94489f 100644
+--- a/internal/lymdirs/doc.go
++++ b/internal/lymdirs/doc.go
+@@ -11,6 +11,7 @@
+ // HubsDirName and ClaudeRegistryDirName sit under the per-user lym state directory, outside every hub.
+ // ClaudeRegistryDirName is the machine-wide Claude account directory:
+ // the account registry, the usage records, the session ledger, the sample logs and the cached status lines.
++// It also holds the login renewals' records.
+ // Every hub of the machine shares it.
+ // GitHooksDirName sits there too and is the hooks directory of every git lym starts.
+ // ReedLaunchDirName sits there too and holds reed's launch scripts, one directory per anchor.
+diff --git a/internal/shuttleengine/accountkeeper.go b/internal/shuttleengine/accountkeeper.go
+index cda8a386a..c6f45b7bb 100644
+--- a/internal/shuttleengine/accountkeeper.go
++++ b/internal/shuttleengine/accountkeeper.go
+@@ -80,6 +80,7 @@ type AccountKeeper interface {
+ 	// A non-nil error refuses an account the engine knows by no name, and nothing is recorded.
+ 	RecordStatusLine(call StatusLineCall) (string, error)
+ 	// AccountOverview returns the hub's accounts on this machine, their latest usage and each window's forecast.
++	// It also returns when each one's login runs out.
+ 	// While the hub lists its own letters they are the registered accounts those letters map to;
+ 	// otherwise they are every registered account.
+ 	// It writes nothing but the registry's one-time seed on a machine that has no registry yet.
+@@ -96,6 +97,17 @@ type AccountKeeper interface {
+ 	ExplainPicks() (string, error)
+ }
+ 
++// LoginKeeper is the optional capability of an account keeper whose accounts hold provider logins with expiring tokens.
++// A session that cannot store a login it renews, such as one inside tenter, then needs a process outside to renew it.
++type LoginKeeper interface {
++	// RenewDueLogins renews the login of the hub's account whose access token expires first before due, one account per call.
++	// It leaves alone for a while an account whose renewals keep failing, so such an account does not hold up every call.
++	// It renews only from a process outside every tent, and refuses inside one.
++	// An account whose login ran out is left alone, since only the operator's new login renews it.
++	// A failure names its account.
++	RenewDueLogins(due time.Time) error
++}
++
+ // AccountAdmission is whether an account admits one more session.
+ type AccountAdmission struct {
+ 	// Number is the account's number.
+@@ -255,6 +267,11 @@ type AccountUsage struct {
+ 	Windows []UsageWindow
+ 	// Active maps each kind of session active on the account to how many are; nil when none is.
+ 	Active map[string]int
++	// LoginEndsAt is when the account's login runs out, so the operator must log it in again before then.
++	// It is the zero time when that is not known.
++	LoginEndsAt time.Time
++	// LoginStep is the operator's step that logs the account in again, such as a command in a code span.
++	LoginStep string
+ }
+ 
+ // UsageWindow is one usage window of an account.
+diff --git a/internal/shuttleengine/accountrelaunch.go b/internal/shuttleengine/accountrelaunch.go
+index f2c2f7ecb..f695a7da3 100644
+--- a/internal/shuttleengine/accountrelaunch.go
++++ b/internal/shuttleengine/accountrelaunch.go
+@@ -29,6 +29,8 @@ const (
+ 	relaunchTenting
+ 	// relaunchLogin resumes the run's session, with the login restart line as its first turn.
+ 	relaunchLogin
++	// relaunchLoginAhead resumes the run's session, with the line of a restart ahead of its login's expiry as its first turn.
++	relaunchLoginAhead
+ )
+ 
+ // errRelaunchDeclined marks a relaunch that never began, so the caller handles the usage limit as it would without one.
+@@ -337,7 +339,7 @@ func (run *Run) relaunchUnderAccount(launch relaunchLaunch, startPath bool) (Res
+ func (run *Run) relaunchSpec(launch relaunchLaunch) (Spec, bool, error) {
+ 	spec := run.spec
+ 	switch launch {
+-	case relaunchContinue, relaunchTenting, relaunchLogin:
++	case relaunchContinue, relaunchTenting, relaunchLogin, relaunchLoginAhead:
+ 		if run.state.SessionID == "" {
+ 			return Spec{}, false, errors.New("the run records no session to resume")
+ 		}
+@@ -348,6 +350,8 @@ func (run *Run) relaunchSpec(launch relaunchLaunch) (Spec, bool, error) {
+ 			spec.Prompt = tentingRestartLine()
+ 		case relaunchLogin:
+ 			spec.Prompt = loginRestartLine
++		case relaunchLoginAhead:
++			spec.Prompt = loginAheadLine
+ 		default:
+ 			spec.Prompt = accountSwitchContinueLine
+ 		}
+diff --git a/internal/shuttleengine/accountrelaunch_test.go b/internal/shuttleengine/accountrelaunch_test.go
+index ebcd3f31f..8902bf3b2 100644
+--- a/internal/shuttleengine/accountrelaunch_test.go
++++ b/internal/shuttleengine/accountrelaunch_test.go
+@@ -55,8 +55,13 @@ type switchFakeEngine struct {
+ 	renewErr error
+ 	// onRenew runs inside every RenewLogin call.
+ 	onRenew func()
++	// heldExpiry is when the session's held token expires, as HeldLoginExpiry answers it; zero answers none.
++	heldExpiry time.Time
++	// aheadErr is what RenewLoginAhead fails with once its call is recorded.
++	aheadErr error
+ 
+ 	mu             sync.Mutex
++	aheadRenewals  []time.Time
+ 	checks         int
+ 	prepared       []Spec
+ 	launches       []Launch
+@@ -168,6 +173,17 @@ func (e *switchFakeEngine) RenewLogin(runDir string, again bool) error {
+ 	return e.renewErr
+ }
+ 
++func (e *switchFakeEngine) HeldLoginExpiry(string) (time.Time, bool) {
++	return e.heldExpiry, !e.heldExpiry.IsZero()
++}
++
++func (e *switchFakeEngine) RenewLoginAhead(_ string, validPast time.Time) error {
++	e.mu.Lock()
++	defer e.mu.Unlock()
++	e.aheadRenewals = append(e.aheadRenewals, validPast)
++	return e.aheadErr
++}
++
+ var (
+ 	_ LoginRenewer        = (*switchFakeEngine)(nil)
+ 	_ AccountSwitcher     = (*switchFakeEngine)(nil)
+@@ -643,6 +659,81 @@ func TestWait_UsageLimitSwitchRelaunchesInTheRun(t *testing.T) {
+ 				}
+ 			},
+ 		},
++		{
++			name: "AnIdleTentedSessionNearItsHeldLoginsExpiryIsRestartedOnALoginRenewedAhead", finishes: true,
++			events: "START\nSTOP:held\n",
++			setup: func(h *waitRelaunchHarness) {
++				h.reed.Screen = "IDLE"
++				h.run.state.Tented = true
++				// The tenting switch stays on, so no restart for a change of the switch comes first.
++				h.fx.Runner.cfg.Tenting = true
++				h.fx.Runner.tenter.find = func() string { return "/opt/bin/lym" }
++				h.fx.Runner.tenter.check = func(tenting.Confinement, string, []string) (tenting.Check, error) {
++					return tenting.Check{}, nil
++				}
++				h.engine.heldExpiry = h.run.clock.Now().Add(10 * time.Minute)
++			},
++			check: func(t *testing.T, h *waitRelaunchHarness) {
++				h.checkRelaunched(t)
++				if len(h.engine.aheadRenewals) != 1 || !h.engine.aheadRenewals[0].After(h.engine.heldExpiry) {
++					t.Errorf("RenewLoginAhead calls = %v; want one asking for a token valid past the held one's expiry %v", h.engine.aheadRenewals, h.engine.heldExpiry)
++				}
++				if spec := h.engine.prepared[0]; spec.ResumeSessionID != "session-1" || spec.Prompt != loginAheadLine || !spec.SkipSkillLoadTurn {
++					t.Errorf("the restart's Prepare spec = %+v; want session-1 resumed with the renewed-ahead line and no skill-load turn", spec)
++				}
++				// The turn that ended held without its output files is noticed as held; no login notice may follow it.
++				if notices := slices.DeleteFunc(slices.Clone(h.notices), func(notice string) bool { return !strings.HasPrefix(notice, "[tenter]") }); len(notices) != 0 {
++					t.Errorf("tenter notices = %q; want none", notices)
++				}
++			},
++		},
++		{
++			name: "ATentedSessionWhoseLoginIsNotRenewedAheadKeepsRunningAndIsNoticedToNobody", timeout: 75 * time.Second,
++			events: "START\nSTOP:held\n",
++			setup: func(h *waitRelaunchHarness) {
++				h.reed.Screen = "IDLE"
++				h.run.state.Tented = true
++				h.fx.Runner.cfg.Tenting = true
++				h.fx.Runner.tenter.find = func() string { return "/opt/bin/lym" }
++				h.fx.Runner.tenter.check = func(tenting.Confinement, string, []string) (tenting.Check, error) {
++					return tenting.Check{}, nil
++				}
++				h.engine.heldExpiry = h.run.clock.Now().Add(10 * time.Minute)
++				h.engine.aheadErr = errors.New("the login was not renewed ahead of its expiry")
++			},
++			check: func(t *testing.T, h *waitRelaunchHarness) {
++				// The first check, then one per tentingCheckEvery up to the 75 s timeout.
++				if got := len(h.engine.aheadRenewals); got != 3 {
++					t.Errorf("RenewLoginAhead calls = %d; want 3", got)
++				}
++				if got := callsOf(h.reed.CallLog, "EndStrandProcess") + callsOf(h.reed.CallLog, "RelaunchStrand"); got != 0 {
++					t.Errorf("reed calls = %v; want the session neither ended nor relaunched", h.reed.CallLog)
++				}
++				// The turn that ended held without its output files is noticed as held; the failed renewals are noticed to nobody.
++				if notices := slices.DeleteFunc(slices.Clone(h.notices), func(notice string) bool { return !strings.HasPrefix(notice, "[tenter]") }); len(notices) != 0 {
++					t.Errorf("tenter notices = %q; want none", notices)
++				}
++			},
++		},
++		{
++			name: "ATentedSessionWhoseHeldLoginOutlastsTheWindowRenewsNothingAhead", timeout: 2 * time.Minute,
++			events: "START\nSTOP:held\n",
++			setup: func(h *waitRelaunchHarness) {
++				h.reed.Screen = "IDLE"
++				h.run.state.Tented = true
++				h.fx.Runner.cfg.Tenting = true
++				h.fx.Runner.tenter.find = func() string { return "/opt/bin/lym" }
++				h.fx.Runner.tenter.check = func(tenting.Confinement, string, []string) (tenting.Check, error) {
++					return tenting.Check{}, nil
++				}
++				h.engine.heldExpiry = h.run.clock.Now().Add(time.Hour)
++			},
++			check: func(t *testing.T, h *waitRelaunchHarness) {
++				if len(h.engine.aheadRenewals) != 0 {
++					t.Errorf("RenewLoginAhead calls = %v; want none", h.engine.aheadRenewals)
++				}
++			},
++		},
+ 		{
+ 			name: "AFailedLoginOfASessionOutsideTenterRenewsNothing", timeout: 2 * time.Minute,
+ 			events: "START\nAUTHERR:authentication_failed\n",
+diff --git a/internal/shuttleengine/claudeengine/accountregistry.go b/internal/shuttleengine/claudeengine/accountregistry.go
+index e4eecea4f..2f10523b9 100644
+--- a/internal/shuttleengine/claudeengine/accountregistry.go
++++ b/internal/shuttleengine/claudeengine/accountregistry.go
+@@ -52,6 +52,7 @@ func (c *Claude) userStateDir() (string, error) {
+ 
+ // machineDir returns the machine-wide Claude account directory under the per-user lym state directory.
+ // It holds the account registry, the usage records, the session ledger, the sample logs and the cached status lines.
++// It also holds the login renewals' records.
+ func (c *Claude) machineDir() (string, error) {
+ 	stateDir, err := c.userStateDir()
+ 	if err != nil {
+diff --git a/internal/shuttleengine/claudeengine/accountverbs.go b/internal/shuttleengine/claudeengine/accountverbs.go
+index 38cf4a923..51687b46c 100644
+--- a/internal/shuttleengine/claudeengine/accountverbs.go
++++ b/internal/shuttleengine/claudeengine/accountverbs.go
+@@ -154,7 +154,9 @@ func (c *Claude) HubLetters() ([]string, bool, error) {
+ // `none` when nothing refuses or no known reset ends it.
+ // An account no hub letter maps to says so in place of its admission, since no session of the hub runs on it.
+ // Under each account come its windows, each with its use, reset, reading age and forecast,
+-// or that the account's plan lacks it; then its active launches and open reservations per kind.
++// or that the account's plan lacks it.
++// Then come when its login runs out, and its active launches and open reservations per kind.
++// A login that ran out names the step that logs the account in again, and one whose end is not known says so.
+ // With pacing on, an account the hub's orchs run on then names the reserve that keeps it for them.
+ // The last fact is the account a fresh session that lets the engine pick would take now, and why;
+ // in a task worktree that pick holds the orch reserve.
+@@ -207,7 +209,7 @@ func (c *Claude) ShowAccounts() (string, error) {
+ 	}
+ 	lines = append(lines, letters.hubLettersText(accounts))
+ 	for _, forecast := range forecasts {
+-		shown := accountUsageOf(forecast, letters.lettersOf(forecast.account.number, hub), now)
++		shown := c.withLoginStanding(accountUsageOf(forecast, letters.lettersOf(forecast.account.number, hub), now), forecast.account.configDir)
+ 		admits := "admits a session"
+ 		refusal, until := forecast.refusalUntil(activeLaunch{}, pacing, now)
+ 		if len(shown.Letters) == 0 {
+@@ -223,6 +225,7 @@ func (c *Claude) ShowAccounts() (string, error) {
+ 		for i, window := range shown.Windows {
+ 			lines = append(lines, fmt.Sprintf("  %s: %s", accountWindows[i], windowFactText(window, now)))
+ 		}
++		lines = append(lines, "  login: "+loginStandingText(shown, now))
+ 		lines = append(lines, "  active: "+kindCountsText(shown.Active))
+ 		if len(forecast.reserved) > 0 {
+ 			lines = append(lines, "  reserved: "+kindCountsText(kindCounts(forecast.reserved)))
+@@ -279,6 +282,8 @@ func (c *Claude) ExplainPicks() (string, error) {
+ // a window with a reading carries its use, reset and reading time, whether the reading is older than the window,
+ // and the forecast at its horizon; a window the account's plan lacks is marked absent.
+ // An account also carries its active launches per kind and an active usage limit's block.
++// It carries when its login runs out, the zero time when that is not known,
++// and the step that logs it in again, named by its first hub letter or else its number.
+ // Next is the account a fresh `auto` session would take now among those the hub's letters map to, with the reason;
+ // with no account registered there is none.
+ // Waits are the fresh launches in the hub's task worktrees that wait for account room.
+@@ -306,7 +311,7 @@ func (c *Claude) AccountOverview() (shuttleengine.AccountOverview, error) {
+ 		if letters.listed != nil && len(accountLetters) == 0 {
+ 			continue
+ 		}
+-		overview.Accounts = append(overview.Accounts, accountUsageOf(forecast, accountLetters, now))
++		overview.Accounts = append(overview.Accounts, c.withLoginStanding(accountUsageOf(forecast, accountLetters, now), forecast.account.configDir))
+ 	}
+ 	if len(accounts) == 0 {
+ 		overview.Warnings = append(overview.Warnings, fmt.Sprintf(
+diff --git a/internal/shuttleengine/claudeengine/accountverbs_test.go b/internal/shuttleengine/claudeengine/accountverbs_test.go
+index 63dd1442e..9a3432137 100644
+--- a/internal/shuttleengine/claudeengine/accountverbs_test.go
++++ b/internal/shuttleengine/claudeengine/accountverbs_test.go
+@@ -7,6 +7,7 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"os"
++	"path/filepath"
+ 	"reflect"
+ 	"strings"
+ 	"testing"
+@@ -263,9 +264,10 @@ func TestClaude_AccountOverview(t *testing.T) {
+ 	absent := func(label string) shuttleengine.UsageWindow {
+ 		return shuttleengine.UsageWindow{Label: label, Absent: true}
+ 	}
++	loginEnds := now.Add(50 * time.Hour).UTC()
+ 	first := shuttleengine.AccountUsage{Name: "A [1]", Number: 1, Letters: []string{"A"}, Windows: []shuttleengine.UsageWindow{
+ 		{Label: "5h", Read: true, UsedPercentage: 40, ResetsAt: resets.UTC(), ReadAt: now.UTC(), Forecast: 40}, absent("7d"),
+-	}}
++	}, LoginEndsAt: loginEnds, LoginStep: "`lym claude login A`"}
+ 	tests := []struct {
+ 		name    string
+ 		machine string
+@@ -282,7 +284,7 @@ func TestClaude_AccountOverview(t *testing.T) {
+ 					first,
+ 					{Name: "B [2]", Number: 2, Letters: []string{"B"}, Windows: []shuttleengine.UsageWindow{
+ 						absent("5h"), {Label: "7d", Read: true, Stale: true, UsedPercentage: 20, ResetsAt: weekResets.UTC(), ReadAt: weekRead.UTC(), Forecast: 20},
+-					}},
++					}, LoginStep: "`lym claude login B`"},
+ 				},
+ 				Next:       "B [2]",
+ 				NextReason: "admits the session; total 135.4: weekly_spend 134.4 × 1, window_room 1 × 1",
+@@ -327,6 +329,9 @@ func TestClaude_AccountOverview(t *testing.T) {
+ 
+ 			engine, _ := verbsEngine(t, tt.machine, shuttleengine.Worktree{Name: "t", Kind: shuttleengine.WorktreeTask}, now, tt.registered...)
+ 			loginAccounts(t, engine.home, 1, 2)
++			// Account 1's credentials name when its login runs out; account 2's lack the field, so its end is not known.
++			writeClaudeLayer(t, filepath.Join(numberedConfigDir(engine.home, 1), credentialsFileName),
++				fmt.Sprintf(`{"claudeAiOauth":{"refreshTokenExpiresAt":%d}}`, loginEnds.UnixMilli()))
+ 			if tt.list != "" {
+ 				listHubLetters(t, engine, tt.list)
+ 			}
+@@ -368,6 +373,10 @@ func TestClaude_ShowAccounts(t *testing.T) {
+ 		worktree.Account = toldAccountSetting("auto")
+ 		engine, _ := verbsEngine(t, "", worktree, now, registeredOneTwo...)
+ 		loginAccounts(t, engine.home, 1, 2)
++		// Account 2's login runs out in 50 hours; account 1's credentials lack the field.
++		loginEnds := now.Add(50 * time.Hour)
++		writeClaudeLayer(t, filepath.Join(numberedConfigDir(engine.home, 2), credentialsFileName),
++			fmt.Sprintf(`{"claudeAiOauth":{"refreshTokenExpiresAt":%d}}`, loginEnds.UnixMilli()))
+ 		if err := engine.SetAccount("1"); err != nil {
+ 			t.Fatalf("SetAccount: %v", err)
+ 		}
+@@ -397,11 +406,13 @@ func TestClaude_ShowAccounts(t *testing.T) {
+ 				blockedFirst.UTC().Format(time.RFC3339) + ", blocked until " + blockedFirst.UTC().Format(time.RFC3339),
+ 			"  five_hour: 90% used, resets " + reset.UTC().Format(time.RFC3339) + ", forecast 90%",
+ 			"  seven_day: absent, the account's plan has no such window",
++			"  login: not known when it needs a new login",
+ 			"  active: none",
+ 			"B [2] (" + numberedConfigDir(engine.home, 2) + "): admits no session: a usage limit blocks it until " +
+ 				blocked.UTC().Format(time.RFC3339) + ", blocked until " + blocked.UTC().Format(time.RFC3339),
+ 			"  five_hour: not read, forecast 0%",
+ 			"  seven_day: not read, forecast 0%",
++			"  login: needs a new login in 2d 2h, at " + loginEnds.UTC().Format(time.RFC3339),
+ 			"  active: none",
+ 			"a fresh auto session gets A [1]: every account is blocked by a usage limit, and its block ends first",
+ 		}, "\n")
+@@ -546,10 +557,12 @@ func TestClaude_ShowAccounts(t *testing.T) {
+ 					"A [1] (" + numberedConfigDir(home, 1) + "): admits a session, blocked until none",
+ 					"  five_hour: not read, forecast 0%",
+ 					"  seven_day: not read, forecast 0%",
++					"  login: not known when it needs a new login",
+ 					"  active: none",
+ 					"B [2] (" + numberedConfigDir(home, 2) + "): admits a session, blocked until none",
+ 					"  five_hour: not read, forecast 0%",
+ 					"  seven_day: not read, forecast 0%",
++					"  login: not known when it needs a new login",
+ 					"  active: none",
+ 					"a fresh auto session gets no account: no registered account holds a login",
+ 				}
+@@ -564,10 +577,12 @@ func TestClaude_ShowAccounts(t *testing.T) {
+ 					"A [1] (" + numberedConfigDir(home, 1) + "): admits a session, blocked until none",
+ 					"  five_hour: not read, forecast 0%",
+ 					"  seven_day: not read, forecast 0%",
++					"  login: not known when it needs a new login",
+ 					"  active: none",
+ 					"[2] (" + numberedConfigDir(home, 2) + "): no letter of the hub maps to it, so no session of the hub runs on it, blocked until none",
+ 					"  five_hour: not read, forecast 0%",
+ 					"  seven_day: not read, forecast 0%",
++					"  login: not known when it needs a new login",
+ 					"  active: none",
+ 					"a fresh auto session gets no account: no registered account holds a login",
+ 				}
+diff --git a/internal/shuttleengine/claudeengine/claudeengine.go b/internal/shuttleengine/claudeengine/claudeengine.go
+index a03b20883..c688752e9 100644
+--- a/internal/shuttleengine/claudeengine/claudeengine.go
++++ b/internal/shuttleengine/claudeengine/claudeengine.go
+@@ -196,6 +196,8 @@ func validateSessionID(id string) error {
+ // So does a resume with no record, and either picks as for a session of no known kind.
+ // Both launch lines then export or unset CLAUDE_CONFIG_DIR for it.
+ // account.json records the directory and account the run launched under.
++// The run directory also records the access token the credentials there hold as the session starts.
++// The record holds the token's digest and expiry.
+ // The scope's installed plugins and the manifest's user setup are read from that directory.
+ // The settings run lym's account status line, whatever account the session runs under.
+ // It names the session's kind, from spec.Role else spec.ConfigRole.
+@@ -402,6 +404,7 @@ func (c *Claude) Prepare(runDir string, spec shuttleengine.Spec, cfg shuttleengi
+ 	if err := writeLaunchedAccount(runDir, launched); err != nil {
+ 		return shuttleengine.Launch{}, fmt.Errorf("write the launched account: %w", err)
+ 	}
++	recordLaunchLogin(runDir, launched.ConfigDir)
+ 	err = c.writeLaunchManifest(runDir, launchArtifacts{
+ 		spec:             spec,
+ 		cfg:              cfg,
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index 02b774313..735b60233 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -164,7 +164,8 @@
+ // A running session's status line reads its account each minute, so only an account with no session goes stale.
+ // The reading comes from Claude's account usage endpoint, with the access token of the account's own login.
+ // The token is read from the credentials file in the account's config directory, so a darwin keychain login gives none.
+-// A token past its expiry is never renewed, since a renewal would rotate the login under the sessions that hold it.
++// The usage reading never renews a token past its expiry.
++// A renewal there would rotate the login under the sessions that hold it.
+ // The endpoint is a Claude Code internal.
+ // A refused request, an unreachable endpoint or an undecodable answer is logged.
+ // The stored reading then stands.
+@@ -234,11 +235,25 @@
+ // one already unexpired counts without the command, unless the session failed its login again since its restart.
+ // After such a repeat failure, an unexpired token other than the one the restart resumed on counts without the command.
+ // The command's own output is never read.
++// Each launch records in the run directory the digest and expiry of the token the session takes up.
++// HeldLoginExpiry reads that expiry.
++// RenewLoginAhead counts a token other than that one, valid past the time it is given, as renewed without the command.
++// Otherwise it runs the same command, only outside every tent, and judges the credentials file it leaves the same way.
++// RenewDueLogins runs that command, outside every tent, on one account per call.
++// It picks the hub's account whose access token expires first before the time it is given.
++// An account whose renewal keeps failing is left alone for a back-off that doubles up to an hour.
++// Every renewal of one config directory holds that directory's lock and reads the credentials file again under it.
++// Two renewals so never spend one refresh token.
++// It leaves alone a login whose refreshTokenExpiresAt has passed, which only the operator's new login renews.
++// A tented session's waiting process inside a tent then finds the renewed token and resumes on it.
+ // SetAccount, ShowAccounts and RecordStatusLine are the verbs of `lym claude`.
+ // AccountOverview gives a view outside the engine each of the hub's registered accounts by letters and number.
+ // Those are every registered account, except while the hub sets `claude.account_letters`.
+ // They are then only the accounts its letters map to.
+ // Each shows its block, and each window's use, reset, reading time, staleness, absence and forecast.
++// Each also shows when its login runs out, read from `claudeAiOauth.refreshTokenExpiresAt` in its credentials file,
++// and the `lym claude login` step that logs it in again; ShowAccounts names the same.
++// A credentials file that does not read or lacks the field shows that end as not known, never as passed.
+ // It also gives the account a fresh `auto` session would take, with the reason.
+ // It warns of no registration and of a retired key.
+ // It also warns of a `claude.account_letters` list that maps to no registered account.
+diff --git a/internal/shuttleengine/claudeengine/loginrenew.go b/internal/shuttleengine/claudeengine/loginrenew.go
+index 17ae2eb99..357b3ce80 100644
+--- a/internal/shuttleengine/claudeengine/loginrenew.go
++++ b/internal/shuttleengine/claudeengine/loginrenew.go
+@@ -1,6 +1,9 @@
+ // loginrenew.go renews the Claude login of the account a tented session runs under, from a process outside every tent.
+ // A tented session cannot write the account's credentials file, so it cannot store a token it renews.
+ // The renewal runs Claude Code itself on the account's config directory and judges by the credentials file it leaves.
++// It renews after a failed login, and ahead of the expiry of the token the session holds.
++// It also renews the hub's account whose token runs out first, one per call, for a caller outside every tent.
++// Every renewal of one config directory holds that directory's lock, so two never spend one refresh token.
+ 
+ package claudeengine
+ 
+@@ -14,15 +17,21 @@ import (
+ 	"os"
+ 	"os/exec"
+ 	"path/filepath"
++	"runtime"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/state"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+ 
+-var _ shuttleengine.LoginRenewer = (*Claude)(nil)
++var (
++	_ shuttleengine.LoginRenewer = (*Claude)(nil)
++	_ shuttleengine.LoginKeeper  = (*Claude)(nil)
++)
+ 
+ // loginRenewalArgs are the arguments of the Claude Code command a renewal runs.
+ // It loads the account's login without starting a session or sending a prompt.
+@@ -33,14 +42,34 @@ var loginRenewalArgs = []string{"auth", "status"}
+ // loginRenewalTimeout bounds the Claude Code command a renewal runs.
+ const loginRenewalTimeout = 30 * time.Second
+ 
+-// resumedLoginFileName is the record, in a run's directory, of the access token a renewal last counted as renewed.
+-// The run's session was restarted on that token, so a failed login after the restart is the provider refusing it.
++// The back-off of an account whose renewal for tented sessions keeps failing.
++const (
++	// loginRenewalBackoffFirst is how long an account is left alone after its first failed renewal in a row.
++	// Each further failure doubles it.
++	loginRenewalBackoffFirst = time.Minute
++	// loginRenewalBackoffMax caps how long an account is left alone.
++	loginRenewalBackoffMax = time.Hour
++)
++
++// loginRenewalBackoff is the record of an account whose renewal for tented sessions failed.
++type loginRenewalBackoff struct {
++	// Failures counts the renewals that failed in a row.
++	Failures int `json:"failures,omitempty"`
++	// RetryAt is the Unix time in milliseconds before which the account is not renewed again; 0 for none.
++	RetryAt int64 `json:"retryAt,omitempty"`
++}
++
++// heldLoginFileName is the record, in a run's directory, of the access token the run's session holds.
++// A launch records the token the credentials file holds as it starts the session,
++// and a renewal after a failed login records the token it counted as renewed.
+ // The record lives in the run's directory, so a process that attaches to the run anew reads it too.
+-const resumedLoginFileName = "login-resumed.json"
++const heldLoginFileName = "login-held.json"
+ 
+-// resumedLogin is the record resumedLoginFileName holds: the token's SHA-256 digest, never the token.
+-type resumedLogin struct {
++// heldLogin is the record heldLoginFileName holds: the token's SHA-256 digest, never the token, and its expiry.
++type heldLogin struct {
+ 	TokenSHA256 string `json:"tokenSha256"`
++	// ExpiresAt is the token's expiry in Unix milliseconds, 0 for a login that records none.
++	ExpiresAt int64 `json:"expiresAt,omitempty"`
+ }
+ 
+ // loginTokenDigest returns the hex SHA-256 digest of token.
+@@ -49,60 +78,89 @@ func loginTokenDigest(token string) string {
+ 	return hex.EncodeToString(sum[:])
+ }
+ 
+-// readResumedLogin returns the digest of the token last counted as renewed for the run in runDir.
+-// It also reports whether there is one.
++// readHeldLogin returns the record of the token the session of the run in runDir holds, and whether there is one.
+ // An unreadable record counts as none.
+-func readResumedLogin(runDir string) (string, bool) {
+-	path := filepath.Join(runDir, resumedLoginFileName)
+-	record, found, err := state.ReadJSON[resumedLogin](path, lockPathOf(path))
++func readHeldLogin(runDir string) (heldLogin, bool) {
++	path := filepath.Join(runDir, heldLoginFileName)
++	record, found, err := state.ReadJSON[heldLogin](path, lockPathOf(path))
+ 	if err != nil || !found || record.TokenSHA256 == "" {
+-		return "", false
++		return heldLogin{}, false
++	}
++	return record, true
++}
++
++// rememberHeldLogin records login as the one the session of the run in runDir holds.
++// A failed write is logged at Warn, since the launch or renewal it follows still holds.
++func rememberHeldLogin(runDir string, login loginToken) {
++	path := filepath.Join(runDir, heldLoginFileName)
++	record := heldLogin{TokenSHA256: loginTokenDigest(login.accessToken)}
++	if !login.expiresAt.IsZero() {
++		record.ExpiresAt = login.expiresAt.UnixMilli()
++	}
++	if err := state.WriteJSON(path, lockPathOf(path), record); err != nil {
++		logger.Warn("claudeengine: record the token a run's session holds failed", "runDir", runDir, "error", err)
++	}
++}
++
++// recordLaunchLogin records the token the credentials file in configDir holds as the one the launch's session takes up.
++// A file that holds no readable token drops an earlier launch's record, so no stale expiry stands for the session.
++func recordLaunchLogin(runDir, configDir string) {
++	login, err := readLoginToken(configDir)
++	if err == nil {
++		rememberHeldLogin(runDir, login)
++		return
++	}
++	if err := os.Remove(filepath.Join(runDir, heldLoginFileName)); err != nil && !errors.Is(err, os.ErrNotExist) {
++		logger.Warn("claudeengine: drop the record of the token a run's session holds failed", "runDir", runDir, "error", err)
+ 	}
+-	return record.TokenSHA256, true
+ }
+ 
+-// rememberResumedLogin records token as the one last counted as renewed for the run in runDir.
+-// A failed write is logged at Warn, since the renewal it follows still holds.
+-func rememberResumedLogin(runDir, token string) {
+-	path := filepath.Join(runDir, resumedLoginFileName)
+-	if err := state.WriteJSON(path, lockPathOf(path), resumedLogin{TokenSHA256: loginTokenDigest(token)}); err != nil {
+-		logger.Warn("claudeengine: record the token a login renewal counted failed", "runDir", runDir, "error", err)
++// renewalAccount returns the config directory the run in runDir launched under,
++// and the way forward that logs its account in again.
++// It refuses a run that records no account.
++func (c *Claude) renewalAccount(runDir string) (configDir, wayForward string, err error) {
++	launched, found, err := readLaunchedAccount(runDir)
++	if err != nil {
++		return "", "", fmt.Errorf("claudeengine: read the account the run in %s launched under: %w", runDir, err)
++	}
++	if !found || launched.ConfigDir == "" {
++		return "", "", fmt.Errorf("claudeengine: the run in %s records no account it launched under, so no login is renewed; way forward: log the run's account in again with %s",
++			runDir, c.loginStep("<account>"))
+ 	}
++	return launched.ConfigDir, "way forward: log the account in again with " + c.loginStep(cmp.Or(launched.Account, "<account>")), nil
+ }
+ 
+ // RenewLogin implements shuttleengine.LoginRenewer for the config directory the run's account record names.
+ // A token that is not expired counts as renewed, since another session or a login may have renewed it since.
+-// With again set the provider refused the token the run's last renewal counted, which the run's directory records.
++// With again set the provider refused the token the run's session holds, which the run's directory records.
+ // Only an unexpired token other than that one then counts without the command.
+ // Otherwise it runs `claude auth status` with CLAUDE_CONFIG_DIR set to that directory.
+ // It runs it only when this process is outside every tent, since a token renewed inside one could not be stored.
++// It runs it under the directory's renewal lock.
+ // Inside a tent it returns an error instead.
+ // The login is renewed when the credentials file then holds a token that is not expired.
+ // With again set it must also differ from the refused token.
+-// That is the file's token before the command when the engine counted none for the run.
++// That is the file's token before the command when the run's directory records none.
++// A file that holds such a token once the lock is held, stored by a renewal that held the lock first, runs no command.
+ // The executable is claude.binary when the engine is told a hub's directories, and `claude` on PATH otherwise.
+ // An error names `lym claude login` for the account as the way forward, and none holds the file's content.
+ func (c *Claude) RenewLogin(runDir string, again bool) error {
+-	launched, found, err := readLaunchedAccount(runDir)
++	configDir, wayForward, err := c.renewalAccount(runDir)
+ 	if err != nil {
+-		return fmt.Errorf("claudeengine: read the account the run in %s launched under: %w", runDir, err)
+-	}
+-	if !found || launched.ConfigDir == "" {
+-		return fmt.Errorf("claudeengine: the run in %s records no account it launched under, so no login is renewed; way forward: log the run's account in again with %s",
+-			runDir, c.loginStep("<account>"))
++		return err
+ 	}
+-	configDir := launched.ConfigDir
+-	wayForward := "way forward: log the account in again with " + c.loginStep(cmp.Or(launched.Account, "<account>"))
+ 	before, beforeErr := readLoginToken(configDir)
+-	refused, refusedKnown := readResumedLogin(runDir)
+-	if beforeErr == nil && before.usableAt(c.now()) && (!again || refusedKnown && loginTokenDigest(before.accessToken) != refused) {
+-		rememberResumedLogin(runDir, before.accessToken)
++	held, heldKnown := readHeldLogin(runDir)
++	refused := held.TokenSHA256
++	if beforeErr == nil && before.usableAt(c.now()) && (!again || heldKnown && loginTokenDigest(before.accessToken) != refused) {
++		rememberHeldLogin(runDir, before)
+ 		return nil
+ 	}
+ 	if c.insideTent() {
+ 		return fmt.Errorf("claudeengine: the login in %s was not renewed, since this process runs inside a tent, where a renewed login cannot be stored; %s",
+ 			configDir, wayForward)
+ 	}
++	refusedKnown := heldKnown
+ 	if !refusedKnown && beforeErr == nil {
+ 		refused, refusedKnown = loginTokenDigest(before.accessToken), true
+ 	}
+@@ -110,7 +168,10 @@ func (c *Claude) RenewLogin(runDir string, again bool) error {
+ 	if err != nil {
+ 		return err
+ 	}
+-	runErr := c.runLoginRenewal(binary, configDir)
++	renewed := func(login loginToken) bool {
++		return login.usableAt(c.now()) && (!again || !refusedKnown || loginTokenDigest(login.accessToken) != refused)
++	}
++	runErr := c.renewLoginUnderLock(binary, configDir, renewed)
+ 	after, err := readLoginToken(configDir)
+ 	switch {
+ 	case err != nil:
+@@ -122,10 +183,141 @@ func (c *Claude) RenewLogin(runDir string, again bool) error {
+ 		return fmt.Errorf("claudeengine: the provider refused the login in %s again, and Claude Code did not replace its access token%s; %s",
+ 			configDir, causeSuffix(runErr), wayForward)
+ 	}
+-	rememberResumedLogin(runDir, after.accessToken)
++	rememberHeldLogin(runDir, after)
++	return nil
++}
++
++// HeldLoginExpiry implements shuttleengine.LoginRenewer from the run directory's record of the token its session holds.
++// known is false for a run that records no token, and for a token that records no expiry.
++func (c *Claude) HeldLoginExpiry(runDir string) (expiresAt time.Time, known bool) {
++	held, found := readHeldLogin(runDir)
++	if !found || held.ExpiresAt == 0 {
++		return time.Time{}, false
++	}
++	return time.UnixMilli(held.ExpiresAt).UTC(), true
++}
++
++// RenewLoginAhead implements shuttleengine.LoginRenewer for the config directory the run's account record names.
++// A token other than the one the run's directory records for its session, valid past validPast, counts as renewed.
++// Another session, a renewal by a process outside every tent, or a login may have stored such a token.
++// Otherwise it runs `claude auth status` with CLAUDE_CONFIG_DIR set to that directory, only outside every tent.
++// It runs it under the directory's renewal lock, and not at all when the file holds such a token once the lock is held.
++// The login is then renewed when the credentials file holds such a token.
++// It records nothing, since the restart that takes up the token records it at its launch.
++// No error it returns holds the file's content.
++func (c *Claude) RenewLoginAhead(runDir string, validPast time.Time) error {
++	configDir, _, err := c.renewalAccount(runDir)
++	if err != nil {
++		return err
++	}
++	held, heldKnown := readHeldLogin(runDir)
++	replaces := func(login loginToken) bool {
++		return (!heldKnown || loginTokenDigest(login.accessToken) != held.TokenSHA256) &&
++			(login.expiresAt.IsZero() || login.expiresAt.After(validPast))
++	}
++	if before, err := readLoginToken(configDir); err == nil && replaces(before) {
++		return nil
++	}
++	if c.insideTent() {
++		return fmt.Errorf("claudeengine: the login in %s was not renewed ahead of its expiry, since this process runs inside a tent, where a renewed login cannot be stored",
++			configDir)
++	}
++	binary, err := c.configuredBinary()
++	if err != nil {
++		return err
++	}
++	runErr := c.renewLoginUnderLock(binary, configDir, replaces)
++	after, err := readLoginToken(configDir)
++	switch {
++	case err != nil:
++		return fmt.Errorf("claudeengine: the login in %s was not renewed ahead of its expiry: %w", configDir, errors.Join(runErr, err))
++	case !replaces(after):
++		return fmt.Errorf("claudeengine: the login in %s was not renewed ahead of its expiry: its credentials hold no access token other than the session's valid past %s%s",
++			configDir, validPast.UTC().Format(time.RFC3339), causeSuffix(runErr))
++	}
+ 	return nil
+ }
+ 
++// RenewDueLogins implements shuttleengine.LoginKeeper over the hub's registered accounts.
++// Those are every registered account, except while the hub sets claude.account_letters;
++// they are then only the accounts its letters map to.
++// It picks the one whose credentials file holds the access token that expires first before due.
++// One call so runs at most one command.
++// It picks no token that records no expiry, no unreadable file and no login whose refreshTokenExpiresAt has passed.
++// Nor does it pick an account its back-off leaves alone.
++// It runs `claude auth status` with CLAUDE_CONFIG_DIR set to the picked account's directory.
++// It runs it under the directory's renewal lock.
++// The login is renewed when the file then holds a token that outlasts due, or one that records no expiry.
++// A failed renewal leaves the account alone for loginRenewalBackoffFirst.
++// Each further failure in a row doubles that, up to loginRenewalBackoffMax.
++// An account whose stored refresh token no longer works so does not run at every call, and a renewal ends the back-off.
++// It refuses inside a tent before it reads any account.
++// No error it returns holds the file's content.
++func (c *Claude) RenewDueLogins(due time.Time) error {
++	if c.insideTent() {
++		return errors.New("claudeengine: no login is renewed from inside a tent, where a renewed login cannot be stored")
++	}
++	if _, err := c.loadAccountConfig(); err != nil {
++		return err
++	}
++	accounts, letters, err := c.accountContext()
++	if err != nil {
++		return err
++	}
++	hub := letters.hubLetters(accounts)
++	now := c.now()
++	var (
++		picked       numberedAccount
++		pickedName   string
++		pickedExpiry time.Time
++	)
++	for _, account := range accounts {
++		accountLetters := letters.lettersOf(account.number, hub)
++		if letters.listed != nil && len(accountLetters) == 0 {
++			continue
++		}
++		before, err := readLoginToken(account.configDir)
++		if err != nil || before.expiresAt.IsZero() || before.expiresAt.After(due) {
++			continue
++		}
++		if !pickedExpiry.IsZero() && !before.expiresAt.Before(pickedExpiry) {
++			continue
++		}
++		if ends := readLoginEnd(runtime.GOOS, account.configDir); !ends.IsZero() && !ends.After(now) {
++			continue
++		}
++		backoff, err := c.readLoginRenewalBackoff(account.configDir)
++		if err != nil {
++			return err
++		}
++		if backoff.RetryAt != 0 && now.Before(time.UnixMilli(backoff.RetryAt)) {
++			continue
++		}
++		picked, pickedName, pickedExpiry = account, accountLabel(accountLetters, account.number), before.expiresAt
++	}
++	if pickedExpiry.IsZero() {
++		return nil
++	}
++	binary, err := c.configuredBinary()
++	if err != nil {
++		return err
++	}
++	outlasts := func(login loginToken) bool {
++		return login.expiresAt.IsZero() || login.expiresAt.After(due)
++	}
++	runErr := c.renewLoginUnderLock(binary, picked.configDir, outlasts)
++	after, err := readLoginToken(picked.configDir)
++	var failure error
++	switch {
++	case err != nil:
++		failure = fmt.Errorf("claudeengine: the login of account %s was not renewed: %w", pickedName, errors.Join(runErr, err))
++	case !outlasts(after):
++		failure = fmt.Errorf("claudeengine: the login of account %s was not renewed, and its access token expires at %s%s",
++			pickedName, after.expiresAt.UTC().Format(time.RFC3339), causeSuffix(runErr))
++	}
++	return errors.Join(failure, c.recordLoginRenewalOutcome(picked.configDir, failure == nil, now))
++}
++
+ // insideTent reports whether this process runs inside a tent an agent session was started in.
+ func (c *Claude) insideTent() bool {
+ 	if c.insideTentCheck != nil {
+@@ -142,6 +334,79 @@ func causeSuffix(err error) string {
+ 	return ": " + err.Error()
+ }
+ 
++// renewLoginUnderLock runs the renewal's Claude Code command with binary on configDir.
++// It holds the directory's renewal lock while the command runs.
++// Two renewals of one directory so never run Claude Code at once, which could spend one rotating refresh token twice.
++// Once it holds the lock it reads the credentials file again,
++// and it runs nothing when renewed accepts the token there, which a renewal that held the lock first stored.
++// It waits for the lock at most loginRenewalTimeout, and returns an error when the lock stays held or cannot be taken.
++func (c *Claude) renewLoginUnderLock(binary, configDir string, renewed func(loginToken) bool) error {
++	lockPath, err := c.loginRenewalPath(configDir, ".lock")
++	if err != nil {
++		return err
++	}
++	if err := os.MkdirAll(filepath.Dir(lockPath), 0o755); err != nil {
++		return fmt.Errorf("create the directory of the login renewal lock %s: %w", lockPath, err)
++	}
++	held, acquired, err := lock.AcquireWriteLockWithin(lockPath, loginRenewalTimeout)
++	if err != nil {
++		return fmt.Errorf("lock the login renewal of %s: %w", configDir, err)
++	}
++	if !acquired {
++		return fmt.Errorf("another renewal of the login in %s held its lock past %s", configDir, loginRenewalTimeout)
++	}
++	defer func() { _ = held.Release() }()
++	if current, err := readLoginToken(configDir); err == nil && renewed(current) {
++		return nil
++	}
++	return c.runLoginRenewal(binary, configDir)
++}
++
++// loginRenewalPath returns the path, with ext appended, of the login renewal record of configDir.
++// It sits under the machine-wide Claude account directory, named by a digest of configDir.
++// Every process outside a tent, of any hub on the machine, so reaches the same one.
++func (c *Claude) loginRenewalPath(configDir, ext string) (string, error) {
++	dir, err := c.machineDir()
++	if err != nil {
++		return "", err
++	}
++	sum := sha256.Sum256([]byte(filepath.Clean(configDir)))
++	return filepath.Join(dir, lymdirs.ClaudeLoginRenewalDirName, hex.EncodeToString(sum[:8])+ext), nil
++}
++
++// readLoginRenewalBackoff returns the back-off record of the account whose config directory is configDir.
++// A missing or undecodable record reads as none.
++func (c *Claude) readLoginRenewalBackoff(configDir string) (loginRenewalBackoff, error) {
++	path, err := c.loginRenewalPath(configDir, ".json")
++	if err != nil {
++		return loginRenewalBackoff{}, err
++	}
++	return readCacheRecord[loginRenewalBackoff](path)
++}
++
++// recordLoginRenewalOutcome keeps the back-off record of configDir's account after a renewal at now.
++// A renewal clears the record.
++// A failure leaves the account alone for loginRenewalBackoffFirst, doubled for each failure in a row before it.
++// The delay stops growing at loginRenewalBackoffMax.
++func (c *Claude) recordLoginRenewalOutcome(configDir string, renewed bool, now time.Time) error {
++	path, err := c.loginRenewalPath(configDir, ".json")
++	if err != nil {
++		return err
++	}
++	err = updateCacheRecord(path, func(current loginRenewalBackoff) (loginRenewalBackoff, error) {
++		if renewed {
++			return loginRenewalBackoff{}, nil
++		}
++		// Six doublings already pass the cap, and stopping there keeps the shift from overflowing.
++		delay := min(loginRenewalBackoffFirst<<min(current.Failures, 6), loginRenewalBackoffMax)
++		return loginRenewalBackoff{Failures: current.Failures + 1, RetryAt: now.Add(delay).UnixMilli()}, nil
++	})
++	if err != nil {
++		return fmt.Errorf("claudeengine: record the back-off of the login renewal in %s: %w", configDir, err)
++	}
++	return nil
++}
++
+ // runLoginRenewal runs the renewal's Claude Code command with binary on configDir.
+ func (c *Claude) runLoginRenewal(binary, configDir string) error {
+ 	if c.loginRenewal != nil {
+diff --git a/internal/shuttleengine/claudeengine/loginrenew_test.go b/internal/shuttleengine/claudeengine/loginrenew_test.go
+index 97485661e..0ed726756 100644
+--- a/internal/shuttleengine/claudeengine/loginrenew_test.go
++++ b/internal/shuttleengine/claudeengine/loginrenew_test.go
+@@ -4,6 +4,7 @@
+ package claudeengine
+ 
+ import (
++	"cmp"
+ 	"fmt"
+ 	"path/filepath"
+ 	"slices"
+@@ -11,6 +12,7 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -52,7 +54,7 @@ func TestClaude_RenewLogin(t *testing.T) {
+ 				t.Fatalf("record the run's account: %v", err)
+ 			}
+ 			var runs []string
+-			engine := &Claude{now: func() time.Time { return now }, insideTentCheck: func() bool { return tt.inside }}
++			engine := &Claude{now: func() time.Time { return now }, stateDir: t.TempDir(), insideTentCheck: func() bool { return tt.inside }}
+ 			engine.loginRenewal = func(binary, dir string) error {
+ 				runs = append(runs, binary+" "+dir)
+ 				if tt.renews {
+@@ -83,6 +85,158 @@ func TestClaude_RenewLogin(t *testing.T) {
+ 	}
+ }
+ 
++// TestClaude_RenewLoginAhead pins the record of the token a launch's session takes up.
++// It also pins when a renewal ahead of that token's expiry runs Claude Code and counts a token as renewed.
++func TestClaude_RenewLoginAhead(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
++	held := now.Add(10 * time.Minute)
++	validPast := now.Add(15 * time.Minute)
++	tests := []struct {
++		name string
++		// stored, when set, is a token another process stored after the launch, expiring in storedIn.
++		stored   string
++		storedIn time.Duration
++		// storedLate makes another renewer store token-stored, valid eight hours, while the tent check runs.
++		// The check falls after the renewal read the file and before it takes the renewal lock.
++		storedLate bool
++		// inside makes the process read as running inside a tent.
++		inside bool
++		// renews makes the stand-in for Claude Code write a new token that expires in eight hours.
++		renews   bool
++		wantRuns int
++		wantErr  bool
++	}{
++		{name: "ATokenAnotherProcessStoredThatOutlastsTheWindowCountsWithNoCommandRun", stored: "token-stored", storedIn: 8 * time.Hour},
++		{name: "ATokenAnotherProcessStoredThatExpiresInsideTheWindowIsRenewedByTheCommand", stored: "token-stored", storedIn: 12 * time.Minute, renews: true, wantRuns: 1},
++		{name: "TheSessionsOwnTokenIsRenewedByTheCommand", renews: true, wantRuns: 1},
++		{name: "TheSessionsOwnTokenTheCommandLeavesIsNotRenewed", wantRuns: 1, wantErr: true},
++		{name: "TheSessionsOwnTokenIsNotRenewedFromInsideATent", inside: true, renews: true, wantErr: true},
++		{name: "ATokenAnotherProcessStoredCountsFromInsideATent", stored: "token-stored", storedIn: 8 * time.Hour, inside: true},
++		{name: "ATokenARenewalHoldingTheLockStoredIsTakenUpWithNoCommandRun", storedLate: true, renews: true},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			configDir := t.TempDir()
++			runDir := t.TempDir()
++			if err := writeLaunchedAccount(runDir, launchedAccount{ConfigDir: configDir, Account: "2"}); err != nil {
++				t.Fatalf("record the run's account: %v", err)
++			}
++			writeLogin(t, configDir, "token-held", held)
++			recordLaunchLogin(runDir, configDir)
++			if tt.stored != "" {
++				writeLogin(t, configDir, tt.stored, now.Add(tt.storedIn))
++			}
++			var runs []string
++			insideTent := func() bool {
++				if tt.storedLate {
++					writeLogin(t, configDir, "token-stored", now.Add(8*time.Hour))
++				}
++				return tt.inside
++			}
++			engine := &Claude{now: func() time.Time { return now }, stateDir: t.TempDir(), insideTentCheck: insideTent}
++			engine.loginRenewal = func(binary, dir string) error {
++				runs = append(runs, binary+" "+dir)
++				if tt.renews {
++					writeLogin(t, dir, "token-new", now.Add(8*time.Hour))
++				}
++				return nil
++			}
++
++			if got, known := engine.HeldLoginExpiry(runDir); !known || !got.Equal(held) {
++				t.Fatalf("HeldLoginExpiry() = %v, %v; want the launch's token's expiry %v, true", got, known, held)
++			}
++			err := engine.RenewLoginAhead(runDir, validPast)
++			if (err != nil) != tt.wantErr {
++				t.Fatalf("RenewLoginAhead() error = %v; want an error %v", err, tt.wantErr)
++			}
++			if err != nil && strings.Contains(err.Error(), "token-held") {
++				t.Errorf("RenewLoginAhead() error = %q; want it to hold no token", err)
++			}
++			if want := slices.Repeat([]string{"claude " + configDir}, tt.wantRuns); !slices.Equal(runs, want) {
++				t.Errorf("Claude Code runs = %q; want %q", runs, want)
++			}
++		})
++	}
++}
++
++// TestClaude_RenewDueLogins pins which of the hub's accounts a renewal for tented sessions runs Claude Code on.
++// It also pins what that renewal counts as renewed.
++func TestClaude_RenewDueLogins(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	now := time.Unix(3_000_000, 0)
++	due := now.Add(15 * time.Minute)
++	tests := []struct {
++		name string
++		// ranOut makes account 1's login record a refreshTokenExpiresAt that has passed.
++		ranOut bool
++		inside bool
++		// renews makes the stand-in for Claude Code write a new token that expires in eight hours.
++		renews bool
++		// secondExpiresIn is how long after now account 2's token expires; account 1's expires in ten minutes.
++		secondExpiresIn time.Duration
++		// callAgain makes a second call at the same time, which must return nil.
++		callAgain bool
++		// wantRuns are the accounts Claude Code runs on over every call, by number.
++		wantRuns []int
++		wantErr  string
++	}{
++		{name: "ADueTokenIsRenewedAndOneThatOutlastsTheWindowIsLeftAlone", renews: true, wantRuns: []int{1}},
++		{name: "OfTwoDueTokensOnlyTheOneExpiringFirstIsRenewed", secondExpiresIn: 12 * time.Minute, renews: true, wantRuns: []int{1}},
++		{name: "ADueTokenTheCommandLeavesIsAFailureNamingTheAccount", wantRuns: []int{1}, wantErr: "account A [1]"},
++		{name: "AnAccountWhoseRenewalFailedIsNotRunAgainWithinItsBackoff", callAgain: true, wantRuns: []int{1}, wantErr: "account A [1]"},
++		{name: "ALoginThatRanOutIsLeftToTheOperator", ranOut: true},
++		{name: "NothingIsRenewedFromInsideATent", inside: true, renews: true, wantErr: "inside a tent"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			engine, _ := verbsEngine(t, "", shuttleengine.Worktree{}, now, registeredOneTwo...)
++			engine.insideTentCheck = func() bool { return tt.inside }
++			dirs := map[string]int{numberedConfigDir(engine.home, 1): 1, numberedConfigDir(engine.home, 2): 2}
++			var runs []int
++			engine.loginRenewal = func(_, dir string) error {
++				runs = append(runs, dirs[dir])
++				if tt.renews {
++					writeLogin(t, dir, "token-new", now.Add(8*time.Hour))
++				}
++				return nil
++			}
++			first := numberedConfigDir(engine.home, 1)
++			writeLogin(t, first, "token-due", now.Add(10*time.Minute))
++			if tt.ranOut {
++				writeClaudeLayer(t, filepath.Join(first, credentialsFileName), fmt.Sprintf(
++					`{"claudeAiOauth":{"accessToken":"token-due","expiresAt":%d,"refreshTokenExpiresAt":%d}}`,
++					now.Add(10*time.Minute).UnixMilli(), now.Add(-time.Hour).UnixMilli()))
++			}
++			writeLogin(t, numberedConfigDir(engine.home, 2), "token-second", now.Add(cmp.Or(tt.secondExpiresIn, 8*time.Hour)))
++
++			err := engine.RenewDueLogins(due)
++			if tt.wantErr == "" && err != nil || tt.wantErr != "" && (err == nil || !strings.Contains(err.Error(), tt.wantErr)) {
++				t.Errorf("RenewDueLogins() error = %v; want one holding %q", err, tt.wantErr)
++			}
++			if err != nil && strings.Contains(err.Error(), "token-") {
++				t.Errorf("RenewDueLogins() error = %q; want it to hold no token", err)
++			}
++			if tt.callAgain {
++				if err := engine.RenewDueLogins(due); err != nil {
++					t.Errorf("second RenewDueLogins() error = %v; want nil", err)
++				}
++			}
++			if !slices.Equal(runs, tt.wantRuns) {
++				t.Errorf("Claude Code runs on accounts %v; want %v", runs, tt.wantRuns)
++			}
++		})
++	}
++}
++
+ // writeLogin writes a credentials file in configDir whose login holds token, expiring at expiresAt.
+ func writeLogin(t *testing.T, configDir, token string, expiresAt time.Time) {
+ 	t.Helper()
+diff --git a/internal/shuttleengine/claudeengine/loginstanding.go b/internal/shuttleengine/claudeengine/loginstanding.go
+new file mode 100644
+index 000000000..6eae0f8f5
+--- /dev/null
++++ b/internal/shuttleengine/claudeengine/loginstanding.go
+@@ -0,0 +1,65 @@
++// loginstanding.go reads when each account's login runs out, so the operator logs it in again before then.
++// Claude Code records that moment in the account's credentials file as `claudeAiOauth.refreshTokenExpiresAt`.
++
++package claudeengine
++
++import (
++	"encoding/json"
++	"fmt"
++	"os"
++	"path/filepath"
++	"runtime"
++	"strconv"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/durfmt"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++)
++
++// readLoginEnd returns when the login in configDir runs out, so the account needs a new `/login`.
++// It reads `claudeAiOauth.refreshTokenExpiresAt`, in Unix milliseconds, from the credentials file.
++// It returns the zero time when that is not known.
++// That is so on darwin, whose login is in the keychain lym does not read.
++// It is so too for a credentials file that does not read, does not decode or lacks the field.
++func readLoginEnd(goos, configDir string) time.Time {
++	if goos == "darwin" {
++		return time.Time{}
++	}
++	data, err := os.ReadFile(filepath.Join(configDir, credentialsFileName))
++	if err != nil {
++		return time.Time{}
++	}
++	var credentials struct {
++		OAuth struct {
++			RefreshTokenExpiresAt int64 `json:"refreshTokenExpiresAt"`
++		} `json:"claudeAiOauth"`
++	}
++	if json.Unmarshal(data, &credentials) != nil || credentials.OAuth.RefreshTokenExpiresAt == 0 {
++		return time.Time{}
++	}
++	return time.UnixMilli(credentials.OAuth.RefreshTokenExpiresAt).UTC()
++}
++
++// withLoginStanding returns shown with when the login in configDir runs out,
++// and the operator's step that logs the account in again, by its first hub letter or else its number.
++func (c *Claude) withLoginStanding(shown shuttleengine.AccountUsage, configDir string) shuttleengine.AccountUsage {
++	shown.LoginEndsAt = readLoginEnd(runtime.GOOS, configDir)
++	account := strconv.Itoa(shown.Number)
++	if len(shown.Letters) > 0 {
++		account = shown.Letters[0]
++	}
++	shown.LoginStep = c.loginStep(account)
++	return shown
++}
++
++// loginStandingText describes for a report at now when the account's login runs out:
++// the time left and the moment, that it ran out and the step that logs it in again, or that it is not known.
++func loginStandingText(shown shuttleengine.AccountUsage, now time.Time) string {
++	switch {
++	case shown.LoginEndsAt.IsZero():
++		return "not known when it needs a new login"
++	case !shown.LoginEndsAt.After(now):
++		return fmt.Sprintf("ran out at %s; way forward: log it in again with %s", shown.LoginEndsAt.Format(time.RFC3339), shown.LoginStep)
++	}
++	return fmt.Sprintf("needs a new login in %s, at %s", durfmt.FormatTwoUnits(shown.LoginEndsAt.Sub(now)), shown.LoginEndsAt.Format(time.RFC3339))
++}
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index 38b03dee4..046ba436b 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -105,6 +105,11 @@
+ // The run's record keeps the restart and the notice, so a Wait that attaches anew repeats neither.
+ // A tented session that fails its login during a start's load turn is noticed the same way and not renewed;
+ // the start retries the turn as it does on any API error.
++// A waiting run also renews the login of its idle tented session ahead of the expiry of the token the session holds.
++// It checks at most once per tentingCheckEvery and acts within loginRenewAhead of that expiry.
++// It asks the engine for a token other than the session's that outlasts the window, and resumes the session on it.
++// A waiting process inside a tent takes up only a token another process stored, such as the prime's dobby.
++// A renewal ahead of expiry that fails is logged once per episode and noticed to nobody.
+ //
+ // RevivalWrap is the rewrite of a stored pane line that a resume or relaunch outside a Runner replays.
+ // The stored line lies where the session can edit it, so a tenter wrap read from it is never trusted:
+diff --git a/internal/shuttleengine/loginrestart.go b/internal/shuttleengine/loginrestart.go
+index d59630690..6d4da039f 100644
+--- a/internal/shuttleengine/loginrestart.go
++++ b/internal/shuttleengine/loginrestart.go
+@@ -1,6 +1,7 @@
+-// loginrestart.go restarts a tented session whose provider login failed, once the login is renewed.
++// loginrestart.go restarts a tented session on a renewed provider login.
+ // A tented session cannot store a login it renews, so its turns end on a failed login once the login it holds lapses.
+ // The run renews the login through the engine, which renews only from a process outside every tent.
++// It renews once the session failed its login, and ahead of the expiry of the token an idle session holds.
+ // It then resumes the session in its strand.
+ 
+ package shuttleengine
+@@ -24,13 +25,31 @@ type LoginRenewer interface {
+ 	// It returns nil once the login holds a token the session can resume on,
+ 	// and an error naming the operator's way forward when it does not.
+ 	RenewLogin(runDir string, again bool) error
++	// HeldLoginExpiry returns when the token the session of the run in runDir holds expires.
++	// It reads that from the record of the session's latest launch or renewal.
++	// known is false when no expiry is recorded.
++	HeldLoginExpiry(runDir string) (expiresAt time.Time, known bool)
++	// RenewLoginAhead renews the login of the account the run in runDir launched under before the session's token expires.
++	// It renews only from a process outside every tent;
++	// inside one it returns nil only for a login some other process renewed.
++	// It returns nil once the login holds a token other than the session's that stays valid past validPast.
++	RenewLoginAhead(runDir string, validPast time.Time) error
+ }
+ 
++// loginRenewAhead is how long before the expiry of the token a tented session holds its login is renewed.
++// The session is then restarted on the renewed login, before it renews the token in memory itself.
++const loginRenewAhead = 15 * time.Minute
++
+ // loginRestartLine is the first turn of a session restarted after its login was renewed.
+ const loginRestartLine = "[lym] Your session was restarted after its login expired, " +
+ 	"since a session inside tenter cannot store a renewed login. Nothing else changed: " +
+ 	"carry on with your task where you stopped, and keep waiting for anything you were waiting for."
+ 
++// loginAheadLine is the first turn of a session restarted on a login renewed before the one it held expired.
++const loginAheadLine = "[lym] Your session was restarted on a renewed login before the one it held expired, " +
++	"since a session inside tenter cannot store a renewed login. Nothing else changed: " +
++	"carry on with your task where you stopped, and keep waiting for anything you were waiting for."
++
+ // errLoginFailedAtStart is the cause a tented session's failed login during its start is noticed with.
+ var errLoginFailedAtStart = errors.New("the session failed its login during its start, and a start renews no login")
+ 
+@@ -45,6 +64,10 @@ type loginWatch struct {
+ 	// failedAt is when the latest renewal failed or its restart did not begin.
+ 	// It is zero when none failed since the last restart.
+ 	failedAt time.Time
++	// nextAheadCheck is when the next check for a renewal ahead of the held token's expiry is due; zero before the first.
++	nextAheadCheck time.Time
++	// aheadFailures is the episode of renewals ahead of expiry that failed, logged once per episode.
++	aheadFailures logger.Episode
+ }
+ 
+ // renewalDue reports whether a renewal may run at now.
+@@ -96,6 +119,73 @@ func (run *Run) restartAfterLoginFailure() (result Result, finished, handled boo
+ 	return result, finished, true, err
+ }
+ 
++// restartIdleSession restarts the run's idle session for a change of the tenting switch since its launch.
++// Without such a restart it renews the login of the run's idle tented session ahead of the held token's expiry.
++// It then restarts the session on the renewed login.
++// finished is true when a restart ended the run, and the Result and error are Wait's own.
++func (run *Run) restartIdleSession() (Result, bool, error) {
++	if result, finished, err := run.restartOnTentingChange(); finished {
++		return result, finished, err
++	}
++	return run.restartAheadOfLoginExpiry()
++}
++
++// restartAheadOfLoginExpiry renews the login of the run's idle tented session before the token it holds expires.
++// It then resumes the session in its strand on the renewed login.
++// A session that renews its token in memory may rotate away the refresh token the account's credentials file stores.
++// Only the operator's new login then recovers the account, so the restart comes before that.
++// It checks at most once per tentingCheckEvery, and acts only within loginRenewAhead of the held token's expiry.
++// It leaves alone a run a pause covers, one at a gated boundary and one whose failed login is pending.
++// It also leaves alone a session in a turn.
++// The engine must renew logins and resume sessions, and the record must read the session as tented and name its id.
++// A renewal that fails is logged once per episode and noticed to nobody, since the held token has not expired;
++// the next check tries it again.
++// finished is true when the restart ended the run, and the Result and error are Wait's own.
++func (run *Run) restartAheadOfLoginExpiry() (Result, bool, error) {
++	watch := &run.apiErrors.login
++	now := run.clock.Now()
++	if now.Before(watch.nextAheadCheck) || run.covered || run.gateAtBoundary || run.apiErrors.authFailed {
++		return Result{}, false, nil
++	}
++	renewer, renews := run.engine.(LoginRenewer)
++	_, resumes := run.engine.(SessionResumer)
++	run.recordMu.Lock()
++	tented, sessionID := run.state.Tented, run.state.SessionID
++	run.recordMu.Unlock()
++	if !renews || !resumes || !tented || sessionID == "" {
++		return Result{}, false, nil
++	}
++	watch.nextAheadCheck = now.Add(tentingCheckEvery)
++	expiresAt, known := renewer.HeldLoginExpiry(run.runDir)
++	if !known || now.Add(loginRenewAhead).Before(expiresAt) {
++		return Result{}, false, nil
++	}
++	probe, err := run.runner.SessionIdle(run.state.StrandGUID)
++	if err != nil || !probe.Idle {
++		logger.Debug("shuttle: the renewal ahead of the login's expiry waits for an idle session", "strandGUID", run.state.StrandGUID, "error", err)
++		return Result{}, false, nil
++	}
++	if err := renewer.RenewLoginAhead(run.runDir, now.Add(loginRenewAhead)); err != nil {
++		watch.aheadFailures.Fail("shuttle: the login of a tented session was not renewed ahead of its expiry; it is tried again later",
++			"strandGUID", run.state.StrandGUID, "expiresAt", expiresAt, "error", err)
++		return Result{}, false, nil
++	}
++	watch.aheadFailures.Recover("shuttle: the login of a tented session is renewed ahead of its expiry again", "strandGUID", run.state.StrandGUID)
++	logger.Info("shuttle: restarting a tented session on a login renewed ahead of its expiry", "strandGUID", run.state.StrandGUID, "sessionID", sessionID, "expiresAt", expiresAt)
++	result, finished, err := run.relaunchUnderAccount(relaunchLoginAhead, false)
++	if errors.Is(err, errRelaunchDeclined) {
++		logger.Warn("shuttle: the restart on a login renewed ahead of its expiry did not begin; it is tried again later", "strandGUID", run.state.StrandGUID, "error", err)
++		return Result{}, false, nil
++	}
++	if err == nil && !finished {
++		watch.restarted = true
++		watch.noticed, watch.failedAt = false, time.Time{}
++		run.recordLoginWatch()
++		run.reseedAfterRelaunch()
++	}
++	return result, finished, err
++}
++
+ // noticeLoginNotRenewed logs that the login of the run's tented session was not renewed, for cause.
+ // It notices that through the runner's notifier once per episode, which a renewal ends.
+ // The notice is recorded in the run's record before it is sent, and a notice that fails to send is logged.
+diff --git a/internal/shuttleengine/wait.go b/internal/shuttleengine/wait.go
+index 4482e8af5..63a82e3dc 100644
+--- a/internal/shuttleengine/wait.go
++++ b/internal/shuttleengine/wait.go
+@@ -443,7 +443,7 @@ func (run *Run) Wait() (Result, error) {
+ 			}
+ 		}
+ 
+-		if result, finished, terr := run.restartOnTentingChange(); finished {
++		if result, finished, terr := run.restartIdleSession(); finished {
+ 			return result, terr
+ 		}
+ 		run.advanceUsageLimitWait()
