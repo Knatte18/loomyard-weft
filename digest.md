@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:10:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:10:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## reed-replay-rewr-followup-f23a98
+
+- 12-11 09:10 run-start by ly:DOBBY: started the run's first pass
+- 12-11 09:10 board-write by ly:orch: changed T6 reed-replay-rewr-followup-f23a98: released, status draft → none, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 09:10 board-write by ly:orch: changed T6 reed-replay-rewr-followup-f23a98: depends_on, because operator 2026-12-11 triage go-ahead on items 1-7; wait on running or queued tasks in the same packages
+- 12-11 09:10 board-write by ly:orch: changed T6 reed-replay-rewr-followup-f23a98: profile none → solid, recipe none → darn, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 09:10 board-write by ly:orch: changed T6 reed-replay-rewr-followup-f23a98: handle E4 → T6, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 08:59 board-write by operator: created E4 reed-replay-rewr-followup-f23a98 (note)
 
 ## new-board-no-feature-type
 
@@ -10,14 +19,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 09:10 board-write by ly:orch: changed T4 new-board-no-feature-type: profile none → speed, recipe none → darn, title, because operator 2026-12-11 triage go-ahead on items 1-7
 - 12-11 09:10 board-write by ly:orch: changed T4 new-board-no-feature-type: handle E10 → T4, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
 - 12-11 09:10 board-write by ly:orch: changed E10 new-board-no-feature-type: body, priority, because operator 2026-12-11: ship all four types with lym
-
-## T6 reed-replay-rewr-followup-f23a98
-
-- 12-11 09:10 board-write by ly:orch: changed T6 reed-replay-rewr-followup-f23a98: released, status draft → none, because operator 2026-12-11 triage go-ahead on items 1-7
-- 12-11 09:10 board-write by ly:orch: changed T6 reed-replay-rewr-followup-f23a98: depends_on, because operator 2026-12-11 triage go-ahead on items 1-7; wait on running or queued tasks in the same packages
-- 12-11 09:10 board-write by ly:orch: changed T6 reed-replay-rewr-followup-f23a98: profile none → solid, recipe none → darn, because operator 2026-12-11 triage go-ahead on items 1-7
-- 12-11 09:10 board-write by ly:orch: changed T6 reed-replay-rewr-followup-f23a98: handle E4 → T6, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
-- 12-11 08:59 board-write by operator: created E4 reed-replay-rewr-followup-f23a98 (note)
 
 ## orch-exit-resume-followup-299ff4
 
