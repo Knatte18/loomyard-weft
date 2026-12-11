@@ -241,6 +241,12 @@ Decision: Identity records lie per anchor under lymdirs.ReedIdentityDirName, and
 
 Rationale: This is how strand-identity-tent-check landed them; the per-socket wording in D2 predates that code, and filtering by Socket gives the same placement.
 
+### Added after Discussion (parent, 2026-12-11): No-tenter refusal names the lym binary
+
+Decision: The no-tenter refusal names the running lym binary's path, since tenting.Look() answers that binary (internal/tenting/tenting.go:299-317), not a tenter install on PATH.
+
+Rationale: lym carries tenter in-process, so the binary is what the operator must fix; naming a PATH install would point at something lym never runs.
+
 ## Constraints
 
 - Landlock ABI 9 controls a pathname unix socket connect: tenter's ruleset handles `LANDLOCK_ACCESS_FS_RESOLVE_UNIX` and tenter needs ABI 9 for its landlock layer (tenter repository, internal/landlock/ruleset.go and internal/landlock/kernel.go, `minimumLandlockABI = 9`).
