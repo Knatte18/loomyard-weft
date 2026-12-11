@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:35:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:35:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## writer-gate-runs-guards
+
+- 12-11 18:35 settle by ly:AUTONOMY: started an answerer for question #7523 from ly:writer-gate-runs-guards:darn, because the answerer-start row gives lym the start at the run's level
+- 12-11 18:28 run-start by ly:DOBBY: started the run's first pass
+- 12-11 18:19 board-write by ly:orch: changed T15 writer-gate-runs-guards: body, title
+- 12-11 18:07 board-write by ly:orch: changed T15 writer-gate-runs-guards: released, status draft → none
+- 12-11 18:07 board-write by ly:orch: changed T15 writer-gate-runs-guards: profile none → light, recipe none → darn
+- 12-11 18:07 board-write by ly:orch: changed T15 writer-gate-runs-guards: depends_on, handle E5 → T15, kind note → task, status none → draft
 
 ## tenter-policy-drift-check
 
@@ -59,14 +68,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 18:08 board-write by ly:orch: changed T18 finalize-recurring-flakes: released, status draft → none
 - 12-11 18:07 board-write by ly:orch: changed T18 finalize-recurring-flakes: profile none → solid, recipe none → darn
 - 12-11 18:07 board-write by ly:orch: changed T18 finalize-recurring-flakes: depends_on, handle E9 → T18, kind note → task, status none → draft
-
-## writer-gate-runs-guards
-
-- 12-11 18:28 run-start by ly:DOBBY: started the run's first pass
-- 12-11 18:19 board-write by ly:orch: changed T15 writer-gate-runs-guards: body, title
-- 12-11 18:07 board-write by ly:orch: changed T15 writer-gate-runs-guards: released, status draft → none
-- 12-11 18:07 board-write by ly:orch: changed T15 writer-gate-runs-guards: profile none → light, recipe none → darn
-- 12-11 18:07 board-write by ly:orch: changed T15 writer-gate-runs-guards: depends_on, handle E5 → T15, kind note → task, status none → draft
 
 ## drop-friction-reflect-row
 
