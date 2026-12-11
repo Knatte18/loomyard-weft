@@ -1,0 +1,14 @@
+verdict: resume
+reason: |-
+  Decision escalation at Code-Review round 2, at the perch's hard cap. The round holds no BLOCKING finding, its live gate is not red and every input read (live_red false, unreadable false, BLOCKING none, judge verdict CONVERGED). The two decision findings are round 1's F2 and F3 carried as F1 and F2. The task's scope is closed and the rulings are open, so both are ruled within the board entry's goal, matching the rulings the decision record already holds from the arbiter at round 1 and from the parent.
+  F1: D8's refusal runs on a write. A hand edit is read as unset with a warning and shown as refused by lym beam autonomy. lym config has no stand-alone check verb, and adding one would widen the scope. The gap is accepted, as rulings arbiter-r1-d8bb06 and parent-a24249 rule.
+  F2: from the worktree alone, an off-board head cannot be told apart from a task worktree, and D8 never reads a task worktree's files. In the normal flow a beam is a board project entry whose beam.yaml TaskSettingChainFromBoard reads. The gap is accepted, as rulings arbiter-r1-8bd3c6 and parent-5be984 rule.
+  Neither ruling leaves fixer work, and the round has no open BLOCKING finding and a green gate, so the round is accepted.
+verbs:
+  - |-
+    lym loom circling accept autonomy-cells-overrides --why "Arbiter rulings at round 2 (hard cap, no BLOCKING finding, gate not red): F1 accept the gap, the autonomy-cell check runs on writes only and the lookup reads a refused cell as unset with a warning, as the record's rulings arbiter-r1-d8bb06 and parent-a24249 already rule; F2 accept the gap, a beam is read through its board entry by TaskSettingChainFromBoard, as rulings arbiter-r1-8bd3c6 and parent-5be984 already rule. Neither leaves fixer work."
+rulings:
+  - finding: F1
+    call: Accept the gap. The autonomy-cell check refuses a disallowed override on a write. A hand edit is read as unset with a warning and shown as refused. No read-only check path is added.
+  - finding: F2
+    call: Accept the gap. A beam's own beam.yaml is read through its board entry by TaskSettingChainFromBoard. parentOfChain gets no beam marker for an off-board head.
