@@ -1,0 +1,20 @@
+verdict: resume
+reason: |-
+  Decision escalation at round 1, below the hard cap, with no BLOCKING finding, no red live gate and no unreadable input.
+  The one decision finding, F1, asks whether to accept that issue #440's ordering guarantee covers only dependencies a card's refs signal, or to add a plan check for undeclared dependencies.
+  The task's scope is closed, so I ruled it as my open rulings allow: accept the gap.
+  The board entry's goal offers two branches, inferring the dependency or rejecting undeclared ones. The change takes the inferring branch for what refs can show, and commit 82bdc1ed1's Root-Cause (an unparsed glyph ref compared only by exact equality, so a card using a symbol of an earlier card's type got no edge) fits the reported grouping. The plan format has no declared-dependency field, so the second branch is a format change outside this task's scope. The landing summary already states the gap under its design decisions.
+  The ruling leaves no fixer work. I continued rather than accepted because the judge's own verdict is CONTINUE on gating F2, and the round-1 fixer commits (F2, F3 fixed differently through RefCovers, F4) have had no review yet. Round 2's focus already covers them and checks how accurately the #440 coverage is described.
+verbs:
+  - |-
+    lym loom circling continue dag-batcher-run-stops --why "Arbiter ruling F1: accept the gap — the batcher infers the dependencies a card's refs signal, including the new edge around an unparsed glyph ref; a dependency no ref expresses cannot be inferred, and a declared-dependency plan check needs a plan-format change outside this task's scope, filed as a follow-up board note. The ruling leaves no fixer work; continuing because the judge's verdict is CONTINUE on gating F2 and the round-1 fixer commits for F2, F3 (fixed differently, RefCovers) and F4 still need a review round."
+rulings:
+  - finding: F1
+    call: |-
+      Accept the gap. The dag batcher orders cards by the dependencies their refs signal, including the new edge around a card that names an unparsed glyph ref. A dependency no ref expresses stays invisible to the batcher, as the landing summary states. This run adds no plan check for undeclared dependencies.
+    follow_up:
+      title: Declared card dependencies in the plan format
+      body: |-
+        Issue #440 asked that the batcher never place a card in a batch ahead of the cards it depends on, either by inferring the dependency or by a plan check that rejects undeclared ones. Task dag-batcher-run-stops infers what a card's refs signal, including an edge around refs the plan's language cannot parse. A dependency no ref expresses, such as one card relying on another card's measured figures, still gets no edge. Closing that needs a declared-dependency field in the plan format, a plan check that rejects a card whose undeclared dependency it can detect, and the dag batcher honouring declared edges. The plan format has no such field today, so this is a format change for its own task.
+      labels:
+        - webster
