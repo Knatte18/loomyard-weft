@@ -134,21 +134,23 @@
     },
     {
       "id": 2594,
-      "handle": "R3",
+      "handle": "T3",
       "slug": "review-spend-after-cuts",
       "title": "Measure Code-Review cost per run after the cache and lens cuts, once loomyard runs have landed",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "research"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "Re-run reviewspend.py over runs started after 9f3c9b021 once enough loomyard runs have a Code-Review.",
       "body": "The study docs/research/tokens/review-spend-2026-12-10/report.md found only two Code-Review runs, both on the tenter hub, after 9f3c9b021 landed, too few to compare with the per-run figures of the runs of 2026-12-03 to 2026-12-08 ($6.09 a run).\n\nOnce some tens of loomyard runs that started after 2026-12-10 15:59:40 have finished Code-Review, run `python3 -I docs/research/tokens/review-spend-2026-12-10/reviewspend.py --after 2026-12-10T15:51:09+01:00 --before \u003ca time past those runs\u003e` and report the per-run and per-role cost, the reviewer sessions per run, the fork starts that miss and the bouncer setup share, against section 2 of that report. Transcripts only: no model runs and no replays.",
       "created": "2026-12-10T16:04:11Z",
-      "revised": "2026-12-10T16:12:57Z",
-      "triage_skip": "triage agent 2026-12-10: not for now; its input is 20 runs with Code-Review started after 9f3c9b021, and only a handful of commits have landed since, while review-spend-remeasure, which it depends on, is still running. Its research profile also falls outside the light or solid profile a triage task takes."
+      "revised": "2026-12-11T09:55:42Z",
+      "released": "2026-12-11T09:56:29Z",
+      "profile": "research"
     },
     {
       "id": 2595,
@@ -214,7 +216,7 @@
       "isolated": false,
       "brief": "",
       "body": "Two fabricengine gaps left by the closed-area runs, built in one run.\n\n## Detect a _tenter/ change at the Bolt pull\n\nA Bolt pull that brings in a change to `_tenter/` is caught only at the next launch's or restart's tenter check start\n(`Runner.checkTenterStart` in `internal/shuttleengine/tenter.go`), which refuses and stops with `tenter approve` as the way forward.\nRunning sessions keep the policy approved at their start.\n\nGive fabricengine's Bolt pull paths (`Pull` and `PullThenCommitWritten`) a changed-paths result.\nEach pull caller reads it above fabric and, when the `_tenter/` directory changed,\ntells the orch the tenter approve line, so lym stops cleanly with the approval as the way forward.\n\n## No detached pusher inside a tent\n\n`fabricengine.SpawnDetachedPush`, which a fabric commit and a status push call, starts a detached pusher with no check for a tent.\nA lym verb a tented agent runs that commits records through fabric so starts a pusher inside the tent, where it ends with the session.\nThe board and run pushers already start none inside a tent (`tenting.Inside`) and leave the start to the dobby tick.\n\nGive `SpawnDetachedPush` the same check: return nil inside a tent, so the dobby tick or the next unconfined push carries the commits.\n`internal/tenting` imports nothing above fabric, so fabricengine may import it; the test fits a fabric broad flow test.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "landing · Finalize",
       "created": "2026-12-10T20:00:13Z",
       "revised": "2026-12-11T08:50:15Z",
       "released": "2026-12-11T08:50:17Z",
@@ -292,22 +294,25 @@
     },
     {
       "id": 2623,
-      "handle": "E11",
+      "handle": "T5",
       "slug": "trial-writer-cannot-wire-hub",
       "title": "A task that asks its writer to wire a sandbox hub is refused at the clone",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "fabric",
         "loom"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.\n\nThe task asked its writer to clone a sandbox hub, configure it and start one run there. `lym fabric clone` is refused from a task session outside .lym/harden-sandbox; hub-wide config writes and task creation are refused to it too. The writer stopped and the orch ran the three steps. Either a task body that asks for this should be caught when the task is filed, or a trial profile needs a way to build a real-remote sandbox hub.",
+      "body": "Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.\n\nThe task asked its writer to clone a sandbox hub, configure it and start one run there.\n`lym fabric clone` is refused from a task session outside `.lym/harden-sandbox`; hub-wide config writes and task creation are refused to it too.\nThe writer stopped and the orch ran the three steps.\n\n## Decision (operator, 2026-12-11)\n\nCatch it when the task is filed:\na task write whose body asks the writer to clone a hub, write hub-wide config or create tasks on another hub\ngets a warning naming those steps as the orch's or the operator's,\nso the body moves them into the steps someone outside the run takes before it starts.\nNo trial profile gains the power to build a hub.\n",
       "created": "2026-12-11T07:57:01Z",
-      "revised": "2026-12-11T07:57:01Z"
+      "revised": "2026-12-11T09:55:52Z",
+      "released": "2026-12-11T09:56:33Z",
+      "profile": "light"
     },
     {
       "id": 2628,
@@ -332,28 +337,6 @@
       "released": "2026-12-11T09:10:57Z",
       "profile": "solid",
       "project": "closed-area"
-    },
-    {
-      "id": 2629,
-      "handle": "T2",
-      "slug": "run-watch-halted-while-running",
-      "title": "Run watch posts halted for a run at Code-Bouncer that is running",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "dobby"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nOn 2026-12-11 the dobby's run watch posted three stop lines for runs that were running, each at Code-Bouncer:\n\n- `[run watch] orch-exit-resumes: halted; batten running at Run-Shed; child running at Code-Bouncer; since 2026-12-11T08:15:11Z`\n- `[run watch] reed-replay-rewrap: halted; batten running at Run-Shed; child running at Code-Bouncer; since 2026-12-11T08:50:03Z`\n- the same for `reed-replay-rewrap` again, since 08:58:31Z.\n\nA `lym batten status` read right after each showed `state: running`, an empty `error` and no pause reason.\nThe line's derived state (`runfsm.State(reading.Run)`) reads `halted` while batten and the child both read running,\nand `watchStop` in `internal/dobbyengine/runwatch.go` takes a derived `Halted` as a stop on its own.\nEach such line wakes the orch through the autonomy module for a stop that is not there.\n\n## Idea\n\nFind why the derived state reads halted around a Code-Bouncer step while batten and the child run,\nand make the run watch post a stop only for a run that stopped.\n",
-      "status": "done",
-      "created": "2026-12-11T08:59:54Z",
-      "revised": "2026-12-11T09:10:30Z",
-      "released": "2026-12-11T09:10:49Z",
-      "profile": "light"
     },
     {
       "id": 2630,
@@ -398,22 +381,195 @@
     },
     {
       "id": 2632,
-      "handle": "E4",
+      "handle": "T4",
       "slug": "pattern-lym-files-confined-state",
       "title": "Admit per-worktree state a confined session must not reach in PATTERN-lym-files",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "reed"
       ],
       "issues": [],
-      "depends_on": [],
+      "recipe": "darn",
+      "depends_on": [
+        "reed-replay-rewr-followup-f23a98"
+      ],
       "isolated": false,
       "brief": "",
       "body": "PATTERN-lym-files says a worktree's never-tracked state lives under `.lym`,\nand the machine-wide section takes only facts of the machine.\nRun `reed-replay-rewr-followup-f23a98` put reed's launch scripts in a lymdirs directory outside `.lym`,\nbecause a confined session is granted the worktree's `.lym` and must not reach the scripts;\nit landed with a Pattern-Departure trailer naming PATTERN-lym-files.\n\n## Idea\n\nAmend PATTERN-lym-files to admit per-worktree state that a confined session must not reach,\nkept under the per-user lym state directory in a named lymdirs directory.\nUpdate PATTERN.md's entry line and the Durable and ephemeral state and Machine-wide state rules in `pattern/PATTERN-lym-files.md`,\nand drop the departure once the rule covers it.\n",
       "created": "2026-12-11T09:44:12Z",
-      "revised": "2026-12-11T09:44:12Z",
+      "revised": "2026-12-11T09:55:46Z",
+      "released": "2026-12-11T09:56:31Z",
+      "profile": "light",
       "project": "closed-area"
+    },
+    {
+      "id": 2633,
+      "handle": "T2",
+      "slug": "tmux-verbs-outside-tent",
+      "title": "Route the verbs that need reed's tmux server through a lym daemon outside the tent",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "reed",
+        "shuttle",
+        "creel"
+      ],
+      "issues": [],
+      "recipe": "motif",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "lym verbs a session runs reach reed's tmux server directly, through `$TMUX_TMPDIR` or `/tmp/tmux-\u003cuid\u003e` (`internal/reedengine/socketfile.go`):\n`lym shuttle await-forks`, `shuttle run`, `agent` and `open`, loom's agent steps, burler, webster,\nand `lym gate test` handing a red verdict to a fixer (`internal/gatecli/detachfixer.go`).\nA tented session that reaches the tmux socket can send keys to any pane, whose shells run outside every tent,\nand so run any command unconfined.\nGranting the socket to a tent hands it every pane; withholding it breaks those verbs.\n\n## Idea\n\nA tented session gets no tmux socket.\nEach verb that needs reed's tmux server asks a lym daemon outside the tent,\nwhich takes a narrow set of requests, such as start this strand, list these strands or wait on these forks,\nchecks each against the asking session's run and role, and never types arbitrary text into a pane.\nThe Discussion settles which daemon carries it, the request set, and how a request names its caller.\n",
+      "created": "2026-12-11T09:55:38Z",
+      "revised": "2026-12-11T09:55:38Z",
+      "released": "2026-12-11T09:56:27Z",
+      "project": "closed-area"
+    },
+    {
+      "id": 2634,
+      "handle": "T10",
+      "slug": "tenter-placeholders-state-probe",
+      "title": "Fill every tenter placeholder, give each session its TMPDIR, and refuse a tent that can write lym's per-user state",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "shuttle"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "tenter-config-di-followup-606710",
+        "reed-replay-rewr-followup-f23a98",
+        "tent-policy-prob-followup-5959d9",
+        "tenter-in-lym-binary"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "The tenter hub's `lym-agent` test policy names placeholders beyond the four lym fills today.\nlym passes only `worktree`, `bolt`, `git_common_dir` and `bolt_git_common_dir`, each as `tenter run --set name=value`,\nand only when `_tenter/grants.yaml` declares it (`internal/tenting/tenting.go`).\nIt sets no `TMPDIR` for a tented session, and creates no directory a policy names before a session starts.\n\n## Fill every placeholder tenter's policy uses\n\nFill these too, each from a value lym already holds:\n\n- `git_dir`: the worktree's git directory (`dotgit.Geometry.GitDir`).\n- `records` and `records_git_dir`: the records store, which is Bolt's checkout and its git common directory.\n- `account_dir`: the session's Claude account config directory.\n- `lym_bin_dir`: the directory of the lym binary the session runs.\n- `tenter_bin_dir`: the directory of the tenter binary.\n- `lym_temp`: `lymtemp.Dir()`.\n- `creel_dir`: creel's flag directory.\n- `tmpdir`: a per-session temporary directory under `lym_temp`, which lym creates and sets as the session's `TMPDIR`.\n\nCreate each directory a declared placeholder names before the session starts, such as `.lym/gate/prebuilt` and `.lym/farm`,\nso a policy grant never points at a missing path.\n\n## Probe lym's per-user state directory\n\nlym's own git hooks directory (`internal/gitexec/confine.go`) and reed's launch scripts live under the per-user lym state directory,\nand lym's unconfined programs run them.\nThe launch probe (`internal/shuttleengine/tenter.go`) does not check the git hooks directory.\nRefuse a session launch whose tent can write lym's per-user state directory, as for the other guarded directories.\n",
+      "created": "2026-12-11T09:56:07Z",
+      "revised": "2026-12-11T09:56:07Z",
+      "released": "2026-12-11T09:56:23Z",
+      "profile": "solid",
+      "project": "closed-area"
+    },
+    {
+      "id": 2635,
+      "handle": "T11",
+      "slug": "tented-token-expiry-restart",
+      "title": "Restart a tented session whose Claude token expired, renewing the login outside the tent",
+      "kind": "task",
+      "labels": [
+        "enhancement",
+        "shuttle",
+        "claude"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "tenter-placeholders-state-probe",
+        "tenter-in-lym-binary"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "A Claude session outlives its access token.\nlym never renews a token, since only Claude Code renews it (`internal/shuttleengine/claudeengine/selfreading.go`),\nand since e6a21ef9b a launch is refused when its tent can write the account's `.credentials.json`.\nA tented session therefore cannot store a renewed token, and nothing in lym handles the expiry.\n\n## Idea\n\nDetect a tented session whose token expired or whose renewal failed,\nrenew the login outside the tent, and restart the session with its conversation resumed,\nthe way the tenting switch restart does (`internal/shuttleengine/tentingrestart.go`).\nA session that is not tented keeps renewing its own token as today.\n",
+      "created": "2026-12-11T09:56:09Z",
+      "revised": "2026-12-11T09:56:09Z",
+      "released": "2026-12-11T09:56:25Z",
+      "profile": "solid",
+      "project": "closed-area"
+    },
+    {
+      "id": 2636,
+      "handle": "T12",
+      "slug": "bug-hunt-fabric",
+      "title": "Bug hunt: fabric, the board and pushes",
+      "kind": "task",
+      "labels": [
+        "research",
+        "fabric",
+        "board"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "A read-only bug hunt in one area of lym's code, approved by the operator on 2026-12-11.\nSeveral of the day's bug fixes, such as the sync field that never cleared and the run watch that posted halted for running runs,\nwere faults no test caught; this hunt looks for more of them before they show.\n\n## Area\n\nThe fabric and records layer: `internal/fabricengine`, `fabriccli`, `fabriccore`, `pushledger`, `runpusher`, `boardengine`, `boardserve`, `hubreconcile` and `gitexec`.\n\n## What the writer does\n\n- Read the area's packages and the callers that drive them, looking for faults that break a run or lose data:\n  races and missed locks, errors swallowed or logged and dropped, state files written without an atomic replace,\n  a stale record read as current, a retry or wait with no bound, a path built from session-writable input without a check,\n  and a doc comment or package doc that says something the code does not do.\n- Confirm each fault in the code by reading it, citing file and line; run no test, bench, model session or lym verb that writes.\n- File each confirmed fault as its own bug note with `lym board upsert`, `\"kind\":\"note\"`, the label `bug` and the module labels it touches,\n  its body stating what the code does, where, and what goes wrong, with no fix design beyond one line.\n  File at most 12 notes; rank by harm and drop the rest into the report.\n  Before filing, run `lym board find --text` for the fault and skip one an open entry already holds.\n- Commit a report at `docs/research/bug-hunt-fabric.md`: the packages read, each filed note's slug with one line, the faults left unfiled and why,\n  and the places read and found sound.\n\n## Caps\n\nOne writer session, reading code only.\nNo measurements, no model runs, no repeats.\n",
+      "status": "starting · Worktree-Create",
+      "created": "2026-12-11T09:56:11Z",
+      "revised": "2026-12-11T09:56:11Z",
+      "released": "2026-12-11T09:56:34Z",
+      "profile": "research"
+    },
+    {
+      "id": 2637,
+      "handle": "T13",
+      "slug": "bug-hunt-runs",
+      "title": "Bug hunt: the run engine",
+      "kind": "task",
+      "labels": [
+        "research",
+        "batten",
+        "loom",
+        "shed"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "A read-only bug hunt in one area of lym's code, approved by the operator on 2026-12-11.\nSeveral of the day's bug fixes, such as the sync field that never cleared and the run watch that posted halted for running runs,\nwere faults no test caught; this hunt looks for more of them before they show.\n\n## Area\n\nThe run engine: `internal/battencli`, `battenshed`, `loomengine`, `loomcli`, `loomshed`, the `shed*` packages, `landingshed`, `landingqueue`, `runfsm`, `parentlock` and `tenderengine`.\n\n## What the writer does\n\n- Read the area's packages and the callers that drive them, looking for faults that break a run or lose data:\n  races and missed locks, errors swallowed or logged and dropped, state files written without an atomic replace,\n  a stale record read as current, a retry or wait with no bound, a path built from session-writable input without a check,\n  and a doc comment or package doc that says something the code does not do.\n- Confirm each fault in the code by reading it, citing file and line; run no test, bench, model session or lym verb that writes.\n- File each confirmed fault as its own bug note with `lym board upsert`, `\"kind\":\"note\"`, the label `bug` and the module labels it touches,\n  its body stating what the code does, where, and what goes wrong, with no fix design beyond one line.\n  File at most 12 notes; rank by harm and drop the rest into the report.\n  Before filing, run `lym board find --text` for the fault and skip one an open entry already holds.\n- Commit a report at `docs/research/bug-hunt-runs.md`: the packages read, each filed note's slug with one line, the faults left unfiled and why,\n  and the places read and found sound.\n\n## Caps\n\nOne writer session, reading code only.\nNo measurements, no model runs, no repeats.\n",
+      "created": "2026-12-11T09:56:13Z",
+      "revised": "2026-12-11T09:56:13Z",
+      "released": "2026-12-11T09:56:35Z",
+      "profile": "research"
+    },
+    {
+      "id": 2638,
+      "handle": "T14",
+      "slug": "bug-hunt-sessions",
+      "title": "Bug hunt: sessions, mail and the dobby",
+      "kind": "task",
+      "labels": [
+        "research",
+        "reed",
+        "shuttle",
+        "creel",
+        "dobby"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "A read-only bug hunt in one area of lym's code, approved by the operator on 2026-12-11.\nSeveral of the day's bug fixes, such as the sync field that never cleared and the run watch that posted halted for running runs,\nwere faults no test caught; this hunt looks for more of them before they show.\n\n## Area\n\nSessions, mail and the dobby: `internal/reedengine`, `shuttleengine`, `shuttlecli`, `creelengine`, `creelcli`, `orchengine`, `orchcli`, `dobbyengine`, `autonomyengine` and `beamcli`.\n\n## What the writer does\n\n- Read the area's packages and the callers that drive them, looking for faults that break a run or lose data:\n  races and missed locks, errors swallowed or logged and dropped, state files written without an atomic replace,\n  a stale record read as current, a retry or wait with no bound, a path built from session-writable input without a check,\n  and a doc comment or package doc that says something the code does not do.\n- Confirm each fault in the code by reading it, citing file and line; run no test, bench, model session or lym verb that writes.\n- File each confirmed fault as its own bug note with `lym board upsert`, `\"kind\":\"note\"`, the label `bug` and the module labels it touches,\n  its body stating what the code does, where, and what goes wrong, with no fix design beyond one line.\n  File at most 12 notes; rank by harm and drop the rest into the report.\n  Before filing, run `lym board find --text` for the fault and skip one an open entry already holds.\n- Commit a report at `docs/research/bug-hunt-sessions.md`: the packages read, each filed note's slug with one line, the faults left unfiled and why,\n  and the places read and found sound.\n\n## Caps\n\nOne writer session, reading code only.\nNo measurements, no model runs, no repeats.\n",
+      "created": "2026-12-11T09:56:15Z",
+      "revised": "2026-12-11T09:56:15Z",
+      "released": "2026-12-11T09:56:37Z",
+      "profile": "research"
+    },
+    {
+      "id": 2639,
+      "handle": "T15",
+      "slug": "bug-hunt-gate",
+      "title": "Bug hunt: the gate and the farm",
+      "kind": "task",
+      "labels": [
+        "research",
+        "gate",
+        "farm"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "A read-only bug hunt in one area of lym's code, approved by the operator on 2026-12-11.\nSeveral of the day's bug fixes, such as the sync field that never cleared and the run watch that posted halted for running runs,\nwere faults no test caught; this hunt looks for more of them before they show.\n\n## Area\n\nThe gate and the farm: `internal/gatecli`, `gaterun`, `gatecore`, `gatefixer`, `gateslot`, `farmlisten`, `farmserve`, `farmwire`, `farmcore`, `cardverify`, `verifyrun` and `driftengine`.\n\n## What the writer does\n\n- Read the area's packages and the callers that drive them, looking for faults that break a run or lose data:\n  races and missed locks, errors swallowed or logged and dropped, state files written without an atomic replace,\n  a stale record read as current, a retry or wait with no bound, a path built from session-writable input without a check,\n  and a doc comment or package doc that says something the code does not do.\n- Confirm each fault in the code by reading it, citing file and line; run no test, bench, model session or lym verb that writes.\n- File each confirmed fault as its own bug note with `lym board upsert`, `\"kind\":\"note\"`, the label `bug` and the module labels it touches,\n  its body stating what the code does, where, and what goes wrong, with no fix design beyond one line.\n  File at most 12 notes; rank by harm and drop the rest into the report.\n  Before filing, run `lym board find --text` for the fault and skip one an open entry already holds.\n- Commit a report at `docs/research/bug-hunt-gate.md`: the packages read, each filed note's slug with one line, the faults left unfiled and why,\n  and the places read and found sound.\n\n## Caps\n\nOne writer session, reading code only.\nNo measurements, no model runs, no repeats.\n",
+      "created": "2026-12-11T09:56:17Z",
+      "revised": "2026-12-11T09:56:17Z",
+      "released": "2026-12-11T09:56:38Z",
+      "profile": "research"
     }
   ],
   "prime_owner": "neve",

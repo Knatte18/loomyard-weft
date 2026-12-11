@@ -1,6 +1,6 @@
 # Detect a _tenter/ change at the Bolt pull
 
-`tenter-config-di-followup-606710` · Task · enhancement, fabric, shuttle, config · running · Code-Burler-Fix
+`tenter-config-di-followup-606710` · Task · enhancement, fabric, shuttle, config · landing · Finalize
 
 Two fabricengine gaps left by the closed-area runs, built in one run.
 
