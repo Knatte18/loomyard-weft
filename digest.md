@@ -3,6 +3,11 @@
 The important events of the 24 hours up to 2026-12-11T10:32:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## creel-cross-hub-reply-sender
+
+- 12-11 10:32 settle by ly:AUTONOMY: offered the draft offer of creel-cross-hub-reply-sender in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-11 10:22 board-write by ly:triage: changed T21 creel-cross-hub-reply-sender: body, handle B3 → T21, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged B9 creel-journal-torn-mid-file into creel-cross-hub-reply-sender, because triage: notes B3 and B9 both change internal/creelengine, so one group becomes one darn task, profile solid for a bundle
+
 ## dobby-tidy-notice-stalls-tick
 
 - 12-11 10:32 settle by ly:AUTONOMY: offered the draft offer of dobby-tidy-notice-stalls-tick in one batched draft-offer item, because its entries stood unchanged for the quiet window
@@ -40,10 +45,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:23 run-start by ly:DOBBY: started the run's first pass
 - 12-11 09:56 board-write by ly:orch: changed T15 bug-hunt-gate: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
 - 12-11 09:56 board-write by ly:orch: created T15 bug-hunt-gate (task), because operator 2026-12-11 go-ahead item 6
-
-## T21 creel-cross-hub-reply-sender
-
-- 12-11 10:22 board-write by ly:triage: changed T21 creel-cross-hub-reply-sender: body, handle B3 → T21, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged B9 creel-journal-torn-mid-file into creel-cross-hub-reply-sender, because triage: notes B3 and B9 both change internal/creelengine, so one group becomes one darn task, profile solid for a bundle
 
 ## T12 beam-ready-skips-owner-check
 
