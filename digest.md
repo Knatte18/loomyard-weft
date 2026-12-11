@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:08:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:08:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T15 raddle-files-released
+
+- 12-11 15:08 board-write by ly:orch: changed T15 raddle-files-released: released, status draft → none
+- 12-11 15:07 board-write by ly:orch: created T15 raddle-files-released (task)
 
 ## T20 dag-batcher-run-followup-963d71
 
@@ -52,10 +57,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 15:07 board-write by ly:orch: removed F1 autonomy-follows-presence
 - 12-11 11:59 board-write by ly:orch: created F1 autonomy-follows-presence (note)
-
-## T15 raddle-files-released
-
-- 12-11 15:07 board-write by ly:orch: created T15 raddle-files-released (task)
 
 ## T14 tenter-config-di-followup-9cd3e7
 
