@@ -1,0 +1,14 @@
+---
+round: 1
+focus:
+  - "Records root source (internal/shuttleengine/tenter.go, internal/claudecli/machine.go): `dirs.Anchor`, `r.anchorPath` and `location.AnchorPath()` are passed as `recordsRoot`. Is each of these the root of the records worktree for every caller and hub layout, including an anchor below a repository root, a start from Bolt or Prime, and a code run? What do `records` and `records_git_dir` resolve to, or fail with, where it is not?"
+  - "TMPDIR across every start path (internal/tenting/tenting.go Argv and LineWithEnv, and every consumer of Confinement): code runs and gate runs now get `TempDir` too. Does any caller set its own TMPDIR that this replaces or that replaces this, and do session, revival, operator and code-run starts all end with the TMPDIR the answer key asks for?"
+  - "Stored-line rewrap (internal/tenting/tenting.go Unwrap): does it read back every shape LineWithEnv can write, including env entries whose value is not a quoted word, a start with no `env` at all, and lines stored before this change?"
+  - "Inside-the-tent and failure behaviour of the new directory creation (AgentConfinement and forAgent): can any caller reach the MkdirAll, MkdirPrivate or ProcessRoot calls from inside a tent or with a read-only Bolt, and does lym's temp root resolve to the same path for a process whose TMPDIR is a session directory, in every program that reads TMPDIR or derives paths from it (socket paths and their length limits included)?"
+  - "Completeness of directory creation against the answer key: does every declared placeholder and every directory the tenter lym-agent policy names exist before every start path, hub or not?"
+  - "State-directory probe (guardedPaths): does guarding the whole per-user state directory cover the git hooks directory that internal/gitexec/confine.go actually uses under every environment setting, and does anything a session is meant to write lie under it? Check how the probe treats a state directory or subdirectory that does not exist yet."
+  - "Session directory lifetime (internal/lymtemp/session.go, root.go): one directory per worktree, shared by every start and never swept. Check what else reads the temp root's entries (sweeps, size or age reports, cleanup verbs) and whether the `s` prefix rule in resolveRootPath and the docs agree with them."
+  - "Prose against code (internal/shuttleengine/doc.go, docs/overview.md, ForAgent and tenter.go comments, commit messages): do the claims about which directories are created, which placeholders are filled and who takes TMPDIR match the code, and does any other doc or comment still list the old four placeholders or the launch-script-only probe?"
+---
+
+Seed focus drawn from the diff `01bd1295c..HEAD` and the decision record, which drops `account_dir` from this run; its absence is not a gap.
