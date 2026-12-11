@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:39:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:40:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## E2 farm-cpu-cap
@@ -1522,6 +1522,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 19:40 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-11 19:33 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 19:29 board-write by operator: changed R2 area-trial-lyt: depends_on; removed T20 farm-listener-tent-test
 - 12-11 19:21 board-write by operator: changed T1 finalize-whole-tree-again: depends_on; removed T15 writer-gate-runs-guards

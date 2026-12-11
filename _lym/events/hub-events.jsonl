@@ -5766,3 +5766,4 @@
 {"time":"2026-12-11T19:37:29.795256672Z","id":"44a04d6b09850508","machine":"neve","actor":"arbiter","slug":"finalize-whole-tree-again","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
 {"time":"2026-12-11T19:37:29.890990512Z","id":"66229d0099555965","machine":"neve","actor":"arbiter","slug":"finalize-whole-tree-again","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-11T19:39:28.737104463Z","id":"a52ed4387f753f85","machine":"neve","actor":"ly:orch","handle":"E2","slug":"farm-cpu-cap","kind":"board-write","what":"created E2 farm-cpu-cap (note)","why":""}
+{"time":"2026-12-11T19:40:29.33002698Z","id":"87d9b3bff7b7aded","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the report item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
