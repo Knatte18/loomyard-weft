@@ -33,3 +33,19 @@ Reads:
 - `internal/shuttleengine/completionsignal_enforcement_test.go` lines 125-170: auditedNegativeVerdictReturns, the audited Errorf return counts
 - `internal/webstercli/run.go` lines 20-160: runDeps, RunAndSync and the run verb's fabric sync mapping
 - `internal/webstercli/cli.go` lines 194-236: resolvePersistentPreRun and its call to wire
+
+## Batch 04-creel-broker-verbs, attempt 1
+
+Card 4 landed. `Broker`, `BrokerPeer` and `IsBrokerVerb` live in the new internal/creelengine/broker.go beside `serveBroker`.
+The verb constants and the `Broker` fields of Request and Response are in protocol.go, and `Options.Broker` is in server.go.
+`serve` routes a broker verb ahead of `resolve`, so it never lists strands.
+`BrokerPeer.Gone` is the peer's pidfd poll and is valid only until `Broker.Serve` returns.
+`TestDaemon_Protocol` has three new rows over a `recordingBroker` and the rig's `broker` field.
+The gate's comment fixer rewraps comments after a run: read doc.go and server.go again before editing them.
+
+Reads:
+- `internal/creelengine/server.go` lines 35-80: Options, where the Broker field sits
+- `internal/creelengine/server.go` lines 268-370: serve, resolve, refuseOtherArea and fail
+- `internal/creelengine/protocol.go`: the verbs, Request, Response and maxRequestBytes
+- `internal/creelengine/server_test.go` lines 32-120: the rig and its options
+- `internal/creelengine/server_test.go` lines 1014-1067: the other-area rows of TestDaemon_Protocol and the end of its table

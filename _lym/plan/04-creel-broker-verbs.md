@@ -1,14 +1,14 @@
 # Card 4 — Creel's protocol carries the broker verbs to a seam
 
 **Create:**
-- `plan:internal/creelengine#Broker` -> `type Broker interface`
-- `plan:internal/creelengine#BrokerPeer` -> `type BrokerPeer struct`
-- `plan:internal/creelengine#VerbBrokerStart` -> `const VerbBrokerStart = "broker-start"`
-- `plan:internal/creelengine#VerbBrokerList` -> `const VerbBrokerList = "broker-list"`
-- `plan:internal/creelengine#VerbBrokerEnd` -> `const VerbBrokerEnd = "broker-end"`
-- `plan:internal/creelengine#VerbBrokerRelaunch` -> `const VerbBrokerRelaunch = "broker-relaunch"`
-- `plan:internal/creelengine#IsBrokerVerb` -> `func IsBrokerVerb(verb string) bool`
-- `plan:internal/creelengine#daemon.serveBroker` -> `func (d *daemon) serveBroker(conn *net.UnixConn, req Request) error`
+- `internal/creelengine#Broker`
+- `internal/creelengine#BrokerPeer`
+- `internal/creelengine#VerbBrokerStart`
+- `internal/creelengine#VerbBrokerList`
+- `internal/creelengine#VerbBrokerEnd`
+- `internal/creelengine#VerbBrokerRelaunch`
+- `internal/creelengine#IsBrokerVerb`
+- `internal/creelengine#daemon.serveBroker`
 
 **Edit:**
 - `internal/creelengine#Options`

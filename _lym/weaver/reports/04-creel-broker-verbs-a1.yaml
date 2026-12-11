@@ -1,0 +1,24 @@
+status: OK
+head_sha: a219a1346c589b067479c596866a0233ae759971
+journal: |
+  Card 4 landed. `Broker`, `BrokerPeer` and `IsBrokerVerb` live in the new internal/creelengine/broker.go beside `serveBroker`.
+  The verb constants and the `Broker` fields of Request and Response are in protocol.go, and `Options.Broker` is in server.go.
+  `serve` routes a broker verb ahead of `resolve`, so it never lists strands.
+  `BrokerPeer.Gone` is the peer's pidfd poll and is valid only until `Broker.Serve` returns.
+  `TestDaemon_Protocol` has three new rows over a `recordingBroker` and the rig's `broker` field.
+  The gate's comment fixer rewraps comments after a run: read doc.go and server.go again before editing them.
+reads:
+  - path: internal/creelengine/server.go
+    lines: 35-80
+    holds: "Options, where the Broker field sits"
+  - path: internal/creelengine/server.go
+    lines: 268-370
+    holds: "serve, resolve, refuseOtherArea and fail"
+  - path: internal/creelengine/protocol.go
+    holds: "the verbs, Request, Response and maxRequestBytes"
+  - path: internal/creelengine/server_test.go
+    lines: 32-120
+    holds: "the rig and its options"
+  - path: internal/creelengine/server_test.go
+    lines: 1014-1067
+    holds: "the other-area rows of TestDaemon_Protocol and the end of its table"

@@ -22,8 +22,8 @@
 - `plan:internal/strandbroker#RunnerVerb`
 - `plan:internal/strandbroker#WriteRunRequest`
 - `plan:internal/strandbroker#ReadRunResult`
-- `plan:internal/creelengine#Broker`
-- `plan:internal/creelengine#BrokerPeer`
+- `internal/creelengine#Broker`
+- `internal/creelengine#BrokerPeer`
 - `internal/reedengine#ScanStrandIdentities`
 - `internal/reedengine#ServerPanes.Bindings`
 - `internal/reedengine#Engine.TakePanesFromRecords`
