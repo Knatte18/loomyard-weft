@@ -1,6 +1,6 @@
 # P1 Node and TypeScript hubs
 
-Rendered 2026-12-11 14:47 UTC; every age below is as of then.
+Rendered 2026-12-11 14:49 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 `typescript-hubs` · Age 5h · Owner `neve`
@@ -10,8 +10,8 @@ lym supports hubs whose repository is Node and TypeScript: gate, farm, worktrees
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (1)
+## Done (1)
 
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T16 | **Exercise the Node distribution send to a farm that lacks it** | [`ts-farm-node-too-followup-f07ee1`](design-ts-farm-node-too-followup-f07ee1.md) | darn · driver | landing · Finalize | neve | `A [1]` | 2h<br>35m | gate, farm |
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T16 | **Exercise the Node distribution send to a farm that lacks it** | [`ts-farm-node-too-followup-f07ee1`](design-ts-farm-node-too-followup-f07ee1.md) |  | 2h<br>37m | gate, farm |

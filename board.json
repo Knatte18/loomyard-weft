@@ -225,7 +225,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nThe ts-farm-node-toolchain trial ran a TypeScript hub's vitest tier on the farm,\nbut the farm already held Node v22.24.0, so the listener never sent a node-dist toolchain:\nno \"farmlisten: sending a farm this machine's toolchain distribution\" line.\nThe arbiter of that run accepted the gap (F1, round 1, Code-Bouncer).\n\n## Trial\n\nShow that a gate call whose Node version the farm lacks sends that Node distribution to the farm, and that the tier then passes there.\n\n- Input: one TypeScript sandbox repository with a vitest tier, the one the ts-farm-node-toolchain trial used.\n- The caller's PATH names one Node version the farm's toolchain store does not hold,\n  a release tarball from nodejs.org unpacked under the task worktree's `.scratch/`.\n  Nothing is removed from the farm's store, and nothing outside the worktree is installed.\n- Runs: one `lym gate test` of the vitest tier routed to the farm, and at most one repeat if the first fails for a reason outside the send.\n- Who runs it: the writer, from its pane, in the task worktree.\n  The writer may unpack the tarball into `.scratch/` and put its `bin` first on PATH for that gate call only;\n  every other rule and shell guard of the writer's stays.\n- Report: `docs/research/ts-farm-node-dist-send.md`, with the farmlisten lines, the Node version sent, and the tier result.\n",
-      "status": "landing · Finalize",
+      "status": "done",
       "created": "2026-12-11T12:02:49Z",
       "revised": "2026-12-11T14:11:58Z",
       "released": "2026-12-11T14:12:04Z",
@@ -313,7 +313,7 @@
       "isolated": false,
       "brief": "EndSessionByName and endServerWithoutReedSessionLocked still run kill-server on a failed listing, and EndSessionByName takes no server lock",
       "body": "`internal/reedengine/overlay.go` `endSessionByNameVia`, which pair teardown calls, ends a session by name, lists the server and runs `kill-server` on an empty or failed listing. It takes no lock, so a sibling worktree booting its session at that moment loses it, and a transient listing error ends every live sibling. `internal/reedengine/tmuxconf.go` `endServerWithoutReedSessionLocked` runs under a boot (so under the hub server lock) but still treats any listing error as no session.\n\nThe reed-down-kills-shared-server fix (68aec13a6) gave `Down` the hub server lock (`acquireServerLock`, `reed-server.lock` in `Geometry.LogsDir`) and a listing rule in `endSessionAndEmptyServerLocked` (`internal/reedengine/serverlock.go`): an empty listing or an `IsNoServer` error ends the server; any other listing error scans the socket's processes with `socketProcesses`, ending the server only when none is found and leaving it up with a Warn on a found process or a failed scan. Apply the same lock and listing rule here: `EndSessionByName` has no Geometry, so its caller needs to hand it the hub logs dir or the lock path.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-11T12:55:06Z",
       "revised": "2026-12-11T14:10:47Z",
       "released": "2026-12-11T14:10:51Z",
@@ -604,6 +604,7 @@
       "created": "2026-12-11T14:15:48Z",
       "revised": "2026-12-11T14:15:48Z",
       "project": "closed-area",
+      "parked": "Codex is disabled; not now (operator, 2026-12-11)",
       "triage_skip": "triage agent 2026-12-11: waits on the operator hold on Codex (codex-web-hook-probe); no hub runs Codex under tenter yet."
     },
     {
@@ -691,23 +692,23 @@
       "id": 2711,
       "handle": "T11",
       "slug": "language-format-lint",
-      "title": "Automatic formatting and linting for every language",
+      "title": "Format every language automatically where a row ends",
       "kind": "task",
       "labels": [
         "feature",
         "gate",
-        "loom",
-        "stencil"
+        "loom"
       ],
       "issues": [],
-      "recipe": "motif",
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
-      "brief": "Formatter and linter per language (ruff, prettier/eslint, dotnet format, gofmt) run by lym, not hand-written gate config",
-      "body": "## What the operator wants\n\nEvery language lym supports gets automatic formatting and linting, as Go has formatting today.\nA hub writing Python, such as one on a machine where the operator writes Python with ruff, gets its files formatted and linted\nwithout the hub's own gate config doing it by hand.\n\nFormatting never goes through the gate:\na gate check that fails on an unformatted file hands the agent a formatting error and costs it a turn.\nlym formats the files itself, with no agent turn, and the gate never sees an unformatted file.\nThe same holds for lint findings the linter fixes on its own, such as `ruff check --fix`.\n\nOperator decision (2026-12-11): lym formats and lints as its own step before each gate run.\nThe step rewrites only the files the worktree changed, with the formatter and the linter's safe fixes, never unsafe fixes.\nThe gate then tests the formatted tree, and a green result carries over it unchanged.\nA lint finding the linter cannot fix does not fail the gate; it is shown.\n\n## What lym has now\n\n- `langtable.FormatterKind` names one formatter, `go-format`, run in-process by `lym loom fmt \u003cfile\u003e` (`internal/loomcli/fmtverb.go`).\n  Every other language row names `none`.\n- The engines' edit directive tells an agent to fix a Go file's formatting with `lym loom fmt`; it names no other language.\n- No language has a lint step of lym's own.\n  A hub can only put a check such as `ruff format --check . \u0026\u0026 ruff check .` into a tier's command,\n  which fails the gate on an unformatted file and leaves the fix to the writer or fixer.\n\n## Open design for Discussion\n\n- Per language, the formatter and linter: ruff format and ruff check for Python;\n  for TypeScript, prettier or biome, and eslint, chosen from what the repository's `package.json` declares;\n  dotnet format for C#; gofmt and go vet for Go.\n- Where the tools come from: the worktree's own environment, such as `.venv` through uv or `node_modules`,\n  never a tool lym downloads, and what happens when a tool is missing.\n- Whether every `lym gate test` call runs the step itself, an agent's own call included, or only the gate calls of lym's rows.\n- How an agent learns that the step rewrote a file it holds open, so its next edit does not fail on a stale read.\n- Which calls skip the step, such as a temp checkout, red-first on the base's code, or an `-overlay` call.\n- Where the settings live: the language table, the hub's `gate.yaml`, or the repository's own tool config, such as `pyproject.toml`.\n- How a hub's language preset turns these on, and how the farm runs them.\n\n## Expected split\n\nOne task for the shared mechanism, then one task per language.\n",
+      "brief": "ruff format, gofmt, prettier/biome, dotnet format whitespace run by lym before the row gate; formatters only, green carry kept",
+      "body": "## What the operator decided (2026-12-11)\n\nlym formats the source files a run changed in every language it supports, with no agent turn, as Go formatting is today.\nOnly formatters, never linters or lint fixes:\na formatter keeps the code's behaviour, while a lint fix such as import sorting can change it.\n\n- lym formats as its own step where a row ends, before the gate lym runs for that row and before the row's commit.\n- An agent's own `lym gate test` calls do not format, so no file changes under an agent mid-work\n  and no agent spends a turn or a read on a formatted file.\n- The step rewrites only the files the worktree changed.\n- Formatting never fails the gate, and the gate never checks formatting.\n- A tree that differs from a green tree only by the step's formatting keeps that green result, with no tier run again,\n  since a formatter keeps behaviour.\n\n## The formatters\n\n- Python: `ruff format`.\n- Go: `gofmt`, as `lym loom fmt` does in-process today; never `goimports`.\n- TypeScript: prettier or `biome format`, whichever the repository's `package.json` declares; none when it declares neither.\n- C#: `dotnet format whitespace` only, never `style` or `analyzers`.\n\nEach tool comes from the worktree's own environment, such as `.venv` through uv or `node_modules`, never a tool lym downloads.\nA missing tool skips that language's formatting and says so in the row's output.\nThe repository's own tool config, such as `pyproject.toml` or `.prettierrc`, decides the style.\n\n## What lym has now\n\n- `langtable.FormatterKind` names one formatter, `go-format`, run in-process by `lym loom fmt \u003cfile\u003e` (`internal/loomcli/fmtverb.go`).\n  Every other language row names `none`.\n- The engines' edit directive tells an agent to fix a Go file's formatting with `lym loom fmt`.\n- The green carry (`.lym/gate/green.json` in a worktree) keys on the tree, so any rewrite after a green gate drops the carry today.\n\n## Left to the run\n\n- Where the step hooks into the rows' gate and commit, and how the carry recognises a formatting-only difference.\n- Calls that skip the step, such as a temp checkout, red-first on the base's code and an `-overlay` call.\n- Whether the edit directive still names `lym loom fmt` once lym formats on its own.\n",
       "created": "2026-12-11T14:34:59Z",
-      "revised": "2026-12-11T14:45:24Z",
-      "released": "2026-12-11T14:35:00Z"
+      "revised": "2026-12-11T14:48:57Z",
+      "released": "2026-12-11T14:35:00Z",
+      "profile": "solid"
     },
     {
       "id": 2712,

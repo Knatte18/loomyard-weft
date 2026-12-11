@@ -1,6 +1,6 @@
 # Exercise the Node distribution send to a farm that lacks it
 
-`ts-farm-node-too-followup-f07ee1` · Task · enhancement, gate, farm · landing · Finalize
+`ts-farm-node-too-followup-f07ee1` · Task · enhancement, gate, farm · done
 
 ## Seen
 
