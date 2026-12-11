@@ -1,0 +1,16 @@
+{
+  "slug": "shuttle-run-record-stale-save",
+  "handle": "T23",
+  "title": "Whole-record run.json saves revert a stop, a set-aside and usage waits written by other processes",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "43c4dc4d4a38c13c69958a4141290fd529a4a4b7",
+  "landing_time": "2026-12-11T13:02:49Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
