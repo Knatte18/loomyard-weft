@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-11 09:44 UTC; every age below is as of then.
+Rendered 2026-12-11 09:50 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -9,12 +9,6 @@ Autonomy **full** · Triage cadence _batch_ (default) · Triage types _bug_ (def
 
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
-
-## Running (1)
-
-| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Run watch posts halted for a run at Code-Bouncer that is running** | [`run-watch-halted-while-running`](design-run-watch-halted-while-running.md) | darn · light | landing · Finalize | neve | `B [2]` | 44m<br>34m | dobby |
 
 ## Research (2)
 
@@ -34,4 +28,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Entry | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- |
-| T3 | **Exit note on the fresh restart after a late resume refusal** | [`orch-exit-resume-followup-299ff4`](design-orch-exit-resume-followup-299ff4.md) |  | 1h<br>34m | orch |
+| T2 | **Run watch posts halted for a run at Code-Bouncer that is running** | [`run-watch-halted-while-running`](design-run-watch-halted-while-running.md) |  | 50m<br>40m | dobby |

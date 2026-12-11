@@ -310,28 +310,6 @@
       "revised": "2026-12-11T07:57:01Z"
     },
     {
-      "id": 2627,
-      "handle": "T3",
-      "slug": "orch-exit-resume-followup-299ff4",
-      "title": "Exit note on the fresh restart after a late resume refusal",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "orch"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "When an orch left in its pane is resumed and the session refuses the resume only at its first turn end, the watcher restarts it through OrchRestart.Fresh with an empty launchNote. The orch then comes back without the note that tells the operator how to end a beam or the hub. To carry the note there, the watcher has to know that the session it replaces came from an exit relaunch. A closure variable in internal/orchcli/watch.go does not survive the watcher's re-exec onto a new binary, so a durable form needs a new orchengine.State field, and ResetForFreshLaunch must decide whether to keep or clear it. The run left this out because the board entry asks only for the note on the exit relaunch's own launch.\n\nThe arbiter of run orch-exit-resumes left this work outside the run when it ruled finding F1 of round 1 at Code-Bouncer: Accept the gap. The exit note joins the exit relaunch's resume and its missing-transcript fresh fallback, as the board entry asks. The watcher's later fresh restart after a refusal seen at the first turn end stays the shared existing path and carries no note, as before this change.\n",
-      "status": "done",
-      "created": "2026-12-11T08:16:03Z",
-      "revised": "2026-12-11T09:10:31Z",
-      "released": "2026-12-11T09:10:51Z",
-      "profile": "light"
-    },
-    {
       "id": 2628,
       "handle": "T6",
       "slug": "reed-replay-rewr-followup-f23a98",
@@ -348,7 +326,7 @@
       "isolated": false,
       "brief": "",
       "body": "reedengine's stageLaunchScript writes each launched or revived strand's composed line, tenter wrap included, to \u003canchor\u003e/.lym/reed/launch/\u003cguid\u003e.sh. The pane's shell runs outside every tent and sources that file only after its login shell boots. A tented process of the worktree that can write the anchor's .lym can replace the script in that window and run code outside tenter. Run reed-replay-rewrap accepted this gap because it predates that change and its goal named reed.json alone. To close it, write launch scripts under a directory that tenter's policy does not grant to sessions (named through internal/lymdirs), or type the whole wrapped line instead of a source statement. Either fix first needs a check of which directories the hub's _tenter policy grants.\n\nThe arbiter of run reed-replay-rewrap left this work outside the run when it ruled finding F9 of round 2 at Code-Bouncer: Accept the gap for this task and change no code. The fixer adds a statement to _lym/landing/summary.md under ## Design decisions: a revived or launched line runs from a launch script at \u003canchor\u003e/.lym/reed/launch/\u003cguid\u003e.sh, and a tented process of the worktree may still rewrite it between reed writing it and the pane's shell sourcing it. The statement adds that closing this is left to a later change.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "landing · Finalize",
       "created": "2026-12-11T08:59:31Z",
       "revised": "2026-12-11T09:10:40Z",
       "released": "2026-12-11T09:10:57Z",
@@ -371,7 +349,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nOn 2026-12-11 the dobby's run watch posted three stop lines for runs that were running, each at Code-Bouncer:\n\n- `[run watch] orch-exit-resumes: halted; batten running at Run-Shed; child running at Code-Bouncer; since 2026-12-11T08:15:11Z`\n- `[run watch] reed-replay-rewrap: halted; batten running at Run-Shed; child running at Code-Bouncer; since 2026-12-11T08:50:03Z`\n- the same for `reed-replay-rewrap` again, since 08:58:31Z.\n\nA `lym batten status` read right after each showed `state: running`, an empty `error` and no pause reason.\nThe line's derived state (`runfsm.State(reading.Run)`) reads `halted` while batten and the child both read running,\nand `watchStop` in `internal/dobbyengine/runwatch.go` takes a derived `Halted` as a stop on its own.\nEach such line wakes the orch through the autonomy module for a stop that is not there.\n\n## Idea\n\nFind why the derived state reads halted around a Code-Bouncer step while batten and the child run,\nand make the run watch post a stop only for a run that stopped.\n",
-      "status": "landing · Finalize",
+      "status": "done",
       "created": "2026-12-11T08:59:54Z",
       "revised": "2026-12-11T09:10:30Z",
       "released": "2026-12-11T09:10:49Z",
