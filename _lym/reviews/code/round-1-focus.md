@@ -1,0 +1,15 @@
+---
+round: 1
+focus:
+  - "internal/shuttleengine/claudeengine/loginrenew.go, RenewLoginAhead and RenewDueLogins: both rest on `claude auth status` replacing an access token that is still valid but expires within 15 minutes. Settle what evidence in the repository or the record shows Claude Code does that, and what happens over the whole window, up to and past expiry, if it does not."
+  - "A tented waiting process after an authentication failure (loginrestart.go restartAfterLoginFailure, RenewLogin, dobbyengine/logins.go): the record asks for a process outside every tent to run this renewal too. Trace whether the prime's keep covers it, including a refused token that is not near expiry, a failure seen before the next keep, the notice the tented run sends meanwhile, and its retry."
+  - "Which tented sessions get the ahead-of-expiry renewal and restart: compare the record's 'a tented session' with what restartAheadOfLoginExpiry reaches (a run with a waiting process). Settle what covers other tented sessions, and what the prime keep's renewal of an account does to live sessions still holding the earlier token."
+  - "Concurrent renewal of one config directory by the prime's dobby, an untented waiting run and a running session, all inside the same 15-minute span: can they race on a rotating refresh token, and is anything serializing them."
+  - "restartAheadOfLoginExpiry (internal/shuttleengine/loginrestart.go): check its idle test and skip conditions against restartOnTentingChange, and what a restart can interrupt. Also check the state it leaves in loginWatch (restarted, recordLoginWatch) for a later real login failure, the account relaunchUnderAccount resumes under compared with the one renewed, and whether a restart can repeat when the new launch records a token still inside the window."
+  - "dobbyengine keepLogins and beamcli hubLogins: it runs synchronously in the dobby tick and may run one Claude Code command of up to 30 seconds per account. Check the effect on the tick, how a persistently failing account is retried, the tenting-switch gating, and the Noticed map when an account's login end reads as unknown or a state read or write fails."
+  - "The Re-login row (boardengine/beammodes.go loginsText, hubgeom readAccountLogins): the README is committed and pushed, and the row holds a time left computed at render. Check whether that makes the file change on every render or go stale, what triggers a re-render after a new login, whether account data belongs in a possibly public README given the table's stated rule, and the cost of reading the full account overview on each render."
+  - "Test coverage and test claims: which of the new paths have no test (hubLogins wiring, the README row, RenewDueLogins filtering, a tented waiter taking up a stored token). Check the two Loosened-Check trailers in commit f8e83507e against what those relaunch rows still assert."
+---
+
+Seeded from the decision record (a Goal section only, with no plan) and the non-test diff of `ba825d219..HEAD`.
+These are questions to settle, not findings.
