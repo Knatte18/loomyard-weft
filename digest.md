@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:10:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:11:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T9 tented-verbs-via-broker
@@ -1171,6 +1171,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 14:11 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 14:08 board-write by operator: created T1 strand-identity-tent-check (task); created T8 strand-broker-daemon (task); created T9 tented-verbs-via-broker (task)
 - 12-11 13:56 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 13:54 board-write by operator: changed P7 closed-area: order; removed T1 area-network-policy
