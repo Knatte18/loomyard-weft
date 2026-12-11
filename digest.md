@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:47:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:47:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## autonomy-slack-knockoffs
+
+- 12-11 18:47 landing by ly:DOBBY: autonomy-slack-knockoffs: landed as e7648c29b3d9
+- 12-11 17:49 run-start by ly:DOBBY: started the run's first pass
 
 ## autonomy-cells-overrides
 
@@ -213,10 +218,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 15:08 board-write by ly:orch: changed T18 creel-cross-hub-followup-1d10bf: profile none → light
 - 12-11 15:08 board-write by ly:orch: changed T18 creel-cross-hub-followup-1d10bf: depends_on, handle E6 → T18, kind note → task, status none → draft
 - 12-11 14:41 board-write by operator: created E6 creel-cross-hub-followup-1d10bf (note)
-
-## autonomy-slack-knockoffs
-
-- 12-11 17:49 run-start by ly:DOBBY: started the run's first pass
 
 ## autonomy-presence-levels
 
