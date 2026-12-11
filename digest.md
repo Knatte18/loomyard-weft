@@ -1,21 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T21:40:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T21:41:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## bolt-squash-daily
-
-- 12-11 21:35 settle by ly:orch: hold: Parked at Dependency-Await on autonomy-cells-overrides; held to stop the knock-off; the orch resumes it when that lands.
-- 12-11 21:35 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-11 21:22 knock-off by ly:DOBBY: knock-off bolt-squash-daily Run-Shed/20261211T210122.855744805Z-1: failed at Run-Shed with settle: orch for 20 minutes; nothing settled it since its chase fell due at 2026-12-11T21:11:47Z; way forward: reply here with how to settle it
-- 12-11 21:11 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
-- 12-11 21:01 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 21:01 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-11 21:01 settle by tackler: driver spawn at failed of Run-Shed: tackler spawned, to attempt-1
-- 12-11 20:10 run-start by ly:DOBBY: started the run's first pass
 
 ## tented-verbs-via-broker
 
+- 12-11 21:41 settle by ly:orch: hold lift
 - 12-11 21:35 settle by ly:orch: hold: Parked at Dependency-Await on strand-broker-daemon; held to stop the knock-off; the orch resumes it when that lands.
 - 12-11 21:35 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-11 20:55 board-write by operator: replaced the decision record of T9 tented-verbs-via-broker
@@ -39,6 +29,17 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 20:05 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 19:25 run-start by ly:DOBBY: started the run's first pass
 - 12-11 14:10 board-write by ly:orch: changed T9 tented-verbs-via-broker: released, status draft → none
+
+## bolt-squash-daily
+
+- 12-11 21:35 settle by ly:orch: hold: Parked at Dependency-Await on autonomy-cells-overrides; held to stop the knock-off; the orch resumes it when that lands.
+- 12-11 21:35 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-11 21:22 knock-off by ly:DOBBY: knock-off bolt-squash-daily Run-Shed/20261211T210122.855744805Z-1: failed at Run-Shed with settle: orch for 20 minutes; nothing settled it since its chase fell due at 2026-12-11T21:11:47Z; way forward: reply here with how to settle it
+- 12-11 21:11 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
+- 12-11 21:01 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 21:01 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-11 21:01 settle by tackler: driver spawn at failed of Run-Shed: tackler spawned, to attempt-1
+- 12-11 20:10 run-start by ly:DOBBY: started the run's first pass
 
 ## kwinplace-no-use-followup-7ae50c
 
