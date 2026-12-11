@@ -59,4 +59,14 @@ so parent merges and any commit made on the task branch after the fixer ended ar
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - farm-cache-trim-ignores-holds (class scope, severity MEDIUM, open in rounds 1)
+  - fixer-head-missed-on-unchecked-turn (class design, severity MEDIUM, open in rounds 1)
+  - no-test-pins-hold-or-lost-line-emission (class scope, severity MEDIUM, open in rounds 1)
+  - prebuilt-lost-line-reads-call-unjudged (class design, severity MEDIUM, open in rounds 1)
+  - prune-unlinks-hold-file-under-lock (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
