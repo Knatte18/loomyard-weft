@@ -45,3 +45,9 @@ Rationale: The closure is the one line func(data []byte) error { return fsx.Atom
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-b96def -->
+- Ruled by arbiter on 2026-12-11, on finding F3, at round 1 at Code-Bouncer of run arbiter-attempt-torn-record: Accept the gap. The replace verb's one-line writeRecord closure stays untested, recorded as a No test seam entry, because restoreRecord's test already pins the same fsx.AtomicWriteBytes call and no tier1 row is added.
+<!-- /lym:ruling arbiter-r1-b96def -->
