@@ -3,6 +3,14 @@
 The important events of the 24 hours up to 2026-12-11T08:01:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## orch-exit-resumes
+
+- 12-11 08:01 run-start by ly:DOBBY: started the run's first pass
+- 12-11 08:00 board-write by ly:orch: changed T8 orch-exit-resumes: released, status draft → none
+- 12-11 08:00 board-write by ly:orch: changed T8 orch-exit-resumes: profile none → light, recipe none → darn
+- 12-11 08:00 board-write by ly:orch: changed T8 orch-exit-resumes: handle B3 → T8, kind note → task, status none → draft
+- 12-11 07:59 board-write by ly:orch: created B3 orch-exit-resumes (note)
+
 ## daemon-in-tent
 
 - 12-11 08:01 run-start by ly:DOBBY: started the run's first pass
@@ -42,13 +50,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 08:00 board-write by ly:orch: changed T9 sync-field-never-clears: profile none → solid, recipe none → darn
 - 12-11 08:00 board-write by ly:orch: changed T9 sync-field-never-clears: handle B5 → T9, kind note → task, status none → draft
 - 12-11 07:22 board-write by ly:orch: created B5 sync-field-never-clears (note)
-
-## T8 orch-exit-resumes
-
-- 12-11 08:00 board-write by ly:orch: changed T8 orch-exit-resumes: released, status draft → none
-- 12-11 08:00 board-write by ly:orch: changed T8 orch-exit-resumes: profile none → light, recipe none → darn
-- 12-11 08:00 board-write by ly:orch: changed T8 orch-exit-resumes: handle B3 → T8, kind note → task, status none → draft
-- 12-11 07:59 board-write by ly:orch: created B3 orch-exit-resumes (note)
 
 ## reed-replay-rewrap
 
