@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:00:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:00:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 daemon-in-tent
+
+- 12-11 08:00 board-write by ly:orch: changed T7 daemon-in-tent: profile none → solid, recipe none → darn
+- 12-11 08:00 board-write by ly:orch: changed T7 daemon-in-tent: handle B2 → T7, kind note → task, status none → draft
+- 12-10 20:16 board-write by ly:orch: created B2 daemon-in-tent (note)
 
 ## T5 reed-replay-rewrap
 
@@ -35,11 +41,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 08:00 board-write by ly:orch: changed T8 orch-exit-resumes: handle B3 → T8, kind note → task, status none → draft
 - 12-11 07:59 board-write by ly:orch: created B3 orch-exit-resumes (note)
-
-## T7 daemon-in-tent
-
-- 12-11 08:00 board-write by ly:orch: changed T7 daemon-in-tent: handle B2 → T7, kind note → task, status none → draft
-- 12-10 20:16 board-write by ly:orch: created B2 daemon-in-tent (note)
 
 ## T4 prebuilt-prune-live
 
