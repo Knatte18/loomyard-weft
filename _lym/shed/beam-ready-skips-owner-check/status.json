@@ -1,11 +1,11 @@
 {
-  "current_producer": "Describe",
+  "current_producer": "PR-Review",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Describe",
-    "last": "Drift-Recheck → skipped",
+    "now": "PR-Review",
+    "last": "Describe → done",
     "wait": ""
   },
   "history": [
@@ -166,6 +166,40 @@
       "output": "",
       "at": "2026-12-11T12:42:30Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Describe",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/beam-ready-skips-owner-check/_lym/landing/summary.md",
+      "at": "2026-12-11T12:43:22Z",
+      "started_at": "2026-12-11T12:42:30Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-11T12:43:00.175866907Z",
+          "end": "2026-12-11T12:43:00.204226741Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-11T12:43:00.300201321Z",
+          "end": "2026-12-11T12:43:00.300237799Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-11T12:43:00.434322229Z",
+          "end": "2026-12-11T12:43:00.434457342Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "held",
+          "start": "2026-12-11T12:43:00.477486222Z",
+          "end": "2026-12-11T12:43:21.466028367Z"
+        }
+      ]
     }
   ],
   "product": {
