@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T06:49:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T06:49:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## worktree-config-no-exec
+
+- 12-11 06:49 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2: fail closed (option a). The board entry's goal names the worktree turning tenting off for itself, which study path 11 says reaches every gate call and lym claude start. So gateConfinement and operatorLaunchInTenter refuse on a shuttle config ErrInvalid instead of running unconfined, and one gatecli test row proves it. F1 is resolved and verified green.
+- 12-10 20:16 run-start by ly:DOBBY: started the run's first pass
+- 12-10 19:27 board-write by ly:orch: changed T5 worktree-config-no-exec: released, status draft → none
+- 12-10 19:27 board-write by ly:orch: created T5 worktree-config-no-exec (task)
 
 ## gitexec-hardening
 
@@ -84,12 +91,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 09:19 board-write by ly:triage: changed E2 tenter-config-dir-in-bolt: triage_skip, because E2 is due but depends on lym-tenter-verb, itself waiting on the tenter hub: the triage_skip rule for work waiting outside this machine's agents.
 - 12-10 07:34 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: depends_on, because Wrap-once builds on lym tenter.
 - 12-10 07:34 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: project none → closed-area, because Part of bringing tenter into lym (P7), operator 2026-12-10.
-
-## worktree-config-no-exec
-
-- 12-10 20:16 run-start by ly:DOBBY: started the run's first pass
-- 12-10 19:27 board-write by ly:orch: changed T5 worktree-config-no-exec: released, status draft → none
-- 12-10 19:27 board-write by ly:orch: created T5 worktree-config-no-exec (task)
 
 ## tent-gate-family
 
