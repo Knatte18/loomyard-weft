@@ -1,6 +1,6 @@
 # Run a TypeScript hub's vitest tiers on the farm
 
-`ts-farm-node-toolchain` · Task · enhancement, gate, farm · starting · Worktree-Create
+`ts-farm-node-toolchain` · Task · enhancement, gate, farm · running · Code-Burler-Review
 
 Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.
 
