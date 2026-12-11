@@ -1,0 +1,18 @@
+{
+  "slug": "gitexec-hardening",
+  "handle": "T4",
+  "title": "lym git calls ignore repository hooks and program-running git config",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "7a399a741a263151be4e9d4d19f6bebf6109b517",
+  "landing_time": "2026-12-11T06:58:42Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
