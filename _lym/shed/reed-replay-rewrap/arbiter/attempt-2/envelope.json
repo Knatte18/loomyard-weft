@@ -1,0 +1,28 @@
+{
+  "verdict": "resume",
+  "reason": "Cause decision, round 2, at the perch's hard cap with the extra round open and no refusal named. The one open BLOCKING finding, F9 (decision class), asks the parent to choose between accepting the launch-script window or closing it in this task. The board entry's goal is that reed never trusts a tenter wrap read from reed.json. The launch script under \u003canchor\u003e/.lym/reed/launch (internal/reedengine/panebin.go launchScriptDir, under stateDir) predates this diff and serves fresh launches too. Closing it would need a directory that tenter's policy leaves unwritable to sessions, and the review could not verify that any such directory exists. So option (b) widens the task and rests on facts no run agent can read, while option (a), accepting the gap and stating it, stays within the goal. Accepting the round outright is held at full over an open BLOCKING entry, but the ruling leaves the fixer one mechanical edit, a statement in _lym/landing/summary.md. Round 2's fixer already rewrote the summary for F8. Round 3's focus already asks whether an accepted gap is stated accurately, so the round looks one fixer round short of closing. I granted the extra round with F9 in scope.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue reed-replay-rewrap --extra-round --in-scope F9 --why \"Arbiter ruling on F9: accept the gap for this task (the review's option a). The launch-script path under the anchor's .lym predates this diff and also serves fresh launches, and the board entry's goal names reed.json alone, so closing it here would widen the task and rests on a tenter policy grant no run agent can read. The fixer states under _lym/landing/summary.md ## Design decisions that a revived or launched line runs from a launch script under the anchor's .lym, which a tented process of the worktree may still rewrite before the pane sources it; a board note follows up on closing that window. F8 was already fixed in round 2's summary edit. One extra round verifies the statement.\""
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/reed-replay-rewrap/_lym/shed/reed-replay-rewrap/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/reed-replay-rewrap/_lym/shed/reed-replay-rewrap/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step reed-replay-rewrap --until-stop --arbiter-attempt 2",
+  "rulings": [
+    {
+      "finding": "F9",
+      "call": "Accept the gap for this task and change no code. The fixer adds a statement to _lym/landing/summary.md under ## Design decisions: a revived or launched line runs from a launch script at \u003canchor\u003e/.lym/reed/launch/\u003cguid\u003e.sh, and a tented process of the worktree may still rewrite it between reed writing it and the pane's shell sourcing it. The statement adds that closing this is left to a later change.",
+      "follow_up": {
+        "title": "Close the reed launch-script window tented sessions can rewrite",
+        "body": "reedengine's stageLaunchScript writes each launched or revived strand's composed line, tenter wrap included, to \u003canchor\u003e/.lym/reed/launch/\u003cguid\u003e.sh. The pane's shell runs outside every tent and sources that file only after its login shell boots. A tented process of the worktree that can write the anchor's .lym can replace the script in that window and run code outside tenter. Run reed-replay-rewrap accepted this gap because it predates that change and its goal named reed.json alone. To close it, write launch scripts under a directory that tenter's policy does not grant to sessions (named through internal/lymdirs), or type the whole wrapped line instead of a source statement. Either fix first needs a check of which directories the hub's _tenter policy grants.",
+        "labels": [
+          "reed",
+          "shuttle"
+        ]
+      }
+    }
+  ]
+}
