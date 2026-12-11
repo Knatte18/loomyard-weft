@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:33:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:36:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 gitexec-submodule-bare-guards
+
+- 12-11 19:36 board-write by operator: removed T4 gitexec-submodule-bare-guards
+- 12-11 19:07 run-start by ly:DOBBY: started the run's first pass
+- 12-11 19:03 board-write by ly:orch: changed T4 gitexec-submodule-bare-guards: released, status draft → none
+- 12-11 19:03 board-write by ly:orch: created T4 gitexec-submodule-bare-guards (task)
 
 ## kwinplace-no-use-followup-7ae50c
 
@@ -170,12 +177,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 19:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 18:35 run-start by ly:DOBBY: started the run's first pass
 - 12-11 14:10 board-write by ly:orch: changed T8 strand-broker-daemon: released, status draft → none
-
-## gitexec-submodule-bare-guards
-
-- 12-11 19:07 run-start by ly:DOBBY: started the run's first pass
-- 12-11 19:03 board-write by ly:orch: changed T4 gitexec-submodule-bare-guards: released, status draft → none
-- 12-11 19:03 board-write by ly:orch: created T4 gitexec-submodule-bare-guards (task)
 
 ## drop-friction-reflect-row
 
@@ -1510,11 +1511,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## go-toolchain-local
 
 - 12-10 19:50 landing by ly:DOBBY: go-toolchain-local: landed as fd20459bfbef
-
-## vscode-restricted
-
-- 12-10 19:35 landing by ly:DOBBY: vscode-restricted: landed as d5247f32e17c
-- 12-10 19:35 board-write by operator: removed T7 vscode-restricted
 
 ## Events with no entry
 
