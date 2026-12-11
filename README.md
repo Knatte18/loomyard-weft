@@ -47,11 +47,11 @@ lym supports hubs whose repository is Node and TypeScript: gate, farm, worktrees
 
 tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; next the sessions config dir in Bolt, restarts on a switch change, the network policy and the lyt trial.
 
-### Ready (1)
+### Running (1)
 
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Close the reed launch-script window tented sessions can rewrite** | [`reed-replay-rewr-followup-f23a98`](design-reed-replay-rewr-followup-f23a98.md) | darn · solid |  | 1 |  | 12m<br>1m | reed, shuttle |
+| T6 | **Close the reed launch-script window tented sessions can rewrite** | [`reed-replay-rewr-followup-f23a98`](design-reed-replay-rewr-followup-f23a98.md) | darn · solid | starting · Worktree-Create | neve |  | 12m<br>1m | reed, shuttle |
 
 ### Layer A (1)
 
@@ -92,9 +92,9 @@ Owner `neve`
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Run watch posts halted for a run at Code-Bouncer that is running** | [`run-watch-halted-while-running`](design-run-watch-halted-while-running.md) | darn · light | starting · Open-IDE | neve |  | 12m<br>1m | dobby |
+| T2 | **Run watch posts halted for a run at Code-Bouncer that is running** | [`run-watch-halted-while-running`](design-run-watch-halted-while-running.md) | darn · light | Darn-Write | neve |  | 12m<br>1m | dobby |
 | T3 | **Exit note on the fresh restart after a late resume refusal** | [`orch-exit-resume-followup-299ff4`](design-orch-exit-resume-followup-299ff4.md) | darn · light | starting · Worktree-Create | neve |  | 56m<br>1m | orch |
-| T4 | **Ship all four board types, bug, enhancement, feature and research, with a new hub** | [`new-board-no-feature-type`](design-new-board-no-feature-type.md) | darn · speed | starting · Seed-Child | neve |  | 1h<br>1m | board |
+| T4 | **Ship all four board types, bug, enhancement, feature and research, with a new hub** | [`new-board-no-feature-type`](design-new-board-no-feature-type.md) | darn · speed | starting · Open-Window | neve |  | 1h<br>1m | board |
 | T12 | **A fresh TypeScript task worktree has no node_modules, so npx fetches strangers** | [`ts-worktree-no-node-modules`](design-ts-worktree-no-node-modules.md) | darn · solid | landing · Finalize | neve | `B [2]` | 1h<br>1h | gate, shuttle |
 | T13 | **A fresh clone warns that the build changed what the new hub config means** | [`fresh-hub-reconcile-notice`](design-fresh-hub-reconcile-notice.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 1h<br>1h | config, fabric |
 

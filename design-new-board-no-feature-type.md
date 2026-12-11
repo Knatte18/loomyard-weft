@@ -1,6 +1,6 @@
 # Ship all four board types, bug, enhancement, feature and research, with a new hub
 
-`new-board-no-feature-type` · Task · enhancement, board · starting · Seed-Child
+`new-board-no-feature-type` · Task · enhancement, board · starting · Open-Window
 
 Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.
 
