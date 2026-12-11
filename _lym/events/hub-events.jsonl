@@ -5630,3 +5630,4 @@
 {"time":"2026-12-11T18:27:47.666567386Z","id":"fff3f8b397ef8176","machine":"neve","actor":"ly:AUTONOMY","slug":"kwinplace-no-user-journal","kind":"settle","what":"relayed ly:orch's answer to question #7510 to ly:kwinplace-no-user-journal:darn","why":"the orch answered the forward of the question","class":"lym-settle"}
 {"time":"2026-12-11T18:28:40.92902275Z","id":"1ad951702835da19","machine":"neve","actor":"ly:DOBBY","slug":"drop-friction-reflect-row","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T18:28:41.785829328Z","id":"ef5d0eb6230621fc","machine":"neve","actor":"ly:DOBBY","slug":"writer-gate-runs-guards","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-11T18:28:42.868617998Z","id":"b5c17b13e802f668","machine":"neve","actor":"ly:DOBBY","slug":"finalize-recurring-flakes","kind":"run-start","what":"started the run's first pass","why":""}
