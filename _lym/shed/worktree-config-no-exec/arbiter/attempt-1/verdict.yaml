@@ -1,0 +1,17 @@
+verdict: resume
+reason: |-
+  Round 1 escalated with cause decision. F1 (BLOCKING) is resolved: commit bfc609234 is verified, tier0 passes 227/227 and the live gate is not red.
+  F2 (MEDIUM, decision) asks whether a refused worktree shuttle.yaml may still leave gate calls and lym claude starts unconfined.
+  The board entry's Why says the problem is that an agent can turn tenting off for its own worktree.
+  Study path 11 names what that reaches: every launch, every gate call and every lym claude start.
+  Today gateConfinement and operatorLaunchInTenter warn and run unconfined on any load error.
+  So a `tenting: false` in the worktree file still turns tenting off for the gate, and the goal's own reason stays open.
+  I ruled to fail closed (option a), which stays within the goal and is fixer work.
+  So I recorded a continue with F2 ruled in scope, below the hard cap.
+verbs:
+  - |-
+    lym loom circling continue worktree-config-no-exec --in-scope F2 --why "Arbiter ruling on F2: fail closed (option a). ..."
+rulings:
+  - finding: F2
+    call: |-
+      Fail closed. Where the shuttle config load error matches configengine.ErrInvalid, gateConfinement in internal/gatecli/tenting.go and operatorLaunchInTenter in internal/claudecli/machine.go refuse the gate call or the operator launch. The refusal carries the load error and its way forward instead of running unconfined. The warn-and-run fallback stays only for the absent-tenter, non-hub and absent-policy cases. One gatecli test row proves the refusal: a hub worktree shuttle.yaml holding `tenting: false` over a default layer holding `tenting: true`. The study's claim that change 11 is made then stands unchanged.

@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated with cause decision. F1 (BLOCKING) is resolved: commit bfc609234 is verified, tier0 passes 227/227 and the live gate is not red.\nF2 (MEDIUM, decision) asks whether a refused worktree shuttle.yaml may still leave gate calls and lym claude starts unconfined.\nThe board entry's Why says the problem is that an agent can turn tenting off for its own worktree.\nStudy path 11 names what that reaches: every launch, every gate call and every lym claude start.\nToday gateConfinement and operatorLaunchInTenter warn and run unconfined on any load error.\nSo a `tenting: false` in the worktree file still turns tenting off for the gate, and the goal's own reason stays open.\nI ruled to fail closed (option a), which stays within the goal and is fixer work.\nSo I recorded a continue with F2 ruled in scope, below the hard cap.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue worktree-config-no-exec --in-scope F2 --why \"Arbiter ruling on F2: fail closed (option a). ...\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/worktree-config-no-exec/_lym/shed/worktree-config-no-exec/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/worktree-config-no-exec/_lym/shed/worktree-config-no-exec/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step worktree-config-no-exec --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F2",
+      "call": "Fail closed. Where the shuttle config load error matches configengine.ErrInvalid, gateConfinement in internal/gatecli/tenting.go and operatorLaunchInTenter in internal/claudecli/machine.go refuse the gate call or the operator launch. The refusal carries the load error and its way forward instead of running unconfined. The warn-and-run fallback stays only for the absent-tenter, non-hub and absent-policy cases. One gatecli test row proves the refusal: a hub worktree shuttle.yaml holding `tenting: false` over a default layer holding `tenting: true`. The study's claim that change 11 is made then stands unchanged."
+    }
+  ]
+}
