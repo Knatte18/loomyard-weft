@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:25:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:25:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tented-verbs-via-broker
+
+- 12-11 19:25 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:10 board-write by ly:orch: changed T9 tented-verbs-via-broker: released, status draft → none
 
 ## tenter-policy-drift-check
 
@@ -740,10 +745,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 14:10 board-write by ly:orch: changed T13 edit-loop-notice-fires-on-fixers: handle B4 → T13, kind note → task, status none → draft
 - 12-11 13:35 board-write by ly:orch: changed B4 edit-loop-notice-fires-on-fixers: body
 - 12-11 13:30 board-write by ly:orch: created B4 edit-loop-notice-fires-on-fixers (note)
-
-## T9 tented-verbs-via-broker
-
-- 12-11 14:10 board-write by ly:orch: changed T9 tented-verbs-via-broker: released, status draft → none
 
 ## tmux-verbs-outside-tent
 
@@ -1496,7 +1497,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 19:54 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 19:54 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 19:53 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter: F1-F3 BLOCKING verified closed. Ruling F8: the record's move of hub-wide config into _tenter/ is the operator's hand edit of _tenter/ (lym never writes it), and the closed area keeps its own machine-local area-<hub key>.grants.yaml; no fixer work. Continue because the judge's round-1 verdict is CONTINUE: the round-1 fixes reshape session restart and launch paths (F1, F2, F4, F6) and need a fresh review, and F7 (Bolt pull detection the record asks for) was deferred by the fixer.
-- 12-10 19:25 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7190 to ly:tenter-config-dir-in-bolt:darn, because the orch answered the forward of the question
 
 ## go-toolchain-local
 
