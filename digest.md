@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:32:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:39:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenter-config-di-followup-606710
@@ -745,15 +745,14 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-10 09:46 landing by ly:DOBBY: tier0-refused-rungit: landed as 418276937335
 - 12-10 09:46 board-write by operator: removed T8 tier0-refused-rungit
-- 12-10 09:38 run-start by ly:DOBBY: started the run's first pass
 
 ## ts-gatecli-task-gate
 
 - 12-10 09:39 landing by ly:DOBBY: ts-gatecli-task-gate: landed as 2aebe620f266
-- 12-10 09:39 board-write by operator: removed T4 ts-gatecli-task-gate
 
 ## Events with no entry
 
+- 12-11 09:39 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-11 09:32 settle by ly:AUTONOMY: dropped ly:tenter-config-di-followup-606710:darn's reply #7284, because its forward has no entry in the relay record
 - 12-11 09:27 board-write by operator: changed T8 tenter-in-lym-binary: depends_on; changed T1 tenter-config-di-followup-606710: depends_on; changed T7 tent-policy-prob-followup-5959d9: depends_on; changed T9 hub-language-setup-by-hand: depends_on; removed T12 ts-worktree-no-node-modules
 - 12-11 09:23 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
