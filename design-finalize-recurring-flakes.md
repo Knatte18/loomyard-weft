@@ -1,6 +1,6 @@
 # Fix the tier 2 tests that fail Finalize again and again
 
-`finalize-recurring-flakes` · Task · enhancement, gate, landing, testkit · running · Code-Burler-Fix
+`finalize-recurring-flakes` · Task · enhancement, gate, landing, testkit · landing · Finalize
 
 From `docs/research/run-time-savings-study.md`, rank 5.
 

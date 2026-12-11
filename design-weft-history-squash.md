@@ -1,6 +1,6 @@
 # Squash old weft history periodically
 
-`weft-history-squash` · Task · sketch, fabric, git · starting · Worktree-Create
+`weft-history-squash` · Task · sketch, fabric, git · running · Raddle-Write
 
 Decision record: [Sketch](decision-weft-history-squash.md)
 

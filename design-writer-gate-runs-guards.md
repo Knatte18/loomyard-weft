@@ -1,6 +1,6 @@
 # Run the whole-repository guards after the writer, fixed by a gate fixer
 
-`writer-gate-runs-guards` · Task · enhancement, gate, darn, landing · running · Code-Burler-Fix
+`writer-gate-runs-guards` · Task · enhancement, gate, darn, landing · landing · Finalize
 
 From `docs/research/run-time-savings-study.md`, rank 1.
 

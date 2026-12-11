@@ -1,6 +1,6 @@
 # Key a tented session TMPDIR per session and clean it up
 
-`tented-tmpdir-per-session` · Task · enhancement, shuttle · running · Code-Burler-Fix
+`tented-tmpdir-per-session` · Task · enhancement, shuttle · landing · Finalize
 
 ## Seen
 
