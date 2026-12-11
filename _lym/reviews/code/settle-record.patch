@@ -1,0 +1,1155 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 2df107efe..c5b68d4d7 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -275,7 +275,7 @@ and leaves the rest of the report as it was.
+ ## languages — hubs of a language
+ 
+ - [typescript-hub-trial](typescript-hub-trial.md) — a darn task on a new TypeScript hub: what its gate, test reach, landing and farm did, and one note per gap.
+-  Outcome: the `node_modules` finding was acted on: a TypeScript hub's agent sessions export `npm_config_yes=false` and use an npm cache of their own, so npx neither fetches unasked a package the project does not hold nor runs one cached outside that cache; the `fresh-hub-reconcile-notice` finding was acted on, since a new hub's clone now marks every config reinterpretation without applying it; the other findings wait on their own notes.
++  Outcome: the `node_modules` finding was acted on: a TypeScript hub's agent sessions export `npm_config_yes=false` and use an npm cache of their own, so npx neither fetches unasked a package the project does not hold nor runs one cached outside that cache; the `fresh-hub-reconcile-notice` finding was acted on, since a new hub's clone now marks every config reinterpretation without applying it; the `trial-writer-cannot-wire-hub` finding was acted on, since filing a task whose body asks its run to clone a hub, write hub-wide config or file tasks on another hub now warns that those steps are taken before the run; the other findings wait on their own notes.
+ 
+ ## loom — planning and agent instructions
+ 
+diff --git a/docs/research/typescript-hub-trial.md b/docs/research/typescript-hub-trial.md
+index 0749b640a..0bf286a2b 100644
+--- a/docs/research/typescript-hub-trial.md
++++ b/docs/research/typescript-hub-trial.md
+@@ -10,6 +10,8 @@ outcome: >-
+   and use an npm cache of their own, so npx neither fetches unasked a package the project does not hold
+   nor runs one cached outside that cache; the `fresh-hub-reconcile-notice` finding was acted on,
+   since a new hub's clone now marks every config reinterpretation without applying it;
++  the `trial-writer-cannot-wire-hub` finding was acted on, since filing a task whose body asks its run
++  to clone a hub, write hub-wide config or file tasks on another hub now warns that those steps are taken before the run;
+   the other findings wait on their own notes.
+ ```
+ 
+diff --git a/internal/boardcli/cli.go b/internal/boardcli/cli.go
+index 01b013ae4..287204d42 100644
+--- a/internal/boardcli/cli.go
++++ b/internal/boardcli/cli.go
+@@ -234,7 +234,7 @@ Give such a task's dependencies in "depends_on" here: the parent's dobby can sta
+ task before a later "lym board set-deps" lands.
+ On an entry that is already a task, a "depends_on" other than its own is refused; change it with
+ "lym board set-deps". An --account other than its own is refused too; change it with "lym board upsert".
+-The "notice" names siblings sharing a new depends_on and a label.
++The "notice" names siblings sharing a new depends_on and a label; a "warning" names steps the body names that a run's session is refused and only the operator or the hub orch may take.
+ A Sketch whose body changed after its decision record was stored is still promoted, and a "warning"
+ names "lym board upsert --record-file" to bring the record up to the body before its run starts.
+ Demotion goes through "lym board upsert" with "kind":"note".
+@@ -291,8 +291,8 @@ Examples:
+ 			if notice := joinNotices(accountNotice, siblingNotice(result.Siblings)); notice != "" {
+ 				envelope["notice"] = notice
+ 			}
+-			if result.RecordWarning != "" {
+-				envelope["warning"] = result.RecordWarning
++			if warning := joinNotices(result.RecordWarning, result.StepsWarning); warning != "" {
++				envelope["warning"] = warning
+ 			}
+ 			return output.Ok(out, envelope)
+ 		}),
+@@ -712,7 +712,7 @@ func storeVerbs(board func() *boardengine.Board, checks entrySettingsChecks, rec
+ 		Short:       "create or update a single task",
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Create or update a task identified by its slug.
+-The "notice" names siblings sharing a new depends_on and a label.
++The "notice" names siblings sharing a new depends_on and a label; a "warning" names steps a task's body names that a run's session is refused and only the operator or the hub orch may take.
+ 
+ Required field:
+   "slug"       string — unique task identifier
+@@ -784,7 +784,9 @@ Example:
+ 				}
+ 				var result boardengine.UpsertResult
+ 				if recordFile != "" {
+-					result.Task, result.Siblings, err = board().WithWhy(why).UpsertTaskWithRecord(fields, record, recordsBranchLive)
++					var report boardengine.WriteReport
++					result.Task, report, err = board().WithWhy(why).UpsertTaskWithRecord(fields, record, recordsBranchLive)
++					result.Siblings, result.StepsWarning = report.Siblings, report.StepsWarning
+ 				} else {
+ 					result, err = board().WithWhy(why).UpsertTaskReporting(fields)
+ 				}
+@@ -795,8 +797,8 @@ Example:
+ 				if notices := joinNotices(notice, siblingNotice(result.Siblings)); notices != "" {
+ 					envelope["notice"] = notices
+ 				}
+-				if result.RecordWarning != "" {
+-					envelope["warning"] = result.RecordWarning
++				if warning := joinNotices(result.RecordWarning, result.StepsWarning); warning != "" {
++					envelope["warning"] = warning
+ 				}
+ 				return output.Ok(out, envelope)
+ 			})(cmd, args)
+@@ -815,7 +817,7 @@ Example:
+ 		Long: `Create or update multiple tasks in one atomic write.
+ An absent or empty "tasks" array is an error. Each task element uses the same fields as
+ "lym board upsert" ("slug" required per element).
+-The "notice" names siblings sharing a new depends_on and a label.
++The "notice" names siblings sharing a new depends_on and a label; a "warning" names, per task, steps a task's body names that a run's session is refused and only the operator or the hub orch may take.
+ 
+ Required wrapper field:
+   "tasks" array — one or more task objects (each with "slug" required)
+@@ -870,11 +872,11 @@ Example:
+ 				tasks[i] = m
+ 			}
+ 
+-			siblings, err := board().WithWhy(why).UpsertTasksBatch(tasks)
++			report, err := board().WithWhy(why).UpsertTasksBatch(tasks)
+ 			if err != nil {
+ 				return outputError(out, err.Error())
+ 			}
+-			return outputSuccessWithCount(out, len(tasks), joinNotices(append(notices, siblingNotice(siblings))...))
++			return outputSuccessWithCount(out, len(tasks), joinNotices(append(notices, siblingNotice(report.Siblings))...), report.StepsWarning)
+ 		}),
+ 	}
+ 
+@@ -1164,7 +1166,7 @@ Examples:
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `Remove tasks, upsert a task, and optionally set status in one atomic write.
+ The inner "set_status" object takes what the standalone "set-status" command takes.
+-The "notice" names siblings sharing a new depends_on and a label.
++The "notice" names siblings sharing a new depends_on and a label; a "warning" names steps a task's body names that a run's session is refused and only the operator or the hub orch may take.
+ 
+ Fields:
+   "remove_slugs" array  — slug strings to remove (optional; omit to skip)
+@@ -1270,11 +1272,11 @@ Example:
+ 				if err != nil {
+ 					return outputError(out, err.Error())
+ 				}
+-				task, siblings, err := board().WithWhy(why).MergeTasks(removeSlugs, upsertFields, setStatusPtr)
++				task, report, err := board().WithWhy(why).MergeTasks(removeSlugs, upsertFields, setStatusPtr)
+ 				if err != nil {
+ 					return outputError(out, err.Error())
+ 				}
+-				return outputSuccessWithTask(out, task, joinNotices(notice, siblingNotice(siblings)))
++				return outputSuccessWithTask(out, task, joinNotices(notice, siblingNotice(report.Siblings)), report.StepsWarning)
+ 			})(cmd, args)
+ 		},
+ 	}
+@@ -1520,22 +1522,29 @@ func joinNotices(notices ...string) string {
+ 	return strings.Join(nonEmpty, "\n")
+ }
+ 
+-// outputSuccessWithCount writes {"ok":true,"count":N} with exit code 0, plus a "notice" field when notice is not empty.
+-func outputSuccessWithCount(out io.Writer, count int, notice string) int {
++// outputSuccessWithCount writes {"ok":true,"count":N} with exit code 0.
++// It adds a "notice" field when notice is not empty and a "warning" field when warning is not empty.
++func outputSuccessWithCount(out io.Writer, count int, notice, warning string) int {
+ 	envelope := map[string]any{"count": count}
+ 	if notice != "" {
+ 		envelope["notice"] = notice
+ 	}
++	if warning != "" {
++		envelope["warning"] = warning
++	}
+ 	return output.Ok(out, envelope)
+ }
+ 
+ // outputSuccessWithTask writes {"ok":true,"task":{...}} with exit code 0.
+-// It adds a "notice" field when notice is not empty.
+-func outputSuccessWithTask(out io.Writer, task boardengine.Task, notice string) int {
++// It adds a "notice" field when notice is not empty and a "warning" field when warning is not empty.
++func outputSuccessWithTask(out io.Writer, task boardengine.Task, notice, warning string) int {
+ 	envelope := map[string]any{"task": task}
+ 	if notice != "" {
+ 		envelope["notice"] = notice
+ 	}
++	if warning != "" {
++		envelope["warning"] = warning
++	}
+ 	return output.Ok(out, envelope)
+ }
+ 
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index f67bcc791..567451d40 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -407,9 +407,9 @@ func RemoveCommand(slug string) string {
+ // pass nil to skip the status step.
+ // A status update that targets a missing task fails the entire merge, and the in-memory mutation is discarded.
+ // A merge that would leave a decision id of a removed raddle part in no part's record is refused.
+-// It also returns the siblings the merge created.
+-func (b *Board) MergeTasks(removeSlugs []string, upsert map[string]any, setStatus *MergeStatusUpdate) (Task, []Sibling, error) {
+-	result, siblings, err := b.writeReportingSiblings(func(store *Store) (any, error) {
++// It also returns the merge's report: the siblings it created and the steps warning of the task it upserted.
++func (b *Board) MergeTasks(removeSlugs []string, upsert map[string]any, setStatus *MergeStatusUpdate) (Task, WriteReport, error) {
++	result, report, err := b.writeReporting(func(store *Store) (any, error) {
+ 		if kept, ok := upsert["slug"].(string); ok {
+ 			if err := store.checkMergeKeepsDecisionIDs(removeSlugs, kept); err != nil {
+ 				return nil, err
+@@ -419,9 +419,9 @@ func (b *Board) MergeTasks(removeSlugs []string, upsert map[string]any, setStatu
+ 		return mergeResult{task: task}, err
+ 	})
+ 	if err != nil {
+-		return Task{}, nil, err
++		return Task{}, WriteReport{}, err
+ 	}
+-	return result.(mergeResult).task, siblings, nil
++	return result.(mergeResult).task, report, nil
+ }
+ 
+ // mergeResult is a merge's result inside the write section.
+@@ -431,19 +431,19 @@ type mergeResult struct{ task Task }
+ // SetDeps replaces the depends_on of the task identified by selector under the write lock.
+ // It returns the siblings the write created.
+ func (b *Board) SetDeps(selector any, dependsOn []string) ([]Sibling, error) {
+-	_, siblings, err := b.writeReportingSiblings(func(store *Store) (any, error) {
++	_, report, err := b.writeReporting(func(store *Store) (any, error) {
+ 		return nil, store.SetDeps(selector, dependsOn)
+ 	})
+-	return siblings, err
++	return report.Siblings, err
+ }
+ 
+ // UpsertTasksBatch upserts every task in tasks in one write under the write lock.
+-// It returns the siblings the write created.
+-func (b *Board) UpsertTasksBatch(tasks []map[string]any) ([]Sibling, error) {
+-	_, siblings, err := b.writeReportingSiblings(func(store *Store) (any, error) {
++// It returns the write's report: the siblings it created and the steps warning of each task it left warning.
++func (b *Board) UpsertTasksBatch(tasks []map[string]any) (WriteReport, error) {
++	_, report, err := b.writeReporting(func(store *Store) (any, error) {
+ 		return nil, store.UpsertTasksBatch(tasks)
+ 	})
+-	return siblings, err
++	return report, err
+ }
+ 
+ // Rerender re-renders the board's output files under the write lock, without changing any entry.
+@@ -615,7 +615,7 @@ func (b *Board) ListTasksFull() ([]Task, error) {
+ }
+ 
+ // PromoteResult is what a promote wrote.
+-// It holds the task, the siblings the write created, and a warning about its decision record.
++// It holds the task, the siblings the write created, and warnings about its decision record and its body.
+ type PromoteResult struct {
+ 	Task     Task
+ 	Siblings []Sibling
+@@ -623,12 +623,17 @@ type PromoteResult struct {
+ 	// it names the upsert that brings the record up to the body.
+ 	// It is empty otherwise, and for an entry with no record_body_sha256 stamp.
+ 	RecordWarning string
++	// StepsWarning is set when the promote made an entry a task whose body names steps a run's session is refused;
++	// it names those steps as the operator's or the hub orch's.
++	StepsWarning string
+ }
+ 
+ // PromoteTo makes the entry identified by idOrSlug a task under the write lock.
+ // It returns the task with the siblings the write created.
+ // It also returns a warning for a Sketch whose decision record was stored against a different body.
+-// The body compared is the one loaded before the write; the warning never refuses the promote.
++// The body compared is the one loaded before the write.
++// It also warns when the new task's body names a step a run's session is refused, such as cloning a hub.
++// Neither warning refuses the promote.
+ // When recipe is not empty, the same write sets the task's recipe to recipe.
+ // When account is not empty, the same write sets the task's account; with none the task keeps the note's.
+ // A non-nil dependsOn replaces the task's depends_on in the same write,
+@@ -642,7 +647,7 @@ type PromoteResult struct {
+ // A Sketch becomes a task only through that promotion; a promotion of it with any other recipe is refused.
+ func (b *Board) PromoteTo(idOrSlug any, recipe, account string, dependsOn []string) (PromoteResult, error) {
+ 	var warning string
+-	result, siblings, err := b.writeReportingSiblings(func(store *Store) (any, error) {
++	result, report, err := b.writeReporting(func(store *Store) (any, error) {
+ 		if current, found := store.GetTask(idOrSlug); found && IsSketch(current.Kind, current.Labels) && recordBodyChanged(current) {
+ 			warning = fmt.Sprintf("the body of Sketch %q changed after its decision record was stored, so the record may not cover it; "+
+ 				"to bring the record up to the body before its raddle run starts, run `lym board upsert '{\"slug\":\"%s\"}' --record-file <record.md>`",
+@@ -660,7 +665,7 @@ func (b *Board) PromoteTo(idOrSlug any, recipe, account string, dependsOn []stri
+ 	if err != nil {
+ 		return PromoteResult{}, err
+ 	}
+-	return PromoteResult{Task: result.(Task), Siblings: siblings, RecordWarning: warning}, nil
++	return PromoteResult{Task: result.(Task), Siblings: report.Siblings, RecordWarning: warning, StepsWarning: report.StepsWarning}, nil
+ }
+ 
+ // PruneResult is what a prune removed or, in a dry run, would remove.
+diff --git a/internal/boardengine/board.html b/internal/boardengine/board.html
+index a03d703eb..3e6c73ee5 100644
+--- a/internal/boardengine/board.html
++++ b/internal/boardengine/board.html
+@@ -128,6 +128,7 @@ textarea { min-height: 6rem; font-family: ui-monospace, SFMono-Regular, Menlo, m
+     expanded: {},
+     forms: {},
+     messages: {},
++    warnings: {},
+     stale: {},
+     removed: {},
+     creating: null,
+@@ -694,6 +695,9 @@ textarea { min-height: 6rem; font-family: ui-monospace, SFMono-Regular, Menlo, m
+     if (state.messages[entry.slug]) {
+       container.appendChild(h('div', { class: 'error', text: state.messages[entry.slug] }));
+     }
++    if (state.warnings[entry.slug]) {
++      container.appendChild(h('div', { class: 'notice', text: state.warnings[entry.slug] }));
++    }
+     var buttons = allowedActions(entry).map(function (action) {
+       return h('button', {
+         type: 'button',
+@@ -851,6 +855,12 @@ textarea { min-height: 6rem; font-family: ui-monospace, SFMono-Regular, Menlo, m
+       if (answer.ok) {
+         applyEntry(answer.entry);
+         delete state.messages[slug];
++        // A landed write can carry a warning, which stays on the entry until its next landed write.
++        if (answer.warning) {
++          state.warnings[slug] = answer.warning;
++        } else {
++          delete state.warnings[slug];
++        }
+         delete state.stale[slug];
+         delete state.forms[slug];
+         if (op === 'create') {
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index a0d1a8983..1a13783a1 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -472,6 +472,20 @@
+ // SetDeps, UpsertTaskReporting, UpsertTasksBatch and MergeTasks return the siblings.
+ // The check never refuses, never changes a stored record and returns no siblings for a refused write.
+ //
++// # Steps outside a run
++//
++// A run's session is refused cloning a hub, writing hub-wide config and creating tasks on another hub.
++// Every write that files a task or changes one reports a steps warning in its result:
++// the upserts, the batch upsert, the merge, the promote and the raddle filing.
++// A task warns when a paragraph of its body holds the words of such a step, such as a form of clone beside the word hub,
++// and the task is new, its body changed or it did not warn before, as a note made a task does not.
++// A status change reports no steps warning, so a task SetStatus reopens does not warn;
++// an upsert or merge that reopens it does.
++// The warning names the steps found as the operator's or the hub orch's, to take before the run starts.
++// A task whose run is a hardener run, by its own recipe or the board's default, is exempt.
++// A hardener run clones hubs inside its own worktree.
++// The check reads wording, so it can warn on a body that only describes such a step; it never refuses the write.
++//
+ // # Concurrency and sync
+ //
+ // Board sequences all mutating operations with a file lock:
+diff --git a/internal/boardengine/front.go b/internal/boardengine/front.go
+index 555adfaa9..a7773522d 100644
+--- a/internal/boardengine/front.go
++++ b/internal/boardengine/front.go
+@@ -59,7 +59,7 @@ func (b *Board) FileFrontTask(fields map[string]any, onLand string) (Task, error
+ 			return Task{}, frontPayloadRefusal(slug)
+ 		}
+ 	}
+-	result, _, err := b.writeReportingSiblings(func(store *Store) (any, error) {
++	result, _, err := b.writeReporting(func(store *Store) (any, error) {
+ 		if _, err := store.UpsertTask(fields); err != nil {
+ 			return nil, err
+ 		}
+diff --git a/internal/boardengine/outsidesteps.go b/internal/boardengine/outsidesteps.go
+new file mode 100644
+index 000000000..da9d7846d
+--- /dev/null
++++ b/internal/boardengine/outsidesteps.go
+@@ -0,0 +1,106 @@
++// outsidesteps.go finds the steps a task's body names that a run's session is refused.
++// Those steps are cloning a hub, writing hub-wide config and creating tasks on another hub;
++// the operator or the hub orch takes them before the run starts.
++
++package boardengine
++
++import (
++	"fmt"
++	"regexp"
++	"slices"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/shedrun"
++)
++
++// otherHubPattern matches a hub named as one other than the hub the task runs in, or named by a name of its own.
++const otherHubPattern = `\b(another|other|new|sandbox|trial|second|fresh)\s+hubs?\b|\bthe\s+[\w-]+\s+hub\b|\bhubs?\s+(called|named)\b`
++
++// bodyParagraphBreak splits a body into paragraphs at its blank lines.
++var bodyParagraphBreak = regexp.MustCompile(`\n[ \t]*\n`)
++
++// outsideRunSteps holds the steps a run's session is refused.
++// A paragraph of a body names a step when it matches every pattern of one of the step's pattern groups.
++var outsideRunSteps = []struct {
++	name   string
++	groups [][]*regexp.Regexp
++}{
++	{"cloning a hub", [][]*regexp.Regexp{
++		{regexp.MustCompile(`(?i)\bclon(e|es|ed|ing)\b`), regexp.MustCompile(`(?i)\bhubs?\b`)},
++		{regexp.MustCompile(`(?i)\blym\s+fabric\s+clone\b`)},
++		// The hub must end the word, so "a hub-wide key" or "the hub's README" names no new hub.
++		{regexp.MustCompile(`(?i)\b(set\s+up|create|make)\s+(a|the)\s+([\w-]+\s+)?hub([\s.,;:!?)]|$)`)},
++	}},
++	{"writing hub-wide config", [][]*regexp.Regexp{
++		{
++			regexp.MustCompile(`(?i)\bconfig(ure|ures|ured|uring|uration)?\b`),
++			regexp.MustCompile(`(?i)\bhub-wide\b|\bhub's\b|` + otherHubPattern),
++		},
++		{regexp.MustCompile(`(?i)\blym\s+config\s+set\b`), regexp.MustCompile(`(?i)\bhubs?\b`)},
++	}},
++	// A run starts only from a task filed on its hub, so starting one on another hub names this step too.
++	{"creating tasks on another hub", [][]*regexp.Regexp{
++		{
++			regexp.MustCompile(`(?i)\btasks?\b|\bstart(s|ed|ing)?\s+([\w-]+\s+)?runs?\b`),
++			regexp.MustCompile(`(?i)` + otherHubPattern),
++		},
++	}},
++}
++
++// outsideRunStepsWarning returns the warning for a write that leaves task as it is, when task runs recipe.
++// It is set when task is an open task whose body names a step a run's session is refused:
++// cloning a hub, writing hub-wide config or creating tasks on another hub.
++// It names each step found once and the operator or the hub orch as the one to take it before the run starts.
++// It is empty for a note, a project, a done task and a body that names none of the steps.
++// It is empty for a task whose run is a hardener run too, since such a run clones hubs inside its own worktree.
++func outsideRunStepsWarning(task Task, recipe string) string {
++	if task.Kind != KindTask || isDone(task) || recipe == shedrun.RecipeHardener {
++		return ""
++	}
++	paragraphs := bodyParagraphBreak.Split(task.Body, -1)
++	var found []string
++	for _, step := range outsideRunSteps {
++		names := slices.ContainsFunc(step.groups, func(group []*regexp.Regexp) bool {
++			return slices.ContainsFunc(paragraphs, func(paragraph string) bool {
++				return !slices.ContainsFunc(group, func(pattern *regexp.Regexp) bool { return !pattern.MatchString(paragraph) })
++			})
++		})
++		if names {
++			found = append(found, step.name)
++		}
++	}
++	if len(found) == 0 {
++		return ""
++	}
++	return fmt.Sprintf("the body of task %q names %s, which a run's session is refused; "+
++		"if its run is meant to take those steps, move them into the steps the operator or the hub orch takes before the run starts",
++		task.Slug, strings.Join(found, ", "))
++}
++
++// addedStepsWarnings returns the steps warnings of one write, one line per task in after order, joined by newlines.
++// before holds the entries as loaded and after the entries as the write left them.
++// recipeOf returns the recipe a task runs.
++// A task of after warns when outsideRunStepsWarning is set for it and the task is new, its body changed,
++// or it did not warn as loaded.
++// A note made a task, a task the write reopens and a task moved off the hardener recipe did not warn as loaded.
++// A task that warned as loaded and keeps its body stays silent:
++// retitling or relabelling it does not repeat the warning.
++func addedStepsWarnings(before, after []Task, recipeOf func(Task) string) string {
++	loaded := make(map[string]Task, len(before))
++	for _, task := range before {
++		loaded[task.Slug] = task
++	}
++	var warnings []string
++	for _, task := range after {
++		warning := outsideRunStepsWarning(task, recipeOf(task))
++		if warning == "" {
++			continue
++		}
++		prior, existed := loaded[task.Slug]
++		if existed && prior.Body == task.Body && outsideRunStepsWarning(prior, recipeOf(prior)) != "" {
++			continue
++		}
++		warnings = append(warnings, warning)
++	}
++	return strings.Join(warnings, "\n")
++}
+diff --git a/internal/boardengine/outsidesteps_test.go b/internal/boardengine/outsidesteps_test.go
+new file mode 100644
+index 000000000..b37debc37
+--- /dev/null
++++ b/internal/boardengine/outsidesteps_test.go
+@@ -0,0 +1,132 @@
++// outsidesteps_test.go tests the warning on a task body naming steps a run's session is refused.
++
++package boardengine_test
++
++import (
++	"fmt"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/boardengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestStepsWarningNamesTheStepsATaskBodyAsksOfItsRun asserts the steps warning of upsert and promote.
++// A task body naming cloning a hub, hub-wide config or tasks on another hub gets a warning naming each step.
++// So does a task moved off the hardener recipe.
++// A note, a hardener task, a task running the board's hardener default and a body naming none get no warning.
++// Neither do steps split across paragraphs, nor an edit that leaves the body of a task that warned alone.
++func TestStepsWarningNamesTheStepsATaskBodyAsksOfItsRun(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const allSteps = "The task asked its writer to clone a sandbox hub, configure it and start one run there."
++	const everyStep = "cloning a hub, writing hub-wide config, creating tasks on another hub"
++	tests := []struct {
++		name string
++		// defaultRecipe is the board's default_recipe, "" for none.
++		defaultRecipe string
++		// prior is upserted before the write under test when not nil.
++		prior map[string]any
++		// fields is the payload of the upsert under test; with promote set it is upserted first and the entry promoted.
++		fields  map[string]any
++		promote bool
++		// wantSteps is the list of steps the warning names, or "" for no warning.
++		wantSteps string
++	}{
++		{"NewTaskNamingEveryStepWarnsOfEach", "", nil, map[string]any{"kind": "task", "body": allSteps}, false, everyStep},
++		{
++			"HubWideConfigWarnsOfConfigOnly", "", nil,
++			map[string]any{"kind": "task", "body": "Set the gate's scoper in the hub-wide config."}, false,
++			"writing hub-wide config",
++		},
++		{
++			"TaskOnAHubNamedByItsNameWarns", "", nil,
++			map[string]any{"kind": "task", "body": "File one task on the ts hub and start its run."}, false,
++			"creating tasks on another hub",
++		},
++		{
++			"ConfigOfTheHubWarns", "", nil,
++			map[string]any{"kind": "task", "body": "Configure the hub's gate.yaml."}, false,
++			"writing hub-wide config",
++		},
++		{
++			"ConfigSetCommandOnTheHubWarns", "", nil,
++			map[string]any{"kind": "task", "body": "Run lym config set gate.scoper typescript on the hub."}, false,
++			"writing hub-wide config",
++		},
++		{
++			"HubSetUpUnderANameWarns", "", nil,
++			map[string]any{"kind": "task", "body": "Set up a hub called ts from the repo lym-typescript."}, false,
++			"cloning a hub",
++		},
++		{
++			"BodyEditAddingAStepWarns", "", map[string]any{"kind": "task", "body": "Fix the parser."},
++			map[string]any{"body": "Fix the parser.\n\nThen file a task on another hub."}, false,
++			"creating tasks on another hub",
++		},
++		{
++			"RecipeMovedOffHardenerWarns", "", map[string]any{"kind": "task", "recipe": "hardener", "body": allSteps},
++			map[string]any{"recipe": "darn"}, false, everyStep,
++		},
++		{"NotePromotedToATaskWarns", "", nil, map[string]any{"kind": "note", "body": allSteps}, true, everyStep},
++		{"NoteIsSilent", "", nil, map[string]any{"kind": "note", "body": allSteps}, false, ""},
++		{"HardenerTaskIsSilent", "", nil, map[string]any{"kind": "task", "recipe": "hardener", "body": allSteps}, false, ""},
++		{"TaskRunningTheHardenerDefaultIsSilent", "hardener", nil, map[string]any{"kind": "task", "body": allSteps}, false, ""},
++		{"BodyNamingNoStepIsSilent", "", nil, map[string]any{"kind": "task", "body": "Fix the parser's off-by-one."}, false, ""},
++		{
++			"WordsSplitAcrossParagraphsAreSilent", "", nil,
++			map[string]any{"kind": "task", "body": "Clone the repository.\n\nThe hub runs its gate."}, false, "",
++		},
++		{
++			"TitleEditOfATaskNamingStepsIsSilent", "", map[string]any{"kind": "task", "body": allSteps},
++			map[string]any{"title": "Renamed"}, false, "",
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			types := append([]boardengine.Label{{Name: boardengine.SketchType}}, testTypes...)
++			b := boardengine.New(boardengine.Config{
++				Path: t.TempDir(), Readme: "Home.md", DesignPrefix: "proposal-", DefaultRecipe: tt.defaultRecipe,
++				Types: types, Labels: []boardengine.Label{{Name: "board"}}, SkipGit: true,
++			})
++			if tt.prior != nil {
++				mustUpsertEntry(t, b, withEntryIdentity(tt.prior))
++			}
++
++			var got string
++			if tt.promote {
++				mustUpsertEntry(t, b, withEntryIdentity(tt.fields))
++				result, err := b.PromoteTo("filed", "", "", nil)
++				if err != nil {
++					t.Fatalf("PromoteTo() error = %v; want nil", err)
++				}
++				got = result.StepsWarning
++			} else {
++				result, err := b.UpsertTaskReporting(withEntryIdentity(tt.fields))
++				if err != nil {
++					t.Fatalf("UpsertTaskReporting(%v) error = %v; want nil", tt.fields, err)
++				}
++				got = result.StepsWarning
++			}
++
++			want := ""
++			if tt.wantSteps != "" {
++				want = fmt.Sprintf("the body of task \"filed\" names %s, which a run's session is refused; "+
++					"if its run is meant to take those steps, move them into the steps the operator or the hub orch takes before the run starts", tt.wantSteps)
++			}
++			if got != want {
++				t.Errorf("StepsWarning = %q; want %q", got, want)
++			}
++		})
++	}
++}
++
++// withEntryIdentity returns fields with the slug, title and labels of the entry under test added.
++func withEntryIdentity(fields map[string]any) map[string]any {
++	entry := map[string]any{"slug": "filed", "title": "Filed", "labels": bugLabels}
++	for key, value := range fields {
++		entry[key] = value
++	}
++	return entry
++}
+diff --git a/internal/boardengine/raddlefile.go b/internal/boardengine/raddlefile.go
+index 81f4c36ac..642ec0a36 100644
+--- a/internal/boardengine/raddlefile.go
++++ b/internal/boardengine/raddlefile.go
+@@ -95,9 +95,13 @@ type RaddleFiling struct {
+ // When the write fails, those record files are removed.
+ // After the save it writes the store directory, store.json last, so the write leaves its own done marker.
+ // The parts are filed draft, so a release stays the operator's; the run's entry stays open.
+-func (b *Board) FileRaddle(f RaddleFiling) error {
++// It returns the steps warning of the filing, one line per filed task whose body names a step a run's session is refused.
++// A retry that finds every entry filed returns it too, so a failed store write does not lose it;
++// a filing whose done marker is present returns none.
++func (b *Board) FileRaddle(f RaddleFiling) (string, error) {
+ 	var recordFiles []string
+ 	var filed []string
++	var stepsWarning string
+ 	saved := false
+ 	_, err := b.boardCriticalSection(func(store *Store) (any, error) {
+ 		held, err := ReadRaddleStore(b.boardPath)
+@@ -110,6 +114,7 @@ func (b *Board) FileRaddle(f RaddleFiling) error {
+ 		getTask := func(slug string) (Task, bool) { return store.GetTask(slug) }
+ 		if slugs := raddleFilingSlugs(f); raddleFilingHeld(getTask, f.Sketch, slugs) {
+ 			filed = slugs
++			stepsWarning = b.filedStepsWarning(store, filed)
+ 			return nil, nil
+ 		}
+ 		if f.Check != nil {
+@@ -132,7 +137,11 @@ func (b *Board) FileRaddle(f RaddleFiling) error {
+ 			}
+ 			filed = append(filed, part.Slug)
+ 		}
+-		return nil, repointDependents(store, f.RunEntry, raddleSinkParts(f.Parts))
++		if err := repointDependents(store, f.RunEntry, raddleSinkParts(f.Parts)); err != nil {
++			return nil, err
++		}
++		stepsWarning = b.filedStepsWarning(store, filed)
++		return nil, nil
+ 	}, func() error {
+ 		saved = true
+ 		return b.writeRaddleStore(f, filed)
+@@ -142,7 +151,10 @@ func (b *Board) FileRaddle(f RaddleFiling) error {
+ 			_ = os.Remove(path)
+ 		}
+ 	}
+-	return err
++	if err != nil {
++		return "", err
++	}
++	return stepsWarning, nil
+ }
+ 
+ // fileRaddleEntry adds one filed entry to store as a discussed entry, under project when project is not empty.
+@@ -184,6 +196,17 @@ func (b *Board) fileRaddleEntry(store *Store, f RaddleFiling, entry RaddleEntry,
+ 	return nil
+ }
+ 
++// filedStepsWarning returns the steps warning of the entries of store that filed names, one line per warning task.
++func (b *Board) filedStepsWarning(store *Store, filed []string) string {
++	var tasks []Task
++	for _, slug := range filed {
++		if task, found := store.GetTask(slug); found {
++			tasks = append(tasks, task)
++		}
++	}
++	return addedStepsWarnings(nil, tasks, b.RecipeOf)
++}
++
+ // raddleSinkParts returns, in filed order, the slug of every part no other part depends on.
+ func raddleSinkParts(parts []RaddleEntry) []string {
+ 	var sinks []string
+diff --git a/internal/boardengine/raddlefile_test.go b/internal/boardengine/raddlefile_test.go
+index dafc343a6..2baaee903 100644
+--- a/internal/boardengine/raddlefile_test.go
++++ b/internal/boardengine/raddlefile_test.go
+@@ -104,6 +104,8 @@ func TestFileRaddle(t *testing.T) {
+ 		wantDependsOn map[string][]string
+ 		// setup, when set, adds entries to the board once the run's entry stands.
+ 		setup func(t *testing.T, b *Board)
++		// wantStepsWarning is the steps warning the filing returns, "" for none.
++		wantStepsWarning string
+ 	}{
+ 		{
+ 			name: "TapestryShapeFilesOneDraftTask", parts: []RaddleEntry{raddlePart("plan-t")},
+@@ -149,6 +151,17 @@ func TestFileRaddle(t *testing.T) {
+ 			parts:           []RaddleEntry{raddlePart("plan-a")},
+ 			wantProjectOf:   map[string]string{"plan-proj": "grouping", "plan-a": "plan-proj"},
+ 		},
++		{
++			name: "APartWhoseBodyNamesARefusedStepWarns",
++			parts: []RaddleEntry{func() RaddleEntry {
++				part := raddlePart("plan-s")
++				part.Body += "\n\nClone a sandbox hub for the trial."
++				return part
++			}()},
++			wantProjectOf: map[string]string{"plan-s": ""},
++			wantStepsWarning: `the body of task "plan-s" names cloning a hub, which a run's session is refused; ` +
++				"if its run is meant to take those steps, move them into the steps the operator or the hub orch takes before the run starts",
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -169,9 +182,13 @@ func TestFileRaddle(t *testing.T) {
+ 				Check: func([]Task, RaddleStore) error { checks++; return nil },
+ 			}
+ 
+-			if err := b.FileRaddle(filing); err != nil {
++			stepsWarning, err := b.FileRaddle(filing)
++			if err != nil {
+ 				t.Fatalf("FileRaddle() error = %v; want nil", err)
+ 			}
++			if stepsWarning != tt.wantStepsWarning {
++				t.Errorf("FileRaddle() steps warning = %q; want %q", stepsWarning, tt.wantStepsWarning)
++			}
+ 
+ 			var wantFiled []string
+ 			for slug, wantProject := range tt.wantProjectOf {
+@@ -239,7 +256,7 @@ func TestFileRaddle(t *testing.T) {
+ 			}
+ 
+ 			old := backdateBoardFile(t, boardPath)
+-			if err := b.FileRaddle(filing); err != nil {
++			if _, err := b.FileRaddle(filing); err != nil {
+ 				t.Fatalf("second FileRaddle() error = %v; want nil", err)
+ 			}
+ 			if boardFileWritten(t, boardPath, old) || checks != 1 {
+@@ -264,7 +281,7 @@ func TestFileRaddle(t *testing.T) {
+ 				return nil
+ 			},
+ 		}
+-		if err := b.FileRaddle(filing); err != nil {
++		if _, err := b.FileRaddle(filing); err != nil {
+ 			t.Fatalf("FileRaddle() error = %v; want nil", err)
+ 		}
+ 		// Removing the store directory leaves what a crash between the board save and the store write leaves:
+@@ -273,7 +290,7 @@ func TestFileRaddle(t *testing.T) {
+ 			t.Fatalf("RemoveAll(store directory) = %v; want nil", err)
+ 		}
+ 
+-		if err := b.FileRaddle(filing); err != nil {
++		if _, err := b.FileRaddle(filing); err != nil {
+ 			t.Fatalf("retried FileRaddle() error = %v; want nil", err)
+ 		}
+ 
+@@ -312,12 +329,12 @@ func TestFileRaddle(t *testing.T) {
+ 					Sketch: "plan", Created: run.Created, Hash: "hash-1", RunEntry: "plan", Parts: []RaddleEntry{raddlePart("plan-a")},
+ 					Proposal: []byte("proposal\n"), ColdProposal: []byte("cold\n"), SketchRecord: []byte("sketch record\n"),
+ 				}
+-				if err := b.FileRaddle(filing); err != nil {
++				if _, err := b.FileRaddle(filing); err != nil {
+ 					t.Fatalf("FileRaddle() error = %v; want nil", err)
+ 				}
+ 
+ 				filing.Hash, filing.Created = tt.hash, run.Created.Add(tt.createdShift)
+-				if err := b.FileRaddle(filing); err != nil {
++				if _, err := b.FileRaddle(filing); err != nil {
+ 					t.Fatalf("second FileRaddle() error = %v; want nil", err)
+ 				}
+ 
+@@ -343,7 +360,7 @@ func TestFileRaddle(t *testing.T) {
+ 			Check: func([]Task, RaddleStore) error { return errors.New("another entry took the slug") },
+ 		}
+ 
+-		err := b.FileRaddle(filing)
++		_, err := b.FileRaddle(filing)
+ 		if !errors.Is(err, ErrRaddleRecheck) {
+ 			t.Fatalf("FileRaddle() error = %v; want it to match ErrRaddleRecheck", err)
+ 		}
+@@ -368,7 +385,7 @@ func TestFileRaddle(t *testing.T) {
+ 			Proposal: []byte("proposal\n"), ColdProposal: []byte("cold\n"), SketchRecord: []byte("sketch record\n"),
+ 		}
+ 
+-		err := b.FileRaddle(filing)
++		_, err := b.FileRaddle(filing)
+ 
+ 		if !errors.Is(err, ErrRaddleRepointRefused) || !errors.Is(err, ErrRunLocked) || !strings.Contains(err.Error(), `"waiter"`) {
+ 			t.Fatalf("FileRaddle() error = %v; want the run lock refusal of waiter wrapped in ErrRaddleRepointRefused", err)
+@@ -459,7 +476,7 @@ func TestMergeKeepsFiledDecisionIDs(t *testing.T) {
+ 				Proposal: []byte("proposal\n"), ColdProposal: []byte("cold\n"), SketchRecord: []byte("sketch record\n"),
+ 				Check: func([]Task, RaddleStore) error { return nil },
+ 			}
+-			if err := b.FileRaddle(filing); err != nil {
++			if _, err := b.FileRaddle(filing); err != nil {
+ 				t.Fatalf("FileRaddle() error = %v; want nil", err)
+ 			}
+ 			if tt.setup != nil {
+@@ -495,7 +512,7 @@ func TestHoldsRaddleFiling(t *testing.T) {
+ 		Parts:    []RaddleEntry{raddlePart("plan-a")},
+ 		Proposal: []byte("proposal\n"), ColdProposal: []byte("cold\n"), SketchRecord: []byte("sketch record\n"),
+ 	}
+-	if err := b.FileRaddle(filing); err != nil {
++	if _, err := b.FileRaddle(filing); err != nil {
+ 		t.Fatalf("FileRaddle() error = %v; want nil", err)
+ 	}
+ 
+diff --git a/internal/boardengine/recordupsert.go b/internal/boardengine/recordupsert.go
+index 4db77f660..5caec9ce8 100644
+--- a/internal/boardengine/recordupsert.go
++++ b/internal/boardengine/recordupsert.go
+@@ -13,7 +13,8 @@ import (
+ 
+ // UpsertTaskWithRecord upserts fields onto the existing entry fields["slug"] names.
+ // It replaces the entry's stored decision record with record.
+-// Both land in one write under the board lock, and it returns the written entry and the siblings the write created.
++// Both land in one write under the board lock.
++// It returns the written entry and the write's report: the siblings it created and the entry's steps warning.
+ // It refuses, with nothing written and each refusal naming its way forward:
+ // a run agent's session, as the board's strand name classifies it;
+ // a slug the board does not hold, an entry with no stored record and a done entry;
+@@ -24,28 +25,28 @@ import (
+ // The payload is validated before the record file is written, and the record file is written before board.json is saved.
+ // The write stamps the entry's record_body_sha256 with the sha256 of the body it leaves.
+ // When the write fails after the record file was written, the entry's former record is written back.
+-func (b *Board) UpsertTaskWithRecord(fields map[string]any, record []byte, weftLive func(slug string) (bool, error)) (Task, []Sibling, error) {
++func (b *Board) UpsertTaskWithRecord(fields map[string]any, record []byte, weftLive func(slug string) (bool, error)) (Task, WriteReport, error) {
+ 	if IsRunAgentSession(b.strandName) {
+-		return Task{}, nil, fmt.Errorf("the run session %s cannot replace a stored decision record: the run reads its own record, never the board's; "+
++		return Task{}, WriteReport{}, fmt.Errorf("the run session %s cannot replace a stored decision record: the run reads its own record, never the board's; "+
+ 			"way forward: change the record on the run with `lym loom decision replace <slug>`, or ask the operator or an orch to run the upsert", b.strandName)
+ 	}
+ 	slug, _ := fields["slug"].(string)
+ 	if err := b.judgeRecordReplace(slug); err != nil {
+-		return Task{}, nil, err
++		return Task{}, WriteReport{}, err
+ 	}
+ 	live, err := weftLive(slug)
+ 	if err != nil {
+-		return Task{}, nil, fmt.Errorf("the weft branch of %q could not be probed: %w; nothing was written; way forward: resolve the cause above, then re-run the upsert", slug, err)
++		return Task{}, WriteReport{}, fmt.Errorf("the weft branch of %q could not be probed: %w; nothing was written; way forward: resolve the cause above, then re-run the upsert", slug, err)
+ 	}
+ 	if live {
+-		return Task{}, nil, fmt.Errorf("the weft branch of %q is live, so a raddle start would adopt it and keep the record its run committed, never the stored one; nothing was written; "+
++		return Task{}, WriteReport{}, fmt.Errorf("the weft branch of %q is live, so a raddle start would adopt it and keep the record its run committed, never the stored one; nothing was written; "+
+ 			"way forward: wait for the pair's teardown to finish, or, when its remote step failed, carry out the way forward its failure mail names, then re-run the upsert", slug)
+ 	}
+ 
+ 	name := DecisionFileName(slug)
+ 	path := filepath.Join(b.boardPath, name)
+ 	var former []byte
+-	var siblings []Sibling
++	var report WriteReport
+ 	recordWritten, saved := false, false
+ 	recording := *b
+ 	result, err := recording.boardCriticalSection(func(store *Store) (any, error) {
+@@ -69,7 +70,7 @@ func (b *Board) UpsertTaskWithRecord(fields map[string]any, record []byte, weftL
+ 		}
+ 		i, _ := store.index(slug)
+ 		store.tasks[i].RecordBodySHA256 = bodySHA256(store.tasks[i].Body)
+-		siblings = addedSiblings(loaded, store.Tasks(), b.vocab)
++		report = b.report(loaded, store.Tasks())
+ 		return task, nil
+ 	}, func() error {
+ 		saved = true
+@@ -79,9 +80,9 @@ func (b *Board) UpsertTaskWithRecord(fields map[string]any, record []byte, weftL
+ 		if recordWritten && !saved {
+ 			_ = fsx.AtomicWriteBytes(path, former)
+ 		}
+-		return Task{}, nil, err
++		return Task{}, WriteReport{}, err
+ 	}
+-	return result.(Task), siblings, nil
++	return result.(Task), report, nil
+ }
+ 
+ // judgeRecordReplace loads the board without the lock and judges the entry slug as judgeRecordReplaceIn does.
+diff --git a/internal/boardengine/recordupsert_test.go b/internal/boardengine/recordupsert_test.go
+index 2bd119adb..5bbc7a802 100644
+--- a/internal/boardengine/recordupsert_test.go
++++ b/internal/boardengine/recordupsert_test.go
+@@ -219,13 +219,13 @@ func TestUpsertTaskWithRecord_ReplacesRecordWithPayload(t *testing.T) {
+ 		return false, nil
+ 	}
+ 
+-	task, siblings, err := actor.UpsertTaskWithRecord(map[string]any{"slug": "idea", "title": "New title", "body": "new body"}, []byte("new record\n"), weftLive)
++	task, report, err := actor.UpsertTaskWithRecord(map[string]any{"slug": "idea", "title": "New title", "body": "new body"}, []byte("new record\n"), weftLive)
+ 
+ 	if err != nil {
+ 		t.Fatalf("UpsertTaskWithRecord() error = %v; want nil", err)
+ 	}
+-	if task.Slug != "idea" || task.Title != "New title" || len(siblings) != 0 {
+-		t.Errorf("UpsertTaskWithRecord() = slug %q, title %q, %d siblings; want idea, New title, none", task.Slug, task.Title, len(siblings))
++	if task.Slug != "idea" || task.Title != "New title" || len(report.Siblings) != 0 {
++		t.Errorf("UpsertTaskWithRecord() = slug %q, title %q, %d siblings; want idea, New title, none", task.Slug, task.Title, len(report.Siblings))
+ 	}
+ 	if !reflect.DeepEqual(probed, []string{"idea"}) {
+ 		t.Errorf("weftLive called for %v; want [idea]", probed)
+diff --git a/internal/boardengine/siblings.go b/internal/boardengine/siblings.go
+index 305ef8c85..1bf566d20 100644
+--- a/internal/boardengine/siblings.go
++++ b/internal/boardengine/siblings.go
+@@ -111,30 +111,46 @@ func addedSiblings(before, after []Task, v Vocabulary) []Sibling {
+ 	return siblings
+ }
+ 
+-// writeReportingSiblings runs fn as a board write under the write lock.
+-// It returns fn's result with the siblings the write created.
+-// The siblings are computed inside the locked mutation from the entries as loaded and as fn left them,
+-// so they describe the board the write saves.
+-// A refused write returns its error and no siblings; the check itself never refuses.
+-func (b *Board) writeReportingSiblings(fn func(store *Store) (any, error)) (any, []Sibling, error) {
+-	var siblings []Sibling
++// WriteReport is what a board write reports beside its result.
++type WriteReport struct {
++	// Siblings are the siblings the write created.
++	Siblings []Sibling
++	// StepsWarning names, one task per line, the steps a run's session is refused that a task's body names.
++	// A task gets a line when the write leaves it naming such steps,
++	// and it is new, its body changed or it did not warn before.
++	// Each line names those steps as the operator's or the hub orch's.
++	StepsWarning string
++}
++
++// report returns the report of one write, from the entries as loaded and as the write left them.
++func (b *Board) report(before, after []Task) WriteReport {
++	return WriteReport{Siblings: addedSiblings(before, after, b.vocab), StepsWarning: addedStepsWarnings(before, after, b.RecipeOf)}
++}
++
++// writeReporting runs fn as a board write under the write lock.
++// It returns fn's result with the write's report.
++// The report is computed inside the locked mutation from the entries as loaded and as fn left them,
++// so it describes the board the write saves.
++// A refused write returns its error and an empty report; the report's checks themselves never refuse.
++func (b *Board) writeReporting(fn func(store *Store) (any, error)) (any, WriteReport, error) {
++	var report WriteReport
+ 	result, err := b.boardCriticalSection(func(store *Store) (any, error) {
+ 		loaded := cloneTasks(store.Tasks())
+ 		result, err := fn(store)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		siblings = addedSiblings(loaded, store.Tasks(), b.vocab)
++		report = b.report(loaded, store.Tasks())
+ 		return result, nil
+ 	}, nil)
+ 	if err != nil {
+-		return nil, nil, err
++		return nil, WriteReport{}, err
+ 	}
+-	return result, siblings, nil
++	return result, report, nil
+ }
+ 
+ // UpsertResult is what an upsert wrote.
+-// It holds the task, the siblings the write created, and a warning about its decision record.
++// It holds the task, the siblings the write created, and warnings about its decision record and its body.
+ type UpsertResult struct {
+ 	Task     Task
+ 	Siblings []Sibling
+@@ -142,17 +158,24 @@ type UpsertResult struct {
+ 	// and the record was not stored against the new body;
+ 	// it names the ways to carry the edit into the record.
+ 	RecordWarning string
++	// StepsWarning is set when the write leaves a task whose body names steps a run's session is refused,
++	// and the task is new, its body changed or it did not warn before;
++	// it names those steps as the operator's or the hub orch's.
++	StepsWarning string
+ }
+ 
+ // UpsertTaskReporting creates or updates the task identified by fields["slug"] under the write lock.
+ // It returns the task with the siblings the write created beside it.
+ // It also returns a warning when the write changed the body of an open entry whose decision record is stored:
+ // a run of such an entry reads the record and never the body, so the edit does not reach the run.
+-// The warning never refuses the write.
++// It also warns when the task's body names a step a run's session is refused,
++// and the task is new, its body changed or it did not warn before.
++// Such a step, cloning a hub for one, belongs among the steps taken before the run starts.
++// Neither warning refuses the write.
+ // Field validation (allowlist, slug shape) is the store's job.
+ func (b *Board) UpsertTaskReporting(fields map[string]any) (UpsertResult, error) {
+ 	var warning string
+-	result, siblings, err := b.writeReportingSiblings(func(store *Store) (any, error) {
++	result, report, err := b.writeReporting(func(store *Store) (any, error) {
+ 		before, existed := store.GetTask(fields["slug"])
+ 		task, err := store.UpsertTask(fields)
+ 		if err != nil {
+@@ -166,5 +189,5 @@ func (b *Board) UpsertTaskReporting(fields map[string]any) (UpsertResult, error)
+ 	if err != nil {
+ 		return UpsertResult{}, err
+ 	}
+-	return UpsertResult{Task: result.(Task), Siblings: siblings, RecordWarning: warning}, nil
++	return UpsertResult{Task: result.(Task), Siblings: report.Siblings, RecordWarning: warning, StepsWarning: report.StepsWarning}, nil
+ }
+diff --git a/internal/boardengine/siblings_test.go b/internal/boardengine/siblings_test.go
+index f2c84d555..cb6ef9fc9 100644
+--- a/internal/boardengine/siblings_test.go
++++ b/internal/boardengine/siblings_test.go
+@@ -44,8 +44,8 @@ func TestWriteSiblings(t *testing.T) {
+ 	}
+ 	merge := func(remove []string, fields map[string]any, status *boardengine.MergeStatusUpdate) func(b *boardengine.Board) ([]boardengine.Sibling, error) {
+ 		return func(b *boardengine.Board) ([]boardengine.Sibling, error) {
+-			_, siblings, err := b.MergeTasks(remove, fields, status)
+-			return siblings, err
++			_, report, err := b.MergeTasks(remove, fields, status)
++			return report.Siblings, err
+ 		}
+ 	}
+ 
+@@ -171,10 +171,11 @@ func TestWriteSiblings(t *testing.T) {
+ 			name: "batch reports a pair once with both sides' dependencies",
+ 			seed: []map[string]any{siblingEntry("D", nil, nil), siblingEntry("E", nil, nil), siblingEntry("X", board, nil), siblingEntry("Z", board, map[string]any{"depends_on": []string{"E"}})},
+ 			act: func(b *boardengine.Board) ([]boardengine.Sibling, error) {
+-				return b.UpsertTasksBatch([]map[string]any{
++				report, err := b.UpsertTasksBatch([]map[string]any{
+ 					{"slug": "X", "depends_on": []string{"D", "E"}},
+ 					{"slug": "Z", "depends_on": []string{"E", "D"}},
+ 				})
++				return report.Siblings, err
+ 			},
+ 			want: []boardengine.Sibling{{Task: "X", Sibling: "Z", Deps: []string{"D", "E"}, Labels: board}},
+ 		},
+diff --git a/internal/boardserve/doc.go b/internal/boardserve/doc.go
+index e70076974..542797667 100644
+--- a/internal/boardserve/doc.go
++++ b/internal/boardserve/doc.go
+@@ -27,6 +27,8 @@
+ // The server adds only the entry revision check under the write lock;
+ // the refusal to release a task a run holds; and the rule that release, draft and undraft take a task.
+ // A refusal that the entry changed or vanished answers 409 with the fresh entry, and any other refusal answers 422.
++// A create, edit or promote that lands answers its warnings under "warning" beside the entry, one per line.
++// A warning names, for one, steps the body names that a run's session is refused; the page shows it on the entry.
+ //
+ // # Lifecycle
+ //
+diff --git a/internal/boardserve/server.go b/internal/boardserve/server.go
+index ee3dbee6b..a8c864f73 100644
+--- a/internal/boardserve/server.go
++++ b/internal/boardserve/server.go
+@@ -323,9 +323,13 @@ func (s *Server) serveWrite(w http.ResponseWriter, r *http.Request) {
+ 		return
+ 	}
+ 
+-	entry, err := s.applyWrite(request)
++	entry, warning, err := s.applyWrite(request)
+ 	if err == nil {
+-		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "entry": entry})
++		answer := map[string]any{"ok": true, "entry": entry}
++		if warning != "" {
++			answer["warning"] = warning
++		}
++		writeJSON(w, http.StatusOK, answer)
+ 		return
+ 	}
+ 	if fresh, stale := staleEntry(err); stale {
+diff --git a/internal/boardserve/write.go b/internal/boardserve/write.go
+index 4aadb740b..83f35a669 100644
+--- a/internal/boardserve/write.go
++++ b/internal/boardserve/write.go
+@@ -116,14 +116,16 @@ func checkRequest(request writeRequest) error {
+ }
+ 
+ // applyWrite runs the one board write of request.Op and returns the entry as the board holds it afterwards.
++// It also returns the warnings the write reported about the entry, joined by newlines, empty when there are none.
+ // The write runs on a board that expects request.Revision.
+ // Its write section refuses a stale revision under the write lock.
+ // A stale refusal is a *boardengine.StaleEntryError or a *staleView; any other error is the board's own refusal.
+-func (s *Server) applyWrite(request writeRequest) (boardengine.ViewEntry, error) {
++func (s *Server) applyWrite(request writeRequest) (boardengine.ViewEntry, string, error) {
+ 	if err := checkRequest(request); err != nil {
+-		return boardengine.ViewEntry{}, err
++		return boardengine.ViewEntry{}, "", err
+ 	}
+ 	expecting := s.cfg.Board.Expecting(request.Slug, request.Revision)
++	var warning string
+ 	var err error
+ 	switch request.Op {
+ 	case opCreate, opEdit:
+@@ -131,38 +133,49 @@ func (s *Server) applyWrite(request writeRequest) (boardengine.ViewEntry, error)
+ 		for key, value := range request.Fields {
+ 			fields[key] = value
+ 		}
+-		_, err = expecting.UpsertTaskReporting(fields)
++		var result boardengine.UpsertResult
++		result, err = expecting.UpsertTaskReporting(fields)
++		warning = joinWarnings(result.RecordWarning, result.StepsWarning)
+ 	case opPromote:
+-		err = s.promote(expecting, request)
++		warning, err = s.promote(expecting, request)
+ 	default:
+ 		err = s.setStatus(expecting, request)
+ 	}
+ 	if err != nil {
+-		return boardengine.ViewEntry{}, err
++		return boardengine.ViewEntry{}, "", err
+ 	}
+ 	view, err := s.cfg.Board.View()
+ 	if err != nil {
+-		return boardengine.ViewEntry{}, fmt.Errorf("read the board after the write: %w", err)
++		return boardengine.ViewEntry{}, "", fmt.Errorf("read the board after the write: %w", err)
+ 	}
+ 	entry, found := entryOf(view, request.Slug)
+ 	if !found {
+-		return boardengine.ViewEntry{}, fmt.Errorf("entry %q is not on the board after the write", request.Slug)
++		return boardengine.ViewEntry{}, "", fmt.Errorf("entry %q is not on the board after the write", request.Slug)
+ 	}
+-	return entry, nil
++	return entry, warning, nil
+ }
+ 
+-// promote makes the note request.Slug a task.
++// joinWarnings joins the non-empty warnings with newlines.
++func joinWarnings(warnings ...string) string {
++	nonEmpty := slices.DeleteFunc(warnings, func(warning string) bool { return warning == "" })
++	return strings.Join(nonEmpty, "\n")
++}
++
++// promote makes the note request.Slug a task and returns the warnings the promote reported, joined by newlines.
+ // A task is refused before the write; the write section decides a stale revision and refuses a project.
+-func (s *Server) promote(expecting *boardengine.Board, request writeRequest) error {
++func (s *Server) promote(expecting *boardengine.Board, request writeRequest) (string, error) {
+ 	view, err := s.cfg.Board.View()
+ 	if err != nil {
+-		return fmt.Errorf("read the board: %w", err)
++		return "", fmt.Errorf("read the board: %w", err)
+ 	}
+ 	if entry, found := entryOf(view, request.Slug); found && entry.Kind == boardengine.KindTask {
+-		return fmt.Errorf("entry %q is a task already, and only a note is promoted: way forward: edit it, or promote a note", request.Slug)
++		return "", fmt.Errorf("entry %q is a task already, and only a note is promoted: way forward: edit it, or promote a note", request.Slug)
+ 	}
+-	_, err = expecting.PromoteTo(request.Slug, "", "", nil)
+-	return err
++	result, err := expecting.PromoteTo(request.Slug, "", "", nil)
++	if err != nil {
++		return "", err
++	}
++	return joinWarnings(result.RecordWarning, result.StepsWarning), nil
+ }
+ 
+ // setStatus runs release, draft or undraft of the task request.Slug.
+diff --git a/internal/loomcli/raddlewiring.go b/internal/loomcli/raddlewiring.go
+index 7eeb29237..a71cc9e16 100644
+--- a/internal/loomcli/raddlewiring.go
++++ b/internal/loomcli/raddlewiring.go
+@@ -242,7 +242,21 @@ func raddleFileDeps(location *lymcwd.Location, slug string) loomshed.RaddleFileD
+ 			if err != nil {
+ 				return err
+ 			}
+-			return board.FileRaddle(filing)
++			warning, err := board.FileRaddle(filing)
++			if err != nil {
++				return err
++			}
++			// The parent releases the filed drafts, so it is the one to move the steps a filed body names before their runs start.
++			// A failed notice fails nothing: the filing landed, and a retry of the row files nothing again.
++			for _, line := range strings.Split(warning, "\n") {
++				if line == "" {
++					continue
++				}
++				if _, err := orchcli.NotifyParent(location, loomProgram, fmt.Sprintf("loom %s: %s", slug, line)); err != nil {
++					logger.Warn("loomcli: the parent was not told of a filed task's steps warning", "run", slug, "warning", line, "cause", err)
++				}
++			}
++			return nil
+ 		},
+ 		CreateBeam: func(project string) error { return createBeamFromParent(location, project, runLymChild) },
+ 		// Notify names the run first, since the orch reads the notices of every run of the hub.
+diff --git a/plugins/ly/skills/board/SKILL.md b/plugins/ly/skills/board/SKILL.md
+index c2281f5fd..8db4a8536 100644
+--- a/plugins/ly/skills/board/SKILL.md
++++ b/plugins/ly/skills/board/SKILL.md
+@@ -142,6 +142,11 @@ The warning names `upsert --record-file`, which brings the record up to the body
+ An `upsert` without `--record-file` adds a `warning` key when it edits the body of an open entry whose record is stored
+ and was not stored against the new body.
+ That warning names `upsert --record-file` and `lym loom decision add`, and the write still lands.
++An upsert, `upsert-batch`, `merge` or promote adds a `warning` key when it leaves a task whose body names cloning a hub,
++writing hub-wide config or creating tasks on another hub, and the task is new, its body changed or it did not warn before,
++as a note made a task, a task an upsert reopens or a task moved off the `hardener` recipe does not.
++A reopen through `set-status` adds no warning.
++A run's session is refused those steps, so move them into the steps the operator or the hub orch takes before the run starts.
+ Give a Sketch's dependencies in the promotion, because it releases the task and the parent's dobby can start it before a later `set-deps` lands:
+ 
+ ```
