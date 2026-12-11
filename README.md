@@ -1,6 +1,6 @@
 # Board
 
-Rendered 2026-12-11 17:07 UTC; every age below is as of then.
+Rendered 2026-12-11 17:21 UTC; every age below is as of then.
 Prime owner: `neve`.
 
 ## Settings
@@ -23,7 +23,7 @@ As read on `neve`.
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (7)
+## [P7 Bring tenter into lym: the agents lym spawns run confined by tenter](project-closed-area.md) (10)
 
 [`closed-area`](design-closed-area.md) · Age 2w · Owner `neve`
 
@@ -33,26 +33,26 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Alert on tenter budgets, budget tented Slack posts, and refuse tented-to-untented creel mail** | [`tent-creel-dobby`](design-tent-creel-dobby.md)<br>[Sketch](decision-tent-creel-dobby.md) | darn · light | Describe | neve | `A [1]` | 3h<br>2h | creel, dobby, slack, shuttle, docs, pattern |
+| T7 | **Alert on tenter budgets, budget tented Slack posts, and refuse tented-to-untented creel mail** | [`tent-creel-dobby`](design-tent-creel-dobby.md)<br>[Sketch](decision-tent-creel-dobby.md) | darn · light | landing · Finalize | neve | `A [1]` | 3h<br>3h | creel, dobby, slack, shuttle, docs, pattern |
 
 ### Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | **Write reed's strand identity records and refuse a tent that can reach a tmux socket or lym's guarded state** | [`strand-identity-tent-check`](design-strand-identity-tent-check.md)<br>[Sketch](decision-strand-identity-tent-check.md) | darn · light | T7 |  |  | 2h<br>2h | reed, shuttle, cwd |
+| T1 | **Write reed's strand identity records and refuse a tent that can reach a tmux socket or lym's guarded state** | [`strand-identity-tent-check`](design-strand-identity-tent-check.md)<br>[Sketch](decision-strand-identity-tent-check.md) | darn · light | T7 |  |  | 3h<br>3h | reed, shuttle, cwd |
 
 ### Layer B (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Key a tented session TMPDIR per session and clean it up**<br>• the tented TMPDIR is per worktree and never swept; key it per session with cleanup | [`tented-tmpdir-per-session`](design-tented-tmpdir-per-session.md) | darn · light | T1 |  |  | 4h<br>2h | shuttle |
-| T8 | **Serve the strand broker from creel's daemon with detached host runners, and keep the daemon up while tenting is on** | [`strand-broker-daemon`](design-strand-broker-daemon.md)<br>[Sketch](decision-strand-broker-daemon.md) | arras · solid | T1 |  |  | 2h<br>2h | creel, reed, loom, webster, process, dobby, shuttle |
+| T8 | **Serve the strand broker from creel's daemon with detached host runners, and keep the daemon up while tenting is on** | [`strand-broker-daemon`](design-strand-broker-daemon.md)<br>[Sketch](decision-strand-broker-daemon.md) | arras · solid | T1 |  |  | 3h<br>3h | creel, reed, loom, webster, process, dobby, shuttle |
 
 ### Layer C (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **Route every reed call a tented lym verb makes through creel's strand broker** | [`tented-verbs-via-broker`](design-tented-verbs-via-broker.md)<br>[Sketch](decision-tented-verbs-via-broker.md) | arras · solid | T8 |  |  | 2h<br>2h | shuttle, creel, loom, webster, shed, arbiter, burler, gate, weaver, batten, reed, orch, docs, pattern |
+| T9 | **Route every reed call a tented lym verb makes through creel's strand broker** | [`tented-verbs-via-broker`](design-tented-verbs-via-broker.md)<br>[Sketch](decision-tented-verbs-via-broker.md) | arras · solid | T8 |  |  | 3h<br>3h | shuttle, creel, loom, webster, shed, arbiter, burler, gate, weaver, batten, reed, orch, docs, pattern |
 
 ### Research (1)
 
@@ -60,37 +60,43 @@ tenter wraps each LLM session and gate tier behind the shuttle.tenting switch; n
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | R2 |  | `parked` **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• **Parked**: Operator 2026-12-07: waits a long time; tenter takes over the area<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | T7 |  | 5d<br>3h | shed, creel, slack, farm |
 
-### Enhancements (1)
+### Enhancements (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 |  | `parked` **Give a tented Codex session a chatgpt trusted route**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• chatgpt route, base URL on the command line, pinned token file under a placeholder lym fills | [`tented-codex-route`](design-tented-codex-route.md) |  | 2h<br>2h | codex, shuttle |
+| E1 |  | `parked` **Give a tented Codex session a chatgpt trusted route**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11)<br>• chatgpt route, base URL on the command line, pinned token file under a placeholder lym fills | [`tented-codex-route`](design-tented-codex-route.md) |  | 3h<br>3h | codex, shuttle |
+| E4 |  | **Check that the tenter config lym writes matches tenter's lym-agent test data** | [`tenter-policy-drift-check`](design-tenter-policy-drift-check.md) |  | 0m<br>0m | shuttle |
 
-### Done (1)
+### Features (2)
 
-| # | Entry | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- |
-| T2 | **Refuse PR-Review, beam pr verbs and pair teardown GitHub writes inside a tent** | [`tent-github-writ-followup-63b137`](design-tent-github-writ-followup-63b137.md) |  | 2h<br>2h | landing, git |
+| # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| F1 |  | **Refuse a creel post whose claimed sender does not match its peer** | [`creel-sender-spoof-check`](design-creel-sender-spoof-check.md) | T8 |  | 6m<br>6m | creel |
+| F2 |  | **Test what the gate farm listener accepts from a tented session** | [`farm-listener-tent-test`](design-farm-listener-tent-test.md) |  |  | 6m<br>6m | farm, gate |
 
 ## [P0 Root: entries under no project](project-root.md) (8)
 
 Owner `neve`
 
-### Running (4)
+### Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T4 | **Find where arras and darn runs can save more time**<br>• Research: read timing, cost and fixer reports plus row code, rank the places a run still loses time, file each worthwhile proposal as a note | [`run-time-savings-study`](design-run-time-savings-study.md) | darn · research | Darn-Write | neve | `B [2]` | 1m<br>1m | loom, shed, landing, gate, report |
-| T10 | **Turn loom's Friction-Reflect row into a stub that reflects nothing** | [`friction-reflect-stub`](design-friction-reflect-stub.md)<br>[Sketch](decision-friction-reflect-stub.md) | darn · light | Code-Bouncer | neve | `B [2]` | 1h<br>1h | loom, friction, shed, docs |
-| T11 | **Autonomy levels by presence, one overview, and cells the operator can change**<br>• halts for the operator at the machine, full for away with Slack knock-offs that wait; one resolved table with config overrides | [`autonomy-presence-levels`](design-autonomy-presence-levels.md) | motif | Discussion-Burler-Fix | neve | `B [2]` | 1h<br>41m | orch, slack, loom, heddle, docs |
-| T12 | **Release raddle-filed parts once their park lifts** | [`raddle-files-rel-followup-772b50`](design-raddle-files-rel-followup-772b50.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 1h<br>1h | board, loom, shed |
+| T4 | **Find where arras and darn runs can save more time**<br>• Research: read timing, cost and fixer reports plus row code, rank the places a run still loses time, file each worthwhile proposal as a note | [`run-time-savings-study`](design-run-time-savings-study.md) | darn · research | Darn-Write | neve | `B [2]` | 15m<br>15m | loom, shed, landing, gate, report |
+| T10 | **Turn loom's Friction-Reflect row into a stub that reflects nothing** | [`friction-reflect-stub`](design-friction-reflect-stub.md)<br>[Sketch](decision-friction-reflect-stub.md) | darn · light | landing · Finalize | neve | `A [1]` | 1h<br>1h | loom, friction, shed, docs |
 
 ### Layer A (2)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T13 | **Reflect friction notes of several runs in one dobby agent** | [`dobby-friction-reflection`](design-dobby-friction-reflection.md)<br>[Sketch](decision-dobby-friction-reflection.md) | darn · light | T10 |  |  | 1h<br>1h | dobby, friction, loom, cwd, stencil, pattern, docs |
-| T18 | **Accept a cross-machine reply from the orch a message was forwarded to** | [`creel-cross-hub-followup-1d10bf`](design-creel-cross-hub-followup-1d10bf.md) | darn · light | T7 |  |  | 2h<br>1h | creel |
+| T18 | **Accept a cross-machine reply from the orch a message was forwarded to** | [`creel-cross-hub-followup-1d10bf`](design-creel-cross-hub-followup-1d10bf.md) | darn · light | T7 |  |  | 2h<br>2h | creel |
+
+### Sketches (1)
+
+| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| S1 |  | **Autonomy levels by presence, one overview, and cells the operator can change**<br>• halts for the operator at the machine, full for away with Slack knock-offs that wait; one resolved table with config overrides | [`autonomy-presence-levels`](design-autonomy-presence-levels.md)<br>[Sketch](decision-autonomy-presence-levels.md) |  | 1h<br>2m | orch, slack, loom, heddle, docs |
 
 ### Research (1)
 
@@ -98,8 +104,15 @@ Owner `neve`
 | --- | --- | --- | --- | --- | --- | --- |
 | R1 | L | `parked` **Probe a Codex session web call before a Codex web hook**<br>• **Parked**: Codex is disabled; not now (operator, 2026-12-11) | [`codex-web-hook-probe`](design-codex-web-hook-probe.md) |  | 5d<br>4d | codex, claude |
 
-### Enhancements (1)
+### Enhancements (2)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E2 |  | **Drop the stub Friction-Reflect row once no run can stand at it**<br>• the stub row stays only so a status naming it resumes; drop it once no hub holds such a run | [`drop-friction-reflect-row`](design-drop-friction-reflect-row.md) |  | 2m<br>2m | loom, shed, friction |
+| E2 |  | **Drop the stub Friction-Reflect row once no run can stand at it**<br>• the stub row stays only so a status naming it resumes; drop it once no hub holds such a run | [`drop-friction-reflect-row`](design-drop-friction-reflect-row.md) |  | 15m<br>15m | loom, shed, friction |
+| E3 |  | **Release raddle-filed drafts when a park lift meets their filing in the board replay** | [`raddle-files-rel-followup-51b9b4`](design-raddle-files-rel-followup-51b9b4.md) |  | 11m<br>11m | board |
+
+### Done (1)
+
+| # | Entry | Slug | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- |
+| T12 | **Release raddle-filed parts once their park lifts** | [`raddle-files-rel-followup-772b50`](design-raddle-files-rel-followup-772b50.md) |  | 1h<br>1h | board, loom, shed |

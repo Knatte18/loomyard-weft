@@ -1,6 +1,8 @@
 # Autonomy levels by presence, one overview, and cells the operator can change
 
-`autonomy-presence-levels` · Task · enhancement, orch, slack, loom, heddle, docs · running · Discussion-Burler-Fix
+`autonomy-presence-levels` · Note · sketch, orch, slack, loom, heddle, docs
+
+Decision record: [Sketch](decision-autonomy-presence-levels.md)
 
 ## Seen
 

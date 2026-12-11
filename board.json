@@ -135,7 +135,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `area-network-policy`.\n\nTakes: D6, D7 and D8 whole, the docs on the split's work as a whole, and both PATTERN changes. D6 follows `watchTenterPolicy` (internal/dobbyengine/tenterpolicy.go): a tenting reader of `network.proxy.events` beside `DeclaredPlaceholders`, wired in beamcli/dobbyprime.go, alerting through `Deps.Notice` and `KnockOffDeps.Slack`. creelengine may not import shuttleengine or reedengine (seam_enforcement_test.go), and orchengine imports creelengine, so the receiver's `RunState.Tented` and `orchengine.State.RunDir` reach creel through a new seam that internal/creelcli/daemon.go wires. The sender's namespace is read beside SO_PEERCRED in peer_linux.go. D8's step that `RevivalWrap` writes `RunState.Tented` in the run record its strand GUID finds is built here, on the lookup tent-account-dir lands. D7's key ships in creelconfig's template.yaml and is named through `configengine.KeyName`; slackcli/hook.go's `replyHook` warns once a day.\nDelivers: the dobby's budget alerts with per-destination offsets and the daily host-kind cap; creel's daily Slack byte budget for tented senders; creel's refusal of tented-to-untented mail in the same hub, across hubs at the confirm with the post-back, and across machines by envelope drop; RevivalWrap writing `RunState.Tented`; docs/overview.md's tenting section and rows and docs/slack-app.md's credential directory; PATTERN-tent-exits (new, with pattern/PATTERN-tent-exits.md) and the changed PATTERN-agent-addressing.\nExports: the tenting events-path reader, whose production caller is beamcli's dobby wiring in this part; creelengine's tented-receiver seam, whose production caller is creelcli's daemon wiring in this part; `creel.tented_slack_daily_bytes`, read by creelengine in this part.\n\nThe part changes these packages:\n\n- internal/creelengine (about 950 changed lines)\n- internal/creelconfig (about 30 changed lines)\n- internal/creelcli (about 60 changed lines)\n- internal/slackcli (about 80 changed lines)\n- internal/dobbyengine (about 250 changed lines)\n- internal/beamcli (about 80 changed lines)\n- internal/tenting (about 60 changed lines)\n- internal/shuttleengine (about 30 changed lines)\n- docs (about 80 changed lines)\n- pattern (about 70 changed lines)\n",
-      "status": "running · Describe",
+      "status": "landing · Finalize",
       "created": "2026-12-11T13:53:53Z",
       "revised": "2026-12-11T14:10:48Z",
       "released": "2026-12-11T14:07:46Z",
@@ -266,29 +266,6 @@
       "triage_skip": "triage agent 2026-12-11: waits on the operator hold on Codex (codex-web-hook-probe); no hub runs Codex under tenter yet."
     },
     {
-      "id": 2710,
-      "handle": "T2",
-      "slug": "tent-github-writ-followup-63b137",
-      "title": "Refuse PR-Review, beam pr verbs and pair teardown GitHub writes inside a tent",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "landing",
-        "git"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Only the intake close, the intake import's close, Finalize's landing and lym selfreport create refuse inside a tent. Four writers attempt GitHub writes inside a tent with no tent check: PR-Review (internal/landingshed/prreview.go pushTask, findOrOpenPullRequest, Edit, SetDraft, closeIfOpen), lym beam pr, ready and pr close (internal/beamcli/pr.go), and pair teardown's pull-request close (internal/pairteardown/pullrequest.go). Their push fails at the github route, with a way forward that does not apply, and their REST calls bypass the github-api route. Each should refuse before its first GitHub write and name the host-shell step, as Finalize's halting refusal does. Task tent-github-writes left this out because its board entry delivers only the four refusals.\n\nThe arbiter of run tent-github-writes left this work outside the run when it ruled finding F2 of round 1 at Code-Bouncer: Option (a), narrow the claims. The fixer rewords docs/tenter-network.md: the \"writes none\" bullet, the \"routes allow no GitHub write\" line and \"What tenting disables\". After the change they claim only the four refusals, and they say that PR-Review's task push and pull-request writes, lym beam pr, lym beam ready, lym beam pr close and pair teardown's pull-request close are not refused inside a tent: the github route refuses their push, and their REST calls do not go through the github-api route. It also drops the blanket clause \"a tent makes no GitHub write\" from the doc comments that carry it (landingshed deps.go Tented, handback.go's tented HaltKind, boardcli doc.go, intake.go and intakestart.go). No new guard is built in this task.\n",
-      "status": "done",
-      "created": "2026-12-11T14:32:40Z",
-      "revised": "2026-12-11T15:06:05Z",
-      "released": "2026-12-11T15:06:31Z",
-      "profile": "light",
-      "project": "closed-area"
-    },
-    {
       "id": 2712,
       "handle": "T18",
       "slug": "creel-cross-hub-followup-1d10bf",
@@ -327,7 +304,7 @@
       "isolated": false,
       "brief": "",
       "body": "Raddle files its tasks released, but a part that stands under a park is filed draft, since the board refuses to release a parked task.\nWhen the park is lifted, that part stays draft until someone releases it by hand, and the autonomy module never offers a draft the raddle store lists as filed.\nRelease such parts automatically when their park lifts, so that every raddle-filed task reaches the queue as the operator decision of 2026-12-11 intends.\nTask raddle-files-released left this out because its entry does not ask for it.\n\nThe arbiter of run raddle-files-released left this work outside the run when it ruled finding F3 of round 1 at Code-Bouncer: Option (a). Accept the gap: a part under a park is filed draft, because the board refuses to release a parked task. After the park lifts it stays draft until someone releases it by hand, and the autonomy module never offers it. The code and the docs that already state this stay as they are.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "done",
       "created": "2026-12-11T15:38:34Z",
       "revised": "2026-12-11T15:38:34Z",
       "released": "2026-12-11T16:46:20Z",
@@ -352,7 +329,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `close-window-after-run-shed`.\n\nTakes: D1 whole. The `Friction-Reflect` row keeps its name and engine name `FrictionReflect` in every loom recipe (contracts/recipes arras, tapestry, darn, hardener, sampler), the sole terminal after `Finalize`, with its recipe comments reworded. `loomshed.NewFrictionReflect` (internal/loomshed/frictionreflect.go) returns Done at once and spawns no agent, taking no closure; `ReflectFriction` leaves shedrecipe's Env. loomcli's reflection closure (internal/loomcli/run.go), its `reflectionShuttle` and `rowFrictionStatus` fields and wiring, the call of `frictionengine.Reflect`, `frictionengine.Reflect` and `archiveCovered` with the `Deps` only they read, `loomengine.LoomFrictionLock` and `LoomFrictionArchivePrefix` go, with their tests (loomcli/friction_test.go but `TestEnsureFrictionDirAfterSeed`, loomengine/friction_test.go, cmd/lym/pathrules_test.go's lock entry). frictionengine keeps its status constants, `buildReflectionSpec`, `RenderReflectionPrompt` and the stencil for the dobby part. The step envelope's `friction` key reports `skipped` for every run (internal/loomcli/arm.go `loomPostRun`, halt.go). The run files the board note asking to drop the stub row once no run whose status names `Friction-Reflect` can remain in any hub. docs/overview.md's lines on the per-run reflection that this change makes stale are reworded to the stub.\nDelivers: A loom run whose agent work ends at `Finalize`, walking `Friction-Reflect` as a stub with no agent, and a status standing at `Friction-Reflect` resuming to its end through the stub; the board note on dropping the stub row.\nExports: No new symbol, field or flag: the stub producer replaces the reflecting one under the same constructor, called by shedrecipe's engine builder in this part.\n\nThe part changes these packages:\n\n- internal/loomshed (about 30 changed lines)\n- internal/loomcli (about 10 changed lines)\n- internal/loomengine (about 2 changed lines)\n- internal/frictionengine (about 10 changed lines)\n- internal/loomrecipe (about 60 changed lines)\n- internal/shedrecipe (about 5 changed lines)\n- internal/shuttleparity (about 5 changed lines)\n- cmd/lym (about 2 changed lines)\n- contracts/recipes (about 8 changed lines)\n- docs (about 10 changed lines)\n",
-      "status": "running · Code-Bouncer",
+      "status": "landing · Finalize",
       "created": "2026-12-11T15:55:35Z",
       "revised": "2026-12-11T15:55:35Z",
       "released": "2026-12-11T15:55:48Z",
@@ -393,12 +370,12 @@
     },
     {
       "id": 2722,
-      "handle": "T11",
+      "handle": "S1",
       "slug": "autonomy-presence-levels",
       "title": "Autonomy levels by presence, one overview, and cells the operator can change",
-      "kind": "task",
+      "kind": "note",
       "labels": [
-        "enhancement",
+        "sketch",
         "orch",
         "slack",
         "loom",
@@ -406,15 +383,15 @@
         "docs"
       ],
       "issues": [],
-      "recipe": "motif",
       "depends_on": [],
       "isolated": false,
       "brief": "halts for the operator at the machine, full for away with Slack knock-offs that wait; one resolved table with config overrides",
       "body": "## Seen\n\n`lym beam autonomy` prints what each level lets the orch decide.\n`halts` and `full` both let the orch settle every run-level call;\nthey differ mostly in board work, hub config and deploy, which is not what the operator feels at the screen.\nUnder `halts` the operator still releases raddle's tasks, removes or merges notes and makes tasks.\nUnder `full` four cells stay with the operator:\nsetting `beam.autonomy`, ending a pull request's review or landing a beam,\ngiving an entry a profile or project whose chain sets `beam.autonomy`,\nand accepting a review round over an open BLOCKING finding, a red gate or an unreadable input, which holds the run as a knock-off.\nThe Slack relay posts the orch's replies that open with `[operator]`, and in practice those carry far more than what needs the operator.\n\n## Operator decisions (2026-12-11)\n\n- The levels mean presence.\n  `halts` is the level for when the operator sits at the machine, and it must be enough there.\n  `full` is only for when the operator is away.\n- Only the operator sets the level, by hand; lym never changes it.\n- At `halts` the orch settles every run-level call, accepting a review round over an open BLOCKING finding included, and reports it in short afterwards.\n  It also does routine board work by standing rules: releasing the tasks raddle filed, filing follow-up notes,\n  and making tasks of notes the operator approved.\n  The operator is asked, in chat, only about scope, new directions, hub config, heddle and deploy.\n- At `full` the orch decides everything it can.\n  What neither lym nor the orch can decide goes to Slack, and that item waits for the operator's answer, however many hours that takes;\n  everything else goes on meanwhile.\n  A Slack post at `full` therefore means the item is urgent.\n- At `full` the operator can talk with the orch over Slack or Remote Control, and the level stays `full`;\n  a message from the operator is never read as presence.\n  Slack carries the operator's messages in to the orch and the orch's replies to them out.\n- Slack gets only what needs the operator: the knock-offs and the orch's direct replies to the operator's own messages.\n  Today's `[operator]` replies carry much more than that; the change narrows what reaches Slack to those two kinds.\n\n## One overview, and rules the operator can change\n\nThe table already has one source: `internal/stopclass/actions.go`.\nCode that enforces a cell reads it through `stopclass.Decide`, and `lym beam autonomy` prints it.\nNot every cell is enforced in code: some live only as text in the orch's role and the stencils, so the table and the behaviour can drift apart.\n\n- Every cell the table lists is enforced in code through `stopclass.Decide`, or the table says it is enforced by text only and names that text.\n- The operator changes a cell through config, never by editing code or text:\n  a per-cell override in `beam.yaml`, for example `beam.autonomy_cells.\u003caction\u003e.\u003clevel\u003e: orch`.\n  The code marks which cells may be overridden and to which deciders; an override outside that is refused.\n  The orch's role and stencils render their autonomy lines from the resolved table, so an override reaches them too.\n- The overview shows the resolved table, with each overridden cell and the layer it comes from:\n  in `lym beam autonomy` and as a readable page the operator can open, such as a section in the Bolt README.\n\n## Open for Discussion\n\n- Which cells of the table move from the operator to the orch at `halts`, cell by cell.\n- How much the orch reports of what it settles itself, at `halts` in chat and at `full` afterwards.\n- Whether an item waiting on the operator at `full` holds only itself or also the run it concerns.\n- How Slack tells a knock-off apart from a reply, and how an operator answer on Slack reaches the waiting item.\n- Which cells may be overridden, the shape of the override key, and where the readable overview lives.\n\nThe accept over an open BLOCKING finding at `full`, held today, moves to the orch at both `halts` and `full`.\n",
-      "status": "running · Discussion-Burler-Fix",
       "created": "2026-12-11T15:36:59Z",
-      "revised": "2026-12-11T16:26:01Z",
-      "released": "2026-12-11T16:26:02Z"
+      "revised": "2026-12-11T17:18:41Z",
+      "released": "2026-12-11T16:26:02Z",
+      "discussed": true,
+      "record_body_sha256": "f514aa2962a052f657acf091aef868f7e9d04ac7a6dab6886223d9218c56b85f"
     },
     {
       "id": 2723,
@@ -461,6 +438,84 @@
       "revised": "2026-12-11T17:05:49Z",
       "released": "2026-12-11T17:05:51Z",
       "profile": "research"
+    },
+    {
+      "id": 2725,
+      "handle": "E3",
+      "slug": "raddle-files-rel-followup-51b9b4",
+      "title": "Release raddle-filed drafts when a park lift meets their filing in the board replay",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "board"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "A park lift and a raddle filing made on different machines' boards meet only in the board replay (internal/boardengine/replay.go, the save near line 613). The replay merges the park as a field and runs no release, so a part filed draft under that park stays draft. It is never offered (internal/autonomyengine/release.go offerDrafts skips filed drafts) until someone releases it by hand. Run raddle-files-rel-followup-772b50 accepted and documented this gap (finding F3), since closing it changes the replay's merge contract: the replay runs the park and raddle store rules only on a direct write. Closing it means calling releaseUnparkedRaddleParts in the replay against origin's pre-replay task list and the store after it, with the raddle store read after the store files are applied, then stamping the releases.\n\nThe arbiter of run raddle-files-rel-followup-772b50 left this work outside the run when it ruled finding F3 of round 1 at Code-Bouncer: Option (a): accept the gap. A park lift and a raddle filing that meet only in a cross-machine replay leave the part draft, because the replay runs no park release, just as it runs no other park or raddle store rule (internal/boardengine/doc.go:587). The fixer adds this to the park-release paragraph of internal/boardengine/doc.go (lines 315-319): the replay merges the park as a field and releases nothing, so such a part stays draft until someone releases it by hand. No code change.\n",
+      "created": "2026-12-11T17:09:47Z",
+      "revised": "2026-12-11T17:09:47Z"
+    },
+    {
+      "id": 2726,
+      "handle": "F1",
+      "slug": "creel-sender-spoof-check",
+      "title": "Refuse a creel post whose claimed sender does not match its peer",
+      "kind": "note",
+      "labels": [
+        "feature",
+        "creel"
+      ],
+      "issues": [],
+      "depends_on": [
+        "strand-broker-daemon"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\ntenter's lym-agent policy grants a tented session connect on every hub's creel socket, by design (ten:orch, 2026-12-11).\ntenter therefore cannot stop a tented session from posting to creel under another strand's name; only creel's daemon can.\n\n## Idea\n\nThe daemon checks each post's claimed sender against the peer it reads (SO_PEERCRED, pidfd, the strand identity record), and refuses a mismatch.\nA test posts from a tented session under another strand's name and expects the refusal.",
+      "created": "2026-12-11T17:15:13Z",
+      "revised": "2026-12-11T17:15:15Z",
+      "project": "closed-area"
+    },
+    {
+      "id": 2727,
+      "handle": "F2",
+      "slug": "farm-listener-tent-test",
+      "title": "Test what the gate farm listener accepts from a tented session",
+      "kind": "note",
+      "labels": [
+        "feature",
+        "farm",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\ntenter's lym-agent policy grants a tented session connect on Bolt's farm listener, by design (ten:orch, 2026-12-11).\nWhat the listener then accepts is lym's to test, not tenter's.\n\n## Idea\n\nA test connects from a tented session to the farm listener and checks that it accepts only a gate tier request for the caller's own worktree.\nA request naming another worktree, a raw command or a config change is refused.",
+      "created": "2026-12-11T17:15:17Z",
+      "revised": "2026-12-11T17:15:17Z",
+      "project": "closed-area"
+    },
+    {
+      "id": 2728,
+      "handle": "E4",
+      "slug": "tenter-policy-drift-check",
+      "title": "Check that the tenter config lym writes matches tenter's lym-agent test data",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "shuttle"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\ntenter tests escapes against a copy of lym's agent grants, `cli/testdata/lym-agent/grants.yaml` in Knatte18/tenter.\nIf lym's `_tenter/` config changes and that copy does not, tenter's tests prove the wrong policy.\n\n## Idea\n\nA lym test compares the grants lym writes for an agent with tenter's lym-agent test data at the tenter version in `go.mod`, and fails on any difference.\nA change to lym's grants then goes with a matching change in tenter.",
+      "created": "2026-12-11T17:21:01Z",
+      "revised": "2026-12-11T17:21:01Z",
+      "project": "closed-area"
     }
   ],
   "prime_owner": "neve",

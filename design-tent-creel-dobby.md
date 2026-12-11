@@ -1,6 +1,6 @@
 # Alert on tenter budgets, budget tented Slack posts, and refuse tented-to-untented creel mail
 
-`tent-creel-dobby` · Task · feature, creel, dobby, slack, shuttle, docs, pattern · running · Describe
+`tent-creel-dobby` · Task · feature, creel, dobby, slack, shuttle, docs, pattern · landing · Finalize
 
 Decision record: [Sketch](decision-tent-creel-dobby.md)
 
