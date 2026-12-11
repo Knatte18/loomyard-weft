@@ -19,7 +19,7 @@
 - `internal/dobbyengine#writeBeamLocalLayer`
 - `internal/hubgeom#TaskSettingChainFromBoard`
 - `plan:internal/dobbyengine#checkAutonomyCell`
-- `plan:internal/beamsetting#AutonomyCellsKey`
+- `internal/beamsetting#AutonomyCellsKey`
 - `plan:internal/stopclass#Reading`
 - `plan:internal/stopclass#Override`
 - `plan:internal/stopclass#RefusedOverride`

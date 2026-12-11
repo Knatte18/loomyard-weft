@@ -16,7 +16,7 @@
 - `internal/loomcli#circlingFake.deps`
 - `internal/loomcli/doc.go`
 - `internal/arbiterstop/doc.go`
-- `plan:internal/beamsetting#AutonomyCellsKey`
+- `internal/beamsetting#AutonomyCellsKey`
 - `plan:internal/stopclass#Reading`
 
 **After:**

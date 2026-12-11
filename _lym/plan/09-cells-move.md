@@ -32,7 +32,7 @@
 - `internal/shedadapters/doc.go`
 - `plan:internal/stopclass#Cell`
 - `plan:internal/stopclass#Override`
-- `plan:internal/beamsetting#AutonomyCellsKey`
+- `internal/beamsetting#AutonomyCellsKey`
 - `internal/loomcli#writeConfigFile`
 
 **After:**

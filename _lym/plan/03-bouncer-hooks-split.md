@@ -30,7 +30,7 @@
 - `cmd/lym#fileLengthRatchet`
 
 **Uses:**
-- `plan:internal/stopclass#ActionBlockingEscalate`
+- `internal/stopclass#ActionBlockingEscalate`
 - `internal/shedrecipe/doc.go`
 - `internal/arbiterstop/doc.go`
 - `internal/loomcli#TestWire_DarnRecipe`

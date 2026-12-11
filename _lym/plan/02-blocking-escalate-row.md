@@ -1,7 +1,7 @@
 # Card 2 — blocking-escalate-row
 
 **Create:**
-- `plan:internal/stopclass#ActionBlockingEscalate` -> `const ActionBlockingEscalate Action = "blocking-escalate"`
+- `internal/stopclass#ActionBlockingEscalate`
 
 **Edit:**
 - `internal/stopclass#actionOrder`

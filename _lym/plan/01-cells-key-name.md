@@ -1,7 +1,7 @@
 # Card 1 — cells-key-name
 
 **Create:**
-- `plan:internal/beamsetting#AutonomyCellsKey` -> `const AutonomyCellsKey = "autonomy_cells"`
+- `internal/beamsetting#AutonomyCellsKey`
 
 **Intent:**
 Declare the name of the beam key that holds the settlement table's cell overrides, `beam.autonomy_cells`, once in `internal/beamsetting`, so every later card takes the name from here (PATTERN-code-conventions, PATTERN-config-key-names).

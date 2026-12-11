@@ -1,0 +1,15 @@
+status: OK
+head_sha: eb7fc9c7b17f10e70132960e9660ee9f1274ebc5
+journal: |
+  Both cards were small and passed their gates on the first run.
+  The first gate run's cold fixer split two over-long comment lines (beamsetting.go and actions.go); keep comment lines under 120 characters.
+reads:
+  - path: internal/stopclass/actions.go
+    lines: 198-240
+    holds: "actionOrder and the start of actionTable, where a row is added."
+  - path: internal/stopclass/stopclass_test.go
+    lines: 120-160
+    holds: "TestDecide_ActionRows, the table of every row's verdicts."
+  - path: docs/overview.md
+    lines: 2519-2580
+    holds: "The autonomy-table block between the lym:autonomy-table markers."

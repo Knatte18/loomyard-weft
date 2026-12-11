@@ -24,7 +24,7 @@
 - `docs/overview.md`
 
 **Uses:**
-- `plan:internal/beamsetting#AutonomyCellsKey`
+- `internal/beamsetting#AutonomyCellsKey`
 - `plan:internal/stopclass#Cell`
 - `plan:internal/stopclass#ParseCell`
 - `plan:internal/stopclass#AllowedOverrides`

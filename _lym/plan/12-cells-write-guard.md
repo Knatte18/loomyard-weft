@@ -9,7 +9,7 @@
 - `internal/configcli#TestConfigOverRealHub`
 
 **Uses:**
-- `plan:internal/beamsetting#AutonomyCellsKey`
+- `internal/beamsetting#AutonomyCellsKey`
 
 **After:**
 - `6-autonomy-cells-config`

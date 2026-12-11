@@ -19,7 +19,7 @@
 
 **Uses:**
 - `plan:internal/hubgeom#AutonomyTableKeys`
-- `plan:internal/beamsetting#AutonomyCellsKey`
+- `internal/beamsetting#AutonomyCellsKey`
 - `plan:internal/stopclass#Reading`
 - `internal/configcli#touchesBoardSetting`
 
