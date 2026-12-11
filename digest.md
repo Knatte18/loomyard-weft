@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T13:54:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T13:54:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## area-network-policy
 
+- 12-11 13:54 landing by ly:DOBBY: area-network-policy: landed, commit unknown
 - 12-11 13:53 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 13:53 board-write by operator: changed T1 area-network-policy: status running · Raddle-File → done
 - 12-11 13:53 settle by ly:AUTONOMY: batched the held-turn notice #7378 of ly:area-network-policy:raddle, because its last question was answered at 2026-12-11T13:53:46Z and it has posted nothing since
