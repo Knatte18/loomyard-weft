@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-11T20:52:51Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/creel-sender-spoof-check/_lym/landing/summary.md",
+      "at": "2026-12-11T21:00:15Z",
+      "started_at": "2026-12-11T20:52:52Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-11T20:59:25.376246162Z",
+          "end": "2026-12-11T20:59:25.391116114Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-11T20:59:25.445621008Z",
+          "end": "2026-12-11T21:00:14.095468309Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-11T21:00:14.156683884Z",
+          "end": "2026-12-11T21:00:14.159561156Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-11T21:00:14.216336336Z",
+          "end": "2026-12-11T21:00:14.36909444Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-11T21:00:14.424856355Z",
+          "end": "2026-12-11T21:00:14.425006115Z"
+        }
+      ]
     }
   ],
   "product": {
