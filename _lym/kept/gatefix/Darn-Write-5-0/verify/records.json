@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "4f3e87d24564804159058225223c3f46",
+    "sessionId": "b97c12ec-1df6-40ac-aede-1400e314acc8",
+    "engine": "claude",
+    "spawnedAt": "2026-12-11T16:24:07Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/friction-handoff-close-window/.lym/shuttle/177f0e3c2421b955eab9639da8b89dae",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/friction-handoff-close-window/.lym/shuttle/177f0e3c2421b955eab9639da8b89dae/events.jsonl",
+    "eventsOffset": 2260,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/friction-handoff-close-window/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/friction-handoff-close-window/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-11T16:28:04Z",
+    "verdict": "passed"
+  }
+]

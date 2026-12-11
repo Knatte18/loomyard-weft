@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-11T16:08:53Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/friction-handoff-close-window/_lym/landing/summary.md",
+      "at": "2026-12-11T16:28:28Z",
+      "started_at": "2026-12-11T16:08:53Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-11T16:23:31.901717265Z",
+          "end": "2026-12-11T16:23:31.912994297Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-11T16:23:31.959931728Z",
+          "end": "2026-12-11T16:28:27.462418676Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-11T16:28:27.516212531Z",
+          "end": "2026-12-11T16:28:27.519455526Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-11T16:28:27.585495245Z",
+          "end": "2026-12-11T16:28:27.706182275Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-11T16:28:27.765368074Z",
+          "end": "2026-12-11T16:28:27.76580445Z"
+        }
+      ]
     }
   ],
   "product": {
