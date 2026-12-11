@@ -1,0 +1,16 @@
+{
+  "slug": "bug-hunt-fabric",
+  "handle": "",
+  "title": "",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "b23ba79519384abca48f4ed8380814cff301ab45",
+  "landing_time": "2026-12-11T10:08:42Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
