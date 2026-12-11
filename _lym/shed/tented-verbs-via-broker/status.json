@@ -1,10 +1,9 @@
 {
   "current_producer": "Plan-Write",
-  "state": "paused",
+  "state": "running",
   "error": "",
   "entered_row": "Plan-Write",
   "pause_requested": false,
-  "pause_reason": "goto to Plan-Write by orch",
   "activity": {
     "now": "Plan-Write",
     "last": "Plan-Write → goto",
