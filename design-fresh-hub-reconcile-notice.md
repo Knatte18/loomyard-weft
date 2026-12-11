@@ -1,6 +1,6 @@
 # A fresh clone warns that the build changed what the new hub config means
 
-`fresh-hub-reconcile-notice` · Task · bug, config, fabric · running · Code-Burler-Fix
+`fresh-hub-reconcile-notice` · Task · bug, config, fabric · done
 
 Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.
 
