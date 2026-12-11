@@ -3,6 +3,15 @@
 The important events of the 24 hours up to 2026-12-11T14:11:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## edit-loop-notice-fires-on-fixers
+
+- 12-11 14:11 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:10 board-write by ly:orch: changed T13 edit-loop-notice-fires-on-fixers: released, status draft → none
+- 12-11 14:10 board-write by ly:orch: changed T13 edit-loop-notice-fires-on-fixers: profile none → research, recipe none → darn
+- 12-11 14:10 board-write by ly:orch: changed T13 edit-loop-notice-fires-on-fixers: handle B4 → T13, kind note → task, status none → draft
+- 12-11 13:35 board-write by ly:orch: changed B4 edit-loop-notice-fires-on-fixers: body
+- 12-11 13:30 board-write by ly:orch: created B4 edit-loop-notice-fires-on-fixers (note)
+
 ## T9 tented-verbs-via-broker
 
 - 12-11 14:10 board-write by ly:orch: changed T9 tented-verbs-via-broker: released, status draft → none
@@ -38,14 +47,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 14:10 board-write by ly:orch: changed T11 farm-node-carried-without-lock: profile none → light, recipe none → darn
 - 12-11 14:10 board-write by ly:orch: changed T11 farm-node-carried-without-lock: handle B2 → T11, kind note → task, status none → draft
 - 12-11 12:11 board-write by ly:orch: created B2 farm-node-carried-without-lock (note)
-
-## T13 edit-loop-notice-fires-on-fixers
-
-- 12-11 14:10 board-write by ly:orch: changed T13 edit-loop-notice-fires-on-fixers: released, status draft → none
-- 12-11 14:10 board-write by ly:orch: changed T13 edit-loop-notice-fires-on-fixers: profile none → research, recipe none → darn
-- 12-11 14:10 board-write by ly:orch: changed T13 edit-loop-notice-fires-on-fixers: handle B4 → T13, kind note → task, status none → draft
-- 12-11 13:35 board-write by ly:orch: changed B4 edit-loop-notice-fires-on-fixers: body
-- 12-11 13:30 board-write by ly:orch: created B4 edit-loop-notice-fires-on-fixers (note)
 
 ## T10 end-session-kills-shared-server
 
