@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:38:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:38:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## finalize-narrow-tiers
+
+- 12-11 17:38 run-start by ly:DOBBY: started the run's first pass
+- 12-11 17:37 board-write by ly:orch: changed T5 finalize-narrow-tiers: released, status draft → none
+- 12-11 17:37 board-write by ly:orch: changed T5 finalize-narrow-tiers: depends_on
+- 12-11 17:36 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-11 17:26 board-write by ly:triage: changed T5 finalize-narrow-tiers: body, handle E6 → T5, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E8 describe-beside-finalize into finalize-narrow-tiers, because triage: E6 finalize-narrow-tiers and E8 describe-beside-finalize both change internal/landingshed Finalize, one package group, so one bundled darn task
 
 ## dobby-friction-reflection
 
@@ -35,13 +43,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 16:26 run-start by ly:DOBBY: started the run's first pass
 - 12-11 16:26 board-write by ly:orch: changed T11 autonomy-presence-levels: released, status draft → none
 - 12-11 16:26 board-write by ly:orch: created T11 autonomy-presence-levels (task); merged E3 autonomy-levels-followup-952e81 into autonomy-presence-levels
-
-## T5 finalize-narrow-tiers
-
-- 12-11 17:37 board-write by ly:orch: changed T5 finalize-narrow-tiers: released, status draft → none
-- 12-11 17:37 board-write by ly:orch: changed T5 finalize-narrow-tiers: depends_on
-- 12-11 17:36 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-11 17:26 board-write by ly:triage: changed T5 finalize-narrow-tiers: body, handle E6 → T5, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E8 describe-beside-finalize into finalize-narrow-tiers, because triage: E6 finalize-narrow-tiers and E8 describe-beside-finalize both change internal/landingshed Finalize, one package group, so one bundled darn task
 
 ## B1 pr-record-committer-doc
 
