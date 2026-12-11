@@ -83,7 +83,11 @@
       "at": "2026-12-11T11:09:42Z",
       "started_at": "2026-12-11T11:09:39Z",
       "budget_exempt": true,
-      "machine": "neve"
+      "machine": "neve",
+      "class": "unnamed",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Worktree-Teardown/20261211T110946.207487968Z-1"
     }
   ]
 }
