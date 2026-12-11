@@ -4994,3 +4994,4 @@
 {"time":"2026-12-11T12:20:20.13750175Z","id":"281952a584ae2c54","machine":"neve","actor":"ly:DOBBY","slug":"gate-slot-inherit-any-holder","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T12:20:27.62550963Z","id":"5558cb10a0a5d471","machine":"neve","actor":"ly:orch","handle":"T1","slug":"area-network-policy","kind":"board-write","what":"changed T1 area-network-policy: depends_on, handle S1 → T1, kind note → task, recipe none → raddle, released","why":""}
 {"time":"2026-12-11T12:20:34.86875198Z","id":"ce36830e038b32cb","machine":"neve","actor":"ly:orch","handle":"T2","slug":"tmux-verbs-outside-tent","kind":"board-write","what":"changed T2 tmux-verbs-outside-tent: depends_on","why":""}
+{"time":"2026-12-11T12:20:35.80958599Z","id":"c8c8c18883ccd86d","machine":"neve","actor":"ly:board-tidy","handle":"R2","slug":"area-trial-lyt","kind":"board-write","what":"changed R2 area-trial-lyt: body","why":""}
