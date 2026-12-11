@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:57:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:57:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T15 weaver-stops-after-parent-step
+## weaver-stops-after-parent-step
 
+- 12-11 12:57 landing by ly:DOBBY: weaver-stops-after-parent-step: landed as f879acac41b5
 - 12-11 12:57 board-write by operator: removed T15 weaver-stops-after-parent-step
 - 12-11 12:23 run-start by ly:DOBBY: started the run's first pass
 - 12-11 10:50 board-write by ly:orch: changed T15 weaver-stops-after-parent-step: profile light → solid
@@ -1141,5 +1142,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 14:45 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-10 14:34 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-10 14:25 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-10 12:57 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `perch-cost-followup`; notes waiting: `ts-gatecli-task-followup-10b2e5`, `hub-events-commits-unpushed`, `lym-tenter-verb-followup-53e266`, `lym-tenter-verb-followup-50513b`; notes gone: none, because Each note touches a different package (gate, dobby/board, loom, cli, logger), so every group holds one note, and none is marked due, so none becomes a task yet; E5 got triage_skip because its work is the operator deciding on the perch study's report.
 
