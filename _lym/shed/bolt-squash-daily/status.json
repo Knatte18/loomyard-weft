@@ -1,11 +1,11 @@
 {
-  "current_producer": "Weave",
+  "current_producer": "Parent-Align",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Weave",
-    "last": "Drift-Expect → skipped",
+    "now": "Parent-Align",
+    "last": "Weave → done",
     "wait": ""
   },
   "history": [
@@ -213,6 +213,21 @@
       "output": "",
       "at": "2026-12-11T22:42:44Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Weave",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/bolt-squash-daily/_lym/weaver/summary.md",
+      "at": "2026-12-11T23:21:52Z",
+      "started_at": "2026-12-11T22:42:45Z",
+      "gate_spans": [
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-11T23:18:15.37963662Z",
+          "end": "2026-12-11T23:21:52.447812839Z"
+        }
+      ]
     }
   ],
   "product": {
