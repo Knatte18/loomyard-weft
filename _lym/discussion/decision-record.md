@@ -26,6 +26,12 @@ or reed stores the unwrapped line and always wraps it at start.
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 3: converged; each finding below was fixed or disputed by the round's fixer, and no fresh reviewer has seen the result; the fixer report says which.
+  Review: _lym/reviews/code/round-3-review.md; fixer report: _lym/reviews/code/round-3-fixer-report.md.
+  - revived-line-runs-from-session-writable-launch-script (class consistency, severity MEDIUM, open in rounds 2, 3)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 ## Rulings
