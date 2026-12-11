@@ -1,0 +1,635 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 0ad55b064..b627128ad 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -60,7 +60,7 @@ and leaves the rest of the report as it was.
+ - [bug-hunt-fabric](bug-hunt-fabric.md) — faults read in the fabric, board, push and hub reconcile packages, with the twelve filed as bug notes, those left unfiled and the places found sound.
+   Outcome: open; every filed fault is fixed, except that in `board-write-error-after-save` a file write failing after the save still returns an error.
+ - [bug-hunt-gate](bug-hunt-gate.md) — faults read in the gate, gate slot, cold fixer, farm and drift packages, with the eleven filed as bug notes, those left unfiled and the places found sound.
+-  Outcome: open; nothing has yet acted on the study.
++  Outcome: open; card-line-kill-reused-pgid, gate-slot-inherit-any-holder, gate-run-record-name-collision, gate-slot-hold-bound-doc and card-verify-plan-edit-doc are fixed; the other filed faults are open.
+ - [bug-hunt-sessions](bug-hunt-sessions.md) — faults read in the session, mail, orch, autonomy, dobby and beam packages, with the twelve filed as bug notes, those left unfiled and the places found sound.
+   Outcome: open; nothing has yet acted on the study.
+ 
+diff --git a/docs/research/bug-hunt-gate.md b/docs/research/bug-hunt-gate.md
+index 53933e1ab..2cdb9c8c4 100644
+--- a/docs/research/bug-hunt-gate.md
++++ b/docs/research/bug-hunt-gate.md
+@@ -6,7 +6,7 @@ commit: 76d2af5ab
+ by: bug-hunt-gate, darn writer on claude-opus-5-5 with claude-sonnet-5-5 readers
+ status: open
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  open; card-line-kill-reused-pgid, gate-slot-inherit-any-holder, gate-run-record-name-collision, gate-slot-hold-bound-doc and card-verify-plan-edit-doc are fixed; the other filed faults are open.
+ ```
+ 
+ A read-only hunt for faults no test caught in the packages that run gate tiers, hold gate slots, drive cold fixers, send tier runs to a farm and run drift.
+diff --git a/internal/driftengine/steprun.go b/internal/driftengine/steprun.go
+index 8c281ef3c..c4033e5e3 100644
+--- a/internal/driftengine/steprun.go
++++ b/internal/driftengine/steprun.go
+@@ -307,7 +307,8 @@ func confineStep(run stepRun) (tenting.Confinement, error) {
+ }
+ 
+ // acquireSlot returns the slot the run's command runs in.
+-// A run whose InheritedSlot the pool reports as held takes that slot and acquires none.
++// The pool reports whether this process or an ancestor of it holds the run's InheritedSlot.
++// A run whose slot is so held takes that slot and acquires none.
+ // A command inside a gate is such a run.
+ // Otherwise it writes a wait record, waits for one slot with no deadline and removes the record.
+ // The caller releases the returned slot once the command ended.
+diff --git a/internal/gatecli/cardverify.go b/internal/gatecli/cardverify.go
+index 64efa8b7b..6e1269e37 100644
+--- a/internal/gatecli/cardverify.go
++++ b/internal/gatecli/cardverify.go
+@@ -184,7 +184,8 @@ func runCardLine(out io.Writer, card planparser.Card, how string) int {
+ // runCard runs the card-verify request in the run directory d and returns the verb's exit code.
+ // Its answers go to stdout and stderr as the in-process verb gives them.
+ // It reads the plan again in the request's directory.
+-// A plan edited since the front's read is refused, with the refusal in stderr.
++// A plan that no longer parses or holds the card is refused, with the refusal in stderr.
++// Any other edit since the front's read is accepted, and the line the plan holds now is the one that runs.
+ // The line runs under ctx, which the run's lease and a terminating signal cancel;
+ // its phase goes to the run's phase file and its process tree to lineFile.
+ func (d detachRun) runCard(ctx context.Context, request detachRequest, stdout, stderr io.Writer) int {
+@@ -216,7 +217,18 @@ func (d detachRun) runCard(ctx context.Context, request detachRequest, stdout, s
+ 		d.writePhase(runPhase{State: phase.State, Line: phase.Line})
+ 	}
+ 	runner.Tied = d.writeLine
+-	return runCardLine(stdout, target.card, runner.RunLine(ctx, line, stdout))
++	how := runner.RunLine(ctx, line, stdout)
++	d.removeLine()
++	return runCardLine(stdout, target.card, how)
++}
++
++// removeLine removes the record of the run's line once the line ended.
++// The line's group id is free once its members are gone, so a record left behind could name a later process's group.
++// It logs a failure, as writeLine does.
++func (d detachRun) removeLine() {
++	if err := os.Remove(d.path(lineFile)); err != nil && !errors.Is(err, fs.ErrNotExist) {
++		logger.Warn("gate run-detached: could not remove the ended line's process tree", "dir", d.dir, "cause", err)
++	}
+ }
+ 
+ // writeLine records the process tree of the run's line.
+diff --git a/internal/gatecli/detachfront_integration_test.go b/internal/gatecli/detachfront_integration_test.go
+index 80dfab766..d78bca015 100644
+--- a/internal/gatecli/detachfront_integration_test.go
++++ b/internal/gatecli/detachfront_integration_test.go
+@@ -723,12 +723,19 @@ func TestGateTest_DetachedRun_FrontLifeCycle(t *testing.T) {
+ 		requireGoing(t, rig.cardCall(shortCap, env, "6"), "")
+ 		held := rig.waitInvocations(before + 1)
+ 		chained := rig.cardRun("6-charlie")
++		eventually(t, "the chained line's process tree record", func() bool {
++			_, found := readRunFile[proc.TreeRecord](chained.path(lineFile))
++			return found
++		})
+ 		if err := chained.expireLease(time.Now()); err != nil {
+ 			t.Fatal(err)
+ 		}
+ 		if exit := waitExitOf(t, chained); exit != (detachExit{Code: 1, Abandoned: true}) {
+ 			t.Errorf("exit file = %+v; want code 1, abandoned", exit)
+ 		}
++		if _, found := readRunFile[proc.TreeRecord](chained.path(lineFile)); found {
++			t.Error("the ended line's process tree record is still on disk; want it removed once the line ended")
++		}
+ 		requireEnded(t, held)
+ 		rig.requireFree()
+ 
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 593765825..0919d8462 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -520,8 +520,13 @@
+ // A call whose worktree's run holds a live parent lock of the hub waits first.
+ // A `card` or `batch` call waits next, and every other call last.
+ // A parent lock store that cannot be read is logged and reads as no lock held.
+-// Bound: a gate tier holds its slots for at most its `gate.tiers.<tier>.timeout_min`.
+-// The build step holds its slots for at most `gate.build.timeout_min`.
++// Bound: no timeout caps a tier's hold of its slots as a whole.
++// The hold spans the call's build step when the tier opts into it.
++// When that build crashed, the hold also spans its one rerun after the rerun delay.
++// Each build run is under its own `gate.build.timeout_min`.
++// It goes on through the tier's attempt, its one rerun after the rerun delay and its budget re-run.
++// Each of the three runs under its own `gate.tiers.<tier>.timeout_min`.
++// The build step takes no slots of its own.
+ // Outside a hub the tiers run unslotted.
+ //
+ // `lym gate status` reads the pool of the hub that contains the working directory and changes nothing.
+@@ -533,10 +538,13 @@
+ //
+ // # Inheritance
+ //
+-// The slot variable gateslot.InheritEnv may name a slot of the pool that is held.
++// The slot variable gateslot.InheritEnv may name a held slot of the pool.
++// The slot counts only when the pid in its holder record is the call's own process or an ancestor of it.
+ // The run then goes inside that slot without acquiring,
+ // so a verify command that calls `lym gate test` cannot deadlock.
+-// Bound: a forged variable naming any held slot runs unslotted inside that holder's slot.
++// A slot another process now holds is not inherited,
++// so a process that outlived the run which set the variable takes a slot of its own.
++// Bound: a forged variable naming a slot an ancestor holds runs unslotted inside that holder's slot.
+ // The standing agent deny refuses an agent command that names the variable.
+ // An operator shell or a script that hides the name is outside the bound.
+ //
+@@ -941,6 +949,7 @@
+ // The key is the verb, the worktree and the matched card's `N-slug` id, so `4` and `4-<slug>` share one run.
+ // A cancelled line's process group gets SIGTERM and then SIGKILL,
+ // and a front that supersedes a run whose runner is not live first kills the group `line.json` records.
++// The runner removes `line.json` once the line ended, so only a line whose runner died while it ran is killed.
+ // Bound: a job that cannot be held on Windows is logged and the line runs without it,
+ // so the runner's death leaves the line's tree to its own end.
+ // Bound: on Linux a dead runner's line runs on until a front supersedes it, or to its own end when no front comes.
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index 5d53b6b2e..fb79b9484 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -546,8 +546,6 @@ type execution struct {
+ 	guards map[int]map[string][]string
+ 	// green is the green record the call uses; nil when the worktree is dirty or it cannot apply, so every tier runs.
+ 	green *greenRun
+-	// lastStamp is the time of the latest run record, kept so two records of one process never share a stamped name.
+-	lastStamp time.Time
+ 	// buildDone is set once the build step's shell starts, so only the first opted-in tier that starts it runs it.
+ 	buildDone bool
+ 	// buildFailure is the build step's log path once it failed or timed out; later opted-in tiers run no command.
+@@ -867,12 +865,7 @@ func (e *execution) writeRecord(record gateslot.RunRecord, log []byte, run strin
+ 	record.Placement = e.placement
+ 	record.Abandoned = e.ctx.Err() != nil
+ 
+-	stamp := time.Now()
+-	if !stamp.After(e.lastStamp.Add(time.Second)) {
+-		stamp = e.lastStamp.Add(time.Second)
+-	}
+-	e.lastStamp = stamp
+-	path, err := gateslot.WriteRunRecord(e.runLogDir, record, log, stamp)
++	path, err := gateslot.WriteRunRecord(e.runLogDir, record, log, runRecordStamps.next(time.Now()))
+ 	if err != nil {
+ 		logger.Warn("gate test: could not write the run record", "run", run, "cause", err)
+ 		return recordNotWritten
+diff --git a/internal/gatecli/run_test.go b/internal/gatecli/run_test.go
+index 04f645018..96fb41b8c 100644
+--- a/internal/gatecli/run_test.go
++++ b/internal/gatecli/run_test.go
+@@ -1,14 +1,16 @@
+ // run_test.go covers the pure rules of a gate call in run.go:
+ // how its failed runs become the closing line and the exit code.
+ // It also covers how a halted call exits and which refusal a failed gate-config load becomes.
+-// It covers the environment its children start from too.
++// It covers the environment its children start from too, and that run records of two calls never share a name.
+ // It spawns nothing.
+ 
+ package gatecli
+ 
+ import (
+ 	"bytes"
++	"context"
+ 	"errors"
++	"os"
+ 	"slices"
+ 	"strings"
+ 	"testing"
+@@ -21,6 +23,25 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
++func TestWriteRecord_TwoCallsOfOneProcessKeepEachRunsRecordAndLog(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	dir := t.TempDir()
++	first := &execution{ctx: context.Background(), runLogDir: dir}
++	second := &execution{ctx: context.Background(), runLogDir: dir}
++	firstLog := first.writeRecord(gateslot.RunRecord{Tier: 1}, []byte("first\n"), "tier1")
++	secondLog := second.writeRecord(gateslot.RunRecord{Tier: 1}, []byte("second\n"), "tier1")
++	if firstLog == secondLog {
++		t.Fatalf("writeRecord() of two calls = %q both; want a log of its own for each", firstLog)
++	}
++	for log, want := range map[string]string{firstLog: "first\n", secondLog: "second\n"} {
++		if data, err := os.ReadFile(log); err != nil || string(data) != want {
++			t.Errorf("log %s = (%q, %v); want %q", log, data, err, want)
++		}
++	}
++}
++
+ func TestCallFailures_NameTheFailedRunsAndKeepTheFirstFailuresCode(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/gatecli/runstamp.go b/internal/gatecli/runstamp.go
+new file mode 100644
+index 000000000..4d4363a29
+--- /dev/null
++++ b/internal/gatecli/runstamp.go
+@@ -0,0 +1,30 @@
++// runstamp.go hands out the stamps that name the run records one process writes, so no two of them share a name.
++
++package gatecli
++
++import (
++	"sync"
++	"time"
++)
++
++// stampSequence hands out run record stamps, each at least a second past the one before.
++// A run record's file name carries its stamp in whole seconds, so two records of one process never share a name.
++type stampSequence struct {
++	mu   sync.Mutex
++	last time.Time
++}
++
++// runRecordStamps stamps every run record this process writes, across all its calls.
++// One process can run many calls, as red-first does once per package.
++var runRecordStamps stampSequence
++
++// next returns now, or a second past the previous stamp when now is not later than that.
++func (s *stampSequence) next(now time.Time) time.Time {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	if !now.After(s.last.Add(time.Second)) {
++		now = s.last.Add(time.Second)
++	}
++	s.last = now
++	return now
++}
+diff --git a/internal/gatecli/test_integration_test.go b/internal/gatecli/test_integration_test.go
+index dca6b71ad..b618aa349 100644
+--- a/internal/gatecli/test_integration_test.go
++++ b/internal/gatecli/test_integration_test.go
+@@ -74,7 +74,11 @@ const (
+ 	// helperBuildFailureLine is the line the shared build step prints before it exits non-zero.
+ 	helperBuildFailureLine = "sharedbuild: compile failed"
+ 	helperHoldEnv          = "GATECLI_TEST_HOLD"
+-	helperOrphanEnv        = "GATECLI_TEST_ORPHAN"
++	// helperDescendantEnv names a record file.
++	// A holding tier invocation under it first starts `test ./nested` in the gate role as its own child.
++	// That child gets the gate environment the invocation received, records to the file and holds nothing.
++	helperDescendantEnv = "GATECLI_TEST_DESCENDANT"
++	helperOrphanEnv     = "GATECLI_TEST_ORPHAN"
+ 	// helperOrphanTier and helperOrphanBuild are the helperOrphanEnv values that name the invocation leaving the orphan.
+ 	helperOrphanTier  = "tier"
+ 	helperOrphanBuild = "build"
+@@ -348,6 +352,11 @@ func runStandIn() int {
+ 	if closeErr := file.Close(); writeErr != nil || closeErr != nil {
+ 		return 1
+ 	}
++	if descendantRecord := os.Getenv(helperDescendantEnv); hold && !isBuild && descendantRecord != "" {
++		if err := startDescendantGate(descendantRecord); err != nil {
++			return 1
++		}
++	}
+ 	if hold {
+ 		select {}
+ 	}
+@@ -375,6 +384,22 @@ func runStandIn() int {
+ 	return code
+ }
+ 
++// startDescendantGate starts `test ./nested` in the gate role as a child of this process, without waiting for it.
++// Its stand-in records to record and holds nothing.
++// Its GOFLAGS is dropped, as for every gate a test starts.
++func startDescendantGate(record string) error {
++	descendant := exec.Command(os.Args[0], "test", "./nested")
++	descendant.Env = append(slices.DeleteFunc(os.Environ(), func(entry string) bool {
++		for _, name := range []string{helperEnv, helperRecordEnv, helperHoldEnv, helperDescendantEnv, "GOFLAGS"} {
++			if strings.HasPrefix(entry, name+"=") {
++				return true
++			}
++		}
++		return false
++	}), helperEnv+"="+helperRoleGate, helperRecordEnv+"="+record)
++	return descendant.Start()
++}
++
+ // strandEnvEntry is the strand-name entry a gate run is started with, which the gate must not hand to its tier commands.
+ var strandEnvEntry = agentname.StrandNameEnv + "=gate-test-strand"
+ 
+@@ -1288,22 +1313,28 @@ func TestGateTest_LiveFlowsOverOneHub(t *testing.T) {
+ 		f.requireFree(t)
+ 	})
+ 
+-	t.Run("an inherited held slot runs without acquiring", func(t *testing.T) {
++	t.Run("a held slot is inherited by a descendant of its holder and by no other call", func(t *testing.T) {
+ 		f.writeConfig(t, f.defaultConfig)
+-		holder := startGate(t, gateRun{cwd: f.prime, args: []string{"test", "./held"}, env: []string{helperHoldEnv + "=1"}})
++		descendant := &runningGate{record: filepath.Join(t.TempDir(), "descendant.json")}
++		holder := startGate(t, gateRun{cwd: f.prime, args: []string{"test", "./held"}, env: []string{helperHoldEnv + "=1", helperDescendantEnv + "=" + descendant.record}})
+ 		held := holder.standIn(t)
++		// The holding tier's own child is a nested gate call, which runs inside the held slot and acquires none.
++		if descendantRecord := descendant.standIn(t); descendantRecord.Slot != held.Slot {
++			t.Errorf("descendant %s = %q; want the held slot %q", gateslot.InheritEnv, descendantRecord.Slot, held.Slot)
++		}
+ 		holders, err := f.pool.Holders()
+ 		if err != nil || len(holders) != 1 || holders[0].Worktree != f.prime || holders[0].Tier != "tier0" || holders[0].Site != "lym gate test tier0 ./held" {
+ 			t.Errorf("Holders = (%+v, %v); want the holding gate's worktree, tier and site", holders, err)
+ 		}
+ 
++		// The call is the holder's sibling, as a process is that outlived the run which set the variable.
+ 		nested, code := callGate(t, gateRun{cwd: f.prime, args: []string{"test", "./nested"}, env: []string{gateslot.InheritEnv + "=" + held.Slot, strandEnvEntry}})
+ 		if code != 0 {
+-			t.Errorf("nested exit code = %d, stdout %q; want 0 inside the held slot", code, nested.stdout.String())
++			t.Errorf("nested exit code = %d, stdout %q; want 0 in a slot of its own", code, nested.stdout.String())
+ 		}
+ 		nestedRecord := nested.standIn(t)
+-		if nestedRecord.Slot != held.Slot {
+-			t.Errorf("nested %s = %q; want the held slot %q", gateslot.InheritEnv, nestedRecord.Slot, held.Slot)
++		if nestedRecord.Slot == held.Slot || filepath.Dir(nestedRecord.Slot) != f.pool.Dir {
++			t.Errorf("nested %s = %q; want a slot of %s other than the held %q", gateslot.InheritEnv, nestedRecord.Slot, f.pool.Dir, held.Slot)
+ 		}
+ 		if nestedRecord.Strand != "" {
+ 			t.Errorf("nested tier environment %s = %q; want it dropped", agentname.StrandNameEnv, nestedRecord.Strand)
+diff --git a/internal/gatecore/detach.go b/internal/gatecore/detach.go
+index b2c13848f..b7df528fd 100644
+--- a/internal/gatecore/detach.go
++++ b/internal/gatecore/detach.go
+@@ -74,7 +74,8 @@ type PlacementFacts struct {
+ 	WorktreeUnresolved bool
+ 	// PlainOfHub is whether a directory outside every hub is in a plain worktree of a hub's repository.
+ 	PlainOfHub bool
+-	// InheritedSlot is whether the hub's pool holds the slot the call's environment inherited.
++	// InheritedSlot is whether the call's environment names a held slot of the hub's pool.
++	// It is true only when the holder is the call's own process or an ancestor of it.
+ 	InheritedSlot bool
+ }
+ 
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index 9881df5d0..b9acbb94d 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -64,6 +64,8 @@
+ // A tier with `gate.tiers.<tier>.carry` false keeps `-count=1`, so its tests run live.
+ // A run whose caller clears the tier's TestCache keeps it too.
+ // A nested gate run checks Pool.Inherited and runs inside its parent's slot without acquiring.
++// The check holds only while the slot's holder record names the nested run's own process or an ancestor of it.
++// A process that outlived the run which set the variable takes a slot of its own.
+ //
+ // # Farm lease
+ //
+diff --git a/internal/gateslot/pool.go b/internal/gateslot/pool.go
+index 18d30db60..e09e7b428 100644
+--- a/internal/gateslot/pool.go
++++ b/internal/gateslot/pool.go
+@@ -22,6 +22,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/proc"
+ )
+ 
+ // InheritEnv names the environment variable that carries the lock path of the slot a gate run holds,
+@@ -439,16 +440,12 @@ func (p *Pool) Holders() ([]Holder, error) {
+ 		if !held {
+ 			continue
+ 		}
+-		data, err := os.ReadFile(recordPath)
+-		if errors.Is(err, os.ErrNotExist) {
+-			continue
+-		}
++		h, found, err := readHolder(recordPath)
+ 		if err != nil {
+-			return nil, fmt.Errorf("read gate holder record: %w", err)
++			return nil, err
+ 		}
+-		var h Holder
+-		if err := yaml.Unmarshal(data, &h); err != nil {
+-			return nil, fmt.Errorf("parse gate holder record %s: %w", recordPath, err)
++		if !found {
++			continue
+ 		}
+ 		h.Slot, _ = strconv.Atoi(strings.TrimSuffix(strings.TrimPrefix(filepath.Base(recordPath), slotPrefix), holderSuffix))
+ 		holders = append(holders, h)
+@@ -467,7 +464,27 @@ func (p *Pool) Draining() (bool, error) {
+ 	return lockIsHeld(p.drainLockPath())
+ }
+ 
+-// Inherited reports whether slot names a lock file inside Dir whose lock is held.
++// readHolder reads the holder record at recordPath, reporting false when the file does not exist.
++func readHolder(recordPath string) (Holder, bool, error) {
++	data, err := os.ReadFile(recordPath)
++	if errors.Is(err, os.ErrNotExist) {
++		return Holder{}, false, nil
++	}
++	if err != nil {
++		return Holder{}, false, fmt.Errorf("read gate holder record: %w", err)
++	}
++	var h Holder
++	if err := yaml.Unmarshal(data, &h); err != nil {
++		return Holder{}, false, fmt.Errorf("parse gate holder record %s: %w", recordPath, err)
++	}
++	return h, true, nil
++}
++
++// Inherited reports whether slot names a held slot lock inside Dir whose holder is the calling process or an ancestor.
++// The holder is the pid in the slot's holder record.
++// A process that outlives the run which handed it the slot still carries the slot's path,
++// and a later holder of that slot is no ancestor of it, so the slot is not inherited.
++// A lock file that does not exist is not inherited, and the check creates none.
+ func (p *Pool) Inherited(slot string) bool {
+ 	slot = filepath.Clean(slot)
+ 	if filepath.Dir(slot) != filepath.Clean(p.Dir) {
+@@ -476,8 +493,17 @@ func (p *Pool) Inherited(slot string) bool {
+ 	if matched, _ := filepath.Match(slotLockPattern, filepath.Base(slot)); !matched {
+ 		return false
+ 	}
+-	held, err := lockIsHeld(slot)
+-	return err == nil && held
++	if _, err := os.Stat(slot); err != nil {
++		return false
++	}
++	if held, err := lockIsHeld(slot); err != nil || !held {
++		return false
++	}
++	holder, found, err := readHolder(strings.TrimSuffix(slot, lockSuffix) + holderSuffix)
++	if err != nil || !found {
++		return false
++	}
++	return holder.PID == os.Getpid() || proc.IsAncestor(holder.PID)
+ }
+ 
+ // lockIsHeld reports whether a holder has lockPath locked exclusively.
+diff --git a/internal/gateslot/pool_test.go b/internal/gateslot/pool_test.go
+index 84e7fc281..7d415c41d 100644
+--- a/internal/gateslot/pool_test.go
++++ b/internal/gateslot/pool_test.go
+@@ -326,13 +326,20 @@ func TestInherited(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+-	pool := newPool(t, fixedLimits(2))
+-	held, err := pool.Acquire(shortContext(t), Holder{Site: "parent"})
+-	if err != nil {
++	pool := newPool(t, fixedLimits(4))
++	if err := os.MkdirAll(pool.Dir, 0o755); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	t.Cleanup(func() { _ = held.Release() })
+-	free := filepath.Join(pool.Dir, "slot-2.lock")
++	// noProcess is above Linux's highest pid and no multiple of four, so it names no process on any platform.
++	const noProcess = 1<<22 + 1
++	for number, pid := range map[int]int{1: os.Getppid(), 2: os.Getpid(), 3: noProcess} {
++		slot, acquired, err := pool.tryAcquireSlot(number, Holder{Site: "holder", PID: pid})
++		if err != nil || !acquired {
++			t.Fatalf("tryAcquireSlot(%d) = (%v, %v); want the slot", number, acquired, err)
++		}
++		t.Cleanup(func() { _ = (&Lease{slots: []heldSlot{slot}}).Release() })
++	}
++	free := filepath.Join(pool.Dir, "slot-4.lock")
+ 	if err := os.WriteFile(free, nil, 0o644); err != nil {
+ 		t.Fatal(err)
+ 	}
+@@ -342,17 +349,25 @@ func TestInherited(t *testing.T) {
+ 		slot string
+ 		want bool
+ 	}{
+-		{"held slot in the pool", filepath.Join(pool.Dir, "slot-1.lock"), true},
++		{"slot an ancestor holds", filepath.Join(pool.Dir, "slot-1.lock"), true},
++		{"slot the calling process holds", filepath.Join(pool.Dir, "slot-2.lock"), true},
++		{"slot a process that is no ancestor holds", filepath.Join(pool.Dir, "slot-3.lock"), false},
+ 		{"free slot in the pool", free, false},
++		{"slot whose lock file does not exist", filepath.Join(pool.Dir, "slot-5.lock"), false},
+ 		{"lock held outside the pool", filepath.Join(t.TempDir(), "slot-1.lock"), false},
+ 		{"file in the pool that is no slot lock", filepath.Join(pool.Dir, "slot-1.yaml"), false},
+ 		{"empty value", "", false},
+ 	}
+ 	for _, tc := range tests {
+ 		t.Run(tc.name, func(t *testing.T) {
++			t.Parallel()
++			_, statErr := os.Stat(tc.slot)
+ 			if got := pool.Inherited(tc.slot); got != tc.want {
+ 				t.Errorf("Inherited(%q) = %v; want %v", tc.slot, got, tc.want)
+ 			}
++			if _, err := os.Stat(tc.slot); (err == nil) != (statErr == nil) {
++				t.Errorf("Inherited(%q) changed whether the file exists; want the check to create and remove nothing", tc.slot)
++			}
+ 		})
+ 	}
+ }
+diff --git a/internal/proc/tied.go b/internal/proc/tied.go
+index 0d98a1303..e286ba698 100644
+--- a/internal/proc/tied.go
++++ b/internal/proc/tied.go
+@@ -86,6 +86,8 @@ func (t *Tied) Kill() error {
+ // KillTree kills the process tree a record names and reports whether it killed anything.
+ // On Linux it kills the process group only while a live process still reports the recorded group id,
+ // and that process has a start time at or after the recorded one, so a group that has emptied is left alone.
++// A live process whose pid is the group id must have the recorded start time exactly,
++// so a later process that reused the id for a group of its own is left alone.
+ // On Windows it kills nothing and reports false;
+ // the tree dies through TerminateNamedJob on the named job its loop holds.
+ func KillTree(rec TreeRecord) (bool, error) {
+diff --git a/internal/proc/tied_linux.go b/internal/proc/tied_linux.go
+index d646d1105..7a9d031a3 100644
+--- a/internal/proc/tied_linux.go
++++ b/internal/proc/tied_linux.go
+@@ -57,6 +57,8 @@ func (t *Tied) killPlatform() error {
+ // That process must have started at or after the recorded start time.
+ // Linux keeps a group id unassigned while any member lives, so a match is the recorded tree,
+ // and the check holds after the group leader is dead.
++// A live process whose pid is the group id but whose start time is not the recorded one reused the id.
++// It may lead a group of its own, so nothing is killed then.
+ func killTreePlatform(rec TreeRecord) (bool, error) {
+ 	if rec.PGID <= 1 {
+ 		return false, nil
+@@ -65,6 +67,12 @@ func killTreePlatform(rec TreeRecord) (bool, error) {
+ 	if err != nil {
+ 		return false, nil
+ 	}
++	if leader, ok := statFieldsAfterName(rec.PGID); ok {
++		// Field 22 is the start time, the 20th entry after the name.
++		if start, err := strconv.ParseUint(leader[19], 10, 64); err != nil || start != recordedStart {
++			return false, nil
++		}
++	}
+ 	entries, err := os.ReadDir("/proc")
+ 	if err != nil {
+ 		return false, err
+diff --git a/internal/proc/tied_linux_test.go b/internal/proc/tied_linux_test.go
+index fbf894d49..075121f51 100644
+--- a/internal/proc/tied_linux_test.go
++++ b/internal/proc/tied_linux_test.go
+@@ -12,6 +12,7 @@ import (
+ 	"os/exec"
+ 	"strconv"
+ 	"strings"
++	"syscall"
+ 	"testing"
+ 	"time"
+ 
+@@ -88,26 +89,50 @@ func TestKillTree(t *testing.T) {
+ 
+ 	tests := []struct {
+ 		name string
+-		// shiftStart moves the recorded start time, so the record does not match a live member.
+-		shiftStart func(string) string
++		// startShift moves the recorded start time by this many clock ticks.
++		startShift int64
++		// leaderDies kills and reaps the group's leader before KillTree, leaving its backgrounded child in the group.
++		leaderDies bool
+ 		wantKilled bool
+ 	}{
+-		{"live group is killed", func(start string) string { return start }, true},
+-		{"group whose members started before the record is left alone", func(start string) string {
+-			value, _ := strconv.ParseUint(start, 10, 64)
+-			return strconv.FormatUint(value+1<<40, 10)
+-		}, false},
++		{"live group is killed", 0, false, true},
++		{"group whose leader is gone is killed through its remaining member", 0, true, true},
++		{"group whose leader started at another time than the record is left alone", -1, false, false},
++		{"group whose leader is gone and whose members started before the record is left alone", 1 << 40, true, false},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 
+-			tied, err := StartTied(exec.Command("sleep", "60"))
++			cmd := exec.Command("sh", "-c", "sleep 60 & echo $!; wait")
++			stdout, err := cmd.StdoutPipe()
++			if err != nil {
++				t.Fatal(err)
++			}
++			tied, err := StartTied(cmd)
+ 			if err != nil {
+ 				t.Fatalf("StartTied: %v", err)
+ 			}
++			line, err := bufio.NewReader(stdout).ReadString('\n')
++			if err != nil {
++				t.Fatalf("read member pid: %v", err)
++			}
++			member, err := strconv.Atoi(strings.TrimSpace(line))
++			if err != nil {
++				t.Fatalf("parse member pid %q: %v", line, err)
++			}
+ 			record := tied.Record()
+-			record.StartTime = tt.shiftStart(record.StartTime)
++			if tt.leaderDies {
++				if err := syscall.Kill(record.PID, syscall.SIGKILL); err != nil {
++					t.Fatalf("kill leader: %v", err)
++				}
++				_ = tied.Wait()
++			}
++			start, err := strconv.ParseInt(record.StartTime, 10, 64)
++			if err != nil {
++				t.Fatalf("parse start time %q: %v", record.StartTime, err)
++			}
++			record.StartTime = strconv.FormatInt(start+tt.startShift, 10)
+ 
+ 			killed, err := KillTree(record)
+ 			if err != nil {
+@@ -117,15 +142,15 @@ func TestKillTree(t *testing.T) {
+ 				t.Errorf("KillTree = %v; want %v", killed, tt.wantKilled)
+ 			}
+ 			if !tt.wantKilled {
+-				if processGone(record.PID) {
+-					t.Errorf("child %d died although KillTree reported nothing killed", record.PID)
++				if processGone(member) {
++					t.Errorf("group member %d died although KillTree reported nothing killed", member)
+ 				}
+ 				if err := tied.Kill(); err != nil {
+ 					t.Fatalf("Kill: %v", err)
+ 				}
+ 			}
+ 			_ = tied.Wait()
+-			waitUntilGone(t, record.PID)
++			waitUntilGone(t, member)
+ 		})
+ 	}
+ }
