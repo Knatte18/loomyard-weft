@@ -6,6 +6,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## weft-history-squash
 
 - 12-11 19:11 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 19:11 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 19:11 board-write by operator: changed T2 weft-history-squash: status running · Raddle-File → done
 - 12-11 19:11 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7565 to ly:weft-history-squash:raddle, because the orch answered the forward of the question
 - 12-11 19:10 settle by ly:AUTONOMY: handed question #7565 on to ly:orch, because the answerer escalated: The question asks for approval of a raddle proposal, or for what to change in it. A raddle split's approval is the orch's alone, so the records are not consulted for an answer.
