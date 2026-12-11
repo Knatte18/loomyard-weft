@@ -1,0 +1,16 @@
+{
+  "slug": "dobby-tidy-notice-stalls-tick",
+  "handle": "T6",
+  "title": "A failed board-tidy notice aborts every dobby tick until an orch appears",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "426182d7294b9ece0042e5760acc1bed6b96577f",
+  "landing_time": "2026-12-11T12:32:55Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
