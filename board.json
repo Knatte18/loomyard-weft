@@ -266,29 +266,6 @@
       "triage_skip": "triage agent 2026-12-11: the work is a trial against a real TypeScript hub that the operator pairs with the farm by hand (lym gate farm pair) on a machine whose node setup takes effect at the next login, so it needs the operator to set up and run before any fix"
     },
     {
-      "id": 2632,
-      "handle": "T4",
-      "slug": "pattern-lym-files-confined-state",
-      "title": "Admit per-worktree state a confined session must not reach in PATTERN-lym-files",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "reed"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "PATTERN-lym-files says a worktree's never-tracked state lives under `.lym`,\nand the machine-wide section takes only facts of the machine.\nRun `reed-replay-rewr-followup-f23a98` put reed's launch scripts in a lymdirs directory outside `.lym`,\nbecause a confined session is granted the worktree's `.lym` and must not reach the scripts;\nit landed with a Pattern-Departure trailer naming PATTERN-lym-files.\n\n## Idea\n\nAmend PATTERN-lym-files to admit per-worktree state that a confined session must not reach,\nkept under the per-user lym state directory in a named lymdirs directory.\nUpdate PATTERN.md's entry line and the Durable and ephemeral state and Machine-wide state rules in `pattern/PATTERN-lym-files.md`,\nand drop the departure once the rule covers it.\n",
-      "status": "done",
-      "created": "2026-12-11T09:44:12Z",
-      "revised": "2026-12-11T09:55:46Z",
-      "released": "2026-12-11T09:56:31Z",
-      "profile": "light",
-      "project": "closed-area"
-    },
-    {
       "id": 2633,
       "handle": "T2",
       "slug": "tmux-verbs-outside-tent",
@@ -303,7 +280,6 @@
       "issues": [],
       "recipe": "raddle",
       "depends_on": [
-        "pattern-lym-files-confined-state",
         "tent-policy-prob-followup-5959d9",
         "tenter-in-lym-binary",
         "tenter-placeholders-state-probe",
@@ -439,6 +415,7 @@
       "isolated": false,
       "brief": "",
       "body": "`parentlock.ProcessAlive` (`internal/parentlock/store.go:92-98`) decides whether a lock holder, a queue ticket owner, a landing-queue entry or a gate mark leader is live.\nIt calls `proc.IsAlive`, which sends signal 0, then compares the process start time to the recorded one.\nOn Linux an exited process that its parent has not yet reaped is a zombie: it still answers signal 0 and `/proc/\u003cpid\u003e/stat` still holds its start time, so it reads as live.\n`proc.IsRunning` (`internal/proc/proc_linux.go:31-37`) exists to exclude zombies and is not used here.\n\nA holder that died while its parent has not reaped it keeps the parent lock, and the queue behind it stalls, for as long as the parent leaves it unreaped.\nOn Windows `proc.StartTime` always returns \"\", so the recorded and current values always match and a recycled pid reads as the dead holder.\n\nFix in one line: check `proc.IsRunning` in place of `proc.IsAlive`.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-11T10:04:32Z",
       "revised": "2026-12-11T10:04:32Z",
       "released": "2026-12-11T10:15:10Z",
