@@ -1,6 +1,6 @@
 # Trial a darn run on a TypeScript sandbox hub
 
-`typescript-hub-trial` · Task · feature, gate · running · Code-Burler-Review
+`typescript-hub-trial` · Task · feature, gate · landing · Finalize
 
 ## Aim
 

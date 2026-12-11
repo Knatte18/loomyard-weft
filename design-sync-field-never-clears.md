@@ -1,6 +1,6 @@
 # The sync field counts from the last empty ledger, not the oldest unpushed work
 
-`sync-field-never-clears` · Task · bug, fabric, cli
+`sync-field-never-clears` · Task · bug, fabric, cli · starting · Worktree-Create
 
 ## Seen
 
