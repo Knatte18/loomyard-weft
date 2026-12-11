@@ -1,64 +1,53 @@
-# Key a tented session's TMPDIR on its run; sweep it once the run is gone
+# Key a tented session's TMPDIR to its owner and sweep it
 
-A tented start used to take one session directory under lym's temp root as `TMPDIR`, keyed on the worktree root.
-Every start from one worktree shared it: concurrent sessions, revivals and lym's own runs of the worktree's code.
-No sweep ever removed it.
-Each start now gets its own directory, which is removed once the run it belongs to is gone.
+A tented start took its `TMPDIR` placeholder as a session directory keyed on the worktree root.
+Every start from one worktree shared that directory, and nothing removed it.
+Now each session directory is keyed on an owner path, and `Root.Sweep` removes it once that path is gone.
 
 ## What changes
 
-`lymtemp.SessionDir(rootPath, owner)` now takes an owner path instead of an opaque key (`internal/lymtemp/session.go`).
-The directory is still `s` plus the first four bytes of the SHA-256 of the path, so one owner gets one directory.
-A file beside it, `<directory>.owner`, holds the owner path.
-It is written once, under a temporary name renamed into place, so the session's own `TMPDIR` stays empty of it.
-A relative owner is refused.
-
-`Root.Sweep` now also removes a session directory, and its owner file, once the owner path no longer exists.
-Every new run directory triggers this sweep, and so does `lym cleanup`'s temp segment.
-A session directory with no owner file is kept, as one made before this change is.
-Run directories are swept as before.
-
-The owner each start passes, through `tenting.ForAgent` and `shuttleengine.AgentConfinement`:
-
-| Start | Owner |
-|---|---|
-| Launch, relaunch, account relaunch, gate re-prompt in a fresh strand | the run's record directory: the run directory, or an opened session's directory |
-| Revival of a strand (`RevivalWrap`) | the run directory whose record names the strand's GUID, else the opened session's directory that does |
-| Revival of a strand shuttle neither ran nor opened, or whose lookup fails | the worktree root |
-| Code lym runs in a worktree (`CodeRunConfinement`) | the starting process's own run directory under the temp root |
-| The operator's `lym claude` session | the starting process's own run directory under the temp root |
-
-A run directory goes when shuttle's orphan sweep removes it or when its worktree is torn down,
-so the run's `TMPDIR` goes at the next temp-root sweep after that.
-lym waits on code runs and on the operator's session,
-and its process run directory is removed at exit or swept after a crash, which then frees the `TMPDIR` too.
+- `lymtemp.SessionDir(rootPath, owner)` names the directory from the owner path's hash, not a free-form key.
+  The owner must be an absolute path that exists; a relative or missing owner is refused, since the sweep would remove the directory at once.
+- A file `<directory>.owner` beside the session directory records the owner path.
+  It sits outside the directory, so the session's programs never see it.
+  It is written under a temporary name and renamed into place, so a sweep never reads a partial one.
+  Two owners whose paths hash to one name are refused, so no directory is shared.
+- `Root.Sweep` now also removes:
+  - a session directory, with its owner file, whose owner path no longer exists, or is a run directory the same sweep found dead;
+  - an owner file whose session directory is gone, including a temporary one a crash left.
+  A session directory with no owner file is kept.
+  `lym cleanup` reaches this through its existing temp segment.
+- The owner passed to `tenting.ForAgent` and `shuttleengine.AgentConfinement` is chosen per start:
+  - a shuttle run's session: the run's record directory, so the temp directory goes with the run's record, for instance when its worktree is torn down;
+  - an opened session (`Open`): its own session directory, which `Open` now creates before the tenter start so the owner exists;
+  - an operator launch (`claudecli`) and code lym runs in a worktree (`CodeRunConfinement`): this process's own run directory from `lymtemp.Dir`;
+  - a revival: the strand's run directory, else the directory of the session opened for the strand.
+    A revival rebuilds its line from a stored line and knows no session, so it finds the strand through its run record.
+    A strand shuttle neither ran nor opened, or whose record lookup fails (logged at Warn), keeps the previous behaviour:
+    the worktree root owns the directory, so it lasts as long as the worktree.
+- `docs/overview.md`, `pattern/PATTERN-lym-files.md` and the `lymtemp`, `cleanupcli` and `shuttleengine` package docs state the new lifetime.
 
 ## Design decisions
 
-- The key is the run's record directory, not the strand GUID.
-  Reed mints the GUID inside `AddStrand`, after the pane line that carries `TMPDIR` is already built.
-  A revival finds the same record directory by the GUID it is handed, so a launch and its revivals share one directory.
-- Cleanup is a sweep on the owner path's absence, not removal calls at each end path.
-  A session ends through several paths: shuttle's orphan sweep, a pair teardown, `reed down`, or removing the worktree.
-  One rule in the temp root covers all of them, and also a crash between them.
-- The owner file sits beside the directory, in the temp root, not inside it.
-  The policy's `lym_temp` grant lets a tented process write the root, so a session can still rewrite or delete the file.
-  It can only free or leak its own directory, since the sweep removes nothing but the session directory the file sits beside.
-- An opened session's directory under `.lym/shuttle-open/` is never removed today.
-  An opened session's `TMPDIR` therefore lasts until its worktree is torn down, not until the session ends.
-- A strand with no run record and no opened-session record keeps one directory per worktree, as before.
-  That directory has the same name as the old per-worktree one, so the first such revival adopts the old directory by writing its owner file.
-  An old per-worktree directory that nothing adopts keeps no owner file and stays, as before.
-- Code runs take the starting process's run directory rather than the session's directory.
-  lym waits on them, so the process's own lifetime bounds them, and a strand lookup is not needed.
+- The owner is a path, not a session id, so the sweep needs no registry and no live-process check: existence of the path is the signal.
+- The owner file is separate from the directory so the session cannot read or alter its own ownership record.
+- Sweep order is by entry name, so a dead run directory is judged before the session directories it owns, and both go in one sweep.
+- The revival fallback to the worktree root keeps the earlier per-worktree sharing where no session key is reachable.
 
 ## To check by hand
 
-- A tented launch on Linux under the `lym-agent` policy: `TMPDIR` inside the session is an `s…` directory with an `s….owner` file beside it naming the run directory.
-- After that run's strand is removed and shuttle's orphan sweep has taken its run directory, the next lym start removes the `s…` directory and its owner file.
-- A `lym gate test` from inside a tented session creates its run directory and session directory under the temp root, which the policy's `lym_temp` grant must let it write.
+- The operator launch and code-run owners are the starting process's run directory, which `lymtemp` removes when that process exits normally.
+  The code in `claudecli` and `tenter.go` documents this lifetime; no test starts a real tenter session and confirms the directory outlives the confined program.
+- `Sweep` now reads and removes more than run directories.
+  Check that the lines on what it never touches, in `internal/lymtemp/doc.go` and `pattern/PATTERN-lym-files.md`,
+  agree with the owner files it now removes.
+- Confirm the merge danger below: the sweep deletes directories, which makes the door one-way.
+  The blast radius reaches past `lymtemp` into the callers of `tenting.ForAgent` and `shuttleengine.AgentConfinement`
+  (`claudecli`, `shuttleengine/tenter.go`, `shuttleengine/open.go`):
+  a wrong owner passed there lets the sweep delete a live tented session's `TMPDIR`.
+  `Open` also gains a `MkdirAll` of its session directory before the tenter start.
 
 ## Merge danger
 
-**Door:** two-way
-**Blast radius:** shuttle
+**Door:** one-way
+**Blast radius:** shuttleengine
