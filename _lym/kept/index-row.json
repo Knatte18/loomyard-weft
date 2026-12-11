@@ -1,0 +1,16 @@
+{
+  "slug": "farm-node-carried-without-lock",
+  "handle": "T11",
+  "title": "Farm gate fails on node skips when no node toolchain was carried",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "a5781b9f9543b58943cc4ff8234ceb37885f1222",
+  "landing_time": "2026-12-11T14:25:30Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
