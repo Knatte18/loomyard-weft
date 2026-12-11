@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:08:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:08:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T2 tmux-verbs-outside-tent
+## tmux-verbs-outside-tent
 
+- 12-11 14:08 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 14:08 board-write by operator: changed T2 tmux-verbs-outside-tent: status running · Raddle-File → done
 - 12-11 14:08 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7392 to ly:tmux-verbs-outside-tent:raddle, because the orch answered the forward of the question
 - 12-11 14:08 settle by ly:AUTONOMY: handed question #7392 on to ly:orch, because the answerer escalated: The question asks to approve a revised raddle proposal or name what to change in it (the added dependency of strand-identity-tent-check on reed-status-bar-two-rows). A raddle split's approval is the orch's alone, so the case "The question asks you to approve a raddle proposal, or to name what to change in one" holds.
