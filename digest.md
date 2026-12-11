@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T11:01:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T11:01:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 area-network-policy
+
+- 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: handle E1 → T4, kind note → task, status none → draft
+- 12-10 17:26 board-write by ly:orch: changed E1 area-network-policy: body
 
 ## tender-resume-hold-unlocked
 
@@ -732,10 +737,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 17:28 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
 - 12-10 17:26 board-write by ly:orch: changed R2 area-trial-lyt: depends_on
 - 12-10 17:26 board-write by ly:orch: changed R2 area-trial-lyt: body, title
-
-## E1 area-network-policy
-
-- 12-10 17:26 board-write by ly:orch: changed E1 area-network-policy: body
 
 ## ts-gatecli-task-followup-10b2e5
 
