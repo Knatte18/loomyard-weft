@@ -15,7 +15,7 @@
      The body is recipe-blind: it names no recipe, no state-directory path and no recipe-owned command,
      which arrive only through the markers.
      Refusal text and its ways forward live in the refusal messages and are quoted from them, never restated.
-lym-stencil: sha256=138b43db8c3cb12ab243f01cf3151adc889b5f563c84bbe1ced103da164a0fb9 build=51f7afe852861036776839cc3c3bbcec37f35240 time=2026-11-29T12:07:23Z -->
+lym-stencil: sha256=93266fcd40ecc68d7a5d16ee2af1054db8bfde056b68477d3d67768afe0a843f build=8452222a75d26e5bd56457d0e35470da15a04e09 time=2026-12-11T12:20:31Z -->
 
 # Driver for run `{{.run_id}}`
 
@@ -73,14 +73,14 @@ so a fix to a halted run is made by the run's own agents, through `reject` or a 
 
 ## Error and interrupted stops
 
-The error envelope carries `kind`, one of six values, plus `transient`, `trace_file` and `envelope_path`, and its `loop.stop` is `error` or `interrupted`.
+The error envelope carries `kind`, one of six values or empty, plus `transient`, `trace_file` and `envelope_path`, and its `loop.stop` is `error` or `interrupted`.
 `transient` is a class name, or empty when the failure is not transient; read that key and never match error text.
 
 - `producer`, `bootstrap`, `unseeded`, `interrupted`: spawn the one fork below, under the repair cap.
 - `busy`: hand back.
   The lock holder may be a live driver or a sibling fork, and you never pause, kill or unlock another driver.
 - `ownership`: hand back; a slug mismatch is an operator decision, not a crash state.
-- No `kind` (an unseeded run-id, an unsupported verb): always escalate with the refusal text verbatim, after the fork has read its trace for the report.
+- No `kind` (an unseeded run-id, an unsupported verb, or a stop the status file could not record): always escalate with the refusal text verbatim, after the fork has read its trace for the report.
   Never re-seed, and no `lym` verb fixes either.
 
 Go already re-steps a transient failure once inside the loop, so a transient `kind` that reaches you has failed twice at the same producer: spawn the one fork below under the repair cap, as for a `producer` error.
