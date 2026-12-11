@@ -1,52 +1,42 @@
 # Add beam.gate_host farm-first and show it in the README's Farm row
 
-`beam.gate_host` takes a new value, `farm-first`, beside `auto`, `local` and `farm`, which keep their meaning.
-Under `farm-first`, a tier run of tier1 or above goes to the farm whenever the farm has a free slot for it.
-This machine's pool is the reserve.
-The farm runs a full tier about three times as fast as this machine,
-and keeping tier1 off this machine leaves its slots to tier0.
+`beam.gate_host` and `lym gate test --host` take a new value, `farm-first`, beside `auto`, `local` and `farm`.
+It sends a run of tier1 or above to the farm whenever the farm has free slots for it,
+and keeps this machine's pool as the reserve, so its slots stay free for tier0.
+`auto` can keep such a run here while a farm slot is idle, because it picks the earlier expected finish.
 
-## Placement
-
-- `gateslot.Placement` gains `FarmFirst`.
-  `ChooseMachine` still computes both finishes.
-  When `FarmFirst` is set and the farm's queue report shows as many free slots as the run asks for,
-  with no hold and no request of the run's priority or above queued ahead,
-  it picks the farm and sets `Choice.FarmFirst`.
-  Otherwise the usual weighing decides, so a run never waits on a full farm while this machine is free.
-- `weighMachines` in `internal/gatecli/farmchoice.go` sets `FarmFirst` only for a call whose host is `farm-first` and a tier above tier0.
-  Tier0, and a tier the farm bars, such as one with `gate.tiers.<tier>.farm: false`, place as under `auto`.
-- A run under `farm-first` that waits locally moves to the farm at the next once-a-second weighing that finds a free farm slot.
-  The move ignores the move margin, and its line says the farm has free slots for it rather than quoting finishes.
-- The run record's `ChoiceRecord` carries `farm_first: true` when farm-first decided the pick,
-  so a run record and the report built from it show what placed the run.
-- `beamsetting.GateHostValues`, the config validation, the template comment, `--host`'s help and the package docs list the new value.
-
-## README Farm row
-
-The hub settings table's Farm row read `on` or `off`.
-It now reads `off` while `gate.farm.enabled` is false, and otherwise the root's `beam.gate_host`, such as `auto` or `farm-first`.
-Like the beams' table, it shows where the value comes from: bold when the prime sets it, else italic with `default` or `machine`.
-`hubgeom` reads the `off` source from the highest gate config layer that sets `gate.farm.enabled`.
-It reads `beam.gate_host` through the root's per-task chain.
-`beam.gate_host` joins `BoardSettingKeys`, so a write to it re-renders the board.
+In the board README's hub settings table, the Farm row no longer reads on or off.
+It reads `off` while `gate.farm.enabled` is false, else the root's `beam.gate_host`, each with the place that set it.
 
 ## Design decisions
 
-- `--host farm-first` is accepted too, since `--host` takes every value of `beam.gate_host`.
-- A tier run that a farm bar keeps here under `farm-first` stays silent about it, as under `auto`.
-  The bar line still prints only for `farm`, `--host farm` and the upkeep key.
-- `auto`, `local`, `farm`, a pinned `--host` and the bars in `farmBar` are unchanged.
+- **Free slots decide, not finishes.**
+  The farm's queue report must show as many free slots as the run asks for, no hold,
+  and no other request of the run's priority or above queued.
+  A queued request of lower priority does not block.
+- **A full farm falls back to the `auto` weighing.**
+  The run still waits on the farm when it is expected to finish there no later than here.
+- **A run waiting here moves** at the first re-weighing that finds free farm slots.
+  The tenth-of-finish margin that `auto` requires for a move does not apply to it.
+- **Tier0 weighs as under `auto`.**
+  A tier that cannot go to a farm is placed as before, and so are `auto`, `local` and `farm`.
+- **The decision is recorded.**
+  The run record's placement choice carries `farm_first`, as does the placement log line.
+  `lym gate report` rows gain `farm_first_runs`.
+- **The board files now depend on `beam.gate_host`**, which `BoardSettingKeys` lists.
 
-## Tests
+An older binary refuses `farm-first` as an unknown `beam.gate_host` value.
+Update every machine that reads the setting before setting it,
+and unset it before reverting this change.
 
-- `TestChooseMachine` gains `farm-first` rows. A free farm slot wins over faster local medians, and a run waiting locally moves once a farm slot is free.
-  A full farm, a request queued ahead and a farm hold each fall back to the weighing.
-- `TestPlacementRecord_KeepsTheInputsThatDecideThePick` checks that the record carries `farm_first`.
-- `TestRenderToDisk_ShowsTheHubSettingsRows`, renamed from the intake-row test, covers the Farm row in several states:
-  `off` by default, `off` set on this machine, the root's `farm-first`, the template's `auto`, and not read.
-- `TestBeamModes` now expects the enabled farm to read as the root's `beam.gate_host`, `farm-first`, set by the root.
-- The beam config test loads `gate_host: farm-first` and checks the refusal's list of values.
+## To check by hand
+
+- How `lym gate report` shows farm-first placements (`internal/gatecli/report.go`):
+  `farm_first_runs` counts only runs placed on the farm for its free slots.
+  A farm-first run that fell back to the weighing is not counted, so check that this limit is acceptable.
+- No test added here drives `farm-first` against a connected farm.
+  On one, check that a tier1 run goes to a free slot,
+  and that a run waiting here moves over when a slot frees and prints the move line from `internal/gatecli/farmchoice.go`.
 
 ## Merge danger
 
