@@ -84,3 +84,19 @@ Reads:
 - `internal/configcli/configcli.go` lines 535-575: dispatch, where the --set and --unset paths call the cell write guard
 - `internal/configcli/hubwide.go` lines 60-100: hubWriteRefusal and refuseHubWrite, beside which refuseTaskStrandCellWrite sits
 - `internal/configcli/configcli_integration_test.go` lines 160-240: TestConfigOverRealHub's guardRows and their loop, with the worktree-layer rows
+
+## Batch 08-readers-carry-the-reading, attempt 1
+
+Card 8 passed its gate on the first run, with a cold fixer that only split over-long comments (arbiterstop/doc.go, hubgeom/autonomy.go and its test, loomcli/circling.go); keep comment lines under 120 characters and one sentence per line.
+hubgeom.AutonomyWithRefusal returns (stopclass.Reading, refusal); an unread level reads off with Read false and no overrides.
+cellFailures warns once per worktree episode for a refused override or an unread place, and recovers on a clean reading.
+runAutonomyStamps.reading (internal/beamcli/dobbyevents.go) is the one read that readLevel and the autonomy module and heldRoundReading share; readLevelInTick keeps its own board-based read.
+sheddriver.Deps.Autonomy, autonomyengine.Deps.Level, circlingDeps.autonomy and arbiterstop.RoundHeld all carry the whole reading now.
+Ratchet: internal/beamcli/dobbydeps.go lowered to 1305; sheddriver/drive.go (1148) and loomcli/wiring.go (1663) are unchanged.
+
+Reads:
+- `internal/hubgeom/autonomy.go`: the level readers and autonomyWithRefusal, now returning the reading
+- `internal/beamcli/dobbydeps.go` lines 139-195: runAutonomyStamps with readLevel, readLevelInTick and tellRefusal
+- `internal/beamcli/dobbyautonomy.go` lines 40-142: dobbyAutonomy's Level seam and heldRoundReading
+- `internal/loomcli/circling.go` lines 95-140: acceptHeld and circlingDeps.autonomy
+- `internal/sheddriver/stopidentity.go` lines 247-268: goDriver.autonomy, level and acceptHeld

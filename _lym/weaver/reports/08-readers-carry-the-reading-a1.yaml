@@ -1,0 +1,24 @@
+status: OK
+head_sha: e62a0047476b077cb500a70d326ccc673d4ec209
+journal: |
+  Card 8 passed its gate on the first run, with a cold fixer that only split over-long comments (arbiterstop/doc.go, hubgeom/autonomy.go and its test, loomcli/circling.go); keep comment lines under 120 characters and one sentence per line.
+  hubgeom.AutonomyWithRefusal returns (stopclass.Reading, refusal); an unread level reads off with Read false and no overrides.
+  cellFailures warns once per worktree episode for a refused override or an unread place, and recovers on a clean reading.
+  runAutonomyStamps.reading (internal/beamcli/dobbyevents.go) is the one read that readLevel and the autonomy module and heldRoundReading share; readLevelInTick keeps its own board-based read.
+  sheddriver.Deps.Autonomy, autonomyengine.Deps.Level, circlingDeps.autonomy and arbiterstop.RoundHeld all carry the whole reading now.
+  Ratchet: internal/beamcli/dobbydeps.go lowered to 1305; sheddriver/drive.go (1148) and loomcli/wiring.go (1663) are unchanged.
+reads:
+  - path: internal/hubgeom/autonomy.go
+    holds: "the level readers and autonomyWithRefusal, now returning the reading"
+  - path: internal/beamcli/dobbydeps.go
+    lines: 139-195
+    holds: "runAutonomyStamps with readLevel, readLevelInTick and tellRefusal"
+  - path: internal/beamcli/dobbyautonomy.go
+    lines: 40-142
+    holds: "dobbyAutonomy's Level seam and heldRoundReading"
+  - path: internal/loomcli/circling.go
+    lines: 95-140
+    holds: "acceptHeld and circlingDeps.autonomy"
+  - path: internal/sheddriver/stopidentity.go
+    lines: 247-268
+    holds: "goDriver.autonomy, level and acceptHeld"

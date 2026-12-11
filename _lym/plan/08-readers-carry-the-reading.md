@@ -1,8 +1,8 @@
 # Card 8 — readers-carry-the-reading
 
 **Create:**
-- `plan:internal/hubgeom#cellFailures` -> `var cellFailures logger.EpisodeSet`
-- `plan:internal/beamcli#runAutonomyStamps.reading` -> `func (s *runAutonomyStamps) reading(slug string) stopclass.Reading`
+- `internal/hubgeom#cellFailures`
+- `internal/beamcli#runAutonomyStamps.reading`
 
 **Edit:**
 - `internal/hubgeom#AutonomyWithRefusal` -> `func AutonomyWithRefusal(location *lymcwd.Location, slug string) (reading stopclass.Reading, refusal error)`
