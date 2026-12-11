@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:54:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:54:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tented-token-renew-ahead
+
+- 12-11 14:54 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:50 board-write by ly:orch: changed T12 tented-token-renew-ahead: released, status draft → none
+- 12-11 14:50 board-write by ly:orch: changed T12 tented-token-renew-ahead: body, labels, title
+- 12-11 14:50 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-11 14:40 board-write by ly:triage: changed T12 tented-token-renew-ahead: body, handle E6 → T12, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged E12 tented-renew-host-route into tented-token-renew-ahead, because E6 tented-token-renew-ahead and E12 tented-renew-host-route both change tented login renewal in internal/shuttleengine: one group of two notes becomes one darn task, profile solid for a bundle (triage rules 2-3).
+- 12-11 12:53 board-write by ly:orch: changed E6 tented-token-renew-ahead: depends_on
+- 12-11 12:53 board-write by ly:orch: created E6 tented-token-renew-ahead (note)
 
 ## language-format-lint
 
@@ -11,15 +21,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 14:35 board-write by ly:orch: changed T11 language-format-lint: body
 - 12-11 14:35 board-write by ly:orch: changed T11 language-format-lint: released, status draft → none
 - 12-11 14:34 board-write by ly:orch: created T11 language-format-lint (task)
-
-## T12 tented-token-renew-ahead
-
-- 12-11 14:50 board-write by ly:orch: changed T12 tented-token-renew-ahead: released, status draft → none
-- 12-11 14:50 board-write by ly:orch: changed T12 tented-token-renew-ahead: body, labels, title
-- 12-11 14:50 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-11 14:40 board-write by ly:triage: changed T12 tented-token-renew-ahead: body, handle E6 → T12, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged E12 tented-renew-host-route into tented-token-renew-ahead, because E6 tented-token-renew-ahead and E12 tented-renew-host-route both change tented login renewal in internal/shuttleengine: one group of two notes becomes one darn task, profile solid for a bundle (triage rules 2-3).
-- 12-11 12:53 board-write by ly:orch: changed E6 tented-token-renew-ahead: depends_on
-- 12-11 12:53 board-write by ly:orch: created E6 tented-token-renew-ahead (note)
 
 ## ts-farm-node-too-followup-f07ee1
 

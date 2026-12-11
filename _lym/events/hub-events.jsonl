@@ -5254,3 +5254,4 @@
 {"time":"2026-12-11T14:50:40.548033792Z","id":"6a4a9868bb35d3fa","machine":"neve","actor":"ly:orch","handle":"T12","slug":"tented-token-renew-ahead","kind":"board-write","what":"changed T12 tented-token-renew-ahead: released, status draft → none","why":""}
 {"time":"2026-12-11T14:54:02.463555431Z","id":"ed92bb0b2f654d03","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.hub_max_runs changed in the machine layer; its value is not recorded","why":"operator: raise hub max runs to 9"}
 {"time":"2026-12-11T14:54:04.255025692Z","id":"bde944a846eeb6f9","machine":"neve","actor":"ly:DOBBY","slug":"language-format-lint","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-11T14:54:05.074184585Z","id":"ac1d229b60f6ca92","machine":"neve","actor":"ly:DOBBY","slug":"tented-token-renew-ahead","kind":"run-start","what":"started the run's first pass","why":""}
