@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:07:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:07:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 reed-status-bar-two-rows
+
+- 12-11 14:07 board-write by ly:orch: changed T3 reed-status-bar-two-rows: depends_on
+- 12-11 12:50 board-write by ly:orch: changed T3 reed-status-bar-two-rows: released, status draft → none
+- 12-11 12:50 board-write by ly:orch: changed T3 reed-status-bar-two-rows: depends_on
+- 12-11 12:50 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-11 12:40 board-write by ly:triage: changed T3 reed-status-bar-two-rows: body, handle E7 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged E6 autonomy-buttons-per-level into reed-status-bar-two-rows, because E7 and E6: both change reed status bar, one group of two notes makes one darn task
+- 12-11 12:01 board-write by ly:orch: created E7 reed-status-bar-two-rows (note)
 
 ## closed-area
 
@@ -206,14 +215,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:44 board-write by ly:orch: changed T12 beam-ready-skips-owner-check: depends_on
 - 12-11 10:32 settle by ly:AUTONOMY: offered the draft offer of beam-ready-skips-owner-check in one batched draft-offer item, because its entries stood unchanged for the quiet window
 - 12-11 10:22 board-write by ly:triage: changed T12 beam-ready-skips-owner-check: body, handle B5 → T12, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged B10 beam-merge-parent-after-ready into beam-ready-skips-owner-check, because triage: notes B5 and B10 both change internal/beamcli (mergeparent.go), so one group becomes one darn task, profile solid for a bundle
-
-## T3 reed-status-bar-two-rows
-
-- 12-11 12:50 board-write by ly:orch: changed T3 reed-status-bar-two-rows: released, status draft → none
-- 12-11 12:50 board-write by ly:orch: changed T3 reed-status-bar-two-rows: depends_on
-- 12-11 12:50 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-11 12:40 board-write by ly:triage: changed T3 reed-status-bar-two-rows: body, handle E7 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged E6 autonomy-buttons-per-level into reed-status-bar-two-rows, because E7 and E6: both change reed status bar, one group of two notes makes one darn task
-- 12-11 12:01 board-write by ly:orch: created E7 reed-status-bar-two-rows (note)
 
 ## gate-slot-inherit-any-holder
 
