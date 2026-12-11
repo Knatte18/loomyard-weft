@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T16:12:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T16:13:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 escalation-forward-settled
+
+- 12-11 16:13 board-write by ly:orch: changed T4 escalation-forward-settled: handle E2 → T4, kind note → task, status none → draft
 
 ## board-raddle-wai-followup-38217f
 
