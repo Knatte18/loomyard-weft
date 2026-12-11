@@ -10,8 +10,8 @@
 - `internal/webstercli/doc.go`
 
 **Uses:**
-- `plan:internal/shuttleengines#Access`
-- `plan:internal/shuttleengines#AccessSpec`
+- `internal/shuttleengines#Access`
+- `internal/shuttleengines#AccessSpec`
 - `internal/shuttleengine#Runner.RunKind`
 - `internal/shuttleengine#Runner.Brokered`
 - `internal/shuttleengine#NoBrokerRequest`

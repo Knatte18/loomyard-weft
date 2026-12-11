@@ -33,9 +33,9 @@
 
 **Uses:**
 - `internal/shuttleengine#NoBrokerRequest`
-- `plan:internal/shuttleengines#Access`
-- `plan:internal/shuttleengines#AccessSpec`
-- `plan:internal/shuttleengines#Reed`
+- `internal/shuttleengines#Access`
+- `internal/shuttleengines#AccessSpec`
+- `internal/shuttleengines#Reed`
 - `internal/creelcli#BrokerDial`
 - `internal/shuttleengine#Runner.StopStrand`
 - `internal/reedcli#strandOps`

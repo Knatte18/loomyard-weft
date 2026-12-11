@@ -1,7 +1,7 @@
 # Card 5 — Shuttle's verbs and the gate fixer take reed through the seam
 
 **Create:**
-- `plan:internal/shuttlecli#shuttleCLI.joinCmd` -> `func (c *shuttleCLI) joinCmd() *cobra.Command`
+- `internal/shuttlecli#shuttleCLI.joinCmd`
 
 **Edit:**
 - `internal/shuttlecli#Command`
@@ -13,9 +13,9 @@
 - `internal/gatecli/doc.go`
 
 **Uses:**
-- `plan:internal/shuttleengines#Access`
-- `plan:internal/shuttleengines#AccessSpec`
-- `plan:internal/shuttleengines#Reed`
+- `internal/shuttleengines#Access`
+- `internal/shuttleengines#AccessSpec`
+- `internal/shuttleengines#Reed`
 - `internal/creelcli#BrokerDial`
 - `internal/shuttlecli#strandResolver`
 - `internal/shuttlecli#shuttleCLI.awaitForksCmd`

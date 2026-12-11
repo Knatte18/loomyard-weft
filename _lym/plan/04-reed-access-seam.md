@@ -1,11 +1,11 @@
 # Card 4 — One reed-access seam chooses the broker inside a tent
 
 **Create:**
-- `plan:internal/shuttleengines#Reed` -> `type Reed interface`
-- `plan:internal/shuttleengines#AccessSpec` -> `type AccessSpec struct`
-- `plan:internal/shuttleengines#ReedAccess` -> `type ReedAccess struct`
-- `plan:internal/shuttleengines#Access` -> `func Access(spec AccessSpec) (ReedAccess, error)`
-- `plan:internal/shuttleengines#TestAccess` -> `func TestAccess(t *testing.T)`
+- `internal/shuttleengines#Reed`
+- `internal/shuttleengines#AccessSpec`
+- `internal/shuttleengines#ReedAccess`
+- `internal/shuttleengines#Access`
+- `internal/shuttleengines#TestAccess`
 
 **Edit:**
 - `internal/shuttleengines#allowedImports`

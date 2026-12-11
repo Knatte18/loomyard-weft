@@ -14,8 +14,8 @@
 - `internal/weavercli/doc.go`
 
 **Uses:**
-- `plan:internal/shuttleengines#Access`
-- `plan:internal/shuttleengines#AccessSpec`
+- `internal/shuttleengines#Access`
+- `internal/shuttleengines#AccessSpec`
 - `internal/shuttleengine#NoBrokerRequest`
 - `internal/creelcli#BrokerDial`
 - `internal/burlercli#burlerCLI.wireStandalone`

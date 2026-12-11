@@ -24,8 +24,8 @@
 - `internal/shedarbiter/doc.go`
 
 **Uses:**
-- `plan:internal/shuttleengines#Access`
-- `plan:internal/shuttleengines#AccessSpec`
+- `internal/shuttleengines#Access`
+- `internal/shuttleengines#AccessSpec`
 - `internal/shuttleengine#Runner.RunKind`
 - `internal/shuttleengine#Runner.Relaunch`
 - `internal/shuttleengine#NoBrokerRequest`

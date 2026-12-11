@@ -50,3 +50,24 @@ Reads:
 - `internal/loomcli/brokerrun.go` lines 88-130: runBrokered dispatch and the runBrokeredUngatedStart call
 - `internal/creelcli/hubdirectory.go` lines 218-254: hubGeometry, which BrokerDial resolves a hub's creel geometry with
 - `internal/creelengine/server_test.go` lines 32-250: the in-process daemon rig and recording broker the client test is modelled on
+
+## Batch 04-reed-access-seam, attempt 1
+
+Access, AccessSpec, ReedAccess and Reed live in internal/shuttleengines/access.go; TestAccess is in access_test.go.
+Access always builds the engine set through NewForWorktree, then branches on tenting.Inside.
+Inside a tent the join cap is KeepWarm(spec.Dirs, LYM_STRAND_NAME).Cap.
+Callers pass creelcli.BrokerDial(location) as AccessSpec.Broker.
+shuttlecli, gatecli (newStrandRig) and webstercli.wireHub build through Access; the access's Reed assigns to each ReedOps or strandResolver field.
+lym shuttle join is internal/shuttlecli/join.go: it refuses a runner that is not brokered, else prints JoinRun's recorded result.
+Inside a tent, newCardFixer and fixVerifyDeps hand Registrar an empty owner.
+webstercli gained the websterCLI.worktreeName field, set in wireHub, which the tented run names to RunKind as its target.
+The tented run branch is in internal/webstercli/tentedrun.go, reached from runCmd ahead of the reedUp boot.
+wireStandalone refuses inside a tent through shuttleengine.NoBrokerRequest.
+The comment lint (lym loom lint-comments) splits long comment lines, so keep each line short.
+
+Reads:
+- `internal/shuttlecli/cli.go` lines 80-160: Command's persistent pre-run, which built reed and the runner inline, and the verb registration
+- `internal/gatecli/cardfixer.go` lines 109-209: strandRig, newStrandRig and newCardFixer, where the fixer's reed, runner and Registrar owner are built
+- `internal/webstercli/wiring.go` lines 190-262: wireHub's reed, runner and setRunner wiring, and the masterStrand lookup
+- `internal/webstercli/run.go` lines 87-172: runCmd, where the tented branch sits ahead of the standalone reed bring-up and runAndSync
+- `internal/shuttleengine/brokered.go` lines 19-175: Broker, BrokeredResult, NoBrokerRequest, NewBrokeredRunner, Runner.RunKind and Runner.JoinRun
