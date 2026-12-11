@@ -109,7 +109,7 @@
       "isolated": false,
       "brief": "A starting _tenter network section, the account placeholder, tenter alerts to the orch, and the exfil channels outside the network.",
       "body": "## What was decided (operator, 2026-12-08)\n\nAgents must never be able to send the local source code anywhere in bulk.\nResearch agents keep access to the source, since research is often about what fits the code.\ntenter's project `netconfine` builds the mechanism:\na network namespace with loopback only, whose only way out is a Unix socket to a proxy tenter runs outside;\ntrusted hosts unlimited, every other public host allowed but logged with upload budgets, localhost, LAN and metadata denied.\n\n## Where the policy lives (operator, 2026-12-10)\n\nWhile the layered switch `shuttle.tenting` is on, lym starts each LLM session it spawns, the orch's included, through the standalone `tenter` binary,\nand runs the worktree code its own programs start inside it too, such as gate tier commands, card Verify lines, Drift and rename checks (c8d19684a, 54b780b01).\nlym's programs that run no LLM and no agent-written code, such as the dobby and creel's daemon, run outside it.\nThe policy is tenter's own config in the hub's `_tenter/` directory in Bolt, which the operator edits by hand\nand lym's agents may read but never edit.\nlym fills only `TENTER_CONFIG_DIR` and the config's placeholders at each agent start.\nSo lym writes no grant list and no `env` or `network` section.\n\nBuilt (523033968): every agent start sets `TENTER_CONFIG_DIR=\u003cbolt\u003e/_tenter`,\nand passes the placeholders `worktree`, `bolt`, `git_common_dir` and `bolt_git_common_dir` as `tenter run --set`,\neach only when the policy's `grants.yaml` declares it under `placeholders`.\nThe account placeholder below is not built yet.\n\n## Idea\n\n- Ship a starting `_tenter/` network section in lym's docs for the operator to copy:\n  the environment keep list, trusted hosts Anthropic's API and GitHub for the hub's own repositories,\n  and package registries as budgeted public hosts.\n  Gates read the same `_tenter/` policy as agents (54b780b01), so the section also covers what gate tiers reach.\n- Code sessions run Claude Code with `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, so the policy needs no telemetry hosts.\n- Credentials for trusted hosts stay outside the confined agent, as tenter's proxy injects them:\n  git origins move from ssh to HTTPS through the proxy, Claude reaches the API through `ANTHROPIC_BASE_URL`.\n- Operator decision (2026-12-09): every Claude run in LoomYard uses one of the operator's several subscription logins,\n  never an API key.\n  The api.anthropic.com route forwards the program's own Authorization, pinned by tenter's `tenter-route-auth-pin`:\n  a placeholder lym fills per agent start names the credentials file of the agent's own account and the JSON field holding its token,\n  and the route refuses any other token.\n  That file lies outside every write grant; settle how Claude Code's token refresh writes it from outside the confinement.\n  Built (e6a21ef9b): a session launch is refused when its tent can write the account's `.credentials.json`,\n  so a session under tenter cannot refresh its token in that file itself.\n- GitHub's route strips the program's credentials, injects the hub's token from a file outside the confinement,\n  and allows pushes only to the hub's own repositories by path.\n- The dobby, outside tenter, watches tenter's events file and sends a budget alert to the hub's orch over creel and to Slack.\n- lym closes the channels outside the network that an agent reaches:\n  what the Slack relay forwards, creel to a less confined hub, and `lym selfreport`.\n  Built (7a399a741): lym's host-side git runs no repository hook and no program the repository config names.\n\n## Waits on\n\ntenter's tag of `netconfine`, which ten:orch posts to ly:orch.\n",
-      "status": "running · Discussion-Burler-Review",
+      "status": "running · Discussion-Burler-Fix",
       "created": "2026-12-08T09:13:16Z",
       "revised": "2026-12-11T11:01:47Z",
       "released": "2026-12-11T09:11:00Z",
@@ -279,28 +279,6 @@
       "profile": "solid"
     },
     {
-      "id": 2649,
-      "handle": "T13",
-      "slug": "seedchild-override-record-torn",
-      "title": "A torn Seed-Child override record leaves stale run settings",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "batten",
-        "config"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "The Seed-Child row keeps two records of the local config overrides it wrote: which files it made and which keys it added to another writer's file (`internal/battenshed/seamchild.go`).\n`writeRecord` (`seamchild.go:295-304`) writes them with a truncating `os.WriteFile`, and `readRecord` (`seamchild.go:279-292`) treats a record that is not valid JSON as empty with one Warn.\n\nA kill mid-write leaves a torn record of the files the row made, which then reads as \"made none\".\nThe next pass finds the row's own override file and takes it for another writer's (`seamchild.go:206-215`):\nthe old keys win over the new run settings, and the file is never removed once the settings stop naming it, so the pair runs with stale settings for the rest of its life.\n\nFix in one line: write the records through `fsx.AtomicWriteBytes`.\n",
-      "status": "done",
-      "created": "2026-12-11T10:04:33Z",
-      "revised": "2026-12-11T10:04:33Z",
-      "released": "2026-12-11T10:15:16Z",
-      "profile": "light"
-    },
-    {
       "id": 2651,
       "handle": "T20",
       "slug": "loop-failed-stop-dropped",
@@ -379,6 +357,7 @@
       "isolated": false,
       "brief": "",
       "body": "Three dobby engine bugs in `internal/dobbyengine`, each with a one-line fix.\n\n## A failed board-tidy notice aborts every dobby tick until an orch appears\n\n`internal/dobbyengine/loop.go:928-930` returns the error of `tidyStep` from `tick`,\nand `settleTidy` (`tidy.go:369-371`, `:384-386`) returns an error when its `Notice` fails;\nthe hub wiring `requirePosted` (`internal/beamcli/dobbydeps.go:129-137`) turns \"no orch strand recorded\" into such an error.\n\nWith a tidy report written and no orch live, every tick returns before the intake step, `landBeams`,\nthe `deps.Tick` hook that ticks the autonomy module, and `d.owesAll = false`.\nA beam flagged ready never gets its landing request, the autonomy module goes stale,\nand with `owesAll` left true `planPass` sees a start trigger on every tick and spawns full passes again.\nThe describe step beside it logs its error and goes on.\n\nFix: log the tidy step failure once per episode, as the describe step does, instead of returning it.\n\n## A beam whose parent another machine owns never lands after the adopt its notice asks for\n\n`internal/dobbyengine/land.go:125-131`: when a ready beam's parent is owned by another machine the dobby posts a notice asking for `lym adopt`,\nrecorded through `postLandNotice` with an empty `LandState`.\n`recordLand` (`land.go:185-193`) treats a step that is neither refused nor a review wait as closing the episode,\nand `land.go:125` returns early for a closed episode.\n\nAfter the operator adopts the parent the reading passes with no owner,\nbut the closed step stops the dobby from ever asking for the landing;\nthe beam waits until its ready flag drops and is set again, which `lym beam ready` cannot do since the flag is final.\nA refusal from `Land` itself stays open and retries.\n\nFix: record the owned-elsewhere notice as an open step, like a refusal.\n\n## A run-watch line dropped after three failed posts hides its stop for good\n\n`internal/dobbyengine/runwatch.go:188` records the reading as `watch.Last` before the line is posted,\nand `:377-380` drops the line after three failed posts, one probe apart.\nThe same stop then compares equal to `watch.Last` on every later tick and is never owed again.\n\nA creel or orch outage of three probe intervals hides a halted run from the orch until the run changes again.\n\nFix: restore the previous reading as `watch.Last` when a line is dropped.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-11T10:21:36Z",
       "revised": "2026-12-11T10:22:36Z",
       "released": "2026-12-11T10:44:12Z",
