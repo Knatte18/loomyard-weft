@@ -72,9 +72,5 @@
       "reason": "child paused → running at Plan-Write",
       "machine": "neve"
     }
-  ],
-  "pause_intent": {
-    "by": "ly:orch",
-    "at": "2026-12-11T22:35:14+01:00"
-  }
+  ]
 }
