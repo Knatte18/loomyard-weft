@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:07:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:07:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E9 hub-language-setup-by-hand
+
+- 12-11 09:07 board-write by ly:orch: changed E9 hub-language-setup-by-hand: project none → typescript-hubs, because operator 2026-12-11: every TypeScript entry goes in its own project
 
 ## E8 ts-language-skills-missing
 
