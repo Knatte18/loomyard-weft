@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "66fecf5b2d0db08ea1e7d24fecb11875",
+    "sessionId": "93856efa-f461-4c67-a0ef-654d95b8930c",
+    "engine": "claude",
+    "spawnedAt": "2026-12-11T19:29:54Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/bolt-squash-realign/.lym/shuttle/dc3b18ca88323ae7b6ff8acb5cea1761",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/bolt-squash-realign/.lym/shuttle/dc3b18ca88323ae7b6ff8acb5cea1761/events.jsonl",
+    "eventsOffset": 2180,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/bolt-squash-realign/_lym/kept/gatefix/Darn-Write-5-0/verify/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/bolt-squash-realign/_lym/kept/gatefix/Darn-Write-5-0/verify/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-11T19:31:01Z",
+    "verdict": "handed-back"
+  }
+]
