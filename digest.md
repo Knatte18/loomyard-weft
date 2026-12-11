@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## arbiter-attempt-torn-record
 
+- 12-11 12:14 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 12:14 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 12:14 settle by arbiter: circling accept: Code-Bouncer round 1
 - 12-11 12:14 settle by arbiter: decision add: No test seam, because The closure is the one line func(data []byte) error { return fsx.AtomicWriteBytes(recordPath, data) }. The replace verb's tests run on decisionFake, so reaching the real closure needs a hub fixture this bug fix does not otherwise need. The same fsx.AtomicWriteBytes call is pinned through restoreRecord by TestRestoreRecordReplacesTheFileWhole, which fails on a revert to a truncating os.WriteFile.
