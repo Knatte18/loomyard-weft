@@ -1,48 +1,49 @@
 # Probe write grants beneath guarded directories
 
-Before a session launches under tenter, a write probe runs inside the tent and refuses the launch when the session could write a path lym runs or trusts outside every tent.
-That set includes the Claude plugin tree, the repositories' git hooks, lym's install directory and Bolt's config directories.
-Until now the probe tested a guarded directory at its own path only.
-A policy that granted write on one plugin's install directory, or on `hooks/pre-commit`, went undetected.
+Before a session launches under tenter, a write probe runs inside the tent and refuses the launch when the session could write a path that is run or trusted outside every tent.
+Those paths include the Claude plugin tree, the repositories' git hooks, the install directory and Bolt's config directories.
+The probe tested a guarded directory at its own path only,
+so a policy that granted write on one plugin's install directory, or on `hooks/pre-commit`, went undetected.
 
 ## What changes
 
-- `internal/tenting`'s `probeScript` now counts a guarded directory as writable when it or any directory or regular file at any depth beneath it can be written.
-  Directories are tested by making a file in them and regular files by opening them for append, the same tests the script runs on a guarded path itself.
-  The walk follows no link, and a directory beneath that the shell cannot list hides what lies under it.
-  A missing guarded path is not walked, so the walk never covers its nearest existing parent.
-- The walk keeps forks rare.
-  `find` picks out by mode the entries the user owns whose mode denies the write, and only those take the existing chmod-and-retry path, which forks `ls` and `chmod`.
-  Every other entry costs one open, done by the shell itself.
-  The per-path open no longer runs in a subshell: it opens through `true`, a regular builtin, inside a brace group.
-  A failed redirect on `true` does not end a POSIX shell, while one on the special builtin `:` does, which is why the old code needed the subshell.
-- The launch refusal in `internal/shuttleengine` now says a file or directory beneath a named path counts, so the operator knows where to look for the grant.
-- The docs that stated the gap now describe the walk: the `Check` and `probeScript` docs, the `internal/shuttleengine` package doc, and the outcome of `docs/research/llm-code-run-unconfined.md` with its `docs/research/README.md` entry.
+- `probeScript` in `internal/tenting` now also counts a guarded directory as writable when any directory or regular file at any depth beneath it can be written.
+  It tests each as it tests a guarded path itself: by making a file in a directory, and by opening a file for append.
+  The walk follows no link, and what lies under a directory it cannot list is not judged.
+  A missing guarded path is not walked.
+- A probe with paths to judge now fails the check when `find` or `id` cannot run.
+- `find` picks out the entries the user owns whose mode denies the write, and only those take the chmod-and-retry path, which starts new processes.
+  Every other entry costs one open in the shell.
+  To get there, an open is no longer wrapped in a subshell: it redirects `true` inside a brace group,
+  since a failed redirect on the special builtin `:` would end the shell.
+- The launch refusal in `internal/shuttleengine` now says that a file or directory beneath a named path counts.
+- The `Check` and `probeScript` docs, the `internal/shuttleengine` package doc, `docs/research/llm-code-run-unconfined.md` and its `docs/research/README.md` entry describe the walk where they described the gap.
+- The `Check` and `probeScript` docs now say that a check killed during a mode test can leave an owner bit added.
+
+## Design decisions
+
+- The probe reports the guarded path, not the writable entry beneath it, so `Check.Writable` stays a subset of the paths passed in.
+- Each batch of the walk stops at its first writable entry, while `find` still walks the rest of the tree.
+- To make only the walk find a write outside a tent, the test uses directories whose paths are too long under `PATH_MAX` for the probe's file name, each holding a short-named file.
+  One file is writable as it is and the other only after a mode change.
+  These cases run on Linux alone, since such paths cannot be built on macOS.
 
 ## Cost against the check's timeout
 
 The probe shares the check's 30 s timeout with tenter's start.
-The walk was timed on a copy of a real Claude account's plugin tree: 8,841 entries, 1,159 of them directories.
-In the timed script, every write was made to fail without writing anything, as under a tent that denies the whole tree:
+On a copy of a Claude account's plugin tree of 8,841 entries, timed outside tenter with every write made to fail, the walk took 0.14 to 0.17 s.
+A tree where many entries the user owns deny the write by mode costs more, since each takes the chmod-and-retry path.
+Check that cost against the timeout, as the docs give no figure for it; a check that times out fails the launch.
 
-| Tree | Walk time |
-|---|---|
-| Plugin tree, modes as installed (9 entries deny their owner the write) | 0.41 to 0.72 s over five runs |
-| Same tree with every entry made read-only | 124 and 145 s over two runs |
+## To check by hand
 
-The second row is a worst case, not a real tree.
-The check would then time out, and a timed-out check fails the launch rather than starting it unconfined.
-
-## Design decisions
-
-- The probe reports the guarded path, not the entry beneath it that it found writable.
-  That keeps the contract `Check.Writable` gives its callers, a subset of the paths they passed in.
-  The refusal names the guarded directory and says that a path beneath it counts.
-- The walk stops at the first writable entry it finds.
-- The test cannot reach the walk with ordinary permissions, because outside a tent a non-root user can always write a directory they own by changing its mode.
-  So it uses a directory whose path is too long under `PATH_MAX` for the probe's file name, holding a short-named file.
-  Only that file, found by the walk, makes the directory count.
-  `/etc` remains the case where the walk runs and finds nothing.
+- **The walk's mode-change route** (`internal/tenting/probe_test.go`): its coverage is the deep read-only file in `TestConfinement_CheckProbesWrites`, on Linux alone.
+  Check that this row is enough; on macOS no case reaches the walk's writable result.
+- **A walk that fails open** (`probeScript` in `internal/tenting/tenting.go`): the script checks up front that `find` and `id` run, and no test covers that refusal.
+  A failure later in the walk is not detected, since `beneath` discards errors and reads empty output as nothing writable.
+- **The timing's set-up** (`docs/research/llm-code-run-unconfined.md` and `docs/research/README.md`): both say the walk was timed outside tenter on a copy, with every write made to fail.
+  Neither says how the writes were made to fail or on what machine, so the figure cannot be reproduced from them.
+  The walk was not timed inside tenter.
 
 ## Merge danger
 
