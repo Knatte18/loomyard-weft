@@ -1,0 +1,16 @@
+{
+  "slug": "running-project-body-uneditable",
+  "handle": "T29",
+  "title": "A running beam project's body cannot be corrected by anyone",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "28fe64966cddd12cc02fa411636bc889005f9592",
+  "landing_time": "2026-12-11T13:38:38Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
