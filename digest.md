@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:07:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:07:21Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T12 raddle-files-rel-followup-51b9b4
+
+- 12-11 18:07 board-write by ly:orch: changed T12 raddle-files-rel-followup-51b9b4: profile none → solid, recipe none → darn
+- 12-11 18:07 board-write by ly:orch: changed T12 raddle-files-rel-followup-51b9b4: handle E3 → T12, kind note → task, status none → draft
+- 12-11 17:09 board-write by operator: created E3 raddle-files-rel-followup-51b9b4 (note)
 
 ## T11 drop-friction-reflect-row
 
@@ -47,11 +53,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 18:07 board-write by ly:orch: changed T14 tenter-policy-drift-check: depends_on, handle E4 → T14, kind note → task, status none → draft
 - 12-11 17:21 board-write by ly:orch: created E4 tenter-policy-drift-check (note)
-
-## T12 raddle-files-rel-followup-51b9b4
-
-- 12-11 18:07 board-write by ly:orch: changed T12 raddle-files-rel-followup-51b9b4: handle E3 → T12, kind note → task, status none → draft
-- 12-11 17:09 board-write by operator: created E3 raddle-files-rel-followup-51b9b4 (note)
 
 ## weft-history-squash
 
