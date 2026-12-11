@@ -1,7 +1,20 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T16:02:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T16:05:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## raddle-files-released
+
+- 12-11 16:05 landing by ly:DOBBY: raddle-files-released: landed as 4b3bfd58d623
+- 12-11 15:44 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-11 15:44 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
+- 12-11 15:44 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling at round 2 (hard cap, cause decision, no BLOCKING finding, live gate not red): F2 (parked part filed draft) is accepted as a gap per ruling arbiter-r1-772b50, since the board refuses to release a parked task; no fixer work; release after the park lifts is tracked by board note raddle-files-rel-followup-772b50. F1 (steps-warning comment) is fixed in cd9458eae.
+- 12-11 15:38 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-11 15:38 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-11 15:38 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 keeps the release in the filing write, as the operator decision says raddle files tasks released and never draft; the fixer rewrites the comment at internal/loomcli/raddlewiring.go:249-250 to say a filed task may already have started when the parent reads the steps warning. F3 accepts the gap: a part under a park stays draft, since the board refuses to release a parked task; the docs already state this; a release after the park lifts goes to a follow-up board note.
+- 12-11 15:08 run-start by ly:DOBBY: started the run's first pass
+- 12-11 15:08 board-write by ly:orch: changed T15 raddle-files-released: released, status draft → none
+- 12-11 15:07 board-write by ly:orch: created T15 raddle-files-released (task)
 
 ## tented-token-renew-ahead
 
@@ -108,18 +121,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 15:47 board-write by ly:orch: changed E5 tented-token-ren-followup-53dc8a: depends_on; merged E6 verify-auth-status-renew-lead into tented-token-ren-followup-53dc8a
 - 12-11 15:42 board-write by operator: created E5 tented-token-ren-followup-53dc8a (note)
-
-## raddle-files-released
-
-- 12-11 15:44 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-11 15:44 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-11 15:44 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling at round 2 (hard cap, cause decision, no BLOCKING finding, live gate not red): F2 (parked part filed draft) is accepted as a gap per ruling arbiter-r1-772b50, since the board refuses to release a parked task; no fixer work; release after the park lifts is tracked by board note raddle-files-rel-followup-772b50. F1 (steps-warning comment) is fixed in cd9458eae.
-- 12-11 15:38 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-11 15:38 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-11 15:38 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 keeps the release in the filing write, as the operator decision says raddle files tasks released and never draft; the fixer rewrites the comment at internal/loomcli/raddlewiring.go:249-250 to say a filed task may already have started when the parent reads the steps warning. F3 accepts the gap: a part under a park stays draft, since the board refuses to release a parked task; the docs already state this; a release after the park lifts goes to a follow-up board note.
-- 12-11 15:08 run-start by ly:DOBBY: started the run's first pass
-- 12-11 15:08 board-write by ly:orch: changed T15 raddle-files-released: released, status draft → none
-- 12-11 15:07 board-write by ly:orch: created T15 raddle-files-released (task)
 
 ## language-format-lint
 
@@ -857,9 +858,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 09:56 board-write by ly:orch: changed T3 review-spend-after-cuts: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
 - 12-11 09:55 board-write by ly:orch: changed T3 review-spend-after-cuts: profile none → research, recipe none → darn, triage_skip, because operator 2026-12-11 go-ahead item 3
 - 12-11 09:55 board-write by ly:orch: changed T3 review-spend-after-cuts: handle R3 → T3, kind note → task, status none → draft, because operator 2026-12-11 go-ahead item 3
-- 12-10 16:04 board-write by ly:triage: changed R3 review-spend-after-cuts: triage_skip, because R3 review-spend-after-cuts: skip rule (not for now), waiting on landed runs and on review-spend-remeasure
-- 12-10 16:04 board-write by ly:orch: changed R3 review-spend-after-cuts: depends_on
-- 12-10 16:04 board-write by ly:orch: created R3 review-spend-after-cuts (note)
 
 ## tenter-config-di-followup-606710
 
@@ -1284,14 +1282,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## review-spend-remeasure
 
 - 12-10 16:17 landing by ly:DOBBY: review-spend-remeasure: landed as 33f8dbaa3219
-- 12-10 16:04 settle by ly:orch: hold lift
-- 12-10 16:04 settle by ly:orch: decision add: Run now on last week's transcripts, because The fixer has not changed, so last week's transcripts serve; only the cost after the cuts needs new runs.
-- 12-10 16:03 settle by ly:orch: decision add: Fixer context and split estimate, because The operator suspects one fixer doing everything carries a large context into every turn and fork.
 
 ## ts-loomcli-queue-flows
 
 - 12-10 16:17 landing by ly:DOBBY: ts-loomcli-queue-flows: landed as 314b09edfede
-- 12-10 16:04 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 
 ## role-cache-ttl-at-launch
 
@@ -1419,5 +1413,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 16:22 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-10 16:19 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-10 16:17 board-write by operator: changed T3 ts-loomcli-parent-push: depends_on; changed R3 review-spend-after-cuts: depends_on; removed T2 ts-loomcli-queue-flows; removed T7 review-spend-remeasure
-- 12-10 16:04 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `review-spend-after-cuts`; notes waiting: none; notes gone: none, because R3 review-spend-after-cuts needs at least 20 Code-Review runs started after 9f3c9b021, and it depends on review-spend-remeasure, which is still running, so it is not for now and got triage_skip. It also needs profile research, which a triage task cannot take.
 
