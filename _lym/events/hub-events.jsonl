@@ -4556,3 +4556,4 @@
 {"time":"2026-12-11T08:16:03.700363452Z","id":"bbdddc0d76e5813e","machine":"neve","actor":"arbiter","slug":"orch-exit-resumes","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-11T08:16:04.436552783Z","id":"d76046d41811b334","machine":"neve","actor":"ly:AUTONOMY","slug":"orch-exit-resumes","kind":"settle","what":"mailed ly:orch the run-watch item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-11T08:17:15.568819397Z","id":"afa51bfbf4a44f78","machine":"neve","actor":"ly:DOBBY","slug":"reed-replay-rewrap","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-11T08:22:01.520250743Z","id":"d2346679de1bafb2","machine":"neve","actor":"ly:DOBBY","slug":"halt-note-repeat-history","kind":"run-start","what":"started the run's first pass","why":""}
