@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:22:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:22:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## halt-note-repeat-history
@@ -728,6 +728,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 08:22 board-write by operator: removed T6 tent-policy-probe; removed T8 orch-exit-resumes
 - 12-11 08:14 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 08:11 board-write by operator: removed T1 window-home-follows-move; removed T2 typescript-hub-trial
 - 12-11 08:01 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
