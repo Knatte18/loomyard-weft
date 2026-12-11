@@ -256,6 +256,7 @@
       "isolated": false,
       "brief": "",
       "body": "A Claude session outlives its access token.\nlym never renews a token, since only Claude Code renews it (`internal/shuttleengine/claudeengine/selfreading.go`),\nand since e6a21ef9b a launch is refused when its tent can write the account's `.credentials.json`.\nA tented session therefore cannot store a renewed token, and nothing in lym handles the expiry.\n\n## Idea\n\nDetect a tented session whose token expired or whose renewal failed,\nrenew the login outside the tent, and restart the session with its conversation resumed,\nthe way the tenting switch restart does (`internal/shuttleengine/tentingrestart.go`).\nA session that is not tented keeps renewing its own token as today.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-11T09:56:09Z",
       "revised": "2026-12-11T09:56:09Z",
       "released": "2026-12-11T09:56:25Z",

@@ -1,6 +1,6 @@
 # Restart a tented session whose Claude token expired, renewing the login outside the tent
 
-`tented-token-expiry-restart` · Task · enhancement, shuttle, claude
+`tented-token-expiry-restart` · Task · enhancement, shuttle, claude · starting · Worktree-Create
 
 Depends on: [`tenter-placeholders-state-probe`](design-tenter-placeholders-state-probe.md)
 
