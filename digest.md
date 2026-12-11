@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:24:05Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:24:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 close-window-after-run-shed
+
+- 12-11 10:24 board-write by ly:orch: changed E4 close-window-after-run-shed: body
+- 12-11 10:18 board-write by ly:orch: changed E4 close-window-after-run-shed: body, title
+- 12-11 10:13 board-write by ly:orch: created E4 close-window-after-run-shed (note)
 
 ## T14 bug-hunt-sessions
 
@@ -68,11 +74,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 09:55 board-write by ly:orch: changed T4 pattern-lym-files-confined-state: profile none → light, recipe none → darn, because operator 2026-12-11 go-ahead item 4
 - 12-11 09:55 board-write by ly:orch: changed T4 pattern-lym-files-confined-state: depends_on, handle E4 → T4, kind note → task, status none → draft, because operator 2026-12-11 go-ahead item 4
 - 12-11 09:44 board-write by ly:orch: created E4 pattern-lym-files-confined-state (note), because F2 ruling on reed-replay-rewr-followup-f23a98: the pattern change is work the run does not do
-
-## E4 close-window-after-run-shed
-
-- 12-11 10:18 board-write by ly:orch: changed E4 close-window-after-run-shed: body, title
-- 12-11 10:13 board-write by ly:orch: created E4 close-window-after-run-shed (note)
 
 ## T20 loop-failed-stop-dropped
 
