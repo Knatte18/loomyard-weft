@@ -4918,3 +4918,4 @@
 {"time":"2026-12-11T11:17:21.450583073Z","id":"fa142e6853172bfb","machine":"neve","actor":"ly:DOBBY","slug":"tenter-in-lym-binary","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T11:20:04.662034343Z","id":"4ad8fb269da786af","machine":"neve","actor":"ly:orch","handle":"B1","slug":"teardown-readonly-scratch","kind":"board-write","what":"changed B1 teardown-readonly-scratch: body","why":""}
 {"time":"2026-12-11T11:29:27.687454728Z","id":"7180b73a34ffbe29","machine":"neve","actor":"ly:orch","handle":"E8","slug":"ts-language-skills-missing","kind":"board-write","what":"changed E8 ts-language-skills-missing: body","why":""}
+{"time":"2026-12-11T11:29:31.242235158Z","id":"99567c21188ac843","machine":"neve","actor":"ly:orch","handle":"E3","slug":"ts-farm-node-toolchain","kind":"board-write","what":"changed E3 ts-farm-node-toolchain: body","why":""}
