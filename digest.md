@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:11:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:11:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T16 ts-farm-node-too-followup-f07ee1
 
+- 12-11 14:11 board-write by ly:orch: changed T16 ts-farm-node-too-followup-f07ee1: profile none → driver, recipe none → darn
 - 12-11 14:11 board-write by ly:orch: changed T16 ts-farm-node-too-followup-f07ee1: depends_on, handle E9 → T16, kind note → task, status none → draft
 - 12-11 14:11 board-write by ly:orch: changed E9 ts-farm-node-too-followup-f07ee1: body, triage_skip
 - 12-11 12:40 board-write by ly:triage: changed E9 ts-farm-node-too-followup-f07ee1: triage_skip, because E9: skip rule, its work waits on another machine (the farm)
