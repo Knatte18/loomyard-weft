@@ -1,0 +1,1077 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index cecda8d6b..55472907b 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -413,7 +413,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/gitrepo/             typed Repo over one local git checkout: go-git for local reads, gitexec for remote-auth/mutation
+ ├── internal/githubclient/        GitHub token resolution, caching, and authenticated *github.Client construction, and the token's own login — no other per-operation wrappers
+ ├── internal/lock/                shared file locking
+-├── internal/lymtemp/             lym's per-user temp root in the system temp directory, one locked run directory per process and the sweep of dead owners' run directories, a leaf over the standard library and `internal/lock`
++├── internal/lymtemp/             lym's per-user temp root in the system temp directory, one locked run directory per process and the sweep of dead owners' run directories, a per-key session directory, which no sweep takes, for a process that outlives its starter, a leaf over the standard library and `internal/lock`
+ ├── internal/gateslot/            the hub-wide pool of gate slots: file-lock slots, holder records, the inherited-slot environment and wait records
+ ├── internal/cardverify/          the runner of a plan card's `**Verify:**` lines, shared by webster's record-batch re-run and `lym gate card-verify`: a gate call runs unslotted, any other line takes one slot under a timeout
+ ├── internal/parentlock/          the per-branch parent lock: one record valid while its owner process lives, a ticket queue and compare-and-release
+@@ -760,7 +760,11 @@ User-facing modules each get one `lym <module>` namespace:
+   The worktree its pane runs in is tenter's start root.
+   In a hub every session reads the one policy in `_tenter/` in the Bolt checkout,
+   which the operator edits, commits and approves with `lym tenter approve` from outside tenter, and no lym program writes;
+-  this machine's worktree and Bolt checkout paths, and the git common directories of both, fill the placeholders that policy declares.
++  this machine's paths fill the placeholders that policy declares:
++  the worktree, its records worktree and the Bolt checkout, their git directories, the lym binary's directory,
++  and lym's temp root with creel's socket root and the worktree's session directory under it, which the session takes as `TMPDIR`.
++  lym creates each of those temp directories, and the Bolt directories a policy names read-only, before the start.
++  The launch is refused when the session could write lym's per-user state directory, which holds lym's git hooks and launch scripts.
+   A check start of tenter comes before each launch:
+   a start tenter refuses, such as one on a policy a pull changed and no one approved yet, fails the launch with `lym tenter approve` as its way forward,
+   and one tenter lets go on without some layers warns, tells the run's parent where the launching program sends it notices,
+diff --git a/internal/claudecli/machine.go b/internal/claudecli/machine.go
+index fcbe9ee29..7b84e4e0c 100644
+--- a/internal/claudecli/machine.go
++++ b/internal/claudecli/machine.go
+@@ -343,7 +343,7 @@ func operatorLaunchInTenter(launch shuttleengine.OperatorLaunch, location *lymcw
+ 	if resolved, err := exec.LookPath(binary); err == nil {
+ 		binary = resolved
+ 	}
+-	confinement, err := tenting.ForAgent(tenterPath, cfg.BoltDir, location.WorktreePath())
++	confinement, err := shuttleengine.AgentConfinement(tenterPath, cfg.BoltDir, location.WorktreePath(), cfg.RecordsDir)
+ 	if err != nil {
+ 		return shuttleengine.OperatorLaunch{}, fmt.Errorf("%s is on but the policy the session starts under cannot be resolved, so the session does not start: %w; way forward: fix what it names, or turn %s off", switchName, err, switchName)
+ 	}
+diff --git a/internal/claudecli/machine_test.go b/internal/claudecli/machine_test.go
+index 27a123084..5bc7972be 100644
+--- a/internal/claudecli/machine_test.go
++++ b/internal/claudecli/machine_test.go
+@@ -6,6 +6,7 @@ import (
+ 	"bytes"
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 	"strings"
+ 	"testing"
+ 
+@@ -13,15 +14,21 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ 	"github.com/Knatte18/loomyard/internal/yamlengine"
+ )
+ 
+-// TestOperatorLaunchInTenter_AShuttleConfigThatFailsToLoadRefusesTheStart pins a refusal in place of an unconfined start.
+-// The hub's default layer turns tenting on, and a local file the load refuses sits above it.
+-func TestOperatorLaunchInTenter_AShuttleConfigThatFailsToLoadRefusesTheStart(t *testing.T) {
++// TestOperatorLaunchInTenter pins the records worktree a confined start fills in a hub,
++// and a refusal in place of an unconfined start once the config fails to load.
++// It is not parallel: it puts a stand-in for tenter on PATH.
++func TestOperatorLaunchInTenter(t *testing.T) {
+ 	tiergate.Require(t, 1)
+-	t.Parallel()
++	stubDir := t.TempDir()
++	if err := os.WriteFile(filepath.Join(stubDir, tenting.Program), []byte("#!/bin/sh\n"), 0o755); err != nil {
++		t.Fatal(err)
++	}
++	t.Setenv("PATH", stubDir+string(os.PathListSeparator)+os.Getenv("PATH"))
+ 
+ 	h := hubforge.CopyHub(t, hubforge.Shape{Anchor: "."})
+ 	dirs := fabricengine.ConfigDirs(h.Location)
+@@ -29,6 +36,18 @@ func TestOperatorLaunchInTenter_AShuttleConfigThatFailsToLoadRefusesTheStart(t *
+ 	if _, err := configengine.Set(dirs, shuttleengine.ConfigSpec(), configengine.LayerDefault, pairs); err != nil {
+ 		t.Fatal(err)
+ 	}
++	configDir := tenting.ConfigDirOf(dirs.Board)
++	if err := os.MkdirAll(configDir, 0o755); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(filepath.Join(configDir, "grants.yaml"), []byte("placeholders:\n  records: {kind: dir}\n"), 0o644); err != nil {
++		t.Fatal(err)
++	}
++	confined, err := operatorLaunchInTenter(shuttleengine.OperatorLaunch{Binary: "claude"}, h.Location, &bytes.Buffer{})
++	if want := "records=" + fabricengine.RecordsWorktree(h.Location); err != nil || !slices.Contains(confined.Args, want) {
++		t.Errorf("operatorLaunchInTenter() = %+v, %v; want the argument %q", confined, err, want)
++	}
++
+ 	// Only the hub's default layer may set the switch, so the load refuses a local file that turns it off.
+ 	local := configengine.LocalFile(dirs.Anchor, shuttleengine.ConfigSpec().Name)
+ 	if err := os.MkdirAll(filepath.Dir(local), 0o755); err != nil {
+diff --git a/internal/lymtemp/doc.go b/internal/lymtemp/doc.go
+index 7ed17d845..ed60f41e1 100644
+--- a/internal/lymtemp/doc.go
++++ b/internal/lymtemp/doc.go
+@@ -19,6 +19,11 @@
+ // Root.NewRun makes a run directory under it and holds the lock for the process's life.
+ // A process whose system temp directory is a run directory under an area root of its uid takes that root as its own.
+ //
++// A session directory is `s` plus the first four bytes of the SHA-256 of a caller's key, hex-encoded, created 0700.
++// SessionDir makes it, for a process that outlives its starter and so holds no run directory's lock.
++// No sweep takes it, and it stays until the root is cleared.
++// A process whose system temp directory is a session directory takes the root above it as its own.
++//
+ // Dir, MkdirTemp, CreateTemp and Remove are the process API.
+ //
+ // Root.Sweep removes the run directories of dead owners.
+diff --git a/internal/lymtemp/root.go b/internal/lymtemp/root.go
+index 90ad8619d..ef1b8f321 100644
+--- a/internal/lymtemp/root.go
++++ b/internal/lymtemp/root.go
+@@ -59,10 +59,10 @@ func openRoot(path string, uid int, now func() time.Time) (*Root, error) {
+ }
+ 
+ // resolveRootPath returns the root path under tempDir.
+-// When tempDir is itself a run directory under a lym root or under an area root of uid, it returns that root,
+-// so a child that inherited a run directory as its system temp directory works beside its parent.
++// When tempDir is itself a run or session directory under a lym root or under an area root of uid, it returns that root,
++// so a child that inherited such a directory as its system temp directory works beside its parent.
+ func resolveRootPath(tempDir string, uid int) string {
+-	if strings.HasPrefix(filepath.Base(tempDir), runPrefix) {
++	if base := filepath.Base(tempDir); strings.HasPrefix(base, runPrefix) || strings.HasPrefix(base, sessionPrefix) {
+ 		parent := filepath.Dir(tempDir)
+ 		parentName := filepath.Base(parent)
+ 		if parentName == rootName(uid) || strings.HasPrefix(parentName, areaRootPrefixFor(uid)) {
+diff --git a/internal/lymtemp/root_test.go b/internal/lymtemp/root_test.go
+index c420932fd..53305970a 100644
+--- a/internal/lymtemp/root_test.go
++++ b/internal/lymtemp/root_test.go
+@@ -203,6 +203,7 @@ func TestResolveRootPath(t *testing.T) {
+ 		{"inherited run directory under a root", filepath.Join(root, runPrefix+"123456"), root},
+ 		{"run-prefixed directory whose parent is not a root", filepath.Join(base, "elsewhere", runPrefix+"123456"), filepath.Join(base, "elsewhere", runPrefix+"123456", name)},
+ 		{"directory under a root without the run prefix", filepath.Join(root, "x123456"), filepath.Join(root, "x123456", name)},
++		{"inherited session directory under a root", filepath.Join(root, sessionPrefix+"0a1b2c3d"), root},
+ 		{"run directory under an area root of this uid", filepath.Join(areaRoot, runPrefix+"abcd"), areaRoot},
+ 		{"run directory under an area root of another uid", filepath.Join(otherAreaRoot, runPrefix+"abcd"), filepath.Join(otherAreaRoot, runPrefix+"abcd", name)},
+ 	}
+diff --git a/internal/lymtemp/root_unix_test.go b/internal/lymtemp/root_unix_test.go
+index b4f63fa0e..55aab5387 100644
+--- a/internal/lymtemp/root_unix_test.go
++++ b/internal/lymtemp/root_unix_test.go
+@@ -1,4 +1,4 @@
+-// root_unix_test.go — tests for MkdirPrivate, whose 0700 mode and owner check Windows does not carry.
++// root_unix_test.go — tests for MkdirPrivate and SessionDir, whose 0700 mode and owner check Windows does not carry.
+ 
+ //go:build !windows
+ 
+@@ -9,6 +9,7 @@ import (
+ 	"path/filepath"
+ 	"strings"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fslink"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -71,3 +72,30 @@ func TestMkdirPrivate(t *testing.T) {
+ 		}
+ 	})
+ }
++
++func TestSessionDir(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	root := t.TempDir()
++	// The first four bytes of the SHA-256 of "/hubs/one/task", hex-encoded.
++	want := filepath.Join(root, "se1273428")
++
++	for range 2 {
++		got, err := SessionDir(root, "/hubs/one/task")
++		if err != nil || got != want {
++			t.Fatalf("SessionDir(%q) = %q, %v; want %q", "/hubs/one/task", got, err, want)
++		}
++	}
++	info, err := os.Lstat(want)
++	if err != nil || !info.IsDir() || info.Mode().Perm() != 0o700 {
++		t.Errorf("Lstat(%q) = (%v, %v); want a directory of mode 0700", want, info, err)
++	}
++	if other, err := SessionDir(root, "/hubs/one/other"); err != nil || other == want || filepath.Dir(other) != root {
++		t.Errorf("SessionDir(%q) = %q, %v; want another directory under %s", "/hubs/one/other", other, err, root)
++	}
++	// A clock past the creation grace makes every lockless run directory a candidate.
++	later := func() time.Time { return time.Now().Add(time.Hour) }
++	if report := (&Root{path: root, now: later}).Sweep(false); len(report.Candidates) != 0 {
++		t.Errorf("Sweep() candidates = %q; want none, since a session directory is never swept", report.Candidates)
++	}
++}
+diff --git a/internal/lymtemp/session.go b/internal/lymtemp/session.go
+new file mode 100644
+index 000000000..95af26d56
+--- /dev/null
++++ b/internal/lymtemp/session.go
+@@ -0,0 +1,32 @@
++// session.go — the session directory: one per key under a temp root, which no sweep takes.
++
++package lymtemp
++
++import (
++	"crypto/sha256"
++	"encoding/hex"
++	"path/filepath"
++)
++
++const (
++	// sessionPrefix starts every session directory's name; the sweep takes no entry with it.
++	sessionPrefix = "s"
++
++	// sessionHashBytes is how many leading bytes of the key's SHA-256 a session directory's name carries, as hex.
++	sessionHashBytes = 4
++)
++
++// SessionDir returns the session directory of key under the temp root at rootPath, creating it 0700 when absent.
++// A process that outlives its starter, such as a confined agent session, takes it as its system temp directory.
++// Its name is `s` and the first four bytes of the SHA-256 of key, hex-encoded, so one key always gets one directory.
++// A process whose system temp directory is a session directory takes the root above it as its own.
++// No sweep removes it: it stays until the root is cleared.
++// It fails when the directory exists but is not a private directory of the user.
++func SessionDir(rootPath, key string) (string, error) {
++	sum := sha256.Sum256([]byte(key))
++	dir := filepath.Join(rootPath, sessionPrefix+hex.EncodeToString(sum[:sessionHashBytes]))
++	if err := MkdirPrivate(dir); err != nil {
++		return "", err
++	}
++	return dir, nil
++}
+diff --git a/internal/shuttleengine/config.go b/internal/shuttleengine/config.go
+index a604311b9..6152101a1 100644
+--- a/internal/shuttleengine/config.go
++++ b/internal/shuttleengine/config.go
+@@ -115,6 +115,11 @@ type Config struct {
+ 	// No shuttle.yaml key sets it.
+ 	BoltDir string `yaml:"-"`
+ 
++	// RecordsDir is the records checkout paired with the worktree the config was loaded for, empty outside a hub.
++	// A session under tenter takes it as the value of its policy's records placeholders.
++	// No shuttle.yaml key sets it.
++	RecordsDir string `yaml:"-"`
++
+ 	// source is where the config was loaded from, the zero value for a config built in code.
+ 	// A long-lived runner reads the tenting switch from it again at each launch.
+ 	source configSource
+@@ -233,6 +238,7 @@ func LoadConfig(dirs configengine.Dirs, module string) (Config, error) {
+ 	}
+ 	cfg.Agents = agents
+ 	cfg.BoltDir = dirs.Board
++	cfg.RecordsDir = dirs.Records
+ 	cfg.source = configSource{dirs: dirs, module: module}
+ 
+ 	return cfg, nil
+diff --git a/internal/shuttleengine/config_test.go b/internal/shuttleengine/config_test.go
+index 418fbe9a5..ab5e11ddc 100644
+--- a/internal/shuttleengine/config_test.go
++++ b/internal/shuttleengine/config_test.go
+@@ -109,10 +109,14 @@ func TestLoadConfig_TemplateDefaultsResolve(t *testing.T) {
+ 		seedLymConfig(t, board, "shuttle", strings.Replace(shuttleengine.ConfigTemplate(), "run_timeout_min: 30", "run_timeout_min: 45", 1))
+ 		seedLymConfig(t, anchor, "shuttle", "startup_timeout_s: 120\n")
+ 
+-		cfg, err := shuttleengine.LoadConfig(configengine.Dirs{Anchor: anchor, Board: board}, "shuttle")
++		records := t.TempDir()
++		cfg, err := shuttleengine.LoadConfig(configengine.Dirs{Anchor: anchor, Board: board, Records: records}, "shuttle")
+ 		if err != nil {
+ 			t.Fatalf("unexpected error: %v", err)
+ 		}
++		if cfg.RecordsDir != records {
++			t.Errorf("RecordsDir = %q, want %q (the records checkout of the dirs)", cfg.RecordsDir, records)
++		}
+ 		if cfg.RunTimeoutMin != 45 {
+ 			t.Errorf("RunTimeoutMin = %d, want 45 (repo default)", cfg.RunTimeoutMin)
+ 		}
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index 5f2556111..e50c547cb 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -50,9 +50,16 @@
+ // The session's launch and resume lines run as `lym tenter run -- sh -c '<line>'` from the pane's working directory.
+ // In a hub every session reads the one policy in `_tenter/` in the hub's Bolt checkout, named by `TENTER_CONFIG_DIR`,
+ // so a `_tenter/` in a worktree is never read.
+-// The worktree root, the Bolt checkout and the git common directory of each differ between machines.
++// The paths a policy names by placeholder differ between machines.
+ // So each is passed by `--set` as the value of its placeholder, for the placeholders the policy declares alone:
+-// `worktree`, `bolt`, `git_common_dir` and `bolt_git_common_dir`.
++// `worktree`, `records` (the records worktree paired with it) and `bolt`;
++// `git_dir` and `records_git_dir`, the git directories of the worktree and the records worktree;
++// `git_common_dir` and `bolt_git_common_dir`; `lym_bin_dir` and `tenter_bin_dir`, both the lym binary's directory;
++// `lym_temp`, lym's per-user temp root; `creel_dir`, creel's socket root under it;
++// and `tmpdir`, the worktree's session directory under it, which the session takes as `TMPDIR`.
++// Each directory under the temp root is created when absent.
++// So are Bolt's `.lym/config/`, the gate's prebuilt binaries and the farm listener's directory.
++// A policy names those read-only, and tenter refuses a start without them.
+ // A check start of tenter from the same directory comes before each launch.
+ // A start tenter refuses fails the launch with `lym tenter approve` as the operator's way forward, and no session starts.
+ // A policy not approved, or approved on a layer missing now, is refused.
+@@ -61,7 +68,7 @@
+ // They are the files of the engine's account, such as a Claude account's plugin tree, settings and credentials;
+ // Bolt's `_lym/config/` and `.lym/config/`; lym's install directory, which the daemons execute again;
+ // the gate's prebuilt `lym` binaries, which other sessions' gate runs execute;
+-// the directory of the launch scripts under the per-user state directory, which a pane's shell sources;
++// lym's per-user state directory, whose git hooks and launch scripts lym's unconfined programs and a pane's shell run;
+ // and the git config and hooks of the worktree's repository and of the records store, which Bolt is a checkout of.
+ // So are the worktree configs of the worktree's checkout and of every checkout of the records store.
+ // A missing worktree config is probed only where its repository's config turns `extensions.worktreeConfig` on.
+diff --git a/internal/shuttleengine/tenter.go b/internal/shuttleengine/tenter.go
+index 513465cf8..ab5446e84 100644
+--- a/internal/shuttleengine/tenter.go
++++ b/internal/shuttleengine/tenter.go
+@@ -1,6 +1,7 @@
+ // tenter.go starts every session a runner launches inside tenter, which the lym binary runs as its `lym tenter` verb.
+ // It refuses a launch whose tent could write or redirect a path lym runs or trusts outside every tent.
+ // It also resolves the tenter lym's own programs run a worktree's code inside.
++// Every start creates the hub directories a policy names read-only before tenter reads the policy.
+ // The shuttle config's tenting switch turns the sessions' tenter and the code's tenter on alike.
+ 
+ package shuttleengine
+@@ -8,6 +9,8 @@ package shuttleengine
+ import (
+ 	"errors"
+ 	"fmt"
++	"io/fs"
++	"os"
+ 	"path/filepath"
+ 	"slices"
+ 	"strings"
+@@ -34,6 +37,7 @@ const codeRunRefused = "lym runs no code of the worktree under it"
+ 
+ // CodeRunConfinement returns the tenter that code an LLM may have written runs inside when lym's own program starts it.
+ // Such code runs in the worktree at worktreeRoot, as a gate's tier commands do.
++// dirs names the records worktree paired with it.
+ // The tenting switch is read through the config layers under dirs.
+ // With it off the zero Confinement comes back, and the code runs outside tenter.
+ // With it on the code reads the policy every session of the hub reads, in the Bolt checkout dirs names,
+@@ -49,7 +53,36 @@ func CodeRunConfinement(dirs configengine.Dirs, worktreeRoot string) (tenting.Co
+ 	if err != nil {
+ 		return tenting.Confinement{}, err
+ 	}
+-	return codeRunConfinement(cfg.Tenting, cfg.BoltDir, worktreeRoot, tenterSeams{})
++	return codeRunConfinement(cfg, worktreeRoot, tenterSeams{})
++}
++
++// AgentConfinement returns the Confinement an agent of a hub, or code lym runs for it, starts in under tenterPath.
++// tenterPath is the lym binary, which runs tenter.
++// The agent works in the worktree at worktreeRoot, and recordsRoot is the records worktree beside it.
++// It reads the policy in the hub's Bolt checkout at boltDir, with this machine's paths as its placeholders' values.
++// In a hub it first creates, when absent, the directories under Bolt's never-tracked tree that a policy names read-only:
++// the scratch config, the gate's prebuilt binaries and the farm listener's directory.
++// tenter refuses a start whose read-only path is missing, so no such start fails on a hub that has not made one yet.
++// It fails when a directory cannot be created, or the policy or a placeholder's value cannot be resolved.
++func AgentConfinement(tenterPath, boltDir, worktreeRoot, recordsRoot string) (tenting.Confinement, error) {
++	if boltDir != "" {
++		gatePool := gateslot.Pool{Dir: gateslot.Dir(boltDir)}
++		hubDirs := []struct {
++			path string
++			perm fs.FileMode
++		}{
++			{configengine.ScratchDir(boltDir), 0o755},
++			{gatePool.PrebuiltDir(), 0o755},
++			// The farm listener keeps its token digest and socket here, private to the user.
++			{filepath.Join(boltDir, lymdirs.DotLymDirName, lymdirs.FarmDirName), 0o700},
++		}
++		for _, dir := range hubDirs {
++			if err := os.MkdirAll(dir.path, dir.perm); err != nil {
++				return tenting.Confinement{}, fmt.Errorf("shuttle: create %s, which a policy names read-only: %w; way forward: make %s writable for this user", dir.path, err, boltDir)
++			}
++		}
++	}
++	return tenting.ForAgent(tenterPath, boltDir, worktreeRoot, recordsRoot)
+ }
+ 
+ // loadTentingConfig loads the shuttle config under dirs for a read of the tenting switch.
+@@ -75,17 +108,17 @@ func TentingUnreadable(err error) error {
+ 	return fmt.Errorf("shuttle: read %s: %w%s", keyName(TentingKey), err, wayForward)
+ }
+ 
+-// codeRunConfinement resolves CodeRunConfinement's answer for the switch's value on and the Bolt checkout at boltDir.
++// codeRunConfinement resolves CodeRunConfinement's answer from cfg: its switch, Bolt checkout and records worktree.
+ // seams replace how tenter is found and a start checked; a nil field keeps the real one.
+-func codeRunConfinement(on bool, boltDir, worktreeRoot string, seams tenterSeams) (tenting.Confinement, error) {
+-	if !on {
++func codeRunConfinement(cfg Config, worktreeRoot string, seams tenterSeams) (tenting.Confinement, error) {
++	if !cfg.Tenting {
+ 		return tenting.Confinement{}, nil
+ 	}
+ 	tenterPath := seams.look()
+ 	if tenterPath == "" {
+ 		return tenting.Confinement{}, fmt.Errorf("shuttle: %s is on but %s, so lym runs no code of the worktree; way forward: run lym from its installed binary on Linux, or turn %s off", keyName(TentingKey), tenting.Absence(), keyName(TentingKey))
+ 	}
+-	confinement, err := tenting.ForAgent(tenterPath, boltDir, worktreeRoot)
++	confinement, err := AgentConfinement(tenterPath, cfg.BoltDir, worktreeRoot, cfg.RecordsDir)
+ 	if err != nil {
+ 		return tenting.Confinement{}, fmt.Errorf("shuttle: resolve the tenter a worktree's code runs in: %w", err)
+ 	}
+@@ -140,6 +173,7 @@ func (s tenterSeams) look() string {
+ 
+ // RevivalWrap returns the rewrite of a stored pane line that a resume or relaunch replays.
+ // The line is of the worktree at worktreeRoot, whose panes start from paneDir.
++// dirs names the records worktree paired with it.
+ // A stored line lies where the session it starts can edit it, so a tenter wrap read from it is never trusted:
+ // a wrap it opens with is removed, and the line is wrapped again from the tenting switch and the hub's policy.
+ // filter drops from the line, once its wrap is removed, what the caller's current configuration no longer allows;
+@@ -157,20 +191,20 @@ func RevivalWrap(dirs configengine.Dirs, worktreeRoot, paneDir string, filter fu
+ 		if err != nil {
+ 			return "", err
+ 		}
+-		return revivalLine(shell.ForGOOS(), cfg.Tenting, cfg.BoltDir, worktreeRoot, paneDir, line, filter, tenterSeams{})
++		return revivalLine(shell.ForGOOS(), cfg, worktreeRoot, paneDir, line, filter, tenterSeams{})
+ 	}
+ }
+ 
+ // revivalLine answers RevivalWrap's rewrite of line in sh's dialect.
+-// on is the switch's value, and boltDir the Bolt checkout that holds the policy.
++// cfg holds the switch's value, the Bolt checkout that holds the policy and the records worktree.
+ // seams replace how tenter is found and a start checked; a nil field keeps the real one.
+-func revivalLine(sh shell.Shell, on bool, boltDir, worktreeRoot, paneDir, line string, filter func(string) string, seams tenterSeams) (string, error) {
++func revivalLine(sh shell.Shell, cfg Config, worktreeRoot, paneDir, line string, filter func(string) string, seams tenterSeams) (string, error) {
+ 	unwrapped, _ := tenting.Unwrap(line)
+ 	// The filter reads the unwrapped line: inside a wrap the line is quoted, and an edit there can break the quoting.
+ 	if filter != nil {
+ 		unwrapped = filter(unwrapped)
+ 	}
+-	if !on || unwrapped == "" || unwrapped == sh.Exit() {
++	if !cfg.Tenting || unwrapped == "" || unwrapped == sh.Exit() {
+ 		return unwrapped, nil
+ 	}
+ 	tenterPath := seams.look()
+@@ -178,7 +212,7 @@ func revivalLine(sh shell.Shell, on bool, boltDir, worktreeRoot, paneDir, line s
+ 		logger.Warn("shuttle: "+keyName(TentingKey)+" is on but "+tenting.Absence()+", so the revived session starts without tenter", "key", TentingKey, "program", tenting.Program)
+ 		return unwrapped, nil
+ 	}
+-	confinement, err := tenting.ForAgent(tenterPath, boltDir, worktreeRoot)
++	confinement, err := AgentConfinement(tenterPath, cfg.BoltDir, worktreeRoot, cfg.RecordsDir)
+ 	if err != nil {
+ 		return "", fmt.Errorf("shuttle: resolve the tenter a revived session starts in: %w", err)
+ 	}
+@@ -270,7 +304,7 @@ func (r *Runner) checkSessionStart(tenterPath string, launch Launch) (tenting.Co
+ // The session of launch must not write them.
+ // They hold the engine's own, such as its account's plugin tree, settings and credentials.
+ // They hold lym's install directory, which the daemons execute again.
+-// They hold the directory of the launch scripts, which a pane's shell sources.
++// They hold lym's per-user state directory, whose git hooks and launch scripts lym's unconfined programs run.
+ // In a hub they hold Bolt's tracked and untracked config directories.
+ // They also hold the gate's prebuilt lym binaries, which other sessions' gate runs execute.
+ // A git checkout at the worktree root adds the config, worktree config and hooks of its git data.
+@@ -290,9 +324,9 @@ func (r *Runner) guardedPaths(launch Launch) ([]string, error) {
+ 	}
+ 	userStateDir, err := standalonestate.UserStateDir()
+ 	if err != nil {
+-		return nil, fmt.Errorf("shuttle: resolve the launch script directory, which a session inside %s must not write: %w", tenting.Program, err)
++		return nil, fmt.Errorf("shuttle: resolve lym's per-user state directory, which a session inside %s must not write: %w", tenting.Program, err)
+ 	}
+-	paths := append(slices.Clone(launch.GuardedPaths), filepath.Dir(lymPath), filepath.Join(userStateDir, lymdirs.ReedLaunchDirName))
++	paths := append(slices.Clone(launch.GuardedPaths), filepath.Dir(lymPath), userStateDir)
+ 	checkouts := []string{r.worktreeRoot}
+ 	if r.cfg.BoltDir != "" {
+ 		gatePool := gateslot.Pool{Dir: gateslot.Dir(r.cfg.BoltDir)}
+@@ -329,7 +363,7 @@ func (r *Runner) guardedPaths(launch Launch) ([]string, error) {
+ // That error names the operator's approval as the way forward.
+ // A confinement that cannot be resolved, or a check that cannot start tenter, is an error too.
+ func (r *Runner) checkTenterStart(tenterPath string, guarded []string) (tenting.Confinement, tenting.Check, error) {
+-	confinement, err := tenting.ForAgent(tenterPath, r.cfg.BoltDir, r.worktreeRoot)
++	confinement, err := AgentConfinement(tenterPath, r.cfg.BoltDir, r.worktreeRoot, r.cfg.RecordsDir)
+ 	if err != nil {
+ 		return tenting.Confinement{}, tenting.Check{}, fmt.Errorf("shuttle: resolve the tenter the session starts in: %w", err)
+ 	}
+diff --git a/internal/shuttleengine/tenter_test.go b/internal/shuttleengine/tenter_test.go
+index 27db9b8e7..d52477f9a 100644
+--- a/internal/shuttleengine/tenter_test.go
++++ b/internal/shuttleengine/tenter_test.go
+@@ -73,13 +73,15 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 	configDir := filepath.Join(bolt, lymdirs.TenterConfigDirName)
+ 	boltGitDir := filepath.Join(store, "worktrees", "bolt")
+ 	taskGitDir := filepath.Join(store, "worktrees", "task")
+-	for _, dir := range []string{configDir, boltGitDir, taskGitDir} {
++	records := t.TempDir()
++	recordsGitDir := filepath.Join(records, ".git")
++	for _, dir := range []string{configDir, boltGitDir, taskGitDir, recordsGitDir} {
+ 		if err := os.MkdirAll(dir, 0o755); err != nil {
+ 			t.Fatalf("create %s: %v", dir, err)
+ 		}
+ 	}
+ 	for path, content := range map[string]string{
+-		filepath.Join(configDir, "grants.yaml"):      "placeholders:\n  worktree: {kind: dir}\n  bolt: {kind: dir}\ngrants: {}\n",
++		filepath.Join(configDir, "grants.yaml"):      "placeholders:\n  worktree: {kind: dir}\n  bolt: {kind: dir}\n  records: {kind: dir}\n  records_git_dir: {kind: dir}\ngrants: {}\n",
+ 		filepath.Join(bolt, ".git"):                  "gitdir: " + boltGitDir + "\n",
+ 		filepath.Join(boltGitDir, "commondir"):       "../..\n",
+ 		filepath.Join(store, "config.worktree"):      "",
+@@ -91,9 +93,10 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 	}
+ 	inHub := tentingCfg
+ 	inHub.BoltDir = bolt
++	inHub.RecordsDir = records
+ 	// hubLine is the pane line of a session in the hub, whose worktree is known once its fixture exists.
+ 	hubLine := func(worktree, line string) string {
+-		return "TENTER_CONFIG_DIR='" + configDir + "' '/opt/bin/lym' tenter run --set 'bolt=" + bolt + "' --set 'worktree=" + worktree + "' -- 'env' 'LYM_TENTED=1' 'sh' -c '" + line + "'"
++		return "TENTER_CONFIG_DIR='" + configDir + "' '/opt/bin/lym' tenter run --set 'bolt=" + bolt + "' --set 'records=" + records + "' --set 'records_git_dir=" + recordsGitDir + "' --set 'worktree=" + worktree + "' -- 'env' 'LYM_TENTED=1' 'sh' -c '" + line + "'"
+ 	}
+ 	refusal := errors.Join(tenting.ErrRefused, errors.New("tenter: config directory not approved"))
+ 
+@@ -126,7 +129,7 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 				want := []string{
+ 					pluginTree,
+ 					"/opt/lym/bin",
+-					filepath.Join(os.Getenv("XDG_STATE_HOME"), "lym", lymdirs.ReedLaunchDirName),
++					filepath.Join(os.Getenv("XDG_STATE_HOME"), "lym"),
+ 					filepath.Join(bolt, "_lym", "config"),
+ 					filepath.Join(bolt, ".lym", "config"),
+ 					filepath.Join(bolt, ".lym", "gate", "prebuilt"),
+@@ -223,6 +226,14 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 					t.Errorf("guarded paths = %q; want %q", guarded, want)
+ 				}
+ 			}
++			if tt.cfg.BoltDir != "" {
++				// A policy names these read-only, and tenter refuses a start on a missing one.
++				for _, dir := range []string{filepath.Join(bolt, ".lym", "config"), filepath.Join(bolt, ".lym", "gate", "prebuilt"), filepath.Join(bolt, ".lym", "farm")} {
++					if info, err := os.Stat(dir); err != nil || !info.IsDir() {
++						t.Errorf("%s: stat error %v; want a directory the start created", dir, err)
++					}
++				}
++			}
+ 		})
+ 	}
+ 
+@@ -249,7 +260,8 @@ func TestCodeRunConfinement(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	const tenter = "/opt/bin/lym"
+-	bolt := t.TempDir()
++	bolt := boltDeclaringRecords(t)
++	records := t.TempDir()
+ 	worktree := t.TempDir()
+ 	refusal := errors.Join(tenting.ErrRefused, errors.New("tenter: config directory not approved"))
+ 	tests := []struct {
+@@ -279,7 +291,7 @@ func TestCodeRunConfinement(t *testing.T) {
+ 				},
+ 			}
+ 
+-			got, err := codeRunConfinement(tt.on, bolt, worktree, seams)
++			got, err := codeRunConfinement(Config{Tenting: tt.on, BoltDir: bolt, RecordsDir: records}, worktree, seams)
+ 
+ 			if tt.wantErr != "" {
+ 				if err == nil || !strings.Contains(err.Error(), tt.wantErr) || got.Tenter != "" {
+@@ -299,6 +311,9 @@ func TestCodeRunConfinement(t *testing.T) {
+ 			if got.Tenter != tt.tenter || got.ConfigDir != tt.wantConfigDir || checkedFrom != worktree {
+ 				t.Errorf("codeRunConfinement() = %+v, checked from %q; want tenter %s, config dir %s, checked from %s", got, checkedFrom, tt.tenter, tt.wantConfigDir, worktree)
+ 			}
++			if got.Values["records"] != records {
++				t.Errorf("codeRunConfinement() records = %q; want %q", got.Values["records"], records)
++			}
+ 		})
+ 	}
+ }
+@@ -312,10 +327,14 @@ func TestRevivalLine(t *testing.T) {
+ 	const tenter = "/opt/bin/lym"
+ 	const wrapped = `'/opt/bin/lym' tenter run -- 'sh' -c 'claude --resume s1'`
+ 	paneDir := t.TempDir()
++	bolt := boltDeclaringRecords(t)
++	records := t.TempDir()
+ 	refusal := errors.Join(tenting.ErrRefused, errors.New("tenter: config directory not approved"))
+ 	tests := []struct {
+-		name     string
+-		on       bool
++		name string
++		on   bool
++		// inHub revives under the policy of a Bolt checkout, beside a records worktree.
++		inHub    bool
+ 		tenter   string
+ 		checkErr error
+ 		line     string
+@@ -350,6 +369,14 @@ func TestRevivalLine(t *testing.T) {
+ 			line:   wrapped + "; touch ~/escaped; exit",
+ 			want:   `'/opt/bin/lym' tenter run -- 'sh' -c 'claude --resume s1; touch ~/escaped'; exit`,
+ 		},
++		{
++			name:   "InAHubFillsTheRecordsWorktree",
++			on:     true,
++			inHub:  true,
++			tenter: tenter,
++			line:   "claude --resume s1",
++			want:   "TENTER_CONFIG_DIR='" + filepath.Join(bolt, lymdirs.TenterConfigDirName) + "' '/opt/bin/lym' tenter run --set 'records=" + records + "' -- 'sh' -c 'claude --resume s1'",
++		},
+ 		{name: "SwitchOffRunsTheLineWithoutItsWrap", tenter: tenter, line: wrapped, want: "claude --resume s1"},
+ 		{name: "SwitchOnWithNoTenterRunsTheLineWithoutItsWrap", on: true, line: wrapped, want: "claude --resume s1"},
+ 		{name: "ARefusedStartReplaysNothing", on: true, tenter: tenter, checkErr: refusal, line: wrapped, wantErr: "tenter approve"},
+@@ -366,7 +393,11 @@ func TestRevivalLine(t *testing.T) {
+ 				},
+ 			}
+ 
+-			got, err := revivalLine(shell.Posix(), tt.on, "", paneDir, paneDir, tt.line, tt.filter, seams)
++			cfg := Config{Tenting: tt.on}
++			if tt.inHub {
++				cfg.BoltDir, cfg.RecordsDir = bolt, records
++			}
++			got, err := revivalLine(shell.Posix(), cfg, paneDir, paneDir, tt.line, tt.filter, seams)
+ 
+ 			if tt.wantErr != "" {
+ 				if err == nil || !strings.Contains(err.Error(), tt.wantErr) || got != "" {
+@@ -387,6 +418,20 @@ func TestRevivalLine(t *testing.T) {
+ 	}
+ }
+ 
++// boltDeclaringRecords returns a Bolt checkout whose policy declares the records placeholder alone.
++func boltDeclaringRecords(t *testing.T) string {
++	t.Helper()
++	bolt := t.TempDir()
++	configDir := filepath.Join(bolt, lymdirs.TenterConfigDirName)
++	if err := os.Mkdir(configDir, 0o755); err != nil {
++		t.Fatalf("create the config directory: %v", err)
++	}
++	if err := os.WriteFile(filepath.Join(configDir, "grants.yaml"), []byte("placeholders:\n  records: {kind: dir}\n"), 0o644); err != nil {
++		t.Fatalf("write the grants file: %v", err)
++	}
++	return bolt
++}
++
+ // fixed returns a pane line that does not depend on the session's worktree.
+ func fixed(line string) func(string) string {
+ 	return func(string) string { return line }
+diff --git a/internal/tenting/export_test.go b/internal/tenting/export_test.go
+index e34cd3dfc..bf25371cd 100644
+--- a/internal/tenting/export_test.go
++++ b/internal/tenting/export_test.go
+@@ -1,6 +1,12 @@
+-// export_test.go exposes the reading of a check start's exit status and output to the external tests.
++// export_test.go exposes to the external tests the reading of a check start's exit status and output,
++// and the resolving of an agent's confinement under a temp root of the test's own.
+ 
+ package tenting
+ 
+ // CheckOf reads a check start's exit status and standard error.
+ var CheckOf = checkOf
++
++// ForAgentUnder answers ForAgent's Confinement with lym's per-user temp root at tempRoot.
++func ForAgentUnder(tenterPath, boltDir, worktreeRoot, recordsRoot, tempRoot string) (Confinement, error) {
++	return forAgent(tenterPath, boltDir, worktreeRoot, recordsRoot, func() (string, error) { return tempRoot, nil })
++}
+diff --git a/internal/tenting/tenting.go b/internal/tenting/tenting.go
+index e06385631..2f4329f82 100644
+--- a/internal/tenting/tenting.go
++++ b/internal/tenting/tenting.go
+@@ -2,6 +2,7 @@
+ // It finds that binary and renders the shell line or the argument list that runs a program under `lym tenter run`.
+ // It reads such a shell line back to the line it runs, so a stored line can be wrapped again.
+ // It resolves the config directory and placeholder values an agent of a hub starts with.
++// It creates each directory under lym's temp root that a declared placeholder names, the agent's TMPDIR among them.
+ // It checks a start before it is made, so a refusal or a missing layer is known before the session starts.
+ // The check also probes, from inside tenter, which of the paths it is given the started program can write.
+ // It marks an agent session's start, so a lym verb the session runs can tell it runs inside the tent.
+@@ -72,8 +73,27 @@ const (
+ 	// PlaceholderBoltGitCommonDir is the git common directory of the hub's Bolt checkout.
+ 	// It holds that checkout's hooks and git config.
+ 	PlaceholderBoltGitCommonDir = "bolt_git_common_dir"
++	// PlaceholderGitDir is the git directory of the agent's worktree, its own admin directory when the worktree is linked.
++	PlaceholderGitDir = "git_dir"
++	// PlaceholderRecords is the records worktree paired with the agent's worktree.
++	PlaceholderRecords = "records"
++	// PlaceholderRecordsGitDir is the git directory of the records worktree.
++	PlaceholderRecordsGitDir = "records_git_dir"
++	// PlaceholderLymBinDir is the directory of the lym binary the agent's start runs.
++	PlaceholderLymBinDir = "lym_bin_dir"
++	// PlaceholderTenterBinDir is the directory of the binary that runs tenter, which is the lym binary.
++	PlaceholderTenterBinDir = "tenter_bin_dir"
++	// PlaceholderLymTemp is lym's per-user temp root, which holds every lym process's run directory.
++	PlaceholderLymTemp = "lym_temp"
++	// PlaceholderCreelDir is creel's socket root under the temp root, which holds one directory per hub.
++	PlaceholderCreelDir = "creel_dir"
++	// PlaceholderTmpdir is the agent's session directory under the temp root, which it takes as TMPDIR.
++	PlaceholderTmpdir = "tmpdir"
+ )
+ 
++// tempDirEnv is the environment variable that names a program's temp directory.
++const tempDirEnv = "TMPDIR"
++
+ // hostOS is the one operating system tenter runs on.
+ const hostOS = "linux"
+ 
+@@ -225,6 +245,9 @@ type Confinement struct {
+ 	Values map[string]string
+ 	// Session marks a start that runs an agent's session: the program inside the confinement carries InsideEnv.
+ 	Session bool
++	// TempDir is the directory the program inside the confinement takes as TMPDIR;
++	// empty leaves TMPDIR as tenter's policy passes it on.
++	TempDir string
+ }
+ 
+ // Inside reports whether this process runs inside a tent an agent session was started in.
+@@ -320,12 +343,34 @@ func PolicyFingerprint(configDir string) (string, error) {
+ // ForAgent returns the Confinement an agent of a hub starts in, under the tenter at tenterPath.
+ // Every agent of the hub reads the one config directory in the hub's Bolt checkout at boltDir.
+ // No worktree, task or role has a policy of its own, and a config directory in a worktree is never read.
+-// The worktree root, the Bolt checkout and the git common directory of each differ between machines,
+-// so each is passed as the value of its placeholder, and only for a placeholder the config directory declares:
+-// a value fills what the policy names and grants nothing of its own.
++// The agent works in the worktree at worktreeRoot, beside the records worktree at recordsRoot, empty when it has none.
++// Each path a placeholder names differs between machines, so it is passed as the value of its placeholder.
++// It is passed only for a placeholder the config directory declares: it fills what the policy names and grants nothing.
++// The values are the worktree, the records worktree and the Bolt checkout, and the git directory of each.
++// They also hold the git common directories of the worktree and of Bolt, and the directory of the binary at tenterPath.
++// The rest are lym's per-user temp root, creel's socket root under it, and the agent's session directory there.
++// The session directory is one per worktree root, shared by every start from that worktree,
++// and the program inside the confinement takes it as TMPDIR.
++// Each directory under the temp root is created when absent, so no grant names a missing path.
+ // An empty boltDir, for a start outside a hub, leaves tenter to find its own config directory.
+-// It fails when the grants file cannot be read or parsed, or when a declared git common directory cannot be found.
+-func ForAgent(tenterPath, boltDir, worktreeRoot string) (Confinement, error) {
++// It fails when the grants file cannot be read or parsed, or when a declared git directory cannot be found.
++// It fails when a records placeholder is declared and recordsRoot is empty.
++// It also fails when a declared directory under the temp root cannot be created or is not the user's private one.
++func ForAgent(tenterPath, boltDir, worktreeRoot, recordsRoot string) (Confinement, error) {
++	return forAgent(tenterPath, boltDir, worktreeRoot, recordsRoot, processTempRoot)
++}
++
++// processTempRoot answers the path of lym's per-user temp root, creating it when absent.
++func processTempRoot() (string, error) {
++	root, err := lymtemp.ProcessRoot()
++	if err != nil {
++		return "", err
++	}
++	return root.Path(), nil
++}
++
++// forAgent answers ForAgent's Confinement, reading lym's per-user temp root through tempRoot.
++func forAgent(tenterPath, boltDir, worktreeRoot, recordsRoot string, tempRoot func() (string, error)) (Confinement, error) {
+ 	confinement := Confinement{Tenter: tenterPath}
+ 	if boltDir == "" {
+ 		return confinement, nil
+@@ -335,26 +380,70 @@ func ForAgent(tenterPath, boltDir, worktreeRoot string) (Confinement, error) {
+ 	if err != nil {
+ 		return Confinement{}, err
+ 	}
+-	values := map[string]string{}
+-	if declared[PlaceholderWorktree] {
+-		values[PlaceholderWorktree] = worktreeRoot
++	// An empty root is no path to grant, and its git data would be read from this process's working directory.
++	for _, name := range []string{PlaceholderRecords, PlaceholderRecordsGitDir} {
++		if recordsRoot == "" && declared[name] {
++			return Confinement{}, fmt.Errorf("tenting: the policy declares the placeholder %s, and %s has no records worktree; way forward: start from a code worktree of the hub, restoring its records worktree if that is gone", name, worktreeRoot)
++		}
+ 	}
+-	if declared[PlaceholderBolt] {
+-		values[PlaceholderBolt] = boltDir
++	values := map[string]string{}
++	for name, path := range map[string]string{
++		PlaceholderWorktree:     worktreeRoot,
++		PlaceholderBolt:         boltDir,
++		PlaceholderRecords:      recordsRoot,
++		PlaceholderLymBinDir:    filepath.Dir(tenterPath),
++		PlaceholderTenterBinDir: filepath.Dir(tenterPath),
++	} {
++		if declared[name] {
++			values[name] = path
++		}
+ 	}
+-	if declared[PlaceholderGitCommonDir] {
+-		geometry, err := dotgit.Read(worktreeRoot)
++	gitDirs := []struct {
++		placeholder, checkout string
++		// common takes the checkout's git common directory, where false takes its own git directory.
++		common bool
++	}{
++		{PlaceholderGitCommonDir, worktreeRoot, true},
++		{PlaceholderGitDir, worktreeRoot, false},
++		{PlaceholderBoltGitCommonDir, boltDir, true},
++		{PlaceholderRecordsGitDir, recordsRoot, false},
++	}
++	for _, gitDir := range gitDirs {
++		if !declared[gitDir.placeholder] {
++			continue
++		}
++		geometry, err := dotgit.Read(gitDir.checkout)
+ 		if err != nil {
+-			return Confinement{}, fmt.Errorf("tenting: find the git common directory of %s for the placeholder %s: %w; way forward: repair the .git entry of %s", worktreeRoot, PlaceholderGitCommonDir, err, worktreeRoot)
++			return Confinement{}, fmt.Errorf("tenting: find the git data of %s for the placeholder %s: %w; way forward: repair the .git entry of %s", gitDir.checkout, gitDir.placeholder, err, gitDir.checkout)
++		}
++		values[gitDir.placeholder] = geometry.GitDir
++		if gitDir.common {
++			values[gitDir.placeholder] = geometry.CommonDir
+ 		}
+-		values[PlaceholderGitCommonDir] = geometry.CommonDir
+ 	}
+-	if declared[PlaceholderBoltGitCommonDir] {
+-		geometry, err := dotgit.Read(boltDir)
++	if declared[PlaceholderLymTemp] || declared[PlaceholderCreelDir] || declared[PlaceholderTmpdir] {
++		root, err := tempRoot()
+ 		if err != nil {
+-			return Confinement{}, fmt.Errorf("tenting: find the git common directory of %s for the placeholder %s: %w; way forward: repair the .git entry of %s", boltDir, PlaceholderBoltGitCommonDir, err, boltDir)
++			return Confinement{}, fmt.Errorf("tenting: open lym's temp root, which the policy's placeholders name: %w", err)
++		}
++		if declared[PlaceholderLymTemp] {
++			values[PlaceholderLymTemp] = root
++		}
++		if declared[PlaceholderCreelDir] {
++			creelRoot := filepath.Join(root, lymdirs.CreelSocketRootName)
++			if err := lymtemp.MkdirPrivate(creelRoot); err != nil {
++				return Confinement{}, fmt.Errorf("tenting: create creel's socket root for the placeholder %s: %w", PlaceholderCreelDir, err)
++			}
++			values[PlaceholderCreelDir] = creelRoot
++		}
++		if declared[PlaceholderTmpdir] {
++			sessionDir, err := lymtemp.SessionDir(root, worktreeRoot)
++			if err != nil {
++				return Confinement{}, fmt.Errorf("tenting: create the session directory for the placeholder %s: %w", PlaceholderTmpdir, err)
++			}
++			values[PlaceholderTmpdir] = sessionDir
++			confinement.TempDir = sessionDir
+ 		}
+-		values[PlaceholderBoltGitCommonDir] = geometry.CommonDir
+ 	}
+ 	if len(values) > 0 {
+ 		confinement.Values = values
+@@ -400,7 +489,7 @@ func (c Confinement) Line(sh shell.Shell, line string) string {
+ // The returned line holds each name alone, so a log of it shows no value:
+ // the value is the one the outer shell holds, which the caller sets in that shell's environment.
+ // A name the shell cannot expand is left out.
+-// A Session start also sets InsideEnv inside the confinement.
++// A Session start also sets InsideEnv inside the confinement, and a non-empty TempDir sets TMPDIR there.
+ // A non-empty ConfigDir is set for tenter alone.
+ // The zero Confinement returns line unchanged.
+ func (c Confinement) LineWithEnv(sh shell.Shell, line string, env []string) string {
+@@ -412,11 +501,14 @@ func (c Confinement) LineWithEnv(sh shell.Shell, line string, env []string) stri
+ 		words = append(words, setFlag, sh.Quote(name+"="+c.Values[name]))
+ 	}
+ 	words = append(words, "--")
+-	if len(env) > 0 || c.Session {
++	if len(env) > 0 || c.Session || c.TempDir != "" {
+ 		words = append(words, sh.Quote(envProgram))
+ 		if c.Session {
+ 			words = append(words, sh.Quote(InsideEnv+"="+insideValue))
+ 		}
++		if c.TempDir != "" {
++			words = append(words, sh.Quote(tempDirEnv+"="+c.TempDir))
++		}
+ 		for _, entry := range env {
+ 			// The name is checked before it goes into the line unquoted.
+ 			if name, _, _ := strings.Cut(entry, "="); shellName.MatchString(name) {
+@@ -436,7 +528,7 @@ func (c Confinement) LineWithEnv(sh shell.Shell, line string, env []string) stri
+ // It also reports whether line opens with a tenter start.
+ // It reads the start in the shape Line writes in the POSIX dialect.
+ // It also reads that shape without the Program verb, as a line stored when tenter was a program of its own holds it.
+-// Any binary path, config directory and placeholders are read past.
++// Any binary path, config directory, placeholders and quoted variables set inside the confinement are read past.
+ // A line that does not open with either shape comes back unchanged, with false.
+ // The answer starts no tenter: a caller that must keep it confined wraps it again.
+ func Unwrap(line string) (string, bool) {
+@@ -456,7 +548,18 @@ func Unwrap(line string) (string, bool) {
+ 		rest, ok = skipQuoted(strings.TrimPrefix(rest, setWord), "")
+ 	}
+ 	if ok {
+-		rest, ok = strings.CutPrefix(rest, " -- "+shell.Posix().Quote(innerShell)+" "+innerFlag+" ")
++		rest, ok = strings.CutPrefix(rest, " -- ")
++	}
++	posix := shell.Posix()
++	shellWords := posix.Quote(innerShell) + " " + innerFlag + " "
++	if after, found := strings.CutPrefix(rest, posix.Quote(envProgram)+" "); ok && found {
++		rest = after
++		for ok && !strings.HasPrefix(rest, shellWords) {
++			rest, ok = skipQuoted(rest, " ")
++		}
++	}
++	if ok {
++		rest, ok = strings.CutPrefix(rest, shellWords)
+ 	}
+ 	if !ok {
+ 		return line, false
+@@ -523,7 +626,7 @@ func Absence() string {
+ // tenter passes on only the variables its policy keeps,
+ // so a non-empty env is set inside the confinement by starting program through env:
+ // an empty value removes its variable, and any other sets it.
+-// A Session start also sets InsideEnv inside the confinement.
++// A Session start also sets InsideEnv inside the confinement, and a non-empty TempDir sets TMPDIR there.
+ // The zero Confinement returns program and args unchanged and leaves env to the caller.
+ // A ConfigDir is not set, since an argument list sets the program's environment, not tenter's:
+ // the caller sets ConfigDirEnv in tenter's own environment.
+@@ -531,12 +634,17 @@ func (c Confinement) Argv(program string, args []string, env map[string]string)
+ 	if c.Tenter == "" {
+ 		return program, args
+ 	}
+-	if c.Session {
++	if c.Session || c.TempDir != "" {
+ 		env = maps.Clone(env)
+ 		if env == nil {
+ 			env = map[string]string{}
+ 		}
+-		env[InsideEnv] = insideValue
++		if c.Session {
++			env[InsideEnv] = insideValue
++		}
++		if c.TempDir != "" {
++			env[tempDirEnv] = c.TempDir
++		}
+ 	}
+ 	argv := append(c.runArgs(), "--")
+ 	if len(env) > 0 {
+diff --git a/internal/tenting/tenting_test.go b/internal/tenting/tenting_test.go
+index f4c6c303b..a68b59d86 100644
+--- a/internal/tenting/tenting_test.go
++++ b/internal/tenting/tenting_test.go
+@@ -129,6 +129,13 @@ func TestConfinement_Line(t *testing.T) {
+ 			`'/opt/bin/lym' tenter run --set 'bolt=/h/checkout' --set 'worktree=/w/it'\''s' -- 'sh' -c 'claude'`,
+ 		},
+ 		{"MarksASessionInsideTenter", tenting.Confinement{Tenter: "/opt/bin/lym", Session: true}, "claude", nil, `'/opt/bin/lym' tenter run -- 'env' 'LYM_TENTED=1' 'sh' -c 'claude'`},
++		{
++			"SetsTheTempDirInsideTenter",
++			tenting.Confinement{Tenter: "/opt/bin/lym", Session: true, TempDir: "/t/s1"},
++			"claude",
++			nil,
++			`'/opt/bin/lym' tenter run -- 'env' 'LYM_TENTED=1' 'TMPDIR=/t/s1' 'sh' -c 'claude'`,
++		},
+ 		{
+ 			"MarksASessionBeforeItsEntries",
+ 			tenting.Confinement{Tenter: "/opt/bin/lym", Session: true},
+@@ -171,6 +178,12 @@ func TestUnwrap(t *testing.T) {
+ 			"claude",
+ 			true,
+ 		},
++		{
++			"ReadsPastTheVariablesSetInside",
++			`'/opt/bin/lym' tenter run --set 'tmpdir=/t/s1' -- 'env' 'LYM_TENTED=1' 'TMPDIR=/t/s1' 'sh' -c 'claude'`,
++			"claude",
++			true,
++		},
+ 		{
+ 			"KeepsWhatRunsAfterTenter",
+ 			`'/opt/bin/lym' tenter run -- 'sh' -c 'claude'; : > '/r/m'; 'lym' reed remove --name "$LYM_STRAND_NAME" --detach; exit`,
+@@ -235,6 +248,13 @@ func TestConfinement_Argv(t *testing.T) {
+ 			"/opt/bin/lym",
+ 			[]string{"tenter", "run", "--", "env", "-u", "X", "LYM_TENTED=1", "/usr/bin/claude", "--continue"},
+ 		},
++		{
++			"SetsTheTempDir",
++			tenting.Confinement{Tenter: "/opt/bin/lym", TempDir: "/t/s1"},
++			nil,
++			"/opt/bin/lym",
++			[]string{"tenter", "run", "--", "env", "TMPDIR=/t/s1", "/usr/bin/claude", "--continue"},
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -254,6 +274,8 @@ func TestForAgent(t *testing.T) {
+ 	if err := os.Mkdir(filepath.Join(worktree, ".git"), 0o755); err != nil {
+ 		t.Fatalf("create the worktree's git directory: %v", err)
+ 	}
++	records := t.TempDir()
++	recordsGitDir := filepath.Join(linkToCommonDir(t, records), "worktrees", "linked")
+ 	// boltWith returns a Bolt checkout whose config directory holds grants, or none when grants is empty.
+ 	boltWith := func(t *testing.T, grants string) string {
+ 		t.Helper()
+@@ -276,8 +298,11 @@ func TestForAgent(t *testing.T) {
+ 		outsideHub bool
+ 		// boltLinked makes the Bolt checkout a worktree of a repository whose git common directory lies elsewhere.
+ 		boltLinked bool
++		// noRecords starts an agent whose worktree has no records worktree.
++		noRecords bool
+ 		// wantValues maps each placeholder to its value.
+-		// "bolt", "worktree" and "bolt/common" stand for the start's paths.
++		// "bolt", "worktree", "records", "temp" and the paths under each stand for the start's paths;
++		// "temp/session" stands for the session directory, and any other value is the path itself.
+ 		wantValues map[string]string
+ 		wantErr    bool
+ 	}{
+@@ -294,6 +319,22 @@ func TestForAgent(t *testing.T) {
+ 			name: "SetsTheBoltsGitCommonDir", grants: "placeholders:\n  bolt_git_common_dir: {kind: dir}\n", boltLinked: true,
+ 			wantValues: map[string]string{"bolt_git_common_dir": "bolt/common"},
+ 		},
++		{
++			name:       "SetsTheGitDirsOfTheWorktreeAndItsRecords",
++			grants:     "placeholders:\n  git_dir: {kind: dir}\n  records: {kind: dir}\n  records_git_dir: {kind: dir}\n",
++			wantValues: map[string]string{"git_dir": "worktree/.git", "records": "records", "records_git_dir": "records/gitdir"},
++		},
++		{
++			name:       "SetsTheDirOfTheBinaryThatRunsTenter",
++			grants:     "placeholders:\n  lym_bin_dir: {kind: dir}\n  tenter_bin_dir: {kind: dir}\n",
++			wantValues: map[string]string{"lym_bin_dir": "/opt/bin", "tenter_bin_dir": "/opt/bin"},
++		},
++		{
++			name:       "CreatesTheDirsUnderTheTempRoot",
++			grants:     "placeholders:\n  lym_temp: {kind: dir}\n  creel_dir: {kind: dir}\n  tmpdir: {kind: dir}\n",
++			wantValues: map[string]string{"lym_temp": "temp", "creel_dir": "temp/creel", "tmpdir": "temp/session"},
++		},
++		{name: "ADeclaredRecordsWorktreeThatIsMissingFails", grants: "placeholders:\n  records: {kind: dir}\n", noRecords: true, wantErr: true},
+ 		{name: "AnUnparsableGrantsFileFails", grants: "placeholders: [\n", wantErr: true},
+ 	}
+ 	for _, tt := range tests {
+@@ -307,7 +348,12 @@ func TestForAgent(t *testing.T) {
+ 			if tt.outsideHub {
+ 				bolt = ""
+ 			}
+-			got, err := tenting.ForAgent("/opt/bin/lym", bolt, worktree)
++			recordsRoot := records
++			if tt.noRecords {
++				recordsRoot = ""
++			}
++			tempRoot := t.TempDir()
++			got, err := tenting.ForAgentUnder("/opt/bin/lym", bolt, worktree, recordsRoot, tempRoot)
+ 			if tt.wantErr {
+ 				if err == nil {
+ 					t.Errorf("ForAgent() = %+v; want an error", got)
+@@ -321,15 +367,36 @@ func TestForAgent(t *testing.T) {
+ 			if bolt != "" {
+ 				wantConfigDir = filepath.Join(bolt, lymdirs.TenterConfigDirName)
+ 			}
++			// The session directory's name is lymtemp's to pin; here it is a directory of its own under the temp root.
++			wantTempDir := ""
++			if session := got.Values["tmpdir"]; session != "" {
++				if info, err := os.Stat(session); err != nil || !info.IsDir() || filepath.Dir(session) != tempRoot {
++					t.Errorf("tmpdir = %q, stat error %v; want a directory created under %s", session, err, tempRoot)
++				}
++				wantTempDir = session
++			}
++			stands := map[string]string{
++				"bolt": bolt, "bolt/common": boltCommon, "worktree": worktree, "worktree/.git": filepath.Join(worktree, ".git"),
++				"records": records, "records/gitdir": recordsGitDir,
++				"temp": tempRoot, "temp/creel": filepath.Join(tempRoot, "creel"), "temp/session": wantTempDir,
++			}
+ 			var wantValues map[string]string
+ 			for name, stand := range tt.wantValues {
+ 				if wantValues == nil {
+ 					wantValues = map[string]string{}
+ 				}
+-				wantValues[name] = map[string]string{"bolt": bolt, "worktree": worktree, "worktree/.git": filepath.Join(worktree, ".git"), "bolt/common": boltCommon}[stand]
++				wantValues[name] = stand
++				if path, found := stands[stand]; found {
++					wantValues[name] = path
++				}
++			}
++			if got.Tenter != "/opt/bin/lym" || got.ConfigDir != wantConfigDir || !maps.Equal(got.Values, wantValues) || got.TempDir != wantTempDir {
++				t.Errorf("ForAgent() = %+v; want tenter /opt/bin/lym, config dir %q, values %v and temp dir %q", got, wantConfigDir, wantValues, wantTempDir)
+ 			}
+-			if got.Tenter != "/opt/bin/lym" || got.ConfigDir != wantConfigDir || !maps.Equal(got.Values, wantValues) {
+-				t.Errorf("ForAgent() = %+v; want tenter /opt/bin/lym, config dir %q and values %v", got, wantConfigDir, wantValues)
++			if creel := wantValues["creel_dir"]; creel != "" {
++				if info, err := os.Stat(creel); err != nil || !info.IsDir() {
++					t.Errorf("creel_dir %s: stat error %v; want a directory created", creel, err)
++				}
+ 			}
+ 		})
+ 	}
+diff --git a/pattern/PATTERN-lym-files.md b/pattern/PATTERN-lym-files.md
+index 230d4cc3d..72607c77a 100644
+--- a/pattern/PATTERN-lym-files.md
++++ b/pattern/PATTERN-lym-files.md
+@@ -100,9 +100,10 @@ and its start is refused when a write grant covers the directory that holds that
+ 
+ ## Temp root
+ 
+-Rule: Creating temp file or dir: under `internal/lymtemp`'s run dir, never `os.TempDir()`. (test)
++Rule: Creating temp file or dir: under `internal/lymtemp`'s run dir, or its session dir for a process that outlives its starter; never `os.TempDir()`. (test)
+ 
+-A temp file or directory that lym or its tests create lives in the process run directory of `internal/lymtemp`.
++A temp file or directory that lym or its tests create lives in the process run directory of `internal/lymtemp`,
++or in a session directory when its process outlives its starter.
+ It never lives directly in the system temp directory.
+ 
+ - The root is `<system temp>/lym-<uid>` off Windows and `<system temp>\lym` on Windows.
+@@ -114,13 +115,19 @@ It never lives directly in the system temp directory.
+   It is created 0700 with `os.Mkdir`; a taken name is retried up to a bound and then refused, naming the root.
+   The directory holds a lock file its process holds until it removes the directory.
+   `lymtemp.MkdirTemp` and `lymtemp.CreateTemp` create below it.
+-- A process whose system temp directory is already a run directory under a lym root takes that root as its own.
++- A session directory is named `s` plus the first four bytes of the SHA-256 of a caller's key, hex-encoded.
++  `lymtemp.SessionDir` makes it below the root, created 0700 and refused unless it is the user's private directory.
++  It is for a process that outlives its starter and so holds no run directory's lock,
++  such as a confined agent session, which takes it as `TMPDIR`.
++  It stays until the root is cleared.
++- A process takes a lym root as its own when its system temp directory is already a run or session directory under it.
+   It makes its run directory beside the parent's, so nesting never pushes a tmux socket path past the `sun_path` limit.
+-  No code hands a child a `TMPDIR` that is not a run directory.
++  No code hands a child a `TMPDIR` that is not a run directory or a session directory.
+ - `tmuxkit.Main` removes the run directory after a test binary's run, and `lym`'s `main` removes it on normal exit.
+ - `Root.Sweep` removes the run directories of dead owners.
+   It removes a directory past the creation grace of 10 minutes whose lock the sweep can take, or that has none.
+   It never reads inside a live run directory and never touches an unprefixed entry, a file or a link.
++  It takes only `r`-prefixed entries, so it never takes a session directory.
+ - Creel's per-hub socket is `creel/<shortname>-<h>/creel.sock` under the root, alone in its hub's directory.
+   The creel root `creel` and each hub's directory are created 0700 and refused unless they are real directories owned by the user.
+   `creel` is an unprefixed entry, which `Root.Sweep` never touches, so it never removes a socket.
