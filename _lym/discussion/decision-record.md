@@ -273,6 +273,13 @@ D1, D4, D5 (its gate kinds and its broker run directory included) and D7's canar
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 2: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-2-review.md; fixer report: _lym/reviews/code/round-2-fixer-report.md.
+  - N3 (class decision, severity LOW, open in rounds 2)
+  - guard-widenings-no-loosened-check-trailer (class design, severity MEDIUM, open in rounds 1, 2)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
 
 - A broad test of `internal/strandbroker` (new), at the lowest tier with no tmux, holds the rules of D3, D4 and D5 over a table of callers and requests:
