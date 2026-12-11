@@ -4932,3 +4932,6 @@
 {"time":"2026-12-11T11:45:05.265290875Z","id":"963c1a82fa7001b1","machine":"neve","actor":"arbiter","slug":"board-note-slug-path-escape","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
 {"time":"2026-12-11T11:45:05.639187637Z","id":"b3a19ee0615cb67b","machine":"neve","actor":"operator","handle":"E1","slug":"board-note-slug-followup-c3fbd1","kind":"board-write","what":"created E1 board-note-slug-followup-c3fbd1 (note)","why":""}
 {"time":"2026-12-11T11:45:05.801132852Z","id":"495c1fd616dd27fb","machine":"neve","actor":"arbiter","slug":"board-note-slug-path-escape","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
+{"time":"2026-12-11T11:50:41.742467352Z","id":"7bf1d88944a357aa","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.gate_host local → auto in the default layer","why":""}
+{"time":"2026-12-11T11:50:41.742467353Z","id":"713a6d1b46fe71a4","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.hub_max_runs 6 → 9 in the default layer","why":""}
+{"time":"2026-12-11T11:50:41.742467354Z","id":"3e0de296466d24a6","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.max_runs 6 → 9 in the default layer","why":""}
