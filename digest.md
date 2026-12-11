@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:49:34Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:49:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## autonomy-cells-overrides
 
+- 12-11 19:49 settle by ly:orch: goto Plan-Write, because Operator decision 2026-12-11 drops the slack-operator-only rule; the plan fixer asked for a rewrite at Plan-Write
 - 12-11 19:49 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-11 19:49 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 19:48 board-write by operator: replaced the decision record of T6 autonomy-cells-overrides
