@@ -1,6 +1,6 @@
 # Turn loom's Friction-Reflect row into a stub that reflects nothing
 
-`friction-reflect-stub` · Task · enhancement, loom, friction, shed, docs · landing · Finalize
+`friction-reflect-stub` · Task · enhancement, loom, friction, shed, docs · done
 
 Decision record: [Sketch](decision-friction-reflect-stub.md)
 
