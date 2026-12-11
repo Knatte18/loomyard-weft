@@ -1,28 +1,25 @@
-# parentlock: read an unreaped lock holder as dead
+# parentlock: read an exited, unreaped lock holder as dead
 
-`parentlock.ProcessAlive` decides whether a parent-lock holder, a queue ticket owner, a landing-queue entry, a wait record's writer and the other records judged by it still live.
-It checked the pid with `proc.IsAlive`, which sends signal 0, then compared the start time in `/proc/<pid>/stat` to the recorded one.
-On Linux a process that exited before its parent reaped it is a zombie: it still answers signal 0 and its stat still holds the start time, so it read as live.
-A holder that died unreaped kept the parent lock, and every run queued behind it stalled, for as long as its parent left it unreaped.
+On Linux, a process that has exited but has not been reaped by its parent still answers signal 0 and keeps its start time.
+`parentlock.ProcessAlive` therefore read such a zombie as live.
+A dead holder kept the parent lock, and stalled the queue behind it, until its parent reaped it.
 
-`ProcessAlive` now asks `proc.IsRunning`, which is `IsAlive` plus a check that the stat state is not `Z`.
-The recycled-pid check by start time is unchanged.
-The package doc's liveness section and the function's doc comment say an unreaped owner is not alive.
+`ProcessAlive` now checks `proc.IsRunning`, which excludes zombies, in place of `proc.IsAlive`.
 
-## Tests
+The change reaches every user of `ProcessAlive`, not only the parent lock.
+That includes queue tickets, landing-queue entries, wait and pause records, and move records:
+each now treats a zombie owner as dead.
 
-`TestProcessAlive_UnreapedHolderReadsAsDead` (tier 1, Linux) starts a `sleep` child, checks it reads as alive, kills it and waits for its exit with `waitid(WEXITED|WNOWAIT)`, which leaves it a zombie.
-`ProcessAlive` must then report false.
-It fails on the old code, which reported the zombie as alive.
+A Linux test in `internal/parentlock` checks that a running child reads as alive,
+and that the same child reads as dead once it has exited and before it is reaped.
 
-## Design decisions
+## Not fixed here
 
-- Windows is left as it is.
-  There `proc.StartTime` reports no start time, so writers record an empty one and a recycled pid still reads as the dead holder.
-  `proc.IsRunning` equals `proc.IsAlive` on Windows, so this change does not alter Windows behaviour;
-  telling a recycled pid apart there needs a recorded creation time, a record-format change beyond this fix.
+On Windows `proc.StartTime` returns no start time, and `proc.IsRunning` is the same check as `proc.IsAlive`.
+This change therefore does not alter Windows behaviour:
+`ProcessAlive` there still cannot tell a recycled pid from the dead holder by start time.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** parentlock
+**Blast radius:** liveness
