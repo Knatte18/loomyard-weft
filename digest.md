@@ -1,14 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T11:10:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T11:11:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## B1 teardown-readonly-scratch
-
-- 12-11 11:10 board-write by ly:orch: created B1 teardown-readonly-scratch (note)
 
 ## tent-policy-prob-followup-5959d9
 
+- 12-11 11:11 settle by tackler: driver spawn at blocked of Worktree-Teardown: tackler spawned, to attempt-2
 - 12-11 11:10 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-11 11:10 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 11:10 settle by tackler: driver spawn at blocked of Worktree-Teardown: tackler spawned, to attempt-1
@@ -19,6 +16,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 09:10 board-write by ly:orch: changed T7 tent-policy-prob-followup-5959d9: profile none → solid, recipe none → darn, because operator 2026-12-11 triage go-ahead on items 1-7
 - 12-11 09:10 board-write by ly:orch: changed T7 tent-policy-prob-followup-5959d9: handle E5 → T7, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
 - 12-11 07:56 board-write by operator: created E5 tent-policy-prob-followup-5959d9 (note)
+
+## B1 teardown-readonly-scratch
+
+- 12-11 11:10 board-write by ly:orch: created B1 teardown-readonly-scratch (note)
 
 ## trial-writer-cannot-wire-hub
 
