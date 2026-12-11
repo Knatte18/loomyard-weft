@@ -1,34 +1,50 @@
-# Read a failed fixer poll again before ending the fixer
+# gatefixer: retry a failed fixer poll instead of killing the fixer
 
-`gatefixer.Await` polls a cold fixer once a second.
-Any failed read during a poll made it return an error at once:
-a reply stat that failed with anything but not-exist, an events file read or parse, or a reed status read.
-Every caller takes that error as the fixer's death.
-`rowWrap.wait` stops the strand and marks the record dead with reason `died`.
-`rowStore.budget` then counts that record as a spent attempt,
-so one transient read failure killed a healthy fixer and used up one of the visit's fixer attempts.
+`gatefixer.Await` returned at once on any error from its poll of the fixer's state:
+a reply stat failing with anything but not-exist,
+an events file read or parse failing in `TurnEndedAfter`,
+or a failed `reed` status read in `StrandLive`.
+`rowWrap.wait` treats any error from `Await` as the fixer's death:
+it stops the strand and marks the record `dead` with reason `died`.
+So one transient read failure killed a healthy cold fixer,
+the gate reported that the fixer ended without a reply,
+and `rowStore.budget` counted the dead record as one of the visit's spent fixer attempts.
 
-## What changes
+Now a failed poll is logged as a warning and read again on the next tick.
+`Await` returns the error only once `pollFailureLimit` (5) polls in a row have failed;
+any successful poll resets the count.
 
-- `Await` reads a failed poll again on the next tick, logging a warning with the failure count.
-  It returns the failure only once `pollFailureLimit` (5) polls in a row failed;
-  a successful poll resets the count.
-- A failing poll ignores the wait's deadline.
-  Otherwise a wait that returned running mid-failure would restart the count on the caller's next wait,
-  and a read that never recovers would never end the fixer.
-  A persistent failure therefore costs at most four extra seconds before it ends the fixer as before.
-- The fix sits in `Await` itself, so every caller gets it:
-  the row-gate wrap, the verify fixers of the implementers, and the detached gate fixer.
-- The errors `Await` returns before it polls, an unparsable spawn time and an unknown engine, are unchanged: they cannot recover on a retry.
+## Design decisions
+
+- A run of failing polls ignores the wait's deadline.
+  Returning `StatusRunning` mid-failure would let the caller start a new `Await` with the count reset to zero,
+  so a read that never recovers would never end the fixer.
+  The cost is that `Await` may run past `wait` by up to four poll ticks.
+  The doc comments of `Fixer.Await`, `gatefixer.Await`, `FixPlanAwait` and `FixVerifyAwait` now say it blocks "for about wait" rather than "up to wait".
+- The bound counts consecutive failures, not total ones,
+  so scattered glitches across a long wait never add up to a kill.
+- `rowWrap.wait` and `rowStore.budget` are unchanged:
+  an error that survives the bound still kills the fixer and spends an attempt, as before.
 
 ## Tests
 
-`TestAwait` gains two rows that fail the reed status read for the first polls:
-four failures leave the fixer running with nothing stopped,
-and five failures return the error.
-The first row fails before the fix, where the first failure was returned.
+`TestAwait` gains table rows driving the `reed` status read through a fake that fails on chosen reads:
+four failures in a row keep the fixer running,
+five return an error,
+and a successful poll between two runs of four resets the count.
+Each row also checks that no strand was stopped.
+
+## To check by hand
+
+- Confirm that no caller of `Await` depends on it returning strictly within `wait`;
+  a run of failing polls can now extend a wait by up to four seconds.
+  The callers outside `gatefixer` are `websterengine.awaitFixerStrand`, which calls `gatefixer.Await` directly,
+  and `weaverengine` and `gatecli`'s detached fixer, which call `Fixer.Await`.
 
 ## Merge danger
 
+Every fixer wait runs through `gatefixer.Await`:
+the plan and verify fixers in `websterengine`, the fixer wait in `weaverengine`, and the detached fixer in `gatecli`.
+
 **Door:** two-way
-**Blast radius:** gatefixer
+**Blast radius:** fixers
