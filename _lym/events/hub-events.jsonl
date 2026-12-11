@@ -5400,3 +5400,4 @@
 {"time":"2026-12-11T16:13:19.963415218Z","id":"88f08be064f0850e","machine":"neve","actor":"ly:orch","handle":"T4","slug":"escalation-forward-settled","kind":"board-write","what":"changed T4 escalation-forward-settled: released, status draft → none","why":""}
 {"time":"2026-12-11T16:13:20.656097424Z","id":"34519c4c583a0c38","machine":"neve","actor":"ly:DOBBY","slug":"escalation-forward-settled","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T16:13:24.126590801Z","id":"78fcdf7fa42bdbdf","machine":"neve","actor":"ly:orch","handle":"T4","slug":"escalation-forward-settled","kind":"board-write","what":"changed T4 escalation-forward-settled: body, labels","why":""}
+{"time":"2026-12-11T16:17:07.345628291Z","id":"2772790a25acf806","machine":"neve","actor":"operator","handle":"T21","slug":"board-raddle-wai-followup-38217f","kind":"board-write","what":"removed T21 board-raddle-wai-followup-38217f","why":""}

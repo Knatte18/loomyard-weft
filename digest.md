@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T16:13:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T16:17:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T21 board-raddle-wai-followup-38217f
+
+- 12-11 16:17 board-write by operator: removed T21 board-raddle-wai-followup-38217f
+- 12-11 16:12 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-11 15:34 run-start by ly:DOBBY: started the run's first pass
+- 12-11 15:09 board-write by ly:orch: changed T21 board-raddle-wai-followup-38217f: released, status draft → none
+- 12-11 15:08 board-write by ly:orch: changed T21 board-raddle-wai-followup-38217f: profile none → solid
+- 12-11 15:08 board-write by ly:orch: changed T21 board-raddle-wai-followup-38217f: depends_on, handle E8 → T21, kind note → task, status none → draft
+- 12-11 14:31 board-write by operator: created E8 board-raddle-wai-followup-38217f (note)
 
 ## T4 escalation-forward-settled
 
@@ -10,15 +20,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 16:13 board-write by ly:orch: changed T4 escalation-forward-settled: released, status draft → none
 - 12-11 16:13 board-write by ly:orch: changed T4 escalation-forward-settled: profile none → light
 - 12-11 16:13 board-write by ly:orch: changed T4 escalation-forward-settled: handle E2 → T4, kind note → task, status none → draft
-
-## board-raddle-wai-followup-38217f
-
-- 12-11 16:12 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-11 15:34 run-start by ly:DOBBY: started the run's first pass
-- 12-11 15:09 board-write by ly:orch: changed T21 board-raddle-wai-followup-38217f: released, status draft → none
-- 12-11 15:08 board-write by ly:orch: changed T21 board-raddle-wai-followup-38217f: profile none → solid
-- 12-11 15:08 board-write by ly:orch: changed T21 board-raddle-wai-followup-38217f: depends_on, handle E8 → T21, kind note → task, status none → draft
-- 12-11 14:31 board-write by operator: created E8 board-raddle-wai-followup-38217f (note)
 
 ## tent-credentials-out
 
@@ -1292,7 +1293,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 16:51 landing by ly:DOBBY: ts-loomcli-parent-push: landed as 3e7486a84433
 - 12-10 16:29 settle by ly:AUTONOMY: relayed the answerer's answer to question #7150 to ly:ts-loomcli-parent-push:darn, because the answerer answered within the run's records
 - 12-10 16:28 settle by ly:AUTONOMY: started an answerer for question #7150 from ly:ts-loomcli-parent-push:darn, because the answerer-start row gives lym the start at the run's level
-- 12-10 16:16 run-start by ly:DOBBY: started the run's first pass
 
 ## review-spend-remeasure
 
@@ -1301,11 +1301,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## ts-loomcli-queue-flows
 
 - 12-10 16:17 landing by ly:DOBBY: ts-loomcli-queue-flows: landed as 314b09edfede
-
-## role-cache-ttl-at-launch
-
-- 12-10 16:13 landing by ly:DOBBY: role-cache-ttl-at-launch: landed as 798a0a1967e6
-- 12-10 16:13 board-write by operator: removed T5 role-cache-ttl-at-launch
 
 ## Events with no entry
 
