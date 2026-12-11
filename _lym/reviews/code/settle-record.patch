@@ -1,0 +1,208 @@
+diff --git a/internal/tendercli/deps.go b/internal/tendercli/deps.go
+index d62af77e6..e4d51a14a 100644
+--- a/internal/tendercli/deps.go
++++ b/internal/tendercli/deps.go
+@@ -136,6 +136,7 @@ func HubDeps(location *lymcwd.Location, strand string) (tenderengine.Deps, []str
+ 				return hubgeom.ParentOf(location, slug)
+ 			})
+ 		},
++		PullBolt: func() error { return pullBolt(location.HubPath) },
+ 		BoltHold: func() (tenderengine.BoltHoldState, error) { return boltHoldState(location.HubPath) },
+ 		// A narrowed session's domain reaches its own pair and the board, so it starts no other pair's or the prime's pusher.
+ 		// The dobby's tick starts the rest, and a lift's report lists a skipped push as neither spawned nor failed.
+diff --git a/internal/tendercli/runintents.go b/internal/tendercli/runintents.go
+index 290fa3477..b822e5707 100644
+--- a/internal/tendercli/runintents.go
++++ b/internal/tendercli/runintents.go
+@@ -195,18 +195,26 @@ func ownerElsewhere(prime *lymcwd.Location, slug string) (owner, subject string,
+ 	return effective, subject, nil
+ }
+ 
+-// boltHoldState reads the adopt hold the hub's Bolt records, after a pull.
+-// An unreachable origin reads the local Bolt.
++// pullBolt brings the hub's Bolt up to date before its adopt hold is read.
++// An unreachable origin leaves the local Bolt as it is, and a hub with no Bolt checkout pulls nothing.
+ // Any other failed pull is returned naming its detail.
+-// A hub with no Bolt checkout records no hold.
+-// The fix task is the one an adopt-fix hold stands over, and only while no other hold holds it.
+-func boltHoldState(hubPath string) (tenderengine.BoltHoldState, error) {
++func pullBolt(hubPath string) error {
+ 	boltDir := fabriclayout.BoltDir(hubPath)
+ 	if _, err := os.Stat(boltDir); errors.Is(err, os.ErrNotExist) {
+-		return tenderengine.BoltHoldState{}, nil
++		return nil
+ 	}
+ 	if err := boardengine.PullBolt(boltDir); err != nil && !errors.Is(err, boardengine.ErrOwnerOriginUnreachable) {
+-		return tenderengine.BoltHoldState{}, fmt.Errorf("the board could not be pulled: %w", err)
++		return fmt.Errorf("the board could not be pulled: %w", err)
++	}
++	return nil
++}
++
++// boltHoldState reads the adopt hold the hub's local Bolt records, pulling nothing.
++// A hub with no Bolt checkout records no hold.
++// The fix task is the one an adopt-fix hold stands over, and only while no other hold holds it.
++func boltHoldState(hubPath string) (tenderengine.BoltHoldState, error) {
++	if _, err := os.Stat(fabriclayout.BoltDir(hubPath)); errors.Is(err, os.ErrNotExist) {
++		return tenderengine.BoltHoldState{}, nil
+ 	}
+ 	owners, err := boardengine.ReadOwners(fabriclayout.BoardDir(hubPath))
+ 	if err != nil {
+diff --git a/internal/tenderengine/doc.go b/internal/tenderengine/doc.go
+index 785292f31..983fdff89 100644
+--- a/internal/tenderengine/doc.go
++++ b/internal/tenderengine/doc.go
+@@ -56,6 +56,8 @@
+ // While a hold stands, a resume leaves every `bolt-hold` entry standing
+ // and refuses `lym tender resume <slug>` of a slug whose own entry is a `bolt-hold` one.
+ // `Deps.BoltHold` reads the hold the local Bolt records, and a nil seam reads none.
++// A resume reads it under the pause record's lock, after `Deps.PullBolt` brings the Bolt up to date outside it,
++// so an adopt whose hold and bolt-hold entries land while the resume runs has those entries kept.
+ //
+ // # Revive
+ //
+diff --git a/internal/tenderengine/report.go b/internal/tenderengine/report.go
+index c45596261..0c43e0b72 100644
+--- a/internal/tenderengine/report.go
++++ b/internal/tenderengine/report.go
+@@ -106,7 +106,10 @@ type Deps struct {
+ 	Orchs func() ([]Orch, error)
+ 	// Owners lists each local pair with its effective owner and each run-held entry owned elsewhere; nil reports none.
+ 	Owners func() ([]PairOwner, error)
++	// PullBolt brings the local Bolt up to date before a resume reads its adopt hold; nil pulls nothing.
++	PullBolt func() error
+ 	// BoltHold reads the adopt hold the local Bolt records, which a resume judges; nil reads no hold.
++	// A resume calls it while it holds the pause record's lock, so it pulls nothing.
+ 	BoltHold func() (BoltHoldState, error)
+ 	// PushPair spawns the detached push of the pair slug names; nil spawns none.
+ 	// It returns ErrSpawnSkipped when it starts none on purpose.
+diff --git a/internal/tenderengine/resume.go b/internal/tenderengine/resume.go
+index 612ee553a..bcba39d19 100644
+--- a/internal/tenderengine/resume.go
++++ b/internal/tenderengine/resume.go
+@@ -123,8 +123,11 @@ type StaleProcess struct {
+ // A request's Verdict and Clear run before the lift, as ResumeRequest describes.
+ // A resume with no slug leaves every entry that carries a hold reason standing; only a resume naming its slug lifts it.
+ // While the board's adopt hold stands, a resume leaves every bolt-hold slug entry standing.
+-// It refuses a slug whose own entry is a bolt-hold one, with nothing lifted or cleared.
++// It refuses a slug whose own entry is a bolt-hold one, with nothing lifted.
++// Such a refusal clears nothing either, unless the hold or that entry appeared after the resume first read them.
+ // It replaces each other slug entry it lifts with a bolt-hold entry, bar the hold's fix task.
++// The lift reads the hold under the pause record's lock,
++// so a hold an adopt writes while the resume runs is judged together with the bolt-hold entries it adds.
+ func Resume(deps Deps, req ResumeRequest) (ResumeReport, error) {
+ 	retry := fmt.Sprintf("%q", "lym tender resume "+req.Slug)
+ 	if req.Verdict != nil {
+@@ -137,17 +140,20 @@ func Resume(deps Deps, req ResumeRequest) (ResumeReport, error) {
+ 			return ResumeReport{}, refusal
+ 		}
+ 	}
+-	hold, err := readBoltHold(deps)
+-	if err != nil {
+-		return ResumeReport{}, fmt.Errorf("resume: read the adopt hold of the board to decide what %s lifts: %w; way forward: fix the cause, then run %s again", retry, err, retry)
++	if deps.PullBolt != nil {
++		if err := deps.PullBolt(); err != nil {
++			return ResumeReport{}, fmt.Errorf("resume: bring the board up to date to read its adopt hold: %w; way forward: fix the cause, then run %s again", err, retry)
++		}
+ 	}
+-	if hold.Standing && req.Slug != "" {
++	if req.Slug != "" {
++		// Judged here first so a refused slug has nothing cleared;
++		// the lift judges the hold again under the record lock, where an adopt that lands meanwhile is seen.
+ 		record, err := pauserecord.Read(deps.RecordPath)
+ 		if err != nil {
+ 			return ResumeReport{}, err
+ 		}
+-		if own, found := ownEntry(record, req.Slug); found && own.Caller == pauserecord.BoltHoldCaller {
+-			return ResumeReport{}, boltHoldRefusal(req.Slug, cmp.Or(own.Machine, hold.Machine))
++		if _, err := readResumeHold(deps, record, req.Slug, retry); err != nil {
++			return ResumeReport{}, err
+ 		}
+ 	}
+ 	if req.Clear != nil {
+@@ -157,6 +163,10 @@ func Resume(deps Deps, req ResumeRequest) (ResumeReport, error) {
+ 	}
+ 	now := deps.Now()
+ 	return liftEntries(deps, func(record *pauserecord.Record) ([]pauserecord.Entry, error) {
++		hold, err := readResumeHold(deps, *record, req.Slug, retry)
++		if err != nil {
++			return nil, err
++		}
+ 		var targets, kept []pauserecord.Entry
+ 		for _, live := range record.Live {
+ 			switch {
+@@ -181,6 +191,23 @@ func Resume(deps Deps, req ResumeRequest) (ResumeReport, error) {
+ 	})
+ }
+ 
++// readResumeHold reads the adopt hold that a resume of slug judges against record.
++// It refuses slug when the hold stands and the own entry of slug in record is a bolt-hold one.
++// The empty slug is never refused.
++func readResumeHold(deps Deps, record pauserecord.Record, slug, retry string) (BoltHoldState, error) {
++	hold, err := readBoltHold(deps)
++	if err != nil {
++		return BoltHoldState{}, fmt.Errorf("resume: read the adopt hold of the board to decide what %s lifts: %w; way forward: fix the cause, then run %s again", retry, err, retry)
++	}
++	if !hold.Standing || slug == "" {
++		return hold, nil
++	}
++	if own, found := ownEntry(record, slug); found && own.Caller == pauserecord.BoltHoldCaller {
++		return BoltHoldState{}, boltHoldRefusal(slug, cmp.Or(own.Machine, hold.Machine))
++	}
++	return hold, nil
++}
++
+ // EntryRef names one pause entry by its scope, caller and pause time.
+ type EntryRef struct {
+ 	Scope    string    `json:"scope"`
+diff --git a/internal/tenderengine/resume_test.go b/internal/tenderengine/resume_test.go
+index b2ac91981..7d7f9e4d7 100644
+--- a/internal/tenderengine/resume_test.go
++++ b/internal/tenderengine/resume_test.go
+@@ -577,6 +577,46 @@ func TestResume(t *testing.T) {
+ 				t.Errorf("live entries %+v, Clear calls %d; want the entry live and no Clear", live, cleared)
+ 			}
+ 		}},
++		{"an adopt hold that lands after a hub-wide resume starts keeps the bolt-hold entry its adopt wrote", func(t *testing.T) {
++			e := newEnv(t, newPair("p2"))
++			e.boltHold = &BoltHoldState{}
++			now := e.clock.Now()
++			e.seedLive(hubEntry(now))
++			// adoptLands is the adopt landing before the lift: its hold stands and the dobby writes the bolt-hold entry of p2.
++			adoptLands := func() error {
++				*e.boltHold = BoltHoldState{Standing: true, Machine: "oslo"}
++				e.seedLive(hubEntry(now), pauserecord.Entry{Scope: "p2", PausedAt: now, GraceEnd: now, Caller: pauserecord.BoltHoldCaller, Machine: "oslo"})
++				return nil
++			}
++
++			report, err := Resume(e.deps(), ResumeRequest{Clear: adoptLands})
++
++			if err != nil || !reflect.DeepEqual(report.Resumed, []string{pauserecord.ScopeHub}) || len(e.pushedPairs) != 0 {
++				t.Errorf("report %+v, err %v, pushed %v; want the hub entry resumed alone and no pair pushed", report, err, e.pushedPairs)
++			}
++			if live := e.record().Live; len(live) != 1 || live[0].Scope != "p2" || live[0].Caller != pauserecord.BoltHoldCaller {
++				t.Errorf("live entries = %+v; want the bolt-hold entry of p2 standing", live)
++			}
++		}},
++		{"an adopt hold that lands after a slug resume starts refuses the slug's bolt-hold entry, leaving it live", func(t *testing.T) {
++			e := newEnv(t, newPair("p1", "a"))
++			e.boltHold = &BoltHoldState{}
++			now := e.clock.Now()
++			e.seedLive(pauserecord.Entry{Scope: "p1", PausedAt: now, GraceEnd: now, Caller: pauserecord.BoltHoldCaller, Machine: "oslo", Sessions: []pauserecord.Session{recorded("p1", "a")}})
++			adoptLands := func() error {
++				*e.boltHold = BoltHoldState{Standing: true, Machine: "oslo"}
++				return nil
++			}
++
++			_, err := Resume(e.deps(), ResumeRequest{Slug: "p1", Clear: adoptLands})
++
++			if err == nil || !strings.Contains(err.Error(), "tender: p1 is held by an adopt on machine oslo") {
++				t.Errorf("err = %v; want the bolt-hold refusal naming oslo", err)
++			}
++			if live := e.record().Live; len(live) != 1 || live[0].Scope != "p1" || live[0].Caller != pauserecord.BoltHoldCaller {
++				t.Errorf("live entries = %+v; want the bolt-hold entry of p1 standing", live)
++			}
++		}},
+ 		{"a landed terminal verdict lifts the slug's entry, with Clear called before the lift", func(t *testing.T) {
+ 			e := newEnv(t, newPair("p1"))
+ 			e.seedLive(pauserecord.Entry{Scope: "p1", PausedAt: e.clock.Now(), GraceEnd: e.clock.Now(), Caller: "EXTERNAL"})
