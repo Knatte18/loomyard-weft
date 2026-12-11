@@ -1,4 +1,4 @@
-<!-- lym-stencil: sha256=665d17092179dd542d1db44755c374d0e1ceda5e1cadec61d0d67bd63fee7852 build=4b13afef9a2b9244a32293802c49461881237e5d time=2026-12-05T19:45:18Z -->
+<!-- lym-stencil: sha256=ef7fe3d976266d05e8fb1cd39563e559161e659dbc82b87bc52bef68484dfaea build=5bb4178ecb56363608cdcd13b70630c05313dcf3 time=2026-12-11T15:49:06Z -->
 
 # Loom plan-checks spec — the plan gate's validation checks
 
@@ -62,11 +62,21 @@ Under `language: none` the glyph checks are skipped:
 - `card-retired-label` — a format-3 label, one finding per occurrence.
   Format-3 labels are `**What:**`, `**Context:**`, `**Edits:**`, `**Creates:**` and `**Deletes:**`.
   The rest are `**Moves:**`, `**Depends-on:**` and the lowercase `**verify:**`.
+  `**Depends-on:**` became `**After:**`.
 - `card-missing-field` — a card lacks `Intent:`.
   It also fires on a card that lacks `ImpactSummary:` while a group is `Edit`, `Extends` or `Delete`.
 - `card-field-empty` — a label with nothing under it:
-  an empty target group, an empty `Uses:`, a blank `Intent:` or `ImpactSummary:`.
+  an empty target group, an empty `Uses:` or `After:`, a blank `Intent:` or `ImpactSummary:`.
 - `card-field-overlap` — one entry in both a card's targets and its `Uses:`.
+- `after-card-unknown` — an `After:` entry that spells no card id of the Card Index.
+  Way forward: the id as the Card Index gives it, `<number>-<slug>`, or drop the entry when that card was removed.
+- `after-card-not-earlier` — an `After:` entry naming the card itself or a later card.
+  Way forward: move the work the card needs into a card before it, or drop the entry.
+- `dependency-undeclared` *(loomshed)* — a pending card's `Intent:` names an earlier pending card that its `After:` does not list.
+  The Intent names a card by its id or by a bare reference such as `card 3`, `cards 2 and 4` or `cards 2–4`;
+  a reference glued to a preceding hyphen, as in `insert-card 3`, names none.
+  Way forward: add the card's id under `**After:**`, or reword the Intent so it names no card it does not wait on.
+  Not run at dispatch.
 - `impact-summary-multiline` — lines that are not a label follow `ImpactSummary:`.
 - `extends-overlap` — a ref under `Extends` and under another type label of the same card.
   Way forward: keep it under one label, `**Edit:**` when the card changes what is there.
