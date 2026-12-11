@@ -17,3 +17,9 @@ Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md)
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-2870b8 -->
+- Ruled by arbiter on 2026-12-11, on finding F3, at round 1 at Code-Bouncer of run hub-language-setup-by-hand: Gap accepted: the language presets set no farm key, since gate.farm.enabled is set as part of pairing a farm (docs/gate-farm.md, Pairing) and gate.farm.toolchains depends on the hub's farm, not on its language row; the code and both hub guides stay as they are.
+<!-- /lym:ruling arbiter-r1-2870b8 -->
