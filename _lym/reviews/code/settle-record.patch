@@ -1,0 +1,448 @@
+diff --git a/docs/languages.md b/docs/languages.md
+index 5c6330ac5..c2e240c0e 100644
+--- a/docs/languages.md
++++ b/docs/languages.md
+@@ -7,7 +7,7 @@ A hub neither overrides a row nor adds one: only a lym release changes the table
+ 
+ ## What a row holds
+ 
+-A row has a `name`, a `files` group, a `gate` group and an optional `plan` group,
++A row has a `name`, a `files` group, a `gate` group, an optional `plan` group and an optional `session` group,
+ and either a `farm` block of its own, a `farm_from` naming the row whose block it uses, or neither.
+ `internal/langtable` parses it and refuses an unknown key, so a misspelt fact never reads as its zero value.
+ Every extension is a dot followed by lowercase letters and digits.
+@@ -71,6 +71,23 @@ The `plan` group, each key absent for a language whose plans have none:
+ - `formatter` is the formatter kind: the code `lym loom fmt` rewrites a source file of the language with.
+   `lym loom fmt` picks the row whose source extensions hold a file's extension.
+ 
++## The session group
++
++`session.settings` are the `NAME=value` environment entries every agent session of a hub of the row exports,
++each name once.
++A value that opens with `~/` is exported as a path under the user's home directory.
++A strand pane exports them ahead of its launch command, under the hub's `env.vars`, so a hub value of the same name wins.
++They reach the commands a session runs, and the children of a gate call that runs unconfined on this machine,
++which start from the session's environment.
++A gate shell run inside tenter gets only the names the gate sets itself,
++and a farm run drops an entry the session holds unchanged.
++
++The `typescript` row sets `npm_config_yes=false` and `npm_config_cache=~/.npm/agent-sessions`.
++A fresh task worktree holds no `node_modules` until the gate's build installs the lock,
++and npx there would otherwise run whatever registry package bears the name.
++With `yes` off npx fetches none unasked, and the sessions' own cache starts with none.
++[typescript-hub.md](typescript-hub.md) states the bounds.
++
+ ## The farm group
+ 
+ A row that owns a `farm` block is a farm language: a gate farm takes its tier runs.
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 16f2127e6..a41701d84 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -275,7 +275,7 @@ and leaves the rest of the report as it was.
+ ## languages — hubs of a language
+ 
+ - [typescript-hub-trial](typescript-hub-trial.md) — a darn task on a new TypeScript hub: what its gate, test reach, landing and farm did, and one note per gap.
+-  Outcome: open; nothing has yet acted on the study.
++  Outcome: the `node_modules` finding was acted on: a TypeScript hub's agent sessions export `npm_config_yes=false` and use an npm cache of their own, so npx neither fetches unasked a package the project does not hold nor runs one cached outside that cache; the other findings wait on their own notes.
+ 
+ ## loom — planning and agent instructions
+ 
+diff --git a/docs/research/typescript-hub-trial.md b/docs/research/typescript-hub-trial.md
+index 24404e093..05d8f627e 100644
+--- a/docs/research/typescript-hub-trial.md
++++ b/docs/research/typescript-hub-trial.md
+@@ -4,9 +4,11 @@
+ date: 2026-12-11
+ commit: 54b780b015
+ by: typescript-hub-trial, darn writer on claude-sonnet-5-5
+-status: open
++status: acted-on
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  the `node_modules` finding was acted on: a TypeScript hub's agent sessions export `npm_config_yes=false`
++  and use an npm cache of their own, so npx neither fetches unasked a package the project does not hold
++  nor runs one cached outside that cache; the other findings wait on their own notes.
+ ```
+ 
+ One darn task with profile `light` ran on a new hub over a small TypeScript project and landed with no halt.
+diff --git a/docs/typescript-hub.md b/docs/typescript-hub.md
+index 6368a91dc..ca62e4a7e 100644
+--- a/docs/typescript-hub.md
++++ b/docs/typescript-hub.md
+@@ -69,6 +69,28 @@ fails `npm ci` on this machine as it does on the farm.
+ The type check sits in the build because vitest strips types, so a type error fails no test.
+ `npx tsc --noEmit` reads the project's `tsconfig.json`, so keep `typescript` and `vitest` in the project's dependencies.
+ 
++Every agent session of the hub exports `npm_config_yes=false` and `npm_config_cache=~/.npm/agent-sessions`,
++the `typescript` row's session settings, so that npx runs no registry package the project does not hold,
++within the bounds below.
++With `yes` off npx fetches no package unasked, but it runs one an earlier npx left under `_npx` in its cache,
++so sessions use a cache of their own, which starts with no such install.
++A fresh task worktree holds no `node_modules` until its first gate call runs the build:
++there `npx tsc --noEmit` fails with `canceled`, rather than running the unrelated `tsc` package.
++A session type checks its work by running a gate call, whose build installs the lock and type checks.
++
++Bound: the sessions' cache starts empty, so the first install on a machine downloads every package again.
++It also replaces a cache location an npmrc file sets.
++An `npm_config_cache` in `env.vars` moves it, and npx then runs whatever that cache holds under `_npx`.
++
++Bound: a package a session fetches with `npx --yes` stays in the sessions' cache,
++and a later bare npx of its name runs it.
++
++Bound: a bare npx of a tool the project does not hold fails in a session even when `~/.npm` already holds it,
++as for an MCP server started that way.
++`npx --yes` fetches it into the sessions' cache.
++
++Bound: npx still runs a tool installed globally, or in a `node_modules` of a directory above the worktree.
++
+ Bound: a change of `package-lock.json` or `package.json` while another gate call of the worktree runs
+ reinstalls under that call.
+ The install removes the `node_modules` the running call reads, so its vitest tiers fail.
+diff --git a/internal/envconfig/doc.go b/internal/envconfig/doc.go
+index 88ad4254b..1eaac663d 100644
+--- a/internal/envconfig/doc.go
++++ b/internal/envconfig/doc.go
+@@ -10,6 +10,7 @@
+ //
+ // Precedence, most specific first:
+ // a gate tier's or build's own `env`, or a Drift step's, then this module, then the environment lym inherits.
++// A strand pane exports this module's variables over the session settings of the hub's language row.
+ // The .NET build-server switches lym forces, `proc.BuildServerOffEnv`, stay lym's own in gate runs and strand panes.
+ // A module variable of such a name is dropped there.
+ //
+diff --git a/internal/hubgeom/geometry_integration_test.go b/internal/hubgeom/geometry_integration_test.go
+index e02b81e8f..b4f4df17e 100644
+--- a/internal/hubgeom/geometry_integration_test.go
++++ b/internal/hubgeom/geometry_integration_test.go
+@@ -287,6 +287,31 @@ func TestGeometryOverRealHub(t *testing.T) {
+ 		if want := map[string]string{"COMMONLIB_REPO": "/home/me/commonlib", "MODE": "ci"}; err != nil || !reflect.DeepEqual(got, want) {
+ 			t.Errorf("PaneEnv() = %v, %v; want %v", got, err, want)
+ 		}
++
++		gateFile := configengine.ConfigFile(h.BoardDir(), "gate")
++		if err := os.WriteFile(gateFile, []byte("scoper: typescript\n"), 0o644); err != nil {
++			t.Fatal(err)
++		}
++		t.Cleanup(func() { _ = os.Remove(gateFile) })
++		got, err = geom.PaneEnv()
++		home, homeErr := os.UserHomeDir()
++		if homeErr != nil {
++			t.Fatal(homeErr)
++		}
++		want := map[string]string{"COMMONLIB_REPO": "/home/me/commonlib", "MODE": "ci", "npm_config_yes": "false", "npm_config_cache": filepath.Join(home, ".npm", "agent-sessions")}
++		if err != nil || !reflect.DeepEqual(got, want) {
++			t.Errorf("PaneEnv() on a typescript hub = %v, %v; want %v, the row's session settings under the env module", got, err, want)
++		}
++
++		machineFile := configengine.MachineFile(h.BoardDir(), "env")
++		if err := os.WriteFile(machineFile, []byte("vars:\n  COMMONLIB_REPO: /home/me/commonlib\n  npm_config_yes: \"true\"\n"), 0o644); err != nil {
++			t.Fatal(err)
++		}
++		got, err = geom.PaneEnv()
++		want["npm_config_yes"] = "true"
++		if err != nil || !reflect.DeepEqual(got, want) {
++			t.Errorf("PaneEnv() with an env value over the row's setting = %v, %v; want %v", got, err, want)
++		}
+ 	}) {
+ 		return
+ 	}
+diff --git a/internal/hubgeom/hubgeom.go b/internal/hubgeom/hubgeom.go
+index bfa5e270b..3a0026ad0 100644
+--- a/internal/hubgeom/hubgeom.go
++++ b/internal/hubgeom/hubgeom.go
+@@ -3,7 +3,9 @@
+ package hubgeom
+ 
+ import (
++	"errors"
+ 	"fmt"
++	"maps"
+ 	"os"
+ 	"path/filepath"
+ 	"strings"
+@@ -12,6 +14,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/envconfig"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/fabriclayout"
++	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/hubreconcile"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+@@ -58,8 +61,8 @@ func ReconcileBeforeLoad(l *lymcwd.Location) {
+ // ParentName is the orch name of the worktree the pair was created from, as resolved.
+ // An unresolvable parent logs a warning and leaves ParentName empty, since the parent is an optional escalation channel.
+ // SpawnOrder is told as a lazy closure over l (spawnorder.go), so building the geometry reads and spawns nothing.
+-// PaneEnv is likewise a lazy closure:
+-// it loads the hub's env config module, with this machine's override, at each strand launch.
++// PaneEnv is likewise a lazy closure that loads the session settings of the hub's language row at each strand launch.
++// It lays the hub's env config module, with this machine's override, over them.
+ // BootArea is set when the hub runs in a closed area or this process runs inside that area.
+ // It is also set, to a refusal, when the hub's area.enabled is on while it has no area file.
+ // It is an error to fail to tell the prime from a task worktree:
+@@ -141,25 +144,64 @@ func reedGeometry(l *lymcwd.Location, prime bool) reedengine.Geometry {
+ 	}
+ }
+ 
+-// paneEnv returns a closure that loads the variables of the hub's env config module for a strand pane in l's worktree.
+-// The module is loaded with this machine's override on each call.
++// paneEnv returns a closure that loads the variables a strand pane in l's worktree exports, on each call.
+ func paneEnv(l *lymcwd.Location) func() (map[string]string, error) {
+ 	return func() (map[string]string, error) {
+-		cfg, err := envconfig.LoadConfig(fabricengine.ConfigDirs(l))
++		cfg, err := sessionEnv(l)
+ 		return cfg.Vars, err
+ 	}
+ }
+ 
+-// EnvEntries returns a closure that loads the hub's env config variables for l's worktree as NAME=value entries.
++// EnvEntries returns a closure that loads the variables a strand pane in l's worktree exports, as NAME=value entries.
+ // It serves a command run outside a strand pane that must see what an agent in one sees.
+-// The module is loaded with this machine's override on each call.
++// The variables are loaded on each call.
+ func EnvEntries(l *lymcwd.Location) func() ([]string, error) {
+ 	return func() ([]string, error) {
+-		cfg, err := envconfig.LoadConfig(fabricengine.ConfigDirs(l))
++		cfg, err := sessionEnv(l)
+ 		return cfg.Entries(), err
+ 	}
+ }
+ 
++// sessionEnv loads the variables an agent session in l's worktree runs with:
++// the session settings of the hub's language row, with the hub's env config module laid over them.
++// The module is loaded with this machine's override, and a value it holds wins over the row's of the same name.
++// A hub whose gate config is not yet written names no row, so it adds no setting.
++// A gate config that fails to load is warned about and adds none either,
++// so the module's variables still reach the caller.
++func sessionEnv(l *lymcwd.Location) (envconfig.Config, error) {
++	dirs := fabricengine.ConfigDirs(l)
++	env, err := envconfig.LoadConfig(dirs)
++	if err != nil {
++		return envconfig.Config{}, err
++	}
++	gate, err := gateslot.LoadConfig(dirs)
++	if errors.Is(err, gateslot.ErrConfigAbsent) {
++		return env, nil
++	}
++	if err != nil {
++		logger.Warn("hubgeom: could not read the hub's language row, leaving its session settings out", "error", err)
++		return env, nil
++	}
++	return envconfig.Config{Vars: envconfig.Config{Vars: expandHome(gate.Language().Session.Settings)}.Beneath(env.Vars)}, nil
++}
++
++// expandHome returns a copy of settings in which a value that opens with ~/ is a path under the user's home directory.
++// An exported value is read as written, so a program would take the ~ for a directory name.
++// An unknown home directory leaves every value as it is.
++func expandHome(settings map[string]string) map[string]string {
++	expanded := maps.Clone(settings)
++	home, err := os.UserHomeDir()
++	if err != nil {
++		return expanded
++	}
++	for name, value := range expanded {
++		if below, ok := strings.CutPrefix(value, "~/"); ok {
++			expanded[name] = filepath.Join(home, below)
++		}
++	}
++	return expanded
++}
++
+ // BurlerGeometry builds a burlerengine.Geometry for l, passing the resolved Location's paths through untouched.
+ // It performs no os.Getwd, no git discovery and no path resolution of its own.
+ // The Cwd Resolution Invariant keeps internal/lymcwd the sole owner of cwd resolution.
+diff --git a/internal/langtable/doc.go b/internal/langtable/doc.go
+index 0c1f6808b..699af58e0 100644
+--- a/internal/langtable/doc.go
++++ b/internal/langtable/doc.go
+@@ -1,5 +1,6 @@
+ // Package langtable holds lym's language table: one row per language, read from one YAML file embedded in the binary.
+-// A row holds a language's files facts, gate facts and plan facts.
++// A row holds a language's files facts, gate facts and plan facts,
++// and the environment settings every agent session of a hub of the language exports.
+ // It names one adapter kind per concern for what data cannot say.
+ // A plan names a row by the row's name or by its glyph alphabet's name.
+ // A row may also own a farm block, or name the row whose block its farm runs use;
+diff --git a/internal/langtable/langtable.go b/internal/langtable/langtable.go
+index a403e6aae..6f0d26334 100644
+--- a/internal/langtable/langtable.go
++++ b/internal/langtable/langtable.go
+@@ -262,11 +262,23 @@ type Row struct {
+ 	Gate Gate
+ 	// Plan are the facts about the language's plans.
+ 	Plan Plan
++	// Session are the facts about the language's agent sessions.
++	Session Session
+ 	// Farm is the farm block the language's farm runs use: the row's own, or that of the row it names.
+ 	// It is nil for a language no farm runs.
+ 	Farm *Farm
+ }
+ 
++// Session are the facts about the agent sessions of a hub of one language.
++type Session struct {
++	// Settings map the name of each environment variable every agent session of the hub exports to its value.
++	// They guard what a session runs before the gate's build has prepared its worktree.
++	// One such is a package runner that would fetch a package the project does not hold.
++	// A value that opens with ~/ names a path under the home directory of the session's user.
++	// It is nil for a language whose sessions export none.
++	Settings map[string]string
++}
++
+ // Farm is a farm language's block: what a farm keeps and sets for the runs of the language.
+ type Farm struct {
+ 	// Toolchain is the code that reads the hub's toolchain and sets it up for a farm run.
+@@ -584,12 +596,19 @@ type rowFile struct {
+ 	Gate  gateFile `yaml:"gate"`
+ 	// Plan is the row's plan group, absent for a language whose plans have no fact of their own.
+ 	Plan planFile `yaml:"plan"`
++	// Session is the row's session group, absent for a language whose sessions export no setting.
++	Session sessionFile `yaml:"session"`
+ 	// Farm is the row's own farm block.
+ 	Farm *farmFile `yaml:"farm"`
+ 	// FarmFrom names the row whose farm block the row's runs use.
+ 	FarmFrom string `yaml:"farm_from"`
+ }
+ 
++// sessionFile is a row's session facts as they are spelled, each setting a NAME=value entry.
++type sessionFile struct {
++	Settings []string `yaml:"settings"`
++}
++
+ // farmFile is a farm block as it is spelled, its kinds still names.
+ type farmFile struct {
+ 	Toolchain      string   `yaml:"toolchain"`
+@@ -635,6 +654,7 @@ var extensionPattern = regexp.MustCompile(`^\.[a-z0-9]+$`)
+ // It refuses a row with both a farm block and a farm reference, and a farm reference to a row that owns no block.
+ // A block must name a program, a version pattern that compiles and a relative program path.
+ // Its run settings must be of the form NAME=value, with no placeholder but {home}, {temp}, {root} and {toolchain}.
++// A row's session settings must be of the form NAME=value too, each name once.
+ func Parse(data []byte) (Table, error) {
+ 	decoder := yaml.NewDecoder(bytes.NewReader(data))
+ 	decoder.KnownFields(true)
+@@ -723,6 +743,10 @@ func parseRow(spelled rowFile) (Row, error) {
+ 	if err != nil {
+ 		return Row{}, refusal("%w", err)
+ 	}
++	session, err := parseSession(spelled.Session)
++	if err != nil {
++		return Row{}, refusal("%w", err)
++	}
+ 	row := Row{
+ 		Name:  spelled.Name,
+ 		Files: spelled.Files,
+@@ -731,7 +755,8 @@ func parseRow(spelled rowFile) (Row, error) {
+ 			RedFirst: redFirst, RedFirstSharedBuild: spelled.Gate.RedFirstSharedBuild, BuildCache: buildCache, Extras: extras,
+ 			Narrowing: spelled.Gate.Narrowing,
+ 		},
+-		Plan: plan,
++		Plan:    plan,
++		Session: session,
+ 	}
+ 	if spelled.Farm == nil {
+ 		return row, nil
+@@ -766,6 +791,26 @@ func parsePlan(spelled planFile) (Plan, error) {
+ 	return Plan{GlyphAlphabet: spelled.GlyphAlphabet, TestFiles: spelled.TestFiles, Kind: kind, Formatter: formatter}, nil
+ }
+ 
++// parseSession resolves a row's session settings into variable names and values.
++// An entry that is not NAME=value, and a name given twice, are refused.
++func parseSession(spelled sessionFile) (Session, error) {
++	if len(spelled.Settings) == 0 {
++		return Session{}, nil
++	}
++	settings := make(map[string]string, len(spelled.Settings))
++	for _, setting := range spelled.Settings {
++		name, value, ok := strings.Cut(setting, "=")
++		if !ok || name == "" {
++			return Session{}, fmt.Errorf("its session setting %q; want NAME=value", setting)
++		}
++		if _, repeated := settings[name]; repeated {
++			return Session{}, fmt.Errorf("its session settings name %s twice; want each variable once", name)
++		}
++		settings[name] = value
++	}
++	return Session{Settings: settings}, nil
++}
++
+ // checkGlyphAlphabets refuses a glyph alphabet name that equals another row's name or that two rows share.
+ // A plan's language names a row by either name, so each name must pick one row.
+ func checkGlyphAlphabets(rows []Row) error {
+diff --git a/internal/langtable/langtable_test.go b/internal/langtable/langtable_test.go
+index 1b730724f..2c7d6252f 100644
+--- a/internal/langtable/langtable_test.go
++++ b/internal/langtable/langtable_test.go
+@@ -173,6 +173,32 @@ func TestShipped_PlanFactsResolveEachPlanLanguage(t *testing.T) {
+ 	}
+ }
+ 
++// TestShipped_SessionSettingsOfEachRow pins the variables each shipped row's agent sessions export.
++func TestShipped_SessionSettingsOfEachRow(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		row  string
++		want map[string]string
++	}{
++		{"go", nil},
++		{"none", nil},
++		{"dotnet", nil},
++		{"python", nil},
++		{"typescript", map[string]string{"npm_config_yes": "false", "npm_config_cache": "~/.npm/agent-sessions"}},
++	}
++	for _, tt := range tests {
++		row, ok := langtable.Shipped().Lookup(tt.row)
++		if !ok {
++			t.Errorf("Shipped().Lookup(%q) found no row; want one", tt.row)
++			continue
++		}
++		if diff := cmp.Diff(tt.want, row.Session.Settings, cmpopts.EquateEmpty()); diff != "" {
++			t.Errorf("Shipped().Lookup(%q).Session.Settings mismatch (-want +got):\n%s", tt.row, diff)
++		}
++	}
++}
++
+ // TestShipped_FarmBlocksOfEachFarmLanguage pins the farm languages, the farm language each row's runs use,
+ // and the kinds and programs of each farm block.
+ func TestShipped_FarmBlocksOfEachFarmLanguage(t *testing.T) {
+@@ -317,6 +343,9 @@ func TestParse_RefusesAMalformedTable(t *testing.T) {
+ 		{"AProgramPathOutsideTheDistribution", "languages:\n" + strings.Replace(farmRows, "bin/tool", "../tool", 1), `program_path "../tool"`},
+ 		{"ARunSettingWithNoName", "languages:\n" + strings.Replace(farmRows, "FIXED=1", "=1", 1), `run setting "=1"`},
+ 		{"AnUnknownPlaceholder", "languages:\n" + strings.Replace(farmRows, "FIXED=1", "FIXED={cache}", 1), "holds the placeholder {cache}"},
++		{"ASessionSettingWithNoName", "languages:\n" + validRow + "    session: {settings: [=false]}\n", `its session setting "=false"; want NAME=value`},
++		{"ASessionSettingWithNoValue", "languages:\n" + validRow + "    session: {settings: [npm_config_yes]}\n", `its session setting "npm_config_yes"`},
++		{"ASessionSettingNamedTwice", "languages:\n" + validRow + "    session: {settings: [A=1, A=2]}\n", "its session settings name A twice"},
+ 		{"TwoYAMLDocuments", "languages:\n" + validRow + "---\nlanguages:\n" + validRow, "more than one YAML document"},
+ 		{"AnUndeclaredPlanKind", "languages:\n" + validRow + "    plan: {kind: rust}\n", `its plan kind "rust"`},
+ 		{"AnUndeclaredFormatterKind", "languages:\n" + validRow + "    plan: {formatter: rustfmt}\n", `its formatter kind "rustfmt"`},
+diff --git a/internal/langtable/languages.yaml b/internal/langtable/languages.yaml
+index d52138be6..2439bfb95 100644
+--- a/internal/langtable/languages.yaml
++++ b/internal/langtable/languages.yaml
+@@ -201,6 +201,14 @@ languages:
+       # A card names a TypeScript file by its path or by a glyph whose unit is that path; the none kind seeds that file.
+       kind: none
+       formatter: none
++    session:
++      # A fresh worktree holds no node_modules until the gate's build installs the lock,
++      # and `npx tsc` there takes the unrelated registry package of that name.
++      # With yes off npx fetches no package, but it still runs one an earlier npx left under _npx in its cache,
++      # so sessions get a cache of their own.
++      settings:
++        - npm_config_yes=false
++        - npm_config_cache=~/.npm/agent-sessions
+     farm:
+       toolchain: node-dist
+       programs: [node, npm]
+diff --git a/internal/reedengine/geometry.go b/internal/reedengine/geometry.go
+index 80ab2684b..1041dbc23 100644
+--- a/internal/reedengine/geometry.go
++++ b/internal/reedengine/geometry.go
+@@ -68,7 +68,7 @@ type Geometry struct {
+ 	// It is called only by the status pins, at boot and attach.
+ 	Buttons func() (ButtonContext, error)
+ 	// PaneEnv supplies the environment variables every strand pane exports before its launch command, name to value:
+-	// the hub's env config module with this machine's override.
++	// the session settings of the hub's language row, with the hub's env config module and this machine's override over them.
+ 	// It is nil in standalone mode, where a pane exports none.
+ 	// It is called at every strand launch, so a changed value reaches the next launch or relaunch.
+ 	PaneEnv func() (map[string]string, error)
