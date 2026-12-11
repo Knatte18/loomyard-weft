@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:06:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:06:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T3 tented-tmpdir-per-session
+
+- 12-11 15:06 board-write by ly:orch: changed T3 tented-tmpdir-per-session: released, status draft → none
+- 12-11 15:06 board-write by ly:orch: changed T3 tented-tmpdir-per-session: profile none → light
+- 12-11 15:06 board-write by ly:orch: changed T3 tented-tmpdir-per-session: depends_on, handle E11 → T3, kind note → task, status none → draft
+- 12-11 12:35 board-write by ly:orch: changed E11 tented-tmpdir-per-session: depends_on
+- 12-11 12:35 board-write by ly:orch: created E11 tented-tmpdir-per-session (note)
 
 ## T2 tent-github-writ-followup-63b137
 
@@ -15,13 +23,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 15:06 board-write by ly:orch: changed T14 tenter-config-di-followup-9cd3e7: profile none → solid
 - 12-11 15:06 board-write by ly:orch: changed T14 tenter-config-di-followup-9cd3e7: depends_on, handle E2 → T14, kind note → task, status none → draft
 - 12-10 19:54 board-write by operator: created E2 tenter-config-di-followup-9cd3e7 (note)
-
-## T3 tented-tmpdir-per-session
-
-- 12-11 15:06 board-write by ly:orch: changed T3 tented-tmpdir-per-session: profile none → light
-- 12-11 15:06 board-write by ly:orch: changed T3 tented-tmpdir-per-session: depends_on, handle E11 → T3, kind note → task, status none → draft
-- 12-11 12:35 board-write by ly:orch: changed E11 tented-tmpdir-per-session: depends_on
-- 12-11 12:35 board-write by ly:orch: created E11 tented-tmpdir-per-session (note)
 
 ## creel-cross-hub-followup-213ce0
 
