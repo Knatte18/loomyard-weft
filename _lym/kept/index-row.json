@@ -1,0 +1,16 @@
+{
+  "slug": "farm-tree-store-wipe-sibling",
+  "handle": "T22",
+  "title": "A failed farm checkout deletes the tree store a granted sibling run was told it holds",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "34a40766b3dd3ee8ce674322df7d084298503108",
+  "landing_time": "2026-12-11T12:44:30Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
