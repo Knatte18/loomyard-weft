@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-11 17:29 UTC; every age below is as of then.
+Rendered 2026-12-11 17:30 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -10,18 +10,13 @@ Autonomy **full** · Triage cadence _batch_ (default) · Triage types _bug_ (def
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (2)
+## Running (3)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T2 | **Autonomy levels by presence, one overview, and cells the operator can change**<br>• halts for the operator at the machine, full for away with Slack knock-offs that wait; one resolved table with config overrides | [`autonomy-presence-levels`](design-autonomy-presence-levels.md)<br>[Sketch](decision-autonomy-presence-levels.md) | raddle | Raddle-Write | neve | `A [1]` | 1h<br>4m | orch, slack, loom, heddle, docs |
 | T10 | **Turn loom's Friction-Reflect row into a stub that reflects nothing** | [`friction-reflect-stub`](design-friction-reflect-stub.md)<br>[Sketch](decision-friction-reflect-stub.md) | darn · light | landing · Finalize | neve | `A [1]` | 1h<br>1h | loom, friction, shed, docs |
-
-## Ready (1)
-
-| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T18 | **Accept a cross-machine reply from the orch a message was forwarded to** | [`creel-cross-hub-followup-1d10bf`](design-creel-cross-hub-followup-1d10bf.md) | darn · light |  | 1 |  | 2h<br>2h | creel |
+| T18 | **Accept a cross-machine reply from the orch a message was forwarded to** | [`creel-cross-hub-followup-1d10bf`](design-creel-cross-hub-followup-1d10bf.md) | darn · light | starting · Worktree-Create | neve |  | 2h<br>2h | creel |
 
 ## Layer A (1)
 

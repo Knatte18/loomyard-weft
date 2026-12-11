@@ -1,6 +1,6 @@
 # Accept a cross-machine reply from the orch a message was forwarded to
 
-`creel-cross-hub-followup-1d10bf` · Task · enhancement, creel
+`creel-cross-hub-followup-1d10bf` · Task · enhancement, creel · starting · Worktree-Create
 
 Depends on: [`tent-creel-dobby`](design-tent-creel-dobby.md)
 
