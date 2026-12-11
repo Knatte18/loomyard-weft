@@ -1,0 +1,17 @@
+{
+  "slug": "reed-status-bar-two-rows",
+  "handle": "T3",
+  "title": "Reed status bar over two rows",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "c9f578fc52ae413b4a2cc3c3bac40969bd30c076",
+  "landing_time": "2026-12-11T14:39:48Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
