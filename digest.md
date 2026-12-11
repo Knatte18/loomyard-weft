@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:55:52Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:59:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## close-window-after-run-shed
@@ -1132,7 +1132,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 19:12 board-write by ly:orch: changed T11 drop-hub-max-runs: released, status draft → none, because Operator 2026-12-10 go-ahead: gjør alt
 - 12-10 19:12 board-write by ly:orch: changed T11 drop-hub-max-runs: profile light → solid, because Moving the prime config into Bolt carries data risk across modules
 - 12-10 19:12 board-write by ly:orch: changed T11 drop-hub-max-runs: body, because Operator 2026-12-10 chose option 1: Bolt is P0
-- 12-10 15:56 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## tenter-config-dir-in-bolt
 
@@ -1288,9 +1287,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 16:00 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7129 to ly:review-spend-remeasure:darn, because the orch answered the forward of the question
 - 12-10 15:59 settle by ly:orch: hold: too few Code-Review runs since the cuts; rerun after more land
 - 12-10 15:59 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-10 15:59 settle by ly:AUTONOMY: handed question #7129 on to ly:orch, because the answerer escalated: The answer would widen the run's scope, and the choice among the options is a design choice the record leaves open. The entry's Cap, which the decision record repeats as Goal line 12, limits input to "the Claude Code transcripts of the runs that started after `9f3c9b021` landed, up to the run's own start." Option B, the recommended one, counts sessions from three loomyard runs that started before that landing. That falls outside the cap, so granting it widens the scope. The record has no Decisions, Constraints or Added after Discussion entries. Nothing in it says whether a thin sample of two tenter runs is acceptable (A), or whether the run should wait for more runs to land (C). Option A is the only one the cap's text allows as written, but choosing between reporting n=2 and waiting is for the orch.
-- 12-10 15:59 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-10 15:58 settle by ly:AUTONOMY: started an answerer for question #7129 from ly:review-spend-remeasure:darn, because the answerer-start row gives lym the start at the run's level
 
 ## ts-loomcli-queue-flows
 
@@ -1306,6 +1302,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 15:59 board-write by operator: changed T22 farm-over-ssh-only: depends_on; changed T6 friction-handoff-close-window: depends_on; changed T13 dobby-friction-reflection: depends_on; removed T16 autonomy-levels-matrix; removed T19 farm-node-carrie-followup-8a4e8d; removed T15 raddle-files-released
 - 12-11 15:55 board-write by operator: created T6 friction-handoff-close-window (task); created T10 friction-reflect-stub (task); created T13 dobby-friction-reflection (task)
 - 12-11 15:47 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 15:45 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
