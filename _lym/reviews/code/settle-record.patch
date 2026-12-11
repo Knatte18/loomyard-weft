@@ -1,0 +1,1355 @@
+diff --git a/internal/areaengine/capmemory_linux.go b/internal/areaengine/capmemory_linux.go
+index 8b9a1a0e1..bb2362760 100644
+--- a/internal/areaengine/capmemory_linux.go
++++ b/internal/areaengine/capmemory_linux.go
+@@ -26,6 +26,7 @@ const (
+ 
+ // capMemory moves the process req names into a new pane or run scope of the area, capped at req's limit, and records it.
+ // A run scope yields the CPU.
++// A pane scope is delegated, so a program in the pane may make child cgroups below it.
+ // It sets those properties alone and starts no process for the caller.
+ // It refuses a process CapAdmission refuses.
+ func (s *supervisor) capMemory(_ Peer, req Request) Answer {
+@@ -56,7 +57,7 @@ func (s *supervisor) capMemory(_ Peer, req Request) Answer {
+ 	unit := madeScopeName(s.cfg.HubKey, req.Kind, req.PID)
+ 	logger.Info("area: the supervisor caps a process through busctl", "pid", req.PID, "scope", unit, "bytes", req.Limit)
+ 	var cgroup string
+-	s.runOwnChild(func() { cgroup, err = proc.CapScope(req.PID, unit, req.Limit, weight) })
++	s.runOwnChild(func() { cgroup, err = proc.CapScope(req.PID, unit, req.Limit, weight, req.Kind == KindPane) })
+ 	if err != nil {
+ 		logger.Warn("area: the scope was not made", "pid", req.PID, "scope", unit, "err", err)
+ 		return refusal(fmt.Sprintf("area: make the scope %s: %v", unit, err))
+diff --git a/internal/areaengine/doc.go b/internal/areaengine/doc.go
+index 805fa6ef0..9e83ee1a9 100644
+--- a/internal/areaengine/doc.go
++++ b/internal/areaengine/doc.go
+@@ -103,6 +103,7 @@
+ // The cap-memory verb moves a process into a new pane or run scope, and only a process CapAdmission admits:
+ // one that carries a seccomp filter and descends from the supervisor.
+ // It must also sit in a pane or run scope or, bar the launcher and the tmux server, in the supervisor's scope.
++// A pane scope is delegated, so a program in the pane may make child cgroups below it.
+ // The kill-scope verb kills only a pane or run scope the supervisor record lists.
+ // InsideCapper is the client of both verbs, and satisfies proc.AreaCapper.
+ //
+diff --git a/internal/proc/doc.go b/internal/proc/doc.go
+index d42aa95b8..04ccd598e 100644
+--- a/internal/proc/doc.go
++++ b/internal/proc/doc.go
+@@ -75,12 +75,13 @@
+ // so a caller tells a host that never caps from a cap that failed.
+ // It waits until the process has joined the scope and checks the scope's `memory.max`.
+ // The scope's `OOMPolicy` is `continue`, so a kill at the cap ends one process and leaves the rest running.
++// The scope sets `Delegate=yes`, so a program in it may make child cgroups below it, as systemd requires.
+ // ProcessOOMKills reads a process's cgroup and the OOM kills its `memory.events` counts.
+ // OOMKillsInCgroup reads the name and pid of each process the kernel journal records as OOM-killed in a cgroup.
+ // It reads through `journalctl`.
+ // All three are Linux only, and the caller logs their spawns.
+ //
+-// CapScope moves a running process into a transient scope with an optional memory cap and CPU weight.
++// CapScope moves a running process into a transient scope with an optional memory cap, CPU weight and delegation.
+ // It is the scope maker of a closed area's supervisor, so it never asks an installed AreaCapper.
+ // LowCPUWeight is the CPU weight of a scope that yields the CPU.
+ //
+diff --git a/internal/proc/processscope.go b/internal/proc/processscope.go
+index 1665abbfb..2dc63e1a7 100644
+--- a/internal/proc/processscope.go
++++ b/internal/proc/processscope.go
+@@ -17,6 +17,8 @@ type OOMKill struct {
+ // Every process pid starts from then on joins the scope; one it started before stays where it was.
+ // The scope's OOM policy is continue, so a kill at the cap ends the process the kernel picks and nothing else.
+ // The scope is collected once it empties.
++// The scope is delegated, so a program in the tree may make child cgroups below it.
++// A confinement that freezes and kills what it starts needs such a child cgroup.
+ // It returns the scope's cgroup path below the cgroup v2 mount.
+ // An error wraps ErrMemoryCap and names its cause.
+ // A cause is an environment that names no user bus, whose error also wraps ErrNoUserBus.
+@@ -36,13 +38,14 @@ const LowCPUWeight uint64 = 1
+ // CapScope moves the running process pid into a new transient scope named unit with the OOM policy continue.
+ // It exists so the supervisor of a closed area makes a capped scope for a process of the area.
+ // A limit above 0 caps the scope's memory at limit bytes with no swap, and a cpuWeight above 0 sets its CPU weight.
++// With delegate set the scope is delegated, so a process in it may make child cgroups below it.
+ // It asks the systemd user manager even where an AreaCapper is installed.
+ // It returns the scope's cgroup path below the cgroup v2 mount, once pid has joined it and its limit holds.
+ // An error wraps ErrMemoryCap and names its cause.
+ // An error for an environment that names no user bus also wraps ErrNoUserBus.
+ // On Windows it always returns an error that wraps ErrMemoryCap and errors.ErrUnsupported.
+-func CapScope(pid int, unit string, limit int64, cpuWeight uint64) (cgroup string, err error) {
+-	return capScopePlatform(pid, unit, limit, cpuWeight)
++func CapScope(pid int, unit string, limit int64, cpuWeight uint64, delegate bool) (cgroup string, err error) {
++	return capScopePlatform(pid, unit, limit, cpuWeight, delegate)
+ }
+ 
+ // StartScope moves the running process pid into a new transient scope named unit that sets no memory property.
+diff --git a/internal/proc/processscope_linux.go b/internal/proc/processscope_linux.go
+index ec0b49b14..6310445eb 100644
+--- a/internal/proc/processscope_linux.go
++++ b/internal/proc/processscope_linux.go
+@@ -45,20 +45,20 @@ const journalReadTimeout = 10 * time.Second
+ // oomKillCountKey is the key of the memory.events line that counts the processes the OOM killer ended in the cgroup.
+ const oomKillCountKey = "oom_kill"
+ 
+-// capProcessMemoryPlatform caps pid in a transient scope named unit, at limit bytes.
++// capProcessMemoryPlatform caps pid in a delegated transient scope named unit, at limit bytes.
+ // Inside a closed area, the installed capper makes the scope in place, names it itself and ignores unit.
+ func capProcessMemoryPlatform(pid int, unit string, limit int64) (string, error) {
+ 	if capper := areaCapper(); capper != nil {
+ 		return capper.CapMemory(pid, limit, AreaKindPane)
+ 	}
+-	return capScopePlatform(pid, unit, limit, 0)
++	return capScopePlatform(pid, unit, limit, 0, true)
+ }
+ 
+-// capScopePlatform asks the user manager for a transient scope named unit holding pid.
++// capScopePlatform asks the user manager for a transient scope named unit holding pid, delegated when delegate is set.
+ // The answer comes before the scope has started, so it waits until pid's cgroup is the scope's.
+ // With a limit above 0, it then checks that the scope's memory.max is limit rounded down to a whole page.
+-func capScopePlatform(pid int, unit string, limit int64, cpuWeight uint64) (string, error) {
+-	cgroup, err := startScopeOverBus(pid, unit, limit, cpuWeight)
++func capScopePlatform(pid int, unit string, limit int64, cpuWeight uint64, delegate bool) (string, error) {
++	cgroup, err := startScopeOverBus(pid, unit, limit, cpuWeight, delegate)
+ 	if err != nil || limit <= 0 {
+ 		return cgroup, err
+ 	}
+@@ -79,7 +79,7 @@ func capScopePlatform(pid int, unit string, limit int64, cpuWeight uint64) (stri
+ // startScopePlatform moves pid into a new transient scope named unit that sets no memory property.
+ // It returns the scope's cgroup.
+ func startScopePlatform(pid int, unit string) (string, error) {
+-	return startScopeOverBus(pid, unit, 0, 0)
++	return startScopeOverBus(pid, unit, 0, 0, false)
+ }
+ 
+ // stopScopePlatform stops the unit named unit, which the user manager answers once it has queued the stop.
+@@ -194,14 +194,14 @@ func busctlPath() (string, error) {
+ // A limit above 0 caps the scope's memory at limit bytes with no swap, and 0 sets no memory property.
+ // A cpuWeight above 0 sets the scope's CPU weight.
+ // It returns the scope's cgroup.
+-func startScopeOverBus(pid int, unit string, limit int64, cpuWeight uint64) (string, error) {
++func startScopeOverBus(pid int, unit string, limit int64, cpuWeight uint64, delegate bool) (string, error) {
+ 	starter, err := busctlPath()
+ 	if err != nil {
+ 		return "", err
+ 	}
+ 	bounded, cancel := context.WithTimeout(context.Background(), scopeJoinTimeout)
+ 	defer cancel()
+-	if out, err := exec.CommandContext(bounded, starter, startScopeArgs(pid, unit, limit, cpuWeight)...).CombinedOutput(); err != nil {
++	if out, err := exec.CommandContext(bounded, starter, startScopeArgs(pid, unit, limit, cpuWeight, delegate)...).CombinedOutput(); err != nil {
+ 		return "", fmt.Errorf("%w: the user manager refused the scope %s: %w: %s", ErrMemoryCap, unit, err, strings.TrimSpace(string(out)))
+ 	}
+ 	return waitForScope(bounded, func() (string, bool) { return scopeEnded(bounded, starter, unit) }, pid, unit)
+@@ -211,7 +211,9 @@ func startScopeOverBus(pid int, unit string, limit int64, cpuWeight uint64) (str
+ // A limit above 0 caps the scope at limit bytes with no swap, and a cpuWeight above 0 sets its CPU weight.
+ // Its OOM policy is continue, so a kill at the cap never stops the scope and with it every process left in it.
+ // It is collected once it empties, whatever ended it.
+-func startScopeArgs(pid int, unit string, limit int64, cpuWeight uint64) []string {
++// A delegated scope hands its cgroup subtree to the processes in it.
++// systemd requires that before a process makes a child cgroup there.
++func startScopeArgs(pid int, unit string, limit int64, cpuWeight uint64, delegate bool) []string {
+ 	properties := [][]string{
+ 		{"PIDs", "au", "1", strconv.Itoa(pid)},
+ 		{"OOMPolicy", "s", "continue"},
+@@ -225,6 +227,9 @@ func startScopeArgs(pid int, unit string, limit int64, cpuWeight uint64) []strin
+ 	if cpuWeight > 0 {
+ 		properties = append(properties, []string{"CPUWeight", "t", strconv.FormatUint(cpuWeight, 10)})
+ 	}
++	if delegate {
++		properties = append(properties, []string{"Delegate", "b", "true"})
++	}
+ 	args := []string{
+ 		"--user", "call", "org.freedesktop.systemd1", "/org/freedesktop/systemd1", "org.freedesktop.systemd1.Manager",
+ 		"StartTransientUnit", "ssa(sv)a(sa(sv))", unit, "fail", strconv.Itoa(len(properties)),
+diff --git a/internal/proc/processscope_linux_test.go b/internal/proc/processscope_linux_test.go
+index b714ef650..51fe80343 100644
+--- a/internal/proc/processscope_linux_test.go
++++ b/internal/proc/processscope_linux_test.go
+@@ -65,6 +65,11 @@ func TestCapProcessMemory_KillsARunawayChildInTheScopeAndTheProcessLivesOn(t *te
+ 	if got := strings.TrimSpace(string(swap)); !errors.Is(err, fs.ErrNotExist) && (err != nil || got != "0") {
+ 		t.Errorf("the scope's memory.swap.max = %q, %v; want 0", got, err)
+ 	}
++	delegated, err := exec.Command("busctl", "--user", "get-property", "org.freedesktop.systemd1",
++		"/org/freedesktop/systemd1/unit/"+proc.UnitObjectPathLabel(unit), "org.freedesktop.systemd1.Scope", "Delegate").Output()
++	if got := strings.TrimSpace(string(delegated)); err != nil || got != "b true" {
++		t.Errorf("the scope's Delegate property = %q, %v; want b true", got, err)
++	}
+ 
+ 	if _, err := io.WriteString(stdin, "run\n"); err != nil {
+ 		t.Fatal(err)
+diff --git a/internal/proc/processscope_windows.go b/internal/proc/processscope_windows.go
+index 2ca033137..fcafdc5be 100644
+--- a/internal/proc/processscope_windows.go
++++ b/internal/proc/processscope_windows.go
+@@ -13,7 +13,7 @@ func capProcessMemoryPlatform(int, string, int64) (string, error) {
+ }
+ 
+ // capScopePlatform always fails: Windows has no user manager to start a scope.
+-func capScopePlatform(int, string, int64, uint64) (string, error) {
++func capScopePlatform(int, string, int64, uint64, bool) (string, error) {
+ 	return "", fmt.Errorf("%w: %w", ErrMemoryCap, errors.ErrUnsupported)
+ }
+ 
+diff --git a/internal/reedcli/resume.go b/internal/reedcli/resume.go
+index 9f9f83ab8..75c54e8ab 100644
+--- a/internal/reedcli/resume.go
++++ b/internal/reedcli/resume.go
+@@ -5,8 +5,12 @@
+ package reedcli
+ 
+ import (
++	"errors"
++	"fmt"
++
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/reedengine"
+ 	"github.com/spf13/cobra"
+ )
+ 
+@@ -26,6 +30,8 @@ counted in the envelope's dropped. A strand left down on purpose is neither
+ relaunched nor dropped, and is named in the envelope's held: one a covering pause
+ left down, until "lym tender resume", and one whose process a caller ended on
+ purpose, until that caller relaunches, releases or removes it.
++A strand whose required pane scope does not start is refused and named in the
++error, and the other strands are still resumed.
+ 
+ Example:
+   lym reed resume`,
+@@ -36,6 +42,12 @@ Example:
+ 			out := cmd.OutOrStdout()
+ 
+ 			result, err := c.eng.Resume()
++			if errors.Is(err, reedengine.ErrPaneScopeRequired) {
++				// Only refusals come back wrapping it: the other strands were launched, and their panes need the watchdog.
++				c.ensureWatchdogSpawned()
++				clihelp.SetExit(cmd.Context(), output.Err(out, fmt.Sprintf("%s; the other strands were resumed: %d resumed, %d dropped", err, result.Resumed, result.Dropped)))
++				return nil
++			}
+ 			if err != nil {
+ 				clihelp.SetExit(cmd.Context(), output.Err(out, err.Error()))
+ 				return nil
+diff --git a/internal/reedengine/doc.go b/internal/reedengine/doc.go
+index afcc3f59b..846bb9647 100644
+--- a/internal/reedengine/doc.go
++++ b/internal/reedengine/doc.go
+@@ -8,6 +8,7 @@
+ // it stores every field a caller writes into a strand and reads none of them semantically.
+ // A strand has no domain `type` field:
+ // `cmd`, `resumeCmd`, `Provider` and `CreelHooks` are opaque values that reedengine never parses or branches on.
++// `ScopeRequired` is the one spawner mark it acts on, at the pane's memory cap.
+ // `--role` and `--round` are formatting-only inputs, consumed at add-time to fill the strand-name template.
+ //
+ // reedengine imports internal/reedengine/render (the pure display-vocabulary leaf) and render never imports it back.
+@@ -75,9 +76,11 @@
+ // It does so before it types anything, through `proc.CapProcessMemory`.
+ // The scope is capped at `reed.pane_memory_max_mib` with no swap.
+ // A kill at the cap ends the process the kernel picks, and the pane lives on.
++// The scope is delegated, so a program in the pane may make child cgroups below it.
+ // A pane the cap cannot reach launches uncapped, with a Warn naming the cause.
+ // Such a pane runs on a host whose user manager holds no memory controller, or on Windows.
+ // On a host whose environment names no user bus the cause is logged at Info instead, since such a host never caps a pane.
++// A strand marked `ScopeRequired` never launches uncapped: its launch is refused and the fresh pane killed.
+ //
+ // A strand's full name is formed once, in AddStrand under the state lock, from the told prefix and the role.
+ // The name is a birth attribute and the only lookup key; a lookup matches the full name or its role segment.
+@@ -132,6 +135,9 @@
+ // A resume or an absent-pane relaunch replays a strand's stored resume command, else its command.
+ // The caller's revival rewrite, installed by SetRevival, rewrites that line first, told the strand's guid,
+ // and its error launches nothing.
++// The rewrite also answers whether the strand requires its pane's scope, and the strand takes that mark for the launch.
++// A resume that meets a strand whose required scope did not start refuses that strand alone and launches the others.
++// It answers the refusals joined as its error.
+ // The stored line lies in a file the strand's own session can edit,
+ // so a caller that confines its sessions rebuilds the confinement in the rewrite instead of replaying it.
+ // A launch writes the composed line to a script and types a statement that sources it.
+diff --git a/internal/reedengine/hold.go b/internal/reedengine/hold.go
+index 3f52e69d4..04e5ad924 100644
+--- a/internal/reedengine/hold.go
++++ b/internal/reedengine/hold.go
+@@ -12,13 +12,15 @@ import (
+ )
+ 
+ // RelaunchSpec is the launch a held strand comes back up with.
+-// RelaunchStrand stores it on the strand's record in place of the commands, session id and warning it held.
++// RelaunchStrand stores it on the strand's record in place of the commands, session id, warning and scope mark it held.
+ type RelaunchSpec struct {
+ 	Cmd       string
+ 	ResumeCmd string
+ 	SessionID string
+ 	// Warning is the note the status bar shows on the strand's button, empty for none.
+ 	Warning string
++	// ScopeRequired requires the relaunched pane to run in the memory-capped scope of its own.
++	ScopeRequired bool
+ }
+ 
+ // EndStrandProcess marks guid held, then ends its pane and its pane's process tree, keeping the record.
+@@ -87,7 +89,8 @@ func (e *Engine) ReleaseStrandHold(guid string) error {
+ }
+ 
+ // RelaunchStrand brings the held strand guid back up under the same GUID.
+-// It replaces the strand's stored commands, session id and warning with spec's and launches a pane running spec.Cmd.
++// It replaces the strand's stored commands, session id, warning and scope mark with spec's.
++// It then launches a pane running spec.Cmd.
+ // It then clears the held mark and saves.
+ // A strand that is not held, or not tracked, is refused, so a removal that ran in between wins.
+ // A failed launch leaves the strand held with its old commands.
+@@ -114,6 +117,7 @@ func (e *Engine) RelaunchStrand(guid string, spec RelaunchSpec) error {
+ 		strand.ResumeCmd = spec.ResumeCmd
+ 		strand.SessionID = spec.SessionID
+ 		strand.Warning = spec.Warning
++		strand.ScopeRequired = spec.ScopeRequired
+ 		if err := e.launchStrandLocked(st, strand, spec.Cmd); err != nil {
+ 			return fmt.Errorf("launch strand: %w", err)
+ 		}
+diff --git a/internal/reedengine/lifecycle.go b/internal/reedengine/lifecycle.go
+index bbafddd0e..447745f38 100644
+--- a/internal/reedengine/lifecycle.go
++++ b/internal/reedengine/lifecycle.go
+@@ -772,6 +772,8 @@ func (e *Engine) EnsureSession() (booted bool, err error) {
+ // Resume boots the server and session if they are absent, then reconciles stale bindings.
+ // It drops the non-live strands whose done-when paths all exist and relaunches the other non-live strands.
+ // It re-applies the layout.
++// A strand whose required pane scope does not start is refused alone and logged at Warn, and the others still launch.
++// Resume then answers the refusals joined as its error, beside the result of the strands it did launch.
+ func (e *Engine) Resume() (ResumeResult, error) {
+ 	var result ResumeResult
+ 	err := e.withRevivalFirst(e.withBootOpLock, func() error {
+@@ -838,11 +840,19 @@ func (e *Engine) Resume() (ResumeResult, error) {
+ 			launch[s.GUID] = true
+ 		}
+ 		launched := 0
++		var refused []error
+ 		for i := range st.Strands {
+ 			if !launch[st.Strands[i].GUID] {
+ 				continue
+ 			}
+ 			if err := e.launchRevivedLocked(st, &st.Strands[i]); err != nil {
++				// A scope that does not start usually fails for the whole host.
++				// The strands that do not require one still launch, so a refusal holds back that strand alone.
++				if errors.Is(err, ErrPaneScopeRequired) {
++					logger.Warn("reed: resume refused a strand whose required pane scope did not start", "guid", st.Strands[i].GUID, "name", st.Strands[i].Name, "err", err)
++					refused = append(refused, fmt.Errorf("resume strand %s: %w", st.Strands[i].GUID, err))
++					continue
++				}
+ 				return fmt.Errorf("resume strand %s: %w", st.Strands[i].GUID, err)
+ 			}
+ 			// Persist after each launch, before the apply below, so the pane is tracked at once.
+@@ -870,7 +880,7 @@ func (e *Engine) Resume() (ResumeResult, error) {
+ 			held = append(held, s.Name)
+ 		}
+ 		result = ResumeResult{Session: e.SessionName(), Resumed: launched, Dropped: dropped, Held: held}
+-		return nil
++		return errors.Join(refused...)
+ 	})
+ 	return result, err
+ }
+diff --git a/internal/reedengine/lock.go b/internal/reedengine/lock.go
+index 4bf819299..f01e769d0 100644
+--- a/internal/reedengine/lock.go
++++ b/internal/reedengine/lock.go
+@@ -75,7 +75,8 @@ type Engine struct {
+ 	// Under go test it refuses the test binary, so a test that wants a pinned line stubs it.
+ 	executablePath func() (string, error)
+ 	// reviveRewrite rewrites a stored command line of a strand before a resume or a relaunch replays it; nil keeps the line.
+-	reviveRewrite func(strandGUID, line string) (string, error)
++	// It also answers whether the strand's pane must run in a scope of its own.
++	reviveRewrite func(strandGUID, line string) (string, bool, error)
+ }
+ 
+ // SetRevival installs the rewrite of each stored command line a resume or an absent-pane relaunch replays.
+@@ -84,36 +85,42 @@ type Engine struct {
+ // The state file that stores the line lies within reach of the sessions it starts.
+ // A caller therefore uses rewrite to rebuild around the line what the stored line cannot be trusted to hold.
+ // The rewrite also drops from the line what the current configuration no longer allows.
+-// A nil rewrite replays the line as stored.
++// Its second answer is whether the revived strand's pane must run in a scope of its own, under the current configuration.
++// The strand takes that answer as its ScopeRequired mark before the launch, replacing the stored one.
++// A nil rewrite replays the line as stored and keeps the stored mark.
+ // It runs on the line chosen for replay, the resume command or its fallback command, and never on a fresh launch.
+-func (e *Engine) SetRevival(rewrite func(strandGUID, line string) (string, error)) {
++func (e *Engine) SetRevival(rewrite func(strandGUID, line string) (string, bool, error)) {
+ 	e.reviveRewrite = rewrite
+ }
+ 
+ // revivalCmd returns the line a resume or relaunch of strand replays:
+ // its resume command, else its command, rewritten.
+-func (e *Engine) revivalCmd(strand Strand) (string, error) {
++// It also returns whether the strand's pane must run in a scope of its own.
++// With no rewrite installed the mark is the strand's stored one.
++func (e *Engine) revivalCmd(strand Strand) (string, bool, error) {
+ 	line := strand.ResumeCmd
+ 	if line == "" {
+ 		line = strand.Cmd
+ 	}
+ 	if e.reviveRewrite == nil {
+-		return line, nil
++		return line, strand.ScopeRequired, nil
+ 	}
+-	rewritten, err := e.reviveRewrite(strand.GUID, line)
++	rewritten, scopeRequired, err := e.reviveRewrite(strand.GUID, line)
+ 	if err != nil {
+-		return "", fmt.Errorf("rebuild the replayed line of strand %s: %w", strand.GUID, err)
++		return "", false, fmt.Errorf("rebuild the replayed line of strand %s: %w", strand.GUID, err)
+ 	}
+-	return rewritten, nil
++	return rewritten, scopeRequired, nil
+ }
+ 
+ // launchRevivedLocked launches a pane for strand in st running the line revivalCmd answers for it.
+-// A line that cannot be rebuilt launches nothing.
++// The strand takes the scope mark revivalCmd answers before the launch, so the launch's refusal follows it.
++// A line that cannot be rebuilt launches nothing and leaves the strand's mark as stored.
+ func (e *Engine) launchRevivedLocked(st *ReedState, strand *Strand) error {
+-	line, err := e.revivalCmd(*strand)
++	line, scopeRequired, err := e.revivalCmd(*strand)
+ 	if err != nil {
+ 		return err
+ 	}
++	strand.ScopeRequired = scopeRequired
+ 	return e.launchStrandLocked(st, strand, line)
+ }
+ 
+diff --git a/internal/reedengine/lock_test.go b/internal/reedengine/lock_test.go
+index c4271e128..12b3f1892 100644
+--- a/internal/reedengine/lock_test.go
++++ b/internal/reedengine/lock_test.go
+@@ -22,18 +22,25 @@ import (
+ func TestRevivalCmd(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+-	wrap := func(strandGUID, line string) (string, error) { return "wrap[" + strandGUID + " " + line + "]", nil }
+-	refuse := func(string, string) (string, error) { return "", errors.New("start refused") }
++	wrap := func(strandGUID, line string) (string, bool, error) {
++		return "wrap[" + strandGUID + " " + line + "]", true, nil
++	}
++	unmarked := func(_, line string) (string, bool, error) { return line, false, nil }
++	refuse := func(string, string) (string, bool, error) { return "", false, errors.New("start refused") }
+ 	tests := []struct {
+ 		name    string
+ 		strand  Strand
+-		rewrite func(string, string) (string, error)
++		rewrite func(string, string) (string, bool, error)
+ 		want    string
+-		wantErr string
++		// wantScopeRequired is the mark the strand launches under.
++		wantScopeRequired bool
++		wantErr           string
+ 	}{
+ 		{name: "ResumeCommandAsStored", strand: Strand{Cmd: "c", ResumeCmd: "r"}, want: "r"},
+ 		{name: "CommandWithNoResumeCommand", strand: Strand{Cmd: "c"}, want: "c"},
+-		{name: "RewrittenToldTheStrandsGUID", strand: Strand{GUID: "g1", Cmd: "c", ResumeCmd: "r"}, rewrite: wrap, want: "wrap[g1 r]"},
++		{name: "NoRewriteKeepsTheStoredMark", strand: Strand{Cmd: "c", ScopeRequired: true}, want: "c", wantScopeRequired: true},
++		{name: "RewrittenToldTheStrandsGUIDAndMarkedByTheRewrite", strand: Strand{GUID: "g1", Cmd: "c", ResumeCmd: "r"}, rewrite: wrap, want: "wrap[g1 r]", wantScopeRequired: true},
++		{name: "ARewriteThatMarksNothingClearsTheStoredMark", strand: Strand{GUID: "g1", Cmd: "c", ScopeRequired: true}, rewrite: unmarked, want: "c"},
+ 		{name: "ARewriteErrorReplaysNothing", strand: Strand{GUID: "g1", Cmd: "c"}, rewrite: refuse, wantErr: "rebuild the replayed line of strand g1: start refused"},
+ 	}
+ 	for _, tt := range tests {
+@@ -42,7 +49,7 @@ func TestRevivalCmd(t *testing.T) {
+ 			e := &Engine{}
+ 			e.SetRevival(tt.rewrite)
+ 
+-			got, err := e.revivalCmd(tt.strand)
++			got, scopeRequired, err := e.revivalCmd(tt.strand)
+ 
+ 			if tt.wantErr != "" {
+ 				if err == nil || err.Error() != tt.wantErr || got != "" {
+@@ -50,8 +57,8 @@ func TestRevivalCmd(t *testing.T) {
+ 				}
+ 				return
+ 			}
+-			if err != nil || got != tt.want {
+-				t.Errorf("revivalCmd(%+v) = %q, %v; want %q", tt.strand, got, err, tt.want)
++			if err != nil || got != tt.want || scopeRequired != tt.wantScopeRequired {
++				t.Errorf("revivalCmd(%+v) = %q, %v, %v; want %q and scope required %v", tt.strand, got, scopeRequired, err, tt.want, tt.wantScopeRequired)
+ 			}
+ 		})
+ 	}
+diff --git a/internal/reedengine/panememory.go b/internal/reedengine/panememory.go
+index 334576012..959c9bd70 100644
+--- a/internal/reedengine/panememory.go
++++ b/internal/reedengine/panememory.go
+@@ -1,4 +1,5 @@
+ // panememory.go moves a fresh strand pane into a memory-capped scope of the systemd user manager.
++// It also decides the launch of a pane that scope could not take: uncapped, or refused when its strand requires it.
+ 
+ package reedengine
+ 
+@@ -18,6 +19,10 @@ const defaultPaneMemoryMaxMiB = 8192
+ // PaneScopeUnitPrefix starts the name of the scope a strand pane runs in; the pane's shell pid and ".scope" end it.
+ const PaneScopeUnitPrefix = "lym-pane-"
+ 
++// ErrPaneScopeRequired is what a launch wraps when its strand requires the pane's scope and the scope did not start.
++// The fresh pane is killed and nothing is typed into it.
++var ErrPaneScopeRequired = errors.New("required pane scope not started")
++
+ // paneMemoryMax returns cfg's pane memory cap in bytes, floored to the default for a zero or negative value.
+ func paneMemoryMax(cfg Config) int64 {
+ 	mib := cfg.PaneMemoryMaxMiB
+@@ -30,33 +35,48 @@ func paneMemoryMax(cfg Config) int64 {
+ // capPaneMemoryLocked moves the shell of paneID, the fresh pane of s, into a scope capped at the configured bytes.
+ // A runaway process the pane starts is then killed inside the scope, before the host runs out of memory,
+ // and the pane and its other processes live on.
+-// A pane the cap cannot reach still launches: the cause is logged at Warn and the launch goes on uncapped.
+-// On a host with no user bus the cause is logged at Info, since such a host never caps a pane,
+-// and a warning on stderr would land in the output of a verb whose caller reads it as JSON.
+-// It answers the pid of the pane's shell, the pane's process tmux reports; 0 when tmux named none.
+-func (e *Engine) capPaneMemoryLocked(paneID string, s *Strand) int {
++// It answers the pid of the pane's shell, the pane's process tmux reports, 0 when tmux named none.
++// It also answers why the pane is not in the scope, nil once it is.
++func (e *Engine) capPaneMemoryLocked(paneID string, s *Strand) (int, error) {
+ 	out, err := e.tmux.output("display-message", "-p", "-t", paneID, "#{pane_pid}")
+ 	if err != nil {
+-		logger.Warn("reed: the pane runs with no memory cap, since its shell's pid could not be read", "strand", s.GUID, "pane", paneID, "err", err)
+-		return 0
++		return 0, fmt.Errorf("its shell's pid could not be read: %w", err)
+ 	}
+-	pid, err := strconv.Atoi(strings.TrimSpace(out))
++	answer := strings.TrimSpace(out)
++	pid, err := strconv.Atoi(answer)
+ 	if err != nil || pid <= 0 {
+-		logger.Warn("reed: the pane runs with no memory cap, since tmux named no shell pid for it", "strand", s.GUID, "pane", paneID, "answer", strings.TrimSpace(out))
+-		return 0
++		return 0, fmt.Errorf("tmux named no shell pid for it, answering %q", answer)
+ 	}
+ 	limit := paneMemoryMax(e.cfg)
+ 	unit := fmt.Sprintf("%s%d.scope", PaneScopeUnitPrefix, pid)
+ 	logger.Info("reed: moving the pane's shell into a memory-capped scope through busctl", "strand", s.GUID, "pane", paneID, "pid", pid, "scope", unit, "bytes", limit)
+ 	cgroup, err := e.capMemory(pid, unit, limit)
+ 	if err != nil {
+-		if errors.Is(err, proc.ErrNoUserBus) {
+-			logger.Info("reed: the pane runs with no memory cap", "strand", s.GUID, "name", s.Name, "pane", paneID, "pid", pid, "cause", err)
+-			return pid
+-		}
+-		logger.Warn("reed: the pane runs with no memory cap", "strand", s.GUID, "name", s.Name, "pane", paneID, "pid", pid, "cause", err)
+-		return pid
++		return pid, err
+ 	}
+ 	logger.Info("reed: the pane runs in a memory-capped scope", "strand", s.GUID, "pane", paneID, "cgroup", cgroup, "bytes", limit)
+-	return pid
++	return pid, nil
++}
++
++// settleUncappedPaneLocked decides the launch of paneID, the fresh pane of s, kept out of its scope by cause.
++// pid is the pane's shell, 0 when tmux named none.
++// A strand that requires its scope is refused: the pane is killed, s loses its binding to it,
++// and the error wraps ErrPaneScopeRequired and cause, and names the way forward.
++// Any other pane launches uncapped, and the cause is logged at Warn.
++// On a host with no user bus the cause is logged at Info, since such a host never caps a pane,
++// and a warning on stderr would land in the output of a verb whose caller reads it as JSON.
++func (e *Engine) settleUncappedPaneLocked(paneID string, pid int, s *Strand, cause error) error {
++	if !s.ScopeRequired {
++		logUncapped := logger.Warn
++		if errors.Is(cause, proc.ErrNoUserBus) {
++			logUncapped = logger.Info
++		}
++		logUncapped("reed: the pane runs with no memory cap", "strand", s.GUID, "name", s.Name, "pane", paneID, "pid", pid, "cause", cause)
++		return nil
++	}
++	if err := e.tmux.run("kill-pane", "-t", paneID); err != nil {
++		logger.Warn("reed: could not kill the pane whose required scope was not started", "strand", s.GUID, "pane", paneID, "err", err)
++	}
++	s.PaneID = ""
++	return fmt.Errorf("%w: strand %q requires its pane to run in a scope of its own: %w; way forward: fix what the cause names, so the systemd user manager can start the pane's scope, then launch the strand again", ErrPaneScopeRequired, s.GUID, cause)
+ }
+diff --git a/internal/reedengine/panememory_test.go b/internal/reedengine/panememory_test.go
+index bcbfd6c90..7fde4d487 100644
+--- a/internal/reedengine/panememory_test.go
++++ b/internal/reedengine/panememory_test.go
+@@ -1,5 +1,6 @@
+ // panememory_test.go pins the pane memory cap's size.
+ // It also pins that a pane the cap cannot reach still launches, logging the cause at the level its cause takes.
++// A pane whose strand requires the scope is refused instead.
+ 
+ package reedengine
+ 
+@@ -38,13 +39,15 @@ func TestPaneMemoryMax(t *testing.T) {
+ 	}
+ }
+ 
+-// TestLaunchStrandLocked_APaneThatCannotBeCappedStillLaunches pins the degraded path and the level it logs at.
++// TestLaunchStrandLocked_APaneThatCannotBeCapped pins the degraded launch and the level it logs at.
++// A strand whose mark requires the scope is refused instead:
++// its pane is killed once, nothing is typed into it, and the strand keeps no binding to it.
+ // It captures the process-global logger and sets PATH and the user bus variables in some rows,
+ // so it does not run in parallel.
+ // With PATH empty the cap's busctl lookup fails on Linux, and Windows has no cap at all;
+ // either way the cap returns an error wrapping proc.ErrMemoryCap.
+ // A Linux host with no user bus logs at Info, so no warning lands in a verb's JSON output.
+-func TestLaunchStrandLocked_APaneThatCannotBeCappedStillLaunches(t *testing.T) {
++func TestLaunchStrandLocked_APaneThatCannotBeCapped(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	tests := []struct {
+ 		name      string
+@@ -55,12 +58,16 @@ func TestLaunchStrandLocked_APaneThatCannotBeCappedStillLaunches(t *testing.T) {
+ 		wantLog   string
+ 		wantCause string
+ 		wantLevel string
++		// scopeRequired marks the strand, which the launch then refuses instead of running its pane uncapped.
++		scopeRequired bool
+ 	}{
+-		{"TheShellPidCannotBeRead", "", errors.New("no such pane"), false, false, "its shell's pid could not be read", "", "WARN"},
+-		{"TheShellPidIsNotANumber", "not-a-pid\n", nil, false, false, "named no shell pid", "", "WARN"},
+-		{"TheShellPidIsZero", "0\n", nil, false, false, "named no shell pid", "", "WARN"},
+-		{"TheUserManagerCannotCapThePane", strconv.Itoa(os.Getpid()) + "\n", nil, true, false, "cause=", proc.ErrMemoryCap.Error(), "WARN"},
+-		{"TheHostHasNoUserBus", strconv.Itoa(os.Getpid()) + "\n", nil, false, true, "cause=", proc.ErrNoUserBus.Error(), "INFO"},
++		{"TheShellPidCannotBeRead", "", errors.New("no such pane"), false, false, "its shell's pid could not be read", "", "WARN", false},
++		{"TheShellPidIsNotANumber", "not-a-pid\n", nil, false, false, "named no shell pid", "", "WARN", false},
++		{"TheShellPidIsZero", "0\n", nil, false, false, "named no shell pid", "", "WARN", false},
++		{"TheUserManagerCannotCapThePane", strconv.Itoa(os.Getpid()) + "\n", nil, true, false, "cause=", proc.ErrMemoryCap.Error(), "WARN", false},
++		{"TheHostHasNoUserBus", strconv.Itoa(os.Getpid()) + "\n", nil, false, true, "cause=", proc.ErrNoUserBus.Error(), "INFO", false},
++		{"ARequiredScope_TheShellPidCannotBeRead", "", errors.New("no such pane"), false, false, "", "", "", true},
++		{"ARequiredScope_TheUserManagerCannotCapThePane", strconv.Itoa(os.Getpid()) + "\n", nil, true, false, "", proc.ErrMemoryCap.Error(), "", true},
+ 	}
+ 	for _, tt := range tests {
+ 		if tt.noUserBus && runtime.GOOS != "linux" {
+@@ -81,8 +88,27 @@ func TestLaunchStrandLocked_APaneThatCannotBeCappedStillLaunches(t *testing.T) {
+ 			fake.answerFormat("#{pane_pid}", tt.answer, tt.err)
+ 			buf := logcapture.CaptureVerbose(t)
+ 
+-			st := &ReedState{SelvagePaneID: "%selvage", Strands: []Strand{{GUID: "guid-c"}}}
+-			if err := e.launchStrandLocked(st, &st.Strands[0], "claude"); err != nil {
++			st := &ReedState{SelvagePaneID: "%selvage", Strands: []Strand{{GUID: "guid-c", ScopeRequired: tt.scopeRequired}}}
++			err := e.launchStrandLocked(st, &st.Strands[0], "claude")
++			if tt.scopeRequired {
++				if !errors.Is(err, ErrPaneScopeRequired) || !strings.Contains(err.Error(), "requires its pane to run in a scope of its own") || !strings.Contains(err.Error(), tt.wantCause) {
++					t.Fatalf("launchStrandLocked() error = %v; want a refusal wrapping ErrPaneScopeRequired and naming %q", err, tt.wantCause)
++				}
++				if tt.err != nil && !strings.Contains(err.Error(), tt.err.Error()) {
++					t.Errorf("launchStrandLocked() error = %v; want it to name the cause %q", err, tt.err)
++				}
++				if kills := fake.ArgvFor("kill-pane"); len(kills) != 1 {
++					t.Errorf("kill-pane calls %v; want the fresh pane killed once", kills)
++				}
++				if sends := fake.ArgvFor("send-keys"); len(sends) != 0 {
++					t.Errorf("send-keys calls %v; want nothing typed into the pane", sends)
++				}
++				if st.Strands[0].PaneID != "" {
++					t.Errorf("strand PaneID = %q; want no binding to the killed pane", st.Strands[0].PaneID)
++				}
++				return
++			}
++			if err != nil {
+ 				t.Fatalf("launchStrandLocked: %v", err)
+ 			}
+ 			log := buf.String()
+diff --git a/internal/reedengine/spawn.go b/internal/reedengine/spawn.go
+index 3ff9e1deb..a34ae976e 100644
+--- a/internal/reedengine/spawn.go
++++ b/internal/reedengine/spawn.go
+@@ -38,6 +38,8 @@ func sendKeysLiteralArg(text string) string {
+ 
+ // launchStrandLocked reconciles the session's panes, creates a fresh pane for s, and runs launchCmd in it.
+ // The pane goes in a window of its own, or in its group's shared window.
++// It moves the pane's shell into its memory-capped scope before anything is typed.
++// A strand that requires that scope is refused when the scope cannot be started, and its fresh pane is killed.
+ // The launch then sets the title lock and the pane options.
+ // It then types the prelude, the launch script and the send-keys into the pane.
+ // It sets only s.PaneID; Live is derived from pane binding downstream.
+@@ -102,7 +104,12 @@ func (e *Engine) launchStrandLocked(st *ReedState, s *Strand, launchCmd string)
+ 	s.PaneID = paneID
+ 	e.killReplacedOwnWindowPaneLocked(previousPaneID, paneID)
+ 	// The cap comes before anything is typed into the pane, so every process the launch starts runs under it.
+-	panePID := e.capPaneMemoryLocked(paneID, s)
++	panePID, uncapped := e.capPaneMemoryLocked(paneID, s)
++	if uncapped != nil {
++		if err := e.settleUncappedPaneLocked(paneID, panePID, s, uncapped); err != nil {
++			return err
++		}
++	}
+ 	e.bindStrandIdentityLocked(s.GUID, paneID, panePID)
+ 	// Both title commands only mirror the display: allow-set-title off stops the agent inside from overwriting the name.
+ 	// No lookup or delivery resolves through a title, so a failure of either costs display only and never fails the launch.
+diff --git a/internal/reedengine/state.go b/internal/reedengine/state.go
+index 31453e2b0..984b017fa 100644
+--- a/internal/reedengine/state.go
++++ b/internal/reedengine/state.go
+@@ -57,6 +57,11 @@ type Strand struct {
+ 	// It is empty for none.
+ 	// Reed stores it and never reads what it means.
+ 	Warning string `json:"warning,omitempty"`
++	// ScopeRequired records that its spawner requires the pane to run in the memory-capped scope of its own.
++	// A launch whose scope cannot be started is refused and its fresh pane killed, instead of running uncapped.
++	// A resume or relaunch through the caller's revival rewrite replaces it with the mark that rewrite answers.
++	// A strand recorded before the field existed decodes with none.
++	ScopeRequired bool `json:"scopeRequired,omitempty"`
+ 	// LymBin is the absolute `lym` path the strand's pane prelude exported as LYM_BIN at its latest launch.
+ 	// It is empty when no prelude was composed.
+ 	// A strand recorded before the field existed decodes with none.
+diff --git a/internal/reedengine/strand.go b/internal/reedengine/strand.go
+index 8d6128e77..261b08966 100644
+--- a/internal/reedengine/strand.go
++++ b/internal/reedengine/strand.go
+@@ -49,6 +49,8 @@ type AddSpec struct {
+ 	CreelHooks bool
+ 	// Warning is stamped verbatim onto the new strand's Warning.
+ 	Warning string
++	// ScopeRequired is stamped verbatim onto the new strand's ScopeRequired.
++	ScopeRequired bool
+ }
+ 
+ // Removed reports every strand a removal deleted: the target plus its whole descendant subtree.
+@@ -417,19 +419,20 @@ func (e *Engine) addStrandLocked(st *ReedState, spec AddSpec) (Strand, error) {
+ 	}
+ 
+ 	st.Strands = append(st.Strands, Strand{
+-		GUID:       guid,
+-		Name:       name,
+-		Worktree:   e.geom.WorktreeRoot,
+-		Parent:     spec.Parent,
+-		Cmd:        spec.Cmd,
+-		ResumeCmd:  spec.ResumeCmd,
+-		SessionID:  spec.SessionID,
+-		Display:    spec.Display,
+-		DoneWhen:   spec.DoneWhen,
+-		Segment:    spec.Segment,
+-		Provider:   spec.Provider,
+-		CreelHooks: spec.CreelHooks,
+-		Warning:    spec.Warning,
++		GUID:          guid,
++		Name:          name,
++		Worktree:      e.geom.WorktreeRoot,
++		Parent:        spec.Parent,
++		Cmd:           spec.Cmd,
++		ResumeCmd:     spec.ResumeCmd,
++		SessionID:     spec.SessionID,
++		Display:       spec.Display,
++		DoneWhen:      spec.DoneWhen,
++		Segment:       spec.Segment,
++		Provider:      spec.Provider,
++		CreelHooks:    spec.CreelHooks,
++		Warning:       spec.Warning,
++		ScopeRequired: spec.ScopeRequired,
+ 	})
+ 	strand := &st.Strands[len(st.Strands)-1]
+ 	// The identity record exists before the launch, which binds it to the pane.
+diff --git a/internal/reedengine/strand_integration_test.go b/internal/reedengine/strand_integration_test.go
+index 672f71e2f..535a98a90 100644
+--- a/internal/reedengine/strand_integration_test.go
++++ b/internal/reedengine/strand_integration_test.go
+@@ -179,7 +179,7 @@ func TestAddStrand_IfAbsent_RelaunchesAShellOnlyPane(t *testing.T) {
+ 		t.Fatalf("SaveState: %v", err)
+ 	}
+ 
+-	e.SetRevival(func(string, string) (string, error) { return ": revived", nil })
++	e.SetRevival(func(string, string) (string, bool, error) { return ": revived", false, nil })
+ 	got, err := e.AddStrand(AddSpec{IfAbsent: true, NameOverride: "claude", Cmd: "sleep 600", Display: render.Display{Anchor: render.AnchorOwnWindow}})
+ 	if err != nil {
+ 		t.Fatalf("AddStrand(--if-absent): %v", err)
+diff --git a/internal/reedengine/strandops_integration_test.go b/internal/reedengine/strandops_integration_test.go
+index 51399228c..c37df9856 100644
+--- a/internal/reedengine/strandops_integration_test.go
++++ b/internal/reedengine/strandops_integration_test.go
+@@ -3,12 +3,14 @@
+ // RelaunchStrand brings it back with new commands, and releasing the hold lets Resume relaunch it.
+ // ReplaceStrand leaves the replacement in the replaced strand's slot and the other strands' panes untouched.
+ // Resume drops a non-live strand whose done-when paths all exist, and relaunches one whose list is partly missing.
++// It refuses a strand whose required pane scope does not start, and still relaunches the strands after it.
+ // An add with an empty Cmd still leaves a live pane running the pane's own shell.
+ // What each op refuses or plans from the strand table is pinned at tier0 in strandplan_test.go and lifecycle_test.go.
+ 
+ package reedengine
+ 
+ import (
++	"errors"
+ 	"os"
+ 	"path/filepath"
+ 	"strings"
+@@ -183,21 +185,35 @@ func TestStrandOps_RealTmux(t *testing.T) {
+ 		if err != nil {
+ 			t.Fatalf("AddStrand(finished) = %v, want nil", err)
+ 		}
++		// The strand that requires its pane's scope sits before the unfinished one, which must still launch after its refusal.
++		// Its scope starts while it is added, and fails once it is resumed.
++		// It stays refused and non-live afterwards, so no later step may count on a resume that launches nothing.
++		realCapMemory := e.capMemory
++		t.Cleanup(func() { e.capMemory = realCapMemory })
++		e.capMemory = func(int, string, int64) (string, error) { return "", nil }
++		required, err := e.AddStrand(AddSpec{NameOverride: "required", ScopeRequired: true, Display: display})
++		if err != nil {
++			t.Fatalf("AddStrand(required) = %v, want nil", err)
++		}
+ 		unfinished, err := e.AddStrand(AddSpec{NameOverride: "unfinished", Provider: "claude", CreelHooks: true, Display: display, DoneWhen: []string{filepath.Join(t.TempDir(), "never-written")}})
+ 		if err != nil {
+ 			t.Fatalf("AddStrand(unfinished) = %v, want nil", err)
+ 		}
+-		for _, strand := range []Strand{finished, unfinished} {
++		e.capMemory = func(int, string, int64) (string, error) { return "", errors.New("the user manager is down") }
++		for _, strand := range []Strand{finished, required, unfinished} {
+ 			if err := e.tmux.run("kill-pane", "-t", strand.PaneID); err != nil {
+ 				t.Fatalf("kill-pane %s: %v", strand.PaneID, err)
+ 			}
+ 		}
+ 
+-		e.SetRevival(func(string, string) (string, error) { return ": revived", nil })
++		e.SetRevival(func(guid, _ string) (string, bool, error) { return ": revived", guid == required.GUID, nil })
+ 		t.Cleanup(func() { e.SetRevival(nil) })
+ 		result, err := e.Resume()
+-		if err != nil {
+-			t.Fatalf("Resume = %v, want nil", err)
++		if !errors.Is(err, ErrPaneScopeRequired) {
++			t.Fatalf("Resume = %v, want an error wrapping ErrPaneScopeRequired for the strand whose scope did not start", err)
++		}
++		if refused, ok := stateStrand(t, e, required.GUID); !ok || refused.PaneID != "" || !refused.ScopeRequired {
++			t.Errorf("refused strand after Resume = (%+v, %v), want it kept, marked and bound to no pane", refused, ok)
+ 		}
+ 		if script := readLaunchScript(t, e, unfinished.GUID); !strings.Contains(script, ": revived") {
+ 			t.Errorf("launch script after Resume = %q, want the line the revival rewrite answers", script)
+diff --git a/internal/shuttleengine/accountrelaunch.go b/internal/shuttleengine/accountrelaunch.go
+index f695a7da3..b6fd8280e 100644
+--- a/internal/shuttleengine/accountrelaunch.go
++++ b/internal/shuttleengine/accountrelaunch.go
+@@ -295,7 +295,7 @@ func (run *Run) relaunchUnderAccount(launch relaunchLaunch, startPath bool) (Res
+ 	if err := copyManifest(runDirRoot(run.runner.cfg, run.runner.anchorPath), run.state.RunID, run.runDir); err != nil {
+ 		logger.Warn("shuttle: keep the relaunched launch's manifest copy failed (non-fatal)", "runDir", run.runDir, "error", err)
+ 	}
+-	reedSpec := reedengine.RelaunchSpec{Cmd: launched.Cmd, ResumeCmd: launched.ResumeCmd, SessionID: launched.SessionID, Warning: launched.Warning}
++	reedSpec := reedengine.RelaunchSpec{Cmd: launched.Cmd, ResumeCmd: launched.ResumeCmd, SessionID: launched.SessionID, Warning: launched.Warning, ScopeRequired: launched.ScopeRequired}
+ 	if err := run.runner.reed.RelaunchStrand(run.state.StrandGUID, reedSpec); err != nil {
+ 		return run.endFailedRelaunch(fmt.Errorf("relaunch the strand: %w", err), startPath)
+ 	}
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index 742840484..d14ff2e1f 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -93,6 +93,9 @@
+ // A revival and a code run resolved outside a tent are checked and refused the same way;
+ // one resolved inside a tent makes no such check, since it reaches no more than the outer tent.
+ // A start tenter lets go on without some layers is logged at Warn and noticed through the runner's notifier.
++// A launch under a policy that holds a `git_check` section asks reed for a pane that runs in a scope of its own.
++// tenter freezes and kills such a session through a child cgroup of that scope;
++// reed refuses the launch when the scope cannot be started, and the session never starts uncapped.
+ // A trailing exit of the pane's shell, and the lines that end an opened session's strand, stay outside tenter.
+ // With the switch on and no lym binary to run tenter, as off Linux, the session starts without tenter after a warning.
+ // With the switch off, every session starts unconfined.
+@@ -135,6 +138,7 @@
+ // While the switch is on, the whole replayed line runs inside tenter.
+ // That includes the lines that end an opened session's strand; only a trailing exit of the pane's shell stays outside.
+ // A shuttle config that does not load, or a check start tenter refuses, replays nothing.
++// The rewrite also answers whether the strand's pane must run in a scope of its own, from the policy read at that moment.
+ // A revival that starts a session also records in the strand's run record whether that session runs inside tenter.
+ // A strand with no run record records nothing.
+ // A record that cannot be found is logged at Warn and the revival goes on.
+diff --git a/internal/shuttleengine/engine.go b/internal/shuttleengine/engine.go
+index 69a0489ea..83a363ed5 100644
+--- a/internal/shuttleengine/engine.go
++++ b/internal/shuttleengine/engine.go
+@@ -69,6 +69,10 @@ type Launch struct {
+ 	Warning string
+ 	// Tented reports that the launch's lines run inside tenter; shuttle sets it, never an engine.
+ 	Tented bool
++	// ScopeRequired reports that the session's pane must run in a scope of its own:
++	// the launch runs inside tenter under a policy that freezes and kills the session through a child cgroup of that scope.
++	// shuttle sets it, never an engine.
++	ScopeRequired bool
+ }
+ 
+ // PaneInput is one step of provider-specific key choreography sent to a pane via reed's send-keys.
+diff --git a/internal/shuttleengine/open.go b/internal/shuttleengine/open.go
+index 77ea5071c..1c2db4034 100644
+--- a/internal/shuttleengine/open.go
++++ b/internal/shuttleengine/open.go
+@@ -215,16 +215,17 @@ func (r *Runner) Open(spec OpenSpec) (OpenResult, error) {
+ 	}
+ 
+ 	strand, err := r.reed.AddStrand(reedengine.AddSpec{
+-		Role:       spec.Role,
+-		Segment:    string(spec.Segment),
+-		Provider:   engineName,
+-		CreelHooks: launch.CreelHooks,
+-		Warning:    launch.Warning,
+-		Cmd:        endSessionLine(launch.Cmd, marker),
+-		ResumeCmd:  endSessionLine(launch.ResumeCmd, marker),
+-		SessionID:  launch.SessionID,
+-		Display:    render.Display{Anchor: render.AnchorOwnWindow},
+-		DoneWhen:   []string{marker},
++		Role:          spec.Role,
++		Segment:       string(spec.Segment),
++		Provider:      engineName,
++		CreelHooks:    launch.CreelHooks,
++		Warning:       launch.Warning,
++		ScopeRequired: launch.ScopeRequired,
++		Cmd:           endSessionLine(launch.Cmd, marker),
++		ResumeCmd:     endSessionLine(launch.ResumeCmd, marker),
++		SessionID:     launch.SessionID,
++		Display:       render.Display{Anchor: render.AnchorOwnWindow},
++		DoneWhen:      []string{marker},
+ 	})
+ 	if err != nil {
+ 		_ = os.RemoveAll(sessionDir)
+diff --git a/internal/shuttleengine/reed.go b/internal/shuttleengine/reed.go
+index 1053d2084..e519c2bce 100644
+--- a/internal/shuttleengine/reed.go
++++ b/internal/shuttleengine/reed.go
+@@ -45,18 +45,19 @@ type ReedOps interface {
+ // doneWhen is the strand's done-when list, nil for a strand reed must never drop as finished.
+ func strandAddSpec(spec Spec, engineName string, launch Launch, doneWhen []string) reedengine.AddSpec {
+ 	return reedengine.AddSpec{
+-		Role:         spec.Role,
+-		NameOverride: spec.NameOverride,
+-		Segment:      string(spec.Segment),
+-		Provider:     engineName,
+-		CreelHooks:   launch.CreelHooks,
+-		Warning:      launch.Warning,
+-		Parent:       spec.Parent,
+-		Cmd:          launch.Cmd,
+-		ResumeCmd:    launch.ResumeCmd,
+-		SessionID:    launch.SessionID,
+-		Display:      spec.Display,
+-		DoneWhen:     doneWhen,
++		Role:          spec.Role,
++		NameOverride:  spec.NameOverride,
++		Segment:       string(spec.Segment),
++		Provider:      engineName,
++		CreelHooks:    launch.CreelHooks,
++		Warning:       launch.Warning,
++		ScopeRequired: launch.ScopeRequired,
++		Parent:        spec.Parent,
++		Cmd:           launch.Cmd,
++		ResumeCmd:     launch.ResumeCmd,
++		SessionID:     launch.SessionID,
++		Display:       spec.Display,
++		DoneWhen:      doneWhen,
+ 	}
+ }
+ 
+diff --git a/internal/shuttleengine/tentcredentials_test.go b/internal/shuttleengine/tentcredentials_test.go
+index 711a0d375..647fbdf6a 100644
+--- a/internal/shuttleengine/tentcredentials_test.go
++++ b/internal/shuttleengine/tentcredentials_test.go
+@@ -145,7 +145,7 @@ func TestCheckStart_RefusesATentThatCanReadCredentials(t *testing.T) {
+ 			if tt.revive {
+ 				paneDir := t.TempDir()
+ 				seams := quietTentSockets(t, tenterSeams{find: func() string { return tenter }, check: probeWithOwnReach})
+-				line, _, err = reviveLine(shell.Posix(), Config{Tenting: true}, paneDir, paneDir, paneDir, "claude --resume s1", nil, nil, nil, seams)
++				line, _, _, err = reviveLine(shell.Posix(), Config{Tenting: true}, paneDir, paneDir, paneDir, "claude --resume s1", nil, nil, nil, seams)
+ 			} else {
+ 				engine := &fakeEngine{PrepareLaunch: Launch{Cmd: "launch-cmd", ResumeCmd: "resume-cmd", SessionID: "s1"}}
+ 				fx := newFixture(t, reed, engine, withConfig(tentingCfg), withTenter(tenter))
+diff --git a/internal/shuttleengine/tenter.go b/internal/shuttleengine/tenter.go
+index 6f8de672b..2ac3b7a7e 100644
+--- a/internal/shuttleengine/tenter.go
++++ b/internal/shuttleengine/tenter.go
+@@ -273,6 +273,8 @@ func (s tenterSeams) look() string {
+ // The provider account's files a launch guards are not checked, since only the engine's launch names them.
+ // With the switch off, or on with no lym binary to run tenter, the line runs without tenter, as a fresh launch's does.
+ // A config that does not load, or a start tenter refuses, is an error with the way forward, and nothing is replayed.
++// The rewrite also answers whether the strand's pane must run in a scope of its own.
++// That holds for a start inside tenter under a policy that now holds a `git_check` section, and for no other start.
+ // The revived session's temp directory lasts as long as the strand's run directory or its opened session's directory.
+ // A strand shuttle neither ran nor opened keeps one that lasts as long as its worktree.
+ // The revival also records in the strand's run record whether the session it starts runs inside tenter.
+@@ -280,11 +282,11 @@ func (s tenterSeams) look() string {
+ // A record that cannot be written is an error with the way forward when the session starts without tenter,
+ // so a stale tented mark never lets a tented sender's mail reach an unconfined session;
+ // when the session starts inside tenter it is logged at Warn and the revival goes on.
+-func RevivalWrap(dirs configengine.Dirs, worktreeRoot, paneDir string, filter func(line string) string, accounts TentAccountReader) func(strandGUID, line string) (string, error) {
+-	return func(strandGUID, line string) (string, error) {
++func RevivalWrap(dirs configengine.Dirs, worktreeRoot, paneDir string, filter func(line string) string, accounts TentAccountReader) func(strandGUID, line string) (string, bool, error) {
++	return func(strandGUID, line string) (string, bool, error) {
+ 		cfg, err := loadTentingConfig(dirs)
+ 		if err != nil {
+-			return "", err
++			return "", false, err
+ 		}
+ 		runRoot := runDirRoot(cfg, paneDir)
+ 		account := revivalTentAccount(accounts, runRoot, paneDir, strandGUID)
+@@ -292,30 +294,30 @@ func RevivalWrap(dirs configengine.Dirs, worktreeRoot, paneDir string, filter fu
+ 	}
+ }
+ 
+-// reviveRecordingTented answers reviveLine's rewrite of line.
++// reviveRecordingTented answers reviveLine's rewrite of line, and whether its pane must run in a scope of its own.
+ // It then records whether the session the line starts runs inside tenter.
+ // The record is the run record of the strand strandGUID, found among the run records under runRoot.
+ // A line that starts no session, and a strand whose run record is not found, record nothing.
+ // A record that cannot be written is an error with the way forward when the session starts without tenter.
+ // It is a warning when the session starts inside tenter.
+-func reviveRecordingTented(sh shell.Shell, cfg Config, worktreeRoot, paneDir, line string, filter func(string) string, reader TentAccountReader, account func() (TentAccount, error), seams tenterSeams, runRoot, strandGUID string) (string, error) {
++func reviveRecordingTented(sh shell.Shell, cfg Config, worktreeRoot, paneDir, line string, filter func(string) string, reader TentAccountReader, account func() (TentAccount, error), seams tenterSeams, runRoot, strandGUID string) (string, bool, error) {
+ 	sessionOwner := worktreeRoot
+ 	if cfg.Tenting {
+ 		sessionOwner = strandSessionOwner(runRoot, paneDir, strandGUID, worktreeRoot)
+ 	}
+-	revived, outcome, err := reviveLine(sh, cfg, worktreeRoot, paneDir, sessionOwner, line, filter, reader, account, seams)
++	revived, outcome, scopeRequired, err := reviveLine(sh, cfg, worktreeRoot, paneDir, sessionOwner, line, filter, reader, account, seams)
+ 	if err != nil || outcome == revivalStartsNothing {
+-		return revived, err
++		return revived, scopeRequired, err
+ 	}
+ 	tented := outcome == revivalTented
+ 	if err := recordRevivalTented(runRoot, strandGUID, tented); err != nil {
+ 		if tented {
+ 			logger.Warn("shuttle: the run record of the revived strand could not be marked tented", "strand", strandGUID, "error", err)
+-			return revived, nil
++			return revived, scopeRequired, nil
+ 		}
+-		return "", fmt.Errorf("shuttle: mark the run record of strand %s untented, so no mail of a tented sender reaches its unconfined session: %w; way forward: fix the run record the error names, or remove its run directory, and revive the strand again", strandGUID, err)
++		return "", false, fmt.Errorf("shuttle: mark the run record of strand %s untented, so no mail of a tented sender reaches its unconfined session: %w; way forward: fix the run record the error names, or remove its run directory, and revive the strand again", strandGUID, err)
+ 	}
+-	return revived, nil
++	return revived, scopeRequired, nil
+ }
+ 
+ // strandSessionOwner answers the path whose life bounds the temp directory of the strand strandGUID's session.
+@@ -375,43 +377,45 @@ const (
+ )
+ 
+ // reviveLine answers RevivalWrap's rewrite of line in sh's dialect, and what the rewritten line starts.
++// It also answers whether the pane must run in a scope of its own.
++// That holds for a start inside tenter under a policy that holds a `git_check` section.
+ // cfg holds the switch's value, the Bolt checkout that holds the policy and the records worktree.
+ // The session runs on the account account names, nil for none, with the variables reader's engine gives every start.
+ // Its temp directory lasts as long as sessionOwner.
+ // seams replace how tenter is found and a start checked; a nil field keeps the real one.
+-func reviveLine(sh shell.Shell, cfg Config, worktreeRoot, paneDir, sessionOwner, line string, filter func(string) string, reader TentAccountReader, account func() (TentAccount, error), seams tenterSeams) (string, revivalOutcome, error) {
++func reviveLine(sh shell.Shell, cfg Config, worktreeRoot, paneDir, sessionOwner, line string, filter func(string) string, reader TentAccountReader, account func() (TentAccount, error), seams tenterSeams) (string, revivalOutcome, bool, error) {
+ 	unwrapped, _ := tenting.Unwrap(line)
+ 	// The filter reads the unwrapped line: inside a wrap the line is quoted, and an edit there can break the quoting.
+ 	if filter != nil {
+ 		unwrapped = filter(unwrapped)
+ 	}
+ 	if unwrapped == "" || unwrapped == sh.Exit() {
+-		return unwrapped, revivalStartsNothing, nil
++		return unwrapped, revivalStartsNothing, false, nil
+ 	}
+ 	if !cfg.Tenting {
+-		return unwrapped, revivalUntented, nil
++		return unwrapped, revivalUntented, false, nil
+ 	}
+ 	tenterPath := seams.look()
+ 	if tenterPath == "" {
+ 		logger.Warn("shuttle: "+keyName(TentingKey)+" is on but "+tenting.Absence()+", so the revived session starts without tenter", "key", TentingKey, "program", tenting.Program)
+-		return unwrapped, revivalUntented, nil
++		return unwrapped, revivalUntented, false, nil
+ 	}
+ 	confinement, err := tentConfinement(tenterPath, cfg, worktreeRoot, sessionOwner, reader, account)
+ 	if err != nil {
+-		return "", revivalStartsNothing, fmt.Errorf("shuttle: resolve the tenter a revived session starts in: %w", err)
++		return "", revivalStartsNothing, false, fmt.Errorf("shuttle: resolve the tenter a revived session starts in: %w", err)
+ 	}
+ 	guard, err := outsideTentGuards(cfg, worktreeRoot, tenterPath, seams)
+ 	if err != nil {
+-		return "", revivalStartsNothing, err
++		return "", revivalStartsNothing, false, err
+ 	}
+ 	report, err := checkStart(confinement, paneDir, guard, seams, sessionStartRefused)
+ 	if err != nil {
+-		return "", revivalStartsNothing, err
++		return "", revivalStartsNothing, false, err
+ 	}
+ 	if report.NotEnforced != "" {
+ 		logger.Warn("shuttle: a revived session starts under "+tenting.Program+", which does not enforce: "+report.NotEnforced, "worktree", worktreeRoot, "layers", report.NotEnforced)
+ 	}
+-	return lineInTenter(sh, confinement, unwrapped), revivalTented, nil
++	return lineInTenter(sh, confinement, unwrapped), revivalTented, confinement.GitCheck, nil
+ }
+ 
+ // prepareLaunch prepares engine's launch of spec in runDir and runs it inside tenter while the tenting switch is on.
+@@ -441,6 +445,8 @@ func (r *Runner) prepareLaunch(engine Engine, runDir string, spec Spec) (Launch,
+ // No session starts then.
+ // A start tenter lets go on without some layers is logged at Warn and noticed to the run's parent.
+ // The strand's status bar button then names the missing layers.
++// A policy that holds a `git_check` section marks the launch ScopeRequired.
++// tenter freezes and kills such a session through a child cgroup of the pane's scope.
+ // The switch is read again at each launch, so a runner that outlives a change of it launches under the new value;
+ // a read that fails keeps the value the runner loaded and logs a warning.
+ // With the switch on and no lym binary to run tenter, it logs a warning and returns launch unchanged.
+@@ -469,6 +475,7 @@ func (r *Runner) launchWithTenter(role string, launch Launch, engine Engine, rec
+ 	}
+ 	launch = launchInTenter(shell.ForGOOS(), confinement, launch)
+ 	launch.Tented = true
++	launch.ScopeRequired = confinement.GitCheck
+ 	return launch, nil
+ }
+ 
+diff --git a/internal/shuttleengine/tenter_test.go b/internal/shuttleengine/tenter_test.go
+index 08995021c..1c3669458 100644
+--- a/internal/shuttleengine/tenter_test.go
++++ b/internal/shuttleengine/tenter_test.go
+@@ -94,6 +94,25 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 	inHub := tentingCfg
+ 	inHub.BoltDir = bolt
+ 	inHub.RecordsDir = records
++	// gitCheckBolt is a Bolt checkout of the same store whose policy holds a git_check section.
++	gitCheckBolt := t.TempDir()
++	gitCheckConfigDir := filepath.Join(gitCheckBolt, lymdirs.TenterConfigDirName)
++	if err := os.MkdirAll(gitCheckConfigDir, 0o755); err != nil {
++		t.Fatalf("create %s: %v", gitCheckConfigDir, err)
++	}
++	for path, content := range map[string]string{
++		filepath.Join(gitCheckConfigDir, "grants.yaml"): "git_check:\n  trees: [src]\ngrants: {}\n",
++		filepath.Join(gitCheckBolt, ".git"):             "gitdir: " + boltGitDir + "\n",
++	} {
++		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
++			t.Fatalf("write %s: %v", path, err)
++		}
++	}
++	inGitCheckHub := inHub
++	inGitCheckHub.BoltDir = gitCheckBolt
++	gitCheckLine := func(line string) func(string) string {
++		return fixed("TENTER_CONFIG_DIR='" + gitCheckConfigDir + "' '/opt/bin/lym' tenter run -- 'env' 'LYM_TENTED=1' 'sh' -c '" + line + "'")
++	}
+ 	// hubLine is the pane line of a session in the hub, whose worktree is known once its fixture exists.
+ 	hubLine := func(worktree, line string) string {
+ 		return "TENTER_CONFIG_DIR='" + configDir + "' '/opt/bin/lym' tenter run --set 'bolt=" + bolt + "' --set 'records=" + records + "' --set 'records_git_dir=" + recordsGitDir + "' --set 'worktree=" + worktree + "' -- 'env' 'LYM_TENTED=1' 'sh' -c '" + line + "'"
+@@ -116,6 +135,8 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 		wantErrText []string
+ 		wantNotices []string
+ 		wantWarning string
++		// wantScopeRequired is whether the strand asks reed for a pane that runs in a scope of its own.
++		wantScopeRequired bool
+ 	}{
+ 		{name: "SwitchOffStartsOutsideAnInstalledTenter", cfg: fastConfig, tenter: tenter, wantCmd: fixed("launch-cmd"), wantResumeCmd: fixed("resume-cmd")},
+ 		{name: "SwitchOnStartsInTenter", cfg: tentingCfg, tenter: tenter, wantCmd: fixed(wrappedCmd), wantResumeCmd: fixed(wrappedResumeCmd)},
+@@ -167,6 +188,14 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 			check:       tenting.Check{Writable: []string{"/opt/lym/bin", pluginTree}},
+ 			wantErrText: []string{"/opt/lym/bin, " + pluginTree, filepath.Join(configDir, "grants.yaml"), "read_only", "tenter approve"},
+ 		},
++		{
++			name:              "AGitCheckPolicyRequiresThePanesScope",
++			cfg:               inGitCheckHub,
++			tenter:            tenter,
++			wantCmd:           gitCheckLine("launch-cmd"),
++			wantResumeCmd:     gitCheckLine("resume-cmd"),
++			wantScopeRequired: true,
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -222,6 +251,9 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 			if got.Warning != tt.wantWarning {
+ 				t.Errorf("AddStrand Warning = %q; want %q", got.Warning, tt.wantWarning)
+ 			}
++			if got.ScopeRequired != tt.wantScopeRequired {
++				t.Errorf("AddStrand ScopeRequired = %v; want %v", got.ScopeRequired, tt.wantScopeRequired)
++			}
+ 			if !slices.Equal(notices, tt.wantNotices) {
+ 				t.Errorf("notices = %q; want %q", notices, tt.wantNotices)
+ 			}
+@@ -233,7 +265,8 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 			}
+ 			if tt.cfg.BoltDir != "" {
+ 				// A policy names these read-only, and tenter refuses a start on a missing one.
+-				for _, dir := range []string{filepath.Join(bolt, ".lym", "config"), filepath.Join(bolt, ".lym", "gate", "prebuilt"), filepath.Join(bolt, ".lym", "farm")} {
++				hubBolt := tt.cfg.BoltDir
++				for _, dir := range []string{filepath.Join(hubBolt, ".lym", "config"), filepath.Join(hubBolt, ".lym", "gate", "prebuilt"), filepath.Join(hubBolt, ".lym", "farm")} {
+ 					if info, err := os.Stat(dir); err != nil || !info.IsDir() {
+ 						t.Errorf("%s: stat error %v; want a directory the start created", dir, err)
+ 					}
+@@ -400,13 +433,16 @@ func TestRevivalLine(t *testing.T) {
+ 	const wrapped = `'/opt/bin/lym' tenter run -- 'sh' -c 'claude --resume s1'`
+ 	paneDir := t.TempDir()
+ 	bolt := boltDeclaringRecords(t)
++	gitCheckBolt := boltWithPolicy(t, "git_check:\n  trees: [src]\ngrants: {}\n")
+ 	records := t.TempDir()
+ 	refusal := errors.Join(tenting.ErrRefused, errors.New("tenter: config directory not approved"))
+ 	tests := []struct {
+ 		name string
+ 		on   bool
+ 		// inHub revives under the policy of a Bolt checkout, beside a records worktree.
+-		inHub    bool
++		inHub bool
++		// gitCheck revives under the policy of a Bolt checkout whose policy holds a git_check section.
++		gitCheck bool
+ 		tenter   string
+ 		checkErr error
+ 		line     string
+@@ -421,6 +457,8 @@ func TestRevivalLine(t *testing.T) {
+ 		startTented bool
+ 		// wantTented is the Tented the seeded record ends with.
+ 		wantTented bool
++		// wantScopeRequired is whether the strand's pane must run in a scope of its own.
++		wantScopeRequired bool
+ 		// damagedSibling adds a run directory whose record does not parse.
+ 		damagedSibling bool
+ 	}{
+@@ -459,6 +497,15 @@ func TestRevivalLine(t *testing.T) {
+ 			line:   "claude --resume s1",
+ 			want:   "TENTER_CONFIG_DIR='" + filepath.Join(bolt, lymdirs.TenterConfigDirName) + "' '/opt/bin/lym' tenter run --set 'records=" + records + "' -- 'sh' -c 'claude --resume s1'",
+ 		},
++		{
++			name:              "AGitCheckPolicyRequiresThePanesScopeWhateverTheStrandLaunchedUnder",
++			on:                true,
++			gitCheck:          true,
++			tenter:            tenter,
++			line:              "claude --resume s1",
++			want:              "TENTER_CONFIG_DIR='" + filepath.Join(gitCheckBolt, lymdirs.TenterConfigDirName) + "' '/opt/bin/lym' tenter run -- 'sh' -c 'claude --resume s1'",
++			wantScopeRequired: true,
++		},
+ 		{name: "SwitchOffRunsTheLineWithoutItsWrap", tenter: tenter, line: wrapped, want: "claude --resume s1"},
+ 		{name: "SwitchOffMarksTheTentedRunUntented", tenter: tenter, line: wrapped, want: "claude --resume s1", record: true, startTented: true},
+ 		{name: "SwitchOffRevivesBesideAnUnreadableRunRecord", tenter: tenter, line: wrapped, want: "claude --resume s1", damagedSibling: true},
+@@ -482,6 +529,9 @@ func TestRevivalLine(t *testing.T) {
+ 			if tt.inHub {
+ 				cfg.BoltDir, cfg.RecordsDir = bolt, records
+ 			}
++			if tt.gitCheck {
++				cfg.BoltDir = gitCheckBolt
++			}
+ 			runRoot := t.TempDir()
+ 			runDir := filepath.Join(runRoot, "run-1")
+ 			if tt.record {
+@@ -501,7 +551,7 @@ func TestRevivalLine(t *testing.T) {
+ 					t.Fatalf("write the damaged run record: %v", err)
+ 				}
+ 			}
+-			got, err := reviveRecordingTented(shell.Posix(), cfg, paneDir, paneDir, tt.line, tt.filter, nil, nil, seams, runRoot, "strand-1")
++			got, scopeRequired, err := reviveRecordingTented(shell.Posix(), cfg, paneDir, paneDir, tt.line, tt.filter, nil, nil, seams, runRoot, "strand-1")
+ 
+ 			if tt.wantErr != "" {
+ 				if err == nil || !strings.Contains(err.Error(), tt.wantErr) || got != "" {
+@@ -515,6 +565,9 @@ func TestRevivalLine(t *testing.T) {
+ 			if got != tt.want {
+ 				t.Errorf("reviveRecordingTented(%q) = %q; want %q", tt.line, got, tt.want)
+ 			}
++			if scopeRequired != tt.wantScopeRequired {
++				t.Errorf("reviveRecordingTented(%q) scope required = %v; want %v", tt.line, scopeRequired, tt.wantScopeRequired)
++			}
+ 			if wantChecked := tt.on && tt.tenter != "" && !tt.startsNothing; wantChecked != (checkedFrom == paneDir) {
+ 				t.Errorf("reviveRecordingTented(%q) checked a start from %q; want a check from %q: %v", tt.line, checkedFrom, paneDir, wantChecked)
+ 			}
+@@ -725,7 +778,7 @@ func TestTentAccount(t *testing.T) {
+ 			case session:
+ 				got, err = startTentSession(t, cfg, tenter, tt.accounts)
+ 			case revival:
+-				got, _, err = reviveLine(shell.Posix(), cfg, root, root, root, inner[revival], nil, reader, revivalTentAccount(reader, root, anchor, tt.strand), seams)
++				got, _, _, err = reviveLine(shell.Posix(), cfg, root, root, root, inner[revival], nil, reader, revivalTentAccount(reader, root, anchor, tt.strand), seams)
+ 			case codeRun:
+ 				var confinement tenting.Confinement
+ 				confinement, err = codeRunConfinement(cfg, root, root, reader, codeRunTentAccount(reader, root, anchor, tt.strand), seams)
+diff --git a/internal/shuttleengine/tenterreach_test.go b/internal/shuttleengine/tenterreach_test.go
+index 696a69242..b11f9de1f 100644
+--- a/internal/shuttleengine/tenterreach_test.go
++++ b/internal/shuttleengine/tenterreach_test.go
+@@ -132,7 +132,7 @@ func TestTentReach(t *testing.T) {
+ 				readyStart(reed, engine)
+ 				_, err = fx.Runner.Start(Spec{Prompt: "x", Role: "writer", OutputFiles: []string{"out.md"}})
+ 			case revival:
+-				_, _, err = reviveLine(shell.Posix(), Config{Tenting: true}, root, root, root, "claude --resume s1", nil, nil, nil, seams)
++				_, _, _, err = reviveLine(shell.Posix(), Config{Tenting: true}, root, root, root, "claude --resume s1", nil, nil, nil, seams)
+ 			case codeRun:
+ 				_, err = codeRunConfinement(Config{Tenting: true}, root, root, nil, nil, seams)
+ 			}
+diff --git a/internal/tenting/tenting.go b/internal/tenting/tenting.go
+index 3cdbc47c3..a0dcd8b1e 100644
+--- a/internal/tenting/tenting.go
++++ b/internal/tenting/tenting.go
+@@ -279,6 +279,10 @@ type Confinement struct {
+ 	// Env holds the variables the program inside the confinement gets, by name, whatever tenter's policy passes on;
+ 	// an empty value removes its variable.
+ 	Env map[string]string
++	// GitCheck reports that the policy holds a `git_check` section.
++	// tenter then runs the program in a child cgroup of its own cgroup, which it freezes and kills,
++	// so the start needs a cgroup it may make children in.
++	GitCheck bool
+ }
+ 
+ // Inside reports whether this process runs inside a tent an agent session was started in.
+@@ -381,6 +385,7 @@ func PolicyFingerprint(configDir string) (string, error) {
+ // The agent works in the worktree at worktreeRoot, beside the records worktree at recordsRoot, empty when it has none.
+ // Each path a placeholder names differs between machines, so it is passed as the value of its placeholder.
+ // It is passed only for a placeholder the config directory declares: it fills what the policy names and grants nothing.
++// The Confinement's GitCheck tells whether the policy holds a `git_check` section.
+ // The values are the worktree, the records worktree and the Bolt checkout, and the git directory of each.
+ // They also hold the git common directories of the worktree and of Bolt, and the directory of the binary at tenterPath.
+ // The rest are lym's per-user temp root, creel's socket root under it, and the agent's session directory there.
+@@ -418,10 +423,11 @@ func forAgent(tenterPath, boltDir, worktreeRoot, recordsRoot, sessionOwner strin
+ 		return confinement, nil
+ 	}
+ 	confinement.ConfigDir = ConfigDirOf(boltDir)
+-	declared, err := DeclaredPlaceholders(confinement.ConfigDir)
++	declared, gitCheck, err := readGrantsSections(confinement.ConfigDir)
+ 	if err != nil {
+ 		return Confinement{}, err
+ 	}
++	confinement.GitCheck = gitCheck
+ 	// An empty root is no path to grant, and its git data would be read from this process's working directory.
+ 	for _, name := range []string{PlaceholderRecords, PlaceholderRecordsGitDir} {
+ 		if recordsRoot == "" && declared[name] {
+@@ -517,29 +523,33 @@ func declaredAccountDir(accountDir func() (string, error), grantsFile, approveLi
+ 	return dir, nil
+ }
+ 
+-// DeclaredPlaceholders answers the names of the placeholders the grants file in configDir declares.
+-// It reads the `placeholders` section alone and leaves every other check of the file to tenter.
+-// A missing config directory or grants file declares none, and tenter refuses the start that names it.
+-func DeclaredPlaceholders(configDir string) (map[string]bool, error) {
++// readGrantsSections answers the names of the placeholders the grants file in configDir declares.
++// It also answers whether the file holds a `git_check` section; one whose value is null holds none.
++// It reads those two sections alone and leaves every other check of the file to tenter.
++// A missing config directory or grants file declares nothing and holds no section.
++// Tenter refuses the start that finds either one missing.
++func readGrantsSections(configDir string) (map[string]bool, bool, error) {
+ 	path := filepath.Join(configDir, grantsFileName)
+ 	data, err := os.ReadFile(path)
+ 	if errors.Is(err, os.ErrNotExist) {
+-		return map[string]bool{}, nil
++		return map[string]bool{}, false, nil
+ 	}
+ 	if err != nil {
+-		return nil, fmt.Errorf("tenting: read %s: %w; way forward: make the file readable", path, err)
++		return nil, false, fmt.Errorf("tenting: read %s: %w; way forward: make the file readable", path, err)
+ 	}
+ 	var file struct {
+ 		Placeholders map[string]yaml.Node `yaml:"placeholders"`
++		GitCheck     yaml.Node            `yaml:"git_check"`
+ 	}
+ 	if err := yaml.Unmarshal(data, &file); err != nil {
+-		return nil, fmt.Errorf("tenting: parse the placeholders of %s: %w; way forward: fix the file, then approve it with %s", path, err, Confinement{ConfigDir: configDir}.ApproveLine())
++		return nil, false, fmt.Errorf("tenting: parse %s: %w; way forward: fix the file, then approve it with %s", path, err, Confinement{ConfigDir: configDir}.ApproveLine())
+ 	}
+ 	declared := make(map[string]bool, len(file.Placeholders))
+ 	for name := range file.Placeholders {
+ 		declared[name] = true
+ 	}
+-	return declared, nil
++	gitCheck := !file.GitCheck.IsZero() && file.GitCheck.ShortTag() != "!!null"
++	return declared, gitCheck, nil
+ }
+ 
+ // homeOpening is the opening of an events path that stands for the user's home directory.
+diff --git a/internal/tenting/tenting_test.go b/internal/tenting/tenting_test.go
+index aee65a66a..d1cea51f4 100644
+--- a/internal/tenting/tenting_test.go
++++ b/internal/tenting/tenting_test.go
+@@ -328,7 +328,9 @@ func TestForAgent(t *testing.T) {
+ 		// "bolt", "worktree", "records", "temp" and the paths under each stand for the start's paths;
+ 		// "temp/session" stands for the session directory, and any other value is the path itself.
+ 		wantValues map[string]string
+-		wantErr    bool
++		// wantGitCheck is the GitCheck the start's Confinement carries.
++		wantGitCheck bool
++		wantErr      bool
+ 	}{
+ 		{name: "OutsideAHubLeavesTenterItsOwnConfig", outsideHub: true},
+ 		{name: "NoGrantsFileSetsNoPlaceholder"},
+@@ -370,6 +372,8 @@ func TestForAgent(t *testing.T) {
+ 		{name: "ADeclaredAccountThatDoesNotResolveFails", grants: "placeholders:\n  account_dir: {kind: dir}\n", accountErr: errors.New("account 5 is not registered"), wantErr: true},
+ 		{name: "ADeclaredRecordsWorktreeThatIsMissingFails", grants: "placeholders:\n  records: {kind: dir}\n", noRecords: true, wantErr: true},
+ 		{name: "AnUnparsableGrantsFileFails", grants: "placeholders: [\n", wantErr: true},
++		{name: "AGitCheckSectionMarksTheStart", grants: "git_check:\n  trees: [src]\ngrants: {}\n", wantGitCheck: true},
++		{name: "ANullGitCheckSectionLeavesTheStartUnmarked", grants: "git_check:\ngrants: {}\n"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -431,6 +435,9 @@ func TestForAgent(t *testing.T) {
+ 			if got.Tenter != "/opt/bin/lym" || got.ConfigDir != wantConfigDir || !maps.Equal(got.Values, wantValues) || got.TempDir != wantTempDir {
+ 				t.Errorf("ForAgent() = %+v; want tenter /opt/bin/lym, config dir %q, values %v and temp dir %q", got, wantConfigDir, wantValues, wantTempDir)
+ 			}
++			if got.GitCheck != tt.wantGitCheck {
++				t.Errorf("ForAgent() GitCheck = %v; want %v", got.GitCheck, tt.wantGitCheck)
++			}
+ 			if creel := wantValues["creel_dir"]; creel != "" {
+ 				if info, err := os.Stat(creel); err != nil || !info.IsDir() {
+ 					t.Errorf("creel_dir %s: stat error %v; want a directory created", creel, err)
+diff --git a/pattern/PATTERN-sole-parsers.md b/pattern/PATTERN-sole-parsers.md
+index da682b3b5..46c1e3fb2 100644
+--- a/pattern/PATTERN-sole-parsers.md
++++ b/pattern/PATTERN-sole-parsers.md
+@@ -27,7 +27,8 @@ Each on-disk format has one parser; consumers read only its model.
+ - The hub's event record: `internal/hubevents`, through `ReadSpan`, with its `Recorder` the one writer and its `Replayer` the one merge.
+   The web log beside it has the same writer and merge, `Recorder.AppendWeb` its one append.
+ - The language table file: `internal/langtable`, through `Parse`.
+-- The placeholders a tenter grants file declares: `internal/tenting`, through `DeclaredPlaceholders`;
++- The placeholders a tenter grants file declares, and whether it holds a `git_check` section:
++  `internal/tenting`, through `ForAgent`;
+   every other check of the file is tenter's own.
+ - A pane line that starts a program inside tenter, as a stored strand line holds it: `internal/tenting`, through `Unwrap`;
+   `Confinement.Line` writes the shape it reads.
