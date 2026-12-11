@@ -36,3 +36,9 @@ Farm runs stay out: the farm isolates them itself.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-ee6ce5 -->
+- Ruled by arbiter on 2026-12-11, on finding F7, at round 1 at Code-Bouncer of run tent-gate-family: Option (a): state in the CodeRunConfinement doc and in internal/shuttleengine/doc.go that without tenter's namespaces layer a timeout or cancel leaves the wrapped program's process group running. Do not refuse, since code runs follow the session launch, which goes on with a warning when layers are missing.
+<!-- /lym:ruling arbiter-r1-ee6ce5 -->
