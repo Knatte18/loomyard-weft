@@ -1,0 +1,11 @@
+verdict: resume
+reason: |-
+  Round 1 escalated at cause decision, with no refusal and no red live gate. The one BLOCKING finding, F1, is resolved: the round's verification closed it, since commit 199ed186f moved the tier0 test into its own file and lint-tiers answers ok.
+  The decision finding F3 asks whether the first read of the tenter policy should post. The decision record says the dobby compares the policy's content with the state it last saw and posts when it changed, once per change. A first read has no earlier state to compare with, so the record supports option (a): the first read sets the baseline and posts nothing. Option (b) would also send an unneeded notice on a machine that already approved.
+  Under (a) the fixer still owes a doc sentence on the gap, and the fixes for F2 (MEDIUM, design-wrong), F4 and F5 need a fresh review. So I continued below the hard cap with F3 in scope instead of accepting.
+verbs:
+  - |-
+    lym loom circling continue tenter-config-di-followup-606710 --in-scope F3 --why "Arbiter ruling on F3: option (a). ..."
+rulings:
+  - finding: F3
+    call: Option (a). Keep the silent first-read baseline, since the record posts only on a change from the last-seen state. The fixer adds one sentence to watchTenterPolicy's doc comment and one to the tenter policy watch section of internal/dobbyengine/doc.go, saying a change made before a machine's first read shows only at the next launch's or restart's refusal.
