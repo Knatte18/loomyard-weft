@@ -5736,3 +5736,4 @@
 {"time":"2026-12-11T19:18:14.62552321Z","id":"b2bb12554249bcff","machine":"neve","actor":"ly:DOBBY","slug":"finalize-recurring-flakes","kind":"landing","what":"finalize-recurring-flakes: landed as 819484ffbd30","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-11T19:20:31.682137065Z","id":"91999643e331eb67","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-11T19:20:54.256548175Z","id":"e601f721e2e43a61","machine":"neve","actor":"ly:DOBBY","slug":"finalize-whole-tree-again","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-11T19:21:40.158178045Z","id":"7f45f06447e4bee1","machine":"neve","actor":"operator","kind":"board-write","what":"changed T1 finalize-whole-tree-again: depends_on; removed T15 writer-gate-runs-guards","why":""}
