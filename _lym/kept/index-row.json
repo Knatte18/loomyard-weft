@@ -1,0 +1,16 @@
+{
+  "slug": "tenting-read-fails-closed",
+  "handle": "T3",
+  "title": "A shuttle config that fails to load leaves gate runs and lym claude outside tenter",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "a6db4747060b4f5d46063cdf3aa250585b10ae89",
+  "landing_time": "2026-12-11T08:36:39Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
