@@ -1,0 +1,32 @@
+{
+  "session_id": "6a398c0c-f9b6-4482-87da-0f2d559cc115",
+  "row": "Plan-Write",
+  "role": "plan",
+  "model": "claude-opus-5-5",
+  "engine": "claude",
+  "input_tokens": 236,
+  "cache_write_tokens": 545446,
+  "cache_read_tokens": 16948333,
+  "output_tokens": 147396,
+  "cost_usd": 8.633437099999995,
+  "started": "2026-12-11T19:49:44Z",
+  "ended": "2026-12-11T20:10:07Z",
+  "models": [
+    {
+      "model": "claude-opus-5-5",
+      "input_tokens": 198,
+      "cache_write_tokens": 439487,
+      "cache_read_tokens": 16248438,
+      "output_tokens": 130661,
+      "cost_usd": 8.061134599999995
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "input_tokens": 38,
+      "cache_write_tokens": 105959,
+      "cache_read_tokens": 699895,
+      "output_tokens": 16735,
+      "cost_usd": 0.5723024999999999
+    }
+  ]
+}
