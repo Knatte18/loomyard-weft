@@ -1,6 +1,6 @@
 # Fix the doc comment on pullRequestRecordCommitter: inside a tent it commits and skips only the push
 
-`pr-record-committer-doc` · Task · bug, landing · landing · Finalize
+`pr-record-committer-doc` · Task · bug, landing · running · Friction-Reflect
 
 ## Seen
 

@@ -233,36 +233,6 @@
       "triage_skip": "triage agent 2026-12-11: waits on the operator hold on Codex (codex-web-hook-probe); no hub runs Codex under tenter yet."
     },
     {
-      "id": 2721,
-      "handle": "T13",
-      "slug": "dobby-friction-reflection",
-      "title": "Reflect friction notes of several runs in one dobby agent",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "dobby",
-        "friction",
-        "loom",
-        "cwd",
-        "stencil",
-        "pattern",
-        "docs"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `close-window-after-run-shed`.\n\nTakes: D4 and D5 whole, the PATTERN background wording of the record's Constraints, and the docs on the split's work as a whole. From friction-handoff-close-window: the hub friction directory constant, its `runs/\u003cslug\u003e/` layout and lock, and the `internal/friction` copy function (source directory, destination run subdirectory, names to skip, rename callback) with its temp-name test. D4: a reflection step in internal/dobbyengine beside `tidyStep` (tidy.go), called from the tick in loop.go; it takes the hub friction lock without waiting, keeps the covered-notes record (starter worktree, covered note paths, attempt directory, report path, deadline, strand GUID) and the retry state (failed-attempt count, next start) beside `runs/` through `internal/state`, settles in the starter's own dobby as `settleTidy` does with `agentDeadline`'s usage-limit extension, stops the strand on a failed record update as `spawnTidy` does, clears a record whose starter worktree is gone or whose deadline passed more than 24 hours ago keeping every note, and stops its agent from `exitWorktreeGone` beside `keptTidy` and `keptDescribe`. The attempt directory under the dobby worktree's `.lym` beside the tidy's comes from new internal/hubgeom geometry fields, named in internal/lymdirs; the hub friction directory path reaches the engine through geometry too, and seam_enforcement_test.go's allowlist gains each new import. internal/beamcli wires the step with `runnerAgentShuttle` and the dobby worktree's `loom.friction.model`, `loom.friction.timeout_min` and the new `loom.friction.reflect_every` (internal/loomengine template.yaml and `FrictionConfig`, a positive integer, 5 by default). frictionengine gains the `runs/\u003cslug\u003e/` scan returning each note with its slug (skipping temp names), which the count, the covered-notes list and the prompt's grouped note list all read; its spec drops the single-run fields (row name, task slug) and starts with `agentconfig.RoleFriction`, its parent directive naming the nearest live orch as the board tidy's does. D5: contracts/stencils/friction/friction-template-reflection.md groups notes by slug, gives each issue a provenance line naming every slug and note file, keeps the tent board-note path `tent-github-writes` landed, and quotes from the notes in place of evidence from a run directory. pattern/PATTERN-run-records.md says no friction note is deleted before a reflection covers it and names the `internal/friction` copy function as the writer of the hub copies and the attempt copies; pattern/PATTERN-lym-files.md lists the hub friction directory, its record and retry state, and the attempt directories among `.lym` caches. docs/overview.md's frictionengine line and reflection paragraphs describe the hub-level reflection.\nDelivers: One dobby agent per hub and machine reflecting the handed-on notes of at least `loom.friction.reflect_every` runs, filing each distinct lym problem once, deleting only the covered notes after its report, and backing off after a failed attempt; the reworded stencil, PATTERN backgrounds and overview.\nExports: frictionengine's `runs/\u003cslug\u003e/` scan: production caller the dobby reflection step in this part. `loom.friction.reflect_every` and its `FrictionConfig` field: read by beamcli's dobby wiring in this part. The new geometry fields and lymdirs names: read by the dobby reflection step in this part. The dobby step's Deps fields: wired by beamcli in this part.\n\nThe part changes these packages:\n\n- internal/dobbyengine (about 750 changed lines)\n- internal/beamcli (about 100 changed lines)\n- internal/frictionengine (about 270 changed lines)\n- internal/loomengine (about 55 changed lines)\n- internal/hubgeom (about 25 changed lines)\n- internal/lymdirs (about 5 changed lines)\n- contracts/stencils/friction (about 60 changed lines)\n- pattern (about 15 changed lines)\n- docs (about 20 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-11T15:55:35Z",
-      "revised": "2026-12-11T15:55:35Z",
-      "released": "2026-12-11T15:55:50Z",
-      "profile": "light",
-      "discussed": true,
-      "record_body_sha256": "39cc87f1303fdd19025bdd247d6c982e4ccb7e03529cb0d48d8f052b8a02475e"
-    },
-    {
       "id": 2723,
       "handle": "T11",
       "slug": "drop-friction-reflect-row",
@@ -277,7 +247,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "dobby-friction-reflection",
         "finalize-narrow-tiers"
       ],
       "isolated": false,
@@ -387,7 +356,7 @@
       "id": 2729,
       "handle": "T15",
       "slug": "writer-gate-runs-guards",
-      "title": "Run the whole-repository guards in the writer's gate keys",
+      "title": "Run the whole-repository guards after the writer, fixed by a gate fixer",
       "kind": "task",
       "labels": [
         "enhancement",
@@ -402,9 +371,9 @@
       ],
       "isolated": false,
       "brief": "79 of 334 darn runs failed Finalize only on cmd/lym and internal/pattern guards the darn-write key never runs; about 1.8 min a run",
-      "body": "From `docs/research/run-time-savings-study.md`, rank 1.\n\nIn the week of 2026-12-05 to 2026-12-11, 79 of 334 landed darn runs had Finalize tier 2 failures only in `cmd/lym` and `internal/pattern`, and 99 had one there.\nThe most frequent: `TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet` (67 runs), `TestCLIForm_EveryCommand` (21), `TestOverview_RealFilePassesCheck` (15).\nThe repository-wide guards carry `//lym:only parent-align finalize` (for example `cmd/lym/filelength_test.go:106`), and the `darn-write` and `code-burler-fix` keys run scope `own`, so neither package runs before Finalize unless the diff changes it.\nEach such failure costs a landing fixer session (median 359 s), a fix review and a second whole-tree call (median 181 s), about 9.5 minutes.\n\nChange: let the `darn-write` and `code-burler-fix` keys run the `cmd/lym` and `internal/pattern` guard tests whatever the diff: name both keys in the guards' `//lym:only` markers, and have those keys' guard steps reach the two packages under scope `own`.\nThe guards cost about 9 s a call at 2.75 writer-key calls a run; net saving about 1.8 minutes a run.\nSize: small.\n",
+      "body": "From `docs/research/run-time-savings-study.md`, rank 1.\n\nIn the week of 2026-12-05 to 2026-12-11, 79 of 334 landed darn runs had Finalize tier 2 failures only in `cmd/lym` and `internal/pattern`, and 99 had one there.\nThe most frequent: `TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet` (67 runs), `TestCLIForm_EveryCommand` (21), `TestOverview_RealFilePassesCheck` (15).\nThe repository-wide guards carry `//lym:only parent-align finalize` (for example `cmd/lym/filelength_test.go:106`), and the `darn-write` and `code-burler-fix` keys run scope `own`, so neither package runs before Finalize unless the diff changes it.\nEach such failure costs a landing fixer session (median 359 s), a fix review and a second whole-tree call (median 181 s), about 9.5 minutes.\n\n## Change\n\nRun the `cmd/lym` and `internal/pattern` guard tests once the writer is done, before Code-Review, whatever the diff,\nand hand a failure to a gate fixer session, never back to the writer:\nthe guards fail as often there as in Finalize, and a writer turn is the dearest turn a run has.\nThe guards cost about 9 s a call.\nThe saving is Finalize's landing fixer and its second whole-tree call, moved earlier to a cheaper fixer on a smaller tree.\n\nFinalize keeps running every tier on the whole tree; this change adds the early guard pass, it narrows nothing.\nSize: small to medium; find where a gate fixer already runs in darn and reuse it.\n",
       "created": "2026-12-11T17:26:15Z",
-      "revised": "2026-12-11T18:07:25Z",
+      "revised": "2026-12-11T18:19:24Z",
       "released": "2026-12-11T18:07:57Z",
       "profile": "light"
     },
@@ -451,7 +420,7 @@
       "isolated": false,
       "brief": "106 of 334 darn runs ran a second Code-Review round after an arbiter continue; up to 1.5 min a run, after a read of the 31 round-2 BLOCKING findings",
       "body": "From `docs/research/run-time-savings-study.md`, rank 3.\n\nIn the week of 2026-12-05 to 2026-12-11, round 1 returned BLOCKING in 108 of 296 reviewed darn runs; `blocking_escalates: true` sends that to the arbiter, and 66 circling decisions read `continue`.\nRound 2 ran in 106 runs: review median 167 s, fixer 229 s in 69 of them, judge 21 s.\nIt raised a BLOCKING finding in 31 runs, only MEDIUM, LOW or NIT findings in 49, and nothing in 26.\n\nChange: when round 1's fixer reports a BLOCKING finding fixed and the arbiter continues, let the Bouncer's verify pass (median 18 s) check that fix instead of a whole review round, and run round 2 only when it finds the fix incomplete.\nFirst read the 31 round-2 BLOCKING findings: whether each was the round-1 finding left open or a new defect.\nSaving: up to 4.9 minutes a round-2 run, 1.5 minutes a run.\nSize: medium.\n",
-      "status": "running · Drift-Recheck",
+      "status": "running · Friction-Reflect",
       "created": "2026-12-11T17:26:15Z",
       "revised": "2026-12-11T18:07:32Z",
       "released": "2026-12-11T18:08:03Z",
@@ -498,7 +467,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nThe doc comment on `pullRequestRecordCommitter` in `internal/loomcli/landingdeps.go` says the function commits and pushes nothing inside a tent.\nThe function commits there and skips only the push (598567aa0, its To check by hand section).\n\n## Idea\n\nRewrite the comment to say what the function does inside a tent.",
-      "status": "landing · Finalize",
+      "status": "running · Friction-Reflect",
       "created": "2026-12-11T17:35:24Z",
       "revised": "2026-12-11T18:07:18Z",
       "released": "2026-12-11T18:07:45Z",
@@ -526,7 +495,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `autonomy-presence-levels`.\n\nTakes: The record's D4, D5 and D6 whole. Of D5 it builds every step, the `slack-operator-only` row's new text in `internal/stopclass/actions.go` included; that row's enforcement field and every other table change are the later part `autonomy-cells-overrides`'s. Of D10 it builds the one step D5 rests on: the \"Reaching Slack\" section of `contracts/orchrole/orch-role.md` drops \"open that turn's reply with it\" and keeps the `lym creel post`, so the role never asks for a marker the hook no longer reads. The hook and the relay read the level the way `internal/slackcli/wiring.go:155` reads it today, through `stopclass.Decide` with the level alone; the later part moves that call to the resolved cell. The reply mark is a creel message field set only through the Go client's post tags (`creelengine.PostTags`), never by `lym creel post`. The relay reads the open knock-off set from the dobby's record through a seam its wiring injects, since `internal/dobbyengine` imports `internal/slackengine`.\nDelivers: At `halts` and `full` the turn-end hook posts a turn's final text only when creel's log holds a `read` event by the orch strand of a `\u003cshortname\u003e:SLACK` message whose subject does not open with the relay notice prefix since the last recorded turn end, marked as the hook's reply; the relay refuses an orch strand's post that is neither a knock-off nor a marked reply, with a `[slack relay]` notice naming the way forward. A thread reply under a knock-off or a dobby reminder line reaches the orch with that header or line quoted first, and the threads of open knock-offs are read past `threadRetention` until their end event. The dobby records and reminds of every knock-off posted to `\u003cshortname\u003e:SLACK`, keyed by its header and ended at the event that settles it. The orch role and autonomy stencils say a knock-off at `full` holds only its item and waits with no time-out, and that the orch posts to the relay only knock-offs.\nExports: The exported knock-off header parser in `internal/creelengine`: production callers `creelengine.openingSlug`, `slackengine.knockOffHeader`, the digest in `internal/reportengine` and the dobby's creel-log scan, all in this part. `slackengine.RelayNoticePrefix`: production caller the turn-end hook in `internal/slackcli`, this part. The reminder-line formatter and parser in `internal/slackengine`: production callers `internal/dobbyengine/waitreminder.go` and `readThread`, this part. The reply-mark message field: set by the `internal/slackcli` turn-end hook and read by the relay in `internal/slackengine/outbound.go`, this part. The open-knock-off seam: read by `scanThreads`, wired from the dobby's record in this part.\n\nThe part changes these packages:\n\n- internal/creelengine (about 160 changed lines)\n- internal/slackengine (about 500 changed lines)\n- internal/slackcli (about 280 changed lines)\n- internal/dobbyengine (about 280 changed lines)\n- internal/reportengine (about 60 changed lines)\n- internal/stopclass (about 5 changed lines)\n- contracts/orchrole (about 30 changed lines)\n- contracts/stencils/autonomy (about 15 changed lines)\n- docs (about 50 changed lines)\n",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-11T17:39:13Z",
       "revised": "2026-12-11T17:39:13Z",
       "released": "2026-12-11T17:39:13Z",
@@ -574,32 +543,6 @@
       "record_body_sha256": "a389ccb5eb814dbd19bf6b786dce6ee618300aa3bc22267126dc26293256e6e2"
     },
     {
-      "id": 2737,
-      "handle": "T16",
-      "slug": "describe-beside-finalize",
-      "title": "Write the change description while Finalize merges and gates",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "landing",
-        "loom",
-        "shed"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [
-        "finalize-narrow-tiers",
-        "drop-friction-reflect-row"
-      ],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nThe run-time savings study (`docs/research/run-time-savings-study.md`, rank 4) found Describe running alone before Finalize, a median of 69 s a run,\nwhile Finalize's merge-in, queue entry and pre-verify gate run unlocked for minutes. Overlapping them saves about 1 minute a run.\n\nThe finalize-narrow-tiers run found three obstacles:\n\n- PR-Review sits between Describe and Finalize and builds the pull request's title and body from the change description (`internal/landingshed/prreview.go` `pullRequestText`), so Describe must finish before a PR landing's review.\n- Shed runs one row at a time; a Describe session beside Finalize would share the task worktree with Finalize's merge-in, merge fixer and conflict session, and Describe's clean gate and merge-base diff race those merges.\n- Finalize's producer is already over the file-length cap.\n\n## Idea\n\nDesign the overlap so it settles the PR-Review order (for example, overlap only on direct landings, or run Describe beside the pre-verify gate on a frozen tree) and the shared worktree, then build it.",
-      "created": "2026-12-11T17:42:08Z",
-      "revised": "2026-12-11T18:07:28Z",
-      "released": "2026-12-11T18:08:00Z",
-      "profile": "solid"
-    },
-    {
       "id": 2738,
       "handle": "T2",
       "slug": "autonomy-forwards-prune",
@@ -616,7 +559,7 @@
       "isolated": false,
       "brief": "Forwards and answerers under .lym/autonomy pile up forever; remove them automatically once settled or past a bound.",
       "body": "## Seen\n\nThe autonomy module writes one forward file per item under `.lym/autonomy/forwards/`,\nand one directory per answerer under `.lym/autonomy/answerers/`, and never removes either.\n`internal/autonomyengine/forward.go` writes each forward with `os.WriteFile`;\nnothing prunes the directory.\n`answerer.go` removes an answerer's directory only on its own path, and the directory still grows.\nOn the loomyard hub's prime on 2026-12-11 the forwards directory held 438 files since 2026-12-07,\nand the answerers directory 49 directories.\n`docs/research/bug-hunt-sessions.md` already notes that forward files are never pruned.\n\n## Idea\n\nRemove both automatically, with no operator step:\n\n- A forward file goes once its item is settled, or after a retention bound, whichever comes first.\n- An answerer's directory goes once its question is answered or handed on, or after the same bound.\n- The dobby's routine sweep, or `lym cleanup`, removes what is past the bound,\n  so a module that crashed between write and settle leaves nothing behind for long.\n",
-      "status": "landing · Finalize",
+      "status": "done",
       "created": "2026-12-11T18:01:23Z",
       "revised": "2026-12-11T18:02:20Z",
       "released": "2026-12-11T18:02:24Z",
@@ -639,11 +582,55 @@
       "isolated": false,
       "brief": "Weft holds 45k commits; squash each day older than a week into one commit automatically.",
       "body": "## Seen\n\nEvery board write, record and run state commits to the weft repository, which the Bolt checkout is a worktree of.\nOn 2026-12-11 `loomyard-weft` held 45,515 commits on Bolt's HEAD,\nwith `git count-objects -vH` showing a 316 MiB pack, 220 MiB loose and garbage under `.git/worktrees/_bolt/refs`.\nThe prime repository held 2,391 commits.\nThe operator does not need weft's history in detail past about a week.\n\n## Idea\n\nA periodic, automatic squash of old weft history, run by lym, never by hand:\n\n- Each day, the commits of the day 7 to 8 days back become one commit; the last week keeps full detail.\n  A first run squashes everything older than 8 days into one baseline commit.\n- Build it with `git commit-tree` and `git rebase --onto`,\n  push with `--force-with-lease`, then `reflog expire` and `gc --prune=now`.\n- Run it where no session writes weft, such as at a dobby quiet point or behind a hub-wide lock,\n  since a rebase replaying a week of commits takes minutes.\n- Every weft checkout, Bolt and each machine's, then realigns on the rewritten branch:\n  fetch, and reset to origin when the local head is not an ancestor, after pushing what is pending.\n- Other branches and tags on weft must be moved or removed, or they keep the old history alive.\n- The remote frees space only after the host's own garbage collection.\n\nBefore building it, measure: a plain `git gc` without rewriting may win enough,\nand the cost may lie in commit count per operation rather than in pack size.\nA force-push of weft is data risk; the design needs a Discussion with the operator.\n",
-      "status": "running · Discussion-Bouncer",
+      "status": "running · Discussion-Burler-Review",
       "created": "2026-12-11T18:01:26Z",
       "revised": "2026-12-11T18:02:22Z",
       "released": "2026-12-11T18:02:26Z",
       "profile": "solid"
+    },
+    {
+      "id": 2740,
+      "handle": "T13",
+      "slug": "kwinplace-no-user-journal",
+      "title": "kwinplace never sees its script markers when the user has no per-user journal",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "reed"
+      ],
+      "issues": [
+        445
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #445](https://github.com/Knatte18/loomyard/issues/445).\n\n## What happens\n\nOn one Plasma 6 Wayland machine, window placement and `lym reed retile` never place windows into tiles.\nThe same lym places them correctly on another machine.\n\n## Cause\n\n`internal/kwinplace` reads its KWin script's marker lines only from the user journal of `plasma-kwin_wayland.service`.\nOn the failing machine the user has no user journal at all:\n\n- `journalctl --user -u plasma-kwin_wayland.service` prints `No journal files were opened due to insufficient permissions.`\n- `/var/log/journal/\u003cmachine-id\u003e/` holds only `system*.journal` files, no `user-\u003cuid\u003e.journal`.\n- `system.journal` is readable only by root and group `adm` (ACL `group:adm:r-x`), and the user is in neither `adm` nor `systemd-journal`.\n\nThe user is a domain (AD/SSSD) account with UID 1856216086 (0x6EA39C16).\nsystemd's `uid_for_system_journal()` (src/basic/uid-classification.c) returns true for `uid_is_container(uid)`,\nand the upstream build defaults put the container range at 0x00080000..0x6FFFFFFF (`container-uid-base-min` 0x00080000,\n`container-uid-base-max` 0x6FFF0000, plus 0xFFFF).\nSo journald files every message of this user, KWin's script output included, in the system journal,\nand the user can never read it back. systemd here is 259 (Ubuntu 259.9-0ubuntu0.1).\n\nDomain UIDs in that range are common with SSSD/AD ID mapping, so any such user hits this.\nThe user has no root and cannot change journald's config or join `adm`.\n\n## Idea\n\nGive kwinplace a back channel that does not go through the journal, for example:\n\n- the script calls `callDBus` on a session-bus name the running lym process owns for that run, carrying the marker lines;\n- or detect that the user journal cannot be read before loading a script, and log one clear reason instead of retrying and timing out.\n\nThe second is worth doing either way, so the failure names its cause.\n",
+      "status": "draft",
+      "created": "2026-12-11T18:22:57Z",
+      "revised": "2026-12-11T18:22:57Z",
+      "outsider_text": true
+    },
+    {
+      "id": 2741,
+      "handle": "B2",
+      "slug": "finalize-gate-reruns-on-move",
+      "title": "Finalize gate reruns every time the parent branch moves, docs-only moves included",
+      "kind": "note",
+      "labels": [
+        "bug",
+        "landing",
+        "gate"
+      ],
+      "issues": [
+        444
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Imported from [issue #444](https://github.com/Knatte18/loomyard/issues/444).\n\n## Seen\n\nA beam task's Finalize row ran its gate (tier 0 and tier 1, scope all) three times in a row,\nabout 23 minutes of test wall time in total, before the task could land.\nIts parent branch moved twice while it waited:\n\n- 17:54 a sibling task landed a code change on the beam branch;\n- 18:26 another sibling landed a change touching only `*.md` files under `doc/`.\n\nThe finalize gate calls started at 18:14, 18:28 and 18:39.\nThe 18:28 call started two minutes after the docs-only landing,\nalthough the hub's gate config lists `inert_paths: [\"*.md\", \"doc/*\"]`.\n`lym gate report` shows `tier_runs: 5` and `wall_seconds: 1404.6` for finalize.\n\nIn a .NET hub, tier 1 alone takes about ten minutes, so every move of the parent costs a full rerun,\nand with several siblings landing close together a task can wait on gate reruns longer than its own work took.\n\n## Expected\n\n1. While a task's Finalize gate runs, the parent branch holds still for it:\n   a landing queue, or a hold that lets a sibling land only after the running finalize lands or fails.\n2. A parent move that touches only inert paths does not restart the gate.\n",
+      "created": "2026-12-11T18:23:06Z",
+      "revised": "2026-12-11T18:23:06Z",
+      "outsider_text": true
     }
   ],
   "prime_owner": "neve",

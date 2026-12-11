@@ -1,4 +1,4 @@
-# Run the whole-repository guards in the writer's gate keys
+# Run the whole-repository guards after the writer, fixed by a gate fixer
 
 `writer-gate-runs-guards` · Task · enhancement, gate, darn, landing
 
@@ -11,6 +11,13 @@ The most frequent: `TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet` (67
 The repository-wide guards carry `//lym:only parent-align finalize` (for example `cmd/lym/filelength_test.go:106`), and the `darn-write` and `code-burler-fix` keys run scope `own`, so neither package runs before Finalize unless the diff changes it.
 Each such failure costs a landing fixer session (median 359 s), a fix review and a second whole-tree call (median 181 s), about 9.5 minutes.
 
-Change: let the `darn-write` and `code-burler-fix` keys run the `cmd/lym` and `internal/pattern` guard tests whatever the diff: name both keys in the guards' `//lym:only` markers, and have those keys' guard steps reach the two packages under scope `own`.
-The guards cost about 9 s a call at 2.75 writer-key calls a run; net saving about 1.8 minutes a run.
-Size: small.
+## Change
+
+Run the `cmd/lym` and `internal/pattern` guard tests once the writer is done, before Code-Review, whatever the diff,
+and hand a failure to a gate fixer session, never back to the writer:
+the guards fail as often there as in Finalize, and a writer turn is the dearest turn a run has.
+The guards cost about 9 s a call.
+The saving is Finalize's landing fixer and its second whole-tree call, moved earlier to a cheaper fixer on a smaller tree.
+
+Finalize keeps running every tier on the whole tree; this change adds the early guard pass, it narrows nothing.
+Size: small to medium; find where a gate fixer already runs in darn and reuse it.

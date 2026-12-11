@@ -2,7 +2,7 @@
 
 `drop-friction-reflect-row` · Task · enhancement, loom, shed, friction
 
-Depends on: [`dobby-friction-reflection`](design-dobby-friction-reflection.md), [`finalize-narrow-tiers`](design-finalize-narrow-tiers.md)
+Depends on: [`finalize-narrow-tiers`](design-finalize-narrow-tiers.md)
 
 loom's `Friction-Reflect` row is a stub: its producer returns Done at once and spawns no agent.
 It stays in every loom recipe (arras, tapestry through arras, darn, hardener, sampler) as the sole terminal after `Finalize`,
