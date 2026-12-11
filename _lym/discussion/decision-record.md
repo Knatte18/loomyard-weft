@@ -15,6 +15,12 @@ Rewrite the comment to say what the function does inside a tent.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-11): No test seam: the fix only rewrites a doc comment
+
+Decision: The bug fix rewrites the doc comment on pullRequestRecordCommitter and adds no test.
+
+Rationale: A comment changes no behaviour, so no test can fail on it; the gate's comment lint and line-length checks cover the edit.
+
 ## Constraints
 
 ## Auto-mode assumptions
