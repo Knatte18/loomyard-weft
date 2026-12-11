@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:24:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:24:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## bug-hunt-runs
+
+- 12-11 10:24 landing by ly:DOBBY: bug-hunt-runs: landed as 2df262419d7a
+- 12-11 09:56 run-start by ly:DOBBY: started the run's first pass
+- 12-11 09:56 board-write by ly:orch: changed T13 bug-hunt-runs: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
+- 12-11 09:56 board-write by ly:orch: created T13 bug-hunt-runs (task), because operator 2026-12-11 go-ahead item 6
 
 ## bug-hunt-sessions
 
@@ -168,12 +175,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 09:10 board-write by ly:orch: changed T7 tent-policy-prob-followup-5959d9: profile none → solid, recipe none → darn, because operator 2026-12-11 triage go-ahead on items 1-7
 - 12-11 09:10 board-write by ly:orch: changed T7 tent-policy-prob-followup-5959d9: handle E5 → T7, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
 - 12-11 07:56 board-write by operator: created E5 tent-policy-prob-followup-5959d9 (note)
-
-## bug-hunt-runs
-
-- 12-11 09:56 run-start by ly:DOBBY: started the run's first pass
-- 12-11 09:56 board-write by ly:orch: changed T13 bug-hunt-runs: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
-- 12-11 09:56 board-write by ly:orch: created T13 bug-hunt-runs (task), because operator 2026-12-11 go-ahead item 6
 
 ## trial-writer-cannot-wire-hub
 
