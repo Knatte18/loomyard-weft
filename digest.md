@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T11:09:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T11:10:15Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-policy-prob-followup-5959d9
+
+- 12-11 11:10 settle by tackler: driver spawn at blocked of Worktree-Teardown: tackler spawned, to attempt-1
+- 12-11 11:09 landing by ly:DOBBY: tent-policy-prob-followup-5959d9: landed as 6e21743d60d2
+- 12-11 10:08 run-start by ly:DOBBY: started the run's first pass
+- 12-11 09:10 board-write by ly:orch: changed T7 tent-policy-prob-followup-5959d9: released, status draft → none, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 09:10 board-write by ly:orch: changed T7 tent-policy-prob-followup-5959d9: depends_on, because operator 2026-12-11 triage go-ahead on items 1-7; wait on running or queued tasks in the same packages
+- 12-11 09:10 board-write by ly:orch: changed T7 tent-policy-prob-followup-5959d9: profile none → solid, recipe none → darn, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 09:10 board-write by ly:orch: changed T7 tent-policy-prob-followup-5959d9: handle E5 → T7, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 07:56 board-write by operator: created E5 tent-policy-prob-followup-5959d9 (note)
 
 ## trial-writer-cannot-wire-hub
 
@@ -11,16 +22,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 09:55 board-write by ly:orch: changed T5 trial-writer-cannot-wire-hub: profile none → light, recipe none → darn, because operator 2026-12-11 go-ahead item 5
 - 12-11 09:55 board-write by ly:orch: changed T5 trial-writer-cannot-wire-hub: handle E11 → T5, kind note → task, status none → draft, because operator 2026-12-11 go-ahead item 5
 - 12-11 09:55 board-write by ly:orch: changed E11 trial-writer-cannot-wire-hub: body, because operator 2026-12-11 go-ahead item 5: catch at filing
-
-## tent-policy-prob-followup-5959d9
-
-- 12-11 11:09 landing by ly:DOBBY: tent-policy-prob-followup-5959d9: landed as 6e21743d60d2
-- 12-11 10:08 run-start by ly:DOBBY: started the run's first pass
-- 12-11 09:10 board-write by ly:orch: changed T7 tent-policy-prob-followup-5959d9: released, status draft → none, because operator 2026-12-11 triage go-ahead on items 1-7
-- 12-11 09:10 board-write by ly:orch: changed T7 tent-policy-prob-followup-5959d9: depends_on, because operator 2026-12-11 triage go-ahead on items 1-7; wait on running or queued tasks in the same packages
-- 12-11 09:10 board-write by ly:orch: changed T7 tent-policy-prob-followup-5959d9: profile none → solid, recipe none → darn, because operator 2026-12-11 triage go-ahead on items 1-7
-- 12-11 09:10 board-write by ly:orch: changed T7 tent-policy-prob-followup-5959d9: handle E5 → T7, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
-- 12-11 07:56 board-write by operator: created E5 tent-policy-prob-followup-5959d9 (note)
 
 ## area-network-policy
 
