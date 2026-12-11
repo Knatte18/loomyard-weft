@@ -1,0 +1,1569 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index d91f53f8a..c1a0e2b8c 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -341,7 +341,13 @@ and leaves the rest of the report as it was.
+   so lym's git runs only lym's own hooks and none of the repository's hooks, filters, merge drivers, ssh commands, credential helpers or signing programs;
+   path 15 is closed as far as VS Code allows: lym launches task worktrees with no trust flag and records no trust, and the operator declines trust for them;
+   proposed changes 10 and 11 are made: a hub worktree's tracked config file refuses executable and sourced-file keys, on load and on write, and `shuttle.tenting` is set only in the hub's default layer;
+-  path 9's read-only session policy and the other proposed changes are not made.
++  for paths 9, 12, 13 and 14, a session launch under tenter is refused when its policy lets it write
++  the repositories' git config, worktree config or hooks, the Claude plugin tree,
++  a Claude session's account settings or credentials, Bolt's config directories, lym's install directory or the gate's prebuilt `lym` binaries;
++  a write grant on a subdirectory or file beneath one of those directories,
++  such as one plugin's install directory or `hooks/pre-commit`,
++  is not detected, since a directory is probed at its own path alone;
++  lym writes no policy, and the other proposed changes are not made.
+ 
+ ## quarry — code search
+ 
+diff --git a/docs/research/llm-code-run-unconfined.md b/docs/research/llm-code-run-unconfined.md
+index 1daa3e6b2..ebebd5f97 100644
+--- a/docs/research/llm-code-run-unconfined.md
++++ b/docs/research/llm-code-run-unconfined.md
+@@ -16,7 +16,13 @@ outcome: >-
+   a test pins that, and the operator declines trust for them, since VS Code cannot force restricted mode;
+   proposed changes 10 and 11 are made: a hub worktree's tracked config file refuses executable and sourced-file keys,
+   on load and on write, and `shuttle.tenting` is set only in the hub's default layer;
+-  path 9's read-only session policy for the repositories' config and hooks and the other proposed changes are not made.
++  for paths 9, 12, 13 and 14, a session launch under tenter is refused when its policy lets it write
++  the repositories' git config, worktree config or hooks, the Claude plugin tree,
++  a Claude session's account settings or credentials, Bolt's config directories, lym's install directory or the gate's prebuilt `lym` binaries;
++  a write grant on a subdirectory or file beneath one of those directories,
++  such as one plugin's install directory or `hooks/pre-commit`,
++  is not detected, since a directory is probed at its own path alone;
++  lym writes no policy, and the other proposed changes are not made.
+ ```
+ 
+ The operator's question: lym itself counts as safe, and a tented LLM is not enough
+diff --git a/internal/dotgit/doc.go b/internal/dotgit/doc.go
+index b48769a6b..cb2e4ca88 100644
+--- a/internal/dotgit/doc.go
++++ b/internal/dotgit/doc.go
+@@ -1,6 +1,8 @@
+ // Package dotgit reads a directory's `.git` entry, and a repository's worktree list, in-process.
+ // It yields the git dir, the common dir, whether they form a usable repository, the worktree root above a path,
+ // and the worktrees `git worktree list --porcelain` reports.
++// It names the paths of a repository's git data whose content makes git run a program:
++// its config, worktree config and hooks.
+ // It is the one `.git` parser and imports the standard library alone.
+ //
+ // It is a separate package because `gitrepo`'s in-package test imports `gitkit`.
+diff --git a/internal/dotgit/dotgit.go b/internal/dotgit/dotgit.go
+index b56fc9529..8a17b8a8c 100644
+--- a/internal/dotgit/dotgit.go
++++ b/internal/dotgit/dotgit.go
+@@ -1,4 +1,5 @@
+ // dotgit.go reads a `.git` entry into a Geometry, checks it is a usable repository, and walks to a worktree root.
++// It also names the paths of a Geometry whose content makes git run a program.
+ 
+ package dotgit
+ 
+@@ -7,6 +8,7 @@ import (
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 	"strings"
+ )
+ 
+@@ -19,6 +21,67 @@ type Geometry struct {
+ 	CommonDir string
+ }
+ 
++// The entries of git data whose content makes git run a program, such as a hook, a filter driver or an ssh command.
++const (
++	// configFileName is the repository's config file in the common dir.
++	configFileName = "config"
++	// worktreeConfigFileName is a worktree's own config file in its git dir.
++	worktreeConfigFileName = "config.worktree"
++	// hooksDirName is the repository's hooks directory in the common dir.
++	hooksDirName = "hooks"
++)
++
++// worktreesDirName is the common dir's directory of the linked worktrees' git dirs.
++const worktreesDirName = "worktrees"
++
++// ProgramPaths answers the paths of g whose content makes git run a program:
++// the common dir's config and hooks directory, and the worktree's own config in the git dir.
++// The config and the hooks directory are answered whether or not they exist.
++// A missing worktree config is left out unless the common dir's config turns `extensions.worktreeConfig` on.
++// Git reads no such file until then.
++// It fails when the common dir's config exists and cannot be read.
++func (g Geometry) ProgramPaths() ([]string, error) {
++	config, err := readRepositoryConfig(g.CommonDir)
++	if err != nil {
++		return nil, err
++	}
++	paths := []string{filepath.Join(g.CommonDir, configFileName), filepath.Join(g.CommonDir, hooksDirName)}
++	worktreeConfig := filepath.Join(g.GitDir, worktreeConfigFileName)
++	if _, err := os.Lstat(worktreeConfig); config.worktreeConfig || !errors.Is(err, os.ErrNotExist) {
++		paths = append(paths, worktreeConfig)
++	}
++	return paths, nil
++}
++
++// RepositoryProgramPaths answers, sorted, the program-running paths of every worktree of g's repository.
++// They are the common dir's config and hooks directory,
++// and the worktree config of the main git dir and of each linked worktree's git dir.
++// A missing worktree config is left out unless the common dir's config turns `extensions.worktreeConfig` on.
++// It fails when the common dir's config or its list of linked worktrees cannot be read.
++func (g Geometry) RepositoryProgramPaths() ([]string, error) {
++	adminRoot := filepath.Join(g.CommonDir, worktreesDirName)
++	entries, err := os.ReadDir(adminRoot)
++	if err != nil && !errors.Is(err, os.ErrNotExist) {
++		return nil, fmt.Errorf("dotgit: read %s: %w", adminRoot, err)
++	}
++	gitDirs := []string{g.CommonDir}
++	for _, entry := range entries {
++		if entry.IsDir() {
++			gitDirs = append(gitDirs, filepath.Join(adminRoot, entry.Name()))
++		}
++	}
++	var paths []string
++	for _, gitDir := range gitDirs {
++		own, err := Geometry{GitDir: gitDir, CommonDir: g.CommonDir}.ProgramPaths()
++		if err != nil {
++			return nil, err
++		}
++		paths = append(paths, own...)
++	}
++	slices.Sort(paths)
++	return slices.Compact(paths), nil
++}
++
+ // ErrNotRepository is returned, wrapped with the offending path, when a directory has no usable `.git` entry.
+ var ErrNotRepository = errors.New("dotgit: not a git repository")
+ 
+diff --git a/internal/dotgit/dotgit_test.go b/internal/dotgit/dotgit_test.go
+index 17b922723..6a98927a5 100644
+--- a/internal/dotgit/dotgit_test.go
++++ b/internal/dotgit/dotgit_test.go
+@@ -4,6 +4,7 @@ import (
+ 	"errors"
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -43,6 +44,46 @@ func linkedWorktree(t *testing.T, dir, gitdirLine, adminDir, commondirLine strin
+ 	writeFile(t, filepath.Join(adminDir, "commondir"), commondirLine+"\n")
+ }
+ 
++// TestGeometry_ProgramPaths pins which worktree configs are named: an existing one always,
++// and a missing one only once the repository's config turns `extensions.worktreeConfig` on.
++func TestGeometry_ProgramPaths(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name   string
++		config string
++		want   []string
++	}{
++		{"extension off", "[core]\n\tbare = false\n", []string{"config", "hooks", "worktrees/present/config.worktree"}},
++		{"extension on", "[extensions]\n\tworktreeConfig = true\n", []string{
++			"config", "config.worktree", "hooks", "worktrees/absent/config.worktree", "worktrees/present/config.worktree",
++		}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			common := t.TempDir()
++			writeFile(t, filepath.Join(common, "config"), tt.config)
++			writeFile(t, filepath.Join(common, "worktrees", "present", "config.worktree"), "")
++			mkdirs(t, filepath.Join(common, "worktrees", "absent"))
++
++			got, err := Geometry{GitDir: common, CommonDir: common}.RepositoryProgramPaths()
++			if err != nil {
++				t.Fatalf("RepositoryProgramPaths() error = %v", err)
++			}
++
++			var want []string
++			for _, rel := range tt.want {
++				want = append(want, filepath.Join(common, filepath.FromSlash(rel)))
++			}
++			if !slices.Equal(got, want) {
++				t.Errorf("RepositoryProgramPaths() = %q; want %q", got, want)
++			}
++		})
++	}
++}
++
+ func TestRead(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/dotgit/worktrees.go b/internal/dotgit/worktrees.go
+index 566fece71..3fafef9c1 100644
+--- a/internal/dotgit/worktrees.go
++++ b/internal/dotgit/worktrees.go
+@@ -107,7 +107,7 @@ func readMainWorktree(commonDir string, refs *refReader) (Worktree, error) {
+ 
+ // readLinkedWorktrees reads each linked worktree from its admin entry under the common dir's `worktrees`, unsorted.
+ func readLinkedWorktrees(commonDir string, refs *refReader) ([]Worktree, error) {
+-	adminRoot := filepath.Join(commonDir, "worktrees")
++	adminRoot := filepath.Join(commonDir, worktreesDirName)
+ 	entries, err := os.ReadDir(adminRoot)
+ 	if errors.Is(err, fs.ErrNotExist) {
+ 		return nil, nil
+@@ -317,12 +317,14 @@ func parsePackedRefs(path string) (map[string]string, error) {
+ 	return packed, nil
+ }
+ 
+-// repositoryConfig holds the settings of a repository's `config` file that decide how its worktrees are read.
++// repositoryConfig holds the settings of a repository's `config` file that bear on its worktrees.
++// They decide how the worktrees are read and which config files git reads for them.
+ type repositoryConfig struct {
+-	bare         bool
+-	ignoreCase   bool
+-	refStorage   string
+-	objectFormat string
++	bare           bool
++	ignoreCase     bool
++	refStorage     string
++	objectFormat   string
++	worktreeConfig bool
+ }
+ 
+ // zeroSHA returns the all-zero commit of the repository's object format.
+@@ -374,6 +376,8 @@ func readRepositoryConfig(commonDir string) (repositoryConfig, error) {
+ 			config.refStorage = value
+ 		case "extensions.objectformat":
+ 			config.objectFormat = value
++		case "extensions.worktreeconfig":
++			config.worktreeConfig = configBool(value, hasValue)
+ 		}
+ 	}
+ 	return config, nil
+diff --git a/internal/orchengine/doc.go b/internal/orchengine/doc.go
+index 1f8a66eff..7eb5ffee0 100644
+--- a/internal/orchengine/doc.go
++++ b/internal/orchengine/doc.go
+@@ -259,7 +259,9 @@
+ // An idle watcher told a `WatchRestart` also asks Session.TentingChanged, at most once per half minute.
+ // It calls OrchRestart.Resume when the orch's session runs inside tenter where a launch now would not, or the other way.
+ // It waits until Session.SessionIdle reads the session idle, so a turn in progress ends first.
+-// A move into tenter that tenter refuses comes back as a failed comparison, which is logged and restarts nothing.
++// A move into tenter can fail: tenter refuses it, or its session could write or redirect a guarded path.
++// Such a move comes back as a failed comparison.
++// That is logged and restarts nothing.
+ //
+ // # A session ended in its pane
+ //
+diff --git a/internal/shuttleengine/accountrelaunch.go b/internal/shuttleengine/accountrelaunch.go
+index 5e144b8e6..07403fb4c 100644
+--- a/internal/shuttleengine/accountrelaunch.go
++++ b/internal/shuttleengine/accountrelaunch.go
+@@ -275,6 +275,7 @@ func (run *Run) relaunchUnderAccount(launch relaunchLaunch, startPath bool) (Res
+ 		rs.Started = false
+ 		rs.RecordsSessionStarts = launched.RecordsSessionStarts
+ 		rs.Tented = launched.Tented
++		rs.GuardedPaths = launched.GuardedPaths
+ 		rs.TranscriptCopied = copied
+ 		rs.PromptOffset, rs.LaunchOffset = eventsOffset, eventsOffset
+ 	})
+diff --git a/internal/shuttleengine/accountrelaunch_test.go b/internal/shuttleengine/accountrelaunch_test.go
+index d9577a8f8..16cb9e8a4 100644
+--- a/internal/shuttleengine/accountrelaunch_test.go
++++ b/internal/shuttleengine/accountrelaunch_test.go
+@@ -456,9 +456,10 @@ func TestWait_UsageLimitSwitchRelaunchesInTheRun(t *testing.T) {
+ 				h.reed.Screen = "IDLE"
+ 				h.fx.Runner.cfg.Tenting = true
+ 				h.fx.Runner.tenter.find = func() string { return "/opt/bin/tenter" }
+-				h.fx.Runner.tenter.check = func(tenting.Confinement, string) (tenting.Check, error) {
++				h.fx.Runner.tenter.check = func(tenting.Confinement, string, []string) (tenting.Check, error) {
+ 					return tenting.Check{NotEnforced: "namespaces (user namespaces are restricted)"}, nil
+ 				}
++				h.engine.PrepareLaunch.GuardedPaths = []string{"/home/u/.claude/settings.json"}
+ 			},
+ 			check: func(t *testing.T, h *waitRelaunchHarness) {
+ 				h.checkRelaunched(t)
+@@ -475,6 +476,30 @@ func TestWait_UsageLimitSwitchRelaunchesInTheRun(t *testing.T) {
+ 				if !h.record.Tented {
+ 					t.Error("the record reads the session outside tenter; want it inside after the restart")
+ 				}
++				if want := []string{"/home/u/.claude/settings.json"}; !slices.Equal(h.record.GuardedPaths, want) {
++					t.Errorf("record GuardedPaths = %q; want the restart's launch's %q", h.record.GuardedPaths, want)
++				}
++			},
++		},
++		{
++			name: "ATentingSwitchTurnedOnOverAWritableRecordedPathKeepsTheSessionRunning", timeout: 2 * time.Minute,
++			events: "START\nSTOP:held\n",
++			setup: func(h *waitRelaunchHarness) {
++				h.reed.Screen = "IDLE"
++				h.run.state.GuardedPaths = []string{"/home/u/.claude/settings.json"}
++				h.fx.Runner.cfg.Tenting = true
++				h.fx.Runner.tenter.find = func() string { return "/opt/bin/tenter" }
++				h.fx.Runner.tenter.check = func(_ tenting.Confinement, _ string, paths []string) (tenting.Check, error) {
++					if slices.Contains(paths, "/home/u/.claude/settings.json") {
++						return tenting.Check{Writable: []string{"/home/u/.claude/settings.json"}}, nil
++					}
++					return tenting.Check{}, nil
++				}
++			},
++			check: func(t *testing.T, h *waitRelaunchHarness) {
++				if got := callsOf(h.reed.CallLog, "EndStrandProcess") + callsOf(h.reed.CallLog, "RelaunchStrand"); got != 0 {
++					t.Errorf("reed calls = %v; want the session neither ended nor relaunched", h.reed.CallLog)
++				}
+ 			},
+ 		},
+ 		{
+@@ -484,7 +509,7 @@ func TestWait_UsageLimitSwitchRelaunchesInTheRun(t *testing.T) {
+ 				h.reed.Screen = "IDLE"
+ 				h.fx.Runner.cfg.Tenting = true
+ 				h.fx.Runner.tenter.find = func() string { return "/opt/bin/tenter" }
+-				h.fx.Runner.tenter.check = func(tenting.Confinement, string) (tenting.Check, error) {
++				h.fx.Runner.tenter.check = func(tenting.Confinement, string, []string) (tenting.Check, error) {
+ 					return tenting.Check{}, fmt.Errorf("%w: config directory not approved", tenting.ErrRefused)
+ 				}
+ 			},
+diff --git a/internal/shuttleengine/claudeengine/accountregistry.go b/internal/shuttleengine/claudeengine/accountregistry.go
+index 527c0189a..e0d650924 100644
+--- a/internal/shuttleengine/claudeengine/accountregistry.go
++++ b/internal/shuttleengine/claudeengine/accountregistry.go
+@@ -28,9 +28,12 @@ type accountRegistry struct {
+ 	Numbers []int `json:"numbers"`
+ }
+ 
++// accountSettingsFileName is the settings file of a Claude account's config directory.
++const accountSettingsFileName = "settings.json"
++
+ // sharedAccountEntries are the entries of the default config directory that a newly made account directory links,
+ // so every account runs with the operator's own settings, plugins and global instructions.
+-var sharedAccountEntries = []string{"settings.json", "plugins", "CLAUDE.md"}
++var sharedAccountEntries = []string{accountSettingsFileName, pluginsDirName, instructionFileName}
+ 
+ // accountRegisterCommand is the verb that registers an account number, with `%d` standing for the number.
+ const accountRegisterCommand = "lym claude account register %d"
+diff --git a/internal/shuttleengine/claudeengine/claudeengine.go b/internal/shuttleengine/claudeengine/claudeengine.go
+index e33e0a8f0..db54c71d3 100644
+--- a/internal/shuttleengine/claudeengine/claudeengine.go
++++ b/internal/shuttleengine/claudeengine/claudeengine.go
+@@ -197,6 +197,7 @@ func validateSessionID(id string) error {
+ // It names the session's kind, from spec.Role else spec.ConfigRole.
+ // It also names the model key, the launch id, and the run's activity stamp, which its hooks touch.
+ // The launch id is the taken reservation's id, so the first activity stamp drops it, and otherwise the session id.
++// The launch names the account's plugin tree, settings and credentials as paths its session must not write.
+ // Last it writes the launch manifest, read back from the artifacts above and the launch line.
+ // It refuses the launch when that write fails.
+ func (c *Claude) Prepare(runDir string, spec shuttleengine.Spec, cfg shuttleengine.Config) (shuttleengine.Launch, error) {
+@@ -422,13 +423,28 @@ func (c *Claude) Prepare(runDir string, spec shuttleengine.Spec, cfg shuttleengi
+ 
+ 		RecordsSessionStarts: true,
+ 		// The settings carry the PostToolUse, Stop and waiter hooks exactly when a creel flag directory was passed.
+-		CreelHooks: creelFlagDirForHook != "",
++		CreelHooks:   creelFlagDirForHook != "",
++		GuardedPaths: accountGuardedPaths(launched.ConfigDir),
+ 	}, nil
+ }
+ 
+ // settingsFileName is the settings document a launch writes and names with --settings.
+ const settingsFileName = "settings.json"
+ 
++// accountGuardedPaths answers the files of the account directory configDir that lym trusts outside every tent:
++// its plugin tree, its settings and its credentials.
++// An empty configDir answers none.
++func accountGuardedPaths(configDir string) []string {
++	if configDir == "" {
++		return nil
++	}
++	return []string{
++		filepath.Join(configDir, pluginsDirName),
++		filepath.Join(configDir, accountSettingsFileName),
++		filepath.Join(configDir, credentialsFileName),
++	}
++}
++
+ // creelFlagDirForHook returns the creel flag directory a session's hooks test, empty for an engine told no hub board directory.
+ // On Windows it takes the git-bash POSIX conversion the hook commands need.
+ func (c *Claude) creelFlagDirForHook() (string, error) {
+diff --git a/internal/shuttleengine/claudeengine/command.go b/internal/shuttleengine/claudeengine/command.go
+index 9d90fc870..187089aca 100644
+--- a/internal/shuttleengine/claudeengine/command.go
++++ b/internal/shuttleengine/claudeengine/command.go
+@@ -467,6 +467,7 @@ func buildOpenCmd(sh shell.Shell, bin, firstTurn, sessionID, model, effort, sett
+ // A non-empty spec.Skills puts their load message on the fresh line as the session's first turn.
+ // A message past the launch limit refuses the open before anything is written, and the resume line carries none.
+ // The session takes no other turn until the operator or creel sends text to its pane, each bounded by its own rules.
++// The launch names the account's plugin tree, settings and credentials as paths its session must not write.
+ // The ResumeCmd line resumes the session and falls back to a fresh start under the same id:
+ // Claude Code keeps no transcript for a session that never took a turn, so resuming it fails.
+ // The fresh line runs whenever the resume line exits nonzero, even after a working life.
+@@ -562,10 +563,11 @@ func (c *Claude) OpenLaunch(dir string, spec shuttleengine.OpenSpec, cfg shuttle
+ 	exportSubagentTTL := sh.ExportEnv(subagentPromptCacheTTLEnvKey, promptCacheTTL)
+ 	accountStatement := account.statement(sh)
+ 	return shuttleengine.Launch{
+-		Cmd:        sh.Chain(exportTTL, exportSubagentTTL, accountStatement, fresh),
+-		ResumeCmd:  sh.Chain(exportTTL, exportSubagentTTL, accountStatement, sh.OrElse(resumeLine, fresh)),
+-		SessionID:  sessionID,
+-		CreelHooks: creelFlagDirForHook != "",
++		Cmd:          sh.Chain(exportTTL, exportSubagentTTL, accountStatement, fresh),
++		ResumeCmd:    sh.Chain(exportTTL, exportSubagentTTL, accountStatement, sh.OrElse(resumeLine, fresh)),
++		SessionID:    sessionID,
++		CreelHooks:   creelFlagDirForHook != "",
++		GuardedPaths: accountGuardedPaths(launched.ConfigDir),
+ 	}, nil
+ }
+ 
+diff --git a/internal/shuttleengine/claudeengine/settings_test.go b/internal/shuttleengine/claudeengine/settings_test.go
+index 301d5c799..5c407dc1e 100644
+--- a/internal/shuttleengine/claudeengine/settings_test.go
++++ b/internal/shuttleengine/claudeengine/settings_test.go
+@@ -940,7 +940,8 @@ func TestPrepare_AdvisorAndContextCapReachSettings(t *testing.T) {
+ }
+ 
+ // TestPrepare_WritesArtifactsAndReturnsConsistentLaunch pins the artifacts Prepare leaves on disk.
+-// It also pins that the launch and resume lines agree with them.
++// It also pins that the launch and resume lines agree with them,
++// and that the launch guards the account's plugin tree, settings and credentials.
+ //
+ //testtiming:keep pins the prompt.md, settings.json and bash-env.sh contents and the env-file lead on both lines, which its covering test does not assert
+ func TestPrepare_WritesArtifactsAndReturnsConsistentLaunch(t *testing.T) {
+@@ -989,6 +990,11 @@ func TestPrepare_WritesArtifactsAndReturnsConsistentLaunch(t *testing.T) {
+ 	if !launch.RecordsSessionStarts {
+ 		t.Error("Launch.RecordsSessionStarts = false; want true, since the settings record every session start")
+ 	}
++	accountDir := numberedConfigDir(c.home, 1)
++	wantGuarded := []string{filepath.Join(accountDir, "plugins"), filepath.Join(accountDir, "settings.json"), filepath.Join(accountDir, ".credentials.json")}
++	if !reflect.DeepEqual(launch.GuardedPaths, wantGuarded) {
++		t.Errorf("Launch.GuardedPaths = %q; want the account's plugin tree, settings and credentials %q", launch.GuardedPaths, wantGuarded)
++	}
+ 	if !strings.Contains(launch.Cmd, launch.SessionID) {
+ 		t.Errorf("Launch.Cmd = %q; want it to embed SessionID %q", launch.Cmd, launch.SessionID)
+ 	}
+diff --git a/internal/shuttleengine/claudeengine/usersetup.go b/internal/shuttleengine/claudeengine/usersetup.go
+index b0f87b18b..c3d35e52c 100644
+--- a/internal/shuttleengine/claudeengine/usersetup.go
++++ b/internal/shuttleengine/claudeengine/usersetup.go
+@@ -67,6 +67,7 @@ func NewUserSetupSource(dirs configengine.Dirs) *UserSetupSource {
+ // Those are the scope's plugins' skills, the user's skills and the project's.
+ // PluginContexts holds the context of each `SessionStart` command hook of a plugin the scope turns on.
+ // The hooks run through req.RunHook.
++// PluginTree names the config directory's plugin tree, which holds those hooks.
+ // A hook that errors, times out or is not run because req.RunHook is nil is listed in Omitted.
+ // So is a hooks file that cannot be read.
+ // A config directory that cannot be resolved leaves out the parts that need it and adds a warning naming the cause.
+@@ -96,6 +97,7 @@ func (s *UserSetupSource) UserSetup(req shuttleengine.UserSetupRequest) (shuttle
+ 
+ 	var plugins map[string]string
+ 	if configDir != "" {
++		setup.PluginTree = filepath.Join(configDir, pluginsDirName)
+ 		plugins, warnings = installedPluginRoots(configDir, req.RepoRoot)
+ 		setup.Warnings = append(setup.Warnings, warnings...)
+ 	}
+diff --git a/internal/shuttleengine/claudeengine/usersetup_test.go b/internal/shuttleengine/claudeengine/usersetup_test.go
+index 643329153..efb131c0a 100644
+--- a/internal/shuttleengine/claudeengine/usersetup_test.go
++++ b/internal/shuttleengine/claudeengine/usersetup_test.go
+@@ -110,6 +110,7 @@ func newUserSetupFixture(t *testing.T, claudeYAML string) userSetupFixture {
+ // An absent file adds nothing, and an unreadable global file is an error.
+ // An unreadable file above the root is left out with a warning.
+ // Both unreadable rows stand a directory at the file's path, which fails to read for every user, root included.
++// The setup also names the config directory's plugin tree.
+ func TestUserSetup_InstructionFiles(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -173,6 +174,9 @@ func TestUserSetup_InstructionFiles(t *testing.T) {
+ 			if err != nil {
+ 				t.Fatalf("UserSetup() error: %v", err)
+ 			}
++			if want := filepath.Join(f.configDir, "plugins"); setup.PluginTree != want {
++				t.Errorf("PluginTree = %q; want %q", setup.PluginTree, want)
++			}
+ 			var gotTexts []string
+ 			for _, item := range setup.InstructionFiles {
+ 				if strings.HasPrefix(item.Name, f.base+string(filepath.Separator)) {
+@@ -190,7 +194,7 @@ func TestUserSetup_InstructionFiles(t *testing.T) {
+ }
+ 
+ // TestUserSetup_UnresolvableConfigDir pins a Claude config directory that cannot be resolved.
+-// The parts that need it are left out: the global file and every plugin skill and context.
++// The parts that need it are left out: the global file, every plugin skill and context, and the plugin tree.
+ // The project's skills and a CLAUDE.md above the repository root are kept.
+ // It returns no error and one warning naming the environment variable.
+ // It clears CLAUDE_CONFIG_DIR, HOME and USERPROFILE, so it does not run in parallel.
+@@ -227,6 +231,9 @@ func TestUserSetup_UnresolvableConfigDir(t *testing.T) {
+ 	if len(setup.PluginContexts) != 0 || len(setup.Omitted) != 0 {
+ 		t.Errorf("PluginContexts = %+v, Omitted = %+v; want none", setup.PluginContexts, setup.Omitted)
+ 	}
++	if setup.PluginTree != "" {
++		t.Errorf("PluginTree = %q; want none", setup.PluginTree)
++	}
+ }
+ 
+ // TestUserSetup_SkillListing pins the skill listing of a session.
+diff --git a/internal/shuttleengine/codexengine/codexengine.go b/internal/shuttleengine/codexengine/codexengine.go
+index d4d7ec5a2..478737fdd 100644
+--- a/internal/shuttleengine/codexengine/codexengine.go
++++ b/internal/shuttleengine/codexengine/codexengine.go
+@@ -172,6 +172,7 @@ func validateChoice(choice shuttleengine.ModelChoice, permissionMode string, cod
+ // Last, it writes the launch manifest into runDir, read back from the launch line it built.
+ // It returns the prompt pointer as Launch.PromptLine, for shuttle to send once the skills load.
+ // The launch records session starts and names no session id, since Codex mints its own at the first turn.
++// It names the user's Claude plugin tree, whose session-start hooks the setup ran, as a path its session must not write.
+ func (c *Codex) Prepare(runDir string, spec shuttleengine.Spec, cfg shuttleengine.Config) (shuttleengine.Launch, error) {
+ 	if err := shuttleengine.CheckPromptEngine(spec, engineName); err != nil {
+ 		return shuttleengine.Launch{}, err
+@@ -325,12 +326,17 @@ func (c *Codex) Prepare(runDir string, spec shuttleengine.Spec, cfg shuttleengin
+ 	if err != nil {
+ 		return shuttleengine.Launch{}, err
+ 	}
++	var guarded []string
++	if setup.PluginTree != "" {
++		guarded = []string{setup.PluginTree}
++	}
+ 	return shuttleengine.Launch{
+ 		Cmd:                  launchCmd,
+ 		ResumeCmd:            buildResumeCmd(sh),
+ 		PromptLine:           promptLine,
+ 		RecordsSessionStarts: true,
+ 		CreelHooks:           creel.flagDir != "",
++		GuardedPaths:         guarded,
+ 	}, nil
+ }
+ 
+diff --git a/internal/shuttleengine/codexengine/usersetup_test.go b/internal/shuttleengine/codexengine/usersetup_test.go
+index 8fb63e74a..20da31183 100644
+--- a/internal/shuttleengine/codexengine/usersetup_test.go
++++ b/internal/shuttleengine/codexengine/usersetup_test.go
+@@ -8,6 +8,7 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"reflect"
++	"slices"
+ 	"strings"
+ 	"testing"
+ 	"time"
+@@ -34,6 +35,7 @@ func (f *fakeUserSetupSource) UserSetup(req shuttleengine.UserSetupRequest) (shu
+ // The request carries the launch's facts, and the items follow the creel head in the source's order.
+ // A source warning and an omitted hook reach the warnings, and a source error refuses the launch.
+ // An item that takes the setting over the argument cap refuses it, naming the item and its way forward.
++// The setup's plugin tree is the one path the launch guards.
+ func TestPrepare_UserSetup(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -59,6 +61,7 @@ func TestPrepare_UserSetup(t *testing.T) {
+ 				InstructionFiles: []shuttleengine.InstructionItem{{Name: global, Text: "global rules", WayForward: "shorten " + global}},
+ 				SkillListing:     "listing of skills",
+ 				PluginContexts:   []shuttleengine.InstructionItem{{Name: "plugin p@m SessionStart hook", Text: "plugin context", WayForward: "turn the plugin off"}},
++				PluginTree:       "/home/user/.claude/plugins",
+ 			},
+ 		},
+ 		{
+@@ -150,6 +153,13 @@ func TestPrepare_UserSetup(t *testing.T) {
+ 			if err != nil {
+ 				t.Fatalf("Prepare() error: %v", err)
+ 			}
++			var wantGuarded []string
++			if tt.setup.PluginTree != "" {
++				wantGuarded = []string{tt.setup.PluginTree}
++			}
++			if !slices.Equal(launch.GuardedPaths, wantGuarded) {
++				t.Errorf("Prepare() GuardedPaths = %q; want %q", launch.GuardedPaths, wantGuarded)
++			}
+ 			texts := []string{wantCreelHead(installedGuards(nil, guardInputs{}), guardInputs{})}
+ 			for _, item := range append(tt.setup.InstructionFiles, tt.setup.PluginContexts...) {
+ 				texts = append(texts, item.Text)
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index 04fade536..7674cc02b 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -57,6 +57,19 @@
+ // A start tenter refuses fails the launch with `tenter approve` as the operator's way forward, and no session starts.
+ // A policy not approved, or approved on a layer missing now, is refused.
+ // A policy changed by a pull therefore stops the next launch until the operator approves it.
++// The check start also probes, from inside tenter, the paths lym runs or trusts outside every tent.
++// They are the files of the engine's account, such as a Claude account's plugin tree, settings and credentials;
++// Bolt's `_lym/config/` and `.lym/config/`; lym's install directory, which the daemons execute again;
++// the gate's prebuilt `lym` binaries, which other sessions' gate runs execute;
++// and the git config and hooks of the worktree's repository and of the records store, which Bolt is a checkout of.
++// So are the worktree configs of the worktree's checkout and of every checkout of the records store.
++// A missing worktree config is probed only where its repository's config turns `extensions.worktreeConfig` on.
++// A path the session could write or redirect fails the launch, and no session starts.
++// It can redirect a path reached through a symbolic link in a directory it could write.
++// The error names each such path and the grants file to change.
++// A directory is probed at its own path alone.
++// So a write grant on a subdirectory or file beneath a guarded directory is not detected.
++// A grant on one plugin's install directory or on `hooks/pre-commit` is such a grant.
+ // A start tenter lets go on without some layers is logged at Warn and noticed through the runner's notifier.
+ // A trailing exit of the pane's shell, and the lines that end an opened session's strand, stay outside tenter.
+ // With the switch on and no `tenter` found, the launch logs a warning and the session starts without tenter.
+@@ -65,8 +78,11 @@
+ // A waiting run compares that with the switch at most once per half minute.
+ // When they differ, it resumes the session in its strand once the session is idle, under the switch's new value;
+ // Runner.TentingChanged answers the same comparison for the orch's watcher.
+-// A restart into tenter gets a check start of tenter before anything is stopped,
+-// and a refusal leaves the session running as it is and is noticed through the runner's notifier.
++// A restart into tenter gets a check start of tenter before anything is stopped.
++// It probes the engine's paths the session's latest launch recorded beside lym's own.
++// A refusal, or a guarded path the session could write or redirect, leaves the session running as it is.
++// Either is noticed through the runner's notifier.
++// An account the worktree resolves to since that launch is first probed at the restart's launch.
+ // A session opened with no run record is not compared.
+ // A session whose record names no session, or whose engine resumes none, is never restarted.
+ //
+diff --git a/internal/shuttleengine/engine.go b/internal/shuttleengine/engine.go
+index 9a8692cfc..69a0489ea 100644
+--- a/internal/shuttleengine/engine.go
++++ b/internal/shuttleengine/engine.go
+@@ -60,6 +60,10 @@ type Launch struct {
+ 	// the tool-boundary claim, the turn-end Stop delivery and the idle waiter.
+ 	// That allows creel to ring the strand's bell.
+ 	CreelHooks bool
++	// GuardedPaths names the files of the provider's account that lym runs or trusts outside every tent, absolute.
++	// A plugin tree whose hooks lym runs is one; a session inside tenter must be unable to write them.
++	// The engine sets it; empty names none.
++	GuardedPaths []string
+ 	// Warning is a short note the status bar shows on the session's strand button, empty for none.
+ 	// shuttle sets it, never an engine.
+ 	Warning string
+diff --git a/internal/shuttleengine/fixture_test.go b/internal/shuttleengine/fixture_test.go
+index e8ab8bf62..ed5ce712c 100644
+--- a/internal/shuttleengine/fixture_test.go
++++ b/internal/shuttleengine/fixture_test.go
+@@ -11,6 +11,9 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+ 
++// fixtureLymBinary is the lym binary a fixture's Runner resolves, whose directory stands for lym's install directory.
++const fixtureLymBinary = "/opt/lym/bin/lym"
++
+ // defaultConfig is the Config most tests that never poll use.
+ var defaultConfig = Config{StartupTimeoutS: 30, RunTimeoutMin: 5}
+ 
+@@ -120,8 +123,11 @@ func newFixture(t *testing.T, reed ReedOps, engine Engine, opts ...fixtureOpt) *
+ 	fx.Runner = NewRunner(reed, engines, fx.Anchor, fx.Worktree, s.cfg)
+ 	fx.Runner.SetClock(s.clk)
+ 	fx.Runner.tenter = tenterSeams{
+-		find:  func() string { return s.tenter },
+-		check: func(tenting.Confinement, string) (tenting.Check, error) { return s.tenterCheck, s.tenterCheckErr },
++		find: func() string { return s.tenter },
++		check: func(tenting.Confinement, string, []string) (tenting.Check, error) {
++			return s.tenterCheck, s.tenterCheckErr
++		},
++		lymBinary: func() (string, error) { return fixtureLymBinary, nil },
+ 	}
+ 	fx.DotLym = filepath.Join(fx.Anchor, lymdirs.DotLymDirName)
+ 	fx.RunRoot = runDirRoot(s.cfg, fx.Anchor)
+diff --git a/internal/shuttleengine/relaunch.go b/internal/shuttleengine/relaunch.go
+index 4c57cf1cc..b29e2ff42 100644
+--- a/internal/shuttleengine/relaunch.go
++++ b/internal/shuttleengine/relaunch.go
+@@ -83,6 +83,7 @@ func (run *Run) relaunchForReprompt(text string) (result Result, finished bool,
+ 	run.state.PromptLine = ""
+ 	run.state.RecordsSessionStarts = launch.RecordsSessionStarts
+ 	run.state.Tented = launch.Tented
++	run.state.GuardedPaths = launch.GuardedPaths
+ 	run.state.TranscriptCopied = transcriptCopied
+ 	run.state.LaunchOffset = startupEventsOffset
+ 	saveErr := run.saveState()
+diff --git a/internal/shuttleengine/run.go b/internal/shuttleengine/run.go
+index 29982bd53..b696dc8a6 100644
+--- a/internal/shuttleengine/run.go
++++ b/internal/shuttleengine/run.go
+@@ -759,8 +759,7 @@ func (r *Runner) launch(spec Spec, gate GateSpec, engine Engine, engineName, res
+ 	// A process killed between AddStrand returning and saveRunState completing leaves a live pane in reed's strand table.
+ 	// No run.json names its StrandGUID.
+ 	// collectAttachCandidates scans run.json files, not reed's strand table, so Attach cannot find that pane.
+-	// The orphan sweep removes run directories whose strand is no longer live.
+-	// It never looks for a live strand with no owning directory.
++	// The orphan sweep removes run directories of dead strands and never looks for a live strand with no owning directory.
+ 	// The next start for the same step therefore launches a second pane beside the orphan.
+ 	// That is the duplicate-agent hazard the package otherwise guards against.
+ 	// Reordering the two writes does not close the window;
+@@ -785,6 +784,7 @@ func (r *Runner) launch(spec Spec, gate GateSpec, engine Engine, engineName, res
+ 
+ 		RecordsSessionStarts: launch.RecordsSessionStarts,
+ 		Tented:               launch.Tented,
++		GuardedPaths:         launch.GuardedPaths,
+ 		PromptLine:           launch.PromptLine,
+ 		Step:                 r.step,
+ 		ForkSubagents:        spec.ForkSubagents,
+diff --git a/internal/shuttleengine/rundir.go b/internal/shuttleengine/rundir.go
+index 734d2b43c..9cacd68a4 100644
+--- a/internal/shuttleengine/rundir.go
++++ b/internal/shuttleengine/rundir.go
+@@ -168,6 +168,9 @@ type RunState struct {
+ 	// Tented records that the session's latest launch ran inside tenter.
+ 	// A session whose record no longer matches the tenting switch is restarted under it once idle.
+ 	Tented bool `json:"tented,omitempty"`
++	// GuardedPaths names the provider account's files that the session's latest launch said it must not write.
++	// A restart into tenter probes them before anything is stopped.
++	GuardedPaths []string `json:"guardedPaths,omitempty"`
+ 	// ForkSubagents records whether the spawning Spec authorized forking subagents, copied at spawn.
+ 	ForkSubagents bool `json:"forkSubagents,omitempty"`
+ 	// Engine is the name of the engine the run was started with.
+diff --git a/internal/shuttleengine/startup_test.go b/internal/shuttleengine/startup_test.go
+index 8eb057fae..2313eea12 100644
+--- a/internal/shuttleengine/startup_test.go
++++ b/internal/shuttleengine/startup_test.go
+@@ -75,7 +75,7 @@ func seedStartupFakes(reed *fakeReed, engine *fakeEngine) {
+ 	if reflect.DeepEqual(reed.AddStrandResult, reedengine.Strand{}) {
+ 		reed.AddStrandResult = reedengine.Strand{GUID: "strand-1"}
+ 	}
+-	if engine.PrepareLaunch == (Launch{}) {
++	if reflect.DeepEqual(engine.PrepareLaunch, Launch{}) {
+ 		engine.PrepareLaunch = Launch{Cmd: "cmd", SessionID: "session-1"}
+ 	}
+ }
+diff --git a/internal/shuttleengine/tenter.go b/internal/shuttleengine/tenter.go
+index 8721a63fa..af6c2796e 100644
+--- a/internal/shuttleengine/tenter.go
++++ b/internal/shuttleengine/tenter.go
+@@ -1,14 +1,21 @@
+ // tenter.go starts every session a runner launches inside tenter, the standalone confinement program.
+-// The shuttle config's tenting switch turns it on.
++// It also refuses a launch whose tent could write or redirect a path lym runs or trusts outside every tent.
++// The shuttle config's tenting switch turns both on.
+ 
+ package shuttleengine
+ 
+ import (
+ 	"errors"
+ 	"fmt"
++	"path/filepath"
++	"slices"
+ 	"strings"
+ 
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/dotgit"
++	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/selfexec"
+ 	"github.com/Knatte18/loomyard/internal/shell"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+@@ -16,12 +23,15 @@ import (
+ // TentingKey is the shuttle.yaml key that switches starting LLM sessions and gate runs inside tenter.
+ const TentingKey = "tenting"
+ 
+-// tenterSeams replaces how a runner finds tenter and checks a start in it; a nil field keeps the real one.
++// tenterSeams replaces how a runner finds tenter, checks a start in it and finds lym's own binary;
++// a nil field keeps the real one.
+ type tenterSeams struct {
+ 	// find answers the path of tenter, "" for none.
+ 	find func() string
+-	// check makes a check start of tenter under a confinement from a directory.
+-	check func(tenting.Confinement, string) (tenting.Check, error)
++	// check makes a check start of tenter under a confinement from a directory, probing the guarded paths.
++	check func(tenting.Confinement, string, []string) (tenting.Check, error)
++	// lymBinary answers the path of the running lym binary, whose directory is lym's install directory.
++	lymBinary func() (string, error)
+ }
+ 
+ // prepareLaunch prepares engine's launch of spec in runDir and runs it inside tenter while the tenting switch is on.
+@@ -44,6 +54,8 @@ func (r *Runner) prepareLaunch(engine Engine, runDir string, spec Spec) (Launch,
+ // The session reads the policy in the hub's Bolt checkout, with this machine's paths as its placeholders' values.
+ // A check start of tenter comes first.
+ // A start it refuses, such as one on a config not approved, is an error naming the operator's approval.
++// So is a start whose program could write or redirect a path lym runs or trusts outside every tent.
++// That error names each such path.
+ // No session starts then.
+ // A start tenter lets go on without some layers is logged at Warn and noticed to the run's parent.
+ // The strand's status bar button then names the missing layers.
+@@ -65,7 +77,7 @@ func (r *Runner) launchWithTenter(role string, launch Launch) (Launch, error) {
+ 		logger.Warn("shuttle: "+keyName(TentingKey)+" is on but "+tenting.Absence()+", so the session starts without tenter", "key", TentingKey, "program", tenting.Program)
+ 		return launch, nil
+ 	}
+-	confinement, report, err := r.checkTenterStart(tenterPath)
++	confinement, report, err := r.checkSessionStart(tenterPath, launch)
+ 	if err != nil {
+ 		return Launch{}, err
+ 	}
+@@ -78,13 +90,82 @@ func (r *Runner) launchWithTenter(role string, launch Launch) (Launch, error) {
+ 	return launch, nil
+ }
+ 
++// checkSessionStart makes the check start of tenter at tenterPath for the session of launch.
++// It probes the paths that session must not write, and answers the confinement and what the check reported.
++// A path the session could write or redirect is an error, as is every error of checkTenterStart.
++// The former names each such path, the grants file to change and the operator's approval.
++func (r *Runner) checkSessionStart(tenterPath string, launch Launch) (tenting.Confinement, tenting.Check, error) {
++	guarded, err := r.guardedPaths(launch)
++	if err != nil {
++		return tenting.Confinement{}, tenting.Check{}, err
++	}
++	confinement, report, err := r.checkTenterStart(tenterPath, guarded)
++	if err != nil {
++		return tenting.Confinement{}, tenting.Check{}, err
++	}
++	if len(report.Writable) > 0 {
++		return tenting.Confinement{}, tenting.Check{}, fmt.Errorf("shuttle: the session's %s policy lets it write or redirect %s, which lym runs or trusts outside every tent, so no session starts under it; way forward: list each under read_only in %s, creating first any that does not exist, or narrow the grant that reaches it; a link in a directory the policy writes cannot be made read-only, so narrow the write grant over that directory, or replace the link with the file or directory it names and list that under read_only; then approve the policy with %s from your own terminal, outside tenter", tenting.Program, strings.Join(report.Writable, ", "), confinement.GrantsFile(), confinement.ApproveLine())
++	}
++	return confinement, report, nil
++}
++
++// guardedPaths answers, sorted, the paths lym runs or trusts outside every tent.
++// The session of launch must not write them.
++// They hold the engine's own, such as its account's plugin tree, settings and credentials.
++// They hold lym's install directory, which the daemons execute again.
++// In a hub they hold Bolt's tracked and untracked config directories.
++// They also hold the gate's prebuilt lym binaries, which other sessions' gate runs execute.
++// A git checkout at the worktree root adds the config, worktree config and hooks of its git data.
++// Bolt is a checkout of the records store.
++// It adds that store's config and hooks, with the worktree config of every checkout of the store.
++// A missing worktree config counts only where its repository's config turns worktree configs on.
++// A directory that holds no git checkout adds no git path.
++// It fails when lym's binary cannot be resolved, or a checkout's git data cannot be read.
++func (r *Runner) guardedPaths(launch Launch) ([]string, error) {
++	lymBinary := r.tenter.lymBinary
++	if lymBinary == nil {
++		lymBinary = selfexec.LymBinary
++	}
++	lymPath, err := lymBinary()
++	if err != nil {
++		return nil, fmt.Errorf("shuttle: resolve lym's install directory, which a session inside %s must not write: %w", tenting.Program, err)
++	}
++	paths := append(slices.Clone(launch.GuardedPaths), filepath.Dir(lymPath))
++	checkouts := []string{r.worktreeRoot}
++	if r.cfg.BoltDir != "" {
++		gatePool := gateslot.Pool{Dir: gateslot.Dir(r.cfg.BoltDir)}
++		paths = append(paths, configengine.ConfigDir(r.cfg.BoltDir), configengine.ScratchDir(r.cfg.BoltDir), gatePool.PrebuiltDir())
++		checkouts = append(checkouts, r.cfg.BoltDir)
++	}
++	for _, dir := range checkouts {
++		geometry, err := dotgit.Read(dir)
++		if errors.Is(err, dotgit.ErrNotRepository) {
++			continue
++		}
++		if err != nil {
++			return nil, fmt.Errorf("shuttle: read the git data of %s, whose config and hooks a session inside %s must not write: %w", dir, tenting.Program, err)
++		}
++		programPaths := geometry.ProgramPaths
++		if dir == r.cfg.BoltDir {
++			programPaths = geometry.RepositoryProgramPaths
++		}
++		gitPaths, err := programPaths()
++		if err != nil {
++			return nil, fmt.Errorf("shuttle: read the git data of %s, whose config and hooks a session inside %s must not write: %w", dir, tenting.Program, err)
++		}
++		paths = append(paths, gitPaths...)
++	}
++	slices.Sort(paths)
++	return slices.Compact(paths), nil
++}
++
+ // checkTenterStart resolves the confinement a session started now runs in under the tenter at tenterPath.
+-// It then makes a check start of tenter under it from the pane's working directory.
++// It then makes a check start of tenter under it from the pane's working directory, probing guarded from inside.
+ // It answers the confinement and what the check reported.
+ // A start tenter refuses, such as one on a config not approved, is an error matching tenting.ErrRefused.
+ // That error names the operator's approval as the way forward.
+ // A confinement that cannot be resolved, or a check that cannot start tenter, is an error too.
+-func (r *Runner) checkTenterStart(tenterPath string) (tenting.Confinement, tenting.Check, error) {
++func (r *Runner) checkTenterStart(tenterPath string, guarded []string) (tenting.Confinement, tenting.Check, error) {
+ 	confinement, err := tenting.ForAgent(tenterPath, r.cfg.BoltDir, r.worktreeRoot)
+ 	if err != nil {
+ 		return tenting.Confinement{}, tenting.Check{}, fmt.Errorf("shuttle: resolve the tenter the session starts in: %w", err)
+@@ -93,7 +174,7 @@ func (r *Runner) checkTenterStart(tenterPath string) (tenting.Confinement, tenti
+ 	if check == nil {
+ 		check = tenting.Confinement.Check
+ 	}
+-	report, err := check(confinement, r.paneCwd)
++	report, err := check(confinement, r.paneCwd, guarded)
+ 	if errors.Is(err, tenting.ErrRefused) {
+ 		return tenting.Confinement{}, tenting.Check{}, fmt.Errorf("shuttle: %w, so no session starts under it; way forward: for a config not approved or a layer missing since its approval, review and approve it with %s from your own terminal, outside tenter; for any other refusal, fix what tenter names", err, confinement.ApproveLine())
+ 	}
+diff --git a/internal/shuttleengine/tenter_test.go b/internal/shuttleengine/tenter_test.go
+index 675771639..22f7278b7 100644
+--- a/internal/shuttleengine/tenter_test.go
++++ b/internal/shuttleengine/tenter_test.go
+@@ -6,6 +6,7 @@ import (
+ 	"errors"
+ 	"os"
+ 	"path/filepath"
++	"reflect"
+ 	"runtime"
+ 	"slices"
+ 	"strings"
+@@ -45,7 +46,7 @@ func TestLaunchInTenter(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			if got := launchInTenter(shell.Posix(), confinement, tt.launch); got != tt.want {
++			if got := launchInTenter(shell.Posix(), confinement, tt.launch); !reflect.DeepEqual(got, tt.want) {
+ 				t.Errorf("launchInTenter(%+v) = %+v; want %+v", tt.launch, got, tt.want)
+ 			}
+ 		})
+@@ -59,20 +60,34 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 		t.Skip("tenter runs on Linux alone, and the pane lines here are the POSIX dialect's")
+ 	}
+ 	const tenter = "/opt/bin/tenter"
+-	launch := Launch{Cmd: "launch-cmd", ResumeCmd: "resume-cmd", SessionID: "s1"}
++	const pluginTree = "/home/u/.claude/plugins"
++	launch := Launch{Cmd: "launch-cmd", ResumeCmd: "resume-cmd", SessionID: "s1", GuardedPaths: []string{pluginTree}}
+ 	wrappedCmd := `'/opt/bin/tenter' run -- 'sh' -c 'launch-cmd'`
+ 	wrappedResumeCmd := `'/opt/bin/tenter' run -- 'sh' -c 'resume-cmd'`
+ 	tentingCfg := fastConfig
+ 	tentingCfg.Tenting = true
+ 
++	// Bolt is a linked worktree of the records store, whose main git dir and one other worktree hold a worktree config.
+ 	bolt := t.TempDir()
++	store := t.TempDir()
+ 	configDir := filepath.Join(bolt, lymdirs.TenterConfigDirName)
+-	if err := os.MkdirAll(configDir, 0o755); err != nil {
+-		t.Fatalf("create the config directory: %v", err)
++	boltGitDir := filepath.Join(store, "worktrees", "bolt")
++	taskGitDir := filepath.Join(store, "worktrees", "task")
++	for _, dir := range []string{configDir, boltGitDir, taskGitDir} {
++		if err := os.MkdirAll(dir, 0o755); err != nil {
++			t.Fatalf("create %s: %v", dir, err)
++		}
+ 	}
+-	grants := "placeholders:\n  worktree: {kind: dir}\n  bolt: {kind: dir}\ngrants: {}\n"
+-	if err := os.WriteFile(filepath.Join(configDir, "grants.yaml"), []byte(grants), 0o644); err != nil {
+-		t.Fatalf("write the grants file: %v", err)
++	for path, content := range map[string]string{
++		filepath.Join(configDir, "grants.yaml"):      "placeholders:\n  worktree: {kind: dir}\n  bolt: {kind: dir}\ngrants: {}\n",
++		filepath.Join(bolt, ".git"):                  "gitdir: " + boltGitDir + "\n",
++		filepath.Join(boltGitDir, "commondir"):       "../..\n",
++		filepath.Join(store, "config.worktree"):      "",
++		filepath.Join(taskGitDir, "config.worktree"): "",
++	} {
++		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
++			t.Fatalf("write %s: %v", path, err)
++		}
+ 	}
+ 	inHub := tentingCfg
+ 	inHub.BoltDir = bolt
+@@ -90,19 +105,41 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 		checkErr      error
+ 		wantCmd       func(worktree string) string
+ 		wantResumeCmd func(worktree string) string
+-		wantErr       error
+-		wantNotices   []string
+-		wantWarning   string
++		// wantGuarded answers the paths the check start probes, sorted; nil asserts none.
++		wantGuarded func(worktree string) []string
++		wantErr     error
++		// wantErrText holds the texts a refusal names; empty means the session starts.
++		wantErrText []string
++		wantNotices []string
++		wantWarning string
+ 	}{
+ 		{name: "SwitchOffStartsOutsideAnInstalledTenter", cfg: fastConfig, tenter: tenter, wantCmd: fixed("launch-cmd"), wantResumeCmd: fixed("resume-cmd")},
+ 		{name: "SwitchOnStartsInTenter", cfg: tentingCfg, tenter: tenter, wantCmd: fixed(wrappedCmd), wantResumeCmd: fixed(wrappedResumeCmd)},
+ 		{name: "SwitchOnWithNoTenterStartsOutside", cfg: tentingCfg, wantCmd: fixed("launch-cmd"), wantResumeCmd: fixed("resume-cmd")},
+ 		{
+-			name:          "InAHubReadsBoltsConfigWithThisMachinesPaths",
++			name:          "InAHubReadsBoltsConfigWithThisMachinesPathsAndProbesTheGuardedPaths",
+ 			cfg:           inHub,
+ 			tenter:        tenter,
+ 			wantCmd:       func(worktree string) string { return hubLine(worktree, "launch-cmd") },
+ 			wantResumeCmd: func(worktree string) string { return hubLine(worktree, "resume-cmd") },
++			wantGuarded: func(worktree string) []string {
++				want := []string{
++					pluginTree,
++					"/opt/lym/bin",
++					filepath.Join(bolt, "_lym", "config"),
++					filepath.Join(bolt, ".lym", "config"),
++					filepath.Join(bolt, ".lym", "gate", "prebuilt"),
++					filepath.Join(store, "config"),
++					filepath.Join(store, "config.worktree"),
++					filepath.Join(store, "hooks"),
++					filepath.Join(taskGitDir, "config.worktree"),
++					// The worktree has no worktree config and its repository turns none on, so none is probed.
++					filepath.Join(worktree, ".git", "config"),
++					filepath.Join(worktree, ".git", "hooks"),
++				}
++				slices.Sort(want)
++				return want
++			},
+ 		},
+ 		{
+ 			name:          "MissingLayersAreNoticed",
+@@ -114,14 +151,29 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 			wantNotices:   []string{`[tenter] the "writer" session starts under tenter, which does not enforce: terminal (dev.tty.legacy_tiocsti is 1)`},
+ 			wantWarning:   "tenter lacks terminal",
+ 		},
+-		{name: "ARefusedStartStartsNoSession", cfg: inHub, tenter: tenter, checkErr: refusal, wantErr: tenting.ErrRefused},
++		{name: "ARefusedStartStartsNoSession", cfg: inHub, tenter: tenter, checkErr: refusal, wantErr: tenting.ErrRefused, wantErrText: []string{"tenter approve"}},
++		{
++			name:        "AWritableGuardedPathStartsNoSession",
++			cfg:         inHub,
++			tenter:      tenter,
++			check:       tenting.Check{Writable: []string{"/opt/lym/bin", pluginTree}},
++			wantErrText: []string{"/opt/lym/bin, " + pluginTree, filepath.Join(configDir, "grants.yaml"), "read_only", "tenter approve"},
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			reed := &fakeReed{AddStrandResult: reedengine.Strand{GUID: "strand-1"}}
+ 			engine := &fakeEngine{PrepareLaunch: launch}
+-			fx := newFixture(t, reed, engine, withConfig(tt.cfg), withTenter(tt.tenter), withTenterCheck(tt.check, tt.checkErr))
++			fx := newFixture(t, reed, engine, withConfig(tt.cfg), withTenter(tt.tenter))
++			if err := os.Mkdir(filepath.Join(fx.Worktree, ".git"), 0o755); err != nil {
++				t.Fatalf("create the worktree's git directory: %v", err)
++			}
++			var guarded []string
++			fx.Runner.tenter.check = func(_ tenting.Confinement, _ string, paths []string) (tenting.Check, error) {
++				guarded = paths
++				return tt.check, tt.checkErr
++			}
+ 			var notices []string
+ 			fx.Runner.SetNotifier(func(line string) error {
+ 				notices = append(notices, line)
+@@ -130,9 +182,14 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 			readyStart(reed, engine)
+ 
+ 			_, err := fx.Runner.Start(Spec{Prompt: "x", Role: "writer", OutputFiles: []string{"out.md"}})
+-			if tt.wantErr != nil {
+-				if !errors.Is(err, tt.wantErr) || !strings.Contains(err.Error(), "tenter approve") {
+-					t.Errorf("Start() error = %v; want one matching %v that names tenter approve", err, tt.wantErr)
++			if len(tt.wantErrText) > 0 {
++				if err == nil || (tt.wantErr != nil && !errors.Is(err, tt.wantErr)) {
++					t.Fatalf("Start() error = %v; want a refusal matching %v", err, tt.wantErr)
++				}
++				for _, want := range tt.wantErrText {
++					if !strings.Contains(err.Error(), want) {
++						t.Errorf("Start() error = %q; want it to name %q", err, want)
++					}
+ 				}
+ 				if len(reed.AddStrandCalls) != 0 {
+ 					t.Errorf("AddStrand calls = %d; want 0", len(reed.AddStrandCalls))
+@@ -150,12 +207,21 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 			if got.Cmd != wantCmd || got.ResumeCmd != wantResumeCmd {
+ 				t.Errorf("AddStrand Cmd = %q and ResumeCmd = %q; want %q and %q", got.Cmd, got.ResumeCmd, wantCmd, wantResumeCmd)
+ 			}
++			state, _, err := FindRun(fx.Runner.cfg, fx.Anchor, "strand-1")
++			if err != nil || !slices.Equal(state.GuardedPaths, launch.GuardedPaths) {
++				t.Errorf("record GuardedPaths = %q, %v; want %q", state.GuardedPaths, err, launch.GuardedPaths)
++			}
+ 			if got.Warning != tt.wantWarning {
+ 				t.Errorf("AddStrand Warning = %q; want %q", got.Warning, tt.wantWarning)
+ 			}
+ 			if !slices.Equal(notices, tt.wantNotices) {
+ 				t.Errorf("notices = %q; want %q", notices, tt.wantNotices)
+ 			}
++			if tt.wantGuarded != nil {
++				if want := tt.wantGuarded(fx.Worktree); !slices.Equal(guarded, want) {
++					t.Errorf("guarded paths = %q; want %q", guarded, want)
++				}
++			}
+ 		})
+ 	}
+ 
+diff --git a/internal/shuttleengine/tentingrestart.go b/internal/shuttleengine/tentingrestart.go
+index 6544e7d2c..9e822f94f 100644
+--- a/internal/shuttleengine/tentingrestart.go
++++ b/internal/shuttleengine/tentingrestart.go
+@@ -49,8 +49,12 @@ func (r *Runner) tentingTenter() (string, error) {
+ // TentingChanged reports whether the session of the strand guid runs inside tenter where a launch now would not.
+ // It also reports a session outside tenter where a launch now would run inside.
+ // It reads the run's record and the tenting switch as the config's layers hold it now.
+-// A session that would move inside tenter first gets a check start of tenter;
+-// a refusal is returned as the error, so nothing is stopped for a restart tenter would refuse.
++// A session that would move inside tenter first gets a check start of tenter.
++// It probes the paths lym guards, with the engine's paths the session's latest launch recorded.
++// A refusal, or a guarded path the session could write or redirect, is returned as the error.
++// Nothing is stopped for it.
++// An account the record does not name is first probed at the restart's launch:
++// one the worktree resolves to since the latest launch, or any account when the record holds no paths.
+ func (r *Runner) TentingChanged(guid string) (bool, error) {
+ 	if r.toldErr != nil {
+ 		return false, r.toldErr
+@@ -68,7 +72,7 @@ func (r *Runner) TentingChanged(guid string) (bool, error) {
+ 		return false, nil
+ 	}
+ 	if want {
+-		if _, _, err := r.checkTenterStart(tenterPath); err != nil {
++		if _, _, err := r.checkSessionStart(tenterPath, Launch{GuardedPaths: state.GuardedPaths}); err != nil {
+ 			return false, err
+ 		}
+ 	}
+@@ -81,7 +85,8 @@ func (r *Runner) TentingChanged(guid string) (bool, error) {
+ // A session the run cannot resume, with no recorded session or on an engine that resumes none, is never restarted.
+ // A failed read of the switch or of the session's idleness restarts nothing; the read failure is logged once per episode.
+ // A restart into tenter first gets a check start of tenter, before anything is stopped:
+-// a refusal leaves the session running as it is, and the comparison runs again after tentingCheckEvery.
++// a refusal, or a guarded path the session could write or redirect, leaves the session running as it is,
++// and the comparison runs again after tentingCheckEvery.
+ // The restart's first turn tells the session that nothing else changed.
+ // finished is true when the restart ended the run, and the Result and error are Wait's own.
+ func (run *Run) restartOnTentingChange() (Result, bool, error) {
+@@ -144,11 +149,16 @@ func (run *Run) resumable(sessionID string) bool {
+ }
+ 
+ // tenterAcceptsRestart reports whether the tenter at tenterPath lets the restarted session start, through a check start.
+-// A refusal is logged once per episode and noticed through the runner's notifier once per episode.
++// The check probes the paths lym guards, with the engine's paths the session's latest launch recorded.
++// A refusal, or a guarded path the session could write or redirect, is logged once per episode.
++// It is noticed through the runner's notifier once per episode too.
+ // A notice that fails to send is logged.
+ func (run *Run) tenterAcceptsRestart(tenterPath string) bool {
+ 	watch := &run.tentingWatch
+-	_, _, err := run.runner.checkTenterStart(tenterPath)
++	run.recordMu.Lock()
++	guarded := run.state.GuardedPaths
++	run.recordMu.Unlock()
++	_, _, err := run.runner.checkSessionStart(tenterPath, Launch{GuardedPaths: guarded})
+ 	if err == nil {
+ 		watch.refusals.Recover("shuttle: tenter accepts the restart of the session again", "strandGUID", run.state.StrandGUID)
+ 		watch.refusalNoticed = false
+diff --git a/internal/shuttleengine/tentingrestart_test.go b/internal/shuttleengine/tentingrestart_test.go
+index 3143ebf4d..622c28e91 100644
+--- a/internal/shuttleengine/tentingrestart_test.go
++++ b/internal/shuttleengine/tentingrestart_test.go
+@@ -6,6 +6,8 @@ import (
+ 	"errors"
+ 	"os"
+ 	"path/filepath"
++	"slices"
++	"strings"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+@@ -24,8 +26,10 @@ func TestRunner_TentingChanged(t *testing.T) {
+ 		tenter                    string
+ 		// checkErr is what the check start of tenter fails with.
+ 		checkErr error
+-		want     bool
+-		wantErr  error
++		// writablePath is a guarded path the run's record names, which the check reports writable once handed it.
++		writablePath string
++		want         bool
++		wantErr      error
+ 	}{
+ 		{name: "ASwitchTurnedOnAfterTheLoadIsRead", defaultBefore: "tenting: false\n", defaultNow: "tenting: true\n", tenter: "/opt/bin/tenter", want: true},
+ 		{name: "AnUnchangedSwitchOffMatchesASessionOutsideTenter", defaultBefore: "tenting: false\n", defaultNow: "tenting: false\n", tenter: "/opt/bin/tenter"},
+@@ -34,6 +38,10 @@ func TestRunner_TentingChanged(t *testing.T) {
+ 			name: "ASwitchTurnedOnOverARefusingTenterIsTheRefusal", defaultBefore: "tenting: false\n", defaultNow: "tenting: true\n", tenter: "/opt/bin/tenter",
+ 			checkErr: refusal, wantErr: tenting.ErrRefused,
+ 		},
++		{
++			name: "ARecordedPathTheSessionCouldWriteIsAnError", defaultBefore: "tenting: false\n", defaultNow: "tenting: true\n", tenter: "/opt/bin/tenter",
++			writablePath: "/home/u/.claude/settings.json",
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -55,7 +63,26 @@ func TestRunner_TentingChanged(t *testing.T) {
+ 				t.Fatalf("rewrite the default layer: %v", err)
+ 			}
+ 
++			if tt.writablePath != "" {
++				state := RunState{RunID: "run-1", StrandGUID: "strand-1", EventsPath: fx.EventsPath, GuardedPaths: []string{tt.writablePath}}
++				if err := saveRunState(filepath.Join(fx.RunRoot, "run-1"), state); err != nil {
++					t.Fatalf("saveRunState: %v", err)
++				}
++				fx.Runner.tenter.check = func(_ tenting.Confinement, _ string, paths []string) (tenting.Check, error) {
++					if slices.Contains(paths, tt.writablePath) {
++						return tenting.Check{Writable: []string{tt.writablePath}}, nil
++					}
++					return tenting.Check{}, nil
++				}
++			}
++
+ 			got, err := fx.Runner.TentingChanged("strand-1")
++			if tt.writablePath != "" {
++				if got || err == nil || !strings.Contains(err.Error(), tt.writablePath) {
++					t.Errorf("TentingChanged() = %v, %v; want false and an error naming %q", got, err, tt.writablePath)
++				}
++				return
++			}
+ 			if !errors.Is(err, tt.wantErr) || got != tt.want {
+ 				t.Errorf("TentingChanged() = %v, %v; want %v and error %v", got, err, tt.want, tt.wantErr)
+ 			}
+diff --git a/internal/shuttleengine/usersetup.go b/internal/shuttleengine/usersetup.go
+index 1b2be8ee0..314ce979d 100644
+--- a/internal/shuttleengine/usersetup.go
++++ b/internal/shuttleengine/usersetup.go
+@@ -44,6 +44,9 @@ type UserSetup struct {
+ 	PluginContexts []InstructionItem
+ 	// Omitted lists each plugin hook whose context is left out, with the reason.
+ 	Omitted []OmittedHook
++	// PluginTree is the directory the user's Claude plugins are installed under, whose session-start hooks the setup runs;
++	// empty when the Claude config directory cannot be resolved.
++	PluginTree string
+ 	// Warnings name what the resolution went on despite.
+ 	Warnings []string
+ }
+diff --git a/internal/tenting/probe_test.go b/internal/tenting/probe_test.go
+new file mode 100644
+index 000000000..fe236cc4f
+--- /dev/null
++++ b/internal/tenting/probe_test.go
+@@ -0,0 +1,118 @@
++//go:build !windows
++
++// probe_test.go covers the write probe of a check start, run outside tenter by the zero Confinement.
++
++package tenting_test
++
++import (
++	"fmt"
++	"os"
++	"path/filepath"
++	"runtime"
++	"slices"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/tenting"
++	"github.com/Knatte18/loomyard/internal/testkit/permkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestConfinement_CheckProbesWrites pins which paths a check reports writable, and that the probe changes none of them.
++// A directory counts when a file can be made in it, a regular file when it opens for appending,
++// and a missing path when a file can be made in its nearest existing directory.
++// A link counts as its target, and also when it lies in a writable directory.
++// A path the user owns counts when a mode change would open it.
++func TestConfinement_CheckProbesWrites(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	if os.Geteuid() == 0 {
++		t.Skip("root writes every path the probe reads as read-only, so the probe needs a non-root user")
++	}
++	base := t.TempDir()
++	openDir := filepath.Join(base, "open")
++	closedDir := filepath.Join(base, "closed")
++	for _, dir := range []string{openDir, closedDir} {
++		if err := os.Mkdir(dir, 0o755); err != nil {
++			t.Fatalf("create %s: %v", dir, err)
++		}
++	}
++	openFile := filepath.Join(openDir, "settings.json")
++	closedFile := filepath.Join(closedDir, "config")
++	for _, file := range []string{openFile, closedFile} {
++		if err := os.WriteFile(file, []byte("kept"), 0o644); err != nil {
++			t.Fatalf("write %s: %v", file, err)
++		}
++	}
++	permkit.Chmod(t, closedFile, 0o444)
++	permkit.Chmod(t, closedDir, 0o555)
++	unsearchableDir := filepath.Join(base, "unsearchable")
++	if err := os.Mkdir(unsearchableDir, 0o755); err != nil {
++		t.Fatalf("create %s: %v", unsearchableDir, err)
++	}
++	permkit.Chmod(t, unsearchableDir, 0o400)
++	missingUnderOpen := filepath.Join(openDir, "config.worktree")
++	missingUnderClosed := filepath.Join(closedDir, "gate", "prebuilt")
++	// The user owns neither of these, so no mode change opens them.
++	foreignDir, foreignFile := "/etc", "/etc/hosts"
++	linkToOpen := filepath.Join(openDir, "link-open")
++	linkToForeign := filepath.Join(openDir, "link-foreign")
++	linkDir := filepath.Join(openDir, "link-dir")
++	for link, target := range map[string]string{linkToOpen: "absent", linkToForeign: "/etc/tenter-probe-absent", linkDir: foreignDir} {
++		if err := os.Symlink(target, link); err != nil {
++			t.Fatalf("link %s: %v", link, err)
++		}
++	}
++	// Only the link in the writable openDir opens this path: the user writes nothing at its target.
++	underLinkDir := filepath.Join(linkDir, "hosts")
++	guarded := []string{closedDir, openFile, closedFile, missingUnderClosed, openDir, missingUnderOpen, foreignDir, foreignFile, linkToOpen, linkToForeign, underLinkDir, unsearchableDir}
++	want := []string{closedDir, openFile, closedFile, missingUnderClosed, openDir, missingUnderOpen, linkToOpen, linkToForeign, underLinkDir, unsearchableDir}
++	// A relative path starts at the check's directory.
++	guarded = append(guarded, "open/settings.json")
++	want = append(want, "open/settings.json")
++	if runtime.GOOS == "linux" {
++		// This link lies in /proc, which takes no new file and no mode change, so only its target opens it.
++		handle, err := os.Open(openDir)
++		if err != nil {
++			t.Fatalf("open %s: %v", openDir, err)
++		}
++		t.Cleanup(func() { _ = handle.Close() })
++		linkInProc := fmt.Sprintf("/proc/%d/fd/%d", os.Getpid(), handle.Fd())
++		guarded = append(guarded, linkInProc)
++		want = append(want, linkInProc)
++	}
++
++	got, err := tenting.Confinement{}.Check(base, guarded)
++	if err != nil {
++		t.Fatalf("Check() error = %v", err)
++	}
++
++	if !slices.Equal(got.Writable, want) {
++		t.Errorf("Check().Writable = %q; want %q", got.Writable, want)
++	}
++	for dir, want := range map[string][]string{
++		openDir:   {"link-dir", "link-foreign", "link-open", "settings.json"},
++		closedDir: {"config"},
++	} {
++		entries, err := os.ReadDir(dir)
++		if err != nil {
++			t.Fatalf("read %s: %v", dir, err)
++		}
++		var names []string
++		for _, entry := range entries {
++			names = append(names, entry.Name())
++		}
++		if !slices.Equal(names, want) {
++			t.Errorf("%s holds %q after the probe; want %q", dir, names, want)
++		}
++	}
++	for path, want := range map[string]os.FileMode{closedFile: 0o444, closedDir: 0o555, unsearchableDir: 0o400} {
++		if info, err := os.Stat(path); err != nil || info.Mode().Perm() != want {
++			t.Errorf("Stat(%s) after the probe = %v, %v; want mode %v kept", path, info, err, want)
++		}
++	}
++	for _, file := range []string{openFile, closedFile} {
++		if data, err := os.ReadFile(file); err != nil || string(data) != "kept" {
++			t.Errorf("%s = %q, %v after the probe; want %q", file, data, err, "kept")
++		}
++	}
++}
+diff --git a/internal/tenting/tenting.go b/internal/tenting/tenting.go
+index 12350eb34..031f299c4 100644
+--- a/internal/tenting/tenting.go
++++ b/internal/tenting/tenting.go
+@@ -2,12 +2,14 @@
+ // It finds tenter on PATH and renders the shell line or the argument list that runs a program under `tenter run`.
+ // It resolves the config directory and placeholder values an agent of a hub starts with.
+ // It checks a start before it is made, so a refusal or a missing layer is known before the session starts.
++// The check also probes, from inside tenter, which of the paths it is given the started program can write.
+ // It decides nothing about when to confine: each caller reads its own switch and hands a Confinement on.
+ package tenting
+ 
+ import (
+ 	"bytes"
+ 	"context"
++	"crypto/rand"
+ 	"errors"
+ 	"fmt"
+ 	"maps"
+@@ -22,8 +24,10 @@ import (
+ 	"gopkg.in/yaml.v3"
+ 
+ 	"github.com/Knatte18/loomyard/internal/dotgit"
++	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/lymtemp"
+ 	"github.com/Knatte18/loomyard/internal/shell"
+ )
+ 
+@@ -65,12 +69,90 @@ const (
+ // setFlag is `tenter run`'s flag that gives a placeholder its value for one start.
+ const setFlag = "--set"
+ 
+-// checkLine is the shell line a check runs inside tenter: the empty command, which starts nothing more.
+-const checkLine = ":"
++// probeScript is the POSIX shell script a check runs inside tenter.
++// Its first argument is a nonce, and each further one a path; a relative path starts at the shell's working directory.
++// It prints each path the shell can write or redirect, one per line.
++// A directory is writable when a new file can be made in it, and a regular file when it opens for appending.
++// A directory is probed at its own path alone.
++// So a write grant on a subdirectory or file beneath a guarded directory is not detected.
++// A grant on one plugin's install directory or on `hooks/pre-commit` is such a grant.
++// A missing path is writable when a new file can be made in its nearest existing directory.
++// A path is judged at its target, with every symbolic link on the way followed, whether or not the target exists.
++// A path is also printed when a link on the way lies in a writable directory, since the shell can replace that link.
++// A link that cannot be read ends the script with a failing status, since its target cannot be judged.
++// A path the user owns is also writable when its mode denies the write and changing the mode lets it through.
++// For a directory that mode is the owner's write and search bits.
++// The probe changes no path's content: it removes the file it made at once, and its append writes nothing.
++// A mode it changes is restored at once.
++// The nonce names the made file, since every check in its own PID namespace sees the same shell pid.
++const probeScript = `nonce=$1
++shift
++writes() {
++  if [ -d "$1" ]; then
++    f=$1/.tenter-probe-$nonce
++    (set -C; : >"$f") 2>/dev/null || return 1
++    rm -f "$f"
++  else
++    (: >>"$1") 2>/dev/null
++  fi
++}
++opens() {
++  writes "$1" && return 0
++  [ -O "$1" ] || return 1
++  case $(ls -ldL "$1" 2>/dev/null) in
++    d?-[-S]*) bits=wx ;;
++    d??[-S]*) bits=x ;;
++    ??-*) bits=w ;;
++    *) return 1 ;;
++  esac
++  chmod "u+$bits" "$1" 2>/dev/null || return 1
++  writes "$1"
++  opened=$?
++  chmod "u-$bits" "$1"
++  return "$opened"
++}
++for p do
++  t=/
++  case $p in /*) rest=$p ;; *) rest=$PWD/$p ;; esac
++  links=0
++  found=
++  missing=
++  while [ -n "$rest" ]; do
++    name=${rest%%/*}
++    case $rest in */*) rest=${rest#*/} ;; *) rest= ;; esac
++    case $name in
++      ''|.) continue ;;
++      ..) t=${t%/*}; t=${t:-/}; continue ;;
++    esac
++    next=${t%/}/$name
++    if [ -L "$next" ]; then
++      opens "$t" && found=1
++      links=$((links + 1))
++      [ "$links" -le 40 ] || { missing=1; break; }
++      to=$(readlink "$next") || exit
++      case $to in /*) t=/ ;; esac
++      rest=$to${rest:+/$rest}
++    elif [ -e "$next" ]; then
++      t=$next
++    else
++      missing=1
++      break
++    fi
++  done
++  if [ -z "$found" ] && { [ -d "$t" ] || { [ -z "$missing" ] && [ -f "$t" ]; }; }; then
++    opens "$t" && found=1
++  fi
++  if [ -n "$found" ]; then
++    printf '%s\n' "$p"
++  fi
++done`
+ 
+-// checkTimeout bounds a check's tenter start, which ends as soon as its empty shell line does.
++// checkTimeout bounds a check's tenter start, which ends once the probe script has tested every guarded path.
+ const checkTimeout = 30 * time.Second
+ 
++// probeLockName is the lock file, in the user's temp root, that one probing check holds at a time.
++const probeLockName = "tenter-probe.lock"
++
+ // refusedStatus is tenter's exit status for a start it refuses, such as one on a config not approved.
+ const refusedStatus = 125
+ 
+@@ -92,11 +174,14 @@ type Confinement struct {
+ 	Values map[string]string
+ }
+ 
+-// Check is what tenter reports of a start it lets go on.
++// Check is what tenter reports of a start it lets go on, and what the started program could write.
+ type Check struct {
+ 	// NotEnforced names each layer the machine lacks, as tenter lists them, such as `namespaces (...)`;
+ 	// empty when every layer is enforced.
+ 	NotEnforced string
++	// Writable holds each probed path the started program can write or redirect, in the order the paths were given;
++	// empty when there is none.
++	Writable []string
+ }
+ 
+ // Look answers the path of tenter on PATH, and "" when none is installed or the host cannot run it.
+@@ -254,18 +339,61 @@ func (c Confinement) ApproveLine() string {
+ 	return "`" + ConfigDirEnv + "=" + c.ConfigDir + " " + Program + " approve`"
+ }
+ 
+-// Check starts tenter under c once from dir, running an empty shell line, as a session's start from dir would.
+-// It answers the layers tenter reports it does not enforce.
++// GrantsFile names the grants file a start under c reads its policy from:
++// the one in ConfigDir, or with ConfigDir empty the one in the config directory tenter finds from the start's worktree.
++func (c Confinement) GrantsFile() string {
++	if c.ConfigDir == "" {
++		return "the " + grantsFileName + " " + Program + " finds from the start's worktree"
++	}
++	return filepath.Join(c.ConfigDir, grantsFileName)
++}
++
++// Check starts tenter under c once from dir, as a session's start from dir would, and probes guarded from inside it.
++// A relative path of guarded starts at dir.
++// It answers the layers tenter reports it does not enforce,
++// and each path of guarded the started program can write or redirect.
++// A directory counts as writable when a new file can be made in it, and a regular file when it opens for appending.
++// A directory is probed at its own path alone.
++// So a write grant on a subdirectory or file beneath a guarded directory is not detected.
++// A grant on one plugin's install directory or on `hooks/pre-commit` is such a grant.
++// A missing path counts as writable when a new file can be made in its nearest existing directory.
++// A path is judged at its target, with every symbolic link on the way followed, whether or not the target exists.
++// A path also counts when a link on the way lies in a writable directory, since the program can replace that link.
++// A path the user owns whose mode denies writes counts as writable when changing the mode lets the write through.
++// The probe changes no path's content: it removes the file it made at once, and its append writes nothing.
++// A mode it changes is restored at once.
++// The user's probing checks run one at a time, so none reads a mode another has changed.
++// A check that cannot get its turn is an error that does not match ErrRefused.
+ // A start tenter refuses, or whose shell cannot run, is an error that matches ErrRefused and holds tenter's output.
+ // A config directory not approved, or approved on a layer that is missing now, is such a refusal.
+ // A change to the config, such as one a pull brought in, therefore stops the next start until the operator approves it.
+ // A tenter that cannot be started at all is an error that does not match ErrRefused.
+ // The check runs in the caller's namespaces and environment, less any inherited ConfigDirEnv,
+ // so it predicts a pane's start only when the caller runs outside tenter and the pane inherits no ConfigDirEnv.
+-func (c Confinement) Check(dir string) (Check, error) {
++// The zero Confinement probes guarded outside tenter.
++func (c Confinement) Check(dir string, guarded []string) (Check, error) {
++	if len(guarded) > 0 {
++		root, err := lymtemp.ProcessRoot()
++		if err != nil {
++			return Check{}, fmt.Errorf("tenting: open the temp root for the probe's lock: %w", err)
++		}
++		lockPath := filepath.Join(root.Path(), probeLockName)
++		turn, held, err := lock.AcquireWriteLockWithin(lockPath, checkTimeout)
++		if err != nil {
++			return Check{}, fmt.Errorf("tenting: take the probe's lock: %w", err)
++		}
++		if !held {
++			return Check{}, fmt.Errorf("tenting: another check held %s for %s", lockPath, checkTimeout)
++		}
++		defer func() {
++			if err := turn.Release(); err != nil {
++				logger.Warn("tenting: release the probe's lock failed", "path", lockPath, "error", err)
++			}
++		}()
++	}
+ 	ctx, cancel := context.WithTimeout(context.Background(), checkTimeout)
+ 	defer cancel()
+-	program, args := c.Argv(innerShell, []string{innerFlag, checkLine}, nil)
++	program, args := c.Argv(innerShell, append([]string{innerFlag, probeScript, innerShell, rand.Text()}, guarded...), nil)
+ 	cmd := exec.CommandContext(ctx, program, args...)
+ 	cmd.Dir = dir
+ 	// An inherited config directory would steer tenter away from the one c names, or the one dir leads it to.
+@@ -273,7 +401,8 @@ func (c Confinement) Check(dir string) (Check, error) {
+ 	if c.ConfigDir != "" {
+ 		cmd.Env = append(cmd.Env, ConfigDirEnv+"="+c.ConfigDir)
+ 	}
+-	var stderr bytes.Buffer
++	var stdout, stderr bytes.Buffer
++	cmd.Stdout = &stdout
+ 	cmd.Stderr = &stderr
+ 	logger.Info("tenting: spawning a check of a tenter start", "exe", program, "args", args, "dir", dir, "configDir", c.ConfigDir)
+ 	err := cmd.Run()
+@@ -281,13 +410,31 @@ func (c Confinement) Check(dir string) (Check, error) {
+ 	var exitErr *exec.ExitError
+ 	switch {
+ 	case err == nil:
+-		return checkOf(0, stderr.String())
++		report, err := checkOf(0, stderr.String())
++		report.Writable = writableOf(stdout.String(), guarded)
++		return report, err
+ 	case errors.As(err, &exitErr) && exitErr.ExitCode() > 0:
+ 		return checkOf(exitErr.ExitCode(), stderr.String())
+ 	}
+ 	return Check{}, fmt.Errorf("tenting: start %s for a check from %s: %w", program, dir, err)
+ }
+ 
++// writableOf answers each path of guarded that the probe's output names on a line of its own, in guarded's order.
++func writableOf(output string, guarded []string) []string {
++	named := map[string]bool{}
++	for line := range strings.Lines(output) {
++		named[strings.TrimSuffix(line, "\n")] = true
++	}
++	var writable []string
++	for _, path := range guarded {
++		if named[path] {
++			writable = append(writable, path)
++			delete(named, path)
++		}
++	}
++	return writable
++}
++
+ // LayerNames answers the names of the layers in notEnforced, as Check reports them, without their reasons:
+ // `namespaces (user namespaces are restricted), terminal (...)` names namespaces and terminal.
+ func LayerNames(notEnforced string) []string {
+diff --git a/internal/testkit/shuttlefake/shuttlefake_test.go b/internal/testkit/shuttlefake/shuttlefake_test.go
+index 50f5a26db..bc7c2426d 100644
+--- a/internal/testkit/shuttlefake/shuttlefake_test.go
++++ b/internal/testkit/shuttlefake/shuttlefake_test.go
+@@ -111,7 +111,7 @@ func TestEngine_Overrides(t *testing.T) {
+ 
+ 	t.Run("PrepareLaunch", func(t *testing.T) {
+ 		e := &Engine{PrepareLaunch: scripted}
+-		if got, _ := e.Prepare("r", shuttleengine.Spec{}, shuttleengine.Config{}); got != *scripted {
++		if got, _ := e.Prepare("r", shuttleengine.Spec{}, shuttleengine.Config{}); !reflect.DeepEqual(got, *scripted) {
+ 			t.Errorf("Prepare = %+v, want %+v", got, *scripted)
+ 		}
+ 	})

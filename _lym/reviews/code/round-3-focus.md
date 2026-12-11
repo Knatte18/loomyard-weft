@@ -1,0 +1,7 @@
+---
+round: 3
+focus:
+  - "In `probeScript` in `internal/tenting/tenting.go`: for a guarded path that is a symbolic link, or that passes through one, does the probe report it when the session can write the directory holding the link and so replace it? Check links to existing and missing targets, links at an intermediate path component, and the user-owned chmod branch, and whether `internal/tenting/probe_test.go` would fail without the check (its `linkToForeign` case is a dangling link inside the writable `openDir`)."
+  - "In the refusal from `checkSessionStart` in `internal/shuttleengine/tenter.go`: can an operator follow the stated way forward when the reported path is a link in a directory the policy writes, such as a numbered Claude account's `settings.json` or `plugins` link made by `linkSharedEntries` and probed through `accountGuardedPaths`? tenter refuses a `read_only` path that passes through a link in a write-covered directory."
+  - "A ruling (`arbiter-r1-5959d9`) keeps a guarded directory probed at its own path alone, on condition that the text says a write grant on a subdirectory or file beneath it is not detected. Do these say so, and agree with the code: the `outcome` preamble of `docs/research/llm-code-run-unconfined.md`, its entry in `docs/research/README.md`, the probe paragraph of `internal/shuttleengine/doc.go`, and the `Check` and `probeScript` doc comments in `internal/tenting/tenting.go`?"
+---
