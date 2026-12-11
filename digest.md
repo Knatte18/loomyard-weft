@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-11T19:09:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## strand-broker-daemon
+## T8 strand-broker-daemon
 
+- 12-11 19:09 board-write by operator: replaced the decision record of T8 strand-broker-daemon
 - 12-11 19:09 settle by ly:orch: decision add: Identity records lie per anchor, because This is how strand-identity-tent-check landed them; the per-socket wording in D2 predates that code, and filtering by Socket gives the same placement.
 - 12-11 19:09 board-write by operator: replaced the decision record of T8 strand-broker-daemon
 - 12-11 19:09 settle by ly:orch: decision add: loom-resume targets the live parked driver, because A tented orch resumes parked runs as routine work; dropping the kind would leave it no way to do so from inside a tent. The exemption stays narrow: one kind, the run's own driver strand, a live pid match, loom's own checks and only loom-composed text.
