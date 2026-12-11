@@ -4397,3 +4397,17 @@
 {"time":"2026-12-11T06:41:47.247044267Z","id":"39456fe0c1f67003","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"orch.soft_threshold_tokens 120000 → absent in the worktree layer","why":""}
 {"time":"2026-12-11T06:41:47.247044268Z","id":"6e9633491eee3b0c","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"orch.threshold_tokens 160000 → absent in the worktree layer","why":""}
 {"time":"2026-12-11T06:41:47.247044269Z","id":"ebe6f30a2be25742","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"weaver.ladder [sonnet[medium] opus[medium]] → absent in the worktree layer","why":""}
+{"time":"2026-12-11T06:41:47.33608798Z","id":"a9379480591ff382","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"arras.implementer absent → weaver in the default layer","why":""}
+{"time":"2026-12-11T06:41:47.336087981Z","id":"932ee7e4bf85567d","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"beam.account absent → A in the default layer","why":""}
+{"time":"2026-12-11T06:41:47.336087982Z","id":"27388f5ccce3b0a6","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"beam.autonomy absent → full in the default layer","why":""}
+{"time":"2026-12-11T06:41:47.336087983Z","id":"a66b4c5bf80a49a1","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"beam.gate_host absent → local in the default layer","why":""}
+{"time":"2026-12-11T06:41:47.336087984Z","id":"0576c569c11eb768","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"beam.hub_max_runs absent → 6 in the default layer","why":""}
+{"time":"2026-12-11T06:41:47.336087985Z","id":"7b188587525e6ce0","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"beam.land_notice absent → on in the default layer","why":""}
+{"time":"2026-12-11T06:41:47.336087986Z","id":"9879957ac52c2a19","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"beam.max_runs absent → 6 in the default layer","why":""}
+{"time":"2026-12-11T06:41:47.336087987Z","id":"c31df932c1393370","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"beam.pull_request absent → off in the default layer","why":""}
+{"time":"2026-12-11T06:41:47.336087988Z","id":"e4099055abd0e9b6","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"beam.task_account absent → auto in the default layer","why":""}
+{"time":"2026-12-11T06:41:47.336087989Z","id":"0da714e0a0a59d16","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"orch.cycle_mode absent → compact in the default layer","why":""}
+{"time":"2026-12-11T06:41:47.33608799Z","id":"a9d6af95201cdb95","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"orch.remote_control absent → true in the default layer","why":""}
+{"time":"2026-12-11T06:41:47.336087991Z","id":"a59151bb9a321349","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"orch.soft_threshold_tokens absent → 120000 in the default layer","why":""}
+{"time":"2026-12-11T06:41:47.336087992Z","id":"8e869a366d6ed688","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"orch.threshold_tokens absent → 160000 in the default layer","why":""}
+{"time":"2026-12-11T06:41:47.336087993Z","id":"890677276b8a28c4","machine":"neve","actor":"hubreconcile","kind":"config-change","what":"weaver.ladder absent → [sonnet[medium] opus[medium]] in the default layer","why":""}
