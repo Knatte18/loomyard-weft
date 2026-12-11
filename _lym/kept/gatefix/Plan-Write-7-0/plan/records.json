@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "87d217bfa07cabdbee22123f1b9bd2a8",
+    "sessionId": "7fc15782-a5a6-4317-bcc9-74f382851041",
+    "engine": "claude",
+    "spawnedAt": "2026-12-11T19:56:08Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/tented-verbs-via-broker/.lym/shuttle/516810d54da855bfff113e31de9dbfa5",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/tented-verbs-via-broker/.lym/shuttle/516810d54da855bfff113e31de9dbfa5/events.jsonl",
+    "eventsOffset": 2212,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tented-verbs-via-broker/_lym/kept/gatefix/Plan-Write-7-0/plan/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/tented-verbs-via-broker/_lym/kept/gatefix/Plan-Write-7-0/plan/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-11T19:56:49Z",
+    "verdict": "passed"
+  }
+]
