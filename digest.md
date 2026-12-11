@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T16:40:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T16:40:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 escalation-forward-settled
+
+- 12-11 16:40 board-write by operator: removed T4 escalation-forward-settled
+- 12-11 16:13 board-write by ly:orch: changed T4 escalation-forward-settled: body, labels
+- 12-11 16:13 run-start by ly:DOBBY: started the run's first pass
+- 12-11 16:13 board-write by ly:orch: changed T4 escalation-forward-settled: released, status draft → none
+- 12-11 16:13 board-write by ly:orch: changed T4 escalation-forward-settled: profile none → light
+- 12-11 16:13 board-write by ly:orch: changed T4 escalation-forward-settled: handle E2 → T4, kind note → task, status none → draft
 
 ## E5 tented-token-ren-followup-53dc8a
 
@@ -53,14 +62,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 15:08 board-write by ly:orch: changed T21 board-raddle-wai-followup-38217f: profile none → solid
 - 12-11 15:08 board-write by ly:orch: changed T21 board-raddle-wai-followup-38217f: depends_on, handle E8 → T21, kind note → task, status none → draft
 - 12-11 14:31 board-write by operator: created E8 board-raddle-wai-followup-38217f (note)
-
-## T4 escalation-forward-settled
-
-- 12-11 16:13 board-write by ly:orch: changed T4 escalation-forward-settled: body, labels
-- 12-11 16:13 run-start by ly:DOBBY: started the run's first pass
-- 12-11 16:13 board-write by ly:orch: changed T4 escalation-forward-settled: released, status draft → none
-- 12-11 16:13 board-write by ly:orch: changed T4 escalation-forward-settled: profile none → light
-- 12-11 16:13 board-write by ly:orch: changed T4 escalation-forward-settled: handle E2 → T4, kind note → task, status none → draft
 
 ## language-format-lint
 
