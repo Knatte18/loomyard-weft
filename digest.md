@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:37:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:39:28Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E2 farm-cpu-cap
+
+- 12-11 19:39 board-write by ly:orch: created E2 farm-cpu-cap (note)
 
 ## finalize-whole-tree-again
 
