@@ -5619,3 +5619,4 @@
 {"time":"2026-12-11T18:23:41.207025496Z","id":"0823c36fc4772077","machine":"neve","actor":"ly:DOBBY","slug":"kwinplace-no-user-journal","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T18:24:09.878997506Z","id":"680f99a6ded68567","machine":"neve","actor":"operator","kind":"board-write","what":"removed T17 code-round2-verify-fix; removed T10 pr-record-committer-doc; removed T2 autonomy-forwards-prune","why":""}
 {"time":"2026-12-11T18:24:20.522374645Z","id":"dc8e05c9fb5d597e","machine":"neve","actor":"ly:orch","handle":"T13","slug":"kwinplace-no-user-journal","kind":"board-write","what":"changed T13 kwinplace-no-user-journal: body","why":""}
+{"time":"2026-12-11T18:24:26.441295299Z","id":"bc74d6ac349e4566","machine":"neve","actor":"ly:DOBBY","slug":"autonomy-forwards-prune","kind":"landing","what":"autonomy-forwards-prune: landed as ec0ed67a5bff","why":"","class":"landing","beam":"loomyard","delivery":"batched"}

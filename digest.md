@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:24:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:24:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## autonomy-forwards-prune
+
+- 12-11 18:24 landing by ly:DOBBY: autonomy-forwards-prune: landed as ec0ed67a5bff
+- 12-11 18:02 run-start by ly:DOBBY: started the run's first pass
+- 12-11 18:02 board-write by ly:orch: changed T2 autonomy-forwards-prune: released, status draft → none
+- 12-11 18:02 board-write by ly:orch: changed T2 autonomy-forwards-prune: profile none → light, recipe none → darn
+- 12-11 18:02 board-write by ly:orch: changed T2 autonomy-forwards-prune: handle E8 → T2, kind note → task, status none → draft
+- 12-11 18:01 board-write by ly:orch: created E8 autonomy-forwards-prune (note)
 
 ## T13 kwinplace-no-user-journal
 
@@ -112,14 +121,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 18:02 board-write by ly:orch: changed T7 weft-history-squash: profile none → solid, recipe none → motif
 - 12-11 18:02 board-write by ly:orch: changed T7 weft-history-squash: handle E10 → T7, kind note → task, status none → draft
 - 12-11 18:01 board-write by ly:orch: created E10 weft-history-squash (note)
-
-## autonomy-forwards-prune
-
-- 12-11 18:02 run-start by ly:DOBBY: started the run's first pass
-- 12-11 18:02 board-write by ly:orch: changed T2 autonomy-forwards-prune: released, status draft → none
-- 12-11 18:02 board-write by ly:orch: changed T2 autonomy-forwards-prune: profile none → light, recipe none → darn
-- 12-11 18:02 board-write by ly:orch: changed T2 autonomy-forwards-prune: handle E8 → T2, kind note → task, status none → draft
-- 12-11 18:01 board-write by ly:orch: created E8 autonomy-forwards-prune (note)
 
 ## creel-cross-hub-followup-1d10bf
 
@@ -1585,5 +1586,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 18:31 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `tenter-config-dir-in-bolt`; notes gone: none, because E2 tenter-config-dir-in-bolt joins no group and is left a note. Its body covers more than one run: setting TENTER_CONFIG_DIR at agent starts, moving the grants file into _tenter/, stopping for the operator on tenter's approval refusal, detecting a Bolt pull that changes _tenter/, keeping Bolt's .git/hooks and .git/config read-only, and warning about missing enforcement on the status bar and by creel mail. Several of these also wait on tenter-side features, so the note needs a project split, which triage never makes.
 - 12-10 18:30 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-10 18:27 board-write by operator: changed R2 area-trial-lyt: depends_on; changed E2 tenter-config-dir-in-bolt: depends_on; changed E3 tenter-in-lym-binary: depends_on; changed E4 tenting-restarts-sessions: depends_on; removed T1 tenter-wraps-each-agent
-- 12-10 18:24 settle by ly:AUTONOMY: mailed ly:orch the triage item with its orch instruction, because the orch verdict of the item's row
 
