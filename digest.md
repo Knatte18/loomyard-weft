@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:10:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:10:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## weft-history-squash
 
+- 12-11 19:10 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-11 19:10 settle by ly:AUTONOMY: started an answerer for question #7565 from ly:weft-history-squash:raddle, because the answerer-start row gives lym the start at the run's level
 - 12-11 19:10 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 19:01 run-start by ly:DOBBY: started the run's first pass
