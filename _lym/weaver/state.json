@@ -484,6 +484,29 @@
         "4e0ca09b5df27b5001e2da6dd9a8545dd2dd7ff3"
       ]
     },
+    "11": {
+      "slug": "broker-docs-pattern-tmux",
+      "cards": [
+        "11-broker-docs-pattern-tmux"
+      ],
+      "cardHashes": {
+        "11-broker-docs-pattern-tmux": "5612f9a6e1dfe26de2a5d94a0b770f39a8c3a6442ec6bd776e8e4ebf527eb3c1"
+      },
+      "startSha": "4e0ca09b5df27b5001e2da6dd9a8545dd2dd7ff3",
+      "kind": "strand",
+      "spawnedAt": "2026-12-11T21:48:13Z",
+      "begunAt": "2026-12-11T21:48:13Z",
+      "terminal": false,
+      "status": "waiting",
+      "earlierSignatureChanges": [
+        {
+          "target": "plan:internal/creelcli#brokerHub.tented",
+          "declared": "func (h *brokerHub) tented(t *testing.T, pane string, argv ...string) (int, string)",
+          "built": "same",
+          "reason": "unchanged; startTented and tentedCall.wait were added beside it so a step can watch a call that waits out its cap"
+        }
+      ]
+    },
     "2": {
       "slug": "shuttle-brokered-runner",
       "cards": [
@@ -759,11 +782,24 @@
       "strandName": "ly:tented-verbs-via-broker:weaver",
       "outcome": "done",
       "beganAt": "2026-12-11T21:44:32Z"
+    },
+    {
+      "batch": 11,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tented-verbs-via-broker/_lym/weaver/reports/11-broker-docs-pattern-tmux-a1.yaml",
+      "strandGuid": "13e29f72a746ed49af49a1cbe6af387a",
+      "strandName": "ly:tented-verbs-via-broker:weaver",
+      "inFlight": true,
+      "outcome": "needs_parent",
+      "cause": "set gate.package_budget_exempt for github.com/Knatte18/loomyard/internal/creelcli with budget_sec 400 via lym config gate: TestSmokeTentedCallerReachesReedOnlyThroughTheBroker runs about 310s, since claude.keep_warm_cap accepts no value under 60s, and the tier2 package budget is 60s",
+      "beganAt": "2026-12-11T21:48:13Z"
     }
   ],
   "batchEnds": {
     "1": "422b4940f9503680507a277fd3458b919a52f70f",
     "10": "4e0ca09b5df27b5001e2da6dd9a8545dd2dd7ff3",
+    "11": "46c704c865947b4693d58a5144d358405381edd7",
     "2": "b5ce0d7e65b5a337f82f7475003a5b3ae5fcef91",
     "3": "e8ed9e278e3fc44322886fa1276a44d3e3fbaf26",
     "4": "bd44a3af8d0df52eb1c0b9e4f8ea0350cf37472b",
@@ -771,5 +807,5 @@
     "8": "d8a75241ea54f3564b6bd0f15a044b031024b6ec",
     "9": "e2dba8865b3f732c0316b21b8a9ddb18555a5a96"
   },
-  "lastEnd": "4e0ca09b5df27b5001e2da6dd9a8545dd2dd7ff3"
+  "lastEnd": "46c704c865947b4693d58a5144d358405381edd7"
 }

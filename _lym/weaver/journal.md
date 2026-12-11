@@ -128,3 +128,25 @@ Reads:
 - `internal/orchcli/cli.go` lines 189-231: commandOf's persistent pre-run, where the tented refusal and wireTented sit
 - `internal/orchcli/status.go` lines 196-246: statusCmd's RunE, where the restart hint branch sits
 - `internal/shuttleengines/access.go`: Access, AccessSpec and ReedAccess, the seam both wireTented functions build through
+
+## Batch 11-broker-docs-pattern-tmux, attempt 1
+
+The card gate passes (tier0, tier1 over creelcli, guards); the tier2 test passes locally in about 310s but breaks tier2's 60s package budget, which only the parent can lift (see need).
+The test skips on a host whose home is read-only or whose kernel lacks Landlock ABI 9, as the gate's farm host does; run it with lym gate test --host local --tier 2 ./internal/creelcli -- -run TestSmokeTentedCallerReachesReedOnlyThroughTheBroker.
+Each run writes one approval of a throwaway config path into the user's tenter approval store, which no environment variable moves.
+claude.keep_warm_cap cannot be below 60s, so the card's few seconds is impossible; the test sets 60s and waits out five caps.
+Two production fixes ride in the card 11 commit: shuttleengine's startBrokered sends the engine set's default engine (row added to TestRunner_Brokered), and loomcli's shuttleSpecOf no longer sets Parent to the parent orch name, which reed refused as an unknown guid.
+The test fits the shipped agent policy to the hermetic hub: lym_temp read-only, an exec grant for the stub provider, and read_only entries for the account's settings and plugins.
+Home and state directory lie under /var/tmp, outside lym's temp root, which the policy lets a tent write.
+Its shell strands run exec sh, since reed relaunches a pane holding only its login shell.
+Step 8 rewrites the GUID of a strand named rewritten, not the caller's own, since reed relaunches a strand whose GUID no record matches.
+Step 9 points the orch's state at a copy of the worker's run record, since creel refuses a tented sender's mail to an untented strand.
+The board note is filed as E2 in project closed-area, waiting on tented-verbs-via-broker.
+
+signature change: plan:internal/creelcli#brokerHub.tented: func (h *brokerHub) tented(t *testing.T, pane string, argv ...string) (int, string) -> same (unchanged; startTented and tentedCall.wait were added beside it so a step can watch a call that waits out its cap)
+
+Reads:
+- `internal/creelcli/smoke_helpers_test.go`: smokeHub, newSmokeHub and the pane helpers the broker hub builds on
+- `internal/tenting/agentpolicy/grants.yaml`: lym's agent policy, which the test fits to its hermetic hub
+- `internal/strandbroker/rundir.go`: the broker run directory, RunDir and the recorded result
+- `internal/reedengine/resume.go` lines 118-200: Resume, which relaunches a strand bound to a shell-only pane
