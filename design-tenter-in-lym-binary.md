@@ -2,8 +2,6 @@
 
 `tenter-in-lym-binary` · Task · enhancement, shuttle, cli
 
-Depends on: [`tent-policy-prob-followup-5959d9`](design-tent-policy-prob-followup-5959d9.md)
-
 Today tenter is a standalone binary, and lym starts it around each agent session it spawns.
 
 Idea: build tenter into the lym binary, used only around agent launch, as `lym tenter run <agent> ...`.
