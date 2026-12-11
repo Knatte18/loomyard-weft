@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:28:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:28:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-language-skills-missing
+
+- 12-11 14:28 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:12 board-write by ly:orch: changed T15 ts-language-skills-missing: released, status draft → none
+- 12-11 14:11 board-write by ly:orch: changed T15 ts-language-skills-missing: profile none → speed, recipe none → darn
+- 12-11 14:11 board-write by ly:orch: changed T15 ts-language-skills-missing: handle E8 → T15, kind note → task, status none → draft
+- 12-11 12:27 board-write by ly:orch: changed E8 ts-language-skills-missing: body, triage_skip
+- 12-11 11:29 board-write by ly:orch: changed E8 ts-language-skills-missing: body
+- 12-11 09:07 board-write by ly:orch: changed E8 ts-language-skills-missing: project none → typescript-hubs, because operator 2026-12-11: every TypeScript entry goes in its own project
+- 12-11 07:58 board-write by ly:triage: changed E8 ts-language-skills-missing: triage_skip, because triage: ts-language-skills-missing (E8) waits on work outside this repository, so the skip rule applies
 
 ## T13 gate-farm-first
 
@@ -57,16 +68,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 14:11 board-write by ly:orch: changed E9 ts-farm-node-too-followup-f07ee1: body, triage_skip
 - 12-11 12:40 board-write by ly:triage: changed E9 ts-farm-node-too-followup-f07ee1: triage_skip, because E9: skip rule, its work waits on another machine (the farm)
 - 12-11 12:02 board-write by operator: created E9 ts-farm-node-too-followup-f07ee1 (note)
-
-## T15 ts-language-skills-missing
-
-- 12-11 14:12 board-write by ly:orch: changed T15 ts-language-skills-missing: released, status draft → none
-- 12-11 14:11 board-write by ly:orch: changed T15 ts-language-skills-missing: profile none → speed, recipe none → darn
-- 12-11 14:11 board-write by ly:orch: changed T15 ts-language-skills-missing: handle E8 → T15, kind note → task, status none → draft
-- 12-11 12:27 board-write by ly:orch: changed E8 ts-language-skills-missing: body, triage_skip
-- 12-11 11:29 board-write by ly:orch: changed E8 ts-language-skills-missing: body
-- 12-11 09:07 board-write by ly:orch: changed E8 ts-language-skills-missing: project none → typescript-hubs, because operator 2026-12-11: every TypeScript entry goes in its own project
-- 12-11 07:58 board-write by ly:triage: changed E8 ts-language-skills-missing: triage_skip, because triage: ts-language-skills-missing (E8) waits on work outside this repository, so the skip rule applies
 
 ## T1 strand-identity-tent-check
 
