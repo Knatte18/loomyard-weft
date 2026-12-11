@@ -2,6 +2,8 @@
 
 `area-trial-lyt` · Note · research, shed, creel, slack, farm
 
+Depends on: [`tented-tmpdir-per-session`](design-tented-tmpdir-per-session.md), [`strand-broker-daemon`](design-strand-broker-daemon.md), [`tented-verbs-via-broker`](design-tented-verbs-via-broker.md), [`tenter-policy-drift-check`](design-tenter-policy-drift-check.md), [`creel-sender-spoof-check`](design-creel-sender-spoof-check.md), [`farm-listener-tent-test`](design-farm-listener-tent-test.md)
+
 ## Why
 
 While the layered switch `shuttle.tenting` is on, lym starts each LLM session it spawns, the orch's included, through tenter,
