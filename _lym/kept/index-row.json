@@ -1,0 +1,16 @@
+{
+  "slug": "sandbox-doc-wiki-stale",
+  "handle": "T11",
+  "title": "Sandbox doc says the board lives in a GitHub wiki",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "e441fd6a0089e2bfda9f7637b954bf07b832613a",
+  "landing_time": "2026-12-11T08:48:29Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
