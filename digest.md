@@ -3,12 +3,9 @@
 The important events of the 24 hours up to 2026-12-11T12:02:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## E9 ts-farm-node-too-followup-f07ee1
-
-- 12-11 12:02 board-write by operator: created E9 ts-farm-node-too-followup-f07ee1 (note)
-
 ## ts-farm-node-toolchain
 
+- 12-11 12:02 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 12:02 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 12:02 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: accept the gap that the node-dist send was not exercised, since the farm already held v22.24.0 and forcing a send needs installing another Node or touching the farm, outside the trial bounds and no run agent's action; the report states the gap at docs/research/ts-farm-node-toolchain.md:15 and :60. F2 and F3 were fixed in round 1 (af8c185a8, 56c008351); no BLOCKING finding is open and the live gate is green.
 - 12-11 11:52 run-start by ly:DOBBY: started the run's first pass
@@ -21,6 +18,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 09:20 board-write by ly:orch: created E3 ts-farm-node-toolchain (note); merged F1 ts-gui-testing into ts-farm-node-toolchain, because operator 2026-12-11: take TS farm support in, with no GUI testing
 - 12-11 09:07 board-write by ly:orch: changed E7 ts-farm-node-toolchain: project none → typescript-hubs, because operator 2026-12-11: every TypeScript entry goes in its own project
 - 12-11 07:58 board-write by ly:triage: changed E7 ts-farm-node-toolchain: triage_skip, because triage: ts-farm-node-toolchain (E7) waits on machine setup outside the agents, so the skip rule applies
+
+## E9 ts-farm-node-too-followup-f07ee1
+
+- 12-11 12:02 board-write by operator: created E9 ts-farm-node-too-followup-f07ee1 (note)
 
 ## E7 reed-status-bar-two-rows
 
