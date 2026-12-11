@@ -1,67 +1,74 @@
 # Declare card dependencies with an After field in the plan format
 
-Issue #440 asked that the batcher never place a card in a batch ahead of a card it depends on.
-The dag batcher already infers every dependency a card's refs show.
-A dependency no ref expresses, such as one card relying on figures an earlier card measures, still drew no edge,
-so the batcher could move the dependant into an earlier batch.
-This change adds a declared-dependency field to the plan format, checks it, and makes the batchers honour it.
+The dag batcher orders cards by the dependencies their refs show.
+A dependency no ref expresses, such as one card relying on figures an earlier card measures, got no edge,
+so the batcher could place that card in a batch ahead of the card it needs.
+This change adds a declared-dependency field to the plan format, plan checks that refuse a wrong or missing declaration,
+and makes the batcher and the batch-order check honour declared edges.
 
-## The `**After:**` field
+Follows up #440.
 
-A card may now carry `**After:**`, in the same bullet shape as `**Uses:**`.
-It lists the ids, `N-<slug>`, of the earlier cards whose result the card needs.
-`planparser` parses it into `Card.After` and `Card.HasAfter`.
-`DeclaresDependency(later, earlier)` reports whether a card lists another.
-Card ids are what `insert-card`, `remove-card` and the part join already rewrite, so the entries follow a renumber with no new code.
-The retired format-3 `**Depends-on:**` label stays retired, and its finding now points at `**After:**`.
+## What changes
 
-## Checks
-
-- `after-card-unknown`: an entry that spells no card id of the Card Index, such as a misspelt slug or a bare number.
-- `after-card-not-earlier`: an entry naming the card itself or a later card, since a plan runs in card-number order.
-- `card-field-empty` also covers an `**After:**` label with no entries.
-- `dependency-undeclared`, a plan-gate context check in `loomshed`: a pending card's `Intent:` names an earlier card, by its id or as `card N`, `cards 2 and 4` or `cards 2–4`, and its `**After:**` does not list it.
-  `planparser.UndeclaredDependencies` does the reading, reusing the card-reference grammar the renumber verbs already use.
-  A reference glued to a hyphen, as in `insert-card 3`, names no card.
-
-Each finding names its way forward.
-`uses-later-target` moves from `validate.go` into the new `cardorder.go` beside the new checks,
-which takes `validate.go` from 1457 to 1425 lines and lowers its file-length ratchet entry to match.
-
-## Batchers
-
-- `batcher`'s dag batcher draws an edge from every card a card's `**After:**` names.
-  `UnmetDependency` builds the same graph, so a batch that has already begun is checked by the same rule.
-  The identity and cost batchers keep plan order and need no change.
-- `websterengine.CheckBatchOrder` derives the same edge.
-  It refuses a batch that runs before the batch holding a card it lists, and the finding names both cards.
-
-## Docs
-
-The plan spec, the checks spec, the plan writer's card block and the plan-review rubric describe the field and the checks.
-The two code-review rubrics no longer mention the `DependsOn`/`Produces` lists the format never had.
+- **Plan format.**
+  A card may carry an optional `**After:**` field between `**Uses:**` and `**Intent:**`,
+  listing the ids `N-<slug>` of earlier cards whose result it needs, in the `Uses` bullet shape.
+  `planparser` parses it into `Card.After` and `Card.HasAfter`.
+  The retired `**Depends-on:**` label still draws `card-retired-label`, whose text now points at `**After:**`.
+  `loom-plan-spec.md`, `loom-plan-checks-spec.md` and the plan-cards, plan-review and code-review stencils describe the field.
+- **Plan checks** (`internal/planparser/cardorder.go`, `internal/loomshed/plancontext.go`):
+  - `after-card-unknown`: an entry that spells no card id of the Card Index, a bare number included.
+  - `after-card-not-earlier`: an entry naming the card itself or a later card.
+  - `card-field-empty` now also fires on an `**After:**` label with no entries.
+  - `dependency-undeclared` (blocking, plan gate only, not at dispatch):
+    a pending card's `Intent:` names an earlier pending card that its `**After:**` does not list.
+    The Intent names a card by its id or by a bare reference such as `card 3`, `cards 2 and 4` or `cards 2–4`,
+    including a list wrapped across lines.
+    A reference glued to a hyphen, as in `insert-card 3`, names none,
+    and a done card never draws the finding, since it is never batched again.
+- **Batching.**
+  `planparser.DeclaresDependency` reports whether a card's `After` names another card.
+  `buildCardGraph` (`internal/batcher/dag.go`) adds an edge for it,
+  and `deriveEdges` (`internal/websterengine/sequence.go`) does the same,
+  with `backwardEdgeFinding` naming the `After` entry in its finding,
+  so `CheckBatchOrder` refuses a batch list that runs a card ahead of a card its `After` names.
+- **Card-reference regex.**
+  `cardMentionRe` (`internal/planparser/renumber.go`) now takes a range dash only on the line of the number before it,
+  so a list bullet such as `- 3 rows` opening the next line no longer extends a reference.
+  The renumber verbs read references one line at a time, so their behaviour does not change.
+- `checkUsesLaterTarget` moves unchanged from `validate.go` to `cardorder.go`, and the file-length ratchet for `validate.go` drops to match.
 
 ## Design decisions
 
-- The field names cards by id, not by bare number.
-  The renumber verbs and the part join already rewrite card ids, and a slug catches an entry that names the wrong card.
-- A dependency the checks can detect is one an Intent names: a card naming an earlier card in its prose relies on that card's result.
-  A dependency neither the refs nor the prose show stays the plan reviewer's to flag, as the rubric now says.
-- `dependency-undeclared` runs at the plan gate alone, not inside `ValidateFormat`.
-  A plan approved before this change is not refused at dispatch for an Intent that names an earlier card.
-  The `**After:**` entry checks run everywhere, since no existing plan holds the field.
-- A declared edge orders cards like a ref-derived edge and does not keep them apart, so both cards may share a batch in plan order.
+- The declaration is explicit rather than inferred from prose.
+  `dependency-undeclared` only catches the case it can detect, an Intent naming an earlier card;
+  a dependency neither a ref nor the Intent names stays the plan writer's and the plan reviewer's to declare.
+- An `**After:**` entry is the full card id, `N-<slug>`; a bare number is refused.
+  `lym loom insert-card` and `remove-card` rewrite `After` ids like every card id.
+  An entry naming the card `remove-card` drops stays as written, and `after-card-unknown` refuses it until the entry is dropped.
+- When parts are joined into one plan, a part card's bare `card N` that the join renumbered now draws `dependency-undeclared`.
+  That reference is stale in the joined Intent, so the finding is intended; its fix is rewording the Intent.
+
+## Check by hand
+
+- Existing plans whose Intents mention an earlier card in passing, such as "unlike card 2", now fail the plan gate until the card is listed under `**After:**` or the Intent is reworded.
+  Confirm this strictness is wanted for plans already in flight when this lands.
+- The merge-danger door below is one-way because older builds skip the `**After:**` label silently.
+  Confirm that reading of the door against the diff.
 
 ## Tests
 
-- `TestParsePlan_CardFields` gains a row for the `**After:**` label.
-- New `TestValidate_AfterEntries` covers both entry checks, and `TestValidate_CardFieldEmpty` gains an empty `**After:**` subtest.
-- New `TestUndeclaredDependencies` covers ids, bare references, lists, ranges, declared cards, later cards and hyphen-glued references.
-- `TestValidatePlan_CardChecks` gains a failing and a passing `dependency-undeclared` row, and it already asserts that dispatch does not report the check.
-- `TestDAGBatchifier_KeepsDependenciesInOrder` gains a row where only `**After:**` holds a card back.
-- `TestCheckBatchOrder` gains a row refusing a batch that runs before a card it lists.
+- `TestUndeclaredDependencies` covers ids, bare references, lists, ranges, a list wrapped across lines, a next-line list bullet, declared cards, the card itself and later cards, and a hyphen-glued reference.
+- `TestValidate_AfterEntries` and a new `TestValidate_CardFieldEmpty` case cover the entry checks.
+- `TestValidatePlan_CardChecks` gains a failing row for an undeclared dependency and passing rows for a declared one and for a done card.
+- `TestDAGBatchifier_KeepsDependenciesInOrder` and `TestCheckBatchOrder` each gain a declared-edge case, and a parse test covers the label.
 
 ## Merge danger
 
-**Door:** two-way
-**Blast radius:** plan
+**Door:** one-way
+**Blast radius:** webster
+
+A plan written with `**After:**` is a tracked file.
+A build without this change, or this one after a revert, skips the label and its bullets in `parseCardBody`,
+so such a plan silently loses its declared order.
+A wrong edge breaks run dispatch and resume, since `buildCardGraph` feeds `UnmetDependency` and `CheckBatchOrder` guards partitioning and rebaselining.
