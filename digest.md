@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:25:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:26:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 finalize-gate-reruns-on-move
+
+- 12-11 19:26 board-write by ly:orch: changed T2 finalize-gate-reruns-on-move: depends_on, handle B2 → T2, kind note → task, status none → draft
 
 ## tented-verbs-via-broker
 
@@ -1669,5 +1673,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 19:50 board-write by operator: changed T3 tent-gate-family: depends_on; removed T1 go-toolchain-local
 - 12-10 19:32 settle by ly:AUTONOMY: dropped ly:vscode-restricted:darn's reply #7212, because its forward has no entry in the relay record
 - 12-10 19:31 settle by ly:AUTONOMY: dropped ly:vscode-restricted:darn's reply #7207, because its forward has no entry in the relay record
-- 12-10 19:26 settle by ly:AUTONOMY: dropped ly:tenter-config-dir-in-bolt:darn's reply #7198, because its forward has no entry in the relay record
 
