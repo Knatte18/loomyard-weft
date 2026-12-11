@@ -1,0 +1,20 @@
+{
+  "number": 2,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 15,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-11T16:47:34.77621387+01:00",
+  "deadline": "2026-12-11T17:17:34.77621387+01:00",
+  "strand_guid": "faa00e036931b19c56daf8f0275e445f",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/tented-token-renew-ahead/_lym/shed/tented-token-renew-ahead/drive-reports/drive-envelope-20261211-164734-f4f9.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/tented-token-renew-ahead/_lym/shed/tented-token-renew-ahead/drive-reports/drive-report-20261211-164734-3fa4.md",
+  "snapshot": {
+    "head": "ddd2dc64f22fe511ac798101cbdf9664f1497a1a",
+    "branch": "tented-token-renew-ahead",
+    "dirty": {}
+  }
+}
