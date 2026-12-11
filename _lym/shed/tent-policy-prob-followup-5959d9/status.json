@@ -1,12 +1,13 @@
 {
   "current_producer": "Worktree-Teardown",
-  "state": "blocked",
-  "error": "worktree removal failed (session shutdown already succeeded): warp worktree removed, but weft teardown failed and the weft worktree remains at /home/knatte/Code/loomyard-LYMHUB/tent-policy-prob-followup-5959d9-weft: git worktree remove /home/knatte/Code/loomyard-LYMHUB/tent-policy-prob-followup-5959d9-weft deregistered it and failed (git worktree remove /home/knatte/Code/loomyard-LYMHUB/tent-policy-prob-followup-5959d9-weft: exit 255: error: failed to delete '/home/knatte/Code/loomyard-LYMHUB/tent-policy-prob-followup-5959d9-weft': Permission denied), and finishing the directory's removal failed: remove /home/knatte/Code/loomyard-LYMHUB/tent-policy-prob-followup-5959d9-weft: RemoveAll tent-policy-prob-followup-5959d9-weft: permission denied",
+  "state": "running",
+  "error": "",
+  "pending_by": "shed",
   "pause_requested": false,
   "activity": {
     "now": "Worktree-Teardown",
     "last": "Worktree-Teardown → stuck",
-    "wait": "worktree removal failed (session shutdown already succeeded): warp worktree removed, but weft teardown failed and the weft worktree remains at /home/knatte/Code/loomyard-LYMHUB/tent-policy-prob-followup-5959d9-weft: git worktree remove /home/knatte/Code/loomyard-LYMHUB/tent-policy-prob-followup-5959d9-weft deregistered it and failed (git worktree remove /home/knatte/Code/loomyard-LYMHUB/tent-policy-prob-followup-5959d9-weft: exit 255: error: failed to delete '/home/knatte/Code/loomyard-LYMHUB/tent-policy-prob-followup-5959d9-weft': Permission denied), and finishing the directory's removal failed: remove /home/knatte/Code/loomyard-LYMHUB/tent-policy-prob-followup-5959d9-weft: RemoveAll tent-policy-prob-followup-5959d9-weft: permission denied"
+    "wait": ""
   },
   "history": [
     {
