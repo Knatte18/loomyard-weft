@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:49:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:50:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## autonomy-slack-knockoffs
@@ -1372,13 +1372,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 18:12 landing by ly:DOBBY: ts-loomcli-families: landed as 2e40ce8b3b05
 - 12-10 18:12 board-write by operator: removed T4 ts-loomcli-families
 
-## hub-events-commits-unpushed
-
-- 12-10 17:50 landing by ly:DOBBY: hub-events-commits-unpushed: landed as 55e6a3610e7b
-- 12-10 17:50 board-write by operator: removed T6 hub-events-commits-unpushed
-
 ## Events with no entry
 
+- 12-11 17:50 board-write by operator: changed T4 autonomy-slack-knockoffs: depends_on; removed T18 creel-cross-hub-followup-1d10bf
 - 12-11 17:40 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `drop-friction-reflect-row`; notes waiting: `raddle-files-rel-followup-51b9b4`, `creel-sender-spoof-check`, `farm-listener-tent-test`, `tenter-policy-drift-check`, `writer-gate-runs-guards`, `code-round2-verify-fix`, `finalize-recurring-flakes`, `pr-record-committer-doc`; notes gone: none, because Every note touches a package no other listed note touches and none is marked due, so each is a group of one that waits; E2 got triage_skip because it waits until no hub on any machine holds a run at Friction-Reflect.
 - 12-11 17:39 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-11 17:39 board-write by operator: changed T13 dobby-friction-reflection: depends_on; changed T5 finalize-narrow-tiers: depends_on; removed T10 friction-reflect-stub; removed T2 autonomy-presence-levels
