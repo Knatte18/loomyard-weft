@@ -1,0 +1,898 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index cbe84ffa9..ac85c7301 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -47,7 +47,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/orchcli/start.go":               1041,
+ 	"internal/orchengine/watcher.go":          1221,
+ 	"internal/pairteardown/teardown.go":       1021,
+-	"internal/planparser/validate.go":         1457,
++	"internal/planparser/validate.go":         1425,
+ 	"internal/reedengine/lifecycle.go":        1278,
+ 	"internal/shedadapters/bouncer.go":        2412,
+ 	"internal/sheddriver/drive.go":            1148,
+diff --git a/contracts/specs/loom-plan-checks-spec.md b/contracts/specs/loom-plan-checks-spec.md
+index 7e3fce330..4d0111438 100644
+--- a/contracts/specs/loom-plan-checks-spec.md
++++ b/contracts/specs/loom-plan-checks-spec.md
+@@ -60,11 +60,21 @@ Under `language: none` the glyph checks are skipped:
+ - `card-retired-label` — a format-3 label, one finding per occurrence.
+   Format-3 labels are `**What:**`, `**Context:**`, `**Edits:**`, `**Creates:**` and `**Deletes:**`.
+   The rest are `**Moves:**`, `**Depends-on:**` and the lowercase `**verify:**`.
++  `**Depends-on:**` became `**After:**`.
+ - `card-missing-field` — a card lacks `Intent:`.
+   It also fires on a card that lacks `ImpactSummary:` while a group is `Edit`, `Extends` or `Delete`.
+ - `card-field-empty` — a label with nothing under it:
+-  an empty target group, an empty `Uses:`, a blank `Intent:` or `ImpactSummary:`.
++  an empty target group, an empty `Uses:` or `After:`, a blank `Intent:` or `ImpactSummary:`.
+ - `card-field-overlap` — one entry in both a card's targets and its `Uses:`.
++- `after-card-unknown` — an `After:` entry that spells no card id of the Card Index.
++  Way forward: the id as the Card Index gives it, `<number>-<slug>`, or drop the entry when that card was removed.
++- `after-card-not-earlier` — an `After:` entry naming the card itself or a later card.
++  Way forward: move the work the card needs into a card before it, or drop the entry.
++- `dependency-undeclared` *(loomshed)* — a pending card's `Intent:` names an earlier pending card that its `After:` does not list.
++  The Intent names a card by its id or by a bare reference such as `card 3`, `cards 2 and 4` or `cards 2–4`;
++  a reference glued to a preceding hyphen, as in `insert-card 3`, names none.
++  Way forward: add the card's id under `**After:**`, or reword the Intent so it names no card it does not wait on.
++  Not run at dispatch.
+ - `impact-summary-multiline` — lines that are not a label follow `ImpactSummary:`.
+ - `extends-overlap` — a ref under `Extends` and under another type label of the same card.
+   Way forward: keep it under one label, `**Edit:**` when the card changes what is there.
+diff --git a/contracts/specs/loom-plan-spec.md b/contracts/specs/loom-plan-spec.md
+index f7d4f2c81..160a07742 100644
+--- a/contracts/specs/loom-plan-spec.md
++++ b/contracts/specs/loom-plan-spec.md
+@@ -94,11 +94,12 @@ A card file holds, in this order:
+    ```
+ 
+ 3. Optionally **`**Uses:**`** — what the card reads but does not change, in the same bullet shape.
+-4. A required, multi-line **`**Intent:**`** — what, and why.
+-5. **`**ImpactSummary:**`**, required when any group is `Edit`, `Extends` or `Delete`.
++4. Optionally **`**After:**`** — the ids, `N-<slug>`, of earlier cards whose result the card needs, in the same bullet shape.
++5. A required, multi-line **`**Intent:**`** — what, and why.
++6. **`**ImpactSummary:**`**, required when any group is `Edit`, `Extends` or `Delete`.
+    Its value is inline on the label line: a one-line blast-radius conclusion, never a restatement of `Intent`.
+    An example is "3 callers, all local to the billing package, no cross-module effects".
+-6. Optionally **`**Commit:**`** and **`**Verify:**`**:
++7. Optionally **`**Commit:**`** and **`**Verify:**`**:
+    see [Numbering and commit subject](#numbering-and-commit-subject) and [verify model](#verify-model).
+ 
+ A field with no content is omitted; the format has no `none` sentinel.
+@@ -133,11 +134,19 @@ Rules on targets:
+ One entry in both a card's targets and its `Uses:` is `card-field-overlap`.
+ The rule is per card: one card's `Create` of a target and a later card's `Edit` of it is ordinary sequencing.
+ 
+-There is no `DependsOn` or `Produces` field.
++There is no `Produces` field: what a card produces is its targets.
+ Dependency edges are derived: a card's `Uses:` against every other card's targets.
+ Two `Extends` on one ref make no edge unless both cards fence a verbatim `PATTERN.md` line for one entry ID;
+ an `Extends` against any other label, and a `Uses` against an `Extends` target, make one.
+ 
++A dependency no ref shows, such as one card relying on figures an earlier card measures, is declared.
++The card lists the earlier card's id under `**After:**`, as in `` - `3-measure-baseline` ``,
++and a batcher never runs it ahead of that card.
++An entry names a card before the card holding it (`after-card-unknown`, `after-card-not-earlier`).
++A card whose `Intent:` names an earlier card, by its id or as `card N`, lists that card under `**After:**` (`dependency-undeclared`).
++`lym loom insert-card` and `remove-card` rewrite the ids under `**After:**` as they rewrite every card id.
++An entry naming the card `remove-card` drops stays as written, and `after-card-unknown` refuses it until the entry is dropped.
++
+ ## Card types
+ 
+ | Type | Target list holds | Mechanical check | `ImpactSummary` |
+diff --git a/contracts/stencils/loom/loom-block-plan-cards.md b/contracts/stencils/loom/loom-block-plan-cards.md
+index 3ab849431..31fceb59b 100644
+--- a/contracts/stencils/loom/loom-block-plan-cards.md
++++ b/contracts/stencils/loom/loom-block-plan-cards.md
+@@ -12,6 +12,7 @@ A symbol `Rename` needs the hub's `language.rename_tools`; the plan gate refuses
+ In this exact order: `# Card N — <name>`;
+ one or more bold type labels from `**Create:**`, `**Edit:**`, `**Extends:**`, `**Delete:**`, `**Rename:**`, `**Move:**`, `**Prosa:**`, `**Custom:**`, each label's own indented backtick-wrapped sub-bullets are the card's targets for that label;
+ optionally `**Uses:**`, in the same bullet shape, for what the card reads but does not change;
++optionally `**After:**`, in the same bullet shape, for the ids `N-<slug>` of earlier cards whose result the card needs;
+ a required, multi-line `**Intent:**` (prose — what, and why);
+ `**ImpactSummary:**` on `Edit`/`Extends`/`Delete` cards only, taking its value inline on the label line;
+ optionally `**Commit:**` (must start `N: `) and `**Verify:**`.
+@@ -77,6 +78,10 @@ A field with no content is omitted entirely — never write a `none` sentinel on
+ An entry appearing in both a card's own target list and its own `Uses:` is a contradiction: is it being changed, or only read?
+ That is the `card-field-overlap` finding — see `{{.specs_dir}}/loom/loom-plan-spec.md`'s own Card fields section for the full grammar, and `{{.specs_dir}}/loom/loom-plan-checks-spec.md` for the validation checks.
+ 
++**`After:` declares a dependency no ref shows.**
++A card that relies on an earlier card's result that neither card's targets nor `Uses` name, such as figures the earlier card measures, lists that card's id under `**After:**`, as in `` - `3-measure-baseline` ``.
++A card whose `**Intent:**` names an earlier card, by its id or as `card N`, lists it there too; `dependency-undeclared` refuses one that does not.
++
+ The gates run the hub's tier lists over scopes lym computes, so the plan carries no plan-level verify section and asks for none.
+ The hub's tiers and gate lists follow:
+ {{.gate_tiers}}
+diff --git a/contracts/stencils/loom/loom-rubric-code-review-brief.md b/contracts/stencils/loom/loom-rubric-code-review-brief.md
+index 2974cc38b..6503067f0 100644
+--- a/contracts/stencils/loom/loom-rubric-code-review-brief.md
++++ b/contracts/stencils/loom/loom-rubric-code-review-brief.md
+@@ -45,7 +45,7 @@ A finding a ruling in the record's `## Rulings` section settles is not raised ag
+ 
+ - Anything a mechanical gate already decides.
+ - Findings raised against the answer key itself.
+-- A missing `ImpactSummary` on any card, or an incomplete `DependsOn`/`Produces` list.
++- A missing `ImpactSummary` on any card, or an incomplete `After` list.
+ - A fix that needs a whole run of the tmux tier.
+ - Anything that is not the diff.
+ 
+diff --git a/contracts/stencils/loom/loom-rubric-code-review.md b/contracts/stencils/loom/loom-rubric-code-review.md
+index f30df27d9..90e60cc65 100644
+--- a/contracts/stencils/loom/loom-rubric-code-review.md
++++ b/contracts/stencils/loom/loom-rubric-code-review.md
+@@ -58,7 +58,7 @@ Do not flag any of the following as a finding:
+ - **Findings raised against the answer key itself.**
+   The answer key is the measuring stick and never the subject.
+   A finding about what the plan, the decision record or the board entry should have said cannot be satisfied by changing the diff, which is the only thing this segment can fix.
+-- **A missing `ImpactSummary` on any card, or an incomplete `DependsOn`/`Produces` list.**
++- **A missing `ImpactSummary` on any card, or an incomplete `After` list.**
+   Both belong to `Plan-Review`, which has already passed.
+ - **A fix that needs a whole run of the tmux tier.**
+   On a hub under the `go` scoper, `lym gate test` refuses a run agent's `--tier` or `--upto` call of the tier that holds the tmux tests when it names no package, on the farm too.
+diff --git a/contracts/stencils/loom/loom-rubric-plan-review.md b/contracts/stencils/loom/loom-rubric-plan-review.md
+index 79409e23e..8f348ddd8 100644
+--- a/contracts/stencils/loom/loom-rubric-plan-review.md
++++ b/contracts/stencils/loom/loom-rubric-plan-review.md
+@@ -41,9 +41,9 @@ Do not flag any of the following as a finding:
+   Every check ID `{{.specs_dir}}/loom/loom-plan-checks-spec.md` lists is enforced deterministically by this round's own gate over this round's own output, except `plan-unapproved`, which is enforced at no row at all, resting on the review segment's own approve seam failing loudly if ever wired nil, and `delete-target-gone`.
+   `delete-target-gone` fires only at Webster's dispatch, after this round, so no plan this round reviews can carry it.
+   Re-deriving any of them here is duplicated work whose only possible outcome is disagreement with the gate.
+-- **A missing `DependsOn`/`Produces` field, or an incomplete dependency list.**
+-  Dependency edges are derived, never authored — a card's `Uses` intersected against every other card's target list.
+-  Plan-time completeness of that intersection is explicitly not provable;
++- **A missing `Produces` field, or an incomplete `Uses` list read as a dependency list.**
++  Dependency edges are derived from a card's `Uses` intersected against every other card's target list, and declared by its `**After:**` field.
++  Plan-time completeness of the derived edges is explicitly not provable;
+   the real gate is the post-merge build and test.
+ - **A `Rename`, `Move`, `Prosa`, or `Custom` card carrying no `ImpactSummary`.**
+   It is required for `Edit`, `Extends` and `Delete` only, per the per-type table in `{{.specs_dir}}/loom/loom-plan-spec.md`.
+@@ -152,6 +152,7 @@ Do not flag any of the following as a finding:
+   Its fix files the follow-up as a note.
+ - **Card order.**
+   A card that depends on something a later card does breaks the rule in `{{.specs_dir}}/loom/loom-plan-spec.md`'s "Plan vs. schedule" section; the finding names the card and the later card it depends on.
++  A card that relies on an earlier card's result that no ref of either card shows, such as figures it measures, and does not list that card under `**After:**`, is a finding naming both cards.
+ - **Verify lines.**
+   A card's `**Verify:**` line naming a raw test command is a finding, because the gates run the hub's tier lists over scopes lym computes and a line that tests is one `lym gate test --wait` call with a tier list and a scope form.
+   The hub's tiers and gate lists, as the plan writer was given them:
+diff --git a/internal/batcher/dag.go b/internal/batcher/dag.go
+index 0ca2367bf..ce0fc5d8a 100644
+--- a/internal/batcher/dag.go
++++ b/internal/batcher/dag.go
+@@ -45,6 +45,7 @@ const unplaced = -1
+ // it holds a Delete or Rename group;
+ // it covers one of the earlier card's targets;
+ // it names a member the earlier card re-signs;
++// its After field names the earlier card;
+ // or either card names a glyph-shaped ref the plan's language cannot parse, whose overlap no comparison can rule out.
+ // Two equal refs are shared.
+ // So are two members when one's chain holds the other's.
+@@ -214,7 +215,8 @@ func buildCardGraph(plan *planparser.Plan, cards []planparser.Card) cardGraph {
+ 			conflict := conflictsWithEarlier(plan, cards[j], targets, resigned)
+ 			// The plan's delete-order check lets an earlier card still reference what a later one removes.
+ 			// It relies on plan order running that earlier card first.
+-			if conflict || removesOrRenames(cards[j]) || unparsed[i] || unparsed[j] || sharesDependencyRef(plan, earlier, cards[j]) {
++			if conflict || removesOrRenames(cards[j]) || unparsed[i] || unparsed[j] ||
++				planparser.DeclaresDependency(cards[j], earlier) || sharesDependencyRef(plan, earlier, cards[j]) {
+ 				graph.dependencies[j] = append(graph.dependencies[j], i)
+ 			}
+ 			if conflict {
+diff --git a/internal/batcher/dag_test.go b/internal/batcher/dag_test.go
+index 8d5f83f79..58bf764fc 100644
+--- a/internal/batcher/dag_test.go
++++ b/internal/batcher/dag_test.go
+@@ -146,7 +146,17 @@ func TestDAGBatchifier_KeepsDependenciesInOrder(t *testing.T) {
+ 	creating.TargetGroups[0].Type = planparser.CardTypeCreate
+ 	deleting := dagCard(3, []string{"internal/c/c2.go#Old"})
+ 	deleting.TargetGroups[0].Type = planparser.CardTypeDelete
++	measuring := dagCard(2, []string{"internal/a/a.go"}, "internal/big/b.go")
++	measuring.Slug = "measure"
++	declaring := dagCard(3, []string{"internal/c/c2.go"})
++	declaring.After = []string{"2-measure"}
+ 	tests := []dagCase{
++		{
++			name:        "a card whose After field names an earlier card it shares no ref with waits for it",
++			params:      params,
++			cards:       []planparser.Card{dagCard(1, []string{"internal/c/c.go"}), measuring, declaring},
++			wantBatches: [][]int{{1}, {2}, {3}},
++		},
+ 		{
+ 			name:        "a card editing a member of the package an earlier card creates a file in waits for it",
+ 			params:      params,
+diff --git a/internal/batcher/doc.go b/internal/batcher/doc.go
+index 7267436f5..98f1d1ba2 100644
+--- a/internal/batcher/doc.go
++++ b/internal/batcher/doc.go
+@@ -95,6 +95,7 @@
+ // the earlier card uses a ref the later one targets;
+ // both target one ref;
+ // the later card deletes or renames anything;
++// the later card's After field names the earlier one, a dependency no ref need show;
+ // or either card names a glyph-shaped ref the plan's language cannot parse, such as a code symbol under none.
+ // Such a ref names no file and no member a comparison can place, so the batcher cannot rule out an overlap,
+ // and the batchifier keeps plan order around that card.
+diff --git a/internal/loomshed/gates_test.go b/internal/loomshed/gates_test.go
+index ab1aa71e3..75745cc4b 100644
+--- a/internal/loomshed/gates_test.go
++++ b/internal/loomshed/gates_test.go
+@@ -1331,6 +1331,9 @@ func TestValidatePlan_CardChecks(t *testing.T) {
+ 		groups []plankit.Group
+ 		uses   []string
+ 		later  []plankit.Group
++		// laterIntent and laterAfter replace the second card's Intent and set its After list.
++		laterIntent string
++		laterAfter  []string
+ 		// check is the check counted, test-tier-unstated by default.
+ 		check string
+ 		// wantGlyphNotFound, when positive, is how many glyph-not-found findings the run must hold.
+@@ -1453,6 +1456,13 @@ func TestValidatePlan_CardChecks(t *testing.T) {
+ 	tests = append(tests,
+ 		cardCheckCase{name: "DocGoDoneCardPasses", docs: true, done: true, groups: edit("internal/d#Do"), check: docGoUnlistedCheck},
+ 		cardCheckCase{name: "DocGoCsharpPlanPasses", docs: true, language: "csharp", groups: edit("internal/d#Do"), check: docGoUnlistedCheck},
++		cardCheckCase{name: "DependencyUndeclaredFails", groups: edit("internal/x/x.go"), later: edit("internal/x/x.go"),
++			laterIntent: "Reads the figures card 1 measured.", check: dependencyUndeclaredCheck,
++			wantFiles: []string{"1-first-card"}, wantDetails: []string{"card 2", "**After:**"}},
++		cardCheckCase{name: "DependencyDeclaredPasses", groups: edit("internal/x/x.go"), later: edit("internal/x/x.go"),
++			laterIntent: "Reads the figures card 1 measured.", laterAfter: []string{"1-first-card"}, check: dependencyUndeclaredCheck},
++		cardCheckCase{name: "DependencyOnDoneCardPasses", done: true, groups: edit("internal/x/x.go"), later: edit("internal/x/x.go"),
++			laterIntent: "Reads the figures card 1 measured.", check: dependencyUndeclaredCheck},
+ 	)
+ 
+ 	for _, tt := range tests {
+@@ -1490,9 +1500,13 @@ func TestValidatePlan_CardChecks(t *testing.T) {
+ 				ImpactSummary: "Touches the listed targets.",
+ 			}}
+ 			if tt.later != nil {
++				laterIntent := tt.laterIntent
++				if laterIntent == "" {
++					laterIntent = "later card."
++				}
+ 				cards = append(cards, plankit.Card{
+ 					Number: 2, Slug: "second-card", Summary: "placeholder card 2",
+-					Groups: tt.later, Intent: "later card.", ImpactSummary: "Touches the listed targets.",
++					Groups: tt.later, After: tt.laterAfter, Intent: laterIntent, ImpactSummary: "Touches the listed targets.",
+ 				})
+ 			}
+ 			plan := plankit.Plan{Approved: true, Language: language, Framing: "Framing.", Cards: cards}
+diff --git a/internal/loomshed/plancontext.go b/internal/loomshed/plancontext.go
+index bfd214790..33ac46aca 100644
+--- a/internal/loomshed/plancontext.go
++++ b/internal/loomshed/plancontext.go
+@@ -34,6 +34,9 @@ const verifyGateNoWaitCheck = "verify-gate-no-wait"
+ // planVerifyRetiredCheck names the informational finding for an overview that carries a `## verify:` section.
+ const planVerifyRetiredCheck = "plan-verify-retired"
+ 
++// dependencyUndeclaredCheck names the finding for an earlier card that a card's Intent names and its After field lacks.
++const dependencyUndeclaredCheck = "dependency-undeclared"
++
+ // PlanContext is what the plan gate checks the plan against besides the code tree.
+ // The zero value compares no record and refuses no Verify command.
+ // An empty RenameTools reports every symbol Rename pair as missing a rename tool.
+@@ -109,6 +112,7 @@ func planContextFindings(plan *planparser.Plan, cards []planparser.Card, worktre
+ 	findings = append(findings, patternFindings...)
+ 	findings = append(findings, verifyLineFindings(cards, pc.RefuseRaw)...)
+ 	findings = append(findings, testTierFindings(plan, cards, pc.TierTags)...)
++	findings = append(findings, undeclaredDependencyFindings(plan, cards)...)
+ 	if plan.GoToolchain() && pc.SeamTests != nil {
+ 		pc.Progress.Report(seamTestStage)
+ 		seams, err := pc.SeamTests()
+@@ -139,6 +143,32 @@ func planContextFindings(plan *planparser.Plan, cards []planparser.Card, worktre
+ 	return findings, nil
+ }
+ 
++// undeclaredDependencyFindings returns the dependency-undeclared findings of cards.
++// Each names a card and an earlier card of cards its Intent names without an After entry.
++// A batcher orders cards by their refs and After entries alone, so such a card could run ahead of the card it names.
++// An earlier card outside cards, such as a done card, is never batched again, so naming it draws no finding.
++func undeclaredDependencyFindings(plan *planparser.Plan, cards []planparser.Card) []planindex.Finding {
++	checked := make(map[int]bool, len(cards))
++	for _, card := range cards {
++		checked[card.Number] = true
++	}
++	var findings []planindex.Finding
++	for _, card := range cards {
++		for _, earlier := range planparser.UndeclaredDependencies(plan, card) {
++			if !checked[earlier.Number] {
++				continue
++			}
++			findings = append(findings, planindex.Finding{
++				Check:    dependencyUndeclaredCheck,
++				Card:     card.ID(),
++				Detail:   fmt.Sprintf("card %d's Intent names card %d, and its After: field does not list it, so a batch could run card %d ahead of card %d whenever no ref of the two cards shows the dependency; way forward: add `%s` under the card's **After:** field, or reword the Intent so it names no card it does not wait on", card.Number, earlier.Number, card.Number, earlier.Number, earlier.ID()),
++				Severity: planindex.SeverityBlocking,
++			})
++		}
++	}
++	return findings
++}
++
+ // verifyLauncherWords are the command prefixes the verify checks read past to find the command they launch.
+ var verifyLauncherWords = []string{"env", "exec", "xargs", "sudo", "time"}
+ 
+diff --git a/internal/planparser/cardorder.go b/internal/planparser/cardorder.go
+new file mode 100644
+index 000000000..3f0672ede
+--- /dev/null
++++ b/internal/planparser/cardorder.go
+@@ -0,0 +1,155 @@
++// cardorder.go holds the checks and reads of the order a plan's cards run in:
++// a Uses entry a later card targets, the **After:** entries that declare a dependency, and the cards an Intent names.
++
++package planparser
++
++import (
++	"fmt"
++	"slices"
++	"strconv"
++	"strings"
++)
++
++// checkUsesLaterTarget implements uses-later-target:
++// a card's Uses: entry that a card with a higher number lists among its targets.
++// A plan runs in card-number order, so such an entry is read before the card that produces it.
++// Entries match by exact string equality after trimming whitespace; an entry that trims to empty is ignored.
++func checkUsesLaterTarget(plan *Plan) []ValidationError {
++	var findings []ValidationError
++
++	for _, consumer := range plan.Cards {
++		for _, producer := range plan.Cards {
++			if producer.Number <= consumer.Number {
++				continue
++			}
++
++			targets := make(map[string]bool, len(producer.Targets))
++			for _, t := range producer.Targets {
++				targets[strings.TrimSpace(t)] = true
++			}
++
++			seen := make(map[string]bool)
++			for _, u := range consumer.Uses {
++				entry := strings.TrimSpace(u)
++				if entry == "" || !targets[entry] || seen[entry] {
++					continue
++				}
++				seen[entry] = true
++				findings = append(findings, ValidationError{
++					Check: "uses-later-target",
++					Card:  cardID(consumer),
++					Detail: fmt.Sprintf(
++						"card %d Uses %q, which card %d targets; a plan runs in card-number order, so move that work or reorder the cards so card %d's change comes before card %d",
++						consumer.Number, entry, producer.Number, producer.Number, consumer.Number,
++					),
++				})
++			}
++		}
++	}
++
++	return findings
++}
++
++// checkAfterEntries implements after-card-unknown and after-card-not-earlier over every card's **After:** entries.
++// An entry must spell the id, `N-<slug>`, of a card of the plan that comes before the card holding it.
++func checkAfterEntries(plan *Plan) []ValidationError {
++	numberOf := make(map[string]int, len(plan.Cards))
++	for _, c := range plan.Cards {
++		numberOf[c.ID()] = c.Number
++	}
++
++	var findings []ValidationError
++	for _, c := range plan.Cards {
++		for _, raw := range c.After {
++			entry := strings.TrimSpace(raw)
++			number, known := numberOf[entry]
++			switch {
++			case !known:
++				findings = append(findings, ValidationError{
++					Check:  "after-card-unknown",
++					Card:   cardID(c),
++					Ref:    entry,
++					Detail: fmt.Sprintf("card %d's After: entry %q names no card of the Card Index; way forward: spell the card's id as the Card Index gives it, `<number>-<slug>`, or drop the entry when that card was removed", c.Number, entry),
++				})
++			case number >= c.Number:
++				findings = append(findings, ValidationError{
++					Check:  "after-card-not-earlier",
++					Card:   cardID(c),
++					Ref:    entry,
++					Detail: fmt.Sprintf("card %d's After: entry %q names a card that does not come before it, and a plan runs in card-number order; way forward: move the work card %d needs into a card before it, or drop the entry", c.Number, entry, c.Number),
++				})
++			}
++		}
++	}
++	return findings
++}
++
++// DeclaresDependency reports whether later's **After:** field names earlier by its card id.
++// A batcher keeps such a pair in plan order even when no ref of the two cards shows the dependency.
++func DeclaresDependency(later, earlier Card) bool {
++	id := earlier.ID()
++	return slices.ContainsFunc(later.After, func(entry string) bool {
++		return strings.TrimSpace(entry) == id
++	})
++}
++
++// UndeclaredDependencies returns the cards before card that its Intent names and its **After:** field lacks.
++// They come in card order.
++// The Intent names a card by its id, `N-<slug>`, or by a bare reference such as `card 3`, `cards 2 and 4` or `cards 2–4`.
++// An earlier card the Intent names is read as one whose result card relies on.
++// A bare reference glued to a preceding hyphen, as in `insert-card 3`, names no card.
++func UndeclaredDependencies(plan *Plan, card Card) []Card {
++	slugs := make(map[int]string, len(plan.Cards))
++	for _, c := range plan.Cards {
++		slugs[c.Number] = c.Slug
++	}
++	spans := mentionedCardSpans(card.Intent, func(number int) (string, bool) {
++		slug, ok := slugs[number]
++		return slug, ok
++	})
++
++	var undeclared []Card
++	for _, c := range plan.Cards {
++		named := slices.ContainsFunc(spans, func(span cardSpan) bool { return span.first <= c.Number && c.Number <= span.last })
++		if c.Number < card.Number && named && !DeclaresDependency(card, c) {
++			undeclared = append(undeclared, c)
++		}
++	}
++	return undeclared
++}
++
++// cardSpan is the inclusive run of card numbers one reference names: one card, or every card of a range.
++type cardSpan struct {
++	first, last int
++}
++
++// mentionedCardSpans returns the card numbers text names:
++// each card id slugOf knows, and each number or range of a bare card reference.
++// A reference may wrap across lines, as in `cards 1 and` followed by `3`.
++func mentionedCardSpans(text string, slugOf func(number int) (string, bool)) []cardSpan {
++	var spans []cardSpan
++	for _, tok := range cardIDTokens(text, slugOf) {
++		spans = append(spans, cardSpan{first: tok.number, last: tok.number})
++	}
++	masked := maskCardIDs(text, slugOf)
++	for _, match := range cardMentionRe.FindAllStringIndex(masked, -1) {
++		if match[0] > 0 && masked[match[0]-1] == '-' {
++			continue
++		}
++		previous, inRange := 0, false
++		for _, tok := range mentionNumberRe.FindAllString(masked[match[0]:match[1]], -1) {
++			number, err := strconv.Atoi(tok)
++			if err != nil {
++				inRange = true
++				continue
++			}
++			first := number
++			if inRange {
++				first = previous + 1
++			}
++			spans = append(spans, cardSpan{first: first, last: number})
++			previous, inRange = number, false
++		}
++	}
++	return spans
++}
+diff --git a/internal/planparser/cardorder_test.go b/internal/planparser/cardorder_test.go
+new file mode 100644
+index 000000000..a2b196985
+--- /dev/null
++++ b/internal/planparser/cardorder_test.go
+@@ -0,0 +1,57 @@
++// cardorder_test.go covers UndeclaredDependencies: which earlier cards a card's Intent names without an After entry.
++
++package planparser_test
++
++import (
++	"slices"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/planparser"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestUndeclaredDependencies asserts the earlier cards card 4's Intent names and its After field does not list.
++func TestUndeclaredDependencies(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name   string
++		intent string
++		after  []string
++		want   []int
++	}{
++		{name: "a card id names its card", intent: "Reads the figures 2-second measured.", want: []int{2}},
++		{name: "a bare reference names its card", intent: "Reuses card 1's fixture.", want: []int{1}},
++		{name: "a list names each card in it", intent: "Builds on cards 1 and 3.", want: []int{1, 3}},
++		{name: "a range names every card in it", intent: "Follows Cards 1–3.", want: []int{1, 2, 3}},
++		{name: "a list wrapped across lines names each card in it", intent: "Builds on cards 1 and\n3.", want: []int{1, 3}},
++		{name: "a list bullet on the next line extends no reference", intent: "Builds on card 1\n- 3 rows change.", want: []int{1}},
++		{name: "references on two lines both count", intent: "Reuses card 1's fixture.\nReads the figures card 3 measured.", want: []int{1, 3}},
++		{name: "a card the After field lists is declared", intent: "Reuses card 1's fixture and card 3's table.", after: []string{"1-first"}, want: []int{3}},
++		{name: "the card itself and a later card are no dependency", intent: "Card 4 leaves the rest to card 5."},
++		{name: "a reference glued to a hyphen names no card", intent: "Run insert-card 2 if the order changes."},
++		{name: "an Intent naming no card names none", intent: "Adds the flag."},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			fourth := planparser.Card{Number: 4, Slug: "fourth", Intent: tt.intent, After: tt.after}
++			plan := &planparser.Plan{Cards: []planparser.Card{
++				{Number: 1, Slug: "first"},
++				{Number: 2, Slug: "second"},
++				{Number: 3, Slug: "third"},
++				fourth,
++				{Number: 5, Slug: "fifth"},
++			}}
++
++			var got []int
++			for _, c := range planparser.UndeclaredDependencies(plan, fourth) {
++				got = append(got, c.Number)
++			}
++			if !slices.Equal(got, tt.want) {
++				t.Errorf("UndeclaredDependencies(card 4 with Intent %q) = %v; want %v", tt.intent, got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/planparser/doc.go b/internal/planparser/doc.go
+index e7ac2803b..fcee39f04 100644
+--- a/internal/planparser/doc.go
++++ b/internal/planparser/doc.go
+@@ -42,6 +42,11 @@
+ // An arrow bullet in an Extends group is in the group's own Resigns only, never the card's flat Resigns,
+ // and the extends-resign check refuses it.
+ //
++// A card's After field lists the ids, `N-<slug>`, of the earlier cards whose result it needs.
++// It declares a dependency no ref of the two cards need show, and DeclaresDependency reads it for a batcher.
++// UndeclaredDependencies returns the earlier cards a card's Intent names, by id or as `card N`, that its After lacks;
++// the plan gate refuses each, so the entry points do not run it.
++//
+ // Only path-shaped Targets/Uses/Pairs entries are normalized, at parse time (canonicalizablePath in normalize.go).
+ // A glyph-, handle-, or symbol-shaped entry is stored verbatim.
+ // Classification is by shape alone and never runs `go doc` or spawns a process.
+diff --git a/internal/planparser/parse.go b/internal/planparser/parse.go
+index 9e928c57a..15d59ad9f 100644
+--- a/internal/planparser/parse.go
++++ b/internal/planparser/parse.go
+@@ -7,7 +7,7 @@
+ // into the Card model instead, per the lenient-card-parse decision documented in doc.go.
+ // The card body grammar itself is format-5's type-label model (contracts/specs/loom-plan-spec.md).
+ // A card's own body carries one or more bold type labels (Create/Edit/Extends/Delete/Rename/Move/Prosa/Custom), each carrying its own target list and contributing its own TargetGroup.
+-// Uses:/Intent:/ImpactSummary: are the remaining recognized field labels.
++// Uses:/After:/Intent:/ImpactSummary: are the remaining recognized field labels.
+ // The eight format-3 labels stay recognized but retired: they route into Card.RetiredLabels instead of being silently discarded or swallowed into Intent:'s prose.
+ 
+ package planparser
+@@ -469,9 +469,10 @@ var typeLabels = map[string]CardType{
+ 	customLabel:  CardTypeCustom,
+ }
+ 
+-// Bold-label prefixes for format-5's five remaining recognized field labels.
++// Bold-label prefixes for format-5's remaining recognized field labels.
+ const (
+ 	usesLabel          = "**Uses:**"
++	afterLabel         = "**After:**"
+ 	intentLabel        = "**Intent:**"
+ 	impactSummaryLabel = "**ImpactSummary:**"
+ 	commitLabel        = "**Commit:**"
+@@ -495,11 +496,11 @@ const (
+ 	legacyVerifyLabel = "**verify:**"
+ )
+ 
+-// cardLabels lists every bold-label prefix parseCardBody recognizes: the eight type labels, the
+-// five field labels, and the eight retired labels.
++// cardLabels lists every bold-label prefix parseCardBody recognizes:
++// the eight type labels, the field labels, and the eight retired labels.
+ var cardLabels = []string{
+ 	createLabel, editLabel, extendsLabel, deleteLabel, renameLabel, moveLabel, prosaLabel, customLabel,
+-	usesLabel, intentLabel, impactSummaryLabel, commitLabel, cardVerifyLabel,
++	usesLabel, afterLabel, intentLabel, impactSummaryLabel, commitLabel, cardVerifyLabel,
+ 	whatLabel, contextLabel, editsLabel, createsLabel, deletesLabel, movesLabel, dependsOnLabel, legacyVerifyLabel,
+ }
+ 
+@@ -557,6 +558,9 @@ func parseCardBody(card *Card, lines []string) error {
+ 		case strings.HasPrefix(trimmed, usesLabel):
+ 			card.HasUses = true
+ 			card.Uses, i, fieldErr = parseRefField(trimmed, usesLabel, lines, i+1)
++		case strings.HasPrefix(trimmed, afterLabel):
++			card.HasAfter = true
++			card.After, i, fieldErr = parseRefField(trimmed, afterLabel, lines, i+1)
+ 		case strings.HasPrefix(trimmed, intentLabel):
+ 			card.HasIntent = true
+ 			// Collect the prose: the label line's own remainder plus every following line up to the next card label line.
+diff --git a/internal/planparser/parse_test.go b/internal/planparser/parse_test.go
+index 47272a5bd..6820fcbe4 100644
+--- a/internal/planparser/parse_test.go
++++ b/internal/planparser/parse_test.go
+@@ -408,6 +408,21 @@ Framing paragraph.
+ 				}
+ 			},
+ 		},
++		{
++			name: "an After label collects the card ids under it",
++			body: "# Card 1 — after\n\n**Edit:**\n- `a.go`\n**After:**\n- `1-first`\n**Intent:** placeholder.\n",
++			check: func(t *testing.T, card planparser.Card) {
++				if !card.HasAfter {
++					t.Errorf("card.HasAfter = false; want true")
++				}
++				if want := []string{"1-first"}; !slices.Equal(card.After, want) {
++					t.Errorf("card.After = %v; want %v", card.After, want)
++				}
++				if card.Intent != "placeholder." {
++					t.Errorf("card.Intent = %q; want %q", card.Intent, "placeholder.")
++				}
++			},
++		},
+ 		{
+ 			name: "no type label",
+ 			body: "# Card 1 — typeless\n\n**Intent:** placeholder.\n",
+diff --git a/internal/planparser/plan.go b/internal/planparser/plan.go
+index 07faf61f0..9f77d7337 100644
+--- a/internal/planparser/plan.go
++++ b/internal/planparser/plan.go
+@@ -202,6 +202,13 @@ type Card struct {
+ 	// HasUses reports whether the card carried a "**Uses:**" label at all.
+ 	HasUses bool
+ 
++	// After is the card's "**After:**" field: the ids, `N-<slug>`, of the earlier cards whose result it needs.
++	// It declares a dependency the card's refs need not show, such as one on another card's measured figures.
++	After []string
++
++	// HasAfter reports whether the card carried an "**After:**" label at all.
++	HasAfter bool
++
+ 	// Intent is the card body's multi-line "**Intent:**" prose — what, and why.
+ 	Intent string
+ 
+diff --git a/internal/planparser/renumber.go b/internal/planparser/renumber.go
+index 35e6f4cfb..e3af7b8c3 100644
+--- a/internal/planparser/renumber.go
++++ b/internal/planparser/renumber.go
+@@ -633,7 +633,9 @@ func renumberCardIndex(overview string, edit renumberEdit) (string, error) {
+ }
+ 
+ // cardMentionRe matches a `card` or `cards` reference followed by one number or a list or range of numbers.
+-var cardMentionRe = regexp.MustCompile(`\b[Cc]ards?\s+\d+(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+|\s*[–—-]\s*)\d+)*`)
++// A range dash must sit on the line of the number before it,
++// so a list bullet such as `- 3 rows` opening the next line extends no reference.
++var cardMentionRe = regexp.MustCompile(`\b[Cc]ards?\s+\d+(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+|[ \t]*[–—-]\s*)\d+)*`)
+ 
+ // mentionNumberRe splits a card reference into its numbers and range dashes.
+ var mentionNumberRe = regexp.MustCompile(`\d+|[–—-]`)
+diff --git a/internal/planparser/validate.go b/internal/planparser/validate.go
+index b51029fda..7b3fadab7 100644
+--- a/internal/planparser/validate.go
++++ b/internal/planparser/validate.go
+@@ -92,6 +92,7 @@ func validate(plan *Plan, worktreeRoot string, requireApproved bool) []Validatio
+ 	findings = append(findings, checkExtendsOverlap(plan)...)
+ 	findings = append(findings, checkExtendsResign(plan)...)
+ 	findings = append(findings, checkUsesLaterTarget(plan)...)
++	findings = append(findings, checkAfterEntries(plan)...)
+ 	findings = append(findings, checkRedundantPackageTarget(plan)...)
+ 	findings = append(findings, checkImpactSummaryMultiline(plan)...)
+ 	findings = append(findings, checkProsaSymbolTarget(plan)...)
+@@ -370,7 +371,7 @@ var retiredLabelMapping = map[string]string{
+ 	createsLabel:      "was absorbed into the card's own type-label target list",
+ 	deletesLabel:      "was absorbed into the card's own type-label target list",
+ 	movesLabel:        "was absorbed into the card's own type-label target list",
+-	dependsOnLabel:    "was dropped because dependency edges are derived rather than authored",
++	dependsOnLabel:    "became **After:**, which lists the ids of the earlier cards whose result the card needs",
+ 	legacyVerifyLabel: "became **Verify:**",
+ }
+ 
+@@ -1003,6 +1004,13 @@ func checkCardFieldEmpty(plan *Plan) []ValidationError {
+ 				Detail: fmt.Sprintf("card %d's Uses: field carries no entries", c.Number),
+ 			})
+ 		}
++		if c.HasAfter && len(c.After) == 0 {
++			findings = append(findings, ValidationError{
++				Check:  "card-field-empty",
++				Card:   cardID(c),
++				Detail: fmt.Sprintf("card %d's After: field carries no entries", c.Number),
++			})
++		}
+ 		if c.HasIntent && c.Intent == "" {
+ 			findings = append(findings, ValidationError{
+ 				Check:  "card-field-empty",
+@@ -1057,46 +1065,6 @@ func checkCardFieldOverlap(plan *Plan) []ValidationError {
+ 	return findings
+ }
+ 
+-// checkUsesLaterTarget implements uses-later-target:
+-// a card's Uses: entry that a card with a higher number lists among its targets.
+-// A plan runs in card-number order, so such an entry is read before the card that produces it.
+-// Entries match by exact string equality after trimming whitespace; an entry that trims to empty is ignored.
+-func checkUsesLaterTarget(plan *Plan) []ValidationError {
+-	var findings []ValidationError
+-
+-	for _, consumer := range plan.Cards {
+-		for _, producer := range plan.Cards {
+-			if producer.Number <= consumer.Number {
+-				continue
+-			}
+-
+-			targets := make(map[string]bool, len(producer.Targets))
+-			for _, t := range producer.Targets {
+-				targets[strings.TrimSpace(t)] = true
+-			}
+-
+-			seen := make(map[string]bool)
+-			for _, u := range consumer.Uses {
+-				entry := strings.TrimSpace(u)
+-				if entry == "" || !targets[entry] || seen[entry] {
+-					continue
+-				}
+-				seen[entry] = true
+-				findings = append(findings, ValidationError{
+-					Check: "uses-later-target",
+-					Card:  cardID(consumer),
+-					Detail: fmt.Sprintf(
+-						"card %d Uses %q, which card %d targets; a plan runs in card-number order, so move that work or reorder the cards so card %d's change comes before card %d",
+-						consumer.Number, entry, producer.Number, producer.Number, consumer.Number,
+-					),
+-				})
+-			}
+-		}
+-	}
+-
+-	return findings
+-}
+-
+ // checkImpactSummaryMultiline implements impact-summary-multiline:
+ // an ImpactSummary: field followed by trailing lines is a defect.
+ // ImpactSummary is required to stay a single line.
+diff --git a/internal/planparser/validate_test.go b/internal/planparser/validate_test.go
+index 0b85ea172..75f4d6d81 100644
+--- a/internal/planparser/validate_test.go
++++ b/internal/planparser/validate_test.go
+@@ -1055,6 +1055,18 @@ func TestValidate_CardFieldEmpty(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("After: present with zero entries", func(t *testing.T) {
++		t.Parallel()
++		card := validCard(1, "a")
++		card.Uses = []string{"pkg/dep.go"}
++		card.HasAfter, card.After = true, []string{}
++		plan := &planparser.Plan{Format: 5, Approved: true, Cards: []planparser.Card{card}}
++		findings := planparser.Validate(plan, t.TempDir())
++		if got := countFor(findings, "card-field-empty"); got != 1 {
++			t.Errorf("countFor(findings, card-field-empty) = %d; want 1", got)
++		}
++	})
++
+ 	t.Run("Intent: present but empty", func(t *testing.T) {
+ 		t.Parallel()
+ 		card := validCard(1, "a")
+@@ -1188,6 +1200,48 @@ func TestValidate_UsesLaterTarget(t *testing.T) {
+ 	}
+ }
+ 
++// TestValidate_AfterEntries covers after-card-unknown and after-card-not-earlier on card 2 of a three-card plan.
++// An After entry must spell the id of a card before the card holding it.
++func TestValidate_AfterEntries(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name      string
++		after     []string
++		wantCheck string
++	}{
++		{name: "an earlier card's id passes", after: []string{"1-first"}},
++		{name: "an id padded with whitespace passes", after: []string{" 1-first "}},
++		{name: "a misspelt slug is unknown", after: []string{"1-frist"}, wantCheck: "after-card-unknown"},
++		{name: "a bare card number is unknown", after: []string{"1"}, wantCheck: "after-card-unknown"},
++		{name: "the card's own id is not earlier", after: []string{"2-second"}, wantCheck: "after-card-not-earlier"},
++		{name: "a later card's id is not earlier", after: []string{"3-third"}, wantCheck: "after-card-not-earlier"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			second := validCard(2, "second")
++			second.HasAfter, second.After = true, tt.after
++			plan := &planparser.Plan{Format: 5, Approved: true, Cards: []planparser.Card{validCard(1, "first"), second, validCard(3, "third")}}
++
++			var got []string
++			for _, f := range planparser.Validate(plan, t.TempDir()) {
++				if strings.HasPrefix(f.Check, "after-card-") {
++					got = append(got, f.Check+"/"+f.Card)
++				}
++			}
++			var want []string
++			if tt.wantCheck != "" {
++				want = []string{tt.wantCheck + "/2-second"}
++			}
++			if !slices.Equal(got, want) {
++				t.Errorf("After findings = %q; want %q", got, want)
++			}
++		})
++	}
++}
++
+ // TestValidate_RedundantPackageTarget covers redundant-package-target.
+ // A package self glyph listed on one card beside a member, a file self glyph, or a handle of that package.
+ // Such a card yields one finding per contained target.
+diff --git a/internal/testkit/plankit/plankit.go b/internal/testkit/plankit/plankit.go
+index af848fcfc..7abc4be45 100644
+--- a/internal/testkit/plankit/plankit.go
++++ b/internal/testkit/plankit/plankit.go
+@@ -49,6 +49,8 @@ type Card struct {
+ 	// Groups render one bold type label each, in order.
+ 	Groups []Group
+ 	Uses   []string
++	// After, when set, renders the card's `**After:**` field, one card id per bullet.
++	After []string
+ 	// Intent defaults to the Summary.
+ 	Intent        string
+ 	ImpactSummary string
+@@ -156,6 +158,12 @@ func renderCard(c Card) string {
+ 			fmt.Fprintf(&b, "- `%s`\n", u)
+ 		}
+ 	}
++	if len(c.After) > 0 {
++		b.WriteString("\n**After:**\n")
++		for _, id := range c.After {
++			fmt.Fprintf(&b, "- `%s`\n", id)
++		}
++	}
+ 	intent := c.Intent
+ 	if intent == "" {
+ 		intent = summary(c)
+diff --git a/internal/websterengine/sequence.go b/internal/websterengine/sequence.go
+index 3267b0ddc..2d8720410 100644
+--- a/internal/websterengine/sequence.go
++++ b/internal/websterengine/sequence.go
+@@ -1,5 +1,5 @@
+ // sequence.go checks that a batch list runs in dependency order.
+-// Dependencies come from card-level Targets and Uses ref matching.
++// Dependencies come from card-level Targets and Uses ref matching and from each card's After entries.
+ // internal/batcher owns grouping and order, and no batch it returns runs before a batch it depends on.
+ // This file asserts the order rather than deriving it: no batch may depend on one that runs after it.
+ 
+@@ -67,6 +67,10 @@ func backwardEdgeFinding(producer, consumer batcher.Batch) string {
+ 						producerNumber, a.Number, consumerNumber, b.Number, ref, a.Number, consumerNumber)
+ 				}
+ 			}
++			if planparser.DeclaresDependency(b, a) {
++				return fmt.Sprintf("batch %d (card %d) lists card %d under After, which batch %d holds, but batch %d runs first",
++					consumerNumber, b.Number, a.Number, producerNumber, consumerNumber)
++			}
+ 		}
+ 	}
+ 	return fmt.Sprintf("batch %d depends on batch %d, which runs later", consumerNumber, producerNumber)
+@@ -105,6 +109,8 @@ func firstSharedRef(producer, consumer planparser.Card, consumerUses bool) strin
+ //   - batch i's card a and batch j's card b share a Targets entry and a.Number < b.Number.
+ //     Declared card order then settles two writers of the same ref.
+ //
++// An edge i -> j is also added when batch j's card b lists batch i's card a under its After field.
++//
+ // Two Extends on one ref therefore make no edge unless both cards fence a line for one PATTERN.md entry ID.
+ //
+ // A shared entry between two cards' Uses never produces an edge, since a read creates no ordering against another read.
+@@ -142,6 +148,9 @@ func deriveEdges(batches []batcher.Batch) [][]int {
+ 					if a.Number < b.Number && firstSharedRef(a, b, false) != "" {
+ 						addEdge(i, j)
+ 					}
++					if planparser.DeclaresDependency(b, a) {
++						addEdge(i, j)
++					}
+ 				}
+ 			}
+ 		}
+diff --git a/internal/websterengine/sequence_test.go b/internal/websterengine/sequence_test.go
+index 118ebe7c6..5ddde4580 100644
+--- a/internal/websterengine/sequence_test.go
++++ b/internal/websterengine/sequence_test.go
+@@ -147,6 +147,14 @@ func TestCheckBatchOrder(t *testing.T) {
+ 			},
+ 			wantFindings: []string{`batch 1 (card 1) and batch 2 (card 2) both target "PATTERN.md" and card 1 comes first, but batch 2 runs first`},
+ 		},
++		{
++			name: "a card listing a later batch's card under After is refused",
++			in: []batcher.Batch{
++				{Cards: []planparser.Card{{Number: 2, Slug: "consumer", After: []string{"1-producer"}}}},
++				oneCardBatch(1, "producer", nil, nil),
++			},
++			wantFindings: []string{"batch 2 (card 2) lists card 1 under After, which batch 1 holds, but batch 2 runs first"},
++		},
+ 		{
+ 			name: "a two-batch cycle is refused",
+ 			in: []batcher.Batch{
