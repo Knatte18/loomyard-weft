@@ -1,62 +1,49 @@
-# Stop Weaver from stopping again on a step the parent already took
+# Fix Weaver stops that repeat on a step only the parent can take
 
-Three Weaver faults left a run stopped, or stopping again, on a step only the run's parent can take.
+Weaver could leave a run stopped, or stop it again, on a step only the run's parent can take.
+This change fixes three such cases.
 
-## A reset records the run's transition
+Closes #436
+Closes #437
+Closes #441
 
-`lym weaver reset` moves the task branch back to the run's start commit, then commits its plan restore and archived run record.
-That commit carried no `Run-Transition` trailer.
-A resume checks origin for the code tip the run's last transition names, and that transition still named a commit the reset had dropped.
-The dropped commit is on no branch, so the resume waited for a push that never lands.
+## What changes
 
-The reset's `Commit` seam in `internal/weavercli/wiring.go` now commits through `CommitAnchoredPathsWithTrailers` with the run's transition trailer,
-as `lym webster reset` already does.
-The commit's `Warp-SHA` is the start commit, so the resume after a reset passes the code-tip check.
-
-## An intended drift goes to the parent at once
-
-A batch attempt whose drift gate found a changed cell was re-prompted to restore the value until the gate's budget ran out.
-When the change is the batch's purpose, the attempt can only undo its own cards, and only the parent's `lym drift amend` accepts the drift.
-
-- `batchGateSpec` wraps the row's drift entry, named by the new `RunDeps.DriftGate`.
-  The entry still runs first.
-  When it fails and the attempt's report is `NEEDS_PARENT`, the failure becomes terminal, so no further re-prompt is sent and the needs-parent verdict stops the row.
-- The attempt records whether its drift entry was the one still failing (`AttemptState.DriftGateFailed`).
-  Its needs-parent stop then records that it awaits a drift amendment and how many amendments stood at the stop
-  (`StopRecord.AwaitsDriftAmend`, `StopRecord.DriftAmendments`).
-- A re-entry of such a stop refuses at once, starting no attempt, until the parent has recorded another amendment.
-  Its way forward is `lym drift amend`, then the re-entry step.
-- The batch prompt tells the attempt to report `NEEDS_PARENT`, naming `lym drift amend` and each cell, when a drift finding is its cards' intended result.
-
-## The re-entered attempt is told what the parent did
-
-After a needs-parent stop, the next attempt's "Why this attempt exists" section rendered `none`:
-the failure digest covered failed, lost and fault attempts alone.
-The attempt did not learn that the parent had settled the stop, so it repeated it.
-
-The digest now names the need the earlier attempt stopped on, says the parent has since settled the stop,
-and lists the drift amendments recorded since the stop.
-It ends by telling the attempt to let the batch's gates judge the committed tree before it reports `NEEDS_PARENT` again.
-`RunDeps.DriftAmendments` reads the amendments; `internal/loomcli` wires it to the drift scope record,
-rendering each amendment's kind, author and time, and its entries or accepted paths.
+- **Resume after `lym weaver reset`.**
+  The reset's records commit now carries the `Run-Transition` trailer, so the run's last transition names the start commit.
+  Before, the next resume waited for origin to receive a commit the reset had dropped.
+- **Re-entry after a needs-parent stop.**
+  The new attempt's prompt states the need, lists the drift amendments recorded since the stop,
+  and tells the agent to let the batch gates judge the committed tree before it reports `NEEDS_PARENT` again.
+- **Intended drift.**
+  The batch prompt tells the agent to rewrite its report as `NEEDS_PARENT`, with a `need` naming `lym drift amend` and the cells.
+  The drift gate's next failure under that report ends the attempt with no further re-prompt.
+  Running the row again before the parent records an amendment is refused without starting an attempt.
 
 ## Design decisions
 
-- The terminal hand-off applies to the drift entry alone.
-  A `NEEDS_PARENT` report over a failing card test keeps its re-prompts, since code can still clear that failure.
-  The verdict is unchanged either way: a `NEEDS_PARENT` report already ended the attempt as needs-parent.
-- Whether the attempt then lets the gates run before it asks again is left to the prompt.
-  Go does not reinterpret a `NEEDS_PARENT` report whose gates passed, since the report may name a step other than the earlier one.
-- A failed read of the amendments at stop time is appended to the stop's cause instead of failing the stop, so the stop record is still saved.
-- The weaver wiring in `internal/loomcli/wiring.go` folds one three-line closure onto one line, so that file still shrinks, and its file-length entry drops by one.
+- The hand-over is recognised by the report's `need` containing the text `lym drift amend`.
+  A `NEEDS_PARENT` report for another step keeps the drift gate's ordinary re-prompts and sets no refusal.
+- The drift gate still runs first, so a drift that the code has cleared passes whatever the report says.
+- A `pass_on_cap` drift entry is left as it was.
+- The refusal lifts once any new drift amendment exists; it does not check that the amendment covers the named cells.
+  The gate judges that on the next attempt.
+- The refusal comes before the plan baseline is restamped.
+- The Weaver state file gains optional fields for the stop's drift facts.
+- The drift expectation itself is unchanged:
+  a planner or worker still learns of a cell it does not cover only when the drift gate fails.
 
-## Tests
+## To check
 
-- `TestResetDepsFor_SeamsResetATaskPairThroughTheHub` now checks that the reset's records commit carries the run's `Run-Transition` trailer and the start commit as `Warp-SHA`.
-- `TestRun_Reentry` gains two cases.
-  One stops on a `NEEDS_PARENT` report over a failing drift entry, then checks that the re-step refuses with no new attempt.
-  It then records an amendment and checks that the re-entered attempt's prompt names the need, the amendment and the gate rule.
-  The other checks that the drift entry fails with a re-prompt under an OK report, and fails terminally under a `NEEDS_PARENT` report, naming the need and the drift.
+- `asksForDriftAmend` in `internal/weaverengine/strand.go` decides the hand-over, so that not every `NEEDS_PARENT` report triggers it.
+  It is a substring match: a `need` that mentions `lym drift amend` only to rule it out also counts.
+- `contracts/stencils/weaver/weaver-template-batch.md` asks for the report to be written exactly once,
+  and now allows one rewrite for a drift finding.
+  Check that the two instructions read as consistent.
+- A parent that wants the code fixed instead of the drift accepted still meets the refusal until an amendment is recorded.
+  Check that this is acceptable.
+- The new tests in `internal/weaverengine` use a fake runner, and the diff adds no test of `weaverDriftAmendments` in `internal/loomcli`.
+  An intended drift handed over by a live agent, amended and resumed, is worth running by hand.
 
 ## Merge danger
 
