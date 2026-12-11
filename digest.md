@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:53:29Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:53:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## orch-usage-limit-lost-on-save
+
+- 12-11 12:53 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:44 board-write by ly:orch: changed T26 orch-usage-limit-lost-on-save: released, status draft → none
+- 12-11 10:43 board-write by ly:orch: changed T26 orch-usage-limit-lost-on-save: profile none → light
+- 12-11 10:43 board-write by ly:orch: changed T26 orch-usage-limit-lost-on-save: handle B8 → T26, kind note → task, status none → draft
 
 ## tented-token-expiry-restart
 
@@ -383,12 +390,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:44 board-write by ly:orch: changed T27 gatefixer-await-error-kills: released, status draft → none
 - 12-11 10:43 board-write by ly:orch: changed T27 gatefixer-await-error-kills: profile none → light
 - 12-11 10:43 board-write by ly:orch: changed T27 gatefixer-await-error-kills: handle B9 → T27, kind note → task, status none → draft
-
-## T26 orch-usage-limit-lost-on-save
-
-- 12-11 10:44 board-write by ly:orch: changed T26 orch-usage-limit-lost-on-save: released, status draft → none
-- 12-11 10:43 board-write by ly:orch: changed T26 orch-usage-limit-lost-on-save: profile none → light
-- 12-11 10:43 board-write by ly:orch: changed T26 orch-usage-limit-lost-on-save: handle B8 → T26, kind note → task, status none → draft
 
 ## bug-hunt-gate
 
