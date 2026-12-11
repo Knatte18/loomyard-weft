@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:22:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:23:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-github-writes
+
+- 12-11 15:23 landing by ly:DOBBY: tent-github-writes: landed as c9dc0a4cc796
+- 12-11 14:32 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-11 14:32 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-11 14:32 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2: take fix option (a). The board entry's Delivers and record D1 name only four tented refusals (intake close, intake import's skipped close, Finalize's landing, selfreport create), so guarding PR-Review, lym beam pr/ready/pr close and pair teardown would widen the scope. The fixer narrows docs/tenter-network.md (the 'writes none' line, the 'routes allow no GitHub write' line and 'What tenting disables') and the doc comments that say a tent makes no GitHub write, so they claim only the four refusals and name the unguarded writers. Guarding those is filed as follow-up work.
+- 12-11 14:07 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:07 board-write by ly:orch: changed T6 tent-github-writes: released, status draft → none
 
 ## tenter-config-di-followup-9cd3e7
 
@@ -230,14 +239,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 11:29 board-write by ly:orch: changed E8 ts-language-skills-missing: body
 - 12-11 09:07 board-write by ly:orch: changed E8 ts-language-skills-missing: project none → typescript-hubs, because operator 2026-12-11: every TypeScript entry goes in its own project
 - 12-11 07:58 board-write by ly:triage: changed E8 ts-language-skills-missing: triage_skip, because triage: ts-language-skills-missing (E8) waits on work outside this repository, so the skip rule applies
-
-## tent-github-writes
-
-- 12-11 14:32 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-11 14:32 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-11 14:32 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2: take fix option (a). The board entry's Delivers and record D1 name only four tented refusals (intake close, intake import's skipped close, Finalize's landing, selfreport create), so guarding PR-Review, lym beam pr/ready/pr close and pair teardown would widen the scope. The fixer narrows docs/tenter-network.md (the 'writes none' line, the 'routes allow no GitHub write' line and 'What tenting disables') and the doc comments that say a tent makes no GitHub write, so they claim only the four refusals and name the unguarded writers. Guarding those is filed as follow-up work.
-- 12-11 14:07 run-start by ly:DOBBY: started the run's first pass
-- 12-11 14:07 board-write by ly:orch: changed T6 tent-github-writes: released, status draft → none
 
 ## teardown-readonly-scratch
 
@@ -1370,5 +1371,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 15:40 board-write by operator: changed T8 heddle-text-cut: depends_on; removed T5 heddle-shared-operator-layer; removed T10 sonnet-fan-bench
 - 12-10 15:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-10 15:24 settle by ly:triage: the triage agent settled its line: tasks made: `hub-events-commits-unpushed` (`hub-events-commits-unpushed`, `root-driven-beam-describer`); notes skipped: none; notes waiting: `ts-gatecli-task-followup-10b2e5`; notes gone: none, because B1 and E5 both change internal/dobbyengine, so they were merged into one draft darn task, profile solid, kept under B1's slug. E3 is alone in its gate group and not due, so it waits for a later line.
-- 12-10 15:23 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
