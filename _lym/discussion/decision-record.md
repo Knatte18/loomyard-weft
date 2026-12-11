@@ -52,4 +52,11 @@ Fix: restore the previous reading as `watch.Last` when a line is dropped.
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - age-dropped-watch-line-hides-stop (class design, severity MEDIUM, open in rounds 1)
+  - dropped-line-test-misses-prior-running-reading (class scope, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
