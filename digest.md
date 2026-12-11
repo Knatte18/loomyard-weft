@@ -1,7 +1,31 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:09:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:10:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## weft-history-squash
+
+- 12-11 19:10 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 19:01 run-start by ly:DOBBY: started the run's first pass
+- 12-11 18:59 board-write by ly:orch: changed T2 weft-history-squash: handle S1 → T2, kind note → task, recipe none → raddle, released
+- 12-11 18:59 landing by ly:DOBBY: weft-history-squash: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get weft-history-squash shows it
+- 12-11 18:58 board-write by operator: changed S1 weft-history-squash: handle T7 → S1, kind task → note, labels, profile solid → none, recipe motif → none, status running · Discussion-Bouncer → none
+- 12-11 18:58 board-write by operator: changed T7 weft-history-squash: discussed, record_body_sha256
+- 12-11 18:45 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 18:45 settle by ly:orch: resume
+- 12-11 18:45 settle by ly:orch: circling continue: Discussion-Bouncer round 1
+- 12-11 18:45 settle by ly:orch: decision add: Operator confirms the design: squash at the first dobby action of a new day, because The entry asked for the operator on this data-risk design; the operator gave it in chat and named when the daily run fires.
+- 12-11 18:44 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
+- 12-11 18:33 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 18:33 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 18:33 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 18:33 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-11 18:33 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-11 18:02 run-start by ly:DOBBY: started the run's first pass
+- 12-11 18:02 board-write by ly:orch: changed T7 weft-history-squash: released, status draft → none
+- 12-11 18:02 board-write by ly:orch: changed T7 weft-history-squash: profile none → solid, recipe none → motif
+- 12-11 18:02 board-write by ly:orch: changed T7 weft-history-squash: handle E10 → T7, kind note → task, status none → draft
+- 12-11 18:01 board-write by ly:orch: created E10 weft-history-squash (note)
 
 ## T8 strand-broker-daemon
 
@@ -69,29 +93,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 18:07 board-write by ly:orch: changed T11 drop-friction-reflect-row: profile none → light, recipe none → darn, triage_skip
 - 12-11 18:06 board-write by ly:orch: changed T11 drop-friction-reflect-row: depends_on, handle E2 → T11, kind note → task, status none → draft
 - 12-11 17:40 board-write by ly:triage: changed E2 drop-friction-reflect-row: triage_skip, because E2 drop-friction-reflect-row: triage_skip rule, work waits on runs in other hubs and machines draining
-
-## weft-history-squash
-
-- 12-11 19:01 run-start by ly:DOBBY: started the run's first pass
-- 12-11 18:59 board-write by ly:orch: changed T2 weft-history-squash: handle S1 → T2, kind note → task, recipe none → raddle, released
-- 12-11 18:59 landing by ly:DOBBY: weft-history-squash: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get weft-history-squash shows it
-- 12-11 18:58 board-write by operator: changed S1 weft-history-squash: handle T7 → S1, kind task → note, labels, profile solid → none, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-11 18:58 board-write by operator: changed T7 weft-history-squash: discussed, record_body_sha256
-- 12-11 18:45 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 18:45 settle by ly:orch: resume
-- 12-11 18:45 settle by ly:orch: circling continue: Discussion-Bouncer round 1
-- 12-11 18:45 settle by ly:orch: decision add: Operator confirms the design: squash at the first dobby action of a new day, because The entry asked for the operator on this data-risk design; the operator gave it in chat and named when the daily run fires.
-- 12-11 18:44 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
-- 12-11 18:33 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 18:33 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 18:33 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 18:33 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-11 18:33 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-11 18:02 run-start by ly:DOBBY: started the run's first pass
-- 12-11 18:02 board-write by ly:orch: changed T7 weft-history-squash: released, status draft → none
-- 12-11 18:02 board-write by ly:orch: changed T7 weft-history-squash: profile none → solid, recipe none → motif
-- 12-11 18:02 board-write by ly:orch: changed T7 weft-history-squash: handle E10 → T7, kind note → task, status none → draft
-- 12-11 18:01 board-write by ly:orch: created E10 weft-history-squash (note)
 
 ## E2 kwinplace-no-use-followup-7ae50c
 
