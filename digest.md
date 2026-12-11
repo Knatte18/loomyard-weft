@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T07:44:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T07:44:51Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B8 sandbox-doc-wiki-stale
+
+- 12-11 07:44 board-write by ly:orch: created B8 sandbox-doc-wiki-stale (note)
 
 ## typescript-hub-trial
 

@@ -4476,3 +4476,4 @@
 {"time":"2026-12-11T07:44:47.175521536Z","id":"31493f15966c08bd","machine":"neve","actor":"ly:orch","handle":"T2","slug":"typescript-hub-trial","kind":"board-write","what":"changed T2 typescript-hub-trial: body","why":""}
 {"time":"2026-12-11T07:44:49.126829279Z","id":"88e604d8f348aa88","machine":"neve","actor":"ly:orch","handle":"T2","slug":"typescript-hub-trial","kind":"board-write","what":"changed T2 typescript-hub-trial: released, status draft → none","why":""}
 {"time":"2026-12-11T07:44:50.167120446Z","id":"94301965df0f7159","machine":"neve","actor":"ly:DOBBY","slug":"typescript-hub-trial","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-11T07:44:51.187935534Z","id":"efe795a6c8eef987","machine":"neve","actor":"ly:orch","handle":"B8","slug":"sandbox-doc-wiki-stale","kind":"board-write","what":"created B8 sandbox-doc-wiki-stale (note)","why":""}
