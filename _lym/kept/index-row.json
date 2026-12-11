@@ -1,0 +1,16 @@
+{
+  "slug": "autonomy-levels-matrix",
+  "handle": "T16",
+  "title": "One table of what each autonomy level lets the orch decide",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "903ebe1806a3fa940e4927a7de62238ae5be8318",
+  "landing_time": "2026-12-11T15:55:40Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
