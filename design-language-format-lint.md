@@ -1,6 +1,6 @@
 # Format every language automatically where a row ends
 
-`language-format-lint` · Task · feature, gate, loom · landing · Finalize
+`language-format-lint` · Task · feature, gate, loom · done
 
 ## What the operator decided (2026-12-11)
 
