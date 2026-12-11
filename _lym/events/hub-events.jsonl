@@ -5299,3 +5299,4 @@
 {"time":"2026-12-11T15:09:19.897660314Z","id":"e5033e9f955e77e4","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-11T15:09:58.113750932Z","id":"0439b37bbc50b61e","machine":"neve","actor":"ly:DOBBY","slug":"autonomy-levels-matrix","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T15:14:08.44257693Z","id":"717e4668d8ded488","machine":"neve","actor":"ly:orch","handle":"E10","slug":"farm-over-ssh-only","kind":"board-write","what":"changed E10 farm-over-ssh-only: body","why":""}
+{"time":"2026-12-11T15:14:10.504022909Z","id":"6b60bea7fc904fe2","machine":"neve","actor":"ly:orch","handle":"T22","slug":"farm-over-ssh-only","kind":"board-write","what":"changed T22 farm-over-ssh-only: depends_on, handle E10 → T22, kind note → task, status none → draft","why":""}
