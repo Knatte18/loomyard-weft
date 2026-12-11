@@ -1,14 +1,20 @@
 {
   "stop": {
-    "id": "20261211T200952.365381616Z-2",
+    "id": "20261211T231748.058648895Z-3",
     "stop_key": {
-      "current_producer": "Plan-Write",
-      "history_length": 12,
-      "state": "paused"
+      "current_producer": "Weave",
+      "history_length": 25,
+      "state": "blocked"
     },
-    "class": "pause",
-    "facts": {}
+    "history_index": 24,
+    "class": "stale-build",
+    "facts": {
+      "class": "stale-build",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Weave/20261211T231748.058648895Z-3"
+    }
   },
-  "open": false,
-  "opened": 2
+  "open": true,
+  "opened": 3
 }
