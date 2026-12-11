@@ -1,0 +1,43 @@
+diff --git a/internal/boardengine/config_test.go b/internal/boardengine/config_test.go
+index cb2e511d5..6852b200b 100644
+--- a/internal/boardengine/config_test.go
++++ b/internal/boardengine/config_test.go
+@@ -50,8 +50,8 @@ func TestLoadConfig_ScalarKeysAndTemplateDefaults(t *testing.T) {
+ 			if cfg.DesignPrefix != "proposal-" {
+ 				t.Errorf("expected DesignPrefix %q, got %q", "proposal-", cfg.DesignPrefix)
+ 			}
+-			if got := cfg.Outputs().Types; !reflect.DeepEqual(got, []string{boardengine.SketchType, "bug", "enhancement"}) {
+-				t.Errorf("type names = %v; want [sketch bug enhancement]", got)
++			if got := cfg.Outputs().Types; !reflect.DeepEqual(got, []string{boardengine.SketchType, "bug", "enhancement", "feature", "research"}) {
++				t.Errorf("type names = %v; want [sketch bug enhancement feature research]", got)
+ 			}
+ 			for _, l := range cfg.Types {
+ 				if l.Description == "" {
+diff --git a/internal/boardengine/template.yaml b/internal/boardengine/template.yaml
+index 5f41e4a7f..3ed910b44 100644
+--- a/internal/boardengine/template.yaml
++++ b/internal/boardengine/template.yaml
+@@ -4,5 +4,7 @@ default_recipe: darn   # recipe a task with no recipe field runs
+ bundled_fixes_project: ""   # slug of the project bundled fixes go to, whose draft tasks are released one by one; "" names none
+ types:   # type labels with their descriptions: a note carries exactly one, a task one or more
+   bug: Something is broken or behaves wrongly
+-  enhancement: A new capability or an improvement to an existing one
++  enhancement: Something the tool already does gets cheaper, clearer or sturdier, with no new capability
++  feature: The tool gains something it cannot do today
++  research: A measurement, bench or study
+ labels: {}   # every other label, each with a description
+diff --git a/internal/boardengine/template_test.go b/internal/boardengine/template_test.go
+index e8fda93c4..96df69fa9 100644
+--- a/internal/boardengine/template_test.go
++++ b/internal/boardengine/template_test.go
+@@ -38,7 +38,9 @@ func TestConfigTemplate_ResolvesToDefaults(t *testing.T) {
+ 		{"bundled_fixes_project", ""},
+ 		{"types", map[string]any{
+ 			"bug":         "Something is broken or behaves wrongly",
+-			"enhancement": "A new capability or an improvement to an existing one",
++			"enhancement": "Something the tool already does gets cheaper, clearer or sturdier, with no new capability",
++			"feature":     "The tool gains something it cannot do today",
++			"research":    "A measurement, bench or study",
+ 		}},
+ 		{"labels", map[string]any{}},
+ 	}
