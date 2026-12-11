@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:50:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:50:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T30 dag-batcher-run-stops
 
+- 12-11 10:50 board-write by ly:orch: changed T30 dag-batcher-run-stops: released, status draft → none
 - 12-11 10:50 board-write by ly:orch: created T30 dag-batcher-run-stops (task); merged B2 dag-batcher-ignores-card-deps into dag-batcher-run-stops; merged B3 dag-estimate-code-symbol-path into dag-batcher-run-stops
 
 ## T15 weaver-stops-after-parent-step
