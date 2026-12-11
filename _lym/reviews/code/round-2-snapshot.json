@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "6fabe6609494f139b2e2dfdb4c9d034c98cb9698",
+  "added_decisions": [
+    {
+      "title": "account_dir left to area-network-policy; placeholder readings follow tenter's lym-agent policy",
+      "digest": "fce4798d0597646aa70a189483bdf69e6c8c14b3bfc958f75ec0a4346804645a"
+    }
+  ]
+}

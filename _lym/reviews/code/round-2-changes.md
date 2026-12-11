@@ -1,0 +1,10 @@
+docs/overview.md
+internal/claudecli/machine.go
+internal/claudecli/machine_test.go
+internal/shuttleengine/config.go
+internal/shuttleengine/config_test.go
+internal/shuttleengine/doc.go
+internal/shuttleengine/tenter.go
+internal/shuttleengine/tenter_test.go
+internal/tenting/tenting.go
+internal/tenting/tenting_test.go
