@@ -1,0 +1,17 @@
+{
+  "slug": "run-watch-halted-while-running",
+  "handle": "T2",
+  "title": "Run watch posts halted for a run at Code-Bouncer that is running",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "61479d0b2d5e400066a3c0cde917abb7e0e65573",
+  "landing_time": "2026-12-11T09:50:22Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
