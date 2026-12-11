@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:11:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:11:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 strand-identity-tent-check
+
+- 12-11 14:11 board-write by ly:orch: changed T1 strand-identity-tent-check: depends_on
+- 12-11 14:10 board-write by ly:orch: changed T1 strand-identity-tent-check: released, status draft → none
 
 ## edit-loop-notice-fires-on-fixers
 
@@ -19,10 +24,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T8 strand-broker-daemon
 
 - 12-11 14:10 board-write by ly:orch: changed T8 strand-broker-daemon: released, status draft → none
-
-## T1 strand-identity-tent-check
-
-- 12-11 14:10 board-write by ly:orch: changed T1 strand-identity-tent-check: released, status draft → none
 
 ## T14 creel-cross-hub-followup-213ce0
 
