@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:48:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:49:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## raddle-files-rel-followup-51b9b4
@@ -1496,6 +1496,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 18:49 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 18:47 board-write by operator: changed T6 autonomy-cells-overrides: depends_on; removed T12 raddle-files-rel-followup-51b9b4; removed T4 autonomy-slack-knockoffs
 - 12-11 18:41 settle by ly:AUTONOMY: dropped ly:tenter-policy-drift-check:darn's reply #7538, because its forward has no entry in the relay record
 - 12-11 18:40 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
