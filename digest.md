@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T07:41:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T07:44:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T2 typescript-hub-trial
 
+- 12-11 07:44 board-write by ly:orch: changed T2 typescript-hub-trial: body
 - 12-11 07:41 board-write by ly:orch: changed T2 typescript-hub-trial: profile none → driver, recipe none → darn
 - 12-11 07:41 board-write by ly:orch: changed T2 typescript-hub-trial: handle F2 → T2, kind note → task, status none → draft
 - 12-11 07:41 board-write by ly:orch: changed F2 typescript-hub-trial: body
@@ -278,9 +279,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E1 area-network-policy
 
 - 12-10 17:26 board-write by ly:orch: changed E1 area-network-policy: body
-- 12-10 07:42 board-write by ly:orch: changed E1 area-network-policy: brief
-- 12-10 07:42 board-write by ly:orch: changed E1 area-network-policy: depends_on
-- 12-10 07:42 board-write by ly:orch: changed E1 area-network-policy: body, title
 
 ## ts-gatecli-task-followup-10b2e5
 
@@ -651,9 +649,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 07:48 settle by ly:AUTONOMY: handed question #7009 on to ly:orch, because the answerer escalated: The core plan fits the entry's Limits and could be allowed on their own: the entry's Limits line allows "At most 24 gate calls in total, `lym gate test --wait --no-carry --host local --tier <n> ./<pkg> -- -count=1 -v`, from this worktree, one at a time in the foreground: per package at most two tier1 calls and two tier2 calls, plus at most 12 calls that run one test or one group with `-run`". The asker's (A) stays within two tier1 and two tier2 calls per package, and (B) stays within 12 `-run` calls, for 24 at most. The asker also asks to allow or refuse two additions, and neither the entry nor the decision record mentions either: (1) the bash `time` keyword in front of each call, and (2) GIT_TRACE2_EVENT and GIT_TRACE2_ENV_VARS set in the environment of the (B) calls, writing git trace files under .scratch. The record's Decisions and Constraints sections are empty, and the run has no plan. The Limits line fixes the call shape, and the git trace adds work to each git process, which could skew the very timings the report measures. Whether to allow either addition is a design choice the record leaves open, so it goes to the orch.
 - 12-10 07:48 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-10 07:47 settle by ly:AUTONOMY: started an answerer for question #7009 from ly:test-speed-deep-analysis:darn, because the answerer-start row gives lym the start at the run's level
-- 12-10 07:43 run-start by ly:DOBBY: started the run's first pass
-- 12-10 07:43 board-write by ly:orch: changed T4 test-speed-deep-analysis: released, status draft → none
-- 12-10 07:42 board-write by ly:orch: created T4 test-speed-deep-analysis (task)
 
 ## purity-guard-matches-runget
 
