@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:53:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:53:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T12 beam-ready-skips-owner-check
+## beam-ready-skips-owner-check
 
+- 12-11 12:53 landing by ly:DOBBY: beam-ready-skips-owner-check: landed as 9194b2a7d49b
 - 12-11 12:53 board-write by operator: removed T12 beam-ready-skips-owner-check
 - 12-11 12:33 run-start by ly:DOBBY: started the run's first pass
 - 12-11 10:44 board-write by ly:orch: changed T12 beam-ready-skips-owner-check: released, status draft → none
