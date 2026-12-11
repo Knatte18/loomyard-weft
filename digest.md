@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-11T13:53:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## area-network-policy
+## T1 area-network-policy
 
+- 12-11 13:53 board-write by operator: changed T1 area-network-policy: status running · Raddle-File → done
 - 12-11 13:53 settle by ly:AUTONOMY: batched the held-turn notice #7378 of ly:area-network-policy:raddle, because its last question was answered at 2026-12-11T13:53:46Z and it has posted nothing since
 - 12-11 13:53 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7374 to ly:area-network-policy:raddle, because the orch answered the forward of the question
 - 12-11 13:53 settle by ly:AUTONOMY: handed question #7374 on to ly:orch, because the answerer escalated: The question asks to approve the raddle proposal at /home/knatte/Code/loomyard-LYMHUB/area-network-policy/_lym/raddle/proposal.yaml or to name what to change in it. A raddle split's approval is the orch's alone, so this case hands it on to the orch.
