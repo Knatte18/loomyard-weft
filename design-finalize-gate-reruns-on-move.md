@@ -1,6 +1,6 @@
 # Finalize gate reruns every time the parent branch moves, docs-only moves included
 
-`finalize-gate-reruns-on-move` · Task · bug, landing, gate · running · Code-Burler-Review
+`finalize-gate-reruns-on-move` · Task · bug, landing, gate · done
 
 Imported from [issue #444](https://github.com/Knatte18/loomyard/issues/444).
 
