@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:55:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:55:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## close-window-after-run-shed
+## T4 close-window-after-run-shed
 
+- 12-11 15:55 board-write by operator: changed T4 close-window-after-run-shed: status running · Raddle-File → done
 - 12-11 15:55 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7422 to ly:close-window-after-run-shed:raddle, because the orch answered the forward of the question
 - 12-11 15:55 settle by ly:AUTONOMY: handed question #7422 on to ly:orch, because the answerer escalated: The question asks for approval of the raddle proposal at /home/knatte/Code/loomyard-LYMHUB/close-window-after-run-shed/_lym/raddle/proposal.yaml (3 darn/light parts, $39.40 expected). A raddle split's approval, or naming what to change in one, is the orch's alone, so the run's records cannot answer it.
 - 12-11 15:55 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
