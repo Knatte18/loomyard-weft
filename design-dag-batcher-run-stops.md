@@ -1,6 +1,6 @@
 # Dag batcher: a card batched before its dependencies, and a code-symbol path failing the estimate
 
-`dag-batcher-run-stops` · Task · bug, webster · running · Code-Burler-Fix
+`dag-batcher-run-stops` · Task · bug, webster · halted · Code-Bouncer
 
 Two dag batcher bugs that stop a run at its first Weave step, both seen in task `temperature-radial-columns`.
 
