@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:08:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:08:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T19 farm-node-carrie-followup-8a4e8d
+
+- 12-11 15:08 board-write by ly:orch: changed T19 farm-node-carrie-followup-8a4e8d: released, status draft → none
+- 12-11 15:08 board-write by ly:orch: changed T19 farm-node-carrie-followup-8a4e8d: profile none → light
+- 12-11 15:08 board-write by ly:orch: changed T19 farm-node-carrie-followup-8a4e8d: depends_on, handle E7 → T19, kind note → task, status none → draft
+- 12-11 14:23 board-write by operator: created E7 farm-node-carrie-followup-8a4e8d (note)
 
 ## close-window-after-run-shed
 
@@ -48,12 +55,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 15:08 board-write by ly:orch: changed T21 board-raddle-wai-followup-38217f: profile none → solid
 - 12-11 15:08 board-write by ly:orch: changed T21 board-raddle-wai-followup-38217f: depends_on, handle E8 → T21, kind note → task, status none → draft
 - 12-11 14:31 board-write by operator: created E8 board-raddle-wai-followup-38217f (note)
-
-## T19 farm-node-carrie-followup-8a4e8d
-
-- 12-11 15:08 board-write by ly:orch: changed T19 farm-node-carrie-followup-8a4e8d: profile none → light
-- 12-11 15:08 board-write by ly:orch: changed T19 farm-node-carrie-followup-8a4e8d: depends_on, handle E7 → T19, kind note → task, status none → draft
-- 12-11 14:23 board-write by operator: created E7 farm-node-carrie-followup-8a4e8d (note)
 
 ## R1 codex-web-hook-probe
 
