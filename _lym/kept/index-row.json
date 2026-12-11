@@ -1,0 +1,17 @@
+{
+  "slug": "gate-farm-first",
+  "handle": "T13",
+  "title": "Add gate_host farm-first and show it in the Bolt README Farm row",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "390d21c1ee99a80dea748824fbd39ec16c90e602",
+  "landing_time": "2026-12-11T15:29:53Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
