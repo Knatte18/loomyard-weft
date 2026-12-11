@@ -1,6 +1,6 @@
 # Detect a _tenter/ change at the Bolt pull
 
-`tenter-config-di-followup-606710` · Task · enhancement, fabric, shuttle, config
+`tenter-config-di-followup-606710` · Task · enhancement, fabric, shuttle, config · starting · Worktree-Create
 
 Depends on: [`ts-worktree-no-node-modules`](design-ts-worktree-no-node-modules.md)
 
