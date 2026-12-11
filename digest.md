@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:20:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:21:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## reed-replay-rewr-followup-f23a98
