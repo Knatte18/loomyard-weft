@@ -33,3 +33,10 @@ Operator decision (2026-12-11): an orch left in its pane comes back as the same 
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-299ff4 -->
+- Ruled by arbiter on 2026-12-11, on finding F1, at round 1 at Code-Bouncer of run orch-exit-resumes: Accept the gap. The exit note joins the exit relaunch's resume and its missing-transcript fresh fallback, as the board entry asks. The watcher's later fresh restart after a refusal seen at the first turn end stays the shared existing path and carries no note, as before this change.
+  Follow-up work outside the run, filed as the board note orch-exit-resume-followup-299ff4 (Exit note on the fresh restart after a late resume refusal).
+<!-- /lym:ruling arbiter-r1-299ff4 -->
