@@ -1,0 +1,16 @@
+{
+  "slug": "tenter-config-di-followup-606710",
+  "handle": "T1",
+  "title": "Detect a _tenter/ change at the Bolt pull",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "8ba2f25e9927b32018f030a9230bb5eccc2e277e",
+  "landing_time": "2026-12-11T09:54:25Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
