@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## autonomy-presence-levels
 
+- 12-11 17:34 settle by ly:AUTONOMY: handed question #7454 on to ly:orch, because the answerer escalated: The question asks to approve the raddle proposal at /home/knatte/Code/loomyard-LYMHUB/autonomy-presence-levels/_lym/raddle/proposal.yaml or to name what to change in it. A raddle split's approval is the orch's alone, so the answerer hands it on.
 - 12-11 17:34 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-11 17:33 settle by ly:AUTONOMY: started an answerer for question #7454 from ly:autonomy-presence-levels:raddle, because the answerer-start row gives lym the start at the run's level
 - 12-11 17:33 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
