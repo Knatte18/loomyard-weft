@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:40:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:41:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenter-policy-drift-check
@@ -1474,6 +1474,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 18:41 settle by ly:AUTONOMY: dropped ly:tenter-policy-drift-check:darn's reply #7538, because its forward has no entry in the relay record
 - 12-11 18:40 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-11 18:37 settle by ly:AUTONOMY: dropped ly:writer-gate-runs-guards:darn's reply #7529, because its forward has no entry in the relay record
 - 12-11 18:36 board-write by operator: changed T3 tented-tmpdir-per-session: depends_on; changed T8 strand-broker-daemon: depends_on; changed T20 farm-listener-tent-test: depends_on; changed T14 tenter-policy-drift-check: depends_on; removed T1 strand-identity-tent-check
