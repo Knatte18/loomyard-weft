@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:09:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:09:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## strand-broker-daemon
+## T8 strand-broker-daemon
 
+- 12-11 19:09 board-write by operator: replaced the decision record of T8 strand-broker-daemon
 - 12-11 19:09 settle by ly:orch: decision add: No-tenter refusal names the lym binary, because lym carries tenter in-process, so the binary is what the operator must fix; naming a PATH install would point at something lym never runs.
 - 12-11 19:09 board-write by operator: replaced the decision record of T8 strand-broker-daemon
 - 12-11 19:09 settle by ly:orch: decision add: Identity records lie per anchor, because This is how strand-identity-tent-check landed them; the per-socket wording in D2 predates that code, and filtering by Socket gives the same placement.
