@@ -1,0 +1,14 @@
+{
+  "session_id": "f589ac01-c421-4d85-82e3-324f6ddc26ce",
+  "row": "Plan-Write",
+  "role": "plan",
+  "model": "claude-opus-5-5",
+  "engine": "claude",
+  "input_tokens": 120,
+  "cache_write_tokens": 270818,
+  "cache_read_tokens": 7358805,
+  "output_tokens": 79242,
+  "cost_usd": 4.411171,
+  "started": "2026-12-11T20:09:55Z",
+  "ended": "2026-12-11T20:19:50Z"
+}

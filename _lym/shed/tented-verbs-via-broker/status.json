@@ -1,12 +1,11 @@
 {
-  "current_producer": "Plan-Write",
+  "current_producer": "Plan-Bouncer",
   "state": "running",
   "error": "",
-  "entered_row": "Plan-Write",
   "pause_requested": false,
   "activity": {
-    "now": "Plan-Write",
-    "last": "Plan-Write → goto",
+    "now": "Plan-Bouncer",
+    "last": "Plan-Write → done",
     "wait": ""
   },
   "history": [
@@ -137,6 +136,22 @@
       "output": "",
       "at": "2026-12-11T20:09:49Z",
       "by": "orch"
+    },
+    {
+      "producer": "Plan-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/tented-verbs-via-broker/_lym/plan/00-overview.md",
+      "at": "2026-12-11T20:19:51Z",
+      "started_at": "2026-12-11T20:09:53Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "plan",
+          "kind": "gate",
+          "start": "2026-12-11T20:19:39.082500147Z",
+          "end": "2026-12-11T20:19:50.381362522Z"
+        }
+      ]
     }
   ],
   "product": {
