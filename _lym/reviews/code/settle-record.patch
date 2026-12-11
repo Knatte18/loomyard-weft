@@ -1,0 +1,33 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 4cac5127f..ac9c925dc 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -521,7 +521,7 @@ and leaves the rest of the report as it was.
+ - [gatecli-task-gate-remeasure-2026-12-10](speed/gatecli-task-gate-remeasure-2026-12-10.md) — `internal/gatecli`'s tier1 in a task's gate after its farm-rig tests moved to landing, two calls at a quieter load against the 20 s target.
+   Outcome: open; nothing has yet acted on the study.
+ - [run-time-savings-study](run-time-savings-study.md) — where a week of landed darn runs and two weeks of arras runs still spend time they need not, read from reports, run records and code, with each place ranked by minutes saved per run.
+-  Outcome: open; nothing has yet acted on the study.
++  Outcome: open; rank 3 is declined, since the Bouncer already verifies reported BLOCKING fixes before it escalates, 64 of the 67 round-1 continues, of every kind, answered a decision-class escalation while 3 were budget continues over open BLOCKING entries, and in 16 of the 31 runs whose round 2 raised a BLOCKING finding it was a defect the round-1 fix introduced or round 1 missed; ranks 1, 2, 4 and 5 are still open.
+ 
+ ## survey — ideas from outside projects
+ 
+diff --git a/docs/research/run-time-savings-study.md b/docs/research/run-time-savings-study.md
+index b5596fcd7..8e9ad2017 100644
+--- a/docs/research/run-time-savings-study.md
++++ b/docs/research/run-time-savings-study.md
+@@ -6,7 +6,14 @@ commit: 8d54ca18f
+ by: run-time-savings-study, darn writer on claude-opus-5-5
+ status: open
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  open; rank 3 is declined, since the Bouncer already verifies the BLOCKING findings a fixer reports fixed
++  before it escalates a round.
++  Of the week's 67 round-1 continues of every kind, 64 answered a decision-class escalation, which needs a fixer, not a verify pass,
++  and 3 were budget continues over open BLOCKING entries.
++  Of the 31 runs whose round 2 raised a BLOCKING finding, 14 held a round-1 finding still open,
++  mostly one the parent held; 8 held a defect the round-1 fix introduced, 8 one round 1 missed,
++  and 1 a MEDIUM finding fixed in part.
++  Ranks 1, 2, 4 and 5 are still open.
+ ```
+ 
+ A landed darn run now takes a median of 34 minutes of active time.
