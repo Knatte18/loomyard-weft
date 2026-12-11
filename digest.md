@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T21:35:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T21:35:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tented-verbs-via-broker
 
+- 12-11 21:35 settle by ly:orch: hold: Parked at Dependency-Await on strand-broker-daemon; held to stop the knock-off; the orch resumes it when that lands.
 - 12-11 21:35 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-11 20:55 board-write by operator: replaced the decision record of T9 tented-verbs-via-broker
 - 12-11 20:47 knock-off by ly:DOBBY: knock-off tented-verbs-via-broker Run-Shed/20261211T202636.876149586Z-1: failed at Run-Shed with settle: orch for 20 minutes; nothing settled it since its chase fell due at 2026-12-11T20:36:44Z; way forward: reply here with how to settle it
