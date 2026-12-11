@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:48:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:48:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T29 running-project-body-uneditable
 
+- 12-11 10:48 board-write by ly:orch: changed T29 running-project-body-uneditable: released, status draft → none
 - 12-11 10:48 board-write by ly:orch: changed T29 running-project-body-uneditable: profile none → light
 - 12-11 10:48 board-write by ly:orch: changed T29 running-project-body-uneditable: handle E7 → T29, kind note → task, status none → draft
 
