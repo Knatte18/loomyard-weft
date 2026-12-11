@@ -1,47 +1,46 @@
-# Keep lym's git out of unnamed bare repositories and submodules
+# Keep git children out of unnamed bare repositories and submodules
 
-Every git child `internal/gitexec` starts, except the unconfined `git config`, config listing, `--version` and `remote get-url` calls, now carries three more fixed overrides:
-`-c safe.bareRepository=explicit`, `-c submodule.recurse=false` and `-c diff.ignoreSubmodules=all`.
-They join `core.fsmonitor=false` in `fixedOverrides` (`internal/gitexec/confine.go`).
+## What changes
 
-Why: a program that can write in a worktree can lay a bare repository, or a submodule, where a later git call made outside its confinement will find it.
-With these keys git takes a bare repository only when the call names it with `--git-dir`,
-never one it discovers from the directory it runs in,
-and a command that would recurse into a submodule stays out of it.
-A repository's own config cannot turn them back, since `-c` wins over every config file.
+Every confined git child in `internal/gitexec` now starts with three more fixed overrides, beside `core.fsmonitor=false`:
 
-## What changes for callers
+- `safe.bareRepository=explicit`: git takes a bare repository only when the call names it with `--git-dir`, never one it finds from the directory it runs in.
+- `submodule.recurse=false`: a command that would recurse into a submodule stays out of it.
+- `diff.ignoreSubmodules=all`: a status or diff reports no change inside a submodule.
 
-- A git call whose working directory is a bare repository now fails unless it names that repository.
-  `gitrepo.NewBare(path)` returns a handle whose every run passes `--git-dir=.`;
-  `gitrepo.New` stays for checkouts.
-  The one production site that runs git inside a bare repository, the local bare seeding in `internal/fabricengine/seedlocalbares.go`, uses it.
-- Tests that run git through `gitexec` or `gitrepo` inside a bare fixture repository now pass `--git-dir=.` or use `gitrepo.NewBare`.
-  `fabricengine`'s shared test helpers `refAt` and `syncGit` are called with both kinds of fixture,
-  so a test-only `gitArgsFor` adds `--git-dir=.` for a directory with no `.git` entry and a top-level `HEAD`.
-  Raw `exec.Command` git calls and the `gitkit`/`hubforge` helpers do not go through `gitexec` and are unchanged.
-- A `status` or `diff` through `gitexec` reports no change inside a submodule or committed nested repository.
-  In a project that has submodules, a clean-tree check through `gitexec` no longer sees a modified submodule.
-- The webster raw-git guard (`cmd/lym/rawgitmutation_test.go`) bans `gitrepo.NewBare(` as it bans `gitrepo.New(`.
+A tented program could otherwise plant a bare repository or a submodule in a worktree and time it to a host git call.
+The overrides narrow that route and do not close it.
+`git add` and the diff plumbing still enter a gitlink whatever these keys say.
+A filter driver that a nested repository's own config defines, picked by a `.gitattributes` there, still runs.
+A planted `.git` file's `gitdir:` line still sends git to whatever directory it names.
+The package doc's Repository config section states the three keys and these bounds.
 
-## Design decisions
+## Knock-on changes
 
-- The bare-repository opt-in is explicit at the call site rather than detected from the working directory.
-  Detecting "this directory is a bare repository, so pass `--git-dir`" would accept exactly the planted bare repository the key exists to refuse.
-- This narrows the route and does not close it, as the package doc now states:
-  `git add` and the diff plumbing still enter a gitlink whatever those keys say,
-  a filter driver a nested repository's own config defines, picked by a `.gitattributes` there, still runs,
-  and a planted `.git` file's `gitdir:` line still sends git to whatever directory it names.
+`safe.bareRepository=explicit` makes git refuse a bare repository it is only run inside, so the callers that run git in one needed a way to name it:
+
+- `gitrepo.NewBare(path)` wraps a bare repository like `New` and starts every git run of the handle with `--git-dir=.`.
+  `Repo` carries the option in a new `gitDirArgs` field that every `run*` helper prepends.
+- `internal/fabricengine/seedlocalbares.go` and `internal/loomcli/pusher_integration_test.go` now open their bare repositories with `NewBare`.
+  The other integration tests that run git in a bare repository through `gitexec.Run`, `RunGit` or a local helper add `--git-dir=.` by hand.
+- Any caller outside this diff that runs git inside a bare repository without `--git-dir` now fails.
+- `diff.ignoreSubmodules=all` would hide a staged gitlink change from lym's own staged-change checks.
+  `StageAndCommit`, `StageAllAndCommit`, `CommitEmpty`, `CherryPick`, the merge's staged check, `NewPathsIn`, `StagedPaths` and `ChangedPaths` pass `--ignore-submodules=none` on their `diff` calls to keep reporting them.
+- The raw-git-mutation guard in `cmd/lym/rawgitmutation_test.go` bans `gitrepo.NewBare(` as it does `gitrepo.New(`, so the new constructor is no way around the fabric.
+- `pattern/PATTERN-gitrepo-client-boundary.md` and the `gitrepo` package doc state the new rule and the constructor.
 
 ## Tests
 
-`TestRun_EntersNoRepositoryTheCallDoesNotName` (`internal/gitexec/confine_unix_test.go`) drives real git:
-a call in a bare repository is refused with a `*GitError` and succeeds once it passes `--git-dir=.`;
-a repository whose own config sets `diff.ignoreSubmodules=none` and `submodule.recurse=true` reports no change from `status --porcelain` after a committed nested repository's file is modified.
+`TestRun_EntersNoRepositoryTheCallDoesNotName` in `internal/gitexec/confine_unix_test.go` drives real git.
+It checks that a bare repository is refused as the run directory and taken with `--git-dir=.`.
+It also checks that a `status` and a `grep` in a repository whose own config asks for submodules reach nothing inside a modified one.
 
-## Docs
+## To check by hand
 
-The `gitexec` package doc's Repository config section, the `gitrepo` package doc and the Repository programs rule of `pattern/PATTERN-gitrepo-client-boundary.md` state the new keys, the `--git-dir` opt-in and the remaining bounds.
+- `confine_unix_test.go`: the submodule half of the new test sets `submodule.recurse` to `true` in the repository scope and checks `grep` and `status`.
+  The test may still pass if `submodule.recurse=false` alone is dropped from `fixedOverrides`, since `diff.ignoreSubmodules=all` and the grep's own handling might carry the result.
+  Remove that one override and run the test to see whether it fails.
+- Nothing ran against a git older than the version in use here; the keys come from a README tested on git 2.53.
 
 ## Merge danger
 
