@@ -1,0 +1,20 @@
+{
+  "number": 2,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 15,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-11T16:44:16.616553629+01:00",
+  "deadline": "2026-12-11T17:14:16.616553629+01:00",
+  "strand_guid": "6eacca76b9d17ec55b9f2d423ce54485",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/raddle-files-released/_lym/shed/raddle-files-released/drive-reports/drive-envelope-20261211-164416-4d80.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/raddle-files-released/_lym/shed/raddle-files-released/drive-reports/drive-report-20261211-164416-7396.md",
+  "snapshot": {
+    "head": "cd9458eaec938b6506c72e68403bca2a36ef301d",
+    "branch": "raddle-files-released",
+    "dirty": {}
+  }
+}

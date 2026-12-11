@@ -1,0 +1,18 @@
+verdict: resume
+reason: |-
+  Code review round 2 escalated with cause decision. The round is at the perch's hard cap, and its extra round is closed.
+  The round has no BLOCKING finding and no refusal, and its live gate is not red. The Bouncer's verdict is CONVERGED.
+  F1 (consistency, MEDIUM), the steps-warning comment at internal/loomcli/raddlewiring.go:249-250, is already fixed by commits c120e6999 and cd9458eae.
+  The comment now says that a filed task's run may already have started when the parent reads the warning, which is what ruling arbiter-r1-34b548 asked for.
+  F2 (decision, MEDIUM) is the parked-part gap. The record's ruling arbiter-r1-772b50 already settles it with option (a).
+  The board refuses to release a task under a park, so such a part is filed draft, and offerDrafts' raddle-store guard never offers it.
+  The finding only asks for that ruling to be recorded. The scope is closed, so decision add refuses that entry. I rule F2 here instead.
+  The ruling leaves no fixer work, because the code and the docs already describe this behaviour.
+  The release that follows a lifted park is outside this entry's goal. Board note raddle-files-rel-followup-772b50 already tracks it, so this ruling files no new follow-up.
+  With no fixer work left, no BLOCKING finding and no red gate, I accepted the round.
+verbs:
+  - |-
+    lym loom circling accept raddle-files-released --why "Arbiter ruling at round 2 (hard cap, cause decision, no BLOCKING finding, live gate not red): F2 (parked part filed draft) is accepted as a gap per ruling arbiter-r1-772b50, since the board refuses to release a parked task; no fixer work; release after the park lifts is tracked by board note raddle-files-rel-followup-772b50. F1 (steps-warning comment) is fixed in cd9458eae."
+rulings:
+  - finding: F2
+    call: "Option (a), as ruling arbiter-r1-772b50 already holds. A part under a park is filed draft, because the board refuses to release a parked task. It stays draft until someone releases it by hand, and the autonomy module never offers it. There is no fixer work, and the release after the park lifts stays with board note raddle-files-rel-followup-772b50."
