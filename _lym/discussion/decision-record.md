@@ -46,3 +46,9 @@ The agent reading the output is told about go.mod in a project with none.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-593041 -->
+- Ruled by arbiter on 2026-12-11, on finding F1, at round 1 at Code-Bouncer of run tenting-read-fails-closed: Keep the change: lym claude refuses with the way forward on any failed shuttle config load, as the gate's CodeRunConfinement already does, since the board entry's goal says lym claude stays confined when the shuttle config fails to load.
+<!-- /lym:ruling arbiter-r1-593041 -->
