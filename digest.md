@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## farm-listener-tent-test
 
+- 12-11 19:01 settle by ly:AUTONOMY: handed question #7544 on to ly:orch, because the answerer escalated: The record leaves the choice open and the answer would change the run's scope. The decision record has empty Scope, Decisions and Constraints sections, and the run has no plan. The entry's Idea says a request naming another worktree, a raw command or a config change is refused. Option A drops the worktree and command checks from that sentence and files them as a board note. Option B builds the checks and changes the socket protocol and the gateslot lease path. Both choices are design decisions that the entry and record do not settle, so the orch decides.
 - 12-11 19:01 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-11 19:01 settle by ly:AUTONOMY: started an answerer for question #7544 from ly:farm-listener-tent-test:darn, because the answerer-start row gives lym the start at the run's level
 - 12-11 18:59 run-start by ly:DOBBY: started the run's first pass
