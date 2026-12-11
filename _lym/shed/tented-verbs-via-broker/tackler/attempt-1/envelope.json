@@ -1,0 +1,11 @@
+{
+  "verdict": "hand-back",
+  "reason": "The stop is a bootstrap refusal (trace b8deb82f347e6cc1, status.json error field): run \"tented-verbs-via-broker\" is parked at Dependency-Await until its dependencies land. The DependencyAwait row (internal/loomshed/dependencyawait.go, Call and park) yields while the board entry's dependencies are pending, and the park mark is written only when they are pending. Neither the status history (Run-Shed stuck at 20:09:40Z and 20:09:55Z, both Plan-Write/Plan-Bouncer, no park entry) nor the driver log (trace-20261211T202633Z-04146304fe253445-2905226.log, which shows only the tackler spawn) records which dependency is pending or that it has landed. So the cause is the dependency wait itself, not a fault in the run. A plain re-launch would be refused again until the dependencies land, so it does not settle the stop. The alternatives (goto and resume, or cancel) change the run's plan or destroy it, which is the run's parent's decision.",
+  "question": "The run is parked at Dependency-Await, waiting on dependencies it has not yet recorded as landed. Which do you want? (1) Recommended: wait. Leave the run parked and let the owner machine's dobby resume it once its dependencies land. No action now; re-check the run after the dependencies merge. (2) Move the run with \"lym loom goto --to \u003crow\u003e\" in the task worktree (for example to Plan-Write, so the plan is rewritten against the current tree), then \"lym loom resume\". Use this only if the dependencies should not be waited for. (3) Cancel with \"lym batten cancel tented-verbs-via-broker\". This discards the run. One answer settles this stop: option 1 if the dependencies are still in flight, option 2 if they should not be awaited.",
+  "goto": "",
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/loomyard/_lym/shed/tented-verbs-via-broker/tackler/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/loomyard/_lym/shed/tented-verbs-via-broker/tackler/attempt-1/verdict.yaml",
+  "case_brief_path": ""
+}

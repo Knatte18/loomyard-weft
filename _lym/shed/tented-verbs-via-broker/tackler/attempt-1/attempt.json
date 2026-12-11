@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Run-Shed",
+    "history_length": 7,
+    "state": "failed"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "snapshot": {
+    "head": "",
+    "branch": "",
+    "dirty": null
+  },
+  "spawned_at": "2026-12-11T21:26:36.974428505+01:00",
+  "deadline": "2026-12-11T21:36:36.974428505+01:00",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/loomyard/_lym/shed/tented-verbs-via-broker/drive-reports/drive-envelope-20261211-212636-0e46.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/loomyard/_lym/shed/tented-verbs-via-broker/drive-reports/drive-report-20261211-212636-9acc.md",
+  "strand_guid": "719ec29f19fafaa37e168aceac4acbd7"
+}

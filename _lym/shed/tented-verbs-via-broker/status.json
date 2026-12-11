@@ -1,12 +1,12 @@
 {
   "current_producer": "Run-Shed",
-  "state": "running",
-  "error": "",
+  "state": "failed",
+  "error": "run \"tented-verbs-via-broker\" cannot act: the run is parked at Dependency-Await until its dependencies land; way forward: wait for the owner machine's dobby to resume it once its dependencies land, or run `lym loom goto --to \u003crow\u003e` in the task worktree to move it, then `lym loom resume`, or run `lym batten cancel tented-verbs-via-broker` to cancel it",
   "pause_requested": false,
   "activity": {
     "now": "Run-Shed",
-    "last": "Open-IDE → skipped",
-    "wait": ""
+    "last": "Run-Shed → bounced to Run-Shed",
+    "wait": "run \"tented-verbs-via-broker\" cannot act: the run is parked at Dependency-Await until its dependencies land; way forward: wait for the owner machine's dobby to resume it once its dependencies land, or run `lym loom goto --to \u003crow\u003e` in the task worktree to move it, then `lym loom resume`, or run `lym batten cancel tented-verbs-via-broker` to cancel it"
   },
   "history": [
     {
@@ -47,6 +47,28 @@
       "output": "",
       "at": "2026-12-11T19:27:01Z",
       "reason": "batten.open_ide = false",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child running → paused at Plan-Bouncer",
+      "at": "2026-12-11T20:09:40Z",
+      "started_at": "2026-12-11T20:09:40Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child running → paused at Plan-Bouncer",
+      "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child paused → running at Plan-Write",
+      "at": "2026-12-11T20:09:55Z",
+      "started_at": "2026-12-11T20:09:54Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child paused → running at Plan-Write",
       "machine": "neve"
     }
   ]
