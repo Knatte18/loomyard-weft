@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:22:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:23:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-node-carried-without-lock
+
+- 12-11 14:23 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the dependency-read signal the board entry's Idea prescribes; judging carried programs from the provisioned toolchains is filed as follow-up work. F2 and F3 were fixed in round 1 (7b57016f1, 6ebc550a8, 0f0bbcdb6). No BLOCKING finding, live gate not red.
+- 12-11 14:10 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:10 board-write by ly:orch: changed T11 farm-node-carried-without-lock: released, status draft → none
+- 12-11 14:10 board-write by ly:orch: changed T11 farm-node-carried-without-lock: profile none → light, recipe none → darn
+- 12-11 14:10 board-write by ly:orch: changed T11 farm-node-carried-without-lock: handle B2 → T11, kind note → task, status none → draft
+- 12-11 12:11 board-write by ly:orch: created B2 farm-node-carried-without-lock (note)
 
 ## edit-loop-notice-fires-on-fixers
 
@@ -67,14 +76,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 14:10 board-write by ly:orch: changed T12 teardown-readonly-scratch: handle B1 → T12, kind note → task, status none → draft
 - 12-11 11:20 board-write by ly:orch: changed B1 teardown-readonly-scratch: body
 - 12-11 11:10 board-write by ly:orch: created B1 teardown-readonly-scratch (note)
-
-## farm-node-carried-without-lock
-
-- 12-11 14:10 run-start by ly:DOBBY: started the run's first pass
-- 12-11 14:10 board-write by ly:orch: changed T11 farm-node-carried-without-lock: released, status draft → none
-- 12-11 14:10 board-write by ly:orch: changed T11 farm-node-carried-without-lock: profile none → light, recipe none → darn
-- 12-11 14:10 board-write by ly:orch: changed T11 farm-node-carried-without-lock: handle B2 → T11, kind note → task, status none → draft
-- 12-11 12:11 board-write by ly:orch: created B2 farm-node-carried-without-lock (note)
 
 ## T10 end-session-kills-shared-server
 
