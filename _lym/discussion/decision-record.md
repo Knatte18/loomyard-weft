@@ -35,3 +35,10 @@ Only while `shuttle.tenting` is on.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-5959d9 -->
+- Ruled by arbiter on 2026-12-11, on finding F5, at round 1 at Code-Bouncer of run tent-policy-probe: Accept the gap: keep probing a directory at its own path only. The fixer states in docs/research/llm-code-run-unconfined.md's outcome, its docs/research/README.md entry, the internal/shuttleengine package doc and the internal/tenting Check and probeScript doc that a write grant on a subdirectory or file beneath a guarded directory (such as one plugin's install directory or hooks/pre-commit) is not detected.
+  Follow-up work outside the run, filed as the board note tent-policy-prob-followup-5959d9 (Probe write grants beneath guarded directories).
+<!-- /lym:ruling arbiter-r1-5959d9 -->
