@@ -1,7 +1,31 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T20:38:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T20:39:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## strand-broker-daemon
+
+- 12-11 20:39 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling at round 2 (hard cap, cause decision): N3 accepts the Pattern-Departure trailers on 80e9816a and 628974f1 as harmless, as arbiter-r1-2178dd ruled; the record's PATTERN-lym-files constraint asked for them and removing them needs a history rewrite, so no work. N1 and N2 were fixed by the round-2 fixer in 3877e77e1 and b3f758f43; no BLOCKING finding is open and the live gate is not red.
+- 12-11 20:34 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-11 20:34 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-11 20:34 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F3 keeps both brokerrun.go exemptions the decision record's parent entry asks for, and the fixer adds the missing Loosened-Check trailers in a new commit citing that entry's cause; F8 accepts the Pattern-Departure trailers as harmless, no work. F1, F2, F4-F7, F9, F10 were fixed in round 1 and need round 2's review.
+- 12-11 20:08 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7608 to ly:strand-broker-daemon:weaver, because the orch answered the forward of the question
+- 12-11 20:08 board-write by operator: replaced the decision record of T8 strand-broker-daemon
+- 12-11 20:08 settle by ly:orch: decision add: Guards exempt the broker's spec forwarder by file, because shuttleSpecOf copies a spec a caller produced and D5 lets that spec carry HandWrittenPrompt; it produces no spec itself. Exempting the whole loomcli directory would loosen both repo-wide rules for every loomcli file.
+- 12-11 20:08 settle by ly:AUTONOMY: handed question #7608 on to ly:orch, because the answerer escalated: The records do not answer this, and two of the hand-on cases hold. D5 (decision record, "D5 — A started or relaunched run is held by a detached host runner") lets an ungated spec carry `HandWrittenPrompt`, so the forwarding itself is stated. Neither the entry nor the record, nor card 8 (`_lym/plan/08-loom-broker-runner.md`), names the two guard tests, `handWrittenDirectory` in `internal/shuttleengine/promptengine_enforcement_test.go`, or `skippedPlaces` in `internal/shuttleparity/producers_test.go`. The Scope section lists `internal/loomcli`, `internal/shuttleengine` and others, but not `internal/shuttleparity`. Which way to satisfy the guards is therefore a design choice the record leaves open: widening the prompt-engine rule's allowed directory to `internal/loomcli` loosens a repo-wide rule, and skipping `internal/loomcli/brokerrun.go` in the parity list exempts a launch-spec producer from the parity check. Other ways are possible, such as moving the forwarding into an already allowed or listed place. Editing `internal/shuttleparity` also widens the run's scope. The orch should decide the guard change, or whether the forwarding moves.
+- 12-11 20:08 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-11 20:08 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 20:07 settle by ly:AUTONOMY: batched the held-turn notice #7609 of ly:strand-broker-daemon:weaver, because an answerer works on its question #7608
+- 12-11 20:07 settle by ly:AUTONOMY: started an answerer for question #7608 from ly:strand-broker-daemon:weaver, because the answerer-start row gives lym the start at the run's level
+- 12-11 19:09 board-write by operator: replaced the decision record of T8 strand-broker-daemon
+- 12-11 19:09 settle by ly:orch: decision add: No-tenter refusal names the lym binary, because lym carries tenter in-process, so the binary is what the operator must fix; naming a PATH install would point at something lym never runs.
+- 12-11 19:09 board-write by operator: replaced the decision record of T8 strand-broker-daemon
+- 12-11 19:09 settle by ly:orch: decision add: Identity records lie per anchor, because This is how strand-identity-tent-check landed them; the per-socket wording in D2 predates that code, and filtering by Socket gives the same placement.
+- 12-11 19:09 board-write by operator: replaced the decision record of T8 strand-broker-daemon
+- 12-11 19:09 settle by ly:orch: decision add: loom-resume targets the live parked driver, because A tented orch resumes parked runs as routine work; dropping the kind would leave it no way to do so from inside a tent. The exemption stays narrow: one kind, the run's own driver strand, a live pid match, loom's own checks and only loom-composed text.
+- 12-11 19:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 18:35 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:10 board-write by ly:orch: changed T8 strand-broker-daemon: released, status draft → none
 
 ## B2 piecer-verdict-yaml-unread
 
@@ -41,29 +65,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 20:05 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 19:25 run-start by ly:DOBBY: started the run's first pass
 - 12-11 14:10 board-write by ly:orch: changed T9 tented-verbs-via-broker: released, status draft → none
-
-## strand-broker-daemon
-
-- 12-11 20:34 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-11 20:34 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-11 20:34 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F3 keeps both brokerrun.go exemptions the decision record's parent entry asks for, and the fixer adds the missing Loosened-Check trailers in a new commit citing that entry's cause; F8 accepts the Pattern-Departure trailers as harmless, no work. F1, F2, F4-F7, F9, F10 were fixed in round 1 and need round 2's review.
-- 12-11 20:08 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7608 to ly:strand-broker-daemon:weaver, because the orch answered the forward of the question
-- 12-11 20:08 board-write by operator: replaced the decision record of T8 strand-broker-daemon
-- 12-11 20:08 settle by ly:orch: decision add: Guards exempt the broker's spec forwarder by file, because shuttleSpecOf copies a spec a caller produced and D5 lets that spec carry HandWrittenPrompt; it produces no spec itself. Exempting the whole loomcli directory would loosen both repo-wide rules for every loomcli file.
-- 12-11 20:08 settle by ly:AUTONOMY: handed question #7608 on to ly:orch, because the answerer escalated: The records do not answer this, and two of the hand-on cases hold. D5 (decision record, "D5 — A started or relaunched run is held by a detached host runner") lets an ungated spec carry `HandWrittenPrompt`, so the forwarding itself is stated. Neither the entry nor the record, nor card 8 (`_lym/plan/08-loom-broker-runner.md`), names the two guard tests, `handWrittenDirectory` in `internal/shuttleengine/promptengine_enforcement_test.go`, or `skippedPlaces` in `internal/shuttleparity/producers_test.go`. The Scope section lists `internal/loomcli`, `internal/shuttleengine` and others, but not `internal/shuttleparity`. Which way to satisfy the guards is therefore a design choice the record leaves open: widening the prompt-engine rule's allowed directory to `internal/loomcli` loosens a repo-wide rule, and skipping `internal/loomcli/brokerrun.go` in the parity list exempts a launch-spec producer from the parity check. Other ways are possible, such as moving the forwarding into an already allowed or listed place. Editing `internal/shuttleparity` also widens the run's scope. The orch should decide the guard change, or whether the forwarding moves.
-- 12-11 20:08 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-11 20:08 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 20:07 settle by ly:AUTONOMY: batched the held-turn notice #7609 of ly:strand-broker-daemon:weaver, because an answerer works on its question #7608
-- 12-11 20:07 settle by ly:AUTONOMY: started an answerer for question #7608 from ly:strand-broker-daemon:weaver, because the answerer-start row gives lym the start at the run's level
-- 12-11 19:09 board-write by operator: replaced the decision record of T8 strand-broker-daemon
-- 12-11 19:09 settle by ly:orch: decision add: No-tenter refusal names the lym binary, because lym carries tenter in-process, so the binary is what the operator must fix; naming a PATH install would point at something lym never runs.
-- 12-11 19:09 board-write by operator: replaced the decision record of T8 strand-broker-daemon
-- 12-11 19:09 settle by ly:orch: decision add: Identity records lie per anchor, because This is how strand-identity-tent-check landed them; the per-socket wording in D2 predates that code, and filtering by Socket gives the same placement.
-- 12-11 19:09 board-write by operator: replaced the decision record of T8 strand-broker-daemon
-- 12-11 19:09 settle by ly:orch: decision add: loom-resume targets the live parked driver, because A tented orch resumes parked runs as routine work; dropping the kind would leave it no way to do so from inside a tent. The exemption stays narrow: one kind, the run's own driver strand, a live pid match, loom's own checks and only loom-composed text.
-- 12-11 19:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 18:35 run-start by ly:DOBBY: started the run's first pass
-- 12-11 14:10 board-write by ly:orch: changed T8 strand-broker-daemon: released, status draft → none
 
 ## kwinplace-no-use-followup-7ae50c
 
