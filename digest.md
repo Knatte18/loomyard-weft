@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:09:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:09:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## strand-broker-daemon
 
+- 12-11 19:09 settle by ly:orch: decision add: loom-resume targets the live parked driver, because A tented orch resumes parked runs as routine work; dropping the kind would leave it no way to do so from inside a tent. The exemption stays narrow: one kind, the run's own driver strand, a live pid match, loom's own checks and only loom-composed text.
 - 12-11 19:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 18:35 run-start by ly:DOBBY: started the run's first pass
 - 12-11 14:10 board-write by ly:orch: changed T8 strand-broker-daemon: released, status draft → none
