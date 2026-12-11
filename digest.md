@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:36:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:36:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## autonomy-presence-levels
 
+- 12-11 17:36 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 17:36 settle by ly:AUTONOMY: batched the held-turn notice #7463 of ly:autonomy-presence-levels:raddle, because an answerer works on its question #7462
 - 12-11 17:36 settle by ly:AUTONOMY: started an answerer for question #7462 from ly:autonomy-presence-levels:raddle, because the answerer-start row gives lym the start at the run's level
 - 12-11 17:35 settle by ly:AUTONOMY: batched the held-turn notice #7458 of ly:autonomy-presence-levels:raddle, because its last question was answered at 2026-12-11T17:35:04Z and it has posted nothing since
