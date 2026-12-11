@@ -236,7 +236,7 @@
       "isolated": false,
       "brief": "",
       "body": "Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.\n\n`lym fabric clone` of a repository holding package.json, package-lock.json and vitest tests leaves gate.scoper none and no tiers. The operator then sets, from docs/typescript-hub.md, the scoper, the build command, a whole tier0 block, inert paths, refuse_raw, the farm keys and lenses.lens_set. A preset per language row, applied on request, would replace the copying.",
-      "status": "running · Code-Burler-Fix",
+      "status": "done",
       "created": "2026-12-11T07:57:01Z",
       "revised": "2026-12-11T09:10:46Z",
       "released": "2026-12-11T09:11:04Z",
@@ -349,7 +349,7 @@
       "isolated": false,
       "brief": "",
       "body": "lym verbs a session runs reach reed's tmux server directly, through `$TMUX_TMPDIR` or `/tmp/tmux-\u003cuid\u003e` (`internal/reedengine/socketfile.go`):\n`lym shuttle await-forks`, `shuttle run`, `agent` and `open`, loom's agent steps, burler, webster,\nand `lym gate test` handing a red verdict to a fixer (`internal/gatecli/detachfixer.go`).\nA tented session that reaches the tmux socket can send keys to any pane, whose shells run outside every tent,\nand so run any command unconfined.\nGranting the socket to a tent hands it every pane; withholding it breaks those verbs.\n\n## Idea\n\nA tented session gets no tmux socket.\nEach verb that needs reed's tmux server asks a lym daemon outside the tent,\nwhich takes a narrow set of requests, such as start this strand, list these strands or wait on these forks,\nchecks each against the asking session's run and role, and never types arbitrary text into a pane.\nThe Discussion settles which daemon carries it, the request set, and how a request names its caller.\n",
-      "status": "running · Discussion-Burler-Review",
+      "status": "running · Discussion-Burler-Fix",
       "created": "2026-12-11T09:55:38Z",
       "revised": "2026-12-11T09:55:38Z",
       "released": "2026-12-11T09:56:27Z",
@@ -405,29 +405,6 @@
       "released": "2026-12-11T09:56:25Z",
       "profile": "solid",
       "project": "closed-area"
-    },
-    {
-      "id": 2639,
-      "handle": "T15",
-      "slug": "bug-hunt-gate",
-      "title": "Bug hunt: the gate and the farm",
-      "kind": "task",
-      "labels": [
-        "research",
-        "gate",
-        "farm"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "A read-only bug hunt in one area of lym's code, approved by the operator on 2026-12-11.\nSeveral of the day's bug fixes, such as the sync field that never cleared and the run watch that posted halted for running runs,\nwere faults no test caught; this hunt looks for more of them before they show.\n\n## Area\n\nThe gate and the farm: `internal/gatecli`, `gaterun`, `gatecore`, `gatefixer`, `gateslot`, `farmlisten`, `farmserve`, `farmwire`, `farmcore`, `cardverify`, `verifyrun` and `driftengine`.\n\n## What the writer does\n\n- Read the area's packages and the callers that drive them, looking for faults that break a run or lose data:\n  races and missed locks, errors swallowed or logged and dropped, state files written without an atomic replace,\n  a stale record read as current, a retry or wait with no bound, a path built from session-writable input without a check,\n  and a doc comment or package doc that says something the code does not do.\n- Confirm each fault in the code by reading it, citing file and line; run no test, bench, model session or lym verb that writes.\n- File each confirmed fault as its own bug note with `lym board upsert`, `\"kind\":\"note\"`, the label `bug` and the module labels it touches,\n  its body stating what the code does, where, and what goes wrong, with no fix design beyond one line.\n  File at most 12 notes; rank by harm and drop the rest into the report.\n  Before filing, run `lym board find --text` for the fault and skip one an open entry already holds.\n- Commit a report at `docs/research/bug-hunt-gate.md`: the packages read, each filed note's slug with one line, the faults left unfiled and why,\n  and the places read and found sound.\n\n## Caps\n\nOne writer session, reading code only.\nNo measurements, no model runs, no repeats.\n",
-      "status": "done",
-      "created": "2026-12-11T09:56:17Z",
-      "revised": "2026-12-11T09:56:17Z",
-      "released": "2026-12-11T09:56:38Z",
-      "profile": "research"
     },
     {
       "id": 2640,
@@ -640,17 +617,17 @@
       "isolated": false,
       "brief": "",
       "body": "Three dobby engine bugs in `internal/dobbyengine`, each with a one-line fix.\n\n## A failed board-tidy notice aborts every dobby tick until an orch appears\n\n`internal/dobbyengine/loop.go:928-930` returns the error of `tidyStep` from `tick`,\nand `settleTidy` (`tidy.go:369-371`, `:384-386`) returns an error when its `Notice` fails;\nthe hub wiring `requirePosted` (`internal/beamcli/dobbydeps.go:129-137`) turns \"no orch strand recorded\" into such an error.\n\nWith a tidy report written and no orch live, every tick returns before the intake step, `landBeams`,\nthe `deps.Tick` hook that ticks the autonomy module, and `d.owesAll = false`.\nA beam flagged ready never gets its landing request, the autonomy module goes stale,\nand with `owesAll` left true `planPass` sees a start trigger on every tick and spawns full passes again.\nThe describe step beside it logs its error and goes on.\n\nFix: log the tidy step failure once per episode, as the describe step does, instead of returning it.\n\n## A beam whose parent another machine owns never lands after the adopt its notice asks for\n\n`internal/dobbyengine/land.go:125-131`: when a ready beam's parent is owned by another machine the dobby posts a notice asking for `lym adopt`,\nrecorded through `postLandNotice` with an empty `LandState`.\n`recordLand` (`land.go:185-193`) treats a step that is neither refused nor a review wait as closing the episode,\nand `land.go:125` returns early for a closed episode.\n\nAfter the operator adopts the parent the reading passes with no owner,\nbut the closed step stops the dobby from ever asking for the landing;\nthe beam waits until its ready flag drops and is set again, which `lym beam ready` cannot do since the flag is final.\nA refusal from `Land` itself stays open and retries.\n\nFix: record the owned-elsewhere notice as an open step, like a refusal.\n\n## A run-watch line dropped after three failed posts hides its stop for good\n\n`internal/dobbyengine/runwatch.go:188` records the reading as `watch.Last` before the line is posted,\nand `:377-380` drops the line after three failed posts, one probe apart.\nThe same stop then compares equal to `watch.Last` on every later tick and is never owed again.\n\nA creel or orch outage of three probe intervals hides a halted run from the orch until the run changes again.\n\nFix: restore the previous reading as `watch.Last` when a line is dropped.\n",
-      "status": "draft",
       "created": "2026-12-11T10:21:36Z",
       "revised": "2026-12-11T10:22:36Z",
+      "released": "2026-12-11T10:44:12Z",
       "profile": "solid"
     },
     {
       "id": 2656,
-      "handle": "B2",
+      "handle": "T23",
       "slug": "shuttle-run-record-stale-save",
       "title": "Whole-record run.json saves revert a stop, a set-aside and usage waits written by other processes",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "shuttle"
@@ -661,13 +638,15 @@
       "brief": "",
       "body": "`internal/shuttleengine/stop.go:32-34` `saveState` writes the waiting handle's in-memory `RunState` whole, and the handle never re-reads it. It is called by `markStarted` (`wait.go:1642`), `setOperatorHoldReminded`, `setAPIContinued` and `notifyHeld` (`hold.go:251`, `:416`, `:439`), `finalize` (`wait.go:2078`) and others. Other processes change the same record under its lock: `recordStop` (`stop.go:212-220`) sets `Outcome=stopped` and `Interrupted`, `markNoResume` (`crashresume.go:140-144`) sets `NoResume`, and the usage-limit writer appends `UsageLimitWaits`.\n\nA `lym shuttle stop` from another process followed by a hold notice in the waiting process rewrites the record as running with `Interrupted` false, so the interrupted-resume path no longer sees the stop; the same write clears a set-aside `NoResume` and drops another process's usage-limit wait. `reconstruct` (`attach.go:316-319`) and `typePendingPrompt` (`run.go:1065-1078`) save a copy read earlier outside the lock in the same way.\n\nFix in one line: make each of these writes an `updateRunState` that changes only its own field.",
       "created": "2026-12-11T10:21:36Z",
-      "revised": "2026-12-11T10:21:36Z"
+      "revised": "2026-12-11T10:21:36Z",
+      "released": "2026-12-11T10:44:27Z",
+      "profile": "light"
     },
     {
       "id": 2657,
       "handle": "T21",
       "slug": "creel-cross-hub-reply-sender",
-      "title": "A cross-hub reply is accepted from any strand of the receiving hub, not the one asked",
+      "title": "Creel daemon: a wrong-strand reply, a torn journal line and machine dedup by id",
       "kind": "task",
       "labels": [
         "bug",
@@ -678,10 +657,10 @@
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "Two creel daemon bugs in `internal/creelengine`, each with a one-line fix.\n\n## A cross-hub reply is accepted from any strand of the receiving hub, not the one asked\n\n`internal/creelengine/receive.go:155-158` checks a cross-hub reply against the outbound message it names by receiving hub and by `From`,\nbut never that `sent.To` is the reply's sender.\n`storeInboundLocked` then answers the wait with it, and `applyInbound` (`fold.go:564-567`) marks the outbound replied.\n\nWhen hub A's orch posts with a wait for a reply to `B:worker1`,\nany other strand of hub B can post to the orch with that id as its reply-to;\nhub B confirms the mail, A's wait resolves with the wrong strand's text, and the real reply later lands as plain mail.\nThe machine path checks the sender (`machineinbound.go:81`).\n\nFix: add `sent.To != mail.Sender` to the refusal.\n\n## A failed creel journal write leaves a torn line that stops the daemon from starting\n\n`internal/creelengine/journal.go:316-322` appends a record with one `Write` to the day file and returns on error,\nleaving any partial bytes in place with no newline; the next append lands right after them.\n`foldJournal` (`fold.go:328-337`) skips an invalid line only when it is the last line of the newest file, and refuses any other.\n\nAfter a short write on a full or failing disk followed by more appends,\nthe daemon refuses to start until the line is repaired by hand;\nif the merged line stays last, a record the daemon had acknowledged is skipped as torn.\nA failed `Sync` leaves bytes in the file the pool never applied, so a retried post comes back twice after a restart.\n\nFix: truncate the file back to its size before the write on any write or sync error.\n",
-      "status": "draft",
+      "body": "Three creel daemon bugs in `internal/creelengine`, each with a one-line fix.\n\n## A cross-hub reply is accepted from any strand of the receiving hub, not the one asked\n\n`internal/creelengine/receive.go:155-158` checks a cross-hub reply against the outbound message it names by receiving hub and by `From`,\nbut never that `sent.To` is the reply's sender.\n`storeInboundLocked` then answers the wait with it, and `applyInbound` (`fold.go:564-567`) marks the outbound replied.\n\nWhen hub A's orch posts with a wait for a reply to `B:worker1`,\nany other strand of hub B can post to the orch with that id as its reply-to;\nhub B confirms the mail, A's wait resolves with the wrong strand's text, and the real reply later lands as plain mail.\nThe machine path checks the sender (`machineinbound.go:81`).\n\nFix: add `sent.To != mail.Sender` to the refusal.\n\n## A failed creel journal write leaves a torn line that stops the daemon from starting\n\n`internal/creelengine/journal.go:316-322` appends a record with one `Write` to the day file and returns on error,\nleaving any partial bytes in place with no newline; the next append lands right after them.\n`foldJournal` (`fold.go:328-337`) skips an invalid line only when it is the last line of the newest file, and refuses any other.\n\nAfter a short write on a full or failing disk followed by more appends,\nthe daemon refuses to start until the line is repaired by hand;\nif the merged line stays last, a record the daemon had acknowledged is skipped as torn.\nA failed `Sync` leaves bytes in the file the pool never applied, so a retried post comes back twice after a restart.\n\nFix: truncate the file back to its size before the write on any write or sync error.\n\n## Mail from another machine is deduplicated by sender and id alone, losing a message on id reuse\n\n`internal/creelengine/machineinbound.go:72-76` treats any held message with the same sender and sending id as the one being delivered,\nand answers accepted with its id, without comparing body, receiver or reply-to.\nThe cross-hub path compares the whole message and refuses a clash (`receive.go:229-254`).\n\nWhen the sending machine's creel ids restart, after its journal is reset, within the retention window,\na new message carrying an old id is answered accepted, the relay settles it delivered, and its text is lost.\n\nFix: compare the whole message and refuse a clash, as the cross-hub path does.\n",
       "created": "2026-12-11T10:21:37Z",
-      "revised": "2026-12-11T10:22:39Z",
+      "revised": "2026-12-11T10:43:28Z",
+      "released": "2026-12-11T10:44:17Z",
       "profile": "solid"
     },
     {
@@ -697,21 +676,23 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [],
+      "depends_on": [
+        "dobby-tidy-notice-stalls-tick"
+      ],
       "isolated": false,
       "brief": "",
       "body": "Two missing guards in the beam landing verbs of `internal/beamcli`, both reaching `mergeparent.go`.\n\n## lym beam ready, describe and merge-parent act on a beam another machine owns\n\n`internal/beamcli/land.go:185-216` `markReady` checks only `judgeLandEntry`, never `judgeLandOwners`,\nwhich `land` (`land.go:136`) and the pull request verbs (`pr.go:213-232`) call.\n`judgeDescribable` (`describe.go:57-69`) and `mergeParent` (`mergeparent.go:34-40`) skip it too.\n\nOn a machine that kept its local pair after a hand-over,\n`lym beam ready` writes and commits a ready record for a beam the other machine owns, and the flag is final;\n`describe` stamps the landing record there, and `merge-parent` files a task into a beam owned elsewhere.\n\nFix: call `judgeLandOwners` in all three verbs.\n\n## lym beam merge-parent files a task into a beam already flagged ready\n\n`internal/beamcli/mergeparent.go:34-107` checks only `judgeLandEntry`, not `judgeNotReady` or `judgeAwaitingRun`.\nThe `ready` help (`cli.go:818-819`) says a member filed after the flag never starts.\n\nRun after `lym beam ready`, it files and releases a merge task that never starts,\nand the beam's landing is refused while an open entry has the beam as its parent,\nso the beam sticks until someone cancels the task.\n\nFix: refuse when the ready record stands or the run is not at its await row.\n",
-      "status": "draft",
       "created": "2026-12-11T10:21:39Z",
-      "revised": "2026-12-11T10:22:37Z",
+      "revised": "2026-12-11T10:44:03Z",
+      "released": "2026-12-11T10:44:15Z",
       "profile": "solid"
     },
     {
       "id": 2660,
-      "handle": "B6",
+      "handle": "T24",
       "slug": "reed-down-kills-shared-server",
       "title": "reed Down kills the hub-shared tmux server on an unlocked empty check",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "reed"
@@ -722,14 +703,16 @@
       "brief": "",
       "body": "`internal/reedengine/lifecycle.go:921-935`: after killing its own session, `Down` runs `list-sessions` and, when it is empty or errors, runs `kill-server` and then force-kills every tmux process on the socket. The socket is shared by every worktree of the hub, but the op lock `Down` holds is per worktree (`lock.go:237`), so nothing orders the check against a sibling worktree booting its session; the sibling's fresh session dies during the wait of up to 15 seconds, and a transient `list-sessions` error kills live siblings too.\n\nThe doc comment at `lifecycle.go:871-872` says Down kills only the session, never the server, which the code contradicts.\n\nFix in one line: hold a hub-wide lock across the check and the kill, and across a session boot, and treat a listing error as do nothing.",
       "created": "2026-12-11T10:21:39Z",
-      "revised": "2026-12-11T10:21:39Z"
+      "revised": "2026-12-11T10:21:39Z",
+      "released": "2026-12-11T10:44:29Z",
+      "profile": "light"
     },
     {
       "id": 2661,
-      "handle": "B7",
+      "handle": "T25",
       "slug": "autonomy-mailbox-head-blocks",
       "title": "One autonomy mail that fails to forward blocks the mailbox and lets the module go stale",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "orch",
@@ -741,14 +724,16 @@
       "brief": "",
       "body": "`internal/autonomyengine/mailbox.go:57-71`: the mailbox read handles messages in id order and returns the first handling error, so the whole read stays unread and is retried every tick with no bound. `forwardPost` fails for good when the post carries no fallback and no orch is recorded (`mailbox.go:162`) or when its forward file cannot be written. While the read fails, `Tick` (`mailbox.go:46-48`) never writes the tick record.\n\nEvery reply and post behind the failing message waits, and after the stale bound the module reads as down, so every run post falls back to the orch as at autonomy off without any notice.\n\nFix in one line: drop a message that fails permanently or after a bounded count, with a hub event, and abort the read only on a transient error.",
       "created": "2026-12-11T10:21:40Z",
-      "revised": "2026-12-11T10:21:40Z"
+      "revised": "2026-12-11T10:21:40Z",
+      "released": "2026-12-11T10:44:32Z",
+      "profile": "light"
     },
     {
       "id": 2662,
-      "handle": "B8",
+      "handle": "T26",
       "slug": "orch-usage-limit-lost-on-save",
       "title": "The orch watcher loses a usage limit when the tick that read it fails to save",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "orch"
@@ -759,25 +744,9 @@
       "brief": "",
       "body": "`internal/orchengine/watcher.go:343` advances `w.cursor` in memory before the state save at `:370-373`, and `recordUsageLimit` at `:368` runs only on the tick that read the turn end. When that save fails, the next tick reloads the state from disk without the limit and never reads the turn end again.\n\n`UsageLimitAt` stays zero, so the watcher neither holds creel deliveries nor types the wake line at the limit's end, and it may start a cycle into a session that cannot answer.\n\nFix in one line: commit the cursor only after the save succeeds.",
       "created": "2026-12-11T10:21:41Z",
-      "revised": "2026-12-11T10:21:41Z"
-    },
-    {
-      "id": 2666,
-      "handle": "B12",
-      "slug": "creel-machine-dedup-loses-mail",
-      "title": "Mail from another machine is deduplicated by sender and id alone, losing a message on id reuse",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "creel"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "`internal/creelengine/machineinbound.go:72-76` treats any held message with the same sender and sending id as the one being delivered and answers accepted with its id, without comparing body, receiver or reply-to. The cross-hub path compares the whole message and refuses a clash (`receive.go:229-254`).\n\nWhen the sending machine's creel ids restart, after its journal is reset, within the retention window, a new message carrying an old id is answered accepted, the relay settles it delivered, and its text is lost.\n\nFix in one line: compare the whole message and refuse a clash, as the cross-hub path does.",
-      "created": "2026-12-11T10:21:44Z",
-      "revised": "2026-12-11T10:21:44Z"
+      "revised": "2026-12-11T10:21:41Z",
+      "released": "2026-12-11T10:44:35Z",
+      "profile": "light"
     },
     {
       "id": 2667,
@@ -802,28 +771,6 @@
       "outsider_text": true
     },
     {
-      "id": 2668,
-      "handle": "B1",
-      "slug": "weaver-reset-no-run-transition",
-      "title": "weaver reset records no Run-Transition, so the next resume waits for a dropped code tip",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "weaver",
-        "loom"
-      ],
-      "issues": [
-        436
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #436](https://github.com/Knatte18/loomyard/issues/436).\n\n## What was seen\n\nA darn run stopped at Weave because a begun batch held a card that gained a dependency through an `--amends-plan` decision.\nThe only way forward Weaver offers is `lym weaver reset`, which moved the task branch back to the start commit and dropped the batch's committed card (58413c7fd).\nAfter `lym weaver reset` and `lym loom goto --to Plan-Burler-Review`, `lym loom resume` refused:\n\n```\nrun \"\u003cslug\u003e\" cannot act: the code tip 58413c7fd... the run's last transition names is not on origin yet;\nway forward: run \"lym loom resume\" again once the code push lands\n```\n\nThe dropped commit is on no branch, so that push never lands.\n\n## Cause\n\n- The `code_tip` check in `runfsm/act.go` reads the newest commit carrying a `Run-Transition` trailer on origin's records branch (`fabricengine.OriginCodeTip` → `lastTransitionCommitOn`).\n  That commit still named `Warp-SHA: 58413c7fd`.\n- `weavercli/reset.go` commits its records without a `Run-Transition` trailer.\n  `webstercli/reset.go` adds that trailer for this exact case; Weaver's reset has no equivalent.\n- `lym loom goto` left `status.json` uncommitted, so it recorded no new transition either.\n- After `CodeTipGrace`, dobby's `settleCodeTip` would run `ReturnToPreviousTransition`.\n  The previous transition names the same dropped tip, so the give-up would most likely undo the goto and leave the same wait.\n\n## Workaround\n\n`lym loom commit-records` in the task worktree commits the dirty `status.json` with a `Run-Transition` trailer naming the current code tip.\nOnce the pusher has pushed the records branch, `lym loom resume` goes on.\n\n## Expected\n\n`lym weaver reset` records a transition naming the start commit, as `lym webster reset` does,\nso the resume after it passes the `code_tip` check.\n",
-      "created": "2026-12-11T10:25:01Z",
-      "revised": "2026-12-11T10:25:01Z",
-      "outsider_text": true
-    },
-    {
       "id": 2669,
       "handle": "E7",
       "slug": "running-project-body-uneditable",
@@ -845,33 +792,11 @@
       "outsider_text": true
     },
     {
-      "id": 2670,
-      "handle": "B3",
-      "slug": "weaver-reentry-skips-parent-step",
-      "title": "Weaver's re-entered attempt is not told the parent settled its needs-parent stop, so it reports NEEDS_PARENT again",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "weaver",
-        "stencil"
-      ],
-      "issues": [
-        437
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #437](https://github.com/Knatte18/loomyard/issues/437).\n\n## What was seen\n\nA Weave batch failed its drift gate on one intended cell, and the run stopped for the parent with `lym drift amend` as the way forward.\nThe parent ran `lym drift amend`, which recorded the amendment in `_lym/drift/scope.json`, and resumed the run.\nBoth attempts that started after the amend reported `NEEDS_PARENT` with no code change and did not let the batch gate run,\nso the run blocked again on a stop already settled.\nA read-only `lym drift check` on the batch head printed `would_pass: true`.\n\n## Cause\n\n- A `NEEDS_PARENT` report stops the attempt before the gate counts (`weaverengine/strand.go:244`),\n  and the needs-parent stop re-enters the same batch on the same rung (`weaverengine/resume.go:378`).\n- The re-entered attempt sees only the earlier failure through `{{.failure_digest}}` (`weaverengine/render.go:156`,\n  the \"Why this attempt exists\" section of `contracts/stencils/weaver/weaver-template-batch.md`).\n  Nothing tells it that the parent has since taken the step, so it repeats that only the parent's amend clears the gate.\n\n## Workaround\n\nA `lym loom decision add --by parent` stating that the amendment is recorded and that the batch reports OK and lets the gate run;\ndecisions reach every batch prompt through `citedDecisions` (`weaverengine/render.go:233`).\nThen `lym loom resume`.\n\n## Expected\n\nThe re-entry after a settled needs-parent stop tells the attempt which step the parent took,\nsuch as the drift amendments recorded since the stop, and the attempt lets the gate run before it reports `NEEDS_PARENT` again.\n",
-      "created": "2026-12-11T10:25:13Z",
-      "revised": "2026-12-11T10:25:13Z",
-      "outsider_text": true
-    },
-    {
       "id": 2673,
-      "handle": "B9",
+      "handle": "T27",
       "slug": "gatefixer-await-error-kills",
       "title": "One failed status or events read kills a working cold fixer and spends an attempt",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "gate"
@@ -882,7 +807,9 @@
       "brief": "",
       "body": "`rowWrap.wait` (`internal/gatefixer/rowgate.go:332-344`) treats any error `Await` returns as the fixer's death.\nIt stops the strand, then marks the record `dead` with reason `died`.\n`Await`'s `classify` (`internal/gatefixer/await.go:65-95`) returns an error for any failed read along the way.\nThat covers a reply stat that fails with anything but not-exist, an events file read or parse in `TurnEndedAfter`, and a failed `reed` status read in `StrandLive`.\n\nWhat goes wrong: one transient read failure while a healthy fixer works kills that fixer.\nThe gate then reports that the cold fixer ended without a reply.\n`rowStore.budget` (`internal/gatefixer/rowstore.go:119-132`) counts every terminal record but an interrupted one as spent, so the glitch also uses up one of the visit's fixer attempts.\n\nFix in one line: retry a failed poll on the next tick, up to a bound, before ending the fixer.\n",
       "created": "2026-12-11T10:33:08Z",
-      "revised": "2026-12-11T10:33:08Z"
+      "revised": "2026-12-11T10:33:08Z",
+      "released": "2026-12-11T10:44:38Z",
+      "profile": "light"
     },
     {
       "id": 2674,
@@ -901,17 +828,17 @@
       "isolated": false,
       "brief": "",
       "body": "Five gate bugs in `internal/gatecli` and `internal/gateslot`, with one kill check in `internal/proc`.\nEach section states what was seen and the fix.\n\n## An inherited gate slot is accepted whoever now holds it\n\n`Pool.Inherited` (`internal/gateslot/pool.go:470-481`) accepts the slot named in `LYM_GATE_SLOT` when the path names a slot lock in the pool directory and some process holds that lock.\nIt never checks that the holder is the process that handed the slot down.\nThe holder record's pid and environment marker are there, but `Inherited` does not read them.\n`gate test` (`internal/gatecli/run.go:210`), red-first's build (`redfirstcheckout.go:395`), the detached front (`detachfront.go:331`) and drift steps (`internal/driftengine/steprun.go:319`) then take no slot.\n\nSlot paths are reused by every later holder.\nA process that outlives the tier run that set the variable still carries `LYM_GATE_SLOT=.../slot-1.lock`.\nThat can be a daemon or a session a tier's test or a card line started.\nA gate call it starts later finds slot 1 held by an unrelated run, takes no slot and runs outside the pool,\nso the hub runs more gate work at once than the pool allows.\nFor a path whose lock file is missing, the probe also creates that lock file in the pool directory.\n\nFix: accept an inherited slot only when its holder record's pid is an ancestor of the caller.\n\n## A superseded card-verify run SIGKILLs whatever process group later reuses its line group id\n\nA card-verify run writes its line's process tree to `line.json` (`internal/gatecli/cardverify.go:227`), and nothing removes the file once the line ends.\nA later front that supersedes that run calls `endStrayLine` (`internal/gatecli/detachfront.go:644-680`).\nIt acts whenever the superseded run's runner is gone, which is also true of a run that finished normally.\nIt then calls `proc.KillTree` on the recorded group.\n`killTreePlatform` (`internal/proc/tied_linux.go:64-99`) sends SIGKILL to the group once any live process reports that group id with a start time at or after the recorded one.\n\nOnce every member of the old group is gone, its id is free.\nA process started later whose pid reuses that number and that makes itself a group leader (setsid, a new tmux session, a daemon) passes both checks.\nThe supersede then SIGKILLs an unrelated process group.\nIt needs pid reuse, so it is rare, but the kill cannot be undone.\n\nFix: remove `line.json` when the line ends, and have the kill match the leader's exact recorded start time.\n\n## Red-first runs in one second overwrite each other's gate run record and log\n\n`gateslot.WriteRunRecord` names a run's record and log `\u003cUTC stamp in seconds\u003e-tier\u003cN\u003e-\u003cpid\u003e` (`internal/gateslot/runlog.go:246`) and replaces a file of the same name.\n`execution.writeRecord` (`internal/gatecli/run.go:861-875`) moves its stamp at least one second past `lastStamp`.\nThe field's comment (`run.go:549`) says two records of one process never share a stamped name.\n`lastStamp` lives on the `execution`, though, and every `runTest` call makes a new one (`run.go:187`).\n\nRed-first runs `runTest` once per package in one process (`internal/gatecli/redfirst.go:368-377`), and its .NET and checkout paths do the same per project or tier.\nTwo such runs of one tier that end within the same second write the same stem.\nThe second record and log replace the first, so `lym gate report` loses a run,\nand the log path printed for the first run shows the second run's output.\n\nFix: keep the last stamp per process rather than per execution, or add a sequence number to the stem.\n\n## The gatecli doc bounds a slot hold by one tier timeout, but retries and budget re-runs share the hold\n\nThe `gatecli` package doc says a gate tier holds its slots for at most its `gate.tiers.\u003ctier\u003e.timeout_min`,\nand the build step holds its slots for at most `gate.build.timeout_min` (`internal/gatecli/doc.go:523-524`).\n\n`runGreenAware` (`internal/gatecli/run.go:676-692`) runs everything inside one `runWithSlots` hold.\nThat is the build when the tier opts in, the tier attempt, `retryTier`'s second attempt after the re-run delay, and `checkBudget`'s budget re-run.\nEach attempt starts a timeout of its own (`internal/gatecli/tierrun.go:217`), so the bound applies per attempt, not per hold.\nThe build holds no slots of its own; it runs inside the tier's.\n\nOne tier can hold its slots for the build timeout plus up to three tier timeouts plus the re-run delay.\nAnyone who sizes the pool, or judges a stuck holder, from the doc's bound reads a long hold as a fault.\n\nFix: state the bound per attempt and name the retry and budget re-run in the doc, or cap the whole hold.\n\n## runCard says an edited plan is refused, but only a missing card is\n\n`runCard`'s doc comment (`internal/gatecli/cardverify.go:184-188`) says a plan edited since the front's read is refused, with the refusal in stderr.\n\n`runCard` calls `findCard` (`cardverify.go:86-120`), which refuses only a missing plan, a plan that does not parse, or a plan that no longer holds the card id.\nA plan edited in any other way, including a changed `**Verify:**` line on the same card, is accepted, and the runner runs the new line.\nA reader relying on the comment expects a detached card-verify run to fail on an edited plan,\nwhile it runs whatever line the plan holds when the runner reads it.\nThe join side is described correctly in the package doc.\n\nFix: correct the comment, or record the line the front read in the request and refuse a different one.\n",
-      "status": "draft",
       "created": "2026-12-11T10:33:07Z",
       "revised": "2026-12-11T10:34:11Z",
+      "released": "2026-12-11T10:44:20Z",
       "profile": "solid"
     },
     {
       "id": 2675,
-      "handle": "B11",
+      "handle": "T28",
       "slug": "drift-active-skips-slot-wait",
       "title": "A drift capture waiting for a gate slot reads as idle, so its step can be killed",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "drift"
@@ -922,7 +849,9 @@
       "brief": "",
       "body": "`driftengine.Active` (`internal/driftengine/spawn.go:446-455`) says it reports whether a capture or a compare is running or queued for a slot.\nIt probes only the capture lock and the compare marker.\nA capture takes its gate slot first and the capture lock after it (`internal/driftengine/capture.go:105`, `:114`), so a capture waiting for a slot holds no lock and reads as inactive.\nA compare takes its marker before its slot (`compare.go:73`, `:100`), so only compares are seen while queued.\n\nWhat goes wrong: the run loop's activity reading (`internal/loomcli/looparm.go:248`) uses `Active` to decide that a step is not idle.\nA Drift step whose capture waits behind a busy gate pool shows no activity, and the step idle timeout can kill it.\nThe package doc (`internal/driftengine/doc.go:43-44`) also says every capture and compare takes its slot before any lock, which the compare contradicts.\n\nFix in one line: have the capture hold a marker of its own while it waits for its slot, as the compare does, and correct the doc.\n",
       "created": "2026-12-11T10:33:09Z",
-      "revised": "2026-12-11T10:33:09Z"
+      "revised": "2026-12-11T10:33:09Z",
+      "released": "2026-12-11T10:44:42Z",
+      "profile": "light"
     },
     {
       "id": 2677,
@@ -940,10 +869,36 @@
       "isolated": false,
       "brief": "",
       "body": "Four gate farm bugs in `internal/farmserve`, `internal/farmlisten`, `internal/farmwire` and the farm caller in `internal/gatecli`.\nEach section states what was seen and the fix.\n\n## A failed farm checkout deletes the tree store a granted sibling run was told it holds\n\nA farm grant tells the caller which trees the hub's tree store holds (`internal/farmserve/connection.go:353`), so the caller sends no pack for one of them.\nWhen a checkout fails, `discardBroken` (`internal/farmserve/treestore.go:116-127`) removes the whole store if `active` is at most 1.\n`active` counts only checkouts in progress, not runs already granted and told the store holds a tree.\n\nRuns R1 and R2 are both granted and both told the store holds tree T.\nR1's pack or checkout fails while R2 is still sending its tree, so R1 is the only checkout counted and the store is deleted.\nR2 then arrives with no pack and base tree T, its checkout fails, and the run ends without a result.\nR2's failure removes the store again.\nOne bad run so throws away a sibling's farm attempt.\nThe store's list of held trees is also written in place with `os.WriteFile` (`treestore.go:161`), so a crash or a full RAM root can leave a torn list.\n\nFix: count granted runs that were told of held trees in `active`, or have a checkout that misses its base tree ask for the pack.\n\n## A FIFO at the run results path hangs a farm run and never frees its slots\n\n`resultsFileChunks` (`internal/farmserve/runsession.go:44-55`) opens the run's `tmp/junit.xml` with `os.OpenInRoot`, read-only and blocking,\nand checks the file's mode only after the open returns.\n`run` calls it once the runner has ended (`runsession.go:144-149`).\n\nThe run's own commands own `tmp/`, so a test can leave a FIFO at that name.\nWith the runner ended no writer exists, and the open blocks forever.\n`run` never returns, so its deferred `release` never frees the run's slots and its directory is never emptied.\nA lost caller connection does not end it either, since the open takes no context.\n`dialer.loop`'s wait for running sessions then hangs the server's shutdown.\n`writeCrashReportBody` (`internal/farmserve/runner.go:290-295`) already guards the same case with an `Lstat` before the open.\nThe package doc also says a linked results file sends nothing, while `OpenInRoot` follows a link that stays inside the run directory.\n\nFix: `Lstat` the file and refuse anything but a regular file before opening it, or open it with O_NONBLOCK|O_NOFOLLOW.\n\n## A results file over about 6 MiB can overflow the relay buffer and cancel a finished farm run\n\nA farm may send a results file of up to `farmwire.MaxResultsFileBytes`, 32 MiB (`internal/farmwire/messages.go:17`).\nIt sends the file as a burst of 32 KiB chunks once the run ends (`internal/farmserve/connection.go:418-422`), with no flow control.\nThe listener buffers each run's incoming frames for its gate client and cancels the run once more than `farmwire.RunBufferBytes`, 8 MiB, is buffered\n(`internal/farmwire/mux.go:8`, `internal/farmlisten/relay.go:215-239`).\nEach chunk's JSON body carries its data base64-encoded, so the buffer holds about 6 MiB of results.\n\nA results file of several MiB, such as a large .NET suite's, arrives faster than the gate client writes it out.\nThe relay logs that the client does not take its output and cancels the run.\nThe finished run's verdict is lost, and the tier runs again locally.\nThe doc's 32 MiB cap cannot pass through the buffer whenever the client lags.\n\nFix: exempt results chunks from the cap, raise the buffer above the results limit, or send the chunks under flow control.\n\n## A stalled dependency fetch hangs the gate call while its farm lease blocks the farm\n\nAfter a farm grants a lease, `gate test` builds the dependency archives the farm lacks (`internal/gatecli/farmattempt.go:525-538`).\nThe `farmlisten.DependencySource` it builds (`farmattempt.go:186`) sets no HTTP client,\nso `fetchFile` (`internal/farmlisten/dependencies.go:620-641`) uses `http.DefaultClient`, which has no timeout.\nThe context is the call's own, which only a terminating signal cancels (`internal/gatecli/run.go:71`).\nThe tier's timeout starts only once the tree is sent.\n\nA package registry that accepts the connection and then stalls mid-body leaves `writeWhole`'s copy waiting forever.\nThe gate call hangs until someone interrupts it.\nThe farm lease stays granted all that time, so the farm's slots stay blocked for every other caller.\nThe `go mod download` and `nuget locals` children run under the same unbounded context.\n\nFix: bound the dependency step with a deadline of its own, and give the fetch a client with a timeout.\n",
-      "status": "draft",
       "created": "2026-12-11T10:33:07Z",
       "revised": "2026-12-11T10:34:12Z",
+      "released": "2026-12-11T10:44:22Z",
       "profile": "solid"
+    },
+    {
+      "id": 2678,
+      "handle": "T15",
+      "slug": "weaver-stops-after-parent-step",
+      "title": "Weaver stays stopped after the parent took its step: reset and needs-parent re-entry",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "weaver",
+        "loom",
+        "stencil"
+      ],
+      "issues": [
+        437,
+        436
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Two Weaver bugs that leave a run stopped after the parent has taken the step its stop asked for.\n\n## weaver reset records no Run-Transition, so the next resume waits for a dropped code tip\n\nFrom [issue #436](https://github.com/Knatte18/loomyard/issues/436).\n\nA darn run stopped at Weave because a begun batch held a card that gained a dependency through an `--amends-plan` decision.\nThe only way forward Weaver offers is `lym weaver reset`, which moved the task branch back to the start commit and dropped the batch's committed card (58413c7fd).\nAfter `lym weaver reset` and `lym loom goto --to Plan-Burler-Review`, `lym loom resume` refused:\n\n```\nrun \"\u003cslug\u003e\" cannot act: the code tip 58413c7fd... the run's last transition names is not on origin yet;\nway forward: run \"lym loom resume\" again once the code push lands\n```\n\nThe dropped commit is on no branch, so that push never lands.\n\nCause:\n\n- The `code_tip` check in `runfsm/act.go` reads the newest commit carrying a `Run-Transition` trailer on origin's records branch (`fabricengine.OriginCodeTip` → `lastTransitionCommitOn`).\n  That commit still named `Warp-SHA: 58413c7fd`.\n- `weavercli/reset.go` commits its records without a `Run-Transition` trailer.\n  `webstercli/reset.go` adds that trailer for this exact case; Weaver's reset has no equivalent.\n- `lym loom goto` left `status.json` uncommitted, so it recorded no new transition either.\n- After `CodeTipGrace`, dobby's `settleCodeTip` would run `ReturnToPreviousTransition`.\n  The previous transition names the same dropped tip, so the give-up would most likely undo the goto and leave the same wait.\n\nWorkaround: `lym loom commit-records` in the task worktree commits the dirty `status.json` with a `Run-Transition` trailer naming the current code tip.\nOnce the pusher has pushed the records branch, `lym loom resume` goes on.\n\nExpected: `lym weaver reset` records a transition naming the start commit, as `lym webster reset` does,\nso the resume after it passes the `code_tip` check.\n\n## Weaver's re-entered attempt is not told the parent settled its needs-parent stop\n\nFrom [issue #437](https://github.com/Knatte18/loomyard/issues/437).\n\nA Weave batch failed its drift gate on one intended cell, and the run stopped for the parent with `lym drift amend` as the way forward.\nThe parent ran `lym drift amend`, which recorded the amendment in `_lym/drift/scope.json`, and resumed the run.\nBoth attempts that started after the amend reported `NEEDS_PARENT` with no code change and did not let the batch gate run,\nso the run blocked again on a stop already settled.\nA read-only `lym drift check` on the batch head printed `would_pass: true`.\n\nCause:\n\n- A `NEEDS_PARENT` report stops the attempt before the gate counts (`weaverengine/strand.go:244`),\n  and the needs-parent stop re-enters the same batch on the same rung (`weaverengine/resume.go:378`).\n- The re-entered attempt sees only the earlier failure through `{{.failure_digest}}` (`weaverengine/render.go:156`,\n  the \"Why this attempt exists\" section of `contracts/stencils/weaver/weaver-template-batch.md`).\n  Nothing tells it that the parent has since taken the step, so it repeats that only the parent's amend clears the gate.\n\nWorkaround: a `lym loom decision add --by parent` stating that the amendment is recorded and that the batch reports OK and lets the gate run;\ndecisions reach every batch prompt through `citedDecisions` (`weaverengine/render.go:233`).\nThen `lym loom resume`.\n\nExpected: the re-entry after a settled needs-parent stop tells the attempt which step the parent took,\nsuch as the drift amendments recorded since the stop, and the attempt lets the gate run before it reports `NEEDS_PARENT` again.\n",
+      "created": "2026-12-11T10:25:01Z",
+      "revised": "2026-12-11T10:43:31Z",
+      "released": "2026-12-11T10:44:24Z",
+      "profile": "light",
+      "outsider_text": true
     }
   ],
   "prime_owner": "neve",

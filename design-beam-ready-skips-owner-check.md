@@ -1,6 +1,8 @@
 # lym beam ready, describe and merge-parent act on a beam another machine owns
 
-`beam-ready-skips-owner-check` · Task · bug, landing, cli · draft
+`beam-ready-skips-owner-check` · Task · bug, landing, cli
+
+Depends on: [`dobby-tidy-notice-stalls-tick`](design-dobby-tidy-notice-stalls-tick.md)
 
 Two missing guards in the beam landing verbs of `internal/beamcli`, both reaching `mergeparent.go`.
 

@@ -1,8 +1,8 @@
-# A cross-hub reply is accepted from any strand of the receiving hub, not the one asked
+# Creel daemon: a wrong-strand reply, a torn journal line and machine dedup by id
 
-`creel-cross-hub-reply-sender` · Task · bug, creel · draft
+`creel-cross-hub-reply-sender` · Task · bug, creel
 
-Two creel daemon bugs in `internal/creelengine`, each with a one-line fix.
+Three creel daemon bugs in `internal/creelengine`, each with a one-line fix.
 
 ## A cross-hub reply is accepted from any strand of the receiving hub, not the one asked
 
@@ -29,3 +29,14 @@ if the merged line stays last, a record the daemon had acknowledged is skipped a
 A failed `Sync` leaves bytes in the file the pool never applied, so a retried post comes back twice after a restart.
 
 Fix: truncate the file back to its size before the write on any write or sync error.
+
+## Mail from another machine is deduplicated by sender and id alone, losing a message on id reuse
+
+`internal/creelengine/machineinbound.go:72-76` treats any held message with the same sender and sending id as the one being delivered,
+and answers accepted with its id, without comparing body, receiver or reply-to.
+The cross-hub path compares the whole message and refuses a clash (`receive.go:229-254`).
+
+When the sending machine's creel ids restart, after its journal is reset, within the retention window,
+a new message carrying an old id is answered accepted, the relay settles it delivered, and its text is lost.
+
+Fix: compare the whole message and refuse a clash, as the cross-hub path does.

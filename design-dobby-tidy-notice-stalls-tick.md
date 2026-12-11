@@ -1,6 +1,6 @@
 # A failed board-tidy notice aborts every dobby tick until an orch appears
 
-`dobby-tidy-notice-stalls-tick` · Task · bug, dobby, landing · draft
+`dobby-tidy-notice-stalls-tick` · Task · bug, dobby, landing
 
 Three dobby engine bugs in `internal/dobbyengine`, each with a one-line fix.
 
