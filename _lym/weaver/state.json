@@ -558,6 +558,33 @@
       "cardShas": [
         "bd44a3af8d0df52eb1c0b9e4f8ea0350cf37472b"
       ]
+    },
+    "6": {
+      "slug": "batten-burler-weaver-through-seam",
+      "cards": [
+        "06-batten-burler-weaver-through-seam"
+      ],
+      "cardHashes": {
+        "06-batten-burler-weaver-through-seam": "d96d43f25b0046b50e233718484d603a64f45efd899b257c673c968406d04119"
+      },
+      "startSha": "bd44a3af8d0df52eb1c0b9e4f8ea0350cf37472b",
+      "kind": "strand",
+      "spawnedAt": "2026-12-11T21:27:05Z",
+      "begunAt": "2026-12-11T21:27:05Z",
+      "endedAt": "2026-12-11T21:29:27Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "06-batten-burler-weaver-through-seam",
+        "status": "done",
+        "head_sha": "9a93c016e3baa6f6c36e87f3ff147e848fdc4512",
+        "deviations": [
+          "internal/battencli/cancelcmd.go"
+        ]
+      },
+      "cardShas": [
+        "9a93c016e3baa6f6c36e87f3ff147e848fdc4512"
+      ]
     }
   },
   "attempts": [
@@ -600,13 +627,24 @@
       "strandName": "ly:tented-verbs-via-broker:weaver",
       "outcome": "done",
       "beganAt": "2026-12-11T21:20:47Z"
+    },
+    {
+      "batch": 6,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tented-verbs-via-broker/_lym/weaver/reports/06-batten-burler-weaver-through-seam-a1.yaml",
+      "strandGuid": "6768d97afa74b5546abf97813ce61d3c",
+      "strandName": "ly:tented-verbs-via-broker:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-11T21:27:05Z"
     }
   ],
   "batchEnds": {
     "1": "422b4940f9503680507a277fd3458b919a52f70f",
     "2": "b5ce0d7e65b5a337f82f7475003a5b3ae5fcef91",
     "3": "e8ed9e278e3fc44322886fa1276a44d3e3fbaf26",
-    "4": "bd44a3af8d0df52eb1c0b9e4f8ea0350cf37472b"
+    "4": "bd44a3af8d0df52eb1c0b9e4f8ea0350cf37472b",
+    "6": "9a93c016e3baa6f6c36e87f3ff147e848fdc4512"
   },
-  "lastEnd": "bd44a3af8d0df52eb1c0b9e4f8ea0350cf37472b"
+  "lastEnd": "9a93c016e3baa6f6c36e87f3ff147e848fdc4512"
 }

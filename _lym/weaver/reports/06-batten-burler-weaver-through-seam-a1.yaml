@@ -1,0 +1,17 @@
+status: OK
+head_sha: 9a93c016e3baa6f6c36e87f3ff147e848fdc4512
+journal: |
+  battencli has one helper, primeAccess(location, dirs) in cancelcmd.go, which primeShuttle, primeShuttleRunner, IntakeShuttle and ArbiterStrandLive build through.
+  IntakeShuttle sets the pause geometry on its runner, as it did through ShuttleRunner.
+  weavercli's resetDepsFor passes a zero Worktree to Access, as it passed none to shuttleengines.New.
+  burlercli's runCmd refuses inside a tent after ShouldAbort and before the profile read.
+  The pre-run's wireHub builds through Access, so a tented burler pane dials the broker before the refusal.
+reads:
+  - path: internal/shuttleengines/access.go
+    holds: "Access, AccessSpec and ReedAccess, the seam the callers build through"
+  - path: internal/battencli/cancelcmd.go
+    lines: 565-610
+    holds: "primeShuttleRunner and the new primeAccess helper"
+  - path: internal/burlercli/run.go
+    lines: 150-205
+    holds: "runCmd's RunE, where the tented refusal sits"

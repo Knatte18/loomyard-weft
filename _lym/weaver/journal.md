@@ -71,3 +71,16 @@ Reads:
 - `internal/webstercli/wiring.go` lines 190-262: wireHub's reed, runner and setRunner wiring, and the masterStrand lookup
 - `internal/webstercli/run.go` lines 87-172: runCmd, where the tented branch sits ahead of the standalone reed bring-up and runAndSync
 - `internal/shuttleengine/brokered.go` lines 19-175: Broker, BrokeredResult, NoBrokerRequest, NewBrokeredRunner, Runner.RunKind and Runner.JoinRun
+
+## Batch 06-batten-burler-weaver-through-seam, attempt 1
+
+battencli has one helper, primeAccess(location, dirs) in cancelcmd.go, which primeShuttle, primeShuttleRunner, IntakeShuttle and ArbiterStrandLive build through.
+IntakeShuttle sets the pause geometry on its runner, as it did through ShuttleRunner.
+weavercli's resetDepsFor passes a zero Worktree to Access, as it passed none to shuttleengines.New.
+burlercli's runCmd refuses inside a tent after ShouldAbort and before the profile read.
+The pre-run's wireHub builds through Access, so a tented burler pane dials the broker before the refusal.
+
+Reads:
+- `internal/shuttleengines/access.go`: Access, AccessSpec and ReedAccess, the seam the callers build through
+- `internal/battencli/cancelcmd.go` lines 565-610: primeShuttleRunner and the new primeAccess helper
+- `internal/burlercli/run.go` lines 150-205: runCmd's RunE, where the tented refusal sits
