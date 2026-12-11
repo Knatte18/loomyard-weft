@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:49:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:49:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## autonomy-cells-overrides
+
+- 12-11 19:49 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-11 19:49 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 19:48 board-write by operator: replaced the decision record of T6 autonomy-cells-overrides
+- 12-11 19:48 settle by ly:orch: decision add: Drop the slack-operator-only narrowing, because The operator asked the orch to write something to Slack and the narrowing refused it; the operator then ordered the rule removed. This run already rewrites the row and its Slack wiring, so removing it here avoids a second run over the same files.
+- 12-11 18:47 run-start by ly:DOBBY: started the run's first pass
 
 ## finalize-gate-reruns-on-move
 
@@ -9,13 +17,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 19:26 board-write by ly:orch: changed T2 finalize-gate-reruns-on-move: released, status draft → none
 - 12-11 19:26 board-write by ly:orch: changed T2 finalize-gate-reruns-on-move: profile none → solid, recipe none → darn
 - 12-11 19:26 board-write by ly:orch: changed T2 finalize-gate-reruns-on-move: depends_on, handle B2 → T2, kind note → task, status none → draft
-
-## autonomy-cells-overrides
-
-- 12-11 19:49 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 19:48 board-write by operator: replaced the decision record of T6 autonomy-cells-overrides
-- 12-11 19:48 settle by ly:orch: decision add: Drop the slack-operator-only narrowing, because The operator asked the orch to write something to Slack and the narrowing refused it; the operator then ordered the rule removed. This run already rewrites the row and its Slack wiring, so removing it here avoids a second run over the same files.
-- 12-11 18:47 run-start by ly:DOBBY: started the run's first pass
 
 ## E2 farm-cpu-cap
 
