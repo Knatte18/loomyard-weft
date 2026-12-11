@@ -209,28 +209,6 @@
       "revised": "2026-12-11T11:59:34Z"
     },
     {
-      "id": 2686,
-      "handle": "T3",
-      "slug": "reed-status-bar-two-rows",
-      "title": "Reed status bar over two rows",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "reed"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "the bar is crowded; split buttons and fields over two rows",
-      "body": "## Seen\n\nReed's status bar has gained so many buttons and fields that it is getting crowded (operator, 2026-12-11).\n\nIt shows the orch's `beam.autonomy` as one toggle, `auto off`, `auto halts` or `auto full`.\nA click steps the level off, halts, full and back to off.\nReaching a given level can take two clicks and passes through a level the operator did not want, if only for a moment.\n\n## Idea\n\n- One button per autonomy level, `off`, `halts` and `full`, with the current level marked (operator, 2026-12-11).\n  A click sets that level at once.\n- Spread the status bar over two rows, for example one for buttons and one for status fields,\n  so the added buttons fit.\n",
-      "status": "done",
-      "created": "2026-12-11T12:01:24Z",
-      "revised": "2026-12-11T14:07:41Z",
-      "released": "2026-12-11T12:50:35Z",
-      "profile": "solid"
-    },
-    {
       "id": 2687,
       "handle": "T16",
       "slug": "ts-farm-node-too-followup-f07ee1",
@@ -270,7 +248,7 @@
       "isolated": false,
       "brief": "",
       "body": "A cross-hub reply is now accepted only from the strand the asking hub sent the message to (sent.To). When the receiving hub forwards that message to another of its strands, only the forwardee holds it and may reply, and the asking hub refuses that reply, so its wait never resolves with the answer. Closing the gap needs the reply to carry the strand the answered message was delivered to (HubMail has no such field; ReplyWith in verbs.go and the deliver request would carry DeliveredTo), and Deliver to compare sent.To with it while the replying hub vouches for the holder. The machine path has the same limit. This was left out because it adds a wire field and a trust rule beyond the one-line sender check the fix asked for.\n\nThe arbiter of run creel-cross-hub-reply-sender left this work outside the run when it ruled finding F2 of round 1 at Code-Bouncer: Keep the sent.To check the board entry prescribes; state in the Deliver doc comment and doc.go's cross-hub reply line that a reply from a strand the receiving hub forwarded the message to is refused, so that strand answers by posting anew, and add a crosshub_test.go row that forwards the inbound message and pins the refusal.\n",
-      "status": "running · Describe",
+      "status": "landing · Finalize",
       "created": "2026-12-11T12:33:02Z",
       "revised": "2026-12-11T14:10:39Z",
       "released": "2026-12-11T14:10:55Z",
@@ -331,12 +309,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "reed-status-bar-two-rows"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "EndSessionByName and endServerWithoutReedSessionLocked still run kill-server on a failed listing, and EndSessionByName takes no server lock",
       "body": "`internal/reedengine/overlay.go` `endSessionByNameVia`, which pair teardown calls, ends a session by name, lists the server and runs `kill-server` on an empty or failed listing. It takes no lock, so a sibling worktree booting its session at that moment loses it, and a transient listing error ends every live sibling. `internal/reedengine/tmuxconf.go` `endServerWithoutReedSessionLocked` runs under a boot (so under the hub server lock) but still treats any listing error as no session.\n\nThe reed-down-kills-shared-server fix (68aec13a6) gave `Down` the hub server lock (`acquireServerLock`, `reed-server.lock` in `Geometry.LogsDir`) and a listing rule in `endSessionAndEmptyServerLocked` (`internal/reedengine/serverlock.go`): an empty listing or an `IsNoServer` error ends the server; any other listing error scans the socket's processes with `socketProcesses`, ending the server only when none is found and leaving it up with a Warn on a found process or a failed scan. Apply the same lock and listing rule here: `EndSessionByName` has no Geometry, so its caller needs to hand it the hub logs dir or the lock path.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-11T12:55:06Z",
       "revised": "2026-12-11T14:10:47Z",
       "released": "2026-12-11T14:10:51Z",
@@ -500,7 +477,6 @@
         "tent-account-dir",
         "tent-credentials-out",
         "tent-creel-dobby",
-        "reed-status-bar-two-rows",
         "end-session-kills-shared-server"
       ],
       "isolated": false,
@@ -667,7 +643,7 @@
       "isolated": false,
       "brief": "New beam.gate_host value farm-first: tier1+ to a free farm slot, this machine as reserve; README shows the setting",
       "body": "## What the operator decided\n\n`beam.gate_host` gets a new value, `farm-first`, beside `auto`, `local` and `farm`, which keep their meaning.\nUnder `farm-first`, a tier run of tier1 or above goes to the farm whenever the farm has a free slot for it.\nThis machine's pool is the reserve: a run waits here only while the farm has no free slot, or the farm is no candidate.\nTier0 and a tier whose `farm` is false place as under `auto`.\nThe farm runs a full tier about three times as fast as this machine,\nand keeping tier1 off this machine leaves its slots to tier0.\n\nThe Bolt README's Settings table has one Farm row that shows where tier runs go:\n`off` when `gate.farm.enabled` is false, else the value of `beam.gate_host`, such as `auto`, `local`, `farm` or `farm-first`,\nwith the layer the value comes from, as the other settings there show theirs.\nIt replaces today's on/off.\n\n## What happens now\n\n`gateslot.ChooseMachine` in `internal/gateslot/chooser.go` sends an `auto` run to the machine with the earlier expected finish,\nfrom the median run times of the latest runs per host, tier and gate key, plus each queue's expected wait.\nOn 2026-12-11 under `auto`, tier1 calls split evenly between the two machines,\nand every tier1 run the weighing kept on this machine had a free farm slot.\nA small targeted tier1 run measured 13 to 16 s here against 18 s on the farm,\nsince the farm's run time includes sending the worktree.\n\n## The change\n\n- Add `farm-first` to the values of `beam.gate_host` in `internal/beamsetting`, its config validation and every help and doc text listing the values.\n- Under `farm-first`, when the farm is a candidate and its queue report shows as many free slots as the run asks for, with no request queued ahead of it,\n  place a tier1-or-above run on the farm without weighing finishes.\n  When the farm has no such free slot, weigh as `auto` does, so a run never waits on a full farm while this machine is free.\n- A run under `farm-first` that waits locally moves to the farm as soon as a farm slot frees, at the waiting loop's next re-weighing.\n- The placement record names `farm-first` as what decided, so `lym gate report` and a run record show it.\n- The Bolt README's Farm row shows `off` or the `beam.gate_host` value, with its layer, in place of on/off.\n- `auto`, `local`, `farm`, pinned `--host` calls and the bars in `farmBar` are unchanged.\n\n## Tests\n\nOne test of the placement under `farm-first` with a free farm slot and faster local medians, expecting the farm for tier1;\none with a full farm, expecting the `auto` weighing;\nthe README render test shows the Farm row as `off` with the farm disabled and as the `beam.gate_host` value with it enabled.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-11T14:26:12Z",
       "revised": "2026-12-11T14:34:26Z",
       "released": "2026-12-11T14:26:14Z",
@@ -728,9 +704,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "Formatter and linter per language (ruff, prettier/eslint, dotnet format, gofmt) run by lym, not hand-written gate config",
-      "body": "## What the operator wants\n\nEvery language lym supports gets automatic formatting and linting, as Go has formatting today.\nA hub writing Python, such as one on a machine where the operator writes Python with ruff, gets its files formatted and linted\nwithout the hub's own gate config doing it by hand.\n\nFormatting never goes through the gate:\na gate check that fails on an unformatted file hands the agent a formatting error and costs it a turn.\nlym formats the files itself, with no agent turn, and the gate never sees an unformatted file.\nThe same holds for lint findings the linter fixes on its own, such as `ruff check --fix`.\n\n## What lym has now\n\n- `langtable.FormatterKind` names one formatter, `go-format`, run in-process by `lym loom fmt \u003cfile\u003e` (`internal/loomcli/fmtverb.go`).\n  Every other language row names `none`.\n- The engines' edit directive tells an agent to fix a Go file's formatting with `lym loom fmt`; it names no other language.\n- No language has a lint step of lym's own.\n  A hub can only put a check such as `ruff format --check . \u0026\u0026 ruff check .` into a tier's command,\n  which fails the gate on an unformatted file and leaves the fix to the writer or fixer.\n\n## Open design for Discussion\n\n- Per language, the formatter and linter: ruff format and ruff check for Python;\n  for TypeScript, prettier or biome, and eslint, chosen from what the repository's `package.json` declares;\n  dotnet format for C#; gofmt and go vet for Go.\n- Where the tools come from: the worktree's own environment, such as `.venv` through uv or `node_modules`,\n  never a tool lym downloads, and what happens when a tool is missing.\n- When lym formats with no agent turn: after each edit through the session's edit hook,\n  or on the changed files as lym's own step before a gate run or a commit.\n- What becomes of a lint finding the linter cannot fix on its own: reported to the agent alongside its edit, or only reported.\n- Where the settings live: the language table, the hub's `gate.yaml`, or the repository's own tool config, such as `pyproject.toml`.\n- How a hub's language preset turns these on, and how the farm runs them.\n\n## Expected split\n\nOne task for the shared mechanism, then one task per language.\n",
+      "body": "## What the operator wants\n\nEvery language lym supports gets automatic formatting and linting, as Go has formatting today.\nA hub writing Python, such as one on a machine where the operator writes Python with ruff, gets its files formatted and linted\nwithout the hub's own gate config doing it by hand.\n\nFormatting never goes through the gate:\na gate check that fails on an unformatted file hands the agent a formatting error and costs it a turn.\nlym formats the files itself, with no agent turn, and the gate never sees an unformatted file.\nThe same holds for lint findings the linter fixes on its own, such as `ruff check --fix`.\n\nOperator decision (2026-12-11): lym formats and lints as its own step before each gate run.\nThe step rewrites only the files the worktree changed, with the formatter and the linter's safe fixes, never unsafe fixes.\nThe gate then tests the formatted tree, and a green result carries over it unchanged.\nA lint finding the linter cannot fix does not fail the gate; it is shown.\n\n## What lym has now\n\n- `langtable.FormatterKind` names one formatter, `go-format`, run in-process by `lym loom fmt \u003cfile\u003e` (`internal/loomcli/fmtverb.go`).\n  Every other language row names `none`.\n- The engines' edit directive tells an agent to fix a Go file's formatting with `lym loom fmt`; it names no other language.\n- No language has a lint step of lym's own.\n  A hub can only put a check such as `ruff format --check . \u0026\u0026 ruff check .` into a tier's command,\n  which fails the gate on an unformatted file and leaves the fix to the writer or fixer.\n\n## Open design for Discussion\n\n- Per language, the formatter and linter: ruff format and ruff check for Python;\n  for TypeScript, prettier or biome, and eslint, chosen from what the repository's `package.json` declares;\n  dotnet format for C#; gofmt and go vet for Go.\n- Where the tools come from: the worktree's own environment, such as `.venv` through uv or `node_modules`,\n  never a tool lym downloads, and what happens when a tool is missing.\n- Whether every `lym gate test` call runs the step itself, an agent's own call included, or only the gate calls of lym's rows.\n- How an agent learns that the step rewrote a file it holds open, so its next edit does not fail on a stale read.\n- Which calls skip the step, such as a temp checkout, red-first on the base's code, or an `-overlay` call.\n- Where the settings live: the language table, the hub's `gate.yaml`, or the repository's own tool config, such as `pyproject.toml`.\n- How a hub's language preset turns these on, and how the farm runs them.\n\n## Expected split\n\nOne task for the shared mechanism, then one task per language.\n",
       "created": "2026-12-11T14:34:59Z",
-      "revised": "2026-12-11T14:35:40Z",
+      "revised": "2026-12-11T14:45:24Z",
       "released": "2026-12-11T14:35:00Z"
     },
     {

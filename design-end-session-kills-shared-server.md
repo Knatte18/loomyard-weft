@@ -1,8 +1,6 @@
 # Pair teardown and a refused boot end the shared tmux server on an unlocked or failed listing
 
-`end-session-kills-shared-server` · Task · bug, reed
-
-Depends on: [`reed-status-bar-two-rows`](design-reed-status-bar-two-rows.md)
+`end-session-kills-shared-server` · Task · bug, reed · starting · Worktree-Create
 
 `internal/reedengine/overlay.go` `endSessionByNameVia`, which pair teardown calls, ends a session by name, lists the server and runs `kill-server` on an empty or failed listing. It takes no lock, so a sibling worktree booting its session at that moment loses it, and a transient listing error ends every live sibling. `internal/reedengine/tmuxconf.go` `endServerWithoutReedSessionLocked` runs under a boot (so under the hub server lock) but still treats any listing error as no session.
 
