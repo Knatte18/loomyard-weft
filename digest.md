@@ -3,19 +3,20 @@
 The important events of the 24 hours up to 2026-12-11T18:07:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## raddle-files-rel-followup-51b9b4
+
+- 12-11 18:07 run-start by ly:DOBBY: started the run's first pass
+- 12-11 18:07 board-write by ly:orch: changed T12 raddle-files-rel-followup-51b9b4: released, status draft → none
+- 12-11 18:07 board-write by ly:orch: changed T12 raddle-files-rel-followup-51b9b4: profile none → solid, recipe none → darn
+- 12-11 18:07 board-write by ly:orch: changed T12 raddle-files-rel-followup-51b9b4: handle E3 → T12, kind note → task, status none → draft
+- 12-11 17:09 board-write by operator: created E3 raddle-files-rel-followup-51b9b4 (note)
+
 ## T14 tenter-policy-drift-check
 
 - 12-11 18:07 board-write by ly:orch: changed T14 tenter-policy-drift-check: released, status draft → none
 - 12-11 18:07 board-write by ly:orch: changed T14 tenter-policy-drift-check: profile none → light, recipe none → darn
 - 12-11 18:07 board-write by ly:orch: changed T14 tenter-policy-drift-check: depends_on, handle E4 → T14, kind note → task, status none → draft
 - 12-11 17:21 board-write by ly:orch: created E4 tenter-policy-drift-check (note)
-
-## T12 raddle-files-rel-followup-51b9b4
-
-- 12-11 18:07 board-write by ly:orch: changed T12 raddle-files-rel-followup-51b9b4: released, status draft → none
-- 12-11 18:07 board-write by ly:orch: changed T12 raddle-files-rel-followup-51b9b4: profile none → solid, recipe none → darn
-- 12-11 18:07 board-write by ly:orch: changed T12 raddle-files-rel-followup-51b9b4: handle E3 → T12, kind note → task, status none → draft
-- 12-11 17:09 board-write by operator: created E3 raddle-files-rel-followup-51b9b4 (note)
 
 ## T11 drop-friction-reflect-row
 
