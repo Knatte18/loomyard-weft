@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:24:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:24:34Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tented-tmpdir-per-session
+
+- 12-11 19:24 landing by ly:DOBBY: tented-tmpdir-per-session: landed as 95500fd99233
+- 12-11 18:35 run-start by ly:DOBBY: started the run's first pass
+- 12-11 15:06 board-write by ly:orch: changed T3 tented-tmpdir-per-session: released, status draft → none
+- 12-11 15:06 board-write by ly:orch: changed T3 tented-tmpdir-per-session: profile none → light
+- 12-11 15:06 board-write by ly:orch: changed T3 tented-tmpdir-per-session: depends_on, handle E11 → T3, kind note → task, status none → draft
+- 12-11 12:35 board-write by ly:orch: changed E11 tented-tmpdir-per-session: depends_on
+- 12-11 12:35 board-write by ly:orch: created E11 tented-tmpdir-per-session (note)
 
 ## kwinplace-no-user-journal
 
@@ -188,15 +198,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 17:29 run-start by ly:DOBBY: started the run's first pass
 - 12-11 14:11 board-write by ly:orch: changed T1 strand-identity-tent-check: depends_on
 - 12-11 14:10 board-write by ly:orch: changed T1 strand-identity-tent-check: released, status draft → none
-
-## tented-tmpdir-per-session
-
-- 12-11 18:35 run-start by ly:DOBBY: started the run's first pass
-- 12-11 15:06 board-write by ly:orch: changed T3 tented-tmpdir-per-session: released, status draft → none
-- 12-11 15:06 board-write by ly:orch: changed T3 tented-tmpdir-per-session: profile none → light
-- 12-11 15:06 board-write by ly:orch: changed T3 tented-tmpdir-per-session: depends_on, handle E11 → T3, kind note → task, status none → draft
-- 12-11 12:35 board-write by ly:orch: changed E11 tented-tmpdir-per-session: depends_on
-- 12-11 12:35 board-write by ly:orch: created E11 tented-tmpdir-per-session (note)
 
 ## finalize-narrow-tiers
 
