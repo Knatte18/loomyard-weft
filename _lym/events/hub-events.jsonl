@@ -4414,3 +4414,4 @@
 {"time":"2026-12-11T06:41:47.927250809Z","id":"41a73e8d86e28b80","machine":"neve","actor":"ly:DOBBY","slug":"drop-hub-max-runs","kind":"landing","what":"drop-hub-max-runs: landed as 5f89d4a37325","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-11T06:42:34.080640207Z","id":"f1d4c952f78f6632","machine":"neve","actor":"ly:board-tidy","handle":"E1","slug":"area-network-policy","kind":"board-write","what":"changed E1 area-network-policy: body","why":""}
 {"time":"2026-12-11T06:43:26.956416097Z","id":"3b2fdeccb9a5f869","machine":"neve","actor":"ly:orch","slug":"gitexec-hardening","kind":"settle","what":"resume","why":""}
+{"time":"2026-12-11T06:43:30.09816816Z","id":"d446df26ae81fcbf","machine":"neve","actor":"ly:orch","handle":"B4","slug":"prebuilt-prune-live","kind":"board-write","what":"created B4 prebuilt-prune-live (note)","why":""}

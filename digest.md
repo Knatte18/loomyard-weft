@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T06:43:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T06:43:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B4 prebuilt-prune-live
+
+- 12-11 06:43 board-write by ly:orch: created B4 prebuilt-prune-live (note)
 
 ## gitexec-hardening
 
