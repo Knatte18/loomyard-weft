@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:34:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:36:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T15 bug-hunt-gate
+
+- 12-11 10:36 board-write by operator: removed T15 bug-hunt-gate
+- 12-11 10:23 run-start by ly:DOBBY: started the run's first pass
+- 12-11 09:56 board-write by ly:orch: changed T15 bug-hunt-gate: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
+- 12-11 09:56 board-write by ly:orch: created T15 bug-hunt-gate (task), because operator 2026-12-11 go-ahead item 6
 
 ## T22 farm-tree-store-wipe-sibling
 
@@ -52,12 +59,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:24 board-write by ly:orch: changed E4 close-window-after-run-shed: body
 - 12-11 10:18 board-write by ly:orch: changed E4 close-window-after-run-shed: body, title
 - 12-11 10:13 board-write by ly:orch: created E4 close-window-after-run-shed (note)
-
-## bug-hunt-gate
-
-- 12-11 10:23 run-start by ly:DOBBY: started the run's first pass
-- 12-11 09:56 board-write by ly:orch: changed T15 bug-hunt-gate: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
-- 12-11 09:56 board-write by ly:orch: created T15 bug-hunt-gate (task), because operator 2026-12-11 go-ahead item 6
 
 ## E3 ts-farm-node-toolchain
 
