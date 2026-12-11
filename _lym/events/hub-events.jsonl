@@ -5399,3 +5399,4 @@
 {"time":"2026-12-11T16:13:18.270506863Z","id":"f04cffbd6785fecf","machine":"neve","actor":"ly:orch","handle":"T4","slug":"escalation-forward-settled","kind":"board-write","what":"changed T4 escalation-forward-settled: profile none → light","why":""}
 {"time":"2026-12-11T16:13:19.963415218Z","id":"88f08be064f0850e","machine":"neve","actor":"ly:orch","handle":"T4","slug":"escalation-forward-settled","kind":"board-write","what":"changed T4 escalation-forward-settled: released, status draft → none","why":""}
 {"time":"2026-12-11T16:13:20.656097424Z","id":"34519c4c583a0c38","machine":"neve","actor":"ly:DOBBY","slug":"escalation-forward-settled","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-11T16:13:24.126590801Z","id":"78fcdf7fa42bdbdf","machine":"neve","actor":"ly:orch","handle":"T4","slug":"escalation-forward-settled","kind":"board-write","what":"changed T4 escalation-forward-settled: body, labels","why":""}
