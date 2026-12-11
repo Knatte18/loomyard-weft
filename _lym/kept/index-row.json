@@ -1,0 +1,16 @@
+{
+  "slug": "arbiter-attempt-torn-record",
+  "handle": "T17",
+  "title": "A torn arbiter attempt record fails every arbiter read of the run",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "8452222a75d26e5bd56457d0e35470da15a04e09",
+  "landing_time": "2026-12-11T12:20:31Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
