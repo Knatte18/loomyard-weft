@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:14:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:16:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## creel-cross-hub-reply-sender
+
+- 12-11 12:16 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:44 board-write by ly:orch: changed T21 creel-cross-hub-reply-sender: released, status draft → none
+- 12-11 10:43 board-write by ly:orch: changed T21 creel-cross-hub-reply-sender: body, title; merged B12 creel-machine-dedup-loses-mail into creel-cross-hub-reply-sender
+- 12-11 10:32 settle by ly:AUTONOMY: offered the draft offer of creel-cross-hub-reply-sender in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-11 10:22 board-write by ly:triage: changed T21 creel-cross-hub-reply-sender: body, handle B3 → T21, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged B9 creel-journal-torn-mid-file into creel-cross-hub-reply-sender, because triage: notes B3 and B9 both change internal/creelengine, so one group becomes one darn task, profile solid for a bundle
 
 ## seedchild-override-record-torn
 
@@ -314,13 +322,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 10:44 board-write by ly:orch: changed T14 gate-slot-inherit-any-holder: released, status draft → none
 - 12-11 10:34 board-write by ly:triage: changed T14 gate-slot-inherit-any-holder: body, handle B10 → T14, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B4 card-line-kill-reused-pgid into gate-slot-inherit-any-holder; merged B16 gate-run-record-name-collision into gate-slot-inherit-any-holder; merged B17 gate-slot-hold-bound-doc into gate-slot-inherit-any-holder; merged B18 card-verify-plan-edit-doc into gate-slot-inherit-any-holder, because triage: B10, B4, B16, B17 and B18 all touch internal/gatecli and internal/gateslot (label gate), so they bundle into one darn task
-
-## T21 creel-cross-hub-reply-sender
-
-- 12-11 10:44 board-write by ly:orch: changed T21 creel-cross-hub-reply-sender: released, status draft → none
-- 12-11 10:43 board-write by ly:orch: changed T21 creel-cross-hub-reply-sender: body, title; merged B12 creel-machine-dedup-loses-mail into creel-cross-hub-reply-sender
-- 12-11 10:32 settle by ly:AUTONOMY: offered the draft offer of creel-cross-hub-reply-sender in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-11 10:22 board-write by ly:triage: changed T21 creel-cross-hub-reply-sender: body, handle B3 → T21, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged B9 creel-journal-torn-mid-file into creel-cross-hub-reply-sender, because triage: notes B3 and B9 both change internal/creelengine, so one group becomes one darn task, profile solid for a bundle
 
 ## T12 beam-ready-skips-owner-check
 
