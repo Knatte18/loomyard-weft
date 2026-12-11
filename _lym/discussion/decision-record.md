@@ -229,6 +229,12 @@ the note proposes placing mail senders through D2's identity record.
 
 Rationale: the gap is the same one D2 closes for the broker, but mail placement is outside this entry, and only the operator makes a task of it.
 
+### Added after Discussion (parent, 2026-12-11): loom-resume targets the live parked driver
+
+Decision: Keep loom-resume and exempt it from the no-binding rule: card 6's Decide admits a loom-resume whose target is the run's driver strand and whose record binds a live pane with the matching pid; card 8 drops ReplayHeldStrand and runs lym loom resume's own checks (driver live, park marker present, no unfinished merge) before resumeParkedDriver types loom's composed line through shuttle's guarded send. The Shared Decision on relaunch targets and card 6's TestDecide row are rewritten to match.
+
+Rationale: A tented orch resumes parked runs as routine work; dropping the kind would leave it no way to do so from inside a tent. The exemption stays narrow: one kind, the run's own driver strand, a live pid match, loom's own checks and only loom-composed text.
+
 ## Constraints
 
 - Landlock ABI 9 controls a pathname unix socket connect: tenter's ruleset handles `LANDLOCK_ACCESS_FS_RESOLVE_UNIX` and tenter needs ABI 9 for its landlock layer (tenter repository, internal/landlock/ruleset.go and internal/landlock/kernel.go, `minimumLandlockABI = 9`).
