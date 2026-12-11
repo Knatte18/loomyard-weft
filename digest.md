@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:47:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:47:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E5 tented-token-ren-followup-53dc8a
+
+- 12-11 15:47 board-write by ly:orch: changed E5 tented-token-ren-followup-53dc8a: depends_on; merged E6 verify-auth-status-renew-lead into tented-token-ren-followup-53dc8a
+- 12-11 15:42 board-write by operator: created E5 tented-token-ren-followup-53dc8a (note)
 
 ## autonomy-levels-matrix
 
@@ -80,10 +85,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 14:40 board-write by ly:triage: changed T12 tented-token-renew-ahead: body, handle E6 → T12, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged E12 tented-renew-host-route into tented-token-renew-ahead, because E6 tented-token-renew-ahead and E12 tented-renew-host-route both change tented login renewal in internal/shuttleengine: one group of two notes becomes one darn task, profile solid for a bundle (triage rules 2-3).
 - 12-11 12:53 board-write by ly:orch: changed E6 tented-token-renew-ahead: depends_on
 - 12-11 12:53 board-write by ly:orch: created E6 tented-token-renew-ahead (note)
-
-## E5 tented-token-ren-followup-53dc8a
-
-- 12-11 15:42 board-write by operator: created E5 tented-token-ren-followup-53dc8a (note)
 
 ## E4 raddle-files-rel-followup-772b50
 
