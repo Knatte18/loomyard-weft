@@ -235,6 +235,12 @@ Decision: Keep loom-resume and exempt it from the no-binding rule: card 6's Deci
 
 Rationale: A tented orch resumes parked runs as routine work; dropping the kind would leave it no way to do so from inside a tent. The exemption stays narrow: one kind, the run's own driver strand, a live pid match, loom's own checks and only loom-composed text.
 
+### Added after Discussion (parent, 2026-12-11): Identity records lie per anchor
+
+Decision: Identity records lie per anchor under lymdirs.ReedIdentityDirName, and the broker's scan filters them by Socket (internal/reedengine/identity.go:62-72), not one directory per socket key.
+
+Rationale: This is how strand-identity-tent-check landed them; the per-socket wording in D2 predates that code, and filtering by Socket gives the same placement.
+
 ## Constraints
 
 - Landlock ABI 9 controls a pathname unix socket connect: tenter's ruleset handles `LANDLOCK_ACCESS_FS_RESOLVE_UNIX` and tenter needs ABI 9 for its landlock layer (tenter repository, internal/landlock/ruleset.go and internal/landlock/kernel.go, `minimumLandlockABI = 9`).
