@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:36:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:38:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## sandbox-doc-wiki-stale
 
+- 12-11 08:38 settle by ly:AUTONOMY: started an answerer for question #7265 from ly:sandbox-doc-wiki-stale:darn, because the answerer-start row gives lym the start at the run's level
 - 12-11 08:36 run-start by ly:DOBBY: started the run's first pass
 - 12-11 08:01 board-write by ly:orch: changed T11 sandbox-doc-wiki-stale: released, status draft → none
 - 12-11 08:00 board-write by ly:orch: changed T11 sandbox-doc-wiki-stale: profile none → docs, recipe none → darn
@@ -662,9 +663,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 09:46 landing by ly:DOBBY: tier0-refused-rungit: landed as 418276937335
 - 12-10 09:46 board-write by operator: removed T8 tier0-refused-rungit
 - 12-10 09:38 run-start by ly:DOBBY: started the run's first pass
-- 12-10 08:38 board-write by ly:orch: changed T8 tier0-refused-rungit: released, status draft → none
-- 12-10 08:38 board-write by ly:orch: changed T8 tier0-refused-rungit: body, profile none → docs
-- 12-10 08:38 board-write by ly:orch: changed T8 tier0-refused-rungit: handle E7 → T8, kind note → task, status none → draft
 
 ## ts-gatecli-task-gate
 
