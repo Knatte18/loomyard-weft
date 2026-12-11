@@ -1,0 +1,1114 @@
+diff --git a/contracts/orchrole/orch-role.md b/contracts/orchrole/orch-role.md
+index 8cac0da4a..06f069ebd 100644
+--- a/contracts/orchrole/orch-role.md
++++ b/contracts/orchrole/orch-role.md
+@@ -177,6 +177,8 @@ Then give the halt, what you tried and the one action you ask for.
+ A knock-off you classify with no such notice, such as a scope change or a cancel, opens `[operator] knock-off <slug>:`.
+ Never open any other line with `[operator] knock-off`.
+ File the bug a repeating stop shows with `lym selfreport create`, never as a task.
++Inside a tent, where `lym selfreport create` refuses, file it as a board note with `lym board upsert` and `"kind":"note"`,
++for the operator to file from a host shell.
+ 
+ While the slack button of the dobby's orch is off, the relay drops what lym posts to Slack.
+ Then relay in your pane each halt whose notice reads `settle: operator`,
+diff --git a/contracts/orchrole/role-findings.md b/contracts/orchrole/role-findings.md
+index 95c089055..cb1815d6e 100644
+--- a/contracts/orchrole/role-findings.md
++++ b/contracts/orchrole/role-findings.md
+@@ -6,6 +6,8 @@
+ 
+ - A bug in this hub's own repository goes on the board as a bug note, lym's own bugs included when this hub works on LoomYard.
+ - A bug in lym found in any other hub goes to a GitHub issue, filed with `lym selfreport create`.
++  Inside a tent, where `lym selfreport create` refuses, it goes as a board note with `lym board upsert` and `"kind":"note"`,
++  for the operator to file from a host shell.
+ - A bug in a third repository is filed to that repository's own issues.
+ - Design, features and hardening go to the board.
+ - An issue of this hub's own repository reaches the board through intake.
+diff --git a/contracts/stencils/autonomy/autonomy-kind-run-notice.md b/contracts/stencils/autonomy/autonomy-kind-run-notice.md
+index b0d9c6ac9..15e745879 100644
+--- a/contracts/stencils/autonomy/autonomy-kind-run-notice.md
++++ b/contracts/stencils/autonomy/autonomy-kind-run-notice.md
+@@ -20,6 +20,8 @@ When the hold is refused because another machine owns the run, the relay stands
+ Post no knock-off line for a halt outside the list.
+ File with `lym selfreport create`, never as a task, the bug a repeating stop shows,
+ and each defect or hub config stop you settle.
++Inside a tent, where `lym selfreport create` refuses, file each as a board note with `lym board upsert` and `"kind":"note"`,
++for the operator to file from a host shell.
+ A scope change you settle yourself is a board note for a new task, and the run finishes within its decision record.
+ A drift does-not-match stop is a run-level call:
+ settle it with a `goto` back to fix the code, recording a decision first while the scope is open,
+diff --git a/contracts/stencils/beam/beam-template-intake.md b/contracts/stencils/beam/beam-template-intake.md
+index c00c855d8..0684efba2 100644
+--- a/contracts/stencils/beam/beam-template-intake.md
++++ b/contracts/stencils/beam/beam-template-intake.md
+@@ -49,6 +49,9 @@ The board lets you write only the four outcomes below, and only for these issues
+ 5. When an import writes the board but its close fails, run the error's `close` payload once more.
+    A second pointer comment from that run is accepted.
+    A second failure gives the issue a `failed` line with the error and the `close` payload.
++   A close that refuses because it runs inside a tent is not retried:
++   that issue gets its `failed` line at once, with the refusal and the `close` payload.
++   This holds for a close as noise or as already fixed, and for an import whose error is that refusal.
+ 6. Write the report to `{{.report_path}}`, then end your turn.
+    It holds one line per issue: the number, then the new slug, the note folded into, `closed` or `failed`,
+    then the labels, close reason or error, then the slug of each note split from a comment.
+diff --git a/contracts/stencils/friction/friction-template-reflection.md b/contracts/stencils/friction/friction-template-reflection.md
+index 1789f9508..50666eed7 100644
+--- a/contracts/stencils/friction/friction-template-reflection.md
++++ b/contracts/stencils/friction/friction-template-reflection.md
+@@ -64,6 +64,9 @@ A dropped event stays recoverable: the note names the trace file, the run's stat
+ For each issue, invoke `lym selfreport create` yourself, following its own guidance for the fields it expects, including the label.
+ This prompt does not restate that contract.
+ File only through `lym selfreport create`, never through `gh`.
++Inside a tent `lym selfreport create` refuses: do not retry it.
++File that issue instead as a board note with `lym board upsert` and `"kind":"note"`, its body the issue body you wrote,
++for the operator to file from a host shell, as the refusal's way forward names.
+ 
+ Each issue body states what happened, why it is abnormal and what to do, and then gives a provenance line naming the task slug `{{.task_slug}}` and the file names of the notes the issue came from.
+ The provenance line is the last of what you write; the sections that `--attach` appends follow it.
+@@ -87,9 +90,9 @@ Write the report file at exactly this path:
+ {{.report_path}}
+ 
+ Write it only after every issue you decided on was created, or after you decided nothing is worth filing.
+-Record the issue URL(s) you filed, or the reason nothing was filed.
++Record the issue URL(s) you filed, the slug of each issue filed as a board note, or the reason nothing was filed.
+ 
+-If a `lym selfreport create` call fails, end your turn without writing the report.
++If a `lym selfreport create` call fails for any reason but the tent refusal, end your turn without writing the report.
+ A missing report classifies this reflection as failed, and the notes stay for the next reflection.
+ 
+ ## The notes you are reading
+diff --git a/docs/tenter-network.md b/docs/tenter-network.md
+new file mode 100644
+index 000000000..be3c42c9b
+--- /dev/null
++++ b/docs/tenter-network.md
+@@ -0,0 +1,155 @@
++# The network a tent reaches
++
++A tented program reaches the network through tenter's proxy alone.
++This page holds the network part of `_tenter/grants.yaml` for a hub whose repositories are on GitHub.
++Copy the block below into the hub's `_tenter/grants.yaml`, beside the filesystem grants you write yourself.
++The block holds no filesystem grants.
++
++Every `<...>` in the block is filled by hand, since tenter takes no placeholder in an `allow` pattern or the events path:
++
++- `<hub>`: the hub's name, which names its events file and daily key.
++- `<port>`: the proxy's port, the same in every place it appears.
++- `<owner>`: the owner of the hub's repositories.
++- `<code-repo>` and `<records-repo>`: the names of the hub's code origin and records origin.
++- `<github-git-credential-file>` and `<github-api-credential-file>`: the files that hold the two `Authorization` values.
++
++`account_dir` is the one placeholder lym fills, at each start.
++
++```yaml
++placeholders:
++  account_dir: {kind: dir}
++
++env:
++  keep: [PATH, HOME, USER, LOGNAME, SHELL, TERM, COLORTERM, LANG, LC_*, TZ, LYM_*,
++    XDG_STATE_HOME, XDG_CONFIG_HOME, XDG_CACHE_HOME, XDG_DATA_HOME, MSBUILDDISABLENODEREUSE, DOTNET_CLI_USE_MSBUILD_SERVER,
++    GOCACHE, GOMODCACHE, GOPATH, GOFLAGS, GOTOOLCHAIN, TMPDIR]
++  set:
++    ANTHROPIC_BASE_URL: http://127.0.0.1:<port>/anthropic
++    DISABLE_AUTOUPDATER: "1"
++    LYM_GITHUB_API_URL: http://127.0.0.1:<port>/github-api
++    GIT_CONFIG_COUNT: "1"
++    GIT_CONFIG_KEY_0: url.http://127.0.0.1:<port>/github/.insteadOf
++    GIT_CONFIG_VALUE_0: https://github.com/
++
++network:
++  access: proxy
++  local_tcp: deny
++  proxy:
++    port: <port>
++    events: ~/.local/state/tenter/<hub>-events.jsonl
++    untrusted:
++      ports: [443]
++      mode: enforce
++      budgets: {host_bytes: 262144, session_bytes: 1048576, new_hosts: 100, daily_bytes: 16777216}
++      daily: {key: <hub>, state: ~/.local/state/tenter/daily.json}
++    trusted:
++      anthropic:
++        upstream: api.anthropic.com
++        headers: [Authorization, anthropic-version, anthropic-beta]
++        allow: ["POST /v1/messages", "POST /v1/messages/count_tokens"]
++        deny_body:
++          - mcp_servers
++          - "tools[].type=web_fetch*"
++          - "messages[].content[].source.type=url"
++          - "messages[].content[].content[].source.type=url"
++          - "messages[].content[].source.content[].source.type=url"
++          - "messages[].content[].content[].source.content[].source.type=url"
++        authorization_tokens:
++          - file: "${account_dir}/.credentials.json"
++            field: claudeAiOauth.accessToken
++      github:
++        upstream: github.com
++        credential: {header: Authorization, file: <github-git-credential-file>}
++        headers: [Git-Protocol]
++        allow:
++          - "GET /<owner>/<code-repo>/info/refs"
++          - "GET /<owner>/<code-repo>.git/info/refs"
++          - "POST /<owner>/<code-repo>/git-upload-pack"
++          - "POST /<owner>/<code-repo>.git/git-upload-pack"
++          - "GET /<owner>/<records-repo>/info/refs"
++          - "GET /<owner>/<records-repo>.git/info/refs"
++          - "POST /<owner>/<records-repo>/git-upload-pack"
++          - "POST /<owner>/<records-repo>.git/git-upload-pack"
++      github-api:
++        upstream: api.github.com
++        credential: {header: Authorization, file: <github-api-credential-file>}
++        allow:
++          - "GET /user"
++          - "GET /repos/<owner>/<code-repo>/pulls"
++          - "GET /repos/<owner>/<code-repo>/pulls/*"
++          - "GET /repos/<owner>/<code-repo>/pulls/*/reviews"
++          - "GET /repos/<owner>/<code-repo>/issues"
++          - "GET /repos/<owner>/<code-repo>/issues/*"
++          - "GET /repos/<owner>/<code-repo>/issues/*/comments"
++          - "GET /repos/<owner>/<code-repo>/rules/branches/**"
++          - "GET /repos/<owner>/<code-repo>/commits/**/check-runs"
++          - "GET /repos/<owner>/<code-repo>/commits/**/status"
++          - "GET /repos/<owner>/<records-repo>/pulls"
++          - "GET /repos/<owner>/<records-repo>/pulls/*"
++          - "GET /repos/<owner>/<records-repo>/pulls/*/reviews"
++          - "GET /repos/<owner>/<records-repo>/issues"
++          - "GET /repos/<owner>/<records-repo>/issues/*"
++          - "GET /repos/<owner>/<records-repo>/issues/*/comments"
++          - "GET /repos/<owner>/<records-repo>/rules/branches/**"
++          - "GET /repos/<owner>/<records-repo>/commits/**/check-runs"
++          - "GET /repos/<owner>/<records-repo>/commits/**/status"
++```
++
++## Setup
++
++1. Move each of the hub's origins from ssh to HTTPS, and run `gh auth setup-git`.
++   `gh` then serves as the host-side credential helper of lym's unconfined pusher.
++2. Make a fine-grained GitHub token limited to the hub's own repositories, read-only on contents, pull requests and issues.
++3. Write the token into two files that no grant reaches, since tenter refuses a start where a grant covers one:
++   each holds one `Authorization` value, read once at the start and trimmed of its final newline.
++   The git file holds `Basic ` and then the base64 of `x-access-token:<token>`.
++   The REST file holds `Bearer ` and then the token.
++4. Approve the changed policy with `lym tenter approve` from a host shell.
++
++## What the block bounds
++
++- Only bytes a tented program sends to an untrusted host count against a budget.
++  A package download costs its request heads alone, so package registries need no entry.
++- The budgets bound a rate, not a total: at 16 MiB a day, a 25 MB compressed tree takes two days.
++- lym alerts the orchestrating session when a session's budget or the day's budget is spent,
++  and when the first host budget of a kind is spent each day.
++- `lym gate test` runs read the same `_tenter/`, so this section covers what test runs reach.
++
++A tented program:
++
++- reaches Anthropic's messages API with its own account's token alone;
++- reads the hub's own GitHub repositories under the operator's token, and writes to none of them through a route;
++- reaches any public host on port 443 within the budgets.
++
++A trusted route has no budget and the hub repository is public, so no route allows a GitHub write.
++The block's routes allow no `git-receive-pack` and no `POST`, `PATCH`, `PUT` or `DELETE` on the REST API.
++
++Server-side `web_search` stays allowed.
++Server-side `web_fetch`, MCP servers and URL-sourced image and document blocks are refused,
++since each has Anthropic fetch a URL of the program's choosing, unbudgeted.
++A nesting of image or document blocks that the Messages API adds later passes until this page lists it.
++
++A tented program reaches no loopback, LAN or metadata address, since tenter's proxy vets every address.
++
++## A hub in a closed area
++
++Inside a tent the block's `GIT_CONFIG_*` entries replace the area's.
++A fetch loses nothing, since the `github` route injects the credential the area's helper would give.
++A push from inside the tent is refused, and the pusher outside the tent pushes instead.
++
++## What tenting disables
++
++The operator carries these out from a host shell:
++
++- `lym board intake close` refuses inside a tent.
++- `lym board intake import` writes the board, and leaves the issue's comment and close to a host shell.
++  Its error carries the `close` payload.
++- A Finalize landing that would push or write a pull request halts the run `blocked`.
++  The operator runs `lym loom step --until-stop` from a host shell in the task worktree.
++- `lym selfreport create` refuses, and the report goes as a board note.
++
++Only these four refuse inside a tent.
++PR-Review's task push and pull-request writes, `lym beam pr`, `lym beam ready`, `lym beam pr close`
++and pair teardown's pull-request close are not refused inside a tent:
++the `github` route refuses their push, and their REST calls do not go through the `github-api` route.
++A detached push refuses nothing inside a tent: no pusher starts there, and the push waits for a start outside the tent.
+diff --git a/internal/boardcli/doc.go b/internal/boardcli/doc.go
+index 547b384af..76cc97218 100644
+--- a/internal/boardcli/doc.go
++++ b/internal/boardcli/doc.go
+@@ -99,4 +99,6 @@
+ // Such a session's profile change passes the run-settings check, since the board's triage guard judges it.
+ // Its `intake list`, `import` and `close` take only issues of its listing,
+ // and its reads write their trust verdicts into the record before any issue text prints or the board is written.
++// Inside a tent `intake close` refuses before any GitHub call,
++// and `intake import` writes the board and leaves the issue's comment and close to the operator's host shell.
+ package boardcli
+diff --git a/internal/boardcli/intake.go b/internal/boardcli/intake.go
+index 738ffaa91..87aa847ad 100644
+--- a/internal/boardcli/intake.go
++++ b/internal/boardcli/intake.go
+@@ -23,6 +23,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hubissues"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/spf13/cobra"
+ )
+ 
+@@ -53,7 +54,7 @@ start starts the intake agent, which triages every open issue in its own window.
+ 
+ 	// caller resolves the session a verb runs for; only an intake strand's verbs need the record's path.
+ 	caller := func() (intakeCaller, error) {
+-		strand := intakeCaller{strandName: strandNameFromEnv()}
++		strand := intakeCaller{strandName: strandNameFromEnv(), tented: tenting.Inside()}
+ 		if !strand.isIntakeStrand() {
+ 			return strand, nil
+ 		}
+@@ -125,6 +126,8 @@ search for them: only what the entry body quotes or attaches of them is availabl
+ An issue that the issue's author or a commenter other than the hub's own GitHub account wrote to marks the entry
+ "outsider_text", judged from the same read that fetched the text; a read that cannot judge it writes nothing.
+ From the intake agent's strand only an issue of the strand's listing is imported, into a note.
++Inside a tent the import writes the board and skips the comment and close:
++its error carries the "close" payload for the operator to run from a host shell.
+ 
+ Examples:
+   lym board intake import '{"issue":12,"slug":"retry-backoff"}'
+@@ -153,6 +156,8 @@ Examples:
+ It writes nothing to the board and never edits the issue's content. A pull request and an
+ already closed issue are refused. It also closes an issue left open by a failed import close.
+ From the intake agent's strand only an issue of the strand's listing is closed.
++Inside a tent it refuses before any GitHub call:
++the operator runs the same close from a host shell.
+ 
+ Fields:
+   "issue"     integer — issue number (required)
+@@ -226,6 +231,15 @@ func importPointer(slug string) string {
+ 	return fmt.Sprintf(importPointerFormat, slug)
+ }
+ 
++// tentedCloseRefusal words the refusal of an issue close inside a tent.
++// Its way forward is the close the operator runs from a host shell, with payload as that close's JSON payload.
++func tentedCloseRefusal(payload map[string]any) string {
++	// A map of a number, a string and a bool always marshals.
++	raw, _ := json.Marshal(payload)
++	return fmt.Sprintf("closing an issue of the hub's repository is a GitHub write, which lym refuses inside a tent; "+
++		"way forward: the operator runs lym board intake close from a host shell with this payload: %s", raw)
++}
++
+ // isImportPointer reports whether the whole of body, trimmed, is an import pointer for some slug.
+ // A comment that quotes the pointer sentence inside other text is not one.
+ func isImportPointer(body string) bool {
+@@ -423,6 +437,7 @@ func inboxIssue(issue hubissues.Issue, comments []hubissues.IssueComment) boarde
+ // intakeImport records the issue of repo named by payload on the board, then comments on it and closes it as completed.
+ // One fresh read fetches the issue's text and judges its authors, and the verdict marks the entry the import writes.
+ // For an intake strand the issue must be in its listing, and the read's verdict is written into the intake record first.
++// A tented caller's import skips the comment and close, and answers the refusal with the close payload.
+ func intakeImport(out io.Writer, b *boardengine.Board, repo *hubissues.Repo, payload string, caller intakeCaller) int {
+ 	fields, err := decodeIntakePayload(payload, intakeImportPayload)
+ 	if err != nil {
+@@ -483,8 +498,13 @@ func intakeImport(out io.Writer, b *boardengine.Board, repo *hubissues.Repo, pay
+ 		short["local_paths"] = result.LocalPaths
+ 	}
+ 	comment := importPointer(result.Entry.Slug)
++	closePayload := map[string]any{"issue": number, "reason": comment, "completed": true}
++	if caller.tented {
++		short["close"] = closePayload
++		return output.ErrFields(out, "the board is written, but "+tentedCloseRefusal(closePayload), short)
++	}
+ 	if err := repo.CommentAndClose(number, comment, true); err != nil {
+-		short["close"] = map[string]any{"issue": number, "reason": comment, "completed": true}
++		short["close"] = closePayload
+ 		return output.ErrFields(out, err.Error(), short)
+ 	}
+ 	return output.Ok(out, short)
+@@ -492,6 +512,7 @@ func intakeImport(out io.Writer, b *boardengine.Board, repo *hubissues.Repo, pay
+ 
+ // intakeClose comments on the open issue of repo named by payload with the reason and closes it.
+ // For an intake strand the issue must be in its listing.
++// A tented caller's close refuses before any GitHub call.
+ // A close records one event in the hub's event record of b's board, with the reason as its why.
+ func intakeClose(out io.Writer, b *boardengine.Board, repo *hubissues.Repo, payload string, caller intakeCaller) int {
+ 	fields, err := decodeIntakePayload(payload, intakeClosePayload)
+@@ -518,6 +539,9 @@ func intakeClose(out io.Writer, b *boardengine.Board, repo *hubissues.Repo, payl
+ 			return outputError(out, err.Error())
+ 		}
+ 	}
++	if caller.tented {
++		return outputError(out, tentedCloseRefusal(map[string]any{"issue": number, "reason": reason, "completed": completed}))
++	}
+ 
+ 	issue, err := repo.GetIssue(number)
+ 	if err != nil {
+diff --git a/internal/boardcli/intake_test.go b/internal/boardcli/intake_test.go
+index ed7a69871..ac03879c4 100644
+--- a/internal/boardcli/intake_test.go
++++ b/internal/boardcli/intake_test.go
+@@ -614,37 +614,63 @@ func TestIntakeImport_RefusedBeforeAnyWrite(t *testing.T) {
+ 	}
+ }
+ 
+-func TestIntakeImport_CloseFailureReportsShortResultAndClosePayload(t *testing.T) {
++// TestIntakeImport_UnclosedIssueReportsShortResultAndClosePayload covers an import that leaves its issue open.
++// The board is written, and the close fails or is skipped for a tented caller.
++// Either error carries the short result and the close payload to run.
++func TestIntakeImport_UnclosedIssueReportsShortResultAndClosePayload(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+-	inbox := newFakeInbox(t, fakeIssue{number: 16, state: "open", labels: []string{"bug"}, body: new("See .lym/x.log."), thread: []string{"A comment."}})
+-	inbox.failClose = true
+-	b, path := newIntakeBoard(t)
+-
+-	code, envelope := runHandler(t, func(out *bytes.Buffer) int {
+-		return intakeImport(out, b, inbox.repo, `{"issue":16,"slug":"half-done"}`, intakeCaller{})
+-	})
+-	if code != 1 || envelope["ok"] != false {
+-		t.Fatalf("exit %d, envelope %v, want a failure", code, envelope)
+-	}
+-	if envelope["slug"] != "half-done" || envelope["issue"] != 16.0 || fmt.Sprint(envelope["labels"]) != "[bug]" || fmt.Sprint(envelope["dropped"]) != "[]" {
+-		t.Errorf("envelope = %v, want slug half-done, issue 16, labels [bug], dropped []", envelope)
+-	}
+-	if _, present := envelope["entry"]; present {
+-		t.Errorf("envelope carries entry, want it left out")
+-	}
+-	if fmt.Sprint(envelope["local_paths"]) != "[.lym/x.log]" {
+-		t.Errorf("envelope local_paths = %v, want [.lym/x.log]", envelope["local_paths"])
+-	}
+-	if _, present := envelope["empty_body"]; present {
+-		t.Errorf("envelope carries empty_body for a non-blank body")
+-	}
+-	closePayload := envelope["close"].(map[string]any)
+-	if closePayload["issue"] != 16.0 || closePayload["completed"] != true || closePayload["reason"] != "Imported into the board as `half-done`." {
+-		t.Errorf("close payload = %v", closePayload)
++	tests := []struct {
++		name      string
++		failClose bool
++		tented    bool
++		// wantErr is a substring of the error, empty when the row does not check it.
++		wantErr string
++		// wantMutations is the GitHub comments and closes the inbox received.
++		wantMutations string
++	}{
++		{"CloseFails", true, false, "", "[16: Imported into the board as `half-done`.]"},
++		{"InsideATent", false, true, "the board is written, but closing an issue of the hub's repository is a GitHub write", "[]"},
+ 	}
+-	if readBoard(t, path) == "" {
+-		t.Error("board.json not written before the GitHub step")
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			inbox := newFakeInbox(t, fakeIssue{number: 16, state: "open", labels: []string{"bug"}, body: new("See .lym/x.log."), thread: []string{"A comment."}})
++			inbox.failClose = tt.failClose
++			b, path := newIntakeBoard(t)
++
++			code, envelope := runHandler(t, func(out *bytes.Buffer) int {
++				return intakeImport(out, b, inbox.repo, `{"issue":16,"slug":"half-done"}`, intakeCaller{tented: tt.tented})
++			})
++			if code != 1 || envelope["ok"] != false {
++				t.Fatalf("exit %d, envelope %v, want a failure", code, envelope)
++			}
++			if msg := fmt.Sprint(envelope["error"]); !strings.Contains(msg, tt.wantErr) {
++				t.Errorf("error = %q, want it to contain %q", msg, tt.wantErr)
++			}
++			if envelope["slug"] != "half-done" || envelope["issue"] != 16.0 || fmt.Sprint(envelope["labels"]) != "[bug]" || fmt.Sprint(envelope["dropped"]) != "[]" {
++				t.Errorf("envelope = %v, want slug half-done, issue 16, labels [bug], dropped []", envelope)
++			}
++			if _, present := envelope["entry"]; present {
++				t.Errorf("envelope carries entry, want it left out")
++			}
++			if fmt.Sprint(envelope["local_paths"]) != "[.lym/x.log]" {
++				t.Errorf("envelope local_paths = %v, want [.lym/x.log]", envelope["local_paths"])
++			}
++			if _, present := envelope["empty_body"]; present {
++				t.Errorf("envelope carries empty_body for a non-blank body")
++			}
++			closePayload := envelope["close"].(map[string]any)
++			if closePayload["issue"] != 16.0 || closePayload["completed"] != true || closePayload["reason"] != "Imported into the board as `half-done`." {
++				t.Errorf("close payload = %v", closePayload)
++			}
++			if got := fmt.Sprint(inbox.mutations()); got != tt.wantMutations {
++				t.Errorf("GitHub mutations = %s, want %s", got, tt.wantMutations)
++			}
++			if readBoard(t, path) == "" {
++				t.Error("board.json not written before the GitHub step")
++			}
++		})
+ 	}
+ }
+ 
+@@ -657,14 +683,18 @@ func TestIntakeClose(t *testing.T) {
+ 		payload    string
+ 		want       string
+ 		wantClosed string
++		// tented runs the close for a caller inside a tent, which reaches GitHub not even to read.
++		tented bool
+ 	}{
+-		{"not planned by default", fakeIssue{number: 20, state: "open"}, `{"issue":20,"reason":"Noise."}`, "", "[20: not_planned]"},
+-		{"completed", fakeIssue{number: 21, state: "open"}, `{"issue":21,"reason":"Done.","completed":true}`, "", "[21: completed]"},
+-		{"no reason", fakeIssue{number: 22, state: "open"}, `{"issue":22}`, "reason", "[]"},
+-		{"empty reason", fakeIssue{number: 23, state: "open"}, `{"issue":23,"reason":""}`, "reason", "[]"},
+-		{"pull request", fakeIssue{number: 24, state: "open", pullRequest: true}, `{"issue":24,"reason":"x"}`, "pull request", "[]"},
+-		{"closed issue", fakeIssue{number: 25, state: "closed", stateReason: "completed"}, `{"issue":25,"reason":"x"}`, "already closed", "[]"},
+-		{"unknown key", fakeIssue{number: 26, state: "open"}, `{"issue":26,"reason":"x","why":"y"}`, "unknown field", "[]"},
++		{"not planned by default", fakeIssue{number: 20, state: "open"}, `{"issue":20,"reason":"Noise."}`, "", "[20: not_planned]", false},
++		{"completed", fakeIssue{number: 21, state: "open"}, `{"issue":21,"reason":"Done.","completed":true}`, "", "[21: completed]", false},
++		{"no reason", fakeIssue{number: 22, state: "open"}, `{"issue":22}`, "reason", "[]", false},
++		{"empty reason", fakeIssue{number: 23, state: "open"}, `{"issue":23,"reason":""}`, "reason", "[]", false},
++		{"pull request", fakeIssue{number: 24, state: "open", pullRequest: true}, `{"issue":24,"reason":"x"}`, "pull request", "[]", false},
++		{"closed issue", fakeIssue{number: 25, state: "closed", stateReason: "completed"}, `{"issue":25,"reason":"x"}`, "already closed", "[]", false},
++		{"unknown key", fakeIssue{number: 26, state: "open"}, `{"issue":26,"reason":"x","why":"y"}`, "unknown field", "[]", false},
++		{"inside a tent", fakeIssue{number: 27, state: "open"}, `{"issue":27,"reason":"Noise."}`,
++			`way forward: the operator runs lym board intake close from a host shell with this payload: {"completed":false,"issue":27,"reason":"Noise."}`, "[]", true},
+ 	}
+ 	for _, tc := range cases {
+ 		t.Run(tc.name, func(t *testing.T) {
+@@ -673,7 +703,12 @@ func TestIntakeClose(t *testing.T) {
+ 			b, path := newIntakeBoard(t)
+ 			before := readBoard(t, path)
+ 
+-			code, envelope := runHandler(t, func(out *bytes.Buffer) int { return intakeClose(out, b, inbox.repo, tc.payload, intakeCaller{}) })
++			code, envelope := runHandler(t, func(out *bytes.Buffer) int {
++				return intakeClose(out, b, inbox.repo, tc.payload, intakeCaller{tented: tc.tented})
++			})
++			if tc.tented && (len(inbox.perIssueGets) != 0 || len(inbox.mutations()) != 0) {
++				t.Errorf("GitHub calls = %v, %v; want none", inbox.perIssueGets, inbox.mutations())
++			}
+ 			if tc.want == "" {
+ 				if code != 0 {
+ 					t.Fatalf("exit %d: %v", code, envelope)
+diff --git a/internal/boardcli/intakestart.go b/internal/boardcli/intakestart.go
+index 2cafe784b..e59e588d5 100644
+--- a/internal/boardcli/intakestart.go
++++ b/internal/boardcli/intakestart.go
+@@ -56,6 +56,8 @@ type intakeCaller struct {
+ 	strandName string
+ 	// recordPath is the intake record's path, set for an intake strand alone.
+ 	recordPath string
++	// tented marks a caller inside a tent.
++	tented bool
+ }
+ 
+ // isIntakeStrand reports whether the caller is a session of the intake agent's role.
+diff --git a/internal/gitkit/gitkit_test.go b/internal/gitkit/gitkit_test.go
+index 7186b9a40..1cfeb434d 100644
+--- a/internal/gitkit/gitkit_test.go
++++ b/internal/gitkit/gitkit_test.go
+@@ -145,6 +145,45 @@ func TestHermeticGitEnv_AllowsOnlyTheFileTransportAndNoPrompts(t *testing.T) {
+ 	})
+ }
+ 
++// TestDropTransportKeysFromConfigEnvList_KeepsOnlyNonTransportEntries checks an inherited GIT_CONFIG_COUNT list.
++// The list loses its protocol.* and url.* entries, in any case, and keeps the rest renumbered from zero.
++// It is not parallel: it sets the process's GIT_CONFIG_* variables, which t.Setenv restores after it.
++func TestDropTransportKeysFromConfigEnvList_KeepsOnlyNonTransportEntries(t *testing.T) {
++	tiergate.Require(t, 0)
++
++	inherited := map[string]string{
++		"GIT_CONFIG_COUNT":   "4",
++		"GIT_CONFIG_KEY_0":   "url.http://127.0.0.1:8080/github/.insteadOf",
++		"GIT_CONFIG_VALUE_0": "https://github.com/",
++		"GIT_CONFIG_KEY_1":   "gitkit.kept",
++		"GIT_CONFIG_VALUE_1": "yes",
++		"GIT_CONFIG_KEY_2":   "Protocol.http.allow",
++		"GIT_CONFIG_VALUE_2": "always",
++		"GIT_CONFIG_KEY_3":   "URL.ssh://example.invalid/.pushInsteadOf",
++		"GIT_CONFIG_VALUE_3": "https://example.invalid/",
++	}
++	for name, value := range inherited {
++		t.Setenv(name, value)
++	}
++
++	if err := dropTransportKeysFromConfigEnvList(); err != nil {
++		t.Fatalf("dropTransportKeysFromConfigEnvList() = %v; want nil", err)
++	}
++
++	want := map[string]string{
++		"GIT_CONFIG_COUNT":   "1",
++		"GIT_CONFIG_KEY_0":   "gitkit.kept",
++		"GIT_CONFIG_VALUE_0": "yes",
++	}
++	for name := range inherited {
++		got, set := os.LookupEnv(name)
++		wantValue, wantSet := want[name]
++		if got != wantValue || set != wantSet {
++			t.Errorf("os.LookupEnv(%q) = %q, %v; want %q, %v", name, got, set, wantValue, wantSet)
++		}
++	}
++}
++
+ // TestCopiedRepoScenario drives one CopyRepo fixture through the fixture and query helpers.
+ // The steps run serially in one order and share the fixture's repository state.
+ // The query steps start on the fixture's main branch,
+diff --git a/internal/gitkit/hermetic.go b/internal/gitkit/hermetic.go
+index 5dcb14d3c..d309a8839 100644
+--- a/internal/gitkit/hermetic.go
++++ b/internal/gitkit/hermetic.go
+@@ -8,6 +8,7 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"os"
++	"slices"
+ 	"strconv"
+ 	"strings"
+ 	"sync"
+@@ -79,14 +80,15 @@ func HermeticGitEnv() {
+ 		// It sets protocol.<name>.allow in one repository's config, or passes it through `git -c` on one command.
+ 		// GIT_ALLOW_PROTOCOL is unset, since a value inherited from the operator overrides every protocol.<name>.allow key.
+ 		// An inherited GIT_CONFIG_PARAMETERS or GIT_CONFIG_COUNT list is command-scope config and outranks those keys.
+-		// So the former is unset, and the latter loses its protocol entries and keeps the rest.
++		// So the former is unset, and the latter loses its protocol and url entries and keeps the rest.
++		// A url entry can rewrite a remote onto a loopback proxy that injects a credential, so it goes too.
+ 		// GIT_TERMINAL_PROMPT=0 stops git prompting on the terminal.
+ 		// An empty GIT_ASKPASS stops git running any askpass helper, the one SSH_ASKPASS names included;
+ 		// an empty SSH_ASKPASS stops an ssh that an ext transport starts from opening a desktop dialog.
+ 		if err := errors.Join(os.Unsetenv("GIT_ALLOW_PROTOCOL"), os.Unsetenv("GIT_CONFIG_PARAMETERS")); err != nil {
+ 			panic(err)
+ 		}
+-		if err := dropProtocolKeysFromConfigEnvList(); err != nil {
++		if err := dropTransportKeysFromConfigEnvList(); err != nil {
+ 			panic(err)
+ 		}
+ 		promptlessTransportEnv := [][2]string{
+@@ -102,10 +104,14 @@ func HermeticGitEnv() {
+ 	})
+ }
+ 
+-// dropProtocolKeysFromConfigEnvList removes every protocol.* entry from the process's GIT_CONFIG_COUNT list.
++// transportKeyPrefixes are the lower-cased config key prefixes dropped from an inherited GIT_CONFIG_COUNT list.
++// A protocol.* entry widens a transport, and a url.* entry rewrites where a remote leads.
++var transportKeyPrefixes = []string{"protocol.", "url."}
++
++// dropTransportKeysFromConfigEnvList removes every protocol.* and url.* entry from the process's GIT_CONFIG_COUNT list.
+ // It renumbers the entries it keeps, since git reads the list as an unbroken run of indexes.
+ // An absent or non-numeric count is left as it is.
+-func dropProtocolKeysFromConfigEnvList() error {
++func dropTransportKeysFromConfigEnvList() error {
+ 	count, err := strconv.Atoi(os.Getenv("GIT_CONFIG_COUNT"))
+ 	if err != nil {
+ 		return nil
+@@ -115,7 +121,8 @@ func dropProtocolKeysFromConfigEnvList() error {
+ 	for i := range count {
+ 		keyName, valueName := fmt.Sprintf("GIT_CONFIG_KEY_%d", i), fmt.Sprintf("GIT_CONFIG_VALUE_%d", i)
+ 		key, value := os.Getenv(keyName), os.Getenv(valueName)
+-		if !strings.HasPrefix(strings.ToLower(key), "protocol.") {
++		lowered := strings.ToLower(key)
++		if !slices.ContainsFunc(transportKeyPrefixes, func(prefix string) bool { return strings.HasPrefix(lowered, prefix) }) {
+ 			kept = append(kept, [2]string{key, value})
+ 		}
+ 		if err := errors.Join(os.Unsetenv(keyName), os.Unsetenv(valueName)); err != nil {
+diff --git a/internal/landingshed/deps.go b/internal/landingshed/deps.go
+index 8c2264bca..1c81bd950 100644
+--- a/internal/landingshed/deps.go
++++ b/internal/landingshed/deps.go
+@@ -95,6 +95,11 @@ type Deps struct {
+ 
+ 	// PushSkipped is the told decision to push nothing, so a landing records no pending push.
+ 	PushSkipped bool
++	// Tented reports whether this process runs inside a tent.
++	// Finalize then halts before it pushes the task branch or writes a pull request on GitHub.
++	//
++	// Nil reads as outside a tent.
++	Tented func() bool
+ 
+ 	// EscalateJudgedFirst is the told decision whether a merge fixer's escalate halts with `EscalateStopPrefix`,
+ 	// so the arbiter judges it before the orch, or with `LandingStopPrefix` as a hand-back.
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index 3cb8395d6..04e56a307 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -201,6 +201,8 @@
+ // so a driver sorts a landing halt by that kind, never by its reason.
+ // TransientHalt names the kinds the landing gate can pass when it runs again with nothing changed:
+ // budget-only failures, a memory pressure stop and a lost prebuilt binary.
++// A landing inside a tent halts with HaltTented before it pushes the task branch or writes a pull request.
++// Its way forward is the operator's `lym loom step --until-stop` from a host shell.
+ //
+ // Landing config is hub-wide.
+ // Parent-Align and Finalize read it from the board dir, never from a task worktree's `_lym/config/`.
+diff --git a/internal/landingshed/finalize.go b/internal/landingshed/finalize.go
+index 4662da880..46b69df6e 100644
+--- a/internal/landingshed/finalize.go
++++ b/internal/landingshed/finalize.go
+@@ -579,8 +579,12 @@ func (fz *Finalize) landUnderLock(ctx context.Context, front bool, summary summa
+ 	if end != nil {
+ 		return end
+ 	}
++	// Inside a tent a landing through GitHub halts here, before the landing gate whose work the host-shell rerun repeats.
+ 	// A landing another run recorded while this one waited for the lock is seen here.
+ 	if landing.merge {
++		if end := fz.tentedHalt(ctx); end != nil {
++			return end
++		}
+ 		if end := fz.parentPushBlocks(ctx); end != nil {
+ 			return end
+ 		}
+diff --git a/internal/landingshed/finalize_pr.go b/internal/landingshed/finalize_pr.go
+index a894350c8..9b91121e2 100644
+--- a/internal/landingshed/finalize_pr.go
++++ b/internal/landingshed/finalize_pr.go
+@@ -169,6 +169,17 @@ func githubFailure(ctx context.Context, producer string, kind HaltKind, haltPref
+ 	return landingHalt(ctx, producer, kind, haltPrefix+githubHaltReason(action, err))
+ }
+ 
++// tentedHalt halts Finalize inside a tent, before a push of the task branch or a pull-request write on GitHub.
++// It returns nil outside a tent.
++// Its kind is no transient one, so no driver re-runs the landing in its tent;
++// the way forward is the operator's step from a host shell, which runs Finalize again outside every tent.
++func (fz *Finalize) tentedHalt(ctx context.Context) *ending {
++	if fz.deps.Tented == nil || !fz.deps.Tented() {
++		return nil
++	}
++	return landingHalt(ctx, finalizeName, HaltTented, LandingStopPrefix+fmt.Sprintf("this landing pushes the task branch or writes its pull request on GitHub, which no process inside a tent may do; way forward: the operator runs lym loom step --until-stop from a host shell in the task worktree %s", fz.deps.WorktreeRoot))
++}
++
+ // githubFailure judges Finalize's failed GitHub call named by action; each halt opens with LandingStopPrefix.
+ func (fz *Finalize) githubFailure(ctx context.Context, action string, err error) *ending {
+ 	return githubFailure(ctx, finalizeName, HaltGitHub, LandingStopPrefix, action, err)
+@@ -419,6 +430,9 @@ func (fz *Finalize) landingForDecision(ctx context.Context, decision PullRequest
+ 		if decision.MergeAtOnce {
+ 			return prLanding{merge: true, atOnce: true, reopen: true, api: api, record: rec}, nil
+ 		}
++		if end := fz.tentedHalt(ctx); end != nil {
++			return prLanding{}, end
++		}
+ 		if err := api.Reopen(ctx, rec.Number); err != nil {
+ 			return prLanding{}, fz.githubFailure(ctx, "reopen the pull request", err)
+ 		}
+@@ -490,7 +504,11 @@ func (fz *Finalize) dropBeamRecord() {
+ // dropRecordedPullRequest ends the run's pull request when the landing no longer goes through one.
+ // It closes a recorded pull request that GitHub reports open, with reason as its closing comment;
+ // then it removes the record, and lands locally.
++// Inside a tent it halts first, closing nothing and keeping the record.
+ func (fz *Finalize) dropRecordedPullRequest(ctx context.Context, origin Origin, rec pullrequest.Record, reason string) *ending {
++	if end := fz.tentedHalt(ctx); end != nil {
++		return end
++	}
+ 	if action, err := closeIfOpen(ctx, fz.deps.PullRequest, origin.URL, rec.Number, reason); err != nil {
+ 		return fz.githubFailure(ctx, action, err)
+ 	}
+diff --git a/internal/landingshed/finalize_pr_test.go b/internal/landingshed/finalize_pr_test.go
+index f06d69541..756c78fea 100644
+--- a/internal/landingshed/finalize_pr_test.go
++++ b/internal/landingshed/finalize_pr_test.go
+@@ -137,7 +137,30 @@ func TestFinalize_PullRequest(t *testing.T) {
+ 		commitErr error
+ 		// wantCommits is how many times the landing commits the record.
+ 		wantCommits int
++		// tented runs the landing inside a tent.
++		tented bool
++		// wantHaltKind is the halt kind the landing must record; empty leaves it unchecked.
++		wantHaltKind HaltKind
+ 	}{
++		{
++			name: "ATentedLandingThroughAnOpenPullRequestHaltsBeforeThePushAndEveryGitHubWrite", mode: "review", record: recorded(), scripts: statusScript(open), tented: true,
++			wantOutcome: shedengine.Stuck, wantHalt: true, wantHaltKind: HaltTented, wantReason: []string{"inside a tent", "lym loom step --until-stop", "host shell"},
++			wantCalls: []string{"Status 7"}, wantRecordKept: true,
++		},
++		{
++			name: "ATentedNoHaltsBeforeClosingTheRecordedPullRequestAndKeepsTheRecord", mode: "off", record: recorded(), scripts: statusScript(open), tented: true,
++			wantOutcome: shedengine.Stuck, wantHalt: true, wantHaltKind: HaltTented, wantReason: []string{"lym loom step --until-stop"},
++			wantCalls: []string{"RequiresPullRequest main"}, wantRecordKept: true,
++		},
++		{
++			name: "ATentedLandingHaltsBeforeReopeningAClosedPullRequestTheOperatorEnded", mode: "review", record: recorded(reviewEnded), scripts: statusScript(closed), tented: true,
++			wantOutcome: shedengine.Stuck, wantHalt: true, wantHaltKind: HaltTented, wantReason: []string{"lym loom step --until-stop"},
++			wantCalls: []string{"Status 7"},
++		},
++		{
++			name: "ATentedLocalLandingLandsWithNoGitHubCall", mode: "merge-in", tented: true,
++			wantOutcome: shedengine.Done, wantMerges: 1, wantTrueMerges: true, wantOrder: "merge",
++		},
+ 		{
+ 			name: "AFailedModeLookupHaltsNamingTheErrorAndTheFixBehindTheLandingPrefix", modeErr: errors.New("bad yaml"),
+ 			wantOutcome: shedengine.Stuck, wantHalt: true, wantReason: []string{"beam.pull_request for this landing could not be read", "bad yaml", "lym config beam", "in the prime's worktree", "run_settings", "lym loom resume"},
+@@ -576,6 +599,7 @@ func TestFinalize_PullRequest(t *testing.T) {
+ 			deps := newTestDeps(t)
+ 			deps.Slug = "me"
+ 			deps.Config.Squash = !tt.squashOff
++			deps.Tented = func() bool { return tt.tented }
+ 			if tt.tipsErr != nil {
+ 				readTips := deps.ReadParentTips
+ 				deps.ReadParentTips = func(fetch bool) (fabriclayout.ParentTips, error) {
+@@ -680,6 +704,9 @@ func TestFinalize_PullRequest(t *testing.T) {
+ 				if tt.wantHalt && !strings.HasPrefix(pointer.Reason, wantPrefix) {
+ 					t.Errorf("Call() reason %q does not open with %q", pointer.Reason, wantPrefix)
+ 				}
++				if tt.wantHaltKind != "" && pointer.HaltKind != string(tt.wantHaltKind) {
++					t.Errorf("Call() halt kind = %q; want %q", pointer.HaltKind, tt.wantHaltKind)
++				}
+ 				for _, want := range tt.wantReason {
+ 					if !strings.Contains(pointer.Reason, want) {
+ 						t.Errorf("Call() reason %q lacks %q", pointer.Reason, want)
+diff --git a/internal/landingshed/handback.go b/internal/landingshed/handback.go
+index 486e67d14..ecccac062 100644
+--- a/internal/landingshed/handback.go
++++ b/internal/landingshed/handback.go
+@@ -83,6 +83,9 @@ const (
+ 	HaltPullRequest HaltKind = "pull-request"
+ 	// HaltParentNotPulled is a pull request merged on GitHub whose merge the parent pair could not take.
+ 	HaltParentNotPulled HaltKind = "parent-not-pulled"
++	// HaltTented is a landing inside a tent that would push the task branch or write its pull request on GitHub.
++	// A re-run in the same tent halts again, so the operator lands from a host shell.
++	HaltTented HaltKind = "tented"
+ )
+ 
+ // Transient reports whether a landing halt of kind k can pass when the landing gate runs again, with nothing changed.
+diff --git a/internal/loomcli/landingdeps.go b/internal/loomcli/landingdeps.go
+index 99a1f0b10..2fc0f5bf1 100644
+--- a/internal/loomcli/landingdeps.go
++++ b/internal/loomcli/landingdeps.go
+@@ -57,6 +57,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/state"
+ 	"github.com/Knatte18/loomyard/internal/summaryparser"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/verifytree"
+ 	"github.com/Knatte18/loomyard/internal/websterengine"
+ )
+@@ -130,6 +131,7 @@ func landingDeps(
+ 		RecordsDir:          loomengine.LoomDurableDir(l),
+ 		KeptDir:             shedrun.KeptDir(l),
+ 		PushSkipped:         pushSkipped,
++		Tented:              tenting.Inside,
+ 		EscalateJudgedFirst: recipeIsLoom(recipe),
+ 		OpenFabric: func() (*fabricengine.Fabric, error) {
+ 			return fabricengine.Open(l)
+diff --git a/internal/loomcli/wiring_seams_test.go b/internal/loomcli/wiring_seams_test.go
+index d82328f3f..00a572feb 100644
+--- a/internal/loomcli/wiring_seams_test.go
++++ b/internal/loomcli/wiring_seams_test.go
+@@ -42,6 +42,7 @@ var intentionallyNil = map[string]string{
+ 	"Landing.RecordsHead":                 "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.NewestLanding":               "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.MergesClean":                 "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
++	"Landing.Tented":                      "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.Backstop.ParentHolds":        "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.Backstop.UpstreamLacks":      "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+ 	"Landing.Backstop.WriteLanding":       "Env.Landing is assembled in run.go, because its constructors open the fabric pair eagerly",
+diff --git a/internal/selfreportcli/cli.go b/internal/selfreportcli/cli.go
+index d8287e010..f15cb344d 100644
+--- a/internal/selfreportcli/cli.go
++++ b/internal/selfreportcli/cli.go
+@@ -8,6 +8,7 @@
+ // A path meant for --body-file is therefore never filed as the body itself.
+ // --attach appends a file's contents to the body under the file's base name.
+ // Evidence from a run directory therefore outlives the worktree that held it.
++// Inside a tent it files nothing and refuses.
+ package selfreportcli
+ 
+ import (
+@@ -21,6 +22,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/selfreportengine"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/spf13/cobra"
+ )
+ 
+@@ -39,6 +41,11 @@ const attachFlag = "attach"
+ // maxIssueBodyRunes is the most characters GitHub accepts in an issue body.
+ const maxIssueBodyRunes = 65536
+ 
++// tentedRefusal is the error a create run inside a tent answers, naming the way forward.
++const tentedRefusal = "lym selfreport create files nothing inside a tent; " +
++	`way forward: file the report as a board note with lym board upsert and "kind":"note", ` +
++	"and the operator files it with lym selfreport create from a host shell"
++
+ // stdin is the source that runCreate reads body content from when --body or --body-file is "-".
+ // Tests replace it with a strings.Reader so the stdin path runs without blocking on OS input.
+ var stdin io.Reader = os.Stdin
+@@ -106,10 +113,14 @@ Examples:
+ }
+ 
+ // runCreate runs the create subcommand for title and writes the result to out.
++// Inside a tent it refuses before it reads anything.
+ // It resolves the body from --body or --body-file, reading stdin when either is "-".
+ // It applies the default "bug" label when no --label is given.
+ // The GitHub call is made by `selfreportengine.CreateIssue`.
+ func runCreate(out io.Writer, args []string, cmd *cobra.Command) int {
++	if tenting.Inside() {
++		return output.Err(out, tentedRefusal)
++	}
+ 	title := args[0]
+ 
+ 	body, err := resolveBody(cmd)
+diff --git a/internal/selfreportcli/cli_test.go b/internal/selfreportcli/cli_test.go
+index 62931965c..4c34b62f3 100644
+--- a/internal/selfreportcli/cli_test.go
++++ b/internal/selfreportcli/cli_test.go
+@@ -30,6 +30,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+ 	"github.com/Knatte18/loomyard/internal/githubclient"
+ 	"github.com/Knatte18/loomyard/internal/selfreportengine"
++	"github.com/Knatte18/loomyard/internal/tenting"
+ 	"github.com/Knatte18/loomyard/internal/testkit/envelope"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -361,6 +362,7 @@ func TestRunCreate_Failure(t *testing.T) {
+ // a missing attachment;
+ // an attachment that pushes the body past GitHub's limit, by one character at the boundary or by a whole file;
+ // an attachment that is not valid UTF-8.
++// A create inside a tent is refused whatever its flags, naming the board note as its way forward.
+ // None of them reaches the transport.
+ func TestCommand_RefusedBeforeTransport(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -369,23 +371,29 @@ func TestCommand_RefusedBeforeTransport(t *testing.T) {
+ 		args       []string
+ 		wantExit   int
+ 		wantOutput string
++		// tented runs the row with the mark a process inside a tent carries.
++		tented bool
+ 	}{
+-		{"bare lists create", nil, 0, "create"},
+-		{"unknown subcommand", []string{"bogus"}, 1, "unknown subcommand"},
+-		{"too few args", []string{"create"}, 1, "accepts 1 arg"},
+-		{"too many args", []string{"create", "a", "b"}, 1, "accepts 1 arg"},
+-		{"body text naming an existing file", []string{"create", "T", "-b", reportFileName}, 1, `pass --body-file \"` + reportFileName + `\"`},
+-		{"body text naming an existing file with padding", []string{"create", "T", "-b", " " + reportFileName + "\n"}, 1, `pass --body-file \"` + reportFileName + `\"`},
+-		{"body and body file together", []string{"create", "T", "-b", "x", "--body-file", reportFileName}, 1, "[body body-file]"},
+-		{"missing body file", []string{"create", "T", "--body-file", "missing.md"}, 1, "failed to read --body-file"},
+-		{"missing attachment", []string{"create", "T", "--attach", "missing.txt"}, 1, "failed to read --attach"},
+-		{"attachment over the body limit", []string{"create", "T", "--attach", oversizedFileName}, 1, "over GitHub's limit of " + strconv.Itoa(maxIssueBodyRunes)},
++		{"bare lists create", nil, 0, "create", false},
++		{"unknown subcommand", []string{"bogus"}, 1, "unknown subcommand", false},
++		{"too few args", []string{"create"}, 1, "accepts 1 arg", false},
++		{"too many args", []string{"create", "a", "b"}, 1, "accepts 1 arg", false},
++		{"body text naming an existing file", []string{"create", "T", "-b", reportFileName}, 1, `pass --body-file \"` + reportFileName + `\"`, false},
++		{"body text naming an existing file with padding", []string{"create", "T", "-b", " " + reportFileName + "\n"}, 1, `pass --body-file \"` + reportFileName + `\"`, false},
++		{"body and body file together", []string{"create", "T", "-b", "x", "--body-file", reportFileName}, 1, "[body body-file]", false},
++		{"missing body file", []string{"create", "T", "--body-file", "missing.md"}, 1, "failed to read --body-file", false},
++		{"missing attachment", []string{"create", "T", "--attach", "missing.txt"}, 1, "failed to read --attach", false},
++		{"attachment over the body limit", []string{"create", "T", "--attach", oversizedFileName}, 1, "over GitHub's limit of " + strconv.Itoa(maxIssueBodyRunes), false},
+ 		{"body and attachment one character over the limit", []string{"create", "T", "-b", limitBody, "--attach", overFileName}, 1,
+-			"is " + strconv.Itoa(maxIssueBodyRunes+1) + " characters, over GitHub's limit"},
+-		{"attachment not valid UTF-8", []string{"create", "T", "--attach", invalidUTF8FileName}, 1, "is not valid UTF-8"},
++			"is " + strconv.Itoa(maxIssueBodyRunes+1) + " characters, over GitHub's limit", false},
++		{"attachment not valid UTF-8", []string{"create", "T", "--attach", invalidUTF8FileName}, 1, "is not valid UTF-8", false},
++		{"inside a tent", []string{"create", "T", "--body-file", reportFileName}, 1, "file the report as a board note", true},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
++			if tt.tented {
++				t.Setenv(tenting.InsideEnv, "1")
++			}
+ 			chdirToReportFile(t)
+ 			var captured []requestCapture
+ 			server := newIssueServer(t, http.StatusCreated, `{"html_url":"https://example.invalid/1","number":1}`, &captured)
+diff --git a/internal/tenternetdoc/doc.go b/internal/tenternetdoc/doc.go
+new file mode 100644
+index 000000000..1feaa93e4
+--- /dev/null
++++ b/internal/tenternetdoc/doc.go
+@@ -0,0 +1,5 @@
++// Package tenternetdoc holds the test that loads the policy block of docs/tenter-network.md.
++// It parses the block with tenter and checks the routes and the body guard the block sets,
++// so the page the operator copies from stays a policy tenter accepts.
++// The package has no production code.
++package tenternetdoc
+diff --git a/internal/tenternetdoc/tenternetdoc_test.go b/internal/tenternetdoc/tenternetdoc_test.go
+new file mode 100644
+index 000000000..b6ad4eb48
+--- /dev/null
++++ b/internal/tenternetdoc/tenternetdoc_test.go
+@@ -0,0 +1,161 @@
++// tenternetdoc_test.go loads the policy block of docs/tenter-network.md with its operator marks filled.
++// It checks the routes the block sets and drives the anthropic route's body guard through an in-process proxy.
++
++package tenternetdoc_test
++
++import (
++	"context"
++	"errors"
++	"io"
++	"net"
++	"net/http"
++	"net/netip"
++	"os"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/tenter/tenter"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++const (
++	docPath     = "../../docs/tenter-network.md"
++	yamlFence   = "```yaml\n"
++	closeFence  = "\n```"
++	filesystem  = "grants:\n  usr: {kind: path, path: /usr, access: [exec]}\n"
++	anthropicID = "anthropic"
++)
++
++// operatorMarks maps each mark the doc leaves for the operator to a concrete value.
++var operatorMarks = map[string]string{
++	"<hub>":                        "testhub",
++	"<port>":                       "3128",
++	"<owner>":                      "acme",
++	"<code-repo>":                  "code",
++	"<records-repo>":               "records",
++	"<github-git-credential-file>": "~/.config/tenter/github-git-auth",
++	"<github-api-credential-file>": "~/.config/tenter/github-api-auth",
++}
++
++// loadDocPolicy parses the doc's one yaml block, marks filled, beside a minimal filesystem grant the block lacks.
++func loadDocPolicy(t *testing.T) tenter.Policy {
++	t.Helper()
++	page, err := os.ReadFile(docPath)
++	if err != nil {
++		t.Fatalf("read the doc: %v", err)
++	}
++	parts := strings.Split(string(page), yamlFence)
++	if len(parts) != 2 {
++		t.Fatalf("the doc holds %d yaml blocks; want 1", len(parts)-1)
++	}
++	block, _, closed := strings.Cut(parts[1], closeFence)
++	if !closed {
++		t.Fatal("the doc's yaml block has no closing fence")
++	}
++	for mark, value := range operatorMarks {
++		block = strings.ReplaceAll(block, mark, value)
++	}
++	if strings.Contains(block, "<") {
++		t.Fatalf("the block holds a mark no value fills:\n%s", block)
++	}
++	policy, err := tenter.ParsePolicy("tenter-network.md", []byte(filesystem+block))
++	if err != nil {
++		t.Fatalf("ParsePolicy rejects the doc's block: %v", err)
++	}
++	return policy
++}
++
++func TestDocPolicyLoads(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	policy := loadDocPolicy(t)
++
++	if got := policy.Placeholders["account_dir"]; got.Kind != tenter.PlaceholderKindDir {
++		t.Errorf("placeholder account_dir = %+v; want kind %s", got, tenter.PlaceholderKindDir)
++	}
++	proxy := policy.Network.Proxy
++	if proxy == nil {
++		t.Fatal("the policy has no proxy")
++	}
++	if proxy.Untrusted.Mode != tenter.UntrustedModeEnforce {
++		t.Errorf("untrusted mode = %q; want %q", proxy.Untrusted.Mode, tenter.UntrustedModeEnforce)
++	}
++	upstreams := map[string]string{anthropicID: "api.anthropic.com", "github": "github.com", "github-api": "api.github.com"}
++	if len(proxy.Trusted) != len(upstreams) {
++		t.Errorf("trusted routes = %d; want %d", len(proxy.Trusted), len(upstreams))
++	}
++	for name, upstream := range upstreams {
++		if got := proxy.Trusted[name].Upstream; got != upstream {
++			t.Errorf("route %s upstream = %q; want %q", name, got, upstream)
++		}
++	}
++	for _, pattern := range proxy.Trusted["github-api"].Allow {
++		if !strings.HasPrefix(pattern, "GET ") {
++			t.Errorf("github-api allows %q; want reads only", pattern)
++		}
++	}
++	for _, pattern := range proxy.Trusted["github"].Allow {
++		if strings.Contains(pattern, "git-receive-pack") {
++			t.Errorf("github allows %q; want no push", pattern)
++		}
++	}
++}
++
++func TestAnthropicRouteBodyGuard(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	route := loadDocPolicy(t).Network.Proxy.Trusted[anthropicID]
++	listener, err := net.Listen("tcp", "127.0.0.1:0")
++	if err != nil {
++		t.Fatalf("listen on loopback: %v", err)
++	}
++	// A body the guard passes goes on to the dial, which fails, so the proxy answers 502; a refusal answers 403.
++	server := tenter.NewProxyServer(listener, tenter.ProxyConfig{
++		Routes: []tenter.ProxyRoute{{
++			Name: anthropicID, Upstream: route.Upstream, Headers: route.Headers, Allow: route.Allow, DenyBody: route.DenyBody,
++		}},
++		Network: tenter.ProxyNetwork{
++			Resolve: func(context.Context, string) ([]netip.Addr, error) {
++				return []netip.Addr{netip.MustParseAddr("93.184.216.34")}, nil
++			},
++			Dial: func(context.Context, netip.AddrPort) (net.Conn, error) {
++				return nil, errors.New("no network in this test")
++			},
++			InterfacePrefixes: func() ([]netip.Prefix, error) { return nil, nil },
++		},
++		Events: tenter.NewEventWriter(io.Discard, time.Now),
++		Clock:  time.Now,
++	})
++	go func() { _ = server.Serve() }()
++	t.Cleanup(server.Shutdown)
++	client := &http.Client{Transport: &http.Transport{DisableKeepAlives: true}}
++	url := "http://" + listener.Addr().String() + "/anthropic/v1/messages"
++
++	tests := []struct {
++		name string
++		body string
++		want int
++	}{
++		{"PlainText", `{"messages":[{"role":"user","content":"hello"}]}`, http.StatusBadGateway},
++		{"WebSearchTool", `{"tools":[{"type":"web_search_20250305","name":"web_search"}],"messages":[]}`, http.StatusBadGateway},
++		{"URLImage", `{"messages":[{"role":"user","content":[{"type":"image","source":{"type":"url","url":"https://example.com/a.png"}}]}]}`, http.StatusForbidden},
++		{"URLDocumentInToolResult", `{"messages":[{"role":"user","content":[{"type":"tool_result","tool_use_id":"t1","content":[{"type":"document","source":{"type":"url","url":"https://example.com/a.pdf"}}]}]}]}`, http.StatusForbidden},
++		{"WebFetchTool", `{"tools":[{"type":"web_fetch_20250910","name":"web_fetch"}],"messages":[]}`, http.StatusForbidden},
++		{"MCPServers", `{"mcp_servers":[{"type":"url","url":"https://example.com/mcp","name":"m"}],"messages":[]}`, http.StatusForbidden},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			response, err := client.Post(url, "application/json", strings.NewReader(tt.body))
++			if err != nil {
++				t.Fatalf("post to the proxy: %v", err)
++			}
++			defer response.Body.Close()
++			if response.StatusCode != tt.want {
++				t.Errorf("POST /v1/messages status = %d; want %d", response.StatusCode, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/tenternetdoc/testmain_test.go b/internal/tenternetdoc/testmain_test.go
+new file mode 100644
+index 000000000..97ae8a1e4
+--- /dev/null
++++ b/internal/tenternetdoc/testmain_test.go
+@@ -0,0 +1,16 @@
++// testmain_test.go runs the package's tests under tmuxkit.Main,
++// so their temp files live in the process run directory and go with it.
++// It carries no build tag, so it compiles into every tag set.
++
++package tenternetdoc_test
++
++import (
++	"os"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
++)
++
++func TestMain(m *testing.M) {
++	os.Exit(tmuxkit.Main(m))
++}
+diff --git a/plugins/ly/skills/board/SKILL.md b/plugins/ly/skills/board/SKILL.md
+index 8db4a8536..9b0cbded8 100644
+--- a/plugins/ly/skills/board/SKILL.md
++++ b/plugins/ly/skills/board/SKILL.md
+@@ -264,6 +264,8 @@ lym board intake close '{"issue":15,"reason":"Already fixed by 6fa7f1740 on main
+ - `import` with `slug` records the issue as a new note; with `into` it folds the issue into an existing entry.
+   Either way the entry's body carries the issue's comments, each under a heading of its own,
+   and `import` comments on the issue with a pointer and closes it.
++  Inside a tent `close` refuses before any GitHub call;
++  `import` writes the board and leaves the comment and close to a host shell, and its error carries the `close` payload.
+   `list --full` and the body leave out lym's own pointer comments.
+   A new note gets its type and module labels through `import`'s `labels`.
+   `import` prints the slug, issue, labels and dropped labels, not the entry; `lym board get` shows the entry.

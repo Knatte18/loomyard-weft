@@ -1,0 +1,15 @@
+{
+  "subject": {
+    "kind": "code",
+    "merge_base": "bbd12c5724c875a742acdaf1b367f25c4fa496cc",
+    "head": "cb1bb088536e84730f52cae4ea7deee5eec78d7f",
+    "full_hash": "faf0dd3b0d267dfa7e915d0ebed19b5f06a462d1d74cd380f45a8df7b93b6f73",
+    "patch_id": "47dbcccdab996ba23409228a77fc35593e2e995b"
+  },
+  "base": "bbd12c5724c875a742acdaf1b367f25c4fa496cc",
+  "generation": 1,
+  "round": 2,
+  "settled_at": "2026-12-11T14:38:09Z",
+  "round_started_at": "2026-12-11T14:32:44Z",
+  "settled": true
+}
