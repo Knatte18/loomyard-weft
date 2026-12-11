@@ -2,7 +2,7 @@
 
 `hub-language-setup-by-hand` · Task · enhancement, config, gate
 
-Depends on: [`ts-worktree-no-node-modules`](design-ts-worktree-no-node-modules.md), [`fresh-hub-reconcile-notice`](design-fresh-hub-reconcile-notice.md), [`tenter-config-di-followup-606710`](design-tenter-config-di-followup-606710.md)
+Depends on: [`ts-worktree-no-node-modules`](design-ts-worktree-no-node-modules.md), [`tenter-config-di-followup-606710`](design-tenter-config-di-followup-606710.md)
 
 Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.
 
