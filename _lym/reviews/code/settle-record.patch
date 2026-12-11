@@ -1,0 +1,371 @@
+diff --git a/contracts/orchrole/role-beams.md b/contracts/orchrole/role-beams.md
+index 44548095d..87e21b398 100644
+--- a/contracts/orchrole/role-beams.md
++++ b/contracts/orchrole/role-beams.md
+@@ -211,7 +211,10 @@ Work the fresh run keeps is written again through its own plan and gates.
+ A change of a beam project's scope, from its run's Record-Write on, is recorded on the beam
+ with `lym loom decision add`, as on a task a run holds.
+ The beam's own orch records it, and any other orch passes the call to it.
+-The board refuses an edit of the project's body once its project record exists.
++Once the project record exists, the board takes an edit of the project's body only from the operator or an orch,
++as a correction of its wording that never reaches the record, made with `lym board upsert`;
++a change of scope still goes through `lym loom decision add`.
++From the run's Finalize on, the board takes no edit of the body.
+ The project record holds only what binds the whole project, its goal, bounds and constraints every member follows;
+ a member landing never touches it.
+ 
+diff --git a/docs/overview.md b/docs/overview.md
+index 55472907b..7355c29f9 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -984,7 +984,8 @@ User-facing modules each get one `lym <module>` namespace:
+   any other done run is refused, naming `lym batten cleanup --apply`, until the parent's dobby removes it.
+   The dobby does so once its landing is counted, its notice decided, no `[run watch]` line of it is owed and its `beam.run_watch` has been read.
+   The project record binds every member:
+-  a member's Discussion-Write lead and darn writer read each enclosing beam's record from that beam's worktree, the board refuses an edit of the project's body once the record exists,
++  a member's Discussion-Write lead and darn writer read each enclosing beam's record from that beam's worktree.
++  Once the record exists and until the run reaches Finalize, the board takes an edit of the project's body only from the operator or an orch, as a correction of its wording that never reaches the record,
+   and `lym loom decision add <beam-slug>` or `lym loom decision replace <beam-slug>`, run by the orch that drives the beam, are the only ways its scope changes, its notice reaching every live member run under the beam.
+   The pawl recipe is a loom recipe whose rows are Preflight, Record-Write, Beam-Up, Beam-Await, Finalize and Beam-Down, with Beam-Await as its build row and no review round of its own.
+   At Beam-Await the beam's orch works the landing with the operator through `lym beam describe`, which records the change description the orch writes, the end result and every member pull request, never the record's added entries, and updates a recorded pull request, `lym beam pr open`, `update`, `status` and `close`, and `lym beam ready`, which is final;
+diff --git a/internal/boardengine/board.go b/internal/boardengine/board.go
+index 96fdc1b13..d50956817 100644
+--- a/internal/boardengine/board.go
++++ b/internal/boardengine/board.go
+@@ -215,7 +215,7 @@ func (b *Board) boardCriticalSectionRollingBack(fn func(store *Store) (any, erro
+ 		result = r
+ 	}
+ 
+-	if err := checkRunLocks(loaded, store.Tasks(), b.vocab); err != nil {
++	if err := checkRunLocks(loaded, store.Tasks(), b.vocab, isOperatorOrOrchSession(b.strandName)); err != nil {
+ 		return nil, err
+ 	}
+ 	if err := checkProjectRules(loaded, store.Tasks(), store.pairExists); err != nil {
+diff --git a/internal/boardengine/decision.go b/internal/boardengine/decision.go
+index 62605ecd7..37c7462af 100644
+--- a/internal/boardengine/decision.go
++++ b/internal/boardengine/decision.go
+@@ -92,8 +92,15 @@ func recordBodyChanged(task Task) bool {
+ // and the entry's record_body_sha256 stamp is not the new body's digest, an absent stamp included.
+ // It names the upsert that replaces the stored record before the run starts.
+ // It also names the verb that amends the record of a started run.
++// It is also set when the write corrected the body of a beam project whose run holds its project record:
++// the member runs read that record, never the body, so it names the verb that records a scope change on the record.
+ // It is empty for every other write.
+ func (b *Board) bodyEditRecordWarning(before, after Task) string {
++	if before.Body != after.Body && ProjectRecordHeld(before) {
++		return fmt.Sprintf("beam project %q has a project record, and the runs under the beam read that record, never the body, so this body edit does not reach them; "+
++			"when the edit changes the project's scope, record it with `lym loom decision add %s` from the orch that drives the beam",
++			after.Slug, after.Slug)
++	}
+ 	if before.Body == after.Body || !after.Discussed || isDone(after) ||
+ 		after.RecordBodySHA256 == bodySHA256(after.Body) || !b.recordStored(after.Slug) {
+ 		return ""
+diff --git a/internal/boardengine/doc.go b/internal/boardengine/doc.go
+index 36b2f13e6..74fd9bd06 100644
+--- a/internal/boardengine/doc.go
++++ b/internal/boardengine/doc.go
+@@ -275,8 +275,15 @@
+ // `boardengine` imports no recipe package, so the recipe's own test pins the rows.
+ // Such a beam project refuses only its removal and a change of `project`, `kind`, `recipe` or `beam`.
+ // The refusal is a *BeamRunLockedError that matches ErrRunLocked.
+-// `ProjectRecordHeld` is true once the pawl run stands past Preflight, and the body then takes no edit.
+-// The refusal is a *ProjectRecordLockedError that matches ErrRunLocked and names `lym loom decision add <slug>`.
++// `ProjectRecordHeld` is true once the pawl run stands past Preflight.
++// The body then takes an edit from the operator or an orch alone.
++// Such an edit corrects its wording and never reaches the record;
++// the upsert reports so in its record warning, naming `lym loom decision add <slug>` for a change of scope.
++// A body edit from any other session is refused with a *ProjectRecordLockedError that matches ErrRunLocked.
++// It names `lym loom decision add <slug>` and the operator or an orch as the writer of a wording correction.
++// A replayed commit names no writer.
++// Onto an entry that holds its project record, its body change passes only when the commit's parent held the record too.
++// The replay takes that parent as the state the local write was judged against.
+ // From Finalize on the full run lock applies.
+ //
+ // # Draft
+diff --git a/internal/boardengine/replay.go b/internal/boardengine/replay.go
+index ab894e4a5..8c28592f9 100644
+--- a/internal/boardengine/replay.go
++++ b/internal/boardengine/replay.go
+@@ -778,6 +778,11 @@ func (r *replayRun) settle(steps []replayStep) {
+ 	}
+ }
+ 
++// replayCorrectsBody skips the run lock's body refusal during a replay.
++// The lock judges every entry against origin, so it would otherwise refuse each change after an applied body correction.
++// The replay judges an entry's own body change where it applies that change.
++const replayCorrectsBody = true
++
+ // changeEntry applies the fields commit changed against before onto origin's entry as one change.
+ // A field origin already holds is skipped.
+ // A field origin changed since the merge base to a third value keeps origin's value and is reported lost.
+@@ -825,9 +830,15 @@ func (r *replayRun) changeEntry(before, commit Task) (string, error) {
+ 			return label, err
+ 		}
+ 	}
+-	if err := checkRunLocks(r.origin, after, *r.store.vocab); err != nil {
++	if err := checkRunLocks(r.origin, after, *r.store.vocab, replayCorrectsBody); err != nil {
+ 		return label, err
+ 	}
++	// A commit names no writer.
++	// Its parent stands for the state the local write was judged against.
++	// That write checked its writer only if the parent held the record.
++	if !ProjectRecordHeld(before) && ProjectRecordHeld(origin) && origin.Body != incoming.Body {
++		return label, &ProjectRecordLockedError{Slug: origin.Slug, Status: *origin.Status}
++	}
+ 	r.store.tasks[index] = incoming
+ 	r.applied = true
+ 	return "", nil
+@@ -856,7 +867,7 @@ func (r *replayRun) removeEntry(before Task) error {
+ 	}
+ 	// The run lock judges the board without the references the removal drops.
+ 	dropReferences(after, []string{before.Slug})
+-	if err := checkRunLocks(r.origin, after, *r.store.vocab); err != nil {
++	if err := checkRunLocks(r.origin, after, *r.store.vocab, replayCorrectsBody); err != nil {
+ 		return err
+ 	}
+ 	r.store.tasks = slices.Delete(r.store.tasks, index, index+1)
+diff --git a/internal/boardengine/replay_test.go b/internal/boardengine/replay_test.go
+index 2b745bcf8..554521ca1 100644
+--- a/internal/boardengine/replay_test.go
++++ b/internal/boardengine/replay_test.go
+@@ -1066,6 +1066,32 @@ func TestFabricReplay(t *testing.T) {
+ 			wantEmpty: true,
+ 			check:     wantOriginFile("raddle/plan/deeper/store.json", ""),
+ 		},
++		{
++			name:        "BodyEditMadeBeforeTheProjectRecordIsRefusedOnceOriginHoldsIt",
++			base:        []Task{replayEntry("a", asProject, asBeam, withStatus(RunStatus("running", "Preflight")), withBody("old"))},
++			parent:      []Task{replayEntry("a", asProject, asBeam, withStatus(RunStatus("running", "Preflight")), withBody("old"))},
++			commit:      []Task{replayEntry("a", asProject, asBeam, withStatus(RunStatus("running", "Preflight")), withBody("new"))},
++			origin:      []Task{replayEntry("a", asProject, asBeam, withStatus(RunStatus("running", "Beam-Await")), withBody("old"))},
++			wantEmpty:   true,
++			wantRefused: map[string]string{"a": "has a project record"},
++			check: func(t *testing.T, _ string, got map[string]Task) {
++				if got["a"].Body != "old" {
++					t.Errorf("body = %q; want %q", got["a"].Body, "old")
++				}
++			},
++		},
++		{
++			name:   "BodyCorrectionOfAHeldProjectRecordLandsWithALaterRemoval",
++			base:   []Task{replayEntry("a", asProject, asBeam, withStatus(RunStatus("running", "Beam-Await")), withBody("old")), replayEntry("b")},
++			parent: []Task{replayEntry("a", asProject, asBeam, withStatus(RunStatus("running", "Beam-Await")), withBody("old")), replayEntry("b")},
++			origin: []Task{replayEntry("a", asProject, asBeam, withStatus(RunStatus("running", "Beam-Await")), withBody("old")), replayEntry("b")},
++			commit: []Task{replayEntry("a", asProject, asBeam, withStatus(RunStatus("running", "Beam-Await")), withBody("new"))},
++			check: func(t *testing.T, _ string, got map[string]Task) {
++				if _, held := got["b"]; held || got["a"].Body != "new" {
++					t.Errorf("body = %q, b held = %v; want %q and b removed", got["a"].Body, held, "new")
++				}
++			},
++		},
+ 	}
+ 
+ 	for _, tt := range rows {
+diff --git a/internal/boardengine/runlock.go b/internal/boardengine/runlock.go
+index bcc131a57..50d3e3cbd 100644
+--- a/internal/boardengine/runlock.go
++++ b/internal/boardengine/runlock.go
+@@ -75,7 +75,7 @@ func RunHolds(task Task) bool {
+ }
+ 
+ // ProjectRecordHeld reports whether task is a beam project whose run has begun its project record.
+-// Its body then changes only through the record.
++// Its scope then changes only through the record, and its body takes a correction from the operator or an orch alone.
+ // It is true for a beam project whose run status has a producer half past the record-free rows, a halt included.
+ // The pawl run writes the record from the body at Record-Write,
+ // and only `lym loom decision add` or `lym loom decision replace` on the beam's slug changes the record after that.
+@@ -133,16 +133,20 @@ func (e *BeamRunLockedError) Is(target error) bool {
+ }
+ 
+ // ProjectRecordLockedError is the refusal of a write that changes the body of a beam project whose run holds its project record.
++// A write gets it from a session other than the operator's or an orch's.
++// So does a replayed body change whose writer was never checked.
+ type ProjectRecordLockedError struct {
+ 	Slug   string
+ 	Status string
+ }
+ 
+-// Error names the entry, its status and the verb that records a change of the project's scope.
++// Error names the entry, its status, the verb that records a change of the project's scope,
++// and the writers that may correct the body's wording.
+ func (e *ProjectRecordLockedError) Error() string {
+-	return fmt.Sprintf("beam project %q has a project record (status %q), so its body takes no edit: "+
+-		"record the scope change with `lym loom decision add %s` from the orch that drives the beam, "+
+-		"which appends it to the project record and tells the live agents of every member run under the beam",
++	return fmt.Sprintf("beam project %q has a project record (status %q), so this edit of its body is refused: "+
++		"record a scope change with `lym loom decision add %s` from the orch that drives the beam, "+
++		"which appends it to the project record and tells the live agents of every member run under the beam; "+
++		"a correction of the body's wording that leaves its scope as it is goes through the operator or an orch, who make it with `lym board upsert`",
+ 		e.Slug, e.Status, e.Slug)
+ }
+ 
+@@ -159,10 +163,12 @@ func (e *ProjectRecordLockedError) Is(target error) bool {
+ // That change ends its Discussion-only run; a title, body or other scope change alongside it is refused.
+ // A beam project whose run holds nothing is refused only when it is absent from after.
+ // It is refused with a BeamRunLockedError also when its project, kind, recipe or beam differs.
+-// Its body change is refused with a ProjectRecordLockedError once ProjectRecordHeld accepts it.
++// Its body change is refused with a ProjectRecordLockedError once ProjectRecordHeld accepts it;
++// that refusal is skipped when correctsBody is set.
++// correctsBody is set for a writer that may correct such a body's wording: the operator or an orch.
+ // A dependency on a done entry that the same write removes does not count as a change, so prune passes.
+ // It returns the first refusal in loaded order.
+-func checkRunLocks(loaded, after []Task, vocab Vocabulary) error {
++func checkRunLocks(loaded, after []Task, vocab Vocabulary, correctsBody bool) error {
+ 	afterBySlug := make(map[string]Task, len(after))
+ 	for _, task := range after {
+ 		afterBySlug[task.Slug] = task
+@@ -186,7 +192,7 @@ func checkRunLocks(loaded, after []Task, vocab Vocabulary) error {
+ 		if !kept || before.Project != now.Project || before.Kind != now.Kind || before.Recipe != now.Recipe || before.Beam != now.Beam {
+ 			return &BeamRunLockedError{Slug: before.Slug, Status: *before.Status}
+ 		}
+-		if ProjectRecordHeld(before) && before.Body != now.Body {
++		if !correctsBody && ProjectRecordHeld(before) && before.Body != now.Body {
+ 			return &ProjectRecordLockedError{Slug: before.Slug, Status: *before.Status}
+ 		}
+ 	}
+diff --git a/internal/boardengine/runlock_test.go b/internal/boardengine/runlock_test.go
+index 5962c1acd..038528785 100644
+--- a/internal/boardengine/runlock_test.go
++++ b/internal/boardengine/runlock_test.go
+@@ -5,6 +5,7 @@ package boardengine_test
+ import (
+ 	"encoding/json"
+ 	"errors"
++	"fmt"
+ 	"maps"
+ 	"os"
+ 	"path/filepath"
+@@ -57,6 +58,8 @@ func TestRunLock(t *testing.T) {
+ 		beamRefusal bool
+ 		// recordRefusal requires a refused row to be the *ProjectRecordLockedError of a beam project whose run holds its record.
+ 		recordRefusal bool
++		// strand is the writing session's agent name; empty is the operator.
++		strand string
+ 	}{
+ 		{name: "upsert body", refused: true, act: upsertLocked(map[string]any{"body": "new"})},
+ 		{name: "upsert brief", refused: true, act: upsertLocked(map[string]any{"brief": "new"})},
+@@ -140,9 +143,12 @@ func TestRunLock(t *testing.T) {
+ 		{name: "beam at Beam-Await takes a title edit", unknown: beamKey, locked: heldBeam(awaiting), act: upsertLocked(map[string]any{"title": "new"})},
+ 		{name: "beam at Beam-Await takes a brief edit", unknown: beamKey, locked: heldBeam(awaiting), act: upsertLocked(map[string]any{"brief": "new"})},
+ 		{name: "beam at Preflight takes a body edit, before its project record", unknown: beamKey, locked: heldBeam("running · Preflight"), act: upsertLocked(map[string]any{"body": "new"})},
+-		{name: "beam at Record-Write refuses a body edit", refused: true, recordRefusal: true, unknown: beamKey, locked: heldBeam("running · Record-Write"), act: upsertLocked(map[string]any{"body": "new"})},
+-		{name: "beam at Beam-Await refuses a body edit", refused: true, recordRefusal: true, unknown: beamKey, locked: heldBeam(awaiting), act: upsertLocked(map[string]any{"body": "new"})},
+-		{name: "beam blocked at Beam-Await refuses a body edit", refused: true, recordRefusal: true, unknown: beamKey, locked: heldBeam("blocked · Beam-Await"), act: upsertLocked(map[string]any{"body": "new"})},
++		{name: "beam at Record-Write refuses a run agent's body edit", refused: true, recordRefusal: true, strand: runAgent, unknown: beamKey, locked: heldBeam("running · Record-Write"), act: upsertLocked(map[string]any{"body": "new"})},
++		{name: "beam at Beam-Await refuses a run agent's body edit", refused: true, recordRefusal: true, strand: runAgent, unknown: beamKey, locked: heldBeam(awaiting), act: upsertLocked(map[string]any{"body": "new"})},
++		{name: "beam blocked at Beam-Await refuses a run agent's body edit", refused: true, recordRefusal: true, strand: runAgent, unknown: beamKey, locked: heldBeam("blocked · Beam-Await"), act: upsertLocked(map[string]any{"body": "new"})},
++		{name: "beam at Beam-Await takes the operator's body correction and warns it misses the record", unknown: beamKey, locked: heldBeam(awaiting), act: upsertBodyWarning},
++		{name: "beam at Beam-Await takes an orch's body correction", strand: "ly:orch", unknown: beamKey, locked: heldBeam(awaiting), act: upsertLocked(map[string]any{"body": "new"})},
++		{name: "beam at Beam-Await takes a beam orch's body correction", strand: "ly:locked:orch", unknown: beamKey, locked: heldBeam(awaiting), act: upsertLocked(map[string]any{"body": "new"})},
+ 		{name: "beam at Beam-Await takes a labels edit", unknown: beamKey, locked: heldBeam(awaiting), act: upsertLocked(map[string]any{"labels": []string{"enhancement"}})},
+ 		{name: "beam blocked at Beam-Await takes an edit", unknown: beamKey, locked: heldBeam("blocked · Beam-Await"), act: upsertLocked(map[string]any{"title": "new"})},
+ 		{name: "beam at Beam-Await takes a member and its order", unknown: beamKey, locked: heldBeam(awaiting), act: func(b *boardengine.Board) error {
+@@ -193,7 +199,12 @@ func TestRunLock(t *testing.T) {
+ 				t.Fatalf("read board.json: %v", err)
+ 			}
+ 
+-			err = tc.act(b)
++			writer := b
++			if tc.strand != "" {
++				writer = boardengine.New(boardengine.Config{Path: boardPath, Readme: "Home.md", DesignPrefix: "proposal-", Types: testTypes, Labels: testLabels, SkipGit: true,
++					StrandName: tc.strand})
++			}
++			err = tc.act(writer)
+ 
+ 			after, readErr := os.ReadFile(filepath.Join(boardPath, "board.json"))
+ 			if readErr != nil {
+@@ -228,7 +239,7 @@ func TestRunLock(t *testing.T) {
+ 				if !errors.As(err, &recordErr) {
+ 					t.Fatalf("err = %v, want a *ProjectRecordLockedError", err)
+ 				}
+-				for _, want := range []string{`"locked"`, status, "lym loom decision add locked"} {
++				for _, want := range []string{`"locked"`, status, "lym loom decision add locked", "the operator or an orch", "lym board upsert"} {
+ 					if !strings.Contains(err.Error(), want) {
+ 						t.Errorf("message %q lacks %q", err.Error(), want)
+ 					}
+@@ -371,7 +382,7 @@ func TestRunLock_BeamKindAndBeamChange(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			err := boardengine.CheckRunLocks([]boardengine.Task{before}, []boardengine.Task{tt.after}, boardengine.Vocabulary{})
++			err := boardengine.CheckRunLocks([]boardengine.Task{before}, []boardengine.Task{tt.after}, boardengine.Vocabulary{}, false)
+ 			var beamErr *boardengine.BeamRunLockedError
+ 			if !errors.As(err, &beamErr) || !errors.Is(err, boardengine.ErrRunLocked) || !strings.Contains(err.Error(), "lym batten cancel locked") {
+ 				t.Errorf("CheckRunLocks error = %v; want a *BeamRunLockedError matching ErrRunLocked and naming lym batten cancel locked", err)
+@@ -481,6 +492,22 @@ func setPrimeOwner(t *testing.T, boardPath, owner string) {
+ 	}
+ }
+ 
++// runAgent is the agent name of a run's session, whose write the board judges as a run agent's.
++const runAgent = "ly:task-a:loom"
++
++// upsertBodyWarning changes the locked entry's body through the reporting upsert.
++// It fails unless the write's record warning names the verb that records a scope change on the project record.
++func upsertBodyWarning(b *boardengine.Board) error {
++	result, err := b.UpsertTaskReporting(map[string]any{"slug": "locked", "body": "new"})
++	if err != nil {
++		return err
++	}
++	if !strings.Contains(result.RecordWarning, "lym loom decision add locked") {
++		return fmt.Errorf("RecordWarning = %q; want it to name lym loom decision add locked", result.RecordWarning)
++	}
++	return nil
++}
++
+ // upsertLocked returns an action upserting patch onto the entry "locked".
+ func upsertLocked(patch map[string]any) func(b *boardengine.Board) error {
+ 	return func(b *boardengine.Board) error {
+diff --git a/internal/boardengine/siblings.go b/internal/boardengine/siblings.go
+index 1bf566d20..7940eb19e 100644
+--- a/internal/boardengine/siblings.go
++++ b/internal/boardengine/siblings.go
+@@ -155,8 +155,10 @@ type UpsertResult struct {
+ 	Task     Task
+ 	Siblings []Sibling
+ 	// RecordWarning is set when the write changed the body of an entry whose decision record is stored,
+-	// and the record was not stored against the new body;
+-	// it names the ways to carry the edit into the record.
++	// and the record was not stored against the new body.
++	// It is also set when the write corrected the body of a beam project whose run holds its project record.
++	// For a stored decision record it names the ways to carry the edit into the record.
++	// For a held project record it names `lym loom decision add` for an edit that changes the project's scope.
+ 	RecordWarning string
+ 	// StepsWarning is set when the write leaves a task whose body names steps a run's session is refused,
+ 	// and the task is new, its body changed or it did not warn before;
+@@ -168,6 +170,7 @@ type UpsertResult struct {
+ // It returns the task with the siblings the write created beside it.
+ // It also returns a warning when the write changed the body of an open entry whose decision record is stored:
+ // a run of such an entry reads the record and never the body, so the edit does not reach the run.
++// It warns the same way when the write corrected the body of a beam project whose run holds its project record.
+ // It also warns when the task's body names a step a run's session is refused,
+ // and the task is new, its body changed or it did not warn before.
+ // Such a step, cloning a hub for one, belongs among the steps taken before the run starts.
+diff --git a/internal/boardengine/sketch_test.go b/internal/boardengine/sketch_test.go
+index ab3fd3c64..9bfead24d 100644
+--- a/internal/boardengine/sketch_test.go
++++ b/internal/boardengine/sketch_test.go
+@@ -161,7 +161,7 @@ func TestRunLock_SketchExemptionIsTheWholeNetChange(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			err := boardengine.CheckRunLocks([]boardengine.Task{before}, []boardengine.Task{tt.after}, vocab)
++			err := boardengine.CheckRunLocks([]boardengine.Task{before}, []boardengine.Task{tt.after}, vocab, false)
+ 			if tt.wantErr != errors.Is(err, boardengine.ErrRunLocked) || (!tt.wantErr && err != nil) {
+ 				t.Errorf("CheckRunLocks error = %v; want a refusal matching ErrRunLocked = %t", err, tt.wantErr)
+ 			}
+diff --git a/internal/loomrecipe/pawlrecipe_test.go b/internal/loomrecipe/pawlrecipe_test.go
+index d7ecbe7ef..f5e97790f 100644
+--- a/internal/loomrecipe/pawlrecipe_test.go
++++ b/internal/loomrecipe/pawlrecipe_test.go
+@@ -129,7 +129,9 @@ func TestPawlRecipe_HoldLiftsOnlyBeforeFinalize(t *testing.T) {
+ // TestPawlRecipe_BodyLocksFromRecordWrite pins boardengine's body lock of a beam project against the recipe's rows.
+ // boardengine imports no recipe package.
+ // The project's body takes an edit at batten's claim row and at Preflight.
+-// Record-Write writes the project record from the body, and the body takes no edit from Record-Write on.
++// Record-Write writes the project record from the body.
++// From Record-Write on the body takes no edit from a run's session.
++// Before Finalize it takes only a wording correction from the operator or an orch.
+ func TestPawlRecipe_BodyLocksFromRecordWrite(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
