@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:57:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:57:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## kwinplace-no-user-journal
 
+- 12-11 18:57 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 18:57 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F3: accept the gap of no live tier-3 run; the decision record keeps the journal as fallback because the change can be proven live only by the hand-run contract test, and a board note carries that run. No fixer work from the ruling; continue so round 2 re-reviews the round-1 fixes of F1 (design-wrong), F2, F4 and F5, per the judge's CONTINUE.
 - 12-11 18:27 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7510 to ly:kwinplace-no-user-journal:darn, because the orch answered the forward of the question
 - 12-11 18:27 settle by ly:orch: decision add: Back channel over D-Bus with godbus; the journal stays as fallback, because Only a back channel off the journal makes tiling work for a domain user whose messages land in the system journal; godbus is the standard pure-Go D-Bus library. Keeping the journal as fallback limits the regression risk on machines where it works today, since the change can be proven live only by the hand-run contract test.
