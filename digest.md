@@ -1,7 +1,23 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:16:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:16:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T19 board-note-slug-path-escape
+
+- 12-11 12:16 board-write by operator: removed T19 board-note-slug-path-escape
+- 12-11 12:11 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7318 to ly:board-note-slug-path-escape:fixer, because the orch answered the forward of the question
+- 12-11 12:10 settle by ly:AUTONOMY: handed question #7318 on to ly:orch, because the answerer escalated: The board entry for board-note-slug-path-escape covers only the five board bugs and their fixes. It says nothing about the landing gate, the farm, gate.farm.toolchains or running a gate with --host. The run's decision record (_lym/discussion/decision-record.md) does not mention the farm, the gate host, toolchains, node or typescript. The fixer is asking how to handle a gate failure that comes from the hub's config (commit aff0597c0a set farm: true on tier2) and from the installed lym gate (farmPrograms counts node as carried while farmDependencies carries no typescript dependency). It does not come from the task's code. Each option needs the orch. Option (a), re-running with --host local, is a gate-policy choice the record leaves open. Option (b) changes hub config, which affects every run. Option (c) files new work, which widens the run's scope. The question is a design choice the record leaves open, it needs a view across runs, and an answer would widen the scope.
+- 12-11 12:10 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-11 12:10 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 12:10 settle by ly:AUTONOMY: batched the held-turn notice #7319 of ly:board-note-slug-path-escape:fixer, because an answerer works on its question #7318
+- 12-11 12:09 settle by ly:AUTONOMY: started an answerer for question #7318 from ly:board-note-slug-path-escape:fixer, because the answerer-start row gives lym the start at the run's level
+- 12-11 11:45 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-11 11:45 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-11 11:44 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings at a decision escalation, round 1: F3 keep the replay narrowing (the promotion, park, task-creation and raddle store rules judge the writing session or were already documented as never run by the replayer; the goal's harm, dangling project/order/ahead_of references from a replayed removal, is fixed); F7 accept the post-save disk-write gap (the board entry offers render-before-save as one of its two fixes, and the diff takes it). F1, the round's one BLOCKING finding, is verified closed; the live gate is green; the rulings leave no fixer work.
+- 12-11 10:53 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:15 board-write by ly:orch: changed T19 board-note-slug-path-escape: released, status draft → none
+- 12-11 10:06 board-write by ly:triage: changed T19 board-note-slug-path-escape: body, handle B1 → T19, kind note → task, priority, profile none → solid, recipe none → darn, status none → draft; merged B6 board-write-error-after-save into board-note-slug-path-escape; merged B13 board-replay-skips-write-checks into board-note-slug-path-escape; merged B14 boardserve-refuses-landed-write into board-note-slug-path-escape; merged B15 boardserve-exit-skips-drain into board-note-slug-path-escape, because Triage: B1, B6, B13, B14 and B15 all carry the board module label, so they form one group and one bundled darn task, profile solid.
 
 ## creel-cross-hub-reply-sender
 
@@ -53,21 +69,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## B2 farm-node-carried-without-lock
 
 - 12-11 12:11 board-write by ly:orch: created B2 farm-node-carried-without-lock (note)
-
-## board-note-slug-path-escape
-
-- 12-11 12:11 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7318 to ly:board-note-slug-path-escape:fixer, because the orch answered the forward of the question
-- 12-11 12:10 settle by ly:AUTONOMY: handed question #7318 on to ly:orch, because the answerer escalated: The board entry for board-note-slug-path-escape covers only the five board bugs and their fixes. It says nothing about the landing gate, the farm, gate.farm.toolchains or running a gate with --host. The run's decision record (_lym/discussion/decision-record.md) does not mention the farm, the gate host, toolchains, node or typescript. The fixer is asking how to handle a gate failure that comes from the hub's config (commit aff0597c0a set farm: true on tier2) and from the installed lym gate (farmPrograms counts node as carried while farmDependencies carries no typescript dependency). It does not come from the task's code. Each option needs the orch. Option (a), re-running with --host local, is a gate-policy choice the record leaves open. Option (b) changes hub config, which affects every run. Option (c) files new work, which widens the run's scope. The question is a design choice the record leaves open, it needs a view across runs, and an answer would widen the scope.
-- 12-11 12:10 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-11 12:10 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 12:10 settle by ly:AUTONOMY: batched the held-turn notice #7319 of ly:board-note-slug-path-escape:fixer, because an answerer works on its question #7318
-- 12-11 12:09 settle by ly:AUTONOMY: started an answerer for question #7318 from ly:board-note-slug-path-escape:fixer, because the answerer-start row gives lym the start at the run's level
-- 12-11 11:45 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-11 11:45 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-11 11:44 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter rulings at a decision escalation, round 1: F3 keep the replay narrowing (the promotion, park, task-creation and raddle store rules judge the writing session or were already documented as never run by the replayer; the goal's harm, dangling project/order/ahead_of references from a replayed removal, is fixed); F7 accept the post-save disk-write gap (the board entry offers render-before-save as one of its two fixes, and the diff takes it). F1, the round's one BLOCKING finding, is verified closed; the live gate is green; the rulings leave no fixer work.
-- 12-11 10:53 run-start by ly:DOBBY: started the run's first pass
-- 12-11 10:15 board-write by ly:orch: changed T19 board-note-slug-path-escape: released, status draft → none
-- 12-11 10:06 board-write by ly:triage: changed T19 board-note-slug-path-escape: body, handle B1 → T19, kind note → task, priority, profile none → solid, recipe none → darn, status none → draft; merged B6 board-write-error-after-save into board-note-slug-path-escape; merged B13 board-replay-skips-write-checks into board-note-slug-path-escape; merged B14 boardserve-refuses-landed-write into board-note-slug-path-escape; merged B15 boardserve-exit-skips-drain into board-note-slug-path-escape, because Triage: B1, B6, B13, B14 and B15 all carry the board module label, so they form one group and one bundled darn task, profile solid.
 
 ## ts-farm-node-toolchain
 
@@ -1004,8 +1005,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 12:16 board-write by ly:orch: changed T1 lym-tenter-verb: body
 - 12-10 12:16 run-start by ly:DOBBY: started the run's first pass
 - 12-10 12:16 board-write by ly:orch: changed T1 lym-tenter-verb: released, status draft → none
-- 12-10 12:16 board-write by ly:orch: changed T1 lym-tenter-verb: profile none → light, triage_skip
-- 12-10 12:16 board-write by ly:orch: changed T1 lym-tenter-verb: handle E5 → T1, kind note → task, status none → draft
 
 ## E8 lym-tenter-verb-followup-50513b
 
