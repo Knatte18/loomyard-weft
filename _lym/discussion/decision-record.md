@@ -79,7 +79,7 @@ The rebuild of a busy week takes about a second (Constraints), so it needs no hu
 
 A new hub-wide bool key `fabric.bolt_squash` (new), default `false`, in `internal/fabricengine/config.go`, switches the squash on.
 The prime dobby runs the job as daily work of its own, beside the cache trim in `internal/dobbyengine/cachetrim.go`.
-The job keeps its own stamp per hub; the cache trim's stamp is per machine.
+The job keeps its own stamp in the same State record as the cache trim's, `dobbyengine.State`, one per hub on each machine.
 It runs only on a machine that does not read the hub's root as owned elsewhere, through `boardengine.OwnedElsewhere`.
 It skips while the hub stands paused.
 The dobby calls one fabric verb, which judges and acts.
@@ -165,8 +165,12 @@ A replay conflict restores the starting tip or sets a commit aside under a `set-
 Once a Bolt has realigned, `internal/fabricengine/housekeeping.go` expires the reflog entries that name the old history:
 those of the board branch, its tracking ref and the Bolt worktree's HEAD, and in the two-repository layout `refs/remotes/origin/HEAD`,
 each with `git reflog expire --expire=never --expire-unreachable=now`.
-In that layout `refs/remotes/origin/HEAD` points at the board's tracking ref and keeps its own reflog of its moves:
-in the live store, `git -C loomyard-weft reflog show refs/remotes/origin/HEAD | wc -l` printed 20036, as for `refs/remotes/origin/main`.
+In that layout `refs/remotes/origin/HEAD` is a symbolic ref to the board's tracking ref, and its own reflog is empty:
+in the live store `loomyard-weft/.git/logs/refs/remotes/origin/HEAD` is 0 bytes,
+and with its own log empty, `git reflog show refs/remotes/origin/HEAD` falls back to `refs/remotes/origin/main`'s reflog;
+that is why it printed the same 20,036 entries as `refs/remotes/origin/main`.
+Its expiry stays as a guard that acts on no entry today.
+A probe in a throwaway repository with git 2.53.0 showed `git reflog expire` on the symbolic ref rewriting its own log and leaving its target's untouched.
 In the one-repository layout it follows the code branch and holds no board history.
 It runs no `gc --prune=now`.
 Housekeeping's existing compaction prunes the objects later, with its one-day prune expiry.
@@ -182,9 +186,10 @@ Rationale: housekeeping owns store gc, repack and archive-tag expiry under PATTE
 
 The dobby records one event record line for an attempt that reaches the fabric verb, through `internal/hubevents`, after the verb has returned,
 only when its outcome differs from the previous attempt's outcome on the same day.
-The dobby keeps the last outcome and its day beside the job's per-hub stamp, so the previous attempt is the hub's,
-and the day's first attempt always writes a line.
-Bound: a day writes at most one line per change of outcome, so a stuck prime retrying hourly writes one line for its repeated outcome, not one per attempt.
+The dobby keeps the last outcome and its day beside the job's stamp,
+in the prime dobby's State record under the prime worktree's `.lym/beam/`,
+so the previous attempt is this machine's, and the day's first attempt always writes a line.
+Bound: a day writes at most one line per change of outcome on each machine that tries, so a stuck prime retrying hourly writes one line for its repeated outcome, not one per attempt.
 The line names the outcome (squashed, nothing to fold, lease refused, refused, failed),
 the folded groups with their commit counts, and the old and new tips.
 Fabric returns these as facts and imports nothing above it.
