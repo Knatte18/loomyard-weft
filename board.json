@@ -350,6 +350,7 @@
       "isolated": false,
       "brief": "",
       "body": "PATTERN-lym-files says a worktree's never-tracked state lives under `.lym`,\nand the machine-wide section takes only facts of the machine.\nRun `reed-replay-rewr-followup-f23a98` put reed's launch scripts in a lymdirs directory outside `.lym`,\nbecause a confined session is granted the worktree's `.lym` and must not reach the scripts;\nit landed with a Pattern-Departure trailer naming PATTERN-lym-files.\n\n## Idea\n\nAmend PATTERN-lym-files to admit per-worktree state that a confined session must not reach,\nkept under the per-user lym state directory in a named lymdirs directory.\nUpdate PATTERN.md's entry line and the Durable and ephemeral state and Machine-wide state rules in `pattern/PATTERN-lym-files.md`,\nand drop the departure once the rule covers it.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-11T09:44:12Z",
       "revised": "2026-12-11T09:55:46Z",
       "released": "2026-12-11T09:56:31Z",

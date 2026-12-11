@@ -1,6 +1,6 @@
 # Admit per-worktree state a confined session must not reach in PATTERN-lym-files
 
-`pattern-lym-files-confined-state` · Task · enhancement, reed
+`pattern-lym-files-confined-state` · Task · enhancement, reed · starting · Worktree-Create
 
 Depends on: [`reed-replay-rewr-followup-f23a98`](design-reed-replay-rewr-followup-f23a98.md)
 
