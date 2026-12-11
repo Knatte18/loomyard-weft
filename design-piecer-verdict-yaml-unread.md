@@ -2,7 +2,7 @@
 
 `piecer-verdict-yaml-unread` · Task · bug, dobby, batten
 
-Depends on: [`strand-broker-daemon`](design-strand-broker-daemon.md), [`tented-verbs-via-broker`](design-tented-verbs-via-broker.md), [`autonomy-cells-overrides`](design-autonomy-cells-overrides.md), [`bolt-squash-daily`](design-bolt-squash-daily.md)
+Depends on: [`tented-verbs-via-broker`](design-tented-verbs-via-broker.md), [`autonomy-cells-overrides`](design-autonomy-cells-overrides.md), [`bolt-squash-daily`](design-bolt-squash-daily.md)
 
 ## Seen
 

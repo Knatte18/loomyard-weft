@@ -1,10 +1,10 @@
 # Fold the board branch's history daily from the prime dobby, verified and pushed leased
 
-`bolt-squash-daily` · Task · feature, fabric, git, dobby, pattern, docs · running · Plan-Burler-Fix · plans ahead of autonomy-cells-overrides, strand-broker-daemon
+`bolt-squash-daily` · Task · feature, fabric, git, dobby, pattern, docs · running · Dependency-Await · parked ahead of autonomy-cells-overrides
 
 Decision record: [Sketch](decision-bolt-squash-daily.md)
 
-Depends on: [`autonomy-cells-overrides`](design-autonomy-cells-overrides.md), [`strand-broker-daemon`](design-strand-broker-daemon.md)
+Depends on: [`autonomy-cells-overrides`](design-autonomy-cells-overrides.md)
 
 Filed from the Sketch `weft-history-squash`.
 

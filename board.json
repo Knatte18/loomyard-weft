@@ -80,7 +80,6 @@
       ],
       "issues": [],
       "depends_on": [
-        "strand-broker-daemon",
         "tented-verbs-via-broker",
         "creel-sender-spoof-check"
       ],
@@ -92,37 +91,6 @@
       "project": "closed-area",
       "parked": "Operator 2026-12-11: runs once everything for tenter and the area in lym is in place",
       "triage_skip": "triage agent 2026-12-07: the orch drives this trial on the sandbox hub lyt step by step with the operator, stopping at the first red step, and it waits on area-claude-login-print and area-shell-bashrc; it is no darn run"
-    },
-    {
-      "id": 2703,
-      "handle": "T8",
-      "slug": "strand-broker-daemon",
-      "title": "Serve the strand broker from creel's daemon with detached host runners, and keep the daemon up while tenting is on",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "creel",
-        "reed",
-        "loom",
-        "webster",
-        "process",
-        "dobby",
-        "shuttle"
-      ],
-      "issues": [],
-      "recipe": "arras",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `tmux-verbs-outside-tent`.\n\nTakes: the identity records and directory names strand-identity-tent-check lands. D1 but the tented verb's retry: `internal/strandbroker` (new) mounted through `internal/creelcli`'s `daemonOptions` (daemon.go:93-109) the way `Delivery` is (seam.go:32-59), its verbs added to creel's protocol (protocol.go:15-118) and `dispatch` (server.go:389-558), `creelengine` still importing neither reedengine nor shuttleengine (seam_enforcement_test.go); the peer from `readPeer` (peer_linux.go:26) handed across the seam; each dobby tick in `primeTick` (beamcli/dobbyprime.go:54-63) starting creel's daemon through `creelcli.StartHubDaemon` (goclient.go:74-80) when none answers while `shuttle.tenting` is on. D2's placement steps: the caller's pane from peer credentials and pidfd and the pane pids the daemon reads from reed's server, the record found by a scan under the server's socket key matching pane id and live pid, fields parsed through `internal/agentname`, every refusal D2 names. D3 but the client: the closed request set, `end` and `relaunch` resolved from the target's record, reed handed the record's binding as the pane an end kills and the previous pane a relaunch replaces (spawn.go:94-101); reed's reconcile counting a live record-bound pane as tracked (reconcile.go:96-103); reed's resume restoring `paneId` from a live record binding before `planResumeLaunches` (lifecycle.go:195, 814-818); the switch-off and no-tenter refusals. D4 whole. D5 but the tented verb's join: the typed ungated spec and its refusals, the gated kinds `webster`, `loom-step`, `loom-arbiter` and `loom-driver`, the joined running run, the broker run directory with prompt and result, and a hidden detached host runner verb in loomcli resolved through `selfexec.LymBinary`, reaped with `proc.Reap` and registered with `runproc.ChildRecord` under a new runproc role, which runs `websterengine.Run` under webstercli's exported deps, `shedverbs.RunUntilStop` as `driverStep` does (drivewiring.go:420-428), the arbiter's start (shedarbiter/call.go:376), `startLLMDriverArm` (start.go:82), an ungated start after shuttle's attach probe (attach.go:97-241), and the relaunch kinds `replay` through `RevivalWrap`, `account` through shuttleengine's account move (accountrelaunch.go) and `loom-resume` through `resumeParkedDriver` (driverresume.go:103). D8's step here: `start` and `relaunch` refused with the switch off, naming the restart or the host shell. D9: the run files the note.\nDelivers: creel's daemon serving `start`, `list`, `end` and `relaunch` to callers placed by kernel and identity record within D4's scope; host runners that hold brokered runs outside every tent and record their outcome, verdict and envelope in the broker run directory; reed's reap and resume sparing and restoring record-bound panes; the dobby restarting creel's daemon while tenting is on; the package docs of creelengine, creelcli and strandbroker; the D9 note in `closed-area`.\nExports: creelengine's broker verbs and broker seam, whose production caller is the daemon's `dispatch` and whose filler is creelcli's `daemonOptions` in this part; strandbroker's handler, whose production caller is creelcli in this part; reedengine's record scan and its end and relaunch given a pane, whose production caller is strandbroker in this part, and the reap and resume record reads, called by reedengine itself in this part; the hidden host runner verb and the runproc role, whose production caller is strandbroker's spawn in this part; webstercli's exported run deps, whose production caller is the host runner in this part; the tenting-gated creel start, whose production caller is beamcli's `primeTick` in this part.\n\nThe part changes these packages:\n\n- internal/strandbroker (about 1600 changed lines)\n- internal/creelengine (about 550 changed lines)\n- internal/creelcli (about 220 changed lines)\n- internal/reedengine (about 300 changed lines)\n- internal/loomcli (about 350 changed lines)\n- internal/webstercli (about 60 changed lines)\n- internal/shuttleengine (about 60 changed lines)\n- internal/runproc (about 20 changed lines)\n- internal/beamcli (about 120 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-11T14:08:32Z",
-      "revised": "2026-12-11T14:08:32Z",
-      "released": "2026-12-11T14:10:58Z",
-      "profile": "solid",
-      "project": "closed-area",
-      "discussed": true,
-      "record_body_sha256": "73877d52440e2f7258062193124d3923075eabec8db05f421e63b746eb2bdeed"
     },
     {
       "id": 2704,
@@ -149,19 +117,14 @@
       ],
       "issues": [],
       "recipe": "arras",
-      "depends_on": [
-        "strand-broker-daemon"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `tmux-verbs-outside-tent`.\n\nTakes: the broker verbs, request and result shapes, and host runner strand-broker-daemon lands. D6 whole: one reed-access seam, built in shuttleengines where callers now build `reedengine.New` and `shuttleengine.NewRunner` inline (shuttlecli/cli.go:144, gatecli/cardfixer.go:143, burlercli/wiring.go:143 and 210, weavercli/wiring.go:47, webstercli/wiring.go:201 and 336, loomcli/looparm.go:212, battencli/drive.go:569 and cancelcmd.go:595), choosing the broker client inside a tent (`tenting.Inside`, tenting.go:255) and today's engine outside; `Attach`, `AttachIfLive`, `AttachIfLiveGated`, `AttachGated` and `ProbeGated` (attach.go:42-80) becoming D5's join inside a tent; the Scope's verbs served: `lym shuttle await-forks` (its one reed call answered by `list`), `run`, `agent` and `open` and loom's tackler by ungated `start`, webster's run, loom's steps, arbiter and LLM driver start by their gated kinds, burler inside a loom step by `loom-step`, and `lym gate test`'s fixer handoff (gatecli/detachfixer.go); refusals naming the host shell for seat's, weaver's and the dobby's agents' gated starts, a standalone `lym burler run`, and reedcli's, areacli's and orchcli's attach, window and follow verbs; creel's client making no reed read inside a tent, `post --parent`'s `orchroute.Live` read included. D1's step here: a tented verb retries an absent or old daemon under its keep-warm cap, then fails naming the dobby and the host shell's creel start. D3's step here: the broker client in creelengine's client. D5's steps here: the tented verb joins by run id or output-file set from `list`, takes a run as finished only on its recorded result, exits at its keep-warm cap naming the run, and fails naming a run `list` answers as ended with no result. D8's step here: outside a tent every verb reaches reed in-process as today. The tmux-tier test runs under `tmuxkit.Main`; the docs and PATTERN-strand-broker on the whole split land here.\nDelivers: every lym verb a tented session runs reaching reed only through creel's broker or refusing with the host shell as the way forward; the tented join and its keep-warm waits; the tmux-tier test; the creel and reed rows of `docs/overview.md`; PATTERN-strand-broker in PATTERN.md with its background file.\nExports: the shuttleengines reed-access seam, whose production callers are every caller package listed in this part; creelengine's broker client calls, whose production caller is that seam in this part; the tented join, whose production callers are shuttleengine's attach entry points in this part.\n\nThe part changes these packages:\n\n- internal/shuttleengine (about 520 changed lines)\n- internal/shuttleengines (about 100 changed lines)\n- internal/creelengine (about 150 changed lines)\n- internal/creelcli (about 60 changed lines)\n- internal/orchroute (about 40 changed lines)\n- internal/shuttlecli (about 110 changed lines)\n- internal/webstercli (about 60 changed lines)\n- internal/loomcli (about 140 changed lines)\n- internal/shedarbiter (about 40 changed lines)\n- internal/sheddriver (about 40 changed lines)\n- internal/shedadapters (about 40 changed lines)\n- internal/seatengine (about 50 changed lines)\n- internal/burlercli (about 50 changed lines)\n- internal/weavercli (about 40 changed lines)\n- internal/weaverengine (about 30 changed lines)\n- internal/gatecli (about 60 changed lines)\n- internal/battencli (about 90 changed lines)\n- internal/reedcli (about 50 changed lines)\n- internal/areacli (about 25 changed lines)\n- internal/orchcli (about 30 changed lines)\n- internal/strandbroker (about 450 changed lines)\n- docs (about 50 changed lines)\n- pattern (about 60 changed lines)\n",
-      "status": "running · Dependency-Await",
+      "status": "running · Weave · Weaver",
       "created": "2026-12-11T14:08:32Z",
       "revised": "2026-12-11T14:08:32Z",
       "released": "2026-12-11T14:10:59Z",
-      "ahead_of": [
-        "strand-broker-daemon"
-      ],
       "profile": "solid",
       "project": "closed-area",
       "discussed": true,
@@ -201,13 +164,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "strand-broker-daemon"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\ntenter's lym-agent policy grants a tented session connect on every hub's creel socket, by design (ten:orch, 2026-12-11).\ntenter therefore cannot stop a tented session from posting to creel under another strand's name; only creel's daemon can.\n\n## Idea\n\nThe daemon checks each post's claimed sender against the peer it reads (SO_PEERCRED, pidfd, the strand identity record), and refuses a mismatch.\nA test posts from a tented session under another strand's name and expects the refusal.",
-      "status": "starting · Worktree-Create",
+      "status": "done",
       "created": "2026-12-11T17:15:13Z",
       "revised": "2026-12-11T18:07:38Z",
       "released": "2026-12-11T18:08:08Z",
@@ -309,42 +270,21 @@
       "issues": [],
       "recipe": "arras",
       "depends_on": [
-        "autonomy-cells-overrides",
-        "strand-broker-daemon"
+        "autonomy-cells-overrides"
       ],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `weft-history-squash`.\n\nTakes: From bolt-squash-realign: the realign verdict and mover (D6), which D5 step 5 runs on the squashing machine and the flow test's second clone meets through the origin reconcile, and the fabriccore effective-day and `Lym-Bolt-Squash` trailer functions, which D2's fold rule builds on. The chat decision added after Discussion: the daily squash runs at the dobby's first action on a new day, with D4's retries later that day.\nDelivers: D1: only Bolt's board branch is rewritten, through the layout's namespace. D2's remaining steps in `fabriccore`: the cutoff at 00:00 UTC seven days back, the fold of commits whose effective day lies before it, one baseline when no folded commit exists, one commit per missed day otherwise, each group's commit taking its last commit's tree, author and committer with dates and a message naming the group and its count, and nothing to do inside the window. D3: one `git fast-import` stream through `gitrepo` reusing trees, then the tip, group and post-cutoff checks, aborting on any mismatch. D5 steps 1 to 5 in a new `internal/fabricengine/boltsquash.go`, holding no board lock across the network, pushing through `gitrepo.Repo.UpdateRemoteBranchLeased` on the read tip, with `boltsquash.go` added to `cmd/lym/destructiveguard_test.go`'s allowlist since it holds that banned token. D7 and D6's last step: after a realign succeeds, `housekeeping.go` expires the reflog entries of the board branch, its tracking ref, the Bolt worktree's HEAD and, in the two-repository layout, `refs/remotes/origin/HEAD`, with `--expire=never --expire-unreachable=now`, and runs no prune. D4: the hub-wide `fabric.bolt_squash` key, default false, in `internal/fabricengine/config.go` and its `template.yaml` comment; the prime dobby's daily job beside the cache trim in `internal/dobbyengine`, with its stamp, last outcome and day in `dobbyengine.State`, run at the first action of a new UTC day and retried at most hourly that day, only where `boardengine.OwnedElsewhere` does not read the root as owned elsewhere (wired in `internal/beamcli/dobbydeps.go`), not while the hub is paused. D8: one event record line through `Deps.RecordEvents` per change of outcome on a day, with a new kind in `internal/hubevents`. D9: the run files one board note on the archive tags. The PATTERN changes in `PATTERN.md` and `pattern/`, and the stale lines of `docs/overview.md` and the packages' doc.go files on dobby daily work and housekeeping.\nExports: The fabriccore fold rule and its group answer, called by the squash verb in this part; gitrepo's fast-import stream writer, reflog expiry and full commit identity read, called by `boltsquash.go` and `housekeeping.go` in this part; the fabricengine squash verb and its result facts (outcome, folded groups with commit counts, old and new tips), called by the dobby's job through a new `dobbyengine.Deps` field that `internal/beamcli/dobbydeps.go` wires in this part; the `fabric.bolt_squash` key, read by the beamcli wiring in this part; the new hubevents kind, written by the dobby's job in this part.\n\nThe part changes these packages:\n\n- internal/fabriccore (about 380 changed lines)\n- internal/gitrepo (about 260 changed lines)\n- internal/fabricengine (about 900 changed lines)\n- cmd/lym (about 5 changed lines)\n- internal/dobbyengine (about 400 changed lines)\n- internal/beamcli (about 50 changed lines)\n- internal/hubevents (about 10 changed lines)\n- pattern (about 40 changed lines)\n- . (about 4 changed lines)\n- docs (about 10 changed lines)\n",
-      "status": "running · Plan-Burler-Fix",
+      "status": "running · Dependency-Await",
       "created": "2026-12-11T19:11:41Z",
       "revised": "2026-12-11T19:11:41Z",
       "released": "2026-12-11T19:11:41Z",
       "ahead_of": [
-        "autonomy-cells-overrides",
-        "strand-broker-daemon"
+        "autonomy-cells-overrides"
       ],
       "profile": "solid",
       "discussed": true,
       "record_body_sha256": "0765c9fb9a60904a7e5f51d5e10655035261136d63399814f2511680dfeec85f"
-    },
-    {
-      "id": 2748,
-      "handle": "E2",
-      "slug": "farm-cpu-cap",
-      "title": "Cap the farm's CPU use on demand while the farm machine is in use",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "farm",
-        "gate"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "## Seen\n\nThe farm is the operator's Windows machine, running its server in WSL2.\nWhen the operator uses that machine for heavy work of their own, such as a game,\ngate runs on the farm take every hardware thread the VM has, and the machine slows down.\nThe levers today are all static and need a restart:\n`gate.farm.slots` and `gate.farm.tier_parallel` take effect at the next `lym gate farm start` after a drain,\nand `.wslconfig`'s `processors` needs `wsl --shutdown`.\nStopping the server works, since gate runs fall back to the machine the gate call runs on, but it is all or nothing.\n\n## Idea\n\nLet the operator cap the farm's CPU use on demand, without a restart, and lift the cap again:\n\n- Run every farm run inside one cgroup of the server's, and set that cgroup's `cpu.max` to the cap.\n  A cap inside the VM leaves the VM's other vCPUs idle, which hands that CPU back to the Windows host;\n  a lower `nice` or `cpu.weight` alone would not, since Windows schedules the VM's vCPUs, not the processes inside it.\n- A `lym` verb, run on the machine whose hubs call the farm or on the farm machine itself, sends the cap to the connected farm, for example as a share of its threads,\n  and the farm's slot report shows the cap in force.\n- A cap of zero pauses the farm: it refuses new leases and gate runs fall back to the calling machine, as a draining farm's do.\n\nOpen questions for the run's Discussion: whether the cap also lowers the slots offered or only the CPU each run gets,\nand whether the cap holds across a server restart.\n",
-      "created": "2026-12-11T19:39:28Z",
-      "revised": "2026-12-11T19:40:32Z"
     },
     {
       "id": 2750,
@@ -367,25 +307,6 @@
       "triage_skip": "triage agent 2026-12-11: waits on tenter landing its freeze verb in the pinned version, outside this machine's agents; plan it once it has."
     },
     {
-      "id": 2751,
-      "handle": "E5",
-      "slug": "creel-mail-sender-identity",
-      "title": "Place creel mail senders through the strand identity record",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "creel"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "creel places a mail sender through reed.json, which a tented session can rewrite.",
-      "body": "Creel places a mail sender through the strand name in `reed.json`, which a tented session can rewrite to post as another strand, an orch's included.\n\nPlace mail senders through the strand identity record instead: reed writes it under the per-user state directory, where no tent can write, and the broker already places its callers by it together with the peer's kernel credentials and pane.",
-      "created": "2026-12-11T19:59:09Z",
-      "revised": "2026-12-11T19:59:09Z",
-      "project": "closed-area"
-    },
-    {
       "id": 2753,
       "handle": "T1",
       "slug": "piecer-verdict-yaml-unread",
@@ -399,7 +320,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "strand-broker-daemon",
         "tented-verbs-via-broker",
         "autonomy-cells-overrides",
         "bolt-squash-daily"

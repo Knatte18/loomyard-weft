@@ -2,7 +2,7 @@
 
 `area-trial-lyt` · Note · research, shed, creel, slack, farm
 
-Depends on: [`strand-broker-daemon`](design-strand-broker-daemon.md), [`tented-verbs-via-broker`](design-tented-verbs-via-broker.md), [`creel-sender-spoof-check`](design-creel-sender-spoof-check.md)
+Depends on: [`tented-verbs-via-broker`](design-tented-verbs-via-broker.md), [`creel-sender-spoof-check`](design-creel-sender-spoof-check.md)
 
 ## Why
 
