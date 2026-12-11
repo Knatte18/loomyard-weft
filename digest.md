@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:00:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:00:56Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T3 tenting-read-fails-closed
+## tenting-read-fails-closed
 
+- 12-11 08:00 run-start by ly:DOBBY: started the run's first pass
 - 12-11 08:00 board-write by ly:orch: changed T3 tenting-read-fails-closed: released, status draft → none
 - 12-11 07:58 board-write by ly:triage: changed T3 tenting-read-fails-closed: body, handle B3 → T3, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B10 ts-tier-go-notices into tenting-read-fails-closed, because triage: tenting-read-fails-closed (B3) and ts-tier-go-notices (B10) both change internal/gatecli, so they bundle into one darn task by the same-package rule
 - 12-11 06:49 board-write by ly:orch: changed B3 tenting-read-fails-closed: depends_on
