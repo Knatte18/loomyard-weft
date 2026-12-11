@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:56:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:56:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T12 bug-hunt-fabric
+
+- 12-11 09:56 board-write by ly:orch: created T12 bug-hunt-fabric (task), because operator 2026-12-11 go-ahead item 6
 
 ## T11 tented-token-expiry-restart
 
