@@ -377,7 +377,7 @@
       "isolated": false,
       "brief": "",
       "body": "`rowWrap.wait` (`internal/gatefixer/rowgate.go:332-344`) treats any error `Await` returns as the fixer's death.\nIt stops the strand, then marks the record `dead` with reason `died`.\n`Await`'s `classify` (`internal/gatefixer/await.go:65-95`) returns an error for any failed read along the way.\nThat covers a reply stat that fails with anything but not-exist, an events file read or parse in `TurnEndedAfter`, and a failed `reed` status read in `StrandLive`.\n\nWhat goes wrong: one transient read failure while a healthy fixer works kills that fixer.\nThe gate then reports that the cold fixer ended without a reply.\n`rowStore.budget` (`internal/gatefixer/rowstore.go:119-132`) counts every terminal record but an interrupted one as spent, so the glitch also uses up one of the visit's fixer attempts.\n\nFix in one line: retry a failed poll on the next tick, up to a bound, before ending the fixer.\n",
-      "status": "running · Friction-Reflect",
+      "status": "done",
       "created": "2026-12-11T10:33:08Z",
       "revised": "2026-12-11T10:33:08Z",
       "released": "2026-12-11T10:44:38Z",
