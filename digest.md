@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:05:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:06:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T18 anchor-resume-drops-edits
+
+- 12-11 10:06 board-write by ly:triage: changed T18 anchor-resume-drops-edits: body, handle B2 → T18, kind note → task, priority, profile none → solid, recipe none → darn, status none → draft; merged B3 droplocal-resets-unread-tip into anchor-resume-drops-edits; merged B4 pull-replays-ended-runs into anchor-resume-drops-edits; merged B5 prune-failed-probe-reads-clean into anchor-resume-drops-edits; merged B7 remove-any-error-reads-no-origin into anchor-resume-drops-edits; merged B11 ledger-prune-drops-handovers into anchor-resume-drops-edits; merged B16 archive-tag-noop-recorded into anchor-resume-drops-edits, because Triage: B2, B3, B4, B5, B7, B11 and B16 all carry the fabric module label, so they form one group and one bundled darn task, profile solid.
 
 ## T17 arbiter-attempt-torn-record
 
@@ -787,7 +791,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 10:46 landing by ly:DOBBY: ts-loomcli-collapse: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get ts-loomcli-collapse shows it
 - 12-10 10:45 board-write by operator: changed S1 ts-loomcli-collapse: handle T6 → S1, kind task → note, labels, profile solid → none, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-10 10:45 board-write by operator: changed T6 ts-loomcli-collapse: discussed, record_body_sha256
-- 12-10 10:06 run-start by ly:DOBBY: started the run's first pass
 
 ## held-notice-during-answerer
 
@@ -802,10 +805,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## ts-loomcli-pusher
 
 - 12-10 10:07 landing by ly:DOBBY: ts-loomcli-pusher: landed as ba53a2d4d14a
-
-## setup-context-cu-followup-303c9b
-
-- 12-10 10:06 landing by ly:DOBBY: setup-context-cu-followup-303c9b: landed as 01d66c3f3cf4
 
 ## Events with no entry
 
@@ -888,5 +887,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 10:46 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-10 10:25 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-10 10:22 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-10 10:06 board-write by operator: changed T6 ts-loomcli-collapse: depends_on; removed T9 setup-context-cu-followup-303c9b; removed T5 ts-loomcli-pusher
 
