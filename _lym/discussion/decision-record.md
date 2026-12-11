@@ -381,3 +381,7 @@ Rationale: The operator asked the orch to write something to Slack and the narro
 <!-- lym:ruling arbiter-r1-8bd3c6 -->
 - Ruled by arbiter on 2026-12-11, on finding F3, at round 1 at Code-Bouncer of run autonomy-cells-overrides: Accept the gap. An off-board head cannot be told from a task worktree, whose files D8 never reads, so it stays unread. A beam's own beam.yaml is read through its board entry by TaskSettingChainFromBoard.
 <!-- /lym:ruling arbiter-r1-8bd3c6 -->
+
+<!-- lym:ruling parent-a24249 -->
+- Ruled by parent on 2026-12-11, on finding F2: Accept the gap: the cell check runs on writes only, as the plan's Shared Decisions state, and the lookup reads a refused cell as unset with a warning; no read-only check path.
+<!-- /lym:ruling parent-a24249 -->
