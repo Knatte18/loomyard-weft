@@ -1,17 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:42:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:42:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## shuttle-run-record-stale-save
-
-- 12-11 12:42 run-start by ly:DOBBY: started the run's first pass
-- 12-11 10:44 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: released, status draft → none
-- 12-11 10:43 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: profile none → light
-- 12-11 10:43 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: handle B2 → T23, kind note → task, status none → draft
 
 ## tenter-placeholders-state-probe
 
+- 12-11 12:42 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-11 12:42 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 at the hard cap: the verifier closed F1 (BLOCKING), since f19fbe9ab lands the PATTERN-lym-files Temp root change that ruling parent-696837 ordered. The live gate is not red. Arbiter ruling on F2 (MEDIUM, decision): keep the per-worktree session directory, as ruling parent-dfbf2b already does. Follow-up board note tented-tmpdir-per-session already filed. The ruling leaves no fixer work.
 - 12-11 12:35 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 12:35 settle by ly:orch: resume
@@ -29,6 +23,13 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 12:06 run-start by ly:DOBBY: started the run's first pass
 - 12-11 09:56 board-write by ly:orch: changed T10 tenter-placeholders-state-probe: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
 - 12-11 09:56 board-write by ly:orch: created T10 tenter-placeholders-state-probe (task), because operator 2026-12-11 go-ahead item 1 (tenter answers)
+
+## shuttle-run-record-stale-save
+
+- 12-11 12:42 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:44 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: released, status draft → none
+- 12-11 10:43 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: profile none → light
+- 12-11 10:43 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: handle B2 → T23, kind note → task, status none → draft
 
 ## T3 reed-status-bar-two-rows
 
