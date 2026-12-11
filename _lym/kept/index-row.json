@@ -1,0 +1,17 @@
+{
+  "slug": "friction-reflect-stub",
+  "handle": "T10",
+  "title": "Turn loom's Friction-Reflect row into a stub that reflects nothing",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "12af0938e685d349b5c2569f2c75a18c97a557dc",
+  "landing_time": "2026-12-11T17:38:04Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
