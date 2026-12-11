@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:06:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:06:58Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T19 board-note-slug-path-escape
+
+- 12-11 10:06 board-write by ly:triage: changed T19 board-note-slug-path-escape: body, handle B1 → T19, kind note → task, priority, profile none → solid, recipe none → darn, status none → draft; merged B6 board-write-error-after-save into board-note-slug-path-escape; merged B13 board-replay-skips-write-checks into board-note-slug-path-escape; merged B14 boardserve-refuses-landed-write into board-note-slug-path-escape; merged B15 boardserve-exit-skips-drain into board-note-slug-path-escape, because Triage: B1, B6, B13, B14 and B15 all carry the board module label, so they form one group and one bundled darn task, profile solid.
 
 ## T18 anchor-resume-drops-edits
 
