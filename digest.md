@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T13:40:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T13:40:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E7 tented-token-exp-followup-260d78
+
+- 12-11 13:40 board-write by ly:orch: removed E7 tented-token-exp-followup-260d78
+- 12-11 13:24 board-write by operator: created E7 tented-token-exp-followup-260d78 (note)
 
 ## dag-batcher-run-stops
 
@@ -68,10 +73,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 12:48 run-start by ly:DOBBY: started the run's first pass
 - 12-11 09:56 board-write by ly:orch: changed T11 tented-token-expiry-restart: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
 - 12-11 09:56 board-write by ly:orch: created T11 tented-token-expiry-restart (task), because operator 2026-12-11 go-ahead item 1 (tenter answers)
-
-## E7 tented-token-exp-followup-260d78
-
-- 12-11 13:24 board-write by operator: created E7 tented-token-exp-followup-260d78 (note)
 
 ## autonomy-mailbox-head-blocks
 
