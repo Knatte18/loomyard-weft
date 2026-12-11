@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:43:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:44:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## raddle-files-released
+
+- 12-11 15:44 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling at round 2 (hard cap, cause decision, no BLOCKING finding, live gate not red): F2 (parked part filed draft) is accepted as a gap per ruling arbiter-r1-772b50, since the board refuses to release a parked task; no fixer work; release after the park lifts is tracked by board note raddle-files-rel-followup-772b50. F1 (steps-warning comment) is fixed in cd9458eae.
+- 12-11 15:38 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-11 15:38 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-11 15:38 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 keeps the release in the filing write, as the operator decision says raddle files tasks released and never draft; the fixer rewrites the comment at internal/loomcli/raddlewiring.go:249-250 to say a filed task may already have started when the parent reads the steps warning. F3 accepts the gap: a part under a park stays draft, since the board refuses to release a parked task; the docs already state this; a release after the park lifts goes to a follow-up board note.
+- 12-11 15:08 run-start by ly:DOBBY: started the run's first pass
+- 12-11 15:08 board-write by ly:orch: changed T15 raddle-files-released: released, status draft → none
+- 12-11 15:07 board-write by ly:orch: created T15 raddle-files-released (task)
 
 ## language-format-lint
 
@@ -41,15 +51,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E5 tented-token-ren-followup-53dc8a
 
 - 12-11 15:42 board-write by operator: created E5 tented-token-ren-followup-53dc8a (note)
-
-## raddle-files-released
-
-- 12-11 15:38 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-11 15:38 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-11 15:38 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 keeps the release in the filing write, as the operator decision says raddle files tasks released and never draft; the fixer rewrites the comment at internal/loomcli/raddlewiring.go:249-250 to say a filed task may already have started when the parent reads the steps warning. F3 accepts the gap: a part under a park stays draft, since the board refuses to release a parked task; the docs already state this; a release after the park lifts goes to a follow-up board note.
-- 12-11 15:08 run-start by ly:DOBBY: started the run's first pass
-- 12-11 15:08 board-write by ly:orch: changed T15 raddle-files-released: released, status draft → none
-- 12-11 15:07 board-write by ly:orch: created T15 raddle-files-released (task)
 
 ## E4 raddle-files-rel-followup-772b50
 
