@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:40:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:43:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## ts-worktree-no-node-modules
+
+- 12-11 08:43 run-start by ly:DOBBY: started the run's first pass
+- 12-11 08:01 board-write by ly:orch: changed T12 ts-worktree-no-node-modules: released, status draft → none
+- 12-11 08:00 board-write by ly:orch: changed T12 ts-worktree-no-node-modules: profile none → solid, recipe none → darn
+- 12-11 08:00 board-write by ly:orch: changed T12 ts-worktree-no-node-modules: handle B9 → T12, kind note → task, priority, status none → draft
 
 ## sandbox-doc-wiki-stale
 
@@ -133,12 +140,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 08:01 board-write by ly:orch: changed T13 fresh-hub-reconcile-notice: released, status draft → none
 - 12-11 08:00 board-write by ly:orch: changed T13 fresh-hub-reconcile-notice: profile none → light, recipe none → darn
 - 12-11 08:00 board-write by ly:orch: changed T13 fresh-hub-reconcile-notice: handle B11 → T13, kind note → task, priority, status none → draft
-
-## T12 ts-worktree-no-node-modules
-
-- 12-11 08:01 board-write by ly:orch: changed T12 ts-worktree-no-node-modules: released, status draft → none
-- 12-11 08:00 board-write by ly:orch: changed T12 ts-worktree-no-node-modules: profile none → solid, recipe none → darn
-- 12-11 08:00 board-write by ly:orch: changed T12 ts-worktree-no-node-modules: handle B9 → T12, kind note → task, priority, status none → draft
 
 ## prebuilt-prune-live
 
@@ -702,10 +703,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-10 09:08 landing by ly:DOBBY: raddle-store-prune: landed as c771b88eee50
 - 12-10 09:08 board-write by operator: removed T2 raddle-store-prune
-- 12-10 08:42 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-10 08:42 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-10 08:42 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-10 08:42 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F2 (decision LOW, carries round-1 F4): keep offBoard's wider removal trigger, as ruling arbiter-r1-cf7159 already records; the goal's ground is that the done marker and slug guard then guard nothing, and narrowing it needs rename history the board does not keep, so it leaves no fixer work. Round 2 is at the hard cap with no open BLOCKING finding and no red live gate. The one gating finding F1 (design MEDIUM) is answered by the fix in place: commit 0ad12a929 bounds each store's runs by the first-parent board commit that added its store.json, the code change the round-2 review itself proposed, with a red-checked test row whose filing order differs from creation order and reportengine passing 215 of 215.
 
 ## orch-role-trim
 
