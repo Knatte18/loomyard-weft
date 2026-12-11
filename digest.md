@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:20:36Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:23:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-tree-store-wipe-sibling
@@ -1023,12 +1023,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-10 12:37 landing by ly:DOBBY: arras-code-perch-yield: landed as 1769d680c127
 - 12-10 12:23 settle by ly:orch: decision add: Widen the study to the whole Code perch, darn included, because The operator finds the perch strong but slow and very expensive: code review and its fixer cost about 2,260 USD in the week of the 2026-12-02 spend study, more than the darn writer.
-- 12-10 12:21 run-start by ly:DOBBY: started the run's first pass
-- 12-10 12:20 board-write by ly:orch: changed T5 arras-code-perch-yield: released, status draft → none
-- 12-10 12:20 board-write by ly:orch: created T5 arras-code-perch-yield (task)
 
 ## Events with no entry
 
+- 12-11 12:23 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 12:20 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 12:13 settle by ly:AUTONOMY: dropped ly:tenter-placeholders-state-probe:darn's reply #7334, because its forward has no entry in the relay record
 - 12-11 12:11 settle by ly:AUTONOMY: dropped ly:board-note-slug-path-escape:fixer's reply #7324, because its forward has no entry in the relay record
