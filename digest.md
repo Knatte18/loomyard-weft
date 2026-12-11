@@ -1,20 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:40:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:42:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T3 reed-status-bar-two-rows
-
-- 12-11 12:40 board-write by ly:triage: changed T3 reed-status-bar-two-rows: body, handle E7 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged E6 autonomy-buttons-per-level into reed-status-bar-two-rows, because E7 and E6: both change reed status bar, one group of two notes makes one darn task
-- 12-11 12:01 board-write by ly:orch: created E7 reed-status-bar-two-rows (note)
-
-## E9 ts-farm-node-too-followup-f07ee1
-
-- 12-11 12:40 board-write by ly:triage: changed E9 ts-farm-node-too-followup-f07ee1: triage_skip, because E9: skip rule, its work waits on another machine (the farm)
-- 12-11 12:02 board-write by operator: created E9 ts-farm-node-too-followup-f07ee1 (note)
 
 ## tenter-placeholders-state-probe
 
+- 12-11 12:42 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 at the hard cap: the verifier closed F1 (BLOCKING), since f19fbe9ab lands the PATTERN-lym-files Temp root change that ruling parent-696837 ordered. The live gate is not red. Arbiter ruling on F2 (MEDIUM, decision): keep the per-worktree session directory, as ruling parent-dfbf2b already does. Follow-up board note tented-tmpdir-per-session already filed. The ruling leaves no fixer work.
 - 12-11 12:35 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 12:35 settle by ly:orch: resume
 - 12-11 12:35 settle by ly:orch: circling continue: Code-Bouncer round 1
@@ -31,6 +22,16 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 12:06 run-start by ly:DOBBY: started the run's first pass
 - 12-11 09:56 board-write by ly:orch: changed T10 tenter-placeholders-state-probe: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
 - 12-11 09:56 board-write by ly:orch: created T10 tenter-placeholders-state-probe (task), because operator 2026-12-11 go-ahead item 1 (tenter answers)
+
+## T3 reed-status-bar-two-rows
+
+- 12-11 12:40 board-write by ly:triage: changed T3 reed-status-bar-two-rows: body, handle E7 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged E6 autonomy-buttons-per-level into reed-status-bar-two-rows, because E7 and E6: both change reed status bar, one group of two notes makes one darn task
+- 12-11 12:01 board-write by ly:orch: created E7 reed-status-bar-two-rows (note)
+
+## E9 ts-farm-node-too-followup-f07ee1
+
+- 12-11 12:40 board-write by ly:triage: changed E9 ts-farm-node-too-followup-f07ee1: triage_skip, because E9: skip rule, its work waits on another machine (the farm)
+- 12-11 12:02 board-write by operator: created E9 ts-farm-node-too-followup-f07ee1 (note)
 
 ## E11 tented-tmpdir-per-session
 
