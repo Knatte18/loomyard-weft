@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:44:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:44:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## raddle-files-released
 
+- 12-11 15:44 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-11 15:44 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling at round 2 (hard cap, cause decision, no BLOCKING finding, live gate not red): F2 (parked part filed draft) is accepted as a gap per ruling arbiter-r1-772b50, since the board refuses to release a parked task; no fixer work; release after the park lifts is tracked by board note raddle-files-rel-followup-772b50. F1 (steps-warning comment) is fixed in cd9458eae.
 - 12-11 15:38 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 15:38 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
