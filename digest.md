@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:24:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:24:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## kwinplace-no-user-journal
+## T13 kwinplace-no-user-journal
 
+- 12-11 18:24 board-write by ly:orch: changed T13 kwinplace-no-user-journal: body
 - 12-11 18:23 run-start by ly:DOBBY: started the run's first pass
 - 12-11 18:23 board-write by ly:orch: changed T13 kwinplace-no-user-journal: released, status draft → none
 - 12-11 18:23 board-write by ly:orch: changed T13 kwinplace-no-user-journal: profile none → light, recipe none → darn
