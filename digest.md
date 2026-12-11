@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:40:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:40:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T3 reed-status-bar-two-rows
@@ -1030,6 +1030,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 12:40 settle by ly:triage: the triage agent settled its line: tasks made: `reed-status-bar-two-rows` (`autonomy-buttons-per-level`, `reed-status-bar-two-rows`); notes skipped: `ts-farm-node-too-followup-f07ee1`; notes waiting: `tenter-config-di-followup-9cd3e7`, `ts-language-skills-missing`, `close-window-after-run-shed`, `deploy-needs-operator-approval`, `teardown-readonly-scratch`, `board-note-slug-followup-c3fbd1`, `autonomy-levels-matrix`, `autonomy-follows-presence`, `farm-node-carried-without-lock`, `creel-cross-hub-followup-213ce0`, `tented-tmpdir-per-session`; notes gone: none, because E6 and E7 both change reed's status bar, so they became one draft darn task (profile solid); E9 is a farm trial that needs another machine, so it is skipped; every other note is alone in its package and none is due, so it waits for a later line.
 - 12-11 12:39 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-11 12:34 board-write by operator: changed T1 area-network-policy: depends_on; changed T12 beam-ready-skips-owner-check: depends_on; removed T6 dobby-tidy-notice-stalls-tick
 - 12-11 12:23 board-write by operator: removed T17 arbiter-attempt-torn-record; removed T20 loop-failed-stop-dropped
