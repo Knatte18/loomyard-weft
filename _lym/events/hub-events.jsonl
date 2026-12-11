@@ -4981,3 +4981,4 @@
 {"time":"2026-12-11T12:14:10.427497431Z","id":"cddf032b5c1a489b","machine":"neve","actor":"arbiter","slug":"arbiter-attempt-torn-record","kind":"settle","what":"circling accept: Code-Bouncer round 1","why":"","class":"lym-settle"}
 {"time":"2026-12-11T12:14:24.376179236Z","id":"a99db35702156fd5","machine":"neve","actor":"arbiter","slug":"arbiter-attempt-torn-record","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
 {"time":"2026-12-11T12:14:24.581891822Z","id":"d3a0159825dfa3e9","machine":"neve","actor":"arbiter","slug":"arbiter-attempt-torn-record","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
+{"time":"2026-12-11T12:14:32.479660954Z","id":"1d96c105e6c8e564","machine":"neve","actor":"ly:DOBBY","slug":"dobby-tidy-notice-stalls-tick","kind":"run-start","what":"started the run's first pass","why":""}
