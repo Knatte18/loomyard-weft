@@ -1,11 +1,11 @@
 {
   "current_producer": "Finalize",
-  "state": "running",
+  "state": "done",
   "error": "",
   "pause_requested": false,
   "activity": {
     "now": "Finalize",
-    "last": "Finalize → goto",
+    "last": "Finalize → done",
     "wait": ""
   },
   "history": [
@@ -220,6 +220,13 @@
       "outcome": "goto",
       "output": "",
       "at": "2026-12-11T19:12:40Z"
+    },
+    {
+      "producer": "Finalize",
+      "outcome": "done",
+      "output": "",
+      "at": "2026-12-11T19:20:56Z",
+      "started_at": "2026-12-11T19:12:41Z"
     }
   ],
   "product": {
