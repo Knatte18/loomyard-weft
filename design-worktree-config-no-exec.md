@@ -1,6 +1,6 @@
 # Worktree config layer refuses executable keys and shuttle.tenting
 
-`worktree-config-no-exec` · Task · bug, config, reed, shuttle · landing · Finalize
+`worktree-config-no-exec` · Task · bug, config, reed, shuttle · done
 
 ## Why
 
