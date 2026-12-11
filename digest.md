@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:12:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:13:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenter-placeholders-state-probe
@@ -1017,6 +1017,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 12:13 settle by ly:AUTONOMY: dropped ly:tenter-placeholders-state-probe:darn's reply #7334, because its forward has no entry in the relay record
 - 12-11 12:11 settle by ly:AUTONOMY: dropped ly:board-note-slug-path-escape:fixer's reply #7324, because its forward has no entry in the relay record
 - 12-11 12:07 board-write by operator: changed T2 tmux-verbs-outside-tent: depends_on; changed T10 tenter-placeholders-state-probe: depends_on; changed T11 tented-token-expiry-restart: depends_on; removed T8 tenter-in-lym-binary; removed T5 ts-farm-node-toolchain
 - 12-11 12:06 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
