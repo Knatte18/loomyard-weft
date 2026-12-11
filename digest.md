@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:30:12Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:32:40Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## circling-decision-torn-wedge
@@ -857,6 +857,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 10:32 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-11 10:26 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 10:26 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `tenter-config-di-followup-9cd3e7`, `close-window-after-run-shed`, `shuttle-run-record-stale-save`, `reed-down-kills-shared-server`, `autonomy-mailbox-head-blocks`, `orch-usage-limit-lost-on-save`, `creel-machine-dedup-loses-mail`; notes gone: none, because Each note touches a different package and none is marked due, so no group of two forms and every note waits for a later line; B7 (internal/autonomyengine) and B8 (internal/orchengine) share the orch label but change different packages, so they stay apart.
 - 12-11 10:25 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
