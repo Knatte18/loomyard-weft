@@ -1,0 +1,193 @@
+{
+  "sketch": "area-network-policy",
+  "shape": "tasks",
+  "board_checked": [
+    {"slug": "closed-area", "revised": "2026-12-11T06:44:24Z"},
+    {"slug": "tmux-verbs-outside-tent", "revised": "2026-12-11T12:20:34Z"},
+    {"slug": "typescript-hubs", "revised": "2026-12-11T09:07:42Z"},
+    {"slug": "dag-batcher-run-stops", "revised": "2026-12-11T10:50:50Z"},
+    {"slug": "area-trial-lyt", "revised": "2026-12-11T12:20:35Z"},
+    {"slug": "tenter-config-di-followup-9cd3e7", "revised": "2026-12-10T19:54:04Z"},
+    {"slug": "tented-tmpdir-per-session", "revised": "2026-12-11T12:35:40Z"},
+    {"slug": "tented-token-renew-ahead", "revised": "2026-12-11T12:53:54Z"},
+    {"slug": "tented-renew-host-route", "revised": "2026-12-11T13:24:49Z"},
+    {"slug": "deploy-needs-operator-approval", "revised": "2026-12-11T10:52:10Z"},
+    {"slug": "edit-loop-notice-fires-on-fixers", "revised": "2026-12-11T13:35:17Z"},
+    {"slug": "ts-language-skills-missing", "revised": "2026-12-11T12:27:30Z"},
+    {"slug": "creel-cross-hub-followup-213ce0", "revised": "2026-12-11T12:33:02Z"},
+    {"slug": "codex-web-hook-probe", "revised": "2026-12-07T15:55:42Z"}
+  ],
+  "parts": [
+    {
+      "slug": "tent-account-dir",
+      "title": "Fill tenter's account_dir placeholder at every start and cut tented Claude's nonessential traffic",
+      "type": "feature",
+      "labels": ["shuttle", "claude", "reed", "gate", "cwd"],
+      "recipe": "darn",
+      "profile": "light",
+      "decisions": ["D2", "D3"],
+      "packages": [
+        {"path": "internal/tenting", "size": 40},
+        {"path": "internal/shuttleengine", "size": 220},
+        {"path": "internal/shuttleengine/claudeengine", "size": 90},
+        {"path": "internal/claudecli", "size": 60},
+        {"path": "internal/reedengine", "size": 40},
+        {"path": "internal/gatecli", "size": 30},
+        {"path": "internal/hubgeom", "size": 20}
+      ],
+      "contract": {
+        "takes": "D2 and D3 whole. The placeholders are built in `forAgent` and `DeclaredPlaceholders` (internal/tenting/tenting.go), reached through `shuttleengine.AgentConfinement` from `codeRunConfinement`, `revivalLine`, `checkTenterStart` (internal/shuttleengine/tenter.go) and `claudecli/machine.go` (`lym claude run` and `login`). The launched-account record is claudeengine's unexported `account.json` (`readLaunchedAccount`, accountenv.go) and the registry is accountregistry.go. A code run carries `LYM_STRAND_NAME` and the `LYM_TENTED` mark but no run directory or strand GUID, so the code run reaches its session's run record through the strand's GUID and `FindRun` (rundir.go), which open risk 3 names. Reed's `revivalCmd` (internal/reedengine/lock.go) hands the rewrite the strand GUID; reedcli, battencli and areacli pass `RevivalWrap` by name.",
+        "delivers": "`--set account_dir=<dir>` at every session launch, relaunch, tenting-switch restart, `lym claude run`, `lym claude login`, revival and code run whose policy declares it; the refusals for an unregistered account and for no account to name; `CLAUDE_CONFIG_DIR` set or unset by name on a tented code run's env list; `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` on every tented Claude line and tented code run.",
+        "exports": "`tenting.PlaceholderAccountDir`, whose production callers are `shuttleengine.AgentConfinement` and `claudecli`'s operator launch in this part; an exported claudeengine accessor of the launched account, whose production caller is shuttleengine's revival and code-run paths in this part; the revival hook's strand GUID argument, whose production caller is reedengine's `revivalCmd` in this part."
+      },
+      "depends_on": [],
+      "open_risks": [
+        "D2 reads a code run's account from its session's run record;\nthat a code run started by a tented verb can find and read that record is unread."
+      ],
+      "criteria": [
+        "One test of the tenter line lym builds, at the lowest tier that holds `internal/shuttleengine` tests,\ncovers a policy declaring `account_dir`: a session on a numbered account and one on the default account pass their\nconfig directories;\na code run from a session on a numbered account passes the account the session's run record names,\nwhatever `CLAUDE_CONFIG_DIR` it inherits, and carries that directory as `CLAUDE_CONFIG_DIR` inside tenter;\na code run on the default account outside a closed area has `CLAUDE_CONFIG_DIR` unset inside tenter;\na revival through `RevivalWrap` passes the account of the run its strand's GUID finds,\na strand no shuttle run started passes the account a launch would get now,\nand one whose lookup meets an unreadable run record refuses;\nan account outside the account registry refuses;\nand a policy that does not declare it gets no `--set account_dir` (D2).",
+        "The same test, or the claudeengine launch-line test, holds that a tented Claude line carries\n`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` and an untented one does not (D3)."
+      ],
+      "pattern_changes": [],
+      "expected_cost_usd": 11.84,
+      "cost_line": "darn light stored-record cell, 18 runs: $9.94 fixed plus $0.38 per 100 lines, about 1.6 hours; 500 changed lines over seven packages; cut from tent-credentials-out by size, since both edit shuttleengine's three start paths and tenting and their merge passes eight packages; first in its chain, since D8's receiver rule and D4's revival check build on the revival's strand-GUID lookup it adds; the Sketch tmux-verbs-outside-tent has filed nothing yet and may change internal/reedengine, internal/shuttleengine and internal/gatecli, and it waits on this Sketch already, so no edge is taken"
+    },
+    {
+      "slug": "tent-credentials-out",
+      "title": "Move lym's GitHub, Slack and area tokens out of every tent's reach, and route tented GitHub calls through the policy",
+      "type": "feature",
+      "labels": ["git", "cwd", "shuttle", "slack"],
+      "recipe": "darn",
+      "profile": "solid",
+      "decisions": ["D4", "D5"],
+      "packages": [
+        {"path": "internal/lymdirs", "size": 5},
+        {"path": "internal/standalonestate", "size": 40},
+        {"path": "internal/githubclient", "size": 450},
+        {"path": "internal/hubgeom", "size": 30},
+        {"path": "internal/areaengine", "size": 40},
+        {"path": "internal/areacli", "size": 40},
+        {"path": "internal/tenting", "size": 200},
+        {"path": "internal/shuttleengine", "size": 150},
+        {"path": "internal/slackengine", "size": 5}
+      ],
+      "contract": {
+        "takes": "D4 and D5 whole, and the revival path tent-account-dir lands. The token cache is githubclient/cache.go (`cacheDir`, `CredentialDir`), resolved through `standalonestate.UserConfigDir`; `hubgeom.SlackMachine` (slackgeom.go) builds `slack.json`'s path from `githubclient.CredentialDir`, and its lock, presence and peers files stay put; `areaengine.TokenFile` (file.go) and areacli's `places.tokenDir` feed `Geometry.TokenDir`, which areaengine/ruleset.go grants, as open risk 4 names. `Confinement.Check` (tenting.go) reports writable paths only; `checkStart` in shuttleengine/tenter.go serves the launch, code-run and revival checks. githubclient's leaf import allowlist (leaf_enforcement_test.go) gains what the move and the mark need, with no import cycle through tenting.",
+        "delivers": "a credential directory beside lym's per-user config directory, named in internal/lymdirs and resolved in standalonestate; the migration under a lock from internal/lock; githubclient, hubgeom and areaengine resolving token files there; the read probe in the three checks with its refusal; githubclient inside a tent calling `LYM_GITHUB_API_URL` with no `Authorization`, no token read and no `gh`, refusing when the variable is unset.",
+        "exports": "the credential directory resolver, whose production callers are githubclient's cache, `hubgeom.SlackMachine` and areacli's `places.tokenDir` in this part; the read field of `tenting.Check`, whose production caller is shuttleengine's `checkStart` in this part."
+      },
+      "depends_on": ["tent-account-dir"],
+      "open_risks": [
+        "`areaengine`'s grant of each area token directory to its area must follow D4's move;\nthe code that builds that grant is unread."
+      ],
+      "criteria": [
+        "A tier0 test in githubclient holds that resolving the credential directory outside a tent moves a token file\nthe new place lacks, replaces the new-place file with a newer old-place file,\nremoves an old-place file older than the new-place one,\nand that a resolve inside a tent reads neither place (D4).",
+        "A tier1 test of the launch check refuses a tent whose grants let it read a token file at the old place,\nan area token file included, after the check's own migration has run,\nrefuses one whose grants reach the new directory while it holds no token file, and passes one whose grants do neither;\na revival through `RevivalWrap` whose policy's grants reach the new directory refuses and replays nothing (D4).",
+        "A tier0 test in githubclient holds that a marked call with `LYM_GITHUB_API_URL` set reaches that base URL\nwith no `Authorization` header, and that one with it unset refuses (D5)."
+      ],
+      "pattern_changes": [],
+      "expected_cost_usd": 12.19,
+      "cost_line": "darn solid stored-record cell, 5 runs: $5.08 fixed plus $0.74 per 100 lines, a fit on few runs whose mean is $18.50; 960 changed lines over nine packages; solid because the migration moves, replaces and removes the operator's GitHub token cache, slack.json and area token files, which a fault loses; chained after tent-account-dir on internal/shuttleengine, internal/tenting and internal/hubgeom; the Sketch tmux-verbs-outside-tent has filed nothing yet and may change internal/shuttleengine, and it waits on this Sketch already"
+    },
+    {
+      "slug": "tent-github-writes",
+      "title": "Ship the starting tenter network section and refuse GitHub writes from a tent",
+      "type": "feature",
+      "labels": ["docs", "board", "landing", "loom", "git", "selfreport", "stencil"],
+      "recipe": "darn",
+      "profile": "light",
+      "decisions": ["D1", "D9", "D10"],
+      "packages": [
+        {"path": "docs", "size": 220},
+        {"path": "internal/tenternetdoc", "size": 60},
+        {"path": "internal/gitkit", "size": 25},
+        {"path": "internal/boardcli", "size": 40},
+        {"path": "internal/landingshed", "size": 60},
+        {"path": "internal/loomcli", "size": 15},
+        {"path": "internal/selfreportcli", "size": 30},
+        {"path": "contracts/stencils/beam", "size": 10}
+      ],
+      "contract": {
+        "takes": "D1 whole but the overview rows, D9 and D10. The doc test reads `docs/tenter-network.md`'s YAML block from a new test-only package `internal/tenternetdoc` through `tenter.ParsePolicy` (github.com/Knatte18/tenter/tenter), with the operator's marks filled. gitkit's `dropProtocolKeysFromConfigEnvList` (hermetic.go) widens to `url.*`. `intakeClose` and `intakeImport` (internal/boardcli/intake.go) read `tenting.Inside()`. The Finalize refusal is a non-transient `HaltKind` (internal/landingshed/handback.go) returned through `landingHalt` before `PushTask` and the pull-request writes in finalize_pr.go, its mark read through a Deps field loomcli's landingdeps.go wires; sheddriver's transient check needs no edit. D1's `LYM_GITHUB_API_URL` and `account_dir` are the names tent-credentials-out and tent-account-dir build; the doc only names them.",
+        "delivers": "`docs/tenter-network.md` with the block, setup steps and statements; its tier0 test; gitkit's `url.*` drop; the intake close refusal, the import's skipped close, the stencil's close steps; Finalize's halting refusal; `lym selfreport create` refusing inside a tent; the D10 note in `closed-area`.",
+        "exports": "the new landing `HaltKind`, whose production caller is landingshed's Finalize in this part; the landing Deps field for the tent mark, whose production caller is loomcli's landingdeps.go in this part."
+      },
+      "depends_on": [],
+      "open_risks": [],
+      "criteria": [
+        "A tier0 test loads the YAML block of `docs/tenter-network.md` (new) through tenter's public policy loader,\nwith the operator's marks filled,\nand it loads with the three routes, `mode: enforce` and the `account_dir` placeholder (D1).\nIt also holds that the `anthropic` route's body guard refuses a message holding a URL-sourced image block,\nand a tool result holding a URL-sourced document block (D1).",
+        "Review: `docs/tenter-network.md` (new) states each D1 setup step and each statement under \"The doc also states\" (D1).",
+        "A tier0 gitkit test holds that an inherited `url.*` entry of the `GIT_CONFIG_COUNT` list does not reach hermetic git (D1).",
+        "A tier0 test holds that a marked Finalize landing halts the run `blocked` at Finalize,\nand that it and a marked `lym board intake close` refuse before any GitHub call,\nand that a marked `lym board intake import` writes the board and makes no GitHub write (D1).",
+        "A tier0 test of `lym selfreport create` holds that it refuses inside a tent before any GitHub call (D9).",
+        "Review: the run files the D10 note in the `closed-area` project (D10).",
+        "Review: the intake stencil's close steps give an issue whose close refuses inside a tent its `failed` line at once,\nwith the refusal and the `close` payload, and no retry (D1)."
+      ],
+      "pattern_changes": [],
+      "expected_cost_usd": 11.69,
+      "cost_line": "darn light stored-record cell, 18 runs: $9.94 fixed plus $0.38 per 100 lines; 460 changed lines over eight paths, about 220 of them doc prose; shares no package with tent-account-dir or tent-credentials-out, so it runs beside them; it cannot merge into either, since each merge passes eight packages; D10 is the note this run files, not a part of its own"
+    },
+    {
+      "slug": "tent-creel-dobby",
+      "title": "Alert on tenter budgets, budget tented Slack posts, and refuse tented-to-untented creel mail",
+      "type": "feature",
+      "labels": ["creel", "dobby", "slack", "shuttle", "docs", "pattern"],
+      "recipe": "darn",
+      "profile": "light",
+      "decisions": ["D6", "D7", "D8"],
+      "packages": [
+        {"path": "internal/creelengine", "size": 950},
+        {"path": "internal/creelconfig", "size": 30},
+        {"path": "internal/creelcli", "size": 60},
+        {"path": "internal/slackcli", "size": 80},
+        {"path": "internal/dobbyengine", "size": 250},
+        {"path": "internal/beamcli", "size": 80},
+        {"path": "internal/tenting", "size": 60},
+        {"path": "internal/shuttleengine", "size": 30},
+        {"path": "docs", "size": 80},
+        {"path": "pattern", "size": 70}
+      ],
+      "contract": {
+        "takes": "D6, D7 and D8 whole, the docs on the split's work as a whole, and both PATTERN changes. D6 follows `watchTenterPolicy` (internal/dobbyengine/tenterpolicy.go): a tenting reader of `network.proxy.events` beside `DeclaredPlaceholders`, wired in beamcli/dobbyprime.go, alerting through `Deps.Notice` and `KnockOffDeps.Slack`. creelengine may not import shuttleengine or reedengine (seam_enforcement_test.go), and orchengine imports creelengine, so the receiver's `RunState.Tented` and `orchengine.State.RunDir` reach creel through a new seam that internal/creelcli/daemon.go wires. The sender's namespace is read beside SO_PEERCRED in peer_linux.go. D8's step that `RevivalWrap` writes `RunState.Tented` in the run record its strand GUID finds is built here, on the lookup tent-account-dir lands. D7's key ships in creelconfig's template.yaml and is named through `configengine.KeyName`; slackcli/hook.go's `replyHook` warns once a day.",
+        "delivers": "the dobby's budget alerts with per-destination offsets and the daily host-kind cap; creel's daily Slack byte budget for tented senders; creel's refusal of tented-to-untented mail in the same hub, across hubs at the confirm with the post-back, and across machines by envelope drop; RevivalWrap writing `RunState.Tented`; docs/overview.md's tenting section and rows and docs/slack-app.md's credential directory; PATTERN-tent-exits (new, with pattern/PATTERN-tent-exits.md) and the changed PATTERN-agent-addressing.",
+        "exports": "the tenting events-path reader, whose production caller is beamcli's dobby wiring in this part; creelengine's tented-receiver seam, whose production caller is creelcli's daemon wiring in this part; `creel.tented_slack_daily_bytes`, read by creelengine in this part."
+      },
+      "depends_on": ["tent-credentials-out", "tent-github-writes"],
+      "open_risks": [
+        "A `budget` event carries no session name, only tenter's start id, so D6's line cannot name the strand that spent the budget."
+      ],
+      "criteria": [
+        "A tier0 test of the dobby tick holds D6: an events file with a `budget` line yields one orch line and,\nwith the button on, one Slack line; the first read starts at the end; the offsets survive a restart;\na failed Slack send is retried without a second orch line;\nmany distinct hosts in one day send no more than one line per host-naming kind,\nand the next day's first line of a kind names the events counted the day before;\na second start's `session_bytes` event that day sends its own line;\na host past 253 bytes is cut.",
+        "A tier0 test in creelengine holds D7: a tented strand's Slack posts are refused once the day's bytes would pass the key,\nand neither a program sender's post from outside every tent nor an untented sender's is counted;\na program-signed or EXTERNAL post from a tented peer is counted, a row named as guarding the Goal.",
+        "A tier0 test in creelengine holds D8: a tented strand's post to an untented strand is refused in the same hub,\nand across hubs is refused at the confirm with the refusal posted back to the sender;\na program-signed or EXTERNAL post from a tented peer to an untented strand is refused, a row named as guarding the Goal;\na sender whose tenting cannot be read is refused, while a program sender in no pane outside every tent is delivered;\n`lym loom decision add`'s mail from a tented pane to an untented run is refused;\na revived receiver whose revival ran under tenter is tented;\na receiver revived without tenter after a tented launch is untented;\na post between two tented strands, from an untented one, or from a tented strand to a hub program, is delivered.",
+        "A tier1 test in creelengine holds that the daemon reads a process started under tenter\nas living in another network namespace (D8).",
+        "Review: `docs/overview.md`'s tenting section links `docs/tenter-network.md` (new),\nthe board intake and landing rows state D1's refusals inside a tent,\nthe githubclient, creel, dobby and selfreport rows state D4 to D9's behaviour,\nand `docs/slack-app.md` names D4's credential directory.",
+        "Review: `pattern/PATTERN-tent-exits.md` (new) states the entry's rules, D4's old-place window among them,\nand names the tests that hold them."
+      ],
+      "pattern_changes": ["PATTERN-tent-exits", "PATTERN-agent-addressing"],
+      "expected_cost_usd": 16.35,
+      "cost_line": "darn light stored-record cell, 18 runs: $9.94 fixed plus $0.38 per 100 lines; 1,690 changed lines over eight Go packages plus docs and pattern; last code part, since it carries the docs on the whole split and PATTERN-tent-exits, which names the tests of every part; chained after tent-credentials-out on internal/tenting and internal/shuttleengine, and after tent-github-writes on docs; cut from the others by size, since any merge passes 2,000 lines or eight packages; the Sketch tmux-verbs-outside-tent has filed nothing yet and may change internal/creelengine and internal/shuttleengine, and it waits on this Sketch already"
+    }
+  ],
+  "settled_risks": [
+    {
+      "risk": "`tenter-placeholders-state-probe` lists `account_dir` among the placeholders it fills; D2 fills it here.\nThe parent decides whether that entry drops `account_dir`.",
+      "landed": ["tenter-placeholders-state-probe"]
+    }
+  ],
+  "parts_reason": "tent-creel-dobby, the fourth part, is cut by size: merged into tent-credentials-out it passes 2,600 lines, into tent-account-dir or tent-github-writes it passes 2,000 lines or eight packages. tent-account-dir and tent-credentials-out are also cut by size: they run in series on internal/shuttleengine, internal/tenting and internal/hubgeom, and merged they edit fourteen packages, past what one darn builds. tent-github-writes merged into any other part passes eight packages.",
+  "cost": {
+    "expected_usd": 52.07,
+    "line": "4 runs, one darn per part; each darn light run pays $9.94 fixed and about 1.6 hours whatever its size (darn light stored-record cell, 18 runs, $0.38 per 100 lines on top), and the solid part's cell fits $5.08 fixed plus $0.74 per 100 lines on 5 runs; tent-account-dir and tent-github-writes start at once, and the chain tent-account-dir, tent-credentials-out, tent-creel-dobby sets the wall time",
+    "next_best": {
+      "split": "three parts: tent-account-dir and tent-credentials-out merged into one arras part for D2 to D5 on the shared start checks, beside tent-github-writes and tent-creel-dobby as darns",
+      "expected_usd": null,
+      "line": "the arras solid stored-record cell reads too few runs (2), so the merged part has no figure; it saves one darn's $9.94 fixed cost but adds a plan and its review over fourteen packages, and it carries the solid token migration with the account work in one review"
+    },
+    "cells": [
+      {"recipe": "darn", "profile": "light", "stored_record": true},
+      {"recipe": "darn", "profile": "solid", "stored_record": true},
+      {"recipe": "arras", "profile": "solid", "stored_record": true}
+    ]
+  }
+}
