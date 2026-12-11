@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T20:55:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T21:01:53Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## bolt-squash-daily
+
+- 12-11 21:01 settle by tackler: driver spawn at failed of Run-Shed: tackler spawned, to attempt-1
+- 12-11 20:10 run-start by ly:DOBBY: started the run's first pass
 
 ## T9 tented-verbs-via-broker
 
@@ -117,10 +122,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 19:59 board-write by ly:orch: changed T1 pane-scope-delegate: profile none → light, recipe none → darn
 - 12-11 19:58 board-write by ly:orch: changed T1 pane-scope-delegate: handle E4 → T1, kind note → task, status none → draft
 - 12-11 19:51 board-write by ly:orch: created E4 pane-scope-delegate (note)
-
-## bolt-squash-daily
-
-- 12-11 20:10 run-start by ly:DOBBY: started the run's first pass
 
 ## finalize-gate-reruns-on-move
 
