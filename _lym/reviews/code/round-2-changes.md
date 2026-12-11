@@ -1,0 +1,15 @@
+internal/pairteardown/teardown.go
+internal/pairteardown/teardown_integration_test.go
+internal/reedengine/launchscript_cleanup_test.go
+internal/reedengine/lifecycle.go
+internal/reedengine/panebin.go
+internal/reedengine/panebin_test.go
+internal/reedengine/spawn.go
+internal/shuttleengine/doc.go
+internal/shuttleengine/tenter.go
+internal/shuttleengine/tenter_test.go
+internal/standalonestate/doc.go
+internal/standalonestate/standalonestate.go
+internal/websterengine/audit.go
+internal/websterengine/auditseverity_test.go
+pattern/PATTERN-lym-files.md
