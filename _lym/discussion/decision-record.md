@@ -207,6 +207,30 @@ Decision: Card 2 keeps running-only matching in runningMatch and attachBrokered.
 
 Rationale: The overview's Shared Decision on joining a run already states running-only matching. Harvesting a finished run needs a consumed mark the broker does not record, which is new scope for the broker task.
 
+### Added after Discussion (ahead-align, 2026-12-11): Card 3 writes the run strand where the landed runner starts and lists runs
+
+Decision: Card 3 (strandbroker-client) edits `internal/loomcli#loomCLI.runBrokeredUngatedStart` in place of `loomCLI.runBrokered`, and `internal/strandbroker#Handler.brokeredRuns` in place of `Handler.facts`. `runBrokeredUngatedStart` probes with `ProbeGated(spec, nil)` in place of `Attach`, and starts with `StartGated(spec, nil)` in place of `Run` when no live run matches; either way it writes the strand of the handle it holds with `WriteRunStrand`, then waits the handle and records the result as it does now. `brokeredRuns` fills `BrokeredRun.Strand` from `ReadRunStrand` beside the request and result it reads per run. `Client.List` maps a run's `Ended` from the listing's `EndedNoResult`, and the result's `GateVerdict` onto shuttle's `*GateOutcome`: `pass` to `Passed` true, `fail` to `Passed` false, empty to nil. The test's `List` row builds its ended run with `EndedNoResult` set and its finished run with a `fail` verdict. Cards: strandbroker-client.
+
+Rationale: strand-broker-daemon (7cca621) dispatches an ungated start from `runBrokered` to `runBrokeredUngatedStart`, which calls `Runner.Attach` and then `Runner.Run`, both of which wait and hand back no `*Run` whose strand could be written before the run ends. `Handler.facts` reads the runs through `Handler.brokeredRuns`, which is where each run's request and result are read. The landed `ListedRun` already carries `EndedNoResult`, and `RunResult.GateVerdict` is the string `pass` or `fail`, not a gate outcome.
+
+### Added after Discussion (ahead-align, 2026-12-11): Card 7 decodes the webster answer's snake_case keys
+
+Decision: Card 7 (webster-through-broker): `runCmd`'s tented branch decodes the webster kind's answer as its four keys `outcome`, `stuck_reason`, `batches_done` and `summary_title`, not as `websterengine.RunResult`, and writes those four in its envelope. The tented envelope leaves out `fabricCommitted` and `warnings`, which the recorded answer does not carry. The branch sits ahead of the call of `c.runAndSync`, where the in-process run now goes. Cards: webster-through-broker.
+
+Rationale: strand-broker-daemon (7cca621) records webster's answer in `runBrokeredWebster` as a map with those snake_case keys. `websterengine.RunResult` declares no JSON tags, so decoding the answer into it would lose `StuckReason`, `BatchesDone` and `SummaryTitle`. The host runs `webstercli.RunAndSync`, which drops the fabric commit flag and records no warnings, and the landed `runCmd` now runs through `runAndSync`.
+
+### Added after Discussion (ahead-align, 2026-12-11): Card 8's tented start answers a live driver as joined
+
+Decision: Card 8 (loom-through-broker): `tentedStart` takes a done result whose answer holds `joined` true as a start that started nothing. It answers true, and `startCmd`'s success envelope carries `joined` and the answer's `driver_guid`, with `lym loom resume` as the way forward for a driver that waits parked. The card's text that the host runner refuses a live driver as a join is replaced by this. Cards: loom-through-broker.
+
+Rationale: strand-broker-daemon (7cca621) has `runBrokeredLoomDriver` answer a live driver strand with outcome done and the answer `{"joined": true, "driver_guid": <guid>}`, refusing nothing. A fresh driver start answers outcome done with only its shuttle run directory.
+
+### Added after Discussion (ahead-align, 2026-12-11): Card 8's tented arbiter settles no rulings again
+
+Decision: Card 8 (loom-through-broker) also edits `internal/shedarbiter#Call.DeferredNote` and `internal/shedarbiter#Call.SettleRulings`: when `Deps.Brokered` is set, both answer no note and no error, so the tented `arbiterVerb` files no board note. `Deps.Brokered` decodes the answer, the arbiter verb's `ok` envelope, whose keys match `loomengine.ArbiterEnvelope`'s JSON tags. `TestCall_SpawnPath`'s brokered case also asserts that `SettleRulings` and `DeferredNote` answer no note. Cards: loom-through-broker.
+
+Rationale: strand-broker-daemon (7cca621) runs the `loom-arbiter` kind through `arbiterVerb` on the host, which on a resume verdict reads the deferred-findings note, settles the rulings and files their notes before it writes the envelope it records. The tented `arbiterVerb` runs the same resume tail over the brokered envelope, so without this it would file the deferred-findings note a second time.
+
 ## Constraints
 
 - Landlock ABI 9 controls a pathname unix socket connect: tenter's ruleset handles `LANDLOCK_ACCESS_FS_RESOLVE_UNIX` and tenter needs ABI 9 for its landlock layer (tenter repository, internal/landlock/ruleset.go and internal/landlock/kernel.go, `minimumLandlockABI = 9`).

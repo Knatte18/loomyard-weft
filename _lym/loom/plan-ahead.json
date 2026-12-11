@@ -7,5 +7,12 @@
     }
   ],
   "verdict": "ahead",
-  "merged_tip": "7cca62129f7814523158133dcbf8c9cf43068d6a"
+  "merged_tip": "7cca62129f7814523158133dcbf8c9cf43068d6a",
+  "realigned": true,
+  "realigned_titles": [
+    "Card 3 writes the run strand where the landed runner starts and lists runs",
+    "Card 7 decodes the webster answer's snake_case keys",
+    "Card 8's tented start answers a live driver as joined",
+    "Card 8's tented arbiter settles no rulings again"
+  ]
 }
