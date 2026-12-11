@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## kwinplace-no-use-followup-7ae50c
 
+- 12-11 20:32 settle by ly:AUTONOMY: handed question #7632 on to ly:orch, because the answerer escalated: The entry's "Who runs what" section has the operator run trial 2 (`lym reed retile` on the domain-user machine) and the writer wait for the pasted output. Neither the entry nor the decision record says whether trial 2 will run or when its output will arrive. Only the operator can say that, and the record holds no waiver of the wait. Relaying "it will not run" would grant what the records do not state, and I am in doubt.
 - 12-11 20:32 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-11 20:32 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 20:32 settle by ly:AUTONOMY: batched the held-turn notice #7633 of ly:kwinplace-no-use-followup-7ae50c:darn, because an answerer works on its question #7632
