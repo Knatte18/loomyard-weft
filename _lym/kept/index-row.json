@@ -1,0 +1,16 @@
+{
+  "slug": "tent-policy-prob-followup-5959d9",
+  "handle": "T7",
+  "title": "Probe write grants beneath guarded directories",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "6e21743d60d2dee81c98e5943e8d15f1d38fa44b",
+  "landing_time": "2026-12-11T11:00:17Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
