@@ -1,0 +1,17 @@
+{
+  "slug": "dag-batcher-run-stops",
+  "handle": "T30",
+  "title": "Dag batcher: a card batched before its dependencies, and a code-symbol path failing the estimate",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "bbd12c5724c875a742acdaf1b367f25c4fa496cc",
+  "landing_time": "2026-12-11T13:49:11Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
