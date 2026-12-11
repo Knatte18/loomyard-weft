@@ -1,6 +1,6 @@
 # Serve the strand broker from creel's daemon with detached host runners, and keep the daemon up while tenting is on
 
-`strand-broker-daemon` · Task · feature, creel, reed, loom, webster, process, dobby, shuttle
+`strand-broker-daemon` · Task · feature, creel, reed, loom, webster, process, dobby, shuttle · starting · Worktree-Create
 
 Decision record: [Sketch](decision-strand-broker-daemon.md)
 
