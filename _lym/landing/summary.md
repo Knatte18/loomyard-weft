@@ -1,25 +1,32 @@
-# No code change: every Claude launch already names its session
+# Record findings on the launch prompt showing as a session title
 
-The report: a prime orch session showed the first line of the skill-load launch prompt as its Claude Code session title instead of `<shortname>:orch`, after `lym claude account set` resumed it on another account.
-No defect was found that explains this, so this change carries no code.
+This lands no code change.
+It records the findings on a report that a prime orch session's Claude Code title showed the first line of the launch prompt
+("Load these skills now, ...") instead of the strand name `<shortname>:orch`.
+The title was seen after an account switch had resumed the session,
+and the first launch used the same prompt, so either launch could have produced it.
+
+Refs #442. The reported title was not reproduced and nothing here fixes it, so the issue is not closed automatically.
 
 ## Findings
 
-- Every Claude launch line passes `--name` with a reference to the strand-name variable:
-  `buildLaunchCmd`, `buildOpenCmd` in its fresh and resume forms, and `buildResumeCmd` in `internal/shuttleengine/claudeengine/command.go`.
-  The pane's launch script always exports that variable before Claude starts (`internal/reedengine/panebin.go`).
-- Claude Code records `--name` as a `custom-title` transcript line on every launch and resume.
-  On the machine checked, every orch transcript carries `<shortname>:orch` from its first launch through every resume.
-  That includes two orchs whose transcripts were carried from one account to another,
-  and an orch running in `orch.cycle_mode` `clear`, after its `/clear`.
-  No transcript records the skill-load text as its title.
-- The per-hub name watchdog (`internal/reedengine/namerepair.go`) types `/rename` into a session whose latest recorded title differs from its strand name.
+- Every Claude launch and resume passes `--name` with the strand name.
+  A Codex launch passes no name.
+- Every orch transcript checked carries `<shortname>:orch` from its first launch through its resumes,
+  and no transcript found has the skill-load text as its title.
+- reed's name watchdog repairs a Claude session name that drifts. It does not repair a Codex session's name.
+- With `orch.remote_control` on (it is off by default), a Claude orch launch or resume also passes `--remote-control`
+  with the name formed from `orch.remote_control_name`.
+  The RC button and `orch rc-on` name an agent's Remote Control session the same way.
 
-## Design decisions
+No defect behind the reported title was found, and a change without a reproducible fault would be guesswork.
+If the title shows up again, `/rename <shortname>:orch` in the session works around it.
 
-- No code changes. A change without a fault that can be reproduced would be guesswork.
-  The title the operator saw most likely came from a Claude Code screen that does not read the session's recorded name, such as the Remote Control session list.
-  The bug has no seam a test can reach, so no test is added.
+## To check by hand
+
+- Where the reported title came from is not established.
+  If it shows up again, note which display shows it, whether Remote Control was on for the session,
+  and how it was turned on: by the setting, the RC button, `orch rc-on`, or another way.
 
 ## Merge danger
 
