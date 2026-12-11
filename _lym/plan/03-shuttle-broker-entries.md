@@ -1,9 +1,9 @@
 # Card 3 — Shuttle refuses an untented brokered launch and exports the account relaunch
 
 **Create:**
-- `plan:internal/shuttleengine#Runner.RequireTenter` -> `func (r *Runner) RequireTenter()`
-- `plan:internal/shuttleengine#RevivalWrapRequiringTenter` -> `func RevivalWrapRequiringTenter(dirs configengine.Dirs, worktreeRoot, paneDir string, filter func(line string) string, accounts TentAccountReader) func(strandGUID, line string) (string, error)`
-- `plan:internal/shuttleengine#Runner.RelaunchUnderAccount` -> `func (r *Runner) RelaunchUnderAccount(guid string) (Result, error)`
+- `internal/shuttleengine#Runner.RequireTenter`
+- `internal/shuttleengine#RevivalWrapRequiringTenter`
+- `internal/shuttleengine#Runner.RelaunchUnderAccount`
 
 **Edit:**
 - `internal/shuttleengine#tenterSeams`

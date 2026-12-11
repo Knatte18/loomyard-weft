@@ -1,7 +1,7 @@
 # Card 5 — Webstercli exports the run deps of a worktree
 
 **Create:**
-- `plan:internal/webstercli#RunAndSync` -> `func RunAndSync(location *lymcwd.Location) (websterengine.RunResult, error)`
+- `internal/webstercli#RunAndSync`
 
 **Uses:**
 - `internal/webstercli#websterCLI.wire`

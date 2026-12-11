@@ -1,0 +1,29 @@
+status: OK
+head_sha: d4c05419d0dac6a79ea7374daf5eb34b910e34aa
+journal: |
+  Card 3: `tenterSeams.required` is read by `launchWithTenter` and `reviveLine`; `tenterRequiredError` in tenter.go builds the refusal.
+  `RevivalWrap` and `RevivalWrapRequiringTenter` share `revivalWrapUnder`.
+  `RelaunchUnderAccount` (accountrelaunch.go) builds its `Spec` from the run record's Role, Engine, Model, Interactive, OutputFiles and ForkSubagents,
+  normalizes it with `normalizeAttachSpec`, rebuilds the `*Run` through `reconstruct`, and calls `relaunchUnderAccount(relaunchContinue, true)`.
+  A new `Errorf` return in a shuttleengine function needs an entry in `auditedNegativeVerdictReturns` in completionsignal_enforcement_test.go.
+  Card 5: `webstercli.RunAndSync` wires with `preflight.ModeHub` and `location.AnchorPath()` as the directory, and takes no test of its own.
+  The gate's cold fixer rewraps comments after a gate run; read the files again before editing them.
+reads:
+  - path: internal/shuttleengine/tenter.go
+    lines: 200-510
+    holds: tenterSeams, RevivalWrap, reviveLine, launchWithTenter and the tenter check helpers
+  - path: internal/shuttleengine/accountrelaunch.go
+    lines: 215-430
+    holds: relaunchUnderAccount, relaunchSpec and the relaunch end helpers
+  - path: internal/shuttleengine/attach.go
+    lines: 293-410
+    holds: reconstruct and normalizeAttachSpec
+  - path: internal/shuttleengine/completionsignal_enforcement_test.go
+    lines: 125-170
+    holds: auditedNegativeVerdictReturns, the audited Errorf return counts
+  - path: internal/webstercli/run.go
+    lines: 20-160
+    holds: runDeps, RunAndSync and the run verb's fabric sync mapping
+  - path: internal/webstercli/cli.go
+    lines: 194-236
+    holds: resolvePersistentPreRun and its call to wire
