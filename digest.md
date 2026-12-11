@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:11:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:11:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## B2 farm-node-carried-without-lock
@@ -1012,6 +1012,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 12:11 settle by ly:AUTONOMY: dropped ly:board-note-slug-path-escape:fixer's reply #7324, because its forward has no entry in the relay record
 - 12-11 12:07 board-write by operator: changed T2 tmux-verbs-outside-tent: depends_on; changed T10 tenter-placeholders-state-probe: depends_on; changed T11 tented-token-expiry-restart: depends_on; removed T8 tenter-in-lym-binary; removed T5 ts-farm-node-toolchain
 - 12-11 12:06 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 11:52 board-write by operator: changed T17 arbiter-attempt-torn-record: depends_on; changed T20 loop-failed-stop-dropped: depends_on; removed T16 circling-decision-torn-wedge
