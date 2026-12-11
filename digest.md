@@ -1,7 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:54:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:57:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## kwinplace-no-user-journal
+
+- 12-11 18:57 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F3: accept the gap of no live tier-3 run; the decision record keeps the journal as fallback because the change can be proven live only by the hand-run contract test, and a board note carries that run. No fixer work from the ruling; continue so round 2 re-reviews the round-1 fixes of F1 (design-wrong), F2, F4 and F5, per the judge's CONTINUE.
+- 12-11 18:27 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7510 to ly:kwinplace-no-user-journal:darn, because the orch answered the forward of the question
+- 12-11 18:27 settle by ly:orch: decision add: Back channel over D-Bus with godbus; the journal stays as fallback, because Only a back channel off the journal makes tiling work for a domain user whose messages land in the system journal; godbus is the standard pure-Go D-Bus library. Keeping the journal as fallback limits the regression risk on machines where it works today, since the change can be proven live only by the hand-run contract test.
+- 12-11 18:27 settle by ly:AUTONOMY: handed question #7510 on to ly:orch, because the answerer escalated: The question is a design choice the records leave open, and it would add a third-party dependency. The decision record's Scope, Decisions, Constraints and Open risks sections are empty, with no "Added after Discussion" entries. The entry's Idea section (lines 36-43 of the record) lists the D-Bus back channel and the journal-readability check as options, not a choice. It says only that the second is worth doing either way. Nothing in the entry or the record allows the godbus/dbus/v5 dependency or says whether the journal stays as a fallback. Adding the dependency widens the run's scope, so the orch decides.
+- 12-11 18:27 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-11 18:27 settle by ly:AUTONOMY: started an answerer for question #7510 from ly:kwinplace-no-user-journal:darn, because the answerer-start row gives lym the start at the run's level
+- 12-11 18:24 board-write by ly:orch: changed T13 kwinplace-no-user-journal: body
+- 12-11 18:23 run-start by ly:DOBBY: started the run's first pass
+- 12-11 18:23 board-write by ly:orch: changed T13 kwinplace-no-user-journal: released, status draft → none
+- 12-11 18:23 board-write by ly:orch: changed T13 kwinplace-no-user-journal: profile none → light, recipe none → darn
+- 12-11 18:23 board-write by ly:orch: changed T13 kwinplace-no-user-journal: handle B1 → T13, kind note → task, status none → draft
 
 ## drop-friction-reflect-row
 
@@ -134,19 +148,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 18:08 board-write by ly:orch: changed T18 finalize-recurring-flakes: released, status draft → none
 - 12-11 18:07 board-write by ly:orch: changed T18 finalize-recurring-flakes: profile none → solid, recipe none → darn
 - 12-11 18:07 board-write by ly:orch: changed T18 finalize-recurring-flakes: depends_on, handle E9 → T18, kind note → task, status none → draft
-
-## kwinplace-no-user-journal
-
-- 12-11 18:27 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7510 to ly:kwinplace-no-user-journal:darn, because the orch answered the forward of the question
-- 12-11 18:27 settle by ly:orch: decision add: Back channel over D-Bus with godbus; the journal stays as fallback, because Only a back channel off the journal makes tiling work for a domain user whose messages land in the system journal; godbus is the standard pure-Go D-Bus library. Keeping the journal as fallback limits the regression risk on machines where it works today, since the change can be proven live only by the hand-run contract test.
-- 12-11 18:27 settle by ly:AUTONOMY: handed question #7510 on to ly:orch, because the answerer escalated: The question is a design choice the records leave open, and it would add a third-party dependency. The decision record's Scope, Decisions, Constraints and Open risks sections are empty, with no "Added after Discussion" entries. The entry's Idea section (lines 36-43 of the record) lists the D-Bus back channel and the journal-readability check as options, not a choice. It says only that the second is worth doing either way. Nothing in the entry or the record allows the godbus/dbus/v5 dependency or says whether the journal stays as a fallback. Adding the dependency widens the run's scope, so the orch decides.
-- 12-11 18:27 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-11 18:27 settle by ly:AUTONOMY: started an answerer for question #7510 from ly:kwinplace-no-user-journal:darn, because the answerer-start row gives lym the start at the run's level
-- 12-11 18:24 board-write by ly:orch: changed T13 kwinplace-no-user-journal: body
-- 12-11 18:23 run-start by ly:DOBBY: started the run's first pass
-- 12-11 18:23 board-write by ly:orch: changed T13 kwinplace-no-user-journal: released, status draft → none
-- 12-11 18:23 board-write by ly:orch: changed T13 kwinplace-no-user-journal: profile none → light, recipe none → darn
-- 12-11 18:23 board-write by ly:orch: changed T13 kwinplace-no-user-journal: handle B1 → T13, kind note → task, status none → draft
 
 ## pr-record-committer-doc
 
@@ -718,7 +719,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 13:56 board-write by ly:orch: changed P7 closed-area: body
 - 12-11 08:49 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-11 06:44 board-write by ly:orch: changed P7 closed-area: body
-- 12-10 18:56 board-write by ly:orch: changed P7 closed-area: body, because Operator 2026-12-10: only LLMs run under tenter, never code; the gate leaves tenter
 
 ## B5 raddle-task-never-waits
 
@@ -1456,7 +1456,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 19:12 run-start by ly:DOBBY: started the run's first pass
 - 12-10 19:12 board-write by ly:orch: changed T2 tenter-config-dir-in-bolt: released, status draft → none, because Operator 2026-12-10 go-ahead: gjør alt
 - 12-10 19:11 board-write by ly:orch: changed T2 tenter-config-dir-in-bolt: body, handle E2 → T2, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title; merged E4 tenting-restarts-sessions into tenter-config-dir-in-bolt, because Operator 2026-12-10: run E2 and E4 as one darn solid task; both change shuttle
-- 12-10 18:56 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator 2026-12-10: only LLMs run under tenter, never code; _tenter/ is the one tenter directory
 
 ## go-toolchain-local
 
@@ -1488,7 +1487,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-10 19:27 board-write by ly:orch: removed E5 gate-out-of-tenter
 - 12-10 19:03 board-write by ly:orch: changed E5 gate-out-of-tenter: depends_on, because Operator 2026-12-10: whether the gate leaves tenter waits on the study of where LLM-written code runs unconfined
-- 12-10 18:56 board-write by ly:orch: created E5 gate-out-of-tenter (note), because Operator 2026-12-10: only LLMs run under tenter; c8d19684a wrapped the gate tiers, which breaks the llm tier
 
 ## llm-code-run-unconfined
 
