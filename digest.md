@@ -3,6 +3,15 @@
 The important events of the 24 hours up to 2026-12-11T09:56:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## T3 review-spend-after-cuts
+
+- 12-11 09:56 board-write by ly:orch: changed T3 review-spend-after-cuts: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
+- 12-11 09:55 board-write by ly:orch: changed T3 review-spend-after-cuts: profile none → research, recipe none → darn, triage_skip, because operator 2026-12-11 go-ahead item 3
+- 12-11 09:55 board-write by ly:orch: changed T3 review-spend-after-cuts: handle R3 → T3, kind note → task, status none → draft, because operator 2026-12-11 go-ahead item 3
+- 12-10 16:04 board-write by ly:triage: changed R3 review-spend-after-cuts: triage_skip, because R3 review-spend-after-cuts: skip rule (not for now), waiting on landed runs and on review-spend-remeasure
+- 12-10 16:04 board-write by ly:orch: changed R3 review-spend-after-cuts: depends_on
+- 12-10 16:04 board-write by ly:orch: created R3 review-spend-after-cuts (note)
+
 ## tmux-verbs-outside-tent
 
 - 12-11 09:56 run-start by ly:DOBBY: started the run's first pass
@@ -46,14 +55,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 09:55 board-write by ly:orch: changed T4 pattern-lym-files-confined-state: profile none → light, recipe none → darn, because operator 2026-12-11 go-ahead item 4
 - 12-11 09:55 board-write by ly:orch: changed T4 pattern-lym-files-confined-state: depends_on, handle E4 → T4, kind note → task, status none → draft, because operator 2026-12-11 go-ahead item 4
 - 12-11 09:44 board-write by ly:orch: created E4 pattern-lym-files-confined-state (note), because F2 ruling on reed-replay-rewr-followup-f23a98: the pattern change is work the run does not do
-
-## T3 review-spend-after-cuts
-
-- 12-11 09:55 board-write by ly:orch: changed T3 review-spend-after-cuts: profile none → research, recipe none → darn, triage_skip, because operator 2026-12-11 go-ahead item 3
-- 12-11 09:55 board-write by ly:orch: changed T3 review-spend-after-cuts: handle R3 → T3, kind note → task, status none → draft, because operator 2026-12-11 go-ahead item 3
-- 12-10 16:04 board-write by ly:triage: changed R3 review-spend-after-cuts: triage_skip, because R3 review-spend-after-cuts: skip rule (not for now), waiting on landed runs and on review-spend-remeasure
-- 12-10 16:04 board-write by ly:orch: changed R3 review-spend-after-cuts: depends_on
-- 12-10 16:04 board-write by ly:orch: created R3 review-spend-after-cuts (note)
 
 ## run-watch-halted-while-running
 
