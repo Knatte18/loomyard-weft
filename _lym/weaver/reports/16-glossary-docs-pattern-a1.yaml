@@ -1,0 +1,13 @@
+status: OK
+head_sha: 74d58efad1ebec6ebcf720685db91ea2e1976496
+journal: |
+  Card 16 is prose only and passed its gate on the first run, with no fixer.
+  The overview's Autonomy section gained a cell-override paragraph before the per-task settings paragraph.
+  The full-autonomy glossary line and the overview's first Autonomy paragraph lost their Slack-only clause.
+reads:
+  - path: docs/overview.md
+    lines: 2354-2520
+    holds: "The Autonomy section: level paragraph, autonomy module prose, and the paragraph above the table block."
+  - path: internal/stopclass/cells.go
+    lines: 138-162
+    holds: "AllowedOverrides, the allowed verdict sets per cell."

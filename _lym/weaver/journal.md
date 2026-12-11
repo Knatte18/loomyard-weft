@@ -181,3 +181,13 @@ Reads:
 - `contracts/orchrole/orch-role.md`: the orch role, whose table section, run loop, knock-off and working rules named levels
 - `contracts/orchrole/role-run-calls.md` lines 66-75: the hard-cap review-loop case with the drop-to-halts accept step
 - `internal/heddleengine/board-policy.md` lines 6-37: the Autonomy section and the level-named note and task rules
+
+## Batch 16-glossary-docs-pattern, attempt 1
+
+Card 16 is prose only and passed its gate on the first run, with no fixer.
+The overview's Autonomy section gained a cell-override paragraph before the per-task settings paragraph.
+The full-autonomy glossary line and the overview's first Autonomy paragraph lost their Slack-only clause.
+
+Reads:
+- `docs/overview.md` lines 2354-2520: The Autonomy section: level paragraph, autonomy module prose, and the paragraph above the table block.
+- `internal/stopclass/cells.go` lines 138-162: AllowedOverrides, the allowed verdict sets per cell.
