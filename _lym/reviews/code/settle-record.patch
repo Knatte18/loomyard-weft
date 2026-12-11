@@ -1,0 +1,97 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 05c74b0b0..30026f1d8 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -62,7 +62,7 @@ and leaves the rest of the report as it was.
+ - [bug-hunt-gate](bug-hunt-gate.md) — faults read in the gate, gate slot, cold fixer, farm and drift packages, with the eleven filed as bug notes, those left unfiled and the places found sound.
+   Outcome: open; card-line-kill-reused-pgid, gate-slot-inherit-any-holder, gate-run-record-name-collision, gate-slot-hold-bound-doc and card-verify-plan-edit-doc are fixed; the other filed faults are open.
+ - [bug-hunt-sessions](bug-hunt-sessions.md) — faults read in the session, mail, orch, autonomy, dobby and beam packages, with the twelve filed as bug notes, those left unfiled and the places found sound.
+-  Outcome: open; `creel-cross-hub-reply-sender`, `creel-journal-torn-mid-file`, `creel-machine-dedup-loses-mail`, `dobby-tidy-notice-stalls-tick`, `dobby-land-notice-ends-episode`, `dobby-watch-drop-hides-stop`, `beam-ready-skips-owner-check` and `beam-merge-parent-after-ready` are fixed, and the other filed faults are not yet acted on.
++  Outcome: open; `creel-cross-hub-reply-sender`, `creel-journal-torn-mid-file`, `creel-machine-dedup-loses-mail`, `dobby-tidy-notice-stalls-tick`, `dobby-land-notice-ends-episode`, `dobby-watch-drop-hides-stop`, `beam-ready-skips-owner-check`, `beam-merge-parent-after-ready` and `orch-usage-limit-lost-on-save` are fixed, and the other filed faults are not yet acted on.
+ 
+ ## burler — review rounds, lenses and fixers
+ 
+diff --git a/docs/research/bug-hunt-sessions.md b/docs/research/bug-hunt-sessions.md
+index e8fcb358f..3be2caf4f 100644
+--- a/docs/research/bug-hunt-sessions.md
++++ b/docs/research/bug-hunt-sessions.md
+@@ -8,7 +8,7 @@ status: open
+ outcome: >-
+   open; `creel-cross-hub-reply-sender`, `creel-journal-torn-mid-file`, `creel-machine-dedup-loses-mail`,
+   `dobby-tidy-notice-stalls-tick`, `dobby-land-notice-ends-episode`, `dobby-watch-drop-hides-stop`,
+-  `beam-ready-skips-owner-check` and `beam-merge-parent-after-ready` are fixed,
++  `beam-ready-skips-owner-check`, `beam-merge-parent-after-ready` and `orch-usage-limit-lost-on-save` are fixed,
+   and the other filed faults are not yet acted on.
+ ```
+ 
+diff --git a/internal/orchengine/watcher.go b/internal/orchengine/watcher.go
+index d7368ef15..5b57d6b5e 100644
+--- a/internal/orchengine/watcher.go
++++ b/internal/orchengine/watcher.go
+@@ -339,8 +339,7 @@ func (w *Watcher) tick() (done bool, err error) {
+ 			}
+ 		}
+ 	}
+-	// No error point remains before the events are committed to memory.
+-	w.cursor = next
++	// No error point remains before the events are committed to memory; the cursor waits until their state is saved.
+ 	if lastTurnEnd != nil {
+ 		w.compactedAt = compactedAt
+ 	}
+@@ -358,7 +357,7 @@ func (w *Watcher) tick() (done bool, err error) {
+ 		}
+ 	}
+ 	if lastTurnEnd != nil && w.restart != nil {
+-		// A restart rebinds the state to a new strand, so nothing of this tick's state is saved after it.
++		// A restart rebinds the state to a new strand or ends the watcher, so the cursor stays and nothing is saved after it.
+ 		if restarted, ended, err := w.restartOnTurnEnd(st, limit, *lastTurnEnd); restarted {
+ 			return ended, err
+ 		}
+@@ -373,6 +372,7 @@ func (w *Watcher) tick() (done bool, err error) {
+ 			return false, err
+ 		}
+ 	}
++	w.cursor = next
+ 	if limitEnded {
+ 		if err := w.releaseHold(&st); err != nil {
+ 			return false, err
+diff --git a/internal/orchengine/watcher_usagelimit_test.go b/internal/orchengine/watcher_usagelimit_test.go
+index df2e943dd..5868217ff 100644
+--- a/internal/orchengine/watcher_usagelimit_test.go
++++ b/internal/orchengine/watcher_usagelimit_test.go
+@@ -10,6 +10,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/testkit/permkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/stencilkit"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -93,6 +94,27 @@ func limitedWatchEnv(t *testing.T, resetsAt func(readAt time.Time) time.Time) (*
+ 	return e, readAt
+ }
+ 
++func TestWatcher_UsageLimitSurvivesAFailedSaveOfTheTickThatReadIt(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	e := newWatchEnv(t)
++	e.tick()
++	readAt := e.clock.now
++	e.s.usage["limited"] = 2000
++	e.s.limits = map[string]shuttleengine.UsageLimit{"limited": {Limited: true, ResetsAt: readAt.Add(time.Hour)}}
++	e.s.events = append(e.s.events, stop("limited"))
++
++	// A read-only state directory fails the save's temporary file.
++	permkit.Chmod(t, e.paths.Dir, 0o555)
++	e.tickErr()
++	permkit.Chmod(t, e.paths.Dir, 0o755)
++
++	e.tick()
++	if st := e.state(); !st.UsageLimitAt.Equal(readAt) || !slices.Contains(e.c.calls, "hold:"+fakeOrchStrandName) {
++		t.Errorf("state = %+v, creel calls = %v; want the limit recorded at %v and the orch held by the tick after the failed save", st, e.c.calls, readAt)
++	}
++}
++
+ func TestWatcher_UsageLimitReadAfterItsResetWakesTheOrchAtOnce(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
