@@ -5919,3 +5919,4 @@
 {"time":"2026-12-11T22:41:11.61968161Z","id":"67428a5a5e601922","machine":"neve","actor":"ly:DOBBY","kind":"report-flush","what":"reported 1 batched events to the orch: 496926465d9bde14","why":""}
 {"time":"2026-12-11T22:41:19.299648203Z","id":"9011d9729d74b8b7","machine":"neve","actor":"ly:AUTONOMY","slug":"bolt-squash-daily","kind":"settle","what":"mailed ly:orch the run-watch item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-11T22:41:21.48821101Z","id":"f67aed6960691859","machine":"neve","actor":"ly:orch","slug":"bolt-squash-daily","kind":"settle","what":"hold lift","why":""}
+{"time":"2026-12-11T22:41:36.99493936Z","id":"603ca260aba56c6a","machine":"neve","actor":"ly:AUTONOMY","slug":"bolt-squash-daily","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}

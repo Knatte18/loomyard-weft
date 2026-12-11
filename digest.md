@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T22:41:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T22:41:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## bolt-squash-daily
 
+- 12-11 22:41 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 22:41 settle by ly:orch: hold lift
 - 12-11 22:41 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-11 21:35 settle by ly:orch: hold: Parked at Dependency-Await on autonomy-cells-overrides; held to stop the knock-off; the orch resumes it when that lands.
