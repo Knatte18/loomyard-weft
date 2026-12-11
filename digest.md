@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:23:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:26:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenter-config-di-followup-606710
+
+- 12-11 09:26 run-start by ly:DOBBY: started the run's first pass
+- 12-11 08:50 board-write by ly:orch: changed T1 tenter-config-di-followup-606710: released, status draft → none, because autonomy draft offer #7274: no operator hold found in the entry or closed-area body
+- 12-11 08:50 board-write by ly:orch: changed T1 tenter-config-di-followup-606710: depends_on, because autonomy draft offer #7274: no operator hold in the entry or project; wait on the tasks sharing a module label
+- 12-11 08:39 board-write by ly:triage: changed T1 tenter-config-di-followup-606710: body, handle E4 → T1, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E12 fabric-push-in-tent into tenter-config-di-followup-606710, because triage agent: E4 and E12 both change internal/fabricengine (Bolt pull paths and SpawnDetachedPush), so the same-package rule bundles them into one darn task with profile solid
+- 12-10 20:00 board-write by operator: created E4 tenter-config-di-followup-606710 (note)
 
 ## fresh-hub-reconcile-notice
 
@@ -146,13 +154,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 07:58 board-write by ly:triage: changed T4 prebuilt-prune-live: body, handle B4 → T4, issues, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged B6 finalize-spent-fixer-range into prebuilt-prune-live, because triage: prebuilt-prune-live (B4) and finalize-spent-fixer-range (B6) both change Finalize's handling of a failed landing gate in internal/landingshed, B4 also internal/gaterun, so they bundle into one darn task by the same-package rule
 - 12-11 06:43 board-write by ly:orch: changed B4 prebuilt-prune-live: body
 - 12-11 06:43 board-write by ly:orch: created B4 prebuilt-prune-live (note)
-
-## T1 tenter-config-di-followup-606710
-
-- 12-11 08:50 board-write by ly:orch: changed T1 tenter-config-di-followup-606710: released, status draft → none, because autonomy draft offer #7274: no operator hold found in the entry or closed-area body
-- 12-11 08:50 board-write by ly:orch: changed T1 tenter-config-di-followup-606710: depends_on, because autonomy draft offer #7274: no operator hold in the entry or project; wait on the tasks sharing a module label
-- 12-11 08:39 board-write by ly:triage: changed T1 tenter-config-di-followup-606710: body, handle E4 → T1, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E12 fabric-push-in-tent into tenter-config-di-followup-606710, because triage agent: E4 and E12 both change internal/fabricengine (Bolt pull paths and SpawnDetachedPush), so the same-package rule bundles them into one darn task with profile solid
-- 12-10 20:00 board-write by operator: created E4 tenter-config-di-followup-606710 (note)
 
 ## closed-area
 
@@ -717,7 +718,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 10:00 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2: option (a). The board entry's Measure asks only for two tier1 calls a side with figures in the change description, and the description already states the load gap; retaking base runs at d92d50719 is not asked for. The fixer keeps the figures and adds, next to them, that the two before runs ran beside other test runs and the two after runs ran alone, so part of the fall is load: in the outcome of docs/research/speed/test-speed-deep-analysis-2026-12-10/report.md and in the cmd/lym figure of the entry in docs/research/README.md (or, if that entry carries no figure, leaves it unchanged). F1, F3, F4, F5 fixes go to round 2's fresh review.
 - 12-10 09:40 settle by ly:AUTONOMY: relayed the answerer's answer to question #7043 to ly:ts-cmdlym-one-parse:darn, because the answerer answered within the run's records
 - 12-10 09:40 settle by ly:AUTONOMY: started an answerer for question #7043 from ly:ts-cmdlym-one-parse:darn, because the answerer-start row gives lym the start at the run's level
-- 12-10 09:26 run-start by ly:DOBBY: started the run's first pass
 
 ## ts-loomcli-pusher
 
@@ -831,6 +831,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 10:06 board-write by operator: changed T6 ts-loomcli-collapse: depends_on; removed T9 setup-context-cu-followup-303c9b; removed T5 ts-loomcli-pusher
 - 12-10 09:42 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-10 09:26 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `heddle-shared-operator-layer`, `ts-gatecli-task-followup-10b2e5`, `hub-events-commits-unpushed`; notes gone: none, because The three notes touch different packages (heddle; gatecli and testkit; dobby, board and fabric), so each is a group of one, and none is marked due, so all three wait for a later line and no write was made.
-- 12-10 09:26 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row
-- 12-10 09:25 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 
