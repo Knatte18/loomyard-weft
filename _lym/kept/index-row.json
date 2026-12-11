@@ -1,0 +1,17 @@
+{
+  "slug": "dobby-friction-reflection",
+  "handle": "T13",
+  "title": "Reflect friction notes of several runs in one dobby agent",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "712e51340ddbc079e0c082edd854046aef411dc7",
+  "landing_time": "2026-12-11T18:18:26Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
