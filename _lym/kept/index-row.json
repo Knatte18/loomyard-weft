@@ -1,0 +1,16 @@
+{
+  "slug": "loop-failed-stop-dropped",
+  "handle": "T20",
+  "title": "A loop drops a failed-stop write error and leaves the run running",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "27eda41727819d44d11706aa0779b0aa98fa07b1",
+  "landing_time": "2026-12-11T12:20:31Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
