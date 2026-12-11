@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:23:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:30:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-node-carrie-followup-8a4e8d
+
+- 12-11 15:30 run-start by ly:DOBBY: started the run's first pass
+- 12-11 15:08 board-write by ly:orch: changed T19 farm-node-carrie-followup-8a4e8d: released, status draft → none
+- 12-11 15:08 board-write by ly:orch: changed T19 farm-node-carrie-followup-8a4e8d: profile none → light
+- 12-11 15:08 board-write by ly:orch: changed T19 farm-node-carrie-followup-8a4e8d: depends_on, handle E7 → T19, kind note → task, status none → draft
+- 12-11 14:23 board-write by operator: created E7 farm-node-carrie-followup-8a4e8d (note)
 
 ## tent-github-writes
 
@@ -79,13 +87,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 15:08 board-write by ly:orch: changed T21 board-raddle-wai-followup-38217f: profile none → solid
 - 12-11 15:08 board-write by ly:orch: changed T21 board-raddle-wai-followup-38217f: depends_on, handle E8 → T21, kind note → task, status none → draft
 - 12-11 14:31 board-write by operator: created E8 board-raddle-wai-followup-38217f (note)
-
-## T19 farm-node-carrie-followup-8a4e8d
-
-- 12-11 15:08 board-write by ly:orch: changed T19 farm-node-carrie-followup-8a4e8d: released, status draft → none
-- 12-11 15:08 board-write by ly:orch: changed T19 farm-node-carrie-followup-8a4e8d: profile none → light
-- 12-11 15:08 board-write by ly:orch: changed T19 farm-node-carrie-followup-8a4e8d: depends_on, handle E7 → T19, kind note → task, status none → draft
-- 12-11 14:23 board-write by operator: created E7 farm-node-carrie-followup-8a4e8d (note)
 
 ## close-window-after-run-shed
 
@@ -1171,7 +1172,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 17:02 board-write by ly:orch: changed T6 hub-events-commits-unpushed: released, status draft → none
 - 12-10 17:02 board-write by ly:orch: changed T6 hub-events-commits-unpushed: body, issues, labels, title; merged B1 bolt-lym-commits-unpushed into hub-events-commits-unpushed
 - 12-10 15:33 settle by ly:AUTONOMY: offered the draft offer of hub-events-commits-unpushed in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-10 15:23 board-write by ly:triage: changed T6 hub-events-commits-unpushed: body, handle B1 → T6, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E5 root-driven-beam-describer into hub-events-commits-unpushed, because triage: B1 hub-events-commits-unpushed and E5 root-driven-beam-describer both change internal/dobbyengine, so one group becomes one darn task, profile solid as a bundle
 
 ## E4 tenting-restarts-sessions
 
@@ -1370,5 +1370,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 15:43 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-10 15:40 board-write by operator: changed T8 heddle-text-cut: depends_on; removed T5 heddle-shared-operator-layer; removed T10 sonnet-fan-bench
 - 12-10 15:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-10 15:24 settle by ly:triage: the triage agent settled its line: tasks made: `hub-events-commits-unpushed` (`hub-events-commits-unpushed`, `root-driven-beam-describer`); notes skipped: none; notes waiting: `ts-gatecli-task-followup-10b2e5`; notes gone: none, because B1 and E5 both change internal/dobbyengine, so they were merged into one draft darn task, profile solid, kept under B1's slug. E3 is alone in its gate group and not due, so it waits for a later line.
 
