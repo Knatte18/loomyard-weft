@@ -1,0 +1,16 @@
+{
+  "slug": "new-board-no-feature-type",
+  "handle": "T4",
+  "title": "Ship all four board types, bug, enhancement, feature and research, with a new hub",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "06e342895d073f321d0c7cd65ac4eaac7cdb5a48",
+  "landing_time": "2026-12-11T09:15:58Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
