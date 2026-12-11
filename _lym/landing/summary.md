@@ -1,52 +1,63 @@
-# Refuse a session launch whose tent can write files lym runs untented
+# Refuse a session launch whose tent can write files run outside it
 
-Some code lym runs outside every tent stays safe only while the tent's policy keeps its files read-only:
-paths 9, 12, 13 and 14 of `docs/research/llm-code-run-unconfined.md`.
-lym never writes `_tenter/`, so it now checks the policy instead.
-While `shuttle.tenting` is on, the check start before each session launch probes, from inside the session's own tent, whether the session could write any of:
-
-- the account's Claude plugin tree, its `settings.json` and its `.credentials.json`;
-- Bolt's `_lym/config/` and `.lym/config/`;
-- lym's install directory, the directory of the running `lym` binary, which the daemons execute again;
-- the prebuilt `lym` binaries under Bolt's `.lym/gate/prebuilt`;
-- the `config`, `config.worktree` and `hooks/` of the worktree's repository and of Bolt.
-  The records store shares Bolt's git common directory, so Bolt's entries cover it.
-
-A path the session could write refuses the launch, as a tenter refusal does.
+With `shuttle.tenting` on, the check start before each LLM session launch now also probes, from inside tenter,
+whether the session's policy lets it write or redirect a file that is run or trusted outside every tent.
+If it does, no session starts.
 The error names each such path, the grants file to change and the `tenter approve` line.
 
-## How it works
+This addresses paths 9, 12, 13 and 14 of `docs/research/llm-code-run-unconfined.md`.
+Those are closed only when the tent's policy keeps the files read-only.
+Agents never edit `_tenter/`, so the code checks the policy instead of writing it.
 
-- `tenting.Confinement.Check` takes the paths to probe.
-  The check's shell line inside tenter changes from `:` to a probe script, and `Check.Writable` reports what it found.
-  A directory counts as writable when a new file can be made in it, and a regular file when it opens for appending.
-  A missing path counts as writable when a file can be made in its nearest existing directory.
-  The probe removes the file it made at once, and its append writes nothing, so no guarded file changes.
-- `shuttleengine` builds the path list in `guardedPaths`, from Bolt and the worktree root, using `dotgit.Geometry.ProgramPaths`.
-  The engine adds its own account paths through the new `Launch.GuardedPaths`.
-  Claude's `Prepare` and `OpenLaunch` name the launched account's plugin tree, settings and credentials.
-  Codex's `Prepare` names the Claude plugin tree whose session-start hooks it runs, carried on the new `UserSetup.PluginTree`.
-- A restart of a running session into tenter probes lym's own paths before it stops anything.
-  The engine's account paths are probed at the restart's launch.
+**After merging, where `shuttle.tenting` is on and `tenter` is found,
+a policy that grants write access to any guarded path stops session launches until it is changed and approved.**
+
+## What is guarded
+
+- A Claude session's account: its plugin tree, `settings.json` and `.credentials.json`.
+- A Codex session: the user's Claude plugin tree, whose session-start hooks its setup runs.
+- The install directory of the running binary, which the daemons execute again.
+- Bolt's `_lym/config/` and `.lym/config/`.
+- The prebuilt binaries under Bolt's `.lym/gate/`, which other sessions' test runs execute.
+- Git config and hooks of the worktree's repository and of the records store, which Bolt is a checkout of.
+- `config.worktree` of the launching worktree and of every checkout of the records store.
+  A missing one is probed only when `extensions.worktreeConfig` is on.
 
 ## Design decisions
 
-- The probe makes a write, not an `access(2)` call.
-  Landlock does not show in `access(2)`, so on a machine without tenter's namespaces layer `test -w` would call every owned path writable.
-- The made file carries a random nonce in its name.
-  Concurrent checks each run in their own PID namespace and see the same shell pid, so the pid alone would let them collide.
-- A directory is probed at its own path.
-  A policy that grants write on a subdirectory beneath a guarded directory alone, such as one plugin's install directory, goes unseen.
-- The records store's own `config.worktree` is not probed:
-  the session runner is told no records checkout, and git reads that file only once the shared config, which is probed, turns it on.
-- A Codex session is not checked against Codex's own account files, which the requirement does not name.
-- `sharedAccountEntries` now names its entries through constants, `accountSettingsFileName` among them.
+- **The probe tests the filesystem and does not parse the policy.**
+  A shell script run by `tenting.Confinement.Check` tries to create a file in each directory
+  and to open each file for appending.
+  It removes what it creates and writes nothing to existing files.
+- **A missing path counts as writable** when its nearest existing directory is.
+- **Symbolic links are followed to their target.**
+  A link lying in a writable directory also counts, since the session could replace it.
+  Such a link cannot be made read-only: narrow the grant over its directory, or replace the link with what it names.
+- **A mode bit is not protection.**
+  For a path the user owns, the probe adds the missing owner permission, retries and restores the mode.
+  Probing checks take a lock in the user's temp root so that none reads a mode another has changed.
+- **Engines name their own account files** in `Launch.GuardedPaths`.
+  The run record keeps them as `guardedPaths`.
+- **A restart into tenter is probed before anything is stopped.**
+  A failure leaves the session running.
+  A waiting run sends a notice; the idle watcher in `internal/orchengine` only logs the failure.
+  The probe uses the recorded `guardedPaths`,
+  so an account the worktree has switched to since the last launch is first probed at the relaunch itself,
+  as is the account of a record that holds none.
+
+## To check by hand
+
+- **Write grants beneath a guarded directory are not detected**
+  (`probeScript` and `Confinement.Check` in `internal/tenting/tenting.go`).
+  A directory is probed at its own path only,
+  so a grant on one plugin's install directory or on `hooks/pre-commit` lets the launch through.
+  This is a known limit, also stated in the `internal/shuttleengine` package doc and the research doc.
+  Check the hub's policy for such grants.
+- **Try a launch under a real tenter with the hub's policy.**
+  The probe test in `internal/tenting/probe_test.go` runs the script outside tenter.
+  Confirm that the intended policy is accepted and that a write grant on a guarded path is refused.
 
 ## Merge danger
 
 **Door:** two-way
 **Blast radius:** shuttle
-
-A policy that grants write on any guarded path now stops every session launch under tenter until the operator narrows it and approves it again.
-Another change in flight reworks `checkTenterStart` and its check seam in `internal/shuttleengine/tenter.go`,
-so the two meet in that function and in `tenting.Confinement.Check`'s callers.
