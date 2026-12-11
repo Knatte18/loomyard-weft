@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-11T11:58:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T1 parentlock-zombie-holder
+## parentlock-zombie-holder
 
+- 12-11 11:58 landing by ly:DOBBY: parentlock-zombie-holder: landed as 95776c9ad03c
 - 12-11 11:58 board-write by operator: removed T1 parentlock-zombie-holder
 - 12-11 11:00 run-start by ly:DOBBY: started the run's first pass
 - 12-11 10:15 board-write by ly:orch: changed T1 parentlock-zombie-holder: released, status draft → none
