@@ -1,0 +1,16 @@
+{
+  "slug": "typescript-hub-trial",
+  "handle": "T2",
+  "title": "Trial a darn run on a TypeScript sandbox hub",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "28def90a06b05bbdc18f2bb16e3a65c89bb34c54",
+  "landing_time": "2026-12-11T08:06:31Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
