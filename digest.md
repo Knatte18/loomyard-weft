@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:12:13Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:12:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T2 weft-history-squash
+## weft-history-squash
 
+- 12-11 19:12 landing by ly:DOBBY: weft-history-squash: landed, commit unknown
 - 12-11 19:12 board-write by operator: removed T2 weft-history-squash
 - 12-11 19:11 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 19:11 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
