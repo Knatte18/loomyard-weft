@@ -1,6 +1,6 @@
 # P7 Bring tenter into lym: the agents lym spawns run confined by tenter
 
-Rendered 2026-12-11 07:45 UTC; every age below is as of then.
+Rendered 2026-12-11 08:01 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`closed-area`](design-closed-area.md) · Age 2w · Owner `neve`
@@ -54,7 +54,15 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T6 | **Refuse a session launch whose tent can write lym-run files** | [`tent-policy-probe`](design-tent-policy-probe.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 12h<br>11h | shuttle, claude |
+| T6 | **Refuse a session launch whose tent can write lym-run files** | [`tent-policy-probe`](design-tent-policy-probe.md) | darn · solid | Code-Burler-Review | neve | `B [2]` | 12h<br>11h | shuttle, claude |
+
+## Ready (3)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T3 | **A shuttle config that fails to load leaves gate runs and lym claude outside tenter**<br>• gateConfinement and operatorLaunchInTenter run unconfined when shuttle.yaml fails to load | [`tenting-read-fails-closed`](design-tenting-read-fails-closed.md) | darn · solid |  | 1 |  | 11h<br>2m | gate, shuttle |
+| T5 | **Reed rebuilds the tenter wrap at every strand revival instead of replaying reed.json** | [`reed-replay-rewrap`](design-reed-replay-rewrap.md) | darn · solid |  | 2 |  | 11h<br>0m | reed, shuttle |
+| T7 | **A lym verb inside a tent never starts a hub daemon that dies with the tent** | [`daemon-in-tent`](design-daemon-in-tent.md) | darn · solid |  | 3 |  | 11h<br>0m | shuttle, creel, farm |
 
 ## Research (1)
 
@@ -62,19 +70,12 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | R2 |  | `parked` **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• **Parked**: Operator 2026-12-07: waits a long time; tenter takes over the area<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | E1 |  | 4d<br>13h | shed, creel, slack, farm |
 
-## Bugs (3)
-
-| # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
-| --- | --- | --- | --- | --- | --- | --- |
-| B1 |  | **Reed rebuilds the tenter wrap at every strand revival instead of replaying reed.json** | [`reed-replay-rewrap`](design-reed-replay-rewrap.md) |  | 11h<br>11h | reed, shuttle |
-| B2 |  | **A lym verb inside a tent never starts a hub daemon that dies with the tent** | [`daemon-in-tent`](design-daemon-in-tent.md) |  | 11h<br>11h | shuttle, creel, farm |
-| B3 |  | **A shuttle config that fails to load leaves gate runs and lym claude outside tenter**<br>• gateConfinement and operatorLaunchInTenter run unconfined when shuttle.yaml fails to load | [`tenting-read-fails-closed`](design-tenting-read-fails-closed.md) |  | 11h<br>55m |  |
-
-## Enhancements (4)
+## Enhancements (5)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 |  | **Network policy for lym under tenter: starting _tenter section, account placeholder, alerts and outside channels**<br>• A starting _tenter network section, the account placeholder, tenter alerts to the orch, and the exfil channels outside the network. | [`area-network-policy`](design-area-network-policy.md) |  | 2d<br>1h | shuttle, claude |
-| E2 |  | **Decide whether the closed area reads its hub-wide grants from Bolt** | [`tenter-config-di-followup-9cd3e7`](design-tenter-config-di-followup-9cd3e7.md) |  | 11h<br>11h | config |
+| E2 |  | **Decide whether the closed area reads its hub-wide grants from Bolt** | [`tenter-config-di-followup-9cd3e7`](design-tenter-config-di-followup-9cd3e7.md) |  | 12h<br>12h | config |
 | E3 | L | **Build tenter into the lym binary, used only around agent launch** | [`tenter-in-lym-binary`](design-tenter-in-lym-binary.md) |  | 14h<br>14h | shuttle, cli |
-| E4 |  | **Detect a _tenter/ change at the Bolt pull** | [`tenter-config-di-followup-606710`](design-tenter-config-di-followup-606710.md) |  | 11h<br>11h | shuttle, config |
+| E4 |  | **Detect a _tenter/ change at the Bolt pull** | [`tenter-config-di-followup-606710`](design-tenter-config-di-followup-606710.md) |  | 12h<br>12h | shuttle, config |
+| E5 |  | **Probe write grants beneath guarded directories** | [`tent-policy-prob-followup-5959d9`](design-tent-policy-prob-followup-5959d9.md) |  | 4m<br>4m | shuttle |

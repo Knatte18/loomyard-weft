@@ -1,6 +1,6 @@
 # Sandbox doc says the board lives in a GitHub wiki
 
-`sandbox-doc-wiki-stale` · Note · bug, docs
+`sandbox-doc-wiki-stale` · Task · bug, docs
 
 ## Seen
 

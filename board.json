@@ -189,7 +189,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Why\n\nThe study `docs/research/llm-code-run-unconfined.md` (paths 9, 12, 13 and 14):\nsome paths lym runs outside a tent are closed only when the tent's policy keeps their files read-only.\nlym agents never edit `_tenter/`, so lym cannot write that policy; it can check it.\n\n## What to build\n\nAt the check start before each LLM session launch, probe through tenter, with the session's own config,\nwhether the session can write any of:\n\n- the account's Claude plugin tree, whose SessionStart hooks lym runs;\n- Bolt's `_lym/config/` and `.lym/config/`;\n- the account's `settings.json` and `.credentials.json`;\n- lym's install directory, which the daemons re-execute;\n- the prebuilt `lym` binaries under Bolt's `.lym/gate/`, which other strands' gate runs execute (`gateslot/pool.go`);\n- the `.git/config`, `config.worktree` and `hooks/` of the code repository, the records store and Bolt.\n\nA writable path refuses the launch with an error naming the path and the policy file to change,\nthe same way the launch reports a tenter refusal.\nOnly while `shuttle.tenting` is on.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-10T19:27:23Z",
       "revised": "2026-12-10T20:16:08Z",
       "released": "2026-12-10T19:27:35Z",
@@ -237,30 +237,33 @@
     },
     {
       "id": 2605,
-      "handle": "B1",
+      "handle": "T5",
       "slug": "reed-replay-rewrap",
       "title": "Reed rebuilds the tenter wrap at every strand revival instead of replaying reed.json",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "reed",
         "shuttle"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## What was seen\n\n`\u003cwt\u003e/.lym/reed.json` stores each strand's `cmd` and `resumeCmd`,\nand reed replays them in a pane shell outside every tent on resume or relaunch\n(`reedengine/state.go`, `reedengine/lock.go`).\nA tented agent can edit the file and drop the tenter wrap at the strand's next revival.\nThe file cannot be read-only to the agent, since lym verbs the agent calls write it.\n\n## Idea\n\nAt every revival or relaunch, reed rebuilds the tenter wrap from `shuttle.tenting` and the hub's `_tenter/`,\nnever trusting a wrap read from `reed.json`;\nor reed stores the unwrapped line and always wraps it at start.\n",
       "created": "2026-12-10T20:16:09Z",
-      "revised": "2026-12-10T20:16:09Z",
+      "revised": "2026-12-11T08:00:46Z",
+      "released": "2026-12-11T08:00:57Z",
+      "profile": "solid",
       "project": "closed-area"
     },
     {
       "id": 2606,
-      "handle": "B2",
+      "handle": "T7",
       "slug": "daemon-in-tent",
       "title": "A lym verb inside a tent never starts a hub daemon that dies with the tent",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "shuttle",
@@ -268,52 +271,65 @@
         "farm"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "## What was seen\n\nA lym verb a tented agent calls starts a detached daemon when none answers:\ncreel's daemon, the board pusher, the run pusher, the farm listener and the farm start (`proc/proc_linux.go` `Setsid`).\nStarted inside a tent it lives in the tent's PID namespace and dies with the session,\nand a farm listener there sits behind the tent's network, so the farm cannot reach it.\n\n## Idea\n\nA lym verb running inside a tent never starts a hub daemon itself:\nit asks an unconfined lym process, such as the dobby, to start it, or fails with a way forward naming `lym beam start`.\nlym knows it runs inside a tent from an environment variable tenter sets or lym's own launch sets.\n",
       "created": "2026-12-10T20:16:11Z",
-      "revised": "2026-12-10T20:16:11Z",
+      "revised": "2026-12-11T08:00:47Z",
+      "released": "2026-12-11T08:00:58Z",
+      "profile": "solid",
       "project": "closed-area"
     },
     {
       "id": 2607,
-      "handle": "B3",
+      "handle": "T3",
       "slug": "tenting-read-fails-closed",
       "title": "A shuttle config that fails to load leaves gate runs and lym claude outside tenter",
-      "kind": "note",
+      "kind": "task",
       "labels": [
-        "bug"
+        "bug",
+        "gate",
+        "shuttle"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "gateConfinement and operatorLaunchInTenter run unconfined when shuttle.yaml fails to load",
-      "body": "## Why\n\n`gatecli`'s `gateConfinement` and `claudecli`'s `operatorLaunchInTenter` read `shuttle.tenting` through `shuttleengine.LoadConfig`.\nWhen that load fails they warn and run the gate's shells, or the operator session, outside tenter.\nA worktree file the load refuses, such as one that sets `shuttle.tenting` or holds a YAML error, so turns confinement off for that worktree's gate calls run by an unconfined driver.\n\n## What to build\n\n- With the hub's default layer saying the switch is on, a load that fails on an upper layer still confines, or refuses the call naming the way forward, instead of running outside tenter.",
+      "body": "Two gatecli fixes: gate runs and `lym claude` stay confined when the shuttle config fails to load,\nand a gate run prints its Go notices only on a Go hub.\n\n## Tenting read fails closed\n\n### Why\n\nThe gate's tenting check (`internal/gatecli/tenting.go`) and `claudecli`'s `operatorLaunchInTenter` (`internal/claudecli/machine.go`)\nread `shuttle.tenting` through `shuttleengine.LoadConfig`.\nWhen that load fails they warn and run the gate's shells, or the operator session, outside tenter.\nA worktree file the load refuses, such as one that sets `shuttle.tenting` or holds a YAML error,\nso turns confinement off for that worktree's gate calls run by an unconfined driver.\n\n### What to build\n\n- With the hub's default layer saying the switch is on, a load that fails on an upper layer still confines,\n  or refuses the call naming the way forward, instead of running outside tenter.\n\n## Go notices on a non-Go hub\n\n### Why\n\nSeen in the TypeScript sandbox hub trial (`docs/research/typescript-hub-trial.md`), 2026-12-11.\nEvery vitest tier run on the TypeScript hub printed `gate test: tier0 builds with GOFLAGS=\"-trimpath\", ... a test locates its repository from its working directory or go.mod ...`,\nand ended with `gate test: started 0 test binaries in tier0`.\ngateslot adds `-trimpath` to `GOFLAGS` for every tier whatever the hub language,\nand `trimpathLine` (`internal/gatecli/tiers.go`) prints from that env.\nThe agent reading the output is told about go.mod in a project with none.\n\n### What to build\n\n- Print the trimpath line and the test-binaries line only where the hub language row builds Go.\n",
       "created": "2026-12-10T20:24:07Z",
-      "revised": "2026-12-11T06:49:58Z",
+      "revised": "2026-12-11T07:58:17Z",
+      "released": "2026-12-11T08:00:55Z",
+      "profile": "solid",
       "project": "closed-area"
     },
     {
       "id": 2608,
-      "handle": "B4",
+      "handle": "T4",
       "slug": "prebuilt-prune-live",
       "title": "The gate prebuilt store prunes a binary a live gate run still uses",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "gate",
         "landing"
       ],
       "issues": [
-        432
+        432,
+        433
       ],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "## What was seen\n\nA landing gate's tier2 run of `gitexec-hardening` stalled for about 10 hours while the hub machine, and likely the farm machine, were hibernated.\nMeanwhile gates in other worktrees stored a new prebuilt `lym`, and the store pruned the run's own binary,\nso about 40 tests failed with `fork/exec .../_bolt/.lym/gate/prebuilt/lym-\u003ckey\u003e: no such file`.\n\n`storePrebuilt` (`internal/gaterun/prebuild.go`) marks a binary used once, when the run starts,\nand `pruneStore` deletes every entry but the caller's own once it is older than `prebuiltRetention` (2h),\nwithout knowing which binaries live runs still hold.\n\n## Idea\n\nPrune only binaries no live gate run holds, such as by a hold file per run that the prune reads,\nor re-mark the binary as used while the run lives.\n\n\n## From issue #432\n\nImported from [issue #432](https://github.com/Knatte18/loomyard/issues/432).\n\nImport note: the issue names files under `.lym/`, which is deleted with its worktree, so only what the issue quotes of them reached the board: `/_bolt/.lym/gate/prebuilt/lym-88ea759189eac9d8`.\n\n## What happened\n\nA `lym gate test --wait --gate finalize` run started in the evening, and the machine hibernated under two minutes into its tier2 run, for about ten hours.\nAfter wake the run went on and failed with 54 tests.\nThe failures shown in the report are mostly of this form, with the hub path shortened:\n\n```\nlymbin: the prebuilt lym binary is missing or not executable: \u003chub\u003e/_bolt/.lym/gate/prebuilt/lym-88ea759189eac9d8\nfork/exec \u003chub\u003e/_bolt/.lym/gate/prebuilt/lym-88ea759189eac9d8: no such file or directory\n```\n\nThe next full gate run, after a parent merge, had one failing test.\nFinalize judged the broken run as a real gate failure (`the verify's failed tests cannot run alone, so it is judged without a rerun`),\nended the fixer with `end=spent spent=2 cap=2` and halted `blocked`.\n\n## Why it is abnormal\n\nThe hub's prebuilt store prunes entries by wall-clock age since last use (`prebuiltRetention`, two hours, in `internal/gaterun/prebuild.go`),\non the assumption that no gate run lasts that long.\nLast use is marked when a run takes the binary, not while it runs.\nA suspend or hibernate makes a live run's binary look old, and the next prebuild in the hub can remove it.\nThe deletion itself is not logged, so this cause is inferred: the store was written to after wake, and the binary was gone while the run's tests still ran.\n\n## What to do\n\n- Keep a stored binary for as long as a live run uses it, for example by a lock or lease per user that the prune checks, instead of age alone.\n- Have the gate report a vanished prebuilt binary as a failure of the gate itself, so Finalize reruns the gate and spends no fixer attempt on it.\n\nProvenance: task `gitexec-hardening`, note `loom-halt.md`.\n",
+      "body": "Two fixes from the `gitexec-hardening` Finalize halts:\nthe gate prebuilt store keeps a binary a live gate run uses, and the spent halt names only the fixer's own commits.\n\n## Prebuilt store prunes a live run's binary\n\n### What was seen\n\nA `lym gate test --wait --gate finalize` run of `gitexec-hardening` stalled for about ten hours in its tier2 run while the machine was hibernated.\nMeanwhile gates in other worktrees stored a new prebuilt `lym`, and the store pruned the run's own binary,\nso 54 tests failed, mostly with:\n\n```\nlymbin: the prebuilt lym binary is missing or not executable: \u003chub\u003e/_bolt/.lym/gate/prebuilt/lym-88ea759189eac9d8\nfork/exec \u003chub\u003e/_bolt/.lym/gate/prebuilt/lym-88ea759189eac9d8: no such file or directory\n```\n\nFinalize judged the broken run as a real gate failure (`the verify's failed tests cannot run alone, so it is judged without a rerun`),\nended the fixer with `end=spent spent=2 cap=2` and halted `blocked`.\n\n`storePrebuilt` (`internal/gaterun/prebuild.go`) marks a binary used once, when the run takes it,\nand `pruneStore` deletes every entry but the caller's own once it is older than `prebuiltRetention` (2h),\nwithout knowing which binaries live runs still hold.\nA suspend or hibernate makes a live run's binary look old.\nThe deletion is not logged.\n\n### What to build\n\n- Keep a stored binary while a live run uses it, such as by a hold file or lease per run that the prune reads,\n  or by re-marking the binary as used while the run lives.\n- Report a vanished prebuilt binary as a failure of the gate itself, so Finalize reruns the gate and spends no fixer attempt on it.\n\n## Spent halt names commits the fixer never made\n\n### What was seen\n\nFinalize halted three times with `the fixer spent every attempt of Finalize and the landing gate still fails`,\neach naming a `fixer commits: \u003cbaseline\u003e..\u003chead\u003e` range.\nThe second and third entries started no fixer, yet the range had grown to include a parent merge made after the first halt.\n\n`endSpent` (`internal/landingshed/finalize.go`) names the range from the attempt record's baseline to the current HEAD,\nso parent merges and any commit made on the task branch after the fixer ended are listed as the fixer's.\n\n### What to build\n\n- Record the head where the fixer's last turn ended and name the range up to it,\n  or name no range on an entry that ran no fixer.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-11T06:43:30Z",
-      "revised": "2026-12-11T07:39:14Z"
+      "revised": "2026-12-11T07:58:18Z",
+      "released": "2026-12-11T08:00:56Z",
+      "profile": "solid"
     },
     {
       "id": 2609,
@@ -332,7 +348,7 @@
       "isolated": false,
       "brief": "Read where the hub windows stand now and then, so a window the operator moved opens there at the next start",
       "body": "## Seen\n\nOn OSL-1046 the operator started hub `mo` again from its desktop launcher after a restart.\nThe prime's window opened on its home desktop B3, but so did the window of beam P2 and the window of P2's task,\nthough both had stood on B4 before the restart.\nThe operator had moved P2's window to B4 by hand.\n\nA home is recorded only when lym places a window, and nothing watches a window once its placement ends (`internal/kwinplace`).\nA move by hand is therefore never recorded, so P2's home stayed B3.\nA task window without a home counts from its parent orch's desktop, so it followed P2 to B3.\n\n## Idea\n\nlym reads now and then where the hub's open windows stand, and records a window that sits on another desktop than its home as homed there.\nThe next `lym machine start` or retile then puts it back where the operator left it.\n\n- Read the windows on a timer, every few minutes, and on nothing else.\n  Operator decision (2026-12-11): no hook before a hibernate or a stop;\n  the operator hibernates the machine itself, which keeps the windows where they stand.\n- Find each window as the placement finds a parent orch's window: through its tmux clients' process trees, never by title.\n- Skip a window while its placement runs, a minimized window, and a worktree whose placement mode is off.\n- Record the desktop by id, name and position, as a placement does.\n  Each read is one locked write to the hub's places file, so it never races a placement.\n- A window that is on no desktop's tile, or on all desktops, keeps its home.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-11T07:19:14Z",
       "revised": "2026-12-11T07:40:44Z",
       "released": "2026-12-11T07:40:45Z",
@@ -340,22 +356,25 @@
     },
     {
       "id": 2610,
-      "handle": "B5",
+      "handle": "T9",
       "slug": "sync-field-never-clears",
       "title": "The sync field counts from the last empty ledger, not the oldest unpushed work",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "fabric",
         "cli"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "Board pushes succeed but the board ledger entry never clears while runs go, so sync shows a day",
       "body": "## Seen\n\nOn 2026-12-11 at 08:20 the loomyard hub's status bar read `sync: 1401m`, though Bolt was one commit ahead of origin\nand origin's `main` held board commits from 08:13.\nThe hub's push ledger held a `board` entry with `first_owed` 2026-12-10T13:33:20+01:00,\nand `clear.json` held 2026-12-10T08:59:25+01:00, which is the 1401 minutes the field showed.\nOne long-lived `lym loom pusher --board --round-window` process held the board push;\nevery other board pusher logged that it exits and leaves the push to the pusher holding the lock.\n\nThe board's pushes succeed, but its ledger entry never clears.\nWhile runs are going, Bolt gains a commit every few seconds, so the board is owed again at once,\nand the hub never reaches a moment with no owed target that `clear.json` records.\n\n## Idea\n\nThe sync field measures how long the oldest owed work has waited,\nso a push that carries a target's commits resets that target's `first_owed` to the first commit it did not carry, or clears it.\n`clear.json` then never holds the field at a time all later pushes moved past.\nCheck first whether the round-window pusher settles its entry after a push that succeeded while new commits came in.\n",
       "created": "2026-12-11T07:22:07Z",
-      "revised": "2026-12-11T07:22:07Z"
+      "revised": "2026-12-11T08:00:49Z",
+      "released": "2026-12-11T08:01:00Z",
+      "profile": "solid"
     },
     {
       "id": 2611,
@@ -373,56 +392,18 @@
       "isolated": false,
       "brief": "Find what lym lacks for Node and TypeScript hubs by running one task on a small TS repository",
       "body": "## Aim\n\nlym is to support Node and TypeScript hubs as it supports Go, Python and C# ones (operator, 2026-12-11).\nlym already has a `typescript` toolchain for the gate farm and reads vitest's JUnit report,\nbut no hub has run a task on a TypeScript repository.\nThis trial finds what lym lacks, and files one note per finding; it changes no lym code.\n\n## Setup\n\n- The code repository is the private, empty `https://github.com/Knatte18/lym-typescript`,\n  and its records repository the private, empty `https://github.com/Knatte18/lym-typescript-weft`.\n- The writer seeds it from its pane with one small TypeScript project:\n  `package.json`, `tsconfig.json`, two or three modules under `src/` and vitest tests beside them,\n  a committed `.gitignore` holding `node_modules/` and the build output,\n  and pushes it to `main`.\n  Only what would show that lym was used goes in `.git/info/exclude` (operator, 2026-12-11).\n- The writer wires a sandbox hub with shortname `ts` beside the other sandbox hubs under `~/Code`,\n  with `lym fabric clone --shortname ts \u003cweft-url\u003e \u003cwarp-url\u003e`.\n  Its PR review is off, and its gate tiers run vitest.\n- Node 22 and npm are on neve since 2026-12-11.\n\n## The trial\n\n- Cap: one task on the `ts` board, one darn run with profile `light`, the hub's default models and efforts, no repeat.\n  The task is a small feature with a test, such as one new function in `src/`.\n- The writer starts the run from its pane with `lym` in the `ts` hub's prime and drives it to its landing or its first stop it cannot settle.\n  It may run `npm install` and `npx vitest` in the `ts` repository's worktrees; every other rule and shell guard of the writer holds.\n- The writer records each place lym fails, falls back or needs a hand step:\n  gate tiers, test reach and red-first, drift, `node_modules` in task worktrees, the gate farm's `typescript` toolchain, and Finalize.\n\n## Report\n\nThe writer commits its report under `docs/research/`, naming what it ran, what it saw, and the note it filed for each finding.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-11T07:30:57Z",
       "revised": "2026-12-11T07:44:47Z",
       "released": "2026-12-11T07:44:49Z",
       "profile": "driver"
     },
     {
-      "id": 2612,
-      "handle": "E5",
-      "slug": "heddle-ignore-vs-exclude",
-      "title": "Ship the gitignore-or-exclude rule to every hub",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "heddle"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "Build-tool ignores go in .gitignore, anything showing lym was used goes in info/exclude",
-      "body": "## Operator decision (2026-12-11)\n\nWhat would show that lym or LoomYard was used to develop a repository goes in the repository's `.git/info/exclude`.\nWhat every developer of the repository needs ignored, with or without lym, goes in its committed `.gitignore`,\nsuch as `node_modules/`, a build's output or a virtual environment.\n\n## Idea\n\nlym ships this as a heddle entry to the agents file of every hub, so a writer on any hub adds an ignore in the right file.\nlym's own code already keeps its paths in `info/exclude` (`docs/overview.md`); this entry covers what a writer adds.\n",
-      "created": "2026-12-11T07:34:56Z",
-      "revised": "2026-12-11T07:34:56Z"
-    },
-    {
-      "id": 2613,
-      "handle": "B6",
-      "slug": "finalize-spent-fixer-range",
-      "title": "Finalize: the spent halt names parent merges and later commits as fixer commits",
-      "kind": "note",
-      "labels": [
-        "bug",
-        "landing"
-      ],
-      "issues": [
-        433
-      ],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Imported from [issue #433](https://github.com/Knatte18/loomyard/issues/433).\n\n## What happened\n\nFinalize halted three times with `the fixer spent every attempt of Finalize and the landing gate still fails`, each naming a `fixer commits: \u003cbaseline\u003e..\u003chead\u003e` range.\nThe second and third entries started no fixer, yet the range had grown:\n\n```\nfirst halt:  fixer commits: cf7a1686472621def02b7d211cf518f38bb70ea3..9265198d3da1ee5ab433b5a3fad4df4ec95c4e27\nlater halts: fixer commits: cf7a1686472621def02b7d211cf518f38bb70ea3..c4b36aceed5d4bccf77d5299d86aa9037638b239\n```\n\nThe new head is a merge of the parent branch, made after the first halt.\n\n## Why it is abnormal\n\nThe range runs from the attempt record's baseline to the current HEAD (`endSpent` in `internal/landingshed/finalize.go`).\nParent merges and any commit made on the task branch after the fixer ended are therefore listed as the fixer's.\nA reader reviewing \"the fixer commits\" reviews work the fixer never did.\n\n## What to do\n\nRecord the head where the fixer's last turn ended and name the range up to it, or name no range on an entry that ran no fixer.\n\nProvenance: task `gitexec-hardening`, notes `loom-halt.md`, `loom-halt-2.md`, `loom-halt-3.md`.\n",
-      "created": "2026-12-11T07:39:07Z",
-      "revised": "2026-12-11T07:39:07Z"
-    },
-    {
       "id": 2614,
-      "handle": "B7",
+      "handle": "T10",
       "slug": "halt-note-repeat-history",
       "title": "halt note: a repeated halt shows only the first halt's history entry",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "friction",
@@ -431,30 +412,216 @@
       "issues": [
         434
       ],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #434](https://github.com/Knatte18/loomyard/issues/434).\n\n## What happened\n\nFinalize halted at three separate times, and each wrote a halt note.\nAll three notes report `history_entries: 19` and end their history with the same line, the time of the first halt:\n\n```\n- Finalize / stuck / 2026-12-11T06:41:22Z\n```\n\nThe second and third halts happened about 8 and 11 minutes later (`shed: step done ... outcome=stuck state=blocked`).\n\n## Why it is abnormal\n\nThe status history folds a repeated budget-exempt Stuck into its last entry, counting it in `Repeats` and `LastAt` (`appendOrFold` in `internal/shedengine/run.go`).\nThe halt note's history rows carry only producer, outcome, first time and route (`internal/loomcli/halt.go`, `internal/haltnote`),\nso a note for a repeat halt reads as stale and does not show that it is a repeat or when it happened.\n\n## What to do\n\nRender the repeat count and last time on a folded history row of the halt note.\n\nProvenance: task `gitexec-hardening`, notes `loom-halt-2.md`, `loom-halt-3.md`.\n",
       "created": "2026-12-11T07:39:10Z",
-      "revised": "2026-12-11T07:39:10Z"
+      "revised": "2026-12-11T08:00:50Z",
+      "released": "2026-12-11T08:01:01Z",
+      "profile": "light"
     },
     {
       "id": 2615,
-      "handle": "B8",
+      "handle": "T11",
       "slug": "sandbox-doc-wiki-stale",
       "title": "Sandbox doc says the board lives in a GitHub wiki",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "docs"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "docs/sandbox-hub.md still describes Millhouse wiki records; lym uses the weft repository",
       "body": "## Seen\n\n`docs/sandbox-hub.md`, under \"GitHub Wiki Initialization\", says the board repo is the records repo's GitHub wiki,\nand that the wiki must be enabled and hold a page before `lym fabric clone`.\nThat is Millhouse's layout: lym keeps the board and records in the weft repository, as the loomyard hub's Bolt remote `loomyard-weft.git` shows.\nThe orch followed the doc on 2026-12-11 and asked the operator to create a wiki page lym never uses.\n\n## Idea\n\nRewrite the prerequisites in `docs/sandbox-hub.md` to name the weft repository that `lym fabric clone` takes,\nand sweep `docs/` for any other place that says lym stores anything in a wiki.\n",
       "created": "2026-12-11T07:44:51Z",
-      "revised": "2026-12-11T07:44:51Z"
+      "revised": "2026-12-11T08:00:52Z",
+      "released": "2026-12-11T08:01:02Z",
+      "profile": "docs"
+    },
+    {
+      "id": 2616,
+      "handle": "E5",
+      "slug": "tent-policy-prob-followup-5959d9",
+      "title": "Probe write grants beneath guarded directories",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "shuttle"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "The launch write probe tests a guarded directory at its own path only, so a tent policy that grants write on a subdirectory or file beneath the Claude plugin tree, a repository's hooks directory, lym's install directory or Bolt's config directories goes undetected. The tent-policy-probe run accepted this gap and documented it. Closing it means walking every directory beneath a guarded directory and append-testing every regular file there. Before that lands, measure the walk's time on a real account's plugin tree cache against the check's timeout.\n\nThe arbiter of run tent-policy-probe left this work outside the run when it ruled finding F5 of round 1 at Code-Bouncer: Accept the gap: keep probing a directory at its own path only. The fixer states in docs/research/llm-code-run-unconfined.md's outcome, its docs/research/README.md entry, the internal/shuttleengine package doc and the internal/tenting Check and probeScript doc that a write grant on a subdirectory or file beneath a guarded directory (such as one plugin's install directory or hooks/pre-commit) is not detected.\n",
+      "created": "2026-12-11T07:56:44Z",
+      "revised": "2026-12-11T07:56:44Z",
+      "project": "closed-area"
+    },
+    {
+      "id": 2617,
+      "handle": "T12",
+      "slug": "ts-worktree-no-node-modules",
+      "title": "A fresh TypeScript task worktree has no node_modules, so npx fetches strangers",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "gate",
+        "shuttle"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.\n\nA task worktree gets no node_modules until the first gate call runs gate.build. The darn writer, before that call, ran `npx tsc --noEmit` in its worktree; npx found no local tsc, downloaded the unrelated registry package `tsc@2.0.4` and ran it, which printed that it is not the TypeScript compiler. The session ran no other type check before committing.\n\nSo an agent that checks its own work in a fresh worktree gets no check, and executes a package nobody chose. To weigh: install at worktree creation, run gate.build before the first writer session, or give sessions an npm setting that stops npx from installing.",
+      "created": "2026-12-11T07:57:00Z",
+      "revised": "2026-12-11T08:00:53Z",
+      "released": "2026-12-11T08:01:03Z",
+      "profile": "solid"
+    },
+    {
+      "id": 2619,
+      "handle": "E7",
+      "slug": "ts-farm-node-toolchain",
+      "title": "A TypeScript tier cannot reach a farm from neve: system node, no pairing",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "gate",
+        "farm"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.\n\nWith gate.farm.enabled true and gate.farm.toolchains [typescript], every tier run was placed local with cause `gate.farm.listen is empty`: a new hub needs `lym gate farm pair` by hand. By internal/farmlisten/node.go (read, not run), pairing alone would not do: node on neve is /usr/bin/node, and a node under /usr is refused as no node-dist toolchain. So the typescript farm toolchain has still never run a hub tier. It needs an official Node tarball (or nvm or fnm) first on PATH where gate calls run, then a paired hub and one tier run on the farm.",
+      "created": "2026-12-11T07:57:00Z",
+      "revised": "2026-12-11T07:57:00Z",
+      "triage_skip": "triage agent 2026-12-11: needs an official Node toolchain installed on the machine neve and a hand farm pairing before any code change can be tested; operator setup outside this machine's agents"
+    },
+    {
+      "id": 2620,
+      "handle": "E8",
+      "slug": "ts-language-skills-missing",
+      "title": "No TypeScript comment, testing or build skills for agent sessions",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "shuttle"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.\n\nThe writer, reviewer and fixer on the TypeScript hub loaded only the language-neutral skills (scribe:prose, scribe:code-quality, scribe:testing). The scribe plugin ships golang, csharp and python skills and none for TypeScript, so language.skills has nothing to name and docs/typescript-hub.md does not mention the key.",
+      "created": "2026-12-11T07:57:01Z",
+      "revised": "2026-12-11T07:57:01Z",
+      "triage_skip": "triage agent 2026-12-11: the TypeScript skills belong in the scribe plugin, which ships outside this repository; the operator decides where they are written"
+    },
+    {
+      "id": 2621,
+      "handle": "E9",
+      "slug": "hub-language-setup-by-hand",
+      "title": "A new TypeScript hub needs its gate, lens and farm config typed by hand",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "config",
+        "gate"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.\n\n`lym fabric clone` of a repository holding package.json, package-lock.json and vitest tests leaves gate.scoper none and no tiers. The operator then sets, from docs/typescript-hub.md, the scoper, the build command, a whole tier0 block, inert paths, refuse_raw, the farm keys and lenses.lens_set. A preset per language row, applied on request, would replace the copying.",
+      "created": "2026-12-11T07:57:01Z",
+      "revised": "2026-12-11T07:57:01Z"
+    },
+    {
+      "id": 2622,
+      "handle": "E10",
+      "slug": "new-board-no-feature-type",
+      "title": "A new hub board has no feature type, so a feature task is refused",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "board"
+      ],
+      "issues": [],
+      "priority": "low",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.\n\nThe first `lym board upsert` on the new hub carried the label feature and was refused: the shipped board.types holds bug and enhancement only, while the loomyard hub also has feature. The refusal named the way forward and the task went in as enhancement.",
+      "created": "2026-12-11T07:57:01Z",
+      "revised": "2026-12-11T07:57:01Z"
+    },
+    {
+      "id": 2623,
+      "handle": "E11",
+      "slug": "trial-writer-cannot-wire-hub",
+      "title": "A task that asks its writer to wire a sandbox hub is refused at the clone",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "fabric",
+        "loom"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.\n\nThe task asked its writer to clone a sandbox hub, configure it and start one run there. `lym fabric clone` is refused from a task session outside .lym/harden-sandbox; hub-wide config writes and task creation are refused to it too. The writer stopped and the orch ran the three steps. Either a task body that asks for this should be caught when the task is filed, or a trial profile needs a way to build a real-remote sandbox hub.",
+      "created": "2026-12-11T07:57:01Z",
+      "revised": "2026-12-11T07:57:01Z"
+    },
+    {
+      "id": 2624,
+      "handle": "T13",
+      "slug": "fresh-hub-reconcile-notice",
+      "title": "A fresh clone warns that the build changed what the new hub config means",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "config",
+        "fabric"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.\n\n`lym fabric clone` of two empty-of-lym repositories logged two warnings from hubreconcile: a reinterpretation flagged loom.code.auto_accept and the unset orch.remote_control, then that no notifier is installed so the orch is not mailed. The hub had no earlier values whose meaning could change. A hub that writes its config for the first time should record the reinterpretations as applied and say nothing.",
+      "created": "2026-12-11T07:57:15Z",
+      "revised": "2026-12-11T08:00:54Z",
+      "released": "2026-12-11T08:01:04Z",
+      "profile": "light"
+    },
+    {
+      "id": 2625,
+      "handle": "T8",
+      "slug": "orch-exit-resumes",
+      "title": "An orch left with Ctrl+C comes back as the same session",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "orch"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [],
+      "isolated": false,
+      "brief": "The watcher relaunch after an exit in the pane resumes the recorded session instead of starting fresh",
+      "body": "## Seen\n\nOn OSL-1046 the operator lifted the Python ban in the DrillOpPlan hub and left that hub's orch with Ctrl+C twice, so it would restart on the new settings.\nThe watcher relaunched it, but as a fresh session from the last orch note, and the conversation was lost.\n\nThis is the documented behaviour (`internal/orchengine/doc.go`, \"A session ended in its pane\"):\n`OrchRestart.Exited` relaunches fresh from `State.LastHandoff` with `RenderExitRelaunchNote` joined to its prompt.\nlym already resumes the recorded session elsewhere: `launchOrch` in `internal/orchcli/start.go` resumes `State.SessionID`\nwith the restart pointer and falls back to fresh only when this machine holds no transcript.\n\n## Idea\n\nOperator decision (2026-12-11): an orch left in its pane comes back as the same session.\n\n- The watcher's relaunch after `StrandExited` resumes `State.SessionID` through `resumeOrch`, as a beam start does,\n  so the session picks up changed settings, rules and skills at its relaunch and keeps its conversation.\n- It launches fresh only where a resume is refused, as `launchOrch` already does.\n- The exit note, telling the operator how to end a beam or the hub, still joins the restart prompt.\n- The one-minute guard against a relaunch loop stays.\n",
+      "created": "2026-12-11T07:59:46Z",
+      "revised": "2026-12-11T08:00:48Z",
+      "released": "2026-12-11T08:00:59Z",
+      "profile": "light"
     }
   ],
   "prime_owner": "neve",
