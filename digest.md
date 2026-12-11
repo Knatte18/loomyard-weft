@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:07:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:07:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E8 ts-language-skills-missing
+
+- 12-11 09:07 board-write by ly:orch: changed E8 ts-language-skills-missing: project none → typescript-hubs, because operator 2026-12-11: every TypeScript entry goes in its own project
+- 12-11 07:58 board-write by ly:triage: changed E8 ts-language-skills-missing: triage_skip, because triage: ts-language-skills-missing (E8) waits on work outside this repository, so the skip rule applies
 
 ## E7 ts-farm-node-toolchain
 
@@ -194,10 +199,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 07:40 board-write by ly:orch: changed T1 window-home-follows-move: handle F1 → T1, kind note → task, status none → draft
 - 12-11 07:22 board-write by ly:orch: changed F1 window-home-follows-move: body
 - 12-11 07:19 board-write by ly:orch: created F1 window-home-follows-move (note)
-
-## E8 ts-language-skills-missing
-
-- 12-11 07:58 board-write by ly:triage: changed E8 ts-language-skills-missing: triage_skip, because triage: ts-language-skills-missing (E8) waits on work outside this repository, so the skip rule applies
 
 ## E5 tent-policy-prob-followup-5959d9
 
