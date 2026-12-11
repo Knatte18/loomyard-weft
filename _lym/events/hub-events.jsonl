@@ -5167,3 +5167,4 @@
 {"time":"2026-12-11T14:10:47.600605343Z","id":"7dd608a12729f81b","machine":"neve","actor":"ly:orch","handle":"T10","slug":"end-session-kills-shared-server","kind":"board-write","what":"changed T10 end-session-kills-shared-server: depends_on","why":""}
 {"time":"2026-12-11T14:10:48.79495694Z","id":"5019c9132c460c98","machine":"neve","actor":"ly:orch","handle":"T7","slug":"tent-creel-dobby","kind":"board-write","what":"changed T7 tent-creel-dobby: depends_on","why":""}
 {"time":"2026-12-11T14:10:49.932087101Z","id":"76b7dc8d3618ac4d","machine":"neve","actor":"ly:orch","handle":"T2","slug":"board-raddle-wait-render-warn","kind":"board-write","what":"changed T2 board-raddle-wait-render-warn: released, status draft → none","why":""}
+{"time":"2026-12-11T14:10:50.592805543Z","id":"ec20f5e9e0cf224e","machine":"neve","actor":"ly:DOBBY","slug":"board-raddle-wait-render-warn","kind":"run-start","what":"started the run's first pass","why":""}
