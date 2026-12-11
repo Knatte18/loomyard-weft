@@ -40,6 +40,8 @@ The account placeholder below is not built yet.
   a placeholder lym fills per agent start names the credentials file of the agent's own account and the JSON field holding its token,
   and the route refuses any other token.
   That file lies outside every write grant; settle how Claude Code's token refresh writes it from outside the confinement.
+  Built (e6a21ef9b): a session launch is refused when its tent can write the account's `.credentials.json`,
+  so a session under tenter cannot refresh its token in that file itself.
 - GitHub's route strips the program's credentials, injects the hub's token from a file outside the confinement,
   and allows pushes only to the hub's own repositories by path.
 - The dobby, outside tenter, watches tenter's events file and sends a budget alert to the hub's orch over creel and to Slack.

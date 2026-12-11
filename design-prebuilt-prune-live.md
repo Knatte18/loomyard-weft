@@ -1,6 +1,6 @@
 # The gate prebuilt store prunes a binary a live gate run still uses
 
-`prebuilt-prune-live` · Task · bug, gate, landing · landing · Finalize
+`prebuilt-prune-live` · Task · bug, gate, landing · running · Friction-Reflect
 
 Two fixes from the `gitexec-hardening` Finalize halts:
 the gate prebuilt store keeps a binary a live gate run uses, and the spent halt names only the fixer's own commits.

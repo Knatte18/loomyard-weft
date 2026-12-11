@@ -1,6 +1,8 @@
 # Detect a _tenter/ change at the Bolt pull
 
-`tenter-config-di-followup-606710` · Task · enhancement, fabric, shuttle, config · draft
+`tenter-config-di-followup-606710` · Task · enhancement, fabric, shuttle, config
+
+Depends on: [`reed-replay-rewrap`](design-reed-replay-rewrap.md), [`daemon-in-tent`](design-daemon-in-tent.md), [`ts-worktree-no-node-modules`](design-ts-worktree-no-node-modules.md), [`fresh-hub-reconcile-notice`](design-fresh-hub-reconcile-notice.md)
 
 Two fabricengine gaps left by the closed-area runs, built in one run.
 
