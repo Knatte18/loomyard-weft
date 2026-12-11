@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-11T11:58:56Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/arbiter-attempt-torn-record/_lym/landing/summary.md",
+      "at": "2026-12-11T12:03:18Z",
+      "started_at": "2026-12-11T11:58:57Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-11T12:02:28.688169939Z",
+          "end": "2026-12-11T12:02:28.711292337Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-11T12:02:28.807090938Z",
+          "end": "2026-12-11T12:03:07.655996969Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-11T12:03:07.705427904Z",
+          "end": "2026-12-11T12:03:17.491305305Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-11T12:03:17.541351832Z",
+          "end": "2026-12-11T12:03:17.657025065Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-11T12:03:17.714606886Z",
+          "end": "2026-12-11T12:03:17.718329338Z"
+        }
+      ]
     }
   ],
   "product": {
