@@ -103,7 +103,6 @@
       ],
       "issues": [],
       "depends_on": [
-        "tent-account-dir",
         "tent-github-writes"
       ],
       "isolated": false,
@@ -132,7 +131,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\nWith `beam.max_runs` 3 and the window tiling set to 3, four task windows can stand at once.\nA landing run keeps its window open for a while, and the next run's window opens beside it.\n\nThe window lives until batten's `Worktree-Teardown` kills the pair's session.\nBefore that, the run walks loom's `Finalize`, which merges the task branch into its parent,\nthen loom's `Friction-Reflect`, an agent session,\nthen batten's `Land`: pull into the prime, deploy, board prune and the ready notice.\n\n`Friction-Reflect` has nothing to do with the task's own change.\nIt reads the friction notes the run's agents left about lym and files lym problems through `lym selfreport create`;\nit never changes the run's outcome.\nIt sits in the run only because the notes live in the task worktree, which teardown deletes.\n\n## Idea\n\n- `Friction-Reflect` leaves the loom recipes, so a run ends at `Finalize`.\n- Batten's `Land` moves the run's friction notes out of the task worktree into a hub-level friction directory,\n  each run's notes under its slug, before `Worktree-Teardown` deletes the worktree.\n- The dobby runs the reflection at hub level over the collected notes of several runs, batched like the board tidy:\n  one agent, so one friction seen in several runs is filed once.\n- Once a reflection has covered notes and written its report, it deletes them, rather than archiving them as today,\n  so the hub-level directory does not grow.\n  Notes that reached the directory after the reflection began stay for the next one.\n\n## Open points\n\n- Whether batten also gains `Close-Window` and `Close-IDE` rows right after `Run-Shed`:\n  with the reflection gone, the window stands only through `Land`, so their worth depends on how long `Land` takes.\n- Check where the dobby frees a run's slot against where the window closes.\n- Row names are durable on-disk identities, and a deploy gives every hub on the machine the new binary at once,\n  whatever repository it serves.\n  A run in flight in any hub, with `Friction-Reflect` as its current or next row, must still resume and end:\n  for example, the loom recipes keep a `Friction-Reflect` row that only hands its run's notes on and reports done,\n  until no run of the old shape can remain.\n",
-      "status": "running · Discussion-Write",
+      "status": "running · Discussion-Burler-Review",
       "created": "2026-12-11T10:13:57Z",
       "revised": "2026-12-11T15:08:32Z",
       "released": "2026-12-11T15:08:53Z"
@@ -154,7 +153,7 @@
       "isolated": false,
       "brief": "off, halts and full per kind of decision, in one place the orch prompt and board-policy point at",
       "body": "## Seen\n\nOn 2026-12-11 the loomyard hub ran at `beam.autonomy` full.\nThe orch still asked the operator to move a task first in its queue, to change gate and beam capacity, and to add a heddle rule.\nLater the same day, still at full, the orch:\n\n- left notes unbundled when the autonomy module's triage forward told it to bundle them into draft tasks,\n  citing the board-policy rule that the operator decides which notes become tasks;\n- proposed a triage of root notes in chat and waited for the operator's go-ahead before making the tasks;\n- asked the operator before releasing raddle's filed drafts, where the module's draft offer let it release them.\n\nThe operator's verdict: the orch does not run full auto (operator, 2026-12-11).\nThe orch rules and the board-policy skill say that tasks are made, released and moved only on the operator's go-ahead.\ndocs/overview.md (Autonomy) says the orch at `full` builds every buildable note itself and never stops to ask.\nThe autonomy module's forwards follow the overview, so the orch meets two rule sets that disagree and takes the stricter one.\nNeither says which decisions each level hands the orch.\n\nThree times on 2026-12-11 a review escalation forwarded to the orch had already been accepted by the time the orch's `circling accept` ran,\nwhich refused with \"not awaiting\".\nThe forward asked the orch to settle a round that something else settled first.\n\n## Operator decisions (2026-12-11)\n\n- Only the operator sets the autonomy level, by hand; lym never changes it on its own, such as from the operator's presence.\n- `full` is full: at `full` the orch decides every cell of the table itself and never stops to ask the operator,\n  reporting afterwards where the table says so.\n\n## Idea\n\nWrite one overview of the autonomy levels as a table: one row per kind of decision, and one column each for `off`, `halts` and `full`.\nEach cell says who decides, the orch or the operator, and whether the orch reports afterwards.\nRows to cover, at least:\n\n- halts and run-level calls, Discussion approvals and review escalations\n- making a task from a note, releasing it, and its place in the queue\n- deleting or merging notes, and triage\n- intake of GitHub issues\n- capacity settings, such as `beam.max_runs`, `beam.gate_host` and a tier's `farm`\n- heddle rules and other hub config\n- deploy, adopt, and mail to other hubs\n\nThe table lives in one place, and both the orch prompt and the board-policy skill point at it instead of restating it.\nThe rules that say \"only on the operator's go-ahead\" name the level they apply to, so at `full` they give way to the table.\nThe orch prompt states the hub's current level, so the orch reads its powers from the table, not from memory.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Bouncer",
       "created": "2026-12-11T11:59:16Z",
       "revised": "2026-12-11T15:07:49Z",
       "released": "2026-12-11T15:08:50Z",
@@ -172,7 +171,6 @@
       ],
       "issues": [],
       "depends_on": [
-        "tent-account-dir",
         "strand-identity-tent-check"
       ],
       "isolated": false,
@@ -245,40 +243,11 @@
       "isolated": false,
       "brief": "",
       "body": "Issue #440 asked that the batcher never place a card in a batch ahead of the cards it depends on, either by inferring the dependency or by a plan check that rejects undeclared ones. Task dag-batcher-run-stops infers what a card's refs signal, including an edge around refs the plan's language cannot parse. A dependency no ref expresses, such as one card relying on another card's measured figures, still gets no edge. Closing that needs a declared-dependency field in the plan format, a plan check that rejects a card whose undeclared dependency it can detect, and the dag batcher honouring declared edges. The plan format has no such field today, so this is a format change for its own task.\n\nThe arbiter of run dag-batcher-run-stops left this work outside the run when it ruled finding F1 of round 1 at Code-Bouncer: Accept the gap. The dag batcher orders cards by the dependencies their refs signal, including the new edge around a card that names an unparsed glyph ref. A dependency no ref expresses stays invisible to the batcher, as the landing summary states. This run adds no plan check for undeclared dependencies.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-11T13:39:39Z",
       "revised": "2026-12-11T13:39:39Z",
       "released": "2026-12-11T15:09:03Z",
       "profile": "solid"
-    },
-    {
-      "id": 2697,
-      "handle": "T4",
-      "slug": "tent-account-dir",
-      "title": "Fill tenter's account_dir placeholder at every start and cut tented Claude's nonessential traffic",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "shuttle",
-        "claude",
-        "reed",
-        "gate",
-        "cwd"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `area-network-policy`.\n\nTakes: D2 and D3 whole. The placeholders are built in `forAgent` and `DeclaredPlaceholders` (internal/tenting/tenting.go), reached through `shuttleengine.AgentConfinement` from `codeRunConfinement`, `revivalLine`, `checkTenterStart` (internal/shuttleengine/tenter.go) and `claudecli/machine.go` (`lym claude run` and `login`). The launched-account record is claudeengine's unexported `account.json` (`readLaunchedAccount`, accountenv.go) and the registry is accountregistry.go. A code run carries `LYM_STRAND_NAME` and the `LYM_TENTED` mark but no run directory or strand GUID, so the code run reaches its session's run record through the strand's GUID and `FindRun` (rundir.go), which open risk 3 names. Reed's `revivalCmd` (internal/reedengine/lock.go) hands the rewrite the strand GUID; reedcli, battencli and areacli pass `RevivalWrap` by name.\nDelivers: `--set account_dir=\u003cdir\u003e` at every session launch, relaunch, tenting-switch restart, `lym claude run`, `lym claude login`, revival and code run whose policy declares it; the refusals for an unregistered account and for no account to name; `CLAUDE_CONFIG_DIR` set or unset by name on a tented code run's env list; `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` on every tented Claude line and tented code run.\nExports: `tenting.PlaceholderAccountDir`, whose production callers are `shuttleengine.AgentConfinement` and `claudecli`'s operator launch in this part; an exported claudeengine accessor of the launched account, whose production caller is shuttleengine's revival and code-run paths in this part; the revival hook's strand GUID argument, whose production caller is reedengine's `revivalCmd` in this part.\n\nThe part changes these packages:\n\n- internal/tenting (about 40 changed lines)\n- internal/shuttleengine (about 220 changed lines)\n- internal/shuttleengine/claudeengine (about 90 changed lines)\n- internal/claudecli (about 60 changed lines)\n- internal/reedengine (about 40 changed lines)\n- internal/gatecli (about 30 changed lines)\n- internal/hubgeom (about 20 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-11T13:53:53Z",
-      "revised": "2026-12-11T13:53:53Z",
-      "released": "2026-12-11T14:07:43Z",
-      "profile": "light",
-      "project": "closed-area",
-      "discussed": true,
-      "record_body_sha256": "54fa040085fec08e55ace929de0fef9ff67536386f18151e4f9b08e5f29149b4"
     },
     {
       "id": 2698,
@@ -295,13 +264,11 @@
       ],
       "issues": [],
       "recipe": "darn",
-      "depends_on": [
-        "tent-account-dir"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `area-network-policy`.\n\nTakes: D4 and D5 whole, and the revival path tent-account-dir lands. The token cache is githubclient/cache.go (`cacheDir`, `CredentialDir`), resolved through `standalonestate.UserConfigDir`; `hubgeom.SlackMachine` (slackgeom.go) builds `slack.json`'s path from `githubclient.CredentialDir`, and its lock, presence and peers files stay put; `areaengine.TokenFile` (file.go) and areacli's `places.tokenDir` feed `Geometry.TokenDir`, which areaengine/ruleset.go grants, as open risk 4 names. `Confinement.Check` (tenting.go) reports writable paths only; `checkStart` in shuttleengine/tenter.go serves the launch, code-run and revival checks. githubclient's leaf import allowlist (leaf_enforcement_test.go) gains what the move and the mark need, with no import cycle through tenting.\nDelivers: a credential directory beside lym's per-user config directory, named in internal/lymdirs and resolved in standalonestate; the migration under a lock from internal/lock; githubclient, hubgeom and areaengine resolving token files there; the read probe in the three checks with its refusal; githubclient inside a tent calling `LYM_GITHUB_API_URL` with no `Authorization`, no token read and no `gh`, refusing when the variable is unset.\nExports: the credential directory resolver, whose production callers are githubclient's cache, `hubgeom.SlackMachine` and areacli's `places.tokenDir` in this part; the read field of `tenting.Check`, whose production caller is shuttleengine's `checkStart` in this part.\n\nThe part changes these packages:\n\n- internal/lymdirs (about 5 changed lines)\n- internal/standalonestate (about 40 changed lines)\n- internal/githubclient (about 450 changed lines)\n- internal/hubgeom (about 30 changed lines)\n- internal/areaengine (about 40 changed lines)\n- internal/areacli (about 40 changed lines)\n- internal/tenting (about 200 changed lines)\n- internal/shuttleengine (about 150 changed lines)\n- internal/slackengine (about 5 changed lines)\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-11T13:53:53Z",
       "revised": "2026-12-11T13:53:53Z",
       "released": "2026-12-11T14:07:45Z",
@@ -332,7 +299,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `area-network-policy`.\n\nTakes: D1 whole but the overview rows, D9 and D10. The doc test reads `docs/tenter-network.md`'s YAML block from a new test-only package `internal/tenternetdoc` through `tenter.ParsePolicy` (github.com/Knatte18/tenter/tenter), with the operator's marks filled. gitkit's `dropProtocolKeysFromConfigEnvList` (hermetic.go) widens to `url.*`. `intakeClose` and `intakeImport` (internal/boardcli/intake.go) read `tenting.Inside()`. The Finalize refusal is a non-transient `HaltKind` (internal/landingshed/handback.go) returned through `landingHalt` before `PushTask` and the pull-request writes in finalize_pr.go, its mark read through a Deps field loomcli's landingdeps.go wires; sheddriver's transient check needs no edit. D1's `LYM_GITHUB_API_URL` and `account_dir` are the names tent-credentials-out and tent-account-dir build; the doc only names them.\nDelivers: `docs/tenter-network.md` with the block, setup steps and statements; its tier0 test; gitkit's `url.*` drop; the intake close refusal, the import's skipped close, the stencil's close steps; Finalize's halting refusal; `lym selfreport create` refusing inside a tent; the D10 note in `closed-area`.\nExports: the new landing `HaltKind`, whose production caller is landingshed's Finalize in this part; the landing Deps field for the tent mark, whose production caller is loomcli's landingdeps.go in this part.\n\nThe part changes these packages:\n\n- docs (about 220 changed lines)\n- internal/tenternetdoc (about 60 changed lines)\n- internal/gitkit (about 25 changed lines)\n- internal/boardcli (about 40 changed lines)\n- internal/landingshed (about 60 changed lines)\n- internal/loomcli (about 15 changed lines)\n- internal/selfreportcli (about 30 changed lines)\n- contracts/stencils/beam (about 10 changed lines)\n",
-      "status": "landing · Finalize",
+      "status": "done",
       "created": "2026-12-11T13:53:53Z",
       "revised": "2026-12-11T13:53:53Z",
       "released": "2026-12-11T14:07:44Z",
@@ -388,7 +355,6 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "tent-account-dir",
         "tent-credentials-out",
         "tent-creel-dobby",
         "end-session-kills-shared-server"
@@ -608,7 +574,7 @@
       "isolated": false,
       "brief": "ruff format, gofmt, prettier/biome, dotnet format whitespace run by lym before the row gate; formatters only, green carry kept",
       "body": "## What the operator decided (2026-12-11)\n\nlym formats the source files a run changed in every language it supports, with no agent turn, as Go formatting is today.\nOnly formatters, never linters or lint fixes:\na formatter keeps the code's behaviour, while a lint fix such as import sorting can change it.\n\n- lym formats as its own step where a row ends, before the gate lym runs for that row and before the row's commit.\n- An agent's own `lym gate test` calls do not format, so no file changes under an agent mid-work\n  and no agent spends a turn or a read on a formatted file.\n- The step rewrites only the files the worktree changed.\n- Formatting never fails the gate, and the gate never checks formatting.\n- A tree that differs from a green tree only by the step's formatting keeps that green result, with no tier run again,\n  since a formatter keeps behaviour.\n\n## The formatters\n\n- Python: `ruff format`.\n- Go: `gofmt`, as `lym loom fmt` does in-process today; never `goimports`.\n- TypeScript: prettier or `biome format`, whichever the repository's `package.json` declares; none when it declares neither.\n- C#: `dotnet format whitespace` only, never `style` or `analyzers`.\n\nEach tool comes from the worktree's own environment, such as `.venv` through uv or `node_modules`, never a tool lym downloads.\nA missing tool skips that language's formatting and says so in the row's output.\nThe repository's own tool config, such as `pyproject.toml` or `.prettierrc`, decides the style.\n\n## What lym has now\n\n- `langtable.FormatterKind` names one formatter, `go-format`, run in-process by `lym loom fmt \u003cfile\u003e` (`internal/loomcli/fmtverb.go`).\n  Every other language row names `none`.\n- The engines' edit directive tells an agent to fix a Go file's formatting with `lym loom fmt`.\n- The green carry (`.lym/gate/green.json` in a worktree) keys on the tree, so any rewrite after a green gate drops the carry today.\n\n## Left to the run\n\n- Where the step hooks into the rows' gate and commit, and how the carry recognises a formatting-only difference.\n- Calls that skip the step, such as a temp checkout, red-first on the base's code and an `-overlay` call.\n- Whether the edit directive still names `lym loom fmt` once lym formats on its own.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-11T14:34:59Z",
       "revised": "2026-12-11T14:48:57Z",
       "released": "2026-12-11T14:35:00Z",
@@ -681,6 +647,25 @@
       "revised": "2026-12-11T15:07:53Z",
       "released": "2026-12-11T15:08:47Z",
       "profile": "light"
+    },
+    {
+      "id": 2715,
+      "handle": "E2",
+      "slug": "escalation-forward-settled",
+      "title": "Drop a review escalation forward whose round is settled before the orch acts",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "loom",
+        "dobby"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "circling accept refuses with not awaiting when the round was accepted first",
+      "body": "## Seen\n\nThree times on 2026-12-11 a review escalation forwarded to the orch had already been accepted by the time the orch ran `lym loom circling accept`, which refused with \"not awaiting\".\nThe forward asked the orch to settle a round that something else settled first.\n\n## Idea\n\nRead the run state again before the forward goes, and drop a forward whose round is no longer awaiting;\nor have `circling accept` on a round already accepted answer that it is settled and needs nothing, in place of the not-awaiting refusal.",
+      "created": "2026-12-11T15:19:47Z",
+      "revised": "2026-12-11T15:19:47Z"
     }
   ],
   "prime_owner": "neve",

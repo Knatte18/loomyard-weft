@@ -1,6 +1,6 @@
 # Reflect friction at hub level, after the run lands
 
-`close-window-after-run-shed` · Task · enhancement, batten, loom · running · Discussion-Write
+`close-window-after-run-shed` · Task · enhancement, batten, loom · running · Discussion-Burler-Review
 
 ## Seen
 

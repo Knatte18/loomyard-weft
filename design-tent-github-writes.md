@@ -1,6 +1,6 @@
 # Ship the starting tenter network section and refuse GitHub writes from a tent
 
-`tent-github-writes` · Task · feature, docs, board, landing, loom, git, selfreport, stencil · landing · Finalize
+`tent-github-writes` · Task · feature, docs, board, landing, loom, git, selfreport, stencil · done
 
 Decision record: [Sketch](decision-tent-github-writes.md)
 
