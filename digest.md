@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T07:22:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T07:30:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F2 typescript-hub-trial
+
+- 12-11 07:30 board-write by ly:orch: created F2 typescript-hub-trial (note)
 
 ## F1 window-home-follows-move
 
@@ -557,7 +561,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 08:39 board-write by ly:orch: changed T9 setup-context-cu-followup-303c9b: released, status draft → none
 - 12-10 08:39 board-write by ly:orch: changed T9 setup-context-cu-followup-303c9b: body, profile none → light, title
 - 12-10 08:39 board-write by ly:orch: changed T9 setup-context-cu-followup-303c9b: handle E3 → T9, kind note → task, status none → draft
-- 12-10 07:27 board-write by operator: created E3 setup-context-cu-followup-303c9b (note)
 
 ## tier0-refused-rungit
 
@@ -676,15 +679,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 07:37 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 07:37 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-10 07:36 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter rulings: F2 accept rank 11 left out, as ruling arbiter-r1-3e965b says, with no fixer work; F3 keep the judge directive's pointer form for every Bouncer judge, as ruling arbiter-r1-19d61c says, with no fixer work. F1 is closed by 1a1d0e0cb, which the verifier confirmed; no BLOCKING finding is open and the live gate is green.
-- 12-10 07:27 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-10 07:27 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-10 07:27 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-10 07:26 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F1 revert rank 9 (includeGitInstructions) until one launch checks it, naming it beside rank 3 as waiting on that launch, since the entry forbids relying on an unchecked mechanism and no run agent can launch; F2 accept rank 11 left out, follow-up note for the hub heddle entry; F6 keep the judge directive cut for every Bouncer judge.
 
 ## E4 setup-context-cu-followup-3e965b
 
 - 12-10 07:46 board-write by ly:orch: changed E4 setup-context-cu-followup-3e965b: status none → done
-- 12-10 07:27 board-write by operator: created E4 setup-context-cu-followup-3e965b (note)
 
 ## Events with no entry
 
@@ -757,7 +755,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 07:58 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-10 07:56 board-write by operator: changed T3 orch-role-trim: depends_on; changed E7 heddle-files-per-target: depends_on; removed T1 orch-prompt-in-bolt
 - 12-10 07:49 board-write by operator: removed T2 setup-context-cuts; removed E4 setup-context-cu-followup-3e965b
-- 12-10 07:28 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-10 07:27 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-10 07:27 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
