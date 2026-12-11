@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T11:17:21Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T11:20:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 teardown-readonly-scratch
+
+- 12-11 11:20 board-write by ly:orch: changed B1 teardown-readonly-scratch: body
+- 12-11 11:10 board-write by ly:orch: created B1 teardown-readonly-scratch (note)
 
 ## tenter-in-lym-binary
 
@@ -30,10 +35,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 09:10 board-write by ly:orch: changed T7 tent-policy-prob-followup-5959d9: profile none → solid, recipe none → darn, because operator 2026-12-11 triage go-ahead on items 1-7
 - 12-11 09:10 board-write by ly:orch: changed T7 tent-policy-prob-followup-5959d9: handle E5 → T7, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
 - 12-11 07:56 board-write by operator: created E5 tent-policy-prob-followup-5959d9 (note)
-
-## B1 teardown-readonly-scratch
-
-- 12-11 11:10 board-write by ly:orch: created B1 teardown-readonly-scratch (note)
 
 ## trial-writer-cannot-wire-hub
 
