@@ -1,22 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:55:50Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:55:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T13 dobby-friction-reflection
+## close-window-after-run-shed
 
-- 12-11 15:55 board-write by ly:orch: changed T13 dobby-friction-reflection: released, status draft → none
-
-## T10 friction-reflect-stub
-
-- 12-11 15:55 board-write by ly:orch: changed T10 friction-reflect-stub: released, status draft → none
-
-## T6 friction-handoff-close-window
-
-- 12-11 15:55 board-write by ly:orch: changed T6 friction-handoff-close-window: released, status draft → none
-
-## T4 close-window-after-run-shed
-
+- 12-11 15:55 landing by ly:DOBBY: close-window-after-run-shed: landed, commit unknown
 - 12-11 15:55 board-write by operator: removed T4 close-window-after-run-shed
 - 12-11 15:55 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 15:55 board-write by operator: changed T4 close-window-after-run-shed: status running · Raddle-File → done
@@ -37,6 +26,18 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:24 board-write by ly:orch: changed E4 close-window-after-run-shed: body
 - 12-11 10:18 board-write by ly:orch: changed E4 close-window-after-run-shed: body, title
 - 12-11 10:13 board-write by ly:orch: created E4 close-window-after-run-shed (note)
+
+## T13 dobby-friction-reflection
+
+- 12-11 15:55 board-write by ly:orch: changed T13 dobby-friction-reflection: released, status draft → none
+
+## T10 friction-reflect-stub
+
+- 12-11 15:55 board-write by ly:orch: changed T10 friction-reflect-stub: released, status draft → none
+
+## T6 friction-handoff-close-window
+
+- 12-11 15:55 board-write by ly:orch: changed T6 friction-handoff-close-window: released, status draft → none
 
 ## dag-batcher-run-followup-963d71
 
