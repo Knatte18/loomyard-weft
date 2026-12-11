@@ -1,0 +1,10 @@
+_lym/plan/00-overview.md
+_lym/plan/03-bouncer-hooks-split.md
+_lym/plan/04-decide-takes-a-reading.md
+_lym/plan/05-autonomy-cells-config.md
+_lym/plan/07-readers-carry-the-reading.md
+_lym/plan/08-cells-move.md
+_lym/plan/12-resolved-autonomy-table.md
+_lym/plan/13-autonomy-page.md
+_lym/plan/14-prose-names-rows.md
+_lym/plan/15-glossary-docs-pattern.md
