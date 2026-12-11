@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "b5e7ad90f147c97021ed858828f28cc0be80384c",
+  "added_decisions": [
+    {
+      "title": "Back channel over D-Bus with godbus; the journal stays as fallback",
+      "digest": "5ea281bf49c58f2e46eb19c2847bcfd3b1ac4b449a6c780236f9af54cfc9b706"
+    }
+  ]
+}
