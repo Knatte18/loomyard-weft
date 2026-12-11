@@ -1,13 +1,13 @@
 {
   "current_producer": "Code-Bouncer",
-  "state": "running",
-  "error": "",
-  "pending_by": "shed",
+  "state": "awaiting",
+  "error": "bouncer Code-Bouncer: round 1 escalated to the parent (cause: budget); brief at /home/knatte/Code/loomyard-LYMHUB/tent-credentials-out/_lym/reviews/code/round-1-escalation.md; decide with `lym loom circling accept tent-credentials-out` or `lym loom circling continue tent-credentials-out`, then run `lym loom resume` in the task worktree to resume",
+  "parent_notice": "Review segment of task `tent-credentials-out` needs a decision: review the brief at `/home/knatte/Code/loomyard-LYMHUB/tent-credentials-out/_lym/reviews/code/round-1-escalation.md` with a one-shot fork. Way forward: decide with \"lym loom circling accept tent-credentials-out\" or \"lym loom circling continue tent-credentials-out\".",
   "pause_requested": false,
   "activity": {
     "now": "Code-Bouncer",
     "last": "Code-Bouncer → awaiting",
-    "wait": ""
+    "wait": "bouncer Code-Bouncer: round 1 escalated to the parent (cause: budget); brief at /home/knatte/Code/loomyard-LYMHUB/tent-credentials-out/_lym/reviews/code/round-1-escalation.md; decide with `lym loom circling accept tent-credentials-out` or `lym loom circling continue tent-credentials-out`, then run `lym loom resume` in the task worktree to resume"
   },
   "history": [
     {
@@ -163,6 +163,14 @@
       "class": "stale-build",
       "settle": "orch",
       "halt": "Code-Bouncer/20261211T160854.870354634Z-1"
+    },
+    {
+      "producer": "Code-Bouncer",
+      "outcome": "awaiting",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/tent-credentials-out/_lym/reviews/code/round-1-bouncer-ledger.md",
+      "at": "2026-12-11T16:08:56Z",
+      "started_at": "2026-12-11T16:08:56Z",
+      "by": "shed"
     }
   ],
   "product": {
