@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:19:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:20:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## F1 ts-gui-testing
@@ -759,6 +759,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 09:20 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `tenter-config-di-followup-9cd3e7`, `trial-writer-cannot-wire-hub`, `ts-gui-testing`; notes gone: none, because The three notes touch different packages (config for the closed area, gate tiers, fabric and loom), so each is a group of one, and none is marked due, so each waits for a later line. F1 also reads as work that may need a project, and E2 and E11 each pose a choice that would need a Discussion.
 - 12-11 09:11 board-write by operator: changed T8 tenter-in-lym-binary: depends_on; changed T1 tenter-config-di-followup-606710: depends_on; changed T7 tent-policy-prob-followup-5959d9: depends_on; changed T6 reed-replay-rewr-followup-f23a98: depends_on; removed T5 reed-replay-rewrap
 - 12-11 09:02 board-write by operator: changed T1 tenter-config-di-followup-606710: depends_on; removed T7 daemon-in-tent
 - 12-11 08:56 board-write by operator: removed T4 prebuilt-prune-live; removed T11 sandbox-doc-wiki-stale
