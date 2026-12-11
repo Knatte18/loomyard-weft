@@ -1,7 +1,18 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T20:08:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T20:08:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 finalize-gate-reruns-on-move
+
+- 12-11 20:08 board-write by operator: removed T2 finalize-gate-reruns-on-move
+- 12-11 20:03 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-11 20:03 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-11 20:03 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F3: Expected item 1 is met by the existing parent lock and landing queue, which hold the parent still during the locked Finalize gate and batch siblings; the lock-free pre-verify is deliberately lockless and its rerun over a non-inert parent move is an accepted gap, while inert-only moves now carry. F1 and F2 fixed; no BLOCKING finding; live gate green.
+- 12-11 19:49 run-start by ly:DOBBY: started the run's first pass
+- 12-11 19:26 board-write by ly:orch: changed T2 finalize-gate-reruns-on-move: released, status draft → none
+- 12-11 19:26 board-write by ly:orch: changed T2 finalize-gate-reruns-on-move: profile none → solid, recipe none → darn
+- 12-11 19:26 board-write by ly:orch: changed T2 finalize-gate-reruns-on-move: depends_on, handle B2 → T2, kind note → task, status none → draft
 
 ## strand-broker-daemon
 
@@ -32,16 +43,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 20:05 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 19:25 run-start by ly:DOBBY: started the run's first pass
 - 12-11 14:10 board-write by ly:orch: changed T9 tented-verbs-via-broker: released, status draft → none
-
-## finalize-gate-reruns-on-move
-
-- 12-11 20:03 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-11 20:03 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-11 20:03 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F3: Expected item 1 is met by the existing parent lock and landing queue, which hold the parent still during the locked Finalize gate and batch siblings; the lock-free pre-verify is deliberately lockless and its rerun over a non-inert parent move is an accepted gap, while inert-only moves now carry. F1 and F2 fixed; no BLOCKING finding; live gate green.
-- 12-11 19:49 run-start by ly:DOBBY: started the run's first pass
-- 12-11 19:26 board-write by ly:orch: changed T2 finalize-gate-reruns-on-move: released, status draft → none
-- 12-11 19:26 board-write by ly:orch: changed T2 finalize-gate-reruns-on-move: profile none → solid, recipe none → darn
-- 12-11 19:26 board-write by ly:orch: changed T2 finalize-gate-reruns-on-move: depends_on, handle B2 → T2, kind note → task, status none → draft
 
 ## E4 git-under-tent-freeze
 
