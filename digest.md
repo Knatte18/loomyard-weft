@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-11T12:19:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T4 area-network-policy
+## S1 area-network-policy
 
+- 12-11 12:19 board-write by operator: changed S1 area-network-policy: handle T4 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-11 12:19 board-write by operator: changed T4 area-network-policy: discussed, record_body_sha256
 - 12-11 11:09 run-start by ly:DOBBY: started the run's first pass
 - 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: released
