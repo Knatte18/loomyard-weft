@@ -1,0 +1,1110 @@
+diff --git a/contracts/recipes/arras-recipe.yaml b/contracts/recipes/arras-recipe.yaml
+index e18904e87..35eb9300e 100644
+--- a/contracts/recipes/arras-recipe.yaml
++++ b/contracts/recipes/arras-recipe.yaml
+@@ -11,7 +11,7 @@
+ #
+ # The main line is Preflight, Record-Seed, Ahead-Check, Ahead-Await, Drift-Baseline, Parts-Write, Parts-Plan-Write, Plan-Write,
+ # the Plan-Review ring, Dependency-Await, Drift-Await, Drift-Expect, Weave, Parent-Align, the Drift-Verify, the Code-Review ring, Drift-Recheck, Describe,
+-# PR-Review, Finalize and Friction-Reflect.
++# PR-Review and Finalize.
+ # Record-Seed writes the board entry's stored decision record when the run has no record,
+ # and writes nothing over a record the run's Discussion approved.
+ # The Drift rows carry entry_gate: drift.enabled, so a hub that leaves regression off records
+@@ -50,9 +50,6 @@
+ # Finalize declares no on_reroute: it settles a fixer change in place, through its own fix review
+ # and the fixer, and never sends the run back to an earlier row.
+ #
+-# Friction-Reflect is outside the escalate-to-a-human set: it also carries no on_stuck, but it always
+-# returns Done and never Stuck.
+-#
+ # Parent-Align follows Weave and brings the parent's upstream tip into the task branch with no parent
+ # lock, then hands to the Code-Review perch.
+ # Finalize is the only row that lands on the parent, under the parent lock.
+@@ -98,7 +95,7 @@ amendment_target: Plan-Burler-Review
+ contract: loom
+ verify_source: plan
+ terminals:
+-  - Friction-Reflect
++  - Finalize
+ 
+ producers:
+   - name: Preflight
+@@ -588,14 +585,7 @@ producers:
+   # reroutes, and a conflict or a large merge lands through the gate.
+   - name: Finalize
+     engine: Finalize
+-    # Hands off to the Friction-Reflect stub rather than ending the run.
+-    on_done: Friction-Reflect
+-
+-  # Friction-Reflect is a stub that returns Done at once and spawns no agent.
+-  # It stays the recipe's sole terminal, so the engine persists state,
+-  # and a status naming it resumes to the run's end.
+-  - name: Friction-Reflect
+-    engine: FrictionReflect
++    # Finalize is the recipe's sole terminal.
+     # on_done is explicitly empty: the empty value is load-bearing and is what ends the whole run
+     # quietly, per shedengine.ProducerDef.OnDone's own field doc.
+     on_done: ""
+diff --git a/contracts/recipes/darn-recipe.yaml b/contracts/recipes/darn-recipe.yaml
+index 1245bb8e9..541441bea 100644
+--- a/contracts/recipes/darn-recipe.yaml
++++ b/contracts/recipes/darn-recipe.yaml
+@@ -26,8 +26,7 @@
+ # Drift-Recheck runs the same check on the code the perch's fixes changed, so a Stuck of either row
+ # halts the run with the fix route and the parent's amendment in its reason.
+ # No compare sees a Finalize merge and its fixer.
+-# PR-Review carries no on_stuck because its Stuck halts the run, and no on_reroute, since its session fixes findings in place;
+-# Friction-Reflect carries none because it never returns Stuck.
++# PR-Review carries no on_stuck because its Stuck halts the run, and no on_reroute, since its session fixes findings in place.
+ # PR-Review carries no entry_gate either: whether it opens a pull request reads the parent's anchor, a
+ # board field and the origin, which the row decides in its own call.
+ #
+@@ -61,7 +60,7 @@ entry: Preflight
+ contract: loom
+ verify_source: tree_scope
+ terminals:
+-  - Friction-Reflect
++  - Finalize
+ 
+ producers:
+   - name: Preflight
+@@ -323,14 +322,7 @@ producers:
+   # reroutes, and a conflict or a large merge lands through the gate.
+   - name: Finalize
+     engine: Finalize
+-    # Hands off to the Friction-Reflect stub rather than ending the run.
+-    on_done: Friction-Reflect
+-
+-  # Friction-Reflect is a stub that returns Done at once and spawns no agent.
+-  # It stays the recipe's sole terminal, so the engine persists state,
+-  # and a status naming it resumes to the run's end.
+-  - name: Friction-Reflect
+-    engine: FrictionReflect
++    # Finalize is the recipe's sole terminal.
+     # on_done is explicitly empty: the empty value is load-bearing and is what ends the whole run
+     # quietly, per shedengine.ProducerDef.OnDone's own field doc.
+     on_done: ""
+diff --git a/contracts/recipes/hardener-recipe.yaml b/contracts/recipes/hardener-recipe.yaml
+index 991578299..3382bcf7e 100644
+--- a/contracts/recipes/hardener-recipe.yaml
++++ b/contracts/recipes/hardener-recipe.yaml
+@@ -26,7 +26,6 @@
+ # Record-Write and Describe carry none either, and a Stuck of one halts the run for the parent.
+ # PR-Review carries no on_stuck because its Stuck halts the run, and no entry_gate:
+ # whether it opens a pull request reads the parent's anchor, a board field and the origin, which the row decides in its own call.
+-# Friction-Reflect carries no on_stuck because it never returns Stuck.
+ # Finalize declares no on_reroute: it settles a fixer change in place and never sends the run back to the ring.
+ 
+ version: 1
+@@ -35,7 +34,7 @@ entry: Preflight
+ contract: loom
+ verify_source: tree_scope
+ terminals:
+-  - Friction-Reflect
++  - Finalize
+ 
+ producers:
+   - name: Preflight
+@@ -188,14 +187,7 @@ producers:
+   # The lock is released on every way out.
+   - name: Finalize
+     engine: Finalize
+-    # Hands off to the Friction-Reflect stub rather than ending the run.
+-    on_done: Friction-Reflect
+-
+-  # Friction-Reflect is a stub that returns Done at once and spawns no agent.
+-  # It stays the recipe's sole terminal, so the engine persists state,
+-  # and a status naming it resumes to the run's end.
+-  - name: Friction-Reflect
+-    engine: FrictionReflect
++    # Finalize is the recipe's sole terminal.
+     # on_done is explicitly empty: the empty value is load-bearing and is what ends the whole run
+     # quietly, per shedengine.ProducerDef.OnDone's own field doc.
+     on_done: ""
+diff --git a/contracts/recipes/sampler-recipe.yaml b/contracts/recipes/sampler-recipe.yaml
+index c1fc8f7e9..d22b51c0c 100644
+--- a/contracts/recipes/sampler-recipe.yaml
++++ b/contracts/recipes/sampler-recipe.yaml
+@@ -40,8 +40,7 @@
+ # fix halts the run for the orch.
+ # Record-Write, the Drift rows, Sampler-Session and Describe carry none either: a Stuck of each halts the run for the parent
+ # with the ways forward in its reason.
+-# PR-Review carries no on_stuck because its Stuck halts the run, and no on_reroute, since its session fixes findings in place;
+-# Friction-Reflect carries none because it never returns Stuck.
++# PR-Review carries no on_stuck because its Stuck halts the run, and no on_reroute, since its session fixes findings in place.
+ # Code-Bouncer keeps its sampler.code_review entry gate, so with the review off the verb answers fix-here.
+ # PR-Review carries no entry_gate either: whether it opens a pull request reads the parent's anchor, a
+ # board field and the origin, which the row decides in its own call.
+@@ -55,7 +54,7 @@ entry: Preflight
+ contract: loom
+ verify_source: tree_scope
+ terminals:
+-  - Friction-Reflect
++  - Finalize
+ 
+ producers:
+   - name: Preflight
+@@ -276,14 +275,7 @@ producers:
+   # reroutes, and a conflict or a large merge lands through the gate.
+   - name: Finalize
+     engine: Finalize
+-    # Hands off to the Friction-Reflect stub rather than ending the run.
+-    on_done: Friction-Reflect
+-
+-  # Friction-Reflect is a stub that returns Done at once and spawns no agent.
+-  # It stays the recipe's sole terminal, so the engine persists state,
+-  # and a status naming it resumes to the run's end.
+-  - name: Friction-Reflect
+-    engine: FrictionReflect
++    # Finalize is the recipe's sole terminal.
+     # on_done is explicitly empty: the empty value is load-bearing and is what ends the whole run
+     # quietly, per shedengine.ProducerDef.OnDone's own field doc.
+     on_done: ""
+diff --git a/contracts/recipes/tapestry-recipe.yaml b/contracts/recipes/tapestry-recipe.yaml
+index 9da351d90..dcce8eb6c 100644
+--- a/contracts/recipes/tapestry-recipe.yaml
++++ b/contracts/recipes/tapestry-recipe.yaml
+@@ -3,7 +3,7 @@
+ #
+ # It is two block rows and no row of its own:
+ # the Motif block runs motif-recipe.yaml's Discussion-Write and Discussion-Review ring inline,
+-# and the Arras block runs arras-recipe.yaml's rows inline, from Preflight to Friction-Reflect.
++# and the Arras block runs arras-recipe.yaml's rows inline, from Preflight to Finalize.
+ # Each row is defined once, in the recipe its block names, so tapestry's rows are motif's followed by arras's.
+ # The rows keep their names inside a block, so a run resumes by row name.
+ # The header of each of those recipes states the routing of its rows.
+@@ -20,7 +20,7 @@ amendment_target: Plan-Burler-Review
+ contract: loom
+ verify_source: plan
+ terminals:
+-  - Friction-Reflect
++  - Finalize
+ 
+ producers:
+   # Motif runs the motif recipe inline: Discussion-Write and the Discussion-Review ring.
+@@ -33,7 +33,7 @@ producers:
+     on_done: Arras
+ 
+   # Arras runs the arras recipe inline: Preflight, Record-Seed and every row after them.
+-  # It is the recipe's last row, so its empty on_done ends the run once its own last row, Friction-Reflect, does,
++  # It is the recipe's last row, so its empty on_done ends the run once its own last row, Finalize, does,
+   # and its block_gate always holds, so no skip falls back to the block's entry.
+   - name: Arras
+     block: arras
+diff --git a/docs/loomyard-overview.svg b/docs/loomyard-overview.svg
+index eafacfca3..adfe44da2 100644
+--- a/docs/loomyard-overview.svg
++++ b/docs/loomyard-overview.svg
+@@ -136,7 +136,7 @@
+     <path d="M183,468 L302,468 M183,462 L183,468 M302,462 L302,468"/>
+     <path d="M576,468 L695,468 M576,462 L576,468 M695,462 L695,468"/>
+   </g>
+-  <text x="373" y="486" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2f855a">each green bracket is a review segment with its own perch; Friction-Reflect follows Finalize</text>
++  <text x="373" y="486" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2f855a">each green bracket is a review segment with its own perch</text>
+ 
+   <!-- drift band over the rows it brackets -->
+   <rect x="183" y="496" width="512" height="22" rx="11" fill="#fffaf0" stroke="#dd6b20" stroke-dasharray="5 4"/>
+diff --git a/docs/overview.md b/docs/overview.md
+index c3a1fcfb1..be2cfb596 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -384,7 +384,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/langtable/           lym's shipped language table: one row per language with its files and gate facts and the adapter kinds behind them, the closed set of kinds per concern, and the sole parser of the embedded table file
+ ├── internal/lenses/              the `lenses.yaml` config: the lens and fan library burler, tapestry and darn read, holding only the names a repo tuned while the template, with the language layer a hub picks laid over it, supplies the rest, and the fan key grammar tapestry and darn share
+ ├── internal/mergeresolve/        the merge-in and LLM conflict-resolution engine that the producers of `internal/landingshed` call
+-├── internal/frictionengine/      the friction reflection agent's launch spec and prompt over the notes several runs handed on, the scan of the hub friction directory's `runs/<slug>/` layout, and the statuses a loom run reports; a dobby starts and settles the agent, loom's terminal Friction-Reflect row is a stub that runs no reflection, and no halt or stop runs one
++├── internal/frictionengine/      the friction reflection agent's launch spec and prompt over the notes several runs handed on, the scan of the hub friction directory's `runs/<slug>/` layout, and the statuses a loom run reports; a dobby starts and settles the agent, and no loom row, halt or stop runs one
+ ├── internal/hubgeom/             the hub-mode told-geometry teller that converts a resolved `lymcwd.Location` into each engine's geometry struct
+ ├── internal/standalonegeom/      the told-mode geometry teller that builds each engine's geometry struct from told absolute path strings
+ ├── internal/cliwire/             the shared standalone/hub wiring resolver for the standalone-capable CLIs, the layer that runs after `preflight.ResolveMode` has chosen a mode
+@@ -1662,7 +1662,7 @@ User-facing modules each get one `lym <module>` namespace:
+   it behaves like `blocked` for resume.
+   It spends no bounce budget, triggers no friction reflection and raises no anomaly.
+   A `blocked` or `failed` halt writes a Go halt note and starts no reflection;
+-  the run's Friction-Reflect row is a stub that runs none either,
++  no row of the run runs one either,
+   and a dobby reflects over the note once the run's `Land` hands it on.
+   A review segment settles a spent bounce budget by the soft-cap rule.
+   The rule reads the judge's per-finding `mechanical` or `design-wrong` fix tags.
+diff --git a/internal/loomcli/checklist_test.go b/internal/loomcli/checklist_test.go
+index 1b36d040d..303747ed6 100644
+--- a/internal/loomcli/checklist_test.go
++++ b/internal/loomcli/checklist_test.go
+@@ -579,7 +579,7 @@ func TestRenderChecklist(t *testing.T) {
+ 				"[ ] 7. Drift-Verify",
+ 				"[>] 8. Code-Review 2m rounds 0",
+ 				"  10:10 2m Code-Bouncer running",
+-				"[ ] 9. Drift-Recheck", "[ ] 10. Describe", "[ ] 11. PR-Review", "[ ] 12. Finalize", "[ ] 13. Friction-Reflect",
++				"[ ] 9. Drift-Recheck", "[ ] 10. Describe", "[ ] 11. PR-Review", "[ ] 12. Finalize",
+ 				"loom running | now working", "running Code-Bouncer, no wait recorded",
+ 			},
+ 		},
+diff --git a/internal/loomcli/cli.go b/internal/loomcli/cli.go
+index c59794923..186a262f5 100644
+--- a/internal/loomcli/cli.go
++++ b/internal/loomcli/cli.go
+@@ -544,7 +544,7 @@ run's seed records. The tapestry recipe's main steps are, in order:
+   Plan and its review
+   Weave, which implements the plan
+   Parent-Align, which merges in the parent branch, then the code review
+-  Describe, PR-Review, Finalize and Friction-Reflect
++  Describe, PR-Review and Finalize
+ 
+ A review runs rounds of reviewer, fixer and judge. When its round budget is
+ spent, the run either goes on or halts, by what is still open.
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index 8762fbe42..7b10ba79c 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -6,7 +6,7 @@
+ // A run's shed and routing come from one recipe-keyed builder in `internal/loomrecipe`, pawl's recipe included.
+ // The wiring branches on the recipe's rows and keys, never its name, and an empty recipe reads as tapestry.
+ //
+-// No run reflects its friction notes: the terminal Friction-Reflect row is a stub that spawns no agent.
++// No run reflects its friction notes: a run ends at its Finalize row, and no row spawns a reflection agent.
+ // A `blocked` or `failed` halt and an interrupted stop write their Go halt note and spawn no reflection,
+ // so no stop holds the driver lock for a friction session and `lym loom resume` never waits on one.
+ // An interrupted stop's note carries the `interrupted-stop` anomaly kind, never `producer-hard-failure`.
+diff --git a/internal/loomcli/prepush.go b/internal/loomcli/prepush.go
+index 404942a76..d25b3d6cc 100644
+--- a/internal/loomcli/prepush.go
++++ b/internal/loomcli/prepush.go
+@@ -196,9 +196,9 @@ func prePushCheckOf(location *lymcwd.Location, runID string, skipOnPause func()
+ 				fabricengine.EnvSyncOptions(),
+ 				func() (bool, error) { return fabricengine.IsPrimeWorktree(location) },
+ 				skipOnPause,
+-				func() (string, error) {
++				func() (string, shedengine.State, error) {
+ 					status, _, err := state.ReadJSON[shedengine.Status](shedrun.StatusFile(location, runID), shedrun.StatusLock(location, runID))
+-					return status.CurrentProducer, err
++					return status.CurrentProducer, status.State, err
+ 				},
+ 			)
+ 		},
+@@ -230,11 +230,11 @@ func prePushCheckOf(location *lymcwd.Location, runID string, skipOnPause func()
+ 
+ // skipsCheck reports whether a run's commit or push needs no pre-push check.
+ // It needs none when pushes or git are off, the pair is the prime, or a pause the check yields to covers the run.
+-// It also needs none when the run stands at Finalize, which judges origin and its owners itself.
++// It also needs none while Finalize runs, which judges origin and its owners itself.
+ // Each read runs only when the ones before it left the answer open, and a failed read is returned with false.
+ // isPrime reads whether the pair is the prime, pauseCovers whether a pause the check yields to covers the run;
+-// currentProducer returns the producer the run's status file names, empty when it has no status.
+-func skipsCheck(opts fabricengine.SyncOptions, isPrime func() (bool, error), pauseCovers func() bool, currentProducer func() (string, error)) (bool, error) {
++// currentProducer returns the producer and state the run's status file names, both empty when it has no status.
++func skipsCheck(opts fabricengine.SyncOptions, isPrime func() (bool, error), pauseCovers func() bool, currentProducer func() (string, shedengine.State, error)) (bool, error) {
+ 	if opts.SkipGit || opts.SkipPush {
+ 		return true, nil
+ 	}
+@@ -245,11 +245,11 @@ func skipsCheck(opts fabricengine.SyncOptions, isPrime func() (bool, error), pau
+ 	if pauseCovers() {
+ 		return true, nil
+ 	}
+-	producer, err := currentProducer()
++	producer, runState, err := currentProducer()
+ 	if err != nil {
+ 		return false, err
+ 	}
+-	return producer == loomshed.NameFinalize, nil
++	return producer == loomshed.NameFinalize && runState != shedengine.StateDone, nil
+ }
+ 
+ // guard runs the check and returns nil when the work may go.
+diff --git a/internal/loomcli/prepush_test.go b/internal/loomcli/prepush_test.go
+index 6771b1aba..b35ba45a7 100644
+--- a/internal/loomcli/prepush_test.go
++++ b/internal/loomcli/prepush_test.go
+@@ -17,6 +17,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/runpusher"
++	"github.com/Knatte18/loomyard/internal/shedengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -446,6 +447,7 @@ func TestSkipsCheck(t *testing.T) {
+ 		primeErr         error
+ 		paused           bool
+ 		producer         string
++		runState         shedengine.State
+ 		producerErr      error
+ 		want             bool
+ 		wantErr          bool
+@@ -456,7 +458,8 @@ func TestSkipsCheck(t *testing.T) {
+ 		{name: "Prime", prime: true, want: true},
+ 		{name: "PrimeUnreadable", primeErr: errors.New("no hub"), wantErr: true},
+ 		{name: "PauseCoversTheRun", paused: true, want: true},
+-		{name: "AtFinalize", producer: loomshed.NameFinalize, want: true, wantProducerRead: true},
++		{name: "AtFinalize", producer: loomshed.NameFinalize, runState: shedengine.StateRunning, want: true, wantProducerRead: true},
++		{name: "DoneAtFinalize", producer: loomshed.NameFinalize, runState: shedengine.StateDone, wantProducerRead: true},
+ 		{name: "AtAnotherProducer", producer: "Code-Review", wantProducerRead: true},
+ 		{name: "NoStatusFile", wantProducerRead: true},
+ 		{name: "StatusUnreadable", producerErr: errors.New("status locked"), wantErr: true, wantProducerRead: true},
+@@ -470,9 +473,9 @@ func TestSkipsCheck(t *testing.T) {
+ 				tt.opts,
+ 				func() (bool, error) { return tt.prime, tt.primeErr },
+ 				func() bool { return tt.paused },
+-				func() (string, error) {
++				func() (string, shedengine.State, error) {
+ 					producerRead = true
+-					return tt.producer, tt.producerErr
++					return tt.producer, tt.runState, tt.producerErr
+ 				},
+ 			)
+ 
+diff --git a/internal/loomcli/wiring_commitstatus_test.go b/internal/loomcli/wiring_commitstatus_test.go
+index 30d58dabd..18996b357 100644
+--- a/internal/loomcli/wiring_commitstatus_test.go
++++ b/internal/loomcli/wiring_commitstatus_test.go
+@@ -123,7 +123,7 @@ func TestNewCommitStatusSeam_BoardStatus(t *testing.T) {
+ 		{"PR-Gate", "awaiting", false},
+ 		{"Finalize", "running", false},
+ 		{"Finalize", "paused", false},
+-		{"Friction-Reflect", "done", false},
++		{"Finalize", "done", false},
+ 	}
+ 	for _, st := range steps {
+ 		failNext = st.fail
+diff --git a/internal/loomrecipe/blockrecipes_test.go b/internal/loomrecipe/blockrecipes_test.go
+index e227e87dd..13288455a 100644
+--- a/internal/loomrecipe/blockrecipes_test.go
++++ b/internal/loomrecipe/blockrecipes_test.go
+@@ -212,7 +212,7 @@ func TestMotifRecipeRunsAlone(t *testing.T) {
+ }
+ 
+ // TestArrasRecipeRunsAlone asserts the arras recipe builds under the loom contract as a run of its own.
+-// It holds the tapestry rows from Preflight on and no Discussion row, and its run ends on Friction-Reflect's Done.
++// It holds the tapestry rows from Preflight on and no Discussion row, and its run ends on Finalize's Done.
+ func TestArrasRecipeRunsAlone(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -233,7 +233,7 @@ func TestArrasRecipeRunsAlone(t *testing.T) {
+ 	if !slices.Equal(names, want) {
+ 		t.Errorf("New(arras) rows = %v; want %v", names, want)
+ 	}
+-	if last := shed.Producers[len(shed.Producers)-1]; last.Name != loomshed.NameFrictionReflect || last.OnDone != "" {
+-		t.Errorf("arras last row = %q with OnDone %q; want %q with an empty OnDone, which ends the run", last.Name, last.OnDone, loomshed.NameFrictionReflect)
++	if last := shed.Producers[len(shed.Producers)-1]; last.Name != loomshed.NameFinalize || last.OnDone != "" {
++		t.Errorf("arras last row = %q with OnDone %q; want %q with an empty OnDone, which ends the run", last.Name, last.OnDone, loomshed.NameFinalize)
+ 	}
+ }
+diff --git a/internal/loomrecipe/darnrecipe_test.go b/internal/loomrecipe/darnrecipe_test.go
+index 025b9306f..8ad7c8c86 100644
+--- a/internal/loomrecipe/darnrecipe_test.go
++++ b/internal/loomrecipe/darnrecipe_test.go
+@@ -37,7 +37,6 @@ var wantDarnProducerTable = []wantProducerRow{
+ 	{loomshed.NameDescribe, "Describe", reflect.TypeOf(loomshed.NewDiscussionWrite("", nil, nil))},
+ 	{loomshed.NamePRReview, "PRReview", reflect.TypeOf(&landingshed.PRReview{})},
+ 	{loomshed.NameFinalize, "Finalize", reflect.TypeOf(&landingshed.Finalize{})},
+-	{loomshed.NameFrictionReflect, "FrictionReflect", frictionReflectProducerType()},
+ }
+ 
+ // TestNewDarn_RowsMatchTheDarnTable pins the darn recipe's rows against wantDarnProducerTable in order.
+@@ -206,8 +205,8 @@ func TestNewDarn_Routing(t *testing.T) {
+ 		if _, ok := rows[loomshed.NameParentAlign]; ok {
+ 			t.Errorf("darn recipe has a %s row; want none", loomshed.NameParentAlign)
+ 		}
+-		if finalize := rows[loomshed.NameFinalize]; finalize.OnReroute != "" || finalize.OnDone != loomshed.NameFrictionReflect || finalize.OnStuck != "" {
+-			t.Errorf("Finalize OnDone/OnStuck/OnReroute = %q/%q/%q; want %q/empty/empty", finalize.OnDone, finalize.OnStuck, finalize.OnReroute, loomshed.NameFrictionReflect)
++		if finalize := rows[loomshed.NameFinalize]; finalize.OnReroute != "" || finalize.OnDone != "" || finalize.OnStuck != "" {
++			t.Errorf("Finalize OnDone/OnStuck/OnReroute = %q/%q/%q; want all empty, so its Done ends the run", finalize.OnDone, finalize.OnStuck, finalize.OnReroute)
+ 		}
+ 		if bouncer.Segment != codeReviewSegment || review.Segment != bouncer.Segment || fix.Segment != bouncer.Segment {
+ 			t.Errorf("segments Code-Bouncer/review/fix = %q/%q/%q; want all %s", bouncer.Segment, review.Segment, fix.Segment, codeReviewSegment)
+diff --git a/internal/loomrecipe/frictionreflect_test.go b/internal/loomrecipe/frictionreflect_test.go
+deleted file mode 100644
+index 3f9e94788..000000000
+--- a/internal/loomrecipe/frictionreflect_test.go
++++ /dev/null
+@@ -1,171 +0,0 @@
+-package loomrecipe
+-
+-import (
+-	"context"
+-	"testing"
+-
+-	"github.com/Knatte18/loomyard/internal/loomshed"
+-	"github.com/Knatte18/loomyard/internal/shedbuild"
+-	"github.com/Knatte18/loomyard/internal/shedengine"
+-	"github.com/Knatte18/loomyard/internal/shedrecipe"
+-	"github.com/Knatte18/loomyard/internal/shedrun"
+-	"github.com/Knatte18/loomyard/internal/state"
+-	"github.com/Knatte18/loomyard/internal/testkit/shedfake"
+-	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+-)
+-
+-// funcProducer is a shedengine.ShedProducer fake.
+-// It counts its calls, runs an optional hook, and reports Done.
+-type funcProducer struct {
+-	calls int
+-	hook  func()
+-}
+-
+-func (p *funcProducer) Call(context.Context) (shedengine.Outcome, shedengine.OutputPointer, error) {
+-	p.calls++
+-	if p.hook != nil {
+-		p.hook()
+-	}
+-	return shedengine.Done, shedengine.OutputPointer{}, nil
+-}
+-
+-// buildFrictionShed builds loom's Shed over env, with the Finalize row's Producer replaced by finalize.
+-// The replacement keeps the real landing producer from running.
+-func buildFrictionShed(t *testing.T, env shedrecipe.Env, paths shedbuild.ShedPaths, finalize shedengine.ShedProducer) *shedengine.Shed {
+-	t.Helper()
+-	shed, err := New(shedrun.RecipeTapestry, env, paths)
+-	if err != nil {
+-		t.Fatalf("New() error = %v; want nil", err)
+-	}
+-	for i := range shed.Producers {
+-		if shed.Producers[i].Name == loomshed.NameFinalize {
+-			shed.Producers[i].Producer = finalize
+-			return shed
+-		}
+-	}
+-	t.Fatalf("New() producer list has no row named %q", loomshed.NameFinalize)
+-	return nil
+-}
+-
+-func readStatus(t *testing.T, paths shedbuild.ShedPaths) shedengine.Status {
+-	t.Helper()
+-	st, found, err := state.ReadJSON[shedengine.Status](paths.StatusPath, paths.StatusLockPath)
+-	if err != nil || !found {
+-		t.Fatalf("ReadJSON(status) found = %v, error = %v; want found and nil", found, err)
+-	}
+-	return st
+-}
+-
+-// TestFrictionReflect_StubEndsTheRun covers the two ways a run reaches the stub row:
+-// from a Finalize that reports Done, and resumed from a status whose current row is Friction-Reflect.
+-// Each ends the run done at Friction-Reflect, and no agent is spawned.
+-func TestFrictionReflect_StubEndsTheRun(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	tests := []struct {
+-		name          string
+-		startAt       string
+-		wantFinalized int
+-	}{
+-		{"FromFinalizeDone", loomshed.NameFinalize, 1},
+-		{"ResumeAtTheRow", loomshed.NameFrictionReflect, 0},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			_, env, paths := buildSequenceFixture(t)
+-			finalize := &funcProducer{}
+-			shed := buildFrictionShed(t, env, paths, finalize)
+-			resetCurrentProducer(t, paths.StatusPath, paths.StatusLockPath, tt.startAt, false)
+-
+-			result, err := shed.Run(context.Background())
+-			if err != nil {
+-				t.Fatalf("Run() error = %v; want nil", err)
+-			}
+-			if result.Outcome != shedengine.RunDone {
+-				t.Fatalf("Run() outcome = %q; want %q (reason: %s)", result.Outcome, shedengine.RunDone, result.Reason)
+-			}
+-			final := readStatus(t, paths)
+-			if final.State != shedengine.StateDone || final.CurrentProducer != loomshed.NameFrictionReflect {
+-				t.Errorf("final status = %q/%q; want %q/%q", final.CurrentProducer, final.State, loomshed.NameFrictionReflect, shedengine.StateDone)
+-			}
+-			if n := len(final.History); n == 0 || final.History[n-1].Producer != loomshed.NameFrictionReflect {
+-				t.Errorf("history = %+v; want it to end with %s", final.History, loomshed.NameFrictionReflect)
+-			}
+-			if finalize.calls != tt.wantFinalized {
+-				t.Errorf("Finalize fake calls = %d; want %d", finalize.calls, tt.wantFinalized)
+-			}
+-			if specs := env.Shuttle.(*shedfake.Shuttle).Specs; len(specs) != 0 {
+-				t.Errorf("shuttle ran %d agents; want none", len(specs))
+-			}
+-		})
+-	}
+-}
+-
+-func TestFrictionReflect_PauseDuringFinalizeHaltsAtTheRow(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	_, env, paths := buildSequenceFixture(t)
+-	finalize := &funcProducer{}
+-	finalize.hook = func() {
+-		err := state.UpdateJSON(paths.StatusPath, paths.StatusLockPath, func(cur shedengine.Status, _ bool) (shedengine.Status, error) {
+-			cur.PauseRequested = true
+-			return cur, nil
+-		})
+-		if err != nil {
+-			t.Errorf("state.UpdateJSON(pause) error = %v", err)
+-		}
+-	}
+-	shed := buildFrictionShed(t, env, paths, finalize)
+-	resetCurrentProducer(t, paths.StatusPath, paths.StatusLockPath, loomshed.NameFinalize, false)
+-
+-	result, err := shed.Run(context.Background())
+-	if err != nil {
+-		t.Fatalf("first Run() error = %v; want nil", err)
+-	}
+-	if result.Outcome != shedengine.RunPaused || result.HaltedProducer != loomshed.NameFrictionReflect {
+-		t.Fatalf("first Run() = %q at %q; want %q at %q", result.Outcome, result.HaltedProducer, shedengine.RunPaused, loomshed.NameFrictionReflect)
+-	}
+-	st := readStatus(t, paths)
+-	if st.State != shedengine.StatePaused || st.CurrentProducer != loomshed.NameFrictionReflect {
+-		t.Errorf("status after pause = %q/%q; want %q/%q", st.CurrentProducer, st.State, loomshed.NameFrictionReflect, shedengine.StatePaused)
+-	}
+-	if last := st.History[len(st.History)-1].Producer; last != loomshed.NameFinalize {
+-		t.Errorf("history last producer = %q; want %q", last, loomshed.NameFinalize)
+-	}
+-
+-	shed2 := buildFrictionShed(t, env, paths, finalize)
+-	result2, err := shed2.Run(context.Background())
+-	if err != nil {
+-		t.Fatalf("second Run() error = %v; want nil", err)
+-	}
+-	if result2.Outcome != shedengine.RunDone {
+-		t.Fatalf("second Run() outcome = %q; want %q (reason: %s)", result2.Outcome, shedengine.RunDone, result2.Reason)
+-	}
+-	if finalize.calls != 1 {
+-		t.Errorf("Finalize fake calls = %d; want 1 in total", finalize.calls)
+-	}
+-}
+-
+-func TestFrictionReflect_PreChangeDoneAtFinalizeShortCircuits(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	_, env, paths := buildSequenceFixture(t)
+-	finalize := &funcProducer{}
+-	shed := buildFrictionShed(t, env, paths, finalize)
+-	err := state.UpdateJSON(paths.StatusPath, paths.StatusLockPath, func(cur shedengine.Status, _ bool) (shedengine.Status, error) {
+-		cur.CurrentProducer = loomshed.NameFinalize
+-		cur.State = shedengine.StateDone
+-		return cur, nil
+-	})
+-	if err != nil {
+-		t.Fatalf("state.UpdateJSON: %v", err)
+-	}
+-
+-	result, err := shed.Run(context.Background())
+-	if err != nil {
+-		t.Fatalf("Run() error = %v; want nil", err)
+-	}
+-	if result.Outcome != shedengine.RunDone {
+-		t.Fatalf("Run() outcome = %q; want %q (reason: %s)", result.Outcome, shedengine.RunDone, result.Reason)
+-	}
+-	if finalize.calls != 0 {
+-		t.Errorf("Finalize calls = %d; want 0", finalize.calls)
+-	}
+-}
+diff --git a/internal/loomrecipe/hardenerrecipe_test.go b/internal/loomrecipe/hardenerrecipe_test.go
+index 0d8854924..1ceab14af 100644
+--- a/internal/loomrecipe/hardenerrecipe_test.go
++++ b/internal/loomrecipe/hardenerrecipe_test.go
+@@ -49,7 +49,7 @@ func TestHardenerRecipe(t *testing.T) {
+ 		}
+ 		want := []string{
+ 			loomshed.NamePreflight, loomshed.NameRecordWrite, loomshed.NameHardenBouncer,
+-			loomshed.NameDescribe, loomshed.NamePRReview, loomshed.NameFinalize, loomshed.NameFrictionReflect,
++			loomshed.NameDescribe, loomshed.NamePRReview, loomshed.NameFinalize,
+ 		}
+ 		if !slices.Equal(got, want) {
+ 			t.Errorf("on_done path = %v; want %v", got, want)
+diff --git a/internal/loomrecipe/progress_test.go b/internal/loomrecipe/progress_test.go
+index c35f0011a..14251f84f 100644
+--- a/internal/loomrecipe/progress_test.go
++++ b/internal/loomrecipe/progress_test.go
+@@ -1,6 +1,6 @@
+ // progress_test.go runs shedengine.Routing.ProgressAt over loom's real recipe.
+ // It checks that every row maps to a step and that a review segment's three rows share one step.
+-// It also checks that Friction-Reflect is the last step and that a Burler current producer reports its segment's step.
++// It also checks that Finalize is the last step and that a Burler current producer reports its segment's step.
+ 
+ package loomrecipe
+ 
+@@ -15,7 +15,7 @@ import (
+ // TestRouting_ProgressAt asserts, over loom's real recipe, the progress that ProgressAt reports.
+ // Every row maps to a step; each review segment's three rows share one step.
+ // A Burler row reports its segment's step name.
+-// Friction-Reflect is the last main-line step.
++// Finalize is the last main-line step.
+ // The rows after Weave follow the recipe's tail order and reroute edges.
+ //
+ //testtiming:keep pins the exact reroute table of the tapestry tail, which the covering tests do not assert
+@@ -73,7 +73,7 @@ func TestRouting_ProgressAt(t *testing.T) {
+ 			{loomshed.NameDriftRecheck, loomshed.NameDescribe, "", ""},
+ 			{loomshed.NameDescribe, loomshed.NamePRReview, "", ""},
+ 			{loomshed.NamePRReview, loomshed.NameFinalize, "", ""},
+-			{loomshed.NameFinalize, loomshed.NameFrictionReflect, "", ""},
++			{loomshed.NameFinalize, "", "", ""},
+ 		} {
+ 			got, ok := rows[want.row]
+ 			if !ok {
+@@ -126,11 +126,11 @@ func TestRouting_ProgressAt(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("Friction-Reflect is last", func(t *testing.T) {
++	t.Run("Finalize is last", func(t *testing.T) {
+ 		t.Parallel()
+-		p := routing.ProgressAt("Friction-Reflect")
++		p := routing.ProgressAt(loomshed.NameFinalize)
+ 		if p.Step != p.Steps || len(p.Remaining) != 0 {
+-			t.Errorf("ProgressAt(Friction-Reflect) = step %d of %d, remaining %v; want the last step", p.Step, p.Steps, p.Remaining)
++			t.Errorf("ProgressAt(Finalize) = step %d of %d, remaining %v; want the last step", p.Step, p.Steps, p.Remaining)
+ 		}
+ 	})
+ }
+diff --git a/internal/loomrecipe/recipe_test.go b/internal/loomrecipe/recipe_test.go
+index f67f455b8..7bc784a48 100644
+--- a/internal/loomrecipe/recipe_test.go
++++ b/internal/loomrecipe/recipe_test.go
+@@ -394,13 +394,13 @@ func TestEntryNumbers(t *testing.T) {
+ 			"Weave": 17, "Parent-Align": 18,
+ 			"Drift-Verify": 19,
+ 			"Code-Bouncer": 20, "Code-Burler-Review": 20, "Code-Burler-Fix": 20,
+-			"Drift-Recheck": 21, "Describe": 22, "PR-Review": 23, "Finalize": 24, "Friction-Reflect": 25,
++			"Drift-Recheck": 21, "Describe": 22, "PR-Review": 23, "Finalize": 24,
+ 		}},
+ 		{"motif", shedrun.RecipeMotif, map[string]int{
+ 			"Discussion-Write": 1, "Discussion-Bouncer": 2, "Discussion-Burler-Review": 2, "Discussion-Burler-Fix": 2,
+ 		}},
+ 		{"batten", shedrun.RecipeBatten, map[string]int{"Run-Shed": 6, "Close-Window": 7, "Land": 8}},
+-		{"darn", shedrun.RecipeDarn, map[string]int{"Record-Write": 2, "Drift-Baseline": 3, "Drift-Await": 4, "Drift-Expect": 5, "Darn-Write": 6, "Drift-Verify": 7, "Code-Bouncer": 8, "Code-Burler-Review": 8, "Code-Burler-Fix": 8, "Drift-Recheck": 9, "Describe": 10, "PR-Review": 11, "Finalize": 12, "Friction-Reflect": 13}},
++		{"darn", shedrun.RecipeDarn, map[string]int{"Record-Write": 2, "Drift-Baseline": 3, "Drift-Await": 4, "Drift-Expect": 5, "Darn-Write": 6, "Drift-Verify": 7, "Code-Bouncer": 8, "Code-Burler-Review": 8, "Code-Burler-Fix": 8, "Drift-Recheck": 9, "Describe": 10, "PR-Review": 11, "Finalize": 12}},
+ 	} {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			got := numbersOf(t, tt.recipe)
+diff --git a/internal/loomrecipe/samplerrecipe_test.go b/internal/loomrecipe/samplerrecipe_test.go
+index 8dd3300ac..fc550288d 100644
+--- a/internal/loomrecipe/samplerrecipe_test.go
++++ b/internal/loomrecipe/samplerrecipe_test.go
+@@ -14,7 +14,7 @@ import (
+ )
+ 
+ // TestSamplerRecipe asserts the sampler recipe builds under the loom contract;
+-// it walks Preflight to Friction-Reflect on the Done edges.
++// it walks Preflight to Finalize on the Done edges.
+ // It also asserts that the three Code-Review rows are left out unless sampler.code_review holds;
+ // that Describe always runs; that Finalize declares no reroute; that CodePerchGate answers that gate;
+ // and that the session row is found by engine.
+@@ -40,7 +40,7 @@ func TestSamplerRecipe(t *testing.T) {
+ 			loomshed.NamePreflight, loomshed.NameRecordWrite,
+ 			loomshed.NameDriftBaseline, loomshed.NameDriftAwait, loomshed.NameDriftExpect,
+ 			loomshed.NameSamplerSession, loomshed.NameDriftVerify, loomshed.NameCodeBouncer, loomshed.NameDriftRecheck,
+-			loomshed.NameDescribe, loomshed.NamePRReview, loomshed.NameFinalize, loomshed.NameFrictionReflect,
++			loomshed.NameDescribe, loomshed.NamePRReview, loomshed.NameFinalize,
+ 		}
+ 		if !reflect.DeepEqual(got, want) {
+ 			t.Errorf("sampler on_done path = %v; want %v", got, want)
+diff --git a/internal/loomrecipe/scopeline_test.go b/internal/loomrecipe/scopeline_test.go
+index 078924e1c..1f29c0a82 100644
+--- a/internal/loomrecipe/scopeline_test.go
++++ b/internal/loomrecipe/scopeline_test.go
+@@ -27,7 +27,6 @@ func TestInClosedScope(t *testing.T) {
+ 		{"DarnDriftRecheck", shedrun.RecipeDarn, "Drift-Recheck", false, true},
+ 		{"DarnPRReview", shedrun.RecipeDarn, "PR-Review", false, true},
+ 		{"DarnFinalizeIsOutside", shedrun.RecipeDarn, "Finalize", true, false},
+-		{"DarnPastFinalize", shedrun.RecipeDarn, "Friction-Reflect", false, false},
+ 		{"DarnWriterAfterAStartedRound", shedrun.RecipeDarn, "Darn-Write", true, true},
+ 		{"TapestryWeaveBeforeTheLine", shedrun.RecipeTapestry, "Weave", false, false},
+ 		{"TapestryPlanReviewIsNoCodeReview", shedrun.RecipeTapestry, "Plan-Bouncer", false, false},
+diff --git a/internal/loomrecipe/shape_test.go b/internal/loomrecipe/shape_test.go
+index 1c7cce58d..f574920dd 100644
+--- a/internal/loomrecipe/shape_test.go
++++ b/internal/loomrecipe/shape_test.go
+@@ -74,11 +74,6 @@ func blockProducerType() reflect.Type {
+ 	return reflect.TypeOf(p)
+ }
+ 
+-// frictionReflectProducerType returns the dynamic type of the producer that loomshed.NewFrictionReflect builds.
+-func frictionReflectProducerType() reflect.Type {
+-	return reflect.TypeOf(loomshed.NewFrictionReflect(""))
+-}
+-
+ var wantProducerTable = []wantProducerRow{
+ 	{loomshed.NameMotif, shedrecipe.EngineBlock, blockProducerType()},
+ 	{loomshed.NameDiscussionWrite, "DiscussionWrite", reflect.TypeOf(loomshed.NewDiscussionWrite("", nil, nil))},
+@@ -110,7 +105,6 @@ var wantProducerTable = []wantProducerRow{
+ 	{loomshed.NameDescribe, "Describe", reflect.TypeOf(loomshed.NewDiscussionWrite("", nil, nil))},
+ 	{loomshed.NamePRReview, "PRReview", reflect.TypeOf(&landingshed.PRReview{})},
+ 	{loomshed.NameFinalize, "Finalize", reflect.TypeOf(&landingshed.Finalize{})},
+-	{loomshed.NameFrictionReflect, "FrictionReflect", frictionReflectProducerType()},
+ }
+ 
+ // testEnv builds the shedrecipe.Env and shedbuild.ShedPaths pair from envkit.FullEnv.
+@@ -273,7 +267,7 @@ func TestNew_RoutingGraphIsClean(t *testing.T) {
+ 		t.Fatalf("New() error = %v; want nil", err)
+ 	}
+ 
+-	findings := shedcheckkit.Check(shed.Producers, loomshed.NameMotif, []string{loomshed.NameFrictionReflect})
++	findings := shedcheckkit.Check(shed.Producers, loomshed.NameMotif, []string{loomshed.NameFinalize})
+ 	for _, f := range findings {
+ 		t.Errorf("%s", f.String())
+ 	}
+diff --git a/internal/loomrecipe/testdata/tapestry-rows-before-motif.yaml b/internal/loomrecipe/testdata/tapestry-rows-before-motif.yaml
+index 10b755775..9eae7f3fb 100644
+--- a/internal/loomrecipe/testdata/tapestry-rows-before-motif.yaml
++++ b/internal/loomrecipe/testdata/tapestry-rows-before-motif.yaml
+@@ -6,7 +6,7 @@
+ #
+ # The main line is Preflight, Discussion-Write, the Discussion-Review ring,
+ # Drift-Baseline, Parts-Write, Parts-Plan-Write, Plan-Write, the Plan-Review ring, Drift-Await, Drift-Expect, Weave, Parent-Align, the
+-# Drift-Verify, the Code-Review ring, Drift-Recheck, Describe, PR-Review, Finalize and Friction-Reflect.
++# Drift-Verify, the Code-Review ring, Drift-Recheck, Describe, PR-Review and Finalize.
+ # The Drift rows carry entry_gate: drift.enabled, so a hub that leaves regression off records
+ # each of them Skipped and spawns or runs nothing for them.
+ # Parts-Write and Parts-Plan-Write carry entry_gate: tapestry.plan.split, and Plan-Write carries entry_gate: tapestry.plan.split != true.
+@@ -42,9 +42,6 @@
+ # Finalize declares no on_reroute: it settles a fixer change in place, through its own fix review
+ # and the fixer, and never sends the run back to an earlier row.
+ #
+-# Friction-Reflect is outside the escalate-to-a-human set: it also carries no on_stuck, but it always
+-# returns Done and never Stuck.
+-#
+ # Parent-Align follows Weave and brings the parent's upstream tip into the task branch with no parent
+ # lock, then hands to the Code-Review perch.
+ # Finalize takes the parent lock first and is the only row that lands on the parent.
+@@ -106,7 +103,7 @@ amendment_target: Plan-Burler-Review
+ contract: loom
+ verify_source: plan
+ terminals:
+-  - Friction-Reflect
++  - Finalize
+ 
+ producers:
+   - name: Preflight
+@@ -645,15 +642,6 @@ producers:
+   # reroutes, and a conflict or a large merge lands through the gate.
+   - name: Finalize
+     engine: Finalize
+-    # Hands off to the reflection row rather than ending the run.
+-    on_done: Friction-Reflect
+-
+-  # Friction-Reflect runs the Tier 2 friction reflection under the run lock and is the recipe's
+-  # sole terminal, so the engine persists state: done only after the reflection returns (batten's
+-  # Run-Shed row reads that done as "finished" and tears the worktree down, deleting the friction
+-  # notes). It always returns Done, and reflects under step as under run.
+-  - name: Friction-Reflect
+-    engine: FrictionReflect
+     # on_done is explicitly empty: the empty value is load-bearing and is what ends the whole run
+     # quietly, per shedengine.ProducerDef.OnDone's own field doc.
+     on_done: ""
+diff --git a/internal/loomshed/frictionreflect.go b/internal/loomshed/frictionreflect.go
+deleted file mode 100644
+index 0b1c38e8e..000000000
+--- a/internal/loomshed/frictionreflect.go
++++ /dev/null
+@@ -1,35 +0,0 @@
+-// frictionreflect.go implements frictionReflect, loom's terminal producer:
+-// a stub that reflects nothing, spawns no agent and reports Done.
+-
+-package loomshed
+-
+-import (
+-	"context"
+-
+-	"github.com/Knatte18/loomyard/internal/shedengine"
+-)
+-
+-// frictionReflect is loom's terminal row, placed last so the engine persists state once the row reports done.
+-// It does no work: the row stays in the recipes because row names are durable on-disk identities,
+-// so a status that names it, or names Finalize with it next, resumes to the run's end through it.
+-type frictionReflect struct {
+-	name string
+-}
+-
+-var _ shedengine.ShedProducer = (*frictionReflect)(nil)
+-
+-// NewFrictionReflect returns the stub producer identified as name.
+-// The return type is an interface,
+-// so callers outside the package can use the constructor while the implementation stays unexported.
+-func NewFrictionReflect(name string) shedengine.ShedProducer {
+-	return &frictionReflect{name: name}
+-}
+-
+-// Call runs the entry check and returns its error if it fails.
+-// Otherwise it reports Done at once.
+-func (p *frictionReflect) Call(ctx context.Context) (shedengine.Outcome, shedengine.OutputPointer, error) {
+-	if err := entryErr(ctx, p.name); err != nil {
+-		return "", shedengine.OutputPointer{}, err
+-	}
+-	return shedengine.Done, shedengine.OutputPointer{}, nil
+-}
+diff --git a/internal/loomshed/frictionreflect_test.go b/internal/loomshed/frictionreflect_test.go
+deleted file mode 100644
+index 686536e35..000000000
+--- a/internal/loomshed/frictionreflect_test.go
++++ /dev/null
+@@ -1,43 +0,0 @@
+-package loomshed
+-
+-import (
+-	"context"
+-	"reflect"
+-	"testing"
+-
+-	"github.com/Knatte18/loomyard/internal/shedengine"
+-	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+-)
+-
+-// TestFrictionReflect_Call covers the stub's two answers:
+-// Done with an empty pointer on a live context, and an error on a cancelled one.
+-func TestFrictionReflect_Call(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-	cancelled, cancel := context.WithCancel(context.Background())
+-	cancel()
+-	tests := []struct {
+-		name        string
+-		ctx         context.Context
+-		wantOutcome shedengine.Outcome
+-		wantErr     bool
+-	}{
+-		{"LiveContextReportsDone", context.Background(), shedengine.Done, false},
+-		{"CancelledContextFails", cancelled, "", true},
+-	}
+-	for _, tt := range tests {
+-		t.Run(tt.name, func(t *testing.T) {
+-			t.Parallel()
+-			outcome, pointer, err := NewFrictionReflect("Friction-Reflect").Call(tt.ctx)
+-			if (err != nil) != tt.wantErr {
+-				t.Fatalf("Call error = %v; want error %t", err, tt.wantErr)
+-			}
+-			if outcome != tt.wantOutcome {
+-				t.Errorf("Call outcome = %q; want %q", outcome, tt.wantOutcome)
+-			}
+-			if !reflect.DeepEqual(pointer, shedengine.OutputPointer{}) {
+-				t.Errorf("Call pointer = %+v; want empty", pointer)
+-			}
+-		})
+-	}
+-}
+diff --git a/internal/loomshed/interruptpolicy.go b/internal/loomshed/interruptpolicy.go
+index 8e2d04d0e..35e13ba8e 100644
+--- a/internal/loomshed/interruptpolicy.go
++++ b/internal/loomshed/interruptpolicy.go
+@@ -19,8 +19,6 @@ import (
+ // Each spawning adapter probes for a live agent with the step's own output files first.
+ // So a re-invocation reattaches to the live agent rather than spawning a second one.
+ //
+-// Friction-Reflect spawns nothing, so re-invoking it costs nothing.
+-//
+ // Weave is the exception: its entry-time reclaim stops a leftover Master rather than attaching to it;
+ // so re-invoking an interrupted Weave step kills the in-flight Master and restarts the batch run from state.json.
+ // Correctness survives that restart, since recovery from state.json is the reason the reclaim exists.
+@@ -37,10 +35,9 @@ var InterruptPolicies = map[string]string{
+ 	NameDescribe:          shedverbs.InterruptPolicyReinvoke,
+ 	NameParentAlign:       shedverbs.InterruptPolicyReinvoke, // spawns only the conflict session the resolver reattaches
+ 	// PR-Review's re-call finds the recorded pull request, reuses or resumes the recorded session, and waits again.
+-	NamePRReview:        shedverbs.InterruptPolicyReinvoke,
+-	NameDarnWrite:       shedverbs.InterruptPolicyReinvoke, // the single-session adapter reattaches rather than double-spawns
+-	NameFinalize:        shedverbs.InterruptPolicyReinvoke,
+-	NameFrictionReflect: shedverbs.InterruptPolicyReinvoke,
++	NamePRReview:  shedverbs.InterruptPolicyReinvoke,
++	NameDarnWrite: shedverbs.InterruptPolicyReinvoke, // the single-session adapter reattaches rather than double-spawns
++	NameFinalize:  shedverbs.InterruptPolicyReinvoke,
+ 
+ 	// Both halves of every review segment probe for a live session and resume it rather than spawn a second one.
+ 	NameDiscussionBurlerReview: shedverbs.InterruptPolicyReinvoke,
+diff --git a/internal/loomshed/loomshed.go b/internal/loomshed/loomshed.go
+index 78b2c7769..ac270089f 100644
+--- a/internal/loomshed/loomshed.go
++++ b/internal/loomshed/loomshed.go
+@@ -35,7 +35,6 @@ const (
+ 	NameAheadAwait        = "Ahead-Await"
+ 	NameDependencyAwait   = "Dependency-Await"
+ 	NameFinalize          = "Finalize"
+-	NameFrictionReflect   = "Friction-Reflect"
+ 
+ 	NameDiscussionBurlerReview = "Discussion-Burler-Review"
+ 	NameDiscussionBurlerFix    = "Discussion-Burler-Fix"
+diff --git a/internal/reportengine/timing_test.go b/internal/reportengine/timing_test.go
+index 52dfc3a27..4da0c500e 100644
+--- a/internal/reportengine/timing_test.go
++++ b/internal/reportengine/timing_test.go
+@@ -311,10 +311,10 @@ var loomRowPhases = []struct{ row, phase string }{
+ 	{loomshed.NameParentAlign, PhaseMerge},
+ 	{loomshed.NamePRReview, PhasePublishFinalize},
+ 	{loomshed.NameFinalize, PhasePublishFinalize},
+-	{loomshed.NameFrictionReflect, PhasePublishFinalize},
++	{legacyFrictionReflectRow, PhasePublishFinalize},
+ 	{loomshed.NamePRReview, PhasePublishFinalize},
+ 	{loomshed.NameFinalize, PhasePublishFinalize},
+-	{loomshed.NameFrictionReflect, PhasePublishFinalize},
++	{legacyFrictionReflectRow, PhasePublishFinalize},
+ 	{loomshed.NameDiscussionBurlerReview, PhaseDiscussion},
+ 	{loomshed.NameDiscussionBurlerFix, PhaseDiscussion},
+ 	{loomshed.NamePlanBurlerReview, PhasePlan},
+@@ -351,12 +351,12 @@ var darnRowPhases = []struct{ row, phase string }{
+ 	{loomshed.NameDriftRecheck, PhaseReview},
+ 	{loomshed.NameDescribe, PhaseWrite},
+ 	{loomshed.NameFinalize, PhasePublishFinalize},
+-	{loomshed.NameFrictionReflect, PhasePublishFinalize},
++	{legacyFrictionReflectRow, PhasePublishFinalize},
+ 	{loomshed.NamePRReview, PhasePublishFinalize},
+ 	{loomshed.NameFinalize, PhasePublishFinalize},
+ 	{loomshed.NamePRReview, PhasePublishFinalize},
+ 	{loomshed.NameFinalize, PhasePublishFinalize},
+-	{loomshed.NameFrictionReflect, PhasePublishFinalize},
++	{legacyFrictionReflectRow, PhasePublishFinalize},
+ }
+ 
+ // hardenerRowPhases lists every hardener row with the phase it counts under, in the order the rows run.
+@@ -369,7 +369,7 @@ var hardenerRowPhases = []struct{ row, phase string }{
+ 	{loomshed.NameDescribe, PhaseWrite},
+ 	{loomshed.NamePRReview, PhasePublishFinalize},
+ 	{loomshed.NameFinalize, PhasePublishFinalize},
+-	{loomshed.NameFrictionReflect, PhasePublishFinalize},
++	{legacyFrictionReflectRow, PhasePublishFinalize},
+ }
+ 
+ func TestComputeTiming(t *testing.T) {
+@@ -403,7 +403,7 @@ func TestComputeTiming(t *testing.T) {
+ 					entryAt(loomshed.NamePlanWrite, secondsAfter(run, 1200)),
+ 					entryAt(loomshed.NameWeave, secondsAfter(run, 1800)),
+ 					entryAt(loomshed.NameParentAlign, secondsAfter(run, 2040)),
+-					entryAt(loomshed.NameFrictionReflect, secondsAfter(run, 2160)),
++					entryAt(legacyFrictionReflectRow, secondsAfter(run, 2160)),
+ 					entryAt(loomshed.NameFinalize, secondsAfter(run, 2280)),
+ 				}
+ 				batten := battenRecordOf(
+@@ -989,11 +989,11 @@ func TestComputeTiming(t *testing.T) {
+ 				start := at(190)
+ 				status := shedengine.Status{
+ 					State:           shedengine.StateDone,
+-					CurrentProducer: loomshed.NameFrictionReflect,
++					CurrentProducer: legacyFrictionReflectRow,
+ 					History: []shedengine.HistoryEntry{
+ 						entryAt(loomshed.NamePreflight, secondsAfter(start, 600)),
+ 						entryAt(loomshed.NameFinalize, secondsAfter(start, 1200)),
+-						entryAt(loomshed.NameFrictionReflect, secondsAfter(start, 1500)),
++						entryAt(legacyFrictionReflectRow, secondsAfter(start, 1500)),
+ 					},
+ 				}
+ 				record, err := json.Marshal(landingwait.Record{Waits: []landingwait.Wait{
+@@ -1011,7 +1011,7 @@ func TestComputeTiming(t *testing.T) {
+ 				for _, slug := range []string{"donelive", "donegone"} {
+ 					run := runOf(t, got, slug)
+ 					if run.State != RunStateFinished || !run.End.Equal(end) {
+-						t.Errorf("run %s = %s ending %v; want finished, ending at its Friction-Reflect row %v", slug, run.State, run.End, end)
++						t.Errorf("run %s = %s ending %v; want finished, ending at its %s row %v", slug, run.State, run.End, legacyFrictionReflectRow, end)
+ 					}
+ 					wantPhases(t, run, map[string]int64{PhaseSetup: 600, PhasePublishFinalize: 900})
+ 				}
+diff --git a/internal/reportengine/timingspans.go b/internal/reportengine/timingspans.go
+index 120699acd..75246be5b 100644
+--- a/internal/reportengine/timingspans.go
++++ b/internal/reportengine/timingspans.go
+@@ -46,6 +46,10 @@ func tapestryPhaseTable() phaseTable {
+ // legacyImplementerRow is the implementer row's name in the history of runs recorded before the row was named Weave.
+ const legacyImplementerRow = "Webster"
+ 
++// legacyFrictionReflectRow is the row that followed Finalize in the history of runs recorded before Finalize ended a run.
++// It counts under publish-finalize, so such a run's last stretch still names a phase.
++const legacyFrictionReflectRow = "Friction-Reflect"
++
+ // arrasPhaseTable returns the phase table of an arras run, which plans, builds and lands with no Discussion row.
+ // The implementer row alone counts under webster, so the review rows after it count apart.
+ func arrasPhaseTable() phaseTable {
+@@ -81,7 +85,7 @@ func loomPhases() map[string]string {
+ 		loomshed.NameDriftRecheck:    PhaseReview,
+ 		loomshed.NamePRReview:        PhasePublishFinalize,
+ 		loomshed.NameFinalize:        PhasePublishFinalize,
+-		loomshed.NameFrictionReflect: PhasePublishFinalize,
++		legacyFrictionReflectRow:     PhasePublishFinalize,
+ 	}
+ }
+ 
+@@ -102,7 +106,7 @@ func darnPhases() map[string]string {
+ 		loomshed.NameCodeBurlerFix:    PhaseReview,
+ 		loomshed.NamePRReview:         PhasePublishFinalize,
+ 		loomshed.NameFinalize:         PhasePublishFinalize,
+-		loomshed.NameFrictionReflect:  PhasePublishFinalize,
++		legacyFrictionReflectRow:      PhasePublishFinalize,
+ 	}
+ }
+ 
+@@ -117,7 +121,7 @@ func hardenerPhases() map[string]string {
+ 		loomshed.NameDescribe:           PhaseWrite,
+ 		loomshed.NamePRReview:           PhasePublishFinalize,
+ 		loomshed.NameFinalize:           PhasePublishFinalize,
+-		loomshed.NameFrictionReflect:    PhasePublishFinalize,
++		legacyFrictionReflectRow:        PhasePublishFinalize,
+ 	}
+ }
+ 
+diff --git a/internal/shedrecipe/conformance_test.go b/internal/shedrecipe/conformance_test.go
+index 2fe35ecb2..0d764c6d1 100644
+--- a/internal/shedrecipe/conformance_test.go
++++ b/internal/shedrecipe/conformance_test.go
+@@ -36,7 +36,6 @@ func minimalEntries() map[string]minimalEntry {
+ 		"RaddleWrite":     {newTestEnv, func(*testing.T, Env) Config { return gatesCfg("raddle", 3) }},
+ 		"RaddleFile":      {newTestEnv, emptyConfig},
+ 		"Finalize":        {withLanding, emptyConfig},
+-		"FrictionReflect": {newTestEnv, emptyConfig},
+ 		"Implementer":     {newImplementerTestEnv, implementerTestConfig},
+ 		"DiscussionWrite": {newTestEnv, emptyConfig},
+ 		"Describe": {
+diff --git a/internal/shedrecipe/entries_simple.go b/internal/shedrecipe/entries_simple.go
+index a24c66ce4..dbd26bc0e 100644
+--- a/internal/shedrecipe/entries_simple.go
++++ b/internal/shedrecipe/entries_simple.go
+@@ -1,5 +1,5 @@
+ // entries_simple.go implements the constructors of the registry rows that take at most one Config key:
+-// preflightEntry, parentAlignEntry, finalizeEntry, frictionReflectEntry, stubEntry, and websterEntry.
++// preflightEntry, parentAlignEntry, finalizeEntry, stubEntry, and websterEntry.
+ 
+ package shedrecipe
+ 
+@@ -101,16 +101,6 @@ func finalizeEntry(row RowIdentity, cfg Config, env Env) (shedengine.ShedProduce
+ 	return fz, nil
+ }
+ 
+-// frictionReflectEntry is the Constructor for the "FrictionReflect" registry row:
+-// the stub producer that reports Done at once.
+-// It reads no Env field.
+-func frictionReflectEntry(row RowIdentity, cfg Config, _ Env) (shedengine.ShedProducer, error) {
+-	if err := configRejectUnknown(cfg); err != nil {
+-		return nil, err
+-	}
+-	return loomshed.NewFrictionReflect(row.Name), nil
+-}
+-
+ // stubEntry is the Constructor for the "Stub" registry row.
+ // It validates no Env field and returns loomshed.NewStub(name).
+ func stubEntry(row RowIdentity, cfg Config, _ Env) (shedengine.ShedProducer, error) {
+diff --git a/internal/shedrecipe/entries_simple_test.go b/internal/shedrecipe/entries_simple_test.go
+index 25b638415..0c7a572b2 100644
+--- a/internal/shedrecipe/entries_simple_test.go
++++ b/internal/shedrecipe/entries_simple_test.go
+@@ -209,13 +209,6 @@ func simpleEntryCases() []simpleEntryCase {
+ 			validatedFields: nil,
+ 			unreadField:     "Cwd",
+ 		},
+-		{
+-			registryKey:     "FrictionReflect",
+-			entry:           frictionReflectEntry,
+-			buildEnv:        newTestEnv,
+-			validatedFields: nil,
+-			unreadField:     "Cwd",
+-		},
+ 		{
+ 			registryKey:     "Stub",
+ 			entry:           stubEntry,
+diff --git a/internal/shedrecipe/registry.go b/internal/shedrecipe/registry.go
+index e304643ec..b9b003f84 100644
+--- a/internal/shedrecipe/registry.go
++++ b/internal/shedrecipe/registry.go
+@@ -30,7 +30,6 @@ var registry = map[string]Constructor{
+ 	EngineAheadCheck:      aheadCheckEntry,
+ 	engineDependencyAwait: dependencyAwaitEntry,
+ 	"Finalize":            finalizeEntry,
+-	"FrictionReflect":     frictionReflectEntry,
+ 	"Implementer":         implementerEntry,
+ 	engineDiscussionWrite: discussionWriteEntry,
+ 	"Describe":            describeEntry,
+diff --git a/internal/shedrecipe/registry_test.go b/internal/shedrecipe/registry_test.go
+index e2a60510d..f39ced477 100644
+--- a/internal/shedrecipe/registry_test.go
++++ b/internal/shedrecipe/registry_test.go
+@@ -104,7 +104,6 @@ func TestNames(t *testing.T) {
+ 			"DriftExpect",
+ 			"DriftVerify",
+ 			"Finalize",
+-			"FrictionReflect",
+ 			"HardenFix",
+ 			"Implementer",
+ 			"InnerRun",
