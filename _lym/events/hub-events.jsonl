@@ -4898,3 +4898,4 @@
 {"time":"2026-12-11T11:01:04.67527109Z","id":"9fa8be8aee4c9cfe","machine":"neve","actor":"ly:DOBBY","slug":"tender-resume-hold-unlocked","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T11:01:44.986615607Z","id":"a48c49973012c054","machine":"neve","actor":"ly:orch","handle":"T4","slug":"area-network-policy","kind":"board-write","what":"changed T4 area-network-policy: handle E1 → T4, kind note → task, status none → draft","why":""}
 {"time":"2026-12-11T11:01:47.777391668Z","id":"763740daf7e89be9","machine":"neve","actor":"ly:orch","handle":"T4","slug":"area-network-policy","kind":"board-write","what":"changed T4 area-network-policy: recipe none → motif, triage_skip","why":""}
+{"time":"2026-12-11T11:01:50.309222223Z","id":"0c8dde1f4e944aa8","machine":"neve","actor":"ly:orch","handle":"T4","slug":"area-network-policy","kind":"board-write","what":"changed T4 area-network-policy: released, status draft → none","why":""}
