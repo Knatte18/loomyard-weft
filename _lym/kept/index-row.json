@@ -1,0 +1,17 @@
+{
+  "slug": "pattern-lym-files-confined-state",
+  "handle": "T4",
+  "title": "Admit per-worktree state a confined session must not reach in PATTERN-lym-files",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "71a086ae8fbfe016eef5333267fb5d110b9871bc",
+  "landing_time": "2026-12-11T11:00:09Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
