@@ -1,0 +1,17 @@
+{
+  "slug": "board-raddle-wai-followup-38217f",
+  "handle": "T21",
+  "title": "Carry the board's post-save render warning in write results",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "c523a1e25cb6a4855b66f6e3a342c9ec63da0118",
+  "landing_time": "2026-12-11T16:15:52Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
