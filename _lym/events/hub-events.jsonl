@@ -5822,3 +5822,4 @@
 {"time":"2026-12-11T20:09:52.118589871Z","id":"93ed844b22e2b85f","machine":"neve","actor":"ly:orch","slug":"tented-verbs-via-broker","kind":"settle","what":"resume","why":""}
 {"time":"2026-12-11T20:09:52.365734876Z","id":"ed0136332c0fda01","machine":"neve","actor":"go-rule","slug":"tented-verbs-via-broker","kind":"settle","what":"driver opened at paused of Plan-Write: a stop an earlier driver left unrecorded","why":""}
 {"time":"2026-12-11T20:09:55.429810224Z","id":"d69db4ddfd7c10a2","machine":"neve","actor":"ly:AUTONOMY","slug":"tented-verbs-via-broker","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-11T20:10:56.046924581Z","id":"e6e86f36bd8ba16d","machine":"neve","actor":"ly:DOBBY","slug":"bolt-squash-daily","kind":"run-start","what":"started the run's first pass","why":""}
