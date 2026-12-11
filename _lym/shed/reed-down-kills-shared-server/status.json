@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-11T12:49:08Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/reed-down-kills-shared-server/_lym/landing/summary.md",
+      "at": "2026-12-11T12:56:41Z",
+      "started_at": "2026-12-11T12:49:08Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-11T12:55:41.875137278Z",
+          "end": "2026-12-11T12:55:41.887412167Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-11T12:55:41.949780029Z",
+          "end": "2026-12-11T12:56:39.060133309Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-11T12:56:39.123019391Z",
+          "end": "2026-12-11T12:56:39.949220068Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-11T12:56:40.006967067Z",
+          "end": "2026-12-11T12:56:40.170972241Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-11T12:56:40.226570101Z",
+          "end": "2026-12-11T12:56:40.226685336Z"
+        }
+      ]
     }
   ],
   "product": {
