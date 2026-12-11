@@ -5472,3 +5472,4 @@
 {"time":"2026-12-11T17:15:13.508033968Z","id":"7b81ac55ea62ee41","machine":"neve","actor":"ly:orch","handle":"F1","slug":"creel-sender-spoof-check","kind":"board-write","what":"created F1 creel-sender-spoof-check (note)","why":""}
 {"time":"2026-12-11T17:15:15.762594501Z","id":"65e8a0721603b132","machine":"neve","actor":"ly:orch","handle":"F1","slug":"creel-sender-spoof-check","kind":"board-write","what":"changed F1 creel-sender-spoof-check: depends_on","why":""}
 {"time":"2026-12-11T17:15:17.842790968Z","id":"04b1c3a7221a9b7d","machine":"neve","actor":"ly:orch","handle":"F2","slug":"farm-listener-tent-test","kind":"board-write","what":"created F2 farm-listener-tent-test (note)","why":""}
+{"time":"2026-12-11T17:18:41.158132188Z","id":"6b5ae5031de721c8","machine":"neve","actor":"operator","handle":"T11","slug":"autonomy-presence-levels","kind":"board-write","what":"changed T11 autonomy-presence-levels: discussed, record_body_sha256","why":""}
