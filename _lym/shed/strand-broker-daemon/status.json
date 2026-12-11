@@ -1,11 +1,11 @@
 {
-  "current_producer": "Plan-Write",
+  "current_producer": "Plan-Bouncer",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Plan-Write",
-    "last": "Parts-Plan-Write → skipped",
+    "now": "Plan-Bouncer",
+    "last": "Plan-Write → done",
     "wait": ""
   },
   "history": [
@@ -57,6 +57,22 @@
       "output": "",
       "at": "2026-12-11T18:37:22Z",
       "reason": "arras.plan.split = false"
+    },
+    {
+      "producer": "Plan-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/strand-broker-daemon/_lym/plan/00-overview.md",
+      "at": "2026-12-11T18:56:50Z",
+      "started_at": "2026-12-11T18:37:23Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "plan",
+          "kind": "gate",
+          "start": "2026-12-11T18:55:21.356803976Z",
+          "end": "2026-12-11T18:56:49.355025911Z"
+        }
+      ]
     }
   ],
   "product": {
