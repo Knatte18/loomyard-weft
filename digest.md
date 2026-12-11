@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:42:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:42:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E6 describe-beside-finalize
+
+- 12-11 17:42 board-write by ly:orch: created E6 describe-beside-finalize (note)
 
 ## finalize-narrow-tiers
 
