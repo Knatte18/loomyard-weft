@@ -1,6 +1,6 @@
 # Exercise the Node distribution send to a farm that lacks it
 
-`ts-farm-node-too-followup-f07ee1` · Task · enhancement, gate, farm
+`ts-farm-node-too-followup-f07ee1` · Task · enhancement, gate, farm · starting · Worktree-Create
 
 ## Seen
 
