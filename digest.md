@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T07:40:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T07:41:16Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## F2 typescript-hub-trial
+
+- 12-11 07:41 board-write by ly:orch: changed F2 typescript-hub-trial: body
+- 12-11 07:34 board-write by ly:orch: changed F2 typescript-hub-trial: body
+- 12-11 07:30 board-write by ly:orch: created F2 typescript-hub-trial (note)
 
 ## window-home-follows-move
 
@@ -27,11 +33,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E5 heddle-ignore-vs-exclude
 
 - 12-11 07:34 board-write by ly:orch: created E5 heddle-ignore-vs-exclude (note)
-
-## F2 typescript-hub-trial
-
-- 12-11 07:34 board-write by ly:orch: changed F2 typescript-hub-trial: body
-- 12-11 07:30 board-write by ly:orch: created F2 typescript-hub-trial (note)
 
 ## B5 sync-field-never-clears
 
