@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:05:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:05:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 run-time-savings-study
+
+- 12-11 17:05 board-write by ly:orch: created T4 run-time-savings-study (task)
 
 ## gate-tier-refusal-pointer
 
