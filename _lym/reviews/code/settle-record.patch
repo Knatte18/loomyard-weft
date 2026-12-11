@@ -1,0 +1,362 @@
+diff --git a/internal/batcher/dag.go b/internal/batcher/dag.go
+index 21508bf60..0ca2367bf 100644
+--- a/internal/batcher/dag.go
++++ b/internal/batcher/dag.go
+@@ -44,7 +44,8 @@ const unplaced = -1
+ // both target one ref;
+ // it holds a Delete or Rename group;
+ // it covers one of the earlier card's targets;
+-// or it names a member the earlier card re-signs.
++// it names a member the earlier card re-signs;
++// or either card names a glyph-shaped ref the plan's language cannot parse, whose overlap no comparison can rule out.
+ // Two equal refs are shared.
+ // So are two members when one's chain holds the other's.
+ // So is a member with a file or package ref that covers it.
+@@ -201,8 +202,10 @@ type cardGraph struct {
+ // buildCardGraph derives the dependency edges and the pairs that cannot share a batch.
+ func buildCardGraph(plan *planparser.Plan, cards []planparser.Card) cardGraph {
+ 	graph := cardGraph{dependencies: make([][]int, len(cards)), apart: make([][]bool, len(cards))}
+-	for i := range cards {
++	unparsed := make([]bool, len(cards))
++	for i, card := range cards {
+ 		graph.apart[i] = make([]bool, len(cards))
++		unparsed[i] = namesUnparsedGlyph(plan, card)
+ 	}
+ 	for i, earlier := range cards {
+ 		targets := cardTargets(earlier)
+@@ -211,7 +214,7 @@ func buildCardGraph(plan *planparser.Plan, cards []planparser.Card) cardGraph {
+ 			conflict := conflictsWithEarlier(plan, cards[j], targets, resigned)
+ 			// The plan's delete-order check lets an earlier card still reference what a later one removes.
+ 			// It relies on plan order running that earlier card first.
+-			if conflict || removesOrRenames(cards[j]) || sharesDependencyRef(plan, earlier, cards[j]) {
++			if conflict || removesOrRenames(cards[j]) || unparsed[i] || unparsed[j] || sharesDependencyRef(plan, earlier, cards[j]) {
+ 				graph.dependencies[j] = append(graph.dependencies[j], i)
+ 			}
+ 			if conflict {
+@@ -249,6 +252,13 @@ func removesOrRenames(card planparser.Card) bool {
+ 	})
+ }
+ 
++// namesUnparsedGlyph reports whether card's Targets or Uses hold a glyph the plan's language cannot parse.
++func namesUnparsedGlyph(plan *planparser.Plan, card planparser.Card) bool {
++	return slices.ContainsFunc(slices.Concat(card.Targets, card.Uses), func(ref string) bool {
++		return planparser.UnparsedGlyph(plan, strings.TrimSpace(ref))
++	})
++}
++
+ // sharesDependencyRef reports whether the refs the two cards share make later depend on earlier.
+ // It holds when later uses a target of earlier, when earlier uses a target of later, or when both target one ref.
+ // In each case planparser.DependencyEdge must also accept the pair.
+diff --git a/internal/batcher/dag_test.go b/internal/batcher/dag_test.go
+index 4ee4d126d..8d5f83f79 100644
+--- a/internal/batcher/dag_test.go
++++ b/internal/batcher/dag_test.go
+@@ -199,6 +199,28 @@ func TestDAGBatchifier_KeepsDependenciesInOrder(t *testing.T) {
+ 			},
+ 			wantBatches: [][]int{{1}, {2}, {3}},
+ 		},
++		{
++			name:     "a card using a code symbol the plan's language cannot parse waits for every earlier card",
++			language: "none",
++			params:   params,
++			cards: []planparser.Card{
++				dagCard(1, []string{"internal/c/c.go"}),
++				dagCard(2, []string{"src/Core#Casing"}, "internal/big/b.go"),
++				dagCard(3, []string{"internal/c/c2.go"}, "src/Core#Casing.Configure(double)"),
++			},
++			wantBatches: [][]int{{1}, {2}, {3}},
++		},
++		{
++			name:     "a card after one using a code symbol the plan's language cannot parse waits for it",
++			language: "none",
++			params:   params,
++			cards: []planparser.Card{
++				dagCard(1, []string{"internal/c/c.go"}),
++				dagCard(2, []string{"internal/big/b.go"}, "src/Core#Casing"),
++				dagCard(3, []string{"src/Core/Casing.cs"}),
++			},
++			wantBatches: [][]int{{1}, {2}, {3}},
++		},
+ 		{
+ 			// Card 3 depends on card 2, which joins card 1 first; then card 3, at 74 within 100, joins them.
+ 			name:   "a dependant joins the batch of the card it depends on and follows it",
+diff --git a/internal/batcher/doc.go b/internal/batcher/doc.go
+index 6dce41429..7267436f5 100644
+--- a/internal/batcher/doc.go
++++ b/internal/batcher/doc.go
+@@ -46,6 +46,7 @@
+ // so a cost-model batchifier can keep every fork inside the model's window.
+ // A SizeSource supplies the worktree facts it weighs: a file's line count and a directory's test files.
+ // DiskSizes reads them from a given worktree root.
++// A ref that names no file, such as a code symbol under a language with no glyph alphabet, adds no file read.
+ // A fork inherits the orchestrating session's context.
+ // That context is the start base, what the session loads at start, plus orientation when the first fork spawns,
+ // and it grows by batch_growth for every batch that finished before the fork, so a later batch starts deeper.
+@@ -93,7 +94,10 @@
+ // the later card uses a ref the earlier one targets;
+ // the earlier card uses a ref the later one targets;
+ // both target one ref;
+-// or the later card deletes or renames anything.
++// the later card deletes or renames anything;
++// or either card names a glyph-shaped ref the plan's language cannot parse, such as a code symbol under none.
++// Such a ref names no file and no member a comparison can place, so the batcher cannot rule out an overlap,
++// and the batchifier keeps plan order around that card.
+ // Two equal refs are shared.
+ // So are two members when one's chain holds the other's.
+ // So is a member with a file or package ref that covers it.
+diff --git a/internal/batcher/estimate_test.go b/internal/batcher/estimate_test.go
+index 5572aca76..efbe182ea 100644
+--- a/internal/batcher/estimate_test.go
++++ b/internal/batcher/estimate_test.go
+@@ -8,6 +8,7 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"reflect"
++	"strings"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/batcher"
+@@ -179,6 +180,26 @@ func TestPeakContext(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("a code symbol the plan's language cannot parse is read as no file", func(t *testing.T) {
++		t.Parallel()
++		// A symbol whose name runs past the file-name limit fails any open of it as a path.
++		symbol := "src/Core#Casing.Configure(" + strings.Repeat("double value, ", 30) + "int count)"
++		cards := []planparser.Card{editCard(1, []string{"internal/s/s.go"}, symbol)}
++		// The symbol's parent directory exists, so an open walks as far as the overlong name.
++		root := t.TempDir()
++		if err := os.MkdirAll(filepath.Join(root, "src"), 0o755); err != nil {
++			t.Fatal(err)
++		}
++		got, err := batcher.PeakContext(&planparser.Plan{Language: "none"}, cards, batcher.DiskSizes(root), testWeights, batcher.StartBase{}, 1)
++		if err != nil {
++			t.Fatalf("PeakContext: %v", err)
++		}
++		// messages 3 + 5 for the use; read set package 7 and tests 7.
++		if want := float64(startup + 8 + 7 + 7); got != want {
++			t.Errorf("PeakContext = %v; want %v", got, want)
++		}
++	})
++
+ 	t.Run("adding a card never lowers the peak", func(t *testing.T) {
+ 		t.Parallel()
+ 		cards := []planparser.Card{
+diff --git a/internal/planparser/glyphref.go b/internal/planparser/glyphref.go
+index 5efc1a45c..e566efe19 100644
+--- a/internal/planparser/glyphref.go
++++ b/internal/planparser/glyphref.go
+@@ -35,6 +35,19 @@ func ParseRef(plan *Plan, ref string) (glyph.Glyph, error) {
+ 	return glyph.Glyph{}, err
+ }
+ 
++// UnparsedGlyph reports whether ref is a glyph-shaped ref that the plan's language cannot parse.
++// A ref is glyph-shaped when it holds "#" and no `plan:` prefix.
++// Under a language with no glyph alphabet, such as none, every glyph-shaped ref is one.
++// Such a ref names neither a file nor a member a ref comparison can place,
++// so a reader cannot tell which code it overlaps.
++func UnparsedGlyph(plan *Plan, ref string) bool {
++	if _, disp := lookup(gateUnparsedGlyph, ref); disp != dispKeep {
++		return false
++	}
++	_, err := ParseRef(plan, ref)
++	return err != nil
++}
++
+ // PathEntryPath returns the worktree-relative path a canonicalized path entry names, and false when ref is not a self glyph.
+ // It reads ref in the Go alphabet whatever the plan's language, since quarry spells a path in the Go unit alphabet under every language.
+ // It is the one place a ref is read as a path regardless of language, so a caller that compares a ref's file extension never chooses an alphabet itself.
+diff --git a/internal/planparser/shape.go b/internal/planparser/shape.go
+index 4305ce4cc..e163d6f77 100644
+--- a/internal/planparser/shape.go
++++ b/internal/planparser/shape.go
+@@ -95,6 +95,9 @@ const (
+ 	// a path-shaped done-check key, one canonicalization could not spell as a glyph, is judged on disk;
+ 	// every other kind is resolved and skipped here.
+ 	gateDiskCheckedTarget refGate = "disk-checked-target"
++	// gateUnparsedGlyph is UnparsedGlyph's (glyphref.go) policy:
++	// only a glyph-shaped ref can be one the plan's language fails to parse; every other kind is skipped.
++	gateUnparsedGlyph refGate = "unparsed-glyph"
+ )
+ 
+ // allRefKinds is the canonical, complete list of every refKind classify.go's enum declares.
+@@ -208,6 +211,12 @@ var ledger = map[refGate]map[refKind]disposition{
+ 		refKindGlyph:  dispSkip,
+ 		refKindHandle: dispSkip,
+ 	},
++	gateUnparsedGlyph: {
++		refKindPath:   dispSkip,
++		refKindSymbol: dispSkip,
++		refKindGlyph:  dispKeep,
++		refKindHandle: dispSkip,
++	},
+ }
+ 
+ // lookupIn classifies ref via classifyRef and reads the entry for its kind from policy, split out for testability.
+diff --git a/internal/planparser/targetdirs.go b/internal/planparser/targetdirs.go
+index 035172921..0646ee4ad 100644
+--- a/internal/planparser/targetdirs.go
++++ b/internal/planparser/targetdirs.go
+@@ -198,7 +198,9 @@ func RefScope(plan *Plan, ref string) (scope string, isFile bool, ok bool) {
+ // It also covers a glyph or handle target whose package directory is the file's directory.
+ // A cover naming a directory covers a target whose directory lies at or under it.
+ // That holds for a plain directory path and for a package self glyph.
+-// A ref that maps to no unit neither covers nor is covered.
++// A glyph-shaped ref the plan's language cannot parse is compared by its spelling, read as a path,
++// so a cover of a directory in that spelling still reaches it.
++// Any other ref that maps to no unit neither covers nor is covered.
+ // A nil plan reads as the default language.
+ func RefCovers(plan *Plan, cover, target string) bool {
+ 	if plan == nil {
+@@ -209,11 +211,11 @@ func RefCovers(plan *Plan, cover, target string) bool {
+ 		return targetOK && member == targetMember
+ 	}
+ 
+-	coverScope, coverIsFile, ok := RefScope(plan, cover)
++	coverScope, coverIsFile, ok := comparedScope(plan, cover)
+ 	if !ok {
+ 		return false
+ 	}
+-	targetScope, targetIsFile, ok := RefScope(plan, target)
++	targetScope, targetIsFile, ok := comparedScope(plan, target)
+ 	if !ok {
+ 		return false
+ 	}
+@@ -236,6 +238,16 @@ func RefCovers(plan *Plan, cover, target string) bool {
+ 	return targetDir == coverScope || strings.HasPrefix(targetDir, coverScope+"/")
+ }
+ 
++// comparedScope returns the scope a cover comparison reads ref as.
++// A glyph-shaped ref the plan's language cannot parse is its own spelling.
++// Removing it, or a directory that spelling lies in, therefore still counts as covering it.
++func comparedScope(plan *Plan, ref string) (scope string, isFile bool, ok bool) {
++	if UnparsedGlyph(plan, ref) {
++		return path.Clean(ref), hasFileExtension(ref), true
++	}
++	return RefScope(plan, ref)
++}
++
+ // CardCovers returns the refs a card removes or replaces: the Old side of each Rename pair and its Delete refs.
+ func CardCovers(card Card) []string {
+ 	var covers []string
+@@ -381,6 +393,8 @@ func GoPackageCounterpart(plan *Plan, ref string) (string, bool) {
+ 
+ // refUnit maps one ref to the unit or path spelling it names, and whether that spelling came from a glyph.
+ // ok is false for a ref that names no unit.
++// A glyph-shaped ref the plan's language cannot parse is such a ref.
++// Under a language with no glyph alphabet, a code symbol is one.
+ func refUnit(plan *Plan, raw string) (unit string, fromGlyph, ok bool) {
+ 	body := raw
+ 	isHandle := false
+@@ -398,7 +412,7 @@ func refUnit(plan *Plan, raw string) (unit string, fromGlyph, ok bool) {
+ 			return unit, true, true
+ 		}
+ 	}
+-	if isHandle {
++	if isHandle || UnparsedGlyph(plan, body) {
+ 		return "", false, false
+ 	}
+ 	return body, false, true
+diff --git a/internal/planparser/targetdirs_test.go b/internal/planparser/targetdirs_test.go
+index 251d6c7c1..138faf58f 100644
+--- a/internal/planparser/targetdirs_test.go
++++ b/internal/planparser/targetdirs_test.go
+@@ -1,6 +1,7 @@
+ package planparser_test
+ 
+ import (
++	"cmp"
+ 	"reflect"
+ 	"testing"
+ 
+@@ -162,6 +163,8 @@ func TestRefCovers(t *testing.T) {
+ 		{name: "directory path against a file under a sibling sharing the prefix", cover: "internal/a", target: "internal/ab/x.go#"},
+ 		{name: "package self glyph covers a member glyph in its file", cover: "internal/a#", target: "internal/a/a.go#Run", want: true},
+ 		{name: "root directory covers every mapped target", cover: ".", target: "internal/a/a.go#Run", want: true},
++		{name: "unparsed code symbol covers the same ref", language: "none", cover: "src/Core#Casing", target: "src/Core#Casing", want: true},
++		{name: "directory path covers an unparsed code symbol spelled under it", language: "none", cover: "src", target: "src/Core#Casing", want: true},
+ 		{name: "unmappable handle as cover", cover: "plan:nohash", target: "internal/a#Foo"},
+ 		{name: "unmappable handle as target", cover: "internal/a", target: "plan:nohash"},
+ 	}
+@@ -249,14 +252,17 @@ func TestRefFile(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 
+-	plan := &planparser.Plan{Language: "go"}
+ 	tests := []struct {
+-		name     string
++		name string
++		// language is the plan's language, go when empty.
++		language string
+ 		ref      string
+ 		want     string
+ 		wantFile bool
+ 	}{
+ 		{name: "go path is itself", ref: "internal/a/a.go", want: "internal/a/a.go", wantFile: true},
++		{name: "code symbol under a language with no glyph alphabet has no file", language: "none", ref: "src/Core#Casing.Configure(double)"},
++		{name: "path under a language with no glyph alphabet is itself", language: "none", ref: "src/Core/Casing.cs", want: "src/Core/Casing.cs", wantFile: true},
+ 		{name: "file-unit glyph maps to its file", ref: "internal/a/a.go#Run", want: "internal/a/a.go", wantFile: true},
+ 		{name: "package-unit glyph has no file", ref: "internal/a#Run"},
+ 		{name: "handle maps through its glyph", ref: "plan:internal/a/a.go#Run", want: "internal/a/a.go", wantFile: true},
+@@ -266,6 +272,7 @@ func TestRefFile(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
++			plan := &planparser.Plan{Language: cmp.Or(tt.language, "go")}
+ 			got, ok := planparser.RefFile(plan, tt.ref)
+ 			if got != tt.want || ok != tt.wantFile {
+ 				t.Errorf("RefFile(%q) = %q, %v; want %q, %v", tt.ref, got, ok, tt.want, tt.wantFile)
+diff --git a/internal/weaverengine/run.go b/internal/weaverengine/run.go
+index 695985c1a..7cada4726 100644
+--- a/internal/weaverengine/run.go
++++ b/internal/weaverengine/run.go
+@@ -778,16 +778,22 @@ func truncateCause(cause string) string {
+ 	return clipBytes(lead) + clipBytes(wayForward)
+ }
+ 
+-// clipBytes returns text cut to stuckReasonBytes on a rune boundary and marked with an ellipsis when it was cut.
++// clipBytes returns text cut to stuckReasonBytes on rune boundaries, an ellipsis marking the cut.
++// It keeps the start and the end and drops the middle:
++// a wrapped error names what failed at its start and the underlying OS or tool error at its end.
+ func clipBytes(text string) string {
+ 	if len(text) <= stuckReasonBytes {
+ 		return text
+ 	}
+-	cut := stuckReasonBytes
+-	for !utf8.RuneStart(text[cut]) {
+-		cut--
++	head := stuckReasonBytes / 2
++	for head > 0 && !utf8.RuneStart(text[head]) {
++		head--
+ 	}
+-	return text[:cut] + "..."
++	tail := len(text) - (stuckReasonBytes - head)
++	for tail < len(text) && !utf8.RuneStart(text[tail]) {
++		tail++
++	}
++	return text[:head] + "..." + text[tail:]
+ }
+ 
+ // finishRun runs the plan-level verify and its fixers once every batch is recorded.
+diff --git a/internal/weaverengine/run_test.go b/internal/weaverengine/run_test.go
+index 08ad3bfd4..8204ccd2a 100644
+--- a/internal/weaverengine/run_test.go
++++ b/internal/weaverengine/run_test.go
+@@ -603,13 +603,14 @@ func TestRun(t *testing.T) {
+ 	t.Run("FailedStopStartsNothingAndNamesTheGUID", func(t *testing.T) {
+ 		t.Parallel()
+ 		fx := newRunFixture(t, 1, "one")
+-		fx.runner.stopErr = errors.New(strings.Repeat("reed is gone ", 100))
++		// The overlong cause is clipped in its middle, so the error's own ending survives.
++		fx.runner.stopErr = errors.New(strings.Repeat("reed is gone ", 100) + "socket closed")
+ 		fx.runner.scripts = []attemptScript{{report: runplan.Report{Status: runplan.ReportStatusFailed}}}
+ 
+ 		result := mustRun(t, fx)
+ 
+ 		st := fx.loadState()
+-		requireStuck(t, result, st.Attempts[0].StrandGUID, "lym reed remove "+st.Attempts[0].StrandGUID, "...")
++		requireStuck(t, result, st.Attempts[0].StrandGUID, "lym reed remove "+st.Attempts[0].StrandGUID, "...", "reed is gone socket closed")
+ 		if len(fx.runner.specs) != 1 {
+ 			t.Errorf("strands started = %d; want no next attempt after a failed stop", len(fx.runner.specs))
+ 		}
