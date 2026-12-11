@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:35:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:36:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## writer-gate-runs-guards
 
+- 12-11 18:36 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-11 18:35 settle by ly:AUTONOMY: started an answerer for question #7523 from ly:writer-gate-runs-guards:darn, because the answerer-start row gives lym the start at the run's level
 - 12-11 18:28 run-start by ly:DOBBY: started the run's first pass
 - 12-11 18:19 board-write by ly:orch: changed T15 writer-gate-runs-guards: body, title
