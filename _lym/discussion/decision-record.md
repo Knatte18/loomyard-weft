@@ -18,6 +18,12 @@ A session that is not tented keeps renewing its own token as today.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-11): Renewal runs Claude Code outside the tent; lym never makes the token grant
+
+Decision: Option A: lym renews by running Claude Code itself outside the tent on the account's config dir, a short non-agent command, and Claude Code stays the only renewer. Option B, lym making the OAuth refresh-token grant and writing .credentials.json, is rejected. Renewal is reactive only: on a tented session's StopFailure whose error is an authentication failure, renew outside the tent and resume the session. No ahead-of-time renewal near expiresAt in this run. When renewal fails, the session is not restarted and the orch gets one notice naming lym claude login <account>. Untented sessions are left alone. If the chosen command cannot be shown to renew, the run still lands the detection and the notice, and says so in its change description.
+
+Rationale: The entry's body states that lym never renews a token, since only Claude Code renews it; B would overturn that and pin more Claude Code internals. Ahead-of-time renewal widens the run past the entry, which names detecting an expired token or a failed renewal; it can follow as a note of its own.
+
 ## Constraints
 
 ## Auto-mode assumptions
