@@ -102,12 +102,11 @@
         "config"
       ],
       "issues": [],
-      "depends_on": [
-        "tent-github-writes"
-      ],
+      "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "The area still builds tenter's ruleset from the machine-local area-\u003chub key\u003e.grants.yaml, so the area's hub-wide grants do not follow the hub to another machine. This run ruled that its record's move of hub-wide config into _tenter/ is the operator's hand edit for agent starts and leaves the area alone. Whether the area should read its hub-wide grants from _tenter/ in Bolt, keeping machine-specific values local, is open work for its own task.\n\nThe arbiter of run tenter-config-dir-in-bolt left this work outside the run when it ruled finding F8 of round 1 at Code-Bouncer: The move of hub-wide config into _tenter/ is the operator's hand edit of _tenter/, which lym never writes; the closed area keeps building its rules from its own machine-local area-\u003chub key\u003e.grants.yaml, and this run adds no areaengine change.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-10T19:54:04Z",
       "revised": "2026-12-11T15:06:11Z",
       "released": "2026-12-11T15:06:36Z",
@@ -207,28 +206,6 @@
       "profile": "solid"
     },
     {
-      "id": 2692,
-      "handle": "T10",
-      "slug": "end-session-kills-shared-server",
-      "title": "Pair teardown and a refused boot end the shared tmux server on an unlocked or failed listing",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "reed"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "EndSessionByName and endServerWithoutReedSessionLocked still run kill-server on a failed listing, and EndSessionByName takes no server lock",
-      "body": "`internal/reedengine/overlay.go` `endSessionByNameVia`, which pair teardown calls, ends a session by name, lists the server and runs `kill-server` on an empty or failed listing. It takes no lock, so a sibling worktree booting its session at that moment loses it, and a transient listing error ends every live sibling. `internal/reedengine/tmuxconf.go` `endServerWithoutReedSessionLocked` runs under a boot (so under the hub server lock) but still treats any listing error as no session.\n\nThe reed-down-kills-shared-server fix (68aec13a6) gave `Down` the hub server lock (`acquireServerLock`, `reed-server.lock` in `Geometry.LogsDir`) and a listing rule in `endSessionAndEmptyServerLocked` (`internal/reedengine/serverlock.go`): an empty listing or an `IsNoServer` error ends the server; any other listing error scans the socket's processes with `socketProcesses`, ending the server only when none is found and leaving it up with a Warn on a found process or a failed scan. Apply the same lock and listing rule here: `EndSessionByName` has no Geometry, so its caller needs to hand it the hub logs dir or the lock path.\n",
-      "status": "done",
-      "created": "2026-12-11T12:55:06Z",
-      "revised": "2026-12-11T14:10:47Z",
-      "released": "2026-12-11T14:10:51Z",
-      "profile": "light"
-    },
-    {
       "id": 2696,
       "handle": "T20",
       "slug": "dag-batcher-run-followup-963d71",
@@ -278,37 +255,6 @@
       "record_body_sha256": "8f05994a7825a42e15efc45f5bbd1a33b39749b9ee9413aa1c1214fa91447628"
     },
     {
-      "id": 2699,
-      "handle": "T6",
-      "slug": "tent-github-writes",
-      "title": "Ship the starting tenter network section and refuse GitHub writes from a tent",
-      "kind": "task",
-      "labels": [
-        "feature",
-        "docs",
-        "board",
-        "landing",
-        "loom",
-        "git",
-        "selfreport",
-        "stencil"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Filed from the Sketch `area-network-policy`.\n\nTakes: D1 whole but the overview rows, D9 and D10. The doc test reads `docs/tenter-network.md`'s YAML block from a new test-only package `internal/tenternetdoc` through `tenter.ParsePolicy` (github.com/Knatte18/tenter/tenter), with the operator's marks filled. gitkit's `dropProtocolKeysFromConfigEnvList` (hermetic.go) widens to `url.*`. `intakeClose` and `intakeImport` (internal/boardcli/intake.go) read `tenting.Inside()`. The Finalize refusal is a non-transient `HaltKind` (internal/landingshed/handback.go) returned through `landingHalt` before `PushTask` and the pull-request writes in finalize_pr.go, its mark read through a Deps field loomcli's landingdeps.go wires; sheddriver's transient check needs no edit. D1's `LYM_GITHUB_API_URL` and `account_dir` are the names tent-credentials-out and tent-account-dir build; the doc only names them.\nDelivers: `docs/tenter-network.md` with the block, setup steps and statements; its tier0 test; gitkit's `url.*` drop; the intake close refusal, the import's skipped close, the stencil's close steps; Finalize's halting refusal; `lym selfreport create` refusing inside a tent; the D10 note in `closed-area`.\nExports: the new landing `HaltKind`, whose production caller is landingshed's Finalize in this part; the landing Deps field for the tent mark, whose production caller is loomcli's landingdeps.go in this part.\n\nThe part changes these packages:\n\n- docs (about 220 changed lines)\n- internal/tenternetdoc (about 60 changed lines)\n- internal/gitkit (about 25 changed lines)\n- internal/boardcli (about 40 changed lines)\n- internal/landingshed (about 60 changed lines)\n- internal/loomcli (about 15 changed lines)\n- internal/selfreportcli (about 30 changed lines)\n- contracts/stencils/beam (about 10 changed lines)\n",
-      "status": "done",
-      "created": "2026-12-11T13:53:53Z",
-      "revised": "2026-12-11T13:53:53Z",
-      "released": "2026-12-11T14:07:44Z",
-      "profile": "light",
-      "project": "closed-area",
-      "discussed": true,
-      "record_body_sha256": "b4ee2b8aaa8cab0978940cc8b91be898c893164116a0d3e47be8675cf78b17c0"
-    },
-    {
       "id": 2700,
       "handle": "T7",
       "slug": "tent-creel-dobby",
@@ -326,8 +272,7 @@
       "issues": [],
       "recipe": "darn",
       "depends_on": [
-        "tent-credentials-out",
-        "tent-github-writes"
+        "tent-credentials-out"
       ],
       "isolated": false,
       "brief": "",
@@ -356,8 +301,7 @@
       "recipe": "darn",
       "depends_on": [
         "tent-credentials-out",
-        "tent-creel-dobby",
-        "end-session-kills-shared-server"
+        "tent-creel-dobby"
       ],
       "isolated": false,
       "brief": "",
@@ -545,7 +489,6 @@
       ],
       "issues": [],
       "depends_on": [
-        "tent-github-writes",
         "tent-credentials-out"
       ],
       "isolated": false,
@@ -642,7 +585,7 @@
       "isolated": false,
       "brief": "Approved raddle proposals put their tasks straight into the queue",
       "body": "## Operator decision (2026-12-11)\n\nRaddle files its tasks released, never as drafts.\nRaddle's splits are tuned well enough that its tasks go straight into the parent's queue once its proposal is approved.\n\n## What happens now\n\n`internal/loomshed/raddlefile.go` files every task as a draft, \"so a release stays the operator's\",\nand its closing line tells the reader that every filed task is draft until the operator releases it with `lym board set-status`.\n`internal/loomshed/doc.go` says the same.\nThe autonomy module then forwards a draft offer for each filed task, and the orch or the operator releases each one by hand.\n\n## The change\n\n- Raddle files each task released, in the order of its proposal, with the `depends_on` the proposal gives it,\n  so the parent's dobby starts each task once the tasks it depends on have landed.\n- The proposal's approval stays as it is: nothing is filed before it.\n- The closing line names the filed tasks as released.\n- No draft offer is forwarded for a task raddle filed.\n- The raddle stencil, `docs/` and the board skill drop every statement that raddle's tasks wait as drafts.\n",
-      "status": "running · Code-Burler-Review",
+      "status": "running · Code-Burler-Fix",
       "created": "2026-12-11T15:07:53Z",
       "revised": "2026-12-11T15:07:53Z",
       "released": "2026-12-11T15:08:47Z",

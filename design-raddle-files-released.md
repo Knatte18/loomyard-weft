@@ -1,6 +1,6 @@
 # Raddle files its tasks released, not as drafts
 
-`raddle-files-released` · Task · enhancement, loom, shed · running · Code-Burler-Review
+`raddle-files-released` · Task · enhancement, loom, shed · running · Code-Burler-Fix
 
 ## Operator decision (2026-12-11)
 
