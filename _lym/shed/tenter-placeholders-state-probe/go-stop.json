@@ -1,0 +1,20 @@
+{
+  "stop": {
+    "id": "20261211T123325.782139346Z-1",
+    "stop_key": {
+      "current_producer": "Code-Bouncer",
+      "history_length": 11,
+      "state": "awaiting"
+    },
+    "history_index": 10,
+    "class": "review-escalation",
+    "facts": {
+      "class": "review-escalation",
+      "settle": "orch",
+      "halts_at_row": 1,
+      "halt": "Code-Bouncer/20261211T123325.782139346Z-1"
+    }
+  },
+  "open": true,
+  "opened": 1
+}
