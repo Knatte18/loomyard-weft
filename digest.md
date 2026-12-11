@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:05:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:07:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## run-time-savings-study
@@ -1335,6 +1335,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 17:07 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 17:03 board-write by operator: removed T14 tented-token-ren-followup-53dc8a; removed T4 gate-tier-refusal-pointer; removed T5 session-title-strand-name
 - 12-11 16:55 board-write by operator: changed T10 friction-reflect-stub: depends_on; removed T6 friction-handoff-close-window
 - 12-11 16:44 settle by ly:AUTONOMY: mailed ly:orch the intake item with its info instruction, because the info verdict of the item's row

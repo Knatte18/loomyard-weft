@@ -5462,3 +5462,4 @@
 {"time":"2026-12-11T17:05:49.693206017Z","id":"fbb9c8a6333fe71b","machine":"neve","actor":"ly:orch","handle":"T4","slug":"run-time-savings-study","kind":"board-write","what":"created T4 run-time-savings-study (task)","why":""}
 {"time":"2026-12-11T17:05:51.255346144Z","id":"4b2bf6aa0633ccb2","machine":"neve","actor":"ly:orch","handle":"T4","slug":"run-time-savings-study","kind":"board-write","what":"changed T4 run-time-savings-study: released, status draft → none","why":""}
 {"time":"2026-12-11T17:05:53.539347332Z","id":"52b325cfdb44c428","machine":"neve","actor":"ly:DOBBY","slug":"run-time-savings-study","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-11T17:07:03.912144143Z","id":"ba912a2036b93858","machine":"neve","actor":"ly:AUTONOMY","kind":"settle","what":"mailed ly:orch the notice item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
