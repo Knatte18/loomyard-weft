@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:32:00Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:32:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-github-writes
+
+- 12-11 14:32 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2: take fix option (a). The board entry's Delivers and record D1 name only four tented refusals (intake close, intake import's skipped close, Finalize's landing, selfreport create), so guarding PR-Review, lym beam pr/ready/pr close and pair teardown would widen the scope. The fixer narrows docs/tenter-network.md (the 'writes none' line, the 'routes allow no GitHub write' line and 'What tenting disables') and the doc comments that say a tent makes no GitHub write, so they claim only the four refusals and name the unguarded writers. Guarding those is filed as follow-up work.
+- 12-11 14:07 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:07 board-write by ly:orch: changed T6 tent-github-writes: released, status draft → none
 
 ## board-raddle-wait-render-warn
 
@@ -144,11 +150,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 09:56 run-start by ly:DOBBY: started the run's first pass
 - 12-11 09:56 board-write by ly:orch: changed T2 tmux-verbs-outside-tent: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
 - 12-11 09:55 board-write by ly:orch: created T2 tmux-verbs-outside-tent (task), because operator 2026-12-11 go-ahead item 1 (tenter answers): design open, motif
-
-## tent-github-writes
-
-- 12-11 14:07 run-start by ly:DOBBY: started the run's first pass
-- 12-11 14:07 board-write by ly:orch: changed T6 tent-github-writes: released, status draft → none
 
 ## T5 tent-credentials-out
 
