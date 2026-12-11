@@ -285,6 +285,12 @@ The board render already re-renders on a write to a key it shows.
 
 Rationale: the design changes what `halts`, full autonomy and a knock-off mean, and adds the cell override.
 
+### Added after Discussion (parent, 2026-12-11): Drop the slack-operator-only narrowing
+
+Decision: Operator in chat, 2026-12-11, after the relay refused an orch's mail to SLACK at full: remove the rule. Drop the slack-operator-only row from internal/stopclass and every read of it (internal/slackcli/wiring.go's orchAutonomous and the relay's refusal), so Slack posting is the same at every level as it is at off today: an orch's mail for SLACK is posted, and each turn's final reply goes to the channel while the presence is slack. Drop D5's narrowing and its PATTERN, orch-role, stencil and glossary text: the full-autonomy glossary line loses 'only a knock-off, its reminders or a reply to the operator's own message reaches them, on Slack'. Knock-offs and their reminders keep their own posting and mention unchanged.
+
+Rationale: The operator asked the orch to write something to Slack and the narrowing refused it; the operator then ordered the rule removed. This run already rewrites the row and its Slack wiring, so removing it here avoids a second run over the same files.
+
 ## Constraints
 
 - PATTERN-autonomy-table: the table stays the one answer.
