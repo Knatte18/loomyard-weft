@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:43:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:43:22Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## language-format-lint
 
+- 12-11 15:43 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-11 15:43 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter rulings at the hard cap, cause decision: F12 ruled as arbiter-r1-fb5b4b already holds, keep the removal of TestGofmt_ModuleFilesAreFormatted and its Loosened-Check trailer as they are, since the operator decision (2026-12-11) that the gate never checks formatting is the removal's cause and no measured cause exists, so no fixer work is left. F11, the round's one gating finding, is answered by the fix in place: commits c0df1439c and a6dcfa9e1 make formattedCarries keep RanOnTree from the copied entry, with the green_test subtest asserting both the carried pass and the excluded inert carry, red-checked by the fixer. The round holds no BLOCKING finding and its live gate is not red.
 - 12-11 15:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 15:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
@@ -1395,5 +1396,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 16:17 board-write by operator: changed T3 ts-loomcli-parent-push: depends_on; changed R3 review-spend-after-cuts: depends_on; removed T2 ts-loomcli-queue-flows; removed T7 review-spend-remeasure
 - 12-10 16:04 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: `review-spend-after-cuts`; notes waiting: none; notes gone: none, because R3 review-spend-after-cuts needs at least 20 Code-Review runs started after 9f3c9b021, and it depends on review-spend-remeasure, which is still running, so it is not for now and got triage_skip. It also needs profile research, which a triage task cannot take.
 - 12-10 15:46 board-write by operator: changed T11 drop-hub-max-runs: depends_on; removed T9 root-driven-beam
-- 12-10 15:43 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
