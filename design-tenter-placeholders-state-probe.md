@@ -2,7 +2,7 @@
 
 `tenter-placeholders-state-probe` · Task · enhancement, shuttle
 
-Depends on: [`reed-replay-rewr-followup-f23a98`](design-reed-replay-rewr-followup-f23a98.md), [`tent-policy-prob-followup-5959d9`](design-tent-policy-prob-followup-5959d9.md), [`tenter-in-lym-binary`](design-tenter-in-lym-binary.md)
+Depends on: [`tent-policy-prob-followup-5959d9`](design-tent-policy-prob-followup-5959d9.md), [`tenter-in-lym-binary`](design-tenter-in-lym-binary.md)
 
 The tenter hub's `lym-agent` test policy names placeholders beyond the four lym fills today.
 lym passes only `worktree`, `bolt`, `git_common_dir` and `bolt_git_common_dir`, each as `tenter run --set name=value`,

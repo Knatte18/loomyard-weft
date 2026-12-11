@@ -1,8 +1,6 @@
 # Admit per-worktree state a confined session must not reach in PATTERN-lym-files
 
-`pattern-lym-files-confined-state` · Task · enhancement, reed · starting · Worktree-Create
-
-Depends on: [`reed-replay-rewr-followup-f23a98`](design-reed-replay-rewr-followup-f23a98.md)
+`pattern-lym-files-confined-state` · Task · enhancement, reed · running · Code-Bouncer
 
 PATTERN-lym-files says a worktree's never-tracked state lives under `.lym`,
 and the machine-wide section takes only facts of the machine.
