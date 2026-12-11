@@ -1,11 +1,11 @@
 {
-  "current_producer": "Describe",
+  "current_producer": "PR-Review",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Describe",
-    "last": "Drift-Recheck → skipped",
+    "now": "PR-Review",
+    "last": "Describe → done",
     "wait": ""
   },
   "history": [
@@ -166,6 +166,40 @@
       "output": "",
       "at": "2026-12-11T13:04:22Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Describe",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/orch-usage-limit-lost-on-save/_lym/landing/summary.md",
+      "at": "2026-12-11T13:05:29Z",
+      "started_at": "2026-12-11T13:04:22Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-11T13:05:06.067084677Z",
+          "end": "2026-12-11T13:05:06.081771777Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-11T13:05:06.176045946Z",
+          "end": "2026-12-11T13:05:06.176091902Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "gate",
+          "start": "2026-12-11T13:05:06.27658377Z",
+          "end": "2026-12-11T13:05:06.276723061Z"
+        },
+        {
+          "gate": "Describe-Review",
+          "kind": "held",
+          "start": "2026-12-11T13:05:06.322956004Z",
+          "end": "2026-12-11T13:05:28.079840294Z"
+        }
+      ]
     }
   ],
   "product": {
