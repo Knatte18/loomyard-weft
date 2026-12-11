@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:47:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:48:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## raddle-files-rel-followup-51b9b4
+
+- 12-11 18:48 landing by ly:DOBBY: raddle-files-rel-followup-51b9b4: landed as e9bbbbcf24a9
+- 12-11 18:09 run-start by ly:DOBBY: started the run's first pass
+- 12-11 18:07 run-start by ly:DOBBY: started the run's first pass
+- 12-11 18:07 board-write by ly:orch: changed T12 raddle-files-rel-followup-51b9b4: released, status draft → none
+- 12-11 18:07 board-write by ly:orch: changed T12 raddle-files-rel-followup-51b9b4: profile none → solid, recipe none → darn
+- 12-11 18:07 board-write by ly:orch: changed T12 raddle-files-rel-followup-51b9b4: handle E3 → T12, kind note → task, status none → draft
+- 12-11 17:09 board-write by operator: created E3 raddle-files-rel-followup-51b9b4 (note)
 
 ## autonomy-slack-knockoffs
 
@@ -185,15 +195,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 18:07 board-write by ly:orch: changed T16 describe-beside-finalize: profile none → solid, recipe none → darn
 - 12-11 18:07 board-write by ly:orch: changed T16 describe-beside-finalize: depends_on, handle E6 → T16, kind note → task, status none → draft
 - 12-11 17:42 board-write by ly:orch: created E6 describe-beside-finalize (note)
-
-## raddle-files-rel-followup-51b9b4
-
-- 12-11 18:09 run-start by ly:DOBBY: started the run's first pass
-- 12-11 18:07 run-start by ly:DOBBY: started the run's first pass
-- 12-11 18:07 board-write by ly:orch: changed T12 raddle-files-rel-followup-51b9b4: released, status draft → none
-- 12-11 18:07 board-write by ly:orch: changed T12 raddle-files-rel-followup-51b9b4: profile none → solid, recipe none → darn
-- 12-11 18:07 board-write by ly:orch: changed T12 raddle-files-rel-followup-51b9b4: handle E3 → T12, kind note → task, status none → draft
-- 12-11 17:09 board-write by operator: created E3 raddle-files-rel-followup-51b9b4 (note)
 
 ## T20 farm-listener-tent-test
 
