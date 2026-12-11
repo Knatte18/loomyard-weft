@@ -16,4 +16,12 @@ The arbiter of run tent-policy-probe left this work outside the run when it rule
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - beneath-opens-route-untested (class design, severity MEDIUM, open in rounds 1)
+  - beneath-walk-fails-open (class design, severity MEDIUM, open in rounds 1)
+  - walk-timing-setup-unnamed (class consistency, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
