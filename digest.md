@@ -1,20 +1,21 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:40:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:41:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## E2 drop-friction-reflect-row
-
-- 12-11 17:40 board-write by ly:triage: changed E2 drop-friction-reflect-row: triage_skip, because E2 drop-friction-reflect-row: triage_skip rule, work waits on runs in other hubs and machines draining
 
 ## finalize-narrow-tiers
 
+- 12-11 17:41 settle by ly:AUTONOMY: started an answerer for question #7483 from ly:finalize-narrow-tiers:darn, because the answerer-start row gives lym the start at the run's level
 - 12-11 17:39 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 17:38 run-start by ly:DOBBY: started the run's first pass
 - 12-11 17:37 board-write by ly:orch: changed T5 finalize-narrow-tiers: released, status draft → none
 - 12-11 17:37 board-write by ly:orch: changed T5 finalize-narrow-tiers: depends_on
 - 12-11 17:36 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-11 17:26 board-write by ly:triage: changed T5 finalize-narrow-tiers: body, handle E6 → T5, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E8 describe-beside-finalize into finalize-narrow-tiers, because triage: E6 finalize-narrow-tiers and E8 describe-beside-finalize both change internal/landingshed Finalize, one package group, so one bundled darn task
+
+## E2 drop-friction-reflect-row
+
+- 12-11 17:40 board-write by ly:triage: changed E2 drop-friction-reflect-row: triage_skip, because E2 drop-friction-reflect-row: triage_skip rule, work waits on runs in other hubs and machines draining
 
 ## autonomy-presence-levels
 
@@ -1362,9 +1363,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 17:49 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 17:49 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-10 17:49 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 at the hard cap holds one MEDIUM decision finding, F1 (d11-decision-numbers-vs-tooling-names-rule), no BLOCKING finding and a green live gate. Arbiter ruling on F1: the change description stays without D-numbers, as the parent's recorded ruling on round 1's F3 already settles; no fixer work is left.
-- 12-10 17:40 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-10 17:40 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-10 17:40 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 
 ## hub-events-commits-unpushed
 
