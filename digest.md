@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:34:26Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:35:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## autonomy-presence-levels
@@ -1340,6 +1340,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 17:35 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 17:34 settle by ly:AUTONOMY: dropped ly:orch's reply #7455, because its forward has no entry in the relay record
 - 12-11 17:30 board-write by operator: changed R2 area-trial-lyt: depends_on; changed T1 strand-identity-tent-check: depends_on; changed T18 creel-cross-hub-followup-1d10bf: depends_on; removed T7 tent-creel-dobby; removed T4 run-time-savings-study
 - 12-11 17:26 settle by ly:triage: the triage agent settled its line: tasks made: `finalize-narrow-tiers` (`finalize-narrow-tiers`, `describe-beside-finalize`); notes skipped: none; notes waiting: `drop-friction-reflect-row`, `raddle-files-rel-followup-51b9b4`, `creel-sender-spoof-check`, `farm-listener-tent-test`, `tenter-policy-drift-check`, `writer-gate-runs-guards`, `code-round2-verify-fix`, `finalize-recurring-flakes`; notes gone: none, because E6 and E8 both change internal/landingshed's Finalize, so they became one draft darn task (profile solid) kept as finalize-narrow-tiers; every other note is alone in its package group and none is due, so each waits for a later line.
