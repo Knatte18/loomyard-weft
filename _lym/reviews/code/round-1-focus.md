@@ -1,0 +1,13 @@
+---
+round: 1
+focus:
+  - "Confinement policy: the answer key asks for a directory tenter's policy does not grant to sessions, and says to check the grants first. Read the code that builds the _tenter policy and every other confinement grant, including environment overrides such as XDG_STATE_HOME and anchors or worktrees that contain the user state directory. Settle whether any confined session can write, rename or replace the new launch directory, one of its parents or a script in it, including through grants on sibling directories under the per-user lym state directory."
+  - "Remaining ways to swap what the pane shell runs: trace each input to stageLaunchScript and the sourced path (anchor path, symlink resolution in standalonestate.Normalize, strand GUID read from reed.json, the write in writeLaunchScript). Settle whether a confined session can still steer where the script is written or what is sourced between the write and the source."
+  - "Both send paths in launchStrandLocked: settle what happens when the launch directory cannot be resolved or written, including the error text built from launchDir when it is empty, and whether a confined session can force either degrade path to its advantage."
+  - "Lifecycle of the moved scripts: they no longer sit under the anchor, so check every site that removed, moved, renamed, copied or enumerated a worktree's .lym (worktree removal, cleanup, adopt, Down) and settle whether any of them relied on the scripts going with it. Check also whether two engines or anchors can share one hash directory so that one Down deletes another's scripts, and what happens to panes and records created before this change."
+  - "Test isolation: the changed and neighbouring reedengine tests, and any other package's tests that launch strands, now resolve a per-user directory. Settle whether each runs against an isolated state directory or writes into the real one, and whether the new outside-the-worktree assertion and the rewritten write-failure tests still check what their comments say."
+  - "Stale statements and callers: search code comments, package docs, pattern files, the lym files inventory and stencils for the old <anchor>/.lym/reed/launch location or the removed segment constants, and check the new PATTERN-lym-files.md bullet and the standalonestate package doc against what the code does, including the exported Hash8."
+  - "Commit messages and change description: compare both commits, the second of which has only a subject line, and any landing summary with the diff and the repository's rules."
+---
+
+Seed pass: the entries come from the decision record's goal and the shape of the committed diff. No round has been judged yet.
