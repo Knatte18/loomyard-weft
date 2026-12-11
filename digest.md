@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:01:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:01:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E10 weft-history-squash
+
+- 12-11 18:01 board-write by ly:orch: created E10 weft-history-squash (note)
 
 ## E8 autonomy-forwards-prune
 
