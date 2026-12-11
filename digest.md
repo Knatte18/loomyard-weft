@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T11:52:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T11:52:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## circling-decision-torn-wedge
+
+- 12-11 11:52 landing by ly:DOBBY: circling-decision-torn-wedge: landed as 42127bb98a0d
+- 12-11 10:30 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:14 board-write by ly:orch: changed T16 circling-decision-torn-wedge: released, status draft → none
+- 12-11 10:05 board-write by ly:triage: changed T16 circling-decision-torn-wedge: body, handle B1 → T16, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B3 tackler-attempt-torn-record into circling-decision-torn-wedge; merged B4 aligntip-drops-task-base into circling-decision-torn-wedge; merged B5 step-envelope-torn-finished into circling-decision-torn-wedge; merged B7 arbiter-applied-before-goto into circling-decision-torn-wedge; merged B11 shedengine-doc-states-yield into circling-decision-torn-wedge, because triage: B1, B3, B4, B5, B7 and B11 all change the shed packages (shed label), so they bundle into one darn task, profile solid for a bundle
 
 ## ts-farm-node-toolchain
 
@@ -248,12 +255,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:23 run-start by ly:DOBBY: started the run's first pass
 - 12-11 09:56 board-write by ly:orch: changed T15 bug-hunt-gate: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
 - 12-11 09:56 board-write by ly:orch: created T15 bug-hunt-gate (task), because operator 2026-12-11 go-ahead item 6
-
-## circling-decision-torn-wedge
-
-- 12-11 10:30 run-start by ly:DOBBY: started the run's first pass
-- 12-11 10:14 board-write by ly:orch: changed T16 circling-decision-torn-wedge: released, status draft → none
-- 12-11 10:05 board-write by ly:triage: changed T16 circling-decision-torn-wedge: body, handle B1 → T16, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B3 tackler-attempt-torn-record into circling-decision-torn-wedge; merged B4 aligntip-drops-task-base into circling-decision-torn-wedge; merged B5 step-envelope-torn-finished into circling-decision-torn-wedge; merged B7 arbiter-applied-before-goto into circling-decision-torn-wedge; merged B11 shedengine-doc-states-yield into circling-decision-torn-wedge, because triage: B1, B3, B4, B5, B7 and B11 all change the shed packages (shed label), so they bundle into one darn task, profile solid for a bundle
 
 ## bug-hunt-runs
 
