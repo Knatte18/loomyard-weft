@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:33:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:33:52Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## autonomy-presence-levels
 
+- 12-11 17:33 settle by ly:AUTONOMY: started an answerer for question #7454 from ly:autonomy-presence-levels:raddle, because the answerer-start row gives lym the start at the run's level
 - 12-11 17:33 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 17:25 run-start by ly:DOBBY: started the run's first pass
 - 12-11 17:25 board-write by ly:orch: changed T2 autonomy-presence-levels: handle S1 → T2, kind note → task, recipe none → raddle, released
@@ -1334,10 +1335,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-10 17:50 landing by ly:DOBBY: hub-events-commits-unpushed: landed as 55e6a3610e7b
 - 12-10 17:50 board-write by operator: removed T6 hub-events-commits-unpushed
-- 12-10 17:33 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-10 17:33 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-10 17:33 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-10 17:33 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 
 ## Events with no entry
 
