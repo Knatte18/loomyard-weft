@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:22:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:22:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tenter-config-di-followup-9cd3e7
+
+- 12-11 15:22 run-start by ly:DOBBY: started the run's first pass
+- 12-11 15:06 board-write by ly:orch: changed T14 tenter-config-di-followup-9cd3e7: released, status draft → none
+- 12-11 15:06 board-write by ly:orch: changed T14 tenter-config-di-followup-9cd3e7: profile none → solid
+- 12-11 15:06 board-write by ly:orch: changed T14 tenter-config-di-followup-9cd3e7: depends_on, handle E2 → T14, kind note → task, status none → draft
+- 12-10 19:54 board-write by operator: created E2 tenter-config-di-followup-9cd3e7 (note)
 
 ## tent-account-dir
 
@@ -101,13 +109,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 15:07 board-write by ly:orch: removed F1 autonomy-follows-presence
 - 12-11 11:59 board-write by ly:orch: created F1 autonomy-follows-presence (note)
-
-## T14 tenter-config-di-followup-9cd3e7
-
-- 12-11 15:06 board-write by ly:orch: changed T14 tenter-config-di-followup-9cd3e7: released, status draft → none
-- 12-11 15:06 board-write by ly:orch: changed T14 tenter-config-di-followup-9cd3e7: profile none → solid
-- 12-11 15:06 board-write by ly:orch: changed T14 tenter-config-di-followup-9cd3e7: depends_on, handle E2 → T14, kind note → task, status none → draft
-- 12-10 19:54 board-write by operator: created E2 tenter-config-di-followup-9cd3e7 (note)
 
 ## T3 tented-tmpdir-per-session
 
@@ -1139,7 +1140,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 17:24 board-write by ly:orch: changed T1 tenter-wraps-each-agent: released, status draft → none
 - 12-10 17:09 board-write by ly:orch: changed T1 tenter-wraps-each-agent: body, title
 - 12-10 17:05 board-write by ly:orch: changed T1 tenter-wraps-each-agent: body, title
-- 12-10 15:22 board-write by ly:orch: created T1 tenter-wraps-each-agent (task); merged E7 lym-tenter-verb-followup-53e266 into tenter-wraps-each-agent; merged E8 lym-tenter-verb-followup-50513b into tenter-wraps-each-agent
 
 ## ts-loomcli-families
 
