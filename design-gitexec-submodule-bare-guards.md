@@ -1,6 +1,6 @@
 # Start every git child with safe.bareRepository, submodule.recurse and diff.ignoreSubmodules set
 
-`gitexec-submodule-bare-guards` · Task · enhancement, git · starting · Worktree-Create
+`gitexec-submodule-bare-guards` · Task · enhancement, git · running · Darn-Write
 
 ## Seen
 

@@ -1,6 +1,6 @@
 # Check that the tenter config lym writes matches tenter's lym-agent test data
 
-`tenter-policy-drift-check` · Task · enhancement, shuttle · landing · Finalize
+`tenter-policy-drift-check` · Task · enhancement, shuttle · done
 
 ## Seen
 

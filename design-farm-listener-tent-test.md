@@ -1,6 +1,6 @@
 # Test what the gate farm listener accepts from a tented session
 
-`farm-listener-tent-test` · Task · feature, farm, gate · running · Code-Burler-Review
+`farm-listener-tent-test` · Task · feature, farm, gate · running · Describe
 
 ## Seen
 
