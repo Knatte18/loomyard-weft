@@ -216,3 +216,10 @@ Rationale: Codex is on operator hold (`codex-web-hook-probe`), and no hub runs C
 - Review: the run files the D10 note in the `closed-area` project (D10).
 - Review: the intake stencil's close steps give an issue whose close refuses inside a tent its `failed` line at once,
   with the refusal and the `close` payload, and no retry (D1).
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-63b137 -->
+- Ruled by arbiter on 2026-12-11, on finding F2, at round 1 at Code-Bouncer of run tent-github-writes: Option (a), narrow the claims. The fixer rewords docs/tenter-network.md: the "writes none" bullet, the "routes allow no GitHub write" line and "What tenting disables". After the change they claim only the four refusals, and they say that PR-Review's task push and pull-request writes, lym beam pr, lym beam ready, lym beam pr close and pair teardown's pull-request close are not refused inside a tent: the github route refuses their push, and their REST calls do not go through the github-api route. It also drops the blanket clause "a tent makes no GitHub write" from the doc comments that carry it (landingshed deps.go Tented, handback.go's tented HaltKind, boardcli doc.go, intake.go and intakestart.go). No new guard is built in this task.
+  Follow-up work outside the run, filed as the board note tent-github-writ-followup-63b137 (Refuse PR-Review, beam pr verbs and pair teardown GitHub writes inside a tent).
+<!-- /lym:ruling arbiter-r1-63b137 -->
