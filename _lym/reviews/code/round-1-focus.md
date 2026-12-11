@@ -1,0 +1,12 @@
+---
+round: 1
+focus:
+  - "internal/beamcli/land.go markReady: judgeBeamHere now runs before the Ready read, so a beam already flagged (including one whose record a failed commit left uncommitted) is refused when another machine owns it or its parent. Settle whether that ordering is what the goal asks, and whether the ready help in cli.go and doc.go describe it accurately."
+  - "internal/beamcli/describe.go, mergeparent.go, pr.go: judgeDescribable and judgePullRequestVerb were replaced by the new judgeAwaitingBeam and judgeBeamHere. Settle that every former caller keeps its old refusals in the old order, that the refusal wording each verb emits is unchanged, and that no call site of the removed helpers remains."
+  - "internal/beamcli/mergeparent.go: merge-parent now also requires a run at Beam-Await and no ready record. Settle whether any way-forward text anywhere (land.go judgeParentMerged, judgeRecordedPullRequest, pr.go judgeOpenable, cli.go help) still sends the operator to `lym beam merge-parent` in a state where it now refuses, such as after the flag or away from Beam-Await."
+  - "Tests (land_test.go, describe_test.go, mergeparent_test.go): the new cases cover a beam another machine owns, but none covers a beam whose parent another machine owns, which the goal and help text both name. Settle whether that half of judgeLandOwners is tested for ready, describe and merge-parent, and whether TestMarkReady covers a flagged beam owned elsewhere."
+  - "mergeparent_test.go: the table now sets w.ready[\"b\"] = false before every case, and the long-slug case adds a Beam-Await run for longBeam but no ready entry. Settle whether existing cases still test what their names say and whether the longBeam case depends on a default of the ready map."
+  - "Doc comments and help (describe.go, mergeparent.go, land.go, doc.go, cli.go): check the new comments against the repository's comment conventions and against what the code does, including the claim on describe that its refusals keep a beam 'on another machine' from rewriting the description."
+---
+
+The diff is one commit, 2766d4044, touching only internal/beamcli. It adds owner checks to ready, describe and merge-parent, and Beam-Await and not-ready checks to merge-parent, by pulling the shared refusals into judgeBeamHere and judgeAwaitingBeam. landingshed's Finalize.mergeParent is a different function and is outside this diff.
