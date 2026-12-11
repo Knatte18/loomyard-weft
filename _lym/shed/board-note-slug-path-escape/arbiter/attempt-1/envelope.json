@@ -1,0 +1,31 @@
+{
+  "verdict": "resume",
+  "reason": "Code-Review round 1 escalated with cause decision on F3 and F7; the task's scope is closed, the rulings are open at autonomy full, and the round is below the hard cap.\nF1, the round's one BLOCKING finding, is closed by the verifier (3bb76c9c4), the escalation reads live_red false and no input unreadable, and the escalation names no refusal.\nF2, F4, F5 and F6 are non-gating and the fixer report shows each fixed (27becd6c4, 554e57685, c861de271), with tier0 gates over the touched packages passing.\nF3: the base package doc already said the Bolt replayer never runs the promotion rule or the raddle store rule, and checkParkChanges and checkTaskCreation judge the writing session's strand name, which a replay of another machine's commit cannot know; the stale line was the header's claim of \"the board's own write checks\".\nThe goal's harm, a replayed removal leaving dangling project, order and ahead_of references, is fixed, and an add meets the slug file-name rule, so keeping the narrowed docs stays within the goal.\nF7: the board entry's fix for bug 2 reads \"render before the save, or report a saved write whose render failed as a success with a render warning\"; the diff takes the first option, which leaves a disk write failing after the save.\nThat gap is accepted, and a follow-up note carries the second option.\nThe rulings leave no fixer work, so the round is accepted rather than continued.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept board-note-slug-path-escape --why \"Arbiter rulings at a decision escalation, round 1: F3 keep the replay narrowing (the promotion, park, task-creation and raddle store rules judge the writing session or were already documented as never run by the replayer; the goal's harm, dangling project/order/ahead_of references from a replayed removal, is fixed); F7 accept the post-save disk-write gap (the board entry offers render-before-save as one of its two fixes, and the diff takes it). F1, the round's one BLOCKING finding, is verified closed; the live gate is green; the rulings leave no fixer work.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/board-note-slug-path-escape/_lym/shed/board-note-slug-path-escape/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/board-note-slug-path-escape/_lym/shed/board-note-slug-path-escape/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step board-note-slug-path-escape --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F3",
+      "call": "Keep the diff's narrowing: the replay runs the kind, label, dependency, run lock, slug file-name and project removal rules, and the promotion, park, task-creation and raddle store rules stay a direct write's alone, as the replay header and doc.go now say."
+    },
+    {
+      "finding": "F7",
+      "call": "Accept the gap: the diff takes the board entry's first fix option, checking the render before the save, so a file write that fails after the save still returns an error.",
+      "follow_up": {
+        "title": "Report a board write whose post-save render file write fails as saved with a warning",
+        "body": "boardCriticalSectionRollingBack now checks the render and its file names before store.Save, but RenderToDisk's file writes still run after the save.\nA disk failure there, such as a full disk, returns an error for a write whose board.json and decision records already changed, and a retry then meets \"already exists\" or \"not found\".\nThe fix is the second option the original bug named: return the saved write's result with a render warning instead of an error when RenderToDisk fails after the save.",
+        "labels": [
+          "board"
+        ]
+      }
+    }
+  ]
+}
