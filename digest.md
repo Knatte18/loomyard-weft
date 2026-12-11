@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:08:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:08:45Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T20 dag-batcher-run-followup-963d71
+
+- 12-11 15:08 board-write by ly:orch: changed T20 dag-batcher-run-followup-963d71: profile none → solid
+- 12-11 15:08 board-write by ly:orch: changed T20 dag-batcher-run-followup-963d71: handle E13 → T20, kind note → task, status none → draft
+- 12-11 13:39 board-write by operator: created E13 dag-batcher-run-followup-963d71 (note)
 
 ## T21 board-raddle-wai-followup-38217f
 
@@ -37,11 +43,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 14:12 board-write by ly:orch: changed E3 autonomy-levels-matrix: body
 - 12-11 11:59 board-write by ly:orch: changed E3 autonomy-levels-matrix: body
 - 12-11 11:59 board-write by ly:orch: created E3 autonomy-levels-matrix (note)
-
-## T20 dag-batcher-run-followup-963d71
-
-- 12-11 15:08 board-write by ly:orch: changed T20 dag-batcher-run-followup-963d71: handle E13 → T20, kind note → task, status none → draft
-- 12-11 13:39 board-write by operator: created E13 dag-batcher-run-followup-963d71 (note)
 
 ## R1 codex-web-hook-probe
 
