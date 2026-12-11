@@ -1,6 +1,6 @@
 # lym beam ready, describe and merge-parent act on a beam another machine owns
 
-`beam-ready-skips-owner-check` · Task · bug, landing, cli
+`beam-ready-skips-owner-check` · Task · bug, landing, cli · starting · Worktree-Create
 
 Depends on: [`dobby-tidy-notice-stalls-tick`](design-dobby-tidy-notice-stalls-tick.md)
 
