@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:12:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:18:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## bolt-squash-realign
@@ -1479,12 +1479,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 06:41 landing by ly:DOBBY: drop-hub-max-runs: landed as 5f89d4a37325
 - 12-11 06:41 board-write by operator: removed T11 drop-hub-max-runs
-- 12-10 19:15 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7178 to ly:drop-hub-max-runs:darn, because the orch answered the forward of the question
-- 12-10 19:15 settle by ly:orch: decision add: Every prime weft config file moves into Bolt; the prime keeps no tracked worktree layer, because The operator chose on 2026-12-10 that Bolt is P0 and the prime's weft config moves into Bolt with the chain ending there; that names every prime file, not beam alone. A worktree already resolves up through its parents to the prime, so its keys already reach beams and tasks through the chain; a prime-only layer would bring back the second hub-wide place the task removes. The prime wins a fold because its file is what the hub runs on today.
-- 12-10 19:15 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-10 19:15 settle by ly:AUTONOMY: handed question #7178 on to ly:orch, because the answerer escalated: The question asks design choices the record leaves open, and I am in doubt on the rest. Q1 leans on the record's line "Bolt is P0: the prime's weft config moves into Bolt's `_lym/config/`, and the chain ends there.", which reads as every module's prime file, but the record says nothing on beam's DefaultDenied or on hubreconcile's moveBeamDefaultsToPrime, so reversing that deliberate design (PATTERN-config-layers 'Per-task beam settings') is not stated. Q2 asks whether worktree-wide keys the prime set may become the default of every beam and task worktree, and how a fold resolves a key both files set (the proposed "prime's value winning"); the record states neither, and its Scope, Decisions and Acceptance criteria sections are empty and the run has no plan. The orch or operator should make both calls.
-- 12-10 19:15 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-10 19:14 settle by ly:AUTONOMY: started an answerer for question #7178 from ly:drop-hub-max-runs:darn, because the answerer-start row gives lym the start at the run's level
 
 ## tenter-config-dir-in-bolt
 
@@ -1533,12 +1527,9 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-10 19:27 board-write by ly:orch: removed E5 gate-out-of-tenter
 
-## llm-code-run-unconfined
-
-- 12-10 19:13 landing by ly:DOBBY: llm-code-run-unconfined: landed as a73845d61da6
-
 ## Events with no entry
 
+- 12-11 19:18 board-write by operator: changed R2 area-trial-lyt: depends_on; changed T1 finalize-whole-tree-again: depends_on; removed T3 tented-tmpdir-per-session; removed T14 tenter-policy-drift-check; removed T18 finalize-recurring-flakes; removed T13 kwinplace-no-user-journal
 - 12-11 19:11 board-write by operator: created T5 bolt-squash-realign (task); created T7 bolt-squash-daily (task)
 - 12-11 18:59 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 18:49 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
@@ -1678,6 +1669,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 19:26 settle by ly:AUTONOMY: dropped ly:tenter-config-dir-in-bolt:darn's reply #7198, because its forward has no entry in the relay record
 - 12-10 19:24 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `gate-out-of-tenter`; notes gone: none, because gate-out-of-tenter is the line's only note, alone in its gate group and marked new rather than due, so it waits for a later line instead of becoming a task.
 - 12-10 19:24 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-10 19:16 settle by ly:AUTONOMY: dropped ly:drop-hub-max-runs:darn's reply #7185, because its forward has no entry in the relay record
-- 12-10 19:13 board-write by operator: changed E5 gate-out-of-tenter: depends_on; removed T1 llm-code-run-unconfined
 
