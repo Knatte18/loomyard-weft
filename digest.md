@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:48:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:49:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## gate-slot-inherit-any-holder
+
+- 12-11 12:49 landing by ly:DOBBY: gate-slot-inherit-any-holder: landed as 2bb6291b763c
+- 12-11 12:20 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:44 board-write by ly:orch: changed T14 gate-slot-inherit-any-holder: released, status draft → none
+- 12-11 10:34 board-write by ly:triage: changed T14 gate-slot-inherit-any-holder: body, handle B10 → T14, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B4 card-line-kill-reused-pgid into gate-slot-inherit-any-holder; merged B16 gate-run-record-name-collision into gate-slot-inherit-any-holder; merged B17 gate-slot-hold-bound-doc into gate-slot-inherit-any-holder; merged B18 card-verify-plan-edit-doc into gate-slot-inherit-any-holder, because triage: B10, B4, B16, B17 and B18 all touch internal/gatecli and internal/gateslot (label gate), so they bundle into one darn task
 
 ## farm-tree-store-wipe-sibling
 
@@ -167,12 +174,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: recipe none → motif, triage_skip
 - 12-11 11:01 board-write by ly:orch: changed T4 area-network-policy: handle E1 → T4, kind note → task, status none → draft
 - 12-10 17:26 board-write by ly:orch: changed E1 area-network-policy: body
-
-## gate-slot-inherit-any-holder
-
-- 12-11 12:20 run-start by ly:DOBBY: started the run's first pass
-- 12-11 10:44 board-write by ly:orch: changed T14 gate-slot-inherit-any-holder: released, status draft → none
-- 12-11 10:34 board-write by ly:triage: changed T14 gate-slot-inherit-any-holder: body, handle B10 → T14, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B4 card-line-kill-reused-pgid into gate-slot-inherit-any-holder; merged B16 gate-run-record-name-collision into gate-slot-inherit-any-holder; merged B17 gate-slot-hold-bound-doc into gate-slot-inherit-any-holder; merged B18 card-verify-plan-edit-doc into gate-slot-inherit-any-holder, because triage: B10, B4, B16, B17 and B18 all touch internal/gatecli and internal/gateslot (label gate), so they bundle into one darn task
 
 ## board-note-slug-path-escape
 
