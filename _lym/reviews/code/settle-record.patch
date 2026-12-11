@@ -1,0 +1,188 @@
+diff --git a/internal/driftengine/capture.go b/internal/driftengine/capture.go
+index 991c5cd48..6e6206cba 100644
+--- a/internal/driftengine/capture.go
++++ b/internal/driftengine/capture.go
+@@ -2,6 +2,7 @@
+ // The main capture is the body of the detached capture child;
+ // the current capture runs into a scratch directory for a check.
+ //
++// Both hold the capture marker from before their slot wait until they end.
+ // Both render the declared capture command through the shared runner and hold the capture lock while it runs;
+ // only the main capture writes the capture record.
+ 
+@@ -68,11 +69,14 @@ func lockHeldRefusal(lockPath string) error {
+ }
+ 
+ // RunCapture runs the main capture under the capture lock and returns its final record.
+-// It takes its gate slot before the lock, so a capture waiting for a slot holds no lock and writes no record,
+-// and a lock holder always holds its slot.
++// It holds the capture marker from before it waits for its gate slot until it ends;
++// a queued capture reads as activity.
++// It takes its gate slot before the capture lock,
++// so a capture waiting for a slot holds no capture lock and writes no record, and a lock holder always holds its slot.
+ // A refusal of the lock or of Check is returned with no record written.
+ // A Confine error yields a failed record and the error, and leaves the baseline where it is.
+-// A command still holding the {skip_file} placeholder is refused before the slot, the lock and the baseline backup.
++// A command still holding the {skip_file} placeholder is refused first.
++// It is refused before the marker, the slot, the lock and the baseline backup.
+ // No record is written for it.
+ // A command that fails, times out or writes no file under the baseline directory yields a failed record.
+ // That record carries no error;
+@@ -102,6 +106,11 @@ func RunCapture(ctx context.Context, req CaptureRequest) (CaptureRecord, error)
+ 		Now:           req.Now,
+ 		Confine:       req.Confine,
+ 	}
++	marker, err := holdCaptureMarker(p.CaptureMarker)
++	if err != nil {
++		return CaptureRecord{}, err
++	}
++	defer marker.Release()
+ 	slot, err := acquireSlot(ctx, run)
+ 	if err != nil {
+ 		return CaptureRecord{}, err
+@@ -301,6 +310,8 @@ type CurrentCapture struct {
+ 
+ // CaptureCurrent runs the declared capture command into a fresh directory under the current-capture directory,
+ // so a check can diff the current code against the baseline.
++// It holds the capture marker from before it waits for its gate slot until it ends;
++// a queued capture reads as activity.
+ // It takes its gate slot first, then waits for the capture lock without a bound of its own:
+ // a lock holder already holds its slot, and this capture holds the lock while the command runs.
+ // It writes no capture record and never touches the baseline directory or its backups.
+@@ -337,6 +348,11 @@ func CaptureCurrent(ctx context.Context, req CaptureRequest) (CurrentCapture, er
+ 		OnStart:       func(int, time.Time) {},
+ 		Confine:       req.Confine,
+ 	}
++	marker, err := holdCaptureMarker(p.CaptureMarker)
++	if err != nil {
++		return result, err
++	}
++	defer marker.Release()
+ 	slot, err := acquireSlot(ctx, run)
+ 	if err != nil {
+ 		return result, err
+@@ -400,6 +416,16 @@ func newCurrentDir(currentDir string, now time.Time) (string, error) {
+ 	}
+ }
+ 
++// holdCaptureMarker takes the capture marker at markerPath shared, creating its directory.
++// It is shared so concurrent captures each hold it;
++// only a probe takes it exclusive, and only for an instant, so the wait for it is unbounded.
++func holdCaptureMarker(markerPath string) (*lock.FileLock, error) {
++	if err := os.MkdirAll(filepath.Dir(markerPath), 0o755); err != nil {
++		return nil, fmt.Errorf("drift: create %s: %w", filepath.Dir(markerPath), err)
++	}
++	return lock.AcquireReadLock(markerPath)
++}
++
+ // acquireCaptureLockWaiting takes the capture lock, and it waits while another holder keeps it.
+ // Each wait goes through sleep, starting at one second and doubling up to thirty.
+ // A nil sleep waits for real.
+diff --git a/internal/driftengine/capture_test.go b/internal/driftengine/capture_test.go
+index 7d6c69ac1..0135c0725 100644
+--- a/internal/driftengine/capture_test.go
++++ b/internal/driftengine/capture_test.go
+@@ -249,6 +249,9 @@ func TestCaptureCurrent(t *testing.T) {
+ 			waits, _ := gateslot.ReadWaits(f.req.WaitDir)
+ 			return len(waits) == 1
+ 		})
++		if active, err := Active(f.req.Paths); !active || err != nil {
++			t.Errorf("Active() while the capture waits for its slot = %v, %v; want true", active, err)
++		}
+ 		if err := gate.Release(); err != nil {
+ 			t.Fatalf("Release() = %v; want nil", err)
+ 		}
+@@ -652,7 +655,7 @@ func TestRunCapture(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("with the only slot held the capture holds no lock and writes no record while it waits", func(t *testing.T) {
++	t.Run("with the only slot held the capture reads active but holds no capture lock and writes no record while it waits", func(t *testing.T) {
+ 		t.Parallel()
+ 		f := newCaptureFixture(t, "echo x > {baseline_dir}/p.json")
+ 		lease, err := f.pool.Acquire(context.Background(), gateslot.Holder{Worktree: f.req.AnchorDir, Site: "test"})
+@@ -678,6 +681,9 @@ func TestRunCapture(t *testing.T) {
+ 		if held, _ := ProbeLock(f.req.Paths.CaptureLock); held {
+ 			t.Errorf("the capture lock is held while the capture waits for its slot")
+ 		}
++		if active, err := Active(f.req.Paths); !active || err != nil {
++			t.Errorf("Active() while the capture waits for its slot = %v, %v; want true", active, err)
++		}
+ 
+ 		if err := lease.Release(); err != nil {
+ 			t.Fatalf("Release() = %v; want nil", err)
+@@ -685,6 +691,9 @@ func TestRunCapture(t *testing.T) {
+ 		if final := <-done; final.State != CapturePassed || final.SlotAcquiredAt == "" {
+ 			t.Errorf("final record = %+v; want passed with a slot time", final)
+ 		}
++		if active, err := Active(f.req.Paths); active || err != nil {
++			t.Errorf("Active() after the capture = %v, %v; want false", active, err)
++		}
+ 		if waits, _ := gateslot.ReadWaits(f.req.WaitDir); len(waits) != 0 {
+ 			t.Errorf("wait records after the capture = %+v; want none", waits)
+ 		}
+diff --git a/internal/driftengine/doc.go b/internal/driftengine/doc.go
+index 07baf3b37..9ce238253 100644
+--- a/internal/driftengine/doc.go
++++ b/internal/driftengine/doc.go
+@@ -40,8 +40,11 @@
+ //
+ // # Capture
+ //
+-// Every capture and compare takes its gate slot before any lock;
+-// a run waiting for a slot holds no lock, and a lock holder always holds its slot.
++// A capture holds the capture marker and a compare the compare marker, from before its slot wait until it ends.
++// So a run queued for a slot reads as activity.
++// The capture marker is held shared, so concurrent captures each hold it.
++// A capture takes its gate slot before the capture lock;
++// a capture waiting for a slot holds no capture lock, and a capture lock holder always holds its slot.
+ // A request's InheritedSlot is the slot a gate holds around the run, and the run then acquires none.
+ // A request's Confine names the tenter the command runs inside, since the command runs the task's code;
+ // its error refuses the command before it starts, so the command never runs outside tenter in its place.
+diff --git a/internal/driftengine/paths.go b/internal/driftengine/paths.go
+index 8b46b4d6e..fddb926bc 100644
+--- a/internal/driftengine/paths.go
++++ b/internal/driftengine/paths.go
+@@ -52,6 +52,8 @@ type Paths struct {
+ 	Capture string
+ 	// CaptureLock is the lock a running capture holds.
+ 	CaptureLock string
++	// CaptureMarker is the lock every capture holds shared from before it waits for its gate slot until it ends.
++	CaptureMarker string
+ 	// CompareMarker is the lock a running compare holds.
+ 	CompareMarker string
+ 	// Listing is the ephemeral identity listing of the baseline's cases, which Drift-Expect writes for the expect agent to read.
+@@ -81,6 +83,7 @@ func NewPaths(anchorRoot string) Paths {
+ 		Findings:        filepath.Join(logsDir, findingsFileName),
+ 		Capture:         filepath.Join(ephemeral, "capture.json"),
+ 		CaptureLock:     filepath.Join(ephemeral, "capture.lock"),
++		CaptureMarker:   filepath.Join(ephemeral, "capture-marker.lock"),
+ 		CompareMarker:   filepath.Join(ephemeral, "compare.lock"),
+ 		Listing:         filepath.Join(ephemeral, "listing.yaml"),
+ 		JudgeRequest:    filepath.Join(ephemeral, "judge-request.json"),
+diff --git a/internal/driftengine/spawn.go b/internal/driftengine/spawn.go
+index 9406cf0fa..b02ed9cb8 100644
+--- a/internal/driftengine/spawn.go
++++ b/internal/driftengine/spawn.go
+@@ -445,7 +445,7 @@ func ProbeLock(path string) (bool, error) {
+ 
+ // Active reports whether a capture or a compare is running or queued for a slot.
+ func Active(p Paths) (bool, error) {
+-	for _, path := range []string{p.CaptureLock, p.CompareMarker} {
++	for _, path := range []string{p.CaptureMarker, p.CaptureLock, p.CompareMarker} {
+ 		held, err := ProbeLock(path)
+ 		if err != nil || held {
+ 			return held, err
+diff --git a/internal/loomcli/looparm.go b/internal/loomcli/looparm.go
+index 0667af422..6f2aaa2c2 100644
+--- a/internal/loomcli/looparm.go
++++ b/internal/loomcli/looparm.go
+@@ -220,7 +220,7 @@ func pairShuttleRunner(location *lymcwd.Location) (*shuttleengine.Runner, error)
+ // The runs come from shuttle through its registered engines, which list every strand,
+ // so a MultiLLM row's chair and each of its advisors count.
+ // The following read as activity now:
+-// a running verify; a live parent lock wait; a held drift capture lock or compare marker;
++// a running verify; a live parent lock wait; a held drift capture marker, capture lock or compare marker;
+ // a run's status running at a row of loomshed.OperatorWaitRows; or a shuttle wait that is not a held turn end.
+ // A step at such a row is therefore never killed for idleness;
+ // only `lym batten cancel` or the row's own halts end a wedged one.
