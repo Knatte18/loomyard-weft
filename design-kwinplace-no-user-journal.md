@@ -1,6 +1,6 @@
 # kwinplace never sees its script markers when the user has no per-user journal
 
-`kwinplace-no-user-journal` · Task · bug, reed
+`kwinplace-no-user-journal` · Task · bug, reed · starting · Worktree-Create
 
 Imported from [issue #445](https://github.com/Knatte18/loomyard/issues/445).
 
@@ -27,6 +27,12 @@ and the user can never read it back. systemd here is 259 (Ubuntu 259.9-0ubuntu0.
 
 Domain UIDs in that range are common with SSSD/AD ID mapping, so any such user hits this.
 The user has no root and cannot change journald's config or join `adm`.
+
+## Constraint
+
+The fix lies in lym, never in the machine's setup.
+On the failing machine the user's sudo covers only package tools, power, firmware and puppet:
+not `journalctl`, not group changes and not journald's config.
 
 ## Idea
 
