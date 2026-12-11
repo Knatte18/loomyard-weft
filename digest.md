@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T16:27:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T16:27:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-github-writ-followup-63b137
+
+- 12-11 16:27 run-start by ly:DOBBY: started the run's first pass
+- 12-11 15:06 board-write by ly:orch: changed T2 tent-github-writ-followup-63b137: released, status draft → none
+- 12-11 15:06 board-write by ly:orch: changed T2 tent-github-writ-followup-63b137: profile none → light
+- 12-11 15:06 board-write by ly:orch: changed T2 tent-github-writ-followup-63b137: depends_on, handle E9 → T2, kind note → task, status none → draft
+- 12-11 14:32 board-write by operator: created E9 tent-github-writ-followup-63b137 (note)
 
 ## tent-creel-dobby
 
@@ -277,13 +285,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 15:06 board-write by ly:orch: changed T3 tented-tmpdir-per-session: depends_on, handle E11 → T3, kind note → task, status none → draft
 - 12-11 12:35 board-write by ly:orch: changed E11 tented-tmpdir-per-session: depends_on
 - 12-11 12:35 board-write by ly:orch: created E11 tented-tmpdir-per-session (note)
-
-## T2 tent-github-writ-followup-63b137
-
-- 12-11 15:06 board-write by ly:orch: changed T2 tent-github-writ-followup-63b137: released, status draft → none
-- 12-11 15:06 board-write by ly:orch: changed T2 tent-github-writ-followup-63b137: profile none → light
-- 12-11 15:06 board-write by ly:orch: changed T2 tent-github-writ-followup-63b137: depends_on, handle E9 → T2, kind note → task, status none → draft
-- 12-11 14:32 board-write by operator: created E9 tent-github-writ-followup-63b137 (note)
 
 ## creel-cross-hub-followup-213ce0
 
