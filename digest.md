@@ -1,7 +1,25 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T20:11:43Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T20:27:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tented-verbs-via-broker
+
+- 12-11 20:27 settle by tackler: driver spawn at failed of Run-Shed: tackler spawned, to attempt-1
+- 12-11 20:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 20:09 settle by ly:orch: resume
+- 12-11 20:09 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-11 20:09 settle by ly:orch: goto Plan-Write, because Parent ruling F3 routes reed list/status/remove and orch status/stop through shuttleengines.Access instead of refusing them; the fixer reports it changes cards 2, 4 and 10 and the overview's orchcli decision, so the plan is rewritten.
+- 12-11 20:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 20:09 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-11 20:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 20:05 board-write by operator: replaced the decision record of T9 tented-verbs-via-broker
+- 12-11 20:05 settle by ly:orch: decision add: Brokered attach joins only running runs, because The overview's Shared Decision on joining a run already states running-only matching. Harvesting a finished run needs a consumed mark the broker does not record, which is new scope for the broker task.
+- 12-11 20:05 board-write by operator: replaced the decision record of T9 tented-verbs-via-broker
+- 12-11 20:05 settle by ly:orch: decision add: Tented list, status and remove go through the broker, because D6 and the Scope license refusing only the attach, window and follow verbs. The orch stencil, row notices, creel's way forward and help texts send tented agents to these verbs, so refusing them would point those texts at refusals.
+- 12-11 20:05 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 19:25 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:10 board-write by ly:orch: changed T9 tented-verbs-via-broker: released, status draft → none
 
 ## kwinplace-no-use-followup-7ae50c
 
@@ -23,23 +41,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## bolt-squash-daily
 
 - 12-11 20:10 run-start by ly:DOBBY: started the run's first pass
-
-## tented-verbs-via-broker
-
-- 12-11 20:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 20:09 settle by ly:orch: resume
-- 12-11 20:09 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-11 20:09 settle by ly:orch: goto Plan-Write, because Parent ruling F3 routes reed list/status/remove and orch status/stop through shuttleengines.Access instead of refusing them; the fixer reports it changes cards 2, 4 and 10 and the overview's orchcli decision, so the plan is rewritten.
-- 12-11 20:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 20:09 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-11 20:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 20:05 board-write by operator: replaced the decision record of T9 tented-verbs-via-broker
-- 12-11 20:05 settle by ly:orch: decision add: Brokered attach joins only running runs, because The overview's Shared Decision on joining a run already states running-only matching. Harvesting a finished run needs a consumed mark the broker does not record, which is new scope for the broker task.
-- 12-11 20:05 board-write by operator: replaced the decision record of T9 tented-verbs-via-broker
-- 12-11 20:05 settle by ly:orch: decision add: Tented list, status and remove go through the broker, because D6 and the Scope license refusing only the attach, window and follow verbs. The orch stencil, row notices, creel's way forward and help texts send tented agents to these verbs, so refusing them would point those texts at refusals.
-- 12-11 20:05 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 19:25 run-start by ly:DOBBY: started the run's first pass
-- 12-11 14:10 board-write by ly:orch: changed T9 tented-verbs-via-broker: released, status draft → none
 
 ## finalize-gate-reruns-on-move
 
@@ -1386,7 +1387,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: released, status draft → none
 - 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: profile none → solid, recipe none → darn
 - 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: handle B1 → T5, kind note → task, status none → draft
-- 12-10 20:16 board-write by ly:orch: created B1 reed-replay-rewrap (note)
 
 ## daemon-in-tent
 
@@ -1395,7 +1395,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 08:00 board-write by ly:orch: changed T7 daemon-in-tent: released, status draft → none
 - 12-11 08:00 board-write by ly:orch: changed T7 daemon-in-tent: profile none → solid, recipe none → darn
 - 12-11 08:00 board-write by ly:orch: changed T7 daemon-in-tent: handle B2 → T7, kind note → task, status none → draft
-- 12-10 20:16 board-write by ly:orch: created B2 daemon-in-tent (note)
 
 ## sandbox-doc-wiki-stale
 
@@ -1462,7 +1461,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 07:56 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 07:56 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F5: accept the gap; a directory stays probed at its own path, and the next round's fixer states in the study's outcome (docs/research/llm-code-run-unconfined.md), its docs/research/README.md entry, the internal/shuttleengine package doc and the tenting Check/probeScript doc that a write grant on a subdirectory or file beneath a guarded directory is not detected. Building the walk is filed as follow-up work, since its cost on a real account's plugin tree must be measured against checkTimeout. BLOCKING F1 and F2 are verified closed; round 2 re-reviews the F3, F4, F6, F7 and F8 fixes.
 - 12-11 07:13 run-start by ly:DOBBY: started the run's first pass
-- 12-10 20:16 board-write by ly:orch: changed T6 tent-policy-probe: body
 
 ## orch-exit-resumes
 
@@ -1520,7 +1518,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 07:07 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 07:07 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 07:06 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F7: option (a), document that without tenter's namespaces layer a timeout or cancel leaves the wrapped program's group running (CodeRunConfinement doc and internal/shuttleengine/doc.go); refusing (b) would diverge from the session launch, which the board entry says code runs follow and which goes on with a warning when layers are missing. Round 1 is below the hard cap and the judge's CONTINUE stands for gating F1 and F2.
-- 12-10 20:16 run-start by ly:DOBBY: started the run's first pass
 
 ## worktree-config-no-exec
 
@@ -1529,7 +1526,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 06:49 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 06:49 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 06:49 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2: fail closed (option a). The board entry's goal names the worktree turning tenting off for itself, which study path 11 says reaches every gate call and lym claude start. So gateConfinement and operatorLaunchInTenter refuse on a shuttle config ErrInvalid instead of running unconfined, and one gatecli test row proves it. F1 is resolved and verified green.
-- 12-10 20:16 run-start by ly:DOBBY: started the run's first pass
 
 ## gitexec-hardening
 
@@ -1551,10 +1547,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 06:41 landing by ly:DOBBY: drop-hub-max-runs: landed as 5f89d4a37325
 - 12-11 06:41 board-write by operator: removed T11 drop-hub-max-runs
-
-## tenter-config-dir-in-bolt
-
-- 12-10 20:17 landing by ly:DOBBY: tenter-config-dir-in-bolt: landed as 523033968066
 
 ## Events with no entry
 
@@ -1697,7 +1689,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 07:13 board-write by operator: changed T6 tent-policy-probe: depends_on; changed B3 tenting-read-fails-closed: depends_on; removed T5 worktree-config-no-exec
 - 12-11 06:43 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 06:41 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-10 20:25 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `tenter-config-di-followup-9cd3e7`, `tenter-config-di-followup-606710`, `reed-replay-rewrap`, `daemon-in-tent`, `tenting-read-fails-closed`; notes gone: none, because Each note touches a different package (E2 the closed area's areaengine and needs a Discussion, E4 fabricengine's Bolt pull, B1 reedengine, B2 proc and the daemon starters, B3 gatecli and claudecli config loading), so each is a group of one, and none is marked due, so all wait for a later line.
-- 12-10 20:24 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-10 20:17 board-write by operator: changed P7 closed-area: order; changed R2 area-trial-lyt: depends_on; changed E1 area-network-policy: depends_on; changed T3 tent-gate-family: depends_on; changed T5 worktree-config-no-exec: depends_on; changed T6 tent-policy-probe: depends_on; changed B1 reed-replay-rewrap: depends_on; changed B2 daemon-in-tent: depends_on; removed T2 tenter-config-dir-in-bolt
 
