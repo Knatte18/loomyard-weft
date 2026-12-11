@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:07:09Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:09:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## strand-broker-daemon
+
+- 12-11 19:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 18:35 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:10 board-write by ly:orch: changed T8 strand-broker-daemon: released, status draft → none
 
 ## gitexec-submodule-bare-guards
 
@@ -157,11 +163,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 15:06 board-write by ly:orch: changed T3 tented-tmpdir-per-session: depends_on, handle E11 → T3, kind note → task, status none → draft
 - 12-11 12:35 board-write by ly:orch: changed E11 tented-tmpdir-per-session: depends_on
 - 12-11 12:35 board-write by ly:orch: created E11 tented-tmpdir-per-session (note)
-
-## strand-broker-daemon
-
-- 12-11 18:35 run-start by ly:DOBBY: started the run's first pass
-- 12-11 14:10 board-write by ly:orch: changed T8 strand-broker-daemon: released, status draft → none
 
 ## finalize-narrow-tiers
 
