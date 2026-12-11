@@ -1,48 +1,59 @@
-# reed: order Down's shared tmux server teardown against sibling boots
+# reed: lock the hub's shared tmux server across Down and session boots
 
-`Engine.Down` used to kill its own session, list the server's sessions, and then run `kill-server` and force-kill every tmux process on the socket whenever the listing was empty or failed.
-Every worktree of a hub shares that socket, but the op lock `Down` held is per worktree.
-Nothing ordered the check against a sibling worktree booting its session, so the sibling's fresh session could die with the server during the teardown wait of up to 15 seconds.
-A transient listing error ended live sibling sessions too.
-The doc comment on `Down` said it never kills the server, which the code contradicted.
+Every worktree of a hub shares one tmux server, but `Down` held only its worktree's op lock.
+After killing its own session, `Down` listed the server's sessions and ran `kill-server` when the listing was empty or failed.
+Nothing ordered that check against a sibling worktree booting its session,
+so a sibling's fresh session could die during the teardown wait,
+and a transient `list-sessions` error killed live sibling sessions too.
+The doc comment on `Down` also claimed it never kills the server, which the code contradicted.
 
 ## What changes
 
-- A hub-wide **server lock**, `reed-server.lock` in `Geometry.LogsDir` (the hub's shared tmux log directory), comes with `acquireServerLock` in the new `internal/reedengine/serverlock.go`.
-- `Down` holds the server lock from its `kill-session` through the listing, `kill-server` and the wait for the server to go.
-  It takes and releases the lock around `endSessionAndEmptyServerLocked`, the session and server teardown it now calls, which moved out of `lifecycle.go`.
-  The pane-child reap stays outside the lock, since it can wait 15 seconds on this session's processes alone.
-- `ensureServerAndSessionLocked` takes the server lock after its pre-tmux validation and capability probe, and holds it through its session check, stale-socket reap and spawn.
-  A boot that returns early for revival releases the lock before the earlier worktrees revive, so no in-process acquisition nests.
-- A listing error ends the server only when `IsNoServer` holds: no server is running, or the socket is absent.
-  Any other listing error is logged at Warn and leaves the server up.
-  An empty listing still ends the server as before.
-- Doc comments on `Down` and `DownResult.EndedServer`, `Geometry.LogsDir` and the package doc's invariants and `BootArea` passage now describe the lock and the new listing rule.
-- `lifecycle.go` shrinks, and its file-length ratchet entry drops to match.
+- A hub-wide server lock, `reed-server.lock` in `Geometry.LogsDir`, is added in `internal/reedengine/serverlock.go`.
+  `ensureServerAndSessionLocked` holds it from its session check through the spawn of the new session.
+  `Down` holds it across its `kill-session`, the session listing and the `kill-server` the listing decides.
+  A boot can no longer land between `Down`'s check that no session is left and the server's end.
+- `Down`'s session teardown moves into `endSessionAndEmptyServerLocked`, with a new rule for a failed listing:
+  - an empty listing, or an error `IsNoServer` recognises, ends the server as before;
+  - any other listing error scans the OS process table for processes on the socket:
+    no process ends the server, a process leaves the server up with a Warn,
+    and a failed scan also leaves the server up with a Warn.
+- `socketProcesses() ([]int, error)` is added on Linux and Windows so a failed scan is told apart from a free socket.
+  `serverProcessesOnSocket` wraps it, so its other callers are unchanged.
+- The doc comments on `Down`, `DownResult.EndedServer`, `Geometry.LogsDir` and the package doc state the new lock and listing rule.
 
 ## Design decisions
 
-- **Lock order.** The server lock is taken only while the op lock is held, never the other way round.
-  Both `Down` and a boot take the op lock of their own worktree first, so no cycle forms.
-  The lock is a non-reentrant file lock, and no path that holds it calls another engine's boot or `Down`.
-- **Lock location.** `Geometry.LogsDir` is already the hub-wide directory the shared server writes to, with one per hub in hub mode and one per state directory in standalone mode, matching the socket's scope.
-  So no new Geometry field and no wiring change was needed.
-  The log prune only touches `tmux-*.log` names, so it never removes the lock file.
-- **No-server listing still tears down.** Without this case, a `Down` that killed the last session, after which tmux exits by itself, would no longer write the watchdog's discover stop.
-  `IsNoServer` already tells that case apart from a failure on a live server.
-- **Out of scope, filed as a note.** `EndSessionByName`, which pair teardown uses, runs the same unlocked empty-or-failed check before `kill-server`.
-  `endServerWithoutReedSessionLocked`, which now runs under the boot's server lock, still treats any listing error as no session.
-  Both are left as they were and recorded as a follow-up.
+- The process table, not the listing's error text, decides a failed listing.
+  tmux exits by itself once `Down` kills the last session,
+  and a listing that races that exit fails with text such as `server exited unexpectedly` or `lost server`, which `IsNoServer` does not match.
+  On Windows no CLI error reliably signals a missing server.
+  Deciding by the error text alone would skip the discover stop and the server wait on that race.
+- The server lock is taken only while the op lock is held, never the other way round, and is non-reentrant.
+- `Down` reads `serverPID` and the pane pids before waiting for the server lock.
+  A stale `serverPID` is used only on the teardown branch,
+  as the bounded wait after `kill-server` and before the socket is scanned for leftover processes.
+  When the lock cannot be taken, `Down` returns the error before killing its session.
 
 ## Tests
 
-- `TestDown_WritesTheDiscoverStopOnlyWhenItEndsTheServer` gains two rows.
-  `NoServerAnswersTheListing` expects the server ended and the discover stop written.
-  `ListingFails` expects no `kill-server` and no stop.
-  Every row now asserts that `kill-session`, `list-sessions` and `kill-server` each ran while the server lock was held.
-  The standalone test of a failing listing is folded into the first row, with tmux's real no-server text in place of a bare error.
-- `TestEnsureServerAndSession_HoldsTheServerLockWhileItChecksForItsSession` asserts that every session check a boot makes before its spawn runs under the server lock.
-- Both tests fail on the previous code: there `Down` tore the server down on any listing error and neither path took the lock.
+- `TestDown_WritesTheDiscoverStopOnlyWhenItEndsTheServer` gains rows for a no-server listing error,
+  a failed listing with a process on the socket, a server exiting during the listing, and a failed listing plus a failed scan.
+  Every row also asserts that `kill-session`, `list-sessions` and `kill-server` run under the server lock.
+  The removed `TestDown_WritesTheDiscoverStopWhenTheSessionListingFails` is covered by the no-server row.
+- `TestEnsureServerAndSession_HoldsTheServerLockFromItsSessionCheckThroughItsSpawn` in `serverlock_test.go` pins that a boot's `has-session` and `new-session` both run under the lock.
+
+## To check by hand
+
+- `Down`'s listing rule against the server that exits after `Down` kills the last session (`internal/reedengine/serverlock.go`, `endSessionAndEmptyServerLocked`):
+  confirm a listing that fails with `server exited unexpectedly` or `lost server` and no process on the socket ends the server and writes the discover stop,
+  and that the same on Windows is decided by the process query.
+  A server still exiting when the scan runs is left up, so that race is narrowed, not closed.
+- The boot's lock test (`internal/reedengine/serverlock_test.go`): confirm it reaches the spawn,
+  so a change that released the lock before `spawnSession` would fail it.
+- `EndSessionByName` (`internal/reedengine/overlay.go`) still ends the server on any listing error and takes no server lock.
+  This change leaves it as it was.
+- No test runs two worktrees against one real tmux server; the race is pinned only through the fake tmux.
 
 ## Merge danger
 
