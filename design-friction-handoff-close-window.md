@@ -1,6 +1,6 @@
 # Hand a run's friction notes on at Land, and close the task window after Run-Shed
 
-`friction-handoff-close-window` · Task · feature, batten, friction, cwd, reed, termwindow, docs
+`friction-handoff-close-window` · Task · feature, batten, friction, cwd, reed, termwindow, docs · starting · Worktree-Create
 
 Decision record: [Sketch](decision-friction-handoff-close-window.md)
 
