@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T06:43:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T06:44:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## P7 closed-area
+
+- 12-11 06:44 board-write by ly:orch: changed P7 closed-area: body
+- 12-10 18:56 board-write by ly:orch: changed P7 closed-area: body, because Operator 2026-12-10: only LLMs run under tenter, never code; the gate leaves tenter
+- 12-10 18:30 board-write by ly:orch: changed P7 closed-area: body, because Bring P7 body up to what tenter-wraps-each-agent built in c8d19684a, per the board tidy report
+- 12-10 18:30 board-write by ly:orch: changed P7 closed-area: brief, because Bring P7 up to what tenter-wraps-each-agent built in c8d19684a, per the board tidy report
+- 12-10 17:24 board-write by ly:orch: changed P7 closed-area: body, record_body_sha256, title; replaced the decision record of P7 closed-area
+- 12-10 17:19 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-10 15:33 settle by ly:AUTONOMY: offered the draft offer of closed-area in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-10 07:34 board-write by ly:orch: changed P7 closed-area: order, because Order of P7, operator 2026-12-10.
+- 12-10 07:34 board-write by ly:orch: changed P7 closed-area: body, brief, title, because Operator 2026-12-10: P7 becomes the project of bringing tenter into lym.
 
 ## B4 prebuilt-prune-live
 
@@ -145,17 +157,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 19:05 board-write by ly:orch: changed T1 llm-code-run-unconfined: profile light → research, because Operator 2026-12-10: darn research
 - 12-10 19:03 board-write by ly:triage: changed T1 llm-code-run-unconfined: handle R4 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage: R4 llm-code-run-unconfined is listed due, so as a group of one it becomes a draft darn task (rule: a group holding a due note becomes one task).
 - 12-10 19:03 board-write by ly:orch: created R4 llm-code-run-unconfined (note), because Operator 2026-12-10: a tented LLM is not enough if code it wrote runs unconfined; lym itself counts as safe; this must be studied
-
-## P7 closed-area
-
-- 12-10 18:56 board-write by ly:orch: changed P7 closed-area: body, because Operator 2026-12-10: only LLMs run under tenter, never code; the gate leaves tenter
-- 12-10 18:30 board-write by ly:orch: changed P7 closed-area: body, because Bring P7 body up to what tenter-wraps-each-agent built in c8d19684a, per the board tidy report
-- 12-10 18:30 board-write by ly:orch: changed P7 closed-area: brief, because Bring P7 up to what tenter-wraps-each-agent built in c8d19684a, per the board tidy report
-- 12-10 17:24 board-write by ly:orch: changed P7 closed-area: body, record_body_sha256, title; replaced the decision record of P7 closed-area
-- 12-10 17:19 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-10 15:33 settle by ly:AUTONOMY: offered the draft offer of closed-area in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-10 07:34 board-write by ly:orch: changed P7 closed-area: order, because Order of P7, operator 2026-12-10.
-- 12-10 07:34 board-write by ly:orch: changed P7 closed-area: body, brief, title, because Operator 2026-12-10: P7 becomes the project of bringing tenter into lym.
 
 ## tenter-wraps-each-agent
 
