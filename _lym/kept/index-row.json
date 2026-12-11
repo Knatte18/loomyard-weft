@@ -1,0 +1,16 @@
+{
+  "slug": "escalation-forward-settled",
+  "handle": "T4",
+  "title": "Drop a review escalation forward whose round is settled before the orch acts",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "b9333ae2c44b9119d648b77a576a67f4a2e06b5d",
+  "landing_time": "2026-12-11T16:39:42Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
