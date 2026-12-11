@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T11:09:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T11:09:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## trial-writer-cannot-wire-hub
+
+- 12-11 11:09 landing by ly:DOBBY: trial-writer-cannot-wire-hub: landed as 84b837342714
+- 12-11 09:56 run-start by ly:DOBBY: started the run's first pass
+- 12-11 09:56 board-write by ly:orch: changed T5 trial-writer-cannot-wire-hub: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
+- 12-11 09:55 board-write by ly:orch: changed T5 trial-writer-cannot-wire-hub: profile none → light, recipe none → darn, because operator 2026-12-11 go-ahead item 5
+- 12-11 09:55 board-write by ly:orch: changed T5 trial-writer-cannot-wire-hub: handle E11 → T5, kind note → task, status none → draft, because operator 2026-12-11 go-ahead item 5
+- 12-11 09:55 board-write by ly:orch: changed E11 trial-writer-cannot-wire-hub: body, because operator 2026-12-11 go-ahead item 5: catch at filing
 
 ## tent-policy-prob-followup-5959d9
 
@@ -296,14 +305,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 08:50 board-write by ly:orch: changed T1 tenter-config-di-followup-606710: depends_on, because autonomy draft offer #7274: no operator hold in the entry or project; wait on the tasks sharing a module label
 - 12-11 08:39 board-write by ly:triage: changed T1 tenter-config-di-followup-606710: body, handle E4 → T1, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E12 fabric-push-in-tent into tenter-config-di-followup-606710, because triage agent: E4 and E12 both change internal/fabricengine (Bolt pull paths and SpawnDetachedPush), so the same-package rule bundles them into one darn task with profile solid
 - 12-10 20:00 board-write by operator: created E4 tenter-config-di-followup-606710 (note)
-
-## trial-writer-cannot-wire-hub
-
-- 12-11 09:56 run-start by ly:DOBBY: started the run's first pass
-- 12-11 09:56 board-write by ly:orch: changed T5 trial-writer-cannot-wire-hub: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
-- 12-11 09:55 board-write by ly:orch: changed T5 trial-writer-cannot-wire-hub: profile none → light, recipe none → darn, because operator 2026-12-11 go-ahead item 5
-- 12-11 09:55 board-write by ly:orch: changed T5 trial-writer-cannot-wire-hub: handle E11 → T5, kind note → task, status none → draft, because operator 2026-12-11 go-ahead item 5
-- 12-11 09:55 board-write by ly:orch: changed E11 trial-writer-cannot-wire-hub: body, because operator 2026-12-11 go-ahead item 5: catch at filing
 
 ## T11 tented-token-expiry-restart
 
