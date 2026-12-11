@@ -1,0 +1,16 @@
+{
+  "slug": "anchor-resume-drops-edits",
+  "handle": "T18",
+  "title": "Resuming a killed anchor move discards edits made after the kill",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "e3e34ddf62f4656c0841f2eaef12398375313d19",
+  "landing_time": "2026-12-11T12:03:31Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
