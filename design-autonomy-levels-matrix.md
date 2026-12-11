@@ -6,9 +6,19 @@
 
 On 2026-12-11 the loomyard hub ran at `beam.autonomy` full.
 The orch still asked the operator to move a task first in its queue, to change gate and beam capacity, and to add a heddle rule.
-The orch rules and the board-policy skill say that tasks are released and moved only on the operator's go-ahead.
+Later the same day, still at full, the orch:
+
+- left notes unbundled when the autonomy module's triage forward told it to bundle them into draft tasks,
+  citing the board-policy rule that the operator decides which notes become tasks;
+- proposed a triage of root notes in chat and waited for the operator's go-ahead before making the tasks;
+- asked the operator before releasing raddle's filed drafts, where the module's draft offer let it release them.
+
+The operator's verdict: the orch does not run full auto (operator, 2026-12-11).
+The orch rules and the board-policy skill say that tasks are made, released and moved only on the operator's go-ahead.
 docs/overview.md (Autonomy) says the orch at `full` builds every buildable note itself and never stops to ask.
-The two texts disagree, and neither says which decisions each level hands the orch.
+The autonomy module's forwards follow the overview, so the orch meets two rule sets that disagree and takes the stricter one.
+Neither says which decisions each level hands the orch.
+
 ## Idea
 
 Write one overview of the autonomy levels as a table: one row per kind of decision, and one column each for `off`, `halts` and `full`.
@@ -24,5 +34,5 @@ Rows to cover, at least:
 - deploy, adopt, and mail to other hubs
 
 The table lives in one place, and both the orch prompt and the board-policy skill point at it instead of restating it.
-The rules that say "only on the operator's go-ahead" name the level they apply to.
+The rules that say "only on the operator's go-ahead" name the level they apply to, so at `full` they give way to the table.
 The orch prompt states the hub's current level, so the orch reads its powers from the table, not from memory.

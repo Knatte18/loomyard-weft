@@ -1,6 +1,6 @@
 # No TypeScript comment, testing or build skills for agent sessions
 
-`ts-language-skills-missing` · Note · enhancement, shuttle
+`ts-language-skills-missing` · Task · enhancement, shuttle
 
 Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.
 

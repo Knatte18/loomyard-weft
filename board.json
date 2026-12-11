@@ -112,21 +112,24 @@
     },
     {
       "id": 2620,
-      "handle": "E8",
+      "handle": "T15",
       "slug": "ts-language-skills-missing",
       "title": "No TypeScript comment, testing or build skills for agent sessions",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "shuttle"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.\n\nThe writer, reviewer and fixer on the TypeScript hub loaded only the language-neutral skills (scribe:prose, scribe:code-quality, scribe:testing).\nThe scribe plugin had no TypeScript skills, so `language.skills` had nothing to name, and docs/typescript-hub.md does not mention the key.\n\n## Decision (operator, 2026-12-11)\n\nThe TypeScript skills are written in the scribe plugin, the same way as its golang, python and csharp sets;\nThey landed in scribe (ecc6f66) on 2026-12-11:\n`scribe:typescript-comments`, `scribe:typescript-testing` and `scribe:typescript-build`.\n\n## Work in lym\n\nThe typescript preset of `lym config preset` names those three in `language.skills`,\nand docs/typescript-hub.md documents the key.\n",
       "created": "2026-12-11T07:57:01Z",
-      "revised": "2026-12-11T12:27:30Z",
+      "revised": "2026-12-11T14:11:53Z",
+      "released": "2026-12-11T14:12:02Z",
+      "profile": "speed",
       "project": "typescript-hubs"
     },
     {
@@ -228,9 +231,9 @@
       "depends_on": [],
       "isolated": false,
       "brief": "off, halts and full per kind of decision, in one place the orch prompt and board-policy point at",
-      "body": "## Seen\n\nOn 2026-12-11 the loomyard hub ran at `beam.autonomy` full.\nThe orch still asked the operator to move a task first in its queue, to change gate and beam capacity, and to add a heddle rule.\nThe orch rules and the board-policy skill say that tasks are released and moved only on the operator's go-ahead.\ndocs/overview.md (Autonomy) says the orch at `full` builds every buildable note itself and never stops to ask.\nThe two texts disagree, and neither says which decisions each level hands the orch.\n## Idea\n\nWrite one overview of the autonomy levels as a table: one row per kind of decision, and one column each for `off`, `halts` and `full`.\nEach cell says who decides, the orch or the operator, and whether the orch reports afterwards.\nRows to cover, at least:\n\n- halts and run-level calls, Discussion approvals and review escalations\n- making a task from a note, releasing it, and its place in the queue\n- deleting or merging notes, and triage\n- intake of GitHub issues\n- capacity settings, such as `beam.max_runs`, `beam.gate_host` and a tier's `farm`\n- heddle rules and other hub config\n- deploy, adopt, and mail to other hubs\n\nThe table lives in one place, and both the orch prompt and the board-policy skill point at it instead of restating it.\nThe rules that say \"only on the operator's go-ahead\" name the level they apply to.\nThe orch prompt states the hub's current level, so the orch reads its powers from the table, not from memory.\n",
+      "body": "## Seen\n\nOn 2026-12-11 the loomyard hub ran at `beam.autonomy` full.\nThe orch still asked the operator to move a task first in its queue, to change gate and beam capacity, and to add a heddle rule.\nLater the same day, still at full, the orch:\n\n- left notes unbundled when the autonomy module's triage forward told it to bundle them into draft tasks,\n  citing the board-policy rule that the operator decides which notes become tasks;\n- proposed a triage of root notes in chat and waited for the operator's go-ahead before making the tasks;\n- asked the operator before releasing raddle's filed drafts, where the module's draft offer let it release them.\n\nThe operator's verdict: the orch does not run full auto (operator, 2026-12-11).\nThe orch rules and the board-policy skill say that tasks are made, released and moved only on the operator's go-ahead.\ndocs/overview.md (Autonomy) says the orch at `full` builds every buildable note itself and never stops to ask.\nThe autonomy module's forwards follow the overview, so the orch meets two rule sets that disagree and takes the stricter one.\nNeither says which decisions each level hands the orch.\n\n## Idea\n\nWrite one overview of the autonomy levels as a table: one row per kind of decision, and one column each for `off`, `halts` and `full`.\nEach cell says who decides, the orch or the operator, and whether the orch reports afterwards.\nRows to cover, at least:\n\n- halts and run-level calls, Discussion approvals and review escalations\n- making a task from a note, releasing it, and its place in the queue\n- deleting or merging notes, and triage\n- intake of GitHub issues\n- capacity settings, such as `beam.max_runs`, `beam.gate_host` and a tier's `farm`\n- heddle rules and other hub config\n- deploy, adopt, and mail to other hubs\n\nThe table lives in one place, and both the orch prompt and the board-policy skill point at it instead of restating it.\nThe rules that say \"only on the operator's go-ahead\" name the level they apply to, so at `full` they give way to the table.\nThe orch prompt states the hub's current level, so the orch reads its powers from the table, not from memory.\n",
       "created": "2026-12-11T11:59:16Z",
-      "revised": "2026-12-11T11:59:32Z"
+      "revised": "2026-12-11T14:12:14Z"
     },
     {
       "id": 2684,
@@ -274,24 +277,28 @@
     },
     {
       "id": 2687,
-      "handle": "E9",
+      "handle": "T16",
       "slug": "ts-farm-node-too-followup-f07ee1",
       "title": "Exercise the Node distribution send to a farm that lacks it",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "gate",
         "farm"
       ],
       "issues": [],
-      "depends_on": [],
+      "recipe": "darn",
+      "depends_on": [
+        "farm-node-carried-without-lock"
+      ],
       "isolated": false,
       "brief": "",
-      "body": "The ts-farm-node-toolchain trial ran a TypeScript hub's vitest tier on the farm, but the farm\nalready held Node v22.24.0, so the listener never sent a node-dist toolchain (no\n\"farmlisten: sending a farm this machine's toolchain distribution\" line). Showing the send\ntakes a Node version the farm does not hold on the caller's PATH, or that version removed from the\nfarm's toolchain store. Either step falls outside that trial's bounds, so the run accepted the gap.\n\nThe arbiter of run ts-farm-node-toolchain left this work outside the run when it ruled finding F1 of round 1 at Code-Bouncer: Accept the gap. The node-dist send was not exercised because the farm already held v22.24.0, and the report already says so at lines 15 and 60. There is no wording change and no further farm run.\n",
+      "body": "## Seen\n\nThe ts-farm-node-toolchain trial ran a TypeScript hub's vitest tier on the farm,\nbut the farm already held Node v22.24.0, so the listener never sent a node-dist toolchain:\nno \"farmlisten: sending a farm this machine's toolchain distribution\" line.\nThe arbiter of that run accepted the gap (F1, round 1, Code-Bouncer).\n\n## Trial\n\nShow that a gate call whose Node version the farm lacks sends that Node distribution to the farm, and that the tier then passes there.\n\n- Input: one TypeScript sandbox repository with a vitest tier, the one the ts-farm-node-toolchain trial used.\n- The caller's PATH names one Node version the farm's toolchain store does not hold,\n  a release tarball from nodejs.org unpacked under the task worktree's `.scratch/`.\n  Nothing is removed from the farm's store, and nothing outside the worktree is installed.\n- Runs: one `lym gate test` of the vitest tier routed to the farm, and at most one repeat if the first fails for a reason outside the send.\n- Who runs it: the writer, from its pane, in the task worktree.\n  The writer may unpack the tarball into `.scratch/` and put its `bin` first on PATH for that gate call only;\n  every other rule and shell guard of the writer's stays.\n- Report: `docs/research/ts-farm-node-dist-send.md`, with the farmlisten lines, the Node version sent, and the tier result.\n",
       "created": "2026-12-11T12:02:49Z",
-      "revised": "2026-12-11T12:02:49Z",
-      "project": "typescript-hubs",
-      "triage_skip": "triage agent 2026-12-11: a farm trial that needs a farm machine without the caller's Node version, outside this machine's agents"
+      "revised": "2026-12-11T14:11:58Z",
+      "released": "2026-12-11T14:12:04Z",
+      "profile": "driver",
+      "project": "typescript-hubs"
     },
     {
       "id": 2688,
@@ -702,6 +709,7 @@
       "isolated": false,
       "brief": "refuse depends_on on raddle tasks; report a post-save render failure as a warning",
       "body": "## A raddle task never waits on another task\n\nThe raddle task tmux-verbs-outside-tent stood waiting on another task, first area-network-policy and then tent-creel-dobby (2026-12-11).\nRaddle only splits a decision record into tasks and reads the board as it stands, so it never needs to wait on anything (operator, 2026-12-11).\nThe orch set the wait because lym tells it to:\nthe `ly:board` skill says to give a Sketch dependencies in its promotion,\nand `contracts/stencils/autonomy/autonomy-kind-notice.md` says to promote a landed Sketch with `depends_on` on the tasks that change its packages.\n\nFix: a Sketch promotes with no `depends_on`, and the board refuses one on a `raddle` task.\nThe waits go on the parts raddle files, as its proposal already sets them.\nDrop the two texts that ask for it.\n\n## A render failure after the save is reported as saved with a warning\n\n`boardCriticalSectionRollingBack` checks the render and its file names before `store.Save`, but `RenderToDisk`'s file writes still run after the save.\nA disk failure there, such as a full disk, returns an error for a write whose board.json and decision records already changed,\nand a retry then meets \"already exists\" or \"not found\".\n\nFix: return the saved write's result with a render warning instead of an error when `RenderToDisk` fails after the save.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-11T11:45:05Z",
       "revised": "2026-12-11T14:10:28Z",
       "released": "2026-12-11T14:10:49Z",
