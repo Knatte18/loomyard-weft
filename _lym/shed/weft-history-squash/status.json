@@ -59,6 +59,17 @@
       "routed_to": "Run-Shed",
       "reason": "child running → awaiting at Discussion-Bouncer",
       "machine": "neve"
+    },
+    {
+      "producer": "Run-Shed",
+      "outcome": "stuck",
+      "output": "child awaiting → running at Discussion-Bouncer",
+      "at": "2026-12-11T18:45:27Z",
+      "started_at": "2026-12-11T18:45:27Z",
+      "budget_exempt": true,
+      "routed_to": "Run-Shed",
+      "reason": "child awaiting → running at Discussion-Bouncer",
+      "machine": "neve"
     }
   ]
 }
