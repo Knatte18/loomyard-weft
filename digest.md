@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:13:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:13:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## bug-hunt-sessions
+
+- 12-11 10:13 run-start by ly:DOBBY: started the run's first pass
+- 12-11 09:56 board-write by ly:orch: changed T14 bug-hunt-sessions: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
+- 12-11 09:56 board-write by ly:orch: created T14 bug-hunt-sessions (task), because operator 2026-12-11 go-ahead item 6
 
 ## review-spend-after-cuts
 
@@ -82,11 +88,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 09:56 run-start by ly:DOBBY: started the run's first pass
 - 12-11 09:56 board-write by ly:orch: changed T12 bug-hunt-fabric: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
 - 12-11 09:56 board-write by ly:orch: created T12 bug-hunt-fabric (task), because operator 2026-12-11 go-ahead item 6
-
-## T14 bug-hunt-sessions
-
-- 12-11 09:56 board-write by ly:orch: changed T14 bug-hunt-sessions: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
-- 12-11 09:56 board-write by ly:orch: created T14 bug-hunt-sessions (task), because operator 2026-12-11 go-ahead item 6
 
 ## trial-writer-cannot-wire-hub
 
@@ -683,7 +684,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 12:42 board-write by ly:orch: changed T5 heddle-shared-operator-layer: handle E4 → T5, kind note → task, status none → draft
 - 12-10 12:42 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
 - 12-10 12:38 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
-- 12-10 10:13 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
 
 ## B2 relaunch-gets-no-prompt
 
@@ -802,11 +802,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-10 10:19 landing by ly:DOBBY: held-notice-during-answerer: landed as c096833ec300
 - 12-10 10:19 board-write by operator: removed T11 held-notice-during-answerer
-
-## ts-cmdlym-one-parse
-
-- 12-10 10:13 landing by ly:DOBBY: ts-cmdlym-one-parse: landed as 74d48ecc1106
-- 12-10 10:13 board-write by operator: removed T7 ts-cmdlym-one-parse
 
 ## Events with no entry
 
