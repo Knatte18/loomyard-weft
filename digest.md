@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## strand-broker-daemon
 
+- 12-11 20:39 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 20:39 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-11 20:39 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling at round 2 (hard cap, cause decision): N3 accepts the Pattern-Departure trailers on 80e9816a and 628974f1 as harmless, as arbiter-r1-2178dd ruled; the record's PATTERN-lym-files constraint asked for them and removing them needs a history rewrite, so no work. N1 and N2 were fixed by the round-2 fixer in 3877e77e1 and b3f758f43; no BLOCKING finding is open and the live gate is not red.
 - 12-11 20:34 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
