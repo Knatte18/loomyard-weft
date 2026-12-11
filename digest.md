@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:07:18Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:07:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 drop-friction-reflect-row
+
+- 12-11 18:07 board-write by ly:orch: changed T11 drop-friction-reflect-row: profile none → light, recipe none → darn, triage_skip
+- 12-11 18:06 board-write by ly:orch: changed T11 drop-friction-reflect-row: depends_on, handle E2 → T11, kind note → task, status none → draft
+- 12-11 17:40 board-write by ly:triage: changed E2 drop-friction-reflect-row: triage_skip, because E2 drop-friction-reflect-row: triage_skip rule, work waits on runs in other hubs and machines draining
 
 ## T10 pr-record-committer-doc
 
@@ -46,11 +52,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 18:07 board-write by ly:orch: changed T12 raddle-files-rel-followup-51b9b4: handle E3 → T12, kind note → task, status none → draft
 - 12-11 17:09 board-write by operator: created E3 raddle-files-rel-followup-51b9b4 (note)
-
-## T11 drop-friction-reflect-row
-
-- 12-11 18:06 board-write by ly:orch: changed T11 drop-friction-reflect-row: depends_on, handle E2 → T11, kind note → task, status none → draft
-- 12-11 17:40 board-write by ly:triage: changed E2 drop-friction-reflect-row: triage_skip, because E2 drop-friction-reflect-row: triage_skip rule, work waits on runs in other hubs and machines draining
 
 ## weft-history-squash
 
