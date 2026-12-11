@@ -5849,3 +5849,4 @@
 {"time":"2026-12-11T20:36:55.783573958Z","id":"96996a2354c6573c","machine":"neve","actor":"ly:DOBBY","slug":"pane-scope-delegate","kind":"landing","what":"pane-scope-delegate: landed as 7eea2dd208b0","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-11T20:37:08.575259612Z","id":"841ddace7f4e8ee9","machine":"neve","actor":"ly:board-tidy","handle":"E4","slug":"git-under-tent-freeze","kind":"board-write","what":"changed E4 git-under-tent-freeze: body","why":""}
 {"time":"2026-12-11T20:37:20.194338606Z","id":"554d091204625f95","machine":"neve","actor":"ly:orch","handle":"B1","slug":"dependency-park-chases-orch","kind":"board-write","what":"created B1 dependency-park-chases-orch (note)","why":""}
+{"time":"2026-12-11T20:37:22.388608093Z","id":"12e6ebe694500e04","machine":"neve","actor":"ly:orch","handle":"B2","slug":"piecer-verdict-yaml-unread","kind":"board-write","what":"created B2 piecer-verdict-yaml-unread (note)","why":""}
