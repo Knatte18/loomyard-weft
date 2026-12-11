@@ -1,0 +1,16 @@
+verdict: resume
+reason: |-
+  Round 1 stopped at cause decision, holding two decision findings and no BLOCKING finding. The live gate is not red and no input failed to read. The task's scope is closed and rulings are open at autonomy full.
+  F3: the decision record's entry "Added after Discussion (parent, 2026-12-11): Guards exempt the broker's spec forwarder by file" asks for both exemptions of internal/loomcli/brokerrun.go and gives their cause. The Loosened-Check rule still asks for a trailer, and a forgotten trailer goes in a later commit, with no change if need be. That is fixer work inside the task's goal, so F3 is ruled in scope.
+  F8: the Pattern-Departure trailers on 80e9816a and 628974f1 follow the record's Constraints. They are harmless, and removing them would mean rewriting history, so they stay and leave no work.
+  The round-1 fixer reports F1, F2, F4-F7, F9 and F10 as fixed. Round 2's review should check those fixes, so the segment continues below the hard cap rather than accepting.
+verbs:
+  - |-
+    lym loom circling continue strand-broker-daemon --in-scope F3 --why "Arbiter rulings: F3 keeps both brokerrun.go exemptions the decision record's parent entry asks for, and the fixer adds the missing Loosened-Check trailers in a new commit citing that entry's cause; F8 accepts the Pattern-Departure trailers as harmless, no work. F1, F2, F4-F7, F9, F10 were fixed in round 1 and need round 2's review."
+rulings:
+  - finding: F3
+    call: |-
+      Keep both exemptions of internal/loomcli/brokerrun.go (handWrittenForwarder in internal/shuttleengine/promptengine_enforcement_test.go, TestPromptEngineRule; skippedPlaces in internal/shuttleparity/producers_test.go, TestLaunchSpecLiterals_AreListed), as the record's parent entry on guards exempting the broker's spec forwarder asks. The fixer adds a new commit, with no code change if need be and never a history rewrite, that carries one Loosened-Check trailer for each of the two tests. Each trailer names the brokerrun.go exemption and states as its cause that shuttleSpecOf in brokerrun.go copies a spec its caller produced, field by field, and builds none.
+  - finding: F8
+    call: |-
+      Accept the Pattern-Departure trailers on 80e9816a and 628974f1 as harmless. The record's Constraints asked for them, and removing them would mean rewriting history. No fixer work.
