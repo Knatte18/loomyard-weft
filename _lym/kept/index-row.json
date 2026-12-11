@@ -1,0 +1,16 @@
+{
+  "slug": "subagents-cd-despite-rule",
+  "handle": "T9",
+  "title": "Agents and read-only subagents cd away from the worktree root despite the no-cd rule",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "03b0bf3798f28c5155a43ceb8d4040e505ebcd8b",
+  "landing_time": "2026-12-11T13:30:43Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
