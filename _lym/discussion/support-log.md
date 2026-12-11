@@ -64,7 +64,8 @@ Six forks reported; their reports are the `support-log.lens-*.md` files. Duplica
 - board-scope 1 (`account_dir` also in `tenter-placeholders-state-probe`): kept under Open risks for the parent.
 - board-scope 2 (D6 transport): fixed, the `Notice` seam is traced to creel mail through the autonomy module.
 - existing-paths 1 (code runs lack the tent mark): fixed, D5 and D9 bounds say a code run rests on D4 and the budgets.
-- existing-paths 2, interactions 2, walkthrough 3, bound-breaker 7 (area token files): fixed, left to `areaengine`, out of D4.
+- existing-paths 2, interactions 2, walkthrough 3, bound-breaker 7 (area token files): fixed, left to `areaengine`, out of D4;
+  revised in round 1, D4 moves them.
 - existing-paths 3, interactions 6, bound-breaker 9 (old binaries rewrite the old place): fixed, move under a lock,
   bound named, refusal's way forward is deploying lym to every hub, `docs/slack-app.md` updated.
 - existing-paths 4 (hook warns every turn): fixed, once a day.
@@ -77,13 +78,15 @@ Six forks reported; their reports are the `support-log.lens-*.md` files. Duplica
 - interactions 5 (Claude in a code run lacks the telemetry var): fixed, D3 covers code runs.
 - walkthrough 1 (default account unsets `CLAUDE_CONFIG_DIR`): fixed, D2 names the account directory, `~/.claude` included.
 - walkthrough 2 (migration before the check): fixed, the checks resolve and migrate first.
-- walkthrough 4 (intake agent's issue calls): fixed, `github-api` allows `internal/hubissues` reads, comments and closes.
+- walkthrough 4 (intake agent's issue calls): fixed, `github-api` allows `internal/hubissues` reads;
+  revised in round 2, a tented intake close refuses and the operator closes from a host shell (D1).
 - walkthrough 7, bound-breaker 6 (duplicate orch lines): fixed, one offset per destination.
 - bound-breaker 1 (switch on, tenter missing): fixed, the receiver is judged by its last launch too,
-  the sender also by its network namespace.
+  the sender also by its network namespace; revised in round 1, the receiver by its last launch alone.
 - bound-breaker 2 (board and Bolt as instruction channel): fixed, D8's bound names them as remaining.
 - bound-breaker 3 (budget as rate): fixed, the doc states the rate with the measured 25 MB tree.
-- bound-breaker 5 (unbounded `new_hosts` events): fixed, one line per budget and host a day.
+- bound-breaker 5 (unbounded `new_hosts` events): fixed, one line per budget and host a day;
+  revised in round 2, one line per budget kind a day.
 - bound-breaker 8 (area `GIT_CONFIG_*` collision): fixed, the doc states the area's entries are replaced at no loss.
 - bound-breaker 10 (credential helper store): fixed, the doc names `gh auth setup-git`, which the `hosts.yml` check covers.
 - bound-breaker 11 (`lym claude run` and `login`): fixed, D2 names both; login's token write stays with `tented-token-expiry-restart`.
@@ -103,8 +106,8 @@ Six forks reported; their reports are the `support-log.lens-*.md` files. Duplica
 - tenter's test policy's `session_bytes: 16384`: about ten web fetches a session, too few for research.
 - Leave lym's credential files in place and ask the operator to grant lym's config files one by one:
   every new lym file there would need a policy edit, and a missed edit breaks tented lym verbs.
-- Judge a tented sender by its network namespace: the receiver still has to be judged by the switch,
-  and one rule for both ends is simpler to state.
+- Judge a receiver by its network namespace: a receiver with no live process has no namespace to read,
+  and its last launch says how its next turn runs.
 - A byte budget on every cross-hub creel post instead of D8: a short instruction to an unconfined agent needs no bulk.
 - Leave `account_dir` to `tenter-placeholders-state-probe`: the Anthropic route pin this entry asks for needs it,
   and code runs fail on a declared placeholder without a value.
@@ -112,23 +115,69 @@ Six forks reported; their reports are the `support-log.lens-*.md` files. Duplica
 
 ## Review rounds
 
-_No rounds yet._
+### Round 1
+
+- F1: the `github` route allows no push and `github-api` no write; D1's Bound names the public repository.
+- F2: D1's `deny_body` refuses URL-sourced image and document blocks; the API schema and selector grammar are Constraints.
+- F3, F6, F10: D4 moves the token files only, area token files included; migration takes the newer file.
+- F4: program and EXTERNAL senders are judged by their peer process for D7 and D8.
+- F5, F8: D2 takes a code run's account from the session's run record, checks the registry, and covers revivals.
+- F7, F9, F12, F13: D8 judges a receiver by its last launch alone, fails closed on Linux,
+  refuses program mail sent from a tented pane, and leaves posts to hub programs to D7.
+- F11: D5's Bound states that every tented process reaches the routes.
+- F14: each test names its tier; the PATTERN background file is a Review criterion.
+- F16: D6 cuts the host to 253 bytes and bounds it.
+
+### Round 2
+
+- F1: the intake agent and Finalize's landing run tented; tenting disables their GitHub writes,
+  and the operator carries them out from a host shell.
+  Read: `internal/intakeagent/shuttle.go` starts the agent through shuttle's runner;
+  `internal/boardcli/intake.go` comments and closes in both `intakeImport` and `intakeClose`;
+  `spawnDetachedDrive` in `internal/loomcli/drivewiring.go` starts the Go driver as a detached child.
+  No `lym loom land` verb exists; the landing is Finalize's step, wired in `internal/loomcli/landingdeps.go`.
+- F2: D4's checks probe the new directory itself; the old place's window is a declared departure from `PATTERN-tent-exits`.
+- F3, F4: a revival finds its run by the strand's GUID; `RunState.StrandGUID` is the reed strand's GUID (`internal/shuttleengine/run.go`).
+  The account lives in claudeengine's launched-account record in the run directory, not in `RunState`.
+  A strand no shuttle run started takes the account a launch would get now, since `RevivalWrap` serves every reed revival.
+- F5: D6 sends one line per host-naming kind a day, and one per event of the others;
+  tenter's `admitTunnel` (budget.go) names a host in `new_hosts` events too.
+
+### Round 3
+
+- F6: D4's checks also run at a revival; the old place's window is the case the declared carve-out names, not a departure.
+  This replaces Round 2's F2 reading of the window.
+  Read: `revivalLine` in `internal/shuttleengine/tenter.go` calls `checkStart` with no guarded paths and no runner;
+  `tenting.Check` reports only `NotEnforced` and `Writable` (`internal/tenting/tenting.go`).
+- F7: a tented landing halts `blocked` at Finalize, and the operator runs `lym loom step --until-stop` from a host shell.
+  Read: `Shed.Step` takes the run lock and releases it on return (`internal/shedengine/run.go`);
+  `stepLocked` calls a blocked run's current row again;
+  the loop's first child steps whatever the status is (`stepUntilStop` in `internal/shedverbs/loop.go`);
+  `resumeFromRunState` (`internal/loomcli/resume.go`) wakes a live parked driver,
+  or spawns a Go driver from its caller for a go-seeded run with none;
+  the Go driver reruns a blocked landing only for a kind `Deps.TransientLandingHalt` marks (`internal/sheddriver/landingrerun.go`).
 
 ## Question ledger
 
 - Q1 (auto-pick): where the starting section lives. Picked `docs/tenter-network.md` with one YAML block, checked by a test loading it through tenter's loader.
 - Q2 (auto-pick): which starting budgets. Picked `enforce` with 256 KiB a host, 1 MiB a session, 100 new hosts and 16 MiB a day, for the `lyt` trial to tune.
-- Q3 (auto-pick): server-side `web_search` and `web_fetch`. Picked `web_search` open, `web_fetch` and MCP servers refused.
-- Q4 (auto-pick): what `account_dir` gets in a code run. Picked the starting process's `CLAUDE_CONFIG_DIR`, else the account a launch would get now.
-- Q5 (auto-pick): how lym's GitHub and Slack tokens stay out of tents. Picked moving githubclient's credential directory and a read check at launch.
+- Q3 (auto-pick, revised in round 1): server-side `web_search` and `web_fetch`. Picked `web_search` open, `web_fetch`, MCP servers and URL-sourced image and document blocks refused.
+- Q4 (auto-pick, revised in round 1): what `account_dir` gets in a code run. Picked the account the session's run record names, checked against the account registry, else the account a launch would get now.
+- Q5 (auto-pick, revised in round 1): how lym's GitHub and Slack tokens stay out of tents. Picked moving the token files alone, area token files included, and a read check at launch.
 - Q6 (auto-pick): how lym reaches GitHub from a tent. Picked `LYM_GITHUB_API_URL` naming the `github-api` route, with no token in the tent.
 - Q7 (auto-pick): the Slack channel. Picked a daily byte budget in creel's daemon, `creel.tented_slack_daily_bytes`, default 1 MiB.
-- Q8 (auto-pick): creel to a less confined hub. Picked refusing any post from a tented strand to an untented one, judged by the switch.
+- Q8 (auto-pick, revised in round 1): creel to a less confined hub. Picked refusing any post from a tented strand to an untented one, the receiver judged by its last launch.
 - Q9 (auto-pick): `lym selfreport` in a tent. Picked refusing, with a board note as the way forward.
 - Q10 (auto-pick): Codex under tenting. Picked a board note, since Codex is on operator hold.
-- Q12 (auto-pick, after the lens review): the closed area's token files. Picked leaving them to `areaengine`.
-- Q13 (auto-pick, after the lens review): who counts as tented for creel. Picked the switch or a foreign network namespace
-  for the sender, and the switch with a tented last launch for the receiver.
-- Q14 (auto-pick, after the lens review): a tented orch parenting an untented worktree. Picked refusing its replies,
-  named as a bound, over exempting parent mail.
+- Q12 (auto-pick, revised in round 1): the closed area's token files. Picked moving them with D4's token files.
+- Q13 (auto-pick, revised in round 1): who counts as tented for creel. Picked the switch or a foreign network namespace
+  for a strand sender, the peer process for a program or EXTERNAL sender, and a tented last launch for the receiver.
+- Q14 (auto-pick, revised in round 1): a tented orch parenting an untented worktree. Picked refusing its replies,
+  named as a bound, over exempting parent mail; the way forward is relaunching the receiver under tenter.
+- Q15 (auto-pick, round 2): a tented intake close and landing. Picked refusing both, with the operator carrying them out
+  from a host shell, over a host-side carrier: the dobby that would carry them runs in its starter's tent.
+- Q16 (auto-pick, round 2): D4's old-place window. Picked declaring it a departure from `PATTERN-tent-exits`,
+  over refusing until every hub runs this lym, since no read of a hub's deployed lym version was found.
+- Q17 (auto-pick, round 2): D6's alert count. Picked one line a day per host-naming budget kind,
+  keeping one line per event of the kinds that name no host.
 - Q11 (open, for the parent): `tenter-placeholders-state-probe` also lists `account_dir`; recorded under Open risks.
