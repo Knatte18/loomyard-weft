@@ -1,12 +1,13 @@
 {
-  "current_producer": "Plan-Bouncer",
+  "current_producer": "Plan-Write",
   "state": "paused",
   "error": "",
+  "entered_row": "Plan-Write",
   "pause_requested": false,
-  "pause_reason": "paused after Plan-Burler-Fix, as requested by ly:orch",
+  "pause_reason": "goto to Plan-Write by orch",
   "activity": {
-    "now": "Plan-Bouncer",
-    "last": "Plan-Burler-Fix → bounced to Plan-Bouncer",
+    "now": "Plan-Write",
+    "last": "Plan-Write → goto",
     "wait": ""
   },
   "history": [
@@ -130,6 +131,13 @@
       ],
       "budget_exempt": true,
       "routed_to": "Plan-Bouncer"
+    },
+    {
+      "producer": "Plan-Write",
+      "outcome": "goto",
+      "output": "",
+      "at": "2026-12-11T20:09:49Z",
+      "by": "orch"
     }
   ],
   "product": {
