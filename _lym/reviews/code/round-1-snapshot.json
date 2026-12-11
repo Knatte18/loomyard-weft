@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "2aa58a0901f03f472e351288dff50dfad60627ac",
+  "added_decisions": [
+    {
+      "title": "Drop the slack-operator-only narrowing",
+      "digest": "442dfaa9d79cfcd9d7800fa4cc48e98807a1828238d25522586a79d7fa941b96"
+    }
+  ]
+}
