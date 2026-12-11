@@ -1,6 +1,6 @@
 # P1 Node and TypeScript hubs
 
-Rendered 2026-12-11 10:30 UTC; every age below is as of then.
+Rendered 2026-12-11 10:35 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 `typescript-hubs` · Age 1h · Owner `neve`
@@ -14,7 +14,7 @@ An entry waits only on the open entries it names under After, so the entries in 
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T9 | **A new TypeScript hub needs its gate, lens and farm config typed by hand** | [`hub-language-setup-by-hand`](design-hub-language-setup-by-hand.md) | darn · solid | Code-Burler-Review | neve | `A [1]` | 2h<br>1h | config, gate |
+| T9 | **A new TypeScript hub needs its gate, lens and farm config typed by hand** | [`hub-language-setup-by-hand`](design-hub-language-setup-by-hand.md) | darn · solid | Code-Burler-Fix | neve | `B [2]` | 2h<br>1h | config, gate |
 
 ## Enhancements (2)
 

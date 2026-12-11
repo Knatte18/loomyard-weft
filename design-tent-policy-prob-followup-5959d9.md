@@ -1,6 +1,6 @@
 # Probe write grants beneath guarded directories
 
-`tent-policy-prob-followup-5959d9` · Task · enhancement, shuttle · running · Code-Burler-Review
+`tent-policy-prob-followup-5959d9` · Task · enhancement, shuttle · running · Code-Burler-Fix
 
 The launch write probe tests a guarded directory at its own path only, so a tent policy that grants write on a subdirectory or file beneath the Claude plugin tree, a repository's hooks directory, lym's install directory or Bolt's config directories goes undetected. The tent-policy-probe run accepted this gap and documented it. Closing it means walking every directory beneath a guarded directory and append-testing every regular file there. Before that lands, measure the walk's time on a real account's plugin tree cache against the check's timeout.
 

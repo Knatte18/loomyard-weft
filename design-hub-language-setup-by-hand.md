@@ -1,6 +1,6 @@
 # A new TypeScript hub needs its gate, lens and farm config typed by hand
 
-`hub-language-setup-by-hand` · Task · enhancement, config, gate · running · Code-Burler-Review
+`hub-language-setup-by-hand` · Task · enhancement, config, gate · running · Code-Burler-Fix
 
 Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.
 
