@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:56:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:56:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T15 bug-hunt-gate
+
+- 12-11 09:56 board-write by ly:orch: created T15 bug-hunt-gate (task), because operator 2026-12-11 go-ahead item 6
 
 ## T14 bug-hunt-sessions
 
