@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:53:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:53:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## orch-usage-limit-lost-on-save
+
+- 12-11 12:53 run-start by ly:DOBBY: started the run's first pass
+- 12-11 12:53 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:44 board-write by ly:orch: changed T26 orch-usage-limit-lost-on-save: released, status draft → none
+- 12-11 10:43 board-write by ly:orch: changed T26 orch-usage-limit-lost-on-save: profile none → light
+- 12-11 10:43 board-write by ly:orch: changed T26 orch-usage-limit-lost-on-save: handle B8 → T26, kind note → task, status none → draft
 
 ## E6 tented-token-renew-ahead
 
@@ -27,13 +35,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 12:48 run-start by ly:DOBBY: started the run's first pass
 - 12-11 09:56 board-write by ly:orch: changed T11 tented-token-expiry-restart: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
 - 12-11 09:56 board-write by ly:orch: created T11 tented-token-expiry-restart (task), because operator 2026-12-11 go-ahead item 1 (tenter answers)
-
-## orch-usage-limit-lost-on-save
-
-- 12-11 12:53 run-start by ly:DOBBY: started the run's first pass
-- 12-11 10:44 board-write by ly:orch: changed T26 orch-usage-limit-lost-on-save: released, status draft → none
-- 12-11 10:43 board-write by ly:orch: changed T26 orch-usage-limit-lost-on-save: profile none → light
-- 12-11 10:43 board-write by ly:orch: changed T26 orch-usage-limit-lost-on-save: handle B8 → T26, kind note → task, status none → draft
 
 ## T1 area-network-policy
 
