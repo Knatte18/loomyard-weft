@@ -1,0 +1,895 @@
+diff --git a/internal/farmlisten/dependencies.go b/internal/farmlisten/dependencies.go
+index a23c3e70d..10c2639c3 100644
+--- a/internal/farmlisten/dependencies.go
++++ b/internal/farmlisten/dependencies.go
+@@ -473,19 +473,28 @@ func (s DependencySource) packageArchive(ctx context.Context, missing []farmwire
+ 	return archive.measured()
+ }
+ 
++// toolchainWaitDelay bounds how long a toolchain program's output is still read once the program exits or is killed.
++// A child that inherited its pipes, such as a git that `go mod download` starts, would otherwise hold the read open.
++const toolchainWaitDelay = 5 * time.Second
++
+ // run runs the toolchain program with args in the worktree and returns its standard output.
+ // A command that fails returns an error carrying its standard error.
++// Once ctx ends, it returns within a few seconds of the program's kill, even while a child of the program lives on.
+ func (s DependencySource) run(ctx context.Context, args ...string) (string, error) {
+ 	program := s.Program
+ 	if program == "" {
+ 		program = string(s.Language)
+ 	}
+ 	cmd := exec.CommandContext(ctx, program, args...)
+-	cmd.Dir, cmd.Env = s.Dir, s.Env
++	cmd.Dir, cmd.Env, cmd.WaitDelay = s.Dir, s.Env, toolchainWaitDelay
+ 	var stderr bytes.Buffer
+ 	cmd.Stderr = &stderr
+ 	logger.Info("farmlisten: spawn toolchain program", "program", program, "args", strings.Join(args, " "))
+ 	out, err := cmd.Output()
++	if errors.Is(err, exec.ErrWaitDelay) {
++		// The program itself succeeded and its output is whole; only a child of it still held the pipes.
++		err = nil
++	}
+ 	logger.Info("farmlisten: toolchain program ended", "program", program, "args", strings.Join(args, " "), "err", err)
+ 	if err != nil {
+ 		return "", fmt.Errorf("farmlisten: run `%s %s`: %w: %s", s.Language, strings.Join(args, " "), err, strings.TrimSpace(stderr.String()))
+diff --git a/internal/farmlisten/doc.go b/internal/farmlisten/doc.go
+index d08422237..af40a215f 100644
+--- a/internal/farmlisten/doc.go
++++ b/internal/farmlisten/doc.go
+@@ -116,7 +116,8 @@
+ // A registry that refuses the fetch as unauthorized or forbidden fails it with an error naming the entry and the host.
+ // A package travels whole, the files that mark it whole last, so a farm never fetches one from a feed.
+ // A farm that speaks another protocol version is held but given no lease.
+-// The output a client has not yet taken is buffered per run.
++// The output and results chunks a client has not yet taken are buffered per run, each under its own bound.
++// The results chunks' bound holds a whole results file, which a finished run sends at once.
+ // A run whose buffer passes its bound is cancelled, so one stalled client never stalls the connection.
+ // A lost connection ends every run on it with no result.
+ // A run whose tree was still being sent is refused instead, since the farm had started nothing of it.
+diff --git a/internal/farmlisten/provision.go b/internal/farmlisten/provision.go
+index 2feea1214..42a9a9938 100644
+--- a/internal/farmlisten/provision.go
++++ b/internal/farmlisten/provision.go
+@@ -7,6 +7,7 @@ import (
+ 	"archive/tar"
+ 	"context"
+ 	"encoding/json"
++	"errors"
+ 	"fmt"
+ 	"io"
+ 	"maps"
+@@ -107,6 +108,7 @@ func ProbeContext(ctx context.Context) context.Context {
+ // runToolchain runs the toolchain program with args in the directory dir and returns its standard output.
+ // An empty dir is the directory of this process.
+ // env is the program's environment; nil means this process's.
++// Once ctx ends, it returns within a few seconds of the program's kill, even while a child of the program lives on.
+ func runToolchain(ctx context.Context, dir string, env []string, program string, args ...string) (string, error) {
+ 	logProgram := logger.Info
+ 	if ctx.Value(probeContextKey{}) != nil {
+@@ -114,8 +116,12 @@ func runToolchain(ctx context.Context, dir string, env []string, program string,
+ 	}
+ 	logProgram("farmlisten: spawn toolchain program", "program", program, "args", strings.Join(args, " "))
+ 	cmd := exec.CommandContext(ctx, program, args...)
+-	cmd.Dir, cmd.Env = dir, env
++	cmd.Dir, cmd.Env, cmd.WaitDelay = dir, env, toolchainWaitDelay
+ 	out, err := cmd.Output()
++	if errors.Is(err, exec.ErrWaitDelay) {
++		// The program itself succeeded and its output is whole; only a child of it still held the pipes.
++		err = nil
++	}
+ 	logProgram("farmlisten: toolchain program ended", "program", program, "err", err)
+ 	if err != nil {
+ 		return "", fmt.Errorf("farmlisten: run `%s %s`: %w", program, strings.Join(args, " "), err)
+diff --git a/internal/farmlisten/relay.go b/internal/farmlisten/relay.go
+index e232051c4..839db404b 100644
+--- a/internal/farmlisten/relay.go
++++ b/internal/farmlisten/relay.go
+@@ -58,9 +58,11 @@ type runRelay struct {
+ 	over chan struct{}
+ 
+ 	// mu guards the fields below.
+-	mu       sync.Mutex
+-	buffer   []relayFrame
+-	buffered int
++	mu     sync.Mutex
++	buffer []relayFrame
++	// buffered and resultsBuffered count the bytes of the buffered output and results chunk frames, each under its own bound.
++	buffered        int
++	resultsBuffered int
+ 	// ended is set once the farm ended the run, after which over closes when the buffer is drained.
+ 	ended  bool
+ 	closed bool
+@@ -223,8 +225,15 @@ func (r *runRelay) receive(frame farmwire.Frame) {
+ 		return
+ 	}
+ 	r.buffer = append(r.buffer, relayFrame{frameType: frame.Type, body: frame.Body})
+-	r.buffered += len(frame.Body)
+-	overflowed := r.buffered > farmwire.RunBufferBytes
++	var overflowed bool
++	// A finished run sends its whole results file at once, which the output's bound would cut short.
++	if frame.Type == farmwire.FrameResultsChunk {
++		r.resultsBuffered += len(frame.Body)
++		overflowed = r.resultsBuffered > farmwire.ResultsBufferBytes
++	} else {
++		r.buffered += len(frame.Body)
++		overflowed = r.buffered > farmwire.RunBufferBytes
++	}
+ 	r.mu.Unlock()
+ 	if !overflowed {
+ 		r.signal()
+@@ -284,7 +293,7 @@ func (r *runRelay) close() {
+ 		return
+ 	}
+ 	r.closed = true
+-	r.buffer, r.buffered = nil, 0
++	r.buffer, r.buffered, r.resultsBuffered = nil, 0, 0
+ 	close(r.over)
+ }
+ 
+@@ -335,6 +344,10 @@ func (r *runRelay) next() (frame relayFrame, ended, ok bool) {
+ 		return relayFrame{}, r.ended, false
+ 	}
+ 	frame, r.buffer = r.buffer[0], r.buffer[1:]
+-	r.buffered -= len(frame.body)
++	if frame.frameType == farmwire.FrameResultsChunk {
++		r.resultsBuffered -= len(frame.body)
++	} else {
++		r.buffered -= len(frame.body)
++	}
+ 	return frame, false, true
+ }
+diff --git a/internal/farmlisten/relay_test.go b/internal/farmlisten/relay_test.go
+index 1206cd95d..3f61a4d7c 100644
+--- a/internal/farmlisten/relay_test.go
++++ b/internal/farmlisten/relay_test.go
+@@ -1,9 +1,11 @@
+ // relay_test.go covers what a lease refuses before it sends the held farm anything.
++// It also covers how much of a run a relay buffers for a client that lags behind.
+ 
+ package farmlisten
+ 
+ import (
+ 	"context"
++	"encoding/json"
+ 	"io"
+ 	"strconv"
+ 	"strings"
+@@ -13,6 +15,57 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
++func TestRelayBuffersForALaggingClient(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	// laggingRelay returns the relay of a run whose client takes nothing, since no drain runs.
++	laggingRelay := func() *runRelay {
++		return &runRelay{hub: newHub(Options{}, State{}), farm: &heldFarm{}, more: make(chan struct{}, 1), over: make(chan struct{})}
++	}
++	cancelled := func(relay *runRelay) bool {
++		select {
++		case <-relay.done():
++			return true
++		default:
++			return false
++		}
++	}
++
++	t.Run("AWholeResultsFileIsBuffered", func(t *testing.T) {
++		t.Parallel()
++		relay := laggingRelay()
++		chunk, err := json.Marshal(farmwire.ResultsChunk{Data: make([]byte, farmwire.MaxChunkBytes)})
++		if err != nil {
++			t.Fatal(err)
++		}
++
++		for range farmwire.MaxResultsFileBytes / farmwire.MaxChunkBytes {
++			relay.receive(farmwire.Frame{Type: farmwire.FrameResultsChunk, Body: chunk})
++		}
++
++		if cancelled(relay) {
++			t.Errorf("relay after a results file of %d bytes is cancelled; want it buffered", farmwire.MaxResultsFileBytes)
++		}
++	})
++
++	t.Run("OutputPastItsBoundCancelsTheRun", func(t *testing.T) {
++		t.Parallel()
++		relay := laggingRelay()
++		output := make([]byte, farmwire.RunBufferBytes/2)
++
++		relay.receive(farmwire.Frame{Type: farmwire.FrameRunData, Body: output})
++		relay.receive(farmwire.Frame{Type: farmwire.FrameRunData, Body: output})
++		if cancelled(relay) {
++			t.Fatalf("relay after %d bytes of output is cancelled; want it buffered", farmwire.RunBufferBytes)
++		}
++		relay.receive(farmwire.Frame{Type: farmwire.FrameRunData, Body: []byte("x")})
++
++		if !cancelled(relay) {
++			t.Errorf("relay after output past %d bytes is not cancelled; want it cancelled", farmwire.RunBufferBytes)
++		}
++	})
++}
++
+ func TestLeaseOfAFarmThatIsDownNamesItsCauseBeforeTheProtocol(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/farmserve/connection.go b/internal/farmserve/connection.go
+index c75aed322..9c48bbd67 100644
+--- a/internal/farmserve/connection.go
++++ b/internal/farmserve/connection.go
+@@ -350,7 +350,7 @@ func (c *connection) answerLease(run *callerRun, request farmwire.LeaseRequest,
+ 		} else {
+ 			answer.MissingDependencies = missingDependencies(request.Language, c.dialer.root.dir, request.Dependencies)
+ 			markHeldDependenciesUsed(request.Language, c.dialer.root.dir, request.Dependencies, answer.MissingDependencies)
+-			answer.Trees = c.dialer.trees.held()
++			answer.Trees = c.dialer.trees.joinLease()
+ 		}
+ 		dir = created
+ 	}
+@@ -367,7 +367,7 @@ func (c *connection) answerLease(run *callerRun, request farmwire.LeaseRequest,
+ 	}
+ 	c.mu.Unlock()
+ 	if cancelled {
+-		c.removeRunDir(dir)
++		c.endLease(dir)
+ 		return
+ 	}
+ 	c.send(farmwire.FrameLeaseAnswer, answer.RunID, answer)
+@@ -445,7 +445,7 @@ func (c *connection) endRun(runID uint32, run *callerRun, emptied bool) {
+ 	}
+ 	c.mu.Unlock()
+ 	if over {
+-		c.removeRunDir(run.dir)
++		c.endLease(run.dir)
+ 		c.dialer.sched.release(c.caller, runID)
+ 	}
+ }
+@@ -468,15 +468,20 @@ func (c *connection) cancelRun(runID uint32) {
+ 	}
+ 	delete(c.runs, runID)
+ 	c.mu.Unlock()
+-	c.removeRunDir(run.dir)
++	c.endLease(run.dir)
+ 	c.dialer.sched.cancel(c.caller, runID)
+ }
+ 
+-// removeRunDir removes the run directory of a lease that ended; a zero dir is no directory.
+-func (c *connection) removeRunDir(dir runDir) {
++// endLease removes the run directory of a lease that ended and takes the lease off the hub's tree store.
++// A zero dir is a lease that was never granted, which holds neither.
++func (c *connection) endLease(dir runDir) {
++	if dir.path == "" {
++		return
++	}
+ 	if err := dir.remove(); err != nil {
+ 		logger.Warn("farmserve: a run directory is left behind", "dir", dir.path, "err", err)
+ 	}
++	c.dialer.trees.leaveLease()
+ }
+ 
+ // sendRunEnd ends the run for the caller, with result as its body, or with an empty one for a run that has none.
+diff --git a/internal/farmserve/doc.go b/internal/farmserve/doc.go
+index f7b2f7779..4bda12b54 100644
+--- a/internal/farmserve/doc.go
++++ b/internal/farmserve/doc.go
+@@ -230,6 +230,9 @@
+ // The paths the request names as removed are removed,
+ // and a tar stream of the files that differ is unpacked over the tree.
+ // Each hub's tree store is a repository under the RAM root's tree store directory, and it holds no commit.
++// A checkout that fails in the store removes it, so the next run makes it anew.
++// While another granted lease was told which trees it holds, only its list is emptied;
++// the last of those leases to end removes it.
+ // The unpack writes only below the run's tree, whatever the stream holds, and the tree becomes an empty repository.
+ // A request may name a build key, which names its first command as the caller's build.
+ // Once that command passed, the runner copies the tree into the run directory,
+@@ -244,7 +247,7 @@
+ // A run whose request names the JUnit results format sends back its JUnit file of at most 32 MiB.
+ // The file travels in results chunks ahead of the run's end frame.
+ // The file is junit.xml in the run's temporary directory, outside its tree,
+-// and a file that is missing, linked or larger sends nothing.
++// and a file that is missing, linked, of another kind than a regular file or larger sends nothing.
+ // A run that has no result gets an empty one: its tree was refused, its runner did not start or gave none,
+ // or the run was cancelled.
+ // A cancel, a lost connection or an overdue runner kills the runner, which is the init of its PID namespace.
+diff --git a/internal/farmserve/fifo_other_test.go b/internal/farmserve/fifo_other_test.go
+new file mode 100644
+index 000000000..ebfeafd65
+--- /dev/null
++++ b/internal/farmserve/fifo_other_test.go
+@@ -0,0 +1,12 @@
++//go:build !unix
++
++// fifo_other_test.go stands in where the platform makes no FIFO.
++
++package farmserve
++
++import "errors"
++
++// makeFIFO makes nothing and returns errors.ErrUnsupported.
++func makeFIFO(string) error {
++	return errors.ErrUnsupported
++}
+diff --git a/internal/farmserve/fifo_unix_test.go b/internal/farmserve/fifo_unix_test.go
+new file mode 100644
+index 000000000..264656381
+--- /dev/null
++++ b/internal/farmserve/fifo_unix_test.go
+@@ -0,0 +1,12 @@
++//go:build unix
++
++// fifo_unix_test.go makes the FIFO a test leaves where a run's file is read.
++
++package farmserve
++
++import "syscall"
++
++// makeFIFO makes a FIFO at path.
++func makeFIFO(path string) error {
++	return syscall.Mkfifo(path, 0o600)
++}
+diff --git a/internal/farmserve/results_test.go b/internal/farmserve/results_test.go
+index 6bc5bf13f..a0a15fa1a 100644
+--- a/internal/farmserve/results_test.go
++++ b/internal/farmserve/results_test.go
+@@ -4,9 +4,11 @@ package farmserve
+ 
+ import (
+ 	"bytes"
++	"errors"
+ 	"os"
+ 	"path/filepath"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+@@ -66,14 +68,14 @@ func TestResultsFileChunks(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("ALinkToAFileOutsideTheRunDirectoryIsRefused", func(t *testing.T) {
++	t.Run("ALinkIsRefusedEvenToAFileInsideTheRunDirectory", func(t *testing.T) {
+ 		t.Parallel()
+-		outside := filepath.Join(t.TempDir(), "outside.xml")
+-		if err := os.WriteFile(outside, []byte("<testsuites/>"), 0o600); err != nil {
++		runDir := runDirWith(t, nil)
++		inside := filepath.Join(runDir, lymdirs.FarmRunTmpName, "inside.xml")
++		if err := os.WriteFile(inside, []byte("<testsuites/>"), 0o600); err != nil {
+ 			t.Fatal(err)
+ 		}
+-		runDir := runDirWith(t, nil)
+-		if err := os.Symlink(outside, junitFilePath(runDir)); err != nil {
++		if err := os.Symlink(inside, junitFilePath(runDir)); err != nil {
+ 			t.Fatal(err)
+ 		}
+ 
+@@ -82,6 +84,39 @@ func TestResultsFileChunks(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("AFIFOIsRefusedWithoutWaitingForAWriter", func(t *testing.T) {
++		t.Parallel()
++		runDir := runDirWith(t, nil)
++		path := junitFilePath(runDir)
++		err := makeFIFO(path)
++		if errors.Is(err, errors.ErrUnsupported) {
++			t.Skip("this platform makes no FIFO")
++		}
++		if err != nil {
++			t.Fatal(err)
++		}
++		returned := make(chan error, 1)
++		go func() {
++			_, err := resultsFileChunks(runDir, farmwire.MaxResultsFileBytes)
++			returned <- err
++		}()
++
++		select {
++		case err := <-returned:
++			if err == nil {
++				t.Error("resultsFileChunks() of a FIFO error = nil; want an error")
++			}
++		case <-time.After(5 * time.Second):
++			t.Error("resultsFileChunks() of a FIFO still waits for a writer; want it refused at once")
++			// A writer frees the blocked open, so the call ends before the test does.
++			writer, err := os.OpenFile(path, os.O_WRONLY, 0)
++			if err == nil {
++				writer.Close()
++			}
++			<-returned
++		}
++	})
++
+ 	t.Run("AFileOverTheLimitIsRefused", func(t *testing.T) {
+ 		t.Parallel()
+ 		if got, err := resultsFileChunks(runDirWith(t, big), int64(len(big))-1); err == nil {
+diff --git a/internal/farmserve/runsession.go b/internal/farmserve/runsession.go
+index bcc19b4d5..be9a5df78 100644
+--- a/internal/farmserve/runsession.go
++++ b/internal/farmserve/runsession.go
+@@ -39,9 +39,17 @@ func junitFilePath(runDir string) string {
+ // resultsFileChunks reads the JUnit results file of the run in runDir.
+ // It splits the file into chunks of at most farmwire.MaxChunkBytes, the last one marked;
+ // an empty file gives one chunk with no data.
+-// The file is opened below runDir, so no link leads outside it.
+-// It returns an error for a file that is missing, is not a regular file, or is longer than limit bytes.
++// It opens a regular file alone, below runDir:
++// the run's commands own the file's directory, and opening a FIFO there blocks until a writer comes.
++// It returns an error for a file that is missing, is a link or another kind than a regular file, or is over limit bytes.
+ func resultsFileChunks(runDir string, limit int64) ([]farmwire.ResultsChunk, error) {
++	linked, err := os.Lstat(junitFilePath(runDir))
++	if err != nil {
++		return nil, fmt.Errorf("farmserve: stat the results file: %w", err)
++	}
++	if !linked.Mode().IsRegular() {
++		return nil, fmt.Errorf("farmserve: the results file is no regular file, its mode is %s", linked.Mode())
++	}
+ 	file, err := os.OpenInRoot(runDir, filepath.Join(lymdirs.FarmRunTmpName, junitFileName))
+ 	if err != nil {
+ 		return nil, fmt.Errorf("farmserve: open the results file: %w", err)
+@@ -108,7 +116,7 @@ type runSession struct {
+ // Otherwise the copy of the tree its build left, when the runner made one, is kept under the key.
+ // A build key that is no single name, or one beside no command, is dropped, so the run neither reuses nor keeps a build.
+ // A request that asks for the JUnit results file has it sent through sendResults once the runner gave a result.
+-// A file that is missing, linked or over farmwire.MaxResultsFileBytes sends nothing and is logged.
++// A file that is missing, linked, of another kind or over farmwire.MaxResultsFileBytes sends nothing and is logged.
+ func (s *runSession) run(ctx context.Context, request farmwire.RunRequest, tree io.Reader) (farmwire.RunResult, bool) {
+ 	defer func() {
+ 		err := s.dir.empty()
+diff --git a/internal/farmserve/treestore.go b/internal/farmserve/treestore.go
+index 80cb769cb..ba5f6ee08 100644
+--- a/internal/farmserve/treestore.go
++++ b/internal/farmserve/treestore.go
+@@ -16,6 +16,7 @@ import (
+ 	"sync"
+ 
+ 	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/fsx"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+@@ -35,10 +36,12 @@ var objectName = regexp.MustCompile(`^(?:[0-9a-f]{40}|[0-9a-f]{64})$`)
+ // It is safe for concurrent use.
+ type treeStore struct {
+ 	dir string
+-	// mu guards the making of the repository, the list of held trees and active.
++	// mu guards the making of the repository, the list of held trees, leases and broken.
+ 	mu sync.Mutex
+-	// active counts the checkouts in progress.
+-	active int
++	// leases counts the granted leases that may check a tree out of the store, each told at its grant which trees it held.
++	leases int
++	// broken is set once a checkout failed while another lease relied on the store; the last lease to end removes it.
++	broken bool
+ }
+ 
+ // newTreeStore returns the store of hub in the RAM root at root, which its first checkout makes.
+@@ -46,13 +49,28 @@ func newTreeStore(root, hub string) *treeStore {
+ 	return &treeStore{dir: filepath.Join(root, lymdirs.FarmTreeStoreDirName, hub)}
+ }
+ 
+-// held returns the trees the store holds whole, newest first; none when it holds none or its list cannot be read.
+-func (s *treeStore) held() []string {
++// joinLease counts a newly granted lease among the store's users.
++// It returns the trees the store holds whole, newest first, for the lease's grant;
++// none when it holds none or its list cannot be read.
++// The repository stays until the lease leaves, so a caller told of a held tree never finds the store gone.
++func (s *treeStore) joinLease() []string {
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
++	s.leases++
+ 	return s.readHeld()
+ }
+ 
++// leaveLease takes an ended lease off the store's users.
++// A store a failed checkout left broken is removed once no lease relies on it, so the next run makes it anew.
++func (s *treeStore) leaveLease() {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	s.leases--
++	if s.leases == 0 && s.broken {
++		s.removeRepository()
++	}
++}
++
+ // readHeld reads the list of held trees; the caller holds mu.
+ func (s *treeStore) readHeld() []string {
+ 	content, err := os.ReadFile(filepath.Join(s.dir, lymdirs.FarmTreeListName))
+@@ -79,14 +97,6 @@ func (s *treeStore) checkOut(stream io.Reader, packBytes int64, tree, dir, index
+ 	if packBytes < 0 || packBytes > farmwire.MaxPackBytes {
+ 		return fmt.Errorf("farmserve: a pack of %d bytes lies outside 0 to %d bytes", packBytes, farmwire.MaxPackBytes)
+ 	}
+-	s.mu.Lock()
+-	s.active++
+-	s.mu.Unlock()
+-	defer func() {
+-		s.mu.Lock()
+-		s.active--
+-		s.mu.Unlock()
+-	}()
+ 	repo, err := s.open()
+ 	if err != nil {
+ 		return err
+@@ -110,23 +120,31 @@ func (s *treeStore) checkOut(stream io.Reader, packBytes int64, tree, dir, index
+ }
+ 
+ // discardBroken removes the store's repository after a checkout failed in it, so the next run makes it anew.
+-// While another checkout is in progress it removes only the list of held trees.
++// While another granted lease relies on the store it removes only the list of held trees,
++// and the last lease to end removes the repository.
+ // The list then names none until a later run lists one.
+-// The caller's checkout is counted in active.
++// The failed checkout's own lease is counted in leases.
+ func (s *treeStore) discardBroken() {
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
+-	if s.active <= 1 {
+-		if err := os.RemoveAll(s.dir); err != nil {
+-			logger.Warn("farmserve: a broken tree store was not removed", "dir", s.dir, "err", err)
+-		}
++	if s.leases <= 1 {
++		s.removeRepository()
+ 		return
+ 	}
++	s.broken = true
+ 	if err := os.Remove(filepath.Join(s.dir, lymdirs.FarmTreeListName)); err != nil && !errors.Is(err, fs.ErrNotExist) {
+ 		logger.Warn("farmserve: a broken tree store's list was not removed", "dir", s.dir, "err", err)
+ 	}
+ }
+ 
++// removeRepository removes the store whole; the caller holds mu.
++func (s *treeStore) removeRepository() {
++	s.broken = false
++	if err := os.RemoveAll(s.dir); err != nil {
++		logger.Warn("farmserve: a broken tree store was not removed", "dir", s.dir, "err", err)
++	}
++}
++
+ // open returns the store's repository, which it makes with no object when the store has none yet.
+ func (s *treeStore) open() (*gitrepo.Repo, error) {
+ 	s.mu.Lock()
+@@ -150,6 +168,7 @@ func (s *treeStore) open() (*gitrepo.Repo, error) {
+ 
+ // markHeld lists tree first among the held trees and keeps at most maxHeldTrees of them.
+ // Writing the list marks the store's last use.
++// The list is replaced whole, so a crash or a full RAM root never leaves it torn.
+ // A list that cannot be written is logged, and the store then names fewer trees than it holds.
+ func (s *treeStore) markHeld(tree string) {
+ 	s.mu.Lock()
+@@ -158,7 +177,7 @@ func (s *treeStore) markHeld(tree string) {
+ 	trees = slices.Insert(trees, 0, tree)
+ 	trees = trees[:min(len(trees), maxHeldTrees)]
+ 	content := strings.Join(trees, "\n") + "\n"
+-	if err := os.WriteFile(filepath.Join(s.dir, lymdirs.FarmTreeListName), []byte(content), 0o600); err != nil {
++	if err := fsx.AtomicWriteBytes(filepath.Join(s.dir, lymdirs.FarmTreeListName), []byte(content)); err != nil {
+ 		logger.Warn("farmserve: a tree store's list was not written", "dir", s.dir, "err", err)
+ 	}
+ }
+diff --git a/internal/farmserve/treestore_integration_test.go b/internal/farmserve/treestore_integration_test.go
+index cfde07204..5c20aa1ac 100644
+--- a/internal/farmserve/treestore_integration_test.go
++++ b/internal/farmserve/treestore_integration_test.go
+@@ -28,7 +28,14 @@ func commitTree(t *testing.T, dir, name, content string) string {
+ 	return strings.TrimSpace(gitkit.Git(t, dir, "rev-parse", "HEAD^{tree}"))
+ }
+ 
+-func TestTreeStoreIsMadeAnewAfterAFailedCheckout(t *testing.T) {
++// held returns the trees the store lists as held, newest first.
++func (s *treeStore) held() []string {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	return s.readHeld()
++}
++
++func TestTreeStoreIsMadeAnewAfterAFailedCheckoutOnceNoLeaseReliesOnIt(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 	source := t.TempDir()
+@@ -40,20 +47,41 @@ func TestTreeStoreIsMadeAnewAfterAFailedCheckout(t *testing.T) {
+ 	pack, err := repo.TreePack(first, nil)
+ 	mustDo(t, err)
+ 	mustDo(t, store.checkOut(bytes.NewReader(pack), int64(len(pack)), first, t.TempDir(), index))
+-
+ 	garbage := []byte("not a pack")
++
++	// Two leases are told the store holds the first tree, and the one whose pack is broken fails first.
++	for range 2 {
++		if told := store.joinLease(); !slices.Equal(told, []string{first}) {
++			t.Fatalf("joinLease() = %q; want %q", told, []string{first})
++		}
++	}
+ 	if err := store.checkOut(bytes.NewReader(garbage), int64(len(garbage)), first, t.TempDir(), index); err == nil {
+ 		t.Fatal("checkOut(garbage pack) error = nil; want the pack refused")
+ 	}
+-
++	sibling := t.TempDir()
++	if err := store.checkOut(bytes.NewReader(nil), 0, first, sibling, index); err != nil {
++		t.Errorf("checkOut() of the tree the sibling lease was told of = %v; want it checked out with no pack", err)
++	} else if content, err := os.ReadFile(filepath.Join(sibling, "a.txt")); err != nil || string(content) != "first\n" {
++		t.Errorf("ReadFile(a.txt) of the sibling's checkout = %q, %v; want %q", content, err, "first\n")
++	}
++	store.leaveLease()
++	store.leaveLease()
+ 	if _, err := os.Stat(store.dir); !errors.Is(err, os.ErrNotExist) {
+-		t.Errorf("Stat(store) error = %v; want the broken store removed", err)
++		t.Errorf("Stat(store) after the last lease ended error = %v; want the broken store removed", err)
+ 	}
++
+ 	dir := t.TempDir()
+ 	mustDo(t, store.checkOut(bytes.NewReader(pack), int64(len(pack)), first, dir, index))
+ 	if content, err := os.ReadFile(filepath.Join(dir, "a.txt")); err != nil || string(content) != "first\n" {
+ 		t.Errorf("ReadFile(a.txt) after the store was made anew = %q, %v; want %q", content, err, "first\n")
+ 	}
++	// With no other lease relying on the store, a failed checkout removes it at once.
++	if err := store.checkOut(bytes.NewReader(garbage), int64(len(garbage)), first, t.TempDir(), index); err == nil {
++		t.Fatal("checkOut(garbage pack) error = nil; want the pack refused")
++	}
++	if _, err := os.Stat(store.dir); !errors.Is(err, os.ErrNotExist) {
++		t.Errorf("Stat(store) error = %v; want the broken store removed", err)
++	}
+ }
+ 
+ func TestTreeStoreChecksOutAndListsHeldTrees(t *testing.T) {
+diff --git a/internal/farmwire/mux.go b/internal/farmwire/mux.go
+index 0dd388bfc..9e4aaf80d 100644
+--- a/internal/farmwire/mux.go
++++ b/internal/farmwire/mux.go
+@@ -4,9 +4,13 @@ package farmwire
+ 
+ import "sync"
+ 
+-// RunBufferBytes is how many bytes of one run's incoming frames are buffered for a reader that lags behind.
++// RunBufferBytes is how many bytes of one run's incoming output frames are buffered for a reader that lags behind.
+ const RunBufferBytes = 8 << 20
+ 
++// ResultsBufferBytes is how many bytes of one run's incoming results chunk frames are buffered for a lagging reader.
++// It holds a whole results file of MaxResultsFileBytes, whose chunks carry their data base64-encoded in JSON.
++const ResultsBufferBytes = 2 * MaxResultsFileBytes
++
+ // Mux multiplexes runs over one connection.
+ // Register and Unregister are safe to call while Serve runs.
+ type Mux struct {
+diff --git a/internal/gatecli/cli.go b/internal/gatecli/cli.go
+index e75f9a4f1..b6e138451 100644
+--- a/internal/gatecli/cli.go
++++ b/internal/gatecli/cli.go
+@@ -55,6 +55,10 @@ const defaultFarmGrace = 30 * time.Second
+ // defaultFarmSetup is what a farm attempt's deadline allows the farm to unpack the tree and set up its repository.
+ const defaultFarmSetup = 2 * time.Minute
+ 
++// defaultFarmDependencies bounds a farm attempt's gathering of the dependencies the farm lacks.
++// The bound covers its fetches and toolchain programs.
++const defaultFarmDependencies = 10 * time.Minute
++
+ // Command builds the cobra command tree for the gate module.
+ func Command() *cobra.Command {
+ 	return newCommand(defaultGoBinary, defaultSamplePeriod, defaultPreTierCeiling, time.Minute, defaultRerunDelay, defaultPipeWaitDelay, defaultDetachSeams())
+@@ -187,6 +191,9 @@ type testRequest struct {
+ 	farmGrace time.Duration
+ 	// farmSetup is what a farm attempt's deadline allows the farm to unpack the tree and set up its repository.
+ 	farmSetup time.Duration
++	// farmDependencies bounds a farm attempt's gathering of the dependencies the farm lacks;
++	// zero takes defaultFarmDependencies.
++	farmDependencies time.Duration
+ 	// slotPoll is the pause between slot acquire attempts while every slot is held; zero takes the pool's own.
+ 	slotPoll time.Duration
+ 	// niceness is the nice value of a tier's or the build's shell on Unix; 0 is the default.
+diff --git a/internal/gatecli/farmattempt.go b/internal/gatecli/farmattempt.go
+index 6ebf66364..fdd9fb319 100644
+--- a/internal/gatecli/farmattempt.go
++++ b/internal/gatecli/farmattempt.go
+@@ -6,12 +6,14 @@ package gatecli
+ 
+ import (
+ 	"bytes"
++	"cmp"
+ 	"context"
+ 	"encoding/json"
+ 	"errors"
+ 	"fmt"
+ 	"io"
+ 	"maps"
++	"net/http"
+ 	"os"
+ 	"path"
+ 	"path/filepath"
+@@ -167,6 +169,22 @@ func (t worktreeTree) Write(w io.Writer, delta treeDelta) error {
+ 	return repo.WriteFilesTar(w, delta.changed)
+ }
+ 
++// dependencyHeaderTimeout bounds the wait for a server's response headers to a fetch of a dependency file the farm lacks.
++// A caching proxy may hold the headers while it pulls a large file upstream, so the bound allows a few minutes.
++const dependencyHeaderTimeout = 3 * time.Minute
++
++// dependencyFetchClient fetches the dependency files the farm lacks.
++// A server that sends no response headers within its bound is cut off,
++// and a body still arriving is never cut short, so a large download completes.
++var dependencyFetchClient = newDependencyFetchClient()
++
++// newDependencyFetchClient returns a client on the default transport that bounds the wait for response headers.
++func newDependencyFetchClient() *http.Client {
++	transport := http.DefaultTransport.(*http.Transport).Clone()
++	transport.ResponseHeaderTimeout = dependencyHeaderTimeout
++	return &http.Client{Transport: transport}
++}
++
+ // Dependencies implements farmTree.
+ func (t worktreeTree) Dependencies(ctx context.Context, language farmwire.Language, missing []farmwire.Dependency) (*farmlisten.DependencyArchive, error) {
+ 	if language == "" {
+@@ -185,6 +203,7 @@ func (t worktreeTree) Dependencies(ctx context.Context, language farmwire.Langua
+ 	}
+ 	source := farmlisten.DependencySource{
+ 		Language: language, Languages: t.languages, Program: program, Dir: t.root, Env: t.env, Toolchain: toolchain, FetchRoot: t.fetchRoot,
++		Client: dependencyFetchClient,
+ 	}
+ 	return source.Archive(ctx, missing)
+ }
+@@ -488,6 +507,8 @@ func farmEnv(env, gateSet, session []string, root, treeDir string) []string {
+ // A worktree toolchain the farm neither holds nor is provisioned with gives such a result before anything is sent.
+ // A result with refusal set carries no record either, and the tier runs on neither machine.
+ // A NuGet package that the farm needs and this machine lacks gives such a result.
++// Gathering the dependencies the farm lacks is bounded by request.farmDependencies,
++// so a stalled fetch never holds the lease, and an attempt that passes the bound falls back.
+ // A missing dependency of another language than the run's that this machine cannot send is left out with a warning,
+ // so the run goes ahead without it.
+ // A result with noVerdict set judged no code.
+@@ -522,12 +543,25 @@ func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []strin
+ 		return tierResult{fallback: fmt.Sprintf("this machine's toolchain for the worktree is unknown: %v", err)}
+ 	}
+ 	ownMissing, extraGroups := splitMissingDependencies(answer.MissingDependencies)
+-	dependencies, err := tree.Dependencies(ctx, "", ownMissing)
++	dependencyBound := cmp.Or(request.farmDependencies, defaultFarmDependencies)
++	dependencyCtx, cancelDependencies := context.WithTimeout(ctx, dependencyBound)
++	defer cancelDependencies()
++	// boundFallback returns the fallback of a gathering that err ended because the bound passed, or "" for any other end.
++	boundFallback := func(err error) string {
++		if err == nil || ctx.Err() != nil || !errors.Is(dependencyCtx.Err(), context.DeadlineExceeded) {
++			return ""
++		}
++		return fmt.Sprintf("gathering the dependencies the farm lacks took longer than %s: %v", dependencyBound, err)
++	}
++	dependencies, err := tree.Dependencies(dependencyCtx, "", ownMissing)
+ 	if errors.Is(err, farmlisten.ErrPackagesLacking) {
+ 		// A restore cannot clear every such package, such as one only a deleted project's obj directory still names.
+ 		return tierResult{refusal: fmt.Sprintf("gate test: %s cannot run on the farm: %v; if a restore leaves the refusal standing, pass --%s %s to run the tier on this machine",
+ 			tierName(run.number), err, hostFlag, beamsetting.GateHostLocal)}
+ 	}
++	if fallback := boundFallback(err); fallback != "" {
++		return tierResult{fallback: fallback}
++	}
+ 	if err != nil {
+ 		return tierResult{fallback: fmt.Sprintf("the farm lacks dependencies this machine cannot send it: %v", err)}
+ 	}
+@@ -535,7 +569,10 @@ func runFarmAttempt(ctx context.Context, out io.Writer, run tierRun, env []strin
+ 	sentMissing := ownMissing
+ 	var extraArchives []*farmlisten.DependencyArchive
+ 	for _, group := range extraGroups {
+-		archive, err := tree.Dependencies(ctx, group.language, group.missing)
++		archive, err := tree.Dependencies(dependencyCtx, group.language, group.missing)
++		if fallback := boundFallback(err); fallback != "" {
++			return tierResult{fallback: fallback}
++		}
+ 		if err != nil {
+ 			logger.Warn("gate test: the farm is sent no dependency of a language besides the run's, since this machine cannot send them",
+ 				"tier", tierName(run.number), "language", group.language, "cause", err)
+diff --git a/internal/gatecli/farmattempt_test.go b/internal/gatecli/farmattempt_test.go
+index 46fa2e995..1b0fc19dd 100644
+--- a/internal/gatecli/farmattempt_test.go
++++ b/internal/gatecli/farmattempt_test.go
+@@ -7,6 +7,7 @@ package gatecli
+ import (
+ 	"bytes"
+ 	"context"
++	"errors"
+ 	"io"
+ 	"os"
+ 	"path/filepath"
+@@ -56,16 +57,38 @@ func (sourcedTree) Toolchain(context.Context) (farmwire.Toolchain, error) {
+ 	return farmwire.Toolchain{Language: farmwire.LanguageGo}, nil
+ }
+ 
+-// endedLease is a lease of the farm septim whose run prints output and ends with result.
++// stalledTree is a farm tree whose dependency gathering of language stalls until its context ends;
++// the empty language is the run's own, and every other language's gathering sends nothing.
++// A registry that stalls mid-body does the same.
++type stalledTree struct {
++	sourcedTree
++	language farmwire.Language
++}
++
++// Dependencies implements farmTree.
++func (s stalledTree) Dependencies(ctx context.Context, language farmwire.Language, missing []farmwire.Dependency) (*farmlisten.DependencyArchive, error) {
++	if language != s.language {
++		return &farmlisten.DependencyArchive{}, nil
++	}
++	select {
++	case <-ctx.Done():
++		return nil, ctx.Err()
++	case <-time.After(time.Minute):
++		return nil, errors.New("the dependency gathering was never ended")
++	}
++}
++
++// endedLease is a lease of the farm septim, lacking missing, whose run prints output and ends with result.
+ type endedLease struct {
+ 	farmLease
+-	output string
+-	result farmwire.RunResult
++	missing []farmwire.Dependency
++	output  string
++	result  farmwire.RunResult
+ }
+ 
+ // Answer implements farmLease.
+-func (endedLease) Answer() farmwire.LeaseAnswer {
+-	return farmwire.LeaseAnswer{Machine: "septim", Tree: "/farm/tree"}
++func (l endedLease) Answer() farmwire.LeaseAnswer {
++	return farmwire.LeaseAnswer{Machine: "septim", Tree: "/farm/tree", MissingDependencies: l.missing}
+ }
+ 
+ // Run implements farmLease.
+@@ -106,8 +129,28 @@ func TestRunFarmAttemptJudgesOnTheCallersSide(t *testing.T) {
+ 		lease   endedLease
+ 		tierEnv map[string]string
+ 		env     []string
+-		check   func(t *testing.T, got tierResult, stderr string)
++		// tree replaces the tree whose dependency source sends nothing; nil keeps it.
++		tree             farmTree
++		farmDependencies time.Duration
++		check            func(t *testing.T, got tierResult, stderr string)
+ 	}{
++		{
++			name:             "a dependency gathering that stalls past its bound falls back with no record",
++			tree:             stalledTree{},
++			farmDependencies: time.Millisecond,
++			check: func(t *testing.T, got tierResult, _ string) {
++				checkFallback(t, got, "gathering the dependencies the farm lacks took longer than 1ms")
++			},
++		},
++		{
++			name:             "a dependency gathering of another language that stalls past its bound falls back with no record",
++			lease:            endedLease{missing: []farmwire.Dependency{{Name: "NUnit", Version: "4.3.2", Language: "dotnet"}}},
++			tree:             stalledTree{language: "dotnet"},
++			farmDependencies: time.Millisecond,
++			check: func(t *testing.T, got tierResult, _ string) {
++				checkFallback(t, got, "gathering the dependencies the farm lacks took longer than 1ms")
++			},
++		},
+ 		{
+ 			name: "a run request over the frame cap falls back with no record",
+ 			env:  []string{"BIG=" + strings.Repeat("x", farmwire.MaxFrameBytes)},
+@@ -163,9 +206,12 @@ func TestRunFarmAttemptJudgesOnTheCallersSide(t *testing.T) {
+ 			t.Parallel()
+ 			root := t.TempDir()
+ 			// The farm names no missing dependency, so the source's archive is empty and starts no program.
+-			tree := sourcedTree{sources: map[farmwire.Language]farmlisten.DependencySource{
++			var tree farmTree = sourcedTree{sources: map[farmwire.Language]farmlisten.DependencySource{
+ 				"": {Language: farmwire.LanguageGo, Languages: langtable.Shipped(), Dir: root, Env: append(os.Environ(), "GOMODCACHE="+root)},
+ 			}}
++			if tt.tree != nil {
++				tree = tt.tree
++			}
+ 			var out, stderr bytes.Buffer
+ 			run := tierRun{
+ 				number:      6,
+@@ -174,7 +220,7 @@ func TestRunFarmAttemptJudgesOnTheCallersSide(t *testing.T) {
+ 			}
+ 			request := testRequest{
+ 				root: root, stderr: &stderr, sessionEnv: []string{"GOFLAGS=-v"},
+-				timeoutUnit: time.Minute, farmGrace: time.Minute, farmSetup: time.Minute, goNotices: true,
++				timeoutUnit: time.Minute, farmGrace: time.Minute, farmSetup: time.Minute, farmDependencies: tt.farmDependencies, goNotices: true,
+ 			}
+ 
+ 			got := runFarmAttempt(t.Context(), &out, run, tt.env, request, farmBuildStep{}, tt.lease, tree)
+diff --git a/internal/gatecli/farmdoc.go b/internal/gatecli/farmdoc.go
+index f712b8907..12627107f 100644
+--- a/internal/gatecli/farmdoc.go
++++ b/internal/gatecli/farmdoc.go
+@@ -197,6 +197,8 @@
+ // When this machine cannot read or send such a language's, the run goes without all of that language's, with a warning.
+ // The grant names those the farm lacks, which the run sends from this machine's dependency cache before the tree.
+ // For Go it first runs `go mod download` for the modules the cache lacks.
++// Gathering them, fetches and toolchain programs included, has a deadline of its own,
++// so a registry that stalls never holds the farm's slots; an attempt that passes it runs the tier here.
+ // A .NET hub's package that the farm needs and the global packages folder lacks refuses the call, naming the package.
+ // The refusal's way forward is `dotnet restore`, or `--host local` for a package that a restore does not fetch.
+ // A .NET project with no lock file and no assets file as new as itself keeps the tier local.
