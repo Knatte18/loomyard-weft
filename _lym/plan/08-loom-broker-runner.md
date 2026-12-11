@@ -1,10 +1,10 @@
 # Card 8 — The hidden host runner holds a brokered run and records its result
 
 **Create:**
-- `plan:internal/loomcli#loomCLI.brokerRunCmd` -> `func (c *loomCLI) brokerRunCmd() *cobra.Command`
-- `plan:internal/loomcli#loomCLI.runBrokered` -> `func (c *loomCLI) runBrokered(ctx context.Context, request strandbroker.RunRequest, prompt string) strandbroker.RunResult`
-- `plan:internal/loomcli#TestBrokerRunCmd_RecordsAResultForEveryEnd` -> `func TestBrokerRunCmd_RecordsAResultForEveryEnd(t *testing.T)`
-- `plan:internal/loomcli#TestBrokerRunCmd_RecordsAKindsRefusal` -> `func TestBrokerRunCmd_RecordsAKindsRefusal(t *testing.T)`
+- `internal/loomcli#loomCLI.brokerRunCmd`
+- `internal/loomcli#loomCLI.runBrokered`
+- `internal/loomcli#TestBrokerRunCmd_RecordsAResultForEveryEnd`
+- `internal/loomcli#TestBrokerRunCmd_RecordsAKindsRefusal`
 
 **Edit:**
 - `internal/loomcli#loomCLI.resolvePersistentPreRun`

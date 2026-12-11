@@ -93,3 +93,21 @@ Reads:
 - `internal/reedengine/serverpanes.go` lines 77-117: ServerPanes.Bindings and Engine.ListServerPanes
 - `internal/creelcli/delivery.go` lines 98-143: wireReed and wireShuttle, which the broker's Wire closure reuses
 - `internal/creelcli/daemon.go` lines 91-111: daemonOptions, where the Broker field is filled
+
+## Batch 08-loom-broker-runner, attempt 1
+
+Card 8: the hidden `lym loom broker-run` verb is internal/loomcli/brokerrun.go (brokerRunCmd, runBrokered and one runBrokered* helper per kind).
+It arms the CLI through c.arm with verb start, step, arbiter or resume, and `*c.spec = armed` as the pre-run does.
+The restart checks (refuseRestart, refuseOverUnfinishedMerge) get context.Background(), so their SetExit never changes the verb's exit code.
+The worktree check also stats location.AnchorPath(), because lymcwd.NamedWorktree builds a Location without reading the worktree.
+The loom-arbiter kind reads the attempt's envelope, report and case-brief paths from loomengine.ReadArbiterAttempt and runs arbiterVerb.
+shuttleSpecOf forwards a caller's typed spec.
+Parent decision: promptengine_enforcement_test.go (handWrittenForwarder) and shuttleparity's skippedPlaces exempt internal/loomcli/brokerrun.go by name; handWrittenDirectory is unchanged.
+The gate's comment fixer rewraps comments after a run: read brokerrun.go, cli.go and doc.go again before editing them.
+Result outcomes: "failed" or a shuttle outcome string, "done" for a kind that ran.
+
+Reads:
+- `internal/loomcli/arm.go` lines 205-291: arm and armAt, which wire the CLI for a verb
+- `internal/loomcli/start.go` lines 82-118: startLLMDriverArm
+- `internal/loomcli/resume.go` lines 291-368: resumeCmd's bootstrap lock and refuseRestart use
+- `internal/strandbroker/rundir.go`: RunRequest, RunResult and the run directory's three files
