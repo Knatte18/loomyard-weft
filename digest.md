@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## kwinplace-no-use-followup-7ae50c
 
+- 12-11 19:29 settle by ly:AUTONOMY: handed question #7578 on to ly:orch, because the answerer escalated: The entry (lines "The writer asks the operator for each run, waits for the output pasted back" and "Cap: one run of each, no repeats") fixes who runs what, but neither it nor the decision record (whose Scope, Decisions and Constraints sections are empty) names a relay path to the operator. The answerer only reads and cannot reach the operator, and no operator output exists in the records. Whether to relay the two requests, or let the writer commit a report naming both runs as not yet made, is a call for the orch. The case is doubt.
 - 12-11 19:29 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-11 19:29 settle by ly:AUTONOMY: started an answerer for question #7578 from ly:kwinplace-no-use-followup-7ae50c:darn, because the answerer-start row gives lym the start at the run's level
 - 12-11 19:28 settle by ly:AUTONOMY: relayed the answerer's answer to question #7576 to ly:kwinplace-no-use-followup-7ae50c:darn, because the answerer answered within the run's records
