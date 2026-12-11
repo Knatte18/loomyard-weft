@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:12:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:12:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 autonomy-levels-matrix
+
+- 12-11 14:12 board-write by ly:orch: changed E3 autonomy-levels-matrix: body
+- 12-11 11:59 board-write by ly:orch: changed E3 autonomy-levels-matrix: body
+- 12-11 11:59 board-write by ly:orch: created E3 autonomy-levels-matrix (note)
 
 ## T16 ts-farm-node-too-followup-f07ee1
 
@@ -474,11 +480,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## F1 autonomy-follows-presence
 
 - 12-11 11:59 board-write by ly:orch: created F1 autonomy-follows-presence (note)
-
-## E3 autonomy-levels-matrix
-
-- 12-11 11:59 board-write by ly:orch: changed E3 autonomy-levels-matrix: body
-- 12-11 11:59 board-write by ly:orch: created E3 autonomy-levels-matrix (note)
 
 ## parentlock-zombie-holder
 
