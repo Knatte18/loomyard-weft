@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:56:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:56:09Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 tented-token-expiry-restart
+
+- 12-11 09:56 board-write by ly:orch: created T11 tented-token-expiry-restart (task), because operator 2026-12-11 go-ahead item 1 (tenter answers)
 
 ## T10 tenter-placeholders-state-probe
 
