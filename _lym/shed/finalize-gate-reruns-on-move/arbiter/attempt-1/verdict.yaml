@@ -1,0 +1,16 @@
+verdict: resume
+reason: |-
+  Round 1 escalated at cause decision with one decision finding, F3 (MEDIUM), and no BLOCKING finding; the live gate is green and every input read.
+  The task's scope is closed and my rulings are open at autonomy full, so I ruled F3 myself.
+  Expected item 1 asks that the parent hold still while a Finalize gate runs, through a landing queue or a hold.
+  The code already does that: every landing takes the parent lock, the locked Finalize gate runs under it, and the landing queue batches siblings under one gate (internal/landingshed/doc.go, finalize_queue.go).
+  The one gate that runs with no lock is the pre-verify (internal/landingshed/finalize_preverify.go). It runs on purpose while another run holds the lock, so that a failure is fixed with no lock held.
+  Adding a hold there would undo what the pre-verify is for. Since this diff, an inert-only parent move no longer restarts it (item 2). A non-inert move still does, and that is a gap I accept within the board entry's goal.
+  F1 and F2 were fixed in commits 6bb425c37 and 809fa2a1a. The ruling leaves no fixer work, so I accepted the round below the hard cap.
+verbs:
+  - |-
+    lym loom circling accept finalize-gate-reruns-on-move --why "Arbiter ruling on F3: Expected item 1 is met by the existing parent lock and landing queue, which hold the parent still during the locked Finalize gate and batch siblings; the lock-free pre-verify is deliberately lockless and its rerun over a non-inert parent move is an accepted gap, while inert-only moves now carry. F1 and F2 fixed; no BLOCKING finding; live gate green."
+rulings:
+  - finding: F3
+    call: |-
+      Expected item 1 is met by the existing parent lock and landing queue, which hold the parent still for the locked Finalize gate. The lock-free pre-verify stays lock-free by design, and its rerun over a non-inert parent move is accepted. No code change.
