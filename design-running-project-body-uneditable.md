@@ -1,6 +1,6 @@
 # A running beam project's body cannot be corrected by anyone
 
-`running-project-body-uneditable` · Note · enhancement, board
+`running-project-body-uneditable` · Task · enhancement, board
 
 Imported from [issue #435](https://github.com/Knatte18/loomyard/issues/435).
 

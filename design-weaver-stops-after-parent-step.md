@@ -1,8 +1,8 @@
-# Weaver stays stopped after the parent took its step: reset and needs-parent re-entry
+# Weaver stops again on a step only the parent can take: reset, needs-parent re-entry, intended drift
 
-`weaver-stops-after-parent-step` · Task · bug, weaver, loom, stencil
+`weaver-stops-after-parent-step` · Task · bug, weaver, loom, stencil, drift
 
-Two Weaver bugs that leave a run stopped after the parent has taken the step its stop asked for.
+Three Weaver bugs that leave a run stopped, or stopping again, on a step only the parent can take.
 
 ## weaver reset records no Run-Transition, so the next resume waits for a dropped code tip
 
@@ -59,3 +59,27 @@ Then `lym loom resume`.
 
 Expected: the re-entry after a settled needs-parent stop tells the attempt which step the parent took,
 such as the drift amendments recorded since the stop, and the attempt lets the gate run before it reports `NEEDS_PARENT` again.
+
+## Intended drift re-prompts the worker three times, then halts the same Weave stop on every re-step
+
+From [issue #441](https://github.com/Knatte18/loomyard/issues/441).
+
+Batch `02-radial-columns` halted `blocked` (anomaly `escalation-to-human`) at Weave three times on the same stop, in three successive halt notes.
+The batch's drift gate reported a baseline cell that changed:
+
+```
+a batch gate still failed after its re-prompts: entry "drift" after 3 re-prompt(s) unexpected cell: changed in case "Regression002Baseline.CaptureOrCompare.txt" at key "coverage": old "aligned_radials=82, total_radials=124", new "aligned_radials=533, total_radials=575" way forward: fix the code so the value returns to its baseline, or, when the change is intended, leave it for the parent's lym drift amend at the Stuck that follows
+```
+
+The two later halts name the same cause: the drift is the batch's intended result, and only `lym drift amend` can accept it.
+Each re-step of the Weave row ran into the same stop, and the third note records `repeats 2`.
+
+Two things are abnormal:
+
+- The gate spent 3 re-prompts asking the worker agent to restore a value that the worker could only restore by undoing the batch's purpose.
+  The worker cannot run `lym drift amend`, so the re-prompts cannot clear a drift that is intended.
+- The run had already passed Drift-Expect, and the plan declared that a later card recaptures these cases.
+  The expected drift did not cover this cell, and nothing told the planner or the worker that before the batch ran.
+
+Expected: when a worker's report says a drift is intended and names the cells, Weaver stops re-prompting and hands the stop straight to the parent for `lym drift amend`.
+A re-step of a Weave row that stopped on a drift awaiting an amend refuses at once, with the amend as its way forward, instead of re-running the batch.

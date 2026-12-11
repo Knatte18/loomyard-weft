@@ -93,25 +93,6 @@
       "triage_skip": "triage agent 2026-12-07: the orch drives this trial on the sandbox hub lyt step by step with the operator, stopping at the first red step, and it waits on area-claude-login-print and area-shell-bashrc; it is no darn run"
     },
     {
-      "id": 2532,
-      "handle": "E6",
-      "slug": "farm-uv-go-tiers-followup-1e9e5f",
-      "title": "Set gate.farm.toolchains to send uv and node on the loomyard hub",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "gate"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Task farm-uv-go-tiers documents that a Go hub whose tests run uv or node names python and typescript in gate.farm.toolchains, which sends the hub machine's uv with its CPython, and node and npm, to the farm.\nThe loomyard hub's key still lists only dotnet, so its tiers still find uv and node on septim only through the operator's hand install of 2026-12-07.\nThe key is hub-wide config that no run agent may write: apply `lym config gate --set farm.toolchains=[dotnet,python,typescript]` from the prime worktree, then run `lym gate farm pair`, and check that a tier including internal/gatecli no longer skips TestVitestJUnitContract on the farm,\nand that a landing gate (parent-align or finalize) no longer skips TestFarmRunOfAPythonFixtureReadsTheJUnitFileTheFarmReturns, which runs only at landing since it carries `//lym:only parent-align finalize`.\nThe prime needs a uv-managed CPython for the python entry, such as `uv python install` makes.\n\nThe arbiter of run farm-uv-go-tiers left this work outside the run when it ruled finding F2 of round 1 at Code-Bouncer: Accept the gap: the documented route, where a hub whose tests run uv or node names python and typescript in gate.farm.toolchains, is this run's deliverable for the entry's first idea; no code or config change is asked of the fixer.\n",
-      "created": "2026-12-07T19:07:49Z",
-      "revised": "2026-12-10T09:39:38Z",
-      "triage_skip": "triage agent 2026-12-07: hub-wide gate config that no run agent may write; the operator applies it from the prime and pairs the farm."
-    },
-    {
       "id": 2533,
       "handle": "E1",
       "slug": "area-network-policy",
@@ -220,30 +201,6 @@
       "triage_skip": "triage agent 2026-12-11: the TypeScript skills belong in the scribe plugin, which ships outside this repository; the operator decides where they are written"
     },
     {
-      "id": 2621,
-      "handle": "T9",
-      "slug": "hub-language-setup-by-hand",
-      "title": "A new TypeScript hub needs its gate, lens and farm config typed by hand",
-      "kind": "task",
-      "labels": [
-        "enhancement",
-        "config",
-        "gate"
-      ],
-      "issues": [],
-      "recipe": "darn",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.\n\n`lym fabric clone` of a repository holding package.json, package-lock.json and vitest tests leaves gate.scoper none and no tiers. The operator then sets, from docs/typescript-hub.md, the scoper, the build command, a whole tier0 block, inert paths, refuse_raw, the farm keys and lenses.lens_set. A preset per language row, applied on request, would replace the copying.",
-      "status": "done",
-      "created": "2026-12-11T07:57:01Z",
-      "revised": "2026-12-11T09:10:46Z",
-      "released": "2026-12-11T09:11:04Z",
-      "profile": "solid",
-      "project": "typescript-hubs"
-    },
-    {
       "id": 2623,
       "handle": "T5",
       "slug": "trial-writer-cannot-wire-hub",
@@ -338,22 +295,33 @@
       "title": "Route the verbs that need reed's tmux server through a lym daemon outside the tent",
       "kind": "task",
       "labels": [
-        "feature",
+        "sketch",
         "reed",
         "shuttle",
         "creel"
       ],
       "issues": [],
-      "recipe": "motif",
-      "depends_on": [],
+      "recipe": "raddle",
+      "depends_on": [
+        "pattern-lym-files-confined-state",
+        "tent-policy-prob-followup-5959d9",
+        "tenter-in-lym-binary",
+        "tenter-placeholders-state-probe",
+        "tented-token-expiry-restart",
+        "gate-slot-inherit-any-holder",
+        "creel-cross-hub-reply-sender",
+        "shuttle-run-record-stale-save",
+        "reed-down-kills-shared-server"
+      ],
       "isolated": false,
       "brief": "",
       "body": "lym verbs a session runs reach reed's tmux server directly, through `$TMUX_TMPDIR` or `/tmp/tmux-\u003cuid\u003e` (`internal/reedengine/socketfile.go`):\n`lym shuttle await-forks`, `shuttle run`, `agent` and `open`, loom's agent steps, burler, webster,\nand `lym gate test` handing a red verdict to a fixer (`internal/gatecli/detachfixer.go`).\nA tented session that reaches the tmux socket can send keys to any pane, whose shells run outside every tent,\nand so run any command unconfined.\nGranting the socket to a tent hands it every pane; withholding it breaks those verbs.\n\n## Idea\n\nA tented session gets no tmux socket.\nEach verb that needs reed's tmux server asks a lym daemon outside the tent,\nwhich takes a narrow set of requests, such as start this strand, list these strands or wait on these forks,\nchecks each against the asking session's run and role, and never types arbitrary text into a pane.\nThe Discussion settles which daemon carries it, the request set, and how a request names its caller.\n",
-      "status": "running · Discussion-Burler-Fix",
       "created": "2026-12-11T09:55:38Z",
-      "revised": "2026-12-11T09:55:38Z",
-      "released": "2026-12-11T09:56:27Z",
-      "project": "closed-area"
+      "revised": "2026-12-11T10:53:53Z",
+      "released": "2026-12-11T10:53:53Z",
+      "project": "closed-area",
+      "discussed": true,
+      "record_body_sha256": "44e1f007c59dec013b9965f4e97c316835dffce067340fb50cffb9514f098e07"
     },
     {
       "id": 2634,
@@ -555,6 +523,7 @@
       "isolated": false,
       "brief": "",
       "body": "Five board bugs, each found in review of the code, each with a one-line fix.\nThe first opens a path escape through note slugs; the second is the render failure that escape reaches on demand.\n\n## A note slug with / or .. reaches files outside the board directory\n\nA note's slug is never checked for `/`, `\\` or `..`, and the board joins slugs into file paths with no guard, so a note slug can reach files outside the board directory.\n\n- `ValidateEntrySlug` (`internal/boardengine/task.go:524`) checks only the length limit and the root reservation.\n  The pair slug grammar runs only for task and project slugs (`checkNewSlugs`, `internal/boardengine/slugrule.go:29-31` skips every other kind),\n  and `Store.Rename` (`internal/boardengine/rename.go:73-78`) checks the same two rules alone.\n- `followDecisionRecords` (`internal/boardengine/decision.go:161-167`) runs `os.Remove(filepath.Join(boardPath, DecisionFileName(slug)))` for every entry a write removes, discussed or not.\n  For a note slug such as `a/../../README`, `filepath.Join` cleans the path to `README.md` in the directory above the board, and removing or pruning the note deletes that file.\n  A rename to such a slug moves a decision record there through `os.Rename` (`decision.go:142-144`).\n- `RenderToDisk` (`internal/boardengine/render.go:41-43`) guards its own paths with `fsx.PathGuard`, but only after `store.Save()` (`internal/boardengine/board.go:239`).\n  A note whose slug holds a separator and that has a body is saved, and from then on every board write fails at the render.\n\nAny session that may upsert a note reaches this.\n\nFix: apply the pair slug grammar, or at least a no-separator, no-`..` rule, to every kind's slug and to rename targets.\n\n## A board write whose render fails reports failure after saving\n\nA board write whose render fails is reported as failed although `board.json` and the decision-record files already changed.\n\n- `boardCriticalSectionRollingBack` (`internal/boardengine/board.go:239-262`) saves the store, runs `followDecisionRecords` and then `RenderToDisk`.\n  A render error is returned through `rolledBack`, which undoes nothing when the caller passed no rollback, and most callers pass none.\n- The caller sees an error, but the entry is saved, and a removed entry's decision record is already deleted or a renamed entry's record already moved.\n- A caller that retries the write is then refused: \"already exists\" for a create, \"not found\" for a remove.\n\nFix: render before the save, or report a saved write whose render failed as a success with a render warning.\n\n## The board replay skips the write checks its doc promises\n\nThe board's commit replay does not run the write checks its doc promises, so a replayed removal can leave dangling project, order and `ahead_of` references on origin's board.\n\n- The header of `internal/boardengine/replay.go:4-6` says each entry-level change \"goes through the board's own write checks\".\n- `addEntry` (`replay.go:679-698`) runs only `normalizeTask` and `validateWrite`.\n  `removeEntry` (`replay.go:780-799`) refuses only a `depends_on` that names the removed slug and a run lock.\n  Neither runs the slug, park, project or discussed-promotion rules that a direct board write runs before its save (`internal/boardengine/board.go:225-236`).\n- A replayed removal of a project, or of a member listed in another entry's `order` or `ahead_of`, is applied onto origin's board with those references left standing.\n  A direct removal strips or refuses them.\n- The replay is the path every other machine's board commits take, so the dangling state reaches every clone.\n\nFix: run the store's own removal rule, and the write rules the doc names, on each replayed change.\n\n## The board server answers 422 for a write that landed\n\nThe board web server answers 422 for a write that already landed when its re-read of the board fails.\n\n- `applyWrite` (`internal/boardserve/write.go:125-150`) runs the upsert, promote or status write and then re-reads the board with `Board.View()` to return the entry.\n  If that read fails, or the entry is not in the view, it returns a plain error.\n- `serveWrite` (`internal/boardserve/server.go:326-335`) answers any error that is not a stale-revision conflict with 422 Unprocessable Entity.\n- The page shows the operator a refused write that is already on the board.\n  Re-sending it with the old revision then meets a 409, or for a create a duplicate-slug refusal.\n\nFix: once the write returned nil, answer success, with the entry omitted or a warning when the re-read fails.\n\n## boardserve.Run can return with requests in flight and waits unbounded\n\n`boardserve.Run` can return while requests are still in flight, and its exit wait has no bound, contrary to its doc.\n\n- `Run`'s doc (`internal/boardserve/run.go:102-105`) says \"It returns only after the requests in flight finished\".\n- At exit, `Run` closes the listener and releases the server lock (`run.go:173-177`).\n  When `serverLock.Release()` fails it returns at once, skipping `server.beginDrain()` and `httpServer.Shutdown`.\n  In-flight board writes keep running in a process whose lock a new server may already hold.\n- On the normal path `httpServer.Shutdown(context.Background())` (`run.go:180`) waits with no deadline.\n  The `http.Server` sets only `ReadHeaderTimeout` (`run.go:160`), with no `ReadTimeout`, `WriteTimeout` or `IdleTimeout`.\n  One authorized request that stalls while its body is read keeps `Run` from ever returning.\n\nFix: drain and shut down before releasing the lock, and give `Shutdown` and the server's reads a bound.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-11T10:05:34Z",
       "revised": "2026-12-11T10:06:58Z",
       "released": "2026-12-11T10:15:07Z",
@@ -576,7 +545,7 @@
       "isolated": false,
       "brief": "",
       "body": "Seven fabric bugs, each found in review of the code, each with a one-line fix.\nMost lose or misreport git state on a failed read or a race.\n\n## Resuming a killed anchor move discards edits made after the kill\n\nResuming a killed anchor move discards every uncommitted change under the wired names at both anchors, including changes written after the kill that are not the move's own.\n\n- `AnchorChange.resume` (`internal/fabricengine/anchorchange.go:217-238`) calls `recoverUnlanded` first, and only then `refuseUnsettledMoveSource`.\n- `recoverUnlanded` (`anchorchange.go:260-278`) calls `restoreMovePathsToHead` (`internal/fabricengine/destroy.go:2692-2749`) over every wired name under the old and the new anchor.\n  That runs `git reset`, `git checkout --` and `git clean -f -d` on those paths, with the gate's dirtiness check declared not applicable,\n  because \"the move record ... proves the changes under the move's paths are the move's own\".\n- The record proves that only for the moment of the kill.\n  A run record, or any other file a session writes under `\u003canchor\u003e/_lym` or another wired name between the kill and the re-run, is reset or deleted with no tag and no refusal.\n  The refusal that would have caught it, `refuseUnsettledMoveSource`, runs after the restore, so on a resume it always finds the paths clean.\n- A fresh move refuses the same dirty source before it acts (`anchorchange.go:160`), so only the resume path loses the work.\n\nFix: on resume, refuse changes the move record does not account for before restoring, or restore only the paths the move itself rewrote.\n\n## DropLocal resets a branch without re-checking the tip it tagged\n\n`DropLocal` resets a branch to origin's tip without checking that the branch still stands at the tip it tagged, so a commit made in between is dropped untagged.\n\n- `DropLocal` (`internal/fabricengine/destroy.go:2399-2483`) reads each target's tip with `repo.CurrentSHA()` in its planning loop (`destroy.go:2417`).\n  It then runs the slow per-target reads: anchor refusal, changed paths, the gate and the untracked list.\n- The act loop tags `plan.tip` (`destroy.go:2457`) and then calls `plan.repo.ResetKeep(plan.onto)` (`destroy.go:2479`) with no compare of HEAD against `plan.tip`.\n- A commit made on the branch after the plan read its tip is moved off the branch.\n  The archive tag does not cover it, so only the reflog keeps it.\n  The `commits_dropped` entry lists only the commits the plan saw.\n- The takeover's action list runs it (`internal/fabriccore/takeover.go:115`), on a pair whose session may still be committing on this machine.\n\nFix: reset with an expected old value, or re-read HEAD under the lock and refuse when it moved since the tag.\n\n## keepArchiveTag records tag_created for a tag that already stood\n\n`keepArchiveTag` records `tag_created` for an archive tag that already stood, so the mutation record claims a change that did not happen.\n\n- `keepArchiveTag` (`internal/fabricengine/destroy.go:2502-2528`) creates the tag only when it is absent and errors when it stands on another commit.\n  When it already stands on `sha`, no switch arm matches, and execution falls through to `rec.Append(fabriclayout.KindTagCreated, ...)`.\n- The package doc (`internal/fabricengine/doc.go:77`) says an entry \"is appended right after a primitive changed state, never for a no-op or a refusal\".\n  `DropLocal`'s doc says the same of its `tag_created` entries.\n- A re-run of a takeover's local drop, or any second call for the same tip, reports a tag created again.\n  A reader of the mutation record that counts or undoes created tags acts on a tag the call did not make.\n\nFix: append `KindTagCreated` only in the arm that created the tag.\n\n## An unreadable board tip makes a records pull replay ended runs\n\nWhen the Bolt checkout's upstream tip cannot be read, a records pull replays the local commits of runs origin already ended instead of setting them aside.\n\n- `weftEndedCandidates` (`internal/fabricengine/pull.go:684-698`) returns no candidates for an error from `boardRepo.UpstreamSHA()` other than `ErrNoUpstream`.\n  It logs a warning, \"origin's board tip could not be read, so no run origin ended is set aside\", and returns `none, nil`.\n- Its callers (`pull.go:461`, `pull.go:666`) treat that as \"no run has ended on origin\" and go on with the replay.\n- A local weft commit that touches the records of a run origin ended is then replayed onto the records branch and pushed with it, instead of being set aside under a tag.\n  The ended run's records come back on origin.\n\nFix: return the read error so the pull stops, or keep every candidate's commits aside while the board tip is unknown.\n\n## Prune force-removes a records worktree whose dirtiness probe failed\n\n`lym fabric prune` force-removes a stale pair's records worktree when its dirtiness probe fails, so uncommitted tracked work can be discarded.\n\n- `applyStalePairProtection` (`internal/fabricengine/prune.go:114-124`) sets `candidate.Dirty = err == nil \u0026\u0026 dirty`: a `git status` that fails reads as clean.\n  Its comment justifies this with \"git cannot read such a worktree, so it has no tracked work to lose\".\n  But a transient git failure or a damaged index on a worktree whose files are intact gives the same error.\n- `pruneGroups` (`internal/fabriccore/prune.go:194-198`) then emits `ActionWorktreeRemove` with `Force: true` and `Fallback: true`.\n  The runner passes `force` to the gate (`internal/fabricengine/destroy.go:1528-1536`), so no later dirtiness check runs, and the fallback removes the directory itself when git declines.\n- The records worktree's uncommitted tracked edits are lost without the operator passing `--force`.\n\nFix: treat a failed probe as protected (dirty) unless `--force` is given.\n\n## fabric remove reads any origin URL error as no origin and removes locally\n\n`lym fabric remove` treats any error reading the origin remote's URL as \"no origin remote\", so a hub with a damaged git config gets a local-only removal reported as success.\n\n- `reconcileForRemove` (`internal/fabriccli/remove.go:242-253`) returns `OriginReport{Unreachable: true}` for any error from `gitrepo.RemoteURL(\"origin\")`.\n- `RemoteURL` (`internal/gitrepo/remote.go:87-103`) wraps `ErrRemoteNotConfigured` only for a missing remote or one with no URL.\n  Every other failure, such as a config go-git cannot parse, is a plain error.\n- On an unreachable origin the local board decides the verdict.\n  The removal skips the origin reconcile, the archive tag push and the remote branch step, drops `--remote` into `remote_skipped_reason`, and exits 0.\n  The run's branches on origin stay, while the local pair and its archive tags are gone.\n\nFix: take the no-origin path only for `errors.Is(err, gitrepo.ErrRemoteNotConfigured)` and fail on any other error.\n\n## PruneLedger deletes an entry that still owes a hand-over\n\n`PruneLedger` deletes a gone worktree's push-ledger entry unless it holds landings, so an owed hand-over or a dropped-landing record on that entry is lost.\n\n- `PruneLedger` (`internal/runpusher/targetreads.go:141-163`) skips an entry only when it holds landings, both in its pre-check and in the `Update` mutate (`found \u0026\u0026 len(current.Landings) \u003e 0`).\n- An entry also carries `HandOvers`, `Dropped` and `HeldRecords`.\n  `settleLandingOwedElsewhere` and `dropLanding` (`internal/runpusher/parent.go:313-331`) remove the landing and leave exactly such a hand-over or dropped tip behind on the entry.\n- When that worktree goes before the hand-over is paid, the next prune deletes the entry.\n  The owed hand-over to the other machine is forgotten with no notice.\n- The `worktreeGone` check is read from the `List` snapshot and is not re-checked inside `Update`.\n  A worktree recreated under the same path between the two also has its fresh entry, with `PushNow` and `FirstOwed`, deleted.\n\nFix: keep any entry with hand-overs, dropped tips or held records, and re-check the worktree under the ledger lock.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-11T10:05:43Z",
       "revised": "2026-12-11T10:06:55Z",
       "released": "2026-12-11T10:15:04Z",
@@ -751,10 +720,10 @@
     },
     {
       "id": 2667,
-      "handle": "E5",
+      "handle": "T9",
       "slug": "subagents-cd-despite-rule",
       "title": "Agents and read-only subagents cd away from the worktree root despite the no-cd rule",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "shuttle",
@@ -769,14 +738,16 @@
       "body": "Imported from [issue #438](https://github.com/Knatte18/loomyard/issues/438).\n\n## What happened\n\nDuring a Darn-Write row, the agent ran a Bash call that listed the file sizes of `internal/loomcli` and began with a `cd` into that directory.\nThe session's working directory moved, and a second `cd` back to the worktree root restored it.\nNothing was written in between.\nTwo of its read-only subagents made the same slip in their first listing call.\n\n## Why it is abnormal\n\nSessions are told not to `cd`, and a moved working directory can send later relative paths to the wrong place.\nThe same slip in the agent and in two subagents suggests the rule does not reach them reliably.\n\n## What to do\n\nConsider stating the no-`cd` rule in the brief that read-only subagents get, with the alternative: an absolute path, `git -C \u003cdir\u003e` or `env -C \u003cdir\u003e`.\nThe note does not show whether those subagents' briefs already carried the rule, so check that first.\n\nProvenance: task `bug-hunt-runs`, note `Darn-Write.md`.\n",
       "created": "2026-12-11T10:24:53Z",
       "revised": "2026-12-11T10:24:53Z",
+      "released": "2026-12-11T10:48:46Z",
+      "profile": "light",
       "outsider_text": true
     },
     {
       "id": 2669,
-      "handle": "E7",
+      "handle": "T29",
       "slug": "running-project-body-uneditable",
       "title": "A running beam project's body cannot be corrected by anyone",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "board"
@@ -790,6 +761,8 @@
       "body": "Imported from [issue #435](https://github.com/Knatte18/loomyard/issues/435).\n\n## Seen\n\nA beam project's body could not be corrected while its beam runs.\nThe project entry (status `running · Beam-Await`) carried a typo in its body: a person's initials written the wrong way round.\n\n- From the beam's orch, `lym board upsert` on the project was refused: the entry is claimed, so it takes no scope edits.\n- From the prime's orch, the same upsert was refused too: the project has a project record, so its body takes no edit from anyone while it runs.\n\nNo session, the operator's included, can fix a plain typo in a running project's body.\n\n## Workaround\n\nThe beam's orch appended the correction to the project record with\n`lym loom decision add \u003cproject\u003e --by operator`, saying the body's wording is wrong and how to read it.\nThe body keeps the typo until the beam ends.\n\n## Expected\n\nA project's body can be corrected while its beam runs, at least by the operator or by an orch on the operator's word.\nFor example, the board could allow an edit to a running project's body that leaves its scope unchanged,\nor let `lym board upsert --record-file` (or a sibling verb) update the body and the record together.\nFailing that, the refusal should name the decision-record route itself, so the orch does not have to ask another orch to learn it.\n",
       "created": "2026-12-11T10:25:07Z",
       "revised": "2026-12-11T10:25:07Z",
+      "released": "2026-12-11T10:48:54Z",
+      "profile": "light",
       "outsider_text": true
     },
     {
@@ -879,27 +852,73 @@
       "id": 2678,
       "handle": "T15",
       "slug": "weaver-stops-after-parent-step",
-      "title": "Weaver stays stopped after the parent took its step: reset and needs-parent re-entry",
+      "title": "Weaver stops again on a step only the parent can take: reset, needs-parent re-entry, intended drift",
       "kind": "task",
       "labels": [
         "bug",
         "weaver",
         "loom",
-        "stencil"
+        "stencil",
+        "drift"
       ],
       "issues": [
         437,
-        436
+        436,
+        441
       ],
       "depends_on": [],
       "isolated": false,
       "brief": "",
-      "body": "Two Weaver bugs that leave a run stopped after the parent has taken the step its stop asked for.\n\n## weaver reset records no Run-Transition, so the next resume waits for a dropped code tip\n\nFrom [issue #436](https://github.com/Knatte18/loomyard/issues/436).\n\nA darn run stopped at Weave because a begun batch held a card that gained a dependency through an `--amends-plan` decision.\nThe only way forward Weaver offers is `lym weaver reset`, which moved the task branch back to the start commit and dropped the batch's committed card (58413c7fd).\nAfter `lym weaver reset` and `lym loom goto --to Plan-Burler-Review`, `lym loom resume` refused:\n\n```\nrun \"\u003cslug\u003e\" cannot act: the code tip 58413c7fd... the run's last transition names is not on origin yet;\nway forward: run \"lym loom resume\" again once the code push lands\n```\n\nThe dropped commit is on no branch, so that push never lands.\n\nCause:\n\n- The `code_tip` check in `runfsm/act.go` reads the newest commit carrying a `Run-Transition` trailer on origin's records branch (`fabricengine.OriginCodeTip` → `lastTransitionCommitOn`).\n  That commit still named `Warp-SHA: 58413c7fd`.\n- `weavercli/reset.go` commits its records without a `Run-Transition` trailer.\n  `webstercli/reset.go` adds that trailer for this exact case; Weaver's reset has no equivalent.\n- `lym loom goto` left `status.json` uncommitted, so it recorded no new transition either.\n- After `CodeTipGrace`, dobby's `settleCodeTip` would run `ReturnToPreviousTransition`.\n  The previous transition names the same dropped tip, so the give-up would most likely undo the goto and leave the same wait.\n\nWorkaround: `lym loom commit-records` in the task worktree commits the dirty `status.json` with a `Run-Transition` trailer naming the current code tip.\nOnce the pusher has pushed the records branch, `lym loom resume` goes on.\n\nExpected: `lym weaver reset` records a transition naming the start commit, as `lym webster reset` does,\nso the resume after it passes the `code_tip` check.\n\n## Weaver's re-entered attempt is not told the parent settled its needs-parent stop\n\nFrom [issue #437](https://github.com/Knatte18/loomyard/issues/437).\n\nA Weave batch failed its drift gate on one intended cell, and the run stopped for the parent with `lym drift amend` as the way forward.\nThe parent ran `lym drift amend`, which recorded the amendment in `_lym/drift/scope.json`, and resumed the run.\nBoth attempts that started after the amend reported `NEEDS_PARENT` with no code change and did not let the batch gate run,\nso the run blocked again on a stop already settled.\nA read-only `lym drift check` on the batch head printed `would_pass: true`.\n\nCause:\n\n- A `NEEDS_PARENT` report stops the attempt before the gate counts (`weaverengine/strand.go:244`),\n  and the needs-parent stop re-enters the same batch on the same rung (`weaverengine/resume.go:378`).\n- The re-entered attempt sees only the earlier failure through `{{.failure_digest}}` (`weaverengine/render.go:156`,\n  the \"Why this attempt exists\" section of `contracts/stencils/weaver/weaver-template-batch.md`).\n  Nothing tells it that the parent has since taken the step, so it repeats that only the parent's amend clears the gate.\n\nWorkaround: a `lym loom decision add --by parent` stating that the amendment is recorded and that the batch reports OK and lets the gate run;\ndecisions reach every batch prompt through `citedDecisions` (`weaverengine/render.go:233`).\nThen `lym loom resume`.\n\nExpected: the re-entry after a settled needs-parent stop tells the attempt which step the parent took,\nsuch as the drift amendments recorded since the stop, and the attempt lets the gate run before it reports `NEEDS_PARENT` again.\n",
+      "body": "Three Weaver bugs that leave a run stopped, or stopping again, on a step only the parent can take.\n\n## weaver reset records no Run-Transition, so the next resume waits for a dropped code tip\n\nFrom [issue #436](https://github.com/Knatte18/loomyard/issues/436).\n\nA darn run stopped at Weave because a begun batch held a card that gained a dependency through an `--amends-plan` decision.\nThe only way forward Weaver offers is `lym weaver reset`, which moved the task branch back to the start commit and dropped the batch's committed card (58413c7fd).\nAfter `lym weaver reset` and `lym loom goto --to Plan-Burler-Review`, `lym loom resume` refused:\n\n```\nrun \"\u003cslug\u003e\" cannot act: the code tip 58413c7fd... the run's last transition names is not on origin yet;\nway forward: run \"lym loom resume\" again once the code push lands\n```\n\nThe dropped commit is on no branch, so that push never lands.\n\nCause:\n\n- The `code_tip` check in `runfsm/act.go` reads the newest commit carrying a `Run-Transition` trailer on origin's records branch (`fabricengine.OriginCodeTip` → `lastTransitionCommitOn`).\n  That commit still named `Warp-SHA: 58413c7fd`.\n- `weavercli/reset.go` commits its records without a `Run-Transition` trailer.\n  `webstercli/reset.go` adds that trailer for this exact case; Weaver's reset has no equivalent.\n- `lym loom goto` left `status.json` uncommitted, so it recorded no new transition either.\n- After `CodeTipGrace`, dobby's `settleCodeTip` would run `ReturnToPreviousTransition`.\n  The previous transition names the same dropped tip, so the give-up would most likely undo the goto and leave the same wait.\n\nWorkaround: `lym loom commit-records` in the task worktree commits the dirty `status.json` with a `Run-Transition` trailer naming the current code tip.\nOnce the pusher has pushed the records branch, `lym loom resume` goes on.\n\nExpected: `lym weaver reset` records a transition naming the start commit, as `lym webster reset` does,\nso the resume after it passes the `code_tip` check.\n\n## Weaver's re-entered attempt is not told the parent settled its needs-parent stop\n\nFrom [issue #437](https://github.com/Knatte18/loomyard/issues/437).\n\nA Weave batch failed its drift gate on one intended cell, and the run stopped for the parent with `lym drift amend` as the way forward.\nThe parent ran `lym drift amend`, which recorded the amendment in `_lym/drift/scope.json`, and resumed the run.\nBoth attempts that started after the amend reported `NEEDS_PARENT` with no code change and did not let the batch gate run,\nso the run blocked again on a stop already settled.\nA read-only `lym drift check` on the batch head printed `would_pass: true`.\n\nCause:\n\n- A `NEEDS_PARENT` report stops the attempt before the gate counts (`weaverengine/strand.go:244`),\n  and the needs-parent stop re-enters the same batch on the same rung (`weaverengine/resume.go:378`).\n- The re-entered attempt sees only the earlier failure through `{{.failure_digest}}` (`weaverengine/render.go:156`,\n  the \"Why this attempt exists\" section of `contracts/stencils/weaver/weaver-template-batch.md`).\n  Nothing tells it that the parent has since taken the step, so it repeats that only the parent's amend clears the gate.\n\nWorkaround: a `lym loom decision add --by parent` stating that the amendment is recorded and that the batch reports OK and lets the gate run;\ndecisions reach every batch prompt through `citedDecisions` (`weaverengine/render.go:233`).\nThen `lym loom resume`.\n\nExpected: the re-entry after a settled needs-parent stop tells the attempt which step the parent took,\nsuch as the drift amendments recorded since the stop, and the attempt lets the gate run before it reports `NEEDS_PARENT` again.\n\n## Intended drift re-prompts the worker three times, then halts the same Weave stop on every re-step\n\nFrom [issue #441](https://github.com/Knatte18/loomyard/issues/441).\n\nBatch `02-radial-columns` halted `blocked` (anomaly `escalation-to-human`) at Weave three times on the same stop, in three successive halt notes.\nThe batch's drift gate reported a baseline cell that changed:\n\n```\na batch gate still failed after its re-prompts: entry \"drift\" after 3 re-prompt(s) unexpected cell: changed in case \"Regression002Baseline.CaptureOrCompare.txt\" at key \"coverage\": old \"aligned_radials=82, total_radials=124\", new \"aligned_radials=533, total_radials=575\" way forward: fix the code so the value returns to its baseline, or, when the change is intended, leave it for the parent's lym drift amend at the Stuck that follows\n```\n\nThe two later halts name the same cause: the drift is the batch's intended result, and only `lym drift amend` can accept it.\nEach re-step of the Weave row ran into the same stop, and the third note records `repeats 2`.\n\nTwo things are abnormal:\n\n- The gate spent 3 re-prompts asking the worker agent to restore a value that the worker could only restore by undoing the batch's purpose.\n  The worker cannot run `lym drift amend`, so the re-prompts cannot clear a drift that is intended.\n- The run had already passed Drift-Expect, and the plan declared that a later card recaptures these cases.\n  The expected drift did not cover this cell, and nothing told the planner or the worker that before the batch ran.\n\nExpected: when a worker's report says a drift is intended and names the cells, Weaver stops re-prompting and hands the stop straight to the parent for `lym drift amend`.\nA re-step of a Weave row that stopped on a drift awaiting an amend refuses at once, with the amend as its way forward, instead of re-running the batch.\n",
       "created": "2026-12-11T10:25:01Z",
-      "revised": "2026-12-11T10:43:31Z",
+      "revised": "2026-12-11T10:50:48Z",
       "released": "2026-12-11T10:44:24Z",
+      "profile": "solid",
+      "outsider_text": true
+    },
+    {
+      "id": 2679,
+      "handle": "T30",
+      "slug": "dag-batcher-run-stops",
+      "title": "Dag batcher: a card batched before its dependencies, and a code-symbol path failing the estimate",
+      "kind": "task",
+      "labels": [
+        "bug",
+        "webster"
+      ],
+      "issues": [
+        439,
+        440
+      ],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "Two dag batcher bugs that stop a run at its first Weave step, both seen in task `temperature-radial-columns`.\n\n## A card is batched with cards it depends on outside the batch\n\nFrom [issue #440](https://github.com/Knatte18/loomyard/issues/440).\n\nThe Weave row halted `blocked` (anomaly `escalation-to-human`) on the first batch.\nThe dag batcher put card 1 and the last card, card 7, in one batch, `01-casing-configuration`.\nCard 7 builds on the committed results of cards 2 to 6, so the batch's worktree, which held only card 1, could not run it.\nThe stop text:\n\n```\nbatch 01-casing-configuration (cards 01-casing-configuration, 07-frosk-repin-and-doc) stopped: Card 7 re-pins C5 and C6 on a head that holds cards 2 to 6's physics and card 6's measured figures; this worktree holds only card 1, so card 7 needs a batch that starts after cards 2 to 6 are committed.\n```\n\nThe run had passed Plan-Bouncer twice before the batch was formed, so no earlier gate caught the grouping.\n\nExpected: the batcher never places a card in a batch that precedes the cards it depends on.\nEither it infers such a dependency, or the plan check rejects a card whose dependencies are not declared before batching.\n\n## Estimating a card that names a code symbol fails the whole batching\n\nFrom [issue #439](https://github.com/Knatte18/loomyard/issues/439).\n\nThe Weave row halted `blocked` when the batch begin stopped while estimating a card.\nThe stop text, with paths shortened:\n\n```\nthe batch begin stopped: runplan: batch the remaining cards of plan \u003crepo\u003e/_lym/plan: dag batcher \"dag\": estimate card 3: open \u003crepo\u003e/\u003cproject dir\u003e#\u003cType\u003e.\u003cMember\u003e(\u003cparameter list\u003e): f...\n```\n\nThe path the estimator opens is a code-symbol reference of the form `\u003cdirectory\u003e#\u003csymbol signature\u003e`, not a file.\nThe estimator opens it as a file, so the whole plan cannot be batched.\nThe message is also truncated at `f...`, so the underlying OS error is not visible.\n\nExpected: a card that names a code symbol does not stop the estimate.\nThe estimator resolves the symbol, skips it, or reports it as a card defect that names the card, instead of failing in `open`;\nand the stop text keeps the OS error whole.\n",
+      "created": "2026-12-11T10:49:28Z",
+      "revised": "2026-12-11T10:50:50Z",
+      "released": "2026-12-11T10:50:53Z",
       "profile": "light",
       "outsider_text": true
+    },
+    {
+      "id": 2680,
+      "handle": "E5",
+      "slug": "deploy-needs-operator-approval",
+      "title": "A hub can make each deploy wait for the operator to approve its diff",
+      "kind": "note",
+      "labels": [
+        "enhancement",
+        "landing",
+        "batten"
+      ],
+      "issues": [],
+      "depends_on": [],
+      "isolated": false,
+      "brief": "",
+      "body": "## Seen\n\nA hub that builds a tool it then runs, such as lym's own hub or tenter's, deploys each landing through `landing.deploy`\n(`internal/battencli/land.go`, batten's `Land` row).\nCode an LLM wrote becomes the next installed binary with no step between the landing and the deploy,\nso review is the only boundary.\nFor tenter it matters most: a deployed tenter is what confines every other session.\n\n## Idea\n\n- A hub-level setting makes `landing.deploy` wait for the operator's approval.\n  It is off by default; lym's own hub and tenter's hub turn it on.\n- With it on, `Land` does every step but the deploy, and records the landed commit as awaiting deploy.\n  The rest of the landing goes on: board prune, the ready notice and the worktree teardown.\n- Awaiting deploys pile up rather than block: the operator sees the diff from the last deployed commit to the newest landed one,\n  and approves it with one lym verb, which runs the deploy for that commit.\n- The wait is a knock-off: no autonomy level settles it, and the orch never approves it.\n- `update-plugins.sh` and any other deploy route go through the same approval while the setting is on.\n\n## Open points\n\n- How the operator reads the diff: a lym verb printing the range, or the commit list with the files each changes.\n- Whether a hub's own config can turn the setting off, or only a layer no run writes.\n",
+      "created": "2026-12-11T10:52:06Z",
+      "revised": "2026-12-11T10:52:10Z",
+      "project": "closed-area"
     }
   ],
   "prime_owner": "neve",
