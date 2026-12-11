@@ -1,59 +1,46 @@
-# Record a window moved by hand to another desktop's tile as its new home
+# Record a window moved by hand as homed on its new desktop
 
-A window's home desktop was recorded only when a window was placed, and nothing watched a window once its placement ended.
-When the operator moved a beam's window from its home desktop to another and restarted the hub,
-the window opened on its old home again.
-Its task windows, which count from their parent orch's window, followed it there.
+A window the operator dragged to another desktop was recorded as homed there only once another window was placed.
+Without such a placement it could open on its old desktop at the next `lym machine start`,
+and a window with no home of its own, placed from its parent orch's desktop, followed it there.
 
-The prime's dobby now reads every few minutes where the hub's terminal windows stand.
-A window that stands in a tile of a desktop other than its home is recorded as homed there,
+The prime's dobby now reads, at most every three minutes, where the hub's placed windows stand.
+A window moved into a tile of another desktop than its home is recorded as homed there,
 so the next machine start or retile puts it back where the operator left it.
-
-## What changed
-
-- `kwinplace.Flow.RecordMovedHomes` takes the placement lock, queries KWin and plans from the snapshot and the places file.
-  It then rehomes each moved window in one locked write of the places file, in the same way a placement does.
-  It records the desktop's id, name and position, orders the window after the windows already homed there, and sets its last desktop and output.
-  It moves no window.
-- A window is found through its worktree's tmux session: the nearest process up a terminal client's ancestor chain that KWin shows a window for.
-  It is never matched by title.
-- A window keeps its home while its placement runs, while it is minimized, and while its worktree's placement mode is off or does not read.
-  It also keeps it when it sits on several desktops or on all, on a screen other than the tiling one, or in no tile.
-  An entry that took a newer window between the read and the write is left alone.
-- `reedcli.WindowHomeReader` starts a read at most every three minutes, on a goroutine of its own and never two at once,
-  so a slow KWin or a held lock never holds up a dobby tick.
-  It reads the same desktop config and per-worktree modes `lym reed retile` reads.
-  A failed read, including a dobby that runs outside a KDE Plasma Wayland session, is logged once per episode.
-- The prime dobby's `Tick` closure moved out of `internal/beamcli/dobbydeps.go` into `primeTick` in `dobbyprime.go`, which also starts the read.
-  `dobbydeps.go` is at its file-length ratchet, so its entry drops to the new count.
-- The package docs of `kwinplace`, `reedcli` and `beamcli` and the `retile` help text describe the read.
+The read moves no window.
 
 ## Design decisions
 
-- The read runs on a timer only, with no hook before a hibernate or a stop.
-  The operator hibernates the machine itself, and a hibernate keeps the windows where they stand.
-- "On no desktop's tile" is read as: a window must sit in a tile of the one desktop it is on, on the tiling screen, to be rehomed.
-  An untiled window on another desktop keeps its home, and a retile takes it back there.
-  A placement's own report still rehomes a hand-moved window as before, tiled or not.
-- A window with no home that sits in a tile is recorded as homed there.
-  Such a window was left where it opened for want of its parent orch's window, and a tile it now stands in is where the operator keeps it.
-- When a client's process shows more than one window, the read cannot tell which one shows the session, so that window keeps its home.
-  lym opens each Konsole window with `--separate`, so this happens only for a terminal the operator opened by other means.
-- The window found need not be the process the places entry names.
-  A session the operator reattached from another terminal is homed where that terminal stands.
-- The first read starts at the dobby's first tick.
-  A window whose placement has not finished by then keeps its home until a later read.
-- A tick with a zero time starts no read, so the dobby wiring's integration tests never reach KWin.
+- **Timer only.** Nothing reads the windows before a hibernate or a stop.
+  A move made after the last read and before a restart is not recorded by it.
+- **Off the tick.** `reedcli.WindowHomeReader` runs each read on its own goroutine, never two at once,
+  so a slow KWin does not hold up the dobby. A failing read is logged once per episode.
+- **One lock.** `kwinplace.Flow.RecordMovedHomes` holds the placement lock across its KWin query and its write.
+  It leaves alone an entry that has taken a newer window since the query.
+  It takes no lock and queries nothing when no placed window's worktree has a mode that places.
+- **Finding the window.** It is found through the process trees of the session's tmux clients, never by title alone.
+  While the window the places entry names is open, no other window is taken for it.
+- **What keeps its home:** a window whose placement is running, one that is minimized, on several or all desktops,
+  on another screen or in no tile, and one whose worktree's mode is off or unreadable.
+- **Overflow is not a move.** A window standing where it was last placed or seen keeps its home,
+  so one put past a full home still returns to it.
+  A window seen back on its home, tiled or not, is recorded as last seen there.
+- **Order.** The windows on a desktop that gained one are reordered as they stand there.
 
-## Tests
+The prime dobby's `Tick` closure moves from `dobbydeps.go` to `primeTick` in `dobbyprime.go`,
+and the `retile` help text now says that a tiled hand move is picked up within a few minutes.
 
-`TestFlow_RecordMovedHomes` in `internal/kwinplace/homeread_test.go` drives the read over hand-built snapshots.
-It checks that a moved, tiled window is rehomed with its id, name, position, order key, last desktop and output.
-It also checks that a window without a home takes its tile's desktop, and that no apply runs.
-Each case that keeps the home has its own row: in a tile of its home, untiled, on every desktop, minimized, on another screen,
-placement running, mode off, mode unreadable, no client, clients not listed, and a client process showing several windows.
+## To check by hand
+
+- Not run on a live KDE Plasma desktop; the tests use hand-built snapshots.
+  Drag a placed window into a tile of another desktop, wait a few minutes, then restart or retile and see where it lands.
+- `internal/kwinplace/homeread.go`, `sessionWindow`: once the window the entry names is closed,
+  the first tmux client whose process chain reaches a window decides the home.
+  With several terminals attached to the session, tmux's client order picks which desktop is recorded.
+- No test covers `reedcli.WindowHomeReader` (its interval, its single running read, the cancelled read)
+  or the early return of `RecordMovedHomes` when no window can move.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** kwinplace
+**Blast radius:** dobby
