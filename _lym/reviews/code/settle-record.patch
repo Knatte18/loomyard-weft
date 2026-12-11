@@ -1,0 +1,501 @@
+diff --git a/contracts/stencils/engine/claude/assist-fan.md b/contracts/stencils/engine/claude/assist-fan.md
+index 2d0495471..296251f2d 100644
+--- a/contracts/stencils/engine/claude/assist-fan.md
++++ b/contracts/stencils/engine/claude/assist-fan.md
+@@ -4,6 +4,6 @@
+      internal/stencilstore reads it for the assistant's engine.
+      It declares no marker. -->
+ Run the subagents with the Agent tool, `subagent_type: "general-purpose"`, one call per lens, all in a SINGLE message, as soon as your exploration is done.
+-Give each call the `effort`, and each prompt the skills, that the subagent passage of your system prompt names.
++Give each call the `effort`, and each prompt the skills and the no-`cd` brief, that the subagent passage of your system prompt names.
+ A subagent starts with none of your context, so its prompt names, after the boilerplate, the target's files and the fasit's files by path.
+ The Agent tool returns every subagent's final message in the same turn: never end your turn while a subagent runs.
+diff --git a/contracts/stencils/engine/claude/darn-subagents.md b/contracts/stencils/engine/claude/darn-subagents.md
+index 8bce1fa0f..ca244edd4 100644
+--- a/contracts/stencils/engine/claude/darn-subagents.md
++++ b/contracts/stencils/engine/claude/darn-subagents.md
+@@ -5,4 +5,4 @@
+      It declares one required marker, {{.subagent_model}}, the model each fresh subagent runs on. -->
+ Hand work that needs no overview of the change to fresh subagents through the Agent tool, each with `subagent_type: "general-purpose"` and `model: "{{.subagent_model}}"`: a batch of lookups, and per-package work whose edits you have already decided, one subagent per package, each owning its own files.
+    Launch every subagent of a batch together in one message.
+-   Give each Agent call the `effort`, and each prompt the skills, that the subagent passage of your system prompt names.
++   Give each Agent call the `effort`, and each prompt the skills and the no-`cd` brief, that the subagent passage of your system prompt names.
+diff --git a/contracts/stencils/engine/claude/subagent-lookups.md b/contracts/stencils/engine/claude/subagent-lookups.md
+index daaeb50ef..2c7ba1771 100644
+--- a/contracts/stencils/engine/claude/subagent-lookups.md
++++ b/contracts/stencils/engine/claude/subagent-lookups.md
+@@ -4,4 +4,4 @@
+      internal/stencilstore reads it for the launch's engine.
+      It declares one required marker, {{.subagent_model}}, the model each fresh subagent runs on. -->
+ Send the independent ones as one batch to fresh subagents through the Agent tool, each with `subagent_type: "general-purpose"` and `model: "{{.subagent_model}}"`, all launched together in one message.
+-Give each Agent call the `effort` that the subagent passage of your system prompt names.
++Give each Agent call the `effort`, and each prompt the no-`cd` brief, that the subagent passage of your system prompt names.
+diff --git a/contracts/stencils/engine/codex/darn-subagents.md b/contracts/stencils/engine/codex/darn-subagents.md
+index 9d8693412..e9579a5c0 100644
+--- a/contracts/stencils/engine/codex/darn-subagents.md
++++ b/contracts/stencils/engine/codex/darn-subagents.md
+@@ -5,4 +5,4 @@
+      It declares no marker: each fresh subagent runs on the session's own model. -->
+ Hand work that needs no overview of the change to fresh subagents, each spawned with `spawn_agent` and `fork_turns: "none"`: a batch of lookups, and per-package work whose edits you have already decided, one subagent per package, each owning its own files.
+    Spawn every subagent of a batch together, then wait for every one with `wait_agent`.
+-   Give each `spawn_agent` call the `reasoning_effort`, and each prompt the skills, that the subagent passage of your developer instructions names, and leave its `model` unset.
++   Give each `spawn_agent` call the `reasoning_effort`, and each prompt the skills and the no-`cd` brief, that the subagent passage of your developer instructions names, and leave its `model` unset.
+diff --git a/contracts/stencils/engine/codex/subagent-lookups.md b/contracts/stencils/engine/codex/subagent-lookups.md
+index 22c3d684d..560c7ba21 100644
+--- a/contracts/stencils/engine/codex/subagent-lookups.md
++++ b/contracts/stencils/engine/codex/subagent-lookups.md
+@@ -4,4 +4,4 @@
+      internal/stencilstore reads it for the launch's engine.
+      It declares no marker: each fresh subagent runs on the session's own model. -->
+ Send the independent ones as one batch to fresh subagents, each spawned with `spawn_agent` and `fork_turns: "none"`, all spawned together, then wait for every one with `wait_agent`.
+-Give each `spawn_agent` call the `reasoning_effort` that the subagent passage of your developer instructions names, and leave its `model` unset.
++Give each `spawn_agent` call the `reasoning_effort`, and each prompt the no-`cd` brief, that the subagent passage of your developer instructions names, and leave its `model` unset.
+diff --git a/docs/overview.md b/docs/overview.md
+index 55472907b..91f18f6ee 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -842,8 +842,8 @@ User-facing modules each get one `lym <module>` namespace:
+   Every agent keeps the same tool set: the Agent tool stays in every session, though its listing drops the denied agent types.
+   The skills a session loads come from the hub's `agents.skills`, by the config role its spec names, followed by `language.skills` for a code role;
+   a launch whose model-spec names no effort takes `--effort` from the `agents.efforts` table by role and model.
+-  The appended prompt tells the session the explicit `effort` each Agent tool call takes and the skills a subagent's brief names,
+-  and the settings set `CLAUDE_CODE_SUBAGENT_EFFORT`, so a subagent whose call names no effort still runs at the role's.
++  The appended prompt tells the session the explicit `effort` each Agent tool call takes and the skills a subagent's brief names;
++  it also has each fresh subagent's brief forbid `cd`, and the settings set `CLAUDE_CODE_SUBAGENT_EFFORT`, so a subagent whose call names no effort still runs at the role's.
+   The worktree's `.claude/settings.local.json` carries the efforts table's default as `effortLevel` and as that variable,
+   so a session started by hand in the worktree runs at it.
+   The engine sets the main conversation's prompt-cache TTL per role on launch, resume and open from `claude.prompt_cache_ttl` and `claude.prompt_cache_ttl_roles` (template: 5 minutes for `driver`, 1 hour for `webster` and `orch`, 5 minutes for every other role).
+@@ -868,7 +868,8 @@ User-facing modules each get one `lym <module>` namespace:
+   while `shuttle.edit_loop_edits` is above 0 an autonomous Codex launch also carries an `apply_patch`-matcher `PostToolUse` hook running `lym shuttle hook-edit codex`, which records each file a patch touches;
+   a Codex run in a hub carries creel's hook delivery, the mail handed over as a hook block after a tool call and at a turn end, an idle session woken by its async waiter hook through `codex queue`, and the creel trust sentence in its developer instructions, while an opened Codex session stays a pane-mail strand;
+   the launch line carries the standing items as `developer_instructions`: the deny notice with the creel trust sentence, the subagent passage, the heddle passages, the user's Claude instruction files, the instruction-file pointers, the skill listing and the plugin contexts, in that order, and a launch whose setting reaches the 128 KiB argument cap is refused naming the largest item;
+-  the subagent passage and `agents.default_subagent_reasoning_effort` carry the effort `agents.efforts` gives the role when `codex.efforts` lists it, and `agents.max_concurrent_threads_per_session` carries `codex.max_subagent_threads`;
++  the subagent passage always has each fresh subagent's brief forbid `cd`;
++  it and `agents.default_subagent_reasoning_effort` carry the effort `agents.efforts` gives the role when `codex.efforts` lists it, and `agents.max_concurrent_threads_per_session` carries `codex.max_subagent_threads`;
+   the user's Claude setup comes through the claude engine's user-setup source: the global `CLAUDE.md` and each `CLAUDE.md` above the repository root with its `@` imports expanded, the skills the session scope turns on, and the context of each plugin `SessionStart` command hook of a plugin it turns on, each hook bounded by its own timeout, or by `codex.plugin_hook_timeout` when it sets none;
+   `project_doc_max_bytes` is raised to the size of the files Codex reads from the checkout root down to its anchor, never below Codex's own default, and `CLAUDE.md` is a fallback instruction file;
+   heddle's `codex-file` render writes `AGENTS.override.md` opening with `AGENTS.md` and never carrying `CLAUDE.md`, and the pointers name each `CLAUDE.md` Codex does not read itself, bar the one beside that render;
+diff --git a/internal/heddleengine/shipped.go b/internal/heddleengine/shipped.go
+index 0cfde6991..f7d54578e 100644
+--- a/internal/heddleengine/shipped.go
++++ b/internal/heddleengine/shipped.go
+@@ -54,6 +54,8 @@ const (
+ 	BoardPolicySlug = "lym-board-policy"
+ 	// boardPolicyOrder places the board policy after the glossary.
+ 	boardPolicyOrder = 400
++	// shellDirectorySlug is the slug of the shipped entry that tells a session never to `cd`.
++	shellDirectorySlug = "lym-shell-directory"
+ )
+ 
+ // markdownEntries are the shipped entries whose text is embedded from a markdown file beside shipped.json,
+@@ -73,6 +75,23 @@ func Glossary() string {
+ 	return glossaryText
+ }
+ 
++// ShellDirectoryRule returns the shipped rule that forbids `cd`, without its heading.
++// A prompt carries it word for word to an agent that reads no instruction file.
++// It is the shipped text even where a lym override of the entry is in force.
++// It panics when the shipped layer lacks the entry or the entry has no heading.
++// Either is a bug in the lym build itself.
++func ShellDirectoryRule() string {
++	entry, found := shippedStore.Get(shellDirectorySlug)
++	if !found {
++		panic(fmt.Sprintf("heddleengine: the shipped layer holds no entry %q", shellDirectorySlug))
++	}
++	_, rule, headed := strings.Cut(entry.Text, "\n\n")
++	if !headed {
++		panic(fmt.Sprintf("heddleengine: the shipped entry %q has no heading", shellDirectorySlug))
++	}
++	return rule
++}
++
+ // withMarkdownEntries returns store with entries added.
+ // It panics when an entry is invalid or its slug is taken, since either is a bug in the lym build itself.
+ func withMarkdownEntries(store Store, entries []Entry) Store {
+diff --git a/internal/shuttleengine/claudeengine/doc.go b/internal/shuttleengine/claudeengine/doc.go
+index b3d6bc22e..3494d1e5e 100644
+--- a/internal/shuttleengine/claudeengine/doc.go
++++ b/internal/shuttleengine/claudeengine/doc.go
+@@ -495,6 +495,7 @@
+ // It does so through the run directory's append-system-prompt.txt, which the launch and the resume line both name.
+ // The file holds the deny notice and the creel trust sentence.
+ // It also holds the subagent passage, which names the effort and skills from the shuttle config's agents.yaml.
++// Whether or not agents.yaml names an effort, the passage has each fresh subagent's brief forbid `cd`.
+ // On a prompt-cache TTL under an hour the passage also keeps gate calls out of subagents and forks.
+ // Finally, it holds the standing passages heddle's layers hold for the claude engine.
+ // The text goes in a file because its sentence holds a double quote.
+diff --git a/internal/shuttleengine/claudeengine/prepare_test.go b/internal/shuttleengine/claudeengine/prepare_test.go
+index ae66bc278..a1c00e984 100644
+--- a/internal/shuttleengine/claudeengine/prepare_test.go
++++ b/internal/shuttleengine/claudeengine/prepare_test.go
+@@ -460,8 +460,9 @@ func TestPrepare_AppendSystemPromptMatchesDenyNotice(t *testing.T) {
+ 							t.Errorf("ask=%v python=%v interactive=%v fork=%v: %s = %q; want no --append-system-prompt argument", denyAsk, denyPython, interactive, fork, name, cmd)
+ 						}
+ 					}
+-					// The template's default five-minute cache lifetime adds the gate rule passage after the trust sentence.
+-					want := shuttleengine.CreelTrustSentence + "\n\n" + subagentGateRule
++					// The subagent passage follows the trust sentence.
++					// It holds the no-cd brief, then the gate rule the template's default five-minute cache lifetime adds.
++					want := shuttleengine.CreelTrustSentence + "\n\n" + subagentShellDirectoryBrief() + " " + subagentGateRule
+ 					if notice != "" {
+ 						want = notice + " " + want
+ 					}
+@@ -622,8 +623,9 @@ func TestPrepare_LogsResolvedPromptCacheTTL(t *testing.T) {
+ //testtiming:keep pins the passages appended to append-system-prompt.txt and the reader-error log, which its covering tests do not assert
+ func TestPrepare_AppendsStandingPassages(t *testing.T) {
+ 	tiergate.Require(t, 0)
+-	// The template's default five-minute cache lifetime puts the gate rule passage before every standing passage.
+-	sentences := shuttleengine.CreelTrustSentence + "\n\n" + subagentGateRule
++	// The subagent passage comes before every standing passage.
++	// It holds the no-cd brief, then the gate rule the template's default five-minute cache lifetime adds.
++	sentences := shuttleengine.CreelTrustSentence + "\n\n" + subagentShellDirectoryBrief() + " " + subagentGateRule
+ 	tests := []struct {
+ 		name string
+ 		// board is the told Bolt checkout; empty means a session outside a hub.
+@@ -654,8 +656,8 @@ func TestPrepare_AppendsStandingPassages(t *testing.T) {
+ 			reader: func(_, _, engine, role string) (shuttleengine.Standing, error) {
+ 				return shuttleengine.Standing{Passages: []shuttleengine.Passage{{Slug: "asked", Text: engine + " " + role}}}, nil
+ 			},
+-			// The orch role's one-hour cache lifetime leaves the gate rule passage out.
+-			want: shuttleengine.CreelTrustSentence + "\n\nclaude orch",
++			// The orch role's one-hour cache lifetime leaves the gate rule out of the subagent passage.
++			want: shuttleengine.CreelTrustSentence + "\n\n" + subagentShellDirectoryBrief() + "\n\nclaude orch",
+ 		},
+ 		{name: "no_reader", board: "bolt", want: sentences},
+ 		{
+diff --git a/internal/shuttleengine/claudeengine/settings_test.go b/internal/shuttleengine/claudeengine/settings_test.go
+index 5c407dc1e..ca8767618 100644
+--- a/internal/shuttleengine/claudeengine/settings_test.go
++++ b/internal/shuttleengine/claudeengine/settings_test.go
+@@ -980,8 +980,8 @@ func TestPrepare_WritesArtifactsAndReturnsConsistentLaunch(t *testing.T) {
+ 	if err != nil {
+ 		t.Fatalf("read append-system-prompt.txt: %v", err)
+ 	}
+-	if want := buildDenyNotice(false, shuttleengine.Config{}, claude, false, false, false, false) + " " + shuttleengine.CreelTrustSentence + "\n\n" + subagentGateRule; string(appendPromptBytes) != want {
+-		t.Errorf("append-system-prompt.txt = %q; want the deny notice, the trust sentence and the gate rule passage %q", appendPromptBytes, want)
++	if want := buildDenyNotice(false, shuttleengine.Config{}, claude, false, false, false, false) + " " + shuttleengine.CreelTrustSentence + "\n\n" + subagentShellDirectoryBrief() + " " + subagentGateRule; string(appendPromptBytes) != want {
++		t.Errorf("append-system-prompt.txt = %q; want the deny notice, the trust sentence and the subagent passage %q", appendPromptBytes, want)
+ 	}
+ 
+ 	if launch.SessionID == "" {
+diff --git a/internal/shuttleengine/claudeengine/subagents.go b/internal/shuttleengine/claudeengine/subagents.go
+index 3d8c0e89a..18dd7cba1 100644
+--- a/internal/shuttleengine/claudeengine/subagents.go
++++ b/internal/shuttleengine/claudeengine/subagents.go
+@@ -1,5 +1,6 @@
+ // subagents.go resolves a launch's effort from agents.yaml and writes what a session gives the subagents it spawns:
+-// the appended passage naming their effort, skills and gate rule, and the fallback effort in the session's settings.
++// the appended passage naming their effort, skills, no-cd brief and gate rule,
++// and the fallback effort in the session's settings.
+ 
+ package claudeengine
+ 
+@@ -8,6 +9,7 @@ import (
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentconfig"
++	"github.com/Knatte18/loomyard/internal/heddleengine"
+ )
+ 
+ // modelIDPrefix opens every full Claude model id, such as claude-haiku-5-5.
+@@ -52,20 +54,27 @@ func subagentEffortEnv(agents agentconfig.Config, role agentconfig.Role) map[str
+ // subagentPassage returns the appended-prompt passage that tells a session of role what each subagent it spawns gets.
+ // When agents names an effort, the passage names an explicit effort by model.
+ // It then also names those of skills that fit the subagent's work.
++// It always tells the session to write the no-`cd` rule into each fresh subagent's brief.
++// A fresh subagent's shell would otherwise move the working directory that later relative paths resolve against.
+ // When promptCacheTTL is under an hour, it also keeps every gate call out of the session's subagents and forks.
+-// It returns "" when it has neither to say.
+ func subagentPassage(agents agentconfig.Config, role agentconfig.Role, skills []string, promptCacheTTL string) string {
+-	text := subagentEffortText(agents, role, skills)
+-	if promptCacheTTL == oneHourPromptCacheTTL {
+-		return text
++	sentences := []string{subagentShellDirectoryBrief()}
++	if text := subagentEffortText(agents, role, skills); text != "" {
++		sentences = append([]string{text}, sentences...)
+ 	}
+-	if text == "" {
+-		return subagentGateRule
++	if promptCacheTTL != oneHourPromptCacheTTL {
++		sentences = append(sentences, subagentGateRule)
+ 	}
+-	return text + " " + subagentGateRule
++	return strings.Join(sentences, " ")
++}
++
++// subagentShellDirectoryBrief tells a session to copy the shipped no-`cd` rule into each fresh subagent's brief.
++func subagentShellDirectoryBrief() string {
++	return "Write this rule into the brief of each fresh subagent you spawn: " + heddleengine.ShellDirectoryRule()
+ }
+ 
+-// subagentEffortText returns the sentences naming the effort and skills each subagent a session of role spawns gets.
++// subagentEffortText returns the sentences naming what each subagent a session of role spawns gets:
++// its effort and the session's skills.
+ // It returns "" when agents names no effort.
+ func subagentEffortText(agents agentconfig.Config, role agentconfig.Role, skills []string) string {
+ 	byModel, other := agents.ModelEfforts(role)
+diff --git a/internal/shuttleengine/claudeengine/subagents_test.go b/internal/shuttleengine/claudeengine/subagents_test.go
+index a9be0f6f0..e8256f4aa 100644
+--- a/internal/shuttleengine/claudeengine/subagents_test.go
++++ b/internal/shuttleengine/claudeengine/subagents_test.go
+@@ -64,42 +64,56 @@ func TestPrepare_TellsTheSessionWhatItsSubagentsGet(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	const gateRule = "every `lym gate test` and `lym gate card-verify` call runs in the main conversation"
++	const noCDBrief = "Write this rule into the brief of each fresh subagent you spawn: Never `cd`: reach another directory through an absolute path, `git -C <dir>` or `env -C <dir>`."
+ 	tests := []struct {
+ 		name string
+ 		// role is the strand's role, whose prompt-cache TTL the template sets: 5m unless the role is mapped.
+-		role        string
+-		skills      []string
+-		wantPassage []string
+-		wantAbsent  []string
++		role   string
++		skills []string
++		// noAgentsEffort launches with an agents config that names no effort, in place of the shipped template.
++		noAgentsEffort bool
++		wantPassage    []string
++		wantAbsent     []string
+ 		// wantTTL is the prompt-cache TTL the settings env sets for the main conversation and for subagents.
+ 		wantTTL string
+ 	}{
+ 		{
+ 			name:        "WithSkills",
+ 			skills:      []string{"scribe:prose", "scribe:golang-comments"},
+-			wantPassage: []string{"`high` on fable, `medium` on any other model", "Your skills are scribe:prose, scribe:golang-comments.", gateRule},
++			wantPassage: []string{"`high` on fable, `medium` on any other model", noCDBrief, "Your skills are scribe:prose, scribe:golang-comments.", gateRule},
+ 			wantTTL:     "5m",
+ 		},
+ 		{
+ 			name:        "WithoutSkills",
+-			wantPassage: []string{"`high` on fable, `medium` on any other model", gateRule},
++			wantPassage: []string{"`high` on fable, `medium` on any other model", noCDBrief, gateRule},
+ 			wantAbsent:  []string{"Your skills are"},
+ 			wantTTL:     "5m",
+ 		},
+ 		{
+ 			name:        "OneHourRole_NoGateRule",
+ 			role:        "webster",
+-			wantPassage: []string{"`high` on fable, `medium` on any other model"},
++			wantPassage: []string{"`high` on fable, `medium` on any other model", noCDBrief},
+ 			wantAbsent:  []string{gateRule},
+ 			wantTTL:     "1h",
+ 		},
++		{
++			name:           "NoAgentsEffort_BriefStill",
++			noAgentsEffort: true,
++			wantPassage:    []string{noCDBrief, gateRule},
++			wantAbsent:     []string{"Every subagent you spawn through the Agent tool"},
++			wantTTL:        "5m",
++		},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+ 			runDir := t.TempDir()
+ 			spec := shuttleengine.Spec{Prompt: "do the thing", PromptEngine: engineName, Role: tt.role, ConfigRole: agentconfig.RoleDarn, Skills: tt.skills}
+-			if _, err := engineWith(t, templateConfig(t)).Prepare(runDir, spec, templateAgentsConfig(t)); err != nil {
++			agents := templateAgentsConfig(t)
++			if tt.noAgentsEffort {
++				agents = shuttleengine.Config{}
++			}
++			if _, err := engineWith(t, templateConfig(t)).Prepare(runDir, spec, agents); err != nil {
+ 				t.Fatalf("Prepare() error = %v", err)
+ 			}
+ 			prompt, err := os.ReadFile(filepath.Join(runDir, appendPromptFileName))
+@@ -129,7 +143,9 @@ func TestPrepare_TellsTheSessionWhatItsSubagentsGet(t *testing.T) {
+ 			want := map[string]string{
+ 				"CLAUDE_CODE_PROMPT_CACHE_TTL":          tt.wantTTL,
+ 				"CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL": tt.wantTTL,
+-				"CLAUDE_CODE_SUBAGENT_EFFORT":           "medium",
++			}
++			if !tt.noAgentsEffort {
++				want["CLAUDE_CODE_SUBAGENT_EFFORT"] = "medium"
+ 			}
+ 			if !maps.Equal(doc.Env, want) {
+ 				t.Errorf("settings env = %v; want %v", doc.Env, want)
+diff --git a/internal/shuttleengine/codexengine/codexengine.go b/internal/shuttleengine/codexengine/codexengine.go
+index 478737fdd..3dcdb9c6f 100644
+--- a/internal/shuttleengine/codexengine/codexengine.go
++++ b/internal/shuttleengine/codexengine/codexengine.go
+@@ -147,7 +147,7 @@ func validateChoice(choice shuttleengine.ModelChoice, permissionMode string, cod
+ // The prompt file holds the spec's prompt alone.
+ // The launch line carries the standing items as the developer instructions:
+ // the deny notice with the creel trust sentence.
+-// Then comes the subagent passage when agents.yaml gives the role an effort.
++// Then comes the subagent passage.
+ // The standing passages follow.
+ // After the sandbox settles, the user's Claude setup follows them:
+ // the instruction files, the skill listing, then the plugin contexts.
+diff --git a/internal/shuttleengine/codexengine/prepare_test.go b/internal/shuttleengine/codexengine/prepare_test.go
+index dff2ae41b..912b4ff3a 100644
+--- a/internal/shuttleengine/codexengine/prepare_test.go
++++ b/internal/shuttleengine/codexengine/prepare_test.go
+@@ -26,11 +26,12 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+-// wantCreelHead returns the developer instructions of an autonomous launch with guards and inputs in.
+-// The launch has no standing passage.
+-// They are the deny notice of the question-tool deny and the rows in announces, then the creel trust sentence.
+-func wantCreelHead(guards []shellguard.Row, in guardInputs) string {
+-	return denyNotice(true, guards, in) + " " + shuttleengine.CreelTrustSentence
++// wantInstructionsHead returns the developer instructions of a launch with guards and inputs in.
++// Its agents config names no effort, its spec names skills, and it has no standing passage.
++// They are the deny notice of the rows in announces, with the question-tool deny when questionDeny is set.
++// The creel trust sentence and the subagent passage follow.
++func wantInstructionsHead(questionDeny bool, guards []shellguard.Row, in guardInputs, skills []string) string {
++	return denyNotice(questionDeny, guards, in) + " " + shuttleengine.CreelTrustSentence + "\n\n" + subagentPassage("", skills)
+ }
+ 
+ // autonomousHooks returns the tool hooks of an autonomous launch in runDir.
+@@ -139,7 +140,7 @@ func TestPrepare_Launch(t *testing.T) {
+ 					writableRoots:         wantRoots,
+ 					model:                 "gpt-6-astra",
+ 					effort:                "medium",
+-					developerInstructions: wantCreelHead(guards, guardIn),
++					developerInstructions: wantInstructionsHead(true, guards, guardIn, nil),
+ 					maxSubagentThreads:    16,
+ 					projectDocMaxBytes:    defaultProjectDocMaxBytes,
+ 					hooks:                 hookSettings(filepath.Join(runDir, "events.jsonl"), autonomousHooks(runDir, guards), creelDelivery{}),
+@@ -252,7 +253,7 @@ func TestPrepare_SandboxMode(t *testing.T) {
+ 				home:                  repo.lymHome,
+ 				sandboxMode:           tt.wantMode,
+ 				writableRoots:         repo.wantGitDirs(anchor),
+-				developerInstructions: wantCreelHead(installedGuards(nil, guardInputs{}), guardInputs{}),
++				developerInstructions: wantInstructionsHead(true, installedGuards(nil, guardInputs{}), guardInputs{}, nil),
+ 				maxSubagentThreads:    16,
+ 				projectDocMaxBytes:    defaultProjectDocMaxBytes,
+ 				hooks:                 hookSettings(eventsPath, autonomousHooks(runDir, installedGuards(nil, guardInputs{})), creelDelivery{}),
+@@ -298,7 +299,7 @@ func TestPrepare_ExpandsHomeInWritableRoots(t *testing.T) {
+ 		home:                  repo.lymHome,
+ 		sandboxMode:           sandboxWorkspaceWrite,
+ 		writableRoots:         append(repo.wantGitDirs(anchor), cache),
+-		developerInstructions: wantCreelHead(installedGuards(nil, guardInputs{}), guardInputs{}),
++		developerInstructions: wantInstructionsHead(true, installedGuards(nil, guardInputs{}), guardInputs{}, nil),
+ 		maxSubagentThreads:    16,
+ 		projectDocMaxBytes:    defaultProjectDocMaxBytes,
+ 		hooks:                 hookSettings(filepath.Join(runDir, "events.jsonl"), autonomousHooks(runDir, installedGuards(nil, guardInputs{})), creelDelivery{}),
+@@ -374,7 +375,7 @@ func TestPrepare_InstallsGuardsFromItsInputs(t *testing.T) {
+ 				home:                  repo.lymHome,
+ 				sandboxMode:           sandboxWorkspaceWrite,
+ 				writableRoots:         repo.wantGitDirs(anchor),
+-				developerInstructions: wantCreelHead(guards, tt.wantInputs),
++				developerInstructions: wantInstructionsHead(true, guards, tt.wantInputs, nil),
+ 				maxSubagentThreads:    16,
+ 				projectDocMaxBytes:    defaultProjectDocMaxBytes,
+ 				hooks:                 hookSettings(filepath.Join(runDir, "events.jsonl"), autonomousHooks(runDir, guards), creelDelivery{}),
+@@ -406,7 +407,7 @@ func TestPrepare_InstallsGuardsFromItsInputs(t *testing.T) {
+ func TestPrepare_AppendsStandingPassages(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 
+-	head := wantCreelHead(installedGuards(nil, guardInputs{}), guardInputs{})
++	head := wantInstructionsHead(true, installedGuards(nil, guardInputs{}), guardInputs{}, nil)
+ 	// fillBytes is the size of the one passage that makes the setting maxArgumentBytes-1 bytes.
+ 	// tomlString of the head and its blank line holds both quotes, so a plain passage adds exactly its own length.
+ 	fillBytes := maxArgumentBytes - 1 - len(developerInstructionsKey+"=") - len(tomlString(head+"\n\n"))
+@@ -573,7 +574,7 @@ func TestPrepare_SwitchedToolHooks(t *testing.T) {
+ 					t.Errorf("Prepare() launch line = %q; want it to hold the setting %s", launch.Cmd, quoted)
+ 				}
+ 			}
+-			notice := shell.ForGOOS().Quote(developerInstructionsKey + "=" + tomlString(denyNotice(tt.wantDeny, guards, guardIn)+" "+shuttleengine.CreelTrustSentence))
++			notice := shell.ForGOOS().Quote(developerInstructionsKey + "=" + tomlString(wantInstructionsHead(tt.wantDeny, guards, guardIn, nil)))
+ 			if !strings.Contains(launch.Cmd, notice) {
+ 				t.Errorf("Prepare() launch line = %q; want developer instructions opening %s", launch.Cmd, notice)
+ 			}
+@@ -1144,7 +1145,8 @@ func TestLoadConfig_AcceptsBatchingNudgeEdges(t *testing.T) {
+ // TestPrepare_SubagentTerms pins what a launch gives the session's subagents.
+ // The effort agents.yaml gives the role rides an agents setting.
+ // The passage of the developer instructions names it and the skills;
+-// an effort codex.efforts does not list, or no effort at all, gives neither.
++// an effort codex.efforts does not list, or no effort at all, gives neither the setting nor the effort sentence.
++// Every passage tells the session to brief each fresh subagent against `cd`.
+ // The thread cap rides every launch and follows codex.max_subagent_threads.
+ func TestPrepare_SubagentTerms(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -1202,16 +1204,18 @@ func TestPrepare_SubagentTerms(t *testing.T) {
+ 				t.Fatalf("Prepare() error: %v", err)
+ 			}
+ 
+-			items := []instructionItem{{text: wantCreelHead(installedGuards(nil, guardInputs{}), guardInputs{})}}
++			passage := subagentPassage(tt.wantEffort, tt.skills)
++			if want := "Write this rule into the brief of each fresh subagent you spawn: Never `cd`: reach another directory"; !strings.Contains(passage, want) {
++				t.Errorf("subagent passage = %q; want it to contain %q", passage, want)
++			}
++			items := []instructionItem{{text: denyNotice(true, installedGuards(nil, guardInputs{}), guardInputs{}) + " " + shuttleengine.CreelTrustSentence}, {text: passage}}
+ 			effortSetting := "agents.default_subagent_reasoning_effort="
+ 			if tt.wantEffort != "" {
+-				passage := subagentPassage(tt.wantEffort, tt.skills)
+ 				for _, want := range append([]string{"`" + tt.wantEffort + "`"}, tt.skills...) {
+ 					if !strings.Contains(passage, want) {
+ 						t.Errorf("subagent passage = %q; want it to contain %q", passage, want)
+ 					}
+ 				}
+-				items = append(items, instructionItem{text: passage})
+ 				if want := shell.ForGOOS().Quote(effortSetting + tomlString(tt.wantEffort)); !strings.Contains(launch.Cmd, want) {
+ 					t.Errorf("Prepare() launch line = %q; want it to hold %s", launch.Cmd, want)
+ 				}
+diff --git a/internal/shuttleengine/codexengine/subagents.go b/internal/shuttleengine/codexengine/subagents.go
+index 40bbd38a4..efacbf4d3 100644
+--- a/internal/shuttleengine/codexengine/subagents.go
++++ b/internal/shuttleengine/codexengine/subagents.go
+@@ -1,5 +1,6 @@
+ // subagents.go resolves what a Codex session gives the subagents it spawns:
+-// the reasoning effort from agents.yaml, and the developer-instructions passage that names it and the session's skills.
++// the reasoning effort from agents.yaml,
++// and the developer-instructions passage that names it, the no-cd brief and the session's skills.
+ 
+ package codexengine
+ 
+@@ -8,6 +9,7 @@ import (
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/agentconfig"
++	"github.com/Knatte18/loomyard/internal/heddleengine"
+ )
+ 
+ // subagentEffort returns the effort a subagent of role takes on a model agents does not list.
+@@ -24,20 +26,21 @@ func (c *Codex) subagentEffort(agents agentconfig.Config, role agentconfig.Role,
+ 	return ""
+ }
+ 
+-// subagentPassage returns the developer-instructions passage that tells a session what each subagent it spawns gets:
+-// the explicit effort of every fresh spawn, and those of skills that fit the subagent's work.
+-// It returns "" for an empty effort.
++// subagentPassage returns the developer-instructions passage that tells a session what each subagent it spawns gets.
++// It names the explicit effort of every fresh spawn when effort is set.
++// It always names a brief that forbids `cd`, since a fresh child's shell would otherwise move its working directory.
++// It also names those of skills that fit the subagent's work.
+ func subagentPassage(effort string, skills []string) string {
+-	if effort == "" {
+-		return ""
++	text := "Write this rule into the brief of each fresh subagent you spawn: " + heddleengine.ShellDirectoryRule()
++	if effort != "" {
++		text = "Every fresh `spawn_agent` call you make sets `reasoning_effort` to `" + effort + "` and leaves `model` unset, so the child runs on your model;" +
++			" a `fork_turns: \"all\"` fork shares your effort and sets none. " + text
+ 	}
+-	text := "Every fresh `spawn_agent` call you make sets `reasoning_effort` to `" + effort + "` and leaves `model` unset, so the child runs on your model;" +
+-		" a `fork_turns: \"all\"` fork shares your effort and sets none."
+ 	if len(skills) == 0 {
+ 		return text
+ 	}
+-	return text + " Its brief names those of your skills that fit the child's work, for it to load by reading each skill's SKILL.md before anything else." +
++	return text + " The brief also names those of your skills that fit the subagent's work, for it to load by reading each skill's SKILL.md before anything else." +
+ 		" Your skills are " + strings.Join(skills, ", ") + "." +
+-		" A child that writes or reviews code, tests or comments loads each of them that governs code, tests, comments or prose;" +
++		" A subagent that writes or reviews code, tests or comments loads each of them that governs code, tests, comments or prose;" +
+ 		" one that only looks things up loads none."
+ }
+diff --git a/internal/shuttleengine/codexengine/usersetup_test.go b/internal/shuttleengine/codexengine/usersetup_test.go
+index 20da31183..766ac3957 100644
+--- a/internal/shuttleengine/codexengine/usersetup_test.go
++++ b/internal/shuttleengine/codexengine/usersetup_test.go
+@@ -160,7 +160,7 @@ func TestPrepare_UserSetup(t *testing.T) {
+ 			if !slices.Equal(launch.GuardedPaths, wantGuarded) {
+ 				t.Errorf("Prepare() GuardedPaths = %q; want %q", launch.GuardedPaths, wantGuarded)
+ 			}
+-			texts := []string{wantCreelHead(installedGuards(nil, guardInputs{}), guardInputs{})}
++			texts := []string{wantInstructionsHead(true, installedGuards(nil, guardInputs{}), guardInputs{}, spec.Skills)}
+ 			for _, item := range append(tt.setup.InstructionFiles, tt.setup.PluginContexts...) {
+ 				texts = append(texts, item.Text)
+ 			}
