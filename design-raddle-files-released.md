@@ -1,6 +1,6 @@
 # Raddle files its tasks released, not as drafts
 
-`raddle-files-released` · Task · enhancement, loom, shed · landing · Finalize
+`raddle-files-released` · Task · enhancement, loom, shed · done
 
 ## Operator decision (2026-12-11)
 
