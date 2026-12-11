@@ -1,39 +1,49 @@
-# Record reinterpretations silently on a hub's first config write
+# A new hub's clone no longer warns about config reinterpretations
 
-A fresh `fabric clone` of two repositories that held no hub config logged two warnings from the config reconcile walk.
-One said a reinterpretation flagged `loom.code.auto_accept` and the unset `orch.remote_control`.
-The other said that no notifier was installed, so the orch was not mailed.
-The new hub had no earlier values whose meaning could have changed.
+`lym fabric clone` of two repositories with no prior hub data logged two `hubreconcile` warnings:
+a reinterpretation notice flagging `loom.code.auto_accept` and the unset `orch.remote_control`,
+then that no notifier was installed, so the orch was not mailed.
+A new hub has no earlier value whose meaning could change.
+It now records every registered reinterpretation as applied, without running it, and reports nothing.
 
-## Cause
+## How it works
 
-The walk's hub-wide step seeds absent base files from the templates, then applies every reinterpretation whose board marker is absent.
-On a new hub no marker exists, so every change ran its `Rewrite` on files the same walk had just seeded.
-Changes that flag a value taken from the template default flagged those files, and the walk mailed the flags to the orch.
+- `hubreconcile.MarkReinterpretationsOnFirstWrite` writes every `_lym/config/reinterpreted-<id>` marker
+  on a board that holds no registered module's config file.
+  On a board that holds any such file it writes nothing, so hubs and joins with such a board behave as before.
+- `CloneAndWire` calls it before its first hub-wide config write, and the markers join that commit.
+  The order matters: the clone writes the hub-wide files itself,
+  so by the time the reconcile walk runs, a new board no longer looks empty.
+- The reconcile walk and `lym fabric reconcile` call it too, for a board left with no config,
+  as by a clone that stopped before its config write.
 
-## Change
+The hub trial study and its index entry now record this gap as acted on, with the study's other gaps still open.
 
-- `reconcileHubWide` checks, once the prime's config files are folded into the board's and before the reconcile seeds anything, whether the board holds a config file of any registered module (`holdsNoModuleConfig`).
-- When it holds none, `applyReinterpretations` writes each change's marker and runs no `Rewrite`.
-  The markers join the hub-wide commit, so later walks treat every change as applied, and no line reaches the orch or the log.
-- A hub that has been reconciled before always holds hub-wide module files on its board, so it never takes this path.
-  A hub whose config lives in the prime's anchor still has those values judged, since the fold lays them into the board before the check.
+`TestAreaHubRefusal` in `cmd/lym` now sets `FABRIC_SKIP_PUSH=1`:
+a detached board pusher it started could still be writing while the test removed its temporary directory.
 
-## Design decisions
+## To check by hand
 
-- The test for a first write reads the board after the fold, not the prime's files or the markers alone.
-  A board with no marker but with config files is an older hub that predates the reinterpretations, and it must still be judged.
-- A first write writes markers only rather than running `Rewrite` and dropping its lines.
-  A change that reads beyond its base file, such as the beam ones that read the worktrees, then writes nothing on a hub with nothing to carry.
-
-## Tests
-
-`TestEnsure_FirstConfigWriteMarksEveryReinterpretationAndMailsNothing` removes a forged hub's whole board config directory, which leaves the state a new clone's board is in, and walks it.
-It asserts that the orch gets no mail and that the board tracks the marker of every registered reinterpretation.
-On the code before this change the walk mails the loom and orch flags, so the test fails there.
-The pattern background for config reinterpretation and the package doc state the first-write rule.
+- No real `lym fabric clone` of two fresh repositories was run by hand.
+  `TestCloneAndWire_NewHubMarksEveryReinterpretationAndMailsNothing` drives the clone from local bare repositories
+  and checks that the orch gets no mail and every marker is tracked.
+  It does not inspect the log.
+- No test drives `lym fabric reconcile` over a board with no config (`writeHubWideConfig`,
+  `internal/fabriccli/reconcilereport.go`).
+- `lym config reconcile --layer default --apply` also writes hub-wide config and does not mark.
+  Run on a board with no config, it would leave the later walk to apply the reinterpretations.
+- The clone and `lym fabric reconcile` look only at the board, and mark before `ReconcileHubWideAt`,
+  which can seed an absent board file from the prime's copy.
+  Check that no hub with an empty board and values in the prime still needs a reinterpretation applied to them.
+- The two clone warnings stay gone only while `CloneAndWire` marks ahead of its config write
+  (`internal/fabriccli/clone.go`): marking in the walk alone is too late.
+- `internal/hubreconcile/doc.go`, the `reconcileHubWide` comment in `walk.go` and `pattern/PATTERN-config-layers.md`
+  describe where a first config write is detected, and must keep naming the clone as well as the walk.
+- `TestEnsure_FirstConfigWriteMarksEveryReinterpretationAndMailsNothing`
+  (`internal/hubreconcile/ensure_integration_test.go`) builds a board with no config by removing its config directory.
+  That stands for a stopped clone's board, not a completed clone's, which the clone test above covers.
 
 ## Merge danger
 
 **Door:** one-way
-**Blast radius:** hubreconcile
+**Blast radius:** config
