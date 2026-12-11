@@ -1,0 +1,2218 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 718d0afc1..fdebdb714 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -43,7 +43,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/loomcli/checklist.go":           1032,
+ 	"internal/loomcli/decision.go":            2154,
+ 	"internal/loomcli/landingdeps.go":         1328,
+-	"internal/loomcli/wiring.go":              1667,
++	"internal/loomcli/wiring.go":              1666,
+ 	"internal/orchcli/start.go":               1041,
+ 	"internal/orchengine/watcher.go":          1221,
+ 	"internal/pairteardown/teardown.go":       1021,
+diff --git a/cmd/lym/verifiedtree_test.go b/cmd/lym/verifiedtree_test.go
+index 1a3f13835..4dbf0c510 100644
+--- a/cmd/lym/verifiedtree_test.go
++++ b/cmd/lym/verifiedtree_test.go
+@@ -31,6 +31,7 @@ var verifyRunAllowed = map[string]string{
+ 	"internal/cardverify/runner.go":          "reruns a card's own **Verify:** command, which is not a plan-verify site",
+ 	"internal/battencli/land.go":             "runs the landing config's deploy command in the prime after a pull and the Command rows' commands, neither of which verifies a tree",
+ 	"internal/languageconfig/renamecheck.go": "runs the language config's rename check commands, which prove a rename tool runs and verify no tree",
++	"internal/sourceformat/format.go":        "runs a language's formatting program over named files, which verifies no tree",
+ }
+ 
+ const retiredMarkerName = "verify-pending"
+diff --git a/contracts/specs/implementer-spec.md b/contracts/specs/implementer-spec.md
+index 463fbef6a..ea7c9ba96 100644
+--- a/contracts/specs/implementer-spec.md
++++ b/contracts/specs/implementer-spec.md
+@@ -46,6 +46,7 @@ The plan writer writes a flat plan and never groups its cards.
+ 
+ - **Commits on the task branch** that build the plan, leaving a clean tree.
+   The implementer never pushes: the landing rows push the branch.
++  Once the row reports Done, Go may add one commit that formats the changed source files.
+ - **A durable run directory** of the implementer's own under `_lym/`, holding its state file and run record.
+   An implementer may commit its run directory and the plan directory during the run, and still never pushes.
+   Go commits the directory once the row reports Done.
+diff --git a/contracts/stencils/engine/claude/edit-directive.md b/contracts/stencils/engine/claude/edit-directive.md
+index 3526d1516..f40f3cfac 100644
+--- a/contracts/stencils/engine/claude/edit-directive.md
++++ b/contracts/stencils/engine/claude/edit-directive.md
+@@ -12,7 +12,6 @@ Write creates a file or replaces one whole.
+ A rename across many files is one Edit with `replace_all` per file, every file's Edit in one message.
+ Read a file with Read and search files with grep.
+ A shell guard refuses a shell edit: never `sed -i`, never `perl -i`, never `ruby -i`, never a heredoc, redirect or tee into a source file, and never a Python, Perl, Ruby, Node or PHP script given inline or by heredoc that writes files.
+-A Go file's formatting is fixed with `lym loom fmt <file>`.
+ Scratch files go under `.scratch/` in the working directory, never a system temp directory, and are removed by their literal path.
+ `.scratch` is a link to a directory kept for your task alone, so a file under it stays in your own task.
+ `.scratch`, `.lym` and `_lym` hold scratch files and records, never a build:
+diff --git a/contracts/stencils/engine/codex/edit-directive.md b/contracts/stencils/engine/codex/edit-directive.md
+index 72b4cab46..44c2fef5d 100644
+--- a/contracts/stencils/engine/codex/edit-directive.md
++++ b/contracts/stencils/engine/codex/edit-directive.md
+@@ -12,7 +12,6 @@ an `apply_patch` call also creates a file or replaces one whole.
+ A rename across many files is one `apply_patch` call that carries every file's change.
+ Read files with shell commands that only read, such as `cat`, `sed -n` or `rg`, and search with `rg` or `grep -rn`.
+ A shell guard refuses a shell edit: never `sed -i`, never `perl -i`, never `ruby -i`, never a heredoc, redirect or tee into a source file, and never a Python, Perl, Ruby, Node or PHP script given inline or by heredoc that writes files.
+-A Go file's formatting is fixed with `lym loom fmt <file>`.
+ Scratch files go under `.scratch/` in the working directory, never a system temp directory, and are removed by their literal path.
+ `.scratch` is a link to a directory kept for your task alone, so a file under it stays in your own task.
+ `.scratch`, `.lym` and `_lym` hold scratch files and records, never a build:
+diff --git a/docs/dotnet-hub.md b/docs/dotnet-hub.md
+index ebf3e1b88..b1091fe6b 100644
+--- a/docs/dotnet-hub.md
++++ b/docs/dotnet-hub.md
+@@ -137,7 +137,8 @@ inert_paths: ["*.md", "docs/*"]
+ A pattern without a slash matches a path's base name and one with a slash matches the worktree-relative path.
+ A diff whose changed paths are all inert, untracked files included, runs no listed tier's command,
+ and a whole gate carries a tier over history that changed only inert files.
+-Finalize's gate takes no such carry: it reuses a pass only of the exact tree it lands.
++Finalize's gate takes no such carry:
++it reuses a pass only of the exact tree it lands, or of a tree that the format step alone turned into it.
+ Bound: a test that reads an inert file is skipped when only that file changes, so list only files no test reads.
+ The list joins every tier's fingerprint, so changing it voids the green entries written under the old one.
+ 
+diff --git a/docs/languages.md b/docs/languages.md
+index 4d8e5b641..c714771be 100644
+--- a/docs/languages.md
++++ b/docs/languages.md
+@@ -69,8 +69,12 @@ The `plan` group, each key absent for a language whose plans have none:
+   A row without patterns reads every path as a test file, and adds nothing to every row's.
+ - `kind` is the plan kind: the code a plan of the language turns on,
+   its checks beside the checks every glyph alphabet shares and the card-target seeds a test scoper starts from.
+-- `formatter` is the formatter kind: the code `lym loom fmt` rewrites a source file of the language with.
+-  `lym loom fmt` picks the row whose source extensions hold a file's extension.
++- `formatter` is the formatter kind: the code that rewrites a source file of the language to its canonical formatting.
++  Before a run's verify gate, and once a build row is done,
++  lym formats each file the task branch changed with the kind of the row whose source extensions hold the file's extension,
++  and commits the rewrite.
++  That step leaves a Go file under a `testdata` directory as it is.
++  `lym loom fmt` runs an in-process kind over named files, whatever directory holds them.
+ 
+ ## The session group
+ 
+@@ -155,7 +159,7 @@ bar the scope kinds' packages, the test kits and lym's own Go tooling that runs
+ | build cache | `none` keeps no cache; `go` trims the go command's build cache | `trims` in `internal/buildcache/buildcache.go` |
+ | farm toolchain | `go-env` reads the toolchain `go env` names and keeps its build cache on the farm; `dotnet-sdk` reads the SDK `dotnet --version` names, sends that one SDK of the distribution and sets `DOTNET_ROOT` from the program a run uses; `uv-python` reads the uv-managed CPython install the interpreter `uv python find` prints resolves into, and sends it with this machine's `uv` in its `bin`; `node-dist` reads the official Node.js tarball two levels above the resolved `node`, keeps a system node, a version manager's shim or another layout local, and sends `node` and npm's package alone, with `npm` and `npx` written as scripts that run npm's own files with that `node` | `hubToolchains` in `internal/farmlisten/language.go`; `serverToolchains` in `internal/farmserve/language.go` |
+ | plan | `none` runs no check of its own and seeds a `--card` scope through the hub row's plan kind, or, on a hub whose kind is `none` too, from the files a card names by path or by a glyph whose unit is a source file of the hub's row; `go` runs the checks that read Go source or the Go toolchain, the method signature check among them; `csharp` rebinds a re-signed C# member to its minted glyph, and a re-sign draws a batch boundary; `python` runs no check of its own and seeds a `--card` scope from the Python files and modules a card names | `planKinds` in `internal/planparser/plankind.go` |
+-| formatter | `none` ships no formatter, so `lym loom fmt` refuses the file; `go-format` rewrites a Go file to its go/format form | `formatters` in `internal/loomcli/fmtverb.go` |
++| formatter | `none` ships no formatter; `go-format` rewrites a Go file to its go/format form in-process; `ruff-format` runs `ruff format` from the worktree's `.venv`; `node-package` runs prettier, else `biome format`, whichever the worktree's `package.json` declares, from its `node_modules`, and nothing when it declares neither; `dotnet-whitespace` runs `dotnet format whitespace` in folder mode | `formatters` in `internal/sourceformat/format.go` |
+ | farm dependencies | `none` names none; `go-sum` sends the module versions of the go.sum into the farm's module cache; `nuget-lock` sends the NuGet packages of the lock and assets files into the farm's global packages folder; `uv-lock` sends the wheels that fit the farm of the registry packages an install from the worktree's `uv.lock` reaches, fetched from the lock's URLs, into the farm's flat wheel directory; `npm-lock` sends the registry tarballs of the worktree's `package-lock.json` that an install on the farm takes, fetched from the lock's URLs and checked against its SHA-512, into an npm cache's content directory by digest, and gives each run its own npm cache linked to it | `dependencyLayouts` in `internal/farmwire/dependency.go`; `hubDependencyKinds` in `internal/farmlisten/language.go`; `serverDependencyKinds` in `internal/farmserve/language.go` |
+ | counter | a hub's tier names the kind, not a row; `go-json` reads `go test -json` events; `vstest` reads VSTest's console summaries, or its TRX files with `results: trx`; `pytest` and `vitest` read the JUnit XML file their tier asks for with `results: junit` | `counterKinds` in `internal/gatecli/counterkinds.go` |
+ 
+diff --git a/docs/overview.md b/docs/overview.md
+index 2057c1fd2..9c75e018b 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -454,7 +454,8 @@ github.com/Knatte18/loomyard/
+ ├── internal/weaverengine/       Weaver, the cold-start implementer with model escalation
+ ├── internal/weavercli/          Weaver's cobra module, mounted on the root: `lym weaver reset`
+ ├── internal/verifytree/         the one plan-verify function: clean-tree check, verified-tree record and running marker, used by landing, both webster gates and `lym webster verify`
+-└── internal/verifyrun/          in-process shell-command runner behind `internal/verifytree` and webster's card-verify rerun
++├── internal/verifyrun/          in-process shell-command runner behind `internal/verifytree` and webster's card-verify rerun
++└── internal/sourceformat/       the formatter kinds' code and the format step a run's verify gates and build rows run: formats the files a branch changed, commits the rewrite and records the formatted trees a green pass carries to
+ ```
+ 
+ `cmd/lym` is `package main`;
+@@ -1616,7 +1617,7 @@ User-facing modules each get one `lym <module>` namespace:
+   `fmt <file>...` rewrites each named source file inside the worktree to its language's canonical formatting in-process,
+   the language row whose source extensions hold the file's extension picking the formatter.
+   It refuses the whole call and writes nothing.
+-  A named path that is missing, outside the worktree, of an extension no language row holds, of a row with no formatter, or unparsable triggers the refusal.
++  A named path that is missing, outside the worktree, of an extension no language row holds, of a row with no in-process formatter, or unparsable triggers the refusal.
+   The refusal names the worktree.
+   `fmt` and `lint-comments` run from the anchored directory, any directory below it, or anywhere in the records sibling,
+   and from each they act on the same worktree's code checkout.
+diff --git a/internal/editdirective/doc.go b/internal/editdirective/doc.go
+index 82766b9e5..5e74a6ec2 100644
+--- a/internal/editdirective/doc.go
++++ b/internal/editdirective/doc.go
+@@ -11,7 +11,6 @@
+ // All of one file's edits go in one message.
+ // It writes a whole file with Write, and it never edits by shell, which the shell guard refuses.
+ // It states that in lym sessions it overrides any harness text that permits changing files by shell.
+-// A Go file's formatting goes through `lym loom fmt`.
+ // Scratch files go under `.scratch/`, and those with a source extension are written with Write.
+ // Nothing is built, restored or compiled under `.scratch`, `.lym` or `_lym`.
+ // No git worktree, clone or checkout is created there.
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 0919d8462..6ddaebf73 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -319,8 +319,9 @@
+ // This holds when the newest whole entry of an ancestor has an inert-only diff to the working tree;
+ // the entry is taken under the tier's fingerprint and module, and a whole entry is written for the current tree.
+ // The carry runs only on a clean tree, and the inert list is part of the fingerprint.
+-// A `--gate` call of `gateslot.FinalizeGateKey` takes no such carry and reuses a pass only on the exact tree,
+-// so the gate that lands a change, or a landing batch's chain commit, never stands on a pass of another tree.
++// A `--gate` call of `gateslot.FinalizeGateKey` takes no such carry.
++// It reuses a pass only of the exact tree, or of a tree that formatting alone turned into it, as Green record below says.
++// The gate that lands a change, or a landing batch's chain commit, takes no pass of a tree differing beyond formatting.
+ // The record marks an entry a run on its tree passed as `ran_on_tree`, and such a call reuses only those,
+ // so it skips the entry a carry writes for the current tree.
+ // Bound: a Finalize row whose `gate_key` names another key takes the carry of that key.
+@@ -568,6 +569,13 @@
+ // It adds the hub's `gate.inert_paths` when non-empty.
+ // A changed command, env, targets, counter, filter, build or inert list therefore never carries.
+ //
++// A pass also carries to a tree that the format step made from the pass's tree by formatting alone.
++// `internal/sourceformat`'s formatted-trees record in the same gate directory names such trees, over any number of steps.
++// A formatter keeps behaviour, so no tier runs again over the formatting.
++// A carried entry keeps the `ran_on_tree` of the entry it copies,
++// so a call of Finalize's gate key takes a pass that ran on the earlier tree, and still no inert carry.
++// Bound: a test that reads source text, such as a line cap, is not rerun when only formatting changes that text.
++//
+ // A worktree dirty at the call's start, as `verifytree.DirtyPaths` judges it, neither reads nor writes the record.
+ // On a clean worktree each listed tier subtracts what the record holds green for the current tree:
+ // a whole entry covers every target, and under the `go` scoper a package entry covers its packages.
+diff --git a/internal/gatecli/green.go b/internal/gatecli/green.go
+index 56425a27f..cf183ffb0 100644
+--- a/internal/gatecli/green.go
++++ b/internal/gatecli/green.go
+@@ -33,6 +33,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/proc"
++	"github.com/Knatte18/loomyard/internal/sourceformat"
+ 	"github.com/Knatte18/loomyard/internal/state"
+ 	"github.com/Knatte18/loomyard/internal/verifytree"
+ )
+@@ -56,7 +57,7 @@ const greenWholeCommitsKept = 20
+ // A longer remainder runs whole instead, since a shell refuses an overlong command line.
+ const greenCommandBudget = 6000
+ 
+-// greenEntry is one tier pass the green record holds, run on its tree or carried to it over inert history.
++// greenEntry is one tier pass the green record holds, run on its tree or carried to it over inert history or formatting.
+ // It records the tier's fingerprint, the tree and commit it stands for, and the module directory and args it ran with.
+ // Whole or the package list says which targets passed.
+ type greenEntry struct {
+@@ -81,7 +82,8 @@ type greenEntry struct {
+ 	// "" stands for a run that named no log, and an entry with no Runs names none.
+ 	// An entry carried over inert history keeps the runs of the ancestor's entry.
+ 	Runs []string `json:"runs,omitempty"`
+-	// RanOnTree means a run on Tree passed the entry's targets; an entry an inert carry writes leaves it unset.
++	// RanOnTree means a run passed the entry's targets on Tree, or on a tree that formatting alone turned into Tree;
++	// an entry an inert carry writes leaves it unset.
+ 	// A call that needs a pass of its own tree counts only the entries that set it.
+ 	RanOnTree bool      `json:"ran_on_tree,omitempty"`
+ 	Written   time.Time `json:"written"`
+@@ -390,9 +392,10 @@ type greenRun struct {
+ 	// noReuse is set for a call whose gate key sets `gate.gates.<key>.reuse` to false:
+ 	// it carries nothing, yet still records its passes.
+ 	noReuse bool
+-	// exactTreeOnly is set for a call of Finalize's gate key, which stands only on passes run on its own tree.
++	// exactTreeOnly is set for a call of Finalize's gate key.
++	// It stands only on passes run on its own tree, or on a tree that formatting alone turned into it.
+ 	// Such a call takes no carry over inert-only history.
+-	// It reuses only entries that a run on the tree passed.
++	// It reuses only entries marked as run on the tree.
+ 	// It takes no green ancestor as its diff base.
+ 	exactTreeOnly bool
+ }
+@@ -415,7 +418,8 @@ func (g *greenRun) reuses(run tierRun) bool {
+ // It returns nil when the worktree is dirty, so the call runs every tier.
+ // gate is the call's gate key, empty for a call with manual flags.
+ // A key that sets `gate.gates.<key>.reuse` to false carries nothing.
+-// Finalize's gate key carries only a pass of the exact tree.
++// Finalize's gate key carries only a pass of the exact tree, or of a tree formatting alone turned into it.
++// An entry of a tree the formatted-trees record in gateDir names as formatted into start's tree is carried to it.
+ func openGreen(gateDir, hubGateDir string, start startTree, goBinary string, cfg gateslot.Config, gate string) *greenRun {
+ 	opening := gatecore.OpenGreen(gatecore.OpenFacts{
+ 		Dirty: len(start.dirty) > 0, InHub: hubGateDir != "", GateKeySet: gate != "", KeyReuses: cfg.Gates[gate].Reuses(), FinalizeKey: gate == gateslot.FinalizeGateKey,
+@@ -426,6 +430,7 @@ func openGreen(gateDir, hubGateDir string, start startTree, goBinary string, cfg
+ 	}
+ 	recordPath := filepath.Join(gateDir, greenFileName)
+ 	record := readGreen(recordPath)
++	record.Entries = append(record.Entries, formattedCarries(record, sourceformat.TreesFormattedInto(gateDir, start.tree), start)...)
+ 	var hubPath string
+ 	if opening.ReadsHub {
+ 		hubPath = filepath.Join(hubGateDir, hubGreenFileName)
+@@ -437,6 +442,20 @@ func openGreen(gateDir, hubGateDir string, start startTree, goBinary string, cfg
+ 	}
+ }
+ 
++// formattedCarries returns a copy, for start's tree and commit, of each entry of record that stands for a tree in from.
++// Formatting alone made start's tree from each tree in from, and a formatter keeps behaviour, so the pass still holds.
++// A copy keeps whether a run passed on the tree it copies from, and none is written to a record.
++func formattedCarries(record greenRecord, from []string, start startTree) []greenEntry {
++	var carried []greenEntry
++	for _, tree := range from {
++		for _, held := range record.onTree(tree) {
++			held.Tree, held.Commit = start.tree, start.commit
++			carried = append(carried, held)
++		}
++	}
++	return carried
++}
++
+ // hubGateDirOf returns the gate directory of location's hub for a call in a hub, and empty for any other call.
+ func hubGateDirOf(location *lymcwd.Location, inHub bool) string {
+ 	if !inHub {
+@@ -560,7 +579,7 @@ func (g *greenRun) subtract(ctx context.Context, run tierRun, env []string) gree
+ // not the guard or vet step, not a run with args, not a partial invocation.
+ // A hub with no gate.inert_paths carries nothing this way.
+ // A call of Finalize's gate key carries nothing this way either.
+-// The gate that lands a change stands only on a pass of its own tree.
++// The gate that lands a change takes no pass of a tree that differs from its own by more than formatting.
+ func (g *greenRun) carriesOverInert(ctx context.Context, run tierRun, inv invocation, key, fingerprint string) (greenEntry, bool) {
+ 	if !gatecore.CarriesOverInert(gatecore.InertCarryFacts{
+ 		ExactTreeOnly: g.exactTreeOnly, InertConfigured: len(g.cfg.InertPaths) > 0, HasArgs: len(run.greenArgs()) > 0,
+diff --git a/internal/gatecli/green_test.go b/internal/gatecli/green_test.go
+index 1a6380e24..45d57d705 100644
+--- a/internal/gatecli/green_test.go
++++ b/internal/gatecli/green_test.go
+@@ -16,6 +16,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/sourceformat"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -79,6 +80,45 @@ func TestGreenRecord(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("a pass carries to a tree formatting alone made from its tree, keeping whether a run passed it", func(t *testing.T) {
++		t.Parallel()
++		gateDir := t.TempDir()
++		fingerprint := tierFingerprint(greenTier(), gateslot.BuildStep{}, nil)
++		passed := greenEntry{Fingerprint: fingerprint, Tree: "unformatted", Commit: "c1", ModuleDir: ".", Whole: true, Runs: []string{"run.log"}, RanOnTree: true}
++		now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
++		if err := recordGreen(filepath.Join(gateDir, greenFileName), passed, now); err != nil {
++			t.Fatalf("recordGreen: %v", err)
++		}
++		if err := sourceformat.RecordFormatted(gateDir, "unformatted", "formatted", now); err != nil {
++			t.Fatalf("RecordFormatted: %v", err)
++		}
++		inert := greenEntry{Fingerprint: fingerprint, Tree: "inert", Commit: "c3", ModuleDir: ".", Whole: true}
++		if err := recordGreen(filepath.Join(gateDir, greenFileName), inert, now); err != nil {
++			t.Fatalf("recordGreen: %v", err)
++		}
++		if err := sourceformat.RecordFormatted(gateDir, "inert", "inert-formatted", now); err != nil {
++			t.Fatalf("RecordFormatted: %v", err)
++		}
++		g := openGreen(gateDir, "", startTree{root: t.TempDir(), tree: "formatted", commit: "c2"}, "go", gateslot.Config{}, "")
++		whole, _ := g.record.covered(fingerprint, "formatted", ".", nil, nil, false)
++		if whole == nil {
++			t.Fatal("covered(formatted tree) = nil; want the unformatted tree's whole entry carried to it")
++		}
++		if whole.Commit != "c2" || !whole.RanOnTree || !slices.Equal(whole.Runs, []string{"run.log"}) {
++			t.Errorf("carried entry = commit %q, ran on tree %v, runs %v; want commit c2, run on the tree, runs [run.log]", whole.Commit, whole.RanOnTree, whole.Runs)
++		}
++		if exact, _ := g.record.covered(fingerprint, "formatted", ".", nil, nil, true); exact == nil {
++			t.Error("covered(formatted tree, exact tree) = nil; want the carried pass that ran on the unformatted tree")
++		}
++		fromInert := openGreen(gateDir, "", startTree{root: t.TempDir(), tree: "inert-formatted", commit: "c4"}, "go", gateslot.Config{}, "")
++		if carried, _ := fromInert.record.covered(fingerprint, "inert-formatted", ".", nil, nil, false); carried == nil {
++			t.Fatal("covered(tree formatted from an inert carry) = nil; want the inert carry copied to it")
++		}
++		if exact, _ := fromInert.record.covered(fingerprint, "inert-formatted", ".", nil, nil, true); exact != nil {
++			t.Error("covered(tree formatted from an inert carry, exact tree) found an entry; want nil, since no run passed it")
++		}
++	})
++
+ 	t.Run("covered answers by fingerprint, tree, module and args", func(t *testing.T) {
+ 		t.Parallel()
+ 		guardFilter := []string{"-run", "^(TestA|TestB)$"}
+diff --git a/internal/gatecore/green.go b/internal/gatecore/green.go
+index 0d7511885..a20402470 100644
+--- a/internal/gatecore/green.go
++++ b/internal/gatecore/green.go
+@@ -44,14 +44,14 @@ type GreenOpening struct {
+ 	ReadsHub bool
+ 	// NoReuse is set when the call carries nothing yet still records its passes.
+ 	NoReuse bool
+-	// ExactTreeOnly is set when the call stands only on passes run on its own tree.
++	// ExactTreeOnly is set when the call stands only on passes of its own tree, formatting differences aside.
+ 	ExactTreeOnly bool
+ }
+ 
+ // OpenGreen returns how a call uses the green record.
+ // A dirty worktree opens none, so every tier runs.
+ // A gate key that opts out of reuse carries nothing.
+-// The key that lands a change carries only a pass of its exact tree.
++// The key that lands a change carries only a pass of its exact tree, formatting differences aside.
+ func OpenGreen(facts OpenFacts) GreenOpening {
+ 	if facts.Dirty {
+ 		return GreenOpening{}
+@@ -66,7 +66,7 @@ func OpenGreen(facts OpenFacts) GreenOpening {
+ 
+ // InertCarryFacts are what decides whether an invocation may be carried over an inert-only diff.
+ type InertCarryFacts struct {
+-	// ExactTreeOnly is set for a call that stands only on passes run on its own tree.
++	// ExactTreeOnly is set for a call that stands only on passes of its own tree, formatting differences aside.
+ 	ExactTreeOnly bool
+ 	// InertConfigured is set when the hub sets gate.inert_paths.
+ 	InertConfigured bool
+@@ -89,7 +89,7 @@ type InertCarryFacts struct {
+ // CarriesOverInert reports whether the whole invocation of a tier's own run may stand on an ancestor's whole entry.
+ // The caller then still has to find that ancestor and check that its diff to the working tree is inert.
+ // Only a whole invocation qualifies: not the guard or vet step, not a run with args, not a partial invocation.
+-// A hub with no inert paths carries nothing this way, nor does a call that stands only on a pass of its own tree.
++// A hub with no inert paths carries nothing this way, nor does a call that stands only on passes of its own tree.
+ // A command that takes targets qualifies only when it runs all_targets in the tier's module.
+ func CarriesOverInert(facts InertCarryFacts) bool {
+ 	if facts.ExactTreeOnly || !facts.InertConfigured || facts.HasArgs || facts.GuardStep || facts.VetStep || facts.Partial {
+diff --git a/internal/langtable/langtable.go b/internal/langtable/langtable.go
+index e09760e1d..9eafd3a84 100644
+--- a/internal/langtable/langtable.go
++++ b/internal/langtable/langtable.go
+@@ -174,10 +174,17 @@ const (
+ 	FormatterNone FormatterKind = iota
+ 	// FormatterGoFormat rewrites a Go source file in-process to its go/format form.
+ 	FormatterGoFormat
++	// FormatterRuffFormat rewrites Python source files with `ruff format` from the worktree's own environment.
++	FormatterRuffFormat
++	// FormatterNodePackage rewrites source files with the formatter the worktree's package manifest declares:
++	// prettier, else Biome's formatter, else none.
++	FormatterNodePackage
++	// FormatterDotnetWhitespace rewrites C# source files with `dotnet format whitespace`, which changes only whitespace.
++	FormatterDotnetWhitespace
+ )
+ 
+ // formatterKindNames are the formatter kinds' names in the table file, indexed by kind.
+-var formatterKindNames = []string{"none", "go-format"}
++var formatterKindNames = []string{"none", "go-format", "ruff-format", "node-package", "dotnet-whitespace"}
+ 
+ // ScopeKinds returns every scope kind: the names a row may spell, and the kinds a registry must cover.
+ func ScopeKinds() []ScopeKind {
+diff --git a/internal/langtable/langtable_test.go b/internal/langtable/langtable_test.go
+index ff42c4c65..65f6c508b 100644
+--- a/internal/langtable/langtable_test.go
++++ b/internal/langtable/langtable_test.go
+@@ -103,10 +103,10 @@ func TestShipped_PlanFactsResolveEachPlanLanguage(t *testing.T) {
+ 		{"", planFacts{"go", "go", langtable.PlanGo, langtable.FormatterGoFormat}},
+ 		{"go", planFacts{"go", "go", langtable.PlanGo, langtable.FormatterGoFormat}},
+ 		{"none", planFacts{"none", "", langtable.PlanNone, langtable.FormatterNone}},
+-		{"dotnet", planFacts{"dotnet", "csharp", langtable.PlanCSharp, langtable.FormatterNone}},
+-		{"csharp", planFacts{"dotnet", "csharp", langtable.PlanCSharp, langtable.FormatterNone}},
+-		{"python", planFacts{"python", "python", langtable.PlanPython, langtable.FormatterNone}},
+-		{"typescript", planFacts{"typescript", "typescript", langtable.PlanNone, langtable.FormatterNone}},
++		{"dotnet", planFacts{"dotnet", "csharp", langtable.PlanCSharp, langtable.FormatterDotnetWhitespace}},
++		{"csharp", planFacts{"dotnet", "csharp", langtable.PlanCSharp, langtable.FormatterDotnetWhitespace}},
++		{"python", planFacts{"python", "python", langtable.PlanPython, langtable.FormatterRuffFormat}},
++		{"typescript", planFacts{"typescript", "typescript", langtable.PlanNone, langtable.FormatterNodePackage}},
+ 	}
+ 	for _, tt := range tests {
+ 		row, ok := langtable.Shipped().PlanRow(tt.language)
+diff --git a/internal/langtable/languages.yaml b/internal/langtable/languages.yaml
+index 5e7364de5..f853a751c 100644
+--- a/internal/langtable/languages.yaml
++++ b/internal/langtable/languages.yaml
+@@ -93,7 +93,7 @@ languages:
+         name_suffixes: [Tests.cs, Test.cs]
+         dir_suffixes: [Tests]
+       kind: csharp
+-      formatter: none
++      formatter: dotnet-whitespace
+     farm:
+       toolchain: dotnet-sdk
+       programs: [dotnet]
+@@ -152,7 +152,7 @@ languages:
+         name_suffixes: [_test.py]
+         dir_suffixes: [tests]
+       kind: python
+-      formatter: none
++      formatter: ruff-format
+     farm:
+       toolchain: uv-python
+       programs: [python3, uv]
+@@ -232,7 +232,7 @@ languages:
+         dir_suffixes: []
+       # A card names a TypeScript file by its path or by a glyph whose unit is that path; the none kind seeds that file.
+       kind: none
+-      formatter: none
++      formatter: node-package
+     session:
+       # A fresh worktree holds no node_modules until the gate's build installs the lock,
+       # and `npx tsc` there takes the unrelated registry package of that name.
+diff --git a/internal/langtable/literalscan_enforcement_test.go b/internal/langtable/literalscan_enforcement_test.go
+index 9cc97fe18..46aa93624 100644
+--- a/internal/langtable/literalscan_enforcement_test.go
++++ b/internal/langtable/literalscan_enforcement_test.go
+@@ -35,6 +35,7 @@ var literalExemptions = []scankit.Entry{
+ 	{Key: "internal/planparser/targetdirs.go", Why: "the Go target directory reads of the go plan kind"},
+ 	{Key: "internal/planparser/nestedmodules.go", Why: "the nested Go module check of the go plan kind"},
+ 	{Key: "internal/planparser/verifypackage.go", Why: "the verify-package check of the go plan kind"},
++	{Key: "internal/sourceformat/nodepackage.go", Why: "the package manifest read of the node-package formatter kind"},
+ 	{Key: "internal/planglyph/buildenv.go", Why: "the build environment reference check of the go plan kind"},
+ 	{Key: "internal/planglyph/callercoverage.go", Why: "the caller coverage reference check of the go plan kind"},
+ 	{Key: "internal/planglyph/deleteorder.go", Why: "the delete order reference check of the go plan kind"},
+diff --git a/internal/loomcli/doc.go b/internal/loomcli/doc.go
+index 8db75e26f..bc74c0397 100644
+--- a/internal/loomcli/doc.go
++++ b/internal/loomcli/doc.go
+@@ -188,10 +188,16 @@
+ //
+ // `lym loom fmt <file>...` rewrites each named source file in place to its language's canonical formatting.
+ // The language row whose source extensions hold the file's extension picks the formatter through its formatter kind;
+-// lym ships one for Go, the `go/format` form, and runs it in-process with no `gofmt` binary.
++// the verb runs only an in-process kind, Go's `go/format` form, with no `gofmt` binary.
+ // A path that is missing, outside the worktree, unreadable or unparseable refuses the whole call.
+-// So does a path of an extension no row holds or of a row with no formatter.
++// So does a path of an extension no row holds or of a row with no in-process formatter.
+ // Such a call writes nothing, and its refusal names the worktree.
++// lym also formats on its own in a run that records a parent branch:
++// each verify gate first runs the format step, and a build row runs it once it reports Done.
++// The run's parent is told each language or file the step left unformatted.
++// `internal/sourceformat` formats the files the task branch changed since its merge base.
++// Every row of the shipped table takes part.
++// It runs inside the tenter the worktree's code runs inside, then commits the rewrite.
+ // `fmt` and `lint-comments` run from the anchored directory, any directory below it, or anywhere in the records sibling.
+ // From each they act on the same worktree's code checkout;
+ // a relative path `fmt` is given resolves against the directory the caller stands in.
+diff --git a/internal/loomcli/fmtverb.go b/internal/loomcli/fmtverb.go
+index 0f14c3dc4..61d1bf6e1 100644
+--- a/internal/loomcli/fmtverb.go
++++ b/internal/loomcli/fmtverb.go
+@@ -1,30 +1,43 @@
+-// fmtverb.go implements the `fmt` loom verb and the registry of the formatter behind each formatter kind.
+-// The verb rewrites named source files in place to their language's canonical formatting.
+-// It gives an agent a way to fix a file's formatting that needs no formatter binary.
++// fmtverb.go implements the `fmt` loom verb, which rewrites named source files in place to their in-process formatting,
++// and the format step a run's verify gates and build rows run.
+ 
+ package loomcli
+ 
+ import (
+ 	"bytes"
++	"context"
+ 	"errors"
+ 	"fmt"
+-	"go/format"
+ 	"io/fs"
+ 	"os"
+ 	"path/filepath"
+ 	"strings"
+ 
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/output"
++	"github.com/Knatte18/loomyard/internal/sourceformat"
+ 	"github.com/spf13/cobra"
+ )
+ 
+-// formatters maps each formatter kind to the in-process code that formats a source file's bytes.
+-// A kind that ships no formatter maps to nil.
+-var formatters = map[langtable.FormatterKind]func(source []byte) ([]byte, error){
+-	langtable.FormatterNone:     nil,
+-	langtable.FormatterGoFormat: format.Source,
++// formatStepOf returns the format step over the files the task branch changed since base.
++// The step answers one note per language or file it left unformatted.
++// It formats with every row of the shipped table, inside the tenter the worktree's code runs inside.
++// It records the formatted trees in the gate directory the worktree's green record lives in.
++func formatStepOf(location *lymcwd.Location) func(base string) ([]string, error) {
++	step := sourceformat.Step{
++		Root:      location.WorktreePath(),
++		GateDir:   gateslot.WaitDir(location.AnchorPath()),
++		Languages: langtable.Shipped(),
++		Confine:   hubgeom.CodeRunConfiner(location),
++	}
++	return func(base string) ([]string, error) {
++		report, err := step.Run(context.Background(), base)
++		return report.Notes, err
++	}
+ }
+ 
+ // formatRewrite is one named file that passed every check, with its formatted form.
+@@ -42,11 +55,11 @@ type formatRewrite struct {
+ // planFormat checks and formats every path before the caller writes any.
+ // A relative path resolves against cwd.
+ // A path passes when its symlink-resolved form lies strictly inside the symlink-resolved root.
+-// Its extension must also be a source extension of a row of languages whose formatter kind ships a formatter,
++// Its extension must also be a source extension of a row of languages whose formatter kind formats in-process,
+ // and the file must read and parse.
+ // A passing path yields a formatRewrite.
+ // Every other path yields one refused entry, `<path as named>: <reason>`;
+-// an extension no row holds and a row that ships no formatter are named in the reason.
++// an extension no row holds and a row with no in-process formatter are named in the reason.
+ func planFormat(languages langtable.Table, root, cwd string, paths []string) (rewrites []formatRewrite, refused []string) {
+ 	resolvedRoot, rootErr := filepath.EvalSymlinks(root)
+ 	for _, named := range paths {
+@@ -81,9 +94,9 @@ func planFormat(languages langtable.Table, root, cwd string, paths []string) (re
+ 			refused = append(refused, fmt.Sprintf("%s: no language row holds the extension %q, so lym ships no formatter for it", named, extension))
+ 			continue
+ 		}
+-		formatSource := formatters[row.Plan.Formatter]
++		formatSource := sourceformat.InProcess(row.Plan.Formatter)
+ 		if formatSource == nil {
+-			refused = append(refused, fmt.Sprintf("%s: lym ships no formatter for the %s language", named, row.Name))
++			refused = append(refused, fmt.Sprintf("%s: lym loom fmt has no in-process formatter for the %s language", named, row.Name))
+ 			continue
+ 		}
+ 		source, err := os.ReadFile(resolved)
+@@ -117,7 +130,7 @@ func strictlyInside(root, path string) bool {
+ 
+ // fmtCmd builds the `fmt` subcommand.
+ // It rewrites only source files the caller names inside its own worktree, and only to their formatter's form.
+-// It refuses a file of a language lym ships no formatter for.
++// It refuses a file of a language with no in-process formatter.
+ // It runs no binary.
+ func (c *loomCLI) fmtCmd() *cobra.Command {
+ 	return &cobra.Command{
+@@ -126,15 +139,17 @@ func (c *loomCLI) fmtCmd() *cobra.Command {
+ 		Annotations: map[string]string{clihelp.AudienceAnnotation: clihelp.AudienceOperator},
+ 		Long: `fmt rewrites each named source file in place to its language's canonical
+ formatting, in-process, with no formatter binary. The file's extension picks
+-its language row, and the row's formatter kind picks the formatter: lym ships
+-one for Go, its go/format form. It is the sanctioned way to fix the formatting
+-internal/testkit/gofmt_test.go fails. It runs from the worktree's anchored
+-directory, any directory below it, or anywhere in the worktree's records
+-sibling, and from each it formats files of the same worktree. A relative path
+-resolves against the current directory. Every file is checked and formatted
+-before any is written: one path that does not exist, lies outside the
+-worktree, is of a language lym ships no formatter for or does not parse
+-refuses the whole call and writes nothing, and the refusal names the worktree.
++its language row, and the row's formatter kind picks the formatter: the verb
++runs Go's go/format form, the one in-process kind. lym formats the files a run
++changed on its own before a verify gate and after the build row, so the verb
++formats a file on demand. It
++runs from the worktree's anchored directory, any directory below it, or
++anywhere in the worktree's records sibling, and from each it formats files of
++the same worktree. A relative path resolves against the current directory.
++Every file is checked and formatted before any is written: one path that does
++not exist, lies outside the worktree, is of a language with no in-process
++formatter or does not parse refuses the whole call and writes nothing, and the
++refusal names the worktree.
+ The envelope's "changed" lists the files it rewrote; a file already formatted
+ is left untouched and unreported.
+ 
+@@ -155,7 +170,7 @@ Example:
+ 
+ 			rewrites, refused := planFormat(langtable.Shipped(), c.env.WorktreeRoot, c.cwd, args)
+ 			if len(refused) > 0 {
+-				clihelp.SetExit(cmd.Context(), output.ErrFields(out, fmt.Sprintf(`loom fmt: refused a named file; way forward: name only files inside the worktree %s, of a language lym ships a formatter for, that parse, then re-run "lym loom fmt"`, c.env.WorktreeRoot), map[string]any{
++				clihelp.SetExit(cmd.Context(), output.ErrFields(out, fmt.Sprintf(`loom fmt: refused a named file; way forward: name only files inside the worktree %s, of a language with an in-process formatter, that parse, then re-run "lym loom fmt"`, c.env.WorktreeRoot), map[string]any{
+ 					"refused": refused,
+ 				}))
+ 				return nil
+diff --git a/internal/loomcli/fmtverb_test.go b/internal/loomcli/fmtverb_test.go
+index 9fb52ac2a..d78f58825 100644
+--- a/internal/loomcli/fmtverb_test.go
++++ b/internal/loomcli/fmtverb_test.go
+@@ -13,7 +13,6 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/clihelp"
+-	"github.com/Knatte18/loomyard/internal/langtable"
+ 	"github.com/Knatte18/loomyard/internal/shedrecipe"
+ 	"github.com/Knatte18/loomyard/internal/testkit/envelope"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+@@ -24,16 +23,6 @@ const (
+ 	formattedGo    = "package p\n\nfunc F() {}\n"
+ )
+ 
+-func TestFormatters_CoverEveryDeclaredKind(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-	for _, kind := range langtable.FormatterKinds() {
+-		if _, ok := formatters[kind]; !ok {
+-			t.Errorf("formatters has no entry for the formatter kind %s; want one per declared kind", kind)
+-		}
+-	}
+-}
+-
+ // TestFmtCmd drives fmtCmd over a temporary worktree.
+ // The receiver is set the way the pre-run leaves it: only env.WorktreeRoot and cwd set.
+ func TestFmtCmd(t *testing.T) {
+@@ -187,10 +176,10 @@ func TestFmtCmd(t *testing.T) {
+ 			},
+ 		},
+ 		{
+-			name: "a path of a language row whose formatter kind is none",
++			name: "a path of a language row whose formatter kind runs a program",
+ 			setup: func(t *testing.T, dir string) ([]string, []string) {
+ 				write(t, filepath.Join(dir, "Program.cs"), "class P {}\n", 0o644)
+-				return []string{"Program.cs"}, []string{"Program.cs: lym ships no formatter for the dotnet language"}
++				return []string{"Program.cs"}, []string{"Program.cs: lym loom fmt has no in-process formatter for the dotnet language"}
+ 			},
+ 		},
+ 		{
+@@ -256,7 +245,7 @@ func TestFmtCmd(t *testing.T) {
+ 			if exitCode != 1 || env.OK {
+ 				t.Fatalf("exit code = %d, ok = %v; want 1, false", exitCode, env.OK)
+ 			}
+-			wantEnd := `way forward: name only files inside the worktree ` + dir + `, of a language lym ships a formatter for, that parse, then re-run "lym loom fmt"`
++			wantEnd := `way forward: name only files inside the worktree ` + dir + `, of a language with an in-process formatter, that parse, then re-run "lym loom fmt"`
+ 			if !strings.HasSuffix(env.Error, wantEnd) {
+ 				t.Errorf("error = %q; want it to end %q", env.Error, wantEnd)
+ 			}
+diff --git a/internal/loomcli/wiring.go b/internal/loomcli/wiring.go
+index 9d9329875..e8159142d 100644
+--- a/internal/loomcli/wiring.go
++++ b/internal/loomcli/wiring.go
+@@ -956,6 +956,7 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
+ 		VerifyMergeBase: verifyMergeBase,
+ 		ReviewBase:      verifyMergeBase,
+ 		VerifyHold:      verifytree.NewPauseHold(pauseGeom, nil),
++		FormatStep:      formatStepOf(location),
+ 		// EntryLabels opens the board at each red-first gate arrival, never at wire time.
+ 		EntryLabels:     entryLabels(location),
+ 		RedFirstCommand: gateslot.RedFirstCall,
+@@ -989,9 +990,7 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
+ 			planDir:            planDir,
+ 			lensReviewPath:     filepath.Join(planDir, planparser.LensReviewFileName),
+ 		}),
+-		WebsterRecord: func() string {
+-			return loomshed.WebsterRecordNote(anchorPath)
+-		},
++		WebsterRecord:      func() string { return loomshed.WebsterRecordNote(anchorPath) },
+ 		GateTiers:          gateTiers,
+ 		RenameTools:        language.RenameTools,
+ 		RefuseRaw:          refuseRaw,
+diff --git a/internal/loomshed/doc.go b/internal/loomshed/doc.go
+index 3ed47273e..f394d7ffa 100644
+--- a/internal/loomshed/doc.go
++++ b/internal/loomshed/doc.go
+@@ -56,6 +56,9 @@
+ // The verify gate (NewVerifyGate) is told its verify command by the recipe's wiring and never parses the plan itself.
+ // The command is the row's own `lym gate test --wait --gate <key>` call,
+ // so each fix row and writer runs its own key and shares no pass with Webster's end gate.
++// WithFormatStep wraps a verify gate so each arrival first formats and commits the changes since the merge base.
++// WithFormatStepOnDone does so for a build row once it reports Done.
++// A failed step is logged and fails neither.
+ // Told a tree scope reader, it takes the darn form; otherwise it takes the round form.
+ // The form is a told reader, never inferred from the merge base reader's presence.
+ // Both forms lint headroom, notebooks and comments before any test, then run the told command through verifytree.Verify.
+diff --git a/internal/loomshed/formatgate.go b/internal/loomshed/formatgate.go
+new file mode 100644
+index 000000000..e6d55fd19
+--- /dev/null
++++ b/internal/loomshed/formatgate.go
+@@ -0,0 +1,105 @@
++// formatgate.go runs the format step where a row ends:
++// before a verify gate at each arrival, and after a build row's own producer reports Done.
++
++package loomshed
++
++import (
++	"context"
++	"fmt"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++)
++
++// formatArrival is the format step of one site, run each time the site is reached.
++type formatArrival struct {
++	siteLabel string
++	mergeBase func() (string, error)
++	format    func(base string) ([]string, error)
++	notify    func(line string) error
++	// told is the last notes line posted, so a site reached again posts only notes that changed.
++	told string
++}
++
++// run formats the branch's changes since the merge base and posts the step's notes; an empty base formats nothing.
++// Only a failed merge base read is returned: a failed step or post is logged.
++func (a *formatArrival) run() error {
++	base, err := a.mergeBase()
++	if err != nil {
++		return err
++	}
++	if base == "" {
++		return nil
++	}
++	notes, err := a.format(base)
++	if err != nil {
++		logger.Warn("loomshed: the format step failed; the row goes on without it", "site", a.siteLabel, "error", err)
++	}
++	a.tell(notes)
++	return nil
++}
++
++// tell posts notes as one line, unless there are none, no poster, or the line was the last one posted.
++func (a *formatArrival) tell(notes []string) {
++	if len(notes) == 0 || a.notify == nil {
++		return
++	}
++	// A note can quote a program's multi-line output, and the post takes one line.
++	line := a.siteLabel + ": the format step left files unformatted: " + strings.Join(strings.Fields(strings.Join(notes, "; ")), " ")
++	if line == a.told {
++		return
++	}
++	if err := a.notify(line); err != nil {
++		logger.Warn("loomshed: the format step's notes were not posted", "site", a.siteLabel, "error", err)
++		return
++	}
++	a.told = line
++}
++
++// WithFormatStep returns gate preceded, at each arrival, by format over the branch's changes since the merge base.
++// So a row's own gate tests, and its writer hands off, the formatted tree.
++// mergeBase reads that base; its error is the arrival's returned error, and an empty base formats nothing.
++// format returns one note per language or file it left unformatted, which notify posts; a nil notify posts nothing.
++// format's error is logged and never fails the arrival:
++// the arrival goes on to gate, whose clean-tree check fails a tree the step left dirty.
++// siteLabel names the gate in the log and the notes.
++func WithFormatStep(gate shuttleengine.Gate, siteLabel string, mergeBase func() (string, error), format func(base string) ([]string, error), notify func(line string) error) shuttleengine.Gate {
++	arrival := &formatArrival{siteLabel: siteLabel, mergeBase: mergeBase, format: format, notify: notify}
++	return func() (shuttleengine.GateResult, error) {
++		if err := arrival.run(); err != nil {
++			return shuttleengine.GateResult{}, fmt.Errorf("loomshed: verify gate: read the merge base for the format step: %w", err)
++		}
++		return gate()
++	}
++}
++
++// formatOnDone is a row's producer whose Done verdict is preceded by the format step.
++type formatOnDone struct {
++	inner   shedengine.ShedProducer
++	arrival *formatArrival
++}
++
++var _ shedengine.ShedProducer = formatOnDone{}
++
++// WithFormatStepOnDone returns producer with format run over the branch's changes since the merge base once it is Done.
++// So the rows after it read the formatted tree.
++// format returns one note per language or file it left unformatted, which notify posts; a nil notify posts nothing.
++// No failure of the step changes the verdict: each is logged.
++// siteLabel names the row in the log and the notes.
++func WithFormatStepOnDone(producer shedengine.ShedProducer, siteLabel string, mergeBase func() (string, error), format func(base string) ([]string, error), notify func(line string) error) shedengine.ShedProducer {
++	return formatOnDone{inner: producer, arrival: &formatArrival{siteLabel: siteLabel, mergeBase: mergeBase, format: format, notify: notify}}
++}
++
++// Call implements shedengine.ShedProducer.
++func (p formatOnDone) Call(ctx context.Context) (shedengine.Outcome, shedengine.OutputPointer, error) {
++	outcome, pointer, err := p.inner.Call(ctx)
++	if err != nil || outcome != shedengine.Done {
++		return outcome, pointer, err
++	}
++	if formatErr := p.arrival.run(); formatErr != nil {
++		logger.Warn("loomshed: could not read the merge base, so the row ends unformatted", "site", p.arrival.siteLabel, "error", formatErr)
++	}
++	return outcome, pointer, nil
++}
+diff --git a/internal/loomshed/formatgate_test.go b/internal/loomshed/formatgate_test.go
+new file mode 100644
+index 000000000..b84acd79d
+--- /dev/null
++++ b/internal/loomshed/formatgate_test.go
+@@ -0,0 +1,83 @@
++// formatgate_test.go covers the format step's wrappers: when each runs the step, and the notes each posts.
++
++package loomshed_test
++
++import (
++	"context"
++	"errors"
++	"slices"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/loomshed"
++	"github.com/Knatte18/loomyard/internal/shedengine"
++	"github.com/Knatte18/loomyard/internal/shuttleengine"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// producerFunc is a ShedProducer that answers with its function.
++type producerFunc func() (shedengine.Outcome, error)
++
++func (f producerFunc) Call(context.Context) (shedengine.Outcome, shedengine.OutputPointer, error) {
++	outcome, err := f()
++	return outcome, shedengine.OutputPointer{}, err
++}
++
++func TestWithFormatStep(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	mergeBase := func() (string, error) { return "base", nil }
++	const posted = "Row: the format step left files unformatted: python: ruff exited 1: bad input; a.go does not parse"
++	tests := []struct {
++		name    string
++		outcome shedengine.Outcome
++		// wantBases are the bases the step is run over, one per run.
++		wantBases []string
++		wantLines []string
++	}{
++		{"DoneRowFormatsAndPostsTheNotesAsOneLine", shedengine.Done, []string{"base"}, []string{posted}},
++		{"StuckRowFormatsNothing", shedengine.Stuck, nil, nil},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			var bases, lines []string
++			format := func(base string) ([]string, error) {
++				bases = append(bases, base)
++				return []string{"python: ruff exited 1: bad\ninput", "a.go does not parse"}, errors.New("commit failed")
++			}
++			notify := func(line string) error { lines = append(lines, line); return nil }
++			inner := producerFunc(func() (shedengine.Outcome, error) { return tt.outcome, nil })
++
++			outcome, _, err := loomshed.WithFormatStepOnDone(inner, "Row", mergeBase, format, notify).Call(context.Background())
++
++			if err != nil || outcome != tt.outcome {
++				t.Errorf("Call() = (%q, %v); want (%q, nil)", outcome, err, tt.outcome)
++			}
++			if !slices.Equal(bases, tt.wantBases) {
++				t.Errorf("format ran over %q; want %q", bases, tt.wantBases)
++			}
++			if !slices.Equal(lines, tt.wantLines) {
++				t.Errorf("posted %q; want %q", lines, tt.wantLines)
++			}
++		})
++	}
++
++	t.Run("AGateReachedAgainWithTheSameNotes_PostsThemOnce", func(t *testing.T) {
++		t.Parallel()
++		var lines []string
++		format := func(string) ([]string, error) { return []string{"a.go does not parse"}, nil }
++		notify := func(line string) error { lines = append(lines, line); return nil }
++		pass := func() (shuttleengine.GateResult, error) { return shuttleengine.GateResult{Passed: true}, nil }
++		gate := loomshed.WithFormatStep(pass, "Row gate", mergeBase, format, notify)
++
++		for range 2 {
++			if result, err := gate(); err != nil || !result.Passed {
++				t.Fatalf("gate() = (%+v, %v); want a pass", result, err)
++			}
++		}
++
++		if want := []string{"Row gate: the format step left files unformatted: a.go does not parse"}; !slices.Equal(lines, want) {
++			t.Errorf("posted %q; want %q", lines, want)
++		}
++	})
++}
+diff --git a/internal/shedrecipe/entries_gate.go b/internal/shedrecipe/entries_gate.go
+index 4a357c31c..51b921962 100644
+--- a/internal/shedrecipe/entries_gate.go
++++ b/internal/shedrecipe/entries_gate.go
+@@ -55,6 +55,7 @@ const gateDrift = "drift"
+ // env.VerifyTreeScope alone selects the darn form;
+ // it requires env.VerifyMergeBase, the base of all three lints in that form;
+ // otherwise env.VerifyMergeBase is the base of the headroom lint and the notebook lint;
++// when env.FormatStep and env.VerifyMergeBase are set, loomshed.WithFormatStep runs the step first at each arrival;
+ // "drift" requires the env.Drift seams Config, Status, Head, CaptureCurrent, TrailerCommit, FileAt and Compare;
+ // it returns driftengine.NewDriftGate over them;
+ // "expectation" requires the env.Drift seams Config, TrailerCommit and FileAt;
+@@ -302,7 +303,11 @@ func resolvePlainGateClosure(entry, row, gateKey string, index int, name string,
+ 		if env.VerifyTreeScope != nil {
+ 			treeScope = func() (string, bool, error) { return env.VerifyTreeScope(gateKey) }
+ 		}
+-		return loomshed.NewVerifyGate(env.WorktreeRoot, env.VerifyDir, row+" gate", command, env.VerifyMergeBase, treeScope, env.VerifyHold, env.CommentLintExtensions, env.VerifyBudget), nil
++		gate := loomshed.NewVerifyGate(env.WorktreeRoot, env.VerifyDir, row+" gate", command, env.VerifyMergeBase, treeScope, env.VerifyHold, env.CommentLintExtensions, env.VerifyBudget)
++		if env.FormatStep == nil || env.VerifyMergeBase == nil {
++			return gate, nil
++		}
++		return loomshed.WithFormatStep(gate, row+" gate", env.VerifyMergeBase, env.FormatStep, env.NotifyParent), nil
+ 	case gateDrift:
+ 		d := env.Drift
+ 		err := requireDriftSeams(entry, driftSeams{
+diff --git a/internal/shedrecipe/entries_implementer.go b/internal/shedrecipe/entries_implementer.go
+index 9fea975d7..94f9c8543 100644
+--- a/internal/shedrecipe/entries_implementer.go
++++ b/internal/shedrecipe/entries_implementer.go
+@@ -10,6 +10,7 @@ import (
+ 	"slices"
+ 	"strings"
+ 
++	"github.com/Knatte18/loomyard/internal/loomshed"
+ 	"github.com/Knatte18/loomyard/internal/shedengine"
+ )
+ 
+@@ -26,6 +27,7 @@ var implementers = map[string]Constructor{
+ // implementerEntry is the Constructor for the "Implementer" registry row.
+ // It reads the setting that the row's implementer_setting key names, through Env.Setting.
+ // It builds the row with that implementer's Constructor, which gets every other key of the row's Config.
++// The built row runs the format step once it reports Done.
+ // It refuses a row whose implementer_setting is absent, empty or not a string.
+ // It also refuses a setting that holds anything but one implementer name.
+ // Each refusal names the way forward.
+@@ -54,5 +56,18 @@ func implementerEntry(row RowIdentity, cfg Config, env Env) (shedengine.ShedProd
+ 	}
+ 	rest := maps.Clone(cfg)
+ 	delete(rest, implementerSettingKey)
+-	return build(row, rest, env)
++	producer, err := build(row, rest, env)
++	if err != nil {
++		return nil, err
++	}
++	return formatWhenDone(producer, row, env), nil
++}
++
++// formatWhenDone returns a build row's producer with the format step run once it reports Done.
++// An env with no format step or no merge base reader gets producer back.
++func formatWhenDone(producer shedengine.ShedProducer, row RowIdentity, env Env) shedengine.ShedProducer {
++	if env.FormatStep == nil || env.VerifyMergeBase == nil {
++		return producer
++	}
++	return loomshed.WithFormatStepOnDone(producer, row.Name, env.VerifyMergeBase, env.FormatStep, env.NotifyParent)
+ }
+diff --git a/internal/shedrecipe/entries_implementer_test.go b/internal/shedrecipe/entries_implementer_test.go
+index 8d07699fd..3d965e018 100644
+--- a/internal/shedrecipe/entries_implementer_test.go
++++ b/internal/shedrecipe/entries_implementer_test.go
+@@ -38,6 +38,28 @@ func TestImplementerEntry_WebsterBuildsTheWebsterProducer(t *testing.T) {
+ 	}
+ }
+ 
++// withFormatStep fills env's format step and merge base reader.
++// It returns the producer type of a row that runs the step once it reports Done.
++func withFormatStep(env *Env) reflect.Type {
++	env.VerifyMergeBase = func() (string, error) { return "base", nil }
++	env.FormatStep = func(string) ([]string, error) { return nil, nil }
++	return reflect.TypeOf(loomshed.WithFormatStepOnDone(nil, "", env.VerifyMergeBase, env.FormatStep, nil))
++}
++
++func TestImplementerEntry_AToldFormatStepRunsOnceTheRowIsDone(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	env := newImplementerTestEnv(t)
++	want := withFormatStep(&env)
++	producer, err := implementerEntry(RowIdentity{Name: "Webster"}, implementerTestConfig(t, env), env)
++	if err != nil {
++		t.Fatalf("implementerEntry() error = %v; want nil", err)
++	}
++	if got := reflect.TypeOf(producer); got != want {
++		t.Errorf("implementerEntry() producer type = %v; want %v", got, want)
++	}
++}
++
+ func TestImplementerEntry_ForwardsTheRestOfTheRowConfig(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/shedrecipe/entries_samplersession.go b/internal/shedrecipe/entries_samplersession.go
+index ebd083b61..5c1810093 100644
+--- a/internal/shedrecipe/entries_samplersession.go
++++ b/internal/shedrecipe/entries_samplersession.go
+@@ -18,6 +18,7 @@ const samplerSessionKeyWayForward = "way forward: remove the key; a SamplerSessi
+ // the session's agent comes from the sampler module's settings, and its paths and seams from Env.Sampler.
+ // It validates the two absolute record paths and every seam of Env.Sampler but Watch;
+ // then it builds the row over Env.Sampler.
++// The built row runs the format step once it reports Done.
+ func samplerSessionEntry(row RowIdentity, cfg Config, env Env) (shedengine.ShedProducer, error) {
+ 	if err := configRejectUnknown(cfg); err != nil {
+ 		return nil, fmt.Errorf("%w; row %q: %s", err, row.Name, samplerSessionKeyWayForward)
+@@ -52,5 +53,5 @@ func samplerSessionEntry(row RowIdentity, cfg Config, env Env) (shedengine.ShedP
+ 			return nil, err
+ 		}
+ 	}
+-	return loomshed.NewSamplerSession(row.Name, sampler), nil
++	return formatWhenDone(loomshed.NewSamplerSession(row.Name, sampler), row, env), nil
+ }
+diff --git a/internal/shedrecipe/entries_samplersession_test.go b/internal/shedrecipe/entries_samplersession_test.go
+index 238d92f4f..917cffbfa 100644
+--- a/internal/shedrecipe/entries_samplersession_test.go
++++ b/internal/shedrecipe/entries_samplersession_test.go
+@@ -2,9 +2,12 @@
+ 
+ package shedrecipe
+ 
+-import "testing"
++import (
++	"reflect"
++	"testing"
+ 
+-import "github.com/Knatte18/loomyard/internal/testkit/tiergate"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
+ 
+ // TestSamplerSessionEntry asserts the entry refuses an unset required Env.Sampler value naming its field, and builds when only Watch is nil.
+ // The built producer and the refused unknown config key are covered by TestEveryEntry_RejectsUnknownConfigKey.
+@@ -39,4 +42,17 @@ func TestSamplerSessionEntry(t *testing.T) {
+ 			assertErrContains(t, err, tt.field)
+ 		})
+ 	}
++
++	t.Run("AToldFormatStepRunsOnceTheRowIsDone", func(t *testing.T) {
++		t.Parallel()
++		env := newTestEnv(t)
++		want := withFormatStep(&env)
++		producer, err := samplerSessionEntry(RowIdentity{Name: "Row"}, Config{}, env)
++		if err != nil {
++			t.Fatalf("samplerSessionEntry() error = %v; want nil", err)
++		}
++		if got := reflect.TypeOf(producer); got != want {
++			t.Errorf("samplerSessionEntry() producer type = %v; want %v", got, want)
++		}
++	})
+ }
+diff --git a/internal/shedrecipe/recipe.go b/internal/shedrecipe/recipe.go
+index 31b4aa695..08adc740c 100644
+--- a/internal/shedrecipe/recipe.go
++++ b/internal/shedrecipe/recipe.go
+@@ -133,6 +133,11 @@ type Env struct {
+ 	// VerifyBudget is the told time budget of the "verify" gate; its zero value turns the budget off.
+ 	// A darn run tells darn.verify_budget_min and a notice to the run's parent.
+ 	VerifyBudget loomshed.VerifyBudget
++	// FormatStep is the told format step, run before the "verify" gate at each arrival and once a build row reports Done.
++	// It formats the files the branch changed since the base VerifyMergeBase reads.
++	// It answers one note per language or file it left unformatted, which NotifyParent posts.
++	// Its error is logged and never fails the row; nil, or a nil VerifyMergeBase, formats nothing.
++	FormatStep func(base string) ([]string, error)
+ 	// EntryLabels is the told reader of the run's board entry labels, read by the "red-first" gate at each arrival.
+ 	EntryLabels func() ([]string, error)
+ 	// RedFirstCommand is the told renderer of the red-first call for a row's gate key, read by the "red-first" gate.
+@@ -399,6 +404,7 @@ type Env struct {
+ 	ParentName string
+ 	// NotifyParent is the told poster of one line to the run's parent.
+ 	// The BurlerFix entry reads it; its rows send a round's decision-class findings through it.
++	// The format step's notes go through it too.
+ 	// Nil sends nothing, and those rows keep the findings as fixer work.
+ 	NotifyParent func(line string) error
+ 	// SegmentBounces answers a row's segment bounce count and budget from the run's persisted history.
+diff --git a/internal/sourceformat/doc.go b/internal/sourceformat/doc.go
+new file mode 100644
+index 000000000..bbe77b16d
+--- /dev/null
++++ b/internal/sourceformat/doc.go
+@@ -0,0 +1,32 @@
++// Package sourceformat rewrites source files to their language's canonical formatting,
++// so no agent spends a turn on formatting and no gate checks it.
++//
++// # Formatters
++//
++// A file's extension picks its language row, and the row's formatter kind picks the formatter.
++// Each kind is a formatter alone, never a linter or a lint fix:
++// a formatter keeps the code's behaviour, while a lint fix such as import sorting can change it.
++//
++//   - `go-format` rewrites a Go file in-process to its go/format form, with no `gofmt` binary.
++//   - `ruff-format` runs `ruff format` from the worktree's `.venv`.
++//   - `node-package` runs the formatter the worktree's package manifest declares:
++//     prettier, else Biome's formatter, from the worktree's `node_modules`; a manifest that declares neither formats nothing.
++//   - `dotnet-whitespace` runs `dotnet format whitespace` in folder mode, which changes only whitespace.
++//
++// A program comes from the worktree's own environment or, for `dotnet`, from PATH; nothing is downloaded.
++// The repository's own formatter config decides the style.
++// A Go file under a `testdata` directory is a fixture a test reads, so it is never rewritten.
++// A missing program skips its language, and the outcome names the skip.
++// A program that fails leaves its files as it left them and adds a note; formatting never fails its caller.
++// Each program runs from the worktree root inside the tenter the caller names, bounded by a timeout.
++//
++// # The format step
++//
++// Step formats the files a branch changed since a base, as a step of its own where a row ends.
++// It runs only on a clean worktree and commits every rewritten file in one commit.
++// A rewrite it cannot commit is put back.
++// It records the tree before that commit and the tree after it in the formatted-trees record.
++// A gate reads the record to carry a pass of the earlier tree to the later one.
++// The two differ by formatting alone, and a formatter keeps behaviour.
++// The record keeps the pairs written last and never refuses a key it does not know.
++package sourceformat
+diff --git a/internal/sourceformat/format.go b/internal/sourceformat/format.go
+new file mode 100644
+index 000000000..3511b6181
+--- /dev/null
++++ b/internal/sourceformat/format.go
+@@ -0,0 +1,267 @@
++// format.go implements Format, which rewrites named source files to their language's canonical formatting.
++// It also holds the registry of the code behind each formatter kind.
++
++package sourceformat
++
++import (
++	"bytes"
++	"context"
++	"fmt"
++	"go/format"
++	"os"
++	"os/exec"
++	"path"
++	"path/filepath"
++	"runtime"
++	"slices"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/shell"
++	"github.com/Knatte18/loomyard/internal/tenting"
++	"github.com/Knatte18/loomyard/internal/verifyrun"
++)
++
++// toolTimeout bounds one formatting program's run, so a hung formatter cannot hold a row.
++const toolTimeout = 5 * time.Minute
++
++// toolOutputTailBytes bounds how much of a failed formatting program's output is logged.
++const toolOutputTailBytes = 2048
++
++// formatter is the code behind one formatter kind; a kind that ships no formatter sets neither field.
++type formatter struct {
++	// source formats one file's bytes in-process.
++	source func(source []byte) ([]byte, error)
++	// tool answers the program, from the worktree at root, that rewrites files in place,
++	// and the arguments that come before the files.
++	// An empty program formats nothing, and a non-empty reason then names why the language was skipped.
++	tool func(root string) (program string, args []string, reason string)
++	// skip reports whether the kind leaves the file at the slash path alone; nil skips none.
++	skip func(file string) bool
++}
++
++// formatters maps each formatter kind to the code that formats a source file of it.
++var formatters = map[langtable.FormatterKind]formatter{
++	langtable.FormatterNone:             {},
++	langtable.FormatterGoFormat:         {source: format.Source, skip: underTestdata},
++	langtable.FormatterRuffFormat:       {tool: ruffTool},
++	langtable.FormatterNodePackage:      {tool: nodePackageTool},
++	langtable.FormatterDotnetWhitespace: {tool: dotnetWhitespaceTool},
++}
++
++// underTestdata reports whether the slash path file has a `testdata` element.
++// A file there is a fixture whose bytes a test reads, so rewriting it can change what the test does.
++func underTestdata(file string) bool {
++	return slices.Contains(strings.Split(file, "/"), "testdata")
++}
++
++// InProcess returns the in-process formatter of kind, nil for a kind that runs a program or ships no formatter.
++func InProcess(kind langtable.FormatterKind) func(source []byte) ([]byte, error) {
++	return formatters[kind].source
++}
++
++// Request names the files one Format call rewrites.
++type Request struct {
++	// Root is the worktree's absolute root; each formatting program runs from it.
++	Root string
++	// Files are slash-separated paths relative to Root.
++	// A path that is not a regular file, such as a deleted file or a symlink, is passed over.
++	Files []string
++	// Languages is the table whose rows' source extensions pick each file's formatter.
++	Languages langtable.Table
++	// Confinement is the tenter each formatting program runs inside; the zero Confinement runs it unconfined.
++	Confinement tenting.Confinement
++}
++
++// Outcome is what one Format call did.
++type Outcome struct {
++	// Rewritten are the files of the request whose bytes changed, in request order.
++	Rewritten []string
++	// Notes are one line per language or file whose formatting was skipped or failed, naming why.
++	// A note quotes no parser error or program output, since both can carry a file's text to whoever reads the note;
++	// the log holds them.
++	Notes []string
++	// originals holds the bytes each file the call formatted had before it.
++	originals map[string][]byte
++}
++
++// languageFiles are the files of one language row a Format call formats.
++type languageFiles struct {
++	row   langtable.Row
++	files []string
++}
++
++// Format rewrites each file of request in place to its language's canonical formatting and reports what changed.
++// A file whose extension no row holds, or whose row ships no formatter, is left alone.
++// So is a Go file under a `testdata` directory.
++// A file an in-process formatter cannot parse is left alone with a note.
++// A language whose program is missing or fails gets a note; a failed program's rewrites so far stand.
++// Format returns no error: formatting never fails its caller.
++func Format(ctx context.Context, request Request) Outcome {
++	before := map[string][]byte{}
++	var groups []*languageFiles
++	byRow := map[string]*languageFiles{}
++	for _, file := range request.Files {
++		row, ok := request.Languages.RowOfSourceExtension(path.Ext(file))
++		if !ok || row.Plan.Formatter == langtable.FormatterNone {
++			continue
++		}
++		if skip := formatters[row.Plan.Formatter].skip; skip != nil && skip(file) {
++			continue
++		}
++		source, ok := readRegular(filepath.Join(request.Root, filepath.FromSlash(file)))
++		if !ok {
++			continue
++		}
++		before[file] = source
++		group := byRow[row.Name]
++		if group == nil {
++			group = &languageFiles{row: row}
++			byRow[row.Name] = group
++			groups = append(groups, group)
++		}
++		group.files = append(group.files, file)
++	}
++
++	outcome := Outcome{originals: before}
++	for _, group := range groups {
++		code := formatters[group.row.Plan.Formatter]
++		if code.source != nil {
++			outcome.Notes = append(outcome.Notes, formatInProcess(request.Root, group.files, before, code.source)...)
++			continue
++		}
++		if note := runTool(ctx, request, group, code.tool); note != "" {
++			outcome.Notes = append(outcome.Notes, note)
++		}
++	}
++	for _, file := range request.Files {
++		source, held := before[file]
++		if !held {
++			continue
++		}
++		after, ok := readRegular(filepath.Join(request.Root, filepath.FromSlash(file)))
++		if ok && !bytes.Equal(after, source) {
++			outcome.Rewritten = append(outcome.Rewritten, file)
++		}
++	}
++	return outcome
++}
++
++// readRegular returns the bytes of the regular file at path; ok is false for any other path or a failed read.
++func readRegular(path string) (source []byte, ok bool) {
++	info, err := os.Lstat(path)
++	if err != nil || !info.Mode().IsRegular() {
++		return nil, false
++	}
++	source, err = os.ReadFile(path)
++	return source, err == nil
++}
++
++// formatInProcess rewrites each of files under root with formatSource and returns a note per file it left alone.
++// before holds each file's bytes; a file already in its formatted form is not written.
++func formatInProcess(root string, files []string, before map[string][]byte, formatSource func([]byte) ([]byte, error)) []string {
++	var notes []string
++	for _, file := range files {
++		formatted, err := formatSource(before[file])
++		if err != nil {
++			logger.Warn("sourceformat: a file does not parse", "file", file, "cause", err)
++			notes = append(notes, file+" does not parse, so it was left as it is")
++			continue
++		}
++		if bytes.Equal(formatted, before[file]) {
++			continue
++		}
++		full := filepath.Join(root, filepath.FromSlash(file))
++		info, err := os.Stat(full)
++		if err == nil {
++			err = os.WriteFile(full, formatted, info.Mode().Perm())
++		}
++		if err != nil {
++			notes = append(notes, fmt.Sprintf("%s could not be rewritten: %v", file, err))
++		}
++	}
++	return notes
++}
++
++// runTool runs the program tool answers over group's files from request's root, inside request's tenter.
++// It returns the note that names a skip or a failure, empty when the program ran clean or none was declared.
++func runTool(ctx context.Context, request Request, group *languageFiles, tool func(root string) (string, []string, string)) string {
++	program, args, reason := tool(request.Root)
++	if program == "" {
++		if reason == "" {
++			return ""
++		}
++		return fmt.Sprintf("%s: %s, so no %s file was formatted", group.row.Name, reason, group.row.Name)
++	}
++	words := append(append([]string{program}, args...), group.files...)
++	quoted := make([]string, 0, len(words))
++	for _, word := range words {
++		q, err := verifyrun.QuoteArg(runtime.GOOS, word)
++		if err != nil {
++			return fmt.Sprintf("%s: %v, so no %s file was formatted", group.row.Name, err, group.row.Name)
++		}
++		quoted = append(quoted, q)
++	}
++	line := request.Confinement.Line(shell.Posix(), strings.Join(quoted, " "))
++	ctx, cancel := context.WithTimeout(ctx, toolTimeout)
++	defer cancel()
++	var out bytes.Buffer
++	logger.Info("sourceformat: running a formatter", "language", group.row.Name, "program", program, "files", len(group.files))
++	code, err := verifyrun.Run(ctx, line, request.Root, nil, &out)
++	logger.Info("sourceformat: the formatter ended", "language", group.row.Name, "program", program, "exitCode", code)
++	switch {
++	case err != nil:
++		return fmt.Sprintf("%s: %s did not run to an end: %v", group.row.Name, program, err)
++	case code != 0:
++		logger.Warn("sourceformat: a formatter failed", "language", group.row.Name, "program", program, "output", outputTail(out.Bytes()))
++		return fmt.Sprintf("%s: %s exited %d", group.row.Name, program, code)
++	}
++	return ""
++}
++
++// outputTail returns the last toolOutputTailBytes of output, trimmed.
++func outputTail(output []byte) string {
++	if len(output) > toolOutputTailBytes {
++		output = output[len(output)-toolOutputTailBytes:]
++	}
++	return strings.TrimSpace(string(output))
++}
++
++// The paths of ruff in a worktree's virtual environment, relative to the worktree root, per venv layout.
++var (
++	ruffPosixProgram   = filepath.Join(".venv", "bin", "ruff")
++	ruffWindowsProgram = filepath.Join(".venv", "Scripts", "ruff.exe")
++)
++
++// ruffTool answers `ruff format` from the worktree's `.venv`.
++func ruffTool(root string) (string, []string, string) {
++	relative := ruffPosixProgram
++	if runtime.GOOS == "windows" {
++		relative = ruffWindowsProgram
++	}
++	program := filepath.Join(root, relative)
++	if !isFile(program) {
++		return "", nil, filepath.ToSlash(relative) + " is absent"
++	}
++	return program, []string{"format"}, ""
++}
++
++// dotnetProgram is the name of the .NET SDK's program.
++const dotnetProgram = "dotnet"
++
++// dotnetWhitespaceTool answers `dotnet format whitespace` in folder mode, which needs no project to load.
++func dotnetWhitespaceTool(string) (string, []string, string) {
++	program, err := exec.LookPath(dotnetProgram)
++	if err != nil {
++		return "", nil, "no " + dotnetProgram + " program is on PATH"
++	}
++	return program, []string{"format", "whitespace", "--folder", "--include"}, ""
++}
++
++// isFile reports whether path names a file, following a symlink.
++func isFile(path string) bool {
++	info, err := os.Stat(path)
++	return err == nil && !info.IsDir()
++}
+diff --git a/internal/sourceformat/format_test.go b/internal/sourceformat/format_test.go
+new file mode 100644
+index 000000000..a0a89ba55
+--- /dev/null
++++ b/internal/sourceformat/format_test.go
+@@ -0,0 +1,132 @@
++// format_test.go covers Format over a temporary worktree:
++// the in-process Go formatter, and the notes a missing or undeclared formatting program leaves.
++
++package sourceformat_test
++
++import (
++	"context"
++	"os"
++	"path/filepath"
++	"runtime"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/sourceformat"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++const (
++	misformattedGo = "package p\nfunc  F( ) {}\n"
++	formattedGo    = "package p\n\nfunc F() {}\n"
++)
++
++func TestFormat(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	ruffPath := ".venv/bin/ruff"
++	if runtime.GOOS == "windows" {
++		ruffPath = ".venv/Scripts/ruff.exe"
++	}
++	tests := []struct {
++		name string
++		// files are the worktree's files by slash path, with their content.
++		files   map[string]string
++		request []string
++		// wantRewritten are the files Format reports rewritten.
++		wantRewritten []string
++		// wantNotePrefixes open the notes Format returns, one per note, in order.
++		wantNotePrefixes []string
++		// wantFiles are files and the content they hold after the call.
++		wantFiles map[string]string
++	}{
++		{
++			name:          "GoFiles_RewritesOnlyTheMisformattedOne",
++			files:         map[string]string{"a.go": misformattedGo, "sub/b.go": formattedGo},
++			request:       []string{"a.go", "sub/b.go"},
++			wantRewritten: []string{"a.go"},
++			wantFiles:     map[string]string{"a.go": formattedGo, "sub/b.go": formattedGo},
++		},
++		{
++			name:      "GoFileUnderTestdata_IsAFixtureLeftAsItIs",
++			files:     map[string]string{"sub/testdata/a.go": misformattedGo},
++			request:   []string{"sub/testdata/a.go"},
++			wantFiles: map[string]string{"sub/testdata/a.go": misformattedGo},
++		},
++		{
++			name:             "GoFileThatDoesNotParse_IsLeftWithANote",
++			files:            map[string]string{"a.go": "package\n"},
++			request:          []string{"a.go"},
++			wantNotePrefixes: []string{"a.go does not parse, so it was left as it is"},
++			wantFiles:        map[string]string{"a.go": "package\n"},
++		},
++		{
++			name:             "PythonFile_WithNoRuffInTheVenv_IsSkippedWithANote",
++			files:            map[string]string{"a.py": "x=1\n"},
++			request:          []string{"a.py"},
++			wantNotePrefixes: []string{"python: " + ruffPath + " is absent, so no python file was formatted"},
++			wantFiles:        map[string]string{"a.py": "x=1\n"},
++		},
++		{
++			name:      "TypeScriptFile_WhoseManifestDeclaresNoFormatter_IsLeftSilently",
++			files:     map[string]string{"package.json": `{"devDependencies": {"vitest": "1.0.0"}}`, "a.ts": "let x=1\n"},
++			request:   []string{"a.ts"},
++			wantFiles: map[string]string{"a.ts": "let x=1\n"},
++		},
++		{
++			name:    "TypeScriptFile_WhoseDeclaredPrettierIsAbsent_IsSkippedWithANote",
++			files:   map[string]string{"package.json": `{"devDependencies": {"prettier": "3.0.0"}}`, "a.ts": "let x=1\n"},
++			request: []string{"a.ts"},
++			wantNotePrefixes: []string{
++				"typescript: package.json declares prettier but node_modules/.bin/prettier is absent, so no typescript file was formatted",
++			},
++			wantFiles: map[string]string{"a.ts": "let x=1\n"},
++		},
++		{
++			name:      "FileNoRowHolds_AndAMissingFile_AreLeftAlone",
++			files:     map[string]string{"notes.txt": "x  y\n"},
++			request:   []string{"notes.txt", "gone.go"},
++			wantFiles: map[string]string{"notes.txt": "x  y\n"},
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			root := t.TempDir()
++			for name, content := range tt.files {
++				full := filepath.Join(root, filepath.FromSlash(name))
++				if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
++					t.Fatalf("MkdirAll: %v", err)
++				}
++				if err := os.WriteFile(full, []byte(content), 0o644); err != nil {
++					t.Fatalf("WriteFile(%s): %v", name, err)
++				}
++			}
++
++			outcome := sourceformat.Format(context.Background(), sourceformat.Request{Root: root, Files: tt.request, Languages: langtable.Shipped()})
++
++			if !slices.Equal(outcome.Rewritten, tt.wantRewritten) {
++				t.Errorf("Format(%v).Rewritten = %v; want %v", tt.request, outcome.Rewritten, tt.wantRewritten)
++			}
++			if len(outcome.Notes) != len(tt.wantNotePrefixes) {
++				t.Fatalf("Format(%v).Notes = %q; want %d notes opening %q", tt.request, outcome.Notes, len(tt.wantNotePrefixes), tt.wantNotePrefixes)
++			}
++			for i, prefix := range tt.wantNotePrefixes {
++				// A parse note is matched whole: it must not go on to quote the parser.
++				if !strings.HasPrefix(outcome.Notes[i], prefix) || (strings.Contains(prefix, "does not parse") && outcome.Notes[i] != prefix) {
++					t.Errorf("Format(%v).Notes[%d] = %q; want it to open %q", tt.request, i, outcome.Notes[i], prefix)
++				}
++			}
++			for name, want := range tt.wantFiles {
++				got, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(name)))
++				if err != nil {
++					t.Fatalf("ReadFile(%s): %v", name, err)
++				}
++				if string(got) != want {
++					t.Errorf("%s after Format = %q; want %q", name, got, want)
++				}
++			}
++		})
++	}
++}
+diff --git a/internal/sourceformat/formatted.go b/internal/sourceformat/formatted.go
+new file mode 100644
+index 000000000..a31b5c819
+--- /dev/null
++++ b/internal/sourceformat/formatted.go
+@@ -0,0 +1,73 @@
++// formatted.go keeps the formatted-trees record: each tree the format step committed, beside the tree before it.
++
++package sourceformat
++
++import (
++	"os"
++	"path/filepath"
++	"slices"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/state"
++)
++
++// formattedFileName is the formatted-trees record's file name in a worktree's gate directory.
++const formattedFileName = "formatted.json"
++
++// formattedPairsKept is how many pairs the record keeps: those written last.
++const formattedPairsKept = 50
++
++// formattedPair is one format step's commit: the tree before it and the tree it made.
++type formattedPair struct {
++	From    string    `json:"from"`
++	To      string    `json:"to"`
++	Written time.Time `json:"written"`
++}
++
++// formattedRecord is the formatted-trees record.
++type formattedRecord struct {
++	Pairs []formattedPair `json:"pairs"`
++}
++
++// RecordFormatted adds to the record in gateDir that formatting alone turned the tree from into the tree to.
++// The record keeps the formattedPairsKept pairs written last.
++func RecordFormatted(gateDir, from, to string, now time.Time) error {
++	if err := os.MkdirAll(gateDir, 0o755); err != nil {
++		return err
++	}
++	path := filepath.Join(gateDir, formattedFileName)
++	return state.UpdateJSON(path, path+".lock", func(record formattedRecord, _ bool) (formattedRecord, error) {
++		record.Pairs = append(record.Pairs, formattedPair{From: from, To: to, Written: now})
++		if excess := len(record.Pairs) - formattedPairsKept; excess > 0 {
++			record.Pairs = record.Pairs[excess:]
++		}
++		return record, nil
++	})
++}
++
++// TreesFormattedInto returns every tree that format steps alone turned into tree, nearest first.
++// It reads the record in gateDir and follows any number of steps back.
++// An absent record holds none, and an unreadable or malformed one is logged and holds none.
++func TreesFormattedInto(gateDir, tree string) []string {
++	path := filepath.Join(gateDir, formattedFileName)
++	record, _, err := state.ReadJSON[formattedRecord](path, path+".lock")
++	if err != nil {
++		logger.Warn("sourceformat: could not read the formatted-trees record; it carries no pass", "path", path, "cause", err)
++		return nil
++	}
++	var from []string
++	next := []string{tree}
++	for len(next) > 0 {
++		current := next[0]
++		next = next[1:]
++		for _, pair := range record.Pairs {
++			if pair.To != current || pair.From == tree || slices.Contains(from, pair.From) {
++				continue
++			}
++			from = append(from, pair.From)
++			next = append(next, pair.From)
++		}
++	}
++	return from
++}
+diff --git a/internal/sourceformat/formatted_test.go b/internal/sourceformat/formatted_test.go
+new file mode 100644
+index 000000000..ddabb8b33
+--- /dev/null
++++ b/internal/sourceformat/formatted_test.go
+@@ -0,0 +1,61 @@
++// formatted_test.go covers the formatted-trees record: what it names as formatted into a tree, and what it keeps.
++
++package sourceformat_test
++
++import (
++	"fmt"
++	"path/filepath"
++	"slices"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/sourceformat"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestTreesFormattedInto(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
++	record := func(t *testing.T, gateDir, from, to string) {
++		t.Helper()
++		if err := sourceformat.RecordFormatted(gateDir, from, to, now); err != nil {
++			t.Fatalf("RecordFormatted(%s, %s): %v", from, to, err)
++		}
++	}
++
++	t.Run("FollowsEveryFormatStepBackFromTheTree", func(t *testing.T) {
++		t.Parallel()
++		gateDir := t.TempDir()
++		record(t, gateDir, "t1", "t2")
++		record(t, gateDir, "t2", "t3")
++		record(t, gateDir, "x", "y")
++		if got, want := sourceformat.TreesFormattedInto(gateDir, "t3"), []string{"t2", "t1"}; !slices.Equal(got, want) {
++			t.Errorf("TreesFormattedInto(t3) = %v; want %v", got, want)
++		}
++		if got := sourceformat.TreesFormattedInto(gateDir, "t1"); got != nil {
++			t.Errorf("TreesFormattedInto(t1) = %v; want nil, since no step made t1", got)
++		}
++	})
++
++	t.Run("AnAbsentRecordNamesNone", func(t *testing.T) {
++		t.Parallel()
++		if got := sourceformat.TreesFormattedInto(filepath.Join(t.TempDir(), "absent"), "t"); got != nil {
++			t.Errorf("TreesFormattedInto over an absent record = %v; want nil", got)
++		}
++	})
++
++	t.Run("KeepsTheFiftyPairsWrittenLast", func(t *testing.T) {
++		t.Parallel()
++		gateDir := t.TempDir()
++		for i := range 51 {
++			record(t, gateDir, fmt.Sprintf("from-%d", i), fmt.Sprintf("to-%d", i))
++		}
++		if got := sourceformat.TreesFormattedInto(gateDir, "to-0"); got != nil {
++			t.Errorf("TreesFormattedInto(to-0) = %v; want nil, since the first pair was dropped", got)
++		}
++		if got, want := sourceformat.TreesFormattedInto(gateDir, "to-50"), []string{"from-50"}; !slices.Equal(got, want) {
++			t.Errorf("TreesFormattedInto(to-50) = %v; want %v", got, want)
++		}
++	})
++}
+diff --git a/internal/sourceformat/nodepackage.go b/internal/sourceformat/nodepackage.go
+new file mode 100644
+index 000000000..ddfbb7f03
+--- /dev/null
++++ b/internal/sourceformat/nodepackage.go
+@@ -0,0 +1,65 @@
++// nodepackage.go implements the node-package formatter kind:
++// the formatter a worktree's package manifest declares, run from its node_modules.
++
++package sourceformat
++
++import (
++	"encoding/json"
++	"errors"
++	"io/fs"
++	"os"
++	"path/filepath"
++)
++
++// packageManifest is the file whose declared packages pick the node-package kind's formatter.
++const packageManifest = "package.json"
++
++// nodeFormatter is one formatter the node-package kind may run.
++// It names the package that declares it, its program under node_modules, and the arguments that come before the files.
++type nodeFormatter struct {
++	pkg     string
++	program string
++	args    []string
++}
++
++// nodeFormatters are the formatters the node-package kind runs, the first the manifest declares winning.
++var nodeFormatters = []nodeFormatter{
++	{pkg: "prettier", program: filepath.Join("node_modules", ".bin", "prettier"), args: []string{"--write"}},
++	{pkg: "@biomejs/biome", program: filepath.Join("node_modules", ".bin", "biome"), args: []string{"format", "--write"}},
++}
++
++// nodeManifest holds the package lists of a package manifest that declare a formatter.
++type nodeManifest struct {
++	Dependencies    map[string]string `json:"dependencies"`
++	DevDependencies map[string]string `json:"devDependencies"`
++}
++
++// nodePackageTool answers the first formatter of nodeFormatters the manifest at root declares.
++// A worktree with no manifest, or a manifest that declares none, formats nothing and says nothing.
++// A declared formatter whose program node_modules lacks, or a manifest that does not parse, names the skip.
++func nodePackageTool(root string) (string, []string, string) {
++	data, err := os.ReadFile(filepath.Join(root, packageManifest))
++	if errors.Is(err, fs.ErrNotExist) {
++		return "", nil, ""
++	}
++	if err != nil {
++		return "", nil, packageManifest + " could not be read: " + err.Error()
++	}
++	var manifest nodeManifest
++	if err := json.Unmarshal(data, &manifest); err != nil {
++		return "", nil, packageManifest + " does not parse: " + err.Error()
++	}
++	for _, candidate := range nodeFormatters {
++		_, dependency := manifest.Dependencies[candidate.pkg]
++		_, devDependency := manifest.DevDependencies[candidate.pkg]
++		if !dependency && !devDependency {
++			continue
++		}
++		program := filepath.Join(root, candidate.program)
++		if !isFile(program) {
++			return "", nil, packageManifest + " declares " + candidate.pkg + " but " + filepath.ToSlash(candidate.program) + " is absent"
++		}
++		return program, candidate.args, ""
++	}
++	return "", nil, ""
++}
+diff --git a/internal/sourceformat/registry_test.go b/internal/sourceformat/registry_test.go
+new file mode 100644
+index 000000000..ab6a1f512
+--- /dev/null
++++ b/internal/sourceformat/registry_test.go
+@@ -0,0 +1,20 @@
++// registry_test.go checks that the formatter registry covers every formatter kind the language table declares.
++
++package sourceformat
++
++import (
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestFormatters_CoverEveryDeclaredKind(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	for _, kind := range langtable.FormatterKinds() {
++		if _, ok := formatters[kind]; !ok {
++			t.Errorf("formatters has no entry for the formatter kind %s; want one per declared kind", kind)
++		}
++	}
++}
+diff --git a/internal/sourceformat/step.go b/internal/sourceformat/step.go
+new file mode 100644
+index 000000000..079ecc07f
+--- /dev/null
++++ b/internal/sourceformat/step.go
+@@ -0,0 +1,137 @@
++// step.go implements Step, the format step that formats a branch's changed files and commits the rewrite.
++
++package sourceformat
++
++import (
++	"context"
++	"fmt"
++	"os"
++	"path/filepath"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/gitrepo"
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/logger"
++	"github.com/Knatte18/loomyard/internal/tenting"
++	"github.com/Knatte18/loomyard/internal/verifytree"
++)
++
++// CommitMessage is the message of the commit the format step makes.
++const CommitMessage = "Format the changed source files"
++
++// Step formats the source files a worktree's branch changed and commits the rewrite.
++type Step struct {
++	// Root is the worktree's absolute root.
++	Root string
++	// GateDir is the worktree's gate directory, which holds the formatted-trees record.
++	GateDir string
++	// Languages is the table whose rows pick each file's formatter.
++	Languages langtable.Table
++	// Confine answers the tenter each formatting program runs inside, read at each run; nil runs them unconfined.
++	Confine func() (tenting.Confinement, error)
++}
++
++// Report is what one run of the step did.
++type Report struct {
++	// Commit is the commit that holds the rewrite, empty when nothing was rewritten.
++	Commit string
++	// Rewritten are the files the commit holds.
++	Rewritten []string
++	// Notes name each language or file whose formatting was skipped or failed.
++	Notes []string
++}
++
++// Run formats the files that differ between base and HEAD, then commits the rewritten ones.
++// A dirty worktree formats nothing, since a commit would take in edits the step did not make.
++// A Confine error formats nothing and becomes the report's one note.
++// A commit records the tree before it and the tree it made in the formatted-trees record;
++// a failed record write is logged and costs only a re-run of a carried pass.
++// Every note is logged.
++// A rewrite that is not committed is put back, so the step leaves the worktree as it found it.
++// An error is a git read or commit failure.
++func (s Step) Run(ctx context.Context, base string) (Report, error) {
++	dirty, err := verifytree.DirtyPaths(s.Root)
++	if err != nil {
++		return Report{}, fmt.Errorf("sourceformat: read the worktree's status: %w", err)
++	}
++	if len(dirty) > 0 {
++		logger.Info("sourceformat: the worktree is dirty, so the format step formats nothing", "paths", len(dirty))
++		return Report{}, nil
++	}
++	repo := gitrepo.New(s.Root)
++	files, err := repo.ChangedFilesSince(base)
++	if err != nil {
++		return Report{}, fmt.Errorf("sourceformat: list the files changed since %s: %w", base, err)
++	}
++	var confinement tenting.Confinement
++	if s.Confine != nil {
++		confinement, err = s.Confine()
++		if err != nil {
++			note := fmt.Sprintf("no file was formatted, since the formatters could not be confined: %v", err)
++			logger.Warn("sourceformat: the format step skipped a language", "note", note)
++			return Report{Notes: []string{note}}, nil
++		}
++	}
++	outcome := Format(ctx, Request{Root: s.Root, Files: files, Languages: s.Languages, Confinement: confinement})
++	for _, note := range outcome.Notes {
++		logger.Warn("sourceformat: the format step skipped a language", "note", note)
++	}
++	report := Report{Notes: outcome.Notes}
++	if len(outcome.Rewritten) == 0 {
++		return report, nil
++	}
++	from, err := headTree(repo)
++	if err != nil {
++		s.putBack(repo, outcome)
++		return report, err
++	}
++	commit, committed, err := repo.StageAndCommit(CommitMessage, outcome.Rewritten)
++	if err != nil {
++		// The error can follow a commit that landed, and writing the old bytes over that one would dirty the tree.
++		if tree, headErr := headTree(repo); headErr == nil && tree == from {
++			s.putBack(repo, outcome)
++		}
++		return report, fmt.Errorf("sourceformat: commit the formatted files: %w", err)
++	}
++	if !committed {
++		logger.Warn("sourceformat: git saw no change to commit, so the rewritten files are put back", "files", len(outcome.Rewritten))
++		s.putBack(repo, outcome)
++		return report, nil
++	}
++	report.Commit, report.Rewritten = commit, outcome.Rewritten
++	logger.Info("sourceformat: the format step committed the formatted files", "commit", commit, "files", len(outcome.Rewritten))
++	to, err := repo.CommitTree(commit)
++	if err != nil {
++		return report, fmt.Errorf("sourceformat: read the formatting commit's tree: %w", err)
++	}
++	if err := RecordFormatted(s.GateDir, from, to, time.Now()); err != nil {
++		logger.Warn("sourceformat: could not write the formatted-trees record; a carried pass runs again", "cause", err)
++	}
++	return report, nil
++}
++
++// putBack writes each rewritten file of outcome back to its bytes from before the formatting and unstages it.
++// A failure is logged: the files it leaves changed are for the worktree's owner to commit or discard.
++func (s Step) putBack(repo *gitrepo.Repo, outcome Outcome) {
++	for _, file := range outcome.Rewritten {
++		if err := os.WriteFile(filepath.Join(s.Root, filepath.FromSlash(file)), outcome.originals[file], 0o644); err != nil {
++			logger.Warn("sourceformat: could not put a rewritten file back", "file", file, "cause", err)
++		}
++	}
++	if err := repo.UnstagePaths(outcome.Rewritten); err != nil {
++		logger.Warn("sourceformat: could not unstage the rewritten files", "cause", err)
++	}
++}
++
++// headTree returns HEAD's tree in repo.
++func headTree(repo *gitrepo.Repo) (string, error) {
++	head, err := repo.CurrentSHA()
++	if err != nil {
++		return "", fmt.Errorf("sourceformat: read HEAD: %w", err)
++	}
++	tree, err := repo.CommitTree(head)
++	if err != nil {
++		return "", fmt.Errorf("sourceformat: read HEAD's tree: %w", err)
++	}
++	return tree, nil
++}
+diff --git a/internal/sourceformat/step_integration_test.go b/internal/sourceformat/step_integration_test.go
+new file mode 100644
+index 000000000..caba61375
+--- /dev/null
++++ b/internal/sourceformat/step_integration_test.go
+@@ -0,0 +1,158 @@
++// step_integration_test.go drives Step.Run over a real git repository:
++// the commit of the formatted files, the formatted-trees record, and the cases that commit nothing.
++
++package sourceformat_test
++
++import (
++	"context"
++	"os"
++	"path/filepath"
++	"runtime"
++	"slices"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/langtable"
++	"github.com/Knatte18/loomyard/internal/sourceformat"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestStepRun(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	// newBranch returns a repository whose base commit holds a formatted file, with the base's SHA,
++	// and a step over it whose gate directory lies outside the worktree.
++	newBranch := func(t *testing.T) (root, base string, step sourceformat.Step) {
++		t.Helper()
++		root = t.TempDir()
++		gitkit.Git(t, root, "init", "-b", "main")
++		gitkit.Git(t, root, "config", "user.email", "test@test.com")
++		gitkit.Git(t, root, "config", "user.name", "Test")
++		gitkit.CommitFile(t, root, "base.go", formattedGo, "base")
++		base = gitkit.RevParse(t, root, "HEAD")
++		return root, base, sourceformat.Step{Root: root, GateDir: t.TempDir(), Languages: langtable.Shipped()}
++	}
++	read := func(t *testing.T, root, name string) string {
++		t.Helper()
++		got, err := os.ReadFile(filepath.Join(root, name))
++		if err != nil {
++			t.Fatalf("ReadFile(%s): %v", name, err)
++		}
++		return string(got)
++	}
++
++	t.Run("CommitsTheFormattedFiles_AndRecordsTheTreeItFormatted", func(t *testing.T) {
++		t.Parallel()
++		root, base, step := newBranch(t)
++		gitkit.CommitFile(t, root, "a.go", misformattedGo, "add a")
++		before := gitkit.RevParse(t, root, "HEAD^{tree}")
++
++		report, err := step.Run(context.Background(), base)
++
++		if err != nil {
++			t.Fatalf("Run: %v", err)
++		}
++		if head := gitkit.RevParse(t, root, "HEAD"); report.Commit != head {
++			t.Errorf("Run().Commit = %q; want HEAD %q", report.Commit, head)
++		}
++		if !slices.Equal(report.Rewritten, []string{"a.go"}) {
++			t.Errorf("Run().Rewritten = %v; want [a.go]", report.Rewritten)
++		}
++		if subject := strings.TrimSpace(gitkit.Git(t, root, "log", "-1", "--format=%s")); subject != sourceformat.CommitMessage {
++			t.Errorf("HEAD's subject = %q; want %q", subject, sourceformat.CommitMessage)
++		}
++		if got := read(t, root, "a.go"); got != formattedGo {
++			t.Errorf("a.go = %q; want %q", got, formattedGo)
++		}
++		if status := gitkit.GitStatusPorcelain(t, root); status != "" {
++			t.Errorf("git status after Run = %q; want a clean worktree", status)
++		}
++		after := gitkit.RevParse(t, root, "HEAD^{tree}")
++		if got := sourceformat.TreesFormattedInto(step.GateDir, after); !slices.Equal(got, []string{before}) {
++			t.Errorf("TreesFormattedInto(HEAD's tree) = %v; want [%s]", got, before)
++		}
++	})
++
++	t.Run("AFormattedBranch_GetsNoCommit", func(t *testing.T) {
++		t.Parallel()
++		root, base, step := newBranch(t)
++		head := gitkit.CommitFile(t, root, "a.go", formattedGo, "add a")
++
++		report, err := step.Run(context.Background(), base)
++
++		if err != nil || report.Commit != "" {
++			t.Fatalf("Run() = commit %q, error %v; want no commit and no error", report.Commit, err)
++		}
++		if got := gitkit.RevParse(t, root, "HEAD"); got != head {
++			t.Errorf("HEAD = %q; want it unmoved at %q", got, head)
++		}
++	})
++
++	t.Run("AFailedCommit_LeavesTheWorktreeAsItFoundIt", func(t *testing.T) {
++		t.Parallel()
++		root, base, step := newBranch(t)
++		gitkit.CommitFile(t, root, "a.go", misformattedGo, "add a")
++		// A held branch lock lets the staging through and fails the commit.
++		if err := os.WriteFile(filepath.Join(root, ".git", "refs", "heads", "main.lock"), nil, 0o644); err != nil {
++			t.Fatalf("WriteFile: %v", err)
++		}
++
++		_, err := step.Run(context.Background(), base)
++
++		if err == nil {
++			t.Fatalf("Run() error = nil; want the commit failure")
++		}
++		if got := read(t, root, "a.go"); got != misformattedGo {
++			t.Errorf("a.go = %q; want %q put back", got, misformattedGo)
++		}
++		if status := gitkit.GitStatusPorcelain(t, root); status != "" {
++			t.Errorf("git status after Run = %q; want a clean worktree", status)
++		}
++	})
++
++	t.Run("AFailedProgramsNote_QuotesNoneOfItsOutput", func(t *testing.T) {
++		t.Parallel()
++		if runtime.GOOS == "windows" {
++			t.Skip("the stand-in formatter is a shell script")
++		}
++		root, base, step := newBranch(t)
++		gitkit.CommitFile(t, root, "a.py", "x=1\n", "add a")
++		program := filepath.Join(root, ".venv", "bin", "ruff")
++		if err := os.MkdirAll(filepath.Dir(program), 0o755); err != nil {
++			t.Fatalf("MkdirAll: %v", err)
++		}
++		if err := os.WriteFile(program, []byte("#!/bin/sh\necho text of a file\nexit 2\n"), 0o755); err != nil {
++			t.Fatalf("WriteFile: %v", err)
++		}
++		if err := os.WriteFile(filepath.Join(root, ".git", "info", "exclude"), []byte(".venv/\n"), 0o644); err != nil {
++			t.Fatalf("WriteFile: %v", err)
++		}
++
++		report, err := step.Run(context.Background(), base)
++
++		if want := []string{"python: " + program + " exited 2"}; err != nil || !slices.Equal(report.Notes, want) {
++			t.Errorf("Run() = notes %q, error %v; want %q and no error", report.Notes, err, want)
++		}
++	})
++
++	t.Run("ADirtyWorktree_IsNotFormatted", func(t *testing.T) {
++		t.Parallel()
++		root, base, step := newBranch(t)
++		gitkit.CommitFile(t, root, "a.go", misformattedGo, "add a")
++		edited := misformattedGo + "func  G( ) {}\n"
++		if err := os.WriteFile(filepath.Join(root, "a.go"), []byte(edited), 0o644); err != nil {
++			t.Fatalf("WriteFile: %v", err)
++		}
++
++		report, err := step.Run(context.Background(), base)
++
++		if err != nil || report.Commit != "" {
++			t.Fatalf("Run() = commit %q, error %v; want no commit and no error", report.Commit, err)
++		}
++		if got := read(t, root, "a.go"); got != edited {
++			t.Errorf("a.go = %q; want the uncommitted edit %q left as it is", got, edited)
++		}
++	})
++}
+diff --git a/internal/sourceformat/testmain_test.go b/internal/sourceformat/testmain_test.go
+new file mode 100644
+index 000000000..108aa8d83
+--- /dev/null
++++ b/internal/sourceformat/testmain_test.go
+@@ -0,0 +1,17 @@
++// testmain_test.go runs the test binary under the hermetic git environment and tmux isolation.
++// It serves every tier's tests, since the package's one test binary holds them all.
++
++package sourceformat_test
++
++import (
++	"os"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tmuxkit"
++)
++
++func TestMain(m *testing.M) {
++	gitkit.HermeticGitEnv()
++	os.Exit(tmuxkit.Main(m))
++}
+diff --git a/internal/testkit/doc.go b/internal/testkit/doc.go
+index 1dd806999..3f7e7bc43 100644
+--- a/internal/testkit/doc.go
++++ b/internal/testkit/doc.go
+@@ -11,6 +11,4 @@
+ // A package an import cycle bars from a kit keeps exactly one local copy.
+ //
+ // PATTERN-test-isolation states the rules; enforcement_test.go scans the import rules.
+-// gofmt_test.go fails every Go file of the module that differs from its gofmt form, at every task's tier0 gate.
+-// Fixtures under testdata directories are exempt.
+ package testkit
+diff --git a/internal/testkit/envkit/envkit.go b/internal/testkit/envkit/envkit.go
+index dcc664fac..758dbca08 100644
+--- a/internal/testkit/envkit/envkit.go
++++ b/internal/testkit/envkit/envkit.go
+@@ -469,6 +469,7 @@ func FullEnv(t testing.TB) shedrecipe.Env {
+ 		CommentLintExtensions: func() ([]string, error) { return []string{".go"}, nil },
+ 		VerifyTreeScope:       func(string) (string, bool, error) { return "", false, nil },
+ 		VerifyHold:            verifytree.NewPauseHold(pauserecord.Geometry{}, nil),
++		FormatStep:            func(string) ([]string, error) { return nil, nil },
+ 		EntryLabels:           func() ([]string, error) { return nil, nil },
+ 		RedFirstCommand:       func(key string) string { return "lym gate red-first --gate " + key },
+ 		StatusPath:            filepath.Join(dir, "status.json"),
+diff --git a/internal/testkit/gofmt_test.go b/internal/testkit/gofmt_test.go
+deleted file mode 100644
+index 705fc02f1..000000000
+--- a/internal/testkit/gofmt_test.go
++++ /dev/null
+@@ -1,95 +0,0 @@
+-// gofmt_test.go enforces that the module's Go files are gofmt-formatted, whatever their build tags.
+-// Fixtures under testdata directories are exempt.
+-// It compares each source with go/format.Source's output for that source, so no gofmt binary is needed.
+-// It lives in this small package, not in cmd/lym, so that its test binary stays cheap enough for every task's tier0.
+-
+-package testkit
+-
+-import (
+-	"bytes"
+-	"fmt"
+-	"go/format"
+-	"strings"
+-	"testing"
+-
+-	"github.com/Knatte18/loomyard/internal/testkit/scankit"
+-	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+-)
+-
+-// gofmtScanFloor is the fewest Go files the walk may see; fewer means the walk is broken, not that the module shrank.
+-const gofmtScanFloor = 500
+-
+-// gofmtFinding describes how src, the content of the module-relative file, differs from its gofmt form.
+-// It returns false for a formatted source.
+-// Otherwise the finding names the first differing line, or the line where only the file's ending differs.
+-func gofmtFinding(file string, src []byte) (string, bool) {
+-	formatted, err := format.Source(src)
+-	if err != nil {
+-		return fmt.Sprintf("%s: does not parse: %v", file, err), true
+-	}
+-	if bytes.Equal(src, formatted) {
+-		return "", false
+-	}
+-	current := strings.Split(string(src), "\n")
+-	want := strings.Split(string(formatted), "\n")
+-	// A missing final newline or extra trailing blank lines leave every compared line equal.
+-	// The formatted form ends in one newline, so its split length is the line after its last one.
+-	line, difference := len(want), "the file's ending differs from its formatted form"
+-	for i := 0; i < len(current) || i < len(want); i++ {
+-		var have, wanted string
+-		if i < len(current) {
+-			have = current[i]
+-		}
+-		if i < len(want) {
+-			wanted = want[i]
+-		}
+-		if have != wanted {
+-			line, difference = i+1, fmt.Sprintf("current %q, formatted %q", have, wanted)
+-			break
+-		}
+-	}
+-	return fmt.Sprintf("%s:%d: not gofmt-formatted; %s; run \"lym loom fmt %s\" to rewrite the file to its formatted form", file, line, difference, file), true
+-}
+-
+-// TestGofmt_ModuleFilesAreFormatted fails for every Go file of the module that differs from its gofmt form.
+-// Fixtures under testdata directories are exempt.
+-//
+-//lym:guard
+-func TestGofmt_ModuleFilesAreFormatted(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	t.Parallel()
+-
+-	rows := []struct {
+-		name string
+-		src  string
+-		want []string
+-	}{
+-		{"unformatted source names file, line, current and formatted text", "package a\n\nfunc f() {\nx:=1\n_ = x\n}\n", []string{"a.go:4:", `"x:=1"`, `"\tx := 1"`, `"lym loom fmt a.go"`}},
+-		{"unparseable source names the file", "package a\nfunc (", []string{"a.go", "does not parse"}},
+-		{"formatted source passes", "package a\n\nfunc f() {}\n", nil},
+-		{"missing final newline fails", "package a", []string{"a.go:2:", "ending differs", `"lym loom fmt a.go"`}},
+-		{"extra trailing blank lines fail", "package a\n\n\n", []string{"a.go:2:", "ending differs", `"lym loom fmt a.go"`}},
+-		{"import order alone still fails with that line", "package a\n\nimport (\n\t\"os\"\n\t\"fmt\"\n)\n\nvar _ = fmt.Sprint\nvar _ = os.Args\n", []string{"a.go:4:", `"\t\"os\""`, `"\t\"fmt\""`}},
+-	}
+-	for _, row := range rows {
+-		t.Run(row.name, func(t *testing.T) {
+-			t.Parallel()
+-			got, found := gofmtFinding("a.go", []byte(row.src))
+-			if found != (row.want != nil) {
+-				t.Fatalf("gofmtFinding found = %v (%q), want %v", found, got, row.want != nil)
+-			}
+-			for _, part := range row.want {
+-				if !strings.Contains(got, part) {
+-					t.Errorf("finding %q lacks %q", got, part)
+-				}
+-			}
+-		})
+-	}
+-
+-	scanned := scankit.Walk(t, scankit.Options{Filter: scankit.All}, func(f *scankit.File) {
+-		if finding, found := gofmtFinding(f.Rel, f.Data); found {
+-			t.Errorf("%s", finding)
+-		}
+-	})
+-	scankit.RequireFloor(t, scanned, gofmtScanFloor, "gofmt scan")
+-}
+diff --git a/pattern/PATTERN-language-table.md b/pattern/PATTERN-language-table.md
+index de58b023a..71428c80b 100644
+--- a/pattern/PATTERN-language-table.md
++++ b/pattern/PATTERN-language-table.md
+@@ -29,7 +29,7 @@ Rule: Code that a row cannot say as data sits behind a kind the row names, and a
+   - gate extras kinds: `goExtrasByKind` in `internal/gateslot`;
+   - build cache kinds: `trims` in `internal/buildcache`;
+   - plan kinds: `planKinds` in `internal/planparser`;
+-  - formatter kinds: `formatters` in `internal/loomcli`;
++  - formatter kinds: `formatters` in `internal/sourceformat`;
+   - farm toolchain kinds: `hubToolchains` in `internal/farmlisten` and `serverToolchains` in `internal/farmserve`;
+   - farm dependency kinds: `dependencyLayouts` in `internal/farmwire`, `hubDependencyKinds` in `internal/farmlisten`
+     and `serverDependencyKinds` in `internal/farmserve`;
