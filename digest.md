@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:51:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:51:30Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T2 run-watch-halted-while-running
+## run-watch-halted-while-running
 
+- 12-11 09:51 landing by ly:DOBBY: run-watch-halted-while-running: landed as 61479d0b2d5e
 - 12-11 09:51 board-write by operator: removed T2 run-watch-halted-while-running
 - 12-11 09:11 run-start by ly:DOBBY: started the run's first pass
 - 12-11 09:10 run-start by ly:DOBBY: started the run's first pass
