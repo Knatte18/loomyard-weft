@@ -1,0 +1,17 @@
+{
+  "slug": "kwinplace-no-user-journal",
+  "handle": "",
+  "title": "",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "b650d953c5f8387d35241442be1a1478aacfbd01",
+  "landing_time": "2026-12-11T19:12:46Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
