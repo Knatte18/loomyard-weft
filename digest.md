@@ -1,7 +1,22 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:45:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:47:20Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## reed-replay-rewr-followup-f23a98
+
+- 12-11 09:47 settle by arbiter: circling continue: Code-Bouncer round 2, its segment's extra round past the hard cap granted, because Arbiter grants the extra round: the one open BLOCKING finding (launch-scripts-placement-against-pattern-lym-files, round-2 F1) asks only for the Pattern-Departure trailer that ruling arbiter-r1-c11ede requires; the round-2 fixer added commit 75d7d0e5f, an ancestor of HEAD, whose message ends with that trailer exactly as the ruling words it, and PATTERN.md and the rule lines stay unchanged. Round 3's reviewers confirm it; no other finding is open and the live gate is green.
+- 12-11 09:43 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-11 09:43 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
+- 12-11 09:43 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
+- 12-11 09:43 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2: the board entry's design asks for launch scripts under a lymdirs-named directory tenter's policy does not grant to sessions, which no .lym placement gives; a declared PATTERN change is not recordable once scope closed, so the departure from PATTERN-lym-files is accepted for this task and the fixer adds a new commit (no amend) carrying a Pattern-Departure: PATTERN-lym-files trailer with the reason, keeping the background bullet and leaving PATTERN.md's entry line and the rule lines unchanged. F1 is closed; F3-F9 were fixed this round and go to round 2's re-review.
+- 12-11 09:11 run-start by ly:DOBBY: started the run's first pass
+- 12-11 09:10 run-start by ly:DOBBY: started the run's first pass
+- 12-11 09:10 board-write by ly:orch: changed T6 reed-replay-rewr-followup-f23a98: released, status draft → none, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 09:10 board-write by ly:orch: changed T6 reed-replay-rewr-followup-f23a98: depends_on, because operator 2026-12-11 triage go-ahead on items 1-7; wait on running or queued tasks in the same packages
+- 12-11 09:10 board-write by ly:orch: changed T6 reed-replay-rewr-followup-f23a98: profile none → solid, recipe none → darn, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 09:10 board-write by ly:orch: changed T6 reed-replay-rewr-followup-f23a98: handle E4 → T6, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 08:59 board-write by operator: created E4 reed-replay-rewr-followup-f23a98 (note)
 
 ## orch-exit-resume-followup-299ff4
 
@@ -17,20 +32,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E4 pattern-lym-files-confined-state
 
 - 12-11 09:44 board-write by ly:orch: created E4 pattern-lym-files-confined-state (note), because F2 ruling on reed-replay-rewr-followup-f23a98: the pattern change is work the run does not do
-
-## reed-replay-rewr-followup-f23a98
-
-- 12-11 09:43 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-11 09:43 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-11 09:43 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-11 09:43 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F2: the board entry's design asks for launch scripts under a lymdirs-named directory tenter's policy does not grant to sessions, which no .lym placement gives; a declared PATTERN change is not recordable once scope closed, so the departure from PATTERN-lym-files is accepted for this task and the fixer adds a new commit (no amend) carrying a Pattern-Departure: PATTERN-lym-files trailer with the reason, keeping the background bullet and leaving PATTERN.md's entry line and the rule lines unchanged. F1 is closed; F3-F9 were fixed this round and go to round 2's re-review.
-- 12-11 09:11 run-start by ly:DOBBY: started the run's first pass
-- 12-11 09:10 run-start by ly:DOBBY: started the run's first pass
-- 12-11 09:10 board-write by ly:orch: changed T6 reed-replay-rewr-followup-f23a98: released, status draft → none, because operator 2026-12-11 triage go-ahead on items 1-7
-- 12-11 09:10 board-write by ly:orch: changed T6 reed-replay-rewr-followup-f23a98: depends_on, because operator 2026-12-11 triage go-ahead on items 1-7; wait on running or queued tasks in the same packages
-- 12-11 09:10 board-write by ly:orch: changed T6 reed-replay-rewr-followup-f23a98: profile none → solid, recipe none → darn, because operator 2026-12-11 triage go-ahead on items 1-7
-- 12-11 09:10 board-write by ly:orch: changed T6 reed-replay-rewr-followup-f23a98: handle E4 → T6, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
-- 12-11 08:59 board-write by operator: created E4 reed-replay-rewr-followup-f23a98 (note)
 
 ## tenter-config-di-followup-606710
 
@@ -736,9 +737,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## ts-loomcli-pusher
 
 - 12-10 10:07 landing by ly:DOBBY: ts-loomcli-pusher: landed as ba53a2d4d14a
-- 12-10 09:46 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-10 09:46 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-10 09:46 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F3: the board entry's Measure asks for before and after figures with the gate status read before each call, not a quiet machine; keep the figures' account, take the after figures again at the final tip since the restored parent push steps postdate fa47543c2, cite the per-test drops as the cut's evidence, and replace 'run alone on this machine' with wording that another worktree's tier2 run shared the machine. F1 is open BLOCKING with fixer commits 8cbbc96cb and 5f14396b7 no fresh reviewer has seen, so round 2 reviews them.
 
 ## setup-context-cu-followup-303c9b
 
@@ -747,12 +745,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 10:00 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 10:00 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 10:00 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the cuts' reach to every non-orch session, opened hub sessions included; it follows the orch/non-orch line the scope already draws for auto-memory, and no opened session's role uses a denied agent type. F2-F4 fixed in round 1 (comments only); no BLOCKING finding open, live gate green.
-- 12-10 09:46 run-start by ly:DOBBY: started the run's first pass
-
-## tier0-refused-rungit
-
-- 12-10 09:46 landing by ly:DOBBY: tier0-refused-rungit: landed as 418276937335
-- 12-10 09:46 board-write by operator: removed T8 tier0-refused-rungit
 
 ## Events with no entry
 
