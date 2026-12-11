@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T16:12:24Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T16:12:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## board-raddle-wai-followup-38217f
+
+- 12-11 16:12 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-11 15:34 run-start by ly:DOBBY: started the run's first pass
+- 12-11 15:09 board-write by ly:orch: changed T21 board-raddle-wai-followup-38217f: released, status draft → none
+- 12-11 15:08 board-write by ly:orch: changed T21 board-raddle-wai-followup-38217f: profile none → solid
+- 12-11 15:08 board-write by ly:orch: changed T21 board-raddle-wai-followup-38217f: depends_on, handle E8 → T21, kind note → task, status none → draft
+- 12-11 14:31 board-write by operator: created E8 board-raddle-wai-followup-38217f (note)
 
 ## tent-credentials-out
 
@@ -171,14 +180,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 15:06 board-write by ly:orch: changed T14 tenter-config-di-followup-9cd3e7: profile none → solid
 - 12-11 15:06 board-write by ly:orch: changed T14 tenter-config-di-followup-9cd3e7: depends_on, handle E2 → T14, kind note → task, status none → draft
 - 12-10 19:54 board-write by operator: created E2 tenter-config-di-followup-9cd3e7 (note)
-
-## board-raddle-wai-followup-38217f
-
-- 12-11 15:34 run-start by ly:DOBBY: started the run's first pass
-- 12-11 15:09 board-write by ly:orch: changed T21 board-raddle-wai-followup-38217f: released, status draft → none
-- 12-11 15:08 board-write by ly:orch: changed T21 board-raddle-wai-followup-38217f: profile none → solid
-- 12-11 15:08 board-write by ly:orch: changed T21 board-raddle-wai-followup-38217f: depends_on, handle E8 → T21, kind note → task, status none → draft
-- 12-11 14:31 board-write by operator: created E8 board-raddle-wai-followup-38217f (note)
 
 ## gate-farm-first
 
