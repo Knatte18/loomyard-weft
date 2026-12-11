@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## tented-verbs-via-broker
 
+- 12-11 20:27 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-11 20:27 settle by tackler: driver spawn at failed of Run-Shed: tackler spawned, to attempt-1
 - 12-11 20:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 20:09 settle by ly:orch: resume
