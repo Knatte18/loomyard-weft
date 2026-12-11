@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:36:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:36:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## autonomy-levels-matrix
 
+- 12-11 15:36 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 15:36 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F12: keep accept-held at full. The operator decision gives the orch every cell the table hands it, and the overview's Autonomy section already says only a knock-off reaches the operator at full; making the accept verb pass a BLOCKING finding or red gate at full would change Go enforcement, outside this task's goal. No fixer work from the ruling; continue because the Bouncer's own verdict is CONTINUE, so round 2 re-reviews the round-1 fixes of the gating design findings F1 and F5.
 - 12-11 15:09 run-start by ly:DOBBY: started the run's first pass
 - 12-11 15:08 run-start by ly:DOBBY: started the run's first pass
