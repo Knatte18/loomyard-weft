@@ -1,55 +1,76 @@
-# Run the repository-wide guards after Darn-Write's verify, fixer-only
+# Run the repository-wide guards after Darn-Write, fixed by a gate fixer
 
-The repository-wide guard tests in `cmd/lym` carry `//lym:only parent-align finalize`, and the `darn-write` and `code-burler-fix` keys run scope `own`.
-So in a darn run those guards, and the `cmd/lym` and `internal/pattern` checks such as `TestCLIForm_EveryCommand` and `TestOverview_RealFilePassesCheck`, first ran at Finalize unless the diff changed their package.
-A failure there cost a landing fixer session, a fix review and a second whole-tree call.
-This change runs them right after the writer is done, and hands a failure to the cold gate fixer, never to the writer.
-Finalize still runs every tier on the whole tree; nothing is narrowed.
+The whole-repository guards of `cmd/lym` and `internal/pattern` carry `//lym:only parent-align finalize`,
+and the `darn-write` and `code-burler-fix` keys run scope `own`.
+Neither package runs before Finalize unless the diff changes it, so a guard failure first surfaces at landing.
+In the week of 2026-12-05 to 2026-12-11, 79 of 334 landed darn runs had Finalize tier 2 failures only in these two packages.
+The most frequent were `TestFileLength_ProductionFilesKeepToTheCapAndTheRatchet` (67 runs),
+`TestCLIForm_EveryCommand` (21) and `TestOverview_RealFilePassesCheck` (15).
+Each cost a landing fixer session and a second whole-tree call, about 9.5 minutes (source: `docs/research/run-time-savings-study.md`).
+
+This change adds a guard pass to Darn-Write.
+Each time the row's verify gate passes, the pass runs a further gate key's call, whatever the diff.
+A failure goes to the row's cold gate fixer, never back to the writer, drawing on the fixer's existing attempt budget.
+Finalize still runs every tier on the whole tree; the change adds an earlier pass.
+It narrows one thing: two tests gain a marker that makes the `upkeep` key skip them (see Design decisions).
+
+**The pass is off in this repository until its `gate.yaml` declares `darn-guards`.**
+The template leaves the key out, and the diff touches no `gate.yaml`, so merging this change alone saves no time.
 
 ## What changes
 
-- **Guard pass in the row-gate wrap** (`internal/gatefixer`).
-  `RowFixer` gains `Guards` and `GuardsNote`.
-  Each time the entry that carries the fixer passes, the wrap runs `Guards`.
-  A plain failure spawns a fixer from the entry's existing budget (attempts plus one per visit), with `GuardsNote` ahead of the findings in its report.
-  The entry is then judged again over the fixer's tree, and the guards again once it passes.
-  If the guards still fail with the budget spent, the entry's pass stands and the failure is logged, so Finalize catches it.
-  The same holds for a terminal or pending guard result, a guard error, and a fixer that cannot start.
-  A failure of the entry's own gate over a guard fixer's tree goes back like any judged-again failure.
-  The forked and final closures run no guards.
-- **`guards` element key** (`internal/shedrecipe`).
-  The gate element that carries `fixer` may also carry `guards: <gate key>`.
-  `applyGateFixer` builds the guard pass as the round form of `loomshed.NewVerifyGate` over the key's call, labelled `<row> guards gate`.
-  The call comes from the new `Env.GuardCommand` seam.
-  When that seam answers `""`, the hub declares no such key and no guard pass runs.
-  `guards` without `fixer`, or a `guards` value that is not a non-empty string, is refused with a way forward.
-  A row whose fixer setting is empty runs no guard pass, since nothing would take its failure.
-- **Wiring** (`internal/loomcli`).
-  `guardCallSource` answers a declared key's `lym gate test --wait --gate <key>` call, and `""` for an undeclared key or a hub with no gate config.
-  `gateFixerSeam` passes the guard pass on and renders a note naming the key's agent call.
-  The note tells the fixer that the darn body's own gate call does not run the guard tests.
-- **Darn recipe.** Darn-Write's verify element now reads `guards: darn-guards`.
-- **Markers.** Every `cmd/lym` test marked `//lym:only parent-align finalize` now reads `//lym:only darn-guards parent-align finalize`.
-  `TestCLIForm_EveryCommand` and `TestOverview_RealFilePassesCheck` take the same marker.
-  They now run with the other repository-wide guards: under `darn-guards`, `parent-align` and `finalize`.
-- **Docs.** The gate template's comment describes the optional `darn-guards` key, and the `gatefixer` and `shedrecipe` package docs describe the guard pass.
+- `contracts/recipes/darn-recipe.yaml`: the verify gate element gains `guards: darn-guards`, beside its `fixer` key.
+- `internal/shedrecipe`: a gate element may carry `guards`, the gate key of the row's guard pass.
+  - `splitGateFixer` refuses `guards` on an element without `fixer`, and a value that is not a non-empty string.
+  - `applyGateFixer` builds the pass through the new `resolveGuardsGate`, the round form of `loomshed.NewVerifyGate` over the key's call.
+    It is held by `Env.VerifyHold` and labelled `<row> guards gate`.
+  - New `Env.GuardCommand` reads the key's call.
+- `internal/loomcli`: `guardCallSource` implements `GuardCommand`.
+  It answers `""` for a key the hub's `gate.yaml` does not declare, which turns the pass off.
+  `gateFixerSeam` also renders the guard call into a note that opens the guard fixer's report (`guardsNoteFormat`).
+- `internal/gatefixer`: `RowFixer` gains `Guards` and `GuardsNote`, and `WrapRowGate` wraps the entry's gate in `guarded`.
+  - A failure of the pass spawns a fixer with the same spawn path as an entry failure (`spawnFixer`, split out of `spawnAndJudgeAgain`).
+    The entry's own gate is then judged over the fixer's tree, and the pass runs again once it passes.
+  - Any other outcome leaves the entry passed and is logged when the pass did not pass:
+    a pending or terminal result, an error reading the call, a spent budget, or a fixer that cannot be started.
+    Finalize then catches whatever remains.
+  - One call spawns at most attempts plus one guard fixers.
+  - The forked and final closures run no pass.
+- Test markers: the whole-repository guards of `cmd/lym` and the tree-sitter link check and Linux cross-compile name `darn-guards parent-align finalize`.
+  `TestCLIForm_EveryCommand` and `TestOverview_RealFilePassesCheck` carried no marker before and ran under every key's call.
+  Each now carries a `//lym:only` marker naming every gate key but `upkeep`, `darn-guards` among them,
+  so a call under `upkeep`, or under a key a hub adds outside that list, skips them.
+- Docs: `pattern/PATTERN-gate-slot.md` lists the pass as a site, and `pattern/PATTERN-test-speed.md` gains the `darn-guards` row and marker rule.
+  The `internal/gateslot/template.yaml` comment, `internal/gatefixer/doc.go` and `internal/shedrecipe/doc.go` describe the key.
 
 ## Design decisions
 
-- The key is `darn-guards`, of scope `marked`, so which tests run comes from the markers in the repository and not from Go code.
-- The key is opt-in: it is left out of `internal/gateslot/template.yaml`.
-  A marked key with no marked test refuses its call, so shipping it would break every other Go hub.
-  This hub declares `gates.darn-guards: {tiers: [0], scope: marked}` in its own gate config.
-  That declaration has to exist before these markers land, because a marker that names a key the config lacks refuses every `--gate` call.
-- A guard failure never re-prompts the writer: the fixer gets it, and whatever the fixer leaves goes to Finalize, which still runs the whole tree.
-- The guard fixer shares the verify fixer's budget and records, so a visit spawns at most attempts plus one fixers between the two.
+- **Opt-in by key.**
+  The template leaves `darn-guards` out, since a gate key's scope is a hub's own.
+  A hub must declare it in `gate.yaml`, as scope `marked`, which runs only the tests marked for it.
+  A hub without the key, and a row whose fixer is off, run no pass, so this repository's own `gate.yaml` is not touched by the diff.
+- **A guard failure never reaches the writer.**
+  The pass reuses the verify gate's cold fixer and its budget instead of adding a fixer type.
+- **A failure the fixer leaves is not a failure of the row.**
+  The entry's pass stands and Finalize decides, as it did before this change.
+- **Marker names.**
+  Naming `darn-guards` on the guards, instead of widening the `darn-write` key to scope `all`,
+  keeps every other `own` call as narrow as it was.
 
-## Tests
+## Check by hand
 
-- `TestWrapRowGate/AGuardPassFailureGoesToAFixerAndNeverToTheWriter` covers these cases: guards pass; the fixer clears them; the budget is spent; a terminal result; an error; a fixer that cannot start; the entry failing over the fixer's tree; and a failing entry that runs no guards.
-- `TestGateFixerElement` gains rows for a declared and an undeclared guards key, a non-string value, and `guards` without `fixer`.
+- No claim of time saved is measured here: the pass costs about 9 s a call by the study's figure, and no before and after run was taken.
+- Nothing was run against a live hub with `darn-guards` declared.
+  Declare the key, run a darn task whose diff leaves the two packages unchanged, and confirm that the pass runs after the verify gate and that a guard failure goes to the fixer and not the writer.
+- The guard fixer's note (`guardsNoteFormat` in `internal/loomcli/gatefixer.go`) tells the fixer to run the guard call and then the row's own gate call.
+  Check that a guard fixer does run the row's own call, since the note is its only prompt to.
+- Check that the guard pass appears at every list of gate-call sites in `pattern/PATTERN-gate-slot.md`, not only the one this change adds to.
+- Check that the two new markers narrow nothing that matters.
+  The `cmd/lym` guards that already named `parent-align finalize` only gain `darn-guards`, so they lose no call.
+  The two unmarked tests lose the `upkeep` call and any hub-added key outside their list;
+  confirm no such key relies on them.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** darn
+**Blast radius:** gate
