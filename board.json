@@ -107,7 +107,6 @@
       "recipe": "raddle",
       "depends_on": [
         "tented-token-expiry-restart",
-        "shuttle-run-record-stale-save",
         "reed-down-kills-shared-server"
       ],
       "isolated": false,
@@ -195,7 +194,6 @@
       "recipe": "raddle",
       "depends_on": [
         "tented-token-expiry-restart",
-        "shuttle-run-record-stale-save",
         "reed-down-kills-shared-server",
         "area-network-policy"
       ],
@@ -226,7 +224,7 @@
       "isolated": false,
       "brief": "",
       "body": "A Claude session outlives its access token.\nlym never renews a token, since only Claude Code renews it (`internal/shuttleengine/claudeengine/selfreading.go`),\nand since e6a21ef9b a launch is refused when its tent can write the account's `.credentials.json`.\nA tented session therefore cannot store a renewed token, and nothing in lym handles the expiry.\n\n## Idea\n\nDetect a tented session whose token expired or whose renewal failed,\nrenew the login outside the tent, and restart the session with its conversation resumed,\nthe way the tenting switch restart does (`internal/shuttleengine/tentingrestart.go`).\nA session that is not tented keeps renewing its own token as today.\n",
-      "status": "running · Darn-Write",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-11T09:56:09Z",
       "revised": "2026-12-11T09:56:09Z",
       "released": "2026-12-11T09:56:25Z",
@@ -251,27 +249,6 @@
       "body": "## Seen\n\nWith `beam.max_runs` 3 and the window tiling set to 3, four task windows can stand at once.\nA landing run keeps its window open for a while, and the next run's window opens beside it.\n\nThe window lives until batten's `Worktree-Teardown` kills the pair's session.\nBefore that, the run walks loom's `Finalize`, which merges the task branch into its parent,\nthen loom's `Friction-Reflect`, an agent session,\nthen batten's `Land`: pull into the prime, deploy, board prune and the ready notice.\n\n`Friction-Reflect` has nothing to do with the task's own change.\nIt reads the friction notes the run's agents left about lym and files lym problems through `lym selfreport create`;\nit never changes the run's outcome.\nIt sits in the run only because the notes live in the task worktree, which teardown deletes.\n\n## Idea\n\n- `Friction-Reflect` leaves the loom recipes, so a run ends at `Finalize`.\n- Batten's `Land` moves the run's friction notes out of the task worktree into a hub-level friction directory,\n  each run's notes under its slug, before `Worktree-Teardown` deletes the worktree.\n- The dobby runs the reflection at hub level over the collected notes of several runs, batched like the board tidy:\n  one agent, so one friction seen in several runs is filed once.\n- Once a reflection has covered notes and written its report, it deletes them, rather than archiving them as today,\n  so the hub-level directory does not grow.\n  Notes that reached the directory after the reflection began stay for the next one.\n\n## Open points\n\n- Whether batten also gains `Close-Window` and `Close-IDE` rows right after `Run-Shed`:\n  with the reflection gone, the window stands only through `Land`, so their worth depends on how long `Land` takes.\n- Check where the dobby frees a run's slot against where the window closes.\n- Row names are durable on-disk identities, and a deploy gives every hub on the machine the new binary at once,\n  whatever repository it serves.\n  A run in flight in any hub, with `Friction-Reflect` as its current or next row, must still resume and end:\n  for example, the loom recipes keep a `Friction-Reflect` row that only hands its run's notes on and reports done,\n  until no run of the old shape can remain.\n",
       "created": "2026-12-11T10:13:57Z",
       "revised": "2026-12-11T10:24:07Z"
-    },
-    {
-      "id": 2656,
-      "handle": "T23",
-      "slug": "shuttle-run-record-stale-save",
-      "title": "Whole-record run.json saves revert a stop, a set-aside and usage waits written by other processes",
-      "kind": "task",
-      "labels": [
-        "bug",
-        "shuttle"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "`internal/shuttleengine/stop.go:32-34` `saveState` writes the waiting handle's in-memory `RunState` whole, and the handle never re-reads it. It is called by `markStarted` (`wait.go:1642`), `setOperatorHoldReminded`, `setAPIContinued` and `notifyHeld` (`hold.go:251`, `:416`, `:439`), `finalize` (`wait.go:2078`) and others. Other processes change the same record under its lock: `recordStop` (`stop.go:212-220`) sets `Outcome=stopped` and `Interrupted`, `markNoResume` (`crashresume.go:140-144`) sets `NoResume`, and the usage-limit writer appends `UsageLimitWaits`.\n\nA `lym shuttle stop` from another process followed by a hold notice in the waiting process rewrites the record as running with `Interrupted` false, so the interrupted-resume path no longer sees the stop; the same write clears a set-aside `NoResume` and drops another process's usage-limit wait. `reconstruct` (`attach.go:316-319`) and `typePendingPrompt` (`run.go:1065-1078`) save a copy read earlier outside the lock in the same way.\n\nFix in one line: make each of these writes an `updateRunState` that changes only its own field.",
-      "status": "done",
-      "created": "2026-12-11T10:21:36Z",
-      "revised": "2026-12-11T10:21:36Z",
-      "released": "2026-12-11T10:44:27Z",
-      "profile": "light"
     },
     {
       "id": 2660,
@@ -331,7 +308,7 @@
       "isolated": false,
       "brief": "",
       "body": "`internal/orchengine/watcher.go:343` advances `w.cursor` in memory before the state save at `:370-373`, and `recordUsageLimit` at `:368` runs only on the tick that read the turn end. When that save fails, the next tick reloads the state from disk without the limit and never reads the turn end again.\n\n`UsageLimitAt` stays zero, so the watcher neither holds creel deliveries nor types the wake line at the limit's end, and it may start a cycle into a session that cannot answer.\n\nFix in one line: commit the cursor only after the save succeeds.",
-      "status": "running · Code-Burler-Fix",
+      "status": "landing · Finalize",
       "created": "2026-12-11T10:21:41Z",
       "revised": "2026-12-11T10:21:41Z",
       "released": "2026-12-11T10:44:35Z",
@@ -355,6 +332,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #438](https://github.com/Knatte18/loomyard/issues/438).\n\n## What happened\n\nDuring a Darn-Write row, the agent ran a Bash call that listed the file sizes of `internal/loomcli` and began with a `cd` into that directory.\nThe session's working directory moved, and a second `cd` back to the worktree root restored it.\nNothing was written in between.\nTwo of its read-only subagents made the same slip in their first listing call.\n\n## Why it is abnormal\n\nSessions are told not to `cd`, and a moved working directory can send later relative paths to the wrong place.\nThe same slip in the agent and in two subagents suggests the rule does not reach them reliably.\n\n## What to do\n\nConsider stating the no-`cd` rule in the brief that read-only subagents get, with the alternative: an absolute path, `git -C \u003cdir\u003e` or `env -C \u003cdir\u003e`.\nThe note does not show whether those subagents' briefs already carried the rule, so check that first.\n\nProvenance: task `bug-hunt-runs`, note `Darn-Write.md`.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-11T10:24:53Z",
       "revised": "2026-12-11T10:24:53Z",
       "released": "2026-12-11T10:48:46Z",
@@ -399,7 +377,7 @@
       "isolated": false,
       "brief": "",
       "body": "`rowWrap.wait` (`internal/gatefixer/rowgate.go:332-344`) treats any error `Await` returns as the fixer's death.\nIt stops the strand, then marks the record `dead` with reason `died`.\n`Await`'s `classify` (`internal/gatefixer/await.go:65-95`) returns an error for any failed read along the way.\nThat covers a reply stat that fails with anything but not-exist, an events file read or parse in `TurnEndedAfter`, and a failed `reed` status read in `StrandLive`.\n\nWhat goes wrong: one transient read failure while a healthy fixer works kills that fixer.\nThe gate then reports that the cold fixer ended without a reply.\n`rowStore.budget` (`internal/gatefixer/rowstore.go:119-132`) counts every terminal record but an interrupted one as spent, so the glitch also uses up one of the visit's fixer attempts.\n\nFix in one line: retry a failed poll on the next tick, up to a bound, before ending the fixer.\n",
-      "status": "running · Code-Burler-Fix",
+      "status": "landing · Finalize",
       "created": "2026-12-11T10:33:08Z",
       "revised": "2026-12-11T10:33:08Z",
       "released": "2026-12-11T10:44:38Z",
@@ -420,7 +398,7 @@
       "isolated": false,
       "brief": "",
       "body": "`driftengine.Active` (`internal/driftengine/spawn.go:446-455`) says it reports whether a capture or a compare is running or queued for a slot.\nIt probes only the capture lock and the compare marker.\nA capture takes its gate slot first and the capture lock after it (`internal/driftengine/capture.go:105`, `:114`), so a capture waiting for a slot holds no lock and reads as inactive.\nA compare takes its marker before its slot (`compare.go:73`, `:100`), so only compares are seen while queued.\n\nWhat goes wrong: the run loop's activity reading (`internal/loomcli/looparm.go:248`) uses `Active` to decide that a step is not idle.\nA Drift step whose capture waits behind a busy gate pool shows no activity, and the step idle timeout can kill it.\nThe package doc (`internal/driftengine/doc.go:43-44`) also says every capture and compare takes its slot before any lock, which the compare contradicts.\n\nFix in one line: have the capture hold a marker of its own while it waits for its slot, as the compare does, and correct the doc.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Code-Burler-Review",
       "created": "2026-12-11T10:33:09Z",
       "revised": "2026-12-11T10:33:09Z",
       "released": "2026-12-11T10:44:42Z",
