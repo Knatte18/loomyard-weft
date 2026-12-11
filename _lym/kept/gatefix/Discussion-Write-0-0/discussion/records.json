@@ -1,0 +1,16 @@
+[
+  {
+    "strandGuid": "bab65f27813c55e64c52c61a254ffe49",
+    "sessionId": "7c07258d-3e1a-4ac8-ae6b-22335a1d88a0",
+    "engine": "claude",
+    "spawnedAt": "2026-12-11T10:10:26Z",
+    "shuttleRunDir": "/home/knatte/Code/loomyard-LYMHUB/tmux-verbs-outside-tent/.lym/shuttle/2af22eba3d64f13da625403c442acb8a",
+    "eventsPath": "/home/knatte/Code/loomyard-LYMHUB/tmux-verbs-outside-tent/.lym/shuttle/2af22eba3d64f13da625403c442acb8a/events.jsonl",
+    "eventsOffset": 2212,
+    "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tmux-verbs-outside-tent/_lym/kept/gatefix/Discussion-Write-0-0/discussion/report-1.md",
+    "replyPath": "/home/knatte/Code/loomyard-LYMHUB/tmux-verbs-outside-tent/_lym/kept/gatefix/Discussion-Write-0-0/discussion/reply-1.md",
+    "status": "done",
+    "endedAt": "2026-12-11T10:10:39Z",
+    "verdict": "passed"
+  }
+]
