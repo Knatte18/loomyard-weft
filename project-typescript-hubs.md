@@ -1,6 +1,6 @@
 # P1 Node and TypeScript hubs
 
-Rendered 2026-12-11 11:17 UTC; every age below is as of then.
+Rendered 2026-12-11 11:37 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 `typescript-hubs` · Age 2h · Owner `neve`
@@ -10,9 +10,14 @@ lym supports hubs whose repository is Node and TypeScript: gate, farm, worktrees
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Enhancements (2)
+## Ready (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T5 | **Run a TypeScript hub's vitest tiers on the farm** | [`ts-farm-node-toolchain`](design-ts-farm-node-toolchain.md) | darn · driver |  | 16 |  | 3h<br>7m | gate, farm |
+
+## Enhancements (1)
 
 | # | Prio | Note | Slug | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| E3 |  | **Run a TypeScript hub's vitest tiers on the farm** | [`ts-farm-node-toolchain`](design-ts-farm-node-toolchain.md) |  | 3h<br>1h | gate, farm |
-| E8 |  | **No TypeScript comment, testing or build skills for agent sessions** | [`ts-language-skills-missing`](design-ts-language-skills-missing.md) |  | 3h<br>2h | shuttle |
+| E8 |  | **No TypeScript comment, testing or build skills for agent sessions** | [`ts-language-skills-missing`](design-ts-language-skills-missing.md) |  | 3h<br>7m | shuttle |

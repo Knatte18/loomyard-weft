@@ -1,6 +1,6 @@
 # Resuming a killed anchor move discards edits made after the kill
 
-`anchor-resume-drops-edits` · Task · bug, fabric · running · Code-Burler-Review
+`anchor-resume-drops-edits` · Task · bug, fabric · running · Code-Burler-Fix
 
 Seven fabric bugs, each found in review of the code, each with a one-line fix.
 Most lose or misreport git state on a failed read or a race.

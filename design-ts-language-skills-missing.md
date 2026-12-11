@@ -4,4 +4,16 @@
 
 Seen in the TypeScript sandbox hub trial (docs/research/typescript-hub-trial.md), 2026-12-11.
 
-The writer, reviewer and fixer on the TypeScript hub loaded only the language-neutral skills (scribe:prose, scribe:code-quality, scribe:testing). The scribe plugin ships golang, csharp and python skills and none for TypeScript, so language.skills has nothing to name and docs/typescript-hub.md does not mention the key.
+The writer, reviewer and fixer on the TypeScript hub loaded only the language-neutral skills (scribe:prose, scribe:code-quality, scribe:testing).
+The scribe plugin had no TypeScript skills, so `language.skills` had nothing to name, and docs/typescript-hub.md does not mention the key.
+
+## Decision (operator, 2026-12-11)
+
+The TypeScript skills are written in the scribe plugin, the same way as its golang, python and csharp sets;
+the scribe hub's orch was asked for them on 2026-12-11.
+
+## Work in lym
+
+Once scribe ships them, the typescript preset of `lym config preset` names them in `language.skills`,
+and docs/typescript-hub.md documents the key.
+This waits until the scribe skills have landed.

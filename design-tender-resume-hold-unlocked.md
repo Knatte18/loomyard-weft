@@ -1,6 +1,6 @@
 # Tender resume reads the adopt hold outside the pause record lock
 
-`tender-resume-hold-unlocked` · Task · bug, tender · landing · Finalize
+`tender-resume-hold-unlocked` · Task · bug, tender · done
 
 `Resume` in `internal/tenderengine/resume.go` reads the board's adopt hold with `readBoltHold` at line 140, outside the pause record's lock,
 and then acts on that snapshot inside the locked `liftEntries` update (lines 159-181): `hold.Standing` decides which bolt-hold entries are kept and which replacement entries are written.
