@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:27:32Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:27:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## kwinplace-no-user-journal
 
+- 12-11 18:27 settle by ly:orch: decision add: Back channel over D-Bus with godbus; the journal stays as fallback, because Only a back channel off the journal makes tiling work for a domain user whose messages land in the system journal; godbus is the standard pure-Go D-Bus library. Keeping the journal as fallback limits the regression risk on machines where it works today, since the change can be proven live only by the hand-run contract test.
 - 12-11 18:27 settle by ly:AUTONOMY: handed question #7510 on to ly:orch, because the answerer escalated: The question is a design choice the records leave open, and it would add a third-party dependency. The decision record's Scope, Decisions, Constraints and Open risks sections are empty, with no "Added after Discussion" entries. The entry's Idea section (lines 36-43 of the record) lists the D-Bus back channel and the journal-readability check as options, not a choice. It says only that the second is worth doing either way. Nothing in the entry or the record allows the godbus/dbus/v5 dependency or says whether the journal stays as a fallback. Adding the dependency widens the run's scope, so the orch decides.
 - 12-11 18:27 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-11 18:27 settle by ly:AUTONOMY: started an answerer for question #7510 from ly:kwinplace-no-user-journal:darn, because the answerer-start row gives lym the start at the run's level
@@ -1449,10 +1450,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 19:03 board-write by ly:triage: changed T1 llm-code-run-unconfined: handle R4 → T1, kind note → task, profile none → light, recipe none → darn, status none → draft, because Triage: R4 llm-code-run-unconfined is listed due, so as a group of one it becomes a draft darn task (rule: a group holding a due note becomes one task).
 - 12-10 19:03 board-write by ly:orch: created R4 llm-code-run-unconfined (note), because Operator 2026-12-10: a tented LLM is not enough if code it wrote runs unconfined; lym itself counts as safe; this must be studied
 
-## tenter-wraps-each-agent
-
-- 12-10 18:27 landing by ly:DOBBY: tenter-wraps-each-agent: landed as c8d19684a760
-
 ## Events with no entry
 
 - 12-11 18:27 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
@@ -1590,5 +1587,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 19:03 settle by ly:triage: the triage agent settled its line: tasks made: `llm-code-run-unconfined` (`llm-code-run-unconfined`); notes skipped: none; notes waiting: none; notes gone: none, because R4 llm-code-run-unconfined was listed due, so as a group of one it became a draft darn task T1 in project closed-area with profile light as the triage writes set it; it is a study whose writer commits a report, so the orch may want profile research before release.
 - 12-10 18:31 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `tenter-config-dir-in-bolt`; notes gone: none, because E2 tenter-config-dir-in-bolt joins no group and is left a note. Its body covers more than one run: setting TENTER_CONFIG_DIR at agent starts, moving the grants file into _tenter/, stopping for the operator on tenter's approval refusal, detecting a Bolt pull that changes _tenter/, keeping Bolt's .git/hooks and .git/config read-only, and warning about missing enforcement on the status bar and by creel mail. Several of these also wait on tenter-side features, so the note needs a project split, which triage never makes.
 - 12-10 18:30 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-10 18:27 board-write by operator: changed R2 area-trial-lyt: depends_on; changed E2 tenter-config-dir-in-bolt: depends_on; changed E3 tenter-in-lym-binary: depends_on; changed E4 tenting-restarts-sessions: depends_on; removed T1 tenter-wraps-each-agent
 
