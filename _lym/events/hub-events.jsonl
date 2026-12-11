@@ -4955,3 +4955,4 @@
 {"time":"2026-12-11T12:03:47.489038325Z","id":"f6cabc3d731274f2","machine":"neve","actor":"ly:DOBBY","slug":"seedchild-override-record-torn","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T12:03:52.382419508Z","id":"30c720fd4a3716b2","machine":"neve","actor":"ly:DOBBY","slug":"loop-failed-stop-dropped","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T12:04:41.823730521Z","id":"e9ce77d615aff02e","machine":"neve","actor":"operator","handle":"T18","slug":"anchor-resume-drops-edits","kind":"board-write","what":"removed T18 anchor-resume-drops-edits","why":""}
+{"time":"2026-12-11T12:04:49.74987042Z","id":"beed3d7f9685daab","machine":"neve","actor":"ly:DOBBY","slug":"anchor-resume-drops-edits","kind":"landing","what":"anchor-resume-drops-edits: landed as e3e34ddf62f4","why":"","class":"landing","beam":"loomyard","delivery":"batched"}

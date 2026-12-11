@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:04:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:04:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T18 anchor-resume-drops-edits
+## anchor-resume-drops-edits
 
+- 12-11 12:04 landing by ly:DOBBY: anchor-resume-drops-edits: landed as e3e34ddf62f4
 - 12-11 12:04 board-write by operator: removed T18 anchor-resume-drops-edits
 - 12-11 10:46 run-start by ly:DOBBY: started the run's first pass
 - 12-11 10:15 board-write by ly:orch: changed T18 anchor-resume-drops-edits: released, status draft → none
