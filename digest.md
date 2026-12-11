@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T07:01:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T07:06:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-gate-family
+
+- 12-11 07:06 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F7: option (a), document that without tenter's namespaces layer a timeout or cancel leaves the wrapped program's group running (CodeRunConfinement doc and internal/shuttleengine/doc.go); refusing (b) would diverge from the session launch, which the board entry says code runs follow and which goes on with a warning when layers are missing. Round 1 is below the hard cap and the judge's CONTINUE stands for gating F1 and F2.
+- 12-10 20:16 run-start by ly:DOBBY: started the run's first pass
+- 12-10 19:27 board-write by ly:orch: changed T3 tent-gate-family: released, status draft → none
+- 12-10 19:27 board-write by ly:orch: created T3 tent-gate-family (task)
 
 ## gitexec-hardening
 
@@ -105,12 +112,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 09:19 board-write by ly:triage: changed E2 tenter-config-dir-in-bolt: triage_skip, because E2 is due but depends on lym-tenter-verb, itself waiting on the tenter hub: the triage_skip rule for work waiting outside this machine's agents.
 - 12-10 07:34 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: depends_on, because Wrap-once builds on lym tenter.
 - 12-10 07:34 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: project none → closed-area, because Part of bringing tenter into lym (P7), operator 2026-12-10.
-
-## tent-gate-family
-
-- 12-10 20:16 run-start by ly:DOBBY: started the run's first pass
-- 12-10 19:27 board-write by ly:orch: changed T3 tent-gate-family: released, status draft → none
-- 12-10 19:27 board-write by ly:orch: created T3 tent-gate-family (task)
 
 ## B2 daemon-in-tent
 
