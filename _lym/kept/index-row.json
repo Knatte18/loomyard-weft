@@ -1,0 +1,16 @@
+{
+  "slug": "orch-usage-limit-lost-on-save",
+  "handle": "T26",
+  "title": "The orch watcher loses a usage limit when the tick that read it fails to save",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "0453cbfdddaeba77754cd6c0fd5fca9573e24f26",
+  "landing_time": "2026-12-11T13:13:03Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
