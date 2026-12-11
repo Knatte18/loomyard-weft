@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:52:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:54:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## drop-friction-reflect-row
 
+- 12-11 18:54 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 at the hard cap, cause decision, no BLOCKING finding, live gate green, every input read. Both open LOW decision findings are carried holds that the decision record's rulings already settle: F1 (legacyFrictionReflectRow kept in reportengine's timing-span maps) by arbiter-r1-63a846, F2 (precondition check covered only the owner machine's hubs) by arbiter-r1-eb1012. Round 1's skipsCheck design finding is resolved in prepush.go with the DoneAtFinalize test row, and the judge's verdict is CONVERGED.
 - 12-11 18:52 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 18:52 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 18:51 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter rulings: F2 keep the legacyFrictionReflectRow mapping in reportengine's timing-span maps, since dropping it makes every landed run's history count its last stretch under other with a names-no-phase finding, and the goal's loom constant is gone; F3 accept the gap: no status on this machine's hubs names Friction-Reflect and no run stands at Finalize, a Finalize run resumes and ends there under the new recipes, and a run stranded at Friction-Reflect elsewhere gets the goto shedengine names. No fixer work from either; continue so round 2 re-reviews the F1 fix the judge gated on.
@@ -1454,7 +1455,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 19:12 board-write by ly:orch: changed T2 tenter-config-dir-in-bolt: released, status draft → none, because Operator 2026-12-10 go-ahead: gjør alt
 - 12-10 19:11 board-write by ly:orch: changed T2 tenter-config-dir-in-bolt: body, handle E2 → T2, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft, title; merged E4 tenting-restarts-sessions into tenter-config-dir-in-bolt, because Operator 2026-12-10: run E2 and E4 as one darn solid task; both change shuttle
 - 12-10 18:56 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator 2026-12-10: only LLMs run under tenter, never code; _tenter/ is the one tenter directory
-- 12-10 18:52 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body, because Operator 2026-12-10: every agent reads the same _tenter/; no per-worktree config dir; the gate keeps _tenter-gate/
 
 ## go-toolchain-local
 
