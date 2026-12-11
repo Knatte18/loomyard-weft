@@ -1,0 +1,21 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/plan"
+  ],
+  "target_id": "e60c86ee3685722ca011e6b6a92af93736860f2ae43893b5ea0094481ae42954",
+  "added_decisions": [
+    {
+      "title": "loom-resume targets the live parked driver",
+      "digest": "3c2966fd31055bb86db9d7eca187253d50906e19c0defe14527f47163c98ec1e"
+    },
+    {
+      "title": "Identity records lie per anchor",
+      "digest": "bccfa3a1ffb3a28daca901c3cd43fbb219932ba7e5e6b48574e713d1c39aa6b2"
+    },
+    {
+      "title": "No-tenter refusal names the lym binary",
+      "digest": "51bc6d44194fd65f1bf3767ced68d51cb0a3366d5cad4475e1f2ce061550f017"
+    }
+  ]
+}
