@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:46:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:47:23Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## end-session-kills-shared-server
+
+- 12-11 14:47 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:10 board-write by ly:orch: changed T10 end-session-kills-shared-server: released, status draft → none
+- 12-11 14:10 board-write by ly:orch: changed T10 end-session-kills-shared-server: depends_on
+- 12-11 14:10 board-write by ly:orch: changed T10 end-session-kills-shared-server: profile none → light, recipe none → darn
+- 12-11 14:10 board-write by ly:orch: changed T10 end-session-kills-shared-server: handle B3 → T10, kind note → task, status none → draft
 
 ## reed-status-bar-two-rows
 
@@ -172,13 +180,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T8 strand-broker-daemon
 
 - 12-11 14:10 board-write by ly:orch: changed T8 strand-broker-daemon: released, status draft → none
-
-## T10 end-session-kills-shared-server
-
-- 12-11 14:10 board-write by ly:orch: changed T10 end-session-kills-shared-server: released, status draft → none
-- 12-11 14:10 board-write by ly:orch: changed T10 end-session-kills-shared-server: depends_on
-- 12-11 14:10 board-write by ly:orch: changed T10 end-session-kills-shared-server: profile none → light, recipe none → darn
-- 12-11 14:10 board-write by ly:orch: changed T10 end-session-kills-shared-server: handle B3 → T10, kind note → task, status none → draft
 
 ## T7 tent-creel-dobby
 
@@ -1212,7 +1213,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 14:47 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
 - 12-10 14:47 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-10 14:47 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
-- 12-10 14:47 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F2: the goal's 'as it does for other agents' governs; the shared ClassifySkillLoad check (each skill loaded) is the verification every agent gets, and the 'ok' reply is wording of SkillLoadMessage, never checked for any agent, so the code stays and no reply-text check is added. Bare continue so round 2 reviews the round-1 fixes of F1 and F3, as the Bouncer's CONTINUE verdict asks.
 
 ## E4 config-in-weft
 
