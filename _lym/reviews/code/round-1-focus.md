@@ -1,0 +1,16 @@
+---
+round: 1
+focus:
+  - "internal/stopclass/cells.go and actions.go: does Decide apply overrides per D8/D9 — the narrowest-verdict answer for an unread override place, each row's unread verdict (accept-held `held`), closed rows (set-autonomy, profile-or-project, end-review, rows with lym/none/setting cells) refusing every override, and `held` allowed on accept-held at `full` only?"
+  - "Callers of stopclass.Decide across internal/sheddriver, arbiterstop, slackcli, loomcli, driftengine, dobbyengine, shedarbiter, orchroute, autonomyengine, loomengine, boardengine: does any site still ask the shipped cell or apply an override itself, or read the level and the overrides at different calls?"
+  - "internal/shedadapters/bouncer.go, internal/arbiterstop/extraround.go, internal/loomcli wiring: is the FullAutonomy hook split so blockingEscalates asks blocking-escalate and awaitsOperator asks accept-held, and does ExtraRoundOpen no longer read the operator-alone mark while AwaitsOperator keeps its rule?"
+  - "internal/dobbyengine resolver: per-cell nearest-first resolution over the beam chain and the prime's Bolt file; task worktree files, run_settings and local/machine layers never read; absent beam or unparseable file reported unread with its way forward."
+  - "internal/configcli and configreg/beamsetting/landingshed/hubgeom: autonomy_cells declared as per-name map, classified Guard, refused outside allowed verdicts in both --set and config check, task-strand worktree-layer write refused while a beam's orch passes, configChangeNotice leaving the key out, BoardSettingKeys listing it. Does each refusal name its way forward?"
+  - "Drop of slack-operator-only (decision record's added section) against D7's earlier text: are the row and every read of it (slackcli wiring, relay refusal in slackengine, turn-end hook) fully gone, with PATTERN, orch-role, stencil and glossary text consistent, and no leftover reference or dead code? Check the plan's handling of the conflict between D7/D5 text and the later drop."
+  - "Prose and stencils (contracts/orchrole, board-policy.md, contracts/stencils/autonomy, glossary files): no step where the orch sets beam.autonomy, no rule naming off/halts/full for a table-covered step, rows named by id, `[operator]` opener only on knock-off lines, role-run-calls.md accept step removed, reports rule worded as D3 says."
+  - "internal/stopclass tests and D7 enforcement field: every row declares code or text; the reference scan and named-file check match D7; the broad tier0 table test covers the acceptance list without loosening existing checks; test economy of the many changed tests."
+  - "Resolved table output: lym beam autonomy table and JSON (verdict, shipped verdict, source/unread place), docs/overview.md block versus TestOverviewAutonomyTable_MatchesTheRenderer, AUTONOMY.md render in boardengine and README link, plus PATTERN-autonomy-table text and declared PATTERN changes landed."
+  - "Circling refusal in internal/loomcli/circling.go: three ways forward (override, unread place with fix, unread level cause) and never a change of level; merge danger with commit b9333ae2c touching circling.go and role-run-calls.md."
+---
+
+Seed focus for round 1, drawn from the decision record's decisions, acceptance criteria and the committed diff's package list.
