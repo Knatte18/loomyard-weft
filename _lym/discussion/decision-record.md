@@ -53,3 +53,7 @@ so the operator logs in before it runs out.
 <!-- lym:ruling parent-18ad1e -->
 - Ruled by parent on 2026-12-11, on finding F2: Accept as built with the 15-minute lead. Whether claude auth status refreshes a token still valid inside 15 minutes cannot be checked from the branch; a follow-up note verifies it on a real account and tunes loginRenewAhead to the margin Claude Code honours. Until then the cost is a cheap spawn every 30-60 s near expiry, and the existing failed-login restart still covers the rotation case.
 <!-- /lym:ruling parent-18ad1e -->
+
+<!-- lym:ruling arbiter-r2-4f3276 -->
+- Ruled by arbiter on 2026-12-11, on finding F11, at round 2 at Code-Bouncer of run tented-token-renew-ahead: Accept as built with loginRenewAhead at the 15 minutes the board entry names; the unverified refresh margin of \`claude auth status\` stays under To check by hand and under the existing follow-up note tented-token-ren-followup-53dc8a, and the fixer changes no code for it.
+<!-- /lym:ruling arbiter-r2-4f3276 -->
