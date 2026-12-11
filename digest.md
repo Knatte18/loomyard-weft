@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T21:23:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T21:23:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## creel-sender-spoof-check
+
+- 12-11 21:23 landing by ly:DOBBY: creel-sender-spoof-check: landed as f33f06d4d7ea
+- 12-11 20:51 run-start by ly:DOBBY: started the run's first pass
+- 12-11 18:08 board-write by ly:orch: changed T19 creel-sender-spoof-check: released, status draft → none
+- 12-11 18:07 board-write by ly:orch: changed T19 creel-sender-spoof-check: profile none → solid, recipe none → darn
+- 12-11 18:07 board-write by ly:orch: changed T19 creel-sender-spoof-check: handle F1 → T19, kind note → task, status none → draft
+- 12-11 17:15 board-write by ly:orch: changed F1 creel-sender-spoof-check: depends_on
+- 12-11 17:15 board-write by ly:orch: created F1 creel-sender-spoof-check (note)
 
 ## bolt-squash-daily
 
@@ -73,15 +83,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 19:09 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 18:35 run-start by ly:DOBBY: started the run's first pass
 - 12-11 14:10 board-write by ly:orch: changed T8 strand-broker-daemon: released, status draft → none
-
-## creel-sender-spoof-check
-
-- 12-11 20:51 run-start by ly:DOBBY: started the run's first pass
-- 12-11 18:08 board-write by ly:orch: changed T19 creel-sender-spoof-check: released, status draft → none
-- 12-11 18:07 board-write by ly:orch: changed T19 creel-sender-spoof-check: profile none → solid, recipe none → darn
-- 12-11 18:07 board-write by ly:orch: changed T19 creel-sender-spoof-check: handle F1 → T19, kind note → task, status none → draft
-- 12-11 17:15 board-write by ly:orch: changed F1 creel-sender-spoof-check: depends_on
-- 12-11 17:15 board-write by ly:orch: created F1 creel-sender-spoof-check (note)
 
 ## T1 piecer-verdict-yaml-unread
 
