@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:55:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:55:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T3 review-spend-after-cuts
 
+- 12-11 09:55 board-write by ly:orch: changed T3 review-spend-after-cuts: profile none → research, recipe none → darn, triage_skip, because operator 2026-12-11 go-ahead item 3
 - 12-11 09:55 board-write by ly:orch: changed T3 review-spend-after-cuts: handle R3 → T3, kind note → task, status none → draft, because operator 2026-12-11 go-ahead item 3
 - 12-10 16:04 board-write by ly:triage: changed R3 review-spend-after-cuts: triage_skip, because R3 review-spend-after-cuts: skip rule (not for now), waiting on landed runs and on review-spend-remeasure
 - 12-10 16:04 board-write by ly:orch: changed R3 review-spend-after-cuts: depends_on
