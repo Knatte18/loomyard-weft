@@ -18,4 +18,11 @@ So an agent that checks its own work in a fresh worktree gets no check, and exec
 
 ## Open risks
 
+<!-- lym:carry-over Code-Review -->
+- Code-Review, round 1: closed by an accepted circling decision; a finding below was addressed by the round's fixer or is still unfixed.
+  Review: _lym/reviews/code/round-1-review.md; fixer report: _lym/reviews/code/round-1-fixer-report.md.
+  - docs-overstate-npx-refusal (class consistency, severity MEDIUM, open in rounds 1)
+  - gate-config-failure-drops-pane-env (class design, severity MEDIUM, open in rounds 1)
+<!-- /lym:carry-over Code-Review -->
+
 ## Acceptance criteria
