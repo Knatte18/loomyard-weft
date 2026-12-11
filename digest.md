@@ -3,15 +3,9 @@
 The important events of the 24 hours up to 2026-12-11T17:37:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T5 finalize-narrow-tiers
-
-- 12-11 17:37 board-write by ly:orch: changed T5 finalize-narrow-tiers: released, status draft → none
-- 12-11 17:37 board-write by ly:orch: changed T5 finalize-narrow-tiers: depends_on
-- 12-11 17:36 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-11 17:26 board-write by ly:triage: changed T5 finalize-narrow-tiers: body, handle E6 → T5, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E8 describe-beside-finalize into finalize-narrow-tiers, because triage: E6 finalize-narrow-tiers and E8 describe-beside-finalize both change internal/landingshed Finalize, one package group, so one bundled darn task
-
 ## autonomy-presence-levels
 
+- 12-11 17:37 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7462 to ly:autonomy-presence-levels:raddle, because the orch answered the forward of the question
 - 12-11 17:36 settle by ly:AUTONOMY: handed question #7462 on to ly:orch, because the answerer escalated: The question asks to approve the revised raddle proposal for autonomy-presence-levels (reply #7461) or to name what to change in it. A raddle split's approval is the orch's alone, so this falls under the hand-on case for approving or amending a raddle proposal.
 - 12-11 17:36 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-11 17:36 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
@@ -32,6 +26,13 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 16:26 run-start by ly:DOBBY: started the run's first pass
 - 12-11 16:26 board-write by ly:orch: changed T11 autonomy-presence-levels: released, status draft → none
 - 12-11 16:26 board-write by ly:orch: created T11 autonomy-presence-levels (task); merged E3 autonomy-levels-followup-952e81 into autonomy-presence-levels
+
+## T5 finalize-narrow-tiers
+
+- 12-11 17:37 board-write by ly:orch: changed T5 finalize-narrow-tiers: released, status draft → none
+- 12-11 17:37 board-write by ly:orch: changed T5 finalize-narrow-tiers: depends_on
+- 12-11 17:36 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-11 17:26 board-write by ly:triage: changed T5 finalize-narrow-tiers: body, handle E6 → T5, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E8 describe-beside-finalize into finalize-narrow-tiers, because triage: E6 finalize-narrow-tiers and E8 describe-beside-finalize both change internal/landingshed Finalize, one package group, so one bundled darn task
 
 ## B1 pr-record-committer-doc
 
