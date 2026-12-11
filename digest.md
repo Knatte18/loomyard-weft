@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:21:51Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:21:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## bug-hunt-fabric
+
+- 12-11 10:21 landing by ly:DOBBY: bug-hunt-fabric: landed as b23ba7951938
+- 12-11 09:56 run-start by ly:DOBBY: started the run's first pass
+- 12-11 09:56 board-write by ly:orch: changed T12 bug-hunt-fabric: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
+- 12-11 09:56 board-write by ly:orch: created T12 bug-hunt-fabric (task), because operator 2026-12-11 go-ahead item 6
 
 ## reed-replay-rewr-followup-f23a98
 
@@ -144,12 +151,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 09:56 run-start by ly:DOBBY: started the run's first pass
 - 12-11 09:56 board-write by ly:orch: changed T13 bug-hunt-runs: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
 - 12-11 09:56 board-write by ly:orch: created T13 bug-hunt-runs (task), because operator 2026-12-11 go-ahead item 6
-
-## bug-hunt-fabric
-
-- 12-11 09:56 run-start by ly:DOBBY: started the run's first pass
-- 12-11 09:56 board-write by ly:orch: changed T12 bug-hunt-fabric: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
-- 12-11 09:56 board-write by ly:orch: created T12 bug-hunt-fabric (task), because operator 2026-12-11 go-ahead item 6
 
 ## trial-writer-cannot-wire-hub
 
