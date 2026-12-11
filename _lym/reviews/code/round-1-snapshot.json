@@ -1,0 +1,11 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "6d75fb1320a73f3758ebe1a3ce464cfd8f1e05d5",
+  "added_decisions": [
+    {
+      "title": "Narrow the tiers only; Describe beside Finalize goes back to its own note",
+      "digest": "0bbf57187860a72a0bfa62684392990b5a26e88b4201dd3beea38cced60acaa7"
+    }
+  ]
+}
