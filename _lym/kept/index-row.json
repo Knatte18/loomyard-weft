@@ -1,0 +1,17 @@
+{
+  "slug": "beam-ready-skips-owner-check",
+  "handle": "T12",
+  "title": "lym beam ready, describe and merge-parent act on a beam another machine owns",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "9194b2a7d49bacdfa258ab0803f1caf05b453c7f",
+  "landing_time": "2026-12-11T12:53:26Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
