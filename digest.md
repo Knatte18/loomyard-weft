@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:34:11Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:34:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T22 farm-tree-store-wipe-sibling
+
+- 12-11 10:34 board-write by ly:triage: changed T22 farm-tree-store-wipe-sibling: body, handle B14 → T22, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged B5 farm-junit-fifo-hangs-run into farm-tree-store-wipe-sibling; merged B13 farm-dep-fetch-no-deadline into farm-tree-store-wipe-sibling; merged B15 farm-results-over-relay-buffer into farm-tree-store-wipe-sibling, because triage: B14, B5, B13 and B15 all touch the gate farm packages (label farm), so they bundle into one darn task
 
 ## T14 gate-slot-inherit-any-holder
 
