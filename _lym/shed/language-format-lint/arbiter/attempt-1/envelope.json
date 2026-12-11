@@ -1,0 +1,24 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated with cause decision over two decision findings, F5 and F6.\nThe round's only BLOCKING finding, F1, is closed: the verifier confirmed commit 877bcc1de and the ledger marks it resolved, and the round's live gate is not red.\nF5 is a call the board entry's operator decision (2026-12-11) already settles: a tree that differs from a green tree only by the step's formatting keeps that green result with no tier run again, with no exception for Finalize.\nSo F5 is ruled in scope for the next round's fixer.\nF6 needs no fixer work: the gofmt test was removed because the operator decided the gate never checks formatting, and no measurement can add to that cause.\nThe round is below the hard cap, so the segment continues.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling continue language-format-lint --in-scope F5 --why \"Arbiter rulings: F5 in scope, since the operator decision (2026-12-11) says a tree that differs from a green tree only by the step's formatting keeps that green result with no tier run again, and names no exception for Finalize: formattedCarries keeps RanOnTree from the entry it copies so Finalize's exact-tree lookup takes a pass carried over a format commit, while an inert carry stays excluded; F6 accepted as is, since the operator decision that the gate never checks formatting is the cause of the gofmt test's removal and no measurement can add to it. F1, the round's only BLOCKING finding, is closed by the verifier.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/language-format-lint/_lym/shed/language-format-lint/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/language-format-lint/_lym/shed/language-format-lint/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step language-format-lint --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F5",
+      "call": "In scope, per the operator decision that a formatting-only tree keeps its green result with no tier run again. In internal/gatecli/green.go, formattedCarries keeps RanOnTree from the entry it copies instead of setting it false, so Finalize's exact-tree lookup takes a pass that ran on the tree the format commit started from. A copied entry that was itself an inert carry keeps RanOnTree false, so Finalize still takes no inert carry. Add that case to the green_test row that today asserts the exact-tree lookup finds nothing, and correct the formattedCarries and exactTreeOnly doc comments to match."
+    },
+    {
+      "finding": "F6",
+      "call": "Keep the removal of TestGofmt_ModuleFilesAreFormatted and its Loosened-Check trailer as they are. The operator decided the gate never checks formatting, and that decision is the cause of the removal. No measured cause exists to add, so this leaves no fixer work."
+    }
+  ]
+}
