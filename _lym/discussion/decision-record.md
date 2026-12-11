@@ -16,6 +16,12 @@ A change to lym's grants then goes with a matching change in tenter.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-11): Ship the lym-agent policy in the repo and test it against tenter's testdata
+
+Decision: Option 1: track lym's lym-agent tenter policy in the repo beside internal/tenting, as the template an operator puts in _tenter/, and a test compares it semantically (parsed with tenter.ParsePolicy, comments ignored) with cli/testdata/lym-agent/grants.yaml of the tenter version in go.mod, from the module cache. No writer of _tenter/: lym never writes the operator's policy.
+
+Rationale: lym writes no grants today, so the only thing tenter's escape tests can prove for lym is a policy lym ships; a writer of _tenter/ would cross the rule that only the operator writes it.
+
 ## Constraints
 
 ## Auto-mode assumptions
