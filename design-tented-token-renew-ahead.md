@@ -1,6 +1,6 @@
-# Renew a tented session token before it expires
+# Renew tented tokens ahead of expiry and show time left to re-login
 
-`tented-token-renew-ahead` · Task · enhancement, shuttle, claude · draft
+`tented-token-renew-ahead` · Task · enhancement, shuttle, claude, board
 
 ## Seen
 
@@ -12,9 +12,21 @@ That run renews an expired login by running Claude Code from the process that wa
 When that process runs inside a tent, as a loom-driven producer run does, the renewal cannot store a token,
 so such a run gets only the detection and the one notice naming `lym claude login` (ruling by parent, 2026-12-11).
 
-## Idea
+## Operator decision (2026-12-11)
 
-- When a tented session token is within about 15 minutes of `expiresAt` and the session is idle,
+Renew ahead of expiry, and show the operator how long each account has before it needs a new login,
+so the operator logs in before it runs out.
+
+## The change
+
+- When a tented session's access token is within about 15 minutes of `claudeAiOauth.expiresAt` and the session is idle,
   lym renews it outside the tent through Claude Code and resumes the session, as the tenting-switch restart does.
 - A process outside every tent, such as the hub dobby, runs the renewal for a run whose waiting process is tented,
   both for the ahead-of-expiry renewal and for the renewal after an authentication failure.
+- Each registered account's `.credentials.json` holds `claudeAiOauth.refreshTokenExpiresAt`, the moment the account needs a new `/login`.
+  Show the time left until then, per account letter:
+  - in `lym claude account` output;
+  - in the Bolt README's Settings section, beside the account settings;
+  - as one notice to the orch, which tells the operator, when an account has less than two days left,
+    naming `lym claude login` for that account.
+- A credentials file that does not read or lacks the field shows as unknown, never as expired.

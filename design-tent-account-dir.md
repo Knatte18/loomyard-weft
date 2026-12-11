@@ -1,6 +1,6 @@
 # Fill tenter's account_dir placeholder at every start and cut tented Claude's nonessential traffic
 
-`tent-account-dir` · Task · feature, shuttle, claude, reed, gate, cwd · running · Code-Burler-Fix
+`tent-account-dir` · Task · feature, shuttle, claude, reed, gate, cwd · landing · Finalize
 
 Decision record: [Sketch](decision-tent-account-dir.md)
 
