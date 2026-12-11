@@ -1,0 +1,18 @@
+{
+  "slug": "language-format-lint",
+  "handle": "T11",
+  "title": "Format every language automatically where a row ends",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "1ab8c53b598e417c3b30b754c17cfbdeb84a182d",
+  "landing_time": "2026-12-11T16:07:53Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
