@@ -45,3 +45,10 @@ lym does not support it, a stated limitation (operator, 2026-12-11).
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-f07ee1 -->
+- Ruled by arbiter on 2026-12-11, on finding F1, at round 1 at Code-Bouncer of run ts-farm-node-toolchain: Accept the gap. The node-dist send was not exercised because the farm already held v22.24.0, and the report already says so at lines 15 and 60. There is no wording change and no further farm run.
+  Follow-up work outside the run, filed as the board note ts-farm-node-too-followup-f07ee1 (Exercise the Node distribution send to a farm that lacks it).
+<!-- /lym:ruling arbiter-r1-f07ee1 -->
