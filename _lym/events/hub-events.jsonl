@@ -5674,3 +5674,4 @@
 {"time":"2026-12-11T18:45:24.599924915Z","id":"bd7954a0748d3ede","machine":"neve","actor":"ly:orch","slug":"weft-history-squash","kind":"settle","what":"resume","why":""}
 {"time":"2026-12-11T18:45:28.678675635Z","id":"393d36d23ac16fee","machine":"neve","actor":"ly:AUTONOMY","slug":"weft-history-squash","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-11T18:47:19.49831249Z","id":"79bae4947ff14156","machine":"neve","actor":"ly:DOBBY","slug":"autonomy-cells-overrides","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-11T18:47:53.2991102Z","id":"a425c2c407d4f063","machine":"neve","actor":"operator","kind":"board-write","what":"changed T6 autonomy-cells-overrides: depends_on; removed T12 raddle-files-rel-followup-51b9b4; removed T4 autonomy-slack-knockoffs","why":""}
