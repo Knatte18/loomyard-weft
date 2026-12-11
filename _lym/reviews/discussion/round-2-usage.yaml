@@ -7,6 +7,12 @@ lenses:
     - existing-paths
     - bound-breaker
     - walkthrough
+fix_lenses:
+    - fix-consistency
+    - fix-claims
+    - fix-proposal
+    - fix-way-forward
+fix_forks: 4
 review:
     engine: claude
     model: opus
@@ -21,4 +27,14 @@ review:
     fork_fresh_tokens: 53784
     fork_cache_read_tokens: 2138815
     fork_fresh_share: 0.14340105583106702
+fix:
+    engine: claude
+    model: opus
+    effort: medium
+    start: 2026-12-11T18:56:09Z
+    end: 2026-12-11T19:58:31.960772056+01:00
+    wall_seconds: 142.960772056
+    tokens_known: true
+    fresh_tokens: 95603
+    cache_read_tokens: 1264946
 attempt: "2"
