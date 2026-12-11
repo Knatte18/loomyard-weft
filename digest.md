@@ -1,7 +1,27 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T06:41:33Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T06:41:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 drop-hub-max-runs
+
+- 12-11 06:41 board-write by operator: removed T11 drop-hub-max-runs
+- 12-10 19:15 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7178 to ly:drop-hub-max-runs:darn, because the orch answered the forward of the question
+- 12-10 19:15 settle by ly:orch: decision add: Every prime weft config file moves into Bolt; the prime keeps no tracked worktree layer, because The operator chose on 2026-12-10 that Bolt is P0 and the prime's weft config moves into Bolt with the chain ending there; that names every prime file, not beam alone. A worktree already resolves up through its parents to the prime, so its keys already reach beams and tasks through the chain; a prime-only layer would bring back the second hub-wide place the task removes. The prime wins a fold because its file is what the hub runs on today.
+- 12-10 19:15 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-10 19:15 settle by ly:AUTONOMY: handed question #7178 on to ly:orch, because the answerer escalated: The question asks design choices the record leaves open, and I am in doubt on the rest. Q1 leans on the record's line "Bolt is P0: the prime's weft config moves into Bolt's `_lym/config/`, and the chain ends there.", which reads as every module's prime file, but the record says nothing on beam's DefaultDenied or on hubreconcile's moveBeamDefaultsToPrime, so reversing that deliberate design (PATTERN-config-layers 'Per-task beam settings') is not stated. Q2 asks whether worktree-wide keys the prime set may become the default of every beam and task worktree, and how a fold resolves a key both files set (the proposed "prime's value winning"); the record states neither, and its Scope, Decisions and Acceptance criteria sections are empty and the run has no plan. The orch or operator should make both calls.
+- 12-10 19:15 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-10 19:14 settle by ly:AUTONOMY: started an answerer for question #7178 from ly:drop-hub-max-runs:darn, because the answerer-start row gives lym the start at the run's level
+- 12-10 19:12 run-start by ly:DOBBY: started the run's first pass
+- 12-10 19:12 board-write by ly:orch: changed T11 drop-hub-max-runs: released, status draft → none, because Operator 2026-12-10 go-ahead: gjør alt
+- 12-10 19:12 board-write by ly:orch: changed T11 drop-hub-max-runs: profile light → solid, because Moving the prime config into Bolt carries data risk across modules
+- 12-10 19:12 board-write by ly:orch: changed T11 drop-hub-max-runs: body, because Operator 2026-12-10 chose option 1: Bolt is P0
+- 12-10 15:56 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-10 15:08 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-10 14:58 board-write by ly:orch: changed T11 drop-hub-max-runs: body, title
+- 12-10 14:55 board-write by ly:orch: changed T11 drop-hub-max-runs: status none → draft
+- 12-10 14:39 board-write by ly:orch: changed T11 drop-hub-max-runs: released, status draft → none
+- 12-10 14:39 board-write by ly:orch: created T11 drop-hub-max-runs (task)
 
 ## gitexec-hardening
 
@@ -109,25 +129,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 19:27 board-write by ly:orch: removed E5 gate-out-of-tenter
 - 12-10 19:03 board-write by ly:orch: changed E5 gate-out-of-tenter: depends_on, because Operator 2026-12-10: whether the gate leaves tenter waits on the study of where LLM-written code runs unconfined
 - 12-10 18:56 board-write by ly:orch: created E5 gate-out-of-tenter (note), because Operator 2026-12-10: only LLMs run under tenter; c8d19684a wrapped the gate tiers, which breaks the llm tier
-
-## drop-hub-max-runs
-
-- 12-10 19:15 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7178 to ly:drop-hub-max-runs:darn, because the orch answered the forward of the question
-- 12-10 19:15 settle by ly:orch: decision add: Every prime weft config file moves into Bolt; the prime keeps no tracked worktree layer, because The operator chose on 2026-12-10 that Bolt is P0 and the prime's weft config moves into Bolt with the chain ending there; that names every prime file, not beam alone. A worktree already resolves up through its parents to the prime, so its keys already reach beams and tasks through the chain; a prime-only layer would bring back the second hub-wide place the task removes. The prime wins a fold because its file is what the hub runs on today.
-- 12-10 19:15 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-10 19:15 settle by ly:AUTONOMY: handed question #7178 on to ly:orch, because the answerer escalated: The question asks design choices the record leaves open, and I am in doubt on the rest. Q1 leans on the record's line "Bolt is P0: the prime's weft config moves into Bolt's `_lym/config/`, and the chain ends there.", which reads as every module's prime file, but the record says nothing on beam's DefaultDenied or on hubreconcile's moveBeamDefaultsToPrime, so reversing that deliberate design (PATTERN-config-layers 'Per-task beam settings') is not stated. Q2 asks whether worktree-wide keys the prime set may become the default of every beam and task worktree, and how a fold resolves a key both files set (the proposed "prime's value winning"); the record states neither, and its Scope, Decisions and Acceptance criteria sections are empty and the run has no plan. The orch or operator should make both calls.
-- 12-10 19:15 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-10 19:14 settle by ly:AUTONOMY: started an answerer for question #7178 from ly:drop-hub-max-runs:darn, because the answerer-start row gives lym the start at the run's level
-- 12-10 19:12 run-start by ly:DOBBY: started the run's first pass
-- 12-10 19:12 board-write by ly:orch: changed T11 drop-hub-max-runs: released, status draft → none, because Operator 2026-12-10 go-ahead: gjør alt
-- 12-10 19:12 board-write by ly:orch: changed T11 drop-hub-max-runs: profile light → solid, because Moving the prime config into Bolt carries data risk across modules
-- 12-10 19:12 board-write by ly:orch: changed T11 drop-hub-max-runs: body, because Operator 2026-12-10 chose option 1: Bolt is P0
-- 12-10 15:56 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-10 15:08 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-10 14:58 board-write by ly:orch: changed T11 drop-hub-max-runs: body, title
-- 12-10 14:55 board-write by ly:orch: changed T11 drop-hub-max-runs: status none → draft
-- 12-10 14:39 board-write by ly:orch: changed T11 drop-hub-max-runs: released, status draft → none
-- 12-10 14:39 board-write by ly:orch: created T11 drop-hub-max-runs (task)
 
 ## llm-code-run-unconfined
 
