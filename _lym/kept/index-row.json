@@ -1,0 +1,18 @@
+{
+  "slug": "weaver-stops-after-parent-step",
+  "handle": "T15",
+  "title": "Weaver stops again on a step only the parent can take: reset, needs-parent re-entry, intended drift",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "f879acac41b54f6823b8f574a45b8690572bb348",
+  "landing_time": "2026-12-11T12:55:55Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
