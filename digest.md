@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:44:57Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:45:04Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T3 orch-exit-resume-followup-299ff4
+## orch-exit-resume-followup-299ff4
 
+- 12-11 09:45 landing by ly:DOBBY: orch-exit-resume-followup-299ff4: landed as 1cf9aa12ff34
 - 12-11 09:44 board-write by operator: removed T3 orch-exit-resume-followup-299ff4
 - 12-11 09:11 run-start by ly:DOBBY: started the run's first pass
 - 12-11 09:10 run-start by ly:DOBBY: started the run's first pass
