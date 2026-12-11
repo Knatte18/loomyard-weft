@@ -1,0 +1,525 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index bf161e403..a0b2e4637 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -48,7 +48,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/orchengine/watcher.go":          1221,
+ 	"internal/pairteardown/teardown.go":       1021,
+ 	"internal/planparser/validate.go":         1457,
+-	"internal/reedengine/lifecycle.go":        1299,
++	"internal/reedengine/lifecycle.go":        1278,
+ 	"internal/shedadapters/bouncer.go":        2412,
+ 	"internal/sheddriver/drive.go":            1148,
+ 	"internal/shuttleengine/run.go":           1911,
+diff --git a/internal/reedengine/doc.go b/internal/reedengine/doc.go
+index 5fb3e95a3..4b5a7cedd 100644
+--- a/internal/reedengine/doc.go
++++ b/internal/reedengine/doc.go
+@@ -27,8 +27,8 @@
+ // Geometry.BootArea is told for a hub that runs in a closed area.
+ // A session boot that finds no server answering there calls it and never starts tmux itself.
+ // The boot then creates its session on the server it started.
+-// BootArea starts the server alone: the boot holds the worktree's op lock,
+-// so a callback that waited for a session of that worktree would wait on its own caller.
++// BootArea starts the server alone: the boot holds the worktree's op lock and the hub's server lock,
++// so a callback that waited for a session of that worktree, or for either lock, would wait on its own caller.
+ // A server that answers there with no session is never reaped as stale.
+ // A session of such a hub starts every pane's shell, its first pane's included, with none of the host's startup files:
+ // bash from the area's own rc file when AreaShellRCEnv names one, with `--rcfile`,
+@@ -41,6 +41,10 @@
+ //
+ // Exactly one named tmux server per hub.
+ // The server name is derived from the hub path (ServerName), so every worktree under one hub shares that server.
++// The op lock is per worktree, so a hub-wide server lock in Geometry.LogsDir orders the hub's session boots.
++// It orders each against Down's check that no session is left and the kill-server that check decides.
++// Down ends the server only on an empty session listing, one no server answers, or one that fails with the socket free.
++// A listing that fails while a process holds the socket, or while the process table cannot be read, leaves the server up.
+ //
+ // Every session carries exactly one permanent pane beyond its strands: Selvage (ReedState.SelvagePaneID).
+ // Selvage is never a Strand (Shared Decision header-is-not-a-strand).
+diff --git a/internal/reedengine/geometry.go b/internal/reedengine/geometry.go
+index 1041dbc23..34d389af6 100644
+--- a/internal/reedengine/geometry.go
++++ b/internal/reedengine/geometry.go
+@@ -39,6 +39,7 @@ type Geometry struct {
+ 	// WorktreeRoot is the value that every strand's Worktree field is stamped with.
+ 	WorktreeRoot string
+ 	// LogsDir is the shared per-hub server's runtime log directory.
++	// It also holds the server lock, which orders the hub's session boots against a teardown that ends the server.
+ 	LogsDir string
+ 	// DiscoverSignalPath is the hub-level file a cold session boot touches to wake the watchdog daemon's discovery loop.
+ 	// Shutting the server down also writes the discovery stop marker into it.
+diff --git a/internal/reedengine/lifecycle.go b/internal/reedengine/lifecycle.go
+index 10d467570..a377f7a22 100644
+--- a/internal/reedengine/lifecycle.go
++++ b/internal/reedengine/lifecycle.go
+@@ -61,7 +61,8 @@ type DownResult struct {
+ 	// Empty in an ordinary teardown.
+ 	AbandonedSession string
+ 	// EndedServer is true when Down took its server-teardown branch:
+-	// no session was left, or the session listing errored.
++	// no session was left, no server answered the session listing,
++	// or the listing failed while no process held the server's socket.
+ 	EndedServer bool
+ }
+ 
+@@ -381,6 +382,12 @@ func (e *Engine) ensureServerAndSessionLocked() (booted bool, strippedKeys []str
+ 		return false, nil, err
+ 	}
+ 
++	serverLock, err := e.acquireServerLock()
++	if err != nil {
++		return false, nil, err
++	}
++	defer serverLock.Release()
++
+ 	// Refuse a recorded-session collision here, ahead of the spawn below.
+ 	// Doing it in loadOrInitStateLocked would come after the caller has already booted.
+ 	// A refusal must not leave a bare session on the shared per-hub server as its residue.
+@@ -869,7 +876,7 @@ func (e *Engine) Resume() (ResumeResult, error) {
+ }
+ 
+ // Down tears this worktree's session down and waits for async teardown to finish.
+-// It kills only the session, never the server, because other worktrees share the server.
++// It also ends the server, which every worktree of the hub shares, but only once no session is left on it.
+ // It waits for the server and pane-child processes to release their resources.
+ //
+ // Down is also the only lym-only escape from the foreign-session refusal in `generation.go`.
+@@ -903,40 +910,13 @@ func (e *Engine) Down() (DownResult, error) {
+ 		// Expanding a recycled pid would make this reap wait on, and then SIGKILL, an unrelated process tree.
+ 		panePIDs := e.paneProcessTreePIDsLocked()
+ 
+-		// Ignore the error: the session may already be gone, and Down must stay idempotent either way.
+-		// The exact-match target is load-bearing on this ignored-error path:
+-		// a bare -t name prefix-matches once this session is gone,
+-		// so a second down would kill a sibling worktree's session whose name shares its prefix.
+-		// The discard is logged at Debug, so it is observable at the step-trace level without raising teardown to a Warn.
+-		if err := e.tmux.run("kill-session", "-t", exactSessionTarget(e.SessionName())); err != nil {
+-			logger.Debug("reed: best-effort kill-session failed (session may already be gone)", "socket", e.Socket(), "session", e.SessionName(), "err", err)
+-		}
+-
+-		// Tidy the server only if no sessions remain.
+-		// An empty list-sessions covers both zero sessions and no server, because tmux does not distinguish them.
+-		// kill-server is harmless in both cases.
+-		// An errored list-sessions means the socket holder is unreachable;
+-		// a zombie server cannot host healthy sibling sessions, so it is torn down too rather than left holding the socket.
+-		var serverErr error
+-		if out, err := e.tmux.output(listSessionsArgv(runtime.GOOS, "#{session_name}")...); err != nil || strings.TrimSpace(out) == "" {
+-			result.EndedServer = true
+-			logger.Info("reed: tearing down tmux server", "socket", e.Socket(), "serverPID", serverPID)
+-			// Written before kill-server so the stop is asked for whether or not the server then confirms gone.
+-			e.writeDiscoverStop()
+-			// kill-server is best-effort: a server that does not confirm gone is reported at Warn by the check below,
+-			// so a failed kill-server needs only a Debug line.
+-			if err := e.tmux.run("kill-server"); err != nil {
+-				logger.Debug("reed: best-effort kill-server failed", "socket", e.Socket(), "serverPID", serverPID, "err", err)
+-			}
+-			ensureGone := e.ensureServerGone
+-			if ensureGone == nil {
+-				ensureGone = e.ensureServerGoneLocked
+-			}
+-			serverErr = ensureGone(serverPID)
+-			if serverErr != nil {
+-				logger.Warn("reed: server did not confirm gone after kill-server", "socket", e.Socket(), "serverPID", serverPID, "err", serverErr)
+-			}
++		serverLock, err := e.acquireServerLock()
++		if err != nil {
++			return err
+ 		}
++		ended, serverErr := e.endSessionAndEmptyServerLocked(serverPID)
++		serverLock.Release()
++		result.EndedServer = ended
+ 
+ 		// ALWAYS reap this session's pane child subtree, even when the server teardown above hit trouble.
+ 		// A slow or failed server death must never skip the pane reap:
+diff --git a/internal/reedengine/lifecycle_test.go b/internal/reedengine/lifecycle_test.go
+index 6f96be9e7..cf7495966 100644
+--- a/internal/reedengine/lifecycle_test.go
++++ b/internal/reedengine/lifecycle_test.go
+@@ -18,7 +18,6 @@ import (
+ 	"testing"
+ 	"time"
+ 
+-	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/reedengine/render"
+ 	"github.com/Knatte18/loomyard/internal/testkit/logcapture"
+@@ -557,41 +556,6 @@ func TestPlanResumeLaunches_ThreeLifecycleStates(t *testing.T) {
+ 	}
+ }
+ 
+-// TestDown_WritesTheDiscoverStopWhenTheSessionListingFails pins that Down asks the hub's watchdog to stop.
+-// It does so when the session listing errors, since an unreachable socket holder is torn down like an empty server.
+-// A cold boot's touch then turns the stop back into an ordinary discover.
+-func TestDown_WritesTheDiscoverStopWhenTheSessionListingFails(t *testing.T) {
+-	tiergate.Require(t, 0)
+-	e := newTestEngine(t)
+-	scratch := fabriclayout.HubScratchDir(e.geom.HubPath)
+-	signalPath := filepath.Join(scratch, DiscoverSignalFileName)
+-	if err := os.MkdirAll(scratch, 0o755); err != nil {
+-		t.Fatal(err)
+-	}
+-	e.geom.DiscoverSignalPath = signalPath
+-	fake := installFakeTmux(t, e)
+-	// A dead pane is listed but never reaped, so the test touches no real process.
+-	fake.answer("list-panes", "%1 1 0 80 24 4242\n", nil)
+-	fake.answer("list-sessions", "", errors.New("no server"))
+-
+-	result, err := e.Down()
+-	if err != nil {
+-		t.Fatalf("Down() error = %v; want nil", err)
+-	}
+-	if !result.EndedServer {
+-		t.Error("Down().EndedServer = false; want true")
+-	}
+-	content, readErr := os.ReadFile(signalPath)
+-	if readErr != nil || string(content) != DiscoverStopMarker {
+-		t.Fatalf("read %s = %q, %v; want exactly %q", signalPath, content, readErr, DiscoverStopMarker)
+-	}
+-	e.touchDiscoverSignal()
+-	info, err := os.Stat(signalPath)
+-	if err != nil || info.Size() != 0 {
+-		t.Errorf("after touchDiscoverSignal stat %s = %v, %v; want an existing empty file", signalPath, info, err)
+-	}
+-}
+-
+ // TestWithRevivalFirst_RevivesEarlierWorktreesThenRerunsTheStep pins the revival helper's sequence.
+ // Given a list of fake revive functions, the predecessors run in list order.
+ // The booter's own entry and later entries are never called, and a failing predecessor is skipped.
+diff --git a/internal/reedengine/lifecycleplan_test.go b/internal/reedengine/lifecycleplan_test.go
+index fb37d81fc..f7295c682 100644
+--- a/internal/reedengine/lifecycleplan_test.go
++++ b/internal/reedengine/lifecycleplan_test.go
+@@ -30,7 +30,10 @@ func downEngine(t *testing.T, sessionListing string) (*Engine, *fakeTmux) {
+ 
+ // TestDown_WritesTheDiscoverStopOnlyWhenItEndsTheServer pins that Down asks the hub's watchdog to stop.
+ // The stop goes through the discover signal file, and only on Down's server-teardown branch.
++// Down takes that branch on an empty session listing, one no server answers, or one that fails with the socket free.
++// It never takes it on a listing that fails while a process holds the socket or the socket scan fails.
+ // It also pins that a write failure or an unconfirmed server death never hides the stop or swallows the error.
++// Down holds the hub-wide server lock across its kill-session, its session listing and its kill-server.
+ // A cold boot's touch turns a stop back into an ordinary discover.
+ // A Down over a corrupt reed.json that leaves a sibling live lists the session's panes in every window to reap them.
+ // It then kills its own session by its exact name, and deletes the state.
+@@ -41,6 +44,9 @@ func TestDown_WritesTheDiscoverStopOnlyWhenItEndsTheServer(t *testing.T) {
+ 	tests := []struct {
+ 		name            string
+ 		siblingLive     bool
++		listingErr      error
++		socketPIDs      []int
++		socketScanErr   error
+ 		noPathTold      bool
+ 		pathIsDirectory bool
+ 		corruptState    bool
+@@ -52,6 +58,10 @@ func TestDown_WritesTheDiscoverStopOnlyWhenItEndsTheServer(t *testing.T) {
+ 	}{
+ 		{name: "LastSession", wantEnded: true, wantMarker: true},
+ 		{name: "SiblingLive", siblingLive: true, corruptState: true},
++		{name: "NoServerAnswersTheListing", listingErr: errors.New("no server running on /tmp/tmux-1000/lym-hub"), wantEnded: true, wantMarker: true},
++		{name: "ListingFailsWithAProcessOnTheSocket", listingErr: errors.New("lost server"), socketPIDs: []int{5151}},
++		{name: "ServerExitsDuringTheListing", listingErr: errors.New("exit status 1: server exited unexpectedly"), wantEnded: true, wantMarker: true},
++		{name: "ListingAndSocketScanFail", listingErr: errors.New("lost server"), socketScanErr: errors.New("list /proc: permission denied")},
+ 		{name: "NoPathTold", noPathTold: true, wantEnded: true},
+ 		{name: "PathIsDirectory", pathIsDirectory: true, wantEnded: true, wantWarn: true},
+ 		{name: "ServerNotConfirmedGone", goneErr: notGone, wantEnded: true, wantMarker: true, wantErr: notGone},
+@@ -64,6 +74,18 @@ func TestDown_WritesTheDiscoverStopOnlyWhenItEndsTheServer(t *testing.T) {
+ 				listing = "sibling\n"
+ 			}
+ 			e, fake := downEngine(t, listing)
++			var unlocked []string
++			for _, verb := range []string{"kill-session", "list-sessions", "kill-server"} {
++				fake.answerFunc(verb, func([]string) (string, error) {
++					if !serverLockHeld(t, e) {
++						unlocked = append(unlocked, verb)
++					}
++					if verb == "list-sessions" {
++						return listing, tt.listingErr
++					}
++					return "", nil
++				})
++			}
+ 			scratch := fabriclayout.HubScratchDir(e.geom.HubPath)
+ 			signalPath := filepath.Join(scratch, DiscoverSignalFileName)
+ 			if err := os.MkdirAll(scratch, 0o755); err != nil {
+@@ -77,6 +99,7 @@ func TestDown_WritesTheDiscoverStopOnlyWhenItEndsTheServer(t *testing.T) {
+ 					t.Fatal(err)
+ 				}
+ 			}
++			e.serverProcesses = func() ([]int, error) { return tt.socketPIDs, tt.socketScanErr }
+ 			if tt.goneErr != nil {
+ 				e.ensureServerGone = func(int) error { return tt.goneErr }
+ 			}
+@@ -105,6 +128,9 @@ func TestDown_WritesTheDiscoverStopOnlyWhenItEndsTheServer(t *testing.T) {
+ 			if got := fake.Count("kill-server"); (got == 1) != tt.wantEnded || got > 1 {
+ 				t.Errorf("kill-server calls = %d; want the server ended = %v", got, tt.wantEnded)
+ 			}
++			if len(unlocked) != 0 {
++				t.Errorf("tmux calls Down made without the server lock = %v; want none", unlocked)
++			}
+ 			if tt.corruptState {
+ 				if got, want := fake.Sequence(sessionListVerb, "kill-session"), []string{sessionListVerb, "kill-session"}; !slices.Equal(got, want) {
+ 					t.Errorf("Down() tmux sequence = %v; want %v", got, want)
+diff --git a/internal/reedengine/lock.go b/internal/reedengine/lock.go
+index 07bebfaaf..044e775f6 100644
+--- a/internal/reedengine/lock.go
++++ b/internal/reedengine/lock.go
+@@ -53,6 +53,9 @@ type Engine struct {
+ 	scrub EnvScrub
+ 	// ensureServerGone is a test seam for the wait after kill-server; nil selects the production wait.
+ 	ensureServerGone func(serverPID int) error
++	// serverProcesses is a test seam for the socket scan that decides a failed session listing in Down.
++	// nil selects the OS process table.
++	serverProcesses func() ([]int, error)
+ 	// reapTimeout bounds how long a teardown waits for pane children and the server to exit before it force-kills them.
+ 	// New sets it to reapExitTimeout, and a test of the force-kill sets a short one.
+ 	reapTimeout time.Duration
+diff --git a/internal/reedengine/proctree_linux.go b/internal/reedengine/proctree_linux.go
+index a64fb606c..55b1d4086 100644
+--- a/internal/reedengine/proctree_linux.go
++++ b/internal/reedengine/proctree_linux.go
+@@ -4,6 +4,7 @@
+ package reedengine
+ 
+ import (
++	"fmt"
+ 	"os"
+ 	"path/filepath"
+ 	"strconv"
+@@ -106,11 +107,18 @@ func sessionMemberPIDs(sessions []int) []int {
+ 
+ // serverProcessesOnSocket returns OS pids of processes on this engine's socket,
+ // scanned from /proc/*/cmdline. Returns nil on read failure.
+-// It is a backstop only: liveness is decided by tmux's CLI reporting no server.
+ func (e *Engine) serverProcessesOnSocket() []int {
++	pids, _ := e.socketProcesses()
++	return pids
++}
++
++// socketProcesses returns OS pids of processes on this engine's socket, scanned from /proc/*/cmdline,
++// and an error when /proc cannot be listed, so a caller can tell a failed scan from a free socket.
++// A process that exits mid-scan is skipped.
++func (e *Engine) socketProcesses() ([]int, error) {
+ 	entries, err := os.ReadDir("/proc")
+ 	if err != nil {
+-		return nil
++		return nil, fmt.Errorf("list /proc: %w", err)
+ 	}
+ 	var procs []ProcCmdline
+ 	for _, entry := range entries {
+@@ -127,5 +135,5 @@ func (e *Engine) serverProcessesOnSocket() []int {
+ 		argv := strings.Split(strings.TrimSuffix(string(raw), "\x00"), "\x00")
+ 		procs = append(procs, ProcCmdline{PID: pid, Argv: argv})
+ 	}
+-	return matchSocketCmdlines(procs, e.cfg.Tmux, e.Socket())
++	return matchSocketCmdlines(procs, e.cfg.Tmux, e.Socket()), nil
+ }
+diff --git a/internal/reedengine/proctree_windows.go b/internal/reedengine/proctree_windows.go
+index 3b025aa92..169028cc8 100644
+--- a/internal/reedengine/proctree_windows.go
++++ b/internal/reedengine/proctree_windows.go
+@@ -76,6 +76,13 @@ func tmuxProcessName(binary string) string {
+ // That query is the only reliable liveness signal on Windows.
+ // Returns nil on query failure; callers degrade to best-effort behavior.
+ func (e *Engine) serverProcessesOnSocket() []int {
++	pids, _ := e.socketProcesses()
++	return pids
++}
++
++// socketProcesses returns OS pids on this engine's socket, read through Get-CimInstance Win32_Process,
++// and an error when the query fails, so a caller can tell a failed query from a free socket.
++func (e *Engine) socketProcesses() ([]int, error) {
+ 	// The Name filter must match the configured binary: any other name finds no server,
+ 	// so the probe reports the socket as clear and the server leaks.
+ 	script := fmt.Sprintf(
+@@ -86,7 +93,7 @@ func (e *Engine) serverProcessesOnSocket() []int {
+ 	logger.Debug("reedengine: spawning process-tree probe", "shell", e.cfg.Shell, "socket", e.Socket())
+ 	out, err := exec.Command(e.cfg.Shell, "-NoProfile", "-NonInteractive", "-Command", script).Output()
+ 	if err != nil {
+-		return nil
++		return nil, fmt.Errorf("query the process table for socket %s: %w", e.Socket(), err)
+ 	}
+ 	var pids []int
+ 	for _, line := range strings.Split(strings.TrimSpace(string(out)), "\n") {
+@@ -95,5 +102,5 @@ func (e *Engine) serverProcessesOnSocket() []int {
+ 			pids = append(pids, pid)
+ 		}
+ 	}
+-	return pids
++	return pids, nil
+ }
+diff --git a/internal/reedengine/serverlock.go b/internal/reedengine/serverlock.go
+new file mode 100644
+index 000000000..6c69e1731
+--- /dev/null
++++ b/internal/reedengine/serverlock.go
+@@ -0,0 +1,99 @@
++// serverlock.go holds the hub-wide server lock and Down's session teardown, which may end the hub's shared tmux server.
++// Every worktree of a hub shares one server while each holds an op lock of its own,
++// so the server lock is what orders one worktree's check that no session is left against another's session boot.
++
++package reedengine
++
++import (
++	"fmt"
++	"os"
++	"path/filepath"
++	"runtime"
++	"strings"
++
++	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// serverLockFileName names the server lock file, in the hub-wide directory Geometry.LogsDir names.
++const serverLockFileName = "reed-server.lock"
++
++// acquireServerLock takes the hub-wide server lock, blocking until it is free.
++// A session boot holds it from its check that the session is absent through its spawn.
++// Down holds it from killing its session through the server teardown.
++// No boot therefore lands between Down's check that no session is left and the kill-server that check decides.
++// It is taken only while the op lock is held, never the other way round, and it is non-reentrant.
++func (e *Engine) acquireServerLock() (*lock.FileLock, error) {
++	dir := e.geom.LogsDir
++	if err := os.MkdirAll(dir, 0o755); err != nil {
++		return nil, fmt.Errorf("create %s: %w", dir, err)
++	}
++	l, err := lock.AcquireWriteLock(filepath.Join(dir, serverLockFileName))
++	if err != nil {
++		return nil, fmt.Errorf("acquire reed server lock: %w", err)
++	}
++	return l, nil
++}
++
++// endSessionAndEmptyServerLocked kills this worktree's session, then ends the server when no session is left on it.
++// It reports whether it ended the server, and the error of a server that did not confirm gone.
++// serverPID is the server's pid, read before the session was killed.
++// A failed session listing leaves the server up while a process holds the socket or the process table cannot be read.
++// The failure may be transient, and the server may still host sibling worktrees' sessions.
++// The OS process table decides a failed listing rather than its error text.
++// A server exits by itself once its last session is killed, and a listing that races the exit fails with varied text.
++// The caller holds the server lock across the call.
++func (e *Engine) endSessionAndEmptyServerLocked(serverPID int) (ended bool, err error) {
++	// Ignore the error: the session may already be gone, and Down must stay idempotent either way.
++	// The exact-match target is load-bearing on this ignored-error path:
++	// a bare -t name prefix-matches once this session is gone,
++	// so a second down would kill a sibling worktree's session whose name shares its prefix.
++	// The discard is logged at Debug, so it is observable at the step-trace level without raising teardown to a Warn.
++	if err := e.tmux.run("kill-session", "-t", exactSessionTarget(e.SessionName())); err != nil {
++		logger.Debug("reed: best-effort kill-session failed (session may already be gone)", "socket", e.Socket(), "session", e.SessionName(), "err", err)
++	}
++
++	// An empty listing means no session is left.
++	// A no-server error, or a failed listing while no process holds the socket, means nothing answers on it.
++	// kill-server is harmless in each case, and a socket holder that does not answer hosts no sibling session.
++	out, err := e.tmux.output(listSessionsArgv(runtime.GOOS, "#{session_name}")...)
++	if err != nil && !IsNoServer(err) {
++		scanSocket := e.serverProcesses
++		if scanSocket == nil {
++			scanSocket = e.socketProcesses
++		}
++		pids, scanErr := scanSocket()
++		if scanErr != nil {
++			logger.Warn("reed: session listing and socket scan failed, leaving the tmux server up",
++				"socket", e.Socket(), "session", e.SessionName(), "err", err, "scanErr", scanErr)
++			return false, nil
++		}
++		if len(pids) > 0 {
++			logger.Warn("reed: session listing failed with a process on the socket, leaving the tmux server up",
++				"socket", e.Socket(), "session", e.SessionName(), "pids", pids, "err", err)
++			return false, nil
++		}
++		logger.Debug("reed: session listing failed with no process on the socket", "socket", e.Socket(), "err", err)
++	}
++	if err == nil && strings.TrimSpace(out) != "" {
++		return false, nil
++	}
++
++	logger.Info("reed: tearing down tmux server", "socket", e.Socket(), "serverPID", serverPID)
++	// Written before kill-server so the stop is asked for whether or not the server then confirms gone.
++	e.writeDiscoverStop()
++	// kill-server is best-effort: a server that does not confirm gone is reported at Warn by the check below,
++	// so a failed kill-server needs only a Debug line.
++	if err := e.tmux.run("kill-server"); err != nil {
++		logger.Debug("reed: best-effort kill-server failed", "socket", e.Socket(), "serverPID", serverPID, "err", err)
++	}
++	ensureGone := e.ensureServerGone
++	if ensureGone == nil {
++		ensureGone = e.ensureServerGoneLocked
++	}
++	if err := ensureGone(serverPID); err != nil {
++		logger.Warn("reed: server did not confirm gone after kill-server", "socket", e.Socket(), "serverPID", serverPID, "err", err)
++		return true, err
++	}
++	return true, nil
++}
+diff --git a/internal/reedengine/serverlock_test.go b/internal/reedengine/serverlock_test.go
+new file mode 100644
+index 000000000..317ba5c4f
+--- /dev/null
++++ b/internal/reedengine/serverlock_test.go
+@@ -0,0 +1,65 @@
++// serverlock_test.go pins at tier0 that a boot holds the hub-wide server lock from its session check through its spawn.
++
++package reedengine
++
++import (
++	"errors"
++	"path/filepath"
++	"slices"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/lock"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// serverLockHeld reports whether something holds e's server lock, by trying to take it and releasing it at once.
++func serverLockHeld(t *testing.T, e *Engine) bool {
++	t.Helper()
++	l, locked, err := lock.TryAcquireWriteLock(filepath.Join(e.geom.LogsDir, serverLockFileName))
++	if err != nil {
++		t.Errorf("try the server lock: %v", err)
++		return false
++	}
++	if locked {
++		l.Release()
++	}
++	return !locked
++}
++
++// TestEnsureServerAndSession_HoldsTheServerLockFromItsSessionCheckThroughItsSpawn pins the boot's lock discipline.
++// A boot holds the server lock on every session check it makes and on the spawn that follows them.
++// A sibling worktree's Down then cannot find the server empty and end it between that check and the spawn.
++func TestEnsureServerAndSession_HoldsTheServerLockFromItsSessionCheckThroughItsSpawn(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	e, fake := reviveTestEngine(t)
++	// A told tmux runs the spawn's new-session through the fake, so the fake sees whether the spawn holds the lock.
++	e.toldTmux = true
++	spawnRefused := errors.New("spawn refused")
++	var locked, unlocked []string
++	record := func(verb string, err error) {
++		fake.answerFunc(verb, func([]string) (string, error) {
++			if serverLockHeld(t, e) {
++				locked = append(locked, verb)
++			} else {
++				unlocked = append(unlocked, verb)
++			}
++			return "", err
++		})
++	}
++	record("has-session", exitCodeErr{code: 1})
++	record("list-sessions", nil)
++	record("new-session", spawnRefused)
++
++	_, _, err := e.ensureServerAndSessionLocked()
++
++	if !errors.Is(err, spawnRefused) {
++		t.Fatalf("ensureServerAndSessionLocked() error = %v; want the scripted spawn refusal", err)
++	}
++	if len(unlocked) != 0 {
++		t.Errorf("boot calls made without the server lock = %v; want none", unlocked)
++	}
++	if !slices.Contains(locked, "has-session") || !slices.Contains(locked, "new-session") {
++		t.Errorf("boot calls made under the server lock = %v; want has-session and new-session among them", locked)
++	}
++}
