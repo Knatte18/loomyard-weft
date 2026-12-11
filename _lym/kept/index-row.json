@@ -1,0 +1,16 @@
+{
+  "slug": "creel-cross-hub-reply-sender",
+  "handle": "T21",
+  "title": "Creel daemon: a wrong-strand reply, a torn journal line and machine dedup by id",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "76f66afb0a95f1f87499398a2325a95377edf080",
+  "landing_time": "2026-12-11T12:44:30Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
