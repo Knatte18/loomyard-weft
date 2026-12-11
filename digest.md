@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:43:31Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:43:33Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T23 shuttle-run-record-stale-save
+
+- 12-11 10:43 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: handle B2 → T23, kind note → task, status none → draft
 
 ## T15 weaver-stops-after-parent-step
 
