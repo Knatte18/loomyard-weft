@@ -356,7 +356,7 @@
       "isolated": false,
       "brief": "",
       "body": "Imported from [issue #434](https://github.com/Knatte18/loomyard/issues/434).\n\n## What happened\n\nFinalize halted at three separate times, and each wrote a halt note.\nAll three notes report `history_entries: 19` and end their history with the same line, the time of the first halt:\n\n```\n- Finalize / stuck / 2026-12-11T06:41:22Z\n```\n\nThe second and third halts happened about 8 and 11 minutes later (`shed: step done ... outcome=stuck state=blocked`).\n\n## Why it is abnormal\n\nThe status history folds a repeated budget-exempt Stuck into its last entry, counting it in `Repeats` and `LastAt` (`appendOrFold` in `internal/shedengine/run.go`).\nThe halt note's history rows carry only producer, outcome, first time and route (`internal/loomcli/halt.go`, `internal/haltnote`),\nso a note for a repeat halt reads as stale and does not show that it is a repeat or when it happened.\n\n## What to do\n\nRender the repeat count and last time on a folded history row of the halt note.\n\nProvenance: task `gitexec-hardening`, notes `loom-halt-2.md`, `loom-halt-3.md`.\n",
-      "status": "landing · Finalize",
+      "status": "done",
       "created": "2026-12-11T07:39:10Z",
       "revised": "2026-12-11T08:00:50Z",
       "released": "2026-12-11T08:01:01Z",
