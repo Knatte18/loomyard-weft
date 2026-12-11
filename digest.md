@@ -1,7 +1,26 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:57:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:58:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T7 weft-history-squash
+
+- 12-11 18:58 board-write by operator: changed T7 weft-history-squash: discussed, record_body_sha256
+- 12-11 18:45 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 18:45 settle by ly:orch: resume
+- 12-11 18:45 settle by ly:orch: circling continue: Discussion-Bouncer round 1
+- 12-11 18:45 settle by ly:orch: decision add: Operator confirms the design: squash at the first dobby action of a new day, because The entry asked for the operator on this data-risk design; the operator gave it in chat and named when the daily run fires.
+- 12-11 18:44 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
+- 12-11 18:33 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 18:33 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 18:33 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 18:33 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
+- 12-11 18:33 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
+- 12-11 18:02 run-start by ly:DOBBY: started the run's first pass
+- 12-11 18:02 board-write by ly:orch: changed T7 weft-history-squash: released, status draft → none
+- 12-11 18:02 board-write by ly:orch: changed T7 weft-history-squash: profile none → solid, recipe none → motif
+- 12-11 18:02 board-write by ly:orch: changed T7 weft-history-squash: handle E10 → T7, kind note → task, status none → draft
+- 12-11 18:01 board-write by ly:orch: created E10 weft-history-squash (note)
 
 ## kwinplace-no-user-journal
 
@@ -55,24 +74,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## autonomy-cells-overrides
 
 - 12-11 18:47 run-start by ly:DOBBY: started the run's first pass
-
-## weft-history-squash
-
-- 12-11 18:45 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 18:45 settle by ly:orch: resume
-- 12-11 18:45 settle by ly:orch: circling continue: Discussion-Bouncer round 1
-- 12-11 18:45 settle by ly:orch: decision add: Operator confirms the design: squash at the first dobby action of a new day, because The entry asked for the operator on this data-risk design; the operator gave it in chat and named when the daily run fires.
-- 12-11 18:44 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
-- 12-11 18:33 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 18:33 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 18:33 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 18:33 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-11 18:33 settle by arbiter: driver spawn at awaiting of Discussion-Bouncer: arbiter spawned, to attempt-1
-- 12-11 18:02 run-start by ly:DOBBY: started the run's first pass
-- 12-11 18:02 board-write by ly:orch: changed T7 weft-history-squash: released, status draft → none
-- 12-11 18:02 board-write by ly:orch: changed T7 weft-history-squash: profile none → solid, recipe none → motif
-- 12-11 18:02 board-write by ly:orch: changed T7 weft-history-squash: handle E10 → T7, kind note → task, status none → draft
-- 12-11 18:01 board-write by ly:orch: created E10 weft-history-squash (note)
 
 ## T1 finalize-whole-tree-again
 
