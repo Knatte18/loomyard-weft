@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:12:20Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:12:49Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenter-placeholders-state-probe
 
+- 12-11 12:12 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7325 to ly:tenter-placeholders-state-probe:darn, because the orch answered the forward of the question
 - 12-11 12:12 settle by ly:orch: decision add: account_dir left to area-network-policy; placeholder readings follow tenter's lym-agent policy, because Two runs filling one placeholder would conflict, and area-network-policy holds the full design. Tenter's policy is what consumes the placeholders, so its meaning wins over the entry's shorter wording.
 - 12-11 12:12 settle by ly:AUTONOMY: handed question #7325 on to ly:orch, because the answerer escalated: The run's records do not settle this. The decision record holds only the Goal, a copy of the entry's body, and its Scope, Decisions and other sections are empty, with no Added after Discussion entries and no plan. The body's list under "Fill every placeholder tenter's policy uses" names `account_dir` ("the session's Claude account config directory"), so dropping it changes the run's scope. The call rests on another run's state (area-network-policy's decision record, Scope and D2), which needs a view across runs. The FYI choices also depart from the body's wording without a record line behind them: the body says `records` and `records_git_dir` are "Bolt's checkout and its git common directory" and `creel_dir` is "creel's flag directory", while darn chose the records worktree, its admin dir and creel's socket root. That is a design choice the record leaves open. Cases that hold: a view across runs, a design choice the record leaves open, and a change to the run's scope. The orch should decide on dropping account_dir and confirm or overrule the records, records_git_dir, lym_temp and creel_dir readings.
 - 12-11 12:12 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
