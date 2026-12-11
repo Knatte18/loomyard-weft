@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:14:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:14:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T17 arbiter-attempt-torn-record
+
+- 12-11 10:14 board-write by ly:orch: changed T17 arbiter-attempt-torn-record: depends_on
+- 12-11 10:05 board-write by ly:triage: changed T17 arbiter-attempt-torn-record: body, handle B2 → T17, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B6 decision-record-inplace-write into arbiter-attempt-torn-record, because triage: B2 and B6 both change the loom packages (loom label), so they bundle into one darn task, profile solid for a bundle
 
 ## T20 loop-failed-stop-dropped
 
@@ -87,10 +92,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T18 anchor-resume-drops-edits
 
 - 12-11 10:06 board-write by ly:triage: changed T18 anchor-resume-drops-edits: body, handle B2 → T18, kind note → task, priority, profile none → solid, recipe none → darn, status none → draft; merged B3 droplocal-resets-unread-tip into anchor-resume-drops-edits; merged B4 pull-replays-ended-runs into anchor-resume-drops-edits; merged B5 prune-failed-probe-reads-clean into anchor-resume-drops-edits; merged B7 remove-any-error-reads-no-origin into anchor-resume-drops-edits; merged B11 ledger-prune-drops-handovers into anchor-resume-drops-edits; merged B16 archive-tag-noop-recorded into anchor-resume-drops-edits, because Triage: B2, B3, B4, B5, B7, B11 and B16 all carry the fabric module label, so they form one group and one bundled darn task, profile solid.
-
-## T17 arbiter-attempt-torn-record
-
-- 12-11 10:05 board-write by ly:triage: changed T17 arbiter-attempt-torn-record: body, handle B2 → T17, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B6 decision-record-inplace-write into arbiter-attempt-torn-record, because triage: B2 and B6 both change the loom packages (loom label), so they bundle into one darn task, profile solid for a bundle
 
 ## T16 circling-decision-torn-wedge
 
