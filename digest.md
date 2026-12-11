@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:43:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:43:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T25 autonomy-mailbox-head-blocks
+
+- 12-11 10:43 board-write by ly:orch: changed T25 autonomy-mailbox-head-blocks: handle B7 → T25, kind note → task, status none → draft
 
 ## T24 reed-down-kills-shared-server
 
