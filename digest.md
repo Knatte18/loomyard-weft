@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:22:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:22:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## halt-note-repeat-history
+
+- 12-11 08:22 run-start by ly:DOBBY: started the run's first pass
+- 12-11 08:22 run-start by ly:DOBBY: started the run's first pass
+- 12-11 08:01 board-write by ly:orch: changed T10 halt-note-repeat-history: released, status draft → none
+- 12-11 08:00 board-write by ly:orch: changed T10 halt-note-repeat-history: profile none → light, recipe none → darn
+- 12-11 08:00 board-write by ly:orch: changed T10 halt-note-repeat-history: handle B7 → T10, kind note → task, status none → draft
 
 ## tent-policy-probe
 
@@ -28,13 +36,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 08:00 board-write by ly:orch: changed T8 orch-exit-resumes: profile none → light, recipe none → darn
 - 12-11 08:00 board-write by ly:orch: changed T8 orch-exit-resumes: handle B3 → T8, kind note → task, status none → draft
 - 12-11 07:59 board-write by ly:orch: created B3 orch-exit-resumes (note)
-
-## halt-note-repeat-history
-
-- 12-11 08:22 run-start by ly:DOBBY: started the run's first pass
-- 12-11 08:01 board-write by ly:orch: changed T10 halt-note-repeat-history: released, status draft → none
-- 12-11 08:00 board-write by ly:orch: changed T10 halt-note-repeat-history: profile none → light, recipe none → darn
-- 12-11 08:00 board-write by ly:orch: changed T10 halt-note-repeat-history: handle B7 → T10, kind note → task, status none → draft
 
 ## reed-replay-rewrap
 
