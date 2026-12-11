@@ -4442,3 +4442,5 @@
 {"time":"2026-12-11T07:07:00.452626545Z","id":"4e1fca1d85de2e2d","machine":"neve","actor":"arbiter","slug":"tent-gate-family","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
 {"time":"2026-12-11T07:07:00.546975682Z","id":"ebbf614da993d16d","machine":"neve","actor":"arbiter","slug":"tent-gate-family","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}
 {"time":"2026-12-11T07:07:01.429402783Z","id":"bcf8282b5ea59379","machine":"neve","actor":"ly:AUTONOMY","slug":"tent-gate-family","kind":"settle","what":"mailed ly:orch the run-watch item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-11T07:10:08.687701585Z","id":"3d3678e82d12192f","machine":"neve","actor":"ly:orch","kind":"config-change","what":"claude.pacing.weights.weekly_spend 5 → 1 in the default layer","why":""}
+{"time":"2026-12-11T07:10:08.687701586Z","id":"76651e4638b29d6f","machine":"neve","actor":"ly:orch","kind":"config-change","what":"claude.pacing.weights.window_room absent → 0 in the default layer","why":""}
