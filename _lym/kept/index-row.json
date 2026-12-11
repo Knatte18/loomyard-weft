@@ -1,0 +1,18 @@
+{
+  "slug": "friction-handoff-close-window",
+  "handle": "T6",
+  "title": "Hand a run's friction notes on at Land, and close the task window after Run-Shed",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "ca5e33f6a16c934f0f1527691a44902b345c3f30",
+  "landing_time": "2026-12-11T16:54:46Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/gatefix",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
