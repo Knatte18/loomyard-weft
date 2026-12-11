@@ -3,6 +3,20 @@
 The important events of the 24 hours up to 2026-12-11T18:24:26Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## code-round2-verify-fix
+
+- 12-11 18:24 landing by ly:DOBBY: code-round2-verify-fix: landed as 85740efc1be5
+- 12-11 18:14 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7503 to ly:code-round2-verify-fix:darn, because the orch answered the forward of the question
+- 12-11 18:14 settle by ly:orch: decision add: Drop the code change: the read shows no saving, because The Bouncer already verifies BLOCKING fixes before escalation (closeVerifiedBlocking, internal/shedadapters/bouncerverify.go). 64 of 67 round-1 continues carry decision-class findings that need a fixer, and 17 of 31 round-2 BLOCKING findings are defects a verify of the round-1 fix would not see, so the proposed saving does not exist.
+- 12-11 18:13 settle by ly:AUTONOMY: handed question #7503 on to ly:orch, because the answerer escalated: The records do not answer the question. The decision record has empty Scope, Decisions, Constraints and Acceptance criteria sections and no `Added after Discussion` entry. The entry (record lines 10-11) orders the read of the 31 round-2 BLOCKING findings first, but it does not say what to do when the read shows no saving. Dropping the code change and recording the outcome as declined in `docs/research/run-time-savings-study.md` and its README index entry is a design choice the record leaves open. It also changes the run's scope from a medium code change to a documentation outcome. Both cases are grounds to hand the question on to the orch. The figures in the question are the asker's own claims, and the answerer has not checked them.
+- 12-11 18:13 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
+- 12-11 18:13 settle by ly:AUTONOMY: started an answerer for question #7503 from ly:code-round2-verify-fix:darn, because the answerer-start row gives lym the start at the run's level
+- 12-11 18:09 run-start by ly:DOBBY: started the run's first pass
+- 12-11 18:08 run-start by ly:DOBBY: started the run's first pass
+- 12-11 18:08 board-write by ly:orch: changed T17 code-round2-verify-fix: released, status draft → none
+- 12-11 18:07 board-write by ly:orch: changed T17 code-round2-verify-fix: profile none → solid, recipe none → darn
+- 12-11 18:07 board-write by ly:orch: changed T17 code-round2-verify-fix: handle E7 → T17, kind note → task, status none → draft
+
 ## autonomy-forwards-prune
 
 - 12-11 18:24 landing by ly:DOBBY: autonomy-forwards-prune: landed as ec0ed67a5bff
@@ -40,19 +54,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 18:07 board-write by ly:orch: changed T15 writer-gate-runs-guards: released, status draft → none
 - 12-11 18:07 board-write by ly:orch: changed T15 writer-gate-runs-guards: profile none → light, recipe none → darn
 - 12-11 18:07 board-write by ly:orch: changed T15 writer-gate-runs-guards: depends_on, handle E5 → T15, kind note → task, status none → draft
-
-## code-round2-verify-fix
-
-- 12-11 18:14 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7503 to ly:code-round2-verify-fix:darn, because the orch answered the forward of the question
-- 12-11 18:14 settle by ly:orch: decision add: Drop the code change: the read shows no saving, because The Bouncer already verifies BLOCKING fixes before escalation (closeVerifiedBlocking, internal/shedadapters/bouncerverify.go). 64 of 67 round-1 continues carry decision-class findings that need a fixer, and 17 of 31 round-2 BLOCKING findings are defects a verify of the round-1 fix would not see, so the proposed saving does not exist.
-- 12-11 18:13 settle by ly:AUTONOMY: handed question #7503 on to ly:orch, because the answerer escalated: The records do not answer the question. The decision record has empty Scope, Decisions, Constraints and Acceptance criteria sections and no `Added after Discussion` entry. The entry (record lines 10-11) orders the read of the 31 round-2 BLOCKING findings first, but it does not say what to do when the read shows no saving. Dropping the code change and recording the outcome as declined in `docs/research/run-time-savings-study.md` and its README index entry is a design choice the record leaves open. It also changes the run's scope from a medium code change to a documentation outcome. Both cases are grounds to hand the question on to the orch. The figures in the question are the asker's own claims, and the answerer has not checked them.
-- 12-11 18:13 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-11 18:13 settle by ly:AUTONOMY: started an answerer for question #7503 from ly:code-round2-verify-fix:darn, because the answerer-start row gives lym the start at the run's level
-- 12-11 18:09 run-start by ly:DOBBY: started the run's first pass
-- 12-11 18:08 run-start by ly:DOBBY: started the run's first pass
-- 12-11 18:08 board-write by ly:orch: changed T17 code-round2-verify-fix: released, status draft → none
-- 12-11 18:07 board-write by ly:orch: changed T17 code-round2-verify-fix: profile none → solid, recipe none → darn
-- 12-11 18:07 board-write by ly:orch: changed T17 code-round2-verify-fix: handle E7 → T17, kind note → task, status none → draft
 
 ## pr-record-committer-doc
 
