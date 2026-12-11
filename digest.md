@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:09:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:14:08Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E10 farm-over-ssh-only
+
+- 12-11 15:14 board-write by ly:orch: changed E10 farm-over-ssh-only: body
+- 12-11 14:58 board-write by ly:orch: created E10 farm-over-ssh-only (note)
 
 ## autonomy-levels-matrix
 
@@ -117,10 +122,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 14:10 run-start by ly:DOBBY: started the run's first pass
 - 12-11 14:10 board-write by ly:orch: changed T2 board-raddle-wait-render-warn: released, status draft → none
 - 12-11 14:10 board-write by ly:orch: created T2 board-raddle-wait-render-warn (task); merged E1 board-note-slug-followup-c3fbd1 into board-raddle-wait-render-warn; merged B5 raddle-task-never-waits into board-raddle-wait-render-warn
-
-## E10 farm-over-ssh-only
-
-- 12-11 14:58 board-write by ly:orch: created E10 farm-over-ssh-only (note)
 
 ## tented-token-renew-ahead
 
@@ -1251,11 +1252,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 15:21 board-write by ly:orch: removed B2 relaunch-gets-no-prompt
 - 12-10 15:20 board-write by ly:orch: changed B2 relaunch-gets-no-prompt: body, title
 - 12-10 15:19 board-write by ly:orch: created B2 relaunch-gets-no-prompt (note)
-
-## cache-ttl-audit
-
-- 12-10 15:10 landing by ly:DOBBY: cache-ttl-audit: landed as 4aaf41f5b41f
-- 12-10 15:10 board-write by operator: removed T6 cache-ttl-audit
 
 ## Events with no entry
 
