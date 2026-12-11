@@ -1,6 +1,6 @@
 # Run watch posts halted for a run at Code-Bouncer that is running
 
-`run-watch-halted-while-running` · Task · bug, dobby · draft
+`run-watch-halted-while-running` · Task · bug, dobby
 
 ## Seen
 
