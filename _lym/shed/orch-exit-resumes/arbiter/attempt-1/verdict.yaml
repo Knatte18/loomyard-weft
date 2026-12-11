@@ -1,0 +1,21 @@
+verdict: resume
+reason: |-
+  The round escalated with cause decision on one finding, F1. The review is APPROVED, the judge CONVERGED, no BLOCKING finding is open, the live gate is not red, and no refusal is named.
+  F1 asks whether a resume that the session refuses only at its first turn end must still carry the exit note. On that path the watcher's existing OrchRestart.Fresh restart runs with an empty launchNote.
+  The board entry's second Idea bullet ties the fresh fallback to the one "launchOrch already does", which is the missing-transcript fallback inside the launch. The commit carries the exit note on that fallback and on the resume, so the exit relaunch's own launch always gets the note.
+  The later refused-resume restart is the watcher's generic path, shared with every resume such as a beam start's, and before this change it also carried no note on a resume. Closing it would need a new orchengine.State field that survives the watcher's re-exec onto a new binary. The entry does not ask for that.
+  I ruled F1 as an accepted gap, which leaves no fixer work. The round's fixer already fixed F2 in the change description.
+  With no BLOCKING finding, a gate that is not red, and the round below the hard cap, I accepted the round.
+verbs:
+  - |-
+    lym loom circling accept orch-exit-resumes --why "Arbiter ruling F1: accept the gap. The board entry's fresh fallback is the one launchOrch already has, so the exit note joins the exit relaunch's own launch, resumed or fresh. The watcher's later restart after a refusal seen at the first turn end is the existing fresh restart that every resume shares, and it stays as before. No BLOCKING finding is open, the live gate is not red, and the fixer already fixed F2."
+rulings:
+  - finding: F1
+    call: |-
+      Accept the gap. The exit note joins the exit relaunch's resume and its missing-transcript fresh fallback, as the board entry asks. The watcher's later fresh restart after a refusal seen at the first turn end stays the shared existing path and carries no note, as before this change.
+    follow_up:
+      title: Exit note on the fresh restart after a late resume refusal
+      body: |-
+        When an orch left in its pane is resumed and the session refuses the resume only at its first turn end, the watcher restarts it through OrchRestart.Fresh with an empty launchNote. The orch then comes back without the note that tells the operator how to end a beam or the hub. To carry the note there, the watcher has to know that the session it replaces came from an exit relaunch. A closure variable in internal/orchcli/watch.go does not survive the watcher's re-exec onto a new binary, so a durable form needs a new orchengine.State field, and ResetForFreshLaunch must decide whether to keep or clear it. The run left this out because the board entry asks only for the note on the exit relaunch's own launch.
+      labels:
+        - orch
