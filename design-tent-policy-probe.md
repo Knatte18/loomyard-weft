@@ -1,6 +1,6 @@
 # Refuse a session launch whose tent can write lym-run files
 
-`tent-policy-probe` · Task · enhancement, shuttle, claude
+`tent-policy-probe` · Task · enhancement, shuttle, claude · starting · Worktree-Create
 
 Depends on: [`worktree-config-no-exec`](design-worktree-config-no-exec.md)
 

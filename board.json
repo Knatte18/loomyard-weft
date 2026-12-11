@@ -242,6 +242,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Why\n\nThe study `docs/research/llm-code-run-unconfined.md` (paths 9, 12, 13 and 14):\nsome paths lym runs outside a tent are closed only when the tent's policy keeps their files read-only.\nlym agents never edit `_tenter/`, so lym cannot write that policy; it can check it.\n\n## What to build\n\nAt the check start before each LLM session launch, probe through tenter, with the session's own config,\nwhether the session can write any of:\n\n- the account's Claude plugin tree, whose SessionStart hooks lym runs;\n- Bolt's `_lym/config/` and `.lym/config/`;\n- the account's `settings.json` and `.credentials.json`;\n- lym's install directory, which the daemons re-execute;\n- the prebuilt `lym` binaries under Bolt's `.lym/gate/`, which other strands' gate runs execute (`gateslot/pool.go`);\n- the `.git/config`, `config.worktree` and `hooks/` of the code repository, the records store and Bolt.\n\nA writable path refuses the launch with an error naming the path and the policy file to change,\nthe same way the launch reports a tenter refusal.\nOnly while `shuttle.tenting` is on.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-10T19:27:23Z",
       "revised": "2026-12-10T20:16:08Z",
       "released": "2026-12-10T19:27:35Z",
