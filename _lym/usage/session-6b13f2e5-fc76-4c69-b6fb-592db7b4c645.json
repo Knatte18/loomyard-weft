@@ -1,0 +1,14 @@
+{
+  "session_id": "6b13f2e5-fc76-4c69-b6fb-592db7b4c645",
+  "row": "Ahead-Check",
+  "role": "ahead-check",
+  "model": "claude-opus-5-5",
+  "engine": "claude",
+  "input_tokens": 20,
+  "cache_write_tokens": 55685,
+  "cache_read_tokens": 248500,
+  "output_tokens": 2240,
+  "cost_usd": 0.37300500000000003,
+  "started": "2026-12-11T20:11:41Z",
+  "ended": "2026-12-11T20:12:20Z"
+}

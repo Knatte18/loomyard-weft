@@ -1,0 +1,15 @@
+{
+  "dependencies": [
+    {
+      "slug": "autonomy-cells-overrides",
+      "source_tip": "b1cbc9c0f1c0f629e3b445e03738161ba9a956a9",
+      "reason": "This task shares only internal/dobbyengine and internal/beamcli/dobbydeps.go with it, adding a daily job beside the cache trim, State fields, a Deps field and its wiring; that plan changes the Decide reading, the autonomy_cells resolver and readLevel in dobbydeps.go, which the squash job neither reads nor changes, so the merge is textual and dobbydeps.go's length ratchet already binds today."
+    },
+    {
+      "slug": "strand-broker-daemon",
+      "source_tip": "835fe22d9da60f50f6853ffa1045720aedf13521",
+      "reason": "This task takes nothing from the broker; the plan's one shared place is beamcli's prime tick, where card 10 adds a creel start in dobbyprime.go and keeps dobbydeps.go as it is, while the squash job lives in internal/dobbyengine with only its Deps wiring in dobbydeps.go, so nothing this task builds on moves."
+    }
+  ],
+  "verdict": "ahead"
+}

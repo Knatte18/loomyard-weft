@@ -1,11 +1,11 @@
 {
-  "current_producer": "Ahead-Check",
+  "current_producer": "Ahead-Await",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Ahead-Check",
-    "last": "Record-Seed → done",
+    "now": "Ahead-Await",
+    "last": "Ahead-Check → done",
     "wait": ""
   },
   "history": [
@@ -22,6 +22,13 @@
       "output": "/home/knatte/Code/loomyard-LYMHUB/bolt-squash-daily/_lym/discussion/decision-record.md",
       "at": "2026-12-11T20:11:39Z",
       "started_at": "2026-12-11T20:11:39Z"
+    },
+    {
+      "producer": "Ahead-Check",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/bolt-squash-daily/_lym/loom/plan-ahead.json",
+      "at": "2026-12-11T20:12:27Z",
+      "started_at": "2026-12-11T20:11:40Z"
     }
   ],
   "product": {
