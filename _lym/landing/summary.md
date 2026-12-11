@@ -1,47 +1,63 @@
-# Warn when a task body asks its run for hub setup steps it is refused
+# Warn when a task body names steps a run's session is refused
 
-A run's session is refused three steps:
-`lym fabric clone` outside its own sandbox root, a hub-wide config write, and creating a task.
-A task whose body asked its writer to clone a sandbox hub, configure it and start a run there
-stopped mid-run, and those steps had to be taken from outside it.
-This change catches such a body when the task is filed, so the steps move into the setup done before the run starts.
+A task's run cannot clone a hub, write hub-wide config or create tasks on another hub:
+`lym fabric clone` is refused outside `.lym/harden-sandbox`, `internal/configcli/hubwide.go` refuses a hub-wide write from a task session,
+and `internal/boardengine/taskguard.go` refuses a run session's new task.
+In the TypeScript hub trial (`docs/research/typescript-hub-trial.md`) a task asked its writer to clone a sandbox hub, configure it and start a run there,
+and the writer could only stop.
+
+The CLI's task writes, the board web page and the filing of a plan's parts now return a `warning` when a task's body names one of those steps.
+The warning names the steps found and says to move them into the steps the operator or the hub orch takes before the run starts.
+It never refuses the write, and no session gains the power to take the steps.
 
 ## What changes
 
 - `internal/boardengine/outsidesteps.go` holds the check.
-  It splits a task's body at blank lines and asks, per paragraph, for each step:
-  - cloning a hub: a form of "clone" and the word "hub";
-  - writing hub-wide config: a form of "config" and "hub-wide" or a hub named as another, new, sandbox, trial, second or fresh hub;
-  - creating tasks or starting runs on another hub: "task" or "run" and such a hub.
-
-  The warning names each step found once and says the operator or the hub orch takes it before the run starts.
-  Notes, projects, done tasks and hardener tasks get none; a hardener run clones hubs inside its own worktree.
-- `Board.UpsertTaskReporting` runs the check when a write files a task, turns an entry into a task or changes a task's body,
-  and `Board.PromoteTo` runs it on the task a promote makes.
-  Both return the text in a new `StepsWarning` field beside `RecordWarning`.
-- `lym board upsert` and `lym board promote` join both warnings into the envelope's existing `"warning"` key, one per line,
-  and their help says what the warning names.
-- The package doc gains a section on the check.
-  The TypeScript hub trial's study records this finding as acted on, in its preamble and its index entry.
+  `outsideRunStepsWarning` matches each paragraph of the body against pattern groups for three steps: cloning a hub, writing hub-wide config, and creating tasks on another hub.
+  A group matches when all its patterns match within one paragraph, so words split across paragraphs stay silent.
+  `addedStepsWarnings` compares the entries as loaded with the entries as the write left them.
+- `writeReportingSiblings` becomes `writeReporting` and returns a `WriteReport` holding the siblings and the steps warning.
+  `UpsertTasksBatch`, `MergeTasks` and `UpsertTaskWithRecord` now return a `WriteReport`; `UpsertResult` and `PromoteResult` gain `StepsWarning`.
+- `FileRaddle` now returns the steps warning of the tasks it filed, and its caller in `internal/loomcli/raddlewiring.go` sends each line to the run's parent,
+  who releases the filed drafts.
+  A failed notice is logged and fails nothing.
+- CLI: `upsert`, `upsert --record-file`, `upsert-batch`, `merge` and `promote` put the warning under `"warning"`, joined with any record warning; their help describes it.
+- Board web page: a create, edit or promote answers the warning beside the entry, and `board.html` shows it on the entry in the notice style until the entry's next landed write.
+- `internal/boardengine/doc.go`, `internal/boardserve/doc.go` and the board skill describe the warning.
+  The research note and its index entry record the finding as acted on.
 
 ## Design decisions
 
-- The check warns and never refuses.
-  It reads wording, so a body that only describes such a step, as an incident report does, also gets the warning;
-  a refusal on that basis would block legitimate filings.
-- It matches within one paragraph, so words far apart in a long body do not combine into a false step.
-- An edit that leaves both the body and the kind alone stays silent, so retitling or relabelling a flagged task does not repeat the warning.
-- No profile gains the power to build a hub: the refusals stay as they are, and the fix is at filing time.
-- `lym board upsert-batch`, an upsert with `--record-file`, and writes from the board's web page do not report the warning.
-  The batch verb and the web page report no per-entry warnings today, and the record-file path replaces an existing entry's record rather than filing one.
+- A task warns when it is new, its body changed, or it did not warn as loaded.
+  So a note promoted to a task, a task an upsert or merge reopens, and a task moved off the `hardener` recipe warn,
+  while retitling or relabelling a task that already warned does not repeat it.
+- A status change reports no steps warning, so a task `set-status` reopens stays silent.
+- A task whose run is a hardener run, by its own recipe or the board's `default_recipe`, is exempt: a hardener run clones hubs inside its own worktree.
+- The check reads wording, so a body that only describes such a step also warns.
+  The warning text therefore says the body *names* the steps, and tells the writer to move them only if the run is meant to take them.
+- "Another hub" matches a qualifier before `hub` (another, other, new, sandbox, trial, second, fresh), `the <name> hub`, and `hub called|named`.
+  `the <name> hub` also matches a task on the run's own hub, such as "the same hub"; the warning still holds there, since a run's session is refused creating a task on any hub.
+- The third step also matches a form of "start" followed by "run", as in "start one run there", since a run starts only from a task filed on its hub.
+- Some writes compute the warning but drop it: `FileFrontTask`, and `Board.UpsertTask`, which keeps only the task.
+  So the retro filing (`internal/retrocli`) and the merge-parent task filing (`internal/beamcli/deps.go`) file tasks without a warning reaching their caller.
+- Issue intake files notes, and a note never warns; the promote that makes it a task does.
 
-## Tests
+## To check by hand
 
-`TestStepsWarningNamesTheStepsATaskBodyAsksOfItsRun` drives upsert and promote on an in-memory board.
-It pins the exact warning for a body asking all three steps, for hub-wide config alone, for a body edit adding a step and for a promoted note.
-It pins silence for a note, a hardener task, a body asking nothing, words split across paragraphs and a title edit.
+- Patterns may miss common wordings (`internal/boardengine/outsidesteps.go`, `outsideRunSteps` and `otherHubPattern`).
+  Try bodies that name a hub by its short name, as "the hub", or set one up without the word "clone", and check which steps warn.
+  The table in `outsidesteps_test.go` covers four such wordings; others are untested.
+- The warning may overstate what the body asks (`outsideRunStepsWarning`).
+  It now says the body names the steps, but run the patterns over the open entries of a real board
+  and check that a body only describing a step reads as a harmless warning, not a false accusation.
+- Some write paths may still stay silent (`internal/boardengine/board.go`, `siblings.go`, `recordupsert.go`, `raddlefile.go`, `internal/boardserve/write.go`).
+  Confirm each path that files a task or changes its body reports the warning: `upsert --record-file` has no test row of its own,
+  and `upsert-batch` and `merge` reach the check only through the shared `writeReporting`.
+- On the board web page, save a task whose body reads "Clone a sandbox hub for the trial." and check the warning shows on the entry and clears after the next save that leaves no warning.
 
 ## Merge danger
 
 **Door:** two-way
 **Blast radius:** board
+
+The board's write results carry the change; the one reach past the board is the new notice `internal/loomcli/raddlewiring.go` sends the run's parent after filing a plan's parts.
