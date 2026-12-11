@@ -5892,3 +5892,4 @@
 {"time":"2026-12-11T21:33:07.735107042Z","id":"8fcb4d214395ee54","machine":"neve","actor":"ly:orch","kind":"config-change","what":"gate.farm.slots absent → 1 in the default layer","why":""}
 {"time":"2026-12-11T21:33:08.097275007Z","id":"e8590f4acbce6a3d","machine":"neve","actor":"ly:AUTONOMY","slug":"kwinplace-no-use-followup-7ae50c","kind":"settle","what":"mailed ly:orch the run-post item with its orch instruction","why":"the orch verdict of the item's row","class":"lym-settle"}
 {"time":"2026-12-11T21:33:12.558559151Z","id":"36bb8c1fe011c7ed","machine":"neve","actor":"ly:orch","kind":"config-change","what":"gate.farm.tier_parallel.septim.tier1 absent → 2 in the default layer","why":""}
+{"time":"2026-12-11T21:33:16.638388746Z","id":"3af0fee0141fdf3a","machine":"neve","actor":"ly:orch","kind":"config-change","what":"gate.farm.tier_parallel.septim.tier2 absent → 2 in the default layer","why":""}
