@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-11T15:45:35Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## S1 close-window-after-run-shed
+## close-window-after-run-shed
 
+- 12-11 15:45 landing by ly:DOBBY: close-window-after-run-shed: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get close-window-after-run-shed shows it
 - 12-11 15:45 board-write by operator: changed S1 close-window-after-run-shed: handle T17 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
 - 12-11 15:45 board-write by operator: changed T17 close-window-after-run-shed: discussed, record_body_sha256
 - 12-11 15:08 run-start by ly:DOBBY: started the run's first pass
