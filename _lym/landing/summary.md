@@ -1,63 +1,61 @@
-# Fill tenter's placeholders and TMPDIR; refuse a tent writing lym state
+# Fill more tenter policy placeholders and guard lym's state directory
 
-A tenter start of an agent, or of code lym runs for one, now fills every placeholder tenter's `lym-agent` policy declares that lym holds a value for.
-Before, lym filled only `worktree`, `bolt`, `git_common_dir` and `bolt_git_common_dir`.
-tenter refuses a start with a declared placeholder that has no value, so that policy could not start a session at all.
-A session launch is also refused now when its tent can write lym's per-user state directory, which holds lym's git hooks.
+The `lym-agent` tenter policy names more placeholders than lym filled, and its grants need directories that may not exist yet.
+lym also set no `TMPDIR` for a tented session.
+Separately, the launch probe guarded only the launch-script directory of lym's per-user state directory,
+though lym's own git hooks live there too.
 
 ## What changes
 
-- `tenting.ForAgent` takes the records worktree beside the agent's worktree and fills, when declared:
-  - `git_dir` and `records_git_dir`: the git directory of the worktree and of the records worktree;
-  - `records`: the records worktree, whose root holds the worktree's anchor;
-  - `lym_bin_dir` and `tenter_bin_dir`: the directory of the lym binary, which runs tenter as `lym tenter`;
-  - `lym_temp`: lym's per-user temp root;
-  - `creel_dir`: creel's socket root under it, created 0700 when absent;
-  - `tmpdir`: a session directory under the temp root, created 0700, which the program inside the confinement takes as `TMPDIR`.
-- `Confinement.TempDir` carries that directory.
-  `Line` and `Argv` set `TMPDIR` to it inside the confinement through `env`, beside `LYM_TENTED`.
-- `lymtemp.SessionDir` makes the session directory, named `s` plus four bytes of the SHA-256 of a key.
-  The sweep never takes it, since no live process holds its lock.
-  A process whose temp directory is a session directory takes the root above it as its own, as for a run directory.
-  Without that, a lym verb inside the session would open a nested temp root and miss creel's sockets.
-- `shuttleengine.AgentConfinement` wraps `ForAgent` for every start: session launches, revivals, code runs and `lym claude run`.
-  In a hub it first creates Bolt's `.lym/config`, the gate's prebuilt store and the farm listener's directory.
-  The policy names those read-only, and tenter refuses a start whose read-only path is missing.
-- The launch probe guards lym's whole per-user state directory instead of its launch-script directory alone.
-  `internal/gitexec` puts lym's git hooks directory there, and lym's unconfined programs run those hooks.
-- `tenting.Unwrap` reads past the quoted variables a line sets inside the confinement.
-  A session line has carried `'env' 'LYM_TENTED=1'` since sessions were marked, and Unwrap did not read it.
-  A revival then wrapped the stored line a second time instead of replacing its wrap.
+lym now fills these placeholders, in addition to `worktree`, `bolt`, `git_common_dir` and `bolt_git_common_dir`.
+Each is passed only when the hub's `_tenter/grants.yaml` declares it.
+
+| Placeholder | Value |
+|---|---|
+| `git_dir` | the worktree's git directory |
+| `records` | the records worktree paired with the code worktree (`<task>-weft`) |
+| `records_git_dir` | the records worktree's git directory |
+| `lym_bin_dir`, `tenter_bin_dir` | the directory of the lym binary, which runs tenter |
+| `lym_temp` | lym's per-user temp root |
+| `creel_dir` | creel's socket root under the temp root |
+| `tmpdir` | a session directory under the temp root, also set as `TMPDIR` inside the tent |
+
+- Session launches, revivals, operator launches and lym's own runs of worktree code all resolve their confinement through
+  `shuttleengine.AgentConfinement`.
+- In a hub, `AgentConfinement` first creates Bolt's `.lym/config/`, the gate's prebuilt-binary directory and `.lym/farm`.
+  A declared `creel_dir` or `tmpdir` is created too.
+- A launch is refused when the tent can write anywhere under lym's per-user state directory.
+- A policy that declares `records` or `records_git_dir` refuses a start from a checkout with no records worktree.
+
+`account_dir`, which the `lym-agent` policy also names, is not filled by this change.
+tenter refuses a declared placeholder with no value,
+so a policy that declares `account_dir` still refuses to start until something fills it.
 
 ## Design decisions
 
-- `account_dir` is not filled here.
-  A separate change fills it at every start, revivals and code runs included, where lym must look up which account a run used.
-- Where the policy's comments and the request's wording differ, the values follow the policy, since tenter consumes them.
-  - `records` is the records worktree, the anchor's checkout, not Bolt.
-  - `records_git_dir` is that worktree's git directory, not Bolt's common directory.
-    The policy requires `${records_git_dir}/commondir`, and a write grant on Bolt's common directory would cover its hooks.
-  - `lym_temp` is the temp root, not one process's run directory, which ends with the process that made it.
-  - `creel_dir` is creel's socket root, not its flag directory: the policy grants `connect` on it.
-- The session directory is keyed by the worktree root, so every start from one worktree shares one `TMPDIR`.
-  A revival rebuilds its line from an untrusted stored line and knows no session identity it could key on.
-  A fresh directory per start would leave one behind at each start.
-  The sessions of one worktree already share every grant, so sharing `TMPDIR` widens nothing.
-  The directory stays until the temp root is cleared.
-- `lym_bin_dir` and `tenter_bin_dir` both take the directory of the binary that runs tenter, since tenter is a verb of the lym binary.
-- A revived line is still not marked as a session; only its wrap now carries `TMPDIR` when the policy declares `tmpdir`.
+- The records placeholders mean what the `lym-agent` policy means by them:
+  the records worktree and its own git directory, not the Bolt checkout and its git common directory.
+  The path reaches the start through the new `shuttleengine.Config.RecordsDir`.
+- `lymtemp.SessionDir` adds a second kind of directory under the temp root: `s` plus a hash of a key, mode 0700.
+  A run directory does not fit, since its lock belongs to the starting process and a sweep would take it from under a live session.
+  `Root.Sweep` never removes a session directory, so it stays until the root is cleared.
+- The session directory is keyed on the worktree root, so every start from one worktree shares one `TMPDIR`.
+  A revival rebuilds its line from a stored line and has no session identity to key on.
+- `tenting.Unwrap` now reads past the `env` words between `--` and `sh -c`, so a revival can rewrap such a stored line.
 
-## Tests
+## To check by hand
 
-- `TestForAgent` gains rows for the git directories and records worktree, the binary directory, and the temp-root directories.
-  The temp-root row checks that `creel_dir` and `tmpdir` exist after the call.
-- `TestConfinement_Line`, `TestConfinement_Argv` and `TestUnwrap` gain rows for `TMPDIR` inside the confinement.
-- `TestRunner_StartsSessionsInTenter` pins the `records` value a hub runner passes, its anchor.
-  It also pins the state directory among the probed paths and the Bolt directories a start creates.
-- `TestSessionDir` pins the name, mode and reuse of a session directory, and that the sweep skips it.
-  `TestResolveRootPath` gains a row for a session directory.
+- `internal/tenting/tenting.go` (`forAgent`) hands a confined child a `TMPDIR` that is not a run directory.
+  `pattern/PATTERN-lym-files.md` § Temp root is amended here to allow a session directory for a process that outlives its starter.
+  lym's own runs of worktree code take it as `TMPDIR` too, though lym waits on them, so they fall outside that condition.
+  Confirm whether the rule or the code should change.
+- `forAgent` makes the `tmpdir` directory per worktree, not per session.
+  Concurrent sessions of one worktree, and lym's runs of its code, share it and nothing cleans it up between them.
+- The tests stand in for tenter.
+  Check a real launch and a revival on Linux under the `lym-agent` policy with `account_dir` left out,
+  including that the wider state-directory guard does not refuse a launch the policy should allow.
 
 ## Merge danger
 
 **Door:** two-way
-**Blast radius:** tenting
+**Blast radius:** shuttle
