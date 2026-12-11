@@ -1,0 +1,16 @@
+{
+  "slug": "gitexec-submodule-bare-guards",
+  "handle": "T4",
+  "title": "Start every git child with safe.bareRepository, submodule.recurse and diff.ignoreSubmodules set",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "07c42b4bae1c8fe6a3650ccb08f72aeb81b11927",
+  "landing_time": "2026-12-11T19:36:02Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
