@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T13:21:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T13:21:14Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## drift-active-skips-slot-wait
+
+- 12-11 13:21 landing by ly:DOBBY: drift-active-skips-slot-wait: landed as 213617f6c35e
+- 12-11 13:03 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:44 board-write by ly:orch: changed T28 drift-active-skips-slot-wait: released, status draft → none
+- 12-11 10:44 board-write by ly:orch: changed T28 drift-active-skips-slot-wait: profile none → light
+- 12-11 10:43 board-write by ly:orch: changed T28 drift-active-skips-slot-wait: handle B11 → T28, kind note → task, status none → draft
 
 ## gatefixer-await-error-kills
 
@@ -56,13 +64,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:44 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: released, status draft → none
 - 12-11 10:43 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: profile none → light
 - 12-11 10:43 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: handle B2 → T23, kind note → task, status none → draft
-
-## drift-active-skips-slot-wait
-
-- 12-11 13:03 run-start by ly:DOBBY: started the run's first pass
-- 12-11 10:44 board-write by ly:orch: changed T28 drift-active-skips-slot-wait: released, status draft → none
-- 12-11 10:44 board-write by ly:orch: changed T28 drift-active-skips-slot-wait: profile none → light
-- 12-11 10:43 board-write by ly:orch: changed T28 drift-active-skips-slot-wait: handle B11 → T28, kind note → task, status none → draft
 
 ## weaver-stops-after-parent-step
 
