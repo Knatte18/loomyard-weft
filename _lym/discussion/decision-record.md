@@ -31,3 +31,10 @@ Rationale: The entry's body states that lym never renews a token, since only Cla
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-260d78 -->
+- Ruled by arbiter on 2026-12-11, on finding F2, at round 1 at Code-Bouncer of run tented-token-expiry-restart: Accept the gap (option a). A run whose waiting process is inside a tent, such as a loom-driven producer run, gets the detection and the one notice and is never renewed. This is the record's not-renewed path. The fixer adds a Design decisions bullet to the change description that says so.
+  Follow-up work outside the run, filed as the board note tented-token-exp-followup-260d78 (Renew a failed login for runs waited on from inside a tent).
+<!-- /lym:ruling arbiter-r1-260d78 -->
