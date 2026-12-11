@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:39:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:39:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 tenter-config-di-followup-606710
+
+- 12-11 08:39 board-write by ly:triage: changed T1 tenter-config-di-followup-606710: body, handle E4 → T1, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E12 fabric-push-in-tent into tenter-config-di-followup-606710, because triage agent: E4 and E12 both change internal/fabricengine (Bolt pull paths and SpawnDetachedPush), so the same-package rule bundles them into one darn task with profile solid
+- 12-10 20:00 board-write by operator: created E4 tenter-config-di-followup-606710 (note)
 
 ## sandbox-doc-wiki-stale
 
@@ -261,10 +266,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 17:26 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: depends_on
 - 12-10 17:26 board-write by ly:orch: changed E2 tenter-config-dir-in-bolt: body
 - 12-10 09:19 board-write by ly:triage: changed E2 tenter-config-dir-in-bolt: triage_skip, because E2 is due but depends on lym-tenter-verb, itself waiting on the tenter hub: the triage_skip rule for work waiting outside this machine's agents.
-
-## E4 tenter-config-di-followup-606710
-
-- 12-10 20:00 board-write by operator: created E4 tenter-config-di-followup-606710 (note)
 
 ## E2 tenter-config-di-followup-9cd3e7
 
@@ -659,9 +660,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 10:00 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 10:00 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling F1: keep the cuts' reach to every non-orch session, opened hub sessions included; it follows the orch/non-orch line the scope already draws for auto-memory, and no opened session's role uses a denied agent type. F2-F4 fixed in round 1 (comments only); no BLOCKING finding open, live gate green.
 - 12-10 09:46 run-start by ly:DOBBY: started the run's first pass
-- 12-10 08:39 board-write by ly:orch: changed T9 setup-context-cu-followup-303c9b: released, status draft → none
-- 12-10 08:39 board-write by ly:orch: changed T9 setup-context-cu-followup-303c9b: body, profile none → light, title
-- 12-10 08:39 board-write by ly:orch: changed T9 setup-context-cu-followup-303c9b: handle E3 → T9, kind note → task, status none → draft
 
 ## tier0-refused-rungit
 
