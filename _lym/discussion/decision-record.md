@@ -201,6 +201,12 @@ Decision: Card 10 does not refuse lym reed list, status and remove, nor lym orch
 
 Rationale: D6 and the Scope license refusing only the attach, window and follow verbs. The orch stencil, row notices, creel's way forward and help texts send tented agents to these verbs, so refusing them would point those texts at refusals.
 
+### Added after Discussion (parent, 2026-12-11): Brokered attach joins only running runs
+
+Decision: Card 2 keeps running-only matching in runningMatch and attachBrokered. A finished brokered run is reached only through lym shuttle join <id>.
+
+Rationale: The overview's Shared Decision on joining a run already states running-only matching. Harvesting a finished run needs a consumed mark the broker does not record, which is new scope for the broker task.
+
 ## Constraints
 
 - Landlock ABI 9 controls a pathname unix socket connect: tenter's ruleset handles `LANDLOCK_ACCESS_FS_RESOLVE_UNIX` and tenter needs ABI 9 for its landlock layer (tenter repository, internal/landlock/ruleset.go and internal/landlock/kernel.go, `minimumLandlockABI = 9`).
