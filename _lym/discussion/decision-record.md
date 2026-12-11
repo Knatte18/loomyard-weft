@@ -34,6 +34,12 @@ Refuse a session launch whose tent can write lym's per-user state directory, as 
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-11): account_dir left to area-network-policy; placeholder readings follow tenter's lym-agent policy
+
+Decision: Drop account_dir from this run: area-network-policy's decision record D2 designs and fills it at every tenter start, revivals and code runs included, and names this entry's drop. This run fills git_dir, records, records_git_dir, lym_bin_dir, tenter_bin_dir, lym_temp, creel_dir and tmpdir, creates the directories, and adds the state-dir probe. The placeholder readings follow tenter's lym-agent policy over the body's wording: records is the task's records worktree (the anchor, <task>-weft) and records_git_dir its git admin directory; lym_temp is the lym temp root; creel_dir is creel's socket root under it.
+
+Rationale: Two runs filling one placeholder would conflict, and area-network-policy holds the full design. Tenter's policy is what consumes the placeholders, so its meaning wins over the entry's shorter wording.
+
 ## Constraints
 
 ## Auto-mode assumptions
