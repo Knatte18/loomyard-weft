@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:18:14Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:20:31Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## finalize-recurring-flakes
@@ -1530,6 +1530,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 19:20 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 19:18 board-write by operator: changed R2 area-trial-lyt: depends_on; changed T1 finalize-whole-tree-again: depends_on; removed T3 tented-tmpdir-per-session; removed T14 tenter-policy-drift-check; removed T18 finalize-recurring-flakes; removed T13 kwinplace-no-user-journal
 - 12-11 19:11 board-write by operator: created T5 bolt-squash-realign (task); created T7 bolt-squash-daily (task)
 - 12-11 18:59 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
