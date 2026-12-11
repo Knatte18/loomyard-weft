@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:39:54Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:39:59Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-account-dir
+
+- 12-11 14:39 settle by arbiter: circling continue: Code-Bouncer round 1, because F2 is settled by the decision record's Goal, which names reaching a code run's session record through the strand's GUID and FindRun (rundir.go): ruled in scope as choice (a). The fixer resolves LYM_STRAND_NAME to the live strand's GUID through reedengine.LoadState of the worktree's .lym (as sweepOrphansOpportunistic reads it), looks the run up with FindRun/findRunByStrand, matches an opened session's strand.json by that GUID, and drops findRunningRunByStrandName's newest-running-record pick, so a stale running record under a reused role name is never chosen; TestTentAccount gains a stale-record row. Round 1 holds no BLOCKING finding and the live gate is not red.
+- 12-11 14:07 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:07 board-write by ly:orch: changed T4 tent-account-dir: released, status draft → none
 
 ## gate-farm-first
 
@@ -188,11 +194,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T5 tent-credentials-out
 
 - 12-11 14:07 board-write by ly:orch: changed T5 tent-credentials-out: released, status draft → none
-
-## tent-account-dir
-
-- 12-11 14:07 run-start by ly:DOBBY: started the run's first pass
-- 12-11 14:07 board-write by ly:orch: changed T4 tent-account-dir: released, status draft → none
 
 ## closed-area
 
