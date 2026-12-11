@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:21:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:22:29Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E3 ts-farm-node-toolchain
+
+- 12-11 10:22 board-write by ly:triage: changed E3 ts-farm-node-toolchain: triage_skip, because triage: note E3 needs much manual input from the operator, so it gets triage_skip
+- 12-11 09:20 board-write by ly:orch: created E3 ts-farm-node-toolchain (note); merged F1 ts-gui-testing into ts-farm-node-toolchain, because operator 2026-12-11: take TS farm support in, with no GUI testing
+- 12-11 09:07 board-write by ly:orch: changed E7 ts-farm-node-toolchain: project none → typescript-hubs, because operator 2026-12-11: every TypeScript entry goes in its own project
+- 12-11 07:58 board-write by ly:triage: changed E7 ts-farm-node-toolchain: triage_skip, because triage: ts-farm-node-toolchain (E7) waits on machine setup outside the agents, so the skip rule applies
 
 ## bug-hunt-fabric
 
@@ -223,12 +230,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 09:10 board-write by ly:orch: changed T4 new-board-no-feature-type: profile none → speed, recipe none → darn, title, because operator 2026-12-11 triage go-ahead on items 1-7
 - 12-11 09:10 board-write by ly:orch: changed T4 new-board-no-feature-type: handle E10 → T4, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
 - 12-11 09:10 board-write by ly:orch: changed E10 new-board-no-feature-type: body, priority, because operator 2026-12-11: ship all four types with lym
-
-## E3 ts-farm-node-toolchain
-
-- 12-11 09:20 board-write by ly:orch: created E3 ts-farm-node-toolchain (note); merged F1 ts-gui-testing into ts-farm-node-toolchain, because operator 2026-12-11: take TS farm support in, with no GUI testing
-- 12-11 09:07 board-write by ly:orch: changed E7 ts-farm-node-toolchain: project none → typescript-hubs, because operator 2026-12-11: every TypeScript entry goes in its own project
-- 12-11 07:58 board-write by ly:triage: changed E7 ts-farm-node-toolchain: triage_skip, because triage: ts-farm-node-toolchain (E7) waits on machine setup outside the agents, so the skip rule applies
 
 ## F1 ts-gui-testing
 
@@ -921,5 +922,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 12:04 board-write by operator: created T2 ts-loomcli-queue-flows (task); created T3 ts-loomcli-parent-push (task); created T4 ts-loomcli-families (task)
 - 12-10 10:46 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-10 10:25 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
-- 12-10 10:22 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
