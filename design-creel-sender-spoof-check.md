@@ -1,6 +1,6 @@
 # Refuse a creel post whose claimed sender does not match its peer
 
-`creel-sender-spoof-check` · Task · feature, creel
+`creel-sender-spoof-check` · Task · feature, creel · starting · Worktree-Create
 
 Depends on: [`strand-broker-daemon`](design-strand-broker-daemon.md)
 

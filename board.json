@@ -207,6 +207,7 @@
       "isolated": false,
       "brief": "",
       "body": "## Seen\n\ntenter's lym-agent policy grants a tented session connect on every hub's creel socket, by design (ten:orch, 2026-12-11).\ntenter therefore cannot stop a tented session from posting to creel under another strand's name; only creel's daemon can.\n\n## Idea\n\nThe daemon checks each post's claimed sender against the peer it reads (SO_PEERCRED, pidfd, the strand identity record), and refuses a mismatch.\nA test posts from a tented session under another strand's name and expects the refusal.",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-11T17:15:13Z",
       "revised": "2026-12-11T18:07:38Z",
       "released": "2026-12-11T18:08:08Z",
