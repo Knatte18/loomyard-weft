@@ -5789,3 +5789,4 @@
 {"time":"2026-12-11T19:52:06.67557943Z","id":"4ba5abf0b17fc9ff","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.gate_host local → farm-first in the default layer","why":""}
 {"time":"2026-12-11T19:56:13.278358669Z","id":"a45c83841b785986","machine":"neve","actor":"operator","kind":"board-write","what":"changed T7 bolt-squash-daily: depends_on; removed T5 bolt-squash-realign","why":""}
 {"time":"2026-12-11T19:56:18.354644365Z","id":"e74c098ac90658f4","machine":"neve","actor":"ly:DOBBY","slug":"bolt-squash-realign","kind":"landing","what":"bolt-squash-realign: landed as c6d2abb3f9d0","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-11T19:58:59.346897376Z","id":"8e778436ab44dfcb","machine":"neve","actor":"ly:orch","handle":"T1","slug":"pane-scope-delegate","kind":"board-write","what":"changed T1 pane-scope-delegate: handle E4 → T1, kind note → task, status none → draft","why":""}
