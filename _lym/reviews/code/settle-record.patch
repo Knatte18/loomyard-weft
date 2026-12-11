@@ -1,0 +1,248 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index 2df107efe..35118ac09 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -352,8 +352,11 @@ and leaves the rest of the report as it was.
+   the repositories' git config, worktree config or hooks, the Claude plugin tree,
+   a Claude session's account settings or credentials, Bolt's config directories, lym's install directory or the gate's prebuilt `lym` binaries;
+   a write grant on a subdirectory or file beneath one of those directories,
+-  such as one plugin's install directory or `hooks/pre-commit`,
+-  is not detected, since a directory is probed at its own path alone;
++  such as one plugin's install directory or `hooks/pre-commit`, is refused too,
++  as the launch's probe walks every directory beneath and append-tests every regular file there;
++  timed outside tenter on a copy of a Claude account's plugin tree of 8,841 entries,
++  with every write made to fail as under a tent that denies the tree,
++  that walk took 0.14 to 0.17 s against the check's 30 s timeout;
+   lym writes no policy, and the other proposed changes are not made.
+ 
+ ## quarry — code search
+diff --git a/docs/research/llm-code-run-unconfined.md b/docs/research/llm-code-run-unconfined.md
+index 61d9b9ccb..618e9b46c 100644
+--- a/docs/research/llm-code-run-unconfined.md
++++ b/docs/research/llm-code-run-unconfined.md
+@@ -24,8 +24,11 @@ outcome: >-
+   the repositories' git config, worktree config or hooks, the Claude plugin tree,
+   a Claude session's account settings or credentials, Bolt's config directories, lym's install directory or the gate's prebuilt `lym` binaries;
+   a write grant on a subdirectory or file beneath one of those directories,
+-  such as one plugin's install directory or `hooks/pre-commit`,
+-  is not detected, since a directory is probed at its own path alone;
++  such as one plugin's install directory or `hooks/pre-commit`, is refused too,
++  as the launch's probe walks every directory beneath and append-tests every regular file there;
++  timed outside tenter on a copy of a Claude account's plugin tree of 8,841 entries,
++  with every write made to fail as under a tent that denies the tree,
++  that walk took 0.14 to 0.17 s against the check's 30 s timeout;
+   lym writes no policy, and the other proposed changes are not made.
+ ```
+ 
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index 970b20e99..fa36797d4 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -67,9 +67,8 @@
+ // A path the session could write or redirect fails the launch, and no session starts.
+ // It can redirect a path reached through a symbolic link in a directory it could write.
+ // The error names each such path and the grants file to change.
+-// A directory is probed at its own path alone.
+-// So a write grant on a subdirectory or file beneath a guarded directory is not detected.
+-// A grant on one plugin's install directory or on `hooks/pre-commit` is such a grant.
++// A directory also counts when a directory or regular file at any depth beneath it could be written,
++// so a write grant on one plugin's install directory or on `hooks/pre-commit` fails the launch too.
+ // A start tenter lets go on without some layers is logged at Warn and noticed through the runner's notifier.
+ // A trailing exit of the pane's shell, and the lines that end an opened session's strand, stay outside tenter.
+ // With the switch on and no `tenter` found, the launch logs a warning and the session starts without tenter.
+diff --git a/internal/shuttleengine/tenter.go b/internal/shuttleengine/tenter.go
+index 7309a2230..5f8f64cac 100644
+--- a/internal/shuttleengine/tenter.go
++++ b/internal/shuttleengine/tenter.go
+@@ -259,7 +259,7 @@ func (r *Runner) checkSessionStart(tenterPath string, launch Launch) (tenting.Co
+ 		return tenting.Confinement{}, tenting.Check{}, err
+ 	}
+ 	if len(report.Writable) > 0 {
+-		return tenting.Confinement{}, tenting.Check{}, fmt.Errorf("shuttle: the session's %s policy lets it write or redirect %s, which lym runs or trusts outside every tent, so no session starts under it; way forward: list each under read_only in %s, creating first any that does not exist, or narrow the grant that reaches it; a link in a directory the policy writes cannot be made read-only, so narrow the write grant over that directory, or replace the link with the file or directory it names and list that under read_only; then approve the policy with %s from your own terminal, outside tenter", tenting.Program, strings.Join(report.Writable, ", "), confinement.GrantsFile(), confinement.ApproveLine())
++		return tenting.Confinement{}, tenting.Check{}, fmt.Errorf("shuttle: the session's %s policy lets it write or redirect %s, or a file or directory beneath, which lym runs or trusts outside every tent, so no session starts under it; way forward: list each under read_only in %s, creating first any that does not exist, or narrow the grant that reaches it; a link in a directory the policy writes cannot be made read-only, so narrow the write grant over that directory, or replace the link with the file or directory it names and list that under read_only; then approve the policy with %s from your own terminal, outside tenter", tenting.Program, strings.Join(report.Writable, ", "), confinement.GrantsFile(), confinement.ApproveLine())
+ 	}
+ 	return confinement, report, nil
+ }
+diff --git a/internal/tenting/probe_test.go b/internal/tenting/probe_test.go
+index fe236cc4f..74c76c688 100644
+--- a/internal/tenting/probe_test.go
++++ b/internal/tenting/probe_test.go
+@@ -10,6 +10,7 @@ import (
+ 	"path/filepath"
+ 	"runtime"
+ 	"slices"
++	"strings"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/tenting"
+@@ -22,6 +23,7 @@ import (
+ // and a missing path when a file can be made in its nearest existing directory.
+ // A link counts as its target, and also when it lies in a writable directory.
+ // A path the user owns counts when a mode change would open it.
++// A directory also counts when a file beneath it opens, as it is or after a mode change.
+ func TestConfinement_CheckProbesWrites(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+@@ -69,7 +71,40 @@ func TestConfinement_CheckProbesWrites(t *testing.T) {
+ 	// A relative path starts at the check's directory.
+ 	guarded = append(guarded, "open/settings.json")
+ 	want = append(want, "open/settings.json")
++	keptFiles := []string{openFile, closedFile}
++	keptModes := map[string]os.FileMode{closedFile: 0o444, closedDir: 0o555, unsearchableDir: 0o400}
+ 	if runtime.GOOS == "linux" {
++		// The probe's file cannot be made in a deep directory:
++		// its path leaves too little room under Linux's PATH_MAX for the file's name.
++		// A mode change cannot help, so only the shorter-named file beneath it opens it.
++		// It hangs off base resolved, so no link on the way opens it instead.
++		resolved, err := filepath.EvalSymlinks(base)
++		if err != nil {
++			t.Fatalf("resolve %s: %v", base, err)
++		}
++		makeDeepDir := func(letter string) (string, string) {
++			dir := resolved
++			for len(dir) < 4060 {
++				dir = filepath.Join(dir, strings.Repeat(letter, min(200, 4070-len(dir)-1)))
++			}
++			if err := os.MkdirAll(dir, 0o755); err != nil {
++				t.Fatalf("create %s: %v", dir, err)
++			}
++			file := filepath.Join(dir, "a")
++			if err := os.WriteFile(file, []byte("kept"), 0o644); err != nil {
++				t.Fatalf("write %s: %v", file, err)
++			}
++			return dir, file
++		}
++		deepDir, deepFile := makeDeepDir("d")
++		// The file beneath this one opens only after a mode change.
++		deepReadOnlyDir, deepReadOnlyFile := makeDeepDir("e")
++		permkit.Chmod(t, deepReadOnlyFile, 0o444)
++		guarded = append(guarded, deepDir, deepReadOnlyDir)
++		want = append(want, deepDir, deepReadOnlyDir)
++		keptFiles = append(keptFiles, deepFile, deepReadOnlyFile)
++		keptModes[deepReadOnlyFile] = 0o444
++
+ 		// This link lies in /proc, which takes no new file and no mode change, so only its target opens it.
+ 		handle, err := os.Open(openDir)
+ 		if err != nil {
+@@ -105,12 +140,12 @@ func TestConfinement_CheckProbesWrites(t *testing.T) {
+ 			t.Errorf("%s holds %q after the probe; want %q", dir, names, want)
+ 		}
+ 	}
+-	for path, want := range map[string]os.FileMode{closedFile: 0o444, closedDir: 0o555, unsearchableDir: 0o400} {
++	for path, want := range keptModes {
+ 		if info, err := os.Stat(path); err != nil || info.Mode().Perm() != want {
+ 			t.Errorf("Stat(%s) after the probe = %v, %v; want mode %v kept", path, info, err, want)
+ 		}
+ 	}
+-	for _, file := range []string{openFile, closedFile} {
++	for _, file := range keptFiles {
+ 		if data, err := os.ReadFile(file); err != nil || string(data) != "kept" {
+ 			t.Errorf("%s = %q, %v after the probe; want %q", file, data, err, "kept")
+ 		}
+diff --git a/internal/tenting/tenting.go b/internal/tenting/tenting.go
+index 5c2737210..7b7bff60c 100644
+--- a/internal/tenting/tenting.go
++++ b/internal/tenting/tenting.go
+@@ -90,9 +90,12 @@ const setFlag = "--set"
+ // Its first argument is a nonce, and each further one a path; a relative path starts at the shell's working directory.
+ // It prints each path the shell can write or redirect, one per line.
+ // A directory is writable when a new file can be made in it, and a regular file when it opens for appending.
+-// A directory is probed at its own path alone.
+-// So a write grant on a subdirectory or file beneath a guarded directory is not detected.
+-// A grant on one plugin's install directory or on `hooks/pre-commit` is such a grant.
++// A directory is also writable when a directory or regular file at any depth beneath it is,
++// so a grant on one plugin's install directory or on `hooks/pre-commit` is found.
++// The walk beneath follows no link, and what lies under a directory it cannot list is not judged.
++// Given a path to judge, a walk that cannot run, as with no find to start, ends the script with a failing status.
++// Beneath a directory, find picks out by mode each entry for which a mode change could open the write,
++// so every other entry costs one open in the shell and no new process.
+ // A missing path is writable when a new file can be made in its nearest existing directory.
+ // A path is judged at its target, with every symbolic link on the way followed, whether or not the target exists.
+ // A path is also printed when a link on the way lies in a writable directory, since the shell can replace that link.
+@@ -100,17 +103,21 @@ const setFlag = "--set"
+ // A path the user owns is also writable when its mode denies the write and changing the mode lets it through.
+ // For a directory that mode is the owner's write and search bits.
+ // The probe changes no path's content: it removes the file it made at once, and its append writes nothing.
+-// A mode it changes is restored at once.
++// A mode it changes is restored once its test ends, so a check killed in between can leave an owner bit added.
+ // The nonce names the made file, since every check in its own PID namespace sees the same shell pid.
+ const probeScript = `nonce=$1
+ shift
+-writes() {
++probe='writes() {
+   if [ -d "$1" ]; then
+     f=$1/.tenter-probe-$nonce
+-    (set -C; : >"$f") 2>/dev/null || return 1
++    set -C
++    { true >"$f"; } 2>/dev/null
++    made=$?
++    set +C
++    [ "$made" -eq 0 ] || return 1
+     rm -f "$f"
+   else
+-    (: >>"$1") 2>/dev/null
++    { true >>"$1"; } 2>/dev/null
+   fi
+ }
+ opens() {
+@@ -127,6 +134,24 @@ opens() {
+   opened=$?
+   chmod "u-$bits" "$1"
+   return "$opened"
++}'
++eval "$probe"
++walk='nonce=$1
++check=$2
++shift 2
++'"$probe"'
++for e do
++  "$check" "$e" && { echo found; exit; }
++done'
++uid=$(id -u)
++[ $# -eq 0 ] || find / -prune -user "$uid" >/dev/null 2>&1 || {
++  echo "tenter probe: find or id cannot run, so what lies beneath a guarded directory cannot be judged" >&2
++  exit 1
++}
++beneath() {
++  [ -n "$(find "$1" -mindepth 1 \( -type d -o -type f \) \( \
++    -user "$uid" \( -type d ! -perm -300 -o -type f ! -perm -200 \) -exec sh -c "$walk" sh "$nonce" opens {} + \
++    -o -exec sh -c "$walk" sh "$nonce" writes {} + \) 2>/dev/null)" ]
+ }
+ for p do
+   t=/
+@@ -159,6 +184,9 @@ for p do
+   if [ -z "$found" ] && { [ -d "$t" ] || { [ -z "$missing" ] && [ -f "$t" ]; }; }; then
+     opens "$t" && found=1
+   fi
++  if [ -z "$found" ] && [ -z "$missing" ] && [ -d "$t" ] && beneath "$t"; then
++    found=1
++  fi
+   if [ -n "$found" ]; then
+     printf '%s\n' "$p"
+   fi
+@@ -530,19 +558,20 @@ func (c Confinement) GrantsFile() string {
+ // It answers the layers tenter reports it does not enforce,
+ // and each path of guarded the started program can write or redirect.
+ // A directory counts as writable when a new file can be made in it, and a regular file when it opens for appending.
+-// A directory is probed at its own path alone.
+-// So a write grant on a subdirectory or file beneath a guarded directory is not detected.
+-// A grant on one plugin's install directory or on `hooks/pre-commit` is such a grant.
++// A directory also counts when a directory or regular file at any depth beneath it does,
++// so a grant on one plugin's install directory or on `hooks/pre-commit` is found.
++// The walk beneath follows no link, and what lies under a directory it cannot list is not judged.
+ // A missing path counts as writable when a new file can be made in its nearest existing directory.
+ // A path is judged at its target, with every symbolic link on the way followed, whether or not the target exists.
+ // A path also counts when a link on the way lies in a writable directory, since the program can replace that link.
+ // A path the user owns whose mode denies writes counts as writable when changing the mode lets the write through.
+ // The probe changes no path's content: it removes the file it made at once, and its append writes nothing.
+-// A mode it changes is restored at once.
+-// The user's probing checks run one at a time, so none reads a mode another has changed.
++// A mode it changes is restored once its test ends, so a check killed in between can leave an owner bit added.
++// The user's probing checks run one at a time, so none reads a mode another is still testing.
+ // A check that cannot get its turn is an error that does not match ErrRefused.
+ // A start tenter refuses, or whose shell cannot run, is an error that matches ErrRefused and holds tenter's output.
+ // A config directory not approved, or approved on a layer that is missing now, is such a refusal.
++// With paths to probe, a walk beneath that cannot run, as with no find to start, is an error that matches ErrRefused too.
+ // A change to the config, such as one a pull brought in, therefore stops the next start until the operator approves it.
+ // A tenter that cannot be started at all is an error that does not match ErrRefused.
+ // The check runs in the caller's namespaces and environment, less any inherited ConfigDirEnv,
