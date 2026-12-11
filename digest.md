@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:08:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:08:27Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T2 tent-github-writ-followup-63b137
+## tent-github-writ-followup-63b137
 
+- 12-11 17:08 landing by ly:DOBBY: tent-github-writ-followup-63b137: landed as 598567aa02e8
 - 12-11 17:08 board-write by operator: removed T2 tent-github-writ-followup-63b137
 - 12-11 16:27 run-start by ly:DOBBY: started the run's first pass
 - 12-11 15:06 board-write by ly:orch: changed T2 tent-github-writ-followup-63b137: released, status draft → none
