@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## autonomy-levels-matrix
 
+- 12-11 15:47 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 15:47 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-11 15:47 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F14 (carries F12): keep ActionAcceptHeld's full cell held, as the record's ruling arbiter-r1-952e81 already rules, with follow-up note autonomy-levels-followup-952e81 tracking it; no fixer work. F13, the round's one BLOCKING finding, is fixed in 1c67c359f and 3781ec0ba and closed by the verifier; no BLOCKING entry open, live gate not red, round at the hard cap.
 - 12-11 15:36 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
