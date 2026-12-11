@@ -1,15 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:39:44Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:39:50Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
-
-## T1 tenter-config-di-followup-606710
-
-- 12-11 08:39 board-write by ly:triage: changed T1 tenter-config-di-followup-606710: body, handle E4 → T1, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E12 fabric-push-in-tent into tenter-config-di-followup-606710, because triage agent: E4 and E12 both change internal/fabricengine (Bolt pull paths and SpawnDetachedPush), so the same-package rule bundles them into one darn task with profile solid
-- 12-10 20:00 board-write by operator: created E4 tenter-config-di-followup-606710 (note)
 
 ## sandbox-doc-wiki-stale
 
+- 12-11 08:39 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7265 to ly:sandbox-doc-wiki-stale:darn, because the orch answered the forward of the question
 - 12-11 08:39 settle by ly:orch: decision add: No test seam: the fault is wording in docs only, because No code behaves wrongly: lym keeps its board and records in the weft repository, and only the docs say otherwise, so no test can fail on the merge base.
 - 12-11 08:39 settle by ly:AUTONOMY: handed question #7265 on to ly:orch, because the answerer escalated: The asker wants a 'No test seam' decision recorded, so the bug's failing-test step is waived for a docs-only fix. The records do not state that waiver. The entry's Idea asks only to rewrite the prerequisites in docs/sandbox-hub.md and sweep docs/ for wiki mentions. It carries the labels bug and docs and the profile docs, but says nothing about tests. The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, and the run has no plan. Whether a docs-only bug may skip the failing test is a design choice the record leaves open. Granting it means recording a decision, which an answerer never does. The orch decides whether to record it.
 - 12-11 08:39 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
@@ -21,6 +17,11 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 08:00 board-write by ly:orch: changed T11 sandbox-doc-wiki-stale: profile none → docs, recipe none → darn
 - 12-11 08:00 board-write by ly:orch: changed T11 sandbox-doc-wiki-stale: handle B8 → T11, kind note → task, status none → draft
 - 12-11 07:44 board-write by ly:orch: created B8 sandbox-doc-wiki-stale (note)
+
+## T1 tenter-config-di-followup-606710
+
+- 12-11 08:39 board-write by ly:triage: changed T1 tenter-config-di-followup-606710: body, handle E4 → T1, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged E12 fabric-push-in-tent into tenter-config-di-followup-606710, because triage agent: E4 and E12 both change internal/fabricengine (Bolt pull paths and SpawnDetachedPush), so the same-package rule bundles them into one darn task with profile solid
+- 12-10 20:00 board-write by operator: created E4 tenter-config-di-followup-606710 (note)
 
 ## tenting-read-fails-closed
 
