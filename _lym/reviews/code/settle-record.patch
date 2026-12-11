@@ -1,0 +1,742 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index bf161e403..fb1ef7f8a 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -43,7 +43,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/loomcli/checklist.go":           1032,
+ 	"internal/loomcli/decision.go":            2154,
+ 	"internal/loomcli/landingdeps.go":         1328,
+-	"internal/loomcli/wiring.go":              1668,
++	"internal/loomcli/wiring.go":              1667,
+ 	"internal/orchcli/start.go":               1041,
+ 	"internal/orchengine/watcher.go":          1221,
+ 	"internal/pairteardown/teardown.go":       1021,
+diff --git a/contracts/stencils/weaver/weaver-template-batch.md b/contracts/stencils/weaver/weaver-template-batch.md
+index ca054899c..7734d5c30 100644
+--- a/contracts/stencils/weaver/weaver-template-batch.md
++++ b/contracts/stencils/weaver/weaver-template-batch.md
+@@ -62,7 +62,8 @@ The code your cards need you read per card, as the steps below say, not as an up
+ 
+ {{.failure_digest}}
+ 
+-If the text above is not `none`, an earlier attempt of this batch ended without being recorded, and the text lists why.
++If the text above is not `none`, an earlier attempt of this batch ended without being recorded.
++The text says why, or which step only your parent could take and what your parent has recorded since.
+ Treat the committed tree as your starting point and check it against the cards before you build on it.
+ 
+ ## What the worktree holds
+@@ -151,9 +152,14 @@ Never write, create or delete anything under `_lym/weaver` except your own repor
+ Never push, and never run a mutating `lym fabric` verb.
+ When the work needs a step only your parent can take, stop with every finished card committed and report `NEEDS_PARENT`.
+ 
++A gate's findings may reach you after you end your turn, and a drift finding names a captured value that changed from its baseline.
++When that change is the intended result of your cards, restoring the value would undo them, and only your parent's `lym drift amend` accepts it:
++rewrite the report at `{{.report_path}}` with status `NEEDS_PARENT` and a `need` naming `lym drift amend` and each such cell, then end your turn.
++That rewrite is how you leave the change to your parent, also where the finding says only to leave it.
++
+ ## Your final action: the report
+ 
+-Your last action, after every card is committed, is writing the report to `{{.report_path}}`, exactly once:
++Your last action, after every card is committed, is writing the report to `{{.report_path}}`, exactly once, or once more when a drift finding goes to your parent as said above:
+ 
+ ```yaml
+ status: OK | FAILED | NEEDS_PARENT
+diff --git a/internal/loomcli/driftwiring.go b/internal/loomcli/driftwiring.go
+index 6fbe1b4ec..d96ae4e9e 100644
+--- a/internal/loomcli/driftwiring.go
++++ b/internal/loomcli/driftwiring.go
+@@ -486,6 +486,27 @@ func captureSpawnRequest(location *lymcwd.Location, paths driftengine.Paths, exe
+ 	}
+ }
+ 
++// weaverDriftAmendments returns the seam that reads the parent's drift amendments from the scope record at location.
++// Each amendment renders as one text: its kind, who made it and when, then its entries or accepted paths fenced.
++// No scope record reads as no amendment.
++func weaverDriftAmendments(location *lymcwd.Location) func() ([]string, error) {
++	return func() ([]string, error) {
++		scope, found, err := driftengine.ReadScope(driftengine.NewPaths(location.AnchorPath()))
++		if err != nil || !found {
++			return nil, err
++		}
++		texts := make([]string, 0, len(scope.Amendments))
++		for _, amendment := range scope.Amendments {
++			text := fmt.Sprintf("- a `%s` amendment by %s at %s", amendment.Kind, amendment.By, amendment.At)
++			if body := strings.TrimSpace(amendment.Entries + amendment.Accepted); body != "" {
++				text += "\n\n```\n" + body + "\n```"
++			}
++			texts = append(texts, text)
++		}
++		return texts, nil
++	}
++}
++
+ // sleepContext waits d, or returns the context's error once ctx ends first.
+ func sleepContext(ctx context.Context, d time.Duration) error {
+ 	timer := time.NewTimer(d)
+diff --git a/internal/loomcli/wiring.go b/internal/loomcli/wiring.go
+index a50133e83..9d9329875 100644
+--- a/internal/loomcli/wiring.go
++++ b/internal/loomcli/wiring.go
+@@ -895,9 +895,8 @@ func (c *loomCLI) wire(location *lymcwd.Location, cwd string) error {
+ 			}
+ 			return records.Head, nil
+ 		},
+-		ParentBranch: func() (string, error) {
+-			return readRecordedParentBranch(location)
+-		},
++		ParentBranch:    func() (string, error) { return readRecordedParentBranch(location) },
++		DriftAmendments: weaverDriftAmendments(location),
+ 		// Deliver sends a Weaver strand the decision entries recorded since it began.
+ 		Deliver:        weaverDeliver(location),
+ 		LanguageSkills: languageSkills,
+diff --git a/internal/shedrecipe/entries_weaver.go b/internal/shedrecipe/entries_weaver.go
+index b49170afe..5deed5618 100644
+--- a/internal/shedrecipe/entries_weaver.go
++++ b/internal/shedrecipe/entries_weaver.go
+@@ -16,6 +16,7 @@ const weaverConfigWayForward = "way forward: fix weaver.yaml with `lym config we
+ 
+ // weaverEntry is the Constructor of the weaver implementer.
+ // It resolves the row's "gates" Config key through resolveGateSpec onto the gate field of Env.WeaverDeps.
++// It names the drift entry, whose failure goes to the run's parent under a report asking for a drift amendment.
+ // It validates Env.ConfigDirs.Anchor and Env.WeaverRun.
+ // It also validates the Runner, Fixer, Reed, CommitRecords and RecordsHead seams of Env.WeaverDeps.
+ // It loads weaver.yaml under Env.ConfigDirs and resolves its ladder against Env.Models.
+@@ -66,6 +67,7 @@ func weaverEntry(row RowIdentity, cfg Config, env Env) (shedengine.ShedProducer,
+ 
+ 	deps := env.WeaverDeps
+ 	deps.Gate = gate
++	deps.DriftGate = gateDrift
+ 	deps.Config = weaverCfg
+ 	deps.Ladder = ladder
+ 	return loomshed.NewWeaverProducer(row.Name, env.ConfigDirs, env.WeaverRun, deps, env.ImplementerSeam), nil
+diff --git a/internal/weavercli/doc.go b/internal/weavercli/doc.go
+index 7ef9e765b..e0e44a532 100644
+--- a/internal/weavercli/doc.go
++++ b/internal/weavercli/doc.go
+@@ -3,5 +3,6 @@
+ // Weaver runs only as a loom row inside a hub's task worktree.
+ // The module resolves the hub location in its pre-run and refuses anywhere else; it builds no standalone wiring.
+ // The verb fills `weaverengine.ResetDeps` from the hub's geometry, the shuttle runner, reed and fabric.
++// The reset's records commit carries the run's transition trailer, so the run's last transition names the start commit.
+ // It prints one JSON envelope.
+ package weavercli
+diff --git a/internal/weavercli/reset.go b/internal/weavercli/reset.go
+index afeb9ad26..ef544a2ea 100644
+--- a/internal/weavercli/reset.go
++++ b/internal/weavercli/reset.go
+@@ -24,7 +24,9 @@ run's start commit, discarding the commits above it and the uncommitted changes
+ the run left. It restores the plan directory to its content when the run began,
+ renames the run record under a UTC-stamped name inside _lym/weaver/, clears the
+ run's scratch files but its locks, and commits the plan restore and the
+-archived record together. Webster's run directory is left as it was.
++archived record together. That commit marks the run's transition at the start
++commit, so the next resume checks origin for the start commit and not for a
++commit the reset dropped. Webster's run directory is left as it was.
+ 
+ It refuses, changing nothing, while the row's run lock is held (wait for the row
+ to stop, or pause it with "lym loom pause --after" the implementer row), while a
+diff --git a/internal/weavercli/wiring.go b/internal/weavercli/wiring.go
+index 284b78e46..09c8d2038 100644
+--- a/internal/weavercli/wiring.go
++++ b/internal/weavercli/wiring.go
+@@ -1,5 +1,6 @@
+ // wiring.go builds the seams Reset is told from a hub's task worktree location:
+ // the geometry, the shuttle runner and reed engine, and fabric's reset, history, read and commit calls.
++// The reset's records commit marks the run's transition, so the run's last transition names the start commit.
+ 
+ package weavercli
+ 
+@@ -16,6 +17,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/hubgeom"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/reedengine"
++	"github.com/Knatte18/loomyard/internal/shedrun"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengines"
+ 	"github.com/Knatte18/loomyard/internal/weaverengine"
+@@ -98,6 +100,8 @@ func resetDepsFor(loc *lymcwd.Location) (weaverengine.ResetDeps, error) {
+ 			}
+ 			return false, nil
+ 		},
++		// Commit's transition trailer matters because a resume checks origin for the code tip the run's last transition names;
++		// a tip the reset dropped would never land there, and the resume would wait on it for good.
+ 		Commit: func(msg string) error {
+ 			var present []string
+ 			for _, rel := range recordRels {
+@@ -112,7 +116,8 @@ func resetDepsFor(loc *lymcwd.Location) (weaverengine.ResetDeps, error) {
+ 			if len(present) == 0 {
+ 				return nil
+ 			}
+-			_, _, err := fabricengine.CommitAnchoredPaths(fabricengine.NewMutations(""), loc, present, msg, fabricengine.EnvSyncOptions())
++			transition := []fabriclayout.Trailer{{Key: fabriclayout.TransitionTrailerKey, Value: shedrun.ResolveRunID(loc, shedrun.SelfRunID)}}
++			_, _, err := fabricengine.CommitAnchoredPathsWithTrailers(fabricengine.NewMutations(""), loc, present, msg, transition, fabricengine.EnvSyncOptions())
+ 			return err
+ 		},
+ 		DirtyTracked: func() ([]string, error) {
+diff --git a/internal/weavercli/wiring_integration_test.go b/internal/weavercli/wiring_integration_test.go
+index a3942936f..b3c47038a 100644
+--- a/internal/weavercli/wiring_integration_test.go
++++ b/internal/weavercli/wiring_integration_test.go
+@@ -12,7 +12,9 @@ import (
+ 	"strings"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/fabriccore"
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
++	"github.com/Knatte18/loomyard/internal/fabriclayout"
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/hubforge"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+@@ -119,7 +121,13 @@ func TestResetDepsFor_SeamsResetATaskPairThroughTheHub(t *testing.T) {
+ 	if _, err := os.Stat(filepath.Join(geom.RunDir, "state.json")); !errors.Is(err, os.ErrNotExist) {
+ 		t.Errorf("stat state.json = %v; want it archived", err)
+ 	}
+-	if subject := gitkit.Git(t, h.PairRecordsSibling(slug), "log", "-1", "--format=%s"); strings.TrimSpace(subject) != "weaver: reset" {
++	message := gitkit.Git(t, h.PairRecordsSibling(slug), "log", "-1", "--format=%B")
++	if subject, _, _ := strings.Cut(message, "\n"); subject != "weaver: reset" {
+ 		t.Errorf("records head subject = %q; want the reset's commit", subject)
+ 	}
++	run, marked := fabriccore.TrailerValue(message, fabriclayout.TransitionTrailerKey)
++	recordedStart, _ := fabriccore.TrailerValue(message, hubforge.CodeTipTrailerKey)
++	if !marked || run != loc.WorktreeName || recordedStart != start {
++		t.Errorf("reset commit trailers = run %q (marked %v), start SHA %q; want the transition of run %q at the start %q", run, marked, recordedStart, loc.WorktreeName, start)
++	}
+ }
+diff --git a/internal/weaverengine/doc.go b/internal/weaverengine/doc.go
+index b0ea47f11..06b9520c3 100644
+--- a/internal/weaverengine/doc.go
++++ b/internal/weaverengine/doc.go
+@@ -42,6 +42,10 @@
+ // A FAILED report, a gate that still fails, a timeout and a missing or unparseable report are failures.
+ // A dead strand, a provider API error and a wait error from reed are machinery losses.
+ // A NEEDS_PARENT report stops the run for its need.
++// A NEEDS_PARENT report may name `lym drift amend` in its need.
++// The row's drift gate entry, failing under such a report, ends the attempt with no further re-prompt.
++// A pass_on_cap drift entry never does.
++// Only the parent's drift amendment accepts a drift the batch intends.
+ //
+ // Every attempt that ends, whatever its verdict, is recorded the same way:
+ // its outcome and cause, the batch's end commit and the report's journal entry are saved and committed.
+@@ -76,6 +80,11 @@
+ // The recorded partition is mapped onto the plan, which refuses a plan that lost or gained a card,
+ // and the plan baseline is restamped, so an edit to a card carries into the next attempt.
+ // A needs-parent stop starts again on the rung that asked, and a verify stop runs the verify again.
++// An attempt may ask for a drift amendment over a failing drift gate.
++// The needs-parent stop it leaves refuses until the parent records one.
++// The refusal comes before the restamp and starts nothing.
++// The attempt that re-enters a needs-parent stop is told the need, the drift amendments recorded since the stop,
++// and that the gates judge the tree before it asks the parent again.
+ // A stopped batch whose checks and batch gates pass at HEAD is recorded done with no spawn.
+ // A row with gate entries of its own never takes that path.
+ // Any other stopped batch, or a verify that fails again, gets one attempt or fixer on the last rung.
+diff --git a/internal/weaverengine/record.go b/internal/weaverengine/record.go
+index 294f8ea12..5bb8fac70 100644
+--- a/internal/weaverengine/record.go
++++ b/internal/weaverengine/record.go
+@@ -96,6 +96,7 @@ func endAttempt(in recordInputs) (recordOutcome, error) {
+ 	case verdictNeedsParent:
+ 		out = recordOutcome{Outcome: outcomeNeedsParent, Cause: in.Verdict.Need}
+ 		in.Record.Status = runplan.DigestStatusWaiting
++		in.Attempt.DriftGateFailed = in.Verdict.DriftGateFailed
+ 	default:
+ 		return recordOutcome{}, fmt.Errorf("weaver: attempt %d of batch %s ended with unknown verdict %q", in.Attempt.Number, in.Label, in.Verdict.Kind)
+ 	}
+diff --git a/internal/weaverengine/reentry_test.go b/internal/weaverengine/reentry_test.go
+index ae7c763bc..c908c736d 100644
+--- a/internal/weaverengine/reentry_test.go
++++ b/internal/weaverengine/reentry_test.go
+@@ -1,6 +1,7 @@
+ // reentry_test.go pins how a call of Run re-enters a stop:
+ // the stopped batch recorded done with no spawn, and the attempt or fixer on the last rung.
+-// It also pins the needs-parent step, the verify and a plan that no longer matches the recorded partition.
++// It also pins the needs-parent step and the drift a batch hands to the parent.
++// It pins the verify and a plan that no longer matches the recorded partition.
+ 
+ package weaverengine_test
+ 
+@@ -10,6 +11,7 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
++	"strings"
+ 	"testing"
+ 
+ 	"github.com/Knatte18/loomyard/internal/planindex"
+@@ -157,7 +159,12 @@ func TestRun_Reentry(t *testing.T) {
+ 	t.Run("NeedsParentStartsOnTheAskingRungAndNeverRecordsDoneWithNoSpawn", func(t *testing.T) {
+ 		t.Parallel()
+ 		fx := newRunFixture(t, 1, "one")
+-		fx.runner.scripts = []attemptScript{{report: runplan.Report{Status: runplan.ReportStatusNeedsParent, Need: "run lym fabric merge"}}, {commit: true}}
++		// The drift entry fails too, yet a need naming another step awaits no amendment.
++		fx.deps.DriftGate = "drift"
++		fx.deps.Gate = shuttleengine.GateSpec{{Name: "drift", Attempts: 1, Gate: func() (shuttleengine.GateResult, error) {
++			return shuttleengine.GateResult{Passed: true}, nil
++		}}}
++		fx.runner.scripts = []attemptScript{{report: runplan.Report{Status: runplan.ReportStatusNeedsParent, Need: "run lym fabric merge"}, failGate: "drift"}, {commit: true}}
+ 		requireStuck(t, mustRun(t, fx), "run lym fabric merge")
+ 
+ 		requireDone(t, mustRun(t, fx), 1)
+@@ -170,6 +177,71 @@ func TestRun_Reentry(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("NeedsParentOverAFailingDriftGateRefusesTheReStepUntilTheParentAmendsThenTellsTheAttempt", func(t *testing.T) {
++		t.Parallel()
++		fx := newRunFixture(t, 1, "one")
++		var amendments []string
++		fx.deps.DriftGate = "drift"
++		fx.deps.DriftAmendments = func() ([]string, error) { return amendments, nil }
++		fx.deps.Gate = shuttleengine.GateSpec{{Name: "drift", Attempts: 3, Gate: func() (shuttleengine.GateResult, error) {
++			return shuttleengine.GateResult{Passed: true}, nil
++		}}}
++		asked := runplan.Report{Status: runplan.ReportStatusNeedsParent, Need: "lym drift amend: coverage changed as the card intends"}
++		fx.runner.scripts = []attemptScript{{report: asked, failGate: "drift", commit: true}, {commit: true}}
++		requireStuck(t, mustRun(t, fx), "coverage changed as the card intends")
++
++		requireStuck(t, mustRun(t, fx), "no drift amendment has been recorded since", "lym drift amend")
++
++		if got := len(fx.runner.specs); got != 1 {
++			t.Fatalf("strands started = %d; want no attempt before the parent amends", got)
++		}
++		amendments = []string{"- a `entries` amendment by parent at 2026-12-11T10:00:00Z"}
++
++		requireDone(t, mustRun(t, fx), 1)
++
++		if got := len(fx.runner.specs); got != 2 {
++			t.Fatalf("strands started = %d; want one attempt once the parent amended", got)
++		}
++		prompt := fx.runner.specs[1].Prompt
++		for _, want := range []string{asked.Need, amendments[0]} {
++			if !strings.Contains(prompt, want) {
++				t.Errorf("re-entry prompt lacks %q", want)
++			}
++		}
++	})
++
++	t.Run("DriftGateFailureEndsTheAttemptWithNoRepromptOnceTheReportAsksTheParent", func(t *testing.T) {
++		t.Parallel()
++		fx := newRunFixture(t, 1, "one")
++		fx.deps.DriftGate = "drift"
++		fx.deps.Gate = shuttleengine.GateSpec{{Name: "drift", Attempts: 3, Gate: func() (shuttleengine.GateResult, error) {
++			return shuttleengine.GateResult{Findings: "unexpected cell: coverage changed"}, nil
++		}}}
++		fx.runner.scripts = []attemptScript{{commit: true}}
++		requireDone(t, mustRun(t, fx), 1)
++		drift := fx.runner.gates[0][1]
++		reportPath := fx.runner.specs[0].OutputFiles[0]
++
++		if got, err := drift.Gate(); err != nil || got.Passed || got.Terminal {
++			t.Errorf("drift gate under an OK report = %+v, %v; want a failure the attempt is re-prompted with", got, err)
++		}
++		other := runplan.Report{Status: runplan.ReportStatusNeedsParent, HeadSHA: "abc123", Need: "amend the plan"}
++		if err := runplan.WriteReport(reportPath, &other); err != nil {
++			t.Fatal(err)
++		}
++		if got, err := drift.Gate(); err != nil || got.Passed || got.Terminal {
++			t.Errorf("drift gate under a NEEDS_PARENT report for another step = %+v, %v; want a failure the attempt is re-prompted with", got, err)
++		}
++		asked := runplan.Report{Status: runplan.ReportStatusNeedsParent, HeadSHA: "abc123", Need: "lym drift amend: coverage is intended"}
++		if err := runplan.WriteReport(reportPath, &asked); err != nil {
++			t.Fatal(err)
++		}
++		got, err := drift.Gate()
++		if err != nil || !got.Terminal || !strings.Contains(got.Findings, asked.Need) || !strings.Contains(got.Findings, "unexpected cell: coverage changed") {
++			t.Errorf("drift gate under a NEEDS_PARENT report = %+v, %v; want a terminal failure naming the need and the drift", got, err)
++		}
++	})
++
+ 	planEdits := []struct {
+ 		name  string
+ 		slugs []string
+diff --git a/internal/weaverengine/reset.go b/internal/weaverengine/reset.go
+index f2a9bd6e1..4ce512ff6 100644
+--- a/internal/weaverengine/reset.go
++++ b/internal/weaverengine/reset.go
+@@ -52,6 +52,7 @@ type ResetDeps struct {
+ 	// RecordPending reports whether the run directory or the plan directory holds uncommitted changes.
+ 	RecordPending func() (bool, error)
+ 	// Commit commits the run directory and the plan directory with msg.
++	// The commit marks the run's transition at the task branch's tip.
+ 	Commit func(msg string) error
+ 	// DirtyTracked returns the tracked paths of the task worktree that hold uncommitted changes.
+ 	DirtyTracked func() ([]string, error)
+diff --git a/internal/weaverengine/resume.go b/internal/weaverengine/resume.go
+index eb80a6c1b..f779c7ccc 100644
+--- a/internal/weaverengine/resume.go
++++ b/internal/weaverengine/resume.go
+@@ -159,7 +159,7 @@ func resumeAttempt(deps RunDeps, st *State, plan *planparser.Plan, attempt *Atte
+ 	_, slug := runplan.BatchIdentity(batch)
+ 	label := fmt.Sprintf("%02d-%s", attempt.Batch, slug)
+ 
+-	gateSpec, err := batchGateSpec(geom, batch.Cards, deps.Gate)
++	gateSpec, err := batchGateSpec(geom, batch.Cards, deps.Gate, deps.DriftGate, attempt.ReportPath)
+ 	if err != nil {
+ 		return "", err
+ 	}
+@@ -185,7 +185,7 @@ func resumeAttempt(deps RunDeps, st *State, plan *planparser.Plan, attempt *Atte
+ 			return "", err
+ 		}
+ 		result, waitErr := run.Wait()
+-		verdict = classifyAttempt(result, waitErr, attempt.ReportPath)
++		verdict = classifyAttempt(result, waitErr, attempt.ReportPath, deps.DriftGate)
+ 	}
+ 
+ 	_, stopErr, err := settleAttempt(settleInputs{Deps: deps, State: st, Plan: plan, Batch: batch, Label: label, Record: record, Attempt: attempt, Verdict: verdict})
+@@ -329,11 +329,17 @@ func judgeOpenBatch(deps RunDeps, st *State) (resumeResult, error) {
+ 		return resumeResult{Batch: number, Rung: rung}, nil
+ 	}
+ 	st.Stop = &StopRecord{Kind: kind, Batch: number, Rung: last.Rung}
++	cause := last.Cause
++	if kind == stopKindNeedsParent {
++		if err := markNeedsParentStop(deps, st.Stop, last); err != nil {
++			cause += "; " + err.Error()
++		}
++	}
+ 	if err := saveRunState(deps.Geom, st, false); err != nil {
+ 		return resumeResult{}, err
+ 	}
+ 	label := fmt.Sprintf("batch %02d-%s (cards %s)", number, record.Slug, strings.Join(record.Cards, ", "))
+-	return resumeResult{Stuck: stopReason(deps, st, label, last.Cause)}, nil
++	return resumeResult{Stuck: stopReason(deps, st, label, cause)}, nil
+ }
+ 
+ // openBatch returns the number and record of the lowest-numbered batch with no terminal record.
+@@ -352,8 +358,35 @@ func openBatch(st *State) (int, *runplan.BatchState) {
+ 	return number, open
+ }
+ 
++// checkDriftAmended refuses a stop that awaits a drift amendment until the parent has recorded one since the stop.
++// A stop whose amendment count is unread takes the count read now, saves it and refuses.
++// Every other stop passes.
++func checkDriftAmended(deps RunDeps, st *State) error {
++	stop := st.Stop
++	if stop.Kind != stopKindNeedsParent || !stop.AwaitsDriftAmend {
++		return nil
++	}
++	amendments, err := deps.driftAmendments()
++	if err != nil {
++		return fmt.Errorf("weaver: read the drift amendments for the re-entry: %w", err)
++	}
++	if stop.DriftAmendmentsUnread {
++		stop.DriftAmendments, stop.DriftAmendmentsUnread = len(amendments), false
++		if err := saveRunState(deps.Geom, st, false); err != nil {
++			return err
++		}
++	}
++	if len(amendments) <= stop.DriftAmendments {
++		return fmt.Errorf("weaver: batch %02d stopped on a drift its attempt reported as intended, and no drift amendment has been recorded since; way forward: accept the drift with `lym drift amend`, then %s",
++			stop.Batch, stepOrDefault(deps.ReentryStep))
++	}
++	return nil
++}
++
+ // reenter decides where a call that finds a recorded stop starts again.
+-// It maps the recorded partition onto the plan and restamps the plan baseline,
++// A needs-parent stop that awaits a drift amendment is refused until the parent has recorded one since the stop.
++// The refusal starts nothing and leaves the plan baseline as it was.
++// It then maps the recorded partition onto the plan and restamps the plan baseline,
+ // so an edit to a card's text, the stopped batch's included, carries into the next attempt.
+ // A plan that lost a recorded card or gained an unrecorded one is refused with reentryWayForward.
+ // A verify stop returns the verify as next, and a needs-parent stop returns the asking batch and rung.
+@@ -363,6 +396,9 @@ func openBatch(st *State) (int, *runplan.BatchState) {
+ // Any other stopped batch gets one attempt on the last rung.
+ func reenter(deps RunDeps, st *State, plan *planparser.Plan) (reentry, error) {
+ 	geom := deps.Geom
++	if err := checkDriftAmended(deps, st); err != nil {
++		return reentry{}, err
++	}
+ 	batches, err := runplan.MapPartition(plan, st.Partition, reentryWayForward)
+ 	if err != nil {
+ 		return reentry{}, err
+diff --git a/internal/weaverengine/run.go b/internal/weaverengine/run.go
+index d218320e2..695985c1a 100644
+--- a/internal/weaverengine/run.go
++++ b/internal/weaverengine/run.go
+@@ -56,6 +56,11 @@ const stuckReasonBytes = 600
+ // causeWayForwardMarker opens the way forward a cause ends with.
+ const causeWayForwardMarker = "; way forward: "
+ 
++// parentStepGateRule closes the digest of an attempt that runs after the parent settled a needs-parent stop.
++const parentStepGateRule = "Let the batch's gates judge the committed tree before you report NEEDS_PARENT again: " +
++	"finish and commit your cards, write an OK report and end your turn. " +
++	"Report NEEDS_PARENT again only when a gate's findings show that the step is still needed."
++
+ // ErrRunBusy is returned by Run when another call already holds the scratch directory's run lock.
+ var ErrRunBusy = errors.New("weaver: run is already in progress")
+ 
+@@ -416,6 +421,11 @@ func runBatch(deps RunDeps, st *State, plan *planparser.Plan, batch batcher.Batc
+ 
+ 	stop := func(kind string, rung int, cause string) (batchEnd, error) {
+ 		st.Stop = &StopRecord{Kind: kind, Batch: number, Rung: rung}
++		if kind == stopKindNeedsParent {
++			if err := markNeedsParentStop(deps, st.Stop, latestAttempt(st, number)); err != nil {
++				cause += "; " + err.Error()
++			}
++		}
+ 		if err := saveRunState(geom, st, false); err != nil {
+ 			cause += "; the stop record could not be saved: " + err.Error()
+ 		}
+@@ -433,9 +443,14 @@ func runBatch(deps RunDeps, st *State, plan *planparser.Plan, batch batcher.Batc
+ 		failureDigest, uncommitted := "", ""
+ 		if prior != nil {
+ 			attemptNumber = prior.Number + 1
+-			if prior.Outcome == outcomeFailed || prior.Outcome == outcomeLost || prior.Outcome == outcomeFault {
++			switch prior.Outcome {
++			case outcomeFailed, outcomeLost, outcomeFault:
+ 				failureDigest = fmt.Sprintf("Attempt %d, on rung %d, ended %s: %s", prior.Number, prior.Rung+1, prior.Outcome, prior.Cause)
+ 				uncommitted = strings.Join(prior.Uncommitted, "\n")
++			case outcomeNeedsParent:
++				if failureDigest, err = parentStepDigest(deps, st.Stop, prior); err != nil {
++					return batchEnd{}, err
++				}
+ 			}
+ 		}
+ 		attempt := &AttemptState{
+@@ -486,7 +501,7 @@ func runBatch(deps RunDeps, st *State, plan *planparser.Plan, batch batcher.Batc
+ 		if err != nil {
+ 			return batchEnd{}, err
+ 		}
+-		gateSpec, err := batchGateSpec(geom, batch.Cards, deps.Gate)
++		gateSpec, err := batchGateSpec(geom, batch.Cards, deps.Gate, deps.DriftGate, attempt.ReportPath)
+ 		if err != nil {
+ 			return batchEnd{}, err
+ 		}
+@@ -503,7 +518,7 @@ func runBatch(deps RunDeps, st *State, plan *planparser.Plan, batch batcher.Batc
+ 				return batchEnd{}, errors.Join(err, stopAttempt(deps.Runner, attempt.StrandGUID))
+ 			}
+ 			result, waitErr := run.Wait()
+-			verdict = classifyAttempt(result, waitErr, attempt.ReportPath)
++			verdict = classifyAttempt(result, waitErr, attempt.ReportPath, deps.DriftGate)
+ 		}
+ 
+ 		current, reparseErr := plan.Reparse()
+@@ -607,6 +622,47 @@ func nextAttemptRung(deps RunDeps, st *State, number int, attempt *AttemptState,
+ 	return attempt.Rung + 1, ""
+ }
+ 
++// markNeedsParentStop fills the drift facts of stop, the needs-parent stop attempt asked for.
++// It counts the parent's drift amendments so far, so the re-entry names the ones recorded after the stop.
++// A failed read marks the count as unread and is returned.
++// It marks the stop as awaiting an amendment when the attempt asked for one over a failing drift gate.
++func markNeedsParentStop(deps RunDeps, stop *StopRecord, attempt *AttemptState) error {
++	if attempt != nil {
++		stop.AwaitsDriftAmend = attempt.DriftGateFailed
++	}
++	amendments, err := deps.driftAmendments()
++	if err != nil {
++		stop.DriftAmendmentsUnread = true
++		return fmt.Errorf("weaver: read the drift amendments at the stop: %w", err)
++	}
++	stop.DriftAmendments = len(amendments)
++	return nil
++}
++
++// parentStepDigest words why an attempt runs after prior stopped for the parent:
++// the need prior stopped on, and the drift amendments the parent recorded since stop, the needs-parent stop.
++// It lists no amendment for a stop whose count is unread, since none is known to be newer than the stop.
++// It closes with the rule that the gates judge the tree before the attempt asks the parent again.
++func parentStepDigest(deps RunDeps, stop *StopRecord, prior *AttemptState) (string, error) {
++	digest := fmt.Sprintf("Attempt %d, on rung %d, stopped on a step only the run's parent can take: %s. The parent has since settled that stop and resumed the run.",
++		prior.Number, prior.Rung+1, prior.Cause)
++	amendments, err := deps.driftAmendments()
++	if err != nil {
++		return "", fmt.Errorf("weaver: read the drift amendments since the stop: %w", err)
++	}
++	since := 0
++	if stop != nil && stop.Kind == stopKindNeedsParent {
++		since = min(stop.DriftAmendments, len(amendments))
++		if stop.DriftAmendmentsUnread {
++			since = len(amendments)
++		}
++	}
++	if recorded := amendments[since:]; len(recorded) > 0 {
++		digest += "\n\nThe drift amendments the parent recorded since the stop:\n\n" + strings.Join(recorded, "\n\n")
++	}
++	return digest + "\n\n" + parentStepGateRule, nil
++}
++
+ // doneBatches counts the batch records that are terminal and done.
+ func doneBatches(st *State) int {
+ 	done := 0
+diff --git a/internal/weaverengine/state.go b/internal/weaverengine/state.go
+index 7d84fc3fc..e32a4bd3c 100644
+--- a/internal/weaverengine/state.go
++++ b/internal/weaverengine/state.go
+@@ -74,6 +74,8 @@ type AttemptState struct {
+ 	// Reentry is set on the first attempt a re-entry after a stop starts.
+ 	// The batch's same-rung retry allowance starts counting again from it.
+ 	Reentry bool `json:"reentry,omitempty"`
++	// DriftGateFailed reports that the attempt asked for a drift amendment while the row's drift gate still failed.
++	DriftGateFailed bool `json:"driftGateFailed,omitempty"`
+ }
+ 
+ // FixerState is one plan-level verify fixer's record.
+@@ -110,6 +112,16 @@ type StopRecord struct {
+ 	// Reentered is set by the save that records the first attempt or fixer the stop's re-entry starts.
+ 	// A re-entry a crash interrupts therefore marks no second Reentry.
+ 	Reentered bool `json:"reentered,omitempty"`
++	// DriftAmendments counts the parent's drift amendments when a needs-parent stop was recorded,
++	// so its re-entry names the ones recorded since.
++	// A stop whose read failed then takes the count its first re-entry reads, when it awaits an amendment.
++	DriftAmendments int `json:"driftAmendments,omitempty"`
++	// DriftAmendmentsUnread marks a needs-parent stop whose amendments could not be read.
++	// DriftAmendments then counts nothing.
++	DriftAmendmentsUnread bool `json:"driftAmendmentsUnread,omitempty"`
++	// AwaitsDriftAmend marks a needs-parent stop whose attempt asked for a drift amendment over a failing drift gate.
++	// Its re-entry refuses until the parent records another drift amendment.
++	AwaitsDriftAmend bool `json:"awaitsDriftAmend,omitempty"`
+ }
+ 
+ // StateRel returns the state file's anchor-relative path, `_lym/weaver/state.json`, always with forward slashes.
+diff --git a/internal/weaverengine/strand.go b/internal/weaverengine/strand.go
+index b4f18ca48..074ce5de6 100644
+--- a/internal/weaverengine/strand.go
++++ b/internal/weaverengine/strand.go
+@@ -27,6 +27,9 @@ const batchGateAttempts = 3
+ // batchGateSite labels the batch attempt gates' verify runs in the running marker.
+ const batchGateSite = "weaver batch gate"
+ 
++// driftAmendStep is the parent's step a NEEDS_PARENT report's need names to hand an intended drift over.
++const driftAmendStep = "lym drift amend"
++
+ // batchGateWayForward opens the findings of a failed batch gate entry.
+ const batchGateWayForward = "Fix every failure below, commit your fixes, and end your turn."
+ 
+@@ -118,15 +121,51 @@ func batchGateCall(geom Geometry, cards []planparser.Card) (string, error) {
+ }
+ 
+ // batchGateSpec returns the must-pass gates of one batch attempt's strand, so the agent fixes its own gate failures.
+-// The batch's gate call comes first, then rowGates unchanged.
++// The batch's gate call comes first, then rowGates.
+ // The batch's entry runs its call through verifytree.Verify under the geometry's pause hold, with a budget of re-prompts.
+-func batchGateSpec(geom Geometry, cards []planparser.Card, rowGates shuttleengine.GateSpec) (shuttleengine.GateSpec, error) {
++// The attempt's report at reportPath may ask the parent for a drift amendment.
++// The row entry named driftGate then hands its failure to the parent.
++// Every other row entry is unchanged, and so is a pass_on_cap drift entry, which may not fail terminally.
++func batchGateSpec(geom Geometry, cards []planparser.Card, rowGates shuttleengine.GateSpec, driftGate, reportPath string) (shuttleengine.GateSpec, error) {
+ 	call, err := batchGateCall(geom, cards)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	spec := shuttleengine.GateSpec{{Name: batchGateName, Gate: batchGateClosure(geom, batchGateName, call), Attempts: batchGateAttempts}}
+-	return append(spec, rowGates...), nil
++	for _, entry := range rowGates {
++		if driftGate != "" && entry.Name == driftGate && entry.Gate != nil && !entry.PassOnCap {
++			entry.Gate = driftGateHandedToParent(entry.Gate, reportPath)
++		}
++		spec = append(spec, entry)
++	}
++	return spec, nil
++}
++
++// asksForDriftAmend reports whether report is a NEEDS_PARENT report whose need names the drift amendment.
++func asksForDriftAmend(report *runplan.Report) bool {
++	return report.Status == runplan.ReportStatusNeedsParent && strings.Contains(report.Need, driftAmendStep)
++}
++
++// driftGateHandedToParent returns gate with one change to its failures.
++// A failure is terminal once the report at reportPath asks the parent for a drift amendment.
++// A drift the batch intends is accepted only by the parent's drift amendment, which no re-prompt of the attempt can make,
++// so the attempt ends at once and its NEEDS_PARENT stops the row for the parent.
++// A NEEDS_PARENT report for another step leaves the failure to the entry's re-prompts.
++// The gate still runs first, so a drift the code has cleared passes whatever the report says.
++func driftGateHandedToParent(gate shuttleengine.Gate, reportPath string) shuttleengine.Gate {
++	return func() (shuttleengine.GateResult, error) {
++		result, err := gate()
++		if err != nil || result.Passed || result.Pending || result.Terminal {
++			return result, err
++		}
++		report, parseErr := runplan.ParseReport(reportPath)
++		if parseErr != nil || !asksForDriftAmend(report) {
++			return result, nil
++		}
++		result.Terminal = true
++		result.Findings = fmt.Sprintf("The attempt reported NEEDS_PARENT (%s), so the drift below goes to the parent's lym drift amend.\n\n%s", report.Need, result.Findings)
++		return result, nil
++	}
+ }
+ 
+ // batchGateClosure returns the gate that runs call through verifytree.Verify at each arrival.
+@@ -209,6 +248,9 @@ type attemptVerdict struct {
+ 	Cause string
+ 	// Need is the step only the parent can take, set for a needs-parent verdict.
+ 	Need string
++	// DriftGateFailed reports that the drift gate entry still failed when the attempt asked for a drift amendment.
++	// Only the parent's drift amendment then settles the stop; it is set for a needs-parent verdict alone.
++	DriftGateFailed bool
+ 	// Report is the attempt's parsed report, nil when none parsed.
+ 	Report *runplan.Report
+ }
+@@ -217,7 +259,8 @@ type attemptVerdict struct {
+ // A wait error from reed, a dead strand and a provider API error are machinery losses.
+ // A timeout, a missing or unparseable report, a FAILED report and a gate that failed after its re-prompts are failures.
+ // A NEEDS_PARENT report stops for its need, and an OK report with every gate passed is recordable.
+-func classifyAttempt(result shuttleengine.Result, waitErr error, reportPath string) attemptVerdict {
++// A needs-parent verdict records whether it asks for a drift amendment while the gate entry named driftGate fails.
++func classifyAttempt(result shuttleengine.Result, waitErr error, reportPath, driftGate string) attemptVerdict {
+ 	if waitErr != nil {
+ 		return attemptVerdict{Kind: verdictLost, Cause: fmt.Sprintf("waiting on the strand failed: %v", waitErr)}
+ 	}
+@@ -242,7 +285,7 @@ func classifyAttempt(result shuttleengine.Result, waitErr error, reportPath stri
+ 	}
+ 	switch report.Status {
+ 	case runplan.ReportStatusNeedsParent:
+-		return attemptVerdict{Kind: verdictNeedsParent, Need: report.Need, Report: report}
++		return attemptVerdict{Kind: verdictNeedsParent, Need: report.Need, DriftGateFailed: asksForDriftAmend(report) && entryFailed(result.Gate, driftGate), Report: report}
+ 	case runplan.ReportStatusFailed:
+ 		return attemptVerdict{Kind: verdictFailed, Cause: "the attempt reported status FAILED", Report: report}
+ 	}
+@@ -252,6 +295,19 @@ func classifyAttempt(result shuttleengine.Result, waitErr error, reportPath stri
+ 	return attemptVerdict{Kind: verdictRecordable, Report: report}
+ }
+ 
++// entryFailed reports whether gate holds a failed entry named name; a nil gate and an empty name hold none.
++func entryFailed(gate *shuttleengine.GateOutcome, name string) bool {
++	if gate == nil || name == "" {
++		return false
++	}
++	for _, entry := range gate.Entries {
++		if entry.Name == name && entry.State == shuttleengine.GateEntryFailed {
++			return true
++		}
++	}
++	return false
++}
++
+ // gateFailureCause words the gate failure of an attempt that ended with a failing gate.
+ func gateFailureCause(gate *shuttleengine.GateOutcome) string {
+ 	cause := "a batch gate still failed after its re-prompts"
+diff --git a/internal/weaverengine/verify.go b/internal/weaverengine/verify.go
+index fcbb5d68b..8b4490a09 100644
+--- a/internal/weaverengine/verify.go
++++ b/internal/weaverengine/verify.go
+@@ -58,6 +58,14 @@ type RunDeps struct {
+ 	Batcher batcher.Batcher
+ 	// Gate is the row's own gate entries, which every batch attempt's gate spec ends with.
+ 	Gate shuttleengine.GateSpec
++	// DriftGate names the entry of Gate that checks the code's drift, empty when the row carries none.
++	// An attempt may report NEEDS_PARENT with a need naming `lym drift amend` while that entry fails.
++	// It then ends with no further re-prompt, and its stop waits for the parent's drift amendment.
++	// A pass_on_cap entry never ends an attempt this way.
++	DriftGate string
++	// DriftAmendments returns one text per amendment the run's parent recorded to the drift expectation, oldest first.
++	// nil reads none.
++	DriftAmendments func() ([]string, error)
+ 	// Runner starts, probes and stops the batch strands.
+ 	Runner StrandRunner
+ 	// Fixer spawns, waits on and stops the plan-level verify fixers.
+@@ -113,6 +121,14 @@ func (d RunDeps) dropPass() func(command string) error {
+ 	return func(command string) error { return verifytree.RemovePass(paths, command) }
+ }
+ 
++// driftAmendments returns what the told amendments seam reads, and none when no seam was told.
++func (d RunDeps) driftAmendments() ([]string, error) {
++	if d.DriftAmendments == nil {
++		return nil, nil
++	}
++	return d.DriftAmendments()
++}
++
+ // attemptTimeout returns the bound of one batch attempt's strand, from `weaver.attempt_timeout_min`.
+ func (d RunDeps) attemptTimeout() time.Duration {
+ 	return time.Duration(d.Config.AttemptTimeoutMin) * time.Minute
