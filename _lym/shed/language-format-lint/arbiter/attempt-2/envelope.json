@@ -1,0 +1,24 @@
+{
+  "verdict": "resume",
+  "reason": "Round 2 escalated with cause decision over one decision finding, F12, at the perch's hard cap; the extra round is closed, so the round can only be accepted or handed on.\nF12 asks only that ruling arbiter-r1-fb5b4b be recorded so the held finding can close; it leaves no fixer work.\nSince the task's scope is closed, decision add refuses it, so it is ruled here instead: keep the gofmt test's removal and its trailer, whose cause is the operator decision (2026-12-11) that the gate never checks formatting.\nThe round's one gating finding, F11 (design, MEDIUM), is answered by the fix in place: at HEAD a6dcfa9e1, formattedCarries in internal/gatecli/green.go sets only Tree and Commit, so a copy keeps RanOnTree.\nThe TestGreenRecord subtest asserts both that the carried pass counts for the exact-tree lookup and that the formatted inert carry does not, and the fixer red-checked both breaks.\nThe round holds no BLOCKING finding, its live gate is not red (live_red false), and no input was unreadable, so the accept was recorded and returned ok.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept language-format-lint --why \"Arbiter rulings at the hard cap, cause decision: F12 ruled as arbiter-r1-fb5b4b already holds, keep the removal of TestGofmt_ModuleFilesAreFormatted and its Loosened-Check trailer as they are, since the operator decision (2026-12-11) that the gate never checks formatting is the removal's cause and no measured cause exists, so no fixer work is left. F11, the round's one gating finding, is answered by the fix in place: commits c0df1439c and a6dcfa9e1 make formattedCarries keep RanOnTree from the copied entry, with the green_test subtest asserting both the carried pass and the excluded inert carry, red-checked by the fixer. The round holds no BLOCKING finding and its live gate is not red.\""
+  ],
+  "cause": "",
+  "attempt": 2,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/language-format-lint/_lym/shed/language-format-lint/arbiter/attempt-2",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/language-format-lint/_lym/shed/language-format-lint/arbiter/attempt-2/verdict.yaml",
+  "relaunch": "lym shed step language-format-lint --until-stop --arbiter-attempt 2",
+  "rulings": [
+    {
+      "finding": "F12",
+      "call": "Keep the removal of TestGofmt_ModuleFilesAreFormatted and its Loosened-Check trailer as they are, as ruling arbiter-r1-fb5b4b says; the operator decision that the gate never checks formatting is the removal's cause, no measured cause exists, and this ruling closes the held finding with no fixer work."
+    },
+    {
+      "finding": "F11",
+      "call": "Answered by the fix in place at a6dcfa9e1 (commit c0df1439c); formattedCarries keeps RanOnTree from the copied entry as ruling arbiter-r1-bc9b1c asked, the test covers both the carried pass and the inert carry, and no further fixer work is left."
+    }
+  ]
+}
