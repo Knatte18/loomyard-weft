@@ -1,0 +1,357 @@
+diff --git a/docs/research/README.md b/docs/research/README.md
+index d5b2c0964..6c9538459 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -62,7 +62,7 @@ and leaves the rest of the report as it was.
+ - [bug-hunt-gate](bug-hunt-gate.md) — faults read in the gate, gate slot, cold fixer, farm and drift packages, with the eleven filed as bug notes, those left unfiled and the places found sound.
+   Outcome: open; nothing has yet acted on the study.
+ - [bug-hunt-sessions](bug-hunt-sessions.md) — faults read in the session, mail, orch, autonomy, dobby and beam packages, with the twelve filed as bug notes, those left unfiled and the places found sound.
+-  Outcome: open; nothing has yet acted on the study.
++  Outcome: open; three of the twelve filed faults are fixed (dobby-tidy-notice-stalls-tick, dobby-land-notice-ends-episode, dobby-watch-drop-hides-stop), and the other nine stay open.
+ 
+ ## burler — review rounds, lenses and fixers
+ 
+diff --git a/docs/research/bug-hunt-sessions.md b/docs/research/bug-hunt-sessions.md
+index b4d6ecc04..0b3d1f46c 100644
+--- a/docs/research/bug-hunt-sessions.md
++++ b/docs/research/bug-hunt-sessions.md
+@@ -6,7 +6,8 @@ commit: b23ba7951
+ by: bug-hunt-sessions, darn writer on claude-opus-5-5 with claude-sonnet-5-5 readers
+ status: open
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  open; three of the twelve filed faults are fixed (dobby-tidy-notice-stalls-tick, dobby-land-notice-ends-episode,
++  dobby-watch-drop-hides-stop), and the other nine stay open.
+ ```
+ 
+ A read-only hunt for faults no test caught in the packages that run agent sessions, carry mail between them and drive runs from the dobby.
+diff --git a/internal/dobbyengine/doc.go b/internal/dobbyengine/doc.go
+index 8227c61ad..e7329b6c0 100644
+--- a/internal/dobbyengine/doc.go
++++ b/internal/dobbyengine/doc.go
+@@ -227,6 +227,9 @@
+ //   - A reading that awaits the operator's review of the beam's pull request asks for no landing.
+ //     It posts one notice naming the pull request and `lym beam land <slug>`, and the episode stays open,
+ //     so the landing is asked once a later reading passes.
++//   - A passing reading whose parent another machine owns asks for no landing.
++//     It posts one notice naming the owner and `lym adopt <subject>`, and the episode stays open,
++//     so the landing is asked once a reading passes with no owner, as after that adopt.
+ //   - The step lands nothing by itself: Beam-Await re-checks the beam before anything lands.
+ //   - While Deps.BeamReady reads true, the start step starts no task of the worktree,
+ //     and each open member of the beam gets one notice naming `lym batten cancel <member> --remove`.
+@@ -544,6 +547,8 @@
+ //     A post that finds no orch counts no attempt.
+ //     A failing post is retried a probe interval later and dropped after three failures,
+ //     and a line owed an hour of awake time is dropped.
++//     A run's newest line dropped, whether for age or after its failed posts, restores the reading before it,
++//     so a stop that still stands is owed again on the next tick.
+ //   - A nil Level or Post watches nothing.
+ //
+ // The gate-hold notice:
+@@ -578,6 +583,8 @@
+ //     The agent's one output is the report `.lym/beam/tidy/<UTC timestamp>.md`, which dobby posts to the nearest live orch.
+ //     Past `beam.board_tidy_timeout_min` dobby ends the agent and posts a no-report line.
+ //     The time the agent waited at usage limits counts toward neither that bound nor the describer's.
++//   - A tidy step that fails is logged once per episode and holds no other step of the tick.
++//     A report or no-report line that does not go out, as while no orch is live, is posted again on the next tick.
+ //   - Where the settlement table's tidy-remove-note row answers lym at the dobby's own `beam.autonomy`, as at full,
+ //     the agent's prompt lets it remove a note whose whole work a landed task's commit already did.
+ //     The removal's why names the commit.
+diff --git a/internal/dobbyengine/land.go b/internal/dobbyengine/land.go
+index 098c63d49..5925b803f 100644
+--- a/internal/dobbyengine/land.go
++++ b/internal/dobbyengine/land.go
+@@ -88,6 +88,7 @@ func (d *daemon) dropDrivenLands(driven []string) {
+ // An episode runs from a passing reading to the next reading that does not pass.
+ // It asks the beam's pawl run to land, and posts a notice to the nearest live orch only when it cannot:
+ // another machine owns the parent, or the landing was refused.
++// A parent owned elsewhere is posted once, and the landing is asked once a reading passes with no owner.
+ // A refusal is posted once, and the landing is asked again each tick.
+ // It may only wait on the run, so it is asked until it succeeds or the reading stops passing.
+ // A reading that awaits the operator's review posts one notice naming the pull request and asks for no landing;
+@@ -108,7 +109,7 @@ func (d *daemon) landBeam(ctx context.Context, slug string) error {
+ 	}
+ 	step := d.landStepOf(record, slug)
+ 	if reading.AwaitsReview != "" {
+-		if step != nil && (step.ReviewWait || !step.Refused) {
++		if step != nil && (step.ReviewWait || !step.Refused && !step.ParentElsewhere) {
+ 			return nil
+ 		}
+ 		return d.postLandNotice(ctx, slug, fmt.Sprintf("%s: the beam is flagged ready and nothing works under it, and it waits at its pull request %s for the operator's review; it lands once the operator approves or merges the pull request on GitHub, or on the operator's word through `lym beam land %s`", slug, reading.AwaitsReview, slug), LandState{ReviewWait: true})
+@@ -122,12 +123,15 @@ func (d *daemon) landBeam(ctx context.Context, slug string) error {
+ 			return nil
+ 		})
+ 	}
+-	if step != nil && !step.Refused && !step.ReviewWait {
++	if step != nil && !step.Refused && !step.ReviewWait && !step.ParentElsewhere {
+ 		return nil
+ 	}
+ 
+ 	if reading.ParentOwner != "" {
+-		return d.postLandNotice(ctx, slug, fmt.Sprintf("%s: the beam is flagged ready and nothing works under it, but machine %s owns its parent, so it cannot land here; run `lym adopt %s` to take the parent over", slug, reading.ParentOwner, reading.ParentSubject), LandState{})
++		if step != nil && step.ParentElsewhere {
++			return nil
++		}
++		return d.postLandNotice(ctx, slug, fmt.Sprintf("%s: the beam is flagged ready and nothing works under it, but machine %s owns its parent, so it cannot land here; run `lym adopt %s` to take the parent over", slug, reading.ParentOwner, reading.ParentSubject), LandState{ParentElsewhere: true})
+ 	}
+ 	if err := d.deps.Land(slug); err != nil {
+ 		if step != nil && step.Refused {
+@@ -180,7 +184,7 @@ func (d *daemon) postLandNotice(ctx context.Context, slug, line string, step Lan
+ }
+ 
+ // recordLand records step, stamped with the dobby's clock, as the step taken in the episode of the beam slug.
+-// A step that is neither a refusal nor a review wait closes the episode:
++// A step that is none of a refusal, a review wait and a parent owned elsewhere closes the episode:
+ // neither this dobby nor a restarted one then acts on it again.
+ func (d *daemon) recordLand(slug string, step LandState) {
+ 	step.At = d.deps.Now()
+diff --git a/internal/dobbyengine/land_test.go b/internal/dobbyengine/land_test.go
+index 1a6c2fd73..275f8dd31 100644
+--- a/internal/dobbyengine/land_test.go
++++ b/internal/dobbyengine/land_test.go
+@@ -118,14 +118,20 @@ func TestLandBeam(t *testing.T) {
+ 		}
+ 	})
+ 
+-	t.Run("a parent owned elsewhere posts its owner and the adopt and asks for no landing", func(t *testing.T) {
++	t.Run("a parent owned elsewhere posts its owner and the adopt once, and the landing is asked once the adopt took it over", func(t *testing.T) {
+ 		t.Parallel()
+-		h := newLandHarness(t, landStep{reading: LandReading{Passes: true, ParentOwner: "m2", ParentSubject: "outer"}})
++		ownedElsewhere := landStep{reading: LandReading{Passes: true, ParentOwner: "m2", ParentSubject: "outer"}}
++		h := newLandHarness(t, ownedElsewhere, ownedElsewhere, passing)
+ 		h.tick(false)
+ 		h.tick(false)
+ 		got := h.fake.notices
+ 		if h.lands != 0 || len(got) != 1 || !strings.Contains(got[0], "m2") || !strings.Contains(got[0], "lym adopt outer") {
+-			t.Errorf("lands, notices = %d, %q; want no land and one notice naming machine m2 and `lym adopt outer`", h.lands, got)
++			t.Fatalf("lands, notices = %d, %q; want no land and one notice naming machine m2 and `lym adopt outer`", h.lands, got)
++		}
++		h.tick(false)
++		h.tick(false)
++		if h.lands != 1 || len(h.fake.notices) != 1 {
++			t.Errorf("lands, notices = %d, %q after the adopt; want one land and no further notice", h.lands, h.fake.notices)
+ 		}
+ 	})
+ 
+diff --git a/internal/dobbyengine/loop.go b/internal/dobbyengine/loop.go
+index 81bf44b86..5bf95bc40 100644
+--- a/internal/dobbyengine/loop.go
++++ b/internal/dobbyengine/loop.go
+@@ -493,6 +493,8 @@ type daemon struct {
+ 	drivenDescribeSeams logger.EpisodeSet
+ 	// describeFailures is the failure episode of the description step, whose error never holds the steps after it.
+ 	describeFailures logger.Episode
++	// tidyFailures is the failure episode of the board-tidy step, whose error never holds the steps after it.
++	tidyFailures logger.Episode
+ 	// landNoticeLookup guards each run's beam.land_notice lookup by its slug.
+ 	landNoticeLookup logger.EpisodeSet
+ 	// landNoticePosts guards each owed landing notice's post by its slug.
+@@ -835,7 +837,7 @@ func (d *daemon) standingMove() string {
+ // and the state record's upkeep and the landing count go on.
+ // The adopt hold holds the scheduling the same way, and the beam's landing step too.
+ // A tick that holds the scheduling asks no task for account room, so it clears every recorded account wait.
+-// An error of the description step is logged once per episode and holds neither the tidy step nor the landing step.
++// An error of the description step or the tidy step is logged once per episode and holds none of the steps after it.
+ // The intake step runs on every tick but under the adopt hold, and its error is logged once per episode too.
+ // So is the build cache trim's, which runs after the landing count on every tick whatever hold stands,
+ // and a tick an earlier step failed skips it.
+@@ -926,7 +928,9 @@ func (d *daemon) tick(ctx context.Context, now time.Time) error {
+ 			d.describeFailures.Recover("dobbyengine: the description step succeeds again", "worktree", d.geom.WorktreeName)
+ 		}
+ 		if err := d.tidyStep(ctx, now); err != nil {
+-			return err
++			d.tidyFailures.Fail("dobbyengine: the board-tidy step failed; the loop goes on", "worktree", d.geom.WorktreeName, "error", err)
++		} else {
++			d.tidyFailures.Recover("dobbyengine: the board-tidy step succeeds again", "worktree", d.geom.WorktreeName)
+ 		}
+ 	}
+ 	if d.deps.Intake.Level != nil && !d.adoptHolds {
+diff --git a/internal/dobbyengine/runwatch.go b/internal/dobbyengine/runwatch.go
+index 00ebb3676..59c679cba 100644
+--- a/internal/dobbyengine/runwatch.go
++++ b/internal/dobbyengine/runwatch.go
+@@ -83,6 +83,8 @@ type OwedWatchLine struct {
+ 	// Attempts counts the failed posts, and NextTry is the earliest time of the next.
+ 	Attempts int       `json:"attempts,omitempty"`
+ 	NextTry  time.Time `json:"next_try,omitzero"`
++	// Before is the reading the run's memory held before the one this line was owed for, nil when it held none.
++	Before *WatchReading `json:"before,omitempty"`
+ }
+ 
+ // RunWatchState is dobby's memory of one run for the run watch.
+@@ -212,7 +214,7 @@ func (d *daemon) watchRun(now time.Time, run RunView, watch RunWatchState) RunWa
+ 		// Only the line carries this reason: the remembered reading keeps the child's own.
+ 		told.ChildError = fmt.Sprintf("the driver died waiting at %s on a %s failure", run.WaitProducer, run.WaitClass)
+ 	}
+-	watch.Owed = append(slices.Clone(watch.Owed), OwedWatchLine{Line: watchLine(run.Slug, told), OwedAt: now})
++	watch.Owed = append(slices.Clone(watch.Owed), OwedWatchLine{Line: watchLine(run.Slug, told), OwedAt: now, Before: last})
+ 	return watch
+ }
+ 
+@@ -356,16 +358,25 @@ func watchLine(slug string, reading WatchReading) string {
+ // It reports whether any memory changed.
+ // A run's posting ends at the first line that does not go.
+ // A line owed for watchLineMaxAge of awake time, or whose post failed watchPostMaxAttempts times, is dropped with a Warn.
++// A run's newest line dropped either way restores the reading before it, so a later tick owes a standing stop again.
+ func (d *daemon) postWatchLines(ctx context.Context, now time.Time, watches map[string]RunWatchState, sleeps []pauserecord.Interval) bool {
+ 	changed := false
+ 	for _, slug := range slices.Sorted(maps.Keys(watches)) {
+ 		watch := watches[slug]
+ 		owed := slices.Clone(watch.Owed)
++		dropOldest := func() {
++			// Kept as the last reading, a dropped stop would compare equal to every later reading of it.
++			// The cleared status times have the child read again, since the restored child part predates the stop.
++			if len(owed) == 1 {
++				watch.Last, watch.StatusSeen, watch.ChildSeen = owed[0].Before, time.Time{}, time.Time{}
++			}
++			owed, changed = owed[1:], true
++		}
+ 		for len(owed) > 0 && !owed[0].NextTry.After(now) {
+ 			line := owed[0]
+ 			if pauserecord.AwakeSince(line.OwedAt, now, sleeps) >= watchLineMaxAge {
+ 				logger.Warn("dobbyengine: a watch line owed too long is dropped", "slug", slug, "line", line.Line)
+-				owed, changed = owed[1:], true
++				dropOldest()
+ 				continue
+ 			}
+ 			posted, err := d.deps.RunWatch.Post(ctx, slug, line.Line)
+@@ -376,7 +387,7 @@ func (d *daemon) postWatchLines(ctx context.Context, now time.Time, watches map[
+ 				d.watchPosts.Fail(slug, "dobbyengine: a watch line did not go out", "slug", slug, "error", err)
+ 				if owed[0].Attempts >= watchPostMaxAttempts {
+ 					logger.Warn("dobbyengine: a watch line is dropped after its failed posts", "slug", slug, "line", line.Line, "attempts", owed[0].Attempts)
+-					owed = owed[1:]
++					dropOldest()
+ 				}
+ 				break
+ 			}
+diff --git a/internal/dobbyengine/runwatch_test.go b/internal/dobbyengine/runwatch_test.go
+index 9a9239257..8f287cada 100644
+--- a/internal/dobbyengine/runwatch_test.go
++++ b/internal/dobbyengine/runwatch_test.go
+@@ -680,8 +680,9 @@ func TestRunWatch(t *testing.T) {
+ 			want: []string{blocked, head + "failed at Plan-Write"},
+ 		},
+ 		{
+-			name: "AFailingPostWaitsAProbeIntervalAndIsDroppedAfterThreeFailures",
++			name: "AFailingPostWaitsAProbeIntervalAndAStopDroppedAfterThreeFailuresIsOwedAgain",
+ 			act: func(t *testing.T, w *watchFake) {
++				w.tick()
+ 				w.postErr = errors.New("creel down")
+ 				w.writeChild("blocked", "Plan-Write")
+ 				w.tick()
+@@ -689,26 +690,32 @@ func TestRunWatch(t *testing.T) {
+ 				if w.postCalls != 1 {
+ 					t.Errorf("posts within a probe interval = %d; want 1", w.postCalls)
+ 				}
+-				for range 3 {
++				for range 2 {
+ 					w.h.tickAfter(w.h.d.probe)
+ 				}
++				if watch, _ := w.memory(); w.postCalls != 3 || len(watch.Owed) != 0 {
++					t.Errorf("posts, owed = %d, %+v; want the line dropped after 3 posts", w.postCalls, watch.Owed)
++				}
+ 				w.postErr = nil
+ 				w.h.tickAfter(w.h.d.probe)
+-				if w.postCalls != 3 {
+-					t.Errorf("posts = %d; want the line dropped after 3", w.postCalls)
+-				}
+ 			},
++			want: []string{blocked},
+ 		},
+ 		{
+-			name: "ALineOwedAnHourAwakeIsDropped",
+-			act: func(_ *testing.T, w *watchFake) {
++			name: "ALineOwedAnHourAwakeIsDroppedAndItsStopOwedAgain",
++			act: func(t *testing.T, w *watchFake) {
+ 				w.noOrch = true
+ 				w.writeChild("blocked", "Plan-Write")
+ 				w.tick()
+ 				w.h.advance(time.Hour)
+ 				w.noOrch = false
+ 				w.tick()
++				if len(w.lines) != 0 {
++					t.Errorf("lines posted at the drop = %q; want none", w.lines)
++				}
++				w.tick()
+ 			},
++			want: []string{blocked},
+ 		},
+ 		{
+ 			name: "ALineOwedAcrossAnHourOfMachineSleepStillPosts",
+diff --git a/internal/dobbyengine/state.go b/internal/dobbyengine/state.go
+index 716ecae4a..e7c697aef 100644
+--- a/internal/dobbyengine/state.go
++++ b/internal/dobbyengine/state.go
+@@ -104,10 +104,14 @@ type ReadyHoldState struct {
+ // The step stays open: the next tick asks again, as a refusal may only wait on the run, and posts nothing more.
+ // ReviewWait reports that the notice of a landing waiting for the operator's review was posted.
+ // The step stays open too: the landing is asked once a reading passes, and the wait's notice is not posted again.
++// ParentElsewhere reports that the notice of a parent another machine owns was posted.
++// The step stays open as well: the landing is asked once a reading passes with no owner,
++// and the notice is not posted again.
+ type LandState struct {
+-	At         time.Time `json:"at"`
+-	Refused    bool      `json:"refused,omitempty"`
+-	ReviewWait bool      `json:"review_wait,omitempty"`
++	At              time.Time `json:"at"`
++	Refused         bool      `json:"refused,omitempty"`
++	ReviewWait      bool      `json:"review_wait,omitempty"`
++	ParentElsewhere bool      `json:"parent_elsewhere,omitempty"`
+ }
+ 
+ // RunState is dobby's record of one run it drives.
+diff --git a/internal/dobbyengine/tidy_test.go b/internal/dobbyengine/tidy_test.go
+index 12da5a13b..4daf6d184 100644
+--- a/internal/dobbyengine/tidy_test.go
++++ b/internal/dobbyengine/tidy_test.go
+@@ -321,6 +321,50 @@ func TestCountLandingsAndTidy(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("a report whose notice fails holds no later step of the tick, and the next tick posts it", func(t *testing.T) {
++		t.Parallel()
++		h := newPassHarness(t)
++		shuttle := &tidyShuttleFake{}
++		h.d.deps.TidyShuttle = shuttle
++		reportPath := filepath.Join(t.TempDir(), "report.md")
++		if err := os.WriteFile(reportPath, []byte("changed nothing\n"), 0o644); err != nil {
++			t.Fatal(err)
++		}
++		err := UpdateState(h.d.geom.StatePath, func(s *State) error {
++			s.Tidy = &TidyState{StrandGUID: "strand-1", ReportPath: reportPath, Deadline: h.clock.now().Add(time.Hour)}
++			return nil
++		})
++		if err != nil {
++			t.Fatalf("UpdateState() = %v; want nil", err)
++		}
++		noticeErr := errors.New("no orch strand is recorded")
++		h.d.deps.Notice = func(_ context.Context, line string) error {
++			if noticeErr != nil {
++				return noticeErr
++			}
++			h.fake.notices = append(h.fake.notices, line)
++			return nil
++		}
++		hookTicks := 0
++		h.d.deps.Tick = func(context.Context, TickInput) (bool, error) {
++			hookTicks++
++			return false, nil
++		}
++		h.d.owesAll = true
++
++		h.tick(false)
++		if hookTicks != 1 || h.d.owesAll || h.stateRecord().Tidy == nil {
++			t.Fatalf("hook ticks, owesAll, Tidy = %d, %v, %+v; want the hook run, owesAll cleared and the agent kept", hookTicks, h.d.owesAll, h.stateRecord().Tidy)
++		}
++
++		noticeErr = nil
++		h.tick(false)
++		want := "board tidy after 0 landings: report " + reportPath + "; put each removal or scope change the report lists to the operator"
++		if !slices.Equal(h.fake.notices, []string{want}) || !slices.Equal(shuttle.stopped, []string{"strand-1"}) || h.stateRecord().Tidy != nil {
++			t.Errorf("notices, strands stopped, Tidy = %q, %v, %+v; want the one %q, [strand-1] and no agent", h.fake.notices, shuttle.stopped, h.stateRecord().Tidy, want)
++		}
++	})
++
+ 	t.Run("a deadline passed stops the agent and posts the no-report line, and the next tidy names the earlier slugs with its own", func(t *testing.T) {
+ 		t.Parallel()
+ 		h := newTidyHarness(t, 6)
