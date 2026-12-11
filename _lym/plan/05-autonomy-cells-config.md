@@ -1,0 +1,71 @@
+# Card 5 — autonomy-cells-config
+
+**Create:**
+- `plan:internal/dobbyengine#ConfigPerNameMaps` -> `func ConfigPerNameMaps() []string`
+- `plan:internal/dobbyengine#checkAutonomyCell` -> `func checkAutonomyCell(name string, value any, where string, hubFile bool) (stopclass.Cell, stopclass.Verdict, error)`
+- `plan:internal/dobbyengine#CheckWrite` -> `func CheckWrite(dirs configengine.Dirs) error`
+- `plan:internal/stopclass#KeyAutonomyCells` -> `const KeyAutonomyCells SettingKey = "autonomy-cells"`
+
+**Edit:**
+- `internal/dobbyengine/template.yaml`
+- `internal/dobbyengine#ConfigSpec`
+- `internal/dobbyengine/doc.go`
+- `internal/configreg#Modules`
+- `internal/landingshed#Finalize.configChangeNotice`
+- `internal/landingshed#TestFinalize_ConfigChangeNotice`
+- `internal/stopclass#actionTable`
+- `internal/beamcli#autonomyTableKeys`
+- `internal/configcli#TestConfigOverRealHub`
+- `docs/overview.md`
+
+**Uses:**
+- `plan:internal/beamsetting#AutonomyCellsKey`
+- `plan:internal/stopclass#Cell`
+- `plan:internal/stopclass#ParseCell`
+- `plan:internal/stopclass#AllowedOverrides`
+- `internal/dobbyengine#LoadConfig`
+- `internal/configreg/doc.go`
+- `internal/landingshed/doc.go`
+
+**Intent:**
+Add `beam.autonomy_cells` to the beam module and refuse an override outside its row's allowed verdicts on a write (D8).
+
+The key.
+`template.yaml` gains `autonomy_cells: {}` with a comment: the operator's overrides of single cells of the settlement table, one `<action>@<level>: <verdict>` entry each, as in `lym config beam --set autonomy_cells.accept-held@full=held`;
+read per cell from the tracked beam.yaml of each beam on a task's chain and from the prime's Bolt beam.yaml, never a task worktree's file, a board entry's `run_settings` or a local or machine layer;
+a verdict only within what the row allows, which `lym beam autonomy` shows.
+`ConfigPerNameMaps` returns `[]string{beamsetting.AutonomyCellsKey}`, the shape `envconfig` declares for `env.vars`.
+`ConfigSpec` sets `PerNameMaps: ConfigPerNameMaps()` and classifies the key `configengine.CategoryGuard`, which closes it to the local layer.
+That category also makes `configengine.ValidateLocal` refuse it in a board entry's `run_settings` and in a run profile's blocks, since `configreg` checks both as local-layer documents.
+`configreg.Modules`' beam row sets `PerNameMaps: dobbyengine.ConfigPerNameMaps()` and `CheckWrite: dobbyengine.CheckWrite`.
+Each cell is one dot-free name under the map holding a scalar, which `lym config beam --set` already carries (`splitPerNameKey`, `templateValueAt`).
+
+The check.
+`checkAutonomyCell` reads one entry: `stopclass.ParseCell` of the name, then the value as a verdict string that `stopclass.AllowedOverrides` of the cell lists.
+Each refusal is marked `configengine.ErrInvalid` and names the full key, rendered with `configengine.KeyName(beamsetting.Module, beamsetting.AutonomyCellsKey)` and the name, and where it was read:
+- a name that does not parse: "way forward: name a row id `lym beam autonomy` prints and a level, off, halts or full, joined by @, as in accept-held@full";
+- a cell closed to overrides: "the row <action> takes no override; way forward: unset it with <unset command>";
+- a verdict the cell does not allow: "must be one of <allowed verdicts>; way forward: set one of them with <set command>, or unset it with <unset command>".
+The commands follow the file that holds the entry, so the named write lands there:
+with `hubFile` set, the prime's Bolt file, they are `lym config beam --layer default --set autonomy_cells.<name>=<verdict>` and `--unset autonomy_cells.<name>`, run from the prime worktree;
+otherwise `lym config beam --set` and `--unset` run in the worktree of that file.
+`CheckWrite`, which `lym config beam --set` and `--unset` run after each write in place of `CheckLoad`, runs `LoadConfig` over the dirs, then reads the resolved `autonomy_cells` and its origin layer from the stacked layers: it refuses a value that is no map, and each entry `checkAutonomyCell` refuses, with `hubFile` set when the default layer holds the entry.
+So `lym config beam --set` refuses an override outside the allowed set, and so does the check of a file holding one on any later write.
+`LoadConfig` itself passes over `autonomy_cells`, so a hand-edited bad override never stops a runtime load of the beam config (the dobby, the autonomy module, the board render); card 6's lookup reads such a cell as unset and card 7's reader warns (D8).
+`dobbyengine/doc.go` names the key, its write check and that card 6's lookup reads it.
+
+The landing notice.
+`Finalize.configChangeNotice` leaves out a beam key that equals `beamsetting.AutonomyCellsKey` or opens with it followed by a dot, beside its exact match over `unnamedBeamKeys`, since `configengine.ChangedKeys` reports leaf keys such as `autonomy_cells.accept-held@full`.
+
+The table text.
+`set-autonomy`'s text names the override key beside the level key (D8): "set %s or %s, in a worktree's beam.yaml or a task's `run_settings`", its keys `KeyAutonomy` and the new `KeyAutonomyCells`.
+`autonomyTableKeys` maps `KeyAutonomyCells` to the key's full name, and the block between the `lym:autonomy-table` markers in `docs/overview.md` carries the new text.
+
+Tests.
+`TestConfigOverRealHub`'s `guardRows` (tier1, the tier of the package's refusal tests over a real hub) gain a `seed` field, text written to the checked file before the write and the file's earlier bytes written back in `t.Cleanup`, so no later subtest on the shared hub sees it, and two rows run from the prime with no strand name, each with `layer: "default"`, whose checked file is the Bolt beam.yaml the loop already checks (D8 acceptance):
+- `--set autonomy_cells.accept-held@halts=held` is refused, naming `operator` and `orch` as the allowed verdicts and `--layer default`, and the Bolt beam.yaml is unchanged;
+- with the Bolt beam.yaml seeded with `autonomy_cells: {queue-move@full: lym}`, `--set autonomy=off` is refused naming `operator` and `orch`.
+Card 11 adds the strand rows to the same test.
+`TestFinalize_ConfigChangeNotice` (tier0) gains a row whose beam change sets `autonomy_cells.accept-held@full` on the task branch, and wants no notice line for it; it adds under 0.05 seconds to one tier0 run.
+
+**ImpactSummary:** the beam template, spec and registry row gain one Guard-classified per-name map and a write check; runtime loads pass over it; the landing notice skips it; one table text and its overview line name it.
