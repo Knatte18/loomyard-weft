@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T12:20:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T12:20:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-tree-store-wipe-sibling
+
+- 12-11 12:20 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:44 board-write by ly:orch: changed T22 farm-tree-store-wipe-sibling: released, status draft → none
+- 12-11 10:34 board-write by ly:triage: changed T22 farm-tree-store-wipe-sibling: body, handle B14 → T22, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged B5 farm-junit-fifo-hangs-run into farm-tree-store-wipe-sibling; merged B13 farm-dep-fetch-no-deadline into farm-tree-store-wipe-sibling; merged B15 farm-results-over-relay-buffer into farm-tree-store-wipe-sibling, because triage: B14, B5, B13 and B15 all touch the gate farm packages (label farm), so they bundle into one darn task
 
 ## T2 tmux-verbs-outside-tent
 
@@ -325,11 +331,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:44 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: released, status draft → none
 - 12-11 10:43 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: profile none → light
 - 12-11 10:43 board-write by ly:orch: changed T23 shuttle-run-record-stale-save: handle B2 → T23, kind note → task, status none → draft
-
-## T22 farm-tree-store-wipe-sibling
-
-- 12-11 10:44 board-write by ly:orch: changed T22 farm-tree-store-wipe-sibling: released, status draft → none
-- 12-11 10:34 board-write by ly:triage: changed T22 farm-tree-store-wipe-sibling: body, handle B14 → T22, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged B5 farm-junit-fifo-hangs-run into farm-tree-store-wipe-sibling; merged B13 farm-dep-fetch-no-deadline into farm-tree-store-wipe-sibling; merged B15 farm-results-over-relay-buffer into farm-tree-store-wipe-sibling, because triage: B14, B5, B13 and B15 all touch the gate farm packages (label farm), so they bundle into one darn task
 
 ## T12 beam-ready-skips-owner-check
 
