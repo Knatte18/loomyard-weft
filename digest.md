@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## drop-friction-reflect-row
 
+- 12-11 18:54 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 18:54 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
 - 12-11 18:54 settle by arbiter: circling accept: Code-Bouncer round 2, because Round 2 at the hard cap, cause decision, no BLOCKING finding, live gate green, every input read. Both open LOW decision findings are carried holds that the decision record's rulings already settle: F1 (legacyFrictionReflectRow kept in reportengine's timing-span maps) by arbiter-r1-63a846, F2 (precondition check covered only the owner machine's hubs) by arbiter-r1-eb1012. Round 1's skipsCheck design finding is resolved in prepush.go with the DoneAtFinalize test row, and the judge's verdict is CONVERGED.
 - 12-11 18:52 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
