@@ -1,12 +1,12 @@
 {
   "current_producer": "Land",
-  "state": "running",
-  "error": "",
+  "state": "blocked",
+  "error": "pull failed: fabricengine: warp remote diverged and local warp has unpushed commits; aborting, no changes",
   "pause_requested": false,
   "activity": {
     "now": "Land",
-    "last": "Close-Window → done",
-    "wait": ""
+    "last": "Land → stuck",
+    "wait": "pull failed: fabricengine: warp remote diverged and local warp has unpushed commits; aborting, no changes"
   },
   "history": [
     {
@@ -74,6 +74,15 @@
       "output": "",
       "at": "2026-12-11T17:29:27Z",
       "started_at": "2026-12-11T17:29:25Z",
+      "machine": "neve"
+    },
+    {
+      "producer": "Land",
+      "outcome": "stuck",
+      "output": "",
+      "at": "2026-12-11T17:29:33Z",
+      "started_at": "2026-12-11T17:29:31Z",
+      "budget_exempt": true,
       "machine": "neve"
     }
   ]
