@@ -1,0 +1,17 @@
+{
+  "slug": "tent-credentials-out",
+  "handle": "T5",
+  "title": "Move lym's GitHub, Slack and area tokens out of every tent's reach, and route tented GitHub calls through the policy",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "09a5cf53df133a46e9a3258964c1b36b2b2c6eee",
+  "landing_time": "2026-12-11T16:27:10Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
