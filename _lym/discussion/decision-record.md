@@ -26,3 +26,13 @@ First check that no hub holds a run whose status names `Friction-Reflect`, or na
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-63a846 -->
+- Ruled by arbiter on 2026-12-11, on finding F2, at round 1 at Code-Bouncer of run drop-friction-reflect-row: Keep the legacyFrictionReflectRow mapping in reportengine's timing-span maps so landed runs' histories still count their last stretch under publish-finalize. The goal's loom constant and recipe row are dropped, and this report-local legacy name stays, as legacyImplementerRow does.
+<!-- /lym:ruling arbiter-r1-63a846 -->
+
+<!-- lym:ruling arbiter-r1-eb1012 -->
+- Ruled by arbiter on 2026-12-11, on finding F3, at round 1 at Code-Bouncer of run drop-friction-reflect-row: Accept the partial precondition check. No hub on the owner machine holds a status at Friction-Reflect or a run at Finalize. A Finalize status resumes to its end under the new recipes, and a run stranded at Friction-Reflect on another machine recovers through the goto that the shedengine error names.
+<!-- /lym:ruling arbiter-r1-eb1012 -->
