@@ -1,0 +1,16 @@
+{
+  "slug": "ts-farm-node-toolchain",
+  "handle": "",
+  "title": "",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "01bd1295c95fb0e6ea72f4feb5dd7fbcd3e5e83e",
+  "landing_time": "2026-12-11T12:03:48Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
