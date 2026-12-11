@@ -25,6 +25,7 @@ tiers:
         timeout_min: 30
         prebuilt_lym: true
         covers: [0]
+        farm: true
     tier2:
         about: tmux tests
         command: go vet {targets} && go test -json {test_targets} {args}
