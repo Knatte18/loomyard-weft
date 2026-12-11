@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-11T11:01:30Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/parentlock-zombie-holder/_lym/landing/summary.md",
+      "at": "2026-12-11T11:10:46Z",
+      "started_at": "2026-12-11T11:01:30Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-11T11:03:07.956991804Z",
+          "end": "2026-12-11T11:03:08.012543481Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-11T11:03:08.171115473Z",
+          "end": "2026-12-11T11:09:11.856148372Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-11T11:09:11.956182081Z",
+          "end": "2026-12-11T11:10:44.580598406Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-11T11:10:44.674138208Z",
+          "end": "2026-12-11T11:10:44.860368003Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-11T11:10:44.97656278Z",
+          "end": "2026-12-11T11:10:44.976745532Z"
+        }
+      ]
     }
   ],
   "product": {
