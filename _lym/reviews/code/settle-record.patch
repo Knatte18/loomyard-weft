@@ -1,0 +1,249 @@
+diff --git a/internal/creelengine/crosshub_test.go b/internal/creelengine/crosshub_test.go
+index 425cbbe5a..480ba699c 100644
+--- a/internal/creelengine/crosshub_test.go
++++ b/internal/creelengine/crosshub_test.go
+@@ -316,6 +316,7 @@ func TestDaemon_CrossHubDeliver(t *testing.T) {
+ 				{"Sender", func(mail *creelengine.HubMail) { mail.Sender = "ly:beta:driver" }},
+ 				{"Receiver", func(mail *creelengine.HubMail) { mail.Receiver = rcvBeta }},
+ 				{"ReplyTo", func(mail *creelengine.HubMail) { mail.ReplyTo = 3 }},
++				{"DeliveredTo", func(mail *creelengine.HubMail) { mail.DeliveredTo = beta }},
+ 				{"Mark", func(mail *creelengine.HubMail) { mail.ExpectReply = true }},
+ 				{"PostTime", func(mail *creelengine.HubMail) { mail.Posted = epoch.Add(time.Second) }},
+ 				{"BodyWithTheTrueHashSupplied", func(mail *creelengine.HubMail) {
+@@ -359,7 +360,7 @@ func TestDaemon_CrossHubDeliver(t *testing.T) {
+ 				t.Errorf("the asked strand's reply stored %d messages; want 1", got)
+ 			}
+ 		}},
+-		{"AReplyFromTheStrandTheAnsweredMessageWasForwardedToIsRefusedAndLeavesTheWaitOpen", func(t *testing.T, p *hubPair) {
++		{"AReplyFromTheStrandTheAnsweredMessageWasForwardedToIsAcceptedAndEndsTheWait", func(t *testing.T, p *hubPair) {
+ 			p.unpark()
+ 			p.startSending()
+ 			p.startReceiving()
+@@ -375,17 +376,13 @@ func TestDaemon_CrossHubDeliver(t *testing.T) {
+ 			p.sending.del.SetStrands(creelfake.LiveStrand(alpha), inPane(beta), creelfake.LiveStrand(orch), creelfake.LiveStrand(orch2))
+ 			mustCall(t, p.sending.client(strandClaim(beta), nil, creelfake.NewClock(epoch)), creelengine.Request{Verb: creelengine.VerbReply, ID: asked.ID, Text: "from the forwardee"})
+ 			p.sending.del.SetStrands(inPane(alpha), creelfake.LiveStrand(beta), creelfake.LiveStrand(orch), creelfake.LiveStrand(orch2))
+-			returned := p.awaitEvents(p.sending, "outbound-returned", 1)
+-			if !strings.Contains(returned[0].Reason, "never sent to "+beta) {
+-				t.Errorf("the forwardee's reply returned with %q; want the refusal naming %s", returned[0].Reason, beta)
++			got := result(t, waiting)
++			if got.err != nil || got.resp.Outcome != creelengine.OutcomeReply || got.resp.Message == nil ||
++				got.resp.Message.From != beta || got.resp.Message.Body != "from the forwardee" {
++				t.Errorf("the asking post's wait ended with %+v, %v; want the reply from %s", got.resp, got.err, beta)
+ 			}
+-			if got := p.count(p.receiving, "inbound"); got != 0 {
+-				t.Errorf("the forwardee's reply stored %d messages; want none", got)
+-			}
+-			select {
+-			case got := <-waiting:
+-				t.Errorf("the asking post's wait ended with %+v; want it still open", got)
+-			default:
++			if got := p.count(p.receiving, "inbound"); got != 1 {
++				t.Errorf("the forwardee's reply stored %d messages; want 1", got)
+ 			}
+ 		}},
+ 		{"AFloodFromOneHubPostsFiveNoticesAndTheFirstDropPastTheHourCountsTheRest", func(t *testing.T, p *hubPair) {
+diff --git a/internal/creelengine/doc.go b/internal/creelengine/doc.go
+index b6ec8a6bd..0bfbc2b8a 100644
+--- a/internal/creelengine/doc.go
++++ b/internal/creelengine/doc.go
+@@ -407,8 +407,11 @@
+ // A denied one is journaled as a drop and never reaches an agent.
+ // A confirm that fails, times out or answers neither word is an error.
+ // The sending daemon retries it, and journals no drop.
+-// A reply is refused unless it names a message this hub sent from its receiver to its sender.
+-// A reply from a strand the replying hub forwarded the message to is refused, so that strand answers by posting anew.
++// A reply from a strand the answered message was forwarded to carries the strand the message was delivered to,
++// and the confirm covers it too.
++// A reply naming no such strand counts its sender as that strand.
++// The reply is refused unless it names a message this hub sent from its receiver to that strand.
++// So a strand the replying hub forwarded the message to may answer it, and its reply ends the asker's wait.
+ //
+ // The Scheduler delivers an outbound message with one worker per receiving hub.
+ // The worker starts the receiving hub's daemon through the HubDirectory when none answers.
+diff --git a/internal/creelengine/fold.go b/internal/creelengine/fold.go
+index eba69ebda..dd94261c3 100644
+--- a/internal/creelengine/fold.go
++++ b/internal/creelengine/fold.go
+@@ -150,6 +150,9 @@ type outboundEntry struct {
+ 	ExpectReply bool
+ 	Posted      time.Time
+ 	State       outboundState
++	// DeliveredTo is the strand of this hub the answered message was delivered to.
++	// Only a reply from a strand that message was forwarded to sets it.
++	DeliveredTo string
+ 	// RemoteID is the id the receiving hub gave the message once delivered.
+ 	RemoteID int64
+ 	// Reason is why the message returned.
+@@ -534,7 +537,7 @@ func (p *pool) applyOutbound(rec record, day string) {
+ 	if entry == nil {
+ 		entry = &outboundEntry{
+ 			ID: rec.ID, From: rec.From, To: rec.To, ReceivingHub: rec.ReceivingHub, Kind: cmp.Or(rec.Kind, kindMail), Body: rec.Body,
+-			ReplyTo: rec.ReplyTo, Answers: rec.Answers, ExpectReply: rec.ExpectReply, Posted: rec.At, State: outboundPending, origin: day,
++			ReplyTo: rec.ReplyTo, Answers: rec.Answers, ExpectReply: rec.ExpectReply, Posted: rec.At, State: outboundPending, DeliveredTo: rec.DeliveredTo, origin: day,
+ 		}
+ 		p.outbound[rec.ID] = entry
+ 	}
+@@ -659,7 +662,7 @@ func (p *pool) applyCarried(rec record, day string) bool {
+ 		if p.outbound[rec.ID] == nil {
+ 			p.outbound[rec.ID] = &outboundEntry{
+ 				ID: rec.ID, From: rec.From, To: rec.To, ReceivingHub: rec.ReceivingHub, Kind: cmp.Or(rec.Kind, kindMail), Body: rec.Body,
+-				ReplyTo: rec.ReplyTo, Answers: rec.Answers, ExpectReply: rec.ExpectReply, Posted: rec.OrigAt, State: outboundPending, origin: day,
++				ReplyTo: rec.ReplyTo, Answers: rec.Answers, ExpectReply: rec.ExpectReply, Posted: rec.OrigAt, State: outboundPending, DeliveredTo: rec.DeliveredTo, origin: day,
+ 			}
+ 		}
+ 		p.markAnswered(p.outbound[rec.ID])
+@@ -823,6 +826,7 @@ func (p *pool) carryRecords(cutoffDay string, now time.Time) []record {
+ 			carried = append(carried, record{
+ 				Event: eventCarried, At: now, Of: eventOutbound, ID: entry.ID, From: entry.From, To: entry.To, ReceivingHub: entry.ReceivingHub,
+ 				Kind: entry.Kind, Body: entry.Body, ReplyTo: entry.ReplyTo, Answers: entry.Answers, ExpectReply: entry.ExpectReply, OrigAt: entry.Posted,
++				DeliveredTo: entry.DeliveredTo,
+ 			})
+ 		}
+ 	}
+diff --git a/internal/creelengine/journal.go b/internal/creelengine/journal.go
+index 227a8440d..f3d0b1054 100644
+--- a/internal/creelengine/journal.go
++++ b/internal/creelengine/journal.go
+@@ -151,6 +151,7 @@ type record struct {
+ 	// RemotePosted is when the sending hub posted an inbound message.
+ 	RemotePosted time.Time `json:"remote_posted,omitzero"`
+ 	// DeliveredTo is the receiver the delivery of an inbound message named; it never changes.
++	// On an outbound reply from a strand the inbound message was forwarded to, it is that message's receiver.
+ 	DeliveredTo string `json:"delivered_to,omitempty"`
+ 	// Answers is the id of the local message an outbound reply answers.
+ 	Answers int64 `json:"answers,omitempty"`
+diff --git a/internal/creelengine/machineinbound.go b/internal/creelengine/machineinbound.go
+index e1d865c8e..296225d01 100644
+--- a/internal/creelengine/machineinbound.go
++++ b/internal/creelengine/machineinbound.go
+@@ -92,7 +92,7 @@ func (s *Store) DeliverMachine(sender Sender, mail MachineMail) (int64, error) {
+ 			kind = kindReply
+ 			if sent := s.state.machineOutbound[mail.ReplyTo]; sent == nil || sent.To != mail.Sender || sent.From != mail.Receiver {
+ 				return fmt.Errorf("creel: the reply names message #%d, which %s never sent to %s or which is no longer kept; way forward: post anew with lym creel post %s \"<text>\"",
+-					mail.ReplyTo, mail.Receiver, mail.Sender, mail.Sender)
++					mail.ReplyTo, mail.Receiver, mail.Sender, agentname.FormatMachineAddress(current, mail.Receiver))
+ 			}
+ 		}
+ 		id = s.state.newID()
+diff --git a/internal/creelengine/outbound.go b/internal/creelengine/outbound.go
+index 9aefab83f..87c6ae7b9 100644
+--- a/internal/creelengine/outbound.go
++++ b/internal/creelengine/outbound.go
+@@ -354,7 +354,7 @@ func (w *outboundWorker) attempt(entry outboundEntry) (answer deliverOutcome) {
+ 	}
+ 	mail := HubMail{
+ 		SendingID: entry.ID, Sender: entry.From, Receiver: entry.To, ReplyTo: entry.ReplyTo,
+-		ExpectReply: entry.ExpectReply, Posted: entry.Posted, Body: entry.Body,
++		ExpectReply: entry.ExpectReply, Posted: entry.Posted, Body: entry.Body, DeliveredTo: entry.DeliveredTo,
+ 	}
+ 	resp, err := NewClient(geometry, Claim{}, spawn, scheduler.clock).Call(Request{Verb: VerbDeliver, Mail: &mail}, outboundCallTimeout, nil)
+ 	var (
+diff --git a/internal/creelengine/receive.go b/internal/creelengine/receive.go
+index 3d16cf87f..91127fd86 100644
+--- a/internal/creelengine/receive.go
++++ b/internal/creelengine/receive.go
+@@ -4,6 +4,7 @@
+ package creelengine
+ 
+ import (
++	"cmp"
+ 	"crypto/sha256"
+ 	"encoding/hex"
+ 	"errors"
+@@ -53,6 +54,10 @@ type HubMail struct {
+ 	Receiver string `json:"receiver"`
+ 	// ReplyTo is the id on the receiving hub the message answers, 0 for mail.
+ 	ReplyTo int64 `json:"reply_to,omitempty"`
++	// DeliveredTo is the strand the answered message was delivered to on the sending hub.
++	// Only a reply from a strand that message was forwarded to sets it,
++	// so a hub that does not know the field confirms every other mail unchanged.
++	DeliveredTo string `json:"delivered_to,omitempty"`
+ 	// ExpectReply marks a message whose sender expects a reply.
+ 	ExpectReply bool `json:"expect_reply,omitempty"`
+ 	// Posted is when the sending hub posted the message.
+@@ -114,7 +119,7 @@ func (s *Store) Confirm(mail HubMail) bool {
+ 	_ = s.do(func() error {
+ 		sent := s.state.outbound[mail.SendingID]
+ 		confirmed = sent != nil && sent.State == outboundPending && sent.From == mail.Sender && sent.To == mail.Receiver &&
+-			sent.ReplyTo == mail.ReplyTo && sent.ExpectReply == mail.ExpectReply && sent.Posted.Equal(mail.Posted) && bodyHash(sent.Body) == mail.BodyHash
++			sent.ReplyTo == mail.ReplyTo && sent.DeliveredTo == mail.DeliveredTo && sent.ExpectReply == mail.ExpectReply && sent.Posted.Equal(mail.Posted) && bodyHash(sent.Body) == mail.BodyHash
+ 		return nil
+ 	})
+ 	return confirmed
+@@ -122,8 +127,12 @@ func (s *Store) Confirm(mail HubMail) bool {
+ 
+ // Deliver takes one message from a strand of another hub.
+ // Nothing reaches an agent until the sending hub's own daemon confirms the whole tuple.
+-// A reply is refused unless it names a message this hub sent from its receiver to its sender.
+-// A reply from a strand the replying hub forwarded the message to is refused, so that strand answers by posting anew.
++// A reply is refused unless it names a message this hub sent from its receiver to the strand the reply names as holder.
++// That holder is the strand the message was delivered to, or the reply's sender when the reply names none.
++// So a strand the replying hub forwarded the message to may answer it.
++// The sending hub's confirm checks that holder against its journal.
++// A sending hub that does not know the field confirms without it;
++// there only its rule that the replier holds the message bounds the holder.
+ // Mail it does not confirm is journaled as a drop.
+ // A refusal is an answer; an error is transient, so the sending daemon retries.
+ func (s *Store) Deliver(mail HubMail) (DeliverAnswer, error) {
+@@ -155,8 +164,9 @@ func (s *Store) Deliver(mail HubMail) (DeliverAnswer, error) {
+ 			if err := s.checkReceiverLocked(strands, mail.Receiver); err != nil {
+ 				answer = &DeliverAnswer{Delivery: deliveryRefused, Reason: err.Error()}
+ 			} else if mail.ReplyTo != 0 {
+-				if sent := s.state.outbound[mail.ReplyTo]; sent == nil || sent.ReceivingHub != sendingHub || sent.From != mail.Receiver || sent.To != mail.Sender {
+-					answer = &DeliverAnswer{Delivery: deliveryRefused, Reason: fmt.Sprintf("creel: the reply names message #%d, which %s never sent to %s or which is no longer kept; way forward: post anew with lym creel post %s \"<text>\"", mail.ReplyTo, mail.Receiver, mail.Sender, mail.Sender)}
++				holder := cmp.Or(mail.DeliveredTo, mail.Sender)
++				if sent := s.state.outbound[mail.ReplyTo]; sent == nil || sent.ReceivingHub != sendingHub || sent.From != mail.Receiver || sent.To != holder {
++					answer = &DeliverAnswer{Delivery: deliveryRefused, Reason: fmt.Sprintf("creel: the reply names message #%d, which %s never sent to %s or which is no longer kept; way forward: post anew with lym creel post %s \"<text>\"", mail.ReplyTo, mail.Receiver, holder, mail.Receiver)}
+ 				}
+ 			}
+ 		}
+diff --git a/internal/creelengine/verbs.go b/internal/creelengine/verbs.go
+index bee20355f..609104a4c 100644
+--- a/internal/creelengine/verbs.go
++++ b/internal/creelengine/verbs.go
+@@ -330,6 +330,7 @@ func notLiveWarning(receiver, worktree string) string {
+ // A reply to a chase answers the message the chase chases, and only from that message's holder.
+ // A reply to a message from another hub posts nothing here;
+ // it is journaled as an outbound message to the sending strand.
++// A reply from a strand the message was forwarded to also names the strand the message was delivered to.
+ // A reply to a message from another machine runs the checks of a post to another machine first.
+ // It is journaled as a machine-outbound message to the sending orch.
+ // The line is validated with the longer stamped length, and the original message is marked replied.
+@@ -366,10 +367,15 @@ func (s *Store) ReplyWith(sender Sender, id int64, text string) (PostResult, err
+ 			if err := validateStampedLine(sender.Name, text); err != nil {
+ 				return err
+ 			}
++			// Left empty on the delivered-to strand's own reply, so an asking hub that does not know the field confirms it.
++			deliveredTo := ""
++			if original.DeliveredTo != sender.Name {
++				deliveredTo = original.DeliveredTo
++			}
+ 			answerID := s.state.newID()
+ 			if err := s.writer.append(record{
+ 				Event: eventOutbound, ID: answerID, From: sender.Name, To: original.From, ReceivingHub: original.SendingHub,
+-				Kind: kindReply, Body: text, ReplyTo: original.SendingID, Answers: id,
++				Kind: kindReply, Body: text, ReplyTo: original.SendingID, Answers: id, DeliveredTo: deliveredTo,
+ 			}); err != nil {
+ 				return err
+ 			}
+diff --git a/internal/creelengine/verbs_test.go b/internal/creelengine/verbs_test.go
+index 9c01afcef..ee1cd9bb7 100644
+--- a/internal/creelengine/verbs_test.go
++++ b/internal/creelengine/verbs_test.go
+@@ -915,6 +915,15 @@ func TestStore_Mail(t *testing.T) {
+ 					t.Errorf("events from %s = %v; want its one outbound reply and no local post", from, got)
+ 				}
+ 			}
++			// The asked strand's reply names no delivered-to strand, so a hub that does not know the field confirms it.
++			for _, mail := range []creelengine.HubMail{
++				{SendingID: first, Sender: alpha, Receiver: "zz:orch", ReplyTo: 101, Posted: epoch, BodyHash: hashOf("answer")},
++				{SendingID: second, Sender: beta, Receiver: "zz:orch", ReplyTo: 101, DeliveredTo: alpha, Posted: epoch, BodyHash: hashOf("answer again")},
++			} {
++				if !e.store.Confirm(mail) {
++					t.Errorf("Confirm(%+v) = false; want true", mail)
++				}
++			}
+ 		}},
+ 		{"Reply_ToAMessageFromAnotherHubIsRefusedWhenItsStampedLineWouldPassTheBudget", func(t *testing.T, e *env) {
+ 			e.withJournal(t, inboundLine(1, "zz:orch", alpha, "question", `,"expect_reply":true`))
