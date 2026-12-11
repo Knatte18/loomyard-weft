@@ -1,0 +1,993 @@
+diff --git a/docs/overview.md b/docs/overview.md
+index c3a1fcfb1..c7c50c8aa 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -413,7 +413,7 @@ github.com/Knatte18/loomyard/
+ ├── internal/gitrepo/             typed Repo over one local git checkout: go-git for local reads, gitexec for remote-auth/mutation
+ ├── internal/githubclient/        GitHub token resolution, caching, and authenticated *github.Client construction, the token's own login, the credential directory outside every tent and the proxy route a tented call takes — no other per-operation wrappers
+ ├── internal/lock/                shared file locking
+-├── internal/lymtemp/             lym's per-user temp root in the system temp directory, one locked run directory per process and the sweep of dead owners' run directories, a per-key session directory, which no sweep takes, for a process that outlives its starter, a leaf over the standard library and `internal/lock`
++├── internal/lymtemp/             lym's per-user temp root in the system temp directory, one locked run directory per process and the sweep of dead owners' run directories, a session directory for a process that outlives its starter, swept once the owner path it names is gone, a leaf over the standard library and `internal/lock`
+ ├── internal/gateslot/            the hub-wide pool of gate slots: file-lock slots, holder records, the inherited-slot environment and wait records
+ ├── internal/cardverify/          the runner of a plan card's `**Verify:**` lines, shared by webster's record-batch re-run and `lym gate card-verify`: a gate call runs unslotted, any other line takes one slot under a timeout
+ ├── internal/parentlock/          the per-branch parent lock: one record valid while its owner process lives, a ticket queue and compare-and-release
+@@ -771,7 +771,8 @@ User-facing modules each get one `lym <module>` namespace:
+   which the operator edits, commits and approves with `lym tenter approve` from outside tenter, and no lym program writes;
+   this machine's paths fill the placeholders that policy declares:
+   the worktree, its records worktree and the Bolt checkout, their git directories, the lym binary's directory,
+-  and lym's temp root with creel's socket root and the worktree's session directory under it, which the session takes as `TMPDIR`.
++  and lym's temp root with creel's socket root and the session's own directory under it, which the session takes as `TMPDIR`.
++  That directory is swept once the session's run directory is gone, as when its worktree is torn down.
+   lym creates each of those temp directories, and the Bolt directories a policy names read-only, before the start.
+   The launch is refused when the session could write lym's per-user state directory, which holds lym's git hooks and launch scripts.
+   A check start of tenter comes before each launch:
+@@ -976,7 +977,7 @@ User-facing modules each get one `lym <module>` namespace:
+ - **cleanup** — the routine cleanups of the hub prime's leftover state, as one verb (`internal/cleanupcli`; `lym cleanup [--apply]`, from the prime and from any beam).
+   Without `--apply` it is a dry run that lists, per segment, what `--apply` would remove.
+   The segments run in order and each calls its owner's own cleanup in-process:
+-  `lym batten cleanup`, `lym board prune`, the orch's handoff cleanup, the `.scratch/` children at the prime's anchor older than 14 days that no open board entry cites, logger's trace retention sweep with the gate run log's sweep, the trim of the hub scoper's build cache, and the temp root's sweep of dead owners' run directories.
++  `lym batten cleanup`, `lym board prune`, the orch's handoff cleanup, the `.scratch/` children at the prime's anchor older than 14 days that no open board entry cites, logger's trace retention sweep with the gate run log's sweep, the trim of the hub scoper's build cache, and the temp root's sweep of dead owners' run directories and of session directories whose owner path is gone.
+   A failing segment never stops the later ones.
+   ✅ Implemented. See the `internal/cleanupcli` package documentation.
+ - **adopt** — the takeover of beam projects, or of root, and of the runs under them from another machine of the operator, as one verb (`internal/adoptcli`; `lym adopt <beam>...`, `lym adopt root` and `lym adopt --all`, from the prime and from any beam).
+diff --git a/internal/claudecli/machine.go b/internal/claudecli/machine.go
+index 060ffee61..f058edccb 100644
+--- a/internal/claudecli/machine.go
++++ b/internal/claudecli/machine.go
+@@ -25,6 +25,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/fabricengine"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/lymtemp"
+ 	"github.com/Knatte18/loomyard/internal/output"
+ 	"github.com/Knatte18/loomyard/internal/selfexec"
+ 	"github.com/Knatte18/loomyard/internal/shuttleengine"
+@@ -319,6 +320,7 @@ func stdinIsTerminal(in io.Reader) bool {
+ // The variables the launch names for a start inside tenter are set there too.
+ // The launch's account directory fills the policy's account placeholder.
+ // The launch is marked as a session, so a lym verb it runs knows it runs inside the tent.
++// lym waits on the session, so its temp directory lasts as long as this process's own run directory.
+ // With the switch on and no tenter to run, it prints a warning to stderr.
+ // It then returns launch unchanged, so the session starts without tenter.
+ // A switch that cannot be read is an error naming the way forward, and no session starts, since the switch may be on.
+@@ -346,7 +348,11 @@ func operatorLaunchInTenter(launch shuttleengine.OperatorLaunch, location *lymcw
+ 		binary = resolved
+ 	}
+ 	accountDir := func() (string, error) { return launch.AccountDir, nil }
+-	confinement, err := shuttleengine.AgentConfinement(tenterPath, cfg.BoltDir, location.WorktreePath(), cfg.RecordsDir, accountDir)
++	sessionOwner, err := lymtemp.Dir()
++	if err != nil {
++		return shuttleengine.OperatorLaunch{}, fmt.Errorf("%s is on but this process's run directory, whose life bounds the session's temp directory, cannot be created, so the session does not start: %w; way forward: fix what it names", switchName, err)
++	}
++	confinement, err := shuttleengine.AgentConfinement(tenterPath, cfg.BoltDir, location.WorktreePath(), cfg.RecordsDir, sessionOwner, accountDir)
+ 	if err != nil {
+ 		return shuttleengine.OperatorLaunch{}, fmt.Errorf("%s is on but the policy the session starts under cannot be resolved, so the session does not start: %w; way forward: fix what it names, or turn %s off", switchName, err, switchName)
+ 	}
+diff --git a/internal/cleanupcli/doc.go b/internal/cleanupcli/doc.go
+index a702b086f..d98716fda 100644
+--- a/internal/cleanupcli/doc.go
++++ b/internal/cleanupcli/doc.go
+@@ -52,8 +52,9 @@
+ //     then `gateslot.SweepRunLog` over the Bolt checkout's gate run log, with the bounds each gate run's write applies.
+ //   - buildcache: `buildcache.Trim` for the language row the hub's gate config names.
+ //     It lists counts and bytes, never paths, since a build cache holds hundreds of thousands of entries.
+-//   - temp: `lymtemp`'s sweep of the dead owners' run directories, failing when the root fails its checks
+-//     or the sweep reports a failure.
++//   - temp: `lymtemp`'s sweep of the dead owners' run directories,
++//     and of the session directories whose owner path is gone,
++//     failing when the root fails its checks or the sweep reports a failure.
+ //
+ // # The scratch segment
+ //
+diff --git a/internal/lymtemp/doc.go b/internal/lymtemp/doc.go
+index ed60f41e1..a3833165d 100644
+--- a/internal/lymtemp/doc.go
++++ b/internal/lymtemp/doc.go
+@@ -19,20 +19,26 @@
+ // Root.NewRun makes a run directory under it and holds the lock for the process's life.
+ // A process whose system temp directory is a run directory under an area root of its uid takes that root as its own.
+ //
+-// A session directory is `s` plus the first four bytes of the SHA-256 of a caller's key, hex-encoded, created 0700.
++// A session directory is `s` plus the first four bytes of the SHA-256 of an owner path, hex-encoded, created 0700.
+ // SessionDir makes it, for a process that outlives its starter and so holds no run directory's lock.
+-// No sweep takes it, and it stays until the root is cleared.
++// The file `<directory>.owner` beside it names the owner path, whose life bounds the directory's.
+ // A process whose system temp directory is a session directory takes the root above it as its own.
+ //
+ // Dir, MkdirTemp, CreateTemp and Remove are the process API.
+ //
+-// Root.Sweep removes the run directories of dead owners.
+-// A child of the root is a candidate only when its name carries the run prefix and it is a directory that is no link.
+-// A child within the creation grace of its modification time is skipped.
++// Root.Sweep removes the run directories of dead owners and the session directories whose owner path is gone.
++// A child of the root is a candidate only when its name carries the run or session prefix and it is a directory, no link.
++// A session directory whose owner file is missing is never a candidate;
++// one whose owner is a run directory the same sweep found dead is.
++// An owner file, or a temporary one a crash left, whose session directory is gone is a candidate too.
++// Two owners whose paths hash to one name are refused, so no directory is shared.
++// An owner that does not exist is refused at SessionDir, since the sweep would take the directory at once.
++// A run directory within the creation grace of its modification time is skipped.
+ // The grace covers the window between a run directory's creation and its owner's lock.
+ // The OS releases a dead owner's lock, so the next start's sweep removes a killed process's run directory.
+ // With apply false the sweep removes nothing and lists the same candidates.
+-// The sweep never reads inside a live run directory and never touches an unprefixed entry, a file or a link.
++// The sweep never reads inside a live run directory.
++// It never touches an unprefixed entry or a link, nor any file but a session directory's owner file.
+ //
+ // The sweep gives every directory in its tree owner read, write and search permission.
+ // It does so before removing a dead run directory, because a killed test binary can leave one read-only.
+diff --git a/internal/lymtemp/root_unix_test.go b/internal/lymtemp/root_unix_test.go
+index 55aab5387..508d3cbb3 100644
+--- a/internal/lymtemp/root_unix_test.go
++++ b/internal/lymtemp/root_unix_test.go
+@@ -5,8 +5,11 @@
+ package lymtemp
+ 
+ import (
++	"errors"
++	"io/fs"
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 	"strings"
+ 	"testing"
+ 	"time"
+@@ -76,26 +79,122 @@ func TestMkdirPrivate(t *testing.T) {
+ func TestSessionDir(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+-	root := t.TempDir()
+-	// The first four bytes of the SHA-256 of "/hubs/one/task", hex-encoded.
+-	want := filepath.Join(root, "se1273428")
++	root := newTestRoot(t)
++	// The owner exists while SessionDir runs and is removed before the sweep.
++	goneOwner := filepath.Join(t.TempDir(), "task")
++	if err := os.Mkdir(goneOwner, 0o700); err != nil {
++		t.Fatal(err)
++	}
++	gone, err := SessionDir(root.Path(), goneOwner)
++	if err != nil || filepath.Dir(gone) != root.Path() || !strings.HasPrefix(filepath.Base(gone), "s") {
++		t.Fatalf("SessionDir(%q) = %q, %v; want a directory named s... under %s", goneOwner, gone, err, root.Path())
++	}
++	if again, err := SessionDir(root.Path(), goneOwner); err != nil || again != gone {
++		t.Fatalf("SessionDir(%q) again = %q, %v; want %q", goneOwner, again, err, gone)
++	}
++	info, err := os.Lstat(gone)
++	if err != nil || !info.IsDir() || info.Mode().Perm() != 0o700 {
++		t.Errorf("Lstat(%q) = (%v, %v); want a directory of mode 0700", gone, info, err)
++	}
++	if owner, err := os.ReadFile(gone + ".owner"); err != nil || string(owner) != goneOwner {
++		t.Errorf("owner file of %s = %q, %v; want %q", gone, owner, err, goneOwner)
++	}
++	liveOwner := t.TempDir()
++	live, err := SessionDir(root.Path(), liveOwner)
++	if err != nil || live == gone || filepath.Dir(live) != root.Path() {
++		t.Errorf("SessionDir(%q) = %q, %v; want another directory under %s", liveOwner, live, err, root.Path())
++	}
++	if _, err := SessionDir(root.Path(), "relative/owner"); err == nil {
++		t.Errorf("SessionDir(%q) error = nil; want a refusal of a relative owner", "relative/owner")
++	}
++	missingOwner := filepath.Join(t.TempDir(), "missing")
++	if _, err := SessionDir(root.Path(), missingOwner); err == nil || !strings.Contains(err.Error(), missingOwner) {
++		t.Errorf("SessionDir(%q) = %v; want an error naming the missing owner", missingOwner, err)
++	}
++	// An owner file naming another owner stands for a hash collision, which must not share the directory.
++	if err := os.WriteFile(live+".owner", []byte("/another/owner"), 0o600); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := SessionDir(root.Path(), liveOwner); err == nil || !strings.Contains(err.Error(), "/another/owner") {
++		t.Errorf("SessionDir(%q) = %v; want an error naming the other owner", liveOwner, err)
++	}
++	if err := os.WriteFile(live+".owner", []byte(liveOwner), 0o600); err != nil {
++		t.Fatal(err)
++	}
++	// A session directory with no owner file names nothing that bounds its life.
++	unowned := filepath.Join(root.Path(), "s00000000")
++	if err := os.Mkdir(unowned, 0o700); err != nil {
++		t.Fatal(err)
++	}
++	// An owner file whose directory is gone, and a temporary one a crash left, belong to no directory.
++	orphans := []string{
++		filepath.Join(root.Path(), "s0orphan.owner"),
++		filepath.Join(root.Path(), "s0crashed.owner.123456"),
++	}
++	for _, orphan := range orphans {
++		if err := os.WriteFile(orphan, []byte("/some/owner"), 0o600); err != nil {
++			t.Fatal(err)
++		}
++	}
++	if err := os.RemoveAll(goneOwner); err != nil {
++		t.Fatal(err)
++	}
+ 
+-	for range 2 {
+-		got, err := SessionDir(root, "/hubs/one/task")
+-		if err != nil || got != want {
+-			t.Fatalf("SessionDir(%q) = %q, %v; want %q", "/hubs/one/task", got, err, want)
++	want := append([]string{gone}, orphans...)
++	slices.Sort(want)
++	dry := root.Sweep(false)
++	slices.Sort(dry.Candidates)
++	if !slices.Equal(dry.Candidates, want) || len(dry.Failures) != 0 {
++		t.Errorf("Sweep(false) = %+v; want candidates %v", dry, want)
++	}
++	if _, err := os.Lstat(gone); err != nil {
++		t.Errorf("Lstat(%q) after the dry run = %v; want it kept", gone, err)
++	}
++	report := root.Sweep(true)
++	slices.Sort(report.Candidates)
++	if !slices.Equal(report.Candidates, want) || len(report.Failures) != 0 {
++		t.Errorf("Sweep(true) = %+v; want candidates %v removed", report, want)
++	}
++	for _, orphan := range orphans {
++		if _, err := os.Lstat(orphan); !errors.Is(err, fs.ErrNotExist) {
++			t.Errorf("Lstat(%q) after the sweep = %v; want it removed", orphan, err)
+ 		}
+ 	}
+-	info, err := os.Lstat(want)
+-	if err != nil || !info.IsDir() || info.Mode().Perm() != 0o700 {
+-		t.Errorf("Lstat(%q) = (%v, %v); want a directory of mode 0700", want, info, err)
++	for _, removed := range []string{gone, gone + ".owner"} {
++		if _, err := os.Lstat(removed); !errors.Is(err, fs.ErrNotExist) {
++			t.Errorf("Lstat(%q) after the sweep = %v; want it removed", removed, err)
++		}
++	}
++	for _, kept := range []string{live, live + ".owner", unowned} {
++		if _, err := os.Lstat(kept); err != nil {
++			t.Errorf("Lstat(%q) after the sweep = %v; want it kept", kept, err)
++		}
+ 	}
+-	if other, err := SessionDir(root, "/hubs/one/other"); err != nil || other == want || filepath.Dir(other) != root {
+-		t.Errorf("SessionDir(%q) = %q, %v; want another directory under %s", "/hubs/one/other", other, err, root)
++}
++
++func TestSessionDir_OwnedByADeadRunDirectory(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	root := newTestRoot(t)
++	deadRun := filepath.Join(root.Path(), "rdead")
++	makeRunDirectory(t, deadRun, true, creationGrace+time.Minute)
++	session, err := SessionDir(root.Path(), deadRun)
++	if err != nil {
++		t.Fatalf("SessionDir(%q) = %v", deadRun, err)
+ 	}
+-	// A clock past the creation grace makes every lockless run directory a candidate.
+-	later := func() time.Time { return time.Now().Add(time.Hour) }
+-	if report := (&Root{path: root, now: later}).Sweep(false); len(report.Candidates) != 0 {
+-		t.Errorf("Sweep() candidates = %q; want none, since a session directory is never swept", report.Candidates)
++
++	want := []string{deadRun, session}
++	slices.Sort(want)
++	for _, apply := range []bool{false, true} {
++		report := root.Sweep(apply)
++		slices.Sort(report.Candidates)
++		if !slices.Equal(report.Candidates, want) || len(report.Failures) != 0 {
++			t.Errorf("Sweep(%t) = %+v; want candidates %v", apply, report, want)
++		}
++	}
++	for _, removed := range []string{deadRun, session, session + ".owner"} {
++		if _, err := os.Lstat(removed); !errors.Is(err, fs.ErrNotExist) {
++			t.Errorf("Lstat(%q) after the applied sweep = %v; want it removed", removed, err)
++		}
+ 	}
+ }
+diff --git a/internal/lymtemp/run.go b/internal/lymtemp/run.go
+index 2d65b7471..96071bba6 100644
+--- a/internal/lymtemp/run.go
++++ b/internal/lymtemp/run.go
+@@ -15,7 +15,7 @@ import (
+ )
+ 
+ const (
+-	// runPrefix starts every run directory's name; the sweep considers no other entry.
++	// runPrefix starts every run directory's name.
+ 	runPrefix = "r"
+ 
+ 	// runNameAlphabet holds the characters a run directory name draws after runPrefix.
+@@ -38,7 +38,8 @@ type run struct {
+ 	lock *lock.FileLock
+ }
+ 
+-// newRun sweeps the root of dead owners' run directories, then creates a run directory and locks it.
++// newRun sweeps the root, then creates a run directory and locks it.
++// The sweep takes dead owners' run directories and the session directories whose owner is gone.
+ // The sweep's failures are dropped, since the next start retries them.
+ // A taken name is retried with a fresh draw up to runNameAttempts times; any other creation error returns at once.
+ // The lock is a blocking one, so a sweeper's momentary hold delays the owner rather than failing it.
+diff --git a/internal/lymtemp/session.go b/internal/lymtemp/session.go
+index 95af26d56..8838b17e3 100644
+--- a/internal/lymtemp/session.go
++++ b/internal/lymtemp/session.go
+@@ -1,32 +1,149 @@
+-// session.go — the session directory: one per key under a temp root, which no sweep takes.
++// session.go — the session directory: one per owner path under a temp root, swept once that path is gone.
+ 
+ package lymtemp
+ 
+ import (
+ 	"crypto/sha256"
+ 	"encoding/hex"
++	"errors"
++	"fmt"
++	"io/fs"
++	"os"
+ 	"path/filepath"
++	"strings"
++	"time"
+ )
+ 
+ const (
+-	// sessionPrefix starts every session directory's name; the sweep takes no entry with it.
++	// sessionPrefix starts every session directory's name.
+ 	sessionPrefix = "s"
+ 
+-	// sessionHashBytes is how many leading bytes of the key's SHA-256 a session directory's name carries, as hex.
++	// sessionHashBytes is how many leading bytes of the owner's SHA-256 a session directory's name carries, as hex.
+ 	sessionHashBytes = 4
++
++	// ownerSuffix ends the name of the file beside a session directory that names the directory's owner path.
++	ownerSuffix = ".owner"
+ )
+ 
+-// SessionDir returns the session directory of key under the temp root at rootPath, creating it 0700 when absent.
++// SessionDir returns the session directory of owner under the temp root at rootPath, creating it 0700 when absent.
+ // A process that outlives its starter, such as a confined agent session, takes it as its system temp directory.
+-// Its name is `s` and the first four bytes of the SHA-256 of key, hex-encoded, so one key always gets one directory.
++// owner is an absolute path whose life bounds the directory's: the root's sweep removes the directory once owner is gone.
++// Its name is `s` and the first four bytes of the SHA-256 of owner, hex-encoded, so one owner always gets one directory.
++// A file beside the directory names owner, so the session's programs never see it in their temp directory.
++// The file is written once, under a temporary name renamed into place, so a sweep never reads a partial one.
+ // A process whose system temp directory is a session directory takes the root above it as its own.
+-// No sweep removes it: it stays until the root is cleared.
++// It fails when owner is not absolute or does not exist, since a sweep would remove the directory at once.
+ // It fails when the directory exists but is not a private directory of the user.
+-func SessionDir(rootPath, key string) (string, error) {
+-	sum := sha256.Sum256([]byte(key))
++// It also fails when the owner file cannot be written, or names another owner whose path hashes to the same name.
++func SessionDir(rootPath, owner string) (string, error) {
++	// A relative owner would be judged against the sweeping process's working directory, not the caller's.
++	if !filepath.IsAbs(owner) {
++		return "", fmt.Errorf("session directory owner %q is not an absolute path", owner)
++	}
++	if _, err := os.Lstat(owner); err != nil {
++		return "", fmt.Errorf("session directory owner %q is not usable, so the sweep would remove the directory: %w", owner, err)
++	}
++	sum := sha256.Sum256([]byte(owner))
+ 	dir := filepath.Join(rootPath, sessionPrefix+hex.EncodeToString(sum[:sessionHashBytes]))
+ 	if err := MkdirPrivate(dir); err != nil {
+ 		return "", err
+ 	}
++	if err := writeSessionOwner(dir, owner); err != nil {
++		return "", err
++	}
+ 	return dir, nil
+ }
++
++// writeSessionOwner writes owner into the owner file of the session directory dir, unless that file already names owner.
++// An owner file naming another owner is an error, since two owners must not share one directory.
++func writeSessionOwner(dir, owner string) error {
++	path := dir + ownerSuffix
++	existing, err := os.ReadFile(path)
++	if err == nil {
++		if string(existing) != owner {
++			return fmt.Errorf("the session directory %q is owned by %q, and %q hashes to the same name", dir, existing, owner)
++		}
++		return nil
++	}
++	if !errors.Is(err, fs.ErrNotExist) {
++		return fmt.Errorf("read the owner file of the session directory %q: %w", dir, err)
++	}
++	file, err := os.CreateTemp(filepath.Dir(path), filepath.Base(path)+".*")
++	if err != nil {
++		return fmt.Errorf("create the owner file of the session directory %q: %w", dir, err)
++	}
++	_, writeErr := file.WriteString(owner)
++	if err := errors.Join(writeErr, file.Close()); err != nil {
++		return errors.Join(fmt.Errorf("write the owner file of the session directory %q: %w", dir, err), os.Remove(file.Name()))
++	}
++	if err := os.Rename(file.Name(), path); err != nil {
++		return errors.Join(fmt.Errorf("place the owner file of the session directory %q: %w", dir, err), os.Remove(file.Name()))
++	}
++	return nil
++}
++
++// sessionOwnerGone reports whether path is a session directory whose owner file names a path that no longer exists.
++// deadRuns holds run directories the sweep has judged dead but not removed, which count as gone owners too.
++// A session directory with no owner file, or one naming no absolute path, is never gone, since nothing bounds its life.
++// A path that is no directory, is a link, or vanishes mid-check is not gone and no error.
++func sessionOwnerGone(path string, deadRuns map[string]bool) (bool, error) {
++	info, err := os.Lstat(path)
++	if err != nil {
++		return false, ignoreNotExist(err)
++	}
++	if !info.Mode().IsDir() {
++		return false, nil
++	}
++	owner, err := os.ReadFile(path + ownerSuffix)
++	if err != nil {
++		return false, ignoreNotExist(err)
++	}
++	if !filepath.IsAbs(string(owner)) {
++		return false, nil
++	}
++	if deadRuns[filepath.Clean(string(owner))] {
++		return true, nil
++	}
++	_, err = os.Lstat(string(owner))
++	if errors.Is(err, fs.ErrNotExist) {
++		return true, nil
++	}
++	return false, err
++}
++
++// orphanOwnerFile reports whether path is an owner file whose session directory is gone.
++// A temporary owner file a crash left counts as an owner file.
++// A path that is no regular file, carries no owner suffix after the session prefix, or vanishes mid-check is no orphan.
++func orphanOwnerFile(path string) (bool, error) {
++	info, err := os.Lstat(path)
++	if err != nil {
++		return false, ignoreNotExist(err)
++	}
++	if !info.Mode().IsRegular() {
++		return false, nil
++	}
++	base := filepath.Base(path)
++	cut := strings.Index(base, ownerSuffix)
++	if cut <= len(sessionPrefix) {
++		return false, nil
++	}
++	_, err = os.Lstat(filepath.Join(filepath.Dir(path), base[:cut]))
++	if errors.Is(err, fs.ErrNotExist) {
++		return true, nil
++	}
++	return false, err
++}
++
++// removeOrphanOwnerFile removes the orphaned owner file at path; a file already gone counts as removed.
++func removeOrphanOwnerFile(_ *Root, path string, _ *time.Time) error {
++	return ignoreNotExist(os.Remove(path))
++}
++
++// removeSessionDirectory removes the session directory at path through removeRunDirectory's retries, then its owner file.
++// The owner file goes last, so a directory a failed removal leaves is still judged by the next sweep.
++func removeSessionDirectory(r *Root, path string, deadline *time.Time) error {
++	if err := removeRunDirectory(r, path, deadline); err != nil {
++		return err
++	}
++	return ignoreNotExist(os.Remove(path + ownerSuffix))
++}
+diff --git a/internal/lymtemp/sweep.go b/internal/lymtemp/sweep.go
+index 040ed15f7..96394aa90 100644
+--- a/internal/lymtemp/sweep.go
++++ b/internal/lymtemp/sweep.go
+@@ -1,4 +1,5 @@
+ // sweep.go — the lock-guarded removal of dead owners' run directories.
++// It also removes session directories whose owner is gone and owner files left without their directory.
+ 
+ package lymtemp
+ 
+@@ -27,7 +28,9 @@ const removeRetryDelay = 5 * time.Millisecond
+ 
+ // SweepReport is the outcome of one sweep.
+ type SweepReport struct {
+-	// Candidates are the dead owners' run directories: removed when the sweep applied, otherwise the ones it would remove.
++	// Candidates are the dead owners' run directories, the session directories whose owner is gone,
++	// and the owner files left without their directory:
++	// removed when the sweep applied, otherwise the ones it would remove.
+ 	Candidates []string
+ 	// Failures are the entries the sweep could not lock or remove; each is left in place.
+ 	Failures []SweepFailure
+@@ -40,7 +43,10 @@ type SweepFailure struct {
+ }
+ 
+ // Sweep finds the run directories under the root whose owner is dead and past the creation grace.
+-// It removes them when apply is true; a dry run computes the same candidates and removes nothing.
++// It also finds the session directories whose owner file names a path that is gone, or a run directory it found dead.
++// It finds the owner files whose session directory is gone too.
++// It removes them when apply is true, a session directory with its owner file;
++// a dry run computes the same candidates and removes nothing.
+ // An entry that vanishes under a concurrent sweeper is no failure.
+ func (r *Root) Sweep(apply bool) SweepReport {
+ 	var report SweepReport
+@@ -53,12 +59,26 @@ func (r *Root) Sweep(apply bool) SweepReport {
+ 	}
+ 	now := r.now()
+ 	var deadline time.Time
++	// Entries come in name order, so every run directory is judged before the session directories it may own.
++	deadRuns := map[string]bool{}
+ 	for _, entry := range entries {
+-		if !strings.HasPrefix(entry.Name(), runPrefix) {
++		path := filepath.Join(r.path, entry.Name())
++		var dead bool
++		isRun := false
++		remove := removeRunDirectory
++		switch {
++		case strings.HasPrefix(entry.Name(), runPrefix):
++			dead, err = ownerDead(path, now)
++			isRun = true
++		case strings.HasPrefix(entry.Name(), sessionPrefix) && entry.Type().IsRegular():
++			dead, err = orphanOwnerFile(path)
++			remove = removeOrphanOwnerFile
++		case strings.HasPrefix(entry.Name(), sessionPrefix):
++			dead, err = sessionOwnerGone(path, deadRuns)
++			remove = removeSessionDirectory
++		default:
+ 			continue
+ 		}
+-		path := filepath.Join(r.path, entry.Name())
+-		dead, err := ownerDead(path, now)
+ 		if err != nil {
+ 			report.Failures = append(report.Failures, SweepFailure{Path: path, Err: err})
+ 			continue
+@@ -67,12 +87,15 @@ func (r *Root) Sweep(apply bool) SweepReport {
+ 			continue
+ 		}
+ 		if apply {
+-			if err := removeRunDirectory(r, path, &deadline); err != nil {
++			if err := remove(r, path, &deadline); err != nil {
+ 				report.Failures = append(report.Failures, SweepFailure{Path: path, Err: err})
+ 				continue
+ 			}
+ 		}
+ 		report.Candidates = append(report.Candidates, path)
++		if isRun {
++			deadRuns[path] = true
++		}
+ 	}
+ 	return report
+ }
+diff --git a/internal/shuttleengine/doc.go b/internal/shuttleengine/doc.go
+index 801c08538..742840484 100644
+--- a/internal/shuttleengine/doc.go
++++ b/internal/shuttleengine/doc.go
+@@ -56,9 +56,13 @@
+ // `git_dir` and `records_git_dir`, the git directories of the worktree and the records worktree;
+ // `git_common_dir` and `bolt_git_common_dir`; `lym_bin_dir` and `tenter_bin_dir`, both the lym binary's directory;
+ // `lym_temp`, lym's per-user temp root; `creel_dir`, creel's socket root under it;
+-// `tmpdir`, the worktree's session directory under it, which the session takes as `TMPDIR`;
++// `tmpdir`, the session's own directory under it, which the session takes as `TMPDIR`;
+ // and `account_dir`, the config directory of the account the start runs on.
+ // Each directory under the temp root is created when absent.
++// The `tmpdir` directory lasts as long as the session's run directory, or the directory of the session opened for it,
++// so the temp root's sweep removes it once that directory is gone, as when its worktree is torn down.
++// A revived strand shuttle neither ran nor opened keeps one that lasts as long as its worktree.
++// Code lym runs in a worktree gets one that lasts as long as the starting process's own run directory.
+ // So are Bolt's `.lym/config/`, the gate's prebuilt binaries and the farm listener's directory.
+ // A policy names those read-only, and tenter refuses a start without them.
+ // A check start of tenter from the same directory comes before each launch.
+diff --git a/internal/shuttleengine/open.go b/internal/shuttleengine/open.go
+index 37140f665..77ea5071c 100644
+--- a/internal/shuttleengine/open.go
++++ b/internal/shuttleengine/open.go
+@@ -198,8 +198,14 @@ func (r *Runner) Open(spec OpenSpec) (OpenResult, error) {
+ 	if err != nil {
+ 		return OpenResult{}, err
+ 	}
++	// The tenter start takes this directory as the owner of the session's temp directory,
++	// so it must exist before the start, or a sweep would remove that temp directory.
++	if err := os.MkdirAll(sessionDir, 0o755); err != nil {
++		return OpenResult{}, fmt.Errorf("shuttle: open: create the session directory: %w", err)
++	}
+ 	launch, err = r.launchWithTenter(spec.Role, launch, engine, sessionDir)
+ 	if err != nil {
++		_ = os.RemoveAll(sessionDir)
+ 		return OpenResult{}, err
+ 	}
+ 
+diff --git a/internal/shuttleengine/tentaccount.go b/internal/shuttleengine/tentaccount.go
+index 2c884be3c..e7c0356e9 100644
+--- a/internal/shuttleengine/tentaccount.go
++++ b/internal/shuttleengine/tentaccount.go
+@@ -153,7 +153,8 @@ func codeRunTentAccount(reader TentAccountReader, root, anchorPath, strandName s
+ // The start runs on the account resolve names, nil for none; resolve is called only when the policy declares the account.
+ // The program inside tenter gets the variables reader's engine gives every start, then those of the account resolved;
+ // a nil reader adds none of the engine's.
+-func tentConfinement(tenterPath string, cfg Config, worktreeRoot string, reader TentAccountReader, resolve func() (TentAccount, error)) (tenting.Confinement, error) {
++// Its temp directory lasts as long as sessionOwner.
++func tentConfinement(tenterPath string, cfg Config, worktreeRoot, sessionOwner string, reader TentAccountReader, resolve func() (TentAccount, error)) (tenting.Confinement, error) {
+ 	var account TentAccount
+ 	var accountDir func() (string, error)
+ 	if resolve != nil {
+@@ -163,7 +164,7 @@ func tentConfinement(tenterPath string, cfg Config, worktreeRoot string, reader
+ 			return account.Dir, err
+ 		}
+ 	}
+-	confinement, err := AgentConfinement(tenterPath, cfg.BoltDir, worktreeRoot, cfg.RecordsDir, accountDir)
++	confinement, err := AgentConfinement(tenterPath, cfg.BoltDir, worktreeRoot, cfg.RecordsDir, sessionOwner, accountDir)
+ 	if err != nil {
+ 		return tenting.Confinement{}, err
+ 	}
+diff --git a/internal/shuttleengine/tentcredentials_test.go b/internal/shuttleengine/tentcredentials_test.go
+index 95795941e..711a0d375 100644
+--- a/internal/shuttleengine/tentcredentials_test.go
++++ b/internal/shuttleengine/tentcredentials_test.go
+@@ -145,7 +145,7 @@ func TestCheckStart_RefusesATentThatCanReadCredentials(t *testing.T) {
+ 			if tt.revive {
+ 				paneDir := t.TempDir()
+ 				seams := quietTentSockets(t, tenterSeams{find: func() string { return tenter }, check: probeWithOwnReach})
+-				line, _, err = reviveLine(shell.Posix(), Config{Tenting: true}, paneDir, paneDir, "claude --resume s1", nil, nil, nil, seams)
++				line, _, err = reviveLine(shell.Posix(), Config{Tenting: true}, paneDir, paneDir, paneDir, "claude --resume s1", nil, nil, nil, seams)
+ 			} else {
+ 				engine := &fakeEngine{PrepareLaunch: Launch{Cmd: "launch-cmd", ResumeCmd: "resume-cmd", SessionID: "s1"}}
+ 				fx := newFixture(t, reed, engine, withConfig(tentingCfg), withTenter(tenter))
+diff --git a/internal/shuttleengine/tenter.go b/internal/shuttleengine/tenter.go
+index c89b1a09b..6f8de672b 100644
+--- a/internal/shuttleengine/tenter.go
++++ b/internal/shuttleengine/tenter.go
+@@ -21,6 +21,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/lymtemp"
+ 	"github.com/Knatte18/loomyard/internal/shell"
+ 	"github.com/Knatte18/loomyard/internal/tenting"
+ )
+@@ -49,6 +50,7 @@ const codeRunRefused = "lym runs no code of the worktree under it"
+ // The account is the one the strand's shuttle run launched on, or else the one its opened session launched on.
+ // Code started outside every session, or from one shuttle neither ran nor opened, takes a fresh launch's account.
+ // The code gets that account's variables inside tenter, beside those the accounts' engine gives every start.
++// Its temp directory lasts as long as this process's own run directory under lym's temp root, which it waits in.
+ // With it on and no tenter to run, or a check start tenter refuses, it fails with the way forward;
+ // the code then does not run, and never runs outside tenter in its place.
+ // A switch that cannot be read fails the same way, as does an account the policy needs that does not resolve.
+@@ -60,8 +62,15 @@ func CodeRunConfinement(dirs configengine.Dirs, worktreeRoot, anchorPath string,
+ 	if err != nil {
+ 		return tenting.Confinement{}, err
+ 	}
++	sessionOwner := ""
++	if cfg.Tenting {
++		sessionOwner, err = lymtemp.Dir()
++		if err != nil {
++			return tenting.Confinement{}, fmt.Errorf("shuttle: create this process's run directory, whose life bounds the temp directory of the worktree's code: %w, so %s; way forward: fix what the error names", err, codeRunRefused)
++		}
++	}
+ 	account := codeRunTentAccount(accounts, runDirRoot(cfg, anchorPath), anchorPath, os.Getenv(agentname.StrandNameEnv))
+-	return codeRunConfinement(cfg, worktreeRoot, accounts, account, tenterSeams{})
++	return codeRunConfinement(cfg, worktreeRoot, sessionOwner, accounts, account, tenterSeams{})
+ }
+ 
+ // AgentConfinement returns the Confinement an agent of a hub, or code lym runs for it, starts in under tenterPath.
+@@ -73,8 +82,10 @@ func CodeRunConfinement(dirs configengine.Dirs, worktreeRoot, anchorPath string,
+ // tenter refuses a start whose read-only path is missing, so no such start fails on a hub that has not made one yet.
+ // accountDir answers the config directory of the account the start runs on, called only when the policy declares it;
+ // nil names no account.
++// sessionOwner is the absolute path whose life bounds the temp directory the start takes, where the policy declares one:
++// the temp root's sweep removes that directory once the path is gone.
+ // It fails when a directory cannot be created, or the policy or a placeholder's value cannot be resolved.
+-func AgentConfinement(tenterPath, boltDir, worktreeRoot, recordsRoot string, accountDir func() (string, error)) (tenting.Confinement, error) {
++func AgentConfinement(tenterPath, boltDir, worktreeRoot, recordsRoot, sessionOwner string, accountDir func() (string, error)) (tenting.Confinement, error) {
+ 	if boltDir != "" {
+ 		gatePool := gateslot.Pool{Dir: gateslot.Dir(boltDir)}
+ 		hubDirs := []struct {
+@@ -92,7 +103,7 @@ func AgentConfinement(tenterPath, boltDir, worktreeRoot, recordsRoot string, acc
+ 			}
+ 		}
+ 	}
+-	return tenting.ForAgent(tenterPath, boltDir, worktreeRoot, recordsRoot, accountDir)
++	return tenting.ForAgent(tenterPath, boltDir, worktreeRoot, recordsRoot, sessionOwner, accountDir)
+ }
+ 
+ // loadTentingConfig loads the shuttle config under dirs for a read of the tenting switch.
+@@ -120,8 +131,9 @@ func TentingUnreadable(err error) error {
+ 
+ // codeRunConfinement resolves CodeRunConfinement's answer from cfg: its switch, Bolt checkout and records worktree.
+ // The code runs on the account account names, nil for none, with the variables reader's engine gives every start.
++// Its temp directory lasts as long as sessionOwner.
+ // seams replace how tenter is found and a start checked; a nil field keeps the real one.
+-func codeRunConfinement(cfg Config, worktreeRoot string, reader TentAccountReader, account func() (TentAccount, error), seams tenterSeams) (tenting.Confinement, error) {
++func codeRunConfinement(cfg Config, worktreeRoot, sessionOwner string, reader TentAccountReader, account func() (TentAccount, error), seams tenterSeams) (tenting.Confinement, error) {
+ 	if !cfg.Tenting {
+ 		return tenting.Confinement{}, nil
+ 	}
+@@ -129,7 +141,7 @@ func codeRunConfinement(cfg Config, worktreeRoot string, reader TentAccountReade
+ 	if tenterPath == "" {
+ 		return tenting.Confinement{}, fmt.Errorf("shuttle: %s is on but %s, so lym runs no code of the worktree; way forward: run lym from its installed binary on Linux, or turn %s off", keyName(TentingKey), tenting.Absence(), keyName(TentingKey))
+ 	}
+-	confinement, err := tentConfinement(tenterPath, cfg, worktreeRoot, reader, account)
++	confinement, err := tentConfinement(tenterPath, cfg, worktreeRoot, sessionOwner, reader, account)
+ 	if err != nil {
+ 		return tenting.Confinement{}, fmt.Errorf("shuttle: resolve the tenter a worktree's code runs in: %w", err)
+ 	}
+@@ -261,6 +273,8 @@ func (s tenterSeams) look() string {
+ // The provider account's files a launch guards are not checked, since only the engine's launch names them.
+ // With the switch off, or on with no lym binary to run tenter, the line runs without tenter, as a fresh launch's does.
+ // A config that does not load, or a start tenter refuses, is an error with the way forward, and nothing is replayed.
++// The revived session's temp directory lasts as long as the strand's run directory or its opened session's directory.
++// A strand shuttle neither ran nor opened keeps one that lasts as long as its worktree.
+ // The revival also records in the strand's run record whether the session it starts runs inside tenter.
+ // A strand with no run record records nothing, and a record that cannot be found is logged at Warn.
+ // A record that cannot be written is an error with the way forward when the session starts without tenter,
+@@ -285,7 +299,11 @@ func RevivalWrap(dirs configengine.Dirs, worktreeRoot, paneDir string, filter fu
+ // A record that cannot be written is an error with the way forward when the session starts without tenter.
+ // It is a warning when the session starts inside tenter.
+ func reviveRecordingTented(sh shell.Shell, cfg Config, worktreeRoot, paneDir, line string, filter func(string) string, reader TentAccountReader, account func() (TentAccount, error), seams tenterSeams, runRoot, strandGUID string) (string, error) {
+-	revived, outcome, err := reviveLine(sh, cfg, worktreeRoot, paneDir, line, filter, reader, account, seams)
++	sessionOwner := worktreeRoot
++	if cfg.Tenting {
++		sessionOwner = strandSessionOwner(runRoot, paneDir, strandGUID, worktreeRoot)
++	}
++	revived, outcome, err := reviveLine(sh, cfg, worktreeRoot, paneDir, sessionOwner, line, filter, reader, account, seams)
+ 	if err != nil || outcome == revivalStartsNothing {
+ 		return revived, err
+ 	}
+@@ -300,6 +318,28 @@ func reviveRecordingTented(sh shell.Shell, cfg Config, worktreeRoot, paneDir, li
+ 	return revived, nil
+ }
+ 
++// strandSessionOwner answers the path whose life bounds the temp directory of the strand strandGUID's session.
++// It is the strand's run directory, found among the run records under runRoot.
++// With none, it is the directory of the session opened under anchorPath for the strand.
++// A strand shuttle neither ran nor opened takes worktreeRoot, and so does one whose lookup fails, logged at Warn.
++func strandSessionOwner(runRoot, anchorPath, strandGUID, worktreeRoot string) string {
++	_, runDir, err := findRunByStrand(runRoot, strandGUID)
++	if err == nil {
++		return runDir
++	}
++	if errors.Is(err, ErrNoRunRecord) {
++		var openDir string
++		openDir, err = findOpenSession(anchorPath, strandGUID)
++		if err == nil {
++			return openDir
++		}
++	}
++	if !errors.Is(err, ErrNoRunRecord) {
++		logger.Warn("shuttle: the record of the revived strand could not be found, so its temp directory lasts as long as its worktree", "strand", strandGUID, "worktree", worktreeRoot, "error", err)
++	}
++	return worktreeRoot
++}
++
+ // recordRevivalTented sets Tented in the run record of the strand strandGUID, found among the run records under runRoot.
+ // A strand with no run record records nothing and is no error.
+ // So is a lookup that fails, such as one that meets an unreadable record, which is logged at Warn:
+@@ -337,8 +377,9 @@ const (
+ // reviveLine answers RevivalWrap's rewrite of line in sh's dialect, and what the rewritten line starts.
+ // cfg holds the switch's value, the Bolt checkout that holds the policy and the records worktree.
+ // The session runs on the account account names, nil for none, with the variables reader's engine gives every start.
++// Its temp directory lasts as long as sessionOwner.
+ // seams replace how tenter is found and a start checked; a nil field keeps the real one.
+-func reviveLine(sh shell.Shell, cfg Config, worktreeRoot, paneDir, line string, filter func(string) string, reader TentAccountReader, account func() (TentAccount, error), seams tenterSeams) (string, revivalOutcome, error) {
++func reviveLine(sh shell.Shell, cfg Config, worktreeRoot, paneDir, sessionOwner, line string, filter func(string) string, reader TentAccountReader, account func() (TentAccount, error), seams tenterSeams) (string, revivalOutcome, error) {
+ 	unwrapped, _ := tenting.Unwrap(line)
+ 	// The filter reads the unwrapped line: inside a wrap the line is quoted, and an edit there can break the quoting.
+ 	if filter != nil {
+@@ -355,7 +396,7 @@ func reviveLine(sh shell.Shell, cfg Config, worktreeRoot, paneDir, line string,
+ 		logger.Warn("shuttle: "+keyName(TentingKey)+" is on but "+tenting.Absence()+", so the revived session starts without tenter", "key", TentingKey, "program", tenting.Program)
+ 		return unwrapped, revivalUntented, nil
+ 	}
+-	confinement, err := tentConfinement(tenterPath, cfg, worktreeRoot, reader, account)
++	confinement, err := tentConfinement(tenterPath, cfg, worktreeRoot, sessionOwner, reader, account)
+ 	if err != nil {
+ 		return "", revivalStartsNothing, fmt.Errorf("shuttle: resolve the tenter a revived session starts in: %w", err)
+ 	}
+@@ -447,6 +488,7 @@ func (r *Runner) checkSessionStart(tenterPath string, launch Launch, engine Engi
+ 
+ // checkTenterStart resolves the confinement a session started now runs in under the tenter at tenterPath.
+ // The session runs on the account engine's launch recorded in recordDir.
++// Its temp directory lasts as long as recordDir, so the temp root's sweep removes it once the run's record is gone.
+ // The confinement marks the session, so a lym verb it runs knows it runs inside the tent.
+ // It then makes a check start of tenter under it from the pane's working directory, probing guard from inside.
+ // It answers the confinement and what the check reported.
+@@ -456,7 +498,7 @@ func (r *Runner) checkSessionStart(tenterPath string, launch Launch, engine Engi
+ // So is every refusal of checkStart.
+ func (r *Runner) checkTenterStart(tenterPath string, guard tentGuard, engine Engine, recordDir string) (tenting.Confinement, tenting.Check, error) {
+ 	reader := tentAccountReaderOf(engine)
+-	confinement, err := tentConfinement(tenterPath, r.cfg, r.worktreeRoot, reader, launchedTentAccount(reader, recordDir))
++	confinement, err := tentConfinement(tenterPath, r.cfg, r.worktreeRoot, recordDir, reader, launchedTentAccount(reader, recordDir))
+ 	if err != nil {
+ 		return tenting.Confinement{}, tenting.Check{}, fmt.Errorf("shuttle: resolve the tenter the session starts in: %w", err)
+ 	}
+diff --git a/internal/shuttleengine/tenter_test.go b/internal/shuttleengine/tenter_test.go
+index a99899a90..08995021c 100644
+--- a/internal/shuttleengine/tenter_test.go
++++ b/internal/shuttleengine/tenter_test.go
+@@ -266,6 +266,68 @@ func TestRunner_StartsSessionsInTenter(t *testing.T) {
+ 	})
+ }
+ 
++func TestStrandSessionOwner(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	const worktree = "/hubs/one/task"
++	tests := []struct {
++		name string
++		// runs maps a run directory's name to the strand its record names.
++		runs map[string]string
++		// damaged adds a run directory whose record does not parse.
++		damaged bool
++		// opened maps an opened session's token to the strand its record names.
++		opened map[string]string
++		// want is "run:<run directory's name>", "open:<token>" or "worktree".
++		want string
++	}{
++		{name: "TheStrandsRunDirectoryOwnsIt", runs: map[string]string{"run-a": "g1"}, opened: map[string]string{"tok": "g1"}, want: "run:run-a"},
++		{name: "TheStrandsOpenedSessionOwnsIt", runs: map[string]string{"run-a": "g2"}, opened: map[string]string{"tok": "g1"}, want: "open:tok"},
++		{name: "AStrandShuttleNeitherRanNorOpenedTakesTheWorktree", runs: map[string]string{"run-a": "g2"}, want: "worktree"},
++		{name: "AnUnreadableRunRecordTakesTheWorktree", damaged: true, opened: map[string]string{"tok": "g1"}, want: "worktree"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			runRoot := t.TempDir()
++			for name, guid := range tt.runs {
++				runDir := filepath.Join(runRoot, name)
++				if err := os.Mkdir(runDir, 0o755); err != nil {
++					t.Fatalf("create %s: %v", runDir, err)
++				}
++				if err := saveRunState(runDir, RunState{StrandGUID: guid}); err != nil {
++					t.Fatalf("save the run record in %s: %v", runDir, err)
++				}
++			}
++			if tt.damaged {
++				damaged := filepath.Join(runRoot, "run-b")
++				if err := os.Mkdir(damaged, 0o755); err != nil {
++					t.Fatalf("create %s: %v", damaged, err)
++				}
++				if err := os.WriteFile(filepath.Join(damaged, runStateFileName), []byte("{"), 0o644); err != nil {
++					t.Fatalf("write the damaged run record: %v", err)
++				}
++			}
++			anchor := t.TempDir()
++			for token, guid := range tt.opened {
++				if err := saveOpenRecord(openSessionDir(anchor, token), openRecord{StrandGUID: guid}); err != nil {
++					t.Fatalf("save the record of the opened session %s: %v", token, err)
++				}
++			}
++			want := worktree
++			if kind, name, found := strings.Cut(tt.want, ":"); found {
++				want = filepath.Join(runRoot, name)
++				if kind == "open" {
++					want = openSessionDir(anchor, name)
++				}
++			}
++			if got := strandSessionOwner(runRoot, anchor, "g1", worktree); got != want {
++				t.Errorf("strandSessionOwner(%q) = %q; want %q", "g1", got, want)
++			}
++		})
++	}
++}
++
+ func TestCodeRunConfinement(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -301,7 +363,7 @@ func TestCodeRunConfinement(t *testing.T) {
+ 				},
+ 			})
+ 
+-			got, err := codeRunConfinement(Config{Tenting: tt.on, BoltDir: bolt, RecordsDir: records}, worktree, nil, nil, seams)
++			got, err := codeRunConfinement(Config{Tenting: tt.on, BoltDir: bolt, RecordsDir: records}, worktree, worktree, nil, nil, seams)
+ 
+ 			if tt.wantErr != "" {
+ 				if err == nil || !strings.Contains(err.Error(), tt.wantErr) || got.Tenter != "" {
+@@ -663,10 +725,10 @@ func TestTentAccount(t *testing.T) {
+ 			case session:
+ 				got, err = startTentSession(t, cfg, tenter, tt.accounts)
+ 			case revival:
+-				got, _, err = reviveLine(shell.Posix(), cfg, root, root, inner[revival], nil, reader, revivalTentAccount(reader, root, anchor, tt.strand), seams)
++				got, _, err = reviveLine(shell.Posix(), cfg, root, root, root, inner[revival], nil, reader, revivalTentAccount(reader, root, anchor, tt.strand), seams)
+ 			case codeRun:
+ 				var confinement tenting.Confinement
+-				confinement, err = codeRunConfinement(cfg, root, reader, codeRunTentAccount(reader, root, anchor, tt.strand), seams)
++				confinement, err = codeRunConfinement(cfg, root, root, reader, codeRunTentAccount(reader, root, anchor, tt.strand), seams)
+ 				got = confinement.Line(shell.Posix(), inner[codeRun])
+ 			}
+ 
+diff --git a/internal/shuttleengine/tenterreach_test.go b/internal/shuttleengine/tenterreach_test.go
+index 3e23f099c..696a69242 100644
+--- a/internal/shuttleengine/tenterreach_test.go
++++ b/internal/shuttleengine/tenterreach_test.go
+@@ -132,9 +132,9 @@ func TestTentReach(t *testing.T) {
+ 				readyStart(reed, engine)
+ 				_, err = fx.Runner.Start(Spec{Prompt: "x", Role: "writer", OutputFiles: []string{"out.md"}})
+ 			case revival:
+-				_, _, err = reviveLine(shell.Posix(), Config{Tenting: true}, root, root, "claude --resume s1", nil, nil, nil, seams)
++				_, _, err = reviveLine(shell.Posix(), Config{Tenting: true}, root, root, root, "claude --resume s1", nil, nil, nil, seams)
+ 			case codeRun:
+-				_, err = codeRunConfinement(Config{Tenting: true}, root, nil, nil, seams)
++				_, err = codeRunConfinement(Config{Tenting: true}, root, root, nil, nil, seams)
+ 			}
+ 
+ 			if tt.wantRefused != "" {
+diff --git a/internal/tenting/export_test.go b/internal/tenting/export_test.go
+index 44aedd740..aba41d53c 100644
+--- a/internal/tenting/export_test.go
++++ b/internal/tenting/export_test.go
+@@ -12,6 +12,6 @@ func EventsPathUnder(configDir, home string) (string, error) {
+ var CheckOf = checkOf
+ 
+ // ForAgentUnder answers ForAgent's Confinement with lym's per-user temp root at tempRoot.
+-func ForAgentUnder(tenterPath, boltDir, worktreeRoot, recordsRoot string, accountDir func() (string, error), tempRoot string) (Confinement, error) {
+-	return forAgent(tenterPath, boltDir, worktreeRoot, recordsRoot, accountDir, func() (string, error) { return tempRoot, nil })
++func ForAgentUnder(tenterPath, boltDir, worktreeRoot, recordsRoot, sessionOwner string, accountDir func() (string, error), tempRoot string) (Confinement, error) {
++	return forAgent(tenterPath, boltDir, worktreeRoot, recordsRoot, sessionOwner, accountDir, func() (string, error) { return tempRoot, nil })
+ }
+diff --git a/internal/tenting/tenting.go b/internal/tenting/tenting.go
+index 95066d964..f4f5785db 100644
+--- a/internal/tenting/tenting.go
++++ b/internal/tenting/tenting.go
+@@ -379,8 +379,9 @@ func PolicyFingerprint(configDir string) (string, error) {
+ // The values are the worktree, the records worktree and the Bolt checkout, and the git directory of each.
+ // They also hold the git common directories of the worktree and of Bolt, and the directory of the binary at tenterPath.
+ // The rest are lym's per-user temp root, creel's socket root under it, and the agent's session directory there.
+-// The session directory is one per worktree root, shared by every start from that worktree,
+-// and the program inside the confinement takes it as TMPDIR.
++// The session directory is one per sessionOwner, an absolute path whose life bounds the directory's:
++// the temp root's sweep removes it once that path is gone.
++// The program inside the confinement takes it as TMPDIR.
+ // Each directory under the temp root is created when absent, so no grant names a missing path.
+ // The account placeholder takes the config directory accountDir answers, called only when the policy declares it;
+ // a nil accountDir names no account.
+@@ -390,8 +391,10 @@ func PolicyFingerprint(configDir string) (string, error) {
+ // It fails when the account placeholder is declared and the start names no account, or names one that does not resolve.
+ // tenter refuses a declared placeholder with no value.
+ // It also fails when a declared directory under the temp root cannot be created or is not the user's private one.
+-func ForAgent(tenterPath, boltDir, worktreeRoot, recordsRoot string, accountDir func() (string, error)) (Confinement, error) {
+-	return forAgent(tenterPath, boltDir, worktreeRoot, recordsRoot, accountDir, processTempRoot)
++// It fails when the session directory is declared and sessionOwner does not exist,
++// or the directory is already taken by another owner whose path hashes to the same name.
++func ForAgent(tenterPath, boltDir, worktreeRoot, recordsRoot, sessionOwner string, accountDir func() (string, error)) (Confinement, error) {
++	return forAgent(tenterPath, boltDir, worktreeRoot, recordsRoot, sessionOwner, accountDir, processTempRoot)
+ }
+ 
+ // processTempRoot answers the path of lym's per-user temp root, creating it when absent.
+@@ -404,7 +407,7 @@ func processTempRoot() (string, error) {
+ }
+ 
+ // forAgent answers ForAgent's Confinement, reading lym's per-user temp root through tempRoot.
+-func forAgent(tenterPath, boltDir, worktreeRoot, recordsRoot string, accountDir, tempRoot func() (string, error)) (Confinement, error) {
++func forAgent(tenterPath, boltDir, worktreeRoot, recordsRoot, sessionOwner string, accountDir, tempRoot func() (string, error)) (Confinement, error) {
+ 	confinement := Confinement{Tenter: tenterPath}
+ 	if boltDir == "" {
+ 		return confinement, nil
+@@ -478,7 +481,7 @@ func forAgent(tenterPath, boltDir, worktreeRoot, recordsRoot string, accountDir,
+ 			values[PlaceholderCreelDir] = creelRoot
+ 		}
+ 		if declared[PlaceholderTmpdir] {
+-			sessionDir, err := lymtemp.SessionDir(root, worktreeRoot)
++			sessionDir, err := lymtemp.SessionDir(root, sessionOwner)
+ 			if err != nil {
+ 				return Confinement{}, fmt.Errorf("tenting: create the session directory for the placeholder %s: %w", PlaceholderTmpdir, err)
+ 			}
+diff --git a/internal/tenting/tenting_test.go b/internal/tenting/tenting_test.go
+index 9ee2a3571..aee65a66a 100644
+--- a/internal/tenting/tenting_test.go
++++ b/internal/tenting/tenting_test.go
+@@ -391,7 +391,7 @@ func TestForAgent(t *testing.T) {
+ 			if tt.account != "" || tt.accountErr != nil {
+ 				accountDir = func() (string, error) { return tt.account, tt.accountErr }
+ 			}
+-			got, err := tenting.ForAgentUnder("/opt/bin/lym", bolt, worktree, recordsRoot, accountDir, tempRoot)
++			got, err := tenting.ForAgentUnder("/opt/bin/lym", bolt, worktree, recordsRoot, worktree, accountDir, tempRoot)
+ 			if tt.wantErr {
+ 				if err == nil {
+ 					t.Errorf("ForAgent() = %+v; want an error", got)
+diff --git a/pattern/PATTERN-lym-files.md b/pattern/PATTERN-lym-files.md
+index 63535ffff..966fd83bf 100644
+--- a/pattern/PATTERN-lym-files.md
++++ b/pattern/PATTERN-lym-files.md
+@@ -125,19 +125,22 @@ It never lives directly in the system temp directory.
+   It is created 0700 with `os.Mkdir`; a taken name is retried up to a bound and then refused, naming the root.
+   The directory holds a lock file its process holds until it removes the directory.
+   `lymtemp.MkdirTemp` and `lymtemp.CreateTemp` create below it.
+-- A session directory is named `s` plus the first four bytes of the SHA-256 of a caller's key, hex-encoded.
++- A session directory is named `s` plus the first four bytes of the SHA-256 of an owner path, hex-encoded.
+   `lymtemp.SessionDir` makes it below the root, created 0700 and refused unless it is the user's private directory.
++  It refuses an owner path that does not exist, since the sweep would remove the directory at once.
+   It is for a process that outlives its starter and so holds no run directory's lock,
+   such as a confined agent session, which takes it as `TMPDIR`.
+-  It stays until the root is cleared.
++  The file `<directory>.owner` beside it names the owner path, whose life bounds the directory's.
+ - A process takes a lym root as its own when its system temp directory is already a run or session directory under it.
+   It makes its run directory beside the parent's, so nesting never pushes a tmux socket path past the `sun_path` limit.
+   No code hands a child a `TMPDIR` that is not a run directory or a session directory.
+ - `tmuxkit.Main` removes the run directory after a test binary's run, and `lym`'s `main` removes it on normal exit.
+ - `Root.Sweep` removes the run directories of dead owners.
+   It removes a directory past the creation grace of 10 minutes whose lock the sweep can take, or that has none.
+-  It never reads inside a live run directory and never touches an unprefixed entry, a file or a link.
+-  It takes only `r`-prefixed entries, so it never takes a session directory.
++  It also removes a session directory, with its owner file, once the owner path the file names is gone.
++  It keeps a session directory with no owner file.
++  It also removes an owner file whose session directory is gone.
++  It never reads inside a live run directory and never touches an unprefixed entry or a link, nor any file but a session directory's owner file.
+ - Creel's per-hub socket is `creel/<shortname>-<h>/creel.sock` under the root, alone in its hub's directory.
+   The creel root `creel` and each hub's directory are created 0700 and refused unless they are real directories owned by the user.
+   `creel` is an unprefixed entry, which `Root.Sweep` never touches, so it never removes a socket.
