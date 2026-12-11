@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T13:35:30Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T13:39:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T29 running-project-body-uneditable
+
+- 12-11 13:39 board-write by operator: removed T29 running-project-body-uneditable
+- 12-11 13:29 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 13:16 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:48 board-write by ly:orch: changed T29 running-project-body-uneditable: released, status draft → none
+- 12-11 10:48 board-write by ly:orch: changed T29 running-project-body-uneditable: profile none → light
+- 12-11 10:48 board-write by ly:orch: changed T29 running-project-body-uneditable: handle E7 → T29, kind note → task, status none → draft
 
 ## subagents-cd-despite-rule
 
@@ -23,14 +32,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 13:18 run-start by ly:DOBBY: started the run's first pass
 - 12-11 10:50 board-write by ly:orch: changed T30 dag-batcher-run-stops: released, status draft → none
 - 12-11 10:50 board-write by ly:orch: created T30 dag-batcher-run-stops (task); merged B2 dag-batcher-ignores-card-deps into dag-batcher-run-stops; merged B3 dag-estimate-code-symbol-path into dag-batcher-run-stops
-
-## running-project-body-uneditable
-
-- 12-11 13:29 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
-- 12-11 13:16 run-start by ly:DOBBY: started the run's first pass
-- 12-11 10:48 board-write by ly:orch: changed T29 running-project-body-uneditable: released, status draft → none
-- 12-11 10:48 board-write by ly:orch: changed T29 running-project-body-uneditable: profile none → light
-- 12-11 10:48 board-write by ly:orch: changed T29 running-project-body-uneditable: handle E7 → T29, kind note → task, status none → draft
 
 ## reed-down-kills-shared-server
 
