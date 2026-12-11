@@ -5785,3 +5785,4 @@
 {"time":"2026-12-11T19:49:46.668408148Z","id":"c1ab16431c7753eb","machine":"neve","actor":"operator","kind":"board-write","what":"changed T2 finalize-gate-reruns-on-move: depends_on; removed T1 finalize-whole-tree-again","why":""}
 {"time":"2026-12-11T19:49:50.269187877Z","id":"715aec904e59641c","machine":"neve","actor":"ly:DOBBY","slug":"finalize-whole-tree-again","kind":"landing","what":"finalize-whole-tree-again: landed as 0e2c544898cf","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-11T19:50:37.683639553Z","id":"6a47257e09b18c48","machine":"neve","actor":"ly:orch","kind":"config-change","what":"beam.gate_host farm-first → local in the default layer","why":""}
+{"time":"2026-12-11T19:51:12.721912496Z","id":"792686eb5d1089c9","machine":"neve","actor":"ly:orch","handle":"E4","slug":"pane-scope-delegate","kind":"board-write","what":"created E4 pane-scope-delegate (note)","why":""}

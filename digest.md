@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:50:37Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:51:12Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## E4 pane-scope-delegate
+
+- 12-11 19:51 board-write by ly:orch: created E4 pane-scope-delegate (note)
 
 ## finalize-whole-tree-again
 
@@ -1526,10 +1530,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 19:54 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-10 19:53 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter: F1-F3 BLOCKING verified closed. Ruling F8: the record's move of hub-wide config into _tenter/ is the operator's hand edit of _tenter/ (lym never writes it), and the closed area keeps its own machine-local area-<hub key>.grants.yaml; no fixer work. Continue because the judge's round-1 verdict is CONTINUE: the round-1 fixes reshape session restart and launch paths (F1, F2, F4, F6) and need a fresh review, and F7 (Bolt pull detection the record asks for) was deferred by the fixer.
 
-## go-toolchain-local
-
-- 12-10 19:50 landing by ly:DOBBY: go-toolchain-local: landed as fd20459bfbef
-
 ## Events with no entry
 
 - 12-11 19:49 board-write by operator: changed T2 finalize-gate-reruns-on-move: depends_on; removed T1 finalize-whole-tree-again
@@ -1673,5 +1673,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 20:25 settle by ly:triage: the triage agent settled its line: tasks made: none; notes skipped: none; notes waiting: `tenter-config-di-followup-9cd3e7`, `tenter-config-di-followup-606710`, `reed-replay-rewrap`, `daemon-in-tent`, `tenting-read-fails-closed`; notes gone: none, because Each note touches a different package (E2 the closed area's areaengine and needs a Discussion, E4 fabricengine's Bolt pull, B1 reedengine, B2 proc and the daemon starters, B3 gatecli and claudecli config loading), so each is a group of one, and none is marked due, so all wait for a later line.
 - 12-10 20:24 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-10 20:17 board-write by operator: changed P7 closed-area: order; changed R2 area-trial-lyt: depends_on; changed E1 area-network-policy: depends_on; changed T3 tent-gate-family: depends_on; changed T5 worktree-config-no-exec: depends_on; changed T6 tent-policy-probe: depends_on; changed B1 reed-replay-rewrap: depends_on; changed B2 daemon-in-tent: depends_on; removed T2 tenter-config-dir-in-bolt
-- 12-10 19:50 board-write by operator: changed T3 tent-gate-family: depends_on; removed T1 go-toolchain-local
 
