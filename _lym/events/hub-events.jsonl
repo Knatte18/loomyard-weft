@@ -5390,3 +5390,4 @@
 {"time":"2026-12-11T16:08:40.562200818Z","id":"10beb5b40b7d1814","machine":"neve","actor":"ly:DOBBY","slug":"language-format-lint","kind":"landing","what":"language-format-lint: landed as 1ab8c53b598e","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
 {"time":"2026-12-11T16:08:55.078742979Z","id":"82ade2deca78a82f","machine":"neve","actor":"go-rule","slug":"tent-credentials-out","kind":"settle","what":"driver hand-over at awaiting of Code-Bouncer: handed over to a fresh driver","why":""}
 {"time":"2026-12-11T16:09:29.824136546Z","id":"7b9844806f26899c","machine":"neve","actor":"arbiter","slug":"tent-credentials-out","kind":"settle","what":"circling continue: Code-Bouncer round 1","why":"","class":"lym-settle"}
+{"time":"2026-12-11T16:09:45.876010905Z","id":"e61691e226d9cf1c","machine":"neve","actor":"arbiter","slug":"tent-credentials-out","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
