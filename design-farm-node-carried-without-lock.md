@@ -1,6 +1,6 @@
 # Farm gate fails on node skips when no node toolchain was carried
 
-`farm-node-carried-without-lock` · Task · bug, farm, gate · running · Code-Burler-Fix
+`farm-node-carried-without-lock` · Task · bug, farm, gate · landing · Finalize
 
 ## Seen
 
