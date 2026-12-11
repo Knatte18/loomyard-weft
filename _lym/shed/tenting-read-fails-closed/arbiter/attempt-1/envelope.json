@@ -1,0 +1,20 @@
+{
+  "verdict": "resume",
+  "reason": "Cause decision at round 1, with the task's scope closed and the arbiter's rulings open. The one decision finding, F1, asks whether operatorLaunchInTenter (internal/claudecli/machine.go) may refuse on every failed shuttle config load, or only when the hub's default layer turns shuttle.tenting on. The board entry's goal says gate runs and `lym claude` stay confined when the shuttle config fails to load. Its What to build allows refusing the call with the way forward. The gate's CodeRunConfinement (internal/shuttleengine/tenter.go) already refused on any failed load before this diff, so keeping the wider refusal keeps the two consistent and stays within the goal. Narrowing it would need a single-layer read of the default layer, which the board entry does not ask for. The ruling keeps the change in the diff and leaves no fixer work. The round's fixer already fixed F2 and F3 in commits c34da801e, 26031c24a and 0e4cd9adb. The round holds no BLOCKING finding, the escalation reads live_red false and unreadable false, and the extra round is closed. So by the rulings rule the segment closes with accept, not continue.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom circling accept tenting-read-fails-closed --why \"Arbiter ruling F1: keep operatorLaunchInTenter's refusal on any failed shuttle config load; the board entry's goal says lym claude stays confined when the shuttle config fails to load, the gate's CodeRunConfinement already refuses on any failed load, and the default layer cannot be told on from off once the stack fails. F2 and F3 were fixed by the round's fixer; no BLOCKING finding, live gate not red, so the ruling leaves no fixer work.\""
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/tenting-read-fails-closed/_lym/shed/tenting-read-fails-closed/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/tenting-read-fails-closed/_lym/shed/tenting-read-fails-closed/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step tenting-read-fails-closed --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F1",
+      "call": "Keep the change: lym claude refuses with the way forward on any failed shuttle config load, as the gate's CodeRunConfinement already does, since the board entry's goal says lym claude stays confined when the shuttle config fails to load."
+    }
+  ]
+}
