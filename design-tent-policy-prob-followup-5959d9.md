@@ -1,6 +1,6 @@
 # Probe write grants beneath guarded directories
 
-`tent-policy-prob-followup-5959d9` · Task · enhancement, shuttle
+`tent-policy-prob-followup-5959d9` · Task · enhancement, shuttle · starting · Worktree-Create
 
 Depends on: [`tenter-config-di-followup-606710`](design-tenter-config-di-followup-606710.md)
 
