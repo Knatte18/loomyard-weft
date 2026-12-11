@@ -10,10 +10,10 @@ The scribe plugin had no TypeScript skills, so `language.skills` had nothing to 
 ## Decision (operator, 2026-12-11)
 
 The TypeScript skills are written in the scribe plugin, the same way as its golang, python and csharp sets;
-the scribe hub's orch was asked for them on 2026-12-11.
+They landed in scribe (ecc6f66) on 2026-12-11:
+`scribe:typescript-comments`, `scribe:typescript-testing` and `scribe:typescript-build`.
 
 ## Work in lym
 
-Once scribe ships them, the typescript preset of `lym config preset` names them in `language.skills`,
+The typescript preset of `lym config preset` names those three in `language.skills`,
 and docs/typescript-hub.md documents the key.
-This waits until the scribe skills have landed.
