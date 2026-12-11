@@ -28,3 +28,9 @@ and can turn tenting off for its own worktree, which lands with the task.
 ## Open risks
 
 ## Acceptance criteria
+
+## Rulings
+
+<!-- lym:ruling arbiter-r1-eafa86 -->
+- Ruled by arbiter on 2026-12-11, on finding F2, at round 1 at Code-Bouncer of run worktree-config-no-exec: Fail closed. Where the shuttle config load error matches configengine.ErrInvalid, gateConfinement in internal/gatecli/tenting.go and operatorLaunchInTenter in internal/claudecli/machine.go refuse the gate call or the operator launch. The refusal carries the load error and its way forward instead of running unconfined. The warn-and-run fallback stays only for the absent-tenter, non-hub and absent-policy cases. One gatecli test row proves the refusal: a hub worktree shuttle.yaml holding \`tenting: false\` over a default layer holding \`tenting: true\`. The study's claim that change 11 is made then stands unchanged.
+<!-- /lym:ruling arbiter-r1-eafa86 -->
