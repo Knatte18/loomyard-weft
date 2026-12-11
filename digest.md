@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:33:22Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:34:11Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T14 gate-slot-inherit-any-holder
+
+- 12-11 10:34 board-write by ly:triage: changed T14 gate-slot-inherit-any-holder: body, handle B10 → T14, kind note → task, labels, profile none → solid, recipe none → darn, status none → draft; merged B4 card-line-kill-reused-pgid into gate-slot-inherit-any-holder; merged B16 gate-run-record-name-collision into gate-slot-inherit-any-holder; merged B17 gate-slot-hold-bound-doc into gate-slot-inherit-any-holder; merged B18 card-verify-plan-edit-doc into gate-slot-inherit-any-holder, because triage: B10, B4, B16, B17 and B18 all touch internal/gatecli and internal/gateslot (label gate), so they bundle into one darn task
 
 ## beam-ready-skips-owner-check
 
