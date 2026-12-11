@@ -1,0 +1,16 @@
+{
+  "slug": "autonomy-mailbox-head-blocks",
+  "handle": "T25",
+  "title": "One autonomy mail that fails to forward blocks the mailbox and lets the module go stale",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "c3d5a1d5981f9dfaa0eb38c0b75f825a0f48edb5",
+  "landing_time": "2026-12-11T13:18:01Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
