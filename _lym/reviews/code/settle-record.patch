@@ -1,0 +1,1548 @@
+diff --git a/cmd/lym/gitrepoboundary_test.go b/cmd/lym/gitrepoboundary_test.go
+index 9d29a6d6c..8c7854501 100644
+--- a/cmd/lym/gitrepoboundary_test.go
++++ b/cmd/lym/gitrepoboundary_test.go
+@@ -48,6 +48,7 @@ var gitrepoPinnedRunBoundMethods = []string{
+ 	"DeleteRemoteBranch",
+ 	"DropRemoteTracking",
+ 	"CommitsNotIn",
++	"AncestorSHAs",
+ 	"BlameLines",
+ 	"mergeWithoutCommit",
+ 	"MergeConclude",
+@@ -64,6 +65,7 @@ var gitrepoPinnedRunBoundMethods = []string{
+ 	"FirstParentSHAs",
+ 	"FirstParentPathCommits",
+ 	"FirstParentMessagesContaining",
++	"FirstParentChain",
+ 	"WriteWorktreeTar",
+ 	"ExcludePatterns",
+ 	"InitEmpty",
+diff --git a/internal/fabriccore/action.go b/internal/fabriccore/action.go
+index 0bbee80c0..794cc36ad 100644
+--- a/internal/fabriccore/action.go
++++ b/internal/fabriccore/action.go
+@@ -229,7 +229,9 @@ type Action struct {
+ 	Content []byte
+ 	// Guarded asks a records pull to check the stops a pull checks before it moves, and to log a failure instead of failing.
+ 	Guarded bool
+-	// Before is the commit a by-entry apply reads each file's earlier side at, and Base the merge base it reads its base at.
++	// Before is the commit a by-entry apply reads each file's earlier side at.
++	// Base is the merge base such an apply reads its base at.
++	// On a board records replay it is the commit a realign counts and applies the local commits from.
+ 	Before string
+ 	Base   string
+ }
+diff --git a/internal/fabriccore/boltpull.go b/internal/fabriccore/boltpull.go
+index f50cd83d9..d08aaa51e 100644
+--- a/internal/fabriccore/boltpull.go
++++ b/internal/fabriccore/boltpull.go
+@@ -18,6 +18,8 @@ const (
+ 	FieldBoltUpstream Field = "bolt_upstream"
+ 	// FieldBoltSides is the board's head and the commits each side lacks.
+ 	FieldBoltSides Field = "bolt_sides"
++	// FieldBoltRealign is what the realign verdict reads of the board branch against its upstream.
++	FieldBoltRealign Field = "bolt_realign"
+ 	// FieldBoltEnded is what deciding the ended set of the local commits needs before its first ledger read.
+ 	FieldBoltEnded Field = "bolt_ended"
+ 	// FieldBoltBranch is the board branch's name.
+@@ -48,6 +50,11 @@ type BoltPullFacts struct {
+ 	Behind   []string
+ 	SidesErr error
+ 
++	RealignRead bool
++	// Realign is what the realign verdict reads, once the head holds commits the upstream lacks and lacks some of its.
++	Realign    RealignFacts
++	RealignErr error
++
+ 	EndedRead bool
+ 	EndedErr  error
+ 
+@@ -71,6 +78,8 @@ type BoltPullOutcome struct {
+ // BoltPullRule answers the next step of a Bolt pull.
+ // The fetch is judged once the upstream is read under the locks.
+ // A board only behind is fast-forwarded, and one with local commits has them replayed onto its upstream.
++// A board whose upstream does not descend from the upstream tip it last held is realigned.
++// The realign verdict says whether it moves or replays from that tip.
+ // The runs origin ended keep their commits under a local tag.
+ func BoltPullRule(snapshot Snapshot) Answer {
+ 	facts := snapshot.BoltPull
+@@ -99,6 +108,10 @@ func BoltPullRule(snapshot Snapshot) Answer {
+ 	}
+ 
+ 	switch {
++	case !facts.RealignRead:
++		return askPull(PhaseUnderLock, FieldBoltRealign)
++	case facts.RealignErr != nil:
++		return Answer{}
+ 	case !facts.EndedRead:
+ 		return askPull(PhaseUnderLock, FieldBoltEnded)
+ 	case facts.EndedErr != nil:
+@@ -111,7 +124,9 @@ func BoltPullRule(snapshot Snapshot) Answer {
+ 
+ 	replayed, ran := ranKind(snapshot, ActionRecordsReplay)
+ 	if !ran {
+-		return Answer{Actions: []Action{{Kind: ActionRecordsReplay, Store: StoreBolt, Path: facts.Path, Ref: facts.Upstream, Ended: ended}}}
++		return Answer{Actions: []Action{{
++			Kind: ActionRecordsReplay, Store: StoreBolt, Path: facts.Path, Ref: facts.Upstream, Ended: ended, Base: RealignBase(facts.Realign),
++		}}}
+ 	}
+ 	stopped := replayed.Class == OutcomeReplayConflict || replayed.Class == OutcomeDestructiveRefusal
+ 	if stopped && !facts.BranchRead {
+@@ -133,7 +148,7 @@ func BoltPullVerdict(snapshot Snapshot) BoltPullOutcome {
+ 		}
+ 		return BoltPullOutcome{Skip: fabriclayout.BoltSkipFetchFailed, Cause: facts.FetchErr}
+ 	}
+-	for _, err := range []error{facts.UpstreamErr, facts.SidesErr, facts.EndedErr} {
++	for _, err := range []error{facts.UpstreamErr, facts.SidesErr, facts.RealignErr, facts.EndedErr} {
+ 		if err != nil {
+ 			return BoltPullOutcome{Err: err}
+ 		}
+@@ -155,6 +170,16 @@ func BoltPullVerdict(snapshot Snapshot) BoltPullOutcome {
+ 	}
+ }
+ 
++// BoltLocalCommits returns the board's own commits a Bolt pull's replay carries.
++// They are those past the last-held tip when the realign verdict moves or replays the board.
++// Otherwise they are those the upstream lacks.
++func BoltLocalCommits(facts BoltPullFacts) []string {
++	if RealignBase(facts.Realign) != "" {
++		return facts.Realign.Local
++	}
++	return facts.Ahead
++}
++
+ // endedRuns returns the runs origin ended among those the local commits change, nil for none.
+ // While the ended set is still being read, it returns the field to read next instead.
+ func endedRuns(snapshot Snapshot) (ended map[string]string, read Field) {
+diff --git a/internal/fabriccore/boltpull_test.go b/internal/fabriccore/boltpull_test.go
+index 1b1fb585b..6ae1b2259 100644
+--- a/internal/fabriccore/boltpull_test.go
++++ b/internal/fabriccore/boltpull_test.go
+@@ -22,7 +22,7 @@ func TestBoltAndHubPullFlows(t *testing.T) {
+ 			Path: "/bolt", NamespaceRead: true, FetchRead: true,
+ 			UpstreamRead: true, HasUpstream: true, Upstream: "up",
+ 			SidesRead: true, Head: "head", Behind: []string{"up"}, Ahead: []string{"head"},
+-			EndedRead: true,
++			RealignRead: true, EndedRead: true,
+ 		}
+ 		if change != nil {
+ 			change(&facts)
+@@ -47,6 +47,12 @@ func TestBoltAndHubPullFlows(t *testing.T) {
+ 	replay := fabriccore.Action{Kind: fabriccore.ActionRecordsReplay, Store: fabriccore.StoreBolt, Path: "/bolt", Ref: "up"}
+ 	keptAside := replay
+ 	keptAside.Ended = map[string]string{"run": fabriccore.EndedDone}
++	// realigned is a board past its last-held tip held, whose twin origin's squashed chain holds.
++	realigned := func(f *fabriccore.BoltPullFacts) {
++		f.Realign = fabriccore.RealignFacts{Head: "head", OriginTip: "up", LastHeld: "held", Twin: true, Local: []string{"head"}}
++	}
++	realignReplay := replay
++	realignReplay.Base = "held"
+ 	// replayed returns the outcome of a replay that ended as class, failed unless it is done.
+ 	replayed := func(class fabriccore.OutcomeClass) []fabriccore.Outcome {
+ 		outcome := fabriccore.Outcome{Action: replay, Class: class}
+@@ -75,6 +81,9 @@ func TestBoltAndHubPullFlows(t *testing.T) {
+ 		{"NothingBehindEnds", bolt(func(f *fabriccore.BoltPullFacts) { f.Behind = nil }, nil), fabriccore.Answer{}},
+ 		{"NothingAheadFastForwards", bolt(onlyBehind, nil), list(fastForward)},
+ 		{"ADoneFastForwardEnds", bolt(onlyBehind, ranActions(false, fastForward)), fabriccore.Answer{}},
++		{"TheRealignIsAskedBeforeTheEndedCandidates", bolt(func(f *fabriccore.BoltPullFacts) { f.RealignRead, f.EndedRead = false, false }, nil), under(fabriccore.FieldBoltRealign)},
++		{"AnUnreadableRealignEnds", bolt(func(f *fabriccore.BoltPullFacts) { f.RealignErr = failure }, nil), fabriccore.Answer{}},
++		{"ARealignedBoardReplaysFromItsLastHeldTip", bolt(realigned, nil), list(realignReplay)},
+ 		{"TheEndedCandidatesAreAsked", bolt(func(f *fabriccore.BoltPullFacts) { f.EndedRead = false }, nil), under(fabriccore.FieldBoltEnded)},
+ 		{"AnUnreadableEndedSetEnds", withRuns(func(f *fabriccore.BoltPullFacts) { f.EndedErr = failure }, run), fabriccore.Answer{}},
+ 		{"NoRunReadsNoLedger", bolt(nil, nil), list(replay)},
+@@ -102,6 +111,7 @@ func TestBoltAndHubPullFlows(t *testing.T) {
+ 			fabriccore.BoltPullOutcome{Skip: fabriclayout.BoltSkipFetchFailed, Cause: failure}},
+ 		{"UpstreamReadError", bolt(func(f *fabriccore.BoltPullFacts) { f.UpstreamErr = failure }, nil), fabriccore.BoltPullOutcome{Err: failure}},
+ 		{"SidesReadError", bolt(func(f *fabriccore.BoltPullFacts) { f.SidesErr = failure }, nil), fabriccore.BoltPullOutcome{Err: failure}},
++		{"RealignReadError", bolt(func(f *fabriccore.BoltPullFacts) { f.RealignErr = failure }, nil), fabriccore.BoltPullOutcome{Err: failure}},
+ 		{"EndedReadError", bolt(func(f *fabriccore.BoltPullFacts) { f.EndedErr = failure }, nil), fabriccore.BoltPullOutcome{Err: failure}},
+ 		{"FailedFastForward", bolt(onlyBehind, fastForwardFailed), fabriccore.BoltPullOutcome{Skip: fabriclayout.BoltSkipDirty, Cause: failure}},
+ 		{"DirtyReplay", bolt(nil, replayed(fabriccore.OutcomeReplayDirty)), fabriccore.BoltPullOutcome{Skip: fabriclayout.BoltSkipDirty, Cause: failure}},
+@@ -118,6 +128,18 @@ func TestBoltAndHubPullFlows(t *testing.T) {
+ 		})
+ 	}
+ 
++	t.Run("LocalCommits_ARealignCarriesThoseItsLastHeldTipLacks", func(t *testing.T) {
++		t.Parallel()
++		facts := bolt(func(f *fabriccore.BoltPullFacts) { realigned(f); f.Ahead = []string{"head", "history"} }, nil).BoltPull
++		if got := fabriccore.BoltLocalCommits(facts); !reflect.DeepEqual(got, []string{"head"}) {
++			t.Errorf("BoltLocalCommits(realigned) = %v; want [head]", got)
++		}
++		facts.Realign = fabriccore.RealignFacts{}
++		if got := fabriccore.BoltLocalCommits(facts); !reflect.DeepEqual(got, []string{"head", "history"}) {
++			t.Errorf("BoltLocalCommits(ordinary) = %v; want [head history]", got)
++		}
++	})
++
+ 	details := []struct{ name, got, want string }{
+ 		{"FetchFailed", fabriccore.BoltFetchFailedDetail("origin", "/bolt", "boom"),
+ 			"fetching origin for the board at /bolt failed (boom); re-run the command once the remote is reachable"},
+diff --git a/internal/fabriccore/boltrealign.go b/internal/fabriccore/boltrealign.go
+new file mode 100644
+index 000000000..06ea54596
+--- /dev/null
++++ b/internal/fabriccore/boltrealign.go
+@@ -0,0 +1,148 @@
++// boltrealign.go holds the verdict on a board branch whose origin tip does not descend from the tip it last held.
++// That happens once origin's board history was squashed.
++// It also gathers the facts that verdict reads.
++
++package fabriccore
++
++import (
++	"slices"
++	"time"
++)
++
++// RealignKind is what the realign verdict does with the board branch.
++type RealignKind string
++
++const (
++	// RealignKeep leaves the board branch to the replay it takes when no squash is involved.
++	RealignKeep RealignKind = ""
++	// RealignMove moves the board branch, which holds nothing past its last-held tip, onto origin's tip.
++	RealignMove RealignKind = "move"
++	// RealignReplay replays the board branch's commits past its last-held tip onto origin's tip, from that tip.
++	RealignReplay RealignKind = "replay"
++)
++
++// RealignFacts is what the realign verdict reads of the board branch.
++type RealignFacts struct {
++	// Head is the local branch's tip, and OriginTip origin's tip of it.
++	Head      string
++	OriginTip string
++	// Values are every value of the branch's remote-tracking reflog, newest first.
++	Values []string
++	// LastHeld is the newest of Values that Head descends from or equals, empty when there is none.
++	LastHeld string
++	// OriginDescends reports that OriginTip descends from or equals LastHeld.
++	OriginDescends bool
++
++	// The fields below are read only when LastHeld is set and OriginDescends is false.
++
++	// LastHeldDay is LastHeld's effective day on the first-parent chain that ends at it, as yyyy-mm-dd.
++	// It is read only when Head equals LastHeld.
++	LastHeldDay string
++	// Twin reports that origin's first-parent chain holds a twin of LastHeld:
++	// a commit with its tree, message, author and dates, whatever its SHA and parents.
++	Twin bool
++	// Folded reports that origin's first-parent chain has folded LastHeldDay.
++	// It is read only when Head equals LastHeld.
++	Folded bool
++	// Local are the commits Head holds past LastHeld.
++	Local []string
++}
++
++// RealignReads are the reads of the board's repository that gathering the realign facts goes through.
++type RealignReads struct {
++	// Ancestors returns every commit reachable from head, head included, as a set.
++	Ancestors func(head string) (map[string]bool, error)
++	// IsAncestor reports whether its first commit is an ancestor of, or equal to, its second.
++	IsAncestor func(commit, of string) (bool, error)
++	// Chain returns the first-parent chain that ends at tip, the root first.
++	Chain func(tip string) ([]ChainCommit, error)
++	// CommitsNotIn lists the commits reachable from its first commit and not from its second.
++	CommitsNotIn func(tip, base string) ([]string, error)
++}
++
++// GatherRealignFacts reads through reads what the realign verdict on the board branch at head needs against originTip.
++// values are every value of the branch's remote-tracking reflog, newest first.
++// The last-held tip is the newest value head descends from or equals, found in one read of every commit head holds.
++// Once originTip does not descend from that tip, the commits head holds past the tip are read.
++// So is whether origin's chain holds the tip's twin.
++// A head at the tip also has the tip's effective day on its own chain read as of now.
++// Whether origin's chain has folded that day is read too.
++// That head reads both whole chains, every message included, on each call while the verdict keeps the diverged path.
++// The first error a read returns ends the gathering and is returned unchanged.
++func GatherRealignFacts(head, originTip string, values []string, reads RealignReads, now time.Time) (RealignFacts, error) {
++	facts := RealignFacts{Head: head, OriginTip: originTip, Values: values}
++	held, err := reads.Ancestors(head)
++	if err != nil {
++		return RealignFacts{}, err
++	}
++	for _, value := range values {
++		if held[value] {
++			facts.LastHeld = value
++			break
++		}
++	}
++	if facts.LastHeld == "" {
++		return facts, nil
++	}
++	descends, err := reads.IsAncestor(facts.LastHeld, originTip)
++	if err != nil {
++		return RealignFacts{}, err
++	}
++	if facts.OriginDescends = descends; descends {
++		return facts, nil
++	}
++
++	heldChain, err := reads.Chain(facts.LastHeld)
++	if err != nil {
++		return RealignFacts{}, err
++	}
++	originChain, err := reads.Chain(originTip)
++	if err != nil {
++		return RealignFacts{}, err
++	}
++	lastHeld := heldChain[len(heldChain)-1]
++	facts.Twin = slices.ContainsFunc(originChain, func(commit ChainCommit) bool { return twins(commit, lastHeld) })
++	if head == facts.LastHeld {
++		facts.LastHeldDay = EffectiveDays(heldChain, now)[len(heldChain)-1]
++		facts.Folded = ChainFoldsDay(originChain, EffectiveDays(originChain, now), facts.LastHeldDay)
++	}
++	if facts.Local, err = reads.CommitsNotIn(head, facts.LastHeld); err != nil {
++		return RealignFacts{}, err
++	}
++	return facts, nil
++}
++
++// twins reports whether two commits hold the same tree, message, author and dates, whatever their SHAs and parents.
++func twins(a, b ChainCommit) bool {
++	return a.Tree == b.Tree && a.Message == b.Message && a.AuthorName == b.AuthorName && a.AuthorEmail == b.AuthorEmail &&
++		a.Authored.Equal(b.Authored) && a.Committed.Equal(b.Committed)
++}
++
++// RealignVerdict says what to do with a board branch whose origin tip may not descend from the tip it last held.
++// An origin tip that descends from the last-held tip keeps the ordinary replay.
++// So does a head that descends from no reflog value.
++// A head at the last-held tip moves onto origin's tip when origin's chain holds the tip's twin or has folded its day.
++// A head past it has its own commits replayed from it onto origin's tip when origin's chain holds the tip's twin.
++// Every other case keeps the ordinary replay, so the verdict drops no local commit:
++// a rollback to an older squash holds no twin of a newer tip and has not folded its day,
++// and a head past a tip whose day origin folded has no twin to replay onto.
++func RealignVerdict(facts RealignFacts) RealignKind {
++	switch {
++	case facts.LastHeld == "" || facts.OriginDescends:
++		return RealignKeep
++	case facts.Head == facts.LastHeld && (facts.Twin || facts.Folded):
++		return RealignMove
++	case facts.Head != facts.LastHeld && facts.Twin:
++		return RealignReplay
++	}
++	return RealignKeep
++}
++
++// RealignBase returns the commit a realign of the board branch counts and replays its own commits from:
++// the last-held tip when the verdict moves or replays the branch, and empty when it keeps the ordinary replay.
++func RealignBase(facts RealignFacts) string {
++	if RealignVerdict(facts) == RealignKeep {
++		return ""
++	}
++	return facts.LastHeld
++}
+diff --git a/internal/fabriccore/boltrealign_test.go b/internal/fabriccore/boltrealign_test.go
+new file mode 100644
+index 000000000..13fcc6ed2
+--- /dev/null
++++ b/internal/fabriccore/boltrealign_test.go
+@@ -0,0 +1,139 @@
++// boltrealign_test.go tests the realign verdict on a board branch against an origin whose history was squashed.
++
++package fabriccore_test
++
++import (
++	"slices"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/fabriccore"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// boardCommit is one commit of a fake board history: its first parent, its committer day, its tree and its message.
++type boardCommit struct {
++	parent  string
++	day     string
++	tree    string
++	message string
++}
++
++// boardHistory is a fake board history in which every commit has at most one parent.
++type boardHistory map[string]boardCommit
++
++func (h boardHistory) chain(tip string) ([]fabriccore.ChainCommit, error) {
++	var chain []fabriccore.ChainCommit
++	for sha := tip; sha != ""; sha = h[sha].parent {
++		commit := h[sha]
++		day, err := time.Parse(time.DateOnly, commit.day)
++		if err != nil {
++			return nil, err
++		}
++		date := day.Add(10 * time.Hour)
++		chain = append(chain, fabriccore.ChainCommit{
++			SHA: sha, Tree: commit.tree, AuthorName: "Board", AuthorEmail: "board@example.com",
++			Authored: date, Committed: date, Message: commit.message,
++		})
++	}
++	slices.Reverse(chain)
++	return chain, nil
++}
++
++func (h boardHistory) ancestors(tip string) (map[string]bool, error) {
++	held := map[string]bool{}
++	for sha := tip; sha != ""; sha = h[sha].parent {
++		held[sha] = true
++	}
++	return held, nil
++}
++
++func (h boardHistory) isAncestor(commit, of string) (bool, error) {
++	for sha := of; sha != ""; sha = h[sha].parent {
++		if sha == commit {
++			return true, nil
++		}
++	}
++	return false, nil
++}
++
++func (h boardHistory) commitsNotIn(tip, base string) ([]string, error) {
++	var only []string
++	for sha := tip; sha != ""; sha = h[sha].parent {
++		if held, _ := h.isAncestor(sha, base); !held {
++			only = append(only, sha)
++		}
++	}
++	return only, nil
++}
++
++// TestRealignVerdict judges a board branch against origin after a squash, from the reflog values to the verdict.
++// The old history is o1, o2 and the last-held tip T; L is a local commit past T.
++// Tw is origin's squash that folds o1 and o2 into a baseline and keeps T's twin, and S2 a later origin commit on it.
++// N is origin's squash whose baseline folds T's day, so it holds no twin of T.
++// R is an older squash that folded only o1 and keeps o2's twin.
++func TestRealignVerdict(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	const baseline = "Fold the board history\n\nLym-Bolt-Squash: baseline\n"
++	history := boardHistory{
++		"o1": {"", "2026-12-01", "tree-o1", "board: o1\n"},
++		"o2": {"o1", "2026-12-02", "tree-o2", "board: o2\n"},
++		"T":  {"o2", "2026-12-09", "tree-T", "board: T\n"},
++		"L":  {"T", "2026-12-10", "tree-L", "board: L\n"},
++		"B":  {"", "2026-12-02", "tree-o2", baseline},
++		"Tw": {"B", "2026-12-09", "tree-T", "board: T\n"},
++		"S2": {"Tw", "2026-12-10", "tree-S2", "board: S2\n"},
++		"L2": {"Tw", "2026-12-10", "tree-L2", "board: L2\n"},
++		"F":  {"", "2026-12-09", "tree-T", baseline},
++		"N":  {"F", "2026-12-10", "tree-N", "board: N\n"},
++		"R0": {"", "2026-12-01", "tree-o1", baseline},
++		"R":  {"R0", "2026-12-02", "tree-o2", "board: o2\n"},
++	}
++	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
++	reads := fabriccore.RealignReads{
++		Ancestors: history.ancestors, IsAncestor: history.isAncestor, Chain: history.chain, CommitsNotIn: history.commitsNotIn,
++	}
++
++	tests := []struct {
++		name       string
++		head       string
++		origin     string
++		values     []string
++		want       fabriccore.RealignKind
++		wantBase   string
++		wantLocal  []string
++		wantFolded bool
++	}{
++		{"ASquashWithLocalCommitsReplaysThemFromTheTwin", "L", "Tw", []string{"Tw", "T", "o2"}, fabriccore.RealignReplay, "T", []string{"L"}, false},
++		{"ASquashWithNoLocalCommitAndTheTipsTwinOnOriginMoves", "T", "S2", []string{"S2", "T", "o2"}, fabriccore.RealignMove, "T", nil, false},
++		{"ASquashWithNoLocalCommitAndTheTipsDayFoldedMoves", "T", "N", []string{"N", "T", "o2"}, fabriccore.RealignMove, "T", nil, true},
++		{"TheSquashingMachineRealignsFromTheTipItReadBeforeItsPush", "T", "Tw", []string{"Tw", "T", "o2"}, fabriccore.RealignMove, "T", nil, false},
++		{"AnOrdinaryDivergenceAfterAnEarlierSquashKeepsTheReplay", "L2", "S2", []string{"S2", "Tw", "T", "o2"}, fabriccore.RealignKeep, "", nil, false},
++		{"ARollbackToAnOlderSquashedTipStaysDiverged", "T", "R", []string{"R", "T", "o2"}, fabriccore.RealignKeep, "", nil, false},
++		{"AnAbsentBoltWithCommitsPastTheWindowStaysDiverged", "L", "N", []string{"N", "T", "o2"}, fabriccore.RealignKeep, "", []string{"L"}, false},
++		{"AHeadHoldingNoReflogValueKeepsTheReplay", "L2", "S2", []string{"R", "N"}, fabriccore.RealignKeep, "", nil, false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			facts, err := fabriccore.GatherRealignFacts(tt.head, tt.origin, tt.values, reads, now)
++			if err != nil {
++				t.Fatalf("GatherRealignFacts(%s, %s) error = %v; want nil", tt.head, tt.origin, err)
++			}
++			if got := fabriccore.RealignVerdict(facts); got != tt.want {
++				t.Errorf("RealignVerdict(%+v) = %q; want %q", facts, got, tt.want)
++			}
++			if got := fabriccore.RealignBase(facts); got != tt.wantBase {
++				t.Errorf("RealignBase(%+v) = %q; want %q", facts, got, tt.wantBase)
++			}
++			if facts.Folded != tt.wantFolded {
++				t.Errorf("GatherRealignFacts(%s, %s) Folded = %v; want %v", tt.head, tt.origin, facts.Folded, tt.wantFolded)
++			}
++			if !slices.Equal(facts.Local, tt.wantLocal) {
++				t.Errorf("GatherRealignFacts(%s, %s) Local = %v; want %v", tt.head, tt.origin, facts.Local, tt.wantLocal)
++			}
++		})
++	}
++}
+diff --git a/internal/fabriccore/boltsquashday.go b/internal/fabriccore/boltsquashday.go
+new file mode 100644
+index 000000000..1df1d6085
+--- /dev/null
++++ b/internal/fabriccore/boltsquashday.go
+@@ -0,0 +1,76 @@
++// boltsquashday.go holds the rules that date each commit of the board branch's first-parent chain by its effective day.
++// It also reads the trailer a folded commit carries, and judges which days a squash of the chain has folded.
++
++package fabriccore
++
++import (
++	"time"
++)
++
++const (
++	// SquashTrailerKey is the key of the trailer a folded commit of the board branch carries.
++	SquashTrailerKey = "Lym-Bolt-Squash"
++	// SquashBaseline is the squash trailer's value on the baseline commit, which folds every day up to its own effective day.
++	SquashBaseline = "baseline"
++)
++
++// ChainCommit is one commit of a first-parent chain, as the rules over the board branch's history read it.
++type ChainCommit struct {
++	SHA         string
++	Tree        string
++	AuthorName  string
++	AuthorEmail string
++	Authored    time.Time
++	Committed   time.Time
++	Message     string
++}
++
++// EffectiveDays returns the effective day of each commit of chain, the root first, as a yyyy-mm-dd UTC day.
++// A commit's effective day is the UTC day of its committer date, raised to its predecessor's effective day.
++// It is capped at the UTC day of now.
++// So the days never fall along the chain, clock skew between machines never interleaves two days,
++// and a commit dated in the future counts as today's.
++func EffectiveDays(chain []ChainCommit, now time.Time) []string {
++	today := now.UTC().Format(time.DateOnly)
++	days := make([]string, len(chain))
++	previous := ""
++	for i, commit := range chain {
++		day := min(max(commit.Committed.UTC().Format(time.DateOnly), previous), today)
++		days[i], previous = day, day
++	}
++	return days
++}
++
++// SquashTrailer returns the value of the squash trailer of a commit message:
++// the yyyy-mm-dd day the commit folds, or `baseline` on the baseline commit.
++// ok is false for a message with no such trailer, and for one whose value is neither.
++func SquashTrailer(message string) (value string, ok bool) {
++	value, ok = TrailerValue(message, SquashTrailerKey)
++	switch {
++	case !ok:
++		return "", false
++	case value == SquashBaseline:
++		return value, true
++	}
++	if _, err := time.Parse(time.DateOnly, value); err != nil {
++		return "", false
++	}
++	return value, true
++}
++
++// ChainFoldsDay reports whether chain has folded day, a yyyy-mm-dd effective day.
++// days holds the effective day of each commit of chain, in the chain's order.
++// A commit whose squash trailer names day folds it, and a baseline commit folds every day up to its own effective day.
++func ChainFoldsDay(chain []ChainCommit, days []string, day string) bool {
++	for i, commit := range chain {
++		value, ok := SquashTrailer(commit.Message)
++		switch {
++		case !ok:
++		case value == day:
++			return true
++		case value == SquashBaseline && days[i] >= day:
++			return true
++		}
++	}
++	return false
++}
+diff --git a/internal/fabriccore/boltsquashday_test.go b/internal/fabriccore/boltsquashday_test.go
+new file mode 100644
+index 000000000..108d28835
+--- /dev/null
++++ b/internal/fabriccore/boltsquashday_test.go
+@@ -0,0 +1,115 @@
++// boltsquashday_test.go tests the effective days of the board branch's chain and the reading of its squash trailer.
++
++package fabriccore_test
++
++import (
++	"slices"
++	"testing"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/fabriccore"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// committedAt returns a chain commit with the committer date the RFC 3339 text gives and the message.
++func committedAt(t *testing.T, date, message string) fabriccore.ChainCommit {
++	t.Helper()
++	committed, err := time.Parse(time.RFC3339, date)
++	if err != nil {
++		t.Fatalf("parse %q: %v", date, err)
++	}
++	return fabriccore.ChainCommit{SHA: date, Committed: committed, Message: message}
++}
++
++func TestEffectiveDays(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
++	tests := []struct {
++		name  string
++		dates []string
++		want  []string
++	}{
++		{"EachCommitTakesTheUTCDayOfItsCommitterDate", []string{"2026-12-01T10:00:00Z", "2026-12-02T23:30:00-02:00"}, []string{"2026-12-01", "2026-12-03"}},
++		{"AnEarlierDateIsRaisedToItsPredecessorsDay", []string{"2026-12-03T08:00:00Z", "2026-12-02T09:00:00Z"}, []string{"2026-12-03", "2026-12-03"}},
++		{"AFutureDateIsCappedAtToday", []string{"2026-12-10T08:00:00Z", "2026-12-14T09:00:00Z", "2026-12-15T09:00:00Z"}, []string{"2026-12-10", "2026-12-11", "2026-12-11"}},
++		{"AnEmptyChainHasNoDays", nil, []string{}},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			var chain []fabriccore.ChainCommit
++			for _, date := range tt.dates {
++				chain = append(chain, committedAt(t, date, "commit"))
++			}
++			if got := fabriccore.EffectiveDays(chain, now); !slices.Equal(got, tt.want) {
++				t.Errorf("EffectiveDays(%v) = %v; want %v", tt.dates, got, tt.want)
++			}
++		})
++	}
++}
++
++func TestSquashTrailer(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name      string
++		message   string
++		wantValue string
++		wantOK    bool
++	}{
++		{"ADayIsRead", "Fold 2026-12-01 (12 commits)\n\nLym-Bolt-Squash: 2026-12-01\n", "2026-12-01", true},
++		{"TheBaselineIsRead", "Fold the board history (900 commits)\n\nLym-Bolt-Squash: baseline\n", "baseline", true},
++		{"AMessageWithoutTheTrailerHasNone", "board: claim task\n", "", false},
++		{"AValueThatIsNoDayIsNone", "Fold\n\nLym-Bolt-Squash: yesterday\n", "", false},
++		{"AnImpossibleDayIsNone", "Fold\n\nLym-Bolt-Squash: 2026-13-01\n", "", false},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			value, ok := fabriccore.SquashTrailer(tt.message)
++			if value != tt.wantValue || ok != tt.wantOK {
++				t.Errorf("SquashTrailer(%q) = (%q, %v); want (%q, %v)", tt.message, value, ok, tt.wantValue, tt.wantOK)
++			}
++		})
++	}
++}
++
++func TestChainFoldsDay(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
++	tests := []struct {
++		name     string
++		trailers []string
++		day      string
++		want     bool
++	}{
++		{"ADayTrailerFoldsItsDay", []string{"2026-12-02", "", ""}, "2026-12-02", true},
++		{"ADayTrailerFoldsNoOtherDay", []string{"2026-12-02", "", ""}, "2026-12-01", false},
++		{"ABaselineFoldsADayBeforeItsOwn", []string{"baseline", "", ""}, "2026-11-30", true},
++		{"ABaselineFoldsItsOwnDay", []string{"baseline", "", ""}, "2026-12-02", true},
++		{"ABaselineFoldsNoLaterDay", []string{"baseline", "", ""}, "2026-12-03", false},
++		{"AChainWithNoTrailerFoldsNothing", []string{"", "", ""}, "2026-12-02", false},
++	}
++	dates := []string{"2026-12-02T10:00:00Z", "2026-12-03T10:00:00Z", "2026-12-04T10:00:00Z"}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			var chain []fabriccore.ChainCommit
++			for i, trailer := range tt.trailers {
++				message := "board commit\n"
++				if trailer != "" {
++					message = "Fold\n\nLym-Bolt-Squash: " + trailer + "\n"
++				}
++				chain = append(chain, committedAt(t, dates[i], message))
++			}
++			if got := fabriccore.ChainFoldsDay(chain, fabriccore.EffectiveDays(chain, now), tt.day); got != tt.want {
++				t.Errorf("ChainFoldsDay(%v, %s) = %v; want %v", tt.trailers, tt.day, got, tt.want)
++			}
++		})
++	}
++}
+diff --git a/internal/fabriccore/doc.go b/internal/fabriccore/doc.go
+index ca079af20..71a3e109f 100644
+--- a/internal/fabriccore/doc.go
++++ b/internal/fabriccore/doc.go
+@@ -105,6 +105,7 @@
+ //
+ // So is the flow of the Bolt pull.
+ // It fetches with no lock, reads under the push and board write locks, and fast-forwards or replays.
++// A board whose upstream does not descend from the upstream tip it last held is realigned from that tip.
+ // It skips a failed fetch, a dirty board and a diverged one.
+ //
+ // So is the flow of the hub pull.
+@@ -230,6 +231,11 @@
+ // They parse the uncommitted paths to set aside and name the set-aside tag.
+ // They also give each commit of a first-parent list its position.
+ //
++// So are the rules of the board branch's squashed history.
++// They date each commit of its first-parent chain by its effective day, and read the trailer of a folded commit.
++// The realign verdict judges a board branch whose origin tip does not descend from the tip it last held.
++// It moves the branch onto origin's tip, replays its own commits from that tip, or keeps the ordinary replay.
++//
+ // So are the rules of a rewrite.
+ // They read the values of a branch's remote-tracking reflog.
+ // From them they judge whether origin rewound the branch past commits this machine holds.
+diff --git a/internal/fabriccore/originjudge.go b/internal/fabriccore/originjudge.go
+index 38c4c24ef..b12b659c4 100644
+--- a/internal/fabriccore/originjudge.go
++++ b/internal/fabriccore/originjudge.go
+@@ -64,6 +64,8 @@ type BranchFacts struct {
+ 	Behind bool
+ 	// Ahead reports that origin's head is an ancestor of the local tip.
+ 	Ahead bool
++	// Realign is what the realign verdict reads of a Bolt branch neither behind nor ahead of origin's head.
++	Realign RealignFacts
+ }
+ 
+ // moved reports whether origin holds a head the tracking ref did not.
+@@ -114,6 +116,7 @@ func OriginJudge(snapshot Snapshot) Answer {
+ 
+ // JudgeBranch returns the verdict on one branch, with no way forward.
+ // A code branch origin reset past commits this machine holds reads rewound, which takes precedence over ahead.
++// A Bolt branch the realign verdict moves or replays onto origin's head reads needs_replay, which its move realigns.
+ // A records branch neither side contains reads needs_replay.
+ func JudgeBranch(facts BranchFacts) fabriclayout.BranchOutcome {
+ 	outcome := fabriclayout.BranchOutcome{
+@@ -130,6 +133,8 @@ func JudgeBranch(facts BranchFacts) fabriclayout.BranchOutcome {
+ 		outcome.State = fabriclayout.BranchGone
+ 	case facts.LocalTip == facts.OriginHead:
+ 		outcome.State = fabriclayout.BranchLevel
++	case facts.Repo == fabriclayout.RepoBolt && RealignBase(facts.Realign) != "":
++		outcome.State = fabriclayout.BranchNeedsReplay
+ 	case facts.Rewound:
+ 		outcome.State = fabriclayout.BranchRewound
+ 		outcome.Commits = facts.Dropped
+diff --git a/internal/fabriccore/pull.go b/internal/fabriccore/pull.go
+index 5ddf18cae..c8d862ee2 100644
+--- a/internal/fabriccore/pull.go
++++ b/internal/fabriccore/pull.go
+@@ -52,7 +52,7 @@ const (
+ 	// ActionWeftPull fast-forwards the records worktree of the verb's pair at Path from its upstream: Path and Guarded.
+ 	ActionWeftPull ActionKind = "weft_pull"
+ 	// ActionRecordsReplay replays the local commits of the records worktree or the board checkout at Path onto Ref:
+-	// Store, Path, Ref and Ended.
++	// Store, Path, Ref, Ended and, for a realign of the board, Base, the commit its local commits are counted from.
+ 	// It produces the paths it stopped on, and PathsErr after a refusal over uncommitted paths it could not read.
+ 	ActionRecordsReplay ActionKind = "records_replay"
+ 	// ActionResetHard resets the code checkout of the verb's pair from the head Expect to SHA, through the engine's gate:
+diff --git a/internal/fabriccore/replay.go b/internal/fabriccore/replay.go
+index a01c5f602..c07a91199 100644
+--- a/internal/fabriccore/replay.go
++++ b/internal/fabriccore/replay.go
+@@ -16,6 +16,7 @@ const EndedHandedOver = "handed-over"
+ const (
+ 	// FieldReplayAhead is the upstream's commit, the branch's tip and the commits the upstream lacks.
+ 	// For the board it includes their merge base.
++	// A replay handed a base reads the commits past that base instead, and the base stands in for the merge base.
+ 	FieldReplayAhead Field = "replay_ahead"
+ 	// FieldFinalizePair is the status of the next ended run's own pair.
+ 	FieldFinalizePair Field = "finalize_pair"
+@@ -91,6 +92,9 @@ type ReplayFacts struct {
+ 	Store    Store
+ 	Dir      string
+ 	Upstream string
++	// Base, when set, is the commit the local commits are counted from and applied against, in place of the merge base.
++	// A replay handed one moves the checkout onto the upstream even when no local commit lies past it.
++	Base string
+ 	// Ended maps each run origin has ended, or this machine handed over, to how.
+ 	Ended map[string]string
+ 	// LedgerName is the name of the replayer that implements the run ledger.
+@@ -323,7 +327,7 @@ func ReplayRule(snapshot Snapshot) Answer {
+ 	if !facts.AheadRead {
+ 		return ask(FieldReplayAhead)
+ 	}
+-	if len(facts.Ahead) == 0 {
++	if len(facts.Ahead) == 0 && facts.Base == "" {
+ 		return Answer{}
+ 	}
+ 	if len(NarrowedSlugs(facts.Ended)) > 0 {
+diff --git a/internal/fabricengine/bolt.go b/internal/fabricengine/bolt.go
+index b928b1d8a..961fcab14 100644
+--- a/internal/fabricengine/bolt.go
++++ b/internal/fabricengine/bolt.go
+@@ -336,7 +336,7 @@ func (b *Bolt) runPull(rec *Mutations, reader *snapshotReader, fetchErr error) (
+ 	case fabriclayout.BoltSkipDirty:
+ 		detail = fabriccore.BoltDirtyDetail(b.path, outcome.Cause.Error())
+ 	case fabriclayout.BoltSkipDiverged:
+-		detail = b.divergedDetail(snapshot.BoltPull.Branch, outcome.Conflicts, snapshot.BoltPull.Ahead)
++		detail = b.divergedDetail(snapshot.BoltPull.Branch, outcome.Conflicts, fabriccore.BoltLocalCommits(snapshot.BoltPull))
+ 	}
+ 	skip, detail := b.skip(skipKind, detail)
+ 	return snapshot, read.writeLock, skip, detail, nil
+@@ -399,6 +399,11 @@ func (s *boltPullRead) register(reader *snapshotReader) {
+ 		s.facts.SidesErr = s.readSides(reader)
+ 		return nil
+ 	})
++	reader.field(fabriccore.FieldBoltRealign, func(*fabriccore.Snapshot) error {
++		s.facts.RealignRead = true
++		s.facts.Realign, s.facts.RealignErr = judgeBoltRealign(reader.repo(s.b.path), s.b.path, s.facts.Head, s.facts.Upstream)
++		return nil
++	})
+ 	reader.field(fabriccore.FieldBoltEnded, func(*fabriccore.Snapshot) error {
+ 		s.facts.EndedRead = true
+ 		s.facts.EndedErr = s.readEndedCandidates(reader)
+@@ -454,7 +459,7 @@ func (s *boltPullRead) readSides(reader *snapshotReader) (err error) {
+ 
+ func (s *boltPullRead) readEndedCandidates(reader *snapshotReader) error {
+ 	repo := reader.repo(s.b.path)
+-	slugs, created, err := localLedgerRuns(repo, s.facts.Head, s.facts.Ahead)
++	slugs, created, err := localLedgerRuns(repo, s.facts.Head, fabriccore.BoltLocalCommits(s.facts))
+ 	if err != nil || len(slugs) == 0 {
+ 		return err
+ 	}
+diff --git a/internal/fabricengine/boltrealign.go b/internal/fabricengine/boltrealign.go
+new file mode 100644
+index 000000000..e32b104c4
+--- /dev/null
++++ b/internal/fabricengine/boltrealign.go
+@@ -0,0 +1,145 @@
++// boltrealign.go realigns the board checkout onto an origin tip that does not descend from the tip it last held.
++// That happens once origin's board history was squashed.
++// It reads what the realign verdict needs.
++// It holds the mover that the Bolt pull, the origin reconcile and the push retry share.
++
++package fabricengine
++
++import (
++	"errors"
++	"fmt"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/fabriccore"
++	"github.com/Knatte18/loomyard/internal/gitrepo"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++)
++
++// readBoltRealign reads what the realign verdict on the board checkout at boardDir needs.
++// head is the checkout's tip and originTip origin's board tip.
++// Every value of trackingRef's reflog is read, its push entries included,
++// so a machine that pushed the squash still finds the tip it read before that push.
++func readBoltRealign(repo *gitrepo.Repo, boardDir, trackingRef, head, originTip string) (fabriccore.RealignFacts, error) {
++	reflog, err := repo.Reflog(trackingRef)
++	if err != nil {
++		return fabriccore.RealignFacts{}, fmt.Errorf("read the reflog of %s in %s: %w", trackingRef, boardDir, err)
++	}
++	values := make([]string, 0, len(reflog))
++	for _, entry := range reflog {
++		values = append(values, entry.Value)
++	}
++	reads := fabriccore.RealignReads{
++		Ancestors: func(tip string) (map[string]bool, error) {
++			shas, err := repo.AncestorSHAs(tip)
++			if err != nil {
++				return nil, err
++			}
++			held := make(map[string]bool, len(shas))
++			for _, sha := range shas {
++				held[sha] = true
++			}
++			return held, nil
++		},
++		IsAncestor:   repo.IsAncestor,
++		Chain:        func(tip string) ([]fabriccore.ChainCommit, error) { return firstParentChain(repo, tip) },
++		CommitsNotIn: repo.CommitsNotIn,
++	}
++	facts, err := fabriccore.GatherRealignFacts(head, originTip, values, reads, time.Now())
++	if err != nil {
++		return fabriccore.RealignFacts{}, fmt.Errorf("judge the realign of the board at %s: %w", boardDir, err)
++	}
++	return facts, nil
++}
++
++// firstParentChain returns tip's first-parent chain in repo, the root first, as the realign verdict reads it.
++func firstParentChain(repo *gitrepo.Repo, tip string) ([]fabriccore.ChainCommit, error) {
++	read, err := repo.FirstParentChain(tip)
++	if err != nil {
++		return nil, err
++	}
++	chain := make([]fabriccore.ChainCommit, len(read))
++	for i, commit := range read {
++		chain[i] = fabriccore.ChainCommit(commit)
++	}
++	return chain, nil
++}
++
++// judgeBoltRealign reads what the realign verdict on the board checkout at boardDir needs, on the branch HEAD names.
++// A detached HEAD reads nothing, which keeps the ordinary replay.
++func judgeBoltRealign(repo *gitrepo.Repo, boardDir, head, originTip string) (fabriccore.RealignFacts, error) {
++	branch, detached, err := repo.HeadRef()
++	if err != nil {
++		return fabriccore.RealignFacts{}, fmt.Errorf("read the branch of the board at %s: %w", boardDir, err)
++	}
++	if detached {
++		return fabriccore.RealignFacts{}, nil
++	}
++	return readBoltRealign(repo, boardDir, originRefPrefix+branch, head, originTip)
++}
++
++// realignBolt brings the board checkout at boltDir onto upstream from base, its last-held tip.
++// Its caller holds the board write lock and the push lock.
++// The commits past base are replayed onto upstream with base as the base of their by-entry merges,
++// and a checkout standing at base moves onto upstream.
++// A conflict returns ErrReplayConflict with the starting tip restored.
++// An uncommitted change in the way returns ErrReplayDirty.
++func realignBolt(rec *Mutations, l *lymcwd.Location, boltDir, upstream, base string, ended EndedSet) (ReplayOutcome, error) {
++	_, outcome, err := runReplay(rec, l, boltDir, upstream, base, ended, fabriccore.StoreBolt)
++	return outcome, err
++}
++
++// replayOrRealignBolt brings the board checkout at boardDir, standing at head, level with originHead.
++// Its caller holds the board write lock and the push lock, and the realign verdict is judged again under them.
++// A board the verdict places is realigned from its last-held tip, which is returned;
++// any other is replayed onto originHead and returns no tip.
++func replayOrRealignBolt(rec *Mutations, repo *gitrepo.Repo, l *lymcwd.Location, boardDir, head, originHead string, ended EndedSet) (ReplayOutcome, string, error) {
++	facts, err := judgeBoltRealign(repo, boardDir, head, originHead)
++	if err != nil {
++		return ReplayOutcome{}, "", err
++	}
++	base := fabriccore.RealignBase(facts)
++	if base == "" {
++		outcome, err := replayBolt(rec, l, boardDir, originHead, ended)
++		return outcome, "", err
++	}
++	outcome, err := realignBolt(rec, l, boardDir, originHead, base, ended)
++	return outcome, base, err
++}
++
++// realignOrReplayBoltOntoUpstream brings the board's local commits onto its fetched upstream after a rejected push.
++// Its caller holds the board write lock and the push lock, so the realign verdict is judged under them.
++// A board the verdict places is realigned from its last-held tip; any other is replayed onto its upstream.
++// An uncommitted change on a replayed path reports a deferral, with nothing changed.
++func realignOrReplayBoltOntoUpstream(rec *Mutations, repo *gitrepo.Repo, boardDir string) (deferred bool, err error) {
++	upstream, err := repo.UpstreamSHA()
++	if err != nil {
++		return false, err
++	}
++	head, err := repo.CurrentSHA()
++	if err != nil {
++		return false, err
++	}
++	facts, err := judgeBoltRealign(repo, boardDir, head, upstream)
++	if err != nil {
++		return false, err
++	}
++	base := fabriccore.RealignBase(facts)
++	if base == "" {
++		return replayBoltOntoUpstream(rec, repo, boardDir)
++	}
++
++	bolt := NewBolt(boardDir)
++	location, ended, err := bolt.endedByOrigin(repo, head, upstream, facts.Local)
++	if err != nil {
++		return false, err
++	}
++	outcome, err := realignBolt(rec, location, boardDir, upstream, base, ended)
++	if errors.Is(err, ErrReplayDirty) {
++		return true, nil
++	}
++	if err != nil {
++		return false, err
++	}
++	bolt.reportReplay(rec, outcome)
++	return false, nil
++}
+diff --git a/internal/fabricengine/broadreconcile_test.go b/internal/fabricengine/broadreconcile_test.go
+index f3a2da6d3..57faa89dc 100644
+--- a/internal/fabricengine/broadreconcile_test.go
++++ b/internal/fabricengine/broadreconcile_test.go
+@@ -7,6 +7,7 @@ package fabricengine_test
+ import (
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 	"strings"
+ 	"testing"
+ 
+@@ -270,6 +271,60 @@ func TestReconcile_RepairsALocalHubAndSettlesItAgainstOrigin(t *testing.T) {
+ 			}
+ 		}
+ 	})
++
++	t.Run("RealignsTheBoardOntoASquashedOriginAndReplaysItsOwnCommit", func(t *testing.T) {
++		t.Parallel()
++		h := newBroadHub(t)
++		board := h.BoardDir()
++		branch := headBranch(t, board)
++		originRepo := syncGit(t, board, "remote", "get-url", "origin")
++
++		// The board pushes its tip, so its tracking reflog holds that tip as an `update by push` entry.
++		tip := commitFile(t, board, "held.txt", "held\n")
++		syncGit(t, board, "push", "--quiet", "origin", "HEAD")
++		if reflog := syncGit(t, board, "reflog", "show", "--format=%gs", "refs/remotes/origin/"+branch); !strings.Contains(reflog, "update by push") {
++			t.Fatalf("reflog of the board's tracking ref = %q; want an `update by push` entry", reflog)
++		}
++		localOnly := commitFile(t, board, "local.txt", "local\n")
++
++		// Origin's board history is squashed: a baseline root, then the twin of the board's pushed tip.
++		var originRef string
++		for _, line := range strings.Split(syncGit(t, board, "ls-remote", "origin", branch), "\n") {
++			if sha, ref, found := strings.Cut(line, "\t"); found && sha == tip && !strings.HasPrefix(ref, "refs/tags/") {
++				originRef = ref
++			}
++		}
++		if originRef == "" {
++			t.Fatalf("origin lists no ref of branch %s at the pushed tip %s", branch, tip)
++		}
++		baseline := syncGit(t, originRepo, "-c", "user.name=Squasher", "-c", "user.email=squasher@example.com",
++			"commit-tree", "-m", "Fold the board history\n\nLym-Bolt-Squash: baseline", tip+"^{tree}")
++		twin := commitTwin(t, originRepo, tip, baseline)
++		syncGit(t, originRepo, "update-ref", originRef, twin)
++
++		report, err := traced(t, "ReconcileOrigin", func() (fabriclayout.OriginReport, error) {
++			return fabricengine.ReconcileOrigin(h.Location, fabriclayout.ReconcileScope{}, fabricengine.OriginSeams{}, fabricengine.ReconcileOptions{})
++		})
++		if err != nil {
++			t.Fatalf("ReconcileOrigin() error = %v", err)
++		}
++		if report.Unreachable {
++			t.Fatalf("ReconcileOrigin() reported origin unreachable")
++		}
++
++		requireSyncTip(t, board, "HEAD~1", twin)
++		if got := refAt(t, board, "HEAD"); got == localOnly {
++			t.Errorf("board HEAD = %s; want the local commit replayed onto origin's tip, not left in place", got)
++		}
++		if changed := strings.Fields(syncGit(t, board, "show", "--name-only", "--format=", "HEAD")); !slices.Equal(changed, []string{"local.txt"}) {
++			t.Errorf("replayed commit changed %v; want only local.txt", changed)
++		}
++		requireStands(t, filepath.Join(board, "held.txt"), true)
++		requireStands(t, filepath.Join(board, "local.txt"), true)
++		if tags := syncGit(t, board, "tag", "--list", "set-aside/*"); tags != "" {
++			t.Errorf("set-aside tags = %q; want none, since the realign counts only the commit past the last-held tip", tags)
++		}
++	})
+ }
+ 
+ // TestCloneHub_BuildsAHubFromItsOriginAndReplacesAStandingOne drives CloneHub over a hub's origin repositories.
+diff --git a/internal/fabricengine/broadrig_test.go b/internal/fabricengine/broadrig_test.go
+index 5a0b8fd93..de5ac3891 100644
+--- a/internal/fabricengine/broadrig_test.go
++++ b/internal/fabricengine/broadrig_test.go
+@@ -195,6 +195,27 @@ func tagDatedCommit(t *testing.T, dir, tag, date, treeish string) string {
+ 	return commit
+ }
+ 
++// commitTwin commits, in the repository at dir, a commit holding the tree, message, author and dates of twinned.
++// It sits on parent, or is a root when parent is empty, and it moves no ref.
++func commitTwin(t *testing.T, dir, twinned, parent string) string {
++	t.Helper()
++	fields := strings.Split(syncGit(t, dir, "log", "-1", "--format=%T%n%an%n%ae%n%at%n%cn%n%ce%n%ct", twinned), "\n")
++	args := []string{"commit-tree", "-m", syncGit(t, dir, "log", "-1", "--format=%B", twinned), fields[0]}
++	if parent != "" {
++		args = append(args, "-p", parent)
++	}
++	cmd := exec.Command("git", args...)
++	cmd.Dir = dir
++	cmd.Env = append(os.Environ(), gitkit.FixtureGitEnv+"=1",
++		"GIT_AUTHOR_NAME="+fields[1], "GIT_AUTHOR_EMAIL="+fields[2], "GIT_AUTHOR_DATE="+fields[3]+" +0000",
++		"GIT_COMMITTER_NAME="+fields[4], "GIT_COMMITTER_EMAIL="+fields[5], "GIT_COMMITTER_DATE="+fields[6]+" +0000")
++	out, err := cmd.Output()
++	if err != nil {
++		t.Fatalf("git commit-tree of the twin of %s in %s: %v", twinned, dir, err)
++	}
++	return strings.TrimSpace(string(out))
++}
++
+ // requireReachableObjectsReadable fails t unless git finds every object a ref of the repository at dir reaches.
+ func requireReachableObjectsReadable(t *testing.T, dir string) {
+ 	t.Helper()
+diff --git a/internal/fabricengine/doc.go b/internal/fabricengine/doc.go
+index 2a8664df4..f63662f51 100644
+--- a/internal/fabricengine/doc.go
++++ b/internal/fabricengine/doc.go
+@@ -66,6 +66,8 @@
+ //   - Records writes take the weft write lock, and pushes take `fabric.push.lock`.
+ //     A verb never waits on one of the two while it holds the other.
+ //   - A fetch, pull or push that writes remote-tracking refs holds the store's remote-refs lock through `gitrepo`.
++//   - A realign of the board onto an origin tip that does not descend from the tip it last held, as after a squash,
++//     holds the board write lock and the push lock, and judges the realign verdict again under them.
+ //   - A pair's teardown lock, `fabriclayout.TeardownLockPath`, is shared by the pair's push.
+ //     Work that makes, tears down, rebuilds, archives, hands over or takes over the pair takes it exclusive.
+ //   - A hub workspace regeneration holds `HubWorkspaceLockPath`.
+diff --git a/internal/fabricengine/originreconcile.go b/internal/fabricengine/originreconcile.go
+index 1d9480fd1..f270c564d 100644
+--- a/internal/fabricengine/originreconcile.go
++++ b/internal/fabricengine/originreconcile.go
+@@ -211,6 +211,7 @@ func fetchMovedHeads(repo *gitrepo.Repo, dir string, heads map[string]string, ju
+ 
+ // judgeBranch reads into facts what the verdict on a branch of repoDir against origin's head needs.
+ // It stops at the first read that settles the verdict, and a branch that is absent locally is an error.
++// A Bolt branch neither behind nor ahead of origin's head also has what the realign verdict needs read.
+ func judgeBranch(reader *snapshotReader, repoDir string, facts *fabriccore.BranchFacts) error {
+ 	if facts.OriginHead == "" {
+ 		return nil
+@@ -256,6 +257,12 @@ func judgeBranch(reader *snapshotReader, repoDir string, facts *fabriccore.Branc
+ 		return nil
+ 	}
+ 	facts.Ahead = counts.Behind == 0
++	if facts.Ahead || facts.Repo != fabriclayout.RepoBolt {
++		return nil
++	}
++	if facts.Realign, err = readBoltRealign(repo, repoDir, originRefPrefix+facts.Branch, localTip, facts.OriginHead); err != nil {
++		return fail(err)
++	}
+ 	return nil
+ }
+ 
+@@ -374,7 +381,7 @@ func ReconcileOrigin(l *lymcwd.Location, scope fabriclayout.ReconcileScope, seam
+ 	if err != nil {
+ 		return res, err
+ 	}
+-	ended, err := readOriginEnded(reader.reads, l, targets, res.Branches, runs)
++	ended, err := readOriginEnded(reader.reads, l, targets, snapshot.Reconcile.Targets, res.Branches, runs)
+ 	if err != nil {
+ 		return res, err
+ 	}
+diff --git a/internal/fabricengine/originreconcilemoves.go b/internal/fabricengine/originreconcilemoves.go
+index 5f7d2d77e..e4cfc9a4d 100644
+--- a/internal/fabricengine/originreconcilemoves.go
++++ b/internal/fabricengine/originreconcilemoves.go
+@@ -5,6 +5,7 @@
+ package fabricengine
+ 
+ import (
++	"cmp"
+ 	"errors"
+ 	"fmt"
+ 	"os"
+@@ -287,8 +288,12 @@ func reconcileRecordsBranch(rec *Mutations, reader *snapshotReader, l *lymcwd.Lo
+ 	}
+ 
+ 	var replay ReplayOutcome
++	// A stop names the commits past base: origin's head, or the last-held tip a realign replayed from.
++	base := originHead
+ 	if bolt {
+-		replay, err = replayBolt(rec, l, worktree, originHead, ended)
++		var realignBase string
++		replay, realignBase, err = replayOrRealignBolt(rec, repo, l, worktree, head, originHead, ended)
++		base = cmp.Or(realignBase, originHead)
+ 	} else {
+ 		replay, err = replayWeft(rec, l, worktree, originHead, ended)
+ 	}
+@@ -307,7 +312,7 @@ func reconcileRecordsBranch(rec *Mutations, reader *snapshotReader, l *lymcwd.Lo
+ 		}
+ 	case errors.Is(err, ErrReplayConflict), errors.As(err, &refusal):
+ 		facts.ReplayConflict, facts.Paths = true, replay.Conflicts
+-		if facts.Commits, err = repo.CommitsNotIn(head, originHead); err != nil {
++		if facts.Commits, err = repo.CommitsNotIn(head, base); err != nil {
+ 			return outcome, err
+ 		}
+ 	default:
+@@ -552,7 +557,9 @@ func recordedPairs(l *lymcwd.Location, pairs []string) ([]string, error) {
+ // readOriginEnded reads which runs origin has ended, from origin's Bolt tip and its history, before any replay.
+ // A run this machine's own landing has reached is dropped from the set, so no replay sets aside what it is landing.
+ // A hub with no Bolt branch to read, or one origin no longer has, has an empty set.
+-func readOriginEnded(reader *snapshotReader, l *lymcwd.Location, targets []fabriccore.OriginTarget, outcomes []fabriclayout.BranchOutcome, runs []string) (EndedSet, error) {
++// judged holds what was read of each target.
++// A Bolt the realign verdict places counts only its commits past its last-held tip.
++func readOriginEnded(reader *snapshotReader, l *lymcwd.Location, targets []fabriccore.OriginTarget, judged []fabriccore.BranchFacts, outcomes []fabriclayout.BranchOutcome, runs []string) (EndedSet, error) {
+ 	boltIndex := slices.IndexFunc(targets, func(target fabriccore.OriginTarget) bool { return target.Repo == fabriclayout.RepoBolt })
+ 	if boltIndex < 0 || outcomes[boltIndex].OriginHead == "" {
+ 		return nil, nil
+@@ -573,7 +580,8 @@ func readOriginEnded(reader *snapshotReader, l *lymcwd.Location, targets []fabri
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		ahead, err := repo.CommitsNotIn(head, outcomes[i].OriginHead)
++		base := cmp.Or(fabriccore.RealignBase(judged[i].Realign), outcomes[i].OriginHead)
++		ahead, err := repo.CommitsNotIn(head, base)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+diff --git a/internal/fabricengine/pushclassified.go b/internal/fabricengine/pushclassified.go
+index 4ea0bc834..69d69600a 100644
+--- a/internal/fabricengine/pushclassified.go
++++ b/internal/fabricengine/pushclassified.go
+@@ -1019,7 +1019,7 @@ func fetchBoltBranch(reader *snapshotReader, hubPath string) error {
+ 	return nil
+ }
+ 
+-// retryBoltPush replays the board's local commits onto origin's and pushes again, after a rejected push.
++// retryBoltPush replays or realigns the board's local commits onto origin's and pushes again, after a rejected push.
+ // It holds the push lock across the replay and the push, and the board write lock across the replay alone,
+ // so no board write waits on the fetch or the push.
+ // It stays admitted by the process's pause gate until both locks are released.
+@@ -1052,7 +1052,7 @@ func retryBoltPush(rec *Mutations, reader *snapshotReader, boardDir string) (def
+ 	if !held {
+ 		return true, nil
+ 	}
+-	deferred, err = replayBoltOntoUpstream(rec, repo, boardDir)
++	deferred, err = realignOrReplayBoltOntoUpstream(rec, repo, boardDir)
+ 	_ = writeLock.Release()
+ 	if deferred || err != nil {
+ 		return deferred, err
+diff --git a/internal/fabricengine/replay.go b/internal/fabricengine/replay.go
+index d872f5e84..1170d31dd 100644
+--- a/internal/fabricengine/replay.go
++++ b/internal/fabricengine/replay.go
+@@ -338,7 +338,7 @@ func replayRequest(repo *gitrepo.Repo, target string, ownership pathOwnership, t
+ // It refuses with ErrReplayDirty when a tracked change sits on a path the local commits touch.
+ // A conflict returns ErrReplayConflict with the starting tip restored.
+ func replayWeft(rec *Mutations, l *lymcwd.Location, worktree, upstream string, ended EndedSet) (ReplayOutcome, error) {
+-	_, outcome, err := runReplay(rec, l, worktree, upstream, ended, fabriccore.StoreRecords)
++	_, outcome, err := runReplay(rec, l, worktree, upstream, "", ended, fabriccore.StoreRecords)
+ 	return outcome, err
+ }
+ 
+@@ -484,13 +484,14 @@ func hubLocationOfBolt(boltDir string) (*lymcwd.Location, error) {
+ // With a by-entry commit and no run ledger registered, it returns ErrReplayerMissing before the branch moves.
+ // A restore git refuses is joined into the returned error.
+ func replayBolt(rec *Mutations, l *lymcwd.Location, boltDir, upstream string, ended EndedSet) (ReplayOutcome, error) {
+-	_, outcome, err := runReplay(rec, l, boltDir, upstream, ended, fabriccore.StoreBolt)
++	_, outcome, err := runReplay(rec, l, boltDir, upstream, "", ended, fabriccore.StoreBolt)
+ 	return outcome, err
+ }
+ 
+ // runReplay runs the replay flow over the checkout at dir, which store names as a records worktree or the board.
++// A non-empty base is the commit the local commits are counted from, in place of the merge base with upstream.
+ // Its caller holds the locks of the checkout.
+-func runReplay(rec *Mutations, l *lymcwd.Location, dir, upstream string, ended EndedSet, store fabriccore.Store) (fabriccore.Snapshot, ReplayOutcome, error) {
++func runReplay(rec *Mutations, l *lymcwd.Location, dir, upstream, base string, ended EndedSet, store fabriccore.Store) (fabriccore.Snapshot, ReplayOutcome, error) {
+ 	// The ledger's name is empty with none registered; a commit that needs the ledger then refuses at its read.
+ 	_, ledgerName, _ := runLedger()
+ 	read := &replayRead{
+@@ -498,7 +499,7 @@ func runReplay(rec *Mutations, l *lymcwd.Location, dir, upstream string, ended E
+ 		l:   l,
+ 		dir: dir,
+ 		facts: fabriccore.ReplayFacts{
+-			Store: store, Dir: dir, Upstream: upstream, Ended: map[string]string(ended), LedgerName: ledgerName,
++			Store: store, Dir: dir, Upstream: upstream, Base: base, Ended: map[string]string(ended), LedgerName: ledgerName,
+ 		},
+ 		narrowed: fabriccore.NarrowedSlugs(ended),
+ 	}
+@@ -583,6 +584,20 @@ func (s *replayRead) readAhead(reader *snapshotReader) error {
+ 	if err != nil {
+ 		return err
+ 	}
++	// A handed base counts the commits past it, and stands in for the merge base.
++	if s.facts.Base != "" {
++		start, err := reader.headCommit(s.dir)
++		if err != nil {
++			return err
++		}
++		ahead, err := repo.CommitsNotIn(start, s.facts.Base)
++		if err != nil {
++			return err
++		}
++		slices.Reverse(ahead)
++		s.facts.AheadRead, s.facts.UpstreamSHA, s.facts.Start, s.facts.Ahead, s.facts.MergeBase = true, upstreamSHA, start, ahead, s.facts.Base
++		return nil
++	}
+ 	start, ahead, err := replayAhead(reader, s.dir, upstreamSHA)
+ 	if err != nil {
+ 		return err
+diff --git a/internal/fabricengine/runners.go b/internal/fabricengine/runners.go
+index e96405e06..938db0a2a 100644
+--- a/internal/fabricengine/runners.go
++++ b/internal/fabricengine/runners.go
+@@ -427,6 +427,7 @@ func runRecordsReplay(env *runEnv, action fabriccore.Action) (fabriccore.Produce
+ }
+ 
+ // replayBoardCheckout replays the local commits of the board checkout at the action's Path onto its Ref.
++// An action with a Base realigns the board from that base instead.
+ // When the hub cannot be resolved it keeps no commit aside.
+ func replayBoardCheckout(rec *Mutations, action fabriccore.Action) (fabriccore.Produced, error) {
+ 	var location *lymcwd.Location
+@@ -438,7 +439,13 @@ func replayBoardCheckout(rec *Mutations, action fabriccore.Action) (fabriccore.P
+ 			ended = nil
+ 		}
+ 	}
+-	outcome, err := replayBolt(rec, location, action.Path, action.Ref, ended)
++	var outcome ReplayOutcome
++	var err error
++	if action.Base != "" {
++		outcome, err = realignBolt(rec, location, action.Path, action.Ref, action.Base, ended)
++	} else {
++		outcome, err = replayBolt(rec, location, action.Path, action.Ref, ended)
++	}
+ 	if err == nil {
+ 		NewBolt(action.Path).reportReplay(rec, outcome)
+ 	}
+diff --git a/internal/gitrepo/ancestry.go b/internal/gitrepo/ancestry.go
+index 5de0d59cb..e1545b8dc 100644
+--- a/internal/gitrepo/ancestry.go
++++ b/internal/gitrepo/ancestry.go
+@@ -1,5 +1,5 @@
+ // ancestry.go implements the reachability queries that rebase detection and the nearest-older anchor walk need.
+-// IsAncestor, AheadBehind and CommitsNotIn run git, because object existence does not show reachability.
++// IsAncestor, AncestorSHAs, AheadBehind and CommitsNotIn run git, because object existence does not show reachability.
+ // A commit's object can stay in the store after a rebase walks it off history.
+ // MergeBase reads the object store through go-git.
+ 
+@@ -38,6 +38,21 @@ func (r *Repo) IsAncestor(sha, ref string) (bool, error) {
+ 	}
+ }
+ 
++// AncestorSHAs returns the SHAs of every commit reachable from tip, tip included, with one `git rev-list`.
++// It answers which of many commits tip holds in one read instead of one IsAncestor run each.
++// tip is validated before reaching git, returning ErrInvalidSHA; an object git does not know is an error naming it.
++func (r *Repo) AncestorSHAs(tip string) ([]string, error) {
++	if !validSHA(tip) {
++		return nil, ErrInvalidSHA
++	}
++
++	stdout, err := r.runChecked("rev-list", tip)
++	if err != nil {
++		return nil, fmt.Errorf("gitrepo: rev-list %s in %s: %w", tip, r.path, err)
++	}
++	return strings.Fields(stdout), nil
++}
++
+ // MergeBase returns the SHA of the best common ancestor of the commits a and b.
+ // a and b are validated before the object store is read, returning ErrInvalidSHA;
+ // an object the store does not know, and two commits with no common ancestor, are errors naming both.
+diff --git a/internal/gitrepo/ancestry_test.go b/internal/gitrepo/ancestry_test.go
+index 875288953..168daaba4 100644
+--- a/internal/gitrepo/ancestry_test.go
++++ b/internal/gitrepo/ancestry_test.go
+@@ -44,6 +44,29 @@ func TestIsAncestor_RejectsInvalidArgs(t *testing.T) {
+ 	}
+ }
+ 
++// TestAncestorSHAs_RejectsInvalidTip asserts that AncestorSHAs rejects a tip failing validSHA;
++// it returns ErrInvalidSHA and no commits, without spawning git.
++func TestAncestorSHAs_RejectsInvalidTip(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	repo := New(t.TempDir())
++
++	for _, tip := range []string{"abc", "--help"} {
++		t.Run(tip, func(t *testing.T) {
++			t.Parallel()
++
++			got, err := repo.AncestorSHAs(tip)
++			if !errors.Is(err, ErrInvalidSHA) {
++				t.Errorf("AncestorSHAs(%q) error = %v; want errors.Is(err, ErrInvalidSHA)", tip, err)
++			}
++			if got != nil {
++				t.Errorf("AncestorSHAs(%q) = %v; want nil alongside the error", tip, got)
++			}
++		})
++	}
++}
++
+ // TestMergeBase_RejectsInvalidArgs asserts that MergeBase rejects a or b failing validSHA;
+ // it returns ErrInvalidSHA and no SHA, without opening the repository.
+ func TestMergeBase_RejectsInvalidArgs(t *testing.T) {
+diff --git a/internal/gitrepo/blobread_integration_test.go b/internal/gitrepo/blobread_integration_test.go
+index f9623fdda..b73cc84d7 100644
+--- a/internal/gitrepo/blobread_integration_test.go
++++ b/internal/gitrepo/blobread_integration_test.go
+@@ -118,6 +118,16 @@ func TestHistoryReads(t *testing.T) {
+ 				t.Errorf("CommitsNotIn(absent SHA, A) error = %v; want it to name %s", err, absentSHA)
+ 			}
+ 		}},
++		// AncestorSHAs lists every commit the tip holds, the tip included, and none past it.
++		{"AncestorSHAs lists every commit the tip holds", func(t *testing.T) {
++			got, err := repo.AncestorSHAs(shaB)
++			if err != nil {
++				t.Fatalf("AncestorSHAs(B) error = %v; want nil", err)
++			}
++			if want := []string{shaB, shaA}; !reflect.DeepEqual(got, want) {
++				t.Errorf("AncestorSHAs(B) = %v; want %v (B and its ancestor A, not the later C)", got, want)
++			}
++		}},
+ 		// FileAtRevision returns a file's exact stored bytes at an older commit;
+ 		// a later change to the working-tree copy does not affect the result.
+ 		{"FileAtRevision returns the exact bytes at an older commit", func(t *testing.T) {
+diff --git a/internal/gitrepo/doc.go b/internal/gitrepo/doc.go
+index 2b92fb10a..eb894a780 100644
+--- a/internal/gitrepo/doc.go
++++ b/internal/gitrepo/doc.go
+@@ -20,7 +20,7 @@
+ //   - never invokes a git credential helper and ships no rebase;
+ //   - reads no `core.excludesFile` in its status, so HasUncommittedChanges, a read, asks the CLI.
+ //
+-// The walks of a first-parent history by path or message run git too:
++// The walks of a first-parent history by path or message, and the read of a whole first-parent chain, run git too:
+ // go-git decodes every commit and diffs whole trees, which grows to tens of seconds on a long history.
+ // So do the reads whose answer is git's own judgment or listing.
+ // These are the porcelain status and the ref, reflog, config and remote listings.
+diff --git a/internal/gitrepo/firstparentreads.go b/internal/gitrepo/firstparentreads.go
+index c32d207de..3bcb41c96 100644
+--- a/internal/gitrepo/firstparentreads.go
++++ b/internal/gitrepo/firstparentreads.go
+@@ -6,7 +6,9 @@ package gitrepo
+ 
+ import (
+ 	"fmt"
++	"strconv"
+ 	"strings"
++	"time"
+ )
+ 
+ // CommitMessage is one commit's SHA and its full message.
+@@ -15,6 +17,66 @@ type CommitMessage struct {
+ 	Message string
+ }
+ 
++// ChainCommit is one commit of a first-parent chain: its tree, its author, its dates in UTC and its full message.
++// The dates hold whole seconds, as git stores them.
++type ChainCommit struct {
++	SHA         string
++	Tree        string
++	AuthorName  string
++	AuthorEmail string
++	Authored    time.Time
++	Committed   time.Time
++	Message     string
++}
++
++// chainFieldCount is the number of fields of one commit record that FirstParentChain asks git for.
++const chainFieldCount = 7
++
++// FirstParentChain returns tip's first-parent chain, the root first and tip last.
++// tip must be a valid hex object name, else ErrInvalidSHA.
++func (r *Repo) FirstParentChain(tip string) ([]ChainCommit, error) {
++	if !validSHA(tip) {
++		return nil, ErrInvalidSHA
++	}
++
++	// -z ends each commit's record with a NUL, which no commit message holds,
++	// and the unit separator splits the fields, of which only the last, the message, may hold one.
++	// A user's log.showSignature would print signature lines ahead of each record.
++	stdout, err := r.runChecked("log", "--first-parent", "--reverse", "--no-show-signature", "-z",
++		"--format=%H%x1f%T%x1f%an%x1f%ae%x1f%at%x1f%ct%x1f%B", tip)
++	if err != nil {
++		return nil, fmt.Errorf("gitrepo: log --first-parent %s in %s: %w", tip, r.path, err)
++	}
++	var chain []ChainCommit
++	for _, record := range strings.Split(stdout, "\x00") {
++		if record == "" {
++			continue
++		}
++		fields := strings.SplitN(record, "\x1f", chainFieldCount)
++		if len(fields) != chainFieldCount {
++			return nil, fmt.Errorf("gitrepo: read the first-parent chain of %s in %s: unreadable commit record %q", tip, r.path, record)
++		}
++		authored, err := strconv.ParseInt(fields[4], 10, 64)
++		if err != nil {
++			return nil, fmt.Errorf("gitrepo: read the author date of %s in %s: %w", fields[0], r.path, err)
++		}
++		committed, err := strconv.ParseInt(fields[5], 10, 64)
++		if err != nil {
++			return nil, fmt.Errorf("gitrepo: read the committer date of %s in %s: %w", fields[0], r.path, err)
++		}
++		chain = append(chain, ChainCommit{
++			SHA:         fields[0],
++			Tree:        fields[1],
++			AuthorName:  fields[2],
++			AuthorEmail: fields[3],
++			Authored:    time.Unix(authored, 0).UTC(),
++			Committed:   time.Unix(committed, 0).UTC(),
++			Message:     fields[6],
++		})
++	}
++	return chain, nil
++}
++
+ // FirstParentSHAs returns the SHAs of tip's first-parent chain, tip first and the root last.
+ // tip must be a valid hex object name, else ErrInvalidSHA.
+ func (r *Repo) FirstParentSHAs(tip string) ([]string, error) {
+diff --git a/internal/gitrepo/firstparentreads_integration_test.go b/internal/gitrepo/firstparentreads_integration_test.go
+index f488f56db..993fc2977 100644
+--- a/internal/gitrepo/firstparentreads_integration_test.go
++++ b/internal/gitrepo/firstparentreads_integration_test.go
+@@ -1,4 +1,5 @@
+ // firstparentreads_integration_test.go covers the first-parent history walks by SHA, path and message.
++// It also covers the read of a whole first-parent chain.
+ // The walks run over a real repository whose main line merges a side branch.
+ // A second repository holds a signed commit, and its config shows signatures.
+ 
+@@ -9,7 +10,10 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
++	"strconv"
++	"strings"
+ 	"testing"
++	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/gitkit"
+ 	"github.com/Knatte18/loomyard/internal/gitrepo"
+@@ -80,6 +84,42 @@ func TestFirstParentReads(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("ChainRunsRootFirstWithEachCommitsTreeAuthorDatesAndMessage", func(t *testing.T) {
++		t.Parallel()
++		chain, err := repo.FirstParentChain(m3)
++		if err != nil {
++			t.Fatalf("FirstParentChain(m3) error = %v; want nil", err)
++		}
++		var shas []string
++		for _, commit := range chain {
++			shas = append(shas, commit.SHA)
++		}
++		if want := []string{root, m1, merge, m2, m3}; !slices.Equal(shas, want) {
++			t.Fatalf("FirstParentChain(m3) SHAs = %v; want %v", shas, want)
++		}
++		identity := strings.Split(strings.TrimSpace(gitkit.Git(t, dir, "show", "-s", "--format=%an|%ae|%at|%ct", m1)), "|")
++		authored, err := strconv.ParseInt(identity[2], 10, 64)
++		if err != nil {
++			t.Fatalf("parse the author date %q: %v", identity[2], err)
++		}
++		committed, err := strconv.ParseInt(identity[3], 10, 64)
++		if err != nil {
++			t.Fatalf("parse the committer date %q: %v", identity[3], err)
++		}
++		want := gitrepo.ChainCommit{
++			SHA:         m1,
++			Tree:        resolveRevOrFatal(t, dir, m1+"^{tree}"),
++			AuthorName:  identity[0],
++			AuthorEmail: identity[1],
++			Authored:    time.Unix(authored, 0).UTC(),
++			Committed:   time.Unix(committed, 0).UTC(),
++			Message:     "m1\n\nKey: one\n",
++		}
++		if chain[1] != want {
++			t.Errorf("FirstParentChain(m3)[1] = %+v; want %+v", chain[1], want)
++		}
++	})
++
+ 	t.Run("MessagesContainingMatchCaseAndTheMainLineOnly", func(t *testing.T) {
+ 		t.Parallel()
+ 		got, err := repo.FirstParentMessagesContaining(m3, "Key:")
+@@ -110,6 +150,10 @@ func TestFirstParentReads(t *testing.T) {
+ 		if want := []gitrepo.CommitMessage{{SHA: tip, Message: "signed\n\nKey: signed\n"}}; err != nil || !slices.Equal(commits, want) {
+ 			t.Errorf("FirstParentMessagesContaining(tip, Key:) = (%q, %v); want (%q, nil)", commits, err, want)
+ 		}
++		chain, err := signedRepo.FirstParentChain(tip)
++		if err != nil || len(chain) != 1 || chain[0].SHA != tip || chain[0].Message != "signed\n\nKey: signed\n" {
++			t.Errorf("FirstParentChain(tip) = (%+v, %v); want the one signed commit with its message", chain, err)
++		}
+ 	})
+ 
+ 	t.Run("AnInvalidTipIsRefused", func(t *testing.T) {
+@@ -124,5 +168,8 @@ func TestFirstParentReads(t *testing.T) {
+ 		if _, err := repo.FirstParentMessagesContaining(tip, "Key:"); !errors.Is(err, gitrepo.ErrInvalidSHA) {
+ 			t.Errorf("FirstParentMessagesContaining(%q) error = %v; want ErrInvalidSHA", tip, err)
+ 		}
++		if _, err := repo.FirstParentChain(tip); !errors.Is(err, gitrepo.ErrInvalidSHA) {
++			t.Errorf("FirstParentChain(%q) error = %v; want ErrInvalidSHA", tip, err)
++		}
+ 	})
+ }
