@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:15:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:15:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T1 parentlock-zombie-holder
+
+- 12-11 10:15 board-write by ly:orch: changed T1 parentlock-zombie-holder: released, status draft → none
+- 12-11 10:14 board-write by ly:orch: changed T1 parentlock-zombie-holder: profile none → light
+- 12-11 10:14 board-write by ly:orch: changed T1 parentlock-zombie-holder: handle B8 → T1, kind note → task, status none → draft
 
 ## T19 board-note-slug-path-escape
 
@@ -39,11 +45,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 10:14 board-write by ly:orch: changed T3 tender-resume-hold-unlocked: profile none → light
 - 12-11 10:14 board-write by ly:orch: changed T3 tender-resume-hold-unlocked: handle B9 → T3, kind note → task, status none → draft
-
-## T1 parentlock-zombie-holder
-
-- 12-11 10:14 board-write by ly:orch: changed T1 parentlock-zombie-holder: profile none → light
-- 12-11 10:14 board-write by ly:orch: changed T1 parentlock-zombie-holder: handle B8 → T1, kind note → task, status none → draft
 
 ## E4 close-window-after-run-shed
 
