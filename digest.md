@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:19:08Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:19:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-account-dir
@@ -1256,7 +1256,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-10 15:21 board-write by ly:orch: removed B2 relaunch-gets-no-prompt
 - 12-10 15:20 board-write by ly:orch: changed B2 relaunch-gets-no-prompt: body, title
-- 12-10 15:19 board-write by ly:orch: created B2 relaunch-gets-no-prompt (note)
 
 ## Events with no entry
 
