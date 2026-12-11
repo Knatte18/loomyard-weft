@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:08:10Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:08:13Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T19 farm-node-carrie-followup-8a4e8d
+
+- 12-11 15:08 board-write by ly:orch: changed T19 farm-node-carrie-followup-8a4e8d: depends_on, handle E7 → T19, kind note → task, status none → draft
+- 12-11 14:23 board-write by operator: created E7 farm-node-carrie-followup-8a4e8d (note)
 
 ## T18 creel-cross-hub-followup-1d10bf
 
@@ -209,10 +214,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 14:10 board-write by ly:orch: changed T11 farm-node-carried-without-lock: profile none → light, recipe none → darn
 - 12-11 14:10 board-write by ly:orch: changed T11 farm-node-carried-without-lock: handle B2 → T11, kind note → task, status none → draft
 - 12-11 12:11 board-write by ly:orch: created B2 farm-node-carried-without-lock (note)
-
-## E7 farm-node-carrie-followup-8a4e8d
-
-- 12-11 14:23 board-write by operator: created E7 farm-node-carrie-followup-8a4e8d (note)
 
 ## edit-loop-notice-fires-on-fixers
 
