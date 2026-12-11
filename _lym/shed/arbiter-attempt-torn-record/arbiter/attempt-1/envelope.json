@@ -1,0 +1,21 @@
+{
+  "verdict": "resume",
+  "reason": "Round 1 escalated with cause decision for one LOW decision finding, F3. The board entry and the decision record do not settle it, and my rulings are open.\nF1, the only BLOCKING finding, was fixed in 1788022c0, and the verifier closed it. F2 (MEDIUM) was fixed in b86a332da and 49a330b0d: both tests now compare a stat taken through a closed handle with a stat taken after the write, using os.SameFile, and hold no handle across the rename.\nThe escalation brief sets live_red to false and unreadable to false, and names no refusal.\nF3 asks for a choice between recording a No test seam gap and adding a tier1 row. The writeRecord closure is the one line fsx.AtomicWriteBytes(recordPath, data), and TestRestoreRecordReplacesTheFileWhole already pins that call through restoreRecord. I accepted the gap and recorded it as a bug entry titled No test seam, which the verb still takes once the scope is closed.\nThat ruling leaves no fixer work, and no BLOCKING finding is open, so I accepted the round.",
+  "question": "",
+  "goto": "",
+  "verbs": [
+    "lym loom decision add arbiter-attempt-torn-record --by arbiter --title \"No test seam\" --decision \"The writeRecord closure that newDecisionDeps wires for the decision replace verb (internal/loomcli/decision.go:1797) is reached by no test; the gap is accepted and no tier1 row is added for it.\" --rationale \"The closure is the one line func(data []byte) error { return fsx.AtomicWriteBytes(recordPath, data) }. The replace verb's tests run on decisionFake, so reaching the real closure needs a hub fixture this bug fix does not otherwise need. The same fsx.AtomicWriteBytes call is pinned through restoreRecord by TestRestoreRecordReplacesTheFileWhole, which fails on a revert to a truncating os.WriteFile.\"",
+    "lym loom circling accept arbiter-attempt-torn-record"
+  ],
+  "cause": "",
+  "attempt": 1,
+  "attempt_dir": "/home/knatte/Code/loomyard-LYMHUB/arbiter-attempt-torn-record/_lym/shed/arbiter-attempt-torn-record/arbiter/attempt-1",
+  "verdict_path": "/home/knatte/Code/loomyard-LYMHUB/arbiter-attempt-torn-record/_lym/shed/arbiter-attempt-torn-record/arbiter/attempt-1/verdict.yaml",
+  "relaunch": "lym shed step arbiter-attempt-torn-record --until-stop --arbiter-attempt 1",
+  "rulings": [
+    {
+      "finding": "F3",
+      "call": "Accept the gap. The replace verb's one-line writeRecord closure stays untested, recorded as a No test seam entry, because restoreRecord's test already pins the same fsx.AtomicWriteBytes call and no tier1 row is added."
+    }
+  ]
+}

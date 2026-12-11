@@ -1,0 +1,20 @@
+{
+  "number": 1,
+  "stop_key": {
+    "current_producer": "Code-Bouncer",
+    "history_length": 11,
+    "state": "awaiting"
+  },
+  "pause_before": "",
+  "pause_after": "",
+  "spawned_at": "2026-12-11T13:13:39.313747528+01:00",
+  "deadline": "2026-12-11T13:43:39.313747528+01:00",
+  "strand_guid": "4454c2794e099162b51b6c00d5d30b7c",
+  "envelope_path": "/home/knatte/Code/loomyard-LYMHUB/arbiter-attempt-torn-record/_lym/shed/arbiter-attempt-torn-record/drive-reports/drive-envelope-20261211-131339-2bc1.json",
+  "report_path": "/home/knatte/Code/loomyard-LYMHUB/arbiter-attempt-torn-record/_lym/shed/arbiter-attempt-torn-record/drive-reports/drive-report-20261211-131339-2e8c.md",
+  "snapshot": {
+    "head": "49a330b0d3760371d342b341f08d7f633b98e728",
+    "branch": "arbiter-attempt-torn-record",
+    "dirty": {}
+  }
+}
