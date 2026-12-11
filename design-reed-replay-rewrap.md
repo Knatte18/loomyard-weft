@@ -1,6 +1,6 @@
 # Reed rebuilds the tenter wrap at every strand revival instead of replaying reed.json
 
-`reed-replay-rewrap` · Task · bug, reed, shuttle
+`reed-replay-rewrap` · Task · bug, reed, shuttle · starting · Worktree-Create
 
 ## What was seen
 

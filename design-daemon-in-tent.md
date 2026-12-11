@@ -1,6 +1,6 @@
 # A lym verb inside a tent never starts a hub daemon that dies with the tent
 
-`daemon-in-tent` · Task · bug, shuttle, creel, farm · running · Darn-Write
+`daemon-in-tent` · Task · bug, shuttle, creel, farm · running · Code-Burler-Review
 
 ## What was seen
 

@@ -1,6 +1,6 @@
 # Refuse a session launch whose tent can write lym-run files
 
-`tent-policy-probe` · Task · enhancement, shuttle, claude · running · Code-Bouncer
+`tent-policy-probe` · Task · enhancement, shuttle, claude · landing · Finalize
 
 ## Why
 

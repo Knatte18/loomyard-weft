@@ -13,7 +13,7 @@ trusted hosts unlimited, every other public host allowed but logged with upload 
 ## Where the policy lives (operator, 2026-12-10)
 
 While the layered switch `shuttle.tenting` is on, lym starts each LLM session it spawns, the orch's included, through the standalone `tenter` binary,
-and runs each local gate tier command inside it too (c8d19684a).
+and runs the worktree code its own programs start inside it too, such as gate tier commands, card Verify lines, Drift and rename checks (c8d19684a, 54b780b01).
 lym's programs that run no LLM and no agent-written code, such as the dobby and creel's daemon, run outside it.
 The policy is tenter's own config in the hub's `_tenter/` directory in Bolt, which the operator edits by hand
 and lym's agents may read but never edit.
@@ -30,6 +30,7 @@ The account placeholder below is not built yet.
 - Ship a starting `_tenter/` network section in lym's docs for the operator to copy:
   the environment keep list, trusted hosts Anthropic's API and GitHub for the hub's own repositories,
   and package registries as budgeted public hosts.
+  Gates read the same `_tenter/` policy as agents (54b780b01), so the section also covers what gate tiers reach.
 - Code sessions run Claude Code with `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, so the policy needs no telemetry hosts.
 - Credentials for trusted hosts stay outside the confined agent, as tenter's proxy injects them:
   git origins move from ssh to HTTPS through the proxy, Claude reaches the API through `ANTHROPIC_BASE_URL`.
@@ -43,8 +44,8 @@ The account placeholder below is not built yet.
   and allows pushes only to the hub's own repositories by path.
 - The dobby, outside tenter, watches tenter's events file and sends a budget alert to the hub's orch over creel and to Slack.
 - lym closes the channels outside the network that an agent reaches:
-  what the Slack relay forwards, creel to a less confined hub, `lym selfreport`,
-  and host-side git that would run hooks or repo-local config an agent wrote.
+  what the Slack relay forwards, creel to a less confined hub, and `lym selfreport`.
+  Built (7a399a741): lym's host-side git runs no repository hook and no program the repository config names.
 
 ## Waits on
 
