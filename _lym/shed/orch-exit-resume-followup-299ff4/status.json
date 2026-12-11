@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-11T09:12:43Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/orch-exit-resume-followup-299ff4/_lym/landing/summary.md",
+      "at": "2026-12-11T09:17:41Z",
+      "started_at": "2026-12-11T09:12:43Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-11T09:16:27.179572144Z",
+          "end": "2026-12-11T09:16:27.218435871Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-11T09:16:27.323763436Z",
+          "end": "2026-12-11T09:17:39.930303695Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-11T09:17:40.014754233Z",
+          "end": "2026-12-11T09:17:40.01860175Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-11T09:17:40.093293095Z",
+          "end": "2026-12-11T09:17:40.256068555Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-11T09:17:40.338322485Z",
+          "end": "2026-12-11T09:17:40.338512451Z"
+        }
+      ]
     }
   ],
   "product": {
