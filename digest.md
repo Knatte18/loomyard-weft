@@ -3,8 +3,9 @@
 The important events of the 24 hours up to 2026-12-11T06:41:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T11 drop-hub-max-runs
+## drop-hub-max-runs
 
+- 12-11 06:41 landing by ly:DOBBY: drop-hub-max-runs: landed as 5f89d4a37325
 - 12-11 06:41 board-write by operator: removed T11 drop-hub-max-runs
 - 12-10 19:15 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7178 to ly:drop-hub-max-runs:darn, because the orch answered the forward of the question
 - 12-10 19:15 settle by ly:orch: decision add: Every prime weft config file moves into Bolt; the prime keeps no tracked worktree layer, because The operator chose on 2026-12-10 that Bolt is P0 and the prime's weft config moves into Bolt with the chain ending there; that names every prime file, not beam alone. A worktree already resolves up through its parents to the prime, so its keys already reach beams and tasks through the chain; a prime-only layer would bring back the second hub-wide place the task removes. The prime wins a fold because its file is what the hub runs on today.
