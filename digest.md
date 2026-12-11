@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T13:30:35Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T13:35:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## dag-batcher-run-stops
+
+- 12-11 13:35 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
+- 12-11 13:18 run-start by ly:DOBBY: started the run's first pass
+- 12-11 10:50 board-write by ly:orch: changed T30 dag-batcher-run-stops: released, status draft → none
+- 12-11 10:50 board-write by ly:orch: created T30 dag-batcher-run-stops (task); merged B2 dag-batcher-ignores-card-deps into dag-batcher-run-stops; merged B3 dag-estimate-code-symbol-path into dag-batcher-run-stops
 
 ## B4 edit-loop-notice-fires-on-fixers
 
@@ -71,12 +78,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:44 board-write by ly:orch: changed T27 gatefixer-await-error-kills: released, status draft → none
 - 12-11 10:43 board-write by ly:orch: changed T27 gatefixer-await-error-kills: profile none → light
 - 12-11 10:43 board-write by ly:orch: changed T27 gatefixer-await-error-kills: handle B9 → T27, kind note → task, status none → draft
-
-## dag-batcher-run-stops
-
-- 12-11 13:18 run-start by ly:DOBBY: started the run's first pass
-- 12-11 10:50 board-write by ly:orch: changed T30 dag-batcher-run-stops: released, status draft → none
-- 12-11 10:50 board-write by ly:orch: created T30 dag-batcher-run-stops (task); merged B2 dag-batcher-ignores-card-deps into dag-batcher-run-stops; merged B3 dag-estimate-code-symbol-path into dag-batcher-run-stops
 
 ## orch-usage-limit-lost-on-save
 
