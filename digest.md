@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T16:53:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T16:55:10Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## friction-reflect-stub
+
+- 12-11 16:55 run-start by ly:DOBBY: started the run's first pass
+- 12-11 15:55 board-write by ly:orch: changed T10 friction-reflect-stub: released, status draft → none
 
 ## session-title-strand-name
 
@@ -216,10 +221,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T13 dobby-friction-reflection
 
 - 12-11 15:55 board-write by ly:orch: changed T13 dobby-friction-reflection: released, status draft → none
-
-## T10 friction-reflect-stub
-
-- 12-11 15:55 board-write by ly:orch: changed T10 friction-reflect-stub: released, status draft → none
 
 ## dag-batcher-run-followup-963d71
 
