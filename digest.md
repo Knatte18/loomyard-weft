@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:09:03Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:09:06Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T20 dag-batcher-run-followup-963d71
+## dag-batcher-run-followup-963d71
 
+- 12-11 15:09 run-start by ly:DOBBY: started the run's first pass
 - 12-11 15:09 board-write by ly:orch: changed T20 dag-batcher-run-followup-963d71: released, status draft → none
 - 12-11 15:08 board-write by ly:orch: changed T20 dag-batcher-run-followup-963d71: profile none → solid
 - 12-11 15:08 board-write by ly:orch: changed T20 dag-batcher-run-followup-963d71: handle E13 → T20, kind note → task, status none → draft
