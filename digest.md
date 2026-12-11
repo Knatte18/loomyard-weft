@@ -1,7 +1,19 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T13:56:49Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T13:58:43Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T2 tmux-verbs-outside-tent
+
+- 12-11 13:58 board-write by ly:orch: changed T2 tmux-verbs-outside-tent: depends_on
+- 12-11 12:20 board-write by ly:orch: changed T2 tmux-verbs-outside-tent: depends_on
+- 12-11 10:53 board-write by ly:orch: changed T2 tmux-verbs-outside-tent: depends_on, handle S1 → T2, kind note → task, recipe none → raddle, released
+- 12-11 10:53 landing by ly:DOBBY: tmux-verbs-outside-tent: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get tmux-verbs-outside-tent shows it
+- 12-11 10:53 board-write by operator: changed S1 tmux-verbs-outside-tent: handle T2 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
+- 12-11 10:53 board-write by operator: changed T2 tmux-verbs-outside-tent: discussed, record_body_sha256
+- 12-11 09:56 run-start by ly:DOBBY: started the run's first pass
+- 12-11 09:56 board-write by ly:orch: changed T2 tmux-verbs-outside-tent: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
+- 12-11 09:55 board-write by ly:orch: created T2 tmux-verbs-outside-tent (task), because operator 2026-12-11 go-ahead item 1 (tenter answers): design open, motif
 
 ## P7 closed-area
 
@@ -292,17 +304,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 10:14 board-write by ly:orch: changed T20 loop-failed-stop-dropped: depends_on
 - 12-11 10:14 board-write by ly:orch: changed T20 loop-failed-stop-dropped: profile none → light
 - 12-11 10:14 board-write by ly:orch: changed T20 loop-failed-stop-dropped: handle B12 → T20, kind note → task, status none → draft
-
-## T2 tmux-verbs-outside-tent
-
-- 12-11 12:20 board-write by ly:orch: changed T2 tmux-verbs-outside-tent: depends_on
-- 12-11 10:53 board-write by ly:orch: changed T2 tmux-verbs-outside-tent: depends_on, handle S1 → T2, kind note → task, recipe none → raddle, released
-- 12-11 10:53 landing by ly:DOBBY: tmux-verbs-outside-tent: the motif run landed and left its entry a Sketch, which runs only once promoted; lym board get tmux-verbs-outside-tent shows it
-- 12-11 10:53 board-write by operator: changed S1 tmux-verbs-outside-tent: handle T2 → S1, kind task → note, labels, recipe motif → none, status running · Discussion-Bouncer → none
-- 12-11 10:53 board-write by operator: changed T2 tmux-verbs-outside-tent: discussed, record_body_sha256
-- 12-11 09:56 run-start by ly:DOBBY: started the run's first pass
-- 12-11 09:56 board-write by ly:orch: changed T2 tmux-verbs-outside-tent: released, status draft → none, because operator 2026-12-11 go-ahead on items 1, 3, 4, 5 and 6
-- 12-11 09:55 board-write by ly:orch: created T2 tmux-verbs-outside-tent (task), because operator 2026-12-11 go-ahead item 1 (tenter answers): design open, motif
 
 ## board-note-slug-path-escape
 
