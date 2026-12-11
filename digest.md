@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:12:01Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:13:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## hub-language-setup-by-hand
+
+- 12-11 10:13 run-start by ly:DOBBY: started the run's first pass
+- 12-11 09:11 board-write by ly:orch: changed T9 hub-language-setup-by-hand: released, status draft → none, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 09:10 board-write by ly:orch: changed T9 hub-language-setup-by-hand: depends_on, because operator 2026-12-11 triage go-ahead on items 1-7; wait on running or queued tasks in the same packages
+- 12-11 09:10 board-write by ly:orch: changed T9 hub-language-setup-by-hand: profile none → solid, recipe none → darn, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 09:10 board-write by ly:orch: changed T9 hub-language-setup-by-hand: handle E9 → T9, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
+- 12-11 09:07 board-write by ly:orch: changed E9 hub-language-setup-by-hand: project none → typescript-hubs, because operator 2026-12-11: every TypeScript entry goes in its own project
 
 ## tenter-config-di-followup-606710
 
@@ -202,14 +211,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: profile none → solid, recipe none → darn
 - 12-11 08:00 board-write by ly:orch: changed T5 reed-replay-rewrap: handle B1 → T5, kind note → task, status none → draft
 - 12-10 20:16 board-write by ly:orch: created B1 reed-replay-rewrap (note)
-
-## T9 hub-language-setup-by-hand
-
-- 12-11 09:11 board-write by ly:orch: changed T9 hub-language-setup-by-hand: released, status draft → none, because operator 2026-12-11 triage go-ahead on items 1-7
-- 12-11 09:10 board-write by ly:orch: changed T9 hub-language-setup-by-hand: depends_on, because operator 2026-12-11 triage go-ahead on items 1-7; wait on running or queued tasks in the same packages
-- 12-11 09:10 board-write by ly:orch: changed T9 hub-language-setup-by-hand: profile none → solid, recipe none → darn, because operator 2026-12-11 triage go-ahead on items 1-7
-- 12-11 09:10 board-write by ly:orch: changed T9 hub-language-setup-by-hand: handle E9 → T9, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
-- 12-11 09:07 board-write by ly:orch: changed E9 hub-language-setup-by-hand: project none → typescript-hubs, because operator 2026-12-11: every TypeScript entry goes in its own project
 
 ## T8 tenter-in-lym-binary
 
