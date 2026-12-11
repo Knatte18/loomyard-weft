@@ -5391,3 +5391,4 @@
 {"time":"2026-12-11T16:08:55.078742979Z","id":"82ade2deca78a82f","machine":"neve","actor":"go-rule","slug":"tent-credentials-out","kind":"settle","what":"driver hand-over at awaiting of Code-Bouncer: handed over to a fresh driver","why":""}
 {"time":"2026-12-11T16:09:29.824136546Z","id":"7b9844806f26899c","machine":"neve","actor":"arbiter","slug":"tent-credentials-out","kind":"settle","what":"circling continue: Code-Bouncer round 1","why":"","class":"lym-settle"}
 {"time":"2026-12-11T16:09:45.876010905Z","id":"e61691e226d9cf1c","machine":"neve","actor":"arbiter","slug":"tent-credentials-out","kind":"settle","what":"driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1","why":""}
+{"time":"2026-12-11T16:09:46.013732646Z","id":"60810dd512b758b1","machine":"neve","actor":"arbiter","slug":"tent-credentials-out","kind":"settle","what":"driver restep at awaiting of Code-Bouncer: arbiter resume","why":"","class":"lym-settle"}

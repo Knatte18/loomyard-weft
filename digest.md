@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T16:09:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T16:09:46Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tent-credentials-out
 
+- 12-11 16:09 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 16:09 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 16:09 settle by arbiter: circling continue: Code-Bouncer round 1
 - 12-11 15:18 run-start by ly:DOBBY: started the run's first pass
