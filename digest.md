@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T07:49:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T07:49:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## typescript-hub-trial
 
+- 12-11 07:49 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7243 to ly:typescript-hub-trial:darn, because the orch answered the forward of the question
 - 12-11 07:49 settle by ly:orch: decision add: The orch wires and starts the ts hub, because lym refuses lym fabric clone, hub config writes and task creation on another board from a task session; the trial's aim is unchanged.
 - 12-11 07:48 settle by ly:AUTONOMY: handed question #7243 on to ly:orch, because the answerer escalated: The entry's Setup and The trial sections name the writer as the one who wires the hub ("The writer wires a sandbox hub with shortname `ts` ... with `lym fabric clone --shortname ts <weft-url> <warp-url>`") and starts the run ("The writer starts the run from its pane with `lym` in the `ts` hub's prime"). The question reports that the task session's sandbox refuses `lym fabric clone` outside a hub under its worktree's .lym/harden-sandbox, and proposes moving the clone, the hub config writes and the task filing and start to the orch or the operator, recorded with lym loom decision add. Neither the entry nor the decision record covers that change of runner or a fallback when the writer is refused, and the record's Decisions section is empty. Cases that hold: a design choice the record leaves open; the answer needs actions outside the run (a new hub under ~/Code, its config and board, and the start queue); and recording a decision is the orch's alone.
 - 12-11 07:48 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
@@ -665,7 +666,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 07:56 settle by ly:AUTONOMY: handed question #7013 on to ly:orch, because the answerer escalated: The question asks for a recorded "No test seam" decision that waives the red-first gate. The run's records do not state one: the decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, the run has no plan, and the board entry's body names only the fix (whole-identifier or AST match). Whether to waive red-first, or to restructure the guard so the base build can fail, is a design choice the record leaves open, and recording a decision is outside the answerer's powers.
 - 12-10 07:56 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-10 07:55 settle by ly:AUTONOMY: started an answerer for question #7013 from ly:purity-guard-matches-runget:darn, because the answerer-start row gives lym the start at the run's level
-- 12-10 07:49 run-start by ly:DOBBY: started the run's first pass
 
 ## orch-prompt-in-bolt
 
