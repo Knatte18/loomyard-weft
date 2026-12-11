@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:08:17Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:09:07Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## pr-record-committer-doc
+
+- 12-11 18:09 run-start by ly:DOBBY: started the run's first pass
+- 12-11 18:07 run-start by ly:DOBBY: started the run's first pass
+- 12-11 18:07 board-write by ly:orch: changed T10 pr-record-committer-doc: released, status draft → none
+- 12-11 18:07 board-write by ly:orch: changed T10 pr-record-committer-doc: profile none → speed, recipe none → darn
+- 12-11 18:06 board-write by ly:orch: changed T10 pr-record-committer-doc: handle B1 → T10, kind note → task, status none → draft
+- 12-11 17:35 board-write by ly:orch: created B1 pr-record-committer-doc (note)
 
 ## T20 farm-listener-tent-test
 
@@ -65,14 +74,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 18:07 board-write by ly:orch: changed T11 drop-friction-reflect-row: profile none → light, recipe none → darn, triage_skip
 - 12-11 18:06 board-write by ly:orch: changed T11 drop-friction-reflect-row: depends_on, handle E2 → T11, kind note → task, status none → draft
 - 12-11 17:40 board-write by ly:triage: changed E2 drop-friction-reflect-row: triage_skip, because E2 drop-friction-reflect-row: triage_skip rule, work waits on runs in other hubs and machines draining
-
-## pr-record-committer-doc
-
-- 12-11 18:07 run-start by ly:DOBBY: started the run's first pass
-- 12-11 18:07 board-write by ly:orch: changed T10 pr-record-committer-doc: released, status draft → none
-- 12-11 18:07 board-write by ly:orch: changed T10 pr-record-committer-doc: profile none → speed, recipe none → darn
-- 12-11 18:06 board-write by ly:orch: changed T10 pr-record-committer-doc: handle B1 → T10, kind note → task, status none → draft
-- 12-11 17:35 board-write by ly:orch: created B1 pr-record-committer-doc (note)
 
 ## weft-history-squash
 
