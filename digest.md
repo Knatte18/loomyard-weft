@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T10:44:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T10:44:18Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T21 creel-cross-hub-reply-sender
+
+- 12-11 10:44 board-write by ly:orch: changed T21 creel-cross-hub-reply-sender: released, status draft → none
+- 12-11 10:43 board-write by ly:orch: changed T21 creel-cross-hub-reply-sender: body, title; merged B12 creel-machine-dedup-loses-mail into creel-cross-hub-reply-sender
+- 12-11 10:32 settle by ly:AUTONOMY: offered the draft offer of creel-cross-hub-reply-sender in one batched draft-offer item, because its entries stood unchanged for the quiet window
+- 12-11 10:22 board-write by ly:triage: changed T21 creel-cross-hub-reply-sender: body, handle B3 → T21, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged B9 creel-journal-torn-mid-file into creel-cross-hub-reply-sender, because triage: notes B3 and B9 both change internal/creelengine, so one group becomes one darn task, profile solid for a bundle
 
 ## T12 beam-ready-skips-owner-check
 
@@ -49,12 +56,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## T15 weaver-stops-after-parent-step
 
 - 12-11 10:43 board-write by ly:orch: created T15 weaver-stops-after-parent-step (task); merged B1 weaver-reset-no-run-transition into weaver-stops-after-parent-step; merged B3 weaver-reentry-skips-parent-step into weaver-stops-after-parent-step
-
-## T21 creel-cross-hub-reply-sender
-
-- 12-11 10:43 board-write by ly:orch: changed T21 creel-cross-hub-reply-sender: body, title; merged B12 creel-machine-dedup-loses-mail into creel-cross-hub-reply-sender
-- 12-11 10:32 settle by ly:AUTONOMY: offered the draft offer of creel-cross-hub-reply-sender in one batched draft-offer item, because its entries stood unchanged for the quiet window
-- 12-11 10:22 board-write by ly:triage: changed T21 creel-cross-hub-reply-sender: body, handle B3 → T21, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged B9 creel-journal-torn-mid-file into creel-cross-hub-reply-sender, because triage: notes B3 and B9 both change internal/creelengine, so one group becomes one darn task, profile solid for a bundle
 
 ## hub-language-setup-by-hand
 
