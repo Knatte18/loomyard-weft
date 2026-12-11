@@ -1,24 +1,24 @@
 # Card 2 — squash-fold-rule
 
 **Create:**
-- `plan:internal/fabriccore#BoltSquashGroup` -> `type BoltSquashGroup struct`
-- `plan:internal/fabriccore#BoltSquashPlan` -> `type BoltSquashPlan struct`
-- `plan:internal/fabriccore#PlanBoltSquash` -> `func PlanBoltSquash(chain []ChainCommit, now time.Time) BoltSquashPlan`
-- `plan:internal/fabriccore#boltSquashMessage` -> `func boltSquashMessage(group BoltSquashGroup) string`
-- `plan:internal/fabriccore#SquashedChain` -> `func SquashedChain(chain []ChainCommit, plan BoltSquashPlan) []ChainCommit`
-- `plan:internal/fabriccore#CheckSquashedChain` -> `func CheckSquashedChain(read, rebuilt []ChainCommit, plan BoltSquashPlan, now time.Time) error`
-- `plan:internal/fabriccore#ErrBoltSquashBaselineSkew` -> `var ErrBoltSquashBaselineSkew = errors.New("a baseline would take an earlier day than its last commit")`
-- `plan:internal/fabriccore#BoltSquashFacts` -> `type BoltSquashFacts struct`
-- `plan:internal/fabriccore#BoltSquashEnd` -> `type BoltSquashEnd struct`
-- `plan:internal/fabriccore#BoltSquashRule` -> `func BoltSquashRule(snapshot Snapshot) Answer`
-- `plan:internal/fabriccore#BoltSquashVerdict` -> `func BoltSquashVerdict(snapshot Snapshot) BoltSquashEnd`
-- `plan:internal/fabriccore#OutcomeLeaseRejected` -> `const OutcomeLeaseRejected OutcomeClass = "lease_rejected"`
-- `plan:internal/fabriccore#ActionBoltSquashImport` -> `const ActionBoltSquashImport ActionKind = "bolt_squash_import"`
-- `plan:internal/fabriccore#ActionBoltSquashOwedPush` -> `const ActionBoltSquashOwedPush ActionKind = "bolt_squash_owed_push"`
-- `plan:internal/fabriccore#ActionBoltSquashPush` -> `const ActionBoltSquashPush ActionKind = "bolt_squash_push"`
-- `plan:internal/fabriccore_test#TestPlanBoltSquash` -> `func TestPlanBoltSquash(t *testing.T)`
-- `plan:internal/fabriccore_test#TestCheckSquashedChain` -> `func TestCheckSquashedChain(t *testing.T)`
-- `plan:internal/fabriccore_test#TestBoltSquashRule` -> `func TestBoltSquashRule(t *testing.T)`
+- `internal/fabriccore#BoltSquashGroup`
+- `internal/fabriccore#BoltSquashPlan`
+- `internal/fabriccore#PlanBoltSquash`
+- `internal/fabriccore#boltSquashMessage`
+- `internal/fabriccore#SquashedChain`
+- `internal/fabriccore#CheckSquashedChain`
+- `internal/fabriccore#ErrBoltSquashBaselineSkew`
+- `internal/fabriccore#BoltSquashFacts`
+- `internal/fabriccore#BoltSquashEnd`
+- `internal/fabriccore#BoltSquashRule`
+- `internal/fabriccore#BoltSquashVerdict`
+- `internal/fabriccore#OutcomeLeaseRejected`
+- `internal/fabriccore#ActionBoltSquashImport`
+- `internal/fabriccore#ActionBoltSquashOwedPush`
+- `internal/fabriccore#ActionBoltSquashPush`
+- `internal/fabriccore_test#TestPlanBoltSquash`
+- `internal/fabriccore_test#TestCheckSquashedChain`
+- `internal/fabriccore_test#TestBoltSquashRule`
 
 **Edit:**
 - `internal/fabriccore#Snapshot`
