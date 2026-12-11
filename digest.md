@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T20:36:45Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T20:36:47Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tented-verbs-via-broker
 
+- 12-11 20:36 settle by ly:AUTONOMY: mailed ly:orch the run-notice item with its orch instruction, because the orch verdict of the item's row
 - 12-11 20:36 settle by ly:AUTONOMY: mailed ly:orch the chase item with its orch instruction, because the orch verdict of the item's row
 - 12-11 20:27 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 20:27 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
