@@ -7,5 +7,6 @@
       "title": "The orch wires and starts the ts hub",
       "digest": "8c6bbc739d9a9147fbe0bd3b29bb89c275115326b45acfb60ab6f7ea68b41d7b"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
