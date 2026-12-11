@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:50:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:54:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T12 tented-token-renew-ahead
@@ -1208,7 +1208,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-10 15:10 landing by ly:DOBBY: cache-ttl-audit: landed as 4aaf41f5b41f
 - 12-10 15:10 board-write by operator: removed T6 cache-ttl-audit
-- 12-10 14:51 run-start by ly:DOBBY: started the run's first pass
 
 ## orch-skill-load-after-compact
 
