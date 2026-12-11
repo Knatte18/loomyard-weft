@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T19:01:25Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T19:01:37Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## farm-listener-tent-test
+
+- 12-11 19:01 settle by ly:AUTONOMY: started an answerer for question #7544 from ly:farm-listener-tent-test:darn, because the answerer-start row gives lym the start at the run's level
+- 12-11 18:59 run-start by ly:DOBBY: started the run's first pass
+- 12-11 18:08 board-write by ly:orch: changed T20 farm-listener-tent-test: released, status draft → none
+- 12-11 18:07 board-write by ly:orch: changed T20 farm-listener-tent-test: profile none → light, recipe none → darn
+- 12-11 18:07 board-write by ly:orch: changed T20 farm-listener-tent-test: depends_on, handle F2 → T20, kind note → task, status none → draft
+- 12-11 17:15 board-write by ly:orch: created F2 farm-listener-tent-test (note)
 
 ## weft-history-squash
 
@@ -25,14 +34,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 18:02 board-write by ly:orch: changed T7 weft-history-squash: profile none → solid, recipe none → motif
 - 12-11 18:02 board-write by ly:orch: changed T7 weft-history-squash: handle E10 → T7, kind note → task, status none → draft
 - 12-11 18:01 board-write by ly:orch: created E10 weft-history-squash (note)
-
-## farm-listener-tent-test
-
-- 12-11 18:59 run-start by ly:DOBBY: started the run's first pass
-- 12-11 18:08 board-write by ly:orch: changed T20 farm-listener-tent-test: released, status draft → none
-- 12-11 18:07 board-write by ly:orch: changed T20 farm-listener-tent-test: profile none → light, recipe none → darn
-- 12-11 18:07 board-write by ly:orch: changed T20 farm-listener-tent-test: depends_on, handle F2 → T20, kind note → task, status none → draft
-- 12-11 17:15 board-write by ly:orch: created F2 farm-listener-tent-test (note)
 
 ## kwinplace-no-user-journal
 
