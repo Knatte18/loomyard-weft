@@ -1,0 +1,17 @@
+{
+  "slug": "dag-batcher-run-followup-963d71",
+  "handle": "T20",
+  "title": "Declared card dependencies in the plan format",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "5bb4178ecb56363608cdcd13b70630c05313dcf3",
+  "landing_time": "2026-12-11T15:49:06Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
