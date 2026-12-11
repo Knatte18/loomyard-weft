@@ -1,0 +1,17 @@
+{
+  "slug": "board-raddle-wait-render-warn",
+  "handle": "T2",
+  "title": "Raddle tasks take no depends_on, and a render failure after a save warns",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "74a1be0c65dc74032361fc5ab1c2a0de6148aec1",
+  "landing_time": "2026-12-11T14:58:09Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing-fixer",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
