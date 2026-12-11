@@ -1,0 +1,1082 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 58e424ec7..f76bada18 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -36,7 +36,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/creelengine/verbs.go":           1505,
+ 	"internal/driftengine/verify.go":          1319,
+ 	"internal/fabriccli/fabric.go":            1030,
+-	"internal/fabricengine/destroy.go":        2971,
++	"internal/fabricengine/destroy.go":        2956,
+ 	"internal/fabricengine/pushclassified.go": 1098,
+ 	"internal/gateslot/runlog.go":             1038,
+ 	"internal/landingshed/finalize.go":        1701,
+diff --git a/cmd/lym/gitrepoboundary_test.go b/cmd/lym/gitrepoboundary_test.go
+index 0f1e6394f..9d29a6d6c 100644
+--- a/cmd/lym/gitrepoboundary_test.go
++++ b/cmd/lym/gitrepoboundary_test.go
+@@ -99,6 +99,7 @@ var gitrepoPinnedRunBoundMethods = []string{
+ 	"FilteredFileAt",
+ 	"TreeFiles",
+ 	"Blob",
++	"HashFile",
+ 	"ChangedPaths",
+ 	"StagedPaths",
+ 	"TreeChanges",
+diff --git a/docs/research/README.md b/docs/research/README.md
+index d34c24d12..16f09d97b 100644
+--- a/docs/research/README.md
++++ b/docs/research/README.md
+@@ -58,7 +58,7 @@ and leaves the rest of the report as it was.
+ ## bug-hunt — code read for faults no test caught
+ 
+ - [bug-hunt-fabric](bug-hunt-fabric.md) — faults read in the fabric, board, push and hub reconcile packages, with the twelve filed as bug notes, those left unfiled and the places found sound.
+-  Outcome: open; nothing has yet acted on the study.
++  Outcome: open; seven of the twelve filed faults are fixed (anchor-resume-drops-edits, droplocal-resets-unread-tip, archive-tag-noop-recorded, pull-replays-ended-runs, prune-failed-probe-reads-clean, remove-any-error-reads-no-origin, ledger-prune-drops-handovers), and the five board and board-server faults stay open.
+ - [bug-hunt-gate](bug-hunt-gate.md) — faults read in the gate, gate slot, cold fixer, farm and drift packages, with the eleven filed as bug notes, those left unfiled and the places found sound.
+   Outcome: open; nothing has yet acted on the study.
+ - [bug-hunt-sessions](bug-hunt-sessions.md) — faults read in the session, mail, orch, autonomy, dobby and beam packages, with the twelve filed as bug notes, those left unfiled and the places found sound.
+diff --git a/docs/research/bug-hunt-fabric.md b/docs/research/bug-hunt-fabric.md
+index 1a59747c8..940ef8baf 100644
+--- a/docs/research/bug-hunt-fabric.md
++++ b/docs/research/bug-hunt-fabric.md
+@@ -6,7 +6,10 @@ commit: 61479d0b2
+ by: bug-hunt-fabric, darn writer on claude-opus-5-5 with claude-sonnet-5-5 readers
+ status: open
+ outcome: >-
+-  open; nothing has yet acted on the study.
++  open; seven of the twelve filed faults are fixed
++  (anchor-resume-drops-edits, droplocal-resets-unread-tip, archive-tag-noop-recorded, pull-replays-ended-runs,
++  prune-failed-probe-reads-clean, remove-any-error-reads-no-origin, ledger-prune-drops-handovers),
++  and the five board and board-server faults stay open.
+ ```
+ 
+ A read-only hunt for faults no test caught in the fabric and records layer.
+diff --git a/internal/fabriccli/anchor_integration_test.go b/internal/fabriccli/anchor_integration_test.go
+index 7ca0fbaf7..e04f8e94b 100644
+--- a/internal/fabriccli/anchor_integration_test.go
++++ b/internal/fabriccli/anchor_integration_test.go
+@@ -1,6 +1,6 @@
+ // anchor_integration_test.go drives `lym fabric anchor` through clihelp.ExecuteIn over hubforge hubs.
+-// It covers the print and the move of a pair, the refusal of a verb from the moved pair's records sibling,
+-// and a child forked before its parent's move.
++// It covers the print and the move of a pair and the refusal of a verb from the moved pair's records sibling.
++// It covers a child forked before its parent's move, and the resume of a killed move.
+ // It also covers the integration of a prime's move on a second clone.
+ // A hub's prime warp tracks sub/ and is pushed before any second clone is made.
+ // That makes sub a directory git tracks in every checkout.
+@@ -22,6 +22,7 @@ import (
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymcwd"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
++	"github.com/Knatte18/loomyard/internal/state"
+ 	"github.com/Knatte18/loomyard/internal/testkit/envelope"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -57,17 +58,66 @@ func requireAnchorOK(t *testing.T, cwd string, args ...string) envelope.Envelope
+ }
+ 
+ // TestCommand_Anchor drives the anchor verb over two hubs that run in parallel.
+-// On one, pairs move and a child forks across its parent's move.
++// On one, pairs move, a child forks across its parent's move and a killed move is resumed.
+ // On the other, a second clone integrates the prime's move, which needs a hub of its own.
+ func TestCommand_Anchor(t *testing.T) {
+ 	tiergate.Require(t, 1)
+ 	t.Parallel()
+ 
+-	// The first two steps share one hub: each adds pairs of its own and moves only those.
++	// The steps of this group share one hub: each adds pairs of its own and moves only those.
+ 	t.Run("Pairs move and a child forks across its parent's move", func(t *testing.T) {
+ 		t.Parallel()
+ 		h := newAnchorCLIHub(t)
+ 
++		t.Run("A killed move keeps a file written after the kill, and finishes once it is gone", func(t *testing.T) {
++			hubforge.AddPair(t, h, "killed")
++			weft := h.PairRecordsSibling("killed")
++			gitkit.CommitFile(t, weft, lymdirs.LymDirName+"/staged.md", "staged\n", "a record the kill leaves staged")
++			gitkit.CommitFile(t, weft, lymdirs.LymDirName+"/unstaged.md", "unstaged\n", "a record the kill leaves unstaged")
++			if err := os.MkdirAll(filepath.Join(weft, "sub"), 0o755); err != nil {
++				t.Fatalf("create sub in the weft: %v", err)
++			}
++			gitkit.Git(t, weft, "mv", lymdirs.LymDirName, "sub/"+lymdirs.LymDirName)
++			gitkit.Git(t, weft, "reset", "-q", "--", lymdirs.LymDirName+"/unstaged.md", "sub/"+lymdirs.LymDirName+"/unstaged.md")
++			recordPath := fabriclayout.MoveRecordPath(weft)
++			record := fabriclayout.MoveRecord{A: ".", B: "sub", Kind: fabriclayout.MoveKindMove}
++			if err := state.WriteJSON(recordPath, recordPath+".lock", record); err != nil {
++				t.Fatalf("write the killed move's record: %v", err)
++			}
++			afterKill := filepath.Join(weft, lymdirs.LymDirName, "after-kill.md")
++			if err := os.MkdirAll(filepath.Dir(afterKill), 0o755); err != nil {
++				t.Fatalf("create the old anchor's records directory: %v", err)
++			}
++			if err := os.WriteFile(afterKill, []byte("after\n"), 0o644); err != nil {
++				t.Fatalf("write the file after the kill: %v", err)
++			}
++
++			code, output := runFabric(t, h.PrimeWorktree(), "anchor", "killed", "--set", "sub")
++
++			if code == 0 {
++				t.Fatalf("Execute(anchor killed --set sub) over a file written after the kill = 0; want a refusal\noutput: %s", output)
++			}
++			envelope.RequireErr(t, output, "("+lymdirs.LymDirName+"/after-kill.md)")
++			if got, err := os.ReadFile(afterKill); err != nil || string(got) != "after\n" {
++				t.Fatalf("the file written after the kill = (%q, %v); want it kept", got, err)
++			}
++
++			if err := os.Remove(afterKill); err != nil {
++				t.Fatalf("remove the file written after the kill: %v", err)
++			}
++			requireAnchorOK(t, h.PrimeWorktree(), "killed", "--set", "sub")
++
++			if marker := gitkit.Git(t, weft, "show", "HEAD:"+lymcwd.AnchorFileName); marker != "sub" {
++				t.Errorf("committed marker after the resume = %q; want sub", marker)
++			}
++			if got := gitkit.Git(t, weft, "show", "HEAD:sub/"+lymdirs.LymDirName+"/unstaged.md"); got != "unstaged" {
++				t.Errorf("sub/_lym/unstaged.md at HEAD = %q; want the record moved", got)
++			}
++			if _, found, err := fabricengine.ReadMoveRecord(weft); err != nil || found {
++				t.Errorf("ReadMoveRecord() after the resume = (found %v, %v); want the record gone", found, err)
++			}
++		})
++
+ 		t.Run("The verb prints the anchor and moves a pair to sub", func(t *testing.T) {
+ 			hubforge.AddPair(t, h, "mover")
+ 			primeName := h.Location.WorktreeName
+diff --git a/internal/fabriccli/doc.go b/internal/fabriccli/doc.go
+index fe69b4a29..a90f47cb1 100644
+--- a/internal/fabriccli/doc.go
++++ b/internal/fabriccli/doc.go
+@@ -63,6 +63,7 @@
+ // A stop made only by gone branches of the slug is no refusal, since the removal is what clears them.
+ // A hub with no origin remote, or a pair whose task worktree is already gone, reads as an unreachable origin:
+ // the local board decides.
++// Any other failure to read the origin remote fails the removal.
+ // An ended or owned_elsewhere verdict removes the pair in local mode:
+ // no archive-tag push, no remote branch step, no board write.
+ // A `--remote` it drops is named in `remote_skipped_reason`.
+diff --git a/internal/fabriccli/remove.go b/internal/fabriccli/remove.go
+index cd3a2782d..a2100d170 100644
+--- a/internal/fabriccli/remove.go
++++ b/internal/fabriccli/remove.go
+@@ -238,6 +238,7 @@ func readLocalReading(prime *lymcwd.Location, slug string) (localReading, error)
+ // It uses the seams pairteardown builds for a hub and logs each entry of the report's mutation record.
+ // A hub whose warp or weft repository has no origin remote has nothing to judge against,
+ // so it reads as an unreachable origin and the local board decides.
++// Any other failure to read the remote, such as a config git cannot parse, fails the removal.
+ // The run scope tears no pair down, so the report never shows the slug's pair already removed.
+ func reconcileForRemove(prime *lymcwd.Location, td *pairteardown.Teardown, slug string) (fabriclayout.OriginReport, error) {
+ 	recordsRoot, err := fabricengine.RecordsRepoRoot(prime)
+@@ -245,10 +246,14 @@ func reconcileForRemove(prime *lymcwd.Location, td *pairteardown.Teardown, slug
+ 		return fabriclayout.OriginReport{}, err
+ 	}
+ 	for _, repoPath := range []string{prime.WorktreePath(), recordsRoot} {
+-		if _, err := gitrepo.New(repoPath).RemoteURL("origin"); err != nil {
++		_, err := gitrepo.New(repoPath).RemoteURL("origin")
++		if errors.Is(err, gitrepo.ErrRemoteNotConfigured) {
+ 			logger.Info("fabriccli: no origin remote to reconcile against", "slug", slug, "repo", repoPath, "cause", err)
+ 			return fabriclayout.OriginReport{Unreachable: true}, nil
+ 		}
++		if err != nil {
++			return fabriclayout.OriginReport{}, fmt.Errorf("read the origin remote of %s to reconcile %s against origin: %w", repoPath, slug, err)
++		}
+ 	}
+ 
+ 	report, err := fabricengine.ReconcileOrigin(prime, fabriclayout.ReconcileScope{Run: slug}, td.OriginSeams(pairteardown.HubSeamOptions(prime)), fabricengine.ReconcileOptions{})
+diff --git a/internal/fabriccli/removeorigin_test.go b/internal/fabriccli/removeorigin_test.go
+new file mode 100644
+index 000000000..4c796e3be
+--- /dev/null
++++ b/internal/fabriccli/removeorigin_test.go
+@@ -0,0 +1,32 @@
++// removeorigin_test.go covers the origin remote read that decides whether `lym fabric remove` reconciles against origin.
++
++package fabriccli
++
++import (
++	"path/filepath"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/gitkit"
++	"github.com/Knatte18/loomyard/internal/lymcwd"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++// TestReconcileForRemove_FailsWhenTheRecordsRepositoryIsMissing builds a prime with an origin and no records repository.
++// The failed read of the missing records repository's remote is no missing remote,
++// so the removal stops instead of reading origin as unreachable.
++func TestReconcileForRemove_FailsWhenTheRecordsRepositoryIsMissing(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++
++	hub := t.TempDir()
++	prime := filepath.Join(hub, "prime")
++	gitkit.Git(t, hub, "init", "--quiet", prime)
++	gitkit.CommitFile(t, prime, "first.txt", "first\n", "first")
++	gitkit.Git(t, prime, "remote", "add", "origin", filepath.Join(hub, "origin.git"))
++	l := &lymcwd.Location{HubPath: hub, WorktreeName: "prime", AnchorRel: "."}
++
++	report, err := reconcileForRemove(l, nil, "beam")
++	if err == nil || report.Unreachable {
++		t.Errorf("reconcileForRemove() = %+v, %v; want an error and no unreachable origin", report, err)
++	}
++}
+diff --git a/internal/fabriccore/anchor.go b/internal/fabriccore/anchor.go
+index 89dd16076..39bce5d57 100644
+--- a/internal/fabriccore/anchor.go
++++ b/internal/fabriccore/anchor.go
+@@ -144,6 +144,80 @@ func UnsettledMoveSourceMessage(slug, anchor, weftPath, markerName string, conte
+ 	return ""
+ }
+ 
++// MoveChange is one changed path of a status read of a weft, under the paths an anchor move rewrites.
++type MoveChange struct {
++	// Index and Worktree are git's two status letters for the path.
++	Index, Worktree byte
++	// Path is the slash path relative to the weft root, and From the source of a rename.
++	Path, From string
++	// SameAsSource reports that the file at Path holds what HEAD holds at the path the move takes it from.
++	SameAsSource bool
++}
++
++// UnaccountedMoveChanges returns the changed paths that an interrupted move from anchor from to anchor to did not make.
++// changes are the changes under both anchors' wired names, names, and in the marker file markerName.
++// The move starts on a clean source.
++// It renames tracked files from under from to the same paths under to, and it rewrites the marker.
++// A kill or a failed undo can leave those renames staged or unstaged, and undone in part.
++// So a change of the marker is its own, as is a copy under to that holds its source's content.
++// So is a deletion under from, staged or not, whose copy is listed.
++// Any other change came from a writer after the move, and restoring the move's paths would discard it.
++func UnaccountedMoveChanges(changes []MoveChange, from, to string, names []string, markerName string) []string {
++	copies := map[string]bool{}
++	for _, change := range changes {
++		if isUnchangedMoveCopy(change, from, to, names, markerName) {
++			copies[change.Path] = true
++		}
++	}
++	var unaccounted []string
++	for _, change := range changes {
++		status := string([]byte{change.Index, change.Worktree})
++		movedSource := (status == "D " || status == " D") && underAnchorNames(change.Path, from, names) &&
++			copies[MoveUnderAnchor(change.Path, from, to, names, markerName)]
++		if change.Path != markerName && !copies[change.Path] && !movedSource {
++			unaccounted = append(unaccounted, change.Path)
++		}
++	}
++	return unaccounted
++}
++
++// isUnchangedMoveCopy reports whether change is a file the move put under to that still holds its source's content.
++func isUnchangedMoveCopy(change MoveChange, from, to string, names []string, markerName string) bool {
++	if !change.SameAsSource || !underAnchorNames(change.Path, to, names) {
++		return false
++	}
++	switch string([]byte{change.Index, change.Worktree}) {
++	case "A ", "??":
++		return true
++	case "R ":
++		return underAnchorNames(change.From, from, names) &&
++			MoveUnderAnchor(change.From, from, to, names, markerName) == change.Path
++	}
++	return false
++}
++
++// underAnchorNames reports whether the slash path filePath is one of names under anchor, or lies below one.
++func underAnchorNames(filePath, anchor string, names []string) bool {
++	for _, name := range names {
++		root := AnchorJoin(anchor, name)
++		if filePath == root || strings.HasPrefix(filePath, root+"/") {
++			return true
++		}
++	}
++	return false
++}
++
++// UnaccountedMoveChangesMessage words the refusal to finish an interrupted anchor change of slug.
++// The weft at weftPath holds the changes paths, which the change did not make, and rerun is the command that finishes it.
++// It returns the empty string when paths is empty.
++func UnaccountedMoveChangesMessage(slug, weftPath, rerun string, paths []string) string {
++	if len(paths) == 0 {
++		return ""
++	}
++	return fmt.Sprintf("the weft of %s at %s holds changes the interrupted anchor change did not make (%s), which finishing the change would discard; save them outside the weft and undo them in it, then run %s",
++		slug, weftPath, strings.Join(paths, ", "), rerun)
++}
++
+ // MoveRecordWayForward words the way forward of a standing move record of slug.
+ // A held move lock with a live holder is a change in progress, and one without is a change still starting.
+ // A free lock is an interrupted change, which a re-run finishes.
+diff --git a/internal/fabriccore/anchor_test.go b/internal/fabriccore/anchor_test.go
+index 1f5a20087..8a5429105 100644
+--- a/internal/fabriccore/anchor_test.go
++++ b/internal/fabriccore/anchor_test.go
+@@ -161,6 +161,57 @@ func TestAnchorRules(t *testing.T) {
+ 		}
+ 	})
+ 
++	t.Run("UnaccountedMoveChanges", func(t *testing.T) {
++		t.Parallel()
++		const rerun = "`lym fabric anchor beam --set sub`"
++		renamed := fabriccore.MoveChange{Index: 'R', Worktree: ' ', Path: "sub/_lym/a.md", From: "_lym/a.md", SameAsSource: true}
++		unstagedDeletion := fabriccore.MoveChange{Index: ' ', Worktree: 'D', Path: "_lym/a.md"}
++		untrackedCopy := fabriccore.MoveChange{Index: '?', Worktree: '?', Path: "sub/_lym/a.md", SameAsSource: true}
++		marker := fabriccore.MoveChange{Index: ' ', Worktree: 'M', Path: "m"}
++		tests := []struct {
++			name    string
++			changes []fabriccore.MoveChange
++			want    []string
++		}{
++			{"TheMovesRenameAndMarkerAreItsOwn", []fabriccore.MoveChange{renamed, marker}, nil},
++			{"AStagedDeletionUnderTheOldAnchorAndAdditionUnderTheNewAreItsOwn", []fabriccore.MoveChange{
++				{Index: 'D', Worktree: ' ', Path: "_lym/a.md"}, {Index: 'A', Worktree: ' ', Path: "sub/_lym/a.md", SameAsSource: true},
++			}, nil},
++			{"AnUnstagedDeletionAndItsUntrackedCopyAreItsOwn", []fabriccore.MoveChange{unstagedDeletion, untrackedCopy}, nil},
++			{"ACopyWhoseSourceAnUndoRestoredIsItsOwn", []fabriccore.MoveChange{untrackedCopy}, nil},
++			{"ACopyWithOtherContentAccountsForNeitherHalf", []fabriccore.MoveChange{
++				unstagedDeletion, {Index: '?', Worktree: '?', Path: "sub/_lym/a.md"},
++			}, []string{"_lym/a.md", "sub/_lym/a.md"}},
++			{"ADeletionWithNoCopyIsNot", []fabriccore.MoveChange{
++				unstagedDeletion, {Index: 'D', Worktree: ' ', Path: "_lym/b.md"},
++			}, []string{"_lym/a.md", "_lym/b.md"}},
++			{"AStagedAdditionWithNoSourceIsNot", []fabriccore.MoveChange{{Index: 'A', Worktree: ' ', Path: "sub/_lym/c.md"}}, []string{"sub/_lym/c.md"}},
++			{"ARenameWithOtherContentIsNot", []fabriccore.MoveChange{{Index: 'R', Worktree: ' ', Path: "sub/_lym/a.md", From: "_lym/a.md"}}, []string{"sub/_lym/a.md"}},
++			{"AnEditWrittenAfterTheKillIsNot", []fabriccore.MoveChange{renamed, {Index: ' ', Worktree: 'M', Path: "_lym/run.json"}}, []string{"_lym/run.json"}},
++			{"AnUntrackedFileIsNot", []fabriccore.MoveChange{{Index: '?', Worktree: '?', Path: "_lym/new.md"}}, []string{"_lym/new.md"}},
++			{"AnEditOfAMovedFileIsNot", []fabriccore.MoveChange{{Index: 'R', Worktree: 'M', Path: "sub/_lym/a.md", From: "_lym/a.md"}}, []string{"sub/_lym/a.md"}},
++			{"ARenameToAnotherPathIsNot", []fabriccore.MoveChange{{Index: 'R', Worktree: ' ', Path: "sub/_lym/b.md", From: "_lym/a.md", SameAsSource: true}}, []string{"sub/_lym/b.md"}},
++			{"AStagedAdditionUnderTheOldAnchorIsNot", []fabriccore.MoveChange{{Index: 'A', Worktree: ' ', Path: "_lym/b.md"}}, []string{"_lym/b.md"}},
++		}
++		for _, tt := range tests {
++			t.Run(tt.name, func(t *testing.T) {
++				t.Parallel()
++				got := fabriccore.UnaccountedMoveChanges(tt.changes, ".", "sub", []string{"_lym"}, "m")
++				if !slices.Equal(got, tt.want) {
++					t.Errorf("UnaccountedMoveChanges(%+v) = %q; want %q", tt.changes, got, tt.want)
++				}
++			})
++		}
++		want := "the weft of beam at /w holds changes the interrupted anchor change did not make (_lym/run.json, _lym/new.md), " +
++			"which finishing the change would discard; save them outside the weft and undo them in it, then run " + rerun
++		if got := fabriccore.UnaccountedMoveChangesMessage("beam", "/w", rerun, []string{"_lym/run.json", "_lym/new.md"}); got != want {
++			t.Errorf("UnaccountedMoveChangesMessage() = %q; want %q", got, want)
++		}
++		if got := fabriccore.UnaccountedMoveChangesMessage("beam", "/w", rerun, nil); got != "" {
++			t.Errorf("UnaccountedMoveChangesMessage(no paths) = %q; want empty", got)
++		}
++	})
++
+ 	t.Run("MoveRecord", func(t *testing.T) {
+ 		t.Parallel()
+ 		record := fabriclayout.MoveRecord{A: "a", B: "b", Kind: fabriclayout.MoveKindMove, PID: 42}
+diff --git a/internal/fabriccore/prune.go b/internal/fabriccore/prune.go
+index 5d4ee0665..0303cfa79 100644
+--- a/internal/fabriccore/prune.go
++++ b/internal/fabriccore/prune.go
+@@ -51,6 +51,8 @@ type PruneCandidate struct {
+ 	Registered bool
+ 	// Dirty reports uncommitted changes to tracked files; it is read only without force.
+ 	Dirty bool
++	// DirtyErr is why the read of Dirty failed, empty when it succeeded.
++	DirtyErr string
+ }
+ 
+ // pruneStale is one candidate as the listings show it.
+@@ -94,7 +96,7 @@ func PruneCandidateSlugs(facts PruneFacts) []string {
+ 
+ // PruneEntries returns the entry of each stale pair, then one for each hub directory that blocks a pair slug.
+ // A records worktree path that is there and is not a registered linked worktree is unowned, force included.
+-// One with uncommitted tracked changes is protected unless force is set.
++// One with uncommitted tracked changes, or whose changes could not be read, is protected unless force is set.
+ // A pair's entry is removed when its records worktree's removal succeeded, and carries the error of a step that failed.
+ // A directory named as a pair slug that no worktree registration covers is unowned.
+ // The result is never nil.
+@@ -149,6 +151,7 @@ func PruneEntries(snapshot Snapshot) []fabriclayout.PruneEntry {
+ // Ownership asks whether fabric may delete the path at all, so no flag lifts it.
+ // The candidates are picked by directory name alone, and an operator's directory or clone can carry such a name.
+ // Protection asks whether there is work to lose, so force lifts it, and its text replaces the ownership one.
++// A failed read of the changes may hide such work, so it protects an owned candidate too.
+ func judgePruneCandidate(entry *fabriclayout.PruneEntry, candidate PruneCandidate, force bool, outcomes []Outcome) {
+ 	switch {
+ 	case !candidate.Exists:
+@@ -162,9 +165,15 @@ func judgePruneCandidate(entry *fabriclayout.PruneEntry, candidate PruneCandidat
+ 			"%q is not a linked worktree of this hub's weft repo at %s; its name merely ends in the weft suffix, so fabric will not remove it — delete it yourself if it really is debris",
+ 			candidate.RecordsPath, candidate.RecordsRoot)
+ 	}
+-	if !force && candidate.Dirty {
++	switch {
++	case force:
++	case candidate.Dirty:
+ 		entry.Protected = true
+ 		entry.Error = "weft worktree has uncommitted changes; commit them or re-run with --force to discard them"
++	case candidate.DirtyErr != "" && !entry.Unowned:
++		entry.Protected = true
++		entry.Error = fmt.Sprintf("cannot read whether the weft worktree has uncommitted changes (%s); fix what stops git reading it, or re-run with --force to discard any",
++			candidate.DirtyErr)
+ 	}
+ 	for _, outcome := range outcomes {
+ 		switch {
+diff --git a/internal/fabriccore/prune_test.go b/internal/fabriccore/prune_test.go
+index 0f626bcda..9cb40f666 100644
+--- a/internal/fabriccore/prune_test.go
++++ b/internal/fabriccore/prune_test.go
+@@ -104,6 +104,14 @@ func TestPruneEntries(t *testing.T) {
+ 			want: []fabriclayout.PruneEntry{entry(missingReason, func(e *fabriclayout.PruneEntry) { e.Protected, e.Error = true, dirtyText })}},
+ 		{name: "ForceLiftsProtection", facts: stale(true, dirty),
+ 			want: []fabriclayout.PruneEntry{entry(missingReason, nil)}, wantSteps: cleared},
++		{name: "AFailedDirtinessReadProtects", facts: stale(false, func(c *fabriccore.PruneCandidate) { c.DirtyErr = "index damaged" }),
++			want: []fabriclayout.PruneEntry{entry(missingReason, func(e *fabriclayout.PruneEntry) {
++				e.Protected, e.Error = true, "cannot read whether the weft worktree has uncommitted changes (index damaged); "+
++					"fix what stops git reading it, or re-run with --force to discard any"
++			})}},
++		{name: "AFailedDirtinessReadLeavesAnUnownedDirectoryUnowned",
++			facts: stale(false, func(c *fabriccore.PruneCandidate) { c.Registered, c.DirtyErr = false, "not a repository" }),
++			want:  wantUnowned},
+ 		{name: "AFailedRemovalFillsTheErrorAndEndsThePair", facts: stale(false, nil),
+ 			outcomes: failedRemoval, want: []fabriclayout.PruneEntry{refusedByGit}, wantSteps: cleared},
+ 		{name: "AFailedPairDoesNotStopTheNext", facts: twoStale, outcomes: failedRemoval,
+diff --git a/internal/fabricengine/anchorchange.go b/internal/fabricengine/anchorchange.go
+index 342e3d12e..e3d1f8645 100644
+--- a/internal/fabricengine/anchorchange.go
++++ b/internal/fabricengine/anchorchange.go
+@@ -67,7 +67,7 @@ func (c *AnchorChange) To() string { return c.to }
+ // Nothing is moved before every refusal has been judged, and each refusal names its next step.
+ // A change of any kind but none writes the move record with this process's pid and start time.
+ // It keeps a standing record's other fields.
+-// A standing record whose change did not land is recovered here, before the clean tree is judged.
++// A standing record whose change did not land is recovered here, unless the weft holds a change the change did not make.
+ // The caller ends the change with Close.
+ func (t *Topology) BeginAnchorChange(pair *lymcwd.Location, target string) (*AnchorChange, error) {
+ 	slug := pair.WorktreeName
+@@ -215,6 +215,8 @@ func (c *AnchorChange) upstreamCarriesAnotherAnchor() (bool, string, error) {
+ 
+ // resume takes up the change a standing record names, which a killed run left, and recovers it when it did not land.
+ // The record's anchors, kind and upstream tip govern; a target other than the record's is refused.
++// A change under its paths that it did not make, such as a file written after the kill, refuses the recovery.
++// The recovery would discard that change.
+ func (c *AnchorChange) resume(reader *snapshotReader, record fabriclayout.MoveRecord) error {
+ 	slug := c.pair.WorktreeName
+ 	c.facts.RecordStanding, c.facts.Record = true, record
+@@ -232,10 +234,11 @@ func (c *AnchorChange) resume(reader *snapshotReader, record fabriclayout.MoveRe
+ 		c.landed = true
+ 		return nil
+ 	}
+-	if err := c.recoverUnlanded(reader.repo(c.weftPath)); err != nil {
++	weft := reader.repo(c.weftPath)
++	if err := refuseUnaccountedMoveChanges(weft, c.weftPath, slug, c.from, c.to, c.facts.Rerun(), c.names); err != nil {
+ 		return err
+ 	}
+-	return refuseUnsettledMoveSource(reader.repo(c.weftPath), c.weftPath, slug, c.from, c.names)
++	return c.recoverUnlanded(weft)
+ }
+ 
+ func (c *AnchorChange) changeLanded() (bool, error) {
+diff --git a/internal/fabricengine/anchortarget.go b/internal/fabricengine/anchortarget.go
+index c69d93104..8de4fabcb 100644
+--- a/internal/fabricengine/anchortarget.go
++++ b/internal/fabricengine/anchortarget.go
+@@ -5,6 +5,7 @@ package fabricengine
+ import (
+ 	"errors"
+ 	"fmt"
++	"io/fs"
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
+@@ -127,3 +128,77 @@ func refuseUnsettledMoveSource(weft *gitrepo.Repo, weftPath, slug, anchor string
+ 	}
+ 	return nil
+ }
++
++// refuseUnaccountedMoveChanges refuses to recover the interrupted anchor change of slug from `from` to `to`.
++// It refuses while the weft holds a change under the change's paths that the change did not make.
++// The recovery would discard that change.
++// rerun is the command that finishes the change.
++func refuseUnaccountedMoveChanges(weft *gitrepo.Repo, weftPath, slug, from, to, rerun string, names []string) error {
++	specs := movePathspecs(from, to, names)
++	for i, spec := range specs {
++		specs[i] = ":(literal)" + spec
++	}
++	changes, err := weft.Status(gitrepo.StatusQuery{Untracked: gitrepo.UntrackedAll, Pathspec: specs})
++	if err != nil {
++		return fmt.Errorf("list the changes under the anchor change's paths in %s: %w", weftPath, err)
++	}
++	headFiles, err := weft.TreeFiles("HEAD")
++	if err != nil {
++		return fmt.Errorf("read what HEAD holds in %s: %w", weftPath, err)
++	}
++	headBlobs := make(map[string]string, len(headFiles))
++	for _, file := range headFiles {
++		headBlobs[file.Path] = file.Object
++	}
++	root, err := os.OpenRoot(weftPath)
++	if err != nil {
++		return fmt.Errorf("open the weft root %s: %w", weftPath, err)
++	}
++	defer func() { _ = root.Close() }()
++
++	fromSlash, toSlash := filepath.ToSlash(from), filepath.ToSlash(to)
++	moveChanges := make([]fabriccore.MoveChange, len(changes))
++	for i, change := range changes {
++		moveChanges[i] = fabriccore.MoveChange{Index: change.Index, Worktree: change.Worktree, Path: change.Path, From: change.From}
++		source := fabriccore.MoveUnderAnchor(change.Path, toSlash, fromSlash, names, lymcwd.AnchorFileName)
++		blob, tracked := headBlobs[source]
++		if source == change.Path || !tracked {
++			continue
++		}
++		if moveChanges[i].SameAsSource, err = fileStagesAs(weft, root, change.Path, blob); err != nil {
++			return fmt.Errorf("compare %s with %s at HEAD in %s: %w", change.Path, source, weftPath, err)
++		}
++	}
++	unaccounted := fabriccore.UnaccountedMoveChanges(moveChanges, fromSlash, toSlash, names, lymcwd.AnchorFileName)
++	if refusal := fabriccore.UnaccountedMoveChangesMessage(slug, weftPath, rerun, unaccounted); refusal != "" {
++		return errors.New(refusal)
++	}
++	return nil
++}
++
++// fileStagesAs reports whether the checkout under root holds at rel a file or link that git would stage as blob.
++// An absent path and anything else report false.
++// repo is the handle on that checkout.
++func fileStagesAs(repo *gitrepo.Repo, root *os.Root, rel, blob string) (bool, error) {
++	info, err := root.Lstat(rel)
++	if errors.Is(err, fs.ErrNotExist) {
++		return false, nil
++	}
++	if err != nil {
++		return false, err
++	}
++	// A link's blob is its target, which hashing the path would follow.
++	if info.Mode()&fs.ModeSymlink != 0 {
++		target, err := root.Readlink(rel)
++		if err != nil {
++			return false, err
++		}
++		content, err := repo.Blob(blob)
++		return string(content) == target, err
++	}
++	if !info.Mode().IsRegular() {
++		return false, nil
++	}
++	hashed, err := repo.HashFile(rel)
++	return hashed == blob, err
++}
+diff --git a/internal/fabricengine/broadmerge_test.go b/internal/fabricengine/broadmerge_test.go
+index 220ed0f29..20b62862b 100644
+--- a/internal/fabricengine/broadmerge_test.go
++++ b/internal/fabricengine/broadmerge_test.go
+@@ -10,6 +10,7 @@ import (
+ 	"maps"
+ 	"os"
+ 	"path/filepath"
++	"slices"
+ 	"strings"
+ 	"testing"
+ 	"time"
+@@ -633,3 +634,70 @@ func TestTakeOverRun_LandsTheEntryOnATipPushedWhileItsPushWasRejected(t *testing
+ 		t.Errorf("TakeOverRun() Retries = %d; want %d, two for the first landing and one for the second", res.Retries, wantRetries)
+ 	}
+ }
++
++// TestDropLocal_KeepsACommitMadeAfterItTaggedTheTip drives DropLocal over a pair with a code commit origin lacks.
++// An archive tag already standing on that tip is kept and not recorded as created.
++// A commit made after the tip was tagged refuses the move, and both commits stay on the branch.
++// The next drop tags the new tip and moves the branch onto origin's tip.
++// A commit made after the last read of the tip is moved off the branch, and is tagged, recorded and reported.
++func TestDropLocal_KeepsACommitMadeAfterItTaggedTheTip(t *testing.T) {
++	tiergate.Require(t, 1)
++	// Not parallel: the hook after the drop reads the tip again is process-global.
++
++	const slug = "dropped-run"
++	b := newBroadTakeoverHub(t, slug)
++	h := b.hub
++	code := h.PairCodeWorktree(slug)
++	local := commitFile(t, code, "local-code.txt", "code\n")
++	standing := fabriclayout.ArchiveTagName(slug, local)
++	mustGit(code, "tag", standing, local)
++	// The hook commits once, after the read of the tip that commitAtRead numbers.
++	var late string
++	reads, commitAtRead := 0, 1
++	fabricengine.SetDropLocalAfterTipReadHookForTest(t, func() {
++		if reads++; reads == commitAtRead {
++			late = commitFile(t, code, fmt.Sprintf("late-%d.txt", commitAtRead), "late\n")
++		}
++	})
++
++	refused := fabricengine.NewMutations(h.Location.HubPath)
++	_, err := fabricengine.DropLocalForTest(refused, h.Location, slug)
++	if err == nil || !strings.Contains(err.Error(), late) || !strings.Contains(err.Error(), standing) {
++		t.Fatalf("DropLocal() over a commit made after the tag error = %v; want a refusal naming %s and the tag %s", err, late, standing)
++	}
++	requireSyncTip(t, code, "HEAD", late)
++	for _, entry := range refused.Snapshot().Entries() {
++		if entry.Kind == fabriclayout.KindTagCreated || entry.Kind == fabriclayout.KindCommitsDropped {
++			t.Errorf("DropLocal() refused with the mutation %+v; want no tag created and no commit dropped", entry)
++		}
++	}
++
++	res, err := fabricengine.DropLocalForTest(fabricengine.NewMutations(h.Location.HubPath), h.Location, slug)
++	if err != nil {
++		t.Fatalf("DropLocal() error = %v", err)
++	}
++	moved := fabriclayout.ArchiveTagName(slug, late)
++	if len(res.Tags) != 1 || res.Tags[0] != moved {
++		t.Errorf("DropLocal() Tags = %v; want [%s]", res.Tags, moved)
++	}
++	requireSyncTip(t, code, "refs/tags/"+moved, late)
++	requireSyncTip(t, code, "HEAD", refAt(t, h.CodeBare, "refs/heads/"+b.codeBranch))
++	requireMutations(t, "DropLocal", res.Mutations,
++		fabriclayout.Mutation{Kind: fabriclayout.KindTagCreated},
++		fabriclayout.Mutation{Kind: fabriclayout.KindCommitsDropped},
++	)
++
++	commitFile(t, code, "again.txt", "again\n")
++	reads, commitAtRead = 0, 2
++	movedOff, err := fabricengine.DropLocalForTest(fabricengine.NewMutations(h.Location.HubPath), h.Location, slug)
++	kept := fabriclayout.ArchiveTagName(slug, late)
++	if err == nil || !strings.Contains(err.Error(), late) || !strings.Contains(err.Error(), kept) {
++		t.Fatalf("DropLocal() over a commit made after the last read error = %v; want one naming %s and the tag %s", err, late, kept)
++	}
++	requireSyncTip(t, code, "refs/tags/"+kept, late)
++	if !slices.ContainsFunc(movedOff.Mutations.Entries(), func(entry fabriclayout.Mutation) bool {
++		return entry.Kind == fabriclayout.KindCommitsDropped && entry.Detail == late
++	}) {
++		t.Errorf("DropLocal() mutations = %+v; want %s recorded as dropped", movedOff.Mutations.Entries(), late)
++	}
++}
+diff --git a/internal/fabricengine/broadsync_test.go b/internal/fabricengine/broadsync_test.go
+index 2a88665c1..c539c7626 100644
+--- a/internal/fabricengine/broadsync_test.go
++++ b/internal/fabricengine/broadsync_test.go
+@@ -309,6 +309,7 @@ func (endedLedger) CommitRuns(_, _ []byte, _ []string) ([]string, error) { retur
+ // TestPushPairAnchored_LandsBothSidesAndClassifiesEachRejection drives PushPairAnchored on a pair, one hub per row.
+ // A landing sends both sides and records a push of each, and a records side that diverged without conflict is replayed.
+ // A replay keeps the local commit of a run origin ended under a set-aside tag instead of sending it.
++// It stops, sending nothing, while origin's board tip cannot be read.
+ // The row for it needs a run ledger, which the test registers in the process-wide replayer registry.
+ // Each rejection row asserts the error's class, the record the hub keeps, and that no commit was lost:
+ // the local heads stay as they were and origin holds only what it held or what another machine pushed.
+@@ -344,6 +345,21 @@ func TestPushPairAnchored_LandsBothSidesAndClassifiesEachRejection(t *testing.T)
+ 			requireStands(t, filepath.Join(p.records, "local.md"), true)
+ 			requireSyncTip(t, p.hub.RecordsBare, "refs/heads/"+p.recordsBranch, refAt(t, p.records, "HEAD"))
+ 		}},
++		{"ReplayStopsWhileOriginsBoardTipIsUnreadable", func(t *testing.T, p syncPair) {
++			board := fabriclayout.BoltDir(p.hub.Location.HubPath)
++			local := commitFile(t, p.records, "_lym/shed/ended-run/notes.md", "notes\n")
++			pushCommitToOrigin(t, p.hub.RecordsBare, p.recordsBranch)
++			originBefore := refAt(t, p.hub.RecordsBare, "refs/heads/"+p.recordsBranch)
++			// The push's own fetch of the board still succeeds, and the upstream the branch names has no tracking ref.
++			mustGit(board, "config", "branch."+syncGit(t, board, "rev-parse", "--abbrev-ref", "HEAD")+".merge", "refs/heads/absent")
++
++			if _, err := syncPush(t, p); err == nil || !strings.Contains(err.Error(), "read origin's board tip") {
++				t.Fatalf("PushPairAnchored() with origin's board tip unreadable error = %v; want the failed read of that tip", err)
++			}
++
++			requireSyncTip(t, p.records, "HEAD", local)
++			requireSyncTip(t, p.hub.RecordsBare, "refs/heads/"+p.recordsBranch, originBefore)
++		}},
+ 		{"LandsBothSidesAndReplaysADivergedRecordsSide", func(t *testing.T, p syncPair) {
+ 			codeTip := commitFile(t, p.code, "code.txt", "code\n")
+ 			recordsTip := commitFile(t, p.records, "records.txt", "records\n")
+diff --git a/internal/fabricengine/destroy.go b/internal/fabricengine/destroy.go
+index 83cb17d74..927dde0ff 100644
+--- a/internal/fabricengine/destroy.go
++++ b/internal/fabricengine/destroy.go
+@@ -2389,6 +2389,8 @@ type dropLocalPlan struct {
+ // DropLocal moves the code and records branches of the pair slug to the tips origin last held for them.
+ // Before each move it keeps the local tip under a local `archive/<slug>/<tip>` tag.
+ // A later remote teardown of the slug may push that tag.
++// A branch found past the tip it tagged is refused before a file under it is removed or it moves.
++// A commit that lands between the last read of the tip and the move is tagged after it and returned as an error.
+ // Only a branch holding commits its tracking ref lacks is moved; one with no tracking ref, or a detached pair, is left.
+ // The gate runs against every branch before any is tagged or moved, so a refusal changes nothing.
+ // A records branch whose anchor is empty or differs from the origin tip's refuses wrapping ErrAnchorChange.
+@@ -2463,6 +2465,10 @@ func DropLocal(rec *Mutations, reader *snapshotReader, l *lymcwd.Location, slug
+ 			return res, err
+ 		}
+ 		res.Tags = append(res.Tags, tag)
++		// Checked here too, so a branch that already moved on keeps its untracked files.
++		if err := requireTipStands(plan.repo, plan.req.target, plan.tip); err != nil {
++			return res, fmt.Errorf("%w; the local tip is kept under the tag %s", err, tag)
++		}
+ 		for _, rel := range plan.untracked {
+ 			removal := pathRequest{
+ 				what:      "remove an untracked weft file origin's tip tracks",
+@@ -2476,35 +2482,23 @@ func DropLocal(rec *Mutations, reader *snapshotReader, l *lymcwd.Location, slug
+ 				return res, fmt.Errorf("clear the way for %s to move to origin's tip %s: %w; the local tip is kept under the tag %s", plan.req.target, plan.onto, err, tag)
+ 			}
+ 		}
++		if err := requireTipStands(plan.repo, plan.req.target, plan.tip); err != nil {
++			return res, fmt.Errorf("%w; the local tip is kept under the tag %s", err, tag)
++		}
+ 		if err := plan.repo.ResetKeep(plan.onto); err != nil {
+ 			return res, fmt.Errorf("move %s to origin's tip %s: %w; the local tip is kept under the tag %s", plan.req.target, plan.onto, err, tag)
+ 		}
+ 		own.Append(fabriclayout.KindCommitsDropped, plan.req.target, strings.Join(plan.localOnly, " "))
+-	}
+-	return res, nil
+-}
+-
+-// untrackedOnPaths returns the untracked, unignored files of the checkout at worktree that paths names.
+-// It returns them as slash paths relative to worktree.
+-// An ignored file is left out, since git overwrites one without refusing.
+-// repo is the handle on worktree.
+-func untrackedOnPaths(repo *gitrepo.Repo, worktree string, paths []string) ([]string, error) {
+-	untracked, err := repo.Files(gitrepo.FileQuery{Untracked: true})
+-	if err != nil {
+-		return nil, fmt.Errorf("list the untracked files of %s: %w", worktree, err)
+-	}
+-	var found []string
+-	for _, path := range untracked {
+-		if slices.Contains(paths, path) {
+-			found = append(found, path)
++		if err := keepTipMovedOff(own, reader, plan.repo, plan.req.target, slug, plan.tip); err != nil {
++			return res, err
+ 		}
+ 	}
+-	return found, nil
++	return res, nil
+ }
+ 
+ // keepArchiveTag puts the local archive tag for slug on sha in repo and returns its name.
+ // A tag already on sha is kept, and one on another commit is an error.
+-// It appends KindTagCreated, targeting the repository root with the tag name as detail, once the tag exists.
++// It appends KindTagCreated, targeting the repository root with the tag name as detail, only when it created the tag.
+ func keepArchiveTag(rec *Mutations, reader *snapshotReader, repo *gitrepo.Repo, slug, sha string) (string, error) {
+ 	tag := fabriclayout.ArchiveTagName(slug, sha)
+ 	commonDir, err := repo.CommonDir()
+@@ -2521,22 +2515,13 @@ func keepArchiveTag(rec *Mutations, reader *snapshotReader, repo *gitrepo.Repo,
+ 		if err := common.CreateTag(tag, sha); err != nil {
+ 			return "", fmt.Errorf("create archive tag %q at %s: %w", tag, sha, err)
+ 		}
++		rec.Append(fabriclayout.KindTagCreated, filepath.Dir(commonDir), tag)
+ 	case existing != sha:
+ 		return "", fmt.Errorf("archive tag %q already exists at %s, not %s", tag, existing, sha)
+ 	}
+-	rec.Append(fabriclayout.KindTagCreated, filepath.Dir(commonDir), tag)
+ 	return tag, nil
+ }
+ 
+-// restoreReplayTip puts repo's branch back on tip with `reset --keep` after a replay failed past its pick.
+-// Git may refuse the reset over a file the failed replay wrote; the error then names the tag that holds tip.
+-func restoreReplayTip(rec *Mutations, reader *snapshotReader, repo *gitrepo.Repo, tip string) error {
+-	if err := resetKeepOrTag(rec, reader, repo, tip); err != nil {
+-		return fmt.Errorf("restore %s after a failed board replay: %w", tip, err)
+-	}
+-	return nil
+-}
+-
+ // resetKeepOrTag resets repo to tip with `reset --keep`.
+ // When git refuses, tip is tagged so the commits the branch moved off stay reachable,
+ // and the error names the tag and the command that restores it.
+diff --git a/internal/fabricengine/export_test.go b/internal/fabricengine/export_test.go
+index 42fe2bd3f..5110d2149 100644
+--- a/internal/fabricengine/export_test.go
++++ b/internal/fabricengine/export_test.go
+@@ -1,5 +1,5 @@
+ // export_test.go exposes to the package's broad tests the few unexported names they read.
+-// Those are the lock-wait hook, the takeover landing's push hook and lock paths.
++// Those are the lock-wait hook, the takeover landing's push hook, the local drop with its hook, and lock paths.
+ // They also include the merge record, the hook sentinel and the run-records seam's paths.
+ 
+ package fabricengine
+@@ -129,6 +129,21 @@ func SetTakeoverBeforePushHookForTest(t *testing.T, hook func(attempt int)) {
+ 	t.Cleanup(func() { takeoverBeforePushHook = nil })
+ }
+ 
++// DropLocalForTest runs DropLocal for the run slug from the prime l, reading through a fresh snapshot reader.
++func DropLocalForTest(rec *Mutations, l *lymcwd.Location, slug string) (DropLocalResult, error) {
++	return DropLocal(rec, newSnapshotReader(l.HubPath, nil), l, slug)
++}
++
++// SetDropLocalAfterTipReadHookForTest installs hook to run after each time DropLocal reads a branch's tip again.
++// It removes the hook when the test ends.
++// The hook is process-global, so a test that installs it is not parallel.
++func SetDropLocalAfterTipReadHookForTest(t *testing.T, hook func()) {
++	t.Helper()
++
++	dropLocalAfterTipReadHook = hook
++	t.Cleanup(func() { dropLocalAfterTipReadHook = nil })
++}
++
+ // lockWaitWaiters maps a lock path to the channel its test waits on.
+ var lockWaitWaiters sync.Map
+ 
+diff --git a/internal/fabricengine/originreconcilemoves.go b/internal/fabricengine/originreconcilemoves.go
+index 4910d4dc1..5f7d2d77e 100644
+--- a/internal/fabricengine/originreconcilemoves.go
++++ b/internal/fabricengine/originreconcilemoves.go
+@@ -1,5 +1,6 @@
+ // originreconcilemoves.go holds the origin reconcile's moving half.
+ // It fast-forwards or replays the local branches a judging pass found behind origin, and reads the ended set.
++// It also holds what a local drop reads and tags around its move of a branch to origin's tip.
+ 
+ package fabricengine
+ 
+@@ -149,6 +150,76 @@ func pathsChangedBetween(repo *gitrepo.Repo, dir, from, to string) ([]string, er
+ 	return paths, nil
+ }
+ 
++// untrackedOnPaths returns the untracked, unignored files of the checkout at worktree that paths names.
++// It returns them as slash paths relative to worktree.
++// An ignored file is left out, since git overwrites one without refusing.
++// repo is the handle on worktree.
++func untrackedOnPaths(repo *gitrepo.Repo, worktree string, paths []string) ([]string, error) {
++	untracked, err := repo.Files(gitrepo.FileQuery{Untracked: true})
++	if err != nil {
++		return nil, fmt.Errorf("list the untracked files of %s: %w", worktree, err)
++	}
++	var found []string
++	for _, path := range untracked {
++		if slices.Contains(paths, path) {
++			found = append(found, path)
++		}
++	}
++	return found, nil
++}
++
++// dropLocalAfterTipReadHook is a test hook, nil in production.
++// It runs after each time a local drop reads a branch's tip again, before the drop acts on what it read.
++var dropLocalAfterTipReadHook func()
++
++// requireTipStands refuses when the branch checked out at worktree no longer stands at tip, the tip a local drop tagged.
++// A commit made on the branch since would leave it untagged once the branch moves to origin's tip.
++// repo is the handle on worktree.
++func requireTipStands(repo *gitrepo.Repo, worktree, tip string) error {
++	head, err := repo.CurrentSHA()
++	if err != nil {
++		return fmt.Errorf("read the tip of %s again before it moves to origin's tip: %w", worktree, err)
++	}
++	if dropLocalAfterTipReadHook != nil {
++		dropLocalAfterTipReadHook()
++	}
++	if head != tip {
++		return fmt.Errorf("the branch of %s moved from %s to %s after its tip was read, so moving it to origin's tip would drop a commit no tag keeps; run the verb again",
++			worktree, tip, head)
++	}
++	return nil
++}
++
++// keepTipMovedOff tags the commit a local drop's reset moved the branch of worktree off, when it is not tip.
++// A session commits under no lock, so a commit can land between the last read of the tip and the reset.
++// It then returns an error naming that commit and its tag, and nil when the reset moved the branch off tip.
++// repo is the handle on worktree, and slug the pair the tag is kept for.
++func keepTipMovedOff(rec *Mutations, reader *snapshotReader, repo *gitrepo.Repo, worktree, slug, tip string) error {
++	previous, err := repo.ResolveSHA("ORIG_HEAD")
++	if err != nil {
++		return fmt.Errorf("read the commit the reset moved %s off: %w", worktree, err)
++	}
++	if previous == tip {
++		return nil
++	}
++	tag, err := keepArchiveTag(rec, reader, repo, slug, previous)
++	if err != nil {
++		return fmt.Errorf("keep %s, committed in %s as it moved to origin's tip: %w", previous, worktree, err)
++	}
++	rec.Append(fabriclayout.KindCommitsDropped, worktree, previous)
++	return fmt.Errorf("%s was committed in %s as it moved to origin's tip; it is kept under the tag %s, so bring it back from there",
++		previous, worktree, tag)
++}
++
++// restoreReplayTip puts repo's branch back on tip with `reset --keep` after a replay failed past its pick.
++// Git may refuse the reset over a file the failed replay wrote; the error then names the tag that holds tip.
++func restoreReplayTip(rec *Mutations, reader *snapshotReader, repo *gitrepo.Repo, tip string) error {
++	if err := resetKeepOrTag(rec, reader, repo, tip); err != nil {
++		return fmt.Errorf("restore %s after a failed board replay: %w", tip, err)
++	}
++	return nil
++}
++
+ // ffWorktree fast-forwards the checkout at worktree to originHead, a descendant of its tip.
+ // A tracked change on a path the move touches returns BranchDirty naming those paths, with nothing moved.
+ func ffWorktree(rec *Mutations, repo *gitrepo.Repo, worktree, originHead string) (state fabriclayout.BranchState, dirty []string, err error) {
+diff --git a/internal/fabricengine/prune.go b/internal/fabricengine/prune.go
+index b56eaafa8..5468f4c1a 100644
+--- a/internal/fabricengine/prune.go
++++ b/internal/fabricengine/prune.go
+@@ -24,7 +24,7 @@ type PruneResult struct {
+ }
+ 
+ // Prune identifies stale or orphaned warp↔weft pairs, and with apply removes their stale weft worktrees.
+-// A weft worktree with uncommitted tracked changes is protected unless force is true.
++// A weft worktree with uncommitted tracked changes, or whose changes cannot be read, is protected unless force is true.
+ // Per-entry removal errors and protection reasons are recorded in PruneEntry.Error.
+ // A hub directory named as a pair slug that is not a registered worktree is reported Unowned and never removed.
+ func (t *Topology) Prune(l *lymcwd.Location, apply, force bool) (res PruneResult, err error) {
+@@ -111,7 +111,8 @@ func applyStalePairOwnership(l *lymcwd.Location, candidate *fabriccore.PruneCand
+ // applyStalePairProtection reads whether the candidate's records worktree is dirty, when force is unset.
+ // The probe checks tracked files only, since `git worktree remove --force` discards those silently.
+ // Untracked files are the ordinary residue of an abandoned pair that prune exists to clear.
+-// A probe that cannot run reads not dirty: git cannot read such a worktree, so it has no tracked work to lose.
++// A probe that cannot run is kept as the candidate's DirtyErr.
++// A transient git failure or a damaged index fails it on a worktree whose tracked files still stand.
+ func applyStalePairProtection(reader *snapshotReader, force bool, candidate *fabriccore.PruneCandidate) {
+ 	if force {
+ 		return
+@@ -121,4 +122,7 @@ func applyStalePairProtection(reader *snapshotReader, force bool, candidate *fab
+ 	}
+ 	dirty, _, err := worktreeDirty(scopeTracked, reader.repo(candidate.RecordsPath), candidate.RecordsPath)
+ 	candidate.Dirty = err == nil && dirty
++	if err != nil {
++		candidate.DirtyErr = err.Error()
++	}
+ }
+diff --git a/internal/fabricengine/pull.go b/internal/fabricengine/pull.go
+index aa9dc4bbe..fc488099b 100644
+--- a/internal/fabricengine/pull.go
++++ b/internal/fabricengine/pull.go
+@@ -681,6 +681,8 @@ type endedCandidates struct {
+ 
+ // weftEndedCandidates reads the runs the local weft commits ahead touch, with their local created stamps.
+ // It returns no slug for a hub with no Bolt checkout or no upstream, and reads no network.
++// A failed read of origin's board tip is returned when a local commit touches a run.
++// Going on without it would send that commit even when origin ended the run.
+ // It returns ErrReplayerMissing when a local commit touches a run and no run ledger is registered.
+ func (f *Fabric) weftEndedCandidates(l *lymcwd.Location, ahead []string, repoAt func(dir string) *gitrepo.Repo) (endedCandidates, error) {
+ 	none := endedCandidates{}
+@@ -688,15 +690,6 @@ func (f *Fabric) weftEndedCandidates(l *lymcwd.Location, ahead []string, repoAt
+ 	if _, err := os.Stat(boardDir); err != nil {
+ 		return none, nil
+ 	}
+-	boardRepo := repoAt(boardDir)
+-	boltTip, err := boardRepo.UpstreamSHA()
+-	if errors.Is(err, gitrepo.ErrNoUpstream) {
+-		return none, nil
+-	}
+-	if err != nil {
+-		logger.Warn("fabricengine: origin's board tip could not be read, so no run origin ended is set aside", "board", boardDir, "error", err)
+-		return none, nil
+-	}
+ 
+ 	var slugs []string
+ 	for _, sha := range ahead {
+@@ -713,6 +706,14 @@ func (f *Fabric) weftEndedCandidates(l *lymcwd.Location, ahead []string, repoAt
+ 	if len(slugs) == 0 {
+ 		return none, nil
+ 	}
++	boardRepo := repoAt(boardDir)
++	boltTip, err := boardRepo.UpstreamSHA()
++	if errors.Is(err, gitrepo.ErrNoUpstream) {
++		return none, nil
++	}
++	if err != nil {
++		return none, fmt.Errorf("read origin's board tip in %s, which names the runs origin ended: %w", boardDir, err)
++	}
+ 
+ 	ledger, _, err := runLedger()
+ 	if err != nil {
+diff --git a/internal/gitrepo/treereads.go b/internal/gitrepo/treereads.go
+index fd7ab8a40..db4e6ede0 100644
+--- a/internal/gitrepo/treereads.go
++++ b/internal/gitrepo/treereads.go
+@@ -139,6 +139,16 @@ func (r *Repo) Blob(sha string) ([]byte, error) {
+ 	return []byte(content), nil
+ }
+ 
++// HashFile returns the SHA of the blob that staging the file at relPath, relative to the checkout, would record.
++// The filters and line-ending conversion of that path apply, and no object is written.
++func (r *Repo) HashFile(relPath string) (string, error) {
++	stdout, err := r.runChecked("hash-object", "--", relPath)
++	if err != nil {
++		return "", fmt.Errorf("gitrepo: hash %s in %s: %w", relPath, r.path, err)
++	}
++	return strings.TrimSpace(stdout), nil
++}
++
+ // DiffQuery shapes a read of the paths that differ between two revisions.
+ type DiffQuery struct {
+ 	// Filter, when set, keeps only the changes of the kinds its letters name, as git's --diff-filter does, such as "D".
+diff --git a/internal/runpusher/doc.go b/internal/runpusher/doc.go
+index 2954918f1..fc9df1480 100644
+--- a/internal/runpusher/doc.go
++++ b/internal/runpusher/doc.go
+@@ -26,7 +26,7 @@
+ // The board is ahead while it holds an uncommitted file or an unpushed commit,
+ // and every target is ahead while its entry holds a landing.
+ // The landing target is also ahead while the prime's code branch carries an unsettled landing commit.
+-// PruneLedger drops the entries of worktrees that no longer stand.
++// PruneLedger drops the entries of worktrees that no longer stand, keeping any that still owe work.
+ // A process of an area session narrowed to one pair starts only that pair's pusher and the board's.
+ // A pusher it started for another target would serve it from the session's domain, which reaches no other pair;
+ // the board's pusher needs only the Bolt checkout, which the domain grants.
+diff --git a/internal/runpusher/start_test.go b/internal/runpusher/start_test.go
+index a4d1b7842..fa688b041 100644
+--- a/internal/runpusher/start_test.go
++++ b/internal/runpusher/start_test.go
+@@ -322,7 +322,8 @@ func seedEntry(t *testing.T, hub string, key pushledger.Key, entry pushledger.En
+ 	}
+ }
+ 
+-// TestPruneLedger covers which entries the pruning drops: only that of a worktree no longer standing, with no landing.
++// TestPruneLedger covers which entries the pruning drops: only that of a worktree no longer standing that owes no work.
++// A landing, a hand-over, a dropped landing and held records each keep the entry of a gone worktree.
+ // An entry whose worktree cannot be read is kept and its failure returned.
+ func TestPruneLedger(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -344,13 +345,16 @@ func TestPruneLedger(t *testing.T) {
+ 	// A name past the file system's length limit fails the read for every user, root included.
+ 	unreadable := filepath.Join(hub, strings.Repeat("u", 300))
+ 	entries := map[pushledger.Key]pushledger.Entry{
+-		"unreadable":          {Worktree: unreadable, Slug: "unreadable"},
+-		"standing":            {Worktree: standing, Slug: "standing"},
+-		"gone":                {Worktree: gone, Slug: "gone"},
+-		"leftover":            {Worktree: leftover, Slug: "leftover"},
+-		"gone-with-a-landing": {Worktree: gone, Slug: "landed", Landings: []pushledger.Landing{{Run: "landed"}}},
+-		pushledger.BoardKey:   {},
+-		pushledger.LandingKey: {},
++		"unreadable":                  {Worktree: unreadable, Slug: "unreadable"},
++		"standing":                    {Worktree: standing, Slug: "standing"},
++		"gone":                        {Worktree: gone, Slug: "gone"},
++		"leftover":                    {Worktree: leftover, Slug: "leftover"},
++		"gone-with-a-landing":         {Worktree: gone, Slug: "landed", Landings: []pushledger.Landing{{Run: "landed"}}},
++		"gone-with-a-hand-over":       {Worktree: gone, Slug: "parent", HandOvers: map[string]string{"run": "oslo"}},
++		"gone-with-a-dropped-landing": {Worktree: gone, Slug: "parent", Dropped: map[string]string{"run": "abc123"}},
++		"gone-with-held-records":      {Worktree: gone, Slug: "held", HeldRecords: "def456"},
++		pushledger.BoardKey:           {},
++		pushledger.LandingKey:         {},
+ 	}
+ 	for key, entry := range entries {
+ 		seedEntry(t, hub, key, entry)
+diff --git a/internal/runpusher/targetreads.go b/internal/runpusher/targetreads.go
+index af56b4bb7..3a6761d91 100644
+--- a/internal/runpusher/targetreads.go
++++ b/internal/runpusher/targetreads.go
+@@ -140,8 +140,9 @@ func boardRefused(hubPath string) (bool, error) {
+ }
+ 
+ // PruneLedger removes each ledger entry whose worktree no longer stands, holding no `.git` entry.
+-// An entry holding landings is kept, since its pending writes wait for the push.
++// An entry that still owes work is kept, since a push or a parent pass still has to make it.
+ // The board and landing entries name no worktree of their own and are kept.
++// The worktree is read again under the ledger lock, so the entry of a worktree made again at the same path is kept.
+ // A failed worktree read keeps its entry and is returned with every other failure.
+ func PruneLedger(hubPath string) error {
+ 	entries, err := pushledger.List(hubPath)
+@@ -150,7 +151,7 @@ func PruneLedger(hubPath string) error {
+ 	}
+ 	var failures []error
+ 	for key, entry := range entries {
+-		if key == pushledger.BoardKey || key == pushledger.LandingKey || entry.Worktree == "" || len(entry.Landings) > 0 {
++		if key == pushledger.BoardKey || key == pushledger.LandingKey || entry.Worktree == "" || ledgerEntryOwesWork(entry) {
+ 			continue
+ 		}
+ 		gone, err := worktreeGone(entry.Worktree)
+@@ -159,9 +160,19 @@ func PruneLedger(hubPath string) error {
+ 			failures = append(failures, err)
+ 		case gone:
+ 			failures = append(failures, pushledger.Update(hubPath, key, func(current pushledger.Entry, found bool) (pushledger.Entry, bool, error) {
+-				return current, found && len(current.Landings) > 0, nil
++				if !found || ledgerEntryOwesWork(current) || current.Worktree != entry.Worktree {
++					return current, found, nil
++				}
++				stillGone, err := worktreeGone(current.Worktree)
++				return current, !stillGone, err
+ 			}))
+ 		}
+ 	}
+ 	return errors.Join(failures...)
+ }
++
++// ledgerEntryOwesWork reports whether entry holds work that removing it would lose.
++// That is a landing still to push, a hand-over still to make, a dropped landing still standing or held records.
++func ledgerEntryOwesWork(entry pushledger.Entry) bool {
++	return len(entry.Landings) > 0 || len(entry.HandOvers) > 0 || len(entry.Dropped) > 0 || entry.HeldRecords != ""
++}
