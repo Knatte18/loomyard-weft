@@ -1,78 +1,82 @@
 # Reach the gate farm over outbound SSH alone
 
-The farm server dials the hub's listener on the caller's machine, so the caller has to accept an inbound TCP connection on the listener's port.
-A managed work laptop whose firewall the operator cannot open can still reach the farm machine over SSH, but it never accepts that connection, so it could not use the farm at all.
-This change adds an SSH transport that carries the farm's connection inside an SSH session the caller opens.
-With it, the caller needs only outbound SSH.
-The SSH transport is an option beside the direct dial, never a replacement.
-A machine that accepts inbound connections, such as one on a tailnet, keeps the direct dial.
+The farm server dials the hub's listener on the caller's machine, so the caller has to accept an inbound TCP connection.
+A managed work laptop whose firewall cannot be opened can reach the farm machine over SSH but never accepts that
+connection, so it could not use the farm at all.
+
+This change adds an SSH transport: the listener keeps an SSH session to the farm machine,
+and the session's reverse forward carries the farm's connection, so the caller needs only outbound SSH.
+It is an option beside the direct dial, which stays the default.
 
 ## What changes
 
-- **Config.** `gate.farm.transport` is a new machine-layer key.
-  It is `direct` in the template, and `ssh` turns the new transport on.
+- **Config.** `gate.farm.transport` is a new machine-category key, `direct` in the template; `ssh` turns the transport on.
   The load refuses any other value.
-  Its category is Machine, so only the machine layer or the hub file sets it.
-- **Listener (`internal/farmlisten`).** `Options.Forward` asks the listener to keep an SSH session for as long as it runs.
-  The session prints `ForwardReadyLine` once its reverse forward holds, and it holds while its stdin stays open.
-  When a session ends, the listener waits and starts another.
-  The wait starts at a second and doubles up to `farmwire.RedialBackoffCeiling` while no session's forward holds, which is how the farm server's dial loop backs off.
-  After `forwardAttempts` sessions in a row whose forward never held, the listener gives up and drains, and a later gate call starts a listener that tries again.
-  This caps the attempt count of a loop that spawns a process.
-  The state record carries `forward` (destination, `up`, `since`, `cause`).
-  While no farm is connected, `State.DownReason` returns the cause of the forward's last ended session, with its way forward.
-- **Decisions (`internal/farmcore`).** `ListenRefusal` refuses to serve when the transport is `ssh` and `gate.farm.ssh` is empty.
-  `ListenerDrain` drains the listener once the SSH destination the config names differs from the one it keeps.
-  That covers turning the transport on, turning it off, and moving the destination.
-- **CLI (`internal/gatecli`).**
-  - `farmForwardCommand` builds `ssh -R 127.0.0.1:<port>:<listener host>:<port>` with `BatchMode`, `ExitOnForwardFailure` and `ServerAlive*`.
-    Its remote command is `echo <ready line>; exec cat >/dev/null`.
-    sshd answers the forward request before it starts the command, so the ready line follows a forward that holds.
-    A listener on the wildcard host is reached at this machine's loopback.
-  - Under `ssh`, the farm's one candidate address is the listener's port on the farm machine's own loopback.
-    That holds in the pairing a start hands the farm and in the candidates the listener sends.
-    The farm still dials out, so `farmserve` is unchanged.
-  - Under `ssh`, a first `lym gate farm pair` binds the listener to `127.0.0.1` instead of `0.0.0.0`.
-  - Under `ssh`, a start waits a bounded time for the forward to hold before it starts the farm's server, because the server's start script fetches the `lymfarm` binary through that forward.
-    A forward that does not hold makes the start refuse and name its cause.
-  - `startFarmListener` treats a live listener whose forward differs from the config as stale, the same way it treats an address or token change.
-  - `lym gate status` adds a `forward` object.
-- **Setup script.** The farm machine's setup script now authorizes each key under `restrict,port-forwarding`, where before it used `restrict`.
-  It replaces the line an earlier setup wrote for the key, so an existing farm gains forwarding the next time the script runs.
-  sshd gets `GatewayPorts no`, so a remote forward binds only the loopback.
-  It also gets `ClientAliveInterval 15` and `ClientAliveCountMax 3`, so a session dropped by sleep or a network change frees its forward's port in under a minute and the next session can bind it.
-- **Docs.** `docs/gate-farm.md` gains a section "Reaching the farm over outbound SSH alone".
-  The package docs of `farmlisten`, `gateslot` and `gatecli`'s Farm section, the overview, and the gate-farm pattern background are updated to match.
+- **Listener (`internal/farmlisten`).** `Options.Forward` asks the listener to keep an SSH session while it runs.
+  A session that ends is followed by another, after a wait that starts at a second and doubles up to
+  `farmwire.RedialBackoffCeiling` while no session's forward holds.
+  After `forwardAttempts` sessions in a row whose forward never held, the listener drains,
+  and a later gate call starts one that tries again.
+  `forwardWaitDelay` keeps a process that ssh started, and that holds its pipes, from holding up the listener's end.
+  The state record carries `forward` (destination, `up`, `since`, `cause`),
+  and while no farm is connected the down reason says why the forward does not hold.
+- **Decisions (`internal/farmcore`).** `ListenRefusal` refuses to serve when the transport is `ssh` and `gate.farm.ssh`
+  is empty.
+  `ListenerDrain` drains the listener once the config's SSH destination differs from the one it keeps,
+  which covers turning the transport on or off and moving the destination.
+- **CLI (`internal/gatecli`).** Under `ssh`:
+  - the farm's one candidate address is the listener's port on the farm machine's own loopback;
+  - a first `lym gate farm pair` binds the listener to `127.0.0.1` instead of `0.0.0.0`;
+  - a farm start first waits a bounded time for the forward to hold, because the farm fetches the `lymfarm` binary
+    through it, and refuses with the cause when it does not.
+
+  A live listener whose forward differs from the config is replaced, and `lym gate status` adds a `forward` object.
+  The farm still dials out, so `farmserve` is unchanged.
+- **Setup script.** The farm machine's script authorizes each key under `restrict,port-forwarding` instead of `restrict`,
+  replacing the line an earlier setup wrote for that key.
+  An existing farm gains forwarding only once `lym gate farm pair` has written the script again and it is run there.
+  sshd gets `GatewayPorts no`, so a remote forward binds the loopback alone,
+  and `ClientAliveInterval 15` with `ClientAliveCountMax 3`,
+  so a dropped session frees its forward's port in under a minute.
+- **Docs.** `docs/gate-farm.md` gains "Reaching the farm over outbound SSH alone".
+  Package docs, command help, the overview and the farm and daemon-wakeup patterns follow,
+  and the daemon-wakeup scan now reads `internal/farmlisten/forward.go`.
 
 ## Design decisions
 
 - **The forward's port on the farm machine is the listener's own port.**
-  The farm needs to know the address before it connects, and a port that sshd allocates (`-R 0`) would change at every reconnect, so every reconnect would need a fresh pairing handed to the farm.
-  Bound: another hub or process on the farm machine may already hold that port.
-  The forward then fails, and its cause gives the way forward: unset `gate.farm.listen` and pair again, which picks another port.
-- **Forwarding is allowed for every paired key, whatever the transport.**
-  The setup script is one per farm machine, shared by hubs that may use either transport.
-  The key already gets a shell as the farm user, so forwarding grants nothing a shell cannot already do.
-  `GatewayPorts no` keeps remote forwards off every network.
-- **Readiness comes from the remote command, not from parsing ssh's debug output.**
-  The ready line depends on how the SSH protocol orders messages, not on ssh's log wording.
-- **The forward's cause carries ssh's stderr verbatim.**
-  The code does not interpret it, so its way forward names both likely causes: a farm machine whose setup predates forwarding, and a port already held there.
+  A port that sshd allocates (`-R 0`) would change at every reconnect and need a fresh pairing each time.
+  Bound: another hub or process on the farm machine may already hold the port.
+  The forward then fails, and its cause says to unset `gate.farm.listen` and pair again, which picks another port.
+- **Every paired key is allowed forwarding, whatever the transport.**
+  One setup script serves every hub on the caller's machine, and hubs may use either transport.
+  The key already gets a shell as the farm user.
+- **Readiness comes from the session's remote command, not from ssh's log wording.**
+  sshd answers the forward request before it starts the command, so the ready line follows a forward that holds.
 
-## Tests
+## To check by hand
 
-- `farmcore` gets new table rows: a listener refused for `ssh` with no destination, and a drain when the transport is turned on, when the destination moves, and no drain for the same destination.
-- `gateslot` gets machine-layer rows: `transport: ssh` is decoded, and an unknown value is refused.
-- `farmlisten` gets `DownReason` rows for a forward that holds, one that has not held yet, and one whose session ended.
-  A tier1 test, `TestRunKeepsItsForwardSession`, runs the listener with a shell command in place of ssh.
-  It checks that a session printing the ready line is recorded as up with a time.
-  It checks that a session that exits is recorded with its exit status and stderr.
-  Because `Run` returns only after the session has ended, the test also shows the session ends with the listener.
-- `gatecli` gets rows for the farm's loopback candidate under `ssh`, for the loopback fallback host in `pickListenAddress`, and for the forward drain cause and the status `forward` object.
-  New tests check `farmForwardCommand`'s `-R` value for wildcard, one-host and IPv6 listeners, and the setup script's new authorize and sshd lines.
 - No test drives a real ssh or sshd.
+  Not run: pairing under `ssh` against a farm machine, running the new setup script there,
+  and reconnecting after a network drop or a sleep.
+  With a shell command in place of ssh, a test covers two cases: a session that prints the ready line is recorded as up,
+  and one that exits has its exit status and stderr recorded.
+  No test covers the reconnect, the doubling wait, giving up and draining, or a farm start's wait for the forward
+  (`awaitFarmForward`).
+- Switching back to `direct` leaves a loopback-bound listener (`internal/gatecli/pair.go`, `docs/gate-farm.md`).
+  A first pairing under `ssh` writes `127.0.0.1` to `gate.farm.listen`, and under `direct` the farm cannot reach it.
+  The code keeps that host; the doc says to unset `gate.farm.listen` and pair again, or to pass `--listen`.
+  Check that a documented step is enough.
+- The new machine-layer key makes a revert incomplete (`internal/gateslot/template.yaml`).
+  A build without this change refuses a machine layer that sets `gate.farm.transport`,
+  so the key has to be removed from `gate.machine.yaml` on each machine that set it.
+- A revert also leaves forwarding allowed on a farm machine that ran the new setup script
+  (`renderFarmSetupScript` in `internal/gatecli/farmssh.go`).
+  The earlier script adds a key's line only when the key is absent,
+  so `restrict,port-forwarding` stays until `authorized_keys` is edited by hand there.
+  The door below is `one-way` for this and for the machine-layer key.
 
 ## Merge danger
 
-**Door:** two-way
+**Door:** one-way
 **Blast radius:** farm
