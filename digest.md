@@ -1,7 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:35:04Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:35:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B1 pr-record-committer-doc
+
+- 12-11 17:35 board-write by ly:orch: created B1 pr-record-committer-doc (note)
 
 ## autonomy-presence-levels
 
