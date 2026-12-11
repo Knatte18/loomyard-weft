@@ -1,6 +1,6 @@
 # Format every language automatically where a row ends
 
-`language-format-lint` · Task · feature, gate, loom · running · Code-Burler-Fix
+`language-format-lint` · Task · feature, gate, loom · running · Code-Burler-Review
 
 ## What the operator decided (2026-12-11)
 
