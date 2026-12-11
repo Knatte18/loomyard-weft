@@ -3,6 +3,13 @@
 The important events of the 24 hours up to 2026-12-11T14:10:55Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## T14 creel-cross-hub-followup-213ce0
+
+- 12-11 14:10 board-write by ly:orch: changed T14 creel-cross-hub-followup-213ce0: released, status draft → none
+- 12-11 14:10 board-write by ly:orch: changed T14 creel-cross-hub-followup-213ce0: profile none → solid, recipe none → darn
+- 12-11 14:10 board-write by ly:orch: changed T14 creel-cross-hub-followup-213ce0: handle E10 → T14, kind note → task, status none → draft
+- 12-11 12:33 board-write by operator: created E10 creel-cross-hub-followup-213ce0 (note)
+
 ## teardown-readonly-scratch
 
 - 12-11 14:10 run-start by ly:DOBBY: started the run's first pass
@@ -45,12 +52,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 14:10 board-write by ly:orch: changed T7 tent-creel-dobby: depends_on
 - 12-11 14:07 board-write by ly:orch: changed T7 tent-creel-dobby: released, status draft → none
-
-## T14 creel-cross-hub-followup-213ce0
-
-- 12-11 14:10 board-write by ly:orch: changed T14 creel-cross-hub-followup-213ce0: profile none → solid, recipe none → darn
-- 12-11 14:10 board-write by ly:orch: changed T14 creel-cross-hub-followup-213ce0: handle E10 → T14, kind note → task, status none → draft
-- 12-11 12:33 board-write by operator: created E10 creel-cross-hub-followup-213ce0 (note)
 
 ## tmux-verbs-outside-tent
 
