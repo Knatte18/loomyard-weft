@@ -35,8 +35,8 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 |  | **Worktree-Teardown fails on read-only directories in scratch**<br>• Weft removal fails with Permission denied when scratch holds a read-only cache tree; make it writable before removal | [`teardown-readonly-scratch`](design-teardown-readonly-scratch.md) |  | 2h<br>2h | landing, fabric |
 | B2 |  | **Farm gate fails on node skips when no node toolchain was carried**<br>• farmPrograms counts node as carried while farmDependencies carries nothing without package-lock.json | [`farm-node-carried-without-lock`](design-farm-node-carried-without-lock.md) |  | 1h<br>1h | farm, gate |
-| B3 |  | **Pair teardown and a refused boot end the shared tmux server on an unlocked or failed listing**<br>• EndSessionByName and endServerWithoutReedSessionLocked still run kill-server on a failed listing, and EndSessionByName takes no server lock | [`end-session-kills-shared-server`](design-end-session-kills-shared-server.md) |  | 39m<br>6m | reed |
-| B4 |  | **Edit-loop notice fires on Code-Burler-Fix runs that go on**<br>• three edit-loop notices in 30 min, all from code-burler-fix, none stuck | [`edit-loop-notice-fires-on-fixers`](design-edit-loop-notice-fires-on-fixers.md) |  | 5m<br>5m | shuttle |
+| B3 |  | **Pair teardown and a refused boot end the shared tmux server on an unlocked or failed listing**<br>• EndSessionByName and endServerWithoutReedSessionLocked still run kill-server on a failed listing, and EndSessionByName takes no server lock | [`end-session-kills-shared-server`](design-end-session-kills-shared-server.md) |  | 40m<br>6m | reed |
+| B4 |  | **Edit-loop notice fires on Code-Burler-Fix runs that go on**<br>• three edit-loop notices in 30 min, all from code-burler-fix, none stuck | [`edit-loop-notice-fires-on-fixers`](design-edit-loop-notice-fires-on-fixers.md) |  | 5m<br>0m | shuttle |
 
 ## Enhancements (6)
 

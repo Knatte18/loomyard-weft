@@ -4,9 +4,10 @@
 
 ## Seen
 
-On 2026-12-11 between 13:00 and 13:30 UTC, the edit-loop watch (`internal/shuttleengine/editloop.go`) posted its notice for three runs:
-shuttle-run-record-stale-save (`relaunch.go`), autonomy-mailbox-head-blocks (`mailbox.go`) and running-project-body-uneditable (`replay.go`).
-Each named the `code-burler-fix` agent, and each run went on to its gate and its next row without a loop.
+On 2026-12-11 between 13:00 and 13:40 UTC, the edit-loop watch (`internal/shuttleengine/editloop.go`) posted its notice for four runs:
+shuttle-run-record-stale-save (`relaunch.go`), autonomy-mailbox-head-blocks (`mailbox.go`),
+running-project-body-uneditable (`replay.go`) and dag-batcher-run-stops (`targetdirs.go`).
+Each named the `code-burler-fix` agent, and each of the first three runs went on to its gate and its next row without a loop.
 
 ## Idea
 
