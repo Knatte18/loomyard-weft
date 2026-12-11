@@ -26,9 +26,9 @@
 **Uses:**
 - `plan:internal/shuttleengines#Access`
 - `plan:internal/shuttleengines#AccessSpec`
-- `plan:internal/shuttleengine#Runner.RunKind`
-- `plan:internal/shuttleengine#Runner.Relaunch`
-- `plan:internal/shuttleengine#NoBrokerRequest`
+- `internal/shuttleengine#Runner.RunKind`
+- `internal/shuttleengine#Runner.Relaunch`
+- `internal/shuttleengine#NoBrokerRequest`
 - `plan:internal/creelcli#BrokerDial`
 - `internal/loomcli#mustUseLLMDriverArm`
 - `internal/lock#FileLock`

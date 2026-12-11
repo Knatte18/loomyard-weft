@@ -16,7 +16,7 @@
 **Uses:**
 - `plan:internal/shuttleengines#Access`
 - `plan:internal/shuttleengines#AccessSpec`
-- `plan:internal/shuttleengine#NoBrokerRequest`
+- `internal/shuttleengine#NoBrokerRequest`
 - `plan:internal/creelcli#BrokerDial`
 - `internal/burlercli#burlerCLI.wireStandalone`
 - `internal/weaverengine#ResetDeps`

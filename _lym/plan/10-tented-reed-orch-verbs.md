@@ -32,7 +32,7 @@
 - `internal/orchcli/doc.go`
 
 **Uses:**
-- `plan:internal/shuttleengine#NoBrokerRequest`
+- `internal/shuttleengine#NoBrokerRequest`
 - `plan:internal/shuttleengines#Access`
 - `plan:internal/shuttleengines#AccessSpec`
 - `plan:internal/shuttleengines#Reed`

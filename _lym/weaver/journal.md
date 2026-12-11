@@ -13,3 +13,22 @@ Reads:
 - `internal/creelengine/client.go` lines 250-333: Client.exchange: HubPath check before the refusal check, connLostError on write and read drops
 - `internal/creelengine/server_test.go` lines 1149-1160: TestDaemon_Lifecycle table head, where the broker rows were added
 - `internal/testkit/creelfake/creelfake.go` lines 370-495: the fake Clock with After, Advance, AutoAdvance and Waits
+
+## Batch 02-shuttle-brokered-runner, attempt 1
+
+Broker, BrokerReed and the join live in internal/shuttleengine/brokered.go, which joins completionSignalScannedFiles.
+Its Errorf returns are audited by function name in auditedNegativeVerdictReturns.
+join sleeps pollFloor between polls and ends at the cap once under pollFloor remains; a non-positive joinCap never gives up.
+start, attach, Open, Stop and StopStrand each call into brokered.go from one nil-broker branch placed after their toldErr check, so brokered.go repeats no toldErr check.
+A match found by attachBrokered or startBrokered reads the handle's run dir from one extra List, unless a ticket or result gave it.
+Inject and AcceptStartupGate moved to paneinputs.go; the shell nudge members moved to shellnudge.go; ratchet entries are run.go 1853 and wait.go 2155.
+Card 3's strandbroker client fills BrokerTicket{RunID, RunDir}, BrokeredStrand{Name, GUID, Starter, RunDir, Live},
+BrokeredRun{ID, Kind, OutputFiles, StrandGUID, StrandName, Ended, Result} and BrokeredResult{Outcome, Gate, Answer, RunDir, Error}.
+RunKind, Relaunch and JoinRun return the recorded BrokeredResult whole, with its Error text, and error only on a join failure.
+
+Reads:
+- `internal/shuttleengine/run.go` lines 26-82: the Runner struct and its constructors, where the broker fields went
+- `internal/shuttleengine/completionsignal_enforcement_test.go`: the scanned file list and the audited negative-verdict return sites
+- `internal/shuttleengine/attach.go` lines 363-482: normalizeAttachSpec and outputFilesSetEqual, which the running match reuses
+- `internal/shuttleengine/fixture_test.go` lines 133-185: newFixture, the Runner fixture builder
+- `internal/shuttleengine/await_test.go` lines 16-30: awaitClock, the fake clock that records sleeps

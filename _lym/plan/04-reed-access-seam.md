@@ -15,9 +15,9 @@
 - `internal/shuttleengines#NewForWorktree`
 - `internal/shuttleengines#EnvScrub`
 - `internal/shuttleengines#KeepWarm`
-- `plan:internal/shuttleengine#NewBrokeredRunner`
-- `plan:internal/shuttleengine#NewBrokerReed`
-- `plan:internal/shuttleengine#Broker`
+- `internal/shuttleengine#NewBrokeredRunner`
+- `internal/shuttleengine#NewBrokerReed`
+- `internal/shuttleengine#Broker`
 
 **After:**
 - `2-shuttle-brokered-runner`

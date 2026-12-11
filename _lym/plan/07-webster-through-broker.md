@@ -12,9 +12,9 @@
 **Uses:**
 - `plan:internal/shuttleengines#Access`
 - `plan:internal/shuttleengines#AccessSpec`
-- `plan:internal/shuttleengine#Runner.RunKind`
-- `plan:internal/shuttleengine#Runner.Brokered`
-- `plan:internal/shuttleengine#NoBrokerRequest`
+- `internal/shuttleengine#Runner.RunKind`
+- `internal/shuttleengine#Runner.Brokered`
+- `internal/shuttleengine#NoBrokerRequest`
 - `plan:internal/creelcli#BrokerDial`
 - `internal/webstercli#websterCLI.setRunner`
 - `internal/webstercli#websterCLI.runAndSync`

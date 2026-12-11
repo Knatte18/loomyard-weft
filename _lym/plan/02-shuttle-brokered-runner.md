@@ -1,45 +1,45 @@
 # Card 2 — Shuttle's runner runs, joins and stops through a broker inside a tent
 
 **Create:**
-- `plan:internal/shuttleengine#Broker` -> `type Broker interface`
-- `plan:internal/shuttleengine#BrokerTicket` -> `type BrokerTicket struct`
-- `plan:internal/shuttleengine#BrokerListing` -> `type BrokerListing struct`
-- `plan:internal/shuttleengine#BrokeredStrand` -> `type BrokeredStrand struct`
-- `plan:internal/shuttleengine#BrokeredRun` -> `type BrokeredRun struct`
-- `plan:internal/shuttleengine#BrokeredResult` -> `type BrokeredResult struct`
-- `plan:internal/shuttleengine#ErrNoBrokerRequest` -> `var ErrNoBrokerRequest error`
-- `plan:internal/shuttleengine#ErrJoinCapPassed` -> `var ErrJoinCapPassed error`
-- `plan:internal/shuttleengine#NoBrokerRequest` -> `func NoBrokerRequest(what string) error`
-- `plan:internal/shuttleengine#NewBrokeredRunner` -> `func NewBrokeredRunner(broker Broker, engines EngineSet, anchorPath, worktreeRoot string, cfg Config, joinCap time.Duration) *Runner`
-- `plan:internal/shuttleengine#Runner.Brokered` -> `func (r *Runner) Brokered() bool`
-- `plan:internal/shuttleengine#Runner.RunKind` -> `func (r *Runner) RunKind(kind, target string, attempt int) (BrokeredResult, error)`
-- `plan:internal/shuttleengine#Runner.Relaunch` -> `func (r *Runner) Relaunch(kind, target string) (BrokeredResult, error)`
-- `plan:internal/shuttleengine#Runner.JoinRun` -> `func (r *Runner) JoinRun(id string) (BrokeredResult, error)`
-- `plan:internal/shuttleengine#Runner.startBrokered` -> `func (r *Runner) startBrokered(spec Spec, gate GateSpec) (*Run, error)`
-- `plan:internal/shuttleengine#Runner.attachBrokered` -> `func (r *Runner) attachBrokered(spec Spec) (*Run, bool, error)`
-- `plan:internal/shuttleengine#Runner.runningMatch` -> `func (r *Runner) runningMatch(spec Spec) (BrokeredRun, bool, error)`
-- `plan:internal/shuttleengine#Runner.join` -> `func (r *Runner) join(id string, until func(BrokeredRun) bool) (BrokeredRun, error)`
-- `plan:internal/shuttleengine#Run.waitBrokered` -> `func (run *Run) waitBrokered() (Result, error)`
-- `plan:internal/shuttleengine#brokeredHandle` -> `type brokeredHandle struct`
-- `plan:internal/shuttleengine#resultOfBrokered` -> `func resultOfBrokered(run BrokeredRun) (Result, error)`
-- `plan:internal/shuttleengine#BrokerReed` -> `type BrokerReed struct`
-- `plan:internal/shuttleengine#NewBrokerReed` -> `func NewBrokerReed(broker Broker) *BrokerReed`
-- `plan:internal/shuttleengine#BrokerReed.Status` -> `func (b *BrokerReed) Status() (reedengine.StatusResult, error)`
-- `plan:internal/shuttleengine#BrokerReed.ResolveStrandGUID` -> `func (b *BrokerReed) ResolveStrandGUID(name string) (string, error)`
-- `plan:internal/shuttleengine#BrokerReed.AddStrand` -> `func (b *BrokerReed) AddStrand(spec reedengine.AddSpec) (reedengine.Strand, error)`
-- `plan:internal/shuttleengine#BrokerReed.RemoveStrand` -> `func (b *BrokerReed) RemoveStrand(guid string, recursive bool) (reedengine.Removed, error)`
-- `plan:internal/shuttleengine#BrokerReed.EndStrandProcess` -> `func (b *BrokerReed) EndStrandProcess(guid string) error`
-- `plan:internal/shuttleengine#BrokerReed.ReleaseStrandHold` -> `func (b *BrokerReed) ReleaseStrandHold(guid string) error`
-- `plan:internal/shuttleengine#BrokerReed.RelaunchStrand` -> `func (b *BrokerReed) RelaunchStrand(guid string, spec reedengine.RelaunchSpec) error`
-- `plan:internal/shuttleengine#BrokerReed.SendText` -> `func (b *BrokerReed) SendText(guid, text string, submit bool) error`
-- `plan:internal/shuttleengine#BrokerReed.SendKey` -> `func (b *BrokerReed) SendKey(guid, key string) error`
-- `plan:internal/shuttleengine#BrokerReed.CapturePane` -> `func (b *BrokerReed) CapturePane(guid string) (string, error)`
-- `plan:internal/shuttleengine#BrokerReed.CapturePaneStyled` -> `func (b *BrokerReed) CapturePaneStyled(guid string) (string, error)`
-- `plan:internal/shuttleengine#BrokerReed.PasteSubmit` -> `func (b *BrokerReed) PasteSubmit(guid, text string, submit bool) error`
-- `plan:internal/shuttleengine#BrokerReed.OperatorActive` -> `func (b *BrokerReed) OperatorActive(guid string) (bool, time.Duration, error)`
-- `plan:internal/shuttleengine#BrokerReed.SetWaitMark` -> `func (b *BrokerReed) SetWaitMark(guid, label string, start time.Time) error`
-- `plan:internal/shuttleengine#fakeBroker` -> `type fakeBroker struct`
-- `plan:internal/shuttleengine#TestRunner_Brokered` -> `func TestRunner_Brokered(t *testing.T)`
+- `internal/shuttleengine#Broker`
+- `internal/shuttleengine#BrokerTicket`
+- `internal/shuttleengine#BrokerListing`
+- `internal/shuttleengine#BrokeredStrand`
+- `internal/shuttleengine#BrokeredRun`
+- `internal/shuttleengine#BrokeredResult`
+- `internal/shuttleengine#ErrNoBrokerRequest`
+- `internal/shuttleengine#ErrJoinCapPassed`
+- `internal/shuttleengine#NoBrokerRequest`
+- `internal/shuttleengine#NewBrokeredRunner`
+- `internal/shuttleengine#Runner.Brokered`
+- `internal/shuttleengine#Runner.RunKind`
+- `internal/shuttleengine#Runner.Relaunch`
+- `internal/shuttleengine#Runner.JoinRun`
+- `internal/shuttleengine#Runner.startBrokered`
+- `internal/shuttleengine#Runner.attachBrokered`
+- `internal/shuttleengine#Runner.runningMatch`
+- `internal/shuttleengine#Runner.join`
+- `internal/shuttleengine#Run.waitBrokered`
+- `internal/shuttleengine#brokeredHandle`
+- `internal/shuttleengine#resultOfBrokered`
+- `internal/shuttleengine#BrokerReed`
+- `internal/shuttleengine#NewBrokerReed`
+- `internal/shuttleengine#BrokerReed.Status`
+- `internal/shuttleengine#BrokerReed.ResolveStrandGUID`
+- `internal/shuttleengine#BrokerReed.AddStrand`
+- `internal/shuttleengine#BrokerReed.RemoveStrand`
+- `internal/shuttleengine#BrokerReed.EndStrandProcess`
+- `internal/shuttleengine#BrokerReed.ReleaseStrandHold`
+- `internal/shuttleengine#BrokerReed.RelaunchStrand`
+- `internal/shuttleengine#BrokerReed.SendText`
+- `internal/shuttleengine#BrokerReed.SendKey`
+- `internal/shuttleengine#BrokerReed.CapturePane`
+- `internal/shuttleengine#BrokerReed.CapturePaneStyled`
+- `internal/shuttleengine#BrokerReed.PasteSubmit`
+- `internal/shuttleengine#BrokerReed.OperatorActive`
+- `internal/shuttleengine#BrokerReed.SetWaitMark`
+- `internal/shuttleengine#fakeBroker`
+- `internal/shuttleengine#TestRunner_Brokered`
 
 **Edit:**
 - `internal/shuttleengine#Runner`

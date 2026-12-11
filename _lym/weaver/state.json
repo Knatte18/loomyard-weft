@@ -1,19 +1,19 @@
 {
   "runGuid": "9d867e07bd1d5dac475a0cb970ff655b",
   "planRecordsCommit": "54e9e2c58814ee72a305936aebde730ce87d6c7c",
-  "planFingerprint": "c40c205b914a479001df95a7826f98a9df6d571a9d414374fffb46538a0d7630",
+  "planFingerprint": "2ffcf72e2ac632d257ad274331b0a4acedc6bfc255a9b1fb6d6a51e23355eeeb",
   "planFileHashes": {
     "00-overview.md": "141857034f7bdabd854442262d449fc2b7a60bd3dd89c1599e30f90e9b72c2b6",
     "01-creel-broker-call.md": "4f9a088e6c8d80bb7aa2a11f25a9d3beb3823020838a43f64e17c04e59b9d792",
-    "02-shuttle-brokered-runner.md": "03f8436528b27c05b7035bc0665cd7978c5da5e151e8560ee1d36f724d04cc32",
+    "02-shuttle-brokered-runner.md": "188b55629669c52edc97970854026b870e526e73f6c059542eb6517c621867a4",
     "03-strandbroker-client.md": "2e26f81cfd49825ba720789f5ca317b6bf91c97efbacc63b5d40d874ea258710",
-    "04-reed-access-seam.md": "c28f1399802225491558427c355cc9b0dc262b492217ee93569e51dfce8f6579",
+    "04-reed-access-seam.md": "438c8b84bae5893f2701b0e399e6c876efa93183c6a7825e5713223d03831953",
     "05-shuttle-gate-through-seam.md": "afdc92de8d7a5e88fcd2c9638df07ec82147368c3af6395921ad88b783ed4ffa",
-    "06-batten-burler-weaver-through-seam.md": "47eca8eded6df7dee20af21de395ec71fbe4743510de1596064fb90582d0cecc",
-    "07-webster-through-broker.md": "595c636299a83400329fd58a9300ab51880424a8ab71bdcf49252880efe0cab6",
-    "08-loom-through-broker.md": "64b41d12c2fff22c27d8dec6a9e5f7072c5660001ff0480aa223bc0fced44e9a",
+    "06-batten-burler-weaver-through-seam.md": "1e863129fda9c6466f054f9f3681c6c8faeb1e8a3ae950007f5953ffe2b34608",
+    "07-webster-through-broker.md": "e72ecbe9ad6df17d6ccff00213f612e179e568c0f85682c14955e5589382ae76",
+    "08-loom-through-broker.md": "caaa1fa2fcf225b89154fced967a99867538da5d630d8230761cfcba328e6182",
     "09-creel-parent-from-daemon.md": "a30f97cc757920b47a90693d75ecc439607d8e5d91f6f6489ed5a382a678bb8d",
-    "10-tented-reed-orch-verbs.md": "6ee51e6f8916622fb02e4ea54eb29d4af14bc7846d797495989265d521160337",
+    "10-tented-reed-orch-verbs.md": "c4540273b0e282c4f10424405d3063c798601a876e5764aa543e26b195f91148",
     "11-broker-docs-pattern-tmux.md": "685b8176436831f294d668850dd7cb3d11c51e929f95dcaebba5d1781175ee6a"
   },
   "planOverviewFrameHash": "1bf15fab7600364d3e7d09cf8e08970e92f47af92c7762c5277dc973752344b3",
@@ -287,7 +287,7 @@
         "09-creel-parent-from-daemon"
       ],
       "profile": "dag",
-      "estimate": 163506,
+      "estimate": 163662,
       "breakdown": {
         "weights": {
           "orientation": 51000,
@@ -303,14 +303,14 @@
         },
         "position": 7,
         "startup": 78600,
-        "read_union": 20676,
+        "read_union": 20832,
         "cards": [
           {
             "card": 9,
             "card_text": 888,
             "reads": {
               "file:internal/creelcli/doc.go": 1344,
-              "file:internal/creelengine/doc.go": 6120,
+              "file:internal/creelengine/doc.go": 6276,
               "file:internal/orchroute/doc.go": 324,
               "package:internal/creelcli": 2000,
               "package:internal/creelengine": 2000,
@@ -455,6 +455,37 @@
       "cardShas": [
         "422b4940f9503680507a277fd3458b919a52f70f"
       ]
+    },
+    "2": {
+      "slug": "shuttle-brokered-runner",
+      "cards": [
+        "02-shuttle-brokered-runner"
+      ],
+      "cardHashes": {
+        "02-shuttle-brokered-runner": "188b55629669c52edc97970854026b870e526e73f6c059542eb6517c621867a4"
+      },
+      "startSha": "422b4940f9503680507a277fd3458b919a52f70f",
+      "kind": "strand",
+      "spawnedAt": "2026-12-11T21:05:05Z",
+      "begunAt": "2026-12-11T21:05:05Z",
+      "endedAt": "2026-12-11T21:15:47Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "02-shuttle-brokered-runner",
+        "status": "done",
+        "head_sha": "b5ce0d7e65b5a337f82f7475003a5b3ae5fcef91",
+        "deviations": [
+          "internal/shuttleengine/brokered.go",
+          "internal/shuttleengine/brokered_test.go"
+        ],
+        "departures": [
+          "2: shuttle-brokered-runner: PATTERN-shuttle-provider-seam — the brokered join takes a run as finished only on the host runner's recorded result, whose own shuttle loop applied the negative finish after allOutputFilesExist; the join's ended, absent and capped exits are mechanism failures audited in the completion-signal tripwire."
+        ]
+      },
+      "cardShas": [
+        "b5ce0d7e65b5a337f82f7475003a5b3ae5fcef91"
+      ]
     }
   },
   "attempts": [
@@ -467,10 +498,21 @@
       "strandName": "ly:tented-verbs-via-broker:weaver",
       "outcome": "done",
       "beganAt": "2026-12-11T21:01:30Z"
+    },
+    {
+      "batch": 2,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/tented-verbs-via-broker/_lym/weaver/reports/02-shuttle-brokered-runner-a1.yaml",
+      "strandGuid": "d714aadca794096294926cee35d2ef18",
+      "strandName": "ly:tented-verbs-via-broker:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-11T21:05:05Z"
     }
   ],
   "batchEnds": {
-    "1": "422b4940f9503680507a277fd3458b919a52f70f"
+    "1": "422b4940f9503680507a277fd3458b919a52f70f",
+    "2": "b5ce0d7e65b5a337f82f7475003a5b3ae5fcef91"
   },
-  "lastEnd": "422b4940f9503680507a277fd3458b919a52f70f"
+  "lastEnd": "b5ce0d7e65b5a337f82f7475003a5b3ae5fcef91"
 }
