@@ -1,6 +1,6 @@
 # Autonomy levels by presence, one overview, and cells the operator can change
 
-`autonomy-presence-levels` · Task · enhancement, orch, slack, loom, heddle, docs · starting · Worktree-Create
+`autonomy-presence-levels` · Task · enhancement, orch, slack, loom, heddle, docs · running · Discussion-Write
 
 ## Seen
 
