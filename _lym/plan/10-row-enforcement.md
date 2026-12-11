@@ -1,14 +1,14 @@
 # Card 10 — row-enforcement
 
 **Create:**
-- `plan:internal/stopclass#enforcement` -> `type enforcement string`
-- `plan:internal/stopclass#enforcedByCode` -> `const enforcedByCode enforcement = "code"`
-- `plan:internal/stopclass#enforcedByOrchRole` -> `const enforcedByOrchRole enforcement = "contracts/orchrole/orch-role.md"`
-- `plan:internal/stopclass#enforcedByRoleTriage` -> `const enforcedByRoleTriage enforcement = "contracts/orchrole/role-triage.md"`
-- `plan:internal/stopclass#enforcedByRoleIntake` -> `const enforcedByRoleIntake enforcement = "contracts/orchrole/role-intake.md"`
-- `plan:internal/stopclass#enforcedByRoleBeams` -> `const enforcedByRoleBeams enforcement = "contracts/orchrole/role-beams.md"`
-- `plan:internal/stopclass#enforcedByBoardPolicy` -> `const enforcedByBoardPolicy enforcement = "internal/heddleengine/board-policy.md"`
-- `plan:internal/stopclass#RowEnforcement` -> `func RowEnforcement(action Action) string`
+- `internal/stopclass#enforcement`
+- `internal/stopclass#enforcedByCode`
+- `internal/stopclass#enforcedByOrchRole`
+- `internal/stopclass#enforcedByRoleTriage`
+- `internal/stopclass#enforcedByRoleIntake`
+- `internal/stopclass#enforcedByRoleBeams`
+- `internal/stopclass#enforcedByBoardPolicy`
+- `internal/stopclass#RowEnforcement`
 
 **Edit:**
 - `internal/stopclass#actionRow`

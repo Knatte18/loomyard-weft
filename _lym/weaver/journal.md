@@ -119,3 +119,19 @@ Reads:
 - `internal/shedadapters/bouncerdecision.go` lines 345-367: decideVerbs, the verb lines of a round's escalation brief
 - `internal/loomcli/circling_test.go` lines 30-170: circlingFake and its deps, where the overrides field is set into the reading
 - `internal/loomcli/wiringfamily_autonomy_test.go` lines 56-145: TestWiring_RunAutonomyForcesTheRunsKeysOverABeamHub, whose steps now assert the Bouncer's two hooks
+
+## Batch 10-row-enforcement, attempt 1
+
+Card 10 gives actionRow an enforcedBy field of type enforcement, set on every row; RowEnforcement is in export_test.go.
+TestAutonomyLevels_ComparedOnlyInStopclass now also collects stopclass selectors in its one walk, skipping internal/beamcli/autonomytable.go.
+Cards 13 and 15 still owe the table rendering of the field and the rules in the named role files.
+Card 11: acceptHeld returns (held, cause, fix); circlingDeps gained primeBeamFile, the prime's Bolt beam.yaml, which tells an override's source apart.
+circlingWayExtraRound now takes the slug and an accept clause; extraRoundWay picks the accept or the hand-on from the accept-held verdict.
+The cold fixer renamed the Bolt directory name in circling_test.go's boltBeamFile to /hub/prime/beam.yaml, since the Bolt directory name is declared once.
+Keep comment lines under 120 characters and one sentence per line.
+
+Reads:
+- `internal/stopclass/actions.go` lines 11-240: Action constants, the enforcement type and the start of actionTable, where each row's enforcedBy is set
+- `internal/stopclass/levelscan_enforcement_test.go`: TestAutonomyLevels_ComparedOnlyInStopclass with its level scan and the enforcement scan over the same walk
+- `internal/loomcli/circling.go` lines 62-150: the circlingWay constants, acceptHeld, extraRoundWay and circlingDeps
+- `internal/loomcli/wiringfamily_pairhub_test.go` lines 296-400: the circling accept steps over the pair hub's real beam.yaml files

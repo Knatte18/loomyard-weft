@@ -1,7 +1,7 @@
 {
   "runGuid": "148a1bcc70e63ef8999e2ae3f7cf89fb",
   "planRecordsCommit": "b1cbc9c0f1c0f629e3b445e03738161ba9a956a9",
-  "planFingerprint": "bb46d5222a27a1c391ee63ddbf9f01606724f6a88554d0032a94c04e10579816",
+  "planFingerprint": "f8188954c953dc678a667bff6634c1865a614a1b07744682753b9de2d77f2f63",
   "planFileHashes": {
     "00-overview.md": "ab27753dc9d243fbc13f1bbf4ebb0d5d4eaf5e3c0b18413a2cc34899aef8cd16",
     "01-cells-key-name.md": "c5987ca689faa9aa2c060af541757bfe642c474c0c36990ba499efd8221f8830",
@@ -13,10 +13,10 @@
     "07-autonomy-cells-resolver.md": "279f0dcbea07be67a9888caea1b244d06c992d70387d1a02108915e1ea20c1e7",
     "08-readers-carry-the-reading.md": "0ad1e9d49f34518a6c2d46f084aca3bb92cb3ea45c16f5ba3fd977167920e791",
     "09-cells-move.md": "2f1e43a95a39b38664b93138aa3e8b593d20d320cb9b6e5023fe44a368d33f97",
-    "10-row-enforcement.md": "db1ecfbc7f276c223a73879c54f4e4864ec5575561b2361a88e3633d1f892428",
+    "10-row-enforcement.md": "2d34ad321cdbfe153fb60843220288f74db8571a97874d12967e2faf6c1ca555",
     "11-circling-ways-forward.md": "c84b19e792e1509757bb284826c045cac7ec10f8944a9e00d6b3c9e83cc3e0be",
     "12-cells-write-guard.md": "a9a53e46aa6f6fb2f7bee297f561dae0a569decaa3f9f27c3a9431fe0bd9df28",
-    "13-resolved-autonomy-table.md": "d2b78504853444df1e6122bdf02691ae765c128da5fe80f9a63dec8c8d2ab466",
+    "13-resolved-autonomy-table.md": "47c65e964dc5ec175c74f7e86af7a72355a12c96881df066bd16377f0ec6dc01",
     "14-autonomy-page.md": "6ee2f8c615652c99e76f1f1f5d8328a5950fb340ed9af1b7ba700db5ff760587",
     "15-prose-names-rows.md": "8ec6221cbbd0922405170c012e419faf9269176fc634c217d8d5517e00ed4ee3",
     "16-glossary-docs-pattern.md": "815b7bf023993374875a36c6e11db6c2db32b0cf6c8458609fdb8713e4981d41"
@@ -729,6 +729,37 @@
         "eb7fc9c7b17f10e70132960e9660ee9f1274ebc5"
       ]
     },
+    "10": {
+      "slug": "row-enforcement",
+      "cards": [
+        "10-row-enforcement",
+        "11-circling-ways-forward"
+      ],
+      "cardHashes": {
+        "10-row-enforcement": "2d34ad321cdbfe153fb60843220288f74db8571a97874d12967e2faf6c1ca555",
+        "11-circling-ways-forward": "c84b19e792e1509757bb284826c045cac7ec10f8944a9e00d6b3c9e83cc3e0be"
+      },
+      "startSha": "87d329e81b08602dcae6d5f3b5b205c699a6ea92",
+      "kind": "strand",
+      "spawnedAt": "2026-12-11T20:59:37Z",
+      "begunAt": "2026-12-11T20:59:37Z",
+      "endedAt": "2026-12-11T21:08:56Z",
+      "terminal": true,
+      "status": "done",
+      "digest": {
+        "batch": "10-row-enforcement",
+        "status": "done",
+        "head_sha": "e5cda055fe153eb83b8fdf95a120aa38a60ed21b",
+        "deviations": [
+          "internal/loomcli/circling.go",
+          "internal/loomcli/circling_test.go",
+          "internal/stopclass/levelscan_enforcement_test.go"
+        ]
+      },
+      "cardShas": [
+        "e5cda055fe153eb83b8fdf95a120aa38a60ed21b"
+      ]
+    },
     "3": {
       "slug": "bouncer-hooks-split",
       "cards": [
@@ -1010,10 +1041,21 @@
       "strandName": "ly:autonomy-cells-overrides:weaver",
       "outcome": "done",
       "beganAt": "2026-12-11T20:52:27Z"
+    },
+    {
+      "batch": 10,
+      "number": 1,
+      "rung": 0,
+      "reportPath": "/home/knatte/Code/loomyard-LYMHUB/autonomy-cells-overrides/_lym/weaver/reports/10-row-enforcement-a1.yaml",
+      "strandGuid": "182f3d49aa9aadd27a8f36185c3302a4",
+      "strandName": "ly:autonomy-cells-overrides:weaver",
+      "outcome": "done",
+      "beganAt": "2026-12-11T20:59:37Z"
     }
   ],
   "batchEnds": {
     "1": "eb7fc9c7b17f10e70132960e9660ee9f1274ebc5",
+    "10": "e5cda055fe153eb83b8fdf95a120aa38a60ed21b",
     "3": "f61a170b33d11ca26f3f5a067f49a8c5d00b89b6",
     "4": "185425e4940d1c169ce66e92298d033f3f3829c8",
     "5": "3d54ffbd704a2ab829045095b9e8364adc446020",
@@ -1022,5 +1064,5 @@
     "8": "e62a0047476b077cb500a70d326ccc673d4ec209",
     "9": "87d329e81b08602dcae6d5f3b5b205c699a6ea92"
   },
-  "lastEnd": "87d329e81b08602dcae6d5f3b5b205c699a6ea92"
+  "lastEnd": "e5cda055fe153eb83b8fdf95a120aa38a60ed21b"
 }

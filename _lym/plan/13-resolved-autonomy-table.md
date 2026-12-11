@@ -26,7 +26,7 @@
 
 **Uses:**
 - `internal/stopclass#Reading`
-- `plan:internal/stopclass#enforcement`
+- `internal/stopclass#enforcement`
 
 **After:**
 - `8-readers-carry-the-reading`
