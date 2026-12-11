@@ -1,0 +1,16 @@
+{
+  "slug": "tenter-config-di-followup-9cd3e7",
+  "handle": "T14",
+  "title": "Decide whether the closed area reads its hub-wide grants from Bolt",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "eb756b09449adf9f5a8734a1fb457aa4de235fa7",
+  "landing_time": "2026-12-11T15:33:48Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
