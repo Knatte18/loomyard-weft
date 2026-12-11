@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-11T12:54:31Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/orch-usage-limit-lost-on-save/_lym/landing/summary.md",
+      "at": "2026-12-11T12:57:23Z",
+      "started_at": "2026-12-11T12:54:31Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-11T12:56:44.932399556Z",
+          "end": "2026-12-11T12:56:44.960490186Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-11T12:56:45.062099405Z",
+          "end": "2026-12-11T12:57:20.65472598Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-11T12:57:20.708605024Z",
+          "end": "2026-12-11T12:57:22.559993022Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-11T12:57:22.61008322Z",
+          "end": "2026-12-11T12:57:22.728100659Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-11T12:57:22.783813473Z",
+          "end": "2026-12-11T12:57:22.783963474Z"
+        }
+      ]
     }
   ],
   "product": {
