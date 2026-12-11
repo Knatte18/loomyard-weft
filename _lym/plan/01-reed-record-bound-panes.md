@@ -5,6 +5,8 @@
 - `plan:internal/reedengine#liveRecordBindings` -> `func liveRecordBindings(records []StrandIdentity, live []LivePane) map[string]bool`
 - `plan:internal/reedengine#restoreRecordBindings` -> `func restoreRecordBindings(strands []Strand, records []StrandIdentity, anchor string, live []LivePane) []string`
 - `plan:internal/reedengine#Engine.serverRecordsLocked` -> `func (e *Engine) serverRecordsLocked() []StrandIdentity`
+- `plan:internal/reedengine#Engine.restoreRecordBindingsLocked` -> `func (e *Engine) restoreRecordBindingsLocked(st *ReedState, live []LivePane)`
+- `plan:internal/reedengine#Engine.launchPlannedStrandsLocked` -> `func (e *Engine) launchPlannedStrandsLocked(st *ReedState, toLaunch []Strand) (int, error)`
 
 **Edit:**
 - `internal/reedengine#planReconcile` -> `func planReconcile(strands []Strand, live []LivePane, windows []windowPane, policy reapPolicy, elsewhere map[string]string, recordBound map[string]bool) reconcilePlan`
@@ -16,6 +18,7 @@
 - `internal/reedengine#TestPlanReconcile`
 - `internal/reedengine#TestStrandIdentityRecords`
 - `internal/reedengine/doc.go`
+- `cmd/lym#fileLengthRatchet`
 
 **Uses:**
 - `internal/reedengine#StrandIdentityDir`
@@ -39,16 +42,28 @@ A pane in it is exempt from the untracked-pane reap and counts as bound for `any
 The binding-clear loop still reads the strands' own `PaneID`s alone.
 `reconcileLocked` passes `liveRecordBindings(e.serverRecordsLocked(), live)`.
 
-`Resume` restores bindings right after `listReconcilePanesLocked` and before `reconcileLocked`, so both reconcile and `planResumeLaunches` see them.
+`Resume` restores bindings through `restoreRecordBindingsLocked` right after `listReconcilePanesLocked` and before `reconcileLocked`, so both reconcile and `planResumeLaunches` see them.
 `restoreRecordBindings` sets, for each strand whose record (by GUID, and whose `Worktree` equals anchor, this engine's anchor) binds a live pane with a matching pid, that strand's `PaneID` to the binding, and clears the same pane id from any other strand of st that claims it.
 A record of another worktree restores nothing, so a GUID a tent swaps into its reed.json binds no other worktree's pane (D2's bound).
-It answers the GUIDs it changed; `Resume` logs them at Info and saves with the launches that follow.
-A strand a record binds live is then never relaunched over its own pane, and no other strand's launch replaces it.
+It answers the GUIDs it changed.
+`restoreRecordBindingsLocked` is the one helper every caller uses, in `internal/reedengine/identity.go`:
+it scans the engine's own server's records, calls `restoreRecordBindings` with this engine's anchor, logs the changed GUIDs at Info, and saves the state when any changed.
+`Resume` calls it on one line.
+On the paths this card guards (`Resume`, the `IfAbsent` add and the dead-name reclaim), a strand a record binds live is then never relaunched over its own pane, and no strand's launch there replaces it.
+A default-mode `RelaunchStrand` still takes its previous pane from reed.json and kills it (`internal/reedengine/spawn.go:96-103`, `hold.go:117`):
+a tent that writes another live strand's pane into a held strand ahead of it gets that pane killed on a host-side relaunch,
+which stays within the target worktree's session, as D3's bound accepts.
 A record whose pane is gone or whose pid differs restores nothing, so a cleared binding still relaunches.
 
-The add path decides liveness from reed.json's bindings in two more places, so both restore first, over the listing each already takes:
+The add path decides liveness from reed.json's bindings in two more places, so both call the helper first, over the listing each already takes:
 `AddStrandUnless`'s `IfAbsent` branch before `classifyIfAbsent`, and `reclaimDeadNameLocked` before its liveness check of the holder.
+Each edit in `strand.go` is a call of at most a few lines, since the file has little room under its length cap.
 A strand whose name matches a live record-bound strand is then a no-op add, never a relaunch over that pane or a reclaim that kills it.
+
+`lifecycle.go` is listed in `cmd/lym/filelength_test.go`'s ratchet, so it may only shrink.
+The loop of `Resume` that builds the launch set and launches, persists and re-applies the layout per strand moves out whole to `launchPlannedStrandsLocked`, in the new file `internal/reedengine/resumelaunch.go`, which `Resume` calls on one line.
+The move takes more lines out of `lifecycle.go` than the helper call and the restore call add, so the file's net change is negative.
+The card lowers `lifecycle.go`'s entry in `cmd/lym/filelength_test.go` to the file's new line count.
 
 D8: with reed.json and the records agreeing, as every session reed starts outside a tent leaves them, the spare names only panes reed.json already binds and the restore changes nothing,
 so the in-process reed path of a verb with `LYM_TENTED` unset acts as before and its existing tests pass unchanged.
@@ -64,4 +79,4 @@ The calls in `Resume` and the add path run with a live tmux server, which the ex
 `doc.go` gains the record reads of reconcile, resume and the add path beside its identity paragraph,
 and its untracked-pane reap bullet, which says every pane in a reed session is Selvage or a bound strand's pane, also names a pane a live identity record binds.
 
-**ImpactSummary:** planReconcile and ownWindowsHoldingNoStrand gain one parameter each; their only callers are reconcileLocked, planReconcile and TestPlanReconcile in reedengine; Resume, AddStrandUnless's IfAbsent branch, the dead-name reclaim and every launch's reconcile now spare or restore record-bound panes.
+**ImpactSummary:** planReconcile and ownWindowsHoldingNoStrand gain one parameter each; their only callers are reconcileLocked, planReconcile and TestPlanReconcile in reedengine; Resume, AddStrandUnless's IfAbsent branch, the dead-name reclaim and every launch's reconcile now spare or restore record-bound panes; Resume's launch loop moves unchanged to launchPlannedStrandsLocked, whose only caller is Resume.

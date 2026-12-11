@@ -26,11 +26,12 @@ D3 and D5: a brokered launch or replay never takes the path that warns and runs 
 
 `tenterSeams` gains `required bool`, zero meaning today's warn-and-go-on.
 With it set, `launchWithTenter`'s and `reviveLine`'s branches that find no tenter while the switch is on return an error naming `tenting.Absence()`'s cause.
-`tenting.Look()` answers the running lym binary, which runs tenter as a verb, so it finds none only off Linux or when that binary's path does not resolve (`internal/tenting/tenting.go:299-317`);
-the way forward names fixing that cause and restarting creel's daemon from a host shell, or turning `shuttle.tenting` off.
+`tenting.Look()` answers the running lym binary, which runs tenter as a verb, so on Linux outside go test it finds none only when that binary's path does not resolve, as when `/proc/self/exe` cannot be read (`internal/tenting/tenting.go:299-317`, `internal/selfexec/binary.go:48-68`);
+the way forward names the running lym binary's path not resolving, with a restart of creel's daemon from a host shell, or turning `shuttle.tenting` off.
 The switch off still launches and revives untented, as today.
 `Runner.RequireTenter` sets it on the runner's seams; `RevivalWrapRequiringTenter` is `RevivalWrap` with it set, the two sharing one body, and `RevivalWrap`'s signature and behaviour stay as they are.
-The host runner (card 8) calls both, so the guard holds for an ungated start, a gated kind's starts, the account relaunch and a replay.
+The host runner (card 8) calls both on the runner and engine it builds, so the guard holds for an ungated start, the account relaunch and a replay.
+For a gated kind it rests on card 8's pre-check that `tenting.Look()` answers a path, since the runners the kind's own wiring builds keep today's warn-and-go.
 What it skips: nothing; it turns a warning into a refusal for callers that ask.
 
 `RelaunchUnderAccount` relaunches the held strand guid's run in its strand, under the account the worktree resolves to now.
