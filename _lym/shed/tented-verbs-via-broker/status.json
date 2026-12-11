@@ -1,11 +1,11 @@
 {
-  "current_producer": "Plan-Burler-Review",
+  "current_producer": "Plan-Burler-Fix",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Plan-Burler-Review",
-    "last": "Plan-Bouncer → bounced to Plan-Burler-Review",
+    "now": "Plan-Burler-Fix",
+    "last": "Plan-Burler-Review → bounced to Plan-Burler-Fix",
     "wait": ""
   },
   "history": [
@@ -81,6 +81,30 @@
       "at": "2026-12-11T19:57:25Z",
       "started_at": "2026-12-11T19:57:02Z",
       "routed_to": "Plan-Burler-Review"
+    },
+    {
+      "producer": "Plan-Burler-Review",
+      "outcome": "stuck",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/tented-verbs-via-broker/_lym/reviews/plan/round-1-review.md",
+      "at": "2026-12-11T20:05:26Z",
+      "started_at": "2026-12-11T19:57:26Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "review",
+          "kind": "gate",
+          "start": "2026-12-11T20:05:26.130778083Z",
+          "end": "2026-12-11T20:05:26.131891044Z"
+        },
+        {
+          "gate": "round",
+          "kind": "gate",
+          "start": "2026-12-11T20:05:26.19184967Z",
+          "end": "2026-12-11T20:05:26.192395401Z"
+        }
+      ],
+      "budget_exempt": true,
+      "routed_to": "Plan-Burler-Fix"
     }
   ],
   "product": {
