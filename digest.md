@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:30:46Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:31:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## farm-node-carrie-followup-8a4e8d
@@ -1255,6 +1255,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 15:31 board-write by operator: changed T19 farm-node-carrie-followup-8a4e8d: depends_on; changed T21 board-raddle-wai-followup-38217f: depends_on; removed T13 gate-farm-first
 - 12-11 15:22 board-write by operator: changed T14 tenter-config-di-followup-9cd3e7: depends_on; changed T7 tent-creel-dobby: depends_on; changed T1 strand-identity-tent-check: depends_on; changed T2 tent-github-writ-followup-63b137: depends_on; removed T10 end-session-kills-shared-server; removed T6 tent-github-writes
 - 12-11 15:22 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 15:18 board-write by operator: changed T14 tenter-config-di-followup-9cd3e7: depends_on; changed T3 tented-tmpdir-per-session: depends_on; changed T5 tent-credentials-out: depends_on; changed T1 strand-identity-tent-check: depends_on; removed T4 tent-account-dir
