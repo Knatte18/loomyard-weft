@@ -1,0 +1,23 @@
+{
+  "fix_scope": "source",
+  "target_paths": null,
+  "target_id": "3a5a1bb26c1dfd6be14e307a901fb092c171819c",
+  "added_decisions": [
+    {
+      "title": "loom-resume targets the live parked driver",
+      "digest": "3c2966fd31055bb86db9d7eca187253d50906e19c0defe14527f47163c98ec1e"
+    },
+    {
+      "title": "Identity records lie per anchor",
+      "digest": "bccfa3a1ffb3a28daca901c3cd43fbb219932ba7e5e6b48574e713d1c39aa6b2"
+    },
+    {
+      "title": "No-tenter refusal names the lym binary",
+      "digest": "51bc6d44194fd65f1bf3767ced68d51cb0a3366d5cad4475e1f2ce061550f017"
+    },
+    {
+      "title": "Guards exempt the broker's spec forwarder by file",
+      "digest": "f06b302c4e232350026976ebb00c6294a7c239fa79eb43f3a2e6ed87d59be1b8"
+    }
+  ]
+}
