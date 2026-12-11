@@ -1,7 +1,13 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:08:40Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:08:42Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T21 board-raddle-wai-followup-38217f
+
+- 12-11 15:08 board-write by ly:orch: changed T21 board-raddle-wai-followup-38217f: profile none → solid
+- 12-11 15:08 board-write by ly:orch: changed T21 board-raddle-wai-followup-38217f: depends_on, handle E8 → T21, kind note → task, status none → draft
+- 12-11 14:31 board-write by operator: created E8 board-raddle-wai-followup-38217f (note)
 
 ## T19 farm-node-carrie-followup-8a4e8d
 
@@ -31,11 +37,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 14:12 board-write by ly:orch: changed E3 autonomy-levels-matrix: body
 - 12-11 11:59 board-write by ly:orch: changed E3 autonomy-levels-matrix: body
 - 12-11 11:59 board-write by ly:orch: created E3 autonomy-levels-matrix (note)
-
-## T21 board-raddle-wai-followup-38217f
-
-- 12-11 15:08 board-write by ly:orch: changed T21 board-raddle-wai-followup-38217f: depends_on, handle E8 → T21, kind note → task, status none → draft
-- 12-11 14:31 board-write by operator: created E8 board-raddle-wai-followup-38217f (note)
 
 ## T20 dag-batcher-run-followup-963d71
 
