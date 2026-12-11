@@ -4581,3 +4581,4 @@
 {"time":"2026-12-11T08:43:30.581825138Z","id":"be714c06ae1ecb8a","machine":"neve","actor":"ly:DOBBY","slug":"ts-worktree-no-node-modules","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T08:44:45.361523738Z","id":"3011ee82899b6c70","machine":"neve","actor":"operator","kind":"board-write","what":"removed T3 tenting-read-fails-closed; removed T10 halt-note-repeat-history","why":""}
 {"time":"2026-12-11T08:44:53.803980857Z","id":"3daca57995dfd872","machine":"neve","actor":"ly:DOBBY","slug":"tenting-read-fails-closed","kind":"landing","what":"tenting-read-fails-closed: landed as a6db4747060b","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
+{"time":"2026-12-11T08:48:39.164707497Z","id":"0618f01ec3b9d486","machine":"neve","actor":"ly:DOBBY","slug":"fresh-hub-reconcile-notice","kind":"run-start","what":"started the run's first pass","why":""}

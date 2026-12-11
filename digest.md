@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:44:53Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:48:39Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## fresh-hub-reconcile-notice
+
+- 12-11 08:48 run-start by ly:DOBBY: started the run's first pass
+- 12-11 08:01 board-write by ly:orch: changed T13 fresh-hub-reconcile-notice: released, status draft → none
+- 12-11 08:00 board-write by ly:orch: changed T13 fresh-hub-reconcile-notice: profile none → light, recipe none → darn
+- 12-11 08:00 board-write by ly:orch: changed T13 fresh-hub-reconcile-notice: handle B11 → T13, kind note → task, priority, status none → draft
 
 ## tenting-read-fails-closed
 
@@ -135,12 +142,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 08:00 board-write by ly:orch: changed T7 daemon-in-tent: profile none → solid, recipe none → darn
 - 12-11 08:00 board-write by ly:orch: changed T7 daemon-in-tent: handle B2 → T7, kind note → task, status none → draft
 - 12-10 20:16 board-write by ly:orch: created B2 daemon-in-tent (note)
-
-## T13 fresh-hub-reconcile-notice
-
-- 12-11 08:01 board-write by ly:orch: changed T13 fresh-hub-reconcile-notice: released, status draft → none
-- 12-11 08:00 board-write by ly:orch: changed T13 fresh-hub-reconcile-notice: profile none → light, recipe none → darn
-- 12-11 08:00 board-write by ly:orch: changed T13 fresh-hub-reconcile-notice: handle B11 → T13, kind note → task, priority, status none → draft
 
 ## prebuilt-prune-live
 
