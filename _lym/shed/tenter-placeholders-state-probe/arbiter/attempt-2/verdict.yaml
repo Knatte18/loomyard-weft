@@ -1,0 +1,13 @@
+verdict: resume
+reason: |-
+  Code-Review round 2 escalated with cause decision, at the perch's hard cap. The extra round is closed.
+  F1 (BLOCKING, design, ledger key session-tmpdir-violates-pattern-lym-files) is fixed. Commit f19fbe9ab edits pattern/PATTERN-lym-files.md § Temp root at all four sites the review asked for, as ruling parent-696837 ordered. The verifier closed it, and the ledger shows it resolved.
+  The live gate is not red (live_red false), and every input read. No BLOCKING finding is open.
+  F2 (MEDIUM, decision, ledger key tmpdir-per-worktree-not-per-session) is the only open finding. The record already settles it: ruling parent-dfbf2b keeps the per-worktree session directory, and its follow-up was filed as the board note tented-tmpdir-per-session.
+  The scope is closed, so the missing Added after Discussion entry cannot be recorded. My ruling below records the same call in the Rulings section and leaves no fixer work, so I accepted the round at the hard cap.
+verbs:
+  - |-
+    lym loom circling accept tenter-placeholders-state-probe --why "Round 2 at the hard cap: the verifier closed F1 (BLOCKING), since f19fbe9ab lands the PATTERN-lym-files Temp root change that ruling parent-696837 ordered. The live gate is not red. Arbiter ruling on F2 (MEDIUM, decision): keep the per-worktree session directory, as ruling parent-dfbf2b already does. Follow-up board note tented-tmpdir-per-session already filed. The ruling leaves no fixer work."
+rulings:
+  - finding: F2
+    call: Keep the per-worktree session directory, as ruling parent-dfbf2b does. A revival rebuilds its line from a stored line and has no session identity to key on. The per-session key and its cleanup are left to the board note tented-tmpdir-per-session, which is already filed.
