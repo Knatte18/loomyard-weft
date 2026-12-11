@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T13:35:06Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T13:35:17Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## B4 edit-loop-notice-fires-on-fixers
+
+- 12-11 13:35 board-write by ly:orch: changed B4 edit-loop-notice-fires-on-fixers: body
+- 12-11 13:30 board-write by ly:orch: created B4 edit-loop-notice-fires-on-fixers (note)
 
 ## dag-batcher-run-stops
 
@@ -9,10 +14,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 13:18 run-start by ly:DOBBY: started the run's first pass
 - 12-11 10:50 board-write by ly:orch: changed T30 dag-batcher-run-stops: released, status draft → none
 - 12-11 10:50 board-write by ly:orch: created T30 dag-batcher-run-stops (task); merged B2 dag-batcher-ignores-card-deps into dag-batcher-run-stops; merged B3 dag-estimate-code-symbol-path into dag-batcher-run-stops
-
-## B4 edit-loop-notice-fires-on-fixers
-
-- 12-11 13:30 board-write by ly:orch: created B4 edit-loop-notice-fires-on-fixers (note)
 
 ## running-project-body-uneditable
 
