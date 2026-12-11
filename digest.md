@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## tenter-policy-drift-check
 
+- 12-11 18:39 settle by ly:AUTONOMY: handed question #7530 on to ly:orch, because the answerer escalated: The records do not answer it, and two of the hand-on cases hold. The decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty; the entry's Idea line says only that a lym test compares "the grants lym writes for an agent" with tenter's lym-agent test data. The asker reports that lym writes no such grants, so the entry's premise is in question, and the records say nothing on what to do then. Option 1 adds a tracked lym-agent policy file beside internal/tenting, and option 2 adds a writer of _tenter/ on top. Both are a design choice the record leaves open and would widen the run's scope past a comparison test. Option 3 drops the task, which is the orch's call. The run has no plan under _lym/plan.
 - 12-11 18:39 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-11 18:39 settle by ly:AUTONOMY: started an answerer for question #7530 from ly:tenter-policy-drift-check:darn, because the answerer-start row gives lym the start at the run's level
 - 12-11 18:35 run-start by ly:DOBBY: started the run's first pass
