@@ -1,0 +1,16 @@
+{
+  "slug": "ts-farm-node-too-followup-f07ee1",
+  "handle": "T16",
+  "title": "Exercise the Node distribution send to a farm that lacks it",
+  "recipe": "darn",
+  "parent_branch": "main",
+  "landing_commit": "ba825d219ad5ab2bde6ce45ac4c662bd97848eb5",
+  "landing_time": "2026-12-11T14:48:52Z",
+  "kept_records": [
+    "_lym/discussion/decision-record.md",
+    "_lym/reviews",
+    "_lym/landing",
+    "_lym/kept/landing.json",
+    "_lym/kept/index-row.json"
+  ]
+}
