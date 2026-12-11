@@ -1,0 +1,14 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/discussion/decision-record.md",
+    "_lym/discussion/support-log.md"
+  ],
+  "target_id": "c2caa6e2e21b25aeaeabddb44a9d88e931db409271165e0812d81ab14c8c63db",
+  "added_decisions": [
+    {
+      "title": "Operator confirms the design: squash at the first dobby action of a new day",
+      "digest": "ceeb18e29914609d9de89c1e6e45d60891823337dd3fe003371c947fec52c351"
+    }
+  ]
+}
