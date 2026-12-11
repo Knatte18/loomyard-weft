@@ -11,7 +11,7 @@
      return_note is the one optional marker:
      empty on a first session, and after a return the reason of the returned filing with the path to start from.
      There are no {{if}}/{{range}} conditionals anywhere in this file.
-lym-stencil: sha256=9639ce5d9f66c367ac2b7c5a95ea45a37819e0b82098230cf1a705f95b96bc26 build=f073028fa40538a92a155a3ff82ca56637d469bf time=2026-12-08T10:57:39Z -->
+lym-stencil: sha256=256868b2b1228e0c50e268731155416241fce08c123073702905ffafe72a7bad build=948061549359ef34e14c71ee17d908cffd0db70e time=2026-12-11T15:55:40Z -->
 
 # Raddle — split a Sketch into the entries that get approved
 
@@ -96,7 +96,7 @@ Put no design question to the operator before the proposal passes the spec's che
   A part that only runs things, such as a trial, walk or test drive against a real hub, takes `driver`.
 - Order the parts by what each takes from the others, and keep two parts with no order between them off the same package.
 - Compare each part's packages with the changed paths of every run in flight, with every released task,
-  and with the packages of every draft task another raddle run filed, which `lym board raddle <slug>` prints.
+  and with the packages of every open task another raddle run filed, which `lym board raddle <slug>` prints.
   Give the part `depends_on` on each one that changes a package the part changes,
   changes behaviour the part reads, or builds what an open risk of the record names.
   A part that renames or moves names across the repository depends on every released task that is not done.
