@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## tented-token-expiry-restart
 
+- 12-11 12:53 settle by ly:AUTONOMY: handed question #7354 on to ly:orch, because the answerer escalated: The question asks a design choice the record leaves open. The decision record's Decisions, Scope and Constraints sections are empty, and the entry's Idea says only "renew the login outside the tent" without naming a mechanism. The entry's body states "lym never renews a token, since only Claude Code renews it", which leans toward option A, but whether `claude auth status` renews an expired token is unverified, and option B would overturn that stated rule; only the orch can accept that. The asker also proposes an ahead-of-time renewal within ~15 min of expiresAt for idle sessions, a trigger on StopFailure authentication errors, and an orch notice naming `lym claude login <account>` on failure. The entry names only detecting an expired token or a failed renewal, so the ahead-of-time renewal and the notice may widen the run's scope. The orch must decide on A or B and on whether these additions fit, and record that with lym loom decision add.
 - 12-11 12:53 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-11 12:53 settle by ly:AUTONOMY: started an answerer for question #7354 from ly:tented-token-expiry-restart:darn, because the answerer-start row gives lym the start at the run's level
 - 12-11 12:48 run-start by ly:DOBBY: started the run's first pass
