@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:55:42Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:55:44Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T4 pattern-lym-files-confined-state
+
+- 12-11 09:55 board-write by ly:orch: changed T4 pattern-lym-files-confined-state: depends_on, handle E4 → T4, kind note → task, status none → draft, because operator 2026-12-11 go-ahead item 4
+- 12-11 09:44 board-write by ly:orch: created E4 pattern-lym-files-confined-state (note), because F2 ruling on reed-replay-rewr-followup-f23a98: the pattern change is work the run does not do
 
 ## T3 review-spend-after-cuts
 
@@ -71,10 +76,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 09:10 board-write by ly:orch: changed T3 orch-exit-resume-followup-299ff4: profile none → light, recipe none → darn, because operator 2026-12-11 triage go-ahead on items 1-7
 - 12-11 09:10 board-write by ly:orch: changed T3 orch-exit-resume-followup-299ff4: handle E13 → T3, kind note → task, status none → draft, because operator 2026-12-11 triage go-ahead on items 1-7
 - 12-11 08:16 board-write by operator: created E13 orch-exit-resume-followup-299ff4 (note)
-
-## E4 pattern-lym-files-confined-state
-
-- 12-11 09:44 board-write by ly:orch: created E4 pattern-lym-files-confined-state (note), because F2 ruling on reed-replay-rewr-followup-f23a98: the pattern change is work the run does not do
 
 ## ts-worktree-no-node-modules
 
