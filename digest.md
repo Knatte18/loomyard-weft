@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T15:33:28Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T15:34:05Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## board-raddle-wai-followup-38217f
+
+- 12-11 15:34 run-start by ly:DOBBY: started the run's first pass
+- 12-11 15:09 board-write by ly:orch: changed T21 board-raddle-wai-followup-38217f: released, status draft → none
+- 12-11 15:08 board-write by ly:orch: changed T21 board-raddle-wai-followup-38217f: profile none → solid
+- 12-11 15:08 board-write by ly:orch: changed T21 board-raddle-wai-followup-38217f: depends_on, handle E8 → T21, kind note → task, status none → draft
+- 12-11 14:31 board-write by operator: created E8 board-raddle-wai-followup-38217f (note)
 
 ## language-format-lint
 
@@ -110,13 +118,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 15:08 board-write by ly:orch: changed T20 dag-batcher-run-followup-963d71: profile none → solid
 - 12-11 15:08 board-write by ly:orch: changed T20 dag-batcher-run-followup-963d71: handle E13 → T20, kind note → task, status none → draft
 - 12-11 13:39 board-write by operator: created E13 dag-batcher-run-followup-963d71 (note)
-
-## T21 board-raddle-wai-followup-38217f
-
-- 12-11 15:09 board-write by ly:orch: changed T21 board-raddle-wai-followup-38217f: released, status draft → none
-- 12-11 15:08 board-write by ly:orch: changed T21 board-raddle-wai-followup-38217f: profile none → solid
-- 12-11 15:08 board-write by ly:orch: changed T21 board-raddle-wai-followup-38217f: depends_on, handle E8 → T21, kind note → task, status none → draft
-- 12-11 14:31 board-write by operator: created E8 board-raddle-wai-followup-38217f (note)
 
 ## close-window-after-run-shed
 
@@ -335,7 +336,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 18:30 board-write by ly:orch: changed P7 closed-area: brief, because Bring P7 up to what tenter-wraps-each-agent built in c8d19684a, per the board tidy report
 - 12-10 17:24 board-write by ly:orch: changed P7 closed-area: body, record_body_sha256, title; replaced the decision record of P7 closed-area
 - 12-10 17:19 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
-- 12-10 15:33 settle by ly:AUTONOMY: offered the draft offer of closed-area in one batched draft-offer item, because its entries stood unchanged for the quiet window
 
 ## B5 raddle-task-never-waits
 
@@ -1176,7 +1176,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 17:02 run-start by ly:DOBBY: started the run's first pass
 - 12-10 17:02 board-write by ly:orch: changed T6 hub-events-commits-unpushed: released, status draft → none
 - 12-10 17:02 board-write by ly:orch: changed T6 hub-events-commits-unpushed: body, issues, labels, title; merged B1 bolt-lym-commits-unpushed into hub-events-commits-unpushed
-- 12-10 15:33 settle by ly:AUTONOMY: offered the draft offer of hub-events-commits-unpushed in one batched draft-offer item, because its entries stood unchanged for the quiet window
 
 ## E4 tenting-restarts-sessions
 
@@ -1375,5 +1374,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 15:46 board-write by operator: changed T11 drop-hub-max-runs: depends_on; removed T9 root-driven-beam
 - 12-10 15:43 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-10 15:40 board-write by operator: changed T8 heddle-text-cut: depends_on; removed T5 heddle-shared-operator-layer; removed T10 sonnet-fan-bench
-- 12-10 15:33 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
