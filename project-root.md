@@ -1,6 +1,6 @@
 # P0 Root: entries under no project
 
-Rendered 2026-12-11 09:11 UTC; every age below is as of then.
+Rendered 2026-12-11 09:12 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 Owner `neve`
@@ -10,20 +10,20 @@ Autonomy **full** · Triage cadence _batch_ (default) · Triage types _bug_ (def
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (3)
+## Running (4)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Run watch posts halted for a run at Code-Bouncer that is running** | [`run-watch-halted-while-running`](design-run-watch-halted-while-running.md) | darn · light | starting · Worktree-Create | neve |  | 11m<br>1m | dobby |
+| T2 | **Run watch posts halted for a run at Code-Bouncer that is running** | [`run-watch-halted-while-running`](design-run-watch-halted-while-running.md) | darn · light | starting · Open-Window | neve |  | 12m<br>1m | dobby |
+| T4 | **Ship all four board types, bug, enhancement, feature and research, with a new hub** | [`new-board-no-feature-type`](design-new-board-no-feature-type.md) | darn · speed | starting · Worktree-Create | neve |  | 1h<br>1m | board |
 | T12 | **A fresh TypeScript task worktree has no node_modules, so npx fetches strangers** | [`ts-worktree-no-node-modules`](design-ts-worktree-no-node-modules.md) | darn · solid | landing · Finalize | neve | `B [2]` | 1h<br>1h | gate, shuttle |
 | T13 | **A fresh clone warns that the build changed what the new hub config means** | [`fresh-hub-reconcile-notice`](design-fresh-hub-reconcile-notice.md) | darn · light | Code-Burler-Fix | neve | `B [2]` | 1h<br>1h | config, fabric |
 
-## Ready (2)
+## Ready (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T3 | **Exit note on the fresh restart after a late resume refusal** | [`orch-exit-resume-followup-299ff4`](design-orch-exit-resume-followup-299ff4.md) | darn · light |  | 1 |  | 55m<br>1m | orch |
-| T4 | **Ship all four board types, bug, enhancement, feature and research, with a new hub** | [`new-board-no-feature-type`](design-new-board-no-feature-type.md) | darn · speed |  | 2 |  | 1h<br>1m | board |
 
 ## Research (2)
 
