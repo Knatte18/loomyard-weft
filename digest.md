@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T17:18:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T17:19:36Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## S1 autonomy-presence-levels
@@ -506,7 +506,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 18:30 board-write by ly:orch: changed P7 closed-area: body, because Bring P7 body up to what tenter-wraps-each-agent built in c8d19684a, per the board tidy report
 - 12-10 18:30 board-write by ly:orch: changed P7 closed-area: brief, because Bring P7 up to what tenter-wraps-each-agent built in c8d19684a, per the board tidy report
 - 12-10 17:24 board-write by ly:orch: changed P7 closed-area: body, record_body_sha256, title; replaced the decision record of P7 closed-area
-- 12-10 17:19 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 
 ## B5 raddle-task-never-waits
 
@@ -1347,6 +1346,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 17:19 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 17:07 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 17:03 board-write by operator: removed T14 tented-token-ren-followup-53dc8a; removed T4 gate-tier-refusal-pointer; removed T5 session-title-strand-name
 - 12-11 16:55 board-write by operator: changed T10 friction-reflect-stub: depends_on; removed T6 friction-handoff-close-window
