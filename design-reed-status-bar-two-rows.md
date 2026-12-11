@@ -2,8 +2,6 @@
 
 `reed-status-bar-two-rows` · Task · enhancement, reed
 
-Depends on: [`tmux-verbs-outside-tent`](design-tmux-verbs-outside-tent.md)
-
 ## Seen
 
 Reed's status bar has gained so many buttons and fields that it is getting crowded (operator, 2026-12-11).

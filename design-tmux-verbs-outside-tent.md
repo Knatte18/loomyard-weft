@@ -1,6 +1,6 @@
 # Route the verbs that need reed's tmux server through a lym daemon outside the tent
 
-`tmux-verbs-outside-tent` · Task · sketch, reed, shuttle, creel · starting · Worktree-Create
+`tmux-verbs-outside-tent` · Task · sketch, reed, shuttle, creel · running · Raddle-Write
 
 Decision record: [Sketch](decision-tmux-verbs-outside-tent.md)
 
