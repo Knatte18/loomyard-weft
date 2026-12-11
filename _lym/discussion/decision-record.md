@@ -47,6 +47,12 @@ The second is worth doing either way, so the failure names its cause.
 
 ## Decisions
 
+### Added after Discussion (parent, 2026-12-11): Back channel over D-Bus with godbus; the journal stays as fallback
+
+Decision: Build the D-Bus back channel: lym exports one method on its own session-bus connection, passes its unique name into each script, and the script reports with callDBus. The dependency github.com/godbus/dbus/v5 is allowed. The journal read stays as the fallback when the bus connection or export fails. Also detect an unreadable user journal and fail the run at once with that reason when the bus channel is not available either, instead of timing out.
+
+Rationale: Only a back channel off the journal makes tiling work for a domain user whose messages land in the system journal; godbus is the standard pure-Go D-Bus library. Keeping the journal as fallback limits the regression risk on machines where it works today, since the change can be proven live only by the hand-run contract test.
+
 ## Constraints
 
 ## Auto-mode assumptions
