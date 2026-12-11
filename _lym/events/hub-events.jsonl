@@ -4446,3 +4446,4 @@
 {"time":"2026-12-11T07:10:08.687701586Z","id":"76651e4638b29d6f","machine":"neve","actor":"ly:orch","kind":"config-change","what":"claude.pacing.weights.window_room absent → 0 in the default layer","why":""}
 {"time":"2026-12-11T07:13:26.566975543Z","id":"a51275583958d6f8","machine":"neve","actor":"ly:DOBBY","slug":"tent-policy-probe","kind":"run-start","what":"started the run's first pass","why":""}
 {"time":"2026-12-11T07:13:55.257157576Z","id":"076b73805251f232","machine":"neve","actor":"operator","kind":"board-write","what":"changed T6 tent-policy-probe: depends_on; changed B3 tenting-read-fails-closed: depends_on; removed T5 worktree-config-no-exec","why":""}
+{"time":"2026-12-11T07:13:56.355109835Z","id":"f81f8dc7f00fdaf2","machine":"neve","actor":"ly:DOBBY","slug":"worktree-config-no-exec","kind":"landing","what":"worktree-config-no-exec: landed as 44a3bf285e7d","why":"","class":"landing","beam":"loomyard","delivery":"batched"}
