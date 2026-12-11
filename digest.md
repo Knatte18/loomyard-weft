@@ -5,6 +5,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## finalize-gate-reruns-on-move
 
+- 12-11 20:03 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
 - 12-11 20:03 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-1
 - 12-11 20:03 settle by arbiter: circling accept: Code-Bouncer round 1, because Arbiter ruling on F3: Expected item 1 is met by the existing parent lock and landing queue, which hold the parent still during the locked Finalize gate and batch siblings; the lock-free pre-verify is deliberately lockless and its rerun over a non-inert parent move is an accepted gap, while inert-only moves now carry. F1 and F2 fixed; no BLOCKING finding; live gate green.
 - 12-11 19:49 run-start by ly:DOBBY: started the run's first pass
