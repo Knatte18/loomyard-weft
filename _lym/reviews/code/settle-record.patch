@@ -1,0 +1,323 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 84f49200b..1277954cd 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -45,7 +45,7 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/loomcli/decision.go":            2154,
+ 	"internal/loomcli/landingdeps.go":         1329,
+ 	"internal/loomcli/wiring.go":              1668,
+-	"internal/orchcli/start.go":               1043,
++	"internal/orchcli/start.go":               1041,
+ 	"internal/orchengine/watcher.go":          1440,
+ 	"internal/pairteardown/teardown.go":       1109,
+ 	"internal/planparser/validate.go":         1457,
+diff --git a/contracts/stencils/orch/orch-template-exit-relaunch.md b/contracts/stencils/orch/orch-template-exit-relaunch.md
+index d887b994f..3a4ae2bf4 100644
+--- a/contracts/stencils/orch/orch-template-exit-relaunch.md
++++ b/contracts/stencils/orch/orch-template-exit-relaunch.md
+@@ -2,4 +2,4 @@
+      RenderExitRelaunchNote (internal/orchengine/prompt.go) renders it.
+      It must render to ONE line.
+      Its one marker is {{.beam}}, the slug of the beam the orch serves; it is empty for the prime's orch. -->
+-[lym orch watcher] Your previous session was ended from its pane, so lym relaunched you from your last handoff. In your first reply, tell the operator that leaving the orch relaunches it, {{if .beam}}that the stop button on the status bar of the beam {{.beam}}, which runs `lym beam stop {{.beam}}`, ends that beam, {{end}}and that `lym area stop`, run from a host shell, ends the whole hub, or, for a hub that runs in no area, the stop button on the prime's status bar.
++[lym orch watcher] Your session was ended from its pane, and lym relaunched you. In your first reply, tell the operator that leaving the orch relaunches it, {{if .beam}}that the stop button on the status bar of the beam {{.beam}}, which runs `lym beam stop {{.beam}}`, ends that beam, {{end}}and that `lym area stop`, run from a host shell, ends the whole hub, or, for a hub that runs in no area, the stop button on the prime's status bar.
+diff --git a/internal/orchcli/doc.go b/internal/orchcli/doc.go
+index 3283fe540..af391bf39 100644
+--- a/internal/orchcli/doc.go
++++ b/internal/orchcli/doc.go
+@@ -77,7 +77,8 @@
+ // # The watcher relaunches an orch that was left
+ //
+ // An orch session ended in its pane, as with Ctrl+C twice, is relaunched by its watcher, in the prime and in a beam.
+-// The relaunch takes `start.lock` and launches fresh from the last note.
++// The relaunch takes `start.lock` and resumes the recorded session, so the orch keeps its conversation;
++// it launches fresh from the last note only where this machine holds no transcript of that session.
+ // Its prompt has the orch tell the operator that the beam's stop button, `lym beam stop <slug>`, ends a beam,
+ // and that `lym area stop` ends the whole hub.
+ //
+diff --git a/internal/orchcli/launchnote.go b/internal/orchcli/launchnote.go
+new file mode 100644
+index 000000000..cb75ff91d
+--- /dev/null
++++ b/internal/orchcli/launchnote.go
+@@ -0,0 +1,29 @@
++// launchnote.go holds the note a launch of the orch joins to its prompt.
++// The note also says whether a resume of the recorded session carries it.
++
++package orchcli
++
++// launchNote is a note a launch of the orch joins to its prompt.
++// The zero launchNote joins nothing.
++type launchNote struct {
++	// text is the note; empty joins nothing.
++	text string
++	// onResume has a resume's restart prompt carry text too; otherwise only a fresh launch's prompt does.
++	onResume bool
++}
++
++// forResume returns the text a resume's restart prompt joins: text when onResume is set, else nothing.
++func (n launchNote) forResume() string {
++	if n.onResume {
++		return n.text
++	}
++	return ""
++}
++
++// joinNote returns prompt with note joined after a blank line, or prompt alone when note is empty.
++func joinNote(prompt, note string) string {
++	if note == "" {
++		return prompt
++	}
++	return prompt + "\n\n" + note
++}
+diff --git a/internal/orchcli/start.go b/internal/orchcli/start.go
+index 50ea3dbb5..dc7a5669a 100644
+--- a/internal/orchcli/start.go
++++ b/internal/orchcli/start.go
+@@ -694,7 +694,7 @@ func (c *orchCLI) startOrch(note string) (BeamUpReport, error) {
+ 				st.RunDir = renewal.RunDir
+ 			}
+ 		}
+-		_, source, err := c.relaunchStrand(st, strand, hasStrand, note, false, &report)
++		_, source, err := c.relaunchStrand(st, strand, hasStrand, launchNote{text: note}, false, &report)
+ 		if err != nil {
+ 			return report, err
+ 		}
+@@ -767,7 +767,7 @@ func (c *orchCLI) renewOrchAccount(strand reedengine.StrandStatus, always bool,
+ 	}
+ 	st.RunDir = renewal.RunDir
+ 	logger.Info("orch: relaunching the orch on another account", "strandGUID", strand.GUID, "account", renewal.Account.Number, "reason", renewal.Reason)
+-	_, source, err := c.relaunchStrand(st, strand, true, "", false, report)
++	_, source, err := c.relaunchStrand(st, strand, true, launchNote{}, false, report)
+ 	if err != nil {
+ 		return "", c.restoreRunAccount(strand.GUID, renewal, err)
+ 	}
+@@ -812,8 +812,8 @@ func (c *orchCLI) restoreRunAccount(guid string, renewal shuttleengine.RunAccoun
+ // It runs directly, deciding nothing about whether the orch is already running and waiting for no watcher to go.
+ // The live strand and the watcher calling it would read as a running orch.
+ // The session st records is resumed; with fresh set the recorded session id is cleared and the launch starts fresh.
+-// note joins the prompt of a fresh launch, and no watcher is spawned.
+-func (c *orchCLI) relaunchOrch(st orchengine.State, fresh bool, note string) (string, error) {
++// note joins the launch's prompt as its onResume says, and no watcher is spawned.
++func (c *orchCLI) relaunchOrch(st orchengine.State, fresh bool, note launchNote) (string, error) {
+ 	strands, err := c.strands.Strands()
+ 	if err != nil {
+ 		return "", err
+@@ -837,7 +837,7 @@ func (c *orchCLI) relaunchOrch(st orchengine.State, fresh bool, note string) (st
+ // A launch whose pointer names the role records the reread as owed until the session answers that pointer.
+ // It returns the new strand's GUID and the prompt source of the launch.
+ // With fresh set the recorded session id is cleared first, so the launch starts fresh.
+-func (c *orchCLI) relaunchStrand(st orchengine.State, strand reedengine.StrandStatus, hasStrand bool, note string, fresh bool, report *BeamUpReport) (guid, source string, err error) {
++func (c *orchCLI) relaunchStrand(st orchengine.State, strand reedengine.StrandStatus, hasStrand bool, note launchNote, fresh bool, report *BeamUpReport) (guid, source string, err error) {
+ 	if fresh {
+ 		st.SessionID = ""
+ 	}
+@@ -898,11 +898,12 @@ func (c *orchCLI) relaunchStrand(st orchengine.State, strand reedengine.StrandSt
+ // A resume refused because this machine holds no transcript of the session launches fresh,
+ // and the session it gave up is named as abandoned; every other failed resume fails the start.
+ // A fresh launch takes the last completed handoff, else the start stencil, and note joins its prompt.
++// A resume's restart prompt carries note too when its onResume is set.
+ // Either launch starts with remote control on under remoteControlName when it is non-empty.
+ // namesRole reports whether the launch's pointer names the role file, as every fresh launch's does.
+-func (c *orchCLI) launchOrch(st orchengine.State, note, remoteControlName string) (started startedSession, source, abandoned string, namesRole bool, err error) {
++func (c *orchCLI) launchOrch(st orchengine.State, note launchNote, remoteControlName string) (started startedSession, source, abandoned string, namesRole bool, err error) {
+ 	if st.SessionID != "" {
+-		started, reread, err := c.resumeOrch(st, remoteControlName)
++		started, reread, err := c.resumeOrch(st, remoteControlName, note.forResume())
+ 		if err == nil {
+ 			return started, orchengine.SourceResume, "", reread, nil
+ 		}
+@@ -916,10 +917,7 @@ func (c *orchCLI) launchOrch(st orchengine.State, note, remoteControlName string
+ 	if err != nil {
+ 		return startedSession{}, "", abandoned, false, err
+ 	}
+-	prompt = orchengine.WithPresence(c.paths, prompt)
+-	if note != "" {
+-		prompt += "\n\n" + note
+-	}
++	prompt = joinNote(orchengine.WithPresence(c.paths, prompt), note.text)
+ 	started, err = c.starter.StartSession(c.orchSpec(prompt, time.Now(), remoteControlName))
+ 	return started, source, abandoned, true, err
+ }
+@@ -929,15 +927,15 @@ func (c *orchCLI) launchOrch(st orchengine.State, note, remoteControlName string
+ // so the pointer asks for a reread of the role only when the session may not hold it current.
+ // reread reports whether it asked for one.
+ // The resume stays on the account the record of st's run directory names, when st records one.
+-// Remote control is on under remoteControlName when it is non-empty.
++// Remote control is on under remoteControlName when it is non-empty, and a non-empty note joins the restart prompt.
+ // A resume refused for a live holder ends that holder when it is this worktree's registered orch, then resumes once more.
+ // Any other holder refuses, naming its pid.
+-func (c *orchCLI) resumeOrch(st orchengine.State, remoteControlName string) (started startedSession, reread bool, err error) {
++func (c *orchCLI) resumeOrch(st orchengine.State, remoteControlName, note string) (started startedSession, reread bool, err error) {
+ 	restart, reread, err := orchengine.RenderRestartPromptFor(c.stencilsDir, c.paths.RolePath, st)
+ 	if err != nil {
+ 		return startedSession{}, false, err
+ 	}
+-	spec := c.orchSpec(orchengine.WithPresence(c.paths, restart), time.Now(), remoteControlName)
++	spec := c.orchSpec(joinNote(orchengine.WithPresence(c.paths, restart), note), time.Now(), remoteControlName)
+ 	spec.ResumeSessionID, spec.ResumeRunDir, spec.SkipSkillLoadTurn = st.SessionID, st.RunDir, true
+ 	started, err = c.starter.StartSession(spec)
+ 	var held *shuttleengine.SessionHeldError
+diff --git a/internal/orchcli/start_test.go b/internal/orchcli/start_test.go
+index 54525c45b..a0c3b3485 100644
+--- a/internal/orchcli/start_test.go
++++ b/internal/orchcli/start_test.go
+@@ -876,7 +876,7 @@ func TestRelaunchOrch_RestartsOverTheLiveLimitedStrand(t *testing.T) {
+ 			}
+ 			saveSeedState(t, h, orchengine.State{Phase: orchengine.PhaseIdle, Strand: "limited", SessionID: recordedTestSessionID, UsageLimitAt: time.Now()})
+ 
+-			guid, err := h.cli.relaunchOrch(h.state(t), tt.fresh, tt.note)
++			guid, err := h.cli.relaunchOrch(h.state(t), tt.fresh, launchNote{text: tt.note})
+ 			if err != nil || guid != "new-guid" {
+ 				t.Fatalf("relaunchOrch = %q, %v; want new-guid and no error", guid, err)
+ 			}
+@@ -902,6 +902,51 @@ func TestRelaunchOrch_RestartsOverTheLiveLimitedStrand(t *testing.T) {
+ 	}
+ }
+ 
++func TestRelaunchAfterExit_ResumesTheSessionWithTheExitNote(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++
++	tests := []struct {
++		name string
++		// resumeErr is what the resume fails with; nil starts it.
++		resumeErr error
++		// wantResumes is the session id each launch resumed, in launch order, empty for a fresh launch.
++		wantResumes []string
++		// wantSaved is the session id the saved state records afterwards.
++		wantSaved string
++	}{
++		{name: "ResumesTheRecordedSession", wantResumes: []string{recordedTestSessionID}, wantSaved: recordedTestSessionID},
++		{
++			name:      "LaunchesFreshWhenThisMachineHoldsNoTranscript",
++			resumeErr: shuttleengine.ErrNoTranscript, wantResumes: []string{recordedTestSessionID, ""}, wantSaved: "minted-id",
++		},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++
++			h := newStartHarness(t, reedengine.StrandStatus{GUID: "exited", Name: "orch", Present: true, OwnWindow: true})
++			h.starter.resumeErr = tt.resumeErr
++			saveSeedState(t, h, orchengine.State{Phase: orchengine.PhaseIdle, Strand: "exited", SessionID: recordedTestSessionID})
++
++			next, err := h.cli.relaunchAfterExit(h.state(t), "payments")
++			if err != nil || next.Strand != "new-guid" || next.SessionID != tt.wantSaved {
++				t.Fatalf("relaunchAfterExit = %+v, %v; want strand new-guid, session %q and no error", next, err, tt.wantSaved)
++			}
++			var resumes []string
++			for _, spec := range h.starter.specs {
++				resumes = append(resumes, spec.ResumeSessionID)
++			}
++			if !slices.Equal(resumes, tt.wantResumes) {
++				t.Fatalf("resumed sessions = %q; want %q", resumes, tt.wantResumes)
++			}
++			if prompt := h.starter.specs[len(h.starter.specs)-1].Prompt; !strings.Contains(prompt, "`lym beam stop payments`") {
++				t.Errorf("launch prompt = %q; want the exit note naming `lym beam stop payments`", prompt)
++			}
++		})
++	}
++}
++
+ // starterFunc adapts a function to sessionStarter.
+ type starterFunc func(shuttleengine.Spec) (startedSession, error)
+ 
+diff --git a/internal/orchcli/watch.go b/internal/orchcli/watch.go
+index 109b54900..f4fd6080d 100644
+--- a/internal/orchcli/watch.go
++++ b/internal/orchcli/watch.go
+@@ -190,25 +190,24 @@ func reapInheritedChildren() {
+ }
+ 
+ // relaunchAfterExit relaunches, for the watcher, the orch whose session asked records ended in its pane.
+-// The launch is fresh, from the last handoff, and its prompt carries the note naming how to end the beam and the hub.
+-func (c *orchCLI) relaunchAfterExit(asked orchengine.State) (orchengine.State, error) {
+-	slug, err := c.beamSlug()
+-	if err != nil {
+-		return asked, err
+-	}
++// slug names the beam the orch serves, empty for the prime's orch.
++// The relaunch resumes the recorded session, so the orch keeps its conversation,
++// and it launches fresh from the last handoff only where this machine holds no transcript of that session.
++// Either prompt carries the note naming how to end the beam and the hub.
++func (c *orchCLI) relaunchAfterExit(asked orchengine.State, slug string) (orchengine.State, error) {
+ 	note, err := orchengine.RenderExitRelaunchNote(c.stencilsDir, slug)
+ 	if err != nil {
+ 		return asked, err
+ 	}
+-	return c.restartForWatcher(asked, true, note)
++	return c.restartForWatcher(asked, false, launchNote{text: note, onResume: true})
+ }
+ 
+ // restartForWatcher runs the watcher's restart of the orch session asked records, under start.lock.
+-// note joins the prompt of a fresh launch.
++// note joins the launch's prompt as its onResume says.
+ // It returns the state the watcher goes on with.
+ // Whoever held the lock first may have replaced or removed the strand of asked;
+ // then nothing is relaunched, and the persisted state is returned.
+-func (c *orchCLI) restartForWatcher(asked orchengine.State, fresh bool, note string) (orchengine.State, error) {
++func (c *orchCLI) restartForWatcher(asked orchengine.State, fresh bool, note launchNote) (orchengine.State, error) {
+ 	startLock, err := lock.AcquireWriteLock(c.paths.StartLockPath)
+ 	if err != nil {
+ 		return asked, err
+@@ -304,9 +303,19 @@ A second watcher finding the first alive reports already_running and exits.`,
+ 				},
+ 			})
+ 			relaunch := func(fresh bool) func(orchengine.State) (orchengine.State, error) {
+-				return func(st orchengine.State) (orchengine.State, error) { return c.restartForWatcher(st, fresh, "") }
++				return func(st orchengine.State) (orchengine.State, error) {
++					return c.restartForWatcher(st, fresh, launchNote{})
++				}
++			}
++			// The slug is read at the relaunch: a watcher that finds another one running needs no worktree list.
++			exited := func(st orchengine.State) (orchengine.State, error) {
++				slug, err := c.beamSlug()
++				if err != nil {
++					return st, err
++				}
++				return c.relaunchAfterExit(st, slug)
+ 			}
+-			watcher.WatchRestart(orchengine.OrchRestart{Resume: relaunch(false), Fresh: relaunch(true), Exited: c.relaunchAfterExit})
++			watcher.WatchRestart(orchengine.OrchRestart{Resume: relaunch(false), Fresh: relaunch(true), Exited: exited})
+ 			watcher.WatchBinary(selfexec.New().Check)
+ 			runErr := watcher.Run(ctx, time.Sleep)
+ 
+diff --git a/internal/orchengine/doc.go b/internal/orchengine/doc.go
+index 1f8a66eff..e71319dfd 100644
+--- a/internal/orchengine/doc.go
++++ b/internal/orchengine/doc.go
+@@ -265,8 +265,10 @@
+ //
+ // Leaving the orch session, as with Ctrl+C twice, ends it in its pane and leaves the strand tracked: StrandExited.
+ // A watcher told a `WatchRestart` then relaunches the orch, the prime's and a beam's alike, through OrchRestart.Exited.
+-// The relaunch launches fresh from State.LastHandoff, with RenderExitRelaunchNote joined to its prompt,
+-// so the relaunched orch tells the operator how to end the beam and the whole hub.
++// The relaunch resumes State.SessionID's session, so the orch keeps its conversation,
++// and it launches fresh from State.LastHandoff only where this machine holds no transcript of that session.
++// RenderExitRelaunchNote joins either prompt.
++// The relaunched orch so tells the operator how to end the beam and the whole hub.
+ // A beam's owner check runs first, so a beam another machine owns is stopped instead.
+ // A session that ended within a minute of its launch is not relaunched, so a session that cannot stay up never loops;
+ // the watcher ends then, as it does after a failed relaunch.
+diff --git a/internal/orchengine/restart.go b/internal/orchengine/restart.go
+index a2eb86173..d72b1e992 100644
+--- a/internal/orchengine/restart.go
++++ b/internal/orchengine/restart.go
+@@ -1,6 +1,6 @@
+ // restart.go holds the watcher's restarts of the orch's session.
+ // A usage limit moves it onto another account, and a refused resume starts it fresh.
+-// A session ended in its pane relaunches from the last handoff.
++// A session ended in its pane relaunches.
+ 
+ package orchengine
+ 
+@@ -39,7 +39,7 @@ type OrchRestart struct {
+ 	Resume func(State) (State, error)
+ 	// Fresh launches the orch fresh, with no recorded session to resume.
+ 	Fresh func(State) (State, error)
+-	// Exited relaunches the orch from its last handoff after its session ended in its pane.
++	// Exited relaunches the orch after its session ended in its pane, resuming that session where it can.
+ 	// Its launch prompt tells the orch to tell the operator how to end the beam and the whole hub.
+ 	Exited func(State) (State, error)
+ }
