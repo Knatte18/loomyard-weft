@@ -1,0 +1,2060 @@
+diff --git a/cmd/lym/filelength_test.go b/cmd/lym/filelength_test.go
+index 84f49200b..e265f9fbb 100644
+--- a/cmd/lym/filelength_test.go
++++ b/cmd/lym/filelength_test.go
+@@ -38,9 +38,8 @@ var fileLengthRatchet = map[string]int{
+ 	"internal/fabriccli/fabric.go":            1034,
+ 	"internal/fabricengine/destroy.go":        2971,
+ 	"internal/fabricengine/pushclassified.go": 1098,
+-	"internal/gatecli/tierrun.go":             1064,
+ 	"internal/gateslot/runlog.go":             1038,
+-	"internal/landingshed/finalize.go":        1705,
++	"internal/landingshed/finalize.go":        1701,
+ 	"internal/loomcli/checklist.go":           1032,
+ 	"internal/loomcli/decision.go":            2154,
+ 	"internal/loomcli/landingdeps.go":         1329,
+diff --git a/internal/farmserve/doc.go b/internal/farmserve/doc.go
+index 8838eb83f..f7b2f7779 100644
+--- a/internal/farmserve/doc.go
++++ b/internal/farmserve/doc.go
+@@ -121,7 +121,8 @@
+ // So does a grant that finds the root's free space under its floor.
+ // The queue report names the hold meanwhile.
+ // A trim then removes their least recently used items until they hold three quarters of the bound.
+-// It never removes a binary a live process runs.
++// It never removes a binary a live process runs, nor a prebuilt binary a run holds.
++// No other item takes a held binary's place, so the caches may then stay over that target.
+ // A file's last use is its modification time, which Go's build cache and the prebuilt binaries set on a use.
+ // A module the module cache holds extracted is one item, removed whole, and the log is emptied in place.
+ // So is a package version of the NuGet global packages folder.
+diff --git a/internal/farmserve/trim.go b/internal/farmserve/trim.go
+index b844ee31c..2ac70f0a6 100644
+--- a/internal/farmserve/trim.go
++++ b/internal/farmserve/trim.go
+@@ -9,8 +9,10 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
++	"strings"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/gaterun"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ )
+@@ -38,8 +40,13 @@ const (
+ 	// itemHeldParts is a dependency a cache marks as held: its marker, removed first, and then the parts it lists.
+ 	// A dependency kind that keeps such a marker fills it, as uv-lock does for a Python package version.
+ 	itemHeldParts
++	// itemPrebuilt is a prebuilt binary, which stays while a run holds it.
++	itemPrebuilt
+ )
+ 
++// errItemHeld is the removal of an item that stays because a run holds it or its store is in use.
++var errItemHeld = errors.New("the item is held")
++
+ // cacheItem is one thing a trim may remove.
+ type cacheItem struct {
+ 	path  string
+@@ -102,7 +109,8 @@ func (r *ramRoot) pressure() (string, error) {
+ }
+ 
+ // trim removes the caches' least recently used items until they hold three quarters of their bound or less.
+-// It never removes a binary a live process runs.
++// It never removes a binary a live process runs, nor a prebuilt binary a run holds.
++// No other item takes a held binary's place, so the caches may then stay over that target.
+ // A removal that fails is logged.
+ func (r *ramRoot) trim() {
+ 	items, err := r.cacheItems(runningBinaries())
+@@ -112,19 +120,26 @@ func (r *ramRoot) trim() {
+ 	}
+ 	chosen := chooseTrim(items, r.boundMB<<20)
+ 	var freed int64
++	removed := 0
+ 	for _, item := range chosen {
+-		if err := removeItem(item); err != nil && !errors.Is(err, fs.ErrNotExist) {
++		err := removeItem(item)
++		if errors.Is(err, errItemHeld) {
++			continue
++		}
++		if err != nil && !errors.Is(err, fs.ErrNotExist) {
+ 			logger.Warn("farmserve: a trim left an item behind", "path", item.path, "err", err)
+ 			continue
+ 		}
++		removed++
+ 		freed += item.bytes
+ 	}
+-	logger.Info("farmserve: trimmed the caches", "items", len(chosen), "freed_mb", freed>>20,
++	logger.Info("farmserve: trimmed the caches", "items", removed, "freed_mb", freed>>20,
+ 		"held_mb", (totalBytes(items)-freed)>>20, "bound_mb", r.boundMB)
+ }
+ 
+ // cacheItems returns what the caches hold.
+-// Its items are each file of the prebuilt binaries, the items of every language's caches and each hub's tree store.
++// Its items are each file of the prebuilt binaries but their hold files.
++// They are also the items of every language's caches and each hub's tree store.
+ // They are also each kept build and the log.
+ // running names the binaries live processes run, which are marked in use.
+ func (r *ramRoot) cacheItems(running map[string]bool) ([]cacheItem, error) {
+@@ -132,6 +147,11 @@ func (r *ramRoot) cacheItems(running map[string]bool) ([]cacheItem, error) {
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	// A hold file goes only with its binary: removing one that a run holds would leave the binary unheld.
++	items = slices.DeleteFunc(items, func(item cacheItem) bool { return strings.HasSuffix(item.path, gaterun.PrebuiltHoldSuffix) })
++	for i := range items {
++		items[i].kind = itemPrebuilt
++	}
+ 	for _, lang := range servedLanguages() {
+ 		held, err := lang.cacheItems(r.dir)
+ 		if err != nil {
+@@ -252,6 +272,11 @@ func removeItem(item cacheItem) error {
+ 	switch item.kind {
+ 	case itemLog:
+ 		return os.Truncate(item.path, 0)
++	case itemPrebuilt:
++		if !gaterun.RemoveUnheldPrebuilt(item.path) {
++			return errItemHeld
++		}
++		return nil
+ 	case itemTreeStore, itemKeptBuild:
+ 		return os.RemoveAll(item.path)
+ 	case itemModuleDir:
+diff --git a/internal/farmserve/trim_test.go b/internal/farmserve/trim_test.go
+index f61b7c4dc..322e41bb2 100644
+--- a/internal/farmserve/trim_test.go
++++ b/internal/farmserve/trim_test.go
+@@ -14,6 +14,8 @@ import (
+ 	"time"
+ 
+ 	"github.com/Knatte18/loomyard/internal/fslink"
++	"github.com/Knatte18/loomyard/internal/gaterun"
++	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/lymdirs"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+@@ -120,9 +122,22 @@ func TestTrimRemovesEveryKindOfItem(t *testing.T) {
+ 		t.Fatal(err)
+ 	}
+ 	writeAged(t, logFile, 800<<10, at(4))
++	// A prebuilt binary a run holds is the oldest item, and it stays with its hold file.
++	heldBinary := filepath.Join(dir, lymdirs.FarmPrebuiltDirName, "held")
++	writeAged(t, heldBinary, 100<<10, at(0))
++	hold, err := lock.AcquireReadLock(heldBinary + gaterun.PrebuiltHoldSuffix)
++	mustDo(t, err)
++	t.Cleanup(func() { _ = hold.Release() })
++	mustDo(t, os.Chtimes(heldBinary+gaterun.PrebuiltHoldSuffix, at(0), at(0)))
+ 
+ 	(&ramRoot{dir: dir, boundMB: 1}).trim()
+ 
++	for _, kept := range []string{heldBinary, heldBinary + gaterun.PrebuiltHoldSuffix} {
++		if _, err := os.Stat(kept); err != nil {
++			t.Errorf("stat of %s after the trim = %v; want the held binary and its hold kept", kept, err)
++		}
++	}
++
+ 	for _, gone := range []string{moduleDir, cacheFile, wheelMarker, wheelFile, prebuiltFile, keptBuild} {
+ 		if _, err := os.Stat(gone); !errors.Is(err, fs.ErrNotExist) {
+ 			t.Errorf("stat of %s after the trim = %v; want it removed", gone, err)
+diff --git a/internal/gatecli/budget.go b/internal/gatecli/budget.go
+index 91bac98a9..f5f55e47a 100644
+--- a/internal/gatecli/budget.go
++++ b/internal/gatecli/budget.go
+@@ -316,6 +316,7 @@ func (e *execution) budgetRerun(run tierRun, packages []string, rerunner budgetR
+ 		result.causes = append(result.causes, again.causes...)
+ 		if result.record.ExitCode == 0 {
+ 			result.record.ExitCode, result.record.Outcome = again.record.ExitCode, "failed"
++			result.prebuiltLost = again.prebuiltLost
+ 		}
+ 	}
+ 	measured := measurement{times: again.packageTimes, host: e.hostOf(again.record)}
+diff --git a/internal/gatecli/budget_test.go b/internal/gatecli/budget_test.go
+index cd7694690..bdd3a95a3 100644
+--- a/internal/gatecli/budget_test.go
++++ b/internal/gatecli/budget_test.go
+@@ -100,6 +100,10 @@ func TestBudgetJudgment(t *testing.T) {
+ 		wantOthersStand bool
+ 		// wantUnconfirmed is whether the run's pass goes uncarried, since its budget re-run confirmed nothing.
+ 		wantUnconfirmed bool
++		// firstExit is the tier run's exit code before the budget check.
++		firstExit int
++		// wantLost is whether the run reads as one that lost its prebuilt binary.
++		wantLost bool
+ 	}{
+ 		{
+ 			name: "a touched package over its budget whose re-run comes in within it passes with a notice", first: slowA(2, 1.5),
+@@ -195,6 +199,31 @@ func TestBudgetJudgment(t *testing.T) {
+ 			}},
+ 			wantExit: 1, wantOthersStand: true,
+ 		},
++		{
++			name: "a re-run that lost its binary leaves a first run that failed judged", first: slowA(3, 2.9), firstExit: 1,
++			rerun: func(t *testing.T) (tierResult, string) {
++				times := measuredTimes(t, goPackageEvent(pkgA, "start", "", 0, 0), goPackageEvent(pkgA, "fail", "", 0, 1))
++				log := []byte(gateslot.PrebuiltLostNoticeLine("tier0", "/store/lym-0123456789abcdef") + "\n")
++				return tierResult{record: gateslot.RunRecord{ExitCode: 1}, packageTimes: times, log: log, prebuiltLost: true}, ""
++			},
++			wantRerunTargets: []string{"./a"},
++			wantFindings: []gateslot.BudgetFinding{{
++				Package: pkgA, BudgetSec: 1, FirstSeconds: 3, FirstHost: "neve", RerunVoid: "it failed in the re-run", SlowestTests: slowestA(2.9),
++			}},
++			wantExit: 1, wantOthersStand: true,
++		},
++		{
++			name: "a passing run whose re-run lost its binary and failed it lost its binary", first: slowA(3, 2.9),
++			rerun: func(t *testing.T) (tierResult, string) {
++				times := measuredTimes(t, goPackageEvent(pkgA, "start", "", 0, 0), goPackageEvent(pkgA, "fail", "", 0, 1))
++				return tierResult{record: gateslot.RunRecord{ExitCode: 1}, packageTimes: times, prebuiltLost: true}, ""
++			},
++			wantRerunTargets: []string{"./a"},
++			wantFindings: []gateslot.BudgetFinding{{
++				Package: pkgA, BudgetSec: 1, FirstSeconds: 3, FirstHost: "neve", RerunVoid: "it failed in the re-run", SlowestTests: slowestA(2.9),
++			}},
++			wantExit: 1, wantOthersStand: true, wantLost: true,
++		},
+ 		{
+ 			name: "an untouched package's time sums over two commands and gets a notice with no re-run",
+ 			first: []string{
+@@ -252,7 +281,7 @@ func TestBudgetJudgment(t *testing.T) {
+ 				return tt.rerun(t)
+ 			}
+ 
+-			got := e.checkBudget(run, tierResult{packageTimes: measuredTimes(t, tt.first...)}, rerunner)
++			got := e.checkBudget(run, tierResult{record: gateslot.RunRecord{ExitCode: tt.firstExit}, packageTimes: measuredTimes(t, tt.first...)}, rerunner)
+ 			if diff := cmp.Diff(tt.wantRerunTargets, rerunTargets); diff != "" {
+ 				t.Errorf("re-run targets mismatch (-want +got):\n%s", diff)
+ 			}
+@@ -273,6 +302,9 @@ func TestBudgetJudgment(t *testing.T) {
+ 			if runs.othersStand != tt.wantOthersStand {
+ 				t.Errorf("budgetRuns.othersStand after report = %v; want %v", runs.othersStand, tt.wantOthersStand)
+ 			}
++			if end.prebuiltLost != tt.wantLost {
++				t.Errorf("report() prebuiltLost = %v; want %v", end.prebuiltLost, tt.wantLost)
++			}
+ 			if end.budgetUnconfirmed != tt.wantUnconfirmed {
+ 				t.Errorf("report() budgetUnconfirmed = %v; want %v", end.budgetUnconfirmed, tt.wantUnconfirmed)
+ 			}
+diff --git a/internal/gatecli/cli.go b/internal/gatecli/cli.go
+index 0ae90d2ea..665c2b6eb 100644
+--- a/internal/gatecli/cli.go
++++ b/internal/gatecli/cli.go
+@@ -214,7 +214,7 @@ type testRequest struct {
+ 	all bool
+ 	// guards is the --guards flag: run the guard step after the listed tiers.
+ 	guards bool
+-	// stopOnFail is the --stop-on-fail flag: the call ends at its first failed run, bar a crashed test runner.
++	// stopOnFail is the --stop-on-fail flag: the call ends at its first failed run, bar one that judged no code.
+ 	stopOnFail bool
+ 	// noCarry is the --no-carry flag: every tier of the call runs as a carry: false tier does, so no green record is carried.
+ 	noCarry bool
+diff --git a/internal/gatecli/closing.go b/internal/gatecli/closing.go
+index 41dcf021b..86ddacdda 100644
+--- a/internal/gatecli/closing.go
++++ b/internal/gatecli/closing.go
+@@ -64,6 +64,8 @@ type unjudgedRuns struct {
+ 	crashed []string
+ 	// pressured names the failed runs the memory guard stopped twice for a memory limit other load filled.
+ 	pressured []string
++	// lost names the failed runs whose prebuilt lym binary vanished while their tests used it.
++	lost []string
+ 	// judged is set once any other failure happened.
+ 	judged bool
+ }
+@@ -75,19 +77,24 @@ func (u *unjudgedRuns) add(label string, end runEnd) {
+ 		u.crashed = append(u.crashed, fmt.Sprintf("%s (exit %d, %s)", label, end.code, end.crash))
+ 	case end.pressureStop:
+ 		u.pressured = append(u.pressured, fmt.Sprintf("%s (exit %d)", label, end.code))
++	case end.prebuiltLost:
++		u.lost = append(u.lost, fmt.Sprintf("%s (exit %d)", label, end.code))
+ 	default:
+ 		u.judged = true
+ 	}
+ }
+ 
+ // closingLine returns the line saying no failure of the call judged the code, or "" when one did or nothing failed.
+-// It is the runner crash line when every failed run crashed, and the memory pressure line when one was a pressure stop.
++// It is the memory pressure line when one failed run was a pressure stop.
++// Otherwise it is the prebuilt-lost line when one lost its binary, and the runner crash line when every one crashed.
+ func (u unjudgedRuns) closingLine() string {
+ 	switch {
+ 	case u.judged:
+ 		return ""
+ 	case len(u.pressured) > 0:
+ 		return gateslot.MemoryPressureLine(strings.Join(u.pressured, ", "))
++	case len(u.lost) > 0:
++		return gateslot.PrebuiltLostLine(strings.Join(u.lost, ", "))
+ 	case len(u.crashed) > 0:
+ 		return gateslot.RunnerCrashLine(strings.Join(u.crashed, ", "))
+ 	}
+@@ -125,8 +132,9 @@ func printFailedRuns(stderr io.Writer, failures []string, firstFailed string, ha
+ // A failed or blocked run does.
+ // A run that crashed its test runner in its run and its rerun judged no code, so it does not.
+ // Nor does a run the memory guard stopped in its run and its rerun for a memory limit other load filled.
++// Nor does one whose prebuilt lym binary vanished while its tests used it.
+ func stopsCall(end runEnd) bool {
+-	return end.blocked || (end.ran && end.code != 0 && end.crash == "" && !end.pressureStop)
++	return end.blocked || (end.ran && end.code != 0 && end.crash == "" && !end.pressureStop && !end.prebuiltLost)
+ }
+ 
+ // stopOnFailLine returns the stderr line a --stop-on-fail call prints when the failed run stops it.
+diff --git a/internal/gatecli/copies.go b/internal/gatecli/copies.go
+index 111355f19..989816d71 100644
+--- a/internal/gatecli/copies.go
++++ b/internal/gatecli/copies.go
+@@ -53,10 +53,12 @@ func (l *lockedWriter) Write(p []byte) (int, error) {
+ // Each copy runs under the tier's own counter, timeout, CPU watchdog and memory guard.
+ // A tier that asks for a prebuilt `lym` builds it once for all the copies, when a test they run may use it.
+ // A copy's stdout is kept in its log only, so the copies never interleave their output.
++// A failed run whose prebuilt binary is gone once the copies end prints and logs a notice of it.
+ func runTierCopies(ctx context.Context, run tierRun, env []string, request testRequest) tierResult {
++	var bin string
+ 	if len(run.invocations) > 0 && needsPrebuiltLym(run, request) {
+ 		prebuildCtx, cancel := withTimeoutMin(ctx, time.Duration(run.tier.TimeoutMin)*request.timeoutUnit, elapsedSinceNow(), time.After)
+-		bin, cleanup, err := gaterun.PrebuildLym(prebuildCtx, lymBuild(run, request))
++		built, cleanup, err := gaterun.PrebuildLym(prebuildCtx, lymBuild(run, request))
+ 		cancel()
+ 		if err != nil {
+ 			if ctx.Err() != nil {
+@@ -66,6 +68,7 @@ func runTierCopies(ctx context.Context, run tierRun, env []string, request testR
+ 			return tierResult{refusal: fmt.Sprintf("gate test: cannot build lym for the tier: %v; way forward: fix the build, then re-run the same command", err)}
+ 		}
+ 		defer cleanup()
++		bin = built
+ 		if bin != "" {
+ 			env = append(slices.Clone(env), gateslot.PrebuiltLymEnv+"="+bin)
+ 		}
+@@ -87,7 +90,15 @@ func runTierCopies(ctx context.Context, run tierRun, env []string, request testR
+ 		}()
+ 	}
+ 	running.Wait()
+-	return mergeCopies(results)
++	merged := mergeCopies(results)
++	if bin != "" && merged.record.ExitCode != 0 {
++		if line := gaterun.LostPrebuiltLine(tierName(run.number), bin); line != "" {
++			printLine(request.stderr, line)
++			merged.log = append(merged.log, line+"\n"...)
++			merged.prebuiltLost = true
++		}
++	}
++	return merged
+ }
+ 
+ // mergeCopies folds the results of the copies of one tier run into the tier run's result.
+diff --git a/internal/gatecli/copies_test.go b/internal/gatecli/copies_test.go
+index 90922df30..109d19f69 100644
+--- a/internal/gatecli/copies_test.go
++++ b/internal/gatecli/copies_test.go
+@@ -213,10 +213,10 @@ func TestMergeCopies(t *testing.T) {
+ 	}
+ }
+ 
+-// TestRunTierCopies_PrebuildsLymOnceWhenATestMayUseIt is not parallel, and neither are its subtests:
++// TestTierRun_PrebuildsLymOnceAndNotesItsLoss is not parallel, and neither are its subtests:
+ // each writes and then executes a stand-in go binary.
+ // A fork in a parallel test could hold the script's write handle open.
+-func TestRunTierCopies_PrebuildsLymOnceWhenATestMayUseIt(t *testing.T) {
++func TestTierRun_PrebuildsLymOnceAndNotesItsLoss(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	if runtime.GOOS == "windows" {
+ 		t.Skip("the tier command and the stand-in go binary are POSIX shell scripts")
+@@ -225,19 +225,39 @@ func TestRunTierCopies_PrebuildsLymOnceWhenATestMayUseIt(t *testing.T) {
+ 	tests := []struct {
+ 		name string
+ 		// command exits 0 only when it sees the prebuilt-binary variable as the row expects.
+-		command    string
+-		targets    []string
++		// A row that removes the binary exits non-zero instead.
++		command string
++		targets []string
++		// copies is the number of copies run; 0 runs the tier once, outside the copies path.
++		copies     int
+ 		wantBuilds int
++		// wantLost is whether the run fails and notes that its binary vanished.
++		wantLost bool
+ 	}{
+ 		{
+ 			name:       "BothCopiesShareOneBuild",
+ 			command:    fmt.Sprintf(`test -e "$%s"`, gateslot.PrebuiltLymEnv),
++			copies:     2,
+ 			wantBuilds: 1,
+ 		},
+ 		{
+ 			name:    "TargetsWhoseTestsDoNotUseItBuildNone",
+ 			command: fmt.Sprintf(`test -z "$%s" && : {targets}`, gateslot.PrebuiltLymEnv),
+ 			targets: []string{"./plain"},
++			copies:  2,
++		},
++		{
++			name:       "ARunThatLosesTheBinaryNotesIt",
++			command:    fmt.Sprintf(`rm -f "$%s"; false`, gateslot.PrebuiltLymEnv),
++			wantBuilds: 1,
++			wantLost:   true,
++		},
++		{
++			name:       "CopiesThatLoseTheBinaryNoteIt",
++			command:    fmt.Sprintf(`rm -f "$%s"; false`, gateslot.PrebuiltLymEnv),
++			copies:     2,
++			wantBuilds: 1,
++			wantLost:   true,
+ 		},
+ 	}
+ 	for _, tt := range tests {
+@@ -265,13 +285,22 @@ func TestRunTierCopies_PrebuildsLymOnceWhenATestMayUseIt(t *testing.T) {
+ 				invocations: []invocation{{dir: dir, targets: tt.targets}},
+ 			}
+ 			request := testRequest{
+-				root: dir, goBinary: goBinary, stderr: io.Discard, copiesRun: 2, timeoutUnit: 30 * time.Second, pipeWaitDelay: defaultPipeWaitDelay,
++				root: dir, goBinary: goBinary, stderr: io.Discard, copiesRun: tt.copies, timeoutUnit: 30 * time.Second, pipeWaitDelay: defaultPipeWaitDelay,
+ 			}
+ 
+-			result := runTierCopies(context.Background(), run, []string{"PATH=" + os.Getenv("PATH")}, request)
++			env := []string{"PATH=" + os.Getenv("PATH")}
++			var result tierResult
++			if tt.copies > 0 {
++				result = runTierCopies(context.Background(), run, env, request)
++			} else {
++				result = runTierCommands(context.Background(), io.Discard, run, env, request)
++			}
+ 
+-			if result.refusal != "" || result.record.ExitCode != 0 || len(result.copies) != 2 {
+-				t.Fatalf("runTierCopies() = refusal %q, exit %d, %d copies, log %q; want two green copies", result.refusal, result.record.ExitCode, len(result.copies), result.log)
++			if result.refusal != "" || (result.record.ExitCode != 0) != tt.wantLost || len(result.copies) != tt.copies {
++				t.Fatalf("tier run = refusal %q, exit %d, %d copies, log %q; want %d copies, failed %t", result.refusal, result.record.ExitCode, len(result.copies), result.log, tt.copies, tt.wantLost)
++			}
++			if _, lost := gateslot.FindPrebuiltLostNotice(string(result.log)); lost != tt.wantLost || result.prebuiltLost != tt.wantLost {
++				t.Errorf("tier run log = %q, prebuiltLost %t; want the prebuilt-lost notice and the mark %t", result.log, result.prebuiltLost, tt.wantLost)
+ 			}
+ 			content, err := os.ReadFile(builds)
+ 			if err != nil && !os.IsNotExist(err) {
+diff --git a/internal/gatecli/detachfixer.go b/internal/gatecli/detachfixer.go
+index 33c8819f4..0c80f9e03 100644
+--- a/internal/gatecli/detachfixer.go
++++ b/internal/gatecli/detachfixer.go
+@@ -104,7 +104,8 @@ func (d detachRun) watchPhase(ctx context.Context, leaseRead time.Duration) (con
+ // The re-run's stderr carries the fixer's reply, and the re-run's exit is the call's.
+ // The first run's result ends the call for a pass, an abandoned exit, or a non-zero exit with nothing on stderr.
+ // A refusal leaves such an exit.
+-// It also ends the call for a red verdict whose every failed run crashed its test runner.
++// It also ends the call for a red verdict in which no failed run judged the code:
++// each crashed its test runner, was stopped by the memory guard or lost its prebuilt lym binary.
+ // It ends the call for one whose only failures are test packages over their time budget too.
+ // It also ends the call for a request that is not `test`, and for a request the seam turns down or errors on.
+ func (d detachRun) runWithFixer(ctx context.Context, request detachRequest, gateTree func() *cobra.Command, seams detachSeams) detachExit {
+@@ -134,8 +135,9 @@ func (d detachRun) holdsFailureReport() bool {
+ }
+ 
+ // endedUnjudged reports whether the run's stderr file holds a line a call closes with when no failed run judged the code.
+-// Every failed run crashed its test runner, or the memory guard stopped it for a memory limit other load filled;
+-// no change to the code mends either.
++// Every failed run crashed its test runner, or the memory guard stopped it for a memory limit other load filled.
++// Or it lost its prebuilt lym binary while its tests used it.
++// No change to the code mends any of them.
+ func (d detachRun) endedUnjudged() bool {
+ 	report, err := os.ReadFile(d.path(stderrFile))
+ 	if err != nil {
+@@ -143,7 +145,8 @@ func (d detachRun) endedUnjudged() bool {
+ 	}
+ 	_, crashed := gateslot.FindRunnerCrash(string(report))
+ 	_, pressured := gateslot.FindMemoryPressureStop(string(report))
+-	return crashed || pressured
++	_, lost := gateslot.FindPrebuiltLost(string(report))
++	return crashed || pressured || lost
+ }
+ 
+ // endedBudgetOnly reports whether the run's stderr file holds a budget line stating no other failure stands beside it.
+diff --git a/internal/gatecli/doc.go b/internal/gatecli/doc.go
+index 629e89f7b..50ead7d8c 100644
+--- a/internal/gatecli/doc.go
++++ b/internal/gatecli/doc.go
+@@ -43,6 +43,7 @@
+ // `--stop-on-fail` ends the call at its first failed run instead, naming the failed run and every run it skipped.
+ // A run that crashed its test runner in its run and its rerun judged no code, so it stops nothing.
+ // Nor does a run the memory guard stopped in its run and its rerun for a memory limit other load filled.
++// Nor does a run whose prebuilt lym binary vanished while its tests used it.
+ // `--no-carry` treats every tier of the call as a `carry: false` tier.
+ // A call over an unchanged tree then still runs its tests.
+ // When a run failed, the call prints the failure report, then closes with one stderr line naming each failed run.
+@@ -155,6 +156,11 @@
+ // A tier with `prebuilt_lym` first builds `lym` inside its slots and timeout, where the worktree root holds `cmd/lym`.
+ // The build, and the store that hands back an earlier build of unchanged source, live in `internal/gaterun`.
+ // The verb then exports `gateslot.PrebuiltLymEnv`.
++// A failed run whose binary is gone once its commands end prints and logs `gateslot.PrebuiltLostNoticeLine`.
++// Such a run judged no code and stops no `--stop-on-fail` call.
++// A call in which no failed run judged the code closes with `gateslot.PrebuiltLostLine` when one lost its binary so.
++// A memory pressure stop among them closes the call with its own line instead.
++// A site reads the prebuilt-lost line as a call that judged no code.
+ // It builds only when a test it runs may use the binary.
+ // A command that takes no targets runs whole, so it always builds.
+ // For one that takes targets, that is so when a targeted package's test file imports `internal/testkit/lymbin`.
+@@ -877,7 +883,9 @@
+ // It then runs the gate again.
+ // It appends the fixer's reply or the dead note to the re-run's stderr under `## Cold fixer reply`.
+ // A pass, an abandoned exit, a `card-verify` request and a refusal end with the first run's result.
+-// So do a red verdict holding `gateslot.RunnerCrashLine` or `gateslot.MemoryPressureLine` and a failed spawn.
++// So does a failed spawn.
++// So does a red verdict holding the line of a runner crash, a memory pressure stop or a lost prebuilt binary:
++// `gateslot.RunnerCrashLine`, `gateslot.MemoryPressureLine` or `gateslot.PrebuiltLostLine`.
+ // So does a red verdict whose budget line states no other failure, since cutting tests to a time is the writer's call;
+ // the report a fixer gets for other failures leaves the budget line out.
+ // A passed lease or a terminating signal during the phase stops the fixer and the run ends abandoned.
+diff --git a/internal/gatecli/emptytier.go b/internal/gatecli/emptytier.go
+new file mode 100644
+index 000000000..ef9aa9516
+--- /dev/null
++++ b/internal/gatecli/emptytier.go
+@@ -0,0 +1,154 @@
++// emptytier.go fails a passing go-json tier run in which a package that holds a test of the tier ran none.
++// A tier command that lacks the tier's build tag runs such a package empty.
++
++package gatecli
++
++import (
++	"fmt"
++	"go/ast"
++	"go/build"
++	"go/parser"
++	"go/token"
++	"os"
++	"path/filepath"
++	"slices"
++	"sort"
++	"strings"
++	"unicode"
++	"unicode/utf8"
++
++	"github.com/Knatte18/loomyard/internal/impactset"
++)
++
++// filterFlags are the go test flags whose filter may match nothing in a package,
++// so a run that carries one cannot tell a missing tag from an empty match.
++var filterFlags = []string{"run", "skip", "list", "bench"}
++
++// emptyTierFailure returns the failure line of a passing go-json tier run whose package ran no test.
++// Such a package holds a Test function in a file that matches the tier's tag `tierN` on the host's GOOS and GOARCH.
++// It returns "" when no package does.
++// ran is the per-package count of tests that ran, keyed by import path.
++// root is the worktree root that the invocation directories resolve against.
++// A package belongs to the module, among those the invocations run in, with the longest module path that prefixes it.
++// args are the call's own words after `--`.
++// A filter among them exempts the run, since it may match nothing in a package.
++// The run's args are not read, as the guard step appends its own `-run` filter there.
++// A test the run's watch skip names does not count toward a package's tests.
++// A run with no counts, such as a vstest one, has nothing to check.
++func emptyTierFailure(run tierRun, root string, ran map[string]int, args []string) string {
++	if len(ran) == 0 || slices.ContainsFunc(args, isFilterFlag) {
++		return ""
++	}
++	modules := runModules(run, root)
++
++	tag := tierName(run.number)
++	tagged := build.Default
++	tagged.BuildTags = []string{tag}
++	var empty []string
++	for pkg, count := range ran {
++		if count > 0 {
++			continue
++		}
++		dir := packageDir(modules, pkg)
++		if dir != "" && holdsTierTest(tagged, dir, run.skip) {
++			empty = append(empty, pkg)
++		}
++	}
++	if len(empty) == 0 {
++		return ""
++	}
++	sort.Strings(empty)
++	return fmt.Sprintf("gate test: %s ran no test in %s although it holds tests under the build tag %s; the tier's command lacks its tag; way forward: add -tags %s to the tier's command with \"lym config gate\" from the prime%s", tag, strings.Join(empty, ", "), tag, tag, roleClause)
++}
++
++// isFilterFlag reports whether arg is one of filterFlags.
++// It accepts one or two dashes, with or without the `test.` prefix and with or without an `=` value.
++func isFilterFlag(arg string) bool {
++	return slices.Contains(filterFlags, testFlagName(arg))
++}
++
++// testFlagName returns the name of the flag arg sets, without its dashes, `test.` prefix and `=` value.
++// It returns "" for an arg that is no flag.
++func testFlagName(arg string) string {
++	if !strings.HasPrefix(arg, "-") {
++		return ""
++	}
++	name := strings.TrimPrefix(strings.TrimPrefix(strings.TrimPrefix(arg, "-"), "-"), "test.")
++	name, _, _ = strings.Cut(name, "=")
++	return name
++}
++
++// runModules returns the modules run's invocations run in: each module path, its go.mod's, mapped to its directory.
++// root is the worktree root the invocation directories resolve against; a directory with no readable go.mod is left out.
++func runModules(run tierRun, root string) map[string]string {
++	modules := map[string]string{}
++	for _, invocation := range run.invocations {
++		dir := resolveRunDir(root, invocation.dir)
++		if path := impactset.ModulePath(dir); path != "" {
++			modules[path] = dir
++		}
++	}
++	return modules
++}
++
++// moduleOf returns the module path of modules that holds the package with import path pkg, or "" when none does.
++// modules maps module paths to directories, and the longest module path that prefixes pkg wins.
++func moduleOf(modules map[string]string, pkg string) string {
++	best := ""
++	for path := range modules {
++		if (pkg == path || strings.HasPrefix(pkg, path+"/")) && len(path) > len(best) {
++			best = path
++		}
++	}
++	return best
++}
++
++// packageDir returns the directory of the package with import path pkg, looked up in modules as moduleOf does.
++// It returns "" when no module holds pkg.
++func packageDir(modules map[string]string, pkg string) string {
++	module := moduleOf(modules, pkg)
++	if module == "" {
++		return ""
++	}
++	return filepath.Join(modules[module], filepath.FromSlash(strings.TrimPrefix(strings.TrimPrefix(pkg, module), "/")))
++}
++
++// holdsTierTest reports whether a `_test.go` file in dir matches the build tags of tagged and declares a Test function.
++// A Test function named in skipped does not count.
++// A file that cannot be matched or parsed is left out: a build failure already failed the run.
++func holdsTierTest(tagged build.Context, dir string, skipped []string) bool {
++	entries, err := os.ReadDir(dir)
++	if err != nil {
++		return false
++	}
++	for _, entry := range entries {
++		name := entry.Name()
++		if entry.IsDir() || !strings.HasSuffix(name, "_test.go") {
++			continue
++		}
++		if matches, err := tagged.MatchFile(dir, name); err != nil || !matches {
++			continue
++		}
++		file, err := parser.ParseFile(token.NewFileSet(), filepath.Join(dir, name), nil, parser.SkipObjectResolution)
++		if err != nil {
++			continue
++		}
++		for _, decl := range file.Decls {
++			if fn, ok := decl.(*ast.FuncDecl); ok && fn.Recv == nil && isTestName(fn.Name.Name) && !slices.Contains(skipped, fn.Name.Name) {
++				return true
++			}
++		}
++	}
++	return false
++}
++
++// isTestName reports whether name is a Test function name go test runs:
++// `Test` followed by no lowercase letter, with `TestMain` apart.
++func isTestName(name string) bool {
++	rest, found := strings.CutPrefix(name, "Test")
++	if !found || name == "TestMain" {
++		return false
++	}
++	first, _ := utf8.DecodeRuneInString(rest)
++	return rest == "" || !unicode.IsLower(first)
++}
+diff --git a/internal/gatecli/farmroute.go b/internal/gatecli/farmroute.go
+index b55ec3f47..af540325c 100644
+--- a/internal/gatecli/farmroute.go
++++ b/internal/gatecli/farmroute.go
+@@ -680,6 +680,7 @@ func (e *execution) runSkippedHere(run, skipped tierRun, result tierResult) tier
+ 		result.causes = append(result.causes, again.causes...)
+ 		result.record.ExitCode, result.record.Outcome = again.record.ExitCode, "failed"
+ 		result.failedHere = true
++		result.prebuiltLost = again.prebuiltLost
+ 	}
+ 	return result
+ }
+diff --git a/internal/gatecli/run.go b/internal/gatecli/run.go
+index 99bad2987..c7874f5d1 100644
+--- a/internal/gatecli/run.go
++++ b/internal/gatecli/run.go
+@@ -314,6 +314,8 @@ type runEnd struct {
+ 	crash string
+ 	// pressureStop is set when the memory guard stopped the run and its rerun for a memory limit other load filled.
+ 	pressureStop bool
++	// prebuiltLost is set when the run failed and the attempt that failed it lost its prebuilt lym binary.
++	prebuiltLost bool
+ 	// restoreError is the code of the NuGet restore error the run's output holds, such as NU1301; empty otherwise.
+ 	restoreError string
+ 	// restoreOnFarm is set when the run that restoreError was read from ran on a farm machine.
+@@ -835,6 +837,7 @@ func (e *execution) report(run tierRun, result tierResult, wait slotWait) runEnd
+ 	}
+ 	return runEnd{
+ 		code: record.ExitCode, halt: e.ctx.Err() != nil, ran: true, shortage: result.shortage, crash: result.crash, pressureStop: result.pressureStop, log: endLog,
++		prebuiltLost: result.prebuiltLost && record.ExitCode != 0,
+ 		restoreError: nugetRestoreError(result.log), restoreOnFarm: record.Host != "",
+ 		budget: budget, budgetOnly: result.budgetOnly, toolSkipped: len(result.toolSkips) > 0,
+ 		budgetUnconfirmed: slices.ContainsFunc(record.BudgetNotices, func(notice gateslot.BudgetNotice) bool {
+diff --git a/internal/gatecli/tierrun.go b/internal/gatecli/tierrun.go
+index 1274cca1c..bfd26d680 100644
+--- a/internal/gatecli/tierrun.go
++++ b/internal/gatecli/tierrun.go
+@@ -8,21 +8,13 @@ import (
+ 	"context"
+ 	"errors"
+ 	"fmt"
+-	"go/ast"
+-	"go/build"
+-	"go/parser"
+-	"go/token"
+ 	"io"
+ 	"maps"
+-	"os"
+ 	"path/filepath"
+ 	"runtime"
+ 	"slices"
+-	"sort"
+ 	"strings"
+ 	"time"
+-	"unicode"
+-	"unicode/utf8"
+ 
+ 	"github.com/Knatte18/loomyard/internal/configengine"
+ 	"github.com/Knatte18/loomyard/internal/gatecore"
+@@ -60,6 +52,8 @@ type tierResult struct {
+ 	slicePressure bool
+ 	// pressureStop is set on a rerun when the run and its rerun both ended on slice-pressure kills alone; false otherwise.
+ 	pressureStop bool
++	// prebuiltLost is set when the attempt that gave the run its failure noted that its prebuilt lym binary vanished.
++	prebuiltLost bool
+ 	// failures, causes and unparsed feed the failure report: failed tests, lines the verb states, and unparsed output.
+ 	failures []runFailure
+ 	causes   []string
+@@ -471,8 +465,9 @@ func finishTierRun(run tierRun, request testRequest, counter counter, end tierEn
+ 	for _, kill := range stops.GuardKills {
+ 		record.GuardKills = append(record.GuardKills, kill.Killed)
+ 	}
++	_, lost := gateslot.FindPrebuiltLostNotice(logBuffer.String())
+ 	return tierResult{
+-		record: record, log: logBuffer.Bytes(), trimpathNote: end.trimpathNote,
++		record: record, log: logBuffer.Bytes(), trimpathNote: end.trimpathNote, prebuiltLost: lost,
+ 		processCapped: stops.ProcessCap != "", memoryStopped: len(stops.MemoryLines()) > 0,
+ 		slicePressure: stops.SlicePressureOnly() && record.Failed == 0 && !failedBeyondKills(failures),
+ 		failures:      failures, causes: causes, unparsed: counter.Unparsed(), packageTimes: counter.PackageTimes(),
+@@ -730,6 +725,7 @@ func retryTier(ctx context.Context, stderr io.Writer, tier string, delay time.Du
+ // It refuses a call whose own args hold a word that sets the results file, since the gate owns those words.
+ // Each invocation's results file is made and read by startInvocationResults and its finish.
+ // After each passing invocation it hands notice the line of noTestNotice, when that line is not empty.
++// A failed run whose prebuilt binary is gone once its commands end hands notice gateslot.PrebuiltLostNoticeLine.
+ // It returns that exit code, the commands it rendered, what the guards stopped,
+ // and a refusal when a command could not be run at all.
+ func runInvocations(ctx context.Context, run tierRun, counter counter, env []string, request testRequest, notice func(string)) (exit int, commands []string, stops gaterun.Stops, refusal string) {
+@@ -750,6 +746,11 @@ func runInvocations(ctx context.Context, run tierRun, counter counter, env []str
+ 		defer cleanup()
+ 		if bin != "" {
+ 			env = append(slices.Clone(env), gateslot.PrebuiltLymEnv+"="+bin)
++			defer func() {
++				if line := gaterun.LostPrebuiltLine(tierName(run.number), bin); exit != 0 && line != "" {
++					notice(line)
++				}
++			}()
+ 		}
+ 	}
+ 
+@@ -893,139 +894,6 @@ func tierTestTargets(ctx context.Context, goBinary, moduleDir string, run tierRu
+ 	return kept
+ }
+ 
+-// filterFlags are the go test flags whose filter may match nothing in a package,
+-// so a run that carries one cannot tell a missing tag from an empty match.
+-var filterFlags = []string{"run", "skip", "list", "bench"}
+-
+-// emptyTierFailure returns the failure line of a passing go-json tier run whose package ran no test.
+-// Such a package holds a Test function in a file that matches the tier's tag `tierN` on the host's GOOS and GOARCH.
+-// It returns "" when no package does.
+-// ran is the per-package count of tests that ran, keyed by import path.
+-// root is the worktree root that the invocation directories resolve against.
+-// A package belongs to the module, among those the invocations run in, with the longest module path that prefixes it.
+-// args are the call's own words after `--`.
+-// A filter among them exempts the run, since it may match nothing in a package.
+-// The run's args are not read, as the guard step appends its own `-run` filter there.
+-// A test the run's watch skip names does not count toward a package's tests.
+-// A run with no counts, such as a vstest one, has nothing to check.
+-func emptyTierFailure(run tierRun, root string, ran map[string]int, args []string) string {
+-	if len(ran) == 0 || slices.ContainsFunc(args, isFilterFlag) {
+-		return ""
+-	}
+-	modules := runModules(run, root)
+-
+-	tag := tierName(run.number)
+-	tagged := build.Default
+-	tagged.BuildTags = []string{tag}
+-	var empty []string
+-	for pkg, count := range ran {
+-		if count > 0 {
+-			continue
+-		}
+-		dir := packageDir(modules, pkg)
+-		if dir != "" && holdsTierTest(tagged, dir, run.skip) {
+-			empty = append(empty, pkg)
+-		}
+-	}
+-	if len(empty) == 0 {
+-		return ""
+-	}
+-	sort.Strings(empty)
+-	return fmt.Sprintf("gate test: %s ran no test in %s although it holds tests under the build tag %s; the tier's command lacks its tag; way forward: add -tags %s to the tier's command with \"lym config gate\" from the prime%s", tag, strings.Join(empty, ", "), tag, tag, roleClause)
+-}
+-
+-// isFilterFlag reports whether arg is one of filterFlags.
+-// It accepts one or two dashes, with or without the `test.` prefix and with or without an `=` value.
+-func isFilterFlag(arg string) bool {
+-	return slices.Contains(filterFlags, testFlagName(arg))
+-}
+-
+-// testFlagName returns the name of the flag arg sets, without its dashes, `test.` prefix and `=` value.
+-// It returns "" for an arg that is no flag.
+-func testFlagName(arg string) string {
+-	if !strings.HasPrefix(arg, "-") {
+-		return ""
+-	}
+-	name := strings.TrimPrefix(strings.TrimPrefix(strings.TrimPrefix(arg, "-"), "-"), "test.")
+-	name, _, _ = strings.Cut(name, "=")
+-	return name
+-}
+-
+-// runModules returns the modules run's invocations run in: each module path, its go.mod's, mapped to its directory.
+-// root is the worktree root the invocation directories resolve against; a directory with no readable go.mod is left out.
+-func runModules(run tierRun, root string) map[string]string {
+-	modules := map[string]string{}
+-	for _, invocation := range run.invocations {
+-		dir := resolveRunDir(root, invocation.dir)
+-		if path := impactset.ModulePath(dir); path != "" {
+-			modules[path] = dir
+-		}
+-	}
+-	return modules
+-}
+-
+-// moduleOf returns the module path of modules that holds the package with import path pkg, or "" when none does.
+-// modules maps module paths to directories, and the longest module path that prefixes pkg wins.
+-func moduleOf(modules map[string]string, pkg string) string {
+-	best := ""
+-	for path := range modules {
+-		if (pkg == path || strings.HasPrefix(pkg, path+"/")) && len(path) > len(best) {
+-			best = path
+-		}
+-	}
+-	return best
+-}
+-
+-// packageDir returns the directory of the package with import path pkg, looked up in modules as moduleOf does.
+-// It returns "" when no module holds pkg.
+-func packageDir(modules map[string]string, pkg string) string {
+-	module := moduleOf(modules, pkg)
+-	if module == "" {
+-		return ""
+-	}
+-	return filepath.Join(modules[module], filepath.FromSlash(strings.TrimPrefix(strings.TrimPrefix(pkg, module), "/")))
+-}
+-
+-// holdsTierTest reports whether a `_test.go` file in dir matches the build tags of tagged and declares a Test function.
+-// A Test function named in skipped does not count.
+-// A file that cannot be matched or parsed is left out: a build failure already failed the run.
+-func holdsTierTest(tagged build.Context, dir string, skipped []string) bool {
+-	entries, err := os.ReadDir(dir)
+-	if err != nil {
+-		return false
+-	}
+-	for _, entry := range entries {
+-		name := entry.Name()
+-		if entry.IsDir() || !strings.HasSuffix(name, "_test.go") {
+-			continue
+-		}
+-		if matches, err := tagged.MatchFile(dir, name); err != nil || !matches {
+-			continue
+-		}
+-		file, err := parser.ParseFile(token.NewFileSet(), filepath.Join(dir, name), nil, parser.SkipObjectResolution)
+-		if err != nil {
+-			continue
+-		}
+-		for _, decl := range file.Decls {
+-			if fn, ok := decl.(*ast.FuncDecl); ok && fn.Recv == nil && isTestName(fn.Name.Name) && !slices.Contains(skipped, fn.Name.Name) {
+-				return true
+-			}
+-		}
+-	}
+-	return false
+-}
+-
+-// isTestName reports whether name is a Test function name go test runs:
+-// `Test` followed by no lowercase letter, with `TestMain` apart.
+-func isTestName(name string) bool {
+-	rest, found := strings.CutPrefix(name, "Test")
+-	if !found || name == "TestMain" {
+-		return false
+-	}
+-	first, _ := utf8.DecodeRuneInString(rest)
+-	return rest == "" || !unicode.IsLower(first)
+-}
+-
+ // guardStepRun returns the guard step of one tier group for the module at moduleDir.
+ // The step runs the command of the tier numbered number, with the guard packages of guards as {targets}.
+ // Its {args} are the call's own words followed by `-run '^(<names>)$'`.
+diff --git a/internal/gatecli/tierrun_test.go b/internal/gatecli/tierrun_test.go
+index d709068eb..d9f4128b0 100644
+--- a/internal/gatecli/tierrun_test.go
++++ b/internal/gatecli/tierrun_test.go
+@@ -874,7 +874,7 @@ func TestRunTierEndsAVSTestSummaryWithItsInvocation(t *testing.T) {
+ 	}
+ }
+ 
+-// A call closes with the memory pressure or runner crash line only when no failure judged the code.
++// A call closes with the memory pressure, prebuilt-lost or runner crash line only when no failure judged the code.
+ // A run that judged no code stops no --stop-on-fail call.
+ func TestUnjudgedRunsClosingLineAndStopsCall(t *testing.T) {
+ 	tiergate.Require(t, 0)
+@@ -883,6 +883,7 @@ func TestUnjudgedRunsClosingLineAndStopsCall(t *testing.T) {
+ 	pressure := runEnd{code: 1, ran: true, pressureStop: true}
+ 	crash := runEnd{code: 134, ran: true, crash: "SIGABRT"}
+ 	failure := runEnd{code: 2, ran: true}
++	lost := runEnd{code: 1, ran: true, prebuiltLost: true}
+ 	pressureLine := gateslot.MemoryPressureLine("tier1 (exit 1)")
+ 	tests := []struct {
+ 		name string
+@@ -899,6 +900,8 @@ func TestUnjudgedRunsClosingLineAndStopsCall(t *testing.T) {
+ 		{name: "ACrashAndAPressureStopCloseWithThePressureLine", ends: []runEnd{crash, pressure}, want: gateslot.MemoryPressureLine("tier1 (exit 1)"), wantStops: []bool{false, false}},
+ 		{name: "APressureStopBesideAFailure", ends: []runEnd{pressure, failure}, wantStops: []bool{false, true}},
+ 		{name: "APressureStopBesideALintFinding", ends: []runEnd{pressure}, lintFailed: true, wantStops: []bool{false}},
++		{name: "ALostBinary", ends: []runEnd{lost}, want: gateslot.PrebuiltLostLine("tier0 (exit 1)"), wantStops: []bool{false}},
++		{name: "ALostBinaryBesideAFailure", ends: []runEnd{lost, failure}, wantStops: []bool{false, true}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+diff --git a/internal/gaterun/attempt.go b/internal/gaterun/attempt.go
+index bf2c92662..24845c32d 100644
+--- a/internal/gaterun/attempt.go
++++ b/internal/gaterun/attempt.go
+@@ -80,6 +80,7 @@ type AttemptResult struct {
+ // It stops at the first command that exits non-zero, that a guard stopped or that the context ended.
+ // A command finds the prebuilt binary through gateslot.PrebuiltLymEnv.
+ // The attempt's final override set applies to each command's environment after that entry.
++// A failed attempt whose prebuilt binary is gone once its commands end writes gateslot.PrebuiltLostNoticeLine to output.
+ // A failed build and a shell that could not start are reported as a Refusal.
+ func RunAttempt(ctx context.Context, attempt Attempt, output io.Writer) AttemptResult {
+ 	before, listed := UntrackedFiles(attempt.Root)
+@@ -91,7 +92,7 @@ func RunAttempt(ctx context.Context, attempt Attempt, output io.Writer) AttemptR
+ 	}
+ 
+ 	var result AttemptResult
+-	var prebuiltEntry string
++	var prebuiltBin string
+ 	if attempt.BuildRoot != "" {
+ 		buildEnv := attempt.BuildEnv
+ 		if buildEnv != nil {
+@@ -117,9 +118,7 @@ func RunAttempt(ctx context.Context, attempt Attempt, output io.Writer) AttemptR
+ 			return result
+ 		}
+ 		defer cleanup()
+-		if bin != "" {
+-			prebuiltEntry = gateslot.PrebuiltLymEnv + "=" + bin
+-		}
++		prebuiltBin = bin
+ 	}
+ 
+ 	// One writer for the command's pipe and the guards' lines, which are written concurrently.
+@@ -133,8 +132,8 @@ func RunAttempt(ctx context.Context, attempt Attempt, output io.Writer) AttemptR
+ 		command.Tier = attempt.Tier
+ 		command.Output = shared
+ 		command.TierOnlyLog = attempt.TierOnlyLogs
+-		if prebuiltEntry != "" {
+-			command.Env = append(slices.Clone(command.Env), prebuiltEntry)
++		if prebuiltBin != "" {
++			command.Env = append(slices.Clone(command.Env), gateslot.PrebuiltLymEnv+"="+prebuiltBin)
+ 		}
+ 		command.Env = attempt.Final.Apply(command.Env)
+ 		outcome := RunCommand(bounded, command, guards)
+@@ -159,6 +158,11 @@ func RunAttempt(ctx context.Context, attempt Attempt, output io.Writer) AttemptR
+ 		}
+ 	}
+ 	result.CommandSeconds = time.Since(started).Seconds()
++	if prebuiltBin != "" && result.ExitCode != 0 {
++		if line := LostPrebuiltLine(attempt.Tier, prebuiltBin); line != "" {
++			fmt.Fprintln(shared, line)
++		}
++	}
+ 
+ 	// A context that ended between two commands leaves the rest unrun, which is no pass.
+ 	unfinished := result.ExitCode != 0 || completed < len(attempt.Commands)
+diff --git a/internal/gaterun/attempt_integration_test.go b/internal/gaterun/attempt_integration_test.go
+index 4a28d38d0..777e4f028 100644
+--- a/internal/gaterun/attempt_integration_test.go
++++ b/internal/gaterun/attempt_integration_test.go
+@@ -88,7 +88,10 @@ func TestRunAttempt(t *testing.T) {
+ 		cancelOnOutput bool
+ 		// guardKill has the memory guard report a kill as each command ends.
+ 		guardKill bool
++		// wantLost is whether the output notes that the prebuilt binary vanished.
++		wantLost bool
+ 	}{
++		{name: "AFailedCommandThatLostThePrebuiltBinaryNotesIt", lines: []string{`rm "$` + gateslot.PrebuiltLymEnv + `"; exit 1`}, mainSource: printsStamp, wantExit: 1, wantLost: true},
+ 		{name: "CallerCancelEndsTheAttempt", lines: []string{"echo up; sleep 30; echo late", "touch marker"}, cancelOnOutput: true, wantExit: 1, wantOutput: "up\n", wantAbsent: []string{"marker"}},
+ 		{name: "GuardStopRunsNoFurtherCommand", lines: []string{"true", "touch marker"}, guardKill: true, wantAbsent: []string{"marker"}},
+ 		{name: "TwoPassingCommandsRunInOrder", lines: []string{"echo first", "echo second"}, wantOutput: "first\nsecond\n"},
+@@ -158,6 +161,9 @@ func TestRunAttempt(t *testing.T) {
+ 			}
+ 			result := RunAttempt(ctx, attempt, sink)
+ 
++			if _, lost := gateslot.FindPrebuiltLostNotice(output.String()); lost != tt.wantLost {
++				t.Errorf("RunAttempt() output = %q; want the prebuilt-lost notice %t", output.String(), tt.wantLost)
++			}
+ 			if got := len(result.Stops.GuardKills) > 0; got != tt.guardKill {
+ 				t.Errorf("RunAttempt() guard kills = %+v; want a kill %t", result.Stops.GuardKills, tt.guardKill)
+ 			}
+diff --git a/internal/gaterun/doc.go b/internal/gaterun/doc.go
+index 6162203b3..cf0b505a9 100644
+--- a/internal/gaterun/doc.go
++++ b/internal/gaterun/doc.go
+@@ -15,7 +15,11 @@
+ // It also hashes every file the build compiles or embeds outside the standard library, which `go list -deps` names.
+ // A later build of a source key the store indexes runs no `go build`, which spares its link on an unchanged tree.
+ // A key that cannot be read, such as one whose `go list` fails, leaves the build to run.
+-// It prunes the entries whose last use is long past.
++// It prunes the entries whose last use is long past, logging each.
++// A run holds the stored binary it uses through a shared lock on a hold file beside it,
++// and a prune spares every entry a live run holds, so a suspended host that makes a held binary look old loses none.
++// RemoveUnheldPrebuilt gives any other cleaner of a store the same rule for one entry.
++// A lock beside the store directory keeps a removal from running while a hold is being taken.
+ // Bound: an input the key does not read, such as the C compiler of a cgo package, can change unseen.
+ //
+ // # Stray files
+diff --git a/internal/gaterun/prebuild.go b/internal/gaterun/prebuild.go
+index 413691027..69c0f299a 100644
+--- a/internal/gaterun/prebuild.go
++++ b/internal/gaterun/prebuild.go
+@@ -20,19 +20,30 @@ import (
+ 	"strings"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/gocmdenv"
++	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/logger"
+ 	"github.com/Knatte18/loomyard/internal/lymtemp"
+ 	"github.com/Knatte18/loomyard/internal/proc"
+ )
+ 
+-// prebuiltRetention is how long a stored binary stays after its last use before a later prebuild prunes it.
+-// It is far longer than any gate run, so no run loses its binary while it still runs.
++// prebuiltRetention is how long a stored entry stays after its last use before a later prebuild prunes it.
++// A binary a live run holds stays past it.
+ const prebuiltRetention = 2 * time.Hour
+ 
+ // prebuiltNamePrefix starts every stored binary's name, followed by the leading hex digits of its SHA-256.
+ const prebuiltNamePrefix = "lym-"
+ 
++// PrebuiltHoldSuffix ends the name of the lock file beside a stored entry.
++// A run holds that lock shared while it uses the entry, and the entry is removed only once it can be taken exclusive.
++const PrebuiltHoldSuffix = ".hold"
++
++// prebuiltStoreLockSuffix is appended to a store directory's path to name the store's lock, which sits outside the store.
++// A hold is taken while that lock is held shared, and an entry is removed while it is held exclusive,
++// so no run takes a hold on a hold file that is being removed.
++const prebuiltStoreLockSuffix = ".lock"
++
+ // LymBuild is one build of `<Root>/cmd/lym`: the go command, the flags and environment it runs with,
+ // and the store that keeps the binary.
+ type LymBuild struct {
+@@ -62,6 +73,7 @@ type LymBuild struct {
+ // With a store directory, the binary is published into it under a name derived from its content,
+ // and that path is returned, so two runs on an unchanged tree export the same path and go test's cache keys stay stable.
+ // The build directory is then removed at once, and the store keeps the binary for later runs.
++// The run holds the stored binary until it calls the cleanup, so no prune removes it while the run uses it.
+ // With a store directory and a stamp, the store also indexes the binary by the key of its source.
+ // A later call whose source key the store indexes gets the stored binary and runs no `go build`.
+ // A build whose source changed while it ran is not indexed.
+@@ -82,8 +94,14 @@ func prebuildLym(ctx context.Context, build LymBuild, spawnTier string) (bin str
+ 	sourceKey := build.sourceKey(ctx, spawnTier)
+ 	if sourceKey != "" {
+ 		if stored, found := storedBySource(build.StoreDir, sourceKey, time.Now()); found {
+-			logger.Info("gate test: reused the stored build of lym, whose source is unchanged")
+-			return stored, func() {}, nil
++			release, held, err := holdStored(stored, time.Now())
++			if err != nil {
++				return "", nil, fmt.Errorf("hold the prebuilt lym in %s: %w", build.StoreDir, err)
++			}
++			if held {
++				logger.Info("gate test: reused the stored build of lym, whose source is unchanged")
++				return stored, release, nil
++			}
+ 		}
+ 	}
+ 	dir, err := lymtemp.MkdirTemp("lym-prebuilt-")
+@@ -120,10 +138,25 @@ func prebuildLym(ctx context.Context, build LymBuild, spawnTier string) (bin str
+ 		return bin, cleanup, nil
+ 	}
+ 	stored, err := storePrebuilt(bin, build.StoreDir, time.Now())
+-	cleanup()
+ 	if err != nil {
++		cleanup()
+ 		return "", nil, fmt.Errorf("keep the prebuilt lym in %s: %w", build.StoreDir, err)
+ 	}
++	release, held, err := holdStored(stored, time.Now())
++	if err == nil && !held {
++		// A prune that listed the entry before the publish refreshed it can remove it before the hold,
++		// so it is published once more.
++		if err = copyIntoPlace(bin, stored, time.Now()); err == nil {
++			release, held, err = holdStored(stored, time.Now())
++		}
++		if err == nil && !held {
++			err = errors.New("a prune removed it before the run held it")
++		}
++	}
++	cleanup()
++	if err != nil {
++		return "", nil, fmt.Errorf("hold the prebuilt lym in %s: %w", build.StoreDir, err)
++	}
+ 	if sourceKey != "" {
+ 		// The key was read before go build read the files, so an edit made while it ran leaves a binary of the new content.
+ 		if build.sourceKey(ctx, spawnTier) != sourceKey {
+@@ -132,7 +165,73 @@ func prebuildLym(ctx context.Context, build LymBuild, spawnTier string) (bin str
+ 			logger.Warn("gate test: could not index the prebuilt lym by its source", "cause", err)
+ 		}
+ 	}
+-	return stored, func() {}, nil
++	return stored, release, nil
++}
++
++// LostPrebuiltLine returns the notice of a vanished prebuilt lym for tier when no file is at bin.
++// bin is the binary the run was given.
++// It returns "" while the file is there.
++func LostPrebuiltLine(tier, bin string) string {
++	if _, err := os.Stat(bin); !errors.Is(err, os.ErrNotExist) {
++		return ""
++	}
++	return gateslot.PrebuiltLostNoticeLine(tier, bin)
++}
++
++// holdStored takes a shared hold on the stored entry at stored and marks the last use of the entry and of its hold.
++// It returns the release that gives the hold up, and reports false, holding nothing, when the entry is gone.
++// The hold lasts until the release or the end of the process, whatever time passes, a suspend included.
++func holdStored(stored string, now time.Time) (release func(), held bool, err error) {
++	storeLockPath := prebuiltStoreLockPath(filepath.Dir(stored))
++	storeLock, err := lock.AcquireReadLock(storeLockPath)
++	if err != nil {
++		return nil, false, err
++	}
++	defer releasePrebuiltLock(storeLock, storeLockPath)
++	holdPath := lock.TrackedFileLockPath(stored, PrebuiltHoldSuffix)
++	hold, err := lock.AcquireReadLock(holdPath)
++	if err != nil {
++		return nil, false, err
++	}
++	release = func() { releasePrebuiltLock(hold, holdPath) }
++	if err := os.Chtimes(holdPath, now, now); err != nil {
++		release()
++		return nil, false, err
++	}
++	refreshed, err := refreshStored(stored, now)
++	if err != nil || !refreshed {
++		release()
++		return nil, false, err
++	}
++	return release, true, nil
++}
++
++// prebuiltStoreLockPath returns the path of the lock of the store at storeDir.
++func prebuiltStoreLockPath(storeDir string) string {
++	return lock.TrackedFileLockPath(storeDir, prebuiltStoreLockSuffix)
++}
++
++// releasePrebuiltLock releases a store or hold lock taken at path, and logs a failure.
++func releasePrebuiltLock(taken *lock.FileLock, path string) {
++	if err := taken.Release(); err != nil {
++		logger.Warn("gate test: could not release a lock of the prebuilt lym store", "path", path, "cause", err)
++	}
++}
++
++// lockStoreForRemoval takes the lock of the store at storeDir exclusive without waiting, and returns its release.
++// It reports false, having logged why, when a run is taking a hold, another removal runs or the lock cannot be taken.
++func lockStoreForRemoval(storeDir string) (release func(), ok bool) {
++	path := prebuiltStoreLockPath(storeDir)
++	storeLock, free, err := lock.TryAcquireWriteLock(path)
++	if err != nil {
++		logger.Warn("gate test: could not lock the prebuilt lym store, so nothing is removed from it", "dir", storeDir, "cause", err)
++		return nil, false
++	}
++	if !free {
++		logger.Info("gate test: the prebuilt lym store is in use, so nothing is removed from it now", "dir", storeDir)
++		return nil, false
++	}
++	return func() { releasePrebuiltLock(storeLock, path) }, true
+ }
+ 
+ // sourceKey returns the key of build's source, or "" when build has no store or stamp, or its key cannot be read.
+@@ -303,25 +402,80 @@ func FileSHA256(path string) (string, error) {
+ 	return hex.EncodeToString(hash.Sum(nil)), nil
+ }
+ 
+-// pruneStore removes every entry of storeDir, other than keep, last modified more than prebuiltRetention before now.
+-// A failure is logged and the entry left for a later prune.
++// pruneStore removes every entry of storeDir last modified more than prebuiltRetention before now.
++// It never removes keep or keep's hold file.
++// An entry a live run holds stays, however old, and so does a hold file a live run holds:
++// a suspend makes a binary that a run still uses look long unused.
++// Each removal is logged; a failure is logged and the entry left for a later prune.
++// A store that is in use at that moment is not pruned at all.
+ func pruneStore(storeDir, keep string, now time.Time) {
++	unlock, ok := lockStoreForRemoval(storeDir)
++	if !ok {
++		return
++	}
++	defer unlock()
+ 	entries, err := os.ReadDir(storeDir)
+ 	if err != nil {
+ 		logger.Warn("gate test: could not list the prebuilt lym store", "dir", storeDir, "cause", err)
+ 		return
+ 	}
+ 	for _, entry := range entries {
+-		if entry.Name() == keep {
++		name := entry.Name()
++		if name == keep || name == keep+PrebuiltHoldSuffix {
+ 			continue
+ 		}
+ 		info, err := entry.Info()
+ 		if err != nil || now.Sub(info.ModTime()) <= prebuiltRetention {
+ 			continue
+ 		}
+-		path := filepath.Join(storeDir, entry.Name())
+-		if err := os.RemoveAll(path); err != nil && !errors.Is(err, os.ErrNotExist) {
+-			logger.Warn("gate test: could not prune a prebuilt lym", "path", path, "cause", err)
++		path := filepath.Join(storeDir, name)
++		holdPath := path
++		if !strings.HasSuffix(name, PrebuiltHoldSuffix) {
++			holdPath = lock.TrackedFileLockPath(path, PrebuiltHoldSuffix)
++		}
++		removeUnheld(path, holdPath)
++	}
++}
++
++// RemoveUnheldPrebuilt removes the prebuilt store entry at path and its hold file, unless a live run holds the entry.
++// It reports whether it removed them.
++// The entry also stays while its store is in use at that moment, and when a removal fails.
++func RemoveUnheldPrebuilt(path string) bool {
++	unlock, ok := lockStoreForRemoval(filepath.Dir(path))
++	if !ok {
++		return false
++	}
++	defer unlock()
++	return removeUnheld(path, lock.TrackedFileLockPath(path, PrebuiltHoldSuffix))
++}
++
++// removeUnheld removes the store entry at path and its hold file at holdPath, unless a live run holds holdPath.
++// It reports whether it removed them.
++// A hold file that is itself the entry passes its own path as both.
++// The caller holds the store's lock exclusive.
++func removeUnheld(path, holdPath string) bool {
++	guard, free, err := lock.TryAcquireWriteLock(holdPath)
++	if err != nil {
++		logger.Warn("gate test: could not check whether a live run holds a prebuilt lym entry", "path", path, "cause", err)
++		return false
++	}
++	if !free {
++		logger.Info("gate test: kept a prebuilt lym entry, since a live run holds it", "path", path)
++		return false
++	}
++	// Released before the removal, since Windows deletes no file that has an open handle.
++	// No run can take the hold meanwhile, as the store's lock is exclusive.
++	releasePrebuiltLock(guard, holdPath)
++	removals := []string{path}
++	if holdPath != path {
++		removals = append(removals, holdPath)
++	}
++	for _, removal := range removals {
++		if err := os.RemoveAll(removal); err != nil && !errors.Is(err, os.ErrNotExist) {
++			logger.Warn("gate test: could not remove a prebuilt lym entry", "path", removal, "cause", err)
++			return false
+ 		}
+ 	}
++	logger.Info("gate test: removed a prebuilt lym entry", "path", path)
++	return true
+ }
+diff --git a/internal/gaterun/prebuild_integration_test.go b/internal/gaterun/prebuild_integration_test.go
+index 606d29835..1e34e6ef7 100644
+--- a/internal/gaterun/prebuild_integration_test.go
++++ b/internal/gaterun/prebuild_integration_test.go
+@@ -14,6 +14,7 @@ import (
+ 	"strings"
+ 	"testing"
+ 
++	"github.com/Knatte18/loomyard/internal/lock"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -81,19 +82,46 @@ func TestPrebuildLymKeyedBySource(t *testing.T) {
+ 			}
+ 			build := LymBuild{GoBinary: wrapper, Root: root, Parallel: 1, StoreDir: filepath.Join(t.TempDir(), "store"), PipeWait: DefaultPipeWaitDelay, Stamp: firstStamp}
+ 
+-			first, _, err := PrebuildLym(context.Background(), build)
++			// held reports whether a run holds the stored binary at path.
++			held := func(path string) bool {
++				t.Helper()
++				guard, free, err := lock.TryAcquireWriteLock(path + PrebuiltHoldSuffix)
++				if err != nil {
++					t.Fatal(err)
++				}
++				if !free {
++					return true
++				}
++				if err := guard.Release(); err != nil {
++					t.Fatal(err)
++				}
++				return false
++			}
++
++			first, releaseFirst, err := PrebuildLym(context.Background(), build)
+ 			if err != nil {
+ 				t.Fatalf("PrebuildLym() first error = %v", err)
+ 			}
++			if !held(first) {
++				t.Error("the first PrebuildLym() holds no binary; want its build held until its cleanup")
++			}
+ 			writeFiles(t, root, tt.changed)
+ 			if err := os.Remove(calls); err != nil {
+ 				t.Fatal(err)
+ 			}
+ 			build.Stamp = tt.stamp
+-			second, _, err := PrebuildLym(context.Background(), build)
++			second, releaseSecond, err := PrebuildLym(context.Background(), build)
+ 			if err != nil {
+ 				t.Fatalf("PrebuildLym() second error = %v", err)
+ 			}
++			releaseFirst()
++			if !held(second) {
++				t.Error("the second PrebuildLym() holds no binary once the first is cleaned up; want its own hold")
++			}
++			releaseSecond()
++			if held(second) {
++				t.Error("the binary is still held after every cleanup; want it free")
++			}
+ 
+ 			logged, err := os.ReadFile(calls)
+ 			if err != nil && !os.IsNotExist(err) {
+diff --git a/internal/gaterun/prebuild_test.go b/internal/gaterun/prebuild_test.go
+index 4f005c2a8..a1f94fb9c 100644
+--- a/internal/gaterun/prebuild_test.go
++++ b/internal/gaterun/prebuild_test.go
+@@ -1,7 +1,7 @@
+ // prebuild_test.go covers the prebuilt lym store over plain files.
+ // It tests the content-derived name, reuse of a stored binary, refreshing a missing entry and pruning by last use.
+ // It also tests a destination another run published first and a store that cannot be created.
+-// It tests the lookup of a binary through its source index entry too.
++// It tests the lookup of a binary through its source index entry too, and the hold a run keeps on a stored binary.
+ 
+ package gaterun
+ 
+@@ -11,6 +11,7 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/Knatte18/loomyard/internal/gateslot"
+ 	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
+ )
+ 
+@@ -209,6 +210,55 @@ func TestStorePrebuilt(t *testing.T) {
+ 		}
+ 	})
+ 
++	// A run's hold keeps its binary past the retention, as across a hibernate, and a prune removes it once released.
++	t.Run("PruneSparesAHeldEntryUntilItsHoldIsReleased", func(t *testing.T) {
++		t.Parallel()
++
++		storeDir := t.TempDir()
++		held := filepath.Join(storeDir, contentName)
++		writeAged(t, held, builtContent, 0)
++		release, ok, err := holdStored(held, now)
++		if err != nil || !ok {
++			t.Fatalf("holdStored() = (%t, %v); want (true, nil)", ok, err)
++		}
++
++		later := now.Add(3 * prebuiltRetention)
++		pruneStore(storeDir, "", later)
++		if _, err := os.Stat(held); err != nil {
++			release()
++			t.Fatalf("held entry after a prune past its retention: stat error %v; want it kept", err)
++		}
++
++		release()
++		pruneStore(storeDir, "", later)
++		if entries, err := os.ReadDir(storeDir); err != nil || len(entries) != 0 {
++			t.Errorf("store after the hold was released and a prune ran = (%v, %v); want it empty", entries, err)
++		}
++	})
++
++	t.Run("LostPrebuiltLineNamesOnlyAMissingBinary", func(t *testing.T) {
++		t.Parallel()
++
++		bin := filepath.Join(t.TempDir(), contentName)
++		line := LostPrebuiltLine("tier2", bin)
++		if tier, found := gateslot.FindPrebuiltLostNotice(line); !found || tier != "tier2" {
++			t.Errorf("LostPrebuiltLine() for a missing binary = %q; want the prebuilt-lost notice of tier2", line)
++		}
++		writeAged(t, bin, builtContent, 0)
++		if line := LostPrebuiltLine("tier2", bin); line != "" {
++			t.Errorf("LostPrebuiltLine() for a present binary = %q; want empty", line)
++		}
++	})
++
++	t.Run("HoldStoredReportsAMissingEntryAsNotHeld", func(t *testing.T) {
++		t.Parallel()
++
++		release, held, err := holdStored(filepath.Join(t.TempDir(), contentName), now)
++		if held || err != nil || release != nil {
++			t.Errorf("holdStored() = (release set %t, %t, %v); want (false, false, nil) for a missing entry", release != nil, held, err)
++		}
++	})
++
+ 	t.Run("CopyIntoPlaceFailsOnAMissingSource", func(t *testing.T) {
+ 		t.Parallel()
+ 
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index 53623916b..75bc094cf 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -207,6 +207,8 @@
+ //
+ // The gate prints a line after a CPU-watchdog quit, a tier or build timeout, a runner crash or a memory pressure stop.
+ // It prints one too when a call runs no test because its gate config did not load.
++// So it does when a failed tier run's prebuilt lym binary vanished while the run used it.
++// A call in which such runs failed and no failed run judged the code closes with a second line, apart from the runs' own.
+ // Each such line has one renderer.
+ // It also has one finder.
+ // A site therefore tells a runtime's crash, or a memory limit other load filled, from a failing test.
+diff --git a/internal/gateslot/prebuiltlost.go b/internal/gateslot/prebuiltlost.go
+new file mode 100644
+index 000000000..51e33e476
+--- /dev/null
++++ b/internal/gateslot/prebuiltlost.go
+@@ -0,0 +1,41 @@
++// prebuiltlost.go renders and finds the two lines about a vanished prebuilt lym binary.
++// One is the notice a failed tier run prints, the other the line a call closes with when no failed run judged the code.
++
++package gateslot
++
++import "fmt"
++
++const (
++	// prebuiltLostPrefix opens the line PrebuiltLostLine renders.
++	prebuiltLostPrefix = "lym gate test: prebuilt lym lost: "
++	// prebuiltLostNoticePrefix opens the line PrebuiltLostNoticeLine renders.
++	prebuiltLostNoticePrefix = "gate test: prebuilt lym vanished: "
++)
++
++// PrebuiltLostNoticeLine renders the line a failed tier run prints when its prebuilt lym binary is gone.
++// tier names the run, and holds no semicolon; bin is the binary's path.
++// It speaks for that run alone: another failed run of the same call may still have judged the code.
++func PrebuiltLostNoticeLine(tier, bin string) string {
++	return fmt.Sprintf("%s%s; the prebuilt lym binary %s vanished while the run used it, so its failures need not judge the code",
++		prebuiltLostNoticePrefix, tier, bin)
++}
++
++// FindPrebuiltLostNotice returns the run the first prebuilt-lost notice in log names, and false when log holds none.
++func FindPrebuiltLostNotice(log string) (tier string, ok bool) {
++	return findClosingRuns(log, prebuiltLostNoticePrefix)
++}
++
++// PrebuiltLostLine renders the line closing a gate call whose runs lost their prebuilt lym binary.
++// The call prints it only when no failed run of it judged the code.
++// runs names each such run with its exit code, and holds no semicolon.
++// Tests that run the binary fail on its absence whatever the code.
++// A site therefore reads the line as a call that judged no code.
++func PrebuiltLostLine(runs string) string {
++	return fmt.Sprintf("%s%s; the prebuilt lym binary of each vanished while its tests used it, and no other failed run judged the code; way forward: re-run the same command",
++		prebuiltLostPrefix, runs)
++}
++
++// FindPrebuiltLost returns the runs the first prebuilt-lost closing line in log names, and false when log holds none.
++func FindPrebuiltLost(log string) (runs string, ok bool) {
++	return findClosingRuns(log, prebuiltLostPrefix)
++}
+diff --git a/internal/landingshed/doc.go b/internal/landingshed/doc.go
+index bc9fec3da..3cb8395d6 100644
+--- a/internal/landingshed/doc.go
++++ b/internal/landingshed/doc.go
+@@ -152,11 +152,12 @@
+ // When a pull request is wanted, Finalize merges it on GitHub under the lock instead of landing by a local push.
+ //
+ // Each row gates the merged tree through internal/verifytree under its own told gate key.
+-// A gate whose result is a runner crash, a memory pressure stop or a gate config refusal judged no code:
++// A gate judged no code when its result is a crash, a pressure stop, a config refusal or a lost prebuilt binary:
+ // the row halts with LandingStopPrefix, spawns no fixer and writes no landing failure record.
+ // A gate call that ran no test because its gate config did not load runs once more first, on the current lym binary.
+ // A newer build may have reconciled the config during the first call.
+-// A rerun that refuses again halts the same way.
++// A gate call that lost its prebuilt binary runs once more first too, since its tests failed on the missing binary.
++// A rerun that refuses or loses its binary again halts the same way.
+ // A gate whose only failures are test packages over their time budget halts the same way, with no rerun:
+ // cutting tests to a time is the writer's design call, which the run's parent settles by sending the run back.
+ // A run whose `beam.autonomy` is `full` takes one re-run of such a halt, as of a memory pressure stop, before that:
+@@ -182,7 +183,8 @@
+ // A spent fixer's halt names the log of the verify the row judged last, never the landing failure record on disk.
+ // When that log shows the gate call ran no tier, the halt says so,
+ // and its way forward is to mend the cause the log names, which no commit on the task branch mends.
+-// It names the fixer's commits only when the fixer made some since the entry's baseline.
++// It names the fixer's commits, from the entry's baseline to the head its last turn ended at, when there are some.
++// A commit made on the task branch after that turn, a parent merge among them, is never named as the fixer's.
+ // A parent merge onto a fixer change the landing let through refills no attempt, so every fixer turn stays under one cap.
+ // A failure after such a merge with every attempt spent halts all the same.
+ // Its halt says the attempts went to an earlier failure that has since passed.
+@@ -198,7 +200,7 @@
+ // Every landing halt also names its cause as a HaltKind, which the run's status records as its halt kind,
+ // so a driver sorts a landing halt by that kind, never by its reason.
+ // TransientHalt names the kinds the landing gate can pass when it runs again with nothing changed:
+-// budget-only failures and a memory pressure stop.
++// budget-only failures, a memory pressure stop and a lost prebuilt binary.
+ //
+ // Landing config is hub-wide.
+ // Parent-Align and Finalize read it from the board dir, never from a task worktree's `_lym/config/`.
+diff --git a/internal/landingshed/finalize.go b/internal/landingshed/finalize.go
+index 90b1668a4..4662da880 100644
+--- a/internal/landingshed/finalize.go
++++ b/internal/landingshed/finalize.go
+@@ -1192,7 +1192,7 @@ func (fz *Finalize) mergeAndGate(ctx context.Context, parentHandle parentMerger)
+ //
+ // A failing gate spawns the fixer while the entry has attempts left under landing.finalize_fix_attempts.
+ // The attempts are read from the attempt record under the row's entry.
+-// A gate whose result is a runner crash, a memory pressure stop or a gate config refusal judged no code;
++// A gate whose result is a runner crash, a lost prebuilt binary or another stop that judged no code;
+ // it halts with the gate's LandingStopPrefix reason, spawning no fixer and spending no attempt.
+ // So does a gate whose only failures are test packages over their time budget.
+ // A pass after the lock was taken again spends from the same attempts,
+@@ -1336,7 +1336,7 @@ func (fz *Finalize) rebaseAfterParentMerge(rec FixerAttempts) (FixerAttempts, er
+ 	if err != nil {
+ 		return rec, fmt.Errorf("landingshed: %s: read the task head: %w", finalizeName, err)
+ 	}
+-	rec.Baseline, rec.Judged = head, head
++	rec.Baseline, rec.Judged, rec.FixerHead = head, head, ""
+ 	return rec, WriteFixerAttempts(FixerAttemptsPath(fz.deps.RecordsDir, finalizeName), rec)
+ }
+ 
+@@ -1500,16 +1500,12 @@ func (fz *Finalize) haltReviewCapped(ctx context.Context, rec FixerAttempts, hea
+ 
+ // endSpent ends an entry whose attempts are spent over a gate that still fails, naming the failed gate's log.
+ // It keeps the fixer's commits, notes `spent` in the attempt record's Halt and halts with LandingStopPrefix.
+-// The halt names the fixer's commits from the record's Baseline to HEAD.
+-// It leaves that clause out when the range is empty.
++// The halt names the fixer's commits, from the record's Baseline to the HEAD its last turn ended at.
++// It leaves that clause out when the range is empty or no turn ended, so it never names a later commit or parent merge.
+ func (fz *Finalize) endSpent(ctx context.Context, rec FixerAttempts, gate spentGate) *ending {
+-	head, err := fz.deps.TaskHead()
+-	if err != nil {
+-		return fail(ctx, finalizeName, fmt.Errorf("landingshed: %s: read the task head: %w", finalizeName, err))
+-	}
+ 	var commits string
+-	if rec.Baseline != "" && rec.Baseline != head {
+-		commits = "; fixer commits: " + rec.Baseline + ".." + head
++	if rec.Baseline != "" && rec.FixerHead != "" && rec.Baseline != rec.FixerHead {
++		commits = "; fixer commits: " + rec.Baseline + ".." + rec.FixerHead
+ 	}
+ 	rec.Halt = fixerHaltSpent
+ 	if err := WriteFixerAttempts(FixerAttemptsPath(fz.deps.RecordsDir, finalizeName), rec); err != nil {
+diff --git a/internal/landingshed/finalize_gate_test.go b/internal/landingshed/finalize_gate_test.go
+index b8a8b9845..bc88c3094 100644
+--- a/internal/landingshed/finalize_gate_test.go
++++ b/internal/landingshed/finalize_gate_test.go
+@@ -772,7 +772,7 @@ func TestFinalize_GateAndFixer(t *testing.T) {
+ 				fx := newFinalizeGateFixture(t)
+ 				fx.head = "f1"
+ 				fx.lineChange = tt.change
+-				fx.seed(t, FixerAttempts{Entry: 1, Spent: 2, Baseline: "t2"})
++				fx.seed(t, FixerAttempts{Entry: 1, Spent: 2, Baseline: "t2", FixerHead: "f1"})
+ 				fx.scriptGate(tt.gate)
+ 				if tt.review != "" {
+ 					fx.seats.reviewTurns = []func(){fx.review(t, tt.review)}
+@@ -807,8 +807,54 @@ func TestFinalize_GateAndFixer(t *testing.T) {
+ 		outcome, ptr := fx.call(t)
+ 
+ 		fx.requireHaltNoLanding(t, outcome, ptr, "spent every attempt", "fixer commits: t2..f2", "way forward: fix the failure on the task branch", "`lym loom resume`")
+-		if rec, _ := fx.attempts(t); rec.Spent != 2 || rec.Halt != fixerHaltSpent {
+-			t.Errorf("attempt record = %+v; want both attempts spent and %q noted", rec, fixerHaltSpent)
++		if rec, _ := fx.attempts(t); rec.Spent != 2 || rec.Halt != fixerHaltSpent || rec.FixerHead != "f2" {
++			t.Errorf("attempt record = %+v; want both attempts spent, %q noted and the last turn's head f2", rec, fixerHaltSpent)
++		}
++	})
++
++	t.Run("a last turn that commits and times out is still named by the resumed spent halt", func(t *testing.T) {
++		fx := newFinalizeGateFixture(t)
++		fx.scriptGate(failing)
++		fx.seats.turns = []func(){fx.turn(t, fixedReport, "f1"), fx.turn(t, fixedReport, "f2")}
++		fx.seats.hangAfter, fx.seats.hangOutcome = 1, shuttleengine.OutcomeTimeout
++		fx.call(t)
++
++		outcome, ptr := fx.call(t)
++
++		fx.requireHaltNoLanding(t, outcome, ptr, "spent every attempt", "fixer commits: t2..f2")
++	})
++
++	t.Run("a spent entry resumed after a parent merge names only the commits up to its fixer's last turn", func(t *testing.T) {
++		fx := newFinalizeGateFixture(t)
++		fx.fz.resolver = &countingResolver{onMerge: func(call int) bool {
++			if call == 1 {
++				fx.head = "m1"
++			}
++			return false
++		}}
++		fx.head = "f2"
++		fx.seed(t, FixerAttempts{Entry: 1, Spent: 2, Baseline: "t2", FixerHead: "f2", Halt: fixerHaltSpent})
++		fx.scriptGate(failing)
++
++		outcome, ptr := fx.call(t)
++
++		fx.requireHaltNoLanding(t, outcome, ptr, "spent every attempt", "fixer commits: t2..f2;")
++		if len(fx.seats.tables) != 0 {
++			t.Errorf("sessions = %q; want no fixer on spent attempts", fx.sessionRoles())
++		}
++	})
++
++	t.Run("a spent entry whose fixer ended no turn names no commits", func(t *testing.T) {
++		fx := newFinalizeGateFixture(t)
++		fx.head = "m1"
++		fx.seed(t, FixerAttempts{Entry: 1, Spent: 2, Baseline: "t2"})
++		fx.scriptGate(failing)
++
++		outcome, ptr := fx.call(t)
++
++		fx.requireHaltNoLanding(t, outcome, ptr, "spent every attempt")
++		if strings.Contains(ptr.Reason, "fixer commits") {
++			t.Errorf("reason = %q; want no fixer commits clause for an entry whose fixer ended no turn", ptr.Reason)
+ 		}
+ 	})
+ 
+diff --git a/internal/landingshed/fixerattempts.go b/internal/landingshed/fixerattempts.go
+index ccd678ae7..3177ad0d6 100644
+--- a/internal/landingshed/fixerattempts.go
++++ b/internal/landingshed/fixerattempts.go
+@@ -23,6 +23,9 @@ type FixerAttempts struct {
+ 	Spent int `json:"spent"`
+ 	// Baseline is the HEAD a cap measures a fixer change from.
+ 	Baseline string `json:"baseline"`
++	// FixerHead is the HEAD the entry's last fixer turn ended at; empty before any turn ended.
++	// The fixer's own commits run from Baseline to it, whatever lands on the task branch after the turn.
++	FixerHead string `json:"fixer_head,omitempty"`
+ 	// AlignFrom is the parent tip a Parent-Align entry reads the parent's changes from.
+ 	// The entry uses it when the merge record holds no aligned tip.
+ 	AlignFrom string `json:"align_from"`
+diff --git a/internal/landingshed/fixerrun.go b/internal/landingshed/fixerrun.go
+index 8be77c0cb..4144e2d4f 100644
+--- a/internal/landingshed/fixerrun.go
++++ b/internal/landingshed/fixerrun.go
+@@ -64,7 +64,7 @@ const (
+ 	// A move counts only when the new tip holds commits that the task head after the session lacks.
+ 	fixerEndPushed fixerEnd = "pushed"
+ 	// fixerEndGateHalt is a landing gate after a turn whose result no turn mends.
+-	// That is a result that judged no code, a runner crash, a memory pressure stop or a gate config refusal.
++	// That is a result that judged no code, such as a runner crash or a gate config refusal.
+ 	// It is also a result whose failures are all over a time budget.
+ 	fixerEndGateHalt fixerEnd = "gate-halt"
+ )
+@@ -158,6 +158,7 @@ func newFixerRun(deps Deps, row string, gate verifyGate) fixerRun {
+ // cap is the row's turn cap, and tips are the tip the parent's changes are read from and the merged tip.
+ // It is never called with no turn left, since a row takes its exhausted-entry path first.
+ // A turn is charged into the record when it starts, so a turn that never returns to the gate is still spent.
++// A session that charged a turn records the HEAD it ended at as the record's FixerHead, however it ended.
+ // The first turn's charge is taken back when the session fails to start with an error marked transient.
+ // An escalate report takes its own turn back.
+ // A deletion of the task branch's remote ref during the session ends the run pushed.
+@@ -217,6 +218,17 @@ func (f fixerRun) run(ctx context.Context, mode FixerMode, rec FixerAttempts, ca
+ 		}
+ 		return fixerOutcome{}, original, markStartFailure(cause, fmt.Errorf("landingshed: %s: the fixer session did not start: %w", f.row, cause))
+ 	}
++	// A turn that timed out or died never reached the gate, which records the head after the other turns.
++	if session.rec.Spent > original.Spent {
++		head, err := f.deps.TaskHead()
++		if err != nil {
++			return fixerOutcome{}, session.rec, fmt.Errorf("landingshed: %s: read the task head after the fixer session: %w", f.row, err)
++		}
++		session.rec.FixerHead = head
++		if err := WriteFixerAttempts(attemptsPath, session.rec); err != nil {
++			return fixerOutcome{}, session.rec, err
++		}
++	}
+ 	if runErr != nil {
+ 		return fixerOutcome{}, session.rec, fmt.Errorf("landingshed: %s: run the fixer session: %w", f.row, runErr)
+ 	}
+@@ -393,6 +405,7 @@ func (s *fixerSession) halt(end fixerEnd, findings string) (shuttleengine.GateRe
+ }
+ 
+ // check is the gate run after every fixer turn.
++// It first records the HEAD the turn ended at as the attempt record's FixerHead.
+ // It judges the turn's duration, then the tree, then the report, and when the report says fixed, the landing gate.
+ // A dirty tree with a turn left charges that turn and re-prompts naming the paths,
+ // so the fixer commits or deletes what it left; with none left, the run ends dirty.
+@@ -412,6 +425,14 @@ func (s *fixerSession) judge() (shuttleengine.GateResult, error) {
+ 	if s.decided != nil {
+ 		return *s.decided, nil
+ 	}
++	head, err := s.run.deps.TaskHead()
++	if err != nil {
++		return shuttleengine.GateResult{}, fmt.Errorf("landingshed: %s: read the task head after the fixer's turn: %w", s.run.row, err)
++	}
++	s.rec.FixerHead = head
++	if err := WriteFixerAttempts(s.attemptsPath, s.rec); err != nil {
++		return shuttleengine.GateResult{}, err
++	}
+ 	s.lastReport = keepLandingReport(s.run.deps, s.run.row, s.rec.Entry, shedrun.LandingReportFixer, s.outcome.reportPath, s.lastReport)
+ 	gate := s.run.gate
+ 	if gate.now().Sub(s.turnStart) > s.turnLimit {
+diff --git a/internal/landingshed/handback.go b/internal/landingshed/handback.go
+index b116e999c..486e67d14 100644
+--- a/internal/landingshed/handback.go
++++ b/internal/landingshed/handback.go
+@@ -45,6 +45,8 @@ const (
+ 	HaltMemoryPressure HaltKind = "memory-pressure"
+ 	// HaltConfigRefused is a landing gate call that ran no test, as its gate config did not load.
+ 	HaltConfigRefused HaltKind = "config-refused"
++	// HaltPrebuiltLost is a landing gate run whose prebuilt lym binary vanished while its tests used it, as in its one rerun.
++	HaltPrebuiltLost HaltKind = "prebuilt-lost"
+ 	// HaltBudgetOnly is a landing gate whose only failures are test packages over their time budget.
+ 	HaltBudgetOnly HaltKind = "budget-only"
+ 	// HaltFixerSpent is a landing gate that still fails once the fixer spent every attempt.
+@@ -86,8 +88,9 @@ const (
+ // Transient reports whether a landing halt of kind k can pass when the landing gate runs again, with nothing changed.
+ // It is true for a gate whose only failures are test packages over their time budget, and for a memory pressure stop:
+ // load on the machine causes both, and neither judges the code.
++// It is true too for a lost prebuilt binary, which judges no code and which another gate's store prune causes.
+ func (k HaltKind) Transient() bool {
+-	return k == HaltBudgetOnly || k == HaltMemoryPressure
++	return k == HaltBudgetOnly || k == HaltMemoryPressure || k == HaltPrebuiltLost
+ }
+ 
+ // TransientHalt reports whether kind, a halt kind as a run's status records it, is a transient landing-halt kind.
+diff --git a/internal/landingshed/handback_test.go b/internal/landingshed/handback_test.go
+index 46e05f6e2..6aad4c8f0 100644
+--- a/internal/landingshed/handback_test.go
++++ b/internal/landingshed/handback_test.go
+@@ -11,7 +11,7 @@ import (
+ )
+ 
+ // TestGateHaltKind pins the landing-halt kind of each gate result a landing row halts on with no fixer,
+-// and that only a budget-only result and a memory pressure stop are transient.
++// and that only a budget-only result, a memory pressure stop and a lost prebuilt binary are transient.
+ func TestGateHaltKind(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+@@ -26,6 +26,7 @@ func TestGateHaltKind(t *testing.T) {
+ 		{"ConfigRefused", verifytree.Result{ConfigRefused: true}, HaltConfigRefused, false},
+ 		{"RunnerCrash", verifytree.Result{RunnerCrash: true}, HaltRunnerCrash, false},
+ 		{"RunnerCrashBesideBudget", verifytree.Result{RunnerCrash: true, BudgetFindings: "pkg over budget"}, HaltRunnerCrash, false},
++		{"PrebuiltLost", verifytree.Result{PrebuiltLost: true}, HaltPrebuiltLost, true},
+ 		{"BudgetOnly", verifytree.Result{BudgetFindings: "pkg over budget"}, HaltBudgetOnly, true},
+ 		{"BudgetBesideOtherFailures", verifytree.Result{BudgetFindings: "pkg over budget", OtherFailuresStand: true}, "", false},
+ 	}
+diff --git a/internal/landingshed/parentalign.go b/internal/landingshed/parentalign.go
+index 063706d35..c9805215a 100644
+--- a/internal/landingshed/parentalign.go
++++ b/internal/landingshed/parentalign.go
+@@ -124,7 +124,7 @@ func NewParentAlign(deps Deps) (*ParentAlign, error) {
+ // it runs the merge fixer when the parent brought in commits or the gate fails,
+ // and every halt of that alignment is a Stuck with Halt whose reason opens with LandingStopPrefix.
+ // Each such halt names its HaltKind.
+-// A gate whose result is a runner crash, a memory pressure stop or a gate config refusal judged no code:
++// A gate judged no code when its result is a crash, a pressure stop, a config refusal or a lost binary:
+ // it halts the same way before any alignment, with no fixer.
+ // So does a gate whose only failures are test packages over their time budget.
+ // A fixer's escalate opens with EscalateStopPrefix on a tapestry, arras, darn or sampler run.
+diff --git a/internal/landingshed/prreview.go b/internal/landingshed/prreview.go
+index ddcb0c6c9..16d597d7d 100644
+--- a/internal/landingshed/prreview.go
++++ b/internal/landingshed/prreview.go
+@@ -720,7 +720,7 @@ func gateRefusalReason(number int, head, reason string) string {
+ // and a failure pushes nothing and mails its reason to the PR-Review session once per head.
+ // The record keeps the mailed head, which `lym loom pr-continue` clears so that the next wake gates it again.
+ // A failure that mailable rules out, and one whose post fails, halts the row instead and records no mailed head.
+-// A runner crash, a memory pressure stop or a gate config refusal judges no code.
++// A runner crash, a memory pressure stop, a gate config refusal or a lost prebuilt binary judges no code.
+ // It halts the row naming it and mails nothing;
+ // the resume gates the head again.
+ // A result whose only failures are test packages over their time budget halts the same way, naming the packages.
+diff --git a/internal/landingshed/verifygate.go b/internal/landingshed/verifygate.go
+index b93db3550..7f96deac5 100644
+--- a/internal/landingshed/verifygate.go
++++ b/internal/landingshed/verifygate.go
+@@ -358,7 +358,7 @@ func (g verifyGate) runMarked(ctx context.Context, producer string, site verifyt
+ // It returns a non-nil error for an infrastructure fault or a cancellation.
+ // It returns ("", false, nil) when the producer may proceed.
+ // halting is set when the failed call's result is unjudged.
+-// That is a runner crash, a memory pressure stop or a gate config refusal.
++// That is a runner crash, a memory pressure stop, a gate config refusal or a lost prebuilt binary.
+ // It is also set when the result is budget-only, its only failures being test packages over their time budget.
+ // The reason is then a halt reason opening with `LandingStopPrefix`,
+ // and the producer halts with it instead of spawning a fixer.
+@@ -368,7 +368,9 @@ func (g verifyGate) runMarked(ctx context.Context, producer string, site verifyt
+ // A call that ran no test because its gate config did not load also runs once more, whatever the gate was told,
+ // and the rerun's result is judged in its place:
+ // the rerun starts on the current lym binary, which reads a config a newer build reconciled during the first call.
+-// A rerun that refuses again halts the row as an unjudged result, so no fixer turn is spent on it.
++// A call whose run lost its prebuilt lym binary while its tests used it runs once more the same way:
++// its tests failed on the missing binary whatever the code, and the rerun builds or holds a binary of its own.
++// A rerun that refuses or loses its binary again halts the row as an unjudged result, so no fixer turn is spent on it.
+ func (g verifyGate) checkResult(ctx context.Context, producer, parentBranch string) (reason string, halting bool, result verifytree.Result, err error) {
+ 	command, site, ok, err := g.gateCall(producer, "landingshed: post-merge verify skipped because no verify command is configured", "parentBranch", parentBranch)
+ 	if !ok {
+@@ -379,8 +381,8 @@ func (g verifyGate) checkResult(ctx context.Context, producer, parentBranch stri
+ 	if err != nil {
+ 		return "", false, result, fmt.Errorf("landingshed: %s: %w", producer, err)
+ 	}
+-	if result.Status == verifytree.StatusFailed && result.ConfigRefused {
+-		logger.Warn("landingshed: the verify ran no test because its gate config did not load; it runs once more before the row is judged", "producer", producer, "detail", result.Detail, "log", result.Log)
++	if result.Status == verifytree.StatusFailed && (result.ConfigRefused || result.PrebuiltLost) {
++		logger.Warn("landingshed: the verify judged no code, as its gate config did not load or its prebuilt lym binary vanished; it runs once more before the row is judged", "producer", producer, "detail", result.Detail, "log", result.Log)
+ 		if result, err = g.runMarked(ctx, producer, site, command); err != nil {
+ 			return "", false, result, fmt.Errorf("landingshed: %s: %w", producer, err)
+ 		}
+@@ -530,7 +532,7 @@ func (g verifyGate) repeatsFailure(ctx context.Context, producer string, probe t
+ // It returns an error for an infrastructure fault or a cancellation, and ("", false, nil) on a pass or a skip.
+ // A dirty result returns the dirty reason.
+ // halting is set when the failed call's result is unjudged.
+-// That is a runner crash, a memory pressure stop or a gate config refusal.
++// That is a runner crash, a memory pressure stop, a gate config refusal or a lost prebuilt binary.
+ // It is also set when the result is budget-only, its only failures being test packages over their time budget.
+ // No commit of a fix mends any of them, so the reason is a halt reason opening with `LandingStopPrefix`.
+ // The caller halts the row with that reason as it stands.
+@@ -653,7 +655,7 @@ func (g verifyGate) verdict(result verifytree.Result, what, producer, parentBran
+ }
+ 
+ // gateHaltKind returns the landing-halt kind of a failed verify result the row halts on with no fixer.
+-// Such a result judged no code, by a memory pressure stop, a gate config refusal or a runner crash.
++// Such a result judged no code, by a memory pressure stop, a gate config refusal, a runner crash or a lost binary.
+ // Or its only failures are test packages over their time budget.
+ // It returns none for any other result.
+ func gateHaltKind(result verifytree.Result) HaltKind {
+@@ -664,6 +666,8 @@ func gateHaltKind(result verifytree.Result) HaltKind {
+ 		return HaltConfigRefused
+ 	case result.RunnerCrash:
+ 		return HaltRunnerCrash
++	case result.PrebuiltLost:
++		return HaltPrebuiltLost
+ 	case result.BudgetOnly():
+ 		return HaltBudgetOnly
+ 	}
+diff --git a/internal/landingshed/verifygate_test.go b/internal/landingshed/verifygate_test.go
+index 488939180..c43aaba0d 100644
+--- a/internal/landingshed/verifygate_test.go
++++ b/internal/landingshed/verifygate_test.go
+@@ -417,6 +417,7 @@ func TestVerifyGate_RerunsATestFailureOnce(t *testing.T) {
+ 	crashed := verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 134, RunnerCrash: true, Detail: "tier0 (exit 134, SIGABRT)"}
+ 	cannotStart := verifytree.Result{Status: verifytree.StatusFailed, ExitCode: -1, Detail: "exec: sh not found"}
+ 	configRefused := verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1, ConfigRefused: true, Detail: `gate test ran no test, as its gate config did not load: scope "newer"`}
++	prebuiltLost := verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1, PrebuiltLost: true, Detail: "gate test ran without its prebuilt lym binary, which vanished: tier2"}
+ 	skipped := verifytree.Result{Status: verifytree.StatusSkipped}
+ 	budgetOnly := verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1, BudgetFindings: "example.com/m/slow"}
+ 	mixed := verifytree.Result{Status: verifytree.StatusFailed, ExitCode: 1, BudgetFindings: "example.com/m/slow", OtherFailuresStand: true}
+@@ -468,6 +469,14 @@ func TestVerifyGate_RerunsATestFailureOnce(t *testing.T) {
+ 			name: "a call whose gate config refuses again halts on the rerun's log with no fixer", log: "FAIL\n",
+ 			results: []verifytree.Result{configRefused, configRefused}, wantCommands: []string{gateLandingCall, gateLandingCall}, wantReasonLog: 2, wantHalting: true,
+ 		},
++		{
++			name: "a call whose prebuilt lym vanished runs once more, and a pass there passes the gate", log: goFailure,
++			results: []verifytree.Result{prebuiltLost, passed}, wantCommands: []string{gateLandingCall, gateLandingCall},
++		},
++		{
++			name: "a call whose prebuilt lym vanishes again halts on the rerun's log with no fixer", log: goFailure,
++			results: []verifytree.Result{prebuiltLost, prebuiltLost}, wantCommands: []string{gateLandingCall, gateLandingCall}, wantReasonLog: 2, wantHalting: true,
++		},
+ 		{name: "a budget-only failure is not rerun and halts", log: goFailure, results: []verifytree.Result{budgetOnly}, wantCommands: []string{gateLandingCall}, wantReasonLog: 1, wantHalting: true},
+ 		{
+ 			name: "budget findings beside a Go test failure whose tests pass alone halt on the first log", log: goFailure,
+diff --git a/internal/loomshed/verifygate.go b/internal/loomshed/verifygate.go
+index fecb387d7..14f024142 100644
+--- a/internal/loomshed/verifygate.go
++++ b/internal/loomshed/verifygate.go
+@@ -95,6 +95,7 @@ const failedAloneNote = "The tests that failed the last verify run were run alon
+ // That rejection reaches the findings through the tail, with its file and line.
+ // A `StatusFailed` result is unjudged when every failed run crashed its test runner with no failing test,
+ // or the memory guard stopped runs of it for a memory limit other load filled and no failed run judged the code.
++// So is one whose runs lost their prebuilt lym binary while no failed run judged the code.
+ // That fails terminally and names those runs.
+ // No change the writer makes mends it, so no fixer gets it.
+ // A `StatusFailed` result whose only failures are test packages over their time budget fails terminally too.
+diff --git a/internal/verifytree/doc.go b/internal/verifytree/doc.go
+index 265176488..fd5a77b12 100644
+--- a/internal/verifytree/doc.go
++++ b/internal/verifytree/doc.go
+@@ -15,6 +15,7 @@
+ // One whose log holds the runner crash line is a failed result with RunnerCrash set.
+ // One whose log holds the memory pressure line is a failed result with MemoryPressure set.
+ // One whose log holds the gate's config refusal line is a failed result with ConfigRefused set.
++// One whose log holds the gate's prebuilt-lost line is a failed result with PrebuiltLost set.
+ // Each judged no code, which Result.Unjudged reports.
+ // A site stops on an unjudged result rather than hand it to a fixer.
+ // A failed command whose log holds the budget line carries the over-budget packages in Result.BudgetFindings.
+diff --git a/internal/verifytree/verify.go b/internal/verifytree/verify.go
+index 9ffdcbe8b..8a90f77c3 100644
+--- a/internal/verifytree/verify.go
++++ b/internal/verifytree/verify.go
+@@ -114,6 +114,9 @@ type Result struct {
+ 	// the status stays StatusFailed.
+ 	// It means a gate call ran no test because its gate config did not load.
+ 	ConfigRefused bool
++	// PrebuiltLost is set when the failed command's log holds the gate's prebuilt-lost line; the status stays StatusFailed.
++	// It means a failed run's prebuilt lym binary vanished while its tests used it, so they failed whatever the code.
++	PrebuiltLost bool
+ 	// BudgetFindings names, joined by ", ", the test packages the failed command's log finds over their time budget.
+ 	// It is empty when the log holds no budget line.
+ 	BudgetFindings string
+@@ -126,7 +129,9 @@ type Result struct {
+ }
+ 
+ // Unjudged reports whether the failed command judged no code, so no change to the code mends it and no fixer gets it.
+-func (r Result) Unjudged() bool { return r.RunnerCrash || r.MemoryPressure || r.ConfigRefused }
++func (r Result) Unjudged() bool {
++	return r.RunnerCrash || r.MemoryPressure || r.ConfigRefused || r.PrebuiltLost
++}
+ 
+ // UnjudgedStop says what stopped an unjudged result, as words that follow a possessive such as "the verify command's".
+ func (r Result) UnjudgedStop() string {
+@@ -135,6 +140,8 @@ func (r Result) UnjudgedStop() string {
+ 		return "run was stopped for a memory limit other load filled, as was its one rerun"
+ 	case r.ConfigRefused:
+ 		return "gate call ran no test, as its gate config did not load"
++	case r.PrebuiltLost:
++		return "run lost its prebuilt lym binary, which vanished while its tests used it"
+ 	}
+ 	return "test runner crashed in its run and its one rerun"
+ }
+@@ -146,6 +153,8 @@ func (r Result) UnjudgedAdvice() string {
+ 		return "the other load has to end before that run"
+ 	case r.ConfigRefused:
+ 		return "when the config refuses again, take the step its refusal in the output names, the current lym binary for a build skew"
++	case r.PrebuiltLost:
++		return "when the binary vanishes again, find what removed it from the gate's store of prebuilt lym binaries"
+ 	}
+ 	return "when the runner crashes again, find the runtime's own fault in the output"
+ }
+@@ -406,6 +415,7 @@ func parsePorcelainZ(out string) []string {
+ // Detail names the crashed runs.
+ // One with neither line but the gate's memory pressure line is marked MemoryPressure, and Detail names the stopped runs.
+ // One with none of those lines but the gate's config refusal line is marked ConfigRefused, and Detail names the cause.
++// One with none of those lines but the gate's prebuilt-lost line is marked PrebuiltLost, and Detail names the run.
+ // A failed command whose log holds the gate's budget line carries its packages in BudgetFindings.
+ // That holds whatever else marks it.
+ // OtherFailuresStand says whether the line states another failure beside them.
+@@ -536,6 +546,9 @@ func runAndRecord(ctx context.Context, p Paths, site Site, command, tree, commit
+ 		if !failed.TimedOut && !failed.RunnerCrash && !failed.MemoryPressure {
+ 			failed.ConfigRefused, failed.Detail = configRefusalDetail(logPath)
+ 		}
++		if !failed.TimedOut && !failed.RunnerCrash && !failed.MemoryPressure && !failed.ConfigRefused {
++			failed.PrebuiltLost, failed.Detail = prebuiltLostDetail(logPath)
++		}
+ 		failed.BudgetFindings, failed.OtherFailuresStand = budgetFindings(logPath)
+ 		return failed, false, nil
+ 	}
+@@ -651,6 +664,20 @@ func memoryPressureDetail(logPath string) (bool, string) {
+ 	return true, "gate test stopped for a memory limit other load filled: " + runs
+ }
+ 
++// prebuiltLostDetail reports whether the log at logPath holds the gate's prebuilt-lost line.
++// When it does, the detail names the run that lost its binary.
++func prebuiltLostDetail(logPath string) (bool, string) {
++	data, err := os.ReadFile(logPath)
++	if err != nil {
++		return false, ""
++	}
++	run, ok := gateslot.FindPrebuiltLost(string(data))
++	if !ok {
++		return false, ""
++	}
++	return true, "gate test ran without its prebuilt lym binary, which vanished: " + run
++}
++
+ // configRefusalDetail reports whether the log at logPath holds the gate's config refusal line.
+ // When it does, the detail names the refusal's cause.
+ func configRefusalDetail(logPath string) (bool, string) {
+diff --git a/internal/verifytree/verify_crash_integration_test.go b/internal/verifytree/verify_crash_integration_test.go
+index af914108d..30cf4bef1 100644
+--- a/internal/verifytree/verify_crash_integration_test.go
++++ b/internal/verifytree/verify_crash_integration_test.go
+@@ -1,5 +1,5 @@
+ // verify_crash_integration_test.go covers how Verify reads a failed gate command's log.
+-// It reads the crash, memory pressure, config refusal, timeout and budget lines over real shell processes.
++// It reads the crash, memory pressure, config refusal, prebuilt-lost, timeout and budget lines over real shell processes.
+ 
+ package verifytree
+ 
+@@ -29,6 +29,7 @@ func TestVerify_ReadsTheRunnerCrashAndTimeoutLines(t *testing.T) {
+ 		wantTimedOut    bool
+ 		wantPressure    bool
+ 		wantRefused     bool
++		wantLost        bool
+ 		wantDetail      string
+ 		wantBudget      string
+ 		wantOthersStand bool
+@@ -37,6 +38,7 @@ func TestVerify_ReadsTheRunnerCrashAndTimeoutLines(t *testing.T) {
+ 		{name: "a crash line", logLines: []string{crashLine}, exit: "134", wantCrash: true, wantDetail: "tier1 (exit 134, SIGABRT)"},
+ 		{name: "a memory pressure line", logLines: []string{gateslot.MemoryPressureLine("tier1 (exit 1)")}, exit: "1", wantPressure: true, wantDetail: "tier1 (exit 1)"},
+ 		{name: "a config refusal line", logLines: []string{gateslot.ConfigRefusalLine(`config key "gate.gates.x": scope "newer"`)}, exit: "1", wantRefused: true, wantDetail: `scope "newer"`},
++		{name: "a prebuilt-lost line", logLines: []string{"--- FAIL: TestA (0.00s)", gateslot.PrebuiltLostLine("tier2 (exit 1)")}, exit: "1", wantLost: true, wantDetail: "tier2"},
+ 		{name: "a timeout line beside a crash line is a timeout", logLines: []string{timeoutLine, crashLine}, exit: "1", wantTimedOut: true, wantDetail: "tier2"},
+ 		{name: "neither line", logLines: []string{"FAIL"}, exit: "3"},
+ 		{name: "a budget line with no other failure", logLines: []string{"budget findings: example.com/m/slow; other failures: none; way forward: cut the tests"}, exit: "1", wantBudget: "example.com/m/slow", wantBudgetOnly: true},
+@@ -59,9 +61,9 @@ func TestVerify_ReadsTheRunnerCrashAndTimeoutLines(t *testing.T) {
+ 			if res.Status != StatusFailed || res.RunnerCrash != tt.wantCrash || res.TimedOut != tt.wantTimedOut {
+ 				t.Errorf("Verify() = status %q, runner crash %v, timed out %v; want %q, %v, %v", res.Status, res.RunnerCrash, res.TimedOut, StatusFailed, tt.wantCrash, tt.wantTimedOut)
+ 			}
+-			wantUnjudged := tt.wantCrash || tt.wantPressure || tt.wantRefused
+-			if res.MemoryPressure != tt.wantPressure || res.ConfigRefused != tt.wantRefused || res.Unjudged() != wantUnjudged {
+-				t.Errorf("Verify() = memory pressure %v, config refused %v, unjudged %v; want %v, %v, %v", res.MemoryPressure, res.ConfigRefused, res.Unjudged(), tt.wantPressure, tt.wantRefused, wantUnjudged)
++			wantUnjudged := tt.wantCrash || tt.wantPressure || tt.wantRefused || tt.wantLost
++			if res.MemoryPressure != tt.wantPressure || res.ConfigRefused != tt.wantRefused || res.PrebuiltLost != tt.wantLost || res.Unjudged() != wantUnjudged {
++				t.Errorf("Verify() = memory pressure %v, config refused %v, prebuilt lost %v, unjudged %v; want %v, %v, %v, %v", res.MemoryPressure, res.ConfigRefused, res.PrebuiltLost, res.Unjudged(), tt.wantPressure, tt.wantRefused, tt.wantLost, wantUnjudged)
+ 			}
+ 			if !strings.Contains(res.Detail, tt.wantDetail) || (tt.wantDetail == "" && res.Detail != "") {
+ 				t.Errorf("Verify() detail = %q; want it to name %q", res.Detail, tt.wantDetail)
+diff --git a/internal/weaverengine/verify.go b/internal/weaverengine/verify.go
+index 9e5425c5e..fcbb5d68b 100644
+--- a/internal/weaverengine/verify.go
++++ b/internal/weaverengine/verify.go
+@@ -141,7 +141,7 @@ type verifyOutcome struct {
+ 	// Findings is the failure rendered for a fixer, or the halt's reason; empty when the verify passed.
+ 	Findings string
+ 	// Halts reports that no fixer can mend the verify, so the row stops on Findings:
+-	// it judged no code, by a runner crash, a memory pressure stop or a gate config refusal,
++	// it judged no code, by a runner crash, a memory pressure stop, a gate config refusal or a lost prebuilt binary,
+ 	// or its only failures are test packages over their time budget.
+ 	Halts bool
+ }
+diff --git a/internal/webstercli/verify.go b/internal/webstercli/verify.go
+index 9ffb4b14f..7c56b9caf 100644
+--- a/internal/webstercli/verify.go
++++ b/internal/webstercli/verify.go
+@@ -5,7 +5,7 @@
+ // A dirty tree or a failing command is an error envelope carrying a `findings` key;
+ // the gate-parity test maps that shape onto a stuck verdict.
+ // A command that judged no code is an error envelope too.
+-// That is a runner crash, a memory pressure stop or a gate config refusal.
++// That is a runner crash, a memory pressure stop, a gate config refusal or a lost prebuilt binary.
+ // The envelope names those runs and says to run the verb again rather than fix the code.
+ // A command whose only failures are test packages over their time budget is an error envelope too;
+ // it names those packages under `findings.budget_findings`, and the way forward is to cut their tests.
+@@ -43,9 +43,10 @@ its paths under "findings", and a failing command with its exit code, log path
+ and failing identities under "findings"; both exit non-zero. A gate.yaml that
+ cannot be loaded, or a "webster" key naming an undeclared tier, is refused
+ naming "lym config gate". A command whose test runner crashed in its run and
+-its one rerun, or that was stopped so for a memory limit other load filled,
+-judged no code: it is refused naming those runs under "findings", and the way
+-forward is to run the verb again.
++its one rerun, that was stopped so for a memory limit other load filled, or
++whose prebuilt lym binary vanished while its tests used it, judged no code: it
++is refused naming those runs under "findings", and the way forward is to run
++the verb again.
+ 
+ A command whose only failures are test packages over their time budget is
+ refused naming those packages under "findings.budget_findings", and the way
+diff --git a/internal/websterengine/verifygate.go b/internal/websterengine/verifygate.go
+index f8d5f44e5..3d39191a7 100644
+--- a/internal/websterengine/verifygate.go
++++ b/internal/websterengine/verifygate.go
+@@ -224,7 +224,7 @@ type verifyGateSeams struct {
+ // otherwise it runs that call through verifytree.Verify, told geom.VerifyHold on the first run and the rerun alike;
+ // on a failure it reruns once, and a failure whose rerun passes is flaky and passes the gate.
+ // A run that timed out or hung, as classifyHang reads its log and exit code, is not re-run: it fails at once.
+-// A run whose result is a runner crash, a memory pressure stop or a gate config refusal judged no code:
++// A run judged no code when its result is a crash, a pressure stop, a config refusal or a lost prebuilt binary:
+ // it fails `Terminal` at once, on the first run or the rerun, naming those runs,
+ // and no fixer gets it, no attempt is spent and no report is written.
+ // A run whose only failures are test packages over their time budget fails `Terminal` the same way, naming them.
