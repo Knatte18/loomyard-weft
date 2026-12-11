@@ -32,6 +32,12 @@ Fix: write and restore the record through `fsx.AtomicWriteBytes`.
 
 ## Decisions
 
+### Added after Discussion (arbiter, 2026-12-11): No test seam
+
+Decision: The writeRecord closure that newDecisionDeps wires for the decision replace verb (internal/loomcli/decision.go:1797) is reached by no test; the gap is accepted and no tier1 row is added for it.
+
+Rationale: The closure is the one line func(data []byte) error { return fsx.AtomicWriteBytes(recordPath, data) }. The replace verb's tests run on decisionFake, so reaching the real closure needs a hub fixture this bug fix does not otherwise need. The same fsx.AtomicWriteBytes call is pinned through restoreRecord by TestRestoreRecordReplacesTheFileWhole, which fails on a revert to a truncating os.WriteFile.
+
 ## Constraints
 
 ## Auto-mode assumptions
