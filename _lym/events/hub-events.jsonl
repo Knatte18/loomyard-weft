@@ -5731,3 +5731,4 @@
 {"time":"2026-12-11T19:12:40.634394692Z","id":"4cfd0f128ab0ed61","machine":"neve","actor":"tackler","slug":"tenter-policy-drift-check","kind":"settle","what":"driver spawn at failed of Friction-Reflect: tackler spawned, to attempt-1","why":""}
 {"time":"2026-12-11T19:12:40.854634133Z","id":"1fd08f7abc1236ff","machine":"neve","actor":"tackler","slug":"tenter-policy-drift-check","kind":"settle","what":"driver restep at failed of Friction-Reflect: tackler resume, to Finalize","why":""}
 {"time":"2026-12-11T19:12:41.015673328Z","id":"896dc8cf71db25b3","machine":"neve","actor":"ly:AUTONOMY","slug":"tenter-policy-drift-check","kind":"settle","what":"mailed ly:orch the run-watch item with its info instruction","why":"the info verdict of the item's row","class":"lym-settle"}
+{"time":"2026-12-11T19:12:41.723055242Z","id":"9576c16e2a18f628","machine":"neve","actor":"ly:DOBBY","slug":"bolt-squash-realign","kind":"run-start","what":"started the run's first pass","why":""}

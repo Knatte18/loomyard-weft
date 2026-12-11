@@ -3,6 +3,10 @@
 The important events of the 24 hours up to 2026-12-11T19:12:41Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
+## bolt-squash-realign
+
+- 12-11 19:12 run-start by ly:DOBBY: started the run's first pass
+
 ## tenter-policy-drift-check
 
 - 12-11 19:12 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
