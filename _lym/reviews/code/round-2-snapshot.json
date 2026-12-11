@@ -7,5 +7,6 @@
       "title": "Detect a _tenter/ change in the dobby tick, not in every Bolt pull caller",
       "digest": "654ef23b5660ed14685d44c3a979514b08e3f6a418e8e7201064d19be0cc5db0"
     }
-  ]
+  ],
+  "decisions_routed": true
 }
