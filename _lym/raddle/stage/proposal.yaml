@@ -1,0 +1,103 @@
+{
+  "sketch": "weft-history-squash",
+  "shape": "tasks",
+  "board_checked": [
+    {"slug": "closed-area", "revised": "2026-12-11T13:56:49Z"},
+    {"slug": "tented-tmpdir-per-session", "revised": "2026-12-11T15:06:08Z"},
+    {"slug": "gitexec-submodule-bare-guards", "revised": "2026-12-11T19:03:26Z"},
+    {"slug": "autonomy-cells-overrides", "revised": "2026-12-11T17:39:13Z"},
+    {"slug": "strand-broker-daemon", "revised": "2026-12-11T14:08:32Z"},
+    {"slug": "kwinplace-no-user-journal", "revised": "2026-12-11T18:24:20Z"},
+    {"slug": "tenter-policy-drift-check", "revised": "2026-12-11T18:07:23Z"},
+    {"slug": "writer-gate-runs-guards", "revised": "2026-12-11T18:19:24Z"},
+    {"slug": "finalize-recurring-flakes", "revised": "2026-12-11T18:07:36Z"},
+    {"slug": "farm-listener-tent-test", "revised": "2026-12-11T18:07:42Z"},
+    {"slug": "finalize-whole-tree-again", "revised": "2026-12-11T18:43:14Z"},
+    {"slug": "tented-verbs-via-broker", "revised": "2026-12-11T14:08:32Z"},
+    {"slug": "creel-sender-spoof-check", "revised": "2026-12-11T18:07:38Z"}
+  ],
+  "parts": [
+    {
+      "slug": "bolt-squash-realign",
+      "title": "Realign every Bolt onto a squashed board branch from its last-held tip",
+      "type": "feature",
+      "labels": ["fabric", "git"],
+      "recipe": "darn",
+      "profile": "solid",
+      "decisions": ["D6"],
+      "packages": [
+        {"path": "internal/fabriccore", "size": 750},
+        {"path": "internal/fabricengine", "size": 450},
+        {"path": "internal/gitrepo", "size": 150}
+      ],
+      "contract": {
+        "takes": "Nothing from another part. It hooks the three judges that meet the board branch's origin today: the Bolt pull rule (`internal/fabriccore/boltpull.go`, run from `fabricengine.Bolt.Pull`), `fabriccore.JudgeBranch` in the origin reconcile (`internal/fabricengine/originreconcile.go`), and the rejected-push retry `retryBoltPush` in `internal/fabricengine/pushclassified.go`. `cmd/lym/filelength_test.go` caps `pushclassified.go` at its current length, so the retry's new consult and the mover live in a new file of `internal/fabricengine`.",
+        "delivers": "D6 in every step but the reflog expiry after a realign: one fabriccore verdict for an origin tip that does not descend from the last-held tip, consulted by the three judges; the engine reads every value of the tracking ref's reflog through `gitrepo.Repo.Reflog` (not through `fabriccore.TrackingValues`), takes the newest value the local head descends from as the last-held tip, fills the snapshot with that tip's effective day and whether origin's chain holds its twin or has folded its day, and moves or replays under the board write lock and the push lock, judging again under them; every other case keeps today's `BoltSkipDiverged` path. Because D6 reads the last-held tip's effective day and origin's folded days by D2's rule, this part builds D2's effective-day step (a commit's UTC committer day, raised to its predecessor's effective day and capped at today, the chain read oldest first) and the read of the `Lym-Bolt-Squash: <yyyy-mm-dd>` and `Lym-Bolt-Squash: baseline` trailers, as pure fabriccore functions with their own tier0 rows; bolt-squash-daily builds the rest of D2 on them. D6's step that expires the reflog entries once a realign succeeds is built by bolt-squash-daily with D7.",
+        "exports": "The fabriccore realign verdict and its snapshot fields (all reflog values, the last-held tip, its effective day, twin and folded-day facts), called by the Bolt pull rule, `JudgeBranch` and the push retry in this part; the fabriccore effective-day and squash-trailer functions, called by this part's snapshot fill and later also by bolt-squash-daily's fold rule; a gitrepo first-parent read that returns each commit's committer date and message, called by this part's snapshot fill; the realign mover in `internal/fabricengine`, called by the three judges' paths in this part."
+      },
+      "depends_on": [],
+      "open_risks": [],
+      "criteria": [
+        "A tier0 table test in `fabriccore` pins D6's verdict.\nIts rows: a squash with local commits, replayed from the twin; a squash with none and the tip's twin on origin, moved;\na squash with none and the tip's day folded, moved; the squashing machine's own realign, its reflog values ending in its push of S;\nan ordinary divergence after an earlier squash, left to today's replay;\na rollback to an older squashed tip, left diverged; and an absent Bolt with commits past the window, left diverged."
+      ],
+      "pattern_changes": [],
+      "expected_cost_usd": 15.6,
+      "cost_line": "1,350 changed lines; darn solid stored-record fit, $6.12 fixed plus $0.71 per 100 lines over 7 runs, gives about $15.6. solid because it moves and replays a Bolt's local board commits onto a rewritten origin, where a wrong verdict drops unpushed board work. It stands apart from bolt-squash-daily because it lands whole on the three existing judges as its production callers, is observable through its own tier0 table, and the merge would pass 3,400 lines across ten packages; it runs first since the squash's own realign (D5 step 5) uses it. No open task changes internal/fabriccore, internal/fabricengine or internal/gitrepo; gitexec-submodule-bare-guards changes internal/gitexec only."
+    },
+    {
+      "slug": "bolt-squash-daily",
+      "title": "Fold the board branch's history daily from the prime dobby, verified and pushed leased",
+      "type": "feature",
+      "labels": ["fabric", "git", "dobby", "pattern", "docs"],
+      "recipe": "arras",
+      "profile": "solid",
+      "decisions": ["D1", "D2", "D3", "D4", "D5", "D7", "D8", "D9"],
+      "packages": [
+        {"path": "internal/fabriccore", "size": 380},
+        {"path": "internal/gitrepo", "size": 260},
+        {"path": "internal/fabricengine", "size": 900},
+        {"path": "cmd/lym", "size": 5},
+        {"path": "internal/dobbyengine", "size": 400},
+        {"path": "internal/beamcli", "size": 50},
+        {"path": "internal/hubevents", "size": 10},
+        {"path": "pattern", "size": 40},
+        {"path": ".", "size": 4},
+        {"path": "docs", "size": 10}
+      ],
+      "contract": {
+        "takes": "From bolt-squash-realign: the realign verdict and mover (D6), which D5 step 5 runs on the squashing machine and the flow test's second clone meets through the origin reconcile, and the fabriccore effective-day and `Lym-Bolt-Squash` trailer functions, which D2's fold rule builds on. The chat decision added after Discussion: the daily squash runs at the dobby's first action on a new day, with D4's retries later that day.",
+        "delivers": "D1: only Bolt's board branch is rewritten, through the layout's namespace. D2's remaining steps in `fabriccore`: the cutoff at 00:00 UTC seven days back, the fold of commits whose effective day lies before it, one baseline when no folded commit exists, one commit per missed day otherwise, each group's commit taking its last commit's tree, author and committer with dates and a message naming the group and its count, and nothing to do inside the window. D3: one `git fast-import` stream through `gitrepo` reusing trees, then the tip, group and post-cutoff checks, aborting on any mismatch. D5 steps 1 to 5 in a new `internal/fabricengine/boltsquash.go`, holding no board lock across the network, pushing through `gitrepo.Repo.UpdateRemoteBranchLeased` on the read tip, with `boltsquash.go` added to `cmd/lym/destructiveguard_test.go`'s allowlist since it holds that banned token. D7 and D6's last step: after a realign succeeds, `housekeeping.go` expires the reflog entries of the board branch, its tracking ref, the Bolt worktree's HEAD and, in the two-repository layout, `refs/remotes/origin/HEAD`, with `--expire=never --expire-unreachable=now`, and runs no prune. D4: the hub-wide `fabric.bolt_squash` key, default false, in `internal/fabricengine/config.go` and its `template.yaml` comment; the prime dobby's daily job beside the cache trim in `internal/dobbyengine`, with its stamp, last outcome and day in `dobbyengine.State`, run at the first action of a new UTC day and retried at most hourly that day, only where `boardengine.OwnedElsewhere` does not read the root as owned elsewhere (wired in `internal/beamcli/dobbydeps.go`), not while the hub is paused. D8: one event record line through `Deps.RecordEvents` per change of outcome on a day, with a new kind in `internal/hubevents`. D9: the run files one board note on the archive tags. The PATTERN changes in `PATTERN.md` and `pattern/`, and the stale lines of `docs/overview.md` and the packages' doc.go files on dobby daily work and housekeeping.",
+        "exports": "The fabriccore fold rule and its group answer, called by the squash verb in this part; gitrepo's fast-import stream writer, reflog expiry and full commit identity read, called by `boltsquash.go` and `housekeeping.go` in this part; the fabricengine squash verb and its result facts (outcome, folded groups with commit counts, old and new tips), called by the dobby's job through a new `dobbyengine.Deps` field that `internal/beamcli/dobbydeps.go` wires in this part; the `fabric.bolt_squash` key, read by the beamcli wiring in this part; the new hubevents kind, written by the dobby's job in this part."
+      },
+      "depends_on": ["bolt-squash-realign", "autonomy-cells-overrides", "strand-broker-daemon"],
+      "open_risks": [
+        "For the run's parent: the entry says a force-push of weft is data risk and needs a Discussion with the operator, and this Discussion ran autonomously.\nThe record also narrows \"weft\" to the board branch (D1).\nThe larger share, 181.3 MiB, lives in `archive/` tags that PATTERN-pair-remote keeps on origin and that D9's note carries.\nAnd the entry asks for a squash run by lym, never by hand, while D4 has the operator switch it on once.\nConfirm that this design, behind the default-off switch, is what the operator wants before the run goes on.",
+        "On a hub that always has a live pair, housekeeping's full gc may not run for days,\nand a machine that removes no pair never runs housekeeping's compaction (D7).\nThe objects go at the first full gc once the pack that holds them is over a day old.\nThe local pack keeps the old objects until then,\nthough every new clone is rid of them at once, and origin keeps them until the host's own garbage collection.",
+        "A machine still on a lym without D6 meets the rewritten branch as a plain divergence and skips its Bolt pull until it is updated.\nD4's switch is the guard, and only the operator can say when every machine is updated."
+      ],
+      "criteria": [
+        "A tier0 table test in `fabriccore` pins D2's rule.\nIts rows: first run to a baseline, a later run to one commit per day, missed days folding separately,\na commit dated before its predecessor and one dated in the future, and nothing to fold inside the window.",
+        "A tier1 flow test in `fabricengine` drives D1, D3, D5, D6 and D7 against a hermetic origin with two Bolt clones,\nin the two-repository and the one-repository layout.\nCommits are dated across more than eight days.\nThe test checks these outcomes:\n- The first clone's squash leaves origin with a baseline, a commit per folded day,\nand every commit after the cutoff with its tree unchanged and in order.\n- The first clone ends level with origin's new tip.\n- The second clone holds one unpushed board commit, meets the rewrite through the origin reconcile,\nand realigns with that commit replayed on the new tip.\n- After the reflog expiry, no old commit is reachable from any ref or reflog of either clone.\n- Origin moved between the read and the push is refused by the lease and left untouched.",
+        "A tier0 test in `internal/dobbyengine` pins D4 and D8,\ndriving the job through the dobby's `Deps` seams, as the existing cache-trim tests there do at tier0:\na new `Deps` field for the fabric verb and the existing `Deps.RecordEvents` for the event write, both stood in.\nThe job runs only with `fabric.bolt_squash` on, only where the root is not owned elsewhere, and not while the hub is paused.\nA pushed squash or nothing to fold ends the day, and a lease refusal is tried again within it.\nAn attempt that reaches the verb leaves one event record line naming its outcome when that outcome differs from the previous attempt's on the same day,\nand none when it repeats.",
+        "Review: the run filed one board note, not a task, carrying D9's figure and naming PATTERN-pair-remote's archive-tag rule.",
+        "Review: `PATTERN.md` and the background files carry the `## PATTERN changes` below,\nand the `fabric.bolt_squash` key's template comment says it rewrites the board branch's history and that the operator turns it on."
+      ],
+      "pattern_changes": ["PATTERN-fabric-boundary", "PATTERN-bolt-squash"],
+      "expected_cost_usd": null,
+      "cost_line": "2,059 changed lines across ten packages; the arras solid stored-record cell reads too few runs (2 runs), so no figure is guessed. arras because the squash verb's result facts (outcome, folded groups with counts, old and new tips) are one data shape that fabric returns and the dobby both retries on (D4) and records (D8), so one plan must fix it; the dobby job cannot be a darn of its own, since the verb's only production caller is the dobby's Deps wiring, and the merged work passes the 2,000-line darn bound. solid because it force-pushes the board branch's rewritten history and expires reflog entries. Edges left out, each a few lines that merge by hand: writer-gate-runs-guards and tenter-policy-drift-check (other test files in cmd/lym; overview.md for the latter), tented-tmpdir-per-session and tented-verbs-via-broker (other lines of pattern/ and docs/), and kwinplace-no-user-journal (go.mod at the repository root, which PATTERN.md shares); it depends on autonomy-cells-overrides (internal/dobbyengine and beamcli's dobbydeps.go) and strand-broker-daemon (internal/beamcli dobby wiring), which change the same dobby files."
+    }
+  ],
+  "cost": {
+    "expected_usd": null,
+    "line": "2 runs, one per part; each run pays a fixed cost whatever its size: the darn solid stored-record fit's $6.12 fixed (7 runs) for bolt-squash-realign, and an arras solid stored-record run, whose cell reads too few runs (2 runs), for bolt-squash-daily, so the total is unpriced; `lym report timing` puts an arras run's phases at about 2.8 h over 3 runs against about 0.5 h for a darn run over 387.",
+    "next_best": {
+      "split": "one arras part building every decision, about 3,400 changed lines across ten packages",
+      "expected_usd": null,
+      "line": "1 run instead of 2, but it rests on the same arras solid stored-record cell, which reads too few runs; it gives up the realign's own darn with a known fit, makes D6's verdict wait on the whole plan, and puts the data-risk realign under one review with the squash. Three chained darns are refused instead: a dobby darn after a fabric squash darn would leave the squash verb with no production caller in its own part."
+    },
+    "cells": [
+      {"recipe": "darn", "profile": "solid", "stored_record": true},
+      {"recipe": "arras", "profile": "solid", "stored_record": true}
+    ]
+  }
+}
