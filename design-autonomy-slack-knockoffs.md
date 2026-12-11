@@ -1,6 +1,6 @@
 # Send Slack only knock-offs, their reminders and replies to the operator's messages, and tie a thread answer to its knock-off
 
-`autonomy-slack-knockoffs` · Task · feature, slack, creel, dobby, report, orch, stencil, docs · running · Friction-Reflect
+`autonomy-slack-knockoffs` · Task · feature, slack, creel, dobby, report, orch, stencil, docs · done
 
 Decision record: [Sketch](decision-autonomy-slack-knockoffs.md)
 
