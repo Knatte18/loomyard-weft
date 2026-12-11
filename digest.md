@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:49:19Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:50:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tented-token-renew-ahead
+
+- 12-11 14:50 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
+- 12-11 14:40 board-write by ly:triage: changed T12 tented-token-renew-ahead: body, handle E6 → T12, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged E12 tented-renew-host-route into tented-token-renew-ahead, because E6 tented-token-renew-ahead and E12 tented-renew-host-route both change tented login renewal in internal/shuttleengine: one group of two notes becomes one darn task, profile solid for a bundle (triage rules 2-3).
+- 12-11 12:53 board-write by ly:orch: changed E6 tented-token-renew-ahead: depends_on
+- 12-11 12:53 board-write by ly:orch: created E6 tented-token-renew-ahead (note)
 
 ## ts-farm-node-too-followup-f07ee1
 
@@ -64,12 +71,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## E6 creel-cross-hub-followup-1d10bf
 
 - 12-11 14:41 board-write by operator: created E6 creel-cross-hub-followup-1d10bf (note)
-
-## T12 tented-token-renew-ahead
-
-- 12-11 14:40 board-write by ly:triage: changed T12 tented-token-renew-ahead: body, handle E6 → T12, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged E12 tented-renew-host-route into tented-token-renew-ahead, because E6 tented-token-renew-ahead and E12 tented-renew-host-route both change tented login renewal in internal/shuttleengine: one group of two notes becomes one darn task, profile solid for a bundle (triage rules 2-3).
-- 12-11 12:53 board-write by ly:orch: changed E6 tented-token-renew-ahead: depends_on
-- 12-11 12:53 board-write by ly:orch: created E6 tented-token-renew-ahead (note)
 
 ## tent-account-dir
 
@@ -1210,10 +1211,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 ## orch-skill-load-after-compact
 
 - 12-10 15:09 landing by ly:DOBBY: orch-skill-load-after-compact: landed as 47587b52ebe1
-- 12-10 14:49 settle by ly:AUTONOMY: mailed ly:orch the run-watch item with its info instruction, because the info verdict of the item's row
-- 12-10 14:49 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-10 14:49 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-- 12-10 14:49 settle by arbiter: circling accept: Code-Bouncer round 2, because Arbiter ruling F2 at round 2 (hard cap): keep the code. The shared ClassifySkillLoad check is how lym verifies every agent's load turn, which meets the goal's 'as it does for other agents', as rulings arbiter-r1-e5befa and parent-61f304 already state; a reply-text check for every agent is outside this task. No BLOCKING finding is open, the live gate is not red, and the ruling leaves the fixer no work.
 
 ## E4 config-in-weft
 
@@ -1343,5 +1340,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 14:56 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-10 14:56 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-10 14:56 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
-- 12-10 14:50 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 
