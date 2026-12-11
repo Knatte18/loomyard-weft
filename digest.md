@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T11:37:41Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T11:37:48Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T3 tender-resume-hold-unlocked
+## tender-resume-hold-unlocked
 
+- 12-11 11:37 landing by ly:DOBBY: tender-resume-hold-unlocked: landed as e37d23d92c8b
 - 12-11 11:37 board-write by operator: removed T3 tender-resume-hold-unlocked
 - 12-11 11:01 run-start by ly:DOBBY: started the run's first pass
 - 12-11 11:00 run-start by ly:DOBBY: started the run's first pass
