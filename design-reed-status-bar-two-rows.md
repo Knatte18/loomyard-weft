@@ -1,6 +1,6 @@
 # Reed status bar over two rows
 
-`reed-status-bar-two-rows` · Task · enhancement, reed · starting · Worktree-Create
+`reed-status-bar-two-rows` · Task · enhancement, reed · running · Darn-Write
 
 ## Seen
 

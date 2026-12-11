@@ -1,6 +1,6 @@
 # P7 Bring tenter into lym: the agents lym spawns run confined by tenter
 
-Rendered 2026-12-11 14:08 UTC; every age below is as of then.
+Rendered 2026-12-11 14:11 UTC; every age below is as of then.
 Under: [Board](README.md).
 
 [`closed-area`](design-closed-area.md) · Age 2w · Owner `neve`
@@ -50,31 +50,48 @@ The study `docs/research/llm-code-run-unconfined.md` maps every such path.
 Tasks are grouped by dependency layer and notes by type.
 An entry waits only on the open entries it names under After, so the entries in one layer can run in parallel.
 
-## Running (3)
+## Running (2)
 
 | # | Task | Slug | Recipe | At | Owner | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T2 | **Route the verbs that need reed's tmux server through a lym daemon outside the tent** | [`tmux-verbs-outside-tent`](design-tmux-verbs-outside-tent.md)<br>[Sketch](decision-tmux-verbs-outside-tent.md) | raddle | Raddle-Write | neve | `A [1]` | 4h<br>9m | reed, shuttle, creel |
-| T4 | **Fill tenter's account_dir placeholder at every start and cut tented Claude's nonessential traffic** | [`tent-account-dir`](design-tent-account-dir.md)<br>[Sketch](decision-tent-account-dir.md) | darn · light | Darn-Write | neve | `A [1]` | 14m<br>14m | shuttle, claude, reed, gate, cwd |
-| T6 | **Ship the starting tenter network section and refuse GitHub writes from a tent** | [`tent-github-writes`](design-tent-github-writes.md)<br>[Sketch](decision-tent-github-writes.md) | darn · light | starting · Worktree-Create | neve |  | 14m<br>14m | docs, board, landing, loom, git, selfreport, stencil |
+| T4 | **Fill tenter's account_dir placeholder at every start and cut tented Claude's nonessential traffic** | [`tent-account-dir`](design-tent-account-dir.md)<br>[Sketch](decision-tent-account-dir.md) | darn · light | Darn-Write | neve | `A [1]` | 17m<br>17m | shuttle, claude, reed, gate, cwd |
+| T6 | **Ship the starting tenter network section and refuse GitHub writes from a tent** | [`tent-github-writes`](design-tent-github-writes.md)<br>[Sketch](decision-tent-github-writes.md) | darn · light | Darn-Write | neve | `A [1]` | 17m<br>17m | docs, board, landing, loom, git, selfreport, stencil |
 
 ## Layer A (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T5 | **Move lym's GitHub, Slack and area tokens out of every tent's reach, and route tented GitHub calls through the policy** | [`tent-credentials-out`](design-tent-credentials-out.md)<br>[Sketch](decision-tent-credentials-out.md) | darn · solid | T4 |  |  | 14m<br>14m | git, cwd, shuttle, slack |
+| T5 | **Move lym's GitHub, Slack and area tokens out of every tent's reach, and route tented GitHub calls through the policy** | [`tent-credentials-out`](design-tent-credentials-out.md)<br>[Sketch](decision-tent-credentials-out.md) | darn · solid | T4 |  |  | 17m<br>17m | git, cwd, shuttle, slack |
 
 ## Layer B (1)
 
 | # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T7 | **Alert on tenter budgets, budget tented Slack posts, and refuse tented-to-untented creel mail** | [`tent-creel-dobby`](design-tent-creel-dobby.md)<br>[Sketch](decision-tent-creel-dobby.md) | darn · light | T5<br>T6 |  |  | 14m<br>14m | creel, dobby, slack, shuttle, docs, pattern |
+| T7 | **Alert on tenter budgets, budget tented Slack posts, and refuse tented-to-untented creel mail** | [`tent-creel-dobby`](design-tent-creel-dobby.md)<br>[Sketch](decision-tent-creel-dobby.md) | darn · light | T5<br>T6<br>T14 |  |  | 17m<br>0m | creel, dobby, slack, shuttle, docs, pattern |
+
+## Layer C (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | **Write reed's strand identity records and refuse a tent that can reach a tmux socket or lym's guarded state** | [`strand-identity-tent-check`](design-strand-identity-tent-check.md)<br>[Sketch](decision-strand-identity-tent-check.md) | darn · light | T4<br>T5<br>T7<br>T3<br>T10 |  |  | 2m<br>0m | reed, shuttle, cwd |
+
+## Layer D (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T8 | **Serve the strand broker from creel's daemon with detached host runners, and keep the daemon up while tenting is on** | [`strand-broker-daemon`](design-strand-broker-daemon.md)<br>[Sketch](decision-strand-broker-daemon.md) | arras · solid | T1 |  |  | 2m<br>2m | creel, reed, loom, webster, process, dobby, shuttle |
+
+## Layer E (1)
+
+| # | Task | Slug | Recipe | After | Queue | Account | Age<br>Revised | Labels |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T9 | **Route every reed call a tented lym verb makes through creel's strand broker** | [`tented-verbs-via-broker`](design-tented-verbs-via-broker.md)<br>[Sketch](decision-tented-verbs-via-broker.md) | arras · solid | T8 |  |  | 2m<br>2m | shuttle, creel, loom, webster, shed, arbiter, burler, gate, weaver, batten, reed, orch, docs, pattern |
 
 ## Research (1)
 
 | # | Prio | Note | Slug | After | Account | Age<br>Revised | Labels |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R2 |  | `parked` **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• **Parked**: Operator 2026-12-07: waits a long time; tenter takes over the area<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | T7 |  | 4d<br>14m | shed, creel, slack, farm |
+| R2 |  | `parked` **Trial agents under tenter on the sandbox hub lyt before any real hub**<br>• **Parked**: Operator 2026-12-07: waits a long time; tenter takes over the area<br>• Step-by-step trial of the Landlock area on lyt, way out first | [`area-trial-lyt`](design-area-trial-lyt.md) | T7 |  | 4d<br>17m | shed, creel, slack, farm |
 
 ## Enhancements (3)
 
@@ -82,4 +99,4 @@ An entry waits only on the open entries it names under After, so the entries in 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E2 |  | **Decide whether the closed area reads its hub-wide grants from Bolt** | [`tenter-config-di-followup-9cd3e7`](design-tenter-config-di-followup-9cd3e7.md) |  |  | 18h<br>18h | config |
 | E5 |  | **A hub can make each deploy wait for the operator to approve its diff** | [`deploy-needs-operator-approval`](design-deploy-needs-operator-approval.md) |  |  | 3h<br>3h | landing, batten |
-| E11 |  | **Key a tented session TMPDIR per session and clean it up**<br>• the tented TMPDIR is per worktree and never swept; key it per session with cleanup | [`tented-tmpdir-per-session`](design-tented-tmpdir-per-session.md) | T4 |  | 1h<br>12m | shuttle |
+| E11 |  | **Key a tented session TMPDIR per session and clean it up**<br>• the tented TMPDIR is per worktree and never swept; key it per session with cleanup | [`tented-tmpdir-per-session`](design-tented-tmpdir-per-session.md) | T4 |  | 1h<br>15m | shuttle |

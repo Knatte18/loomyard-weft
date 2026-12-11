@@ -1,6 +1,6 @@
 # Accept a cross-hub reply from the strand a message was forwarded to
 
-`creel-cross-hub-followup-213ce0` · Note · enhancement, creel
+`creel-cross-hub-followup-213ce0` · Task · enhancement, creel
 
 A cross-hub reply is now accepted only from the strand the asking hub sent the message to (sent.To). When the receiving hub forwards that message to another of its strands, only the forwardee holds it and may reply, and the asking hub refuses that reply, so its wait never resolves with the answer. Closing the gap needs the reply to carry the strand the answered message was delivered to (HubMail has no such field; ReplyWith in verbs.go and the deliver request would carry DeliveredTo), and Deliver to compare sent.To with it while the replying hub vouches for the holder. The machine path has the same limit. This was left out because it adds a wire field and a trust rule beyond the one-line sender check the fix asked for.
 

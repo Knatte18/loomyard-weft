@@ -4,7 +4,7 @@
 
 Decision record: [Sketch](decision-tent-creel-dobby.md)
 
-Depends on: [`tent-credentials-out`](design-tent-credentials-out.md), [`tent-github-writes`](design-tent-github-writes.md)
+Depends on: [`tent-credentials-out`](design-tent-credentials-out.md), [`tent-github-writes`](design-tent-github-writes.md), [`creel-cross-hub-followup-213ce0`](design-creel-cross-hub-followup-213ce0.md)
 
 Filed from the Sketch `area-network-policy`.
 

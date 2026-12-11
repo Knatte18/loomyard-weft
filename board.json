@@ -151,32 +151,6 @@
       "revised": "2026-12-11T09:07:42Z"
     },
     {
-      "id": 2633,
-      "handle": "T2",
-      "slug": "tmux-verbs-outside-tent",
-      "title": "Route the verbs that need reed's tmux server through a lym daemon outside the tent",
-      "kind": "task",
-      "labels": [
-        "sketch",
-        "reed",
-        "shuttle",
-        "creel"
-      ],
-      "issues": [],
-      "recipe": "raddle",
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "lym verbs a session runs reach reed's tmux server directly, through `$TMUX_TMPDIR` or `/tmp/tmux-\u003cuid\u003e` (`internal/reedengine/socketfile.go`):\n`lym shuttle await-forks`, `shuttle run`, `agent` and `open`, loom's agent steps, burler, webster,\nand `lym gate test` handing a red verdict to a fixer (`internal/gatecli/detachfixer.go`).\nA tented session that reaches the tmux socket can send keys to any pane, whose shells run outside every tent,\nand so run any command unconfined.\nGranting the socket to a tent hands it every pane; withholding it breaks those verbs.\n\n## Idea\n\nA tented session gets no tmux socket.\nEach verb that needs reed's tmux server asks a lym daemon outside the tent,\nwhich takes a narrow set of requests, such as start this strand, list these strands or wait on these forks,\nchecks each against the asking session's run and role, and never types arbitrary text into a pane.\nThe Discussion settles which daemon carries it, the request set, and how a request names its caller.\n",
-      "status": "running · Raddle-Write",
-      "created": "2026-12-11T09:55:38Z",
-      "revised": "2026-12-11T13:58:43Z",
-      "released": "2026-12-11T10:53:53Z",
-      "project": "closed-area",
-      "discussed": true,
-      "record_body_sha256": "44e1f007c59dec013b9965f4e97c316835dffce067340fb50cffb9514f098e07"
-    },
-    {
       "id": 2654,
       "handle": "E4",
       "slug": "close-window-after-run-shed",
@@ -217,40 +191,25 @@
     },
     {
       "id": 2681,
-      "handle": "B1",
+      "handle": "T12",
       "slug": "teardown-readonly-scratch",
       "title": "Worktree-Teardown fails on read-only directories in scratch",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "landing",
         "fabric"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "Weft removal fails with Permission denied when scratch holds a read-only cache tree; make it writable before removal",
       "body": "## Seen\n\nRun `tent-policy-prob-followup-5959d9` blocked at Worktree-Teardown on 2026-12-11.\nThe weft worktree was deregistered, but removing its directory failed with Permission denied.\nUnder `.lym/scratch/timing/worst` in that worktree, 1159 directories had mode `dr-xr-xr-x`:\n`cache/`, `synced/`, `data/`, `marketplaces/` (including `.git/objects`) and `store/`.\nThis looks like a read-only module or plugin cache that a timing run wrote into scratch.\nRemoveAll cannot delete the children of a directory without owner write, so a resume fails the same way.\nAfter `chmod -R u+w` on the leftover tree, the resume failed again at the session-shutdown step.\nThat step runs `git status` in the weft directory, which git no longer knew: \"fatal: not a git repository\".\nThe run finished only after the directory had been deleted by hand.\n\n## Idea\n\nBefore its removal fails, the teardown makes every directory under the worktree owner-writable and then retries.\nThe directory belongs to the run, so nothing outside it is touched.\nA resume treats a weft directory that git has deregistered as a directory to remove, not as a worktree to check.\nA test covers a worktree whose scratch holds a read-only directory tree.\n",
       "created": "2026-12-11T11:10:44Z",
-      "revised": "2026-12-11T11:20:04Z"
-    },
-    {
-      "id": 2682,
-      "handle": "E1",
-      "slug": "board-note-slug-followup-c3fbd1",
-      "title": "Report a board write whose post-save render file write fails as saved with a warning",
-      "kind": "note",
-      "labels": [
-        "enhancement",
-        "board"
-      ],
-      "issues": [],
-      "depends_on": [],
-      "isolated": false,
-      "brief": "",
-      "body": "boardCriticalSectionRollingBack now checks the render and its file names before store.Save, but RenderToDisk's file writes still run after the save.\nA disk failure there, such as a full disk, returns an error for a write whose board.json and decision records already changed, and a retry then meets \"already exists\" or \"not found\".\nThe fix is the second option the original bug named: return the saved write's result with a render warning instead of an error when RenderToDisk fails after the save.\n\nThe arbiter of run board-note-slug-path-escape left this work outside the run when it ruled finding F7 of round 1 at Code-Bouncer: Accept the gap: the diff takes the board entry's first fix option, checking the render before the save, so a file write that fails after the save still returns an error.\n",
-      "created": "2026-12-11T11:45:05Z",
-      "revised": "2026-12-11T11:45:05Z"
+      "revised": "2026-12-11T14:10:35Z",
+      "released": "2026-12-11T14:10:53Z",
+      "profile": "speed"
     },
     {
       "id": 2683,
@@ -306,7 +265,7 @@
       "isolated": false,
       "brief": "the bar is crowded; split buttons and fields over two rows",
       "body": "## Seen\n\nReed's status bar has gained so many buttons and fields that it is getting crowded (operator, 2026-12-11).\n\nIt shows the orch's `beam.autonomy` as one toggle, `auto off`, `auto halts` or `auto full`.\nA click steps the level off, halts, full and back to off.\nReaching a given level can take two clicks and passes through a level the operator did not want, if only for a moment.\n\n## Idea\n\n- One button per autonomy level, `off`, `halts` and `full`, with the current level marked (operator, 2026-12-11).\n  A click sets that level at once.\n- Spread the status bar over two rows, for example one for buttons and one for status fields,\n  so the added buttons fit.\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-11T12:01:24Z",
       "revised": "2026-12-11T14:07:41Z",
       "released": "2026-12-11T12:50:35Z",
@@ -335,40 +294,47 @@
     },
     {
       "id": 2688,
-      "handle": "B2",
+      "handle": "T11",
       "slug": "farm-node-carried-without-lock",
       "title": "Farm gate fails on node skips when no node toolchain was carried",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "farm",
         "gate"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "farmPrograms counts node as carried while farmDependencies carries nothing without package-lock.json",
       "body": "## Seen\n\nOn 2026-12-11 the landing gate of `board-note-slug-path-escape` failed with no failing test.\nEvery test it ran passed on the farm machine septim.\nThree node tests skipped with \"node is not on PATH\", the first being `internal/farmlisten` `TestNPMLockContract`, and the gate turned those skips into a failure.\n\nThe hub's `gate.farm.toolchains` listed `typescript`, but the loomyard repository has no `package-lock.json`.\n`farmDependencies` (`internal/gatecli/farmchoice.go`) then carries no typescript dependency and only warns\nthat the farm run gets no dependency of a language besides the hub's.\n`farmPrograms` (`internal/gatecli/farmroute.go`) still counts node as carried,\nso `failOnCarriedToolSkips` fails the run on the node skips.\nThe orch worked around it by dropping `typescript` from the hub's `gate.farm.toolchains`.\n\n## Idea\n\n`farmPrograms` counts a toolchain's programs as carried only when `farmDependencies` carries that toolchain,\nso a skip for a program the farm never got does not fail the gate.\nA test covers a hub that lists `typescript` with no `package-lock.json`.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-11T12:11:06Z",
-      "revised": "2026-12-11T12:11:06Z"
+      "revised": "2026-12-11T14:10:32Z",
+      "released": "2026-12-11T14:10:52Z",
+      "profile": "light"
     },
     {
       "id": 2689,
-      "handle": "E10",
+      "handle": "T14",
       "slug": "creel-cross-hub-followup-213ce0",
       "title": "Accept a cross-hub reply from the strand a message was forwarded to",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "enhancement",
         "creel"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "",
       "body": "A cross-hub reply is now accepted only from the strand the asking hub sent the message to (sent.To). When the receiving hub forwards that message to another of its strands, only the forwardee holds it and may reply, and the asking hub refuses that reply, so its wait never resolves with the answer. Closing the gap needs the reply to carry the strand the answered message was delivered to (HubMail has no such field; ReplyWith in verbs.go and the deliver request would carry DeliveredTo), and Deliver to compare sent.To with it while the replying hub vouches for the holder. The machine path has the same limit. This was left out because it adds a wire field and a trust rule beyond the one-line sender check the fix asked for.\n\nThe arbiter of run creel-cross-hub-reply-sender left this work outside the run when it ruled finding F2 of round 1 at Code-Bouncer: Keep the sent.To check the board entry prescribes; state in the Deliver doc comment and doc.go's cross-hub reply line that a reply from a strand the receiving hub forwarded the message to is refused, so that strand answers by posting anew, and add a crosshub_test.go row that forwards the inbound message and pins the refusal.\n",
       "created": "2026-12-11T12:33:02Z",
-      "revised": "2026-12-11T12:33:02Z"
+      "revised": "2026-12-11T14:10:39Z",
+      "released": "2026-12-11T14:10:55Z",
+      "profile": "solid"
     },
     {
       "id": 2690,
@@ -412,21 +378,26 @@
     },
     {
       "id": 2692,
-      "handle": "B3",
+      "handle": "T10",
       "slug": "end-session-kills-shared-server",
       "title": "Pair teardown and a refused boot end the shared tmux server on an unlocked or failed listing",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "reed"
       ],
       "issues": [],
-      "depends_on": [],
+      "recipe": "darn",
+      "depends_on": [
+        "reed-status-bar-two-rows"
+      ],
       "isolated": false,
       "brief": "EndSessionByName and endServerWithoutReedSessionLocked still run kill-server on a failed listing, and EndSessionByName takes no server lock",
       "body": "`internal/reedengine/overlay.go` `endSessionByNameVia`, which pair teardown calls, ends a session by name, lists the server and runs `kill-server` on an empty or failed listing. It takes no lock, so a sibling worktree booting its session at that moment loses it, and a transient listing error ends every live sibling. `internal/reedengine/tmuxconf.go` `endServerWithoutReedSessionLocked` runs under a boot (so under the hub server lock) but still treats any listing error as no session.\n\nThe reed-down-kills-shared-server fix (68aec13a6) gave `Down` the hub server lock (`acquireServerLock`, `reed-server.lock` in `Geometry.LogsDir`) and a listing rule in `endSessionAndEmptyServerLocked` (`internal/reedengine/serverlock.go`): an empty listing or an `IsNoServer` error ends the server; any other listing error scans the socket's processes with `socketProcesses`, ending the server only when none is found and leaving it up with a Warn on a found process or a failed scan. Apply the same lock and listing rule here: `EndSessionByName` has no Geometry, so its caller needs to hand it the hub logs dir or the lock path.\n",
       "created": "2026-12-11T12:55:06Z",
-      "revised": "2026-12-11T13:28:33Z"
+      "revised": "2026-12-11T14:10:47Z",
+      "released": "2026-12-11T14:10:51Z",
+      "profile": "light"
     },
     {
       "id": 2694,
@@ -449,21 +420,25 @@
     },
     {
       "id": 2695,
-      "handle": "B4",
+      "handle": "T13",
       "slug": "edit-loop-notice-fires-on-fixers",
       "title": "Edit-loop notice fires on Code-Burler-Fix runs that go on",
-      "kind": "note",
+      "kind": "task",
       "labels": [
         "bug",
         "shuttle"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
       "brief": "three edit-loop notices in 30 min, all from code-burler-fix, none stuck",
       "body": "## Seen\n\nOn 2026-12-11 between 13:00 and 13:40 UTC, the edit-loop watch (`internal/shuttleengine/editloop.go`) posted its notice for four runs:\nshuttle-run-record-stale-save (`relaunch.go`), autonomy-mailbox-head-blocks (`mailbox.go`),\nrunning-project-body-uneditable (`replay.go`) and dag-batcher-run-stops (`targetdirs.go`).\nEach named the `code-burler-fix` agent, and each of the first three runs went on to its gate and its next row without a loop.\n\n## Idea\n\nFind what makes a fixer return a file to earlier content three times without looping,\nsuch as several lens fixers editing one file, or an edit undone after a failed verify,\nand keep the watch from counting it, or raise its threshold for fix rows.\n",
+      "status": "starting · Worktree-Create",
       "created": "2026-12-11T13:30:04Z",
-      "revised": "2026-12-11T13:35:17Z"
+      "revised": "2026-12-11T14:10:37Z",
+      "released": "2026-12-11T14:10:54Z",
+      "profile": "research"
     },
     {
       "id": 2696,
@@ -563,7 +538,7 @@
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `area-network-policy`.\n\nTakes: D1 whole but the overview rows, D9 and D10. The doc test reads `docs/tenter-network.md`'s YAML block from a new test-only package `internal/tenternetdoc` through `tenter.ParsePolicy` (github.com/Knatte18/tenter/tenter), with the operator's marks filled. gitkit's `dropProtocolKeysFromConfigEnvList` (hermetic.go) widens to `url.*`. `intakeClose` and `intakeImport` (internal/boardcli/intake.go) read `tenting.Inside()`. The Finalize refusal is a non-transient `HaltKind` (internal/landingshed/handback.go) returned through `landingHalt` before `PushTask` and the pull-request writes in finalize_pr.go, its mark read through a Deps field loomcli's landingdeps.go wires; sheddriver's transient check needs no edit. D1's `LYM_GITHUB_API_URL` and `account_dir` are the names tent-credentials-out and tent-account-dir build; the doc only names them.\nDelivers: `docs/tenter-network.md` with the block, setup steps and statements; its tier0 test; gitkit's `url.*` drop; the intake close refusal, the import's skipped close, the stencil's close steps; Finalize's halting refusal; `lym selfreport create` refusing inside a tent; the D10 note in `closed-area`.\nExports: the new landing `HaltKind`, whose production caller is landingshed's Finalize in this part; the landing Deps field for the tent mark, whose production caller is loomcli's landingdeps.go in this part.\n\nThe part changes these packages:\n\n- docs (about 220 changed lines)\n- internal/tenternetdoc (about 60 changed lines)\n- internal/gitkit (about 25 changed lines)\n- internal/boardcli (about 40 changed lines)\n- internal/landingshed (about 60 changed lines)\n- internal/loomcli (about 15 changed lines)\n- internal/selfreportcli (about 30 changed lines)\n- contracts/stencils/beam (about 10 changed lines)\n",
-      "status": "starting · Worktree-Create",
+      "status": "running · Darn-Write",
       "created": "2026-12-11T13:53:53Z",
       "revised": "2026-12-11T13:53:53Z",
       "released": "2026-12-11T14:07:44Z",
@@ -591,13 +566,14 @@
       "recipe": "darn",
       "depends_on": [
         "tent-credentials-out",
-        "tent-github-writes"
+        "tent-github-writes",
+        "creel-cross-hub-followup-213ce0"
       ],
       "isolated": false,
       "brief": "",
       "body": "Filed from the Sketch `area-network-policy`.\n\nTakes: D6, D7 and D8 whole, the docs on the split's work as a whole, and both PATTERN changes. D6 follows `watchTenterPolicy` (internal/dobbyengine/tenterpolicy.go): a tenting reader of `network.proxy.events` beside `DeclaredPlaceholders`, wired in beamcli/dobbyprime.go, alerting through `Deps.Notice` and `KnockOffDeps.Slack`. creelengine may not import shuttleengine or reedengine (seam_enforcement_test.go), and orchengine imports creelengine, so the receiver's `RunState.Tented` and `orchengine.State.RunDir` reach creel through a new seam that internal/creelcli/daemon.go wires. The sender's namespace is read beside SO_PEERCRED in peer_linux.go. D8's step that `RevivalWrap` writes `RunState.Tented` in the run record its strand GUID finds is built here, on the lookup tent-account-dir lands. D7's key ships in creelconfig's template.yaml and is named through `configengine.KeyName`; slackcli/hook.go's `replyHook` warns once a day.\nDelivers: the dobby's budget alerts with per-destination offsets and the daily host-kind cap; creel's daily Slack byte budget for tented senders; creel's refusal of tented-to-untented mail in the same hub, across hubs at the confirm with the post-back, and across machines by envelope drop; RevivalWrap writing `RunState.Tented`; docs/overview.md's tenting section and rows and docs/slack-app.md's credential directory; PATTERN-tent-exits (new, with pattern/PATTERN-tent-exits.md) and the changed PATTERN-agent-addressing.\nExports: the tenting events-path reader, whose production caller is beamcli's dobby wiring in this part; creelengine's tented-receiver seam, whose production caller is creelcli's daemon wiring in this part; `creel.tented_slack_daily_bytes`, read by creelengine in this part.\n\nThe part changes these packages:\n\n- internal/creelengine (about 950 changed lines)\n- internal/creelconfig (about 30 changed lines)\n- internal/creelcli (about 60 changed lines)\n- internal/slackcli (about 80 changed lines)\n- internal/dobbyengine (about 250 changed lines)\n- internal/beamcli (about 80 changed lines)\n- internal/tenting (about 60 changed lines)\n- internal/shuttleengine (about 30 changed lines)\n- docs (about 80 changed lines)\n- pattern (about 70 changed lines)\n",
       "created": "2026-12-11T13:53:53Z",
-      "revised": "2026-12-11T13:53:53Z",
+      "revised": "2026-12-11T14:10:48Z",
       "released": "2026-12-11T14:07:46Z",
       "profile": "light",
       "project": "closed-area",
@@ -605,23 +581,130 @@
       "record_body_sha256": "ce38ce8edda31b365008ca2d0af79833fee6cdcb24c758485d866ec736c9cba3"
     },
     {
-      "id": 2701,
-      "handle": "B5",
-      "slug": "raddle-task-never-waits",
-      "title": "A raddle task never waits on another task",
-      "kind": "note",
+      "id": 2702,
+      "handle": "T1",
+      "slug": "strand-identity-tent-check",
+      "title": "Write reed's strand identity records and refuse a tent that can reach a tmux socket or lym's guarded state",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "reed",
+        "shuttle",
+        "cwd"
+      ],
+      "issues": [],
+      "recipe": "darn",
+      "depends_on": [
+        "tent-account-dir",
+        "tent-credentials-out",
+        "tent-creel-dobby",
+        "reed-status-bar-two-rows",
+        "end-session-kills-shared-server"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `tmux-verbs-outside-tent`.\n\nTakes: D7 whole; D2's record steps: reed writes the record at add (`addStrandLocked`, strand.go:383), creates none at resume, replay or relaunch, and removes it with the strand beside `removeLaunchScripts` (`removeStrandLocked`, strand.go:472-507, and the dead-name reclaim at strand.go:427), filed as `\u003csocket key\u003e/\u003cguid\u003e` under a new `internal/lymdirs` directory beside `ReedLaunchDirName` under `standalonestate.UserStateDir()`, written by atomic rename under `withOpLock` (lock.go:222); it sets the binding in `launchStrandLocked` (spawn.go:84-100), which every add, resume, replay and relaunch reaches, only on a record whose worktree is its engine's anchor and whose socket is its own server; it clears the binding where reconcile clears a gone pane (reconcile.go:274-280), in `killStrandPanes` (strand.go:811), at a hold (`EndStrandProcess`, hold.go:53) and at a server rebirth (`clearAllPaneBindings`, reconcile.go:161), and `clearConflictingPaneBindings` (reconcile.go:188) leaves the record as it is; `panebin_enforcement_test.go` names a new bind site if one is added. D5's one step here: the broker run directory, a new `internal/lymdirs` name under the per-user lym state directory. D8's step here: with `shuttle.tenting` off no D7 check runs. shuttleengine must not import hubgeom (hubgeom imports shuttleengine), so creel's hub socket directory is composed from `creelengine.SocketDirName` and `lymdirs.CreelSocketRootName`; the tmux socket directories come from exported helpers over `internal/reedengine/socketfile.go`; the connect and bind probe is a hidden `lym` verb in reedcli, run under the same confinement through tenting's check beside `probeScript`; `RevivalWrap`'s signature stays, so reedcli, battencli and areacli need no edit. `pattern-lym-files-confined-state` landed in 71a086ae8, so the record's constraint that the change carries a Pattern-Departure trailer no longer applies.\nDelivers: a strand identity record per strand added from now on, with its pane binding kept by reed; the identity and broker run directories named in `internal/lymdirs` with its package doc naming both; `guardedPaths` holding both, the two tmux socket directories, reed's socket directory and creel's hub socket directory; the canary sockets, the socket listing and the hidden connect and bind probe at every launch, revival and code-run confinement resolved outside a tent, with revival and code-run checks passing the guarded paths they compute; the refusal naming the path or socket and the `_tenter/` grant to narrow; no canary for a confinement resolved inside a tent.\nExports: the identity record writer and binding setter, whose production callers are reedengine's add, launch, reconcile, hold and remove paths in this part; the identity and broker run directory names in `internal/lymdirs`, whose production caller is shuttleengine's `guardedPaths` in this part and reedengine's record writer for the first; exported tmux socket directory resolvers in reedengine, whose production caller is shuttleengine's check start in this part; the hidden probe verb, whose production caller is the check start through tenting in this part.\n\nThe part changes these packages:\n\n- internal/reedengine (about 520 changed lines)\n- internal/lymdirs (about 20 changed lines)\n- internal/shuttleengine (about 230 changed lines)\n- internal/tenting (about 140 changed lines)\n- internal/reedcli (about 130 changed lines)\n",
+      "created": "2026-12-11T14:08:32Z",
+      "revised": "2026-12-11T14:11:04Z",
+      "released": "2026-12-11T14:10:57Z",
+      "profile": "light",
+      "project": "closed-area",
+      "discussed": true,
+      "record_body_sha256": "b81d7c2ae4bbea09a0b3692282c9892f443441582b454f8126d979af84376694"
+    },
+    {
+      "id": 2703,
+      "handle": "T8",
+      "slug": "strand-broker-daemon",
+      "title": "Serve the strand broker from creel's daemon with detached host runners, and keep the daemon up while tenting is on",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "creel",
+        "reed",
+        "loom",
+        "webster",
+        "process",
+        "dobby",
+        "shuttle"
+      ],
+      "issues": [],
+      "recipe": "arras",
+      "depends_on": [
+        "strand-identity-tent-check"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `tmux-verbs-outside-tent`.\n\nTakes: the identity records and directory names strand-identity-tent-check lands. D1 but the tented verb's retry: `internal/strandbroker` (new) mounted through `internal/creelcli`'s `daemonOptions` (daemon.go:93-109) the way `Delivery` is (seam.go:32-59), its verbs added to creel's protocol (protocol.go:15-118) and `dispatch` (server.go:389-558), `creelengine` still importing neither reedengine nor shuttleengine (seam_enforcement_test.go); the peer from `readPeer` (peer_linux.go:26) handed across the seam; each dobby tick in `primeTick` (beamcli/dobbyprime.go:54-63) starting creel's daemon through `creelcli.StartHubDaemon` (goclient.go:74-80) when none answers while `shuttle.tenting` is on. D2's placement steps: the caller's pane from peer credentials and pidfd and the pane pids the daemon reads from reed's server, the record found by a scan under the server's socket key matching pane id and live pid, fields parsed through `internal/agentname`, every refusal D2 names. D3 but the client: the closed request set, `end` and `relaunch` resolved from the target's record, reed handed the record's binding as the pane an end kills and the previous pane a relaunch replaces (spawn.go:94-101); reed's reconcile counting a live record-bound pane as tracked (reconcile.go:96-103); reed's resume restoring `paneId` from a live record binding before `planResumeLaunches` (lifecycle.go:195, 814-818); the switch-off and no-tenter refusals. D4 whole. D5 but the tented verb's join: the typed ungated spec and its refusals, the gated kinds `webster`, `loom-step`, `loom-arbiter` and `loom-driver`, the joined running run, the broker run directory with prompt and result, and a hidden detached host runner verb in loomcli resolved through `selfexec.LymBinary`, reaped with `proc.Reap` and registered with `runproc.ChildRecord` under a new runproc role, which runs `websterengine.Run` under webstercli's exported deps, `shedverbs.RunUntilStop` as `driverStep` does (drivewiring.go:420-428), the arbiter's start (shedarbiter/call.go:376), `startLLMDriverArm` (start.go:82), an ungated start after shuttle's attach probe (attach.go:97-241), and the relaunch kinds `replay` through `RevivalWrap`, `account` through shuttleengine's account move (accountrelaunch.go) and `loom-resume` through `resumeParkedDriver` (driverresume.go:103). D8's step here: `start` and `relaunch` refused with the switch off, naming the restart or the host shell. D9: the run files the note.\nDelivers: creel's daemon serving `start`, `list`, `end` and `relaunch` to callers placed by kernel and identity record within D4's scope; host runners that hold brokered runs outside every tent and record their outcome, verdict and envelope in the broker run directory; reed's reap and resume sparing and restoring record-bound panes; the dobby restarting creel's daemon while tenting is on; the package docs of creelengine, creelcli and strandbroker; the D9 note in `closed-area`.\nExports: creelengine's broker verbs and broker seam, whose production caller is the daemon's `dispatch` and whose filler is creelcli's `daemonOptions` in this part; strandbroker's handler, whose production caller is creelcli in this part; reedengine's record scan and its end and relaunch given a pane, whose production caller is strandbroker in this part, and the reap and resume record reads, called by reedengine itself in this part; the hidden host runner verb and the runproc role, whose production caller is strandbroker's spawn in this part; webstercli's exported run deps, whose production caller is the host runner in this part; the tenting-gated creel start, whose production caller is beamcli's `primeTick` in this part.\n\nThe part changes these packages:\n\n- internal/strandbroker (about 1600 changed lines)\n- internal/creelengine (about 550 changed lines)\n- internal/creelcli (about 220 changed lines)\n- internal/reedengine (about 300 changed lines)\n- internal/loomcli (about 350 changed lines)\n- internal/webstercli (about 60 changed lines)\n- internal/shuttleengine (about 60 changed lines)\n- internal/runproc (about 20 changed lines)\n- internal/beamcli (about 120 changed lines)\n",
+      "created": "2026-12-11T14:08:32Z",
+      "revised": "2026-12-11T14:08:32Z",
+      "released": "2026-12-11T14:10:58Z",
+      "profile": "solid",
+      "project": "closed-area",
+      "discussed": true,
+      "record_body_sha256": "73877d52440e2f7258062193124d3923075eabec8db05f421e63b746eb2bdeed"
+    },
+    {
+      "id": 2704,
+      "handle": "T9",
+      "slug": "tented-verbs-via-broker",
+      "title": "Route every reed call a tented lym verb makes through creel's strand broker",
+      "kind": "task",
+      "labels": [
+        "feature",
+        "shuttle",
+        "creel",
+        "loom",
+        "webster",
+        "shed",
+        "arbiter",
+        "burler",
+        "gate",
+        "weaver",
+        "batten",
+        "reed",
+        "orch",
+        "docs",
+        "pattern"
+      ],
+      "issues": [],
+      "recipe": "arras",
+      "depends_on": [
+        "strand-broker-daemon"
+      ],
+      "isolated": false,
+      "brief": "",
+      "body": "Filed from the Sketch `tmux-verbs-outside-tent`.\n\nTakes: the broker verbs, request and result shapes, and host runner strand-broker-daemon lands. D6 whole: one reed-access seam, built in shuttleengines where callers now build `reedengine.New` and `shuttleengine.NewRunner` inline (shuttlecli/cli.go:144, gatecli/cardfixer.go:143, burlercli/wiring.go:143 and 210, weavercli/wiring.go:47, webstercli/wiring.go:201 and 336, loomcli/looparm.go:212, battencli/drive.go:569 and cancelcmd.go:595), choosing the broker client inside a tent (`tenting.Inside`, tenting.go:255) and today's engine outside; `Attach`, `AttachIfLive`, `AttachIfLiveGated`, `AttachGated` and `ProbeGated` (attach.go:42-80) becoming D5's join inside a tent; the Scope's verbs served: `lym shuttle await-forks` (its one reed call answered by `list`), `run`, `agent` and `open` and loom's tackler by ungated `start`, webster's run, loom's steps, arbiter and LLM driver start by their gated kinds, burler inside a loom step by `loom-step`, and `lym gate test`'s fixer handoff (gatecli/detachfixer.go); refusals naming the host shell for seat's, weaver's and the dobby's agents' gated starts, a standalone `lym burler run`, and reedcli's, areacli's and orchcli's attach, window and follow verbs; creel's client making no reed read inside a tent, `post --parent`'s `orchroute.Live` read included. D1's step here: a tented verb retries an absent or old daemon under its keep-warm cap, then fails naming the dobby and the host shell's creel start. D3's step here: the broker client in creelengine's client. D5's steps here: the tented verb joins by run id or output-file set from `list`, takes a run as finished only on its recorded result, exits at its keep-warm cap naming the run, and fails naming a run `list` answers as ended with no result. D8's step here: outside a tent every verb reaches reed in-process as today. The tmux-tier test runs under `tmuxkit.Main`; the docs and PATTERN-strand-broker on the whole split land here.\nDelivers: every lym verb a tented session runs reaching reed only through creel's broker or refusing with the host shell as the way forward; the tented join and its keep-warm waits; the tmux-tier test; the creel and reed rows of `docs/overview.md`; PATTERN-strand-broker in PATTERN.md with its background file.\nExports: the shuttleengines reed-access seam, whose production callers are every caller package listed in this part; creelengine's broker client calls, whose production caller is that seam in this part; the tented join, whose production callers are shuttleengine's attach entry points in this part.\n\nThe part changes these packages:\n\n- internal/shuttleengine (about 520 changed lines)\n- internal/shuttleengines (about 100 changed lines)\n- internal/creelengine (about 150 changed lines)\n- internal/creelcli (about 60 changed lines)\n- internal/orchroute (about 40 changed lines)\n- internal/shuttlecli (about 110 changed lines)\n- internal/webstercli (about 60 changed lines)\n- internal/loomcli (about 140 changed lines)\n- internal/shedarbiter (about 40 changed lines)\n- internal/sheddriver (about 40 changed lines)\n- internal/shedadapters (about 40 changed lines)\n- internal/seatengine (about 50 changed lines)\n- internal/burlercli (about 50 changed lines)\n- internal/weavercli (about 40 changed lines)\n- internal/weaverengine (about 30 changed lines)\n- internal/gatecli (about 60 changed lines)\n- internal/battencli (about 90 changed lines)\n- internal/reedcli (about 50 changed lines)\n- internal/areacli (about 25 changed lines)\n- internal/orchcli (about 30 changed lines)\n- internal/strandbroker (about 450 changed lines)\n- docs (about 50 changed lines)\n- pattern (about 60 changed lines)\n",
+      "created": "2026-12-11T14:08:32Z",
+      "revised": "2026-12-11T14:08:32Z",
+      "released": "2026-12-11T14:10:59Z",
+      "profile": "solid",
+      "project": "closed-area",
+      "discussed": true,
+      "record_body_sha256": "c6ff1e837a093df8c7332d4b3f3a455cb0cf9607439caa9c4b56404d44d2e103"
+    },
+    {
+      "id": 2705,
+      "handle": "T2",
+      "slug": "board-raddle-wait-render-warn",
+      "title": "Raddle tasks take no depends_on, and a render failure after a save warns",
+      "kind": "task",
       "labels": [
         "bug",
+        "enhancement",
         "board",
         "stencil"
       ],
       "issues": [],
+      "recipe": "darn",
       "depends_on": [],
       "isolated": false,
-      "brief": "lym tells the orch to give a promoted Sketch depends_on, which stalls its raddle run",
-      "body": "## Seen\n\nThe raddle task tmux-verbs-outside-tent stood waiting on another task, first area-network-policy and then tent-creel-dobby (2026-12-11).\nRaddle only splits a decision record into tasks and reads the board as it stands, so it never needs to wait on anything (operator, 2026-12-11).\nThe orch set the wait because lym tells it to:\nthe `ly:board` skill says to give a Sketch dependencies in its promotion,\nand `contracts/stencils/autonomy/autonomy-kind-notice.md` says to promote a landed Sketch with `depends_on` on the tasks that change its packages.\n\n## Idea\n\nA Sketch promotes with no `depends_on`, and the board refuses one on a `raddle` task.\nThe waits go on the parts raddle files, as its proposal already sets them.\nDrop the two texts that ask for it.\n",
-      "created": "2026-12-11T13:58:58Z",
-      "revised": "2026-12-11T13:58:58Z"
+      "brief": "refuse depends_on on raddle tasks; report a post-save render failure as a warning",
+      "body": "## A raddle task never waits on another task\n\nThe raddle task tmux-verbs-outside-tent stood waiting on another task, first area-network-policy and then tent-creel-dobby (2026-12-11).\nRaddle only splits a decision record into tasks and reads the board as it stands, so it never needs to wait on anything (operator, 2026-12-11).\nThe orch set the wait because lym tells it to:\nthe `ly:board` skill says to give a Sketch dependencies in its promotion,\nand `contracts/stencils/autonomy/autonomy-kind-notice.md` says to promote a landed Sketch with `depends_on` on the tasks that change its packages.\n\nFix: a Sketch promotes with no `depends_on`, and the board refuses one on a `raddle` task.\nThe waits go on the parts raddle files, as its proposal already sets them.\nDrop the two texts that ask for it.\n\n## A render failure after the save is reported as saved with a warning\n\n`boardCriticalSectionRollingBack` checks the render and its file names before `store.Save`, but `RenderToDisk`'s file writes still run after the save.\nA disk failure there, such as a full disk, returns an error for a write whose board.json and decision records already changed,\nand a retry then meets \"already exists\" or \"not found\".\n\nFix: return the saved write's result with a render warning instead of an error when `RenderToDisk` fails after the save.\n",
+      "created": "2026-12-11T11:45:05Z",
+      "revised": "2026-12-11T14:10:28Z",
+      "released": "2026-12-11T14:10:49Z",
+      "profile": "light"
     }
   ],
   "prime_owner": "neve",
