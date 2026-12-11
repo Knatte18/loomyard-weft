@@ -1,3 +1,4 @@
 pacing:
     weights:
-        weekly_spend: 5
+        weekly_spend: 1
+        window_room: 0
