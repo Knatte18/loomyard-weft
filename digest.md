@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:21:07Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:21:54Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## fresh-hub-reconcile-notice
+
+- 12-11 09:21 landing by ly:DOBBY: fresh-hub-reconcile-notice: landed as 57465e7f87d2
+- 12-11 08:48 run-start by ly:DOBBY: started the run's first pass
+- 12-11 08:01 board-write by ly:orch: changed T13 fresh-hub-reconcile-notice: released, status draft → none
+- 12-11 08:00 board-write by ly:orch: changed T13 fresh-hub-reconcile-notice: profile none → light, recipe none → darn
+- 12-11 08:00 board-write by ly:orch: changed T13 fresh-hub-reconcile-notice: handle B11 → T13, kind note → task, priority, status none → draft
 
 ## new-board-no-feature-type
 
@@ -176,13 +184,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 08:01 board-write by ly:orch: changed T10 halt-note-repeat-history: released, status draft → none
 - 12-11 08:00 board-write by ly:orch: changed T10 halt-note-repeat-history: profile none → light, recipe none → darn
 - 12-11 08:00 board-write by ly:orch: changed T10 halt-note-repeat-history: handle B7 → T10, kind note → task, status none → draft
-
-## fresh-hub-reconcile-notice
-
-- 12-11 08:48 run-start by ly:DOBBY: started the run's first pass
-- 12-11 08:01 board-write by ly:orch: changed T13 fresh-hub-reconcile-notice: released, status draft → none
-- 12-11 08:00 board-write by ly:orch: changed T13 fresh-hub-reconcile-notice: profile none → light, recipe none → darn
-- 12-11 08:00 board-write by ly:orch: changed T13 fresh-hub-reconcile-notice: handle B11 → T13, kind note → task, priority, status none → draft
 
 ## tenting-read-fails-closed
 
