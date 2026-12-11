@@ -1,0 +1,1551 @@
+diff --git a/cmd/lym/daemonwakeups_test.go b/cmd/lym/daemonwakeups_test.go
+index a8df4eb57..f792fb199 100644
+--- a/cmd/lym/daemonwakeups_test.go
++++ b/cmd/lym/daemonwakeups_test.go
+@@ -75,6 +75,7 @@ var unboundedWaitFiles = []string{
+ 	"internal/farmserve/freespace.go",
+ 	"internal/farmlisten/accept.go",
+ 	"internal/farmlisten/drain.go",
++	"internal/farmlisten/forward.go",
+ 	"internal/farmserve/handoff.go",
+ 	"internal/areaengine/supervisor_linux.go",
+ 	"internal/areacli/beamstart.go",
+diff --git a/docs/gate-farm.md b/docs/gate-farm.md
+index 31d47585a..c01bf3127 100644
+--- a/docs/gate-farm.md
++++ b/docs/gate-farm.md
+@@ -62,9 +62,12 @@ It asks for administrator rights, and then:
+ - stops a farm server still running as root from an earlier setup, drops the RAM root it mounted, and hands its install directory to the farm user;
+ - runs sshd on the port with root login off,
+   authorizes each public key the paired hubs' `ssh` offers there for `lymfarm` alone,
+-  under `restrict`, which allows no forwarding and no terminal,
++  under `restrict,port-forwarding`, which allows no terminal and no agent but allows port forwarding for the SSH transport,
++  replacing the line an earlier setup wrote for that key,
+   and removes the key an earlier setup authorized for root;
+   other users' password login stays as the distribution's sshd sets it, and the opened port reaches it;
++- has sshd bind a remote forward on the distribution's loopback alone,
++  and end a session whose client leaves its keepalive probes unanswered for under a minute, so a dropped session frees its forward's port;
+ - keeps the distribution running in a minimized window titled `lymfarm SSH`;
+ - points the port, on every Windows address, at WSL's current NAT address, and allows it inbound in the Windows firewall,
+   removing the proxy and firewall rule an earlier port left;
+@@ -165,6 +168,7 @@ It tries them in order.
+ A listener on one address answers there alone, and that address is the farm's one candidate.
+ Allow inbound TCP on that port from the farm machine in the caller's firewall.
+ Allow only that port.
++A caller whose firewall cannot be opened takes no inbound connection at all under the SSH transport below.
+ 
+ ## Reaching the farm away from home
+ 
+@@ -186,6 +190,41 @@ A pairing whose listen address this machine does not hold, as while the private
+ While the listener cannot bind its address, every tier run stays on the caller's machine.
+ Run `lym gate status` once the farm machine answers over SSH to see that the farm connected.
+ 
++## Reaching the farm over outbound SSH alone
++
++A caller that takes no inbound connection, such as a managed work laptop whose firewall the operator cannot open,
++still reaches the farm machine over SSH, and the SSH transport carries the farm's connection inside that SSH session.
++It is a choice per machine beside the direct dial, which stays the default:
++a machine that takes inbound connections, such as one on a tailnet, keeps the direct dial and reaches the farm from anywhere.
++
++On the caller's machine, from a worktree of the hub:
++
++```
++lym config gate --layer machine --set farm.transport=ssh
++lym gate farm pair --ssh ssh://lymfarm@<farm machine>:2222
++```
++
++The hub's listener then keeps an SSH session to `gate.farm.ssh` while it runs.
++The session's reverse forward listens on the listener's port on the farm machine's loopback and carries each connection there to the listener,
++and the farm is told to dial that loopback port alone, so it still dials out, and only the caller's own SSH connection leaves the caller.
++A first pairing under the SSH transport binds the listener to the caller's loopback, which no network reaches.
++A listener paired earlier keeps its host; the forward reaches it at the caller's loopback when it serves every interface.
++A session that ends, as when the network drops or the farm machine sleeps, is followed by another,
++after a wait that starts at a second and doubles while no session's forward holds, as the farm's dial loop waits.
++After a capped count of sessions in a row whose forward never held, the listener drains, and a later gate call starts one that tries again.
++`lym gate farm start`, and the start a gate call runs, wait for the forward to hold before they start the farm's server,
++since the server's start script fetches it through the forward.
++`lym gate status` shows the forward under `forward`, and while no farm is connected the reason names why its last session ended.
++
++The farm machine must allow the forward: a setup script written before the SSH transport authorized the key with no forwarding.
++When the reason names a remote port forwarding that failed or was refused, run the setup script that `lym gate farm pair` writes once more there.
++The forward's port is the listener's port, which another hub or another process on the farm machine may already hold;
++then unset `gate.farm.listen` with `lym config gate --layer machine --unset farm.listen` and pair again, which picks another port.
++Switching `gate.farm.transport` back to `direct` drains the listener, and the next gate call starts one the farm dials directly.
++A listener that a first pairing under the SSH transport bound to the caller's loopback is reached by no farm that dials it:
++unset `gate.farm.listen` with `lym config gate --layer machine --unset farm.listen` and pair again, which serves every interface,
++or pair with `--listen` naming an address the farm reaches.
++
+ ## What a run sends
+ 
+ The farm keeps a store of tree objects for each hub in its RAM root, and a grant names the trees the store holds.
+diff --git a/docs/overview.md b/docs/overview.md
+index 4641114cc..de29bf583 100644
+--- a/docs/overview.md
++++ b/docs/overview.md
+@@ -1225,6 +1225,8 @@ User-facing modules each get one `lym <module>` namespace:
+   `gate.farm.enabled`, false in the hub's template, lets the hub send tier runs to a farm,
+   and `gate.farm.listen` is the machine's farm listener address, which `lym gate farm pair` writes.
+   `gate.farm.ssh` is the farm machine's SSH destination as the unprivileged farm user `lymfarm`, never root, which `lym gate farm pair --ssh` writes.
++  `gate.farm.transport`, `direct` in the template, has the farm dial the listener; a machine that takes no inbound connection sets `ssh` on its machine layer,
++  and the listener then keeps an SSH session whose reverse forward carries the farm's dial of a port on the farm machine's loopback to it.
+   A tier run on the farm takes the tier's `gate.farm.tier_parallel.<farm machine>` count, or else the farm machine's thread count, as its parallel and as the `GOMAXPROCS` its env sets.
+   `gate.farm.slots` is the run slot count a start passes the farm's server, and a running server keeps the larger of its own count and the one a start names;
+   0, the template's value, keeps two per 16 of the farm's hardware threads.
+diff --git a/internal/farmcore/listener.go b/internal/farmcore/listener.go
+index ad4a4a790..58a44e293 100644
+--- a/internal/farmcore/listener.go
++++ b/internal/farmcore/listener.go
+@@ -71,6 +71,8 @@ type ListenFacts struct {
+ 	FarmEnabled bool
+ 	// ListenSet says this machine names a listen address.
+ 	ListenSet bool
++	// ForwardUnset says the farm reaches the listener through an SSH session and this machine names no SSH destination.
++	ForwardUnset bool
+ 	// Token is what the read of the hub's farm token found.
+ 	Token TokenState
+ }
+@@ -90,6 +92,8 @@ const (
+ 	ListenFarmOff
+ 	// ListenUnpaired says this machine names no listen address, which a pairing writes.
+ 	ListenUnpaired
++	// ListenForwardUnset says the farm is to reach the listener over SSH and this machine names no SSH destination.
++	ListenForwardUnset
+ 	// ListenTokenUnreadable says the farm token cannot be read.
+ 	ListenTokenUnreadable
+ 	// ListenTokenInvalid says the farm token's file holds no token.
+@@ -98,6 +102,7 @@ const (
+ 
+ // ListenRefusal returns why `lym gate farm listen` does not serve, or ListenServes when it does.
+ // It serves only in a hub whose gate config is whole, with the farm turned on and paired and the token readable.
++// A farm that reaches the listener over SSH needs the SSH destination too.
+ // An empty config file loads as its template, which reads as the farm off, so it refuses rather than serve that.
+ func ListenRefusal(facts ListenFacts) ListenBar {
+ 	switch {
+@@ -109,6 +114,8 @@ func ListenRefusal(facts ListenFacts) ListenBar {
+ 		return ListenFarmOff
+ 	case !facts.ListenSet:
+ 		return ListenUnpaired
++	case facts.ForwardUnset:
++		return ListenForwardUnset
+ 	case facts.Token == TokenUnreadable:
+ 		return ListenTokenUnreadable
+ 	case facts.Token == TokenInvalid:
+@@ -131,6 +138,10 @@ type DrainFacts struct {
+ 	FarmEnabled bool
+ 	// Listen is the listen address the config names now, and Bound the one the listener serves.
+ 	Listen, Bound string
++	// Forward is the SSH destination whose session is to carry the farm's connection, as the config names it now.
++	// BoundForward is the one the listener keeps.
++	// Each is empty when the farm dials the listener's address.
++	Forward, BoundForward string
+ 	// BoundTokenDigest is the digest of the token the listener serves, and TokenDigest that of the one on disk now.
+ 	BoundTokenDigest, TokenDigest string
+ 	// Provisioned is the toolchain the listener provisions; one of no version was not read as it started.
+@@ -152,6 +163,8 @@ const (
+ 	DrainFarmOff
+ 	// DrainListenMoved says the config names another listen address.
+ 	DrainListenMoved
++	// DrainForwardMoved says the config moves, adds or drops the SSH session that carries the farm's connection.
++	DrainForwardMoved
+ 	// DrainTokenChanged says the farm token changed.
+ 	DrainTokenChanged
+ 	// DrainToolchainUnread says the anchor worktree resolves a toolchain the listener did not read as it started.
+@@ -163,6 +176,7 @@ const (
+ // ListenerDrain returns why a running farm listener drains, or DrainNone when it keeps serving.
+ // It drains once anything it serves under changes: its binary, the farm's config, the token,
+ // or the toolchain the hub's anchor worktree resolves to.
++// The farm's config covers its listen address and the SSH session that carries the farm's connection.
+ // An anchor toolchain not read yet drains nothing.
+ func ListenerDrain(facts DrainFacts) Drain {
+ 	switch {
+@@ -172,6 +186,8 @@ func ListenerDrain(facts DrainFacts) Drain {
+ 		return DrainFarmOff
+ 	case facts.Listen != facts.Bound:
+ 		return DrainListenMoved
++	case facts.Forward != facts.BoundForward:
++		return DrainForwardMoved
+ 	case facts.TokenDigest != facts.BoundTokenDigest:
+ 		return DrainTokenChanged
+ 	case facts.Anchor.Language != "" && facts.Anchor != facts.Provisioned && facts.Provisioned.Version == "":
+diff --git a/internal/farmcore/listener_test.go b/internal/farmcore/listener_test.go
+index a5be616e2..b281d426a 100644
+--- a/internal/farmcore/listener_test.go
++++ b/internal/farmcore/listener_test.go
+@@ -85,6 +85,7 @@ func TestListenRefusal(t *testing.T) {
+ 		{"TheFarmOff", func(f *farmcore.ListenFacts) { f.FarmEnabled, f.ListenSet = false, false }, farmcore.ListenFarmOff},
+ 		{"NoListenAddress", func(f *farmcore.ListenFacts) { f.ListenSet = false }, farmcore.ListenUnpaired},
+ 		{"NoListenAddressAndNoToken", func(f *farmcore.ListenFacts) { f.ListenSet, f.Token = false, farmcore.TokenUnreadable }, farmcore.ListenUnpaired},
++		{"AnSSHTransportWithNoDestination", func(f *farmcore.ListenFacts) { f.ForwardUnset = true }, farmcore.ListenForwardUnset},
+ 		{"AnUnreadableToken", func(f *farmcore.ListenFacts) { f.Token = farmcore.TokenUnreadable }, farmcore.ListenTokenUnreadable},
+ 		{"ATruncatedOrNonHexToken", func(f *farmcore.ListenFacts) { f.Token = farmcore.TokenInvalid }, farmcore.ListenTokenInvalid},
+ 	}
+@@ -117,6 +118,13 @@ func TestListenerDrain(t *testing.T) {
+ 		{"AReplacedBinary", func(f *farmcore.DrainFacts) { f.Replaced = true }, farmcore.DrainReplaced},
+ 		{"TheFarmTurnedOff", func(f *farmcore.DrainFacts) { f.FarmEnabled = false }, farmcore.DrainFarmOff},
+ 		{"AnotherListenAddress", func(f *farmcore.DrainFacts) { f.Listen = "0.0.0.0:8" }, farmcore.DrainListenMoved},
++		{"TheSSHTransportTurnedOn", func(f *farmcore.DrainFacts) { f.Forward = "ssh://lymfarm@farm.lan:2222" }, farmcore.DrainForwardMoved},
++		{"AnotherSSHDestination", func(f *farmcore.DrainFacts) {
++			f.Forward, f.BoundForward = "ssh://lymfarm@farm.lan:2222", "ssh://lymfarm@100.64.0.9:2222"
++		}, farmcore.DrainForwardMoved},
++		{"TheSameSSHDestination", func(f *farmcore.DrainFacts) {
++			f.Forward, f.BoundForward = "ssh://lymfarm@farm.lan:2222", "ssh://lymfarm@farm.lan:2222"
++		}, farmcore.DrainNone},
+ 		{"AnotherToken", func(f *farmcore.DrainFacts) { f.TokenDigest = "b" }, farmcore.DrainTokenChanged},
+ 		{"TheProvisionedAnchorToolchain", func(f *farmcore.DrainFacts) { f.Anchor = current }, farmcore.DrainNone},
+ 		{"ARebuiltAnchorToolchain", func(f *farmcore.DrainFacts) {
+diff --git a/internal/farmlisten/accept.go b/internal/farmlisten/accept.go
+index a0b178d19..881fa1227 100644
+--- a/internal/farmlisten/accept.go
++++ b/internal/farmlisten/accept.go
+@@ -34,6 +34,8 @@ type hub struct {
+ 	beginDraining context.CancelCauseFunc
+ 	// idle is closed once a draining listener has no gate call left to wait for.
+ 	idle chan struct{}
++	// forwardGaveUp is why the listener gave its SSH forward up, which drains it; mu guards it.
++	forwardGaveUp string
+ }
+ 
+ // newHub returns a hub with no farm and no gate call, whose state record starts as record.
+diff --git a/internal/farmlisten/doc.go b/internal/farmlisten/doc.go
+index af40a215f..a0418e95a 100644
+--- a/internal/farmlisten/doc.go
++++ b/internal/farmlisten/doc.go
+@@ -15,6 +15,21 @@
+ // A farm server whose earlier listener ended dials the new one within its longest wait between dials.
+ // State.AwaitsFirstDial reports so.
+ //
++// # SSH forward
++//
++// A machine that takes no inbound connection gives the listener a Forward, an SSH session to the farm machine.
++// Its reverse forward carries a farm's dial of a port on the farm machine's loopback to the listener.
++// The farm still dials out, to that port, so only the session's own outbound connection leaves this machine.
++// The listener starts the session once it is bound and ends it when it returns.
++// The session prints ForwardReadyLine once its forward holds, and holds while its stdin stays open.
++// A session that ends is followed by the next after a wait.
++// The wait starts at a second and doubles to farmwire.RedialBackoffCeiling while no session's forward holds.
++// A farm server's dial loop waits the same way.
++// After a capped count of sessions in a row whose forward never held, the listener gives the forward up and drains,
++// so a later gate call starts a listener that tries again.
++// The state record shows whether the forward holds and why its last session ended, with the way forward,
++// and that cause is the record's down reason while no farm is held.
++//
+ // # Provisioning
+ //
+ // Once a farm is held, the listener sends it a Provision.
+@@ -155,6 +170,7 @@
+ // and the last farm lost with the time it was lost, until a farm is held again.
+ // It counts the runs being relayed, and says why there is no socket and why the listener drains.
+ // It holds the toolchains the listener provisions, and those the connected farm's Hello reports holding.
++// A listener that keeps an SSH forward records its destination, whether it holds and why its last session ended.
+ // The record stays after the listener ends, so only the held lock says that one runs.
+ // The record, the lock and the log sit in the farm directory of the hub's never-tracked directory,
+ // and the record is readable by its owner alone.
+diff --git a/internal/farmlisten/forward.go b/internal/farmlisten/forward.go
+new file mode 100644
+index 000000000..db339f423
+--- /dev/null
++++ b/internal/farmlisten/forward.go
+@@ -0,0 +1,220 @@
++// forward.go keeps the SSH session whose reverse forward carries a farm's connection to the listener.
++// It serves a machine that takes no inbound connection, and records whether that forward holds.
++
++package farmlisten
++
++import (
++	"bufio"
++	"context"
++	"fmt"
++	"io"
++	"os/exec"
++	"strings"
++	"time"
++
++	"github.com/Knatte18/loomyard/internal/configengine"
++	"github.com/Knatte18/loomyard/internal/farmwire"
++	"github.com/Knatte18/loomyard/internal/gaterun"
++	"github.com/Knatte18/loomyard/internal/gateslot"
++	"github.com/Knatte18/loomyard/internal/logger"
++)
++
++// ForwardReadyLine is the line a forward's session prints on its stdout once its reverse forward holds.
++const ForwardReadyLine = "lymfarm-forward-ready"
++
++// forwardWaitFirst is the wait before the session that follows one that ended.
++// It doubles to farmwire.RedialBackoffCeiling while no session's forward holds, as a farm server's dial loop waits.
++const forwardWaitFirst = time.Second
++
++// forwardAttempts caps the sessions in a row whose forward never held.
++// The listener then drains, so a later gate call starts one that tries again.
++const forwardAttempts = 20
++
++// forwardStderrTail bounds the bytes of a session's stderr its cause keeps.
++const forwardStderrTail = 2048
++
++// forwardWaitDelay bounds the wait for a session's pipes once ssh has ended,
++// so a process ssh started that holds them never holds up the listener's end.
++const forwardWaitDelay = 5 * time.Second
++
++// Forward is the SSH session that carries a farm's connection to the listener.
++// It serves a machine that takes no inbound connection but reaches the farm machine over SSH.
++type Forward struct {
++	// Destination is the farm machine's SSH destination, as the state record names it.
++	Destination string
++	// Command returns the session's command, which ends with ctx.
++	// The session forwards a port on the farm machine's loopback to the listener.
++	// It prints ForwardReadyLine on its stdout once that forward holds, and it holds while its stdin stays open.
++	Command func(ctx context.Context) *exec.Cmd
++}
++
++// ForwardState is the SSH session that carries a farm's connection to the listener.
++// A listener keeps one on a machine that takes no inbound connection.
++type ForwardState struct {
++	// Destination is the farm machine's SSH destination.
++	Destination string `json:"destination"`
++	// Up says the session's reverse forward holds.
++	Up bool `json:"up"`
++	// Since is when the forward last came to hold, zero while it does not hold.
++	Since time.Time `json:"since,omitzero"`
++	// Cause says why the last session ended, with the way forward; empty while the forward holds or before a session ended.
++	Cause string `json:"cause,omitempty"`
++}
++
++// keepForward keeps forward's session until ctx ends, starting the next one after each that ends.
++// It waits forwardWaitFirst after a session whose forward held, and doubles the wait while no session's forward holds.
++// It records in the state record whether the forward holds, and why the last session ended.
++// After forwardAttempts sessions in a row whose forward never held it returns the cause it gave up on;
++// it returns "" once ctx ends.
++func (h *hub) keepForward(ctx context.Context, forward Forward) (gaveUp string) {
++	wait, failed, warned := forwardWaitFirst, 0, false
++	for {
++		held, cause := h.runForward(ctx, forward, failed == 0)
++		if ctx.Err() != nil {
++			return ""
++		}
++		if held {
++			wait, failed, warned = forwardWaitFirst, 0, false
++		} else {
++			failed++
++		}
++		// A session that fails each wait is news only at the first failure since the forward last held.
++		log := logger.Debug
++		if !warned {
++			log, warned = logger.Warn, true
++		}
++		log("farmlisten: the SSH session that carries the farm's connection ended", "destination", forward.Destination, "cause", cause)
++		h.setForward(false, cause)
++		if failed >= forwardAttempts {
++			return fmt.Sprintf("%d SSH sessions to %s in a row ended before their forward held, the last because %s", failed, forward.Destination, cause)
++		}
++		select {
++		case <-ctx.Done():
++			return ""
++		case <-time.After(wait):
++		}
++		if !held {
++			wait = min(2*wait, farmwire.RedialBackoffCeiling)
++		}
++	}
++}
++
++// runForward runs one session of forward until it ends, and returns whether its forward held and why it ended.
++// lifecycle logs the session's start and end at Info, and otherwise at Debug, for a retry within a failing episode.
++func (h *hub) runForward(ctx context.Context, forward Forward, lifecycle bool) (held bool, cause string) {
++	log := logger.Debug
++	if lifecycle {
++		log = logger.Info
++	}
++	cmd := forward.Command(ctx)
++	cmd.WaitDelay = forwardWaitDelay
++	// The session holds while its stdin stays open; Wait closes the pipe once the session has ended.
++	stdin, err := cmd.StdinPipe()
++	if err != nil {
++		return false, forwardCause(forward.Destination, fmt.Errorf("open its stdin: %w", err), "")
++	}
++	defer stdin.Close()
++	stdout, err := cmd.StdoutPipe()
++	if err != nil {
++		return false, forwardCause(forward.Destination, fmt.Errorf("open its stdout: %w", err), "")
++	}
++	stderr := &tailWriter{limit: forwardStderrTail}
++	cmd.Stderr = stderr
++	if err := cmd.Start(); err != nil {
++		return false, forwardCause(forward.Destination, fmt.Errorf("start %s: %w", cmd.Path, err), "")
++	}
++	log("farmlisten: started the SSH session that carries the farm's connection", "destination", forward.Destination, "pid", cmd.Process.Pid)
++	lines := bufio.NewScanner(stdout)
++	for lines.Scan() {
++		if !held && lines.Text() == ForwardReadyLine {
++			held = true
++			logger.Info("farmlisten: the SSH forward that carries the farm's connection holds", "destination", forward.Destination)
++			h.setForward(true, "")
++		}
++	}
++	// A line past the scanner's bound stops it, and the rest is read away so the session never blocks on its stdout.
++	if _, err := io.Copy(io.Discard, stdout); err != nil {
++		logger.Debug("farmlisten: the SSH session's stdout ended in a read error", "destination", forward.Destination, "err", err)
++	}
++	err = cmd.Wait()
++	log("farmlisten: the SSH session that carries the farm's connection exited", "destination", forward.Destination, "err", err)
++	return held, forwardCause(forward.Destination, err, stderr.lines())
++}
++
++// forwardCause returns why the SSH session to destination ended, with err, the last lines it printed and the way forward.
++func forwardCause(destination string, err error, printed string) string {
++	if err == nil {
++		err = fmt.Errorf("it exited")
++	}
++	if printed != "" {
++		printed = ": " + printed
++	}
++	listen := configengine.KeyName(gaterun.ConfigModule, gateslot.FarmListenKey)
++	return fmt.Sprintf("the SSH session to %s that carries the farm's connection ended: %v%s; "+
++		"way forward: when ssh names a remote port forwarding that failed or was refused, run the farm machine's setup script, which `lym gate farm pair` writes, once more there, which allows the forward, "+
++		"or, when another process on the farm machine holds the port of %s, run `lym config gate --layer machine --unset %s` and then `lym gate farm pair`, which picks another port; "+
++		"otherwise check that the farm machine answers over SSH", destination, err, printed, listen, gateslot.FarmListenKey)
++}
++
++// setForward records whether the forward holds, and cause, why its last session ended.
++func (h *hub) setForward(held bool, cause string) {
++	h.mu.Lock()
++	defer h.mu.Unlock()
++	state := h.record.Forward
++	state.Up, state.Cause, state.Since = held, cause, time.Time{}
++	if held {
++		state.Since = time.Now().UTC()
++	}
++	h.writeRecord()
++}
++
++// giveUpForward keeps cause, which makes the listener drain.
++func (h *hub) giveUpForward(cause string) {
++	h.mu.Lock()
++	defer h.mu.Unlock()
++	h.forwardGaveUp = cause
++}
++
++// drainingWithForward returns draining that also drains once the forward was given up.
++// A nil draining drains for that alone.
++func (h *hub) drainingWithForward(draining func() (bool, string)) func() (bool, string) {
++	return func() (bool, string) {
++		h.mu.Lock()
++		gaveUp := h.forwardGaveUp
++		h.mu.Unlock()
++		if gaveUp != "" {
++			return true, gaveUp
++		}
++		if draining == nil {
++			return false, ""
++		}
++		return draining()
++	}
++}
++
++// tailWriter keeps the last limit bytes written to it.
++// One writer writes it, and it is read once that writer has ended.
++type tailWriter struct {
++	limit int
++	data  []byte
++}
++
++// Write implements io.Writer by keeping the last limit bytes.
++func (w *tailWriter) Write(p []byte) (int, error) {
++	w.data = append(w.data, p...)
++	if len(w.data) > w.limit {
++		w.data = w.data[len(w.data)-w.limit:]
++	}
++	return len(p), nil
++}
++
++// lines returns the non-blank lines kept, trimmed and joined by "; ".
++func (w *tailWriter) lines() string {
++	var kept []string
++	for line := range strings.Lines(string(w.data)) {
++		if line = strings.TrimSpace(line); line != "" {
++			kept = append(kept, line)
++		}
++	}
++	return strings.Join(kept, "; ")
++}
+diff --git a/internal/farmlisten/forward_integration_linux_test.go b/internal/farmlisten/forward_integration_linux_test.go
+new file mode 100644
+index 000000000..309ee3dd0
+--- /dev/null
++++ b/internal/farmlisten/forward_integration_linux_test.go
+@@ -0,0 +1,54 @@
++// forward_integration_linux_test.go covers the SSH session a listener keeps to carry a farm's connection.
++// A shell command stands in the session's place.
++
++package farmlisten_test
++
++import (
++	"context"
++	"os/exec"
++	"strings"
++	"testing"
++
++	"github.com/Knatte18/loomyard/internal/farmlisten"
++	"github.com/Knatte18/loomyard/internal/testkit/farmkit"
++	"github.com/Knatte18/loomyard/internal/testkit/tiergate"
++)
++
++func TestRunKeepsItsForwardSession(t *testing.T) {
++	tiergate.Require(t, 1)
++	t.Parallel()
++	tests := []struct {
++		name   string
++		script string
++		// wantUp says the record shows the forward holding, and wantCause is what its cause names; empty means none.
++		wantUp    bool
++		wantCause string
++	}{
++		{"ASessionThatPrintsTheReadyLineHolds", "echo " + farmlisten.ForwardReadyLine + "; exec cat >/dev/null", true, ""},
++		{"ASessionThatEndsRecordsItsExitAndWhatItPrinted", "echo 'the last words of the session' >&2; exit 255", false,
++			"the SSH session to farm.lan that carries the farm's connection ended: exit status 255: the last words of the session; way forward: "},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			paths := farmkit.ShortPaths(t)
++			_, stop := startOnFreePort(t, paths, func(opts *farmlisten.Options) {
++				opts.Forward = &farmlisten.Forward{
++					Destination: "farm.lan",
++					Command:     func(ctx context.Context) *exec.Cmd { return exec.CommandContext(ctx, "sh", "-c", tt.script) },
++				}
++			})
++
++			record := waitState(t, paths, func(s farmlisten.State) bool {
++				return s.Forward != nil && s.Forward.Up == tt.wantUp && (tt.wantCause == "") == (s.Forward.Cause == "")
++			})
++
++			forward := record.Forward
++			if forward.Destination != "farm.lan" || !strings.Contains(forward.Cause, tt.wantCause) || forward.Since.IsZero() == tt.wantUp {
++				t.Errorf("Forward = %+v; want farm.lan, up %v with a time it came up, and a cause naming %q", forward, tt.wantUp, tt.wantCause)
++			}
++			// The listener returns only once its session has ended, so the stop's return shows the session ended with it.
++			stop()
++		})
++	}
++}
+diff --git a/internal/farmlisten/run.go b/internal/farmlisten/run.go
+index 0e5e48739..5d1e5d928 100644
+--- a/internal/farmlisten/run.go
++++ b/internal/farmlisten/run.go
+@@ -32,6 +32,9 @@ type Options struct {
+ 	Token []byte
+ 	// Candidates returns the addresses a connected farm is told to dial from now on.
+ 	Candidates func() []string
++	// Forward is the SSH session the listener keeps to carry a farm's connection to it.
++	// Nil keeps none, for a farm that dials the listener's address.
++	Forward *Forward
+ 	// Paths are the listener's files.
+ 	Paths Paths
+ 	// Provision is what the hub's runs need on a farm, which every farm that connects is told.
+@@ -64,6 +67,7 @@ type Options struct {
+ // It returns ErrRunning when the hub already has a listener.
+ // A bind of the address that fails is written to the state record and returned, with the way forward.
+ // A socket that cannot be listened on is written to the state record, and farms are served without it.
++// Once bound it keeps opts.Forward's session, when set, until it returns, and it drains once it gives that session up.
+ func Run(ctx context.Context, opts Options) error {
+ 	if err := os.MkdirAll(filepath.Dir(opts.Paths.Lock), 0o700); err != nil {
+ 		return fmt.Errorf("farmlisten: create the farm directory: %w", err)
+@@ -85,6 +89,9 @@ func Run(ctx context.Context, opts Options) error {
+ 		PID: os.Getpid(), Address: opts.Addr, TokenSHA256: TokenDigest(opts.Token), Started: time.Now().UTC(), Farms: []Farm{},
+ 		Provisioned: append([]farmwire.Toolchain{opts.Provision.Toolchain}, opts.Provision.extraToolchains()...),
+ 	}
++	if opts.Forward != nil {
++		record.Forward = &ForwardState{Destination: opts.Forward.Destination}
++	}
+ 	listener, err := net.Listen("tcp", opts.Addr)
+ 	if err != nil {
+ 		cause := fmt.Errorf("farmlisten: cannot listen on %s: %w; way forward: run `lym gate farm pair`, "+
+@@ -118,8 +125,18 @@ func Run(ctx context.Context, opts Options) error {
+ 			}
+ 		})
+ 	}
+-	if opts.Draining != nil {
+-		serving.Go(func() { farms.drainWhen(ctx, opts.Draining, stop) })
++	draining := opts.Draining
++	if opts.Forward != nil {
++		forward := *opts.Forward
++		serving.Go(func() {
++			if cause := farms.keepForward(ctx, forward); cause != "" {
++				farms.giveUpForward(cause)
++			}
++		})
++		draining = farms.drainingWithForward(draining)
++	}
++	if draining != nil {
++		serving.Go(func() { farms.drainWhen(ctx, draining, stop) })
+ 	}
+ 	return accept(ctx, listener, farms)
+ }
+diff --git a/internal/farmlisten/state.go b/internal/farmlisten/state.go
+index d23f539a4..d02d33927 100644
+--- a/internal/farmlisten/state.go
++++ b/internal/farmlisten/state.go
+@@ -75,6 +75,17 @@ type State struct {
+ 	// Held are the toolchains the connected farm's Hello reports holding, rewritten on each Hello.
+ 	// It names none while no farm is held.
+ 	Held []farmwire.Toolchain `json:"held,omitempty"`
++	// Forward is the SSH session that carries a farm's connection to the listener, nil for a farm that dials its address.
++	Forward *ForwardState `json:"forward,omitempty"`
++}
++
++// ForwardDestination returns the SSH destination of the session that carries a farm's connection to the listener.
++// It returns "" for a listener a farm dials at its address.
++func (s State) ForwardDestination() string {
++	if s.Forward == nil {
++		return ""
++	}
++	return s.Forward.Destination
+ }
+ 
+ // ToolchainCause returns why a farm run whose worktree resolves to the toolchain worktree stays on this machine.
+@@ -123,6 +134,11 @@ func (s State) DownReason(live bool) string {
+ 		return s.SocketCause
+ 	case s.Draining:
+ 		return "the farm listener is draining: " + s.DrainCause + "; way forward: once it has ended, a later `lym gate test` call starts a new listener"
++	case s.Forward != nil && !s.Forward.Up && len(s.Farms) == 0 && s.Forward.Cause != "":
++		return s.Forward.Cause
++	case s.Forward != nil && !s.Forward.Up && len(s.Farms) == 0:
++		return fmt.Sprintf("the SSH session to %s that carries the farm's connection holds no forward yet; "+
++			"way forward: wait a few seconds, after which `lym gate status` names why it failed when it did", s.Forward.Destination)
+ 	case len(s.Farms) == 0:
+ 		return "no farm is connected; way forward: it connects once `lym gate farm start`, or a gate call while the farm machine answers over SSH, starts its server; " +
+ 			"when the start's log on the farm machine names a failed start probe, fix the cause it names, " +
+diff --git a/internal/farmlisten/state_test.go b/internal/farmlisten/state_test.go
+index ff7fb957d..c1d957c55 100644
+--- a/internal/farmlisten/state_test.go
++++ b/internal/farmlisten/state_test.go
+@@ -32,6 +32,12 @@ func TestDownReason(t *testing.T) {
+ 		{"NotLive", farmlisten.State{Farms: connected, SocketCause: "no socket"}, false, "next `lym gate test` call"},
+ 		{"BindCause", farmlisten.State{BindCause: "cannot listen"}, false, "cannot listen"},
+ 		{"NoFarm", farmlisten.State{}, true, "no farm is connected; way forward: it connects once `lym gate farm start`"},
++		{"AnSSHForwardThatHoldsWithNoFarm", farmlisten.State{Forward: &farmlisten.ForwardState{Destination: "farm.lan", Up: true}}, true,
++			"no farm is connected; way forward: it connects once `lym gate farm start`"},
++		{"AnSSHForwardNotHeldYet", farmlisten.State{Forward: &farmlisten.ForwardState{Destination: "farm.lan"}}, true,
++			"the SSH session to farm.lan that carries the farm's connection holds no forward yet"},
++		{"AnSSHForwardWhoseSessionEnded", farmlisten.State{Forward: &farmlisten.ForwardState{Destination: "farm.lan", Cause: "the SSH session to farm.lan ended"}}, true,
++			"the SSH session to farm.lan ended"},
+ 		{"Draining", farmlisten.State{Farms: connected, Draining: true, DrainCause: "a new binary"}, true,
+ 			"draining: a new binary; way forward: once it has ended, a later `lym gate test` call starts a new listener"},
+ 		{"SocketCause", farmlisten.State{Farms: connected, SocketCause: "no socket"}, true, "no socket"},
+diff --git a/internal/gatecli/farm.go b/internal/gatecli/farm.go
+index c32f4e08d..8ba384a63 100644
+--- a/internal/gatecli/farm.go
++++ b/internal/gatecli/farm.go
+@@ -11,6 +11,7 @@ import (
+ 	"io/fs"
+ 	"net"
+ 	"os"
++	"os/exec"
+ 	"os/signal"
+ 	"path/filepath"
+ 	"strings"
+@@ -64,6 +65,11 @@ It refuses a second farm while that one is connected.
+ A connection that fails the proof is closed and told nothing.
+ A wildcard address answers on every interface, and the farm is told to dial each address of this machine.
+ Any other address answers there alone, and it is the one address the farm is told to dial.
++Under ` + keyName(gateslot.FarmTransportKey) + ` ssh it keeps an SSH session to ` + keyName(gateslot.FarmSSHKey) + `,
++whose reverse forward takes the listener's port on the farm machine's loopback to the listener,
++and the farm is told to dial that loopback port alone, so this machine takes no inbound connection.
++A session that ends is followed by another, after a wait that doubles while none holds its forward;
++after a capped count of sessions in a row that held none, the listener drains.
+ It relays gate calls' runs over a unix socket in the hub.
+ It runs until SIGINT or SIGTERM, or until it drains: a replaced lym, a changed farm config, a changed token,
+ or a toolchain in the hub's anchor worktree that resolves to another version than the one it provisions.
+@@ -109,6 +115,7 @@ func runFarmListen(ctx context.Context, out io.Writer, candidates []string) int
+ 		}
+ 		emptyFile, facts.ConfigEmpty = emptyGateConfigFile(dirs)
+ 		facts.FarmEnabled, facts.ListenSet = cfg.Farm.Enabled, cfg.Farm.Listen != ""
++		facts.ForwardUnset = cfg.Farm.OverSSH() && cfg.Farm.SSH == ""
+ 		token, err = readFarmToken(farmTokenPath(location))
+ 		switch {
+ 		case errors.As(err, &unreadable):
+@@ -128,6 +135,11 @@ func runFarmListen(ctx context.Context, out io.Writer, candidates []string) int
+ 		return output.Err(out, fmt.Sprintf("gate farm listen: %s is false; way forward: run `lym config gate --set %s=true` from the prime%s", keyName(gateslot.FarmEnabledKey), gateslot.FarmEnabledKey, roleClause))
+ 	case farmcore.ListenUnpaired:
+ 		return output.Err(out, "gate farm listen: "+keyName(gateslot.FarmListenKey)+" is empty"+unpaired)
++	case farmcore.ListenForwardUnset:
++		return output.Err(out, fmt.Sprintf("gate farm listen: %s is %s and %s is empty, so no SSH session can carry the farm's connection; "+
++			"way forward: run `lym gate farm pair --%s ssh://%s@<farm machine>:2222` from the prime, or `lym config gate --layer machine --set %s=%s` for a farm that dials this machine",
++			keyName(gateslot.FarmTransportKey), gateslot.FarmTransportSSH, keyName(gateslot.FarmSSHKey),
++			sshFlag, lymdirs.FarmUserName, gateslot.FarmTransportKey, gateslot.FarmTransportDirect))
+ 	case farmcore.ListenTokenUnreadable:
+ 		return output.Err(out, fmt.Sprintf("gate farm listen: cannot read the hub's farm token: %v%s", unreadable, unpaired))
+ 	case farmcore.ListenTokenInvalid:
+@@ -166,15 +178,23 @@ func runFarmListen(ctx context.Context, out io.Writer, candidates []string) int
+ 				anchor = current
+ 			}
+ 		}
+-		return listenerDrainCause(binary.Replaced(), latest, cfg.Farm.Listen, boundDigest, latestDigest, toolchain, anchor)
++		return listenerDrainCause(binary.Replaced(), latest, cfg.Farm.Listen, farmForwardDestination(cfg.Farm), boundDigest, latestDigest, toolchain, anchor)
+ 	}
+ 	farmBinary, err := selfexec.FarmBinary()
+ 	if err != nil {
+ 		logger.Warn("gate farm listen: the farm is not brought up to this build, since the lymfarm beside lym is not found", "err", err)
+ 	}
++	var forward *farmlisten.Forward
++	if cfg.Farm.OverSSH() {
++		forward = &farmlisten.Forward{
++			Destination: cfg.Farm.SSH,
++			Command:     func(ctx context.Context) *exec.Cmd { return farmForwardCommand(ctx, cfg.Farm.SSH, cfg.Farm.Listen) },
++		}
++	}
+ 	err = farmlisten.Run(ctx, farmlisten.Options{
+-		Addr:  cfg.Farm.Listen,
+-		Token: token,
++		Addr:    cfg.Farm.Listen,
++		Token:   token,
++		Forward: forward,
+ 		Provision: farmlisten.Provision{
+ 			Toolchain: toolchain, Root: toolchainRoot, Packages: cfg.Farm.Packages,
+ 			Extras: farmExtraToolchains(ctx, cfg.Languages, cfg.Farm.Toolchains, language, location.AnchorPath()),
+@@ -184,7 +204,7 @@ func runFarmListen(ctx context.Context, out io.Writer, candidates []string) int
+ 			if len(candidates) > 0 {
+ 				return candidates
+ 			}
+-			own, err := farmCandidates(cfg.Farm.Listen, machinename.Hostname, upInterfaceAddrs)
++			own, err := farmCandidates(cfg.Farm, machinename.Hostname, upInterfaceAddrs)
+ 			if err != nil {
+ 				logger.Warn("gate farm listen: cannot list this machine's addresses, so the farm keeps its own list", "err", err)
+ 			}
+@@ -276,13 +296,15 @@ const anchorToolchainRecheck = time.Minute
+ // listenerDrainCause reports whether a running farm listener must drain, and the cause its state record names.
+ // replaced says its binary changed on disk.
+ // cfg is the gate config as it reads now, and bound is the address the listener serves.
++// boundForward is the SSH destination of the forward the listener keeps, empty for none.
+ // The digests are of the token it serves and of the one on disk now.
+ // provisioned is the toolchain the listener provisions, and anchor the one the hub's anchor worktree resolves to now.
+ // An anchor toolchain of no language is one not read yet, which drains nothing.
+-func listenerDrainCause(replaced bool, cfg gateslot.Config, bound string, boundTokenDigest string, tokenDigest string,
++func listenerDrainCause(replaced bool, cfg gateslot.Config, bound, boundForward string, boundTokenDigest string, tokenDigest string,
+ 	provisioned, anchor farmwire.Toolchain) (bool, string) {
+ 	drain := farmcore.ListenerDrain(farmcore.DrainFacts{
+ 		Replaced: replaced, FarmEnabled: cfg.Farm.Enabled, Listen: cfg.Farm.Listen, Bound: bound,
++		Forward: farmForwardDestination(cfg.Farm), BoundForward: boundForward,
+ 		BoundTokenDigest: boundTokenDigest, TokenDigest: tokenDigest,
+ 		Provisioned: farmcore.Toolchain{Language: string(provisioned.Language), Version: provisioned.Version},
+ 		Anchor:      farmcore.Toolchain{Language: string(anchor.Language), Version: anchor.Version},
+@@ -296,6 +318,9 @@ func listenerDrainCause(replaced bool, cfg gateslot.Config, bound string, boundT
+ 		return true, keyName(gateslot.FarmEnabledKey) + " is false"
+ 	case farmcore.DrainListenMoved:
+ 		return true, keyName(gateslot.FarmListenKey) + " is no longer " + bound
++	case farmcore.DrainForwardMoved:
++		return true, fmt.Sprintf("%s or %s now names another SSH session to carry the farm's connection than the one the listener keeps",
++			keyName(gateslot.FarmTransportKey), keyName(gateslot.FarmSSHKey))
+ 	case farmcore.DrainTokenChanged:
+ 		return true, "the farm token in " + filepath.Join(lymdirs.DotLymDirName, lymdirs.FarmDirName, lymdirs.FarmTokenFileName) + " changed"
+ 	case farmcore.DrainToolchainUnread:
+@@ -308,16 +333,30 @@ func listenerDrainCause(replaced bool, cfg gateslot.Config, bound string, boundT
+ 	panic(fmt.Sprintf("gate farm listen: drain %d has no cause", drain))
+ }
+ 
+-// farmCandidates returns the addresses a farm may dial this machine's listener at, which serves listen.
+-// A listener bound to one host answers only there, so listen is the one candidate.
++// farmForwardDestination returns the SSH destination whose session is to carry the farm's connection under farm.
++// It returns "" when the farm dials the listener's address.
++func farmForwardDestination(farm gateslot.FarmConfig) string {
++	if !farm.OverSSH() {
++		return ""
++	}
++	return farm.SSH
++}
++
++// farmCandidates returns the addresses a farm may dial this machine's listener at, which serves farm's listen address.
++// Under the SSH transport the one candidate is the listener's port on the farm machine's loopback.
++// The listener's SSH session forwards that port to the listener.
++// Otherwise a listener bound to one host answers only there, so its address is the one candidate.
+ // A listener on the wildcard host is reached at the host name and at every non-loopback address addrs lists.
+-func farmCandidates(listen string, hostname func() (string, error), addrs func() ([]net.Addr, error)) ([]string, error) {
+-	host, port, err := net.SplitHostPort(listen)
++func farmCandidates(farm gateslot.FarmConfig, hostname func() (string, error), addrs func() ([]net.Addr, error)) ([]string, error) {
++	host, port, err := net.SplitHostPort(farm.Listen)
+ 	if err != nil {
+-		return nil, fmt.Errorf("read the port of %s: %w", listen, err)
++		return nil, fmt.Errorf("read the port of %s: %w", farm.Listen, err)
++	}
++	if farm.OverSSH() {
++		return []string{net.JoinHostPort(loopbackHost, port)}, nil
+ 	}
+ 	if !bindsEveryInterface(host) {
+-		return []string{listen}, nil
++		return []string{farm.Listen}, nil
+ 	}
+ 	name, err := hostname()
+ 	if err != nil {
+@@ -395,6 +434,7 @@ func farmStatus(location *lymcwd.Location) (map[string]any, error) {
+ 
+ // farmStatusOf returns the farm object of `lym gate status` for the state record of a listener.
+ // live says whether that listener is running and bound.
++// A live listener that keeps an SSH forward adds it, with whether it holds and why its last session ended.
+ func farmStatusOf(record farmlisten.State, live bool) map[string]any {
+ 	farms := []map[string]any{}
+ 	if live {
+@@ -403,6 +443,13 @@ func farmStatusOf(record farmlisten.State, live bool) map[string]any {
+ 		}
+ 	}
+ 	status := map[string]any{"address": record.Address, "live": live, "farms": farms}
++	if live && record.Forward != nil {
++		forward := map[string]any{"destination": record.Forward.Destination, "up": record.Forward.Up}
++		if record.Forward.Cause != "" {
++			forward["cause"] = record.Forward.Cause
++		}
++		status["forward"] = forward
++	}
+ 	if record.BindCause != "" {
+ 		status["bind_cause"] = record.BindCause
+ 	}
+diff --git a/internal/gatecli/farm_test.go b/internal/gatecli/farm_test.go
+index aa3334030..a0f62674c 100644
+--- a/internal/gatecli/farm_test.go
++++ b/internal/gatecli/farm_test.go
+@@ -267,6 +267,9 @@ func TestFarmStatusOfARecord(t *testing.T) {
+ 			"next `lym gate test` call", 0, false, 0},
+ 		{"ALiveListenerWithNoFarm", farmlisten.State{Refused: refused}, true, "no farm is connected", 0, true, 0},
+ 		{"ABindFailureNamesItsCause", farmlisten.State{BindCause: "cannot listen on 0.0.0.0:7"}, true, "cannot listen on 0.0.0.0:7", 0, false, 0},
++		{"AnSSHForwardWhoseSessionEndedNamesItsCause",
++			farmlisten.State{Forward: &farmlisten.ForwardState{Destination: "farm.lan", Cause: "the SSH session to farm.lan ended"}}, true,
++			"the SSH session to farm.lan ended", 0, false, 0},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+@@ -283,6 +286,12 @@ func TestFarmStatusOfARecord(t *testing.T) {
+ 			if (shown != nil) != tt.wantRefused || (shown != nil && shown["way_forward"] != "stop the farm server on that machine, or end the connected one") {
+ 				t.Errorf("farmStatusOf() refused = %v; want shown %v with its way forward", shown, tt.wantRefused)
+ 			}
++			forward, _ := got["forward"].(map[string]any)
++			cause, _ := forward["cause"].(string)
++			if want := tt.record.Forward; (forward != nil) != (want != nil) ||
++				(want != nil && (forward["destination"] != want.Destination || forward["up"] != want.Up || cause != want.Cause)) {
++				t.Errorf("farmStatusOf() forward = %v; want the record's forward %+v", forward, want)
++			}
+ 			if tt.reason != "" {
+ 				return
+ 			}
+@@ -301,7 +310,7 @@ func TestRereadListenerConfig(t *testing.T) {
+ 	t.Parallel()
+ 	last := gateslot.Config{Farm: gateslot.FarmConfig{Enabled: true, Listen: "0.0.0.0:7"}}
+ 	template := gateslot.FarmConfig{
+-		Enabled: false, Listen: "", Packages: []string{"gcc", "git", "tmux", "jq"}, Toolchains: []string{}, TierParallel: map[string]map[string]int{},
++		Enabled: false, Listen: "", Transport: gateslot.FarmTransportDirect, Packages: []string{"gcc", "git", "tmux", "jq"}, Toolchains: []string{}, TierParallel: map[string]map[string]int{},
+ 	}
+ 	tests := []struct {
+ 		name    string
+@@ -349,10 +358,11 @@ func TestListenerDrainCause(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	const bound = "0.0.0.0:7"
+-	paired := gateslot.Config{Farm: gateslot.FarmConfig{Enabled: true, Listen: bound}}
+-	disabled, moved := paired, paired
++	paired := gateslot.Config{Farm: gateslot.FarmConfig{Enabled: true, Listen: bound, SSH: "ssh://lymfarm@farm.lan:2222", Transport: gateslot.FarmTransportDirect}}
++	disabled, moved, overSSH := paired, paired, paired
+ 	disabled.Farm.Enabled = false
+ 	moved.Farm.Listen = "0.0.0.0:8"
++	overSSH.Farm.Transport = gateslot.FarmTransportSSH
+ 	current := farmwire.Toolchain{Language: "python", Version: "3.12.7+uv0.13.9"}
+ 	unread := farmwire.Toolchain{}
+ 	tests := []struct {
+@@ -370,6 +380,7 @@ func TestListenerDrainCause(t *testing.T) {
+ 		{"AReplacedBinary", true, paired, "a", current, unread, "binary was replaced"},
+ 		{"TheFarmTurnedOff", false, disabled, "a", current, unread, "gate.farm.enabled"},
+ 		{"AnotherListenAddress", false, moved, "a", current, unread, "gate.farm.listen"},
++		{"TheSSHTransportTurnedOn", false, overSSH, "a", current, unread, "gate.farm.transport or gate.farm.ssh now names another SSH session"},
+ 		{"AnotherToken", false, paired, "b", current, unread, filepath.Join(".lym", "farm", "token")},
+ 		{"ARebuiltAnchorToolchain", false, paired, "a", current, farmwire.Toolchain{Language: "python", Version: "3.13.1+uv0.13.9"},
+ 			`resolves its python toolchain to 3.13.1+uv0.13.9, not to the "3.12.7+uv0.13.9" the listener provisions`},
+@@ -381,7 +392,7 @@ func TestListenerDrainCause(t *testing.T) {
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			drains, cause := listenerDrainCause(tt.replaced, tt.cfg, bound, "a", tt.digest, tt.provisioned, tt.anchor)
++			drains, cause := listenerDrainCause(tt.replaced, tt.cfg, bound, "", "a", tt.digest, tt.provisioned, tt.anchor)
+ 			if drains != (tt.want != "") || !strings.Contains(cause, tt.want) || (tt.want == "" && cause != "") {
+ 				t.Errorf("listenerDrainCause() = %v, %q; want a cause naming %q", drains, cause, tt.want)
+ 			}
+@@ -415,26 +426,29 @@ func TestPickListenAddress(t *testing.T) {
+ 		t.Fatal(err)
+ 	}
+ 	tests := []struct {
+-		name        string
+-		written     string
+-		asked       string
++		name    string
++		written string
++		asked   string
++		// fallback is the host taken when neither written nor asked names one.
++		fallback    string
+ 		held        bool
+ 		bind        func(string) (net.Listener, error)
+ 		wantChanged bool
+ 		// wantHost is the host of a changed address.
+ 		wantHost string
+ 	}{
+-		{"Empty", "", "", false, bind, true, "0.0.0.0"},
+-		{"FreePortKept", free, "", false, bind, false, ""},
+-		{"HeldByTheListenerKept", taken, "", true, noBind, false, ""},
+-		{"PortTakenByAnother", taken, "", false, bind, true, "0.0.0.0"},
+-		{"PortTakenOnOneHostKeepsTheHost", net.JoinHostPort("127.0.0.1", takenPort), "", false, bind, true, "127.0.0.1"},
+-		{"AskedHostReplacesTheWrittenOne", free, "127.0.0.1", true, bind, true, "127.0.0.1"},
++		{"Empty", "", "", "0.0.0.0", false, bind, true, "0.0.0.0"},
++		{"EmptyTakesTheFallbackHost", "", "", "127.0.0.1", false, bind, true, "127.0.0.1"},
++		{"FreePortKept", free, "", "127.0.0.1", false, bind, false, ""},
++		{"HeldByTheListenerKept", taken, "", "0.0.0.0", true, noBind, false, ""},
++		{"PortTakenByAnother", taken, "", "127.0.0.1", false, bind, true, "0.0.0.0"},
++		{"PortTakenOnOneHostKeepsTheHost", net.JoinHostPort("127.0.0.1", takenPort), "", "0.0.0.0", false, bind, true, "127.0.0.1"},
++		{"AskedHostReplacesTheWrittenOne", free, "127.0.0.1", "0.0.0.0", true, bind, true, "127.0.0.1"},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			address, changed, err := pickListenAddress(tt.written, tt.asked, tt.held, tt.bind)
++			address, changed, err := pickListenAddress(tt.written, tt.asked, tt.fallback, tt.held, tt.bind)
+ 			if err != nil || changed != tt.wantChanged {
+ 				t.Fatalf("pickListenAddress(%q, %q) = %q, %v, %v; want changed %v", tt.written, tt.asked, address, changed, err, tt.wantChanged)
+ 			}
+@@ -487,7 +501,7 @@ func TestNewFarmPairing(t *testing.T) {
+ 		InstallDir: lymdirs.FarmInstallDir, Candidates: []string{"neve:41000", "192.168.1.5:41000"},
+ 	}
+ 
+-	got, err := newFarmPairing("ab", []byte{0x0a, 0x0b}, "feed", "0.0.0.0:41000",
++	got, err := newFarmPairing("ab", []byte{0x0a, 0x0b}, "feed", gateslot.FarmConfig{Listen: "0.0.0.0:41000"},
+ 		func() (string, error) { return "neve", nil },
+ 		func() ([]net.Addr, error) { return interfaceAddrs("127.0.0.1", "192.168.1.5"), nil })
+ 
+@@ -549,7 +563,10 @@ func TestRenderFarmSetupScript(t *testing.T) {
+ 	if strings.Contains(strings.ReplaceAll(script, "\r\n", ""), "\n") {
+ 		t.Errorf("setup script holds a line feed with no carriage return before it; a batch script needs Windows line endings")
+ 	}
+-	for _, placeholder := range []string{"{port}", "{authorize}", "{title}", "{script}", "{user}", "{install}", "{toolchains}", "{ramroot}", "{ramsize}", "{packages}"} {
++	for _, placeholder := range []string{
++		"{port}", "{authorize}", "{title}", "{script}", "{user}", "{install}", "{toolchains}", "{ramroot}", "{ramsize}", "{packages}",
++		"{aliveinterval}", "{alivecount}", "{alive}",
++	} {
+ 		if strings.Contains(script, placeholder) {
+ 			t.Errorf("setup script keeps the placeholder %s", placeholder)
+ 		}
+@@ -557,8 +574,9 @@ func TestRenderFarmSetupScript(t *testing.T) {
+ 	for _, want := range []string{
+ 		"for p in git tmux libunwind8; do",
+ 		"m=$m' openssh-server'",
+-		"echo 'restrict " + key + " lymfarm' >>$h/.ssh/authorized_keys",
+-		"PermitRootLogin no",
++		"{ grep -vF '" + key + "' $h/.ssh/authorized_keys 2>/dev/null || true; echo 'restrict,port-forwarding " + key + " lymfarm'; } >$h/.ssh/authorized_keys.new; " +
++			"mv $h/.ssh/authorized_keys.new $h/.ssh/authorized_keys;",
++		"PermitRootLogin no\\nGatewayPorts no\\nClientAliveInterval 15\\nClientAliveCountMax 3\\n",
+ 		"echo tmpfs /srv/lf tmpfs size=",
+ 		",mode=0700,uid=$(id -u lymfarm),gid=$(id -g lymfarm),nosuid,nodev 0 0 >>/etc/fstab",
+ 		"/var/lib/lymfarm-toolchains",
+@@ -663,7 +681,7 @@ func TestWriteFarmMachineSetup(t *testing.T) {
+ 		if err != nil {
+ 			t.Fatal(err)
+ 		}
+-		return strings.Contains(string(data), "echo 'restrict "+key+" lymfarm' >>")
++		return strings.Contains(string(data), "echo 'restrict,port-forwarding "+key+" lymfarm'")
+ 	}
+ 
+ 	write(hubA, keyA, "git", "tmux", "jq")
+@@ -771,25 +789,33 @@ func TestFarmCandidates(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+ 	listFailure := errors.New("no interfaces")
++	direct := func(listen string) gateslot.FarmConfig {
++		return gateslot.FarmConfig{Listen: listen, Transport: gateslot.FarmTransportDirect}
++	}
++	overSSH := func(listen string) gateslot.FarmConfig {
++		return gateslot.FarmConfig{Listen: listen, SSH: "ssh://lymfarm@farm.lan:2222", Transport: gateslot.FarmTransportSSH}
++	}
+ 	tests := []struct {
+ 		name    string
+-		listen  string
++		farm    gateslot.FarmConfig
+ 		addrs   []net.Addr
+ 		listErr error
+ 		want    []string
+ 	}{
+ 		{
+-			"LANAndLoopback", "0.0.0.0:41000", interfaceAddrs("127.0.0.1", "192.168.1.5", "::1", "fd00::2"), nil,
++			"LANAndLoopback", direct("0.0.0.0:41000"), interfaceAddrs("127.0.0.1", "192.168.1.5", "::1", "fd00::2"), nil,
+ 			[]string{"neve:41000", "192.168.1.5:41000", "[fd00::2]:41000"},
+ 		},
+-		{"LoopbackOnly", "0.0.0.0:41000", interfaceAddrs("127.0.0.1", "127.0.1.1", "::1"), nil, []string{"neve:41000"}},
+-		{"ListingFails", "0.0.0.0:41000", nil, listFailure, nil},
+-		{"OneHostBoundIsTheOneCandidate", "100.64.0.7:41000", interfaceAddrs("192.168.1.5", "100.64.0.7"), nil, []string{"100.64.0.7:41000"}},
++		{"LoopbackOnly", direct("0.0.0.0:41000"), interfaceAddrs("127.0.0.1", "127.0.1.1", "::1"), nil, []string{"neve:41000"}},
++		{"ListingFails", direct("0.0.0.0:41000"), nil, listFailure, nil},
++		{"OneHostBoundIsTheOneCandidate", direct("100.64.0.7:41000"), interfaceAddrs("192.168.1.5", "100.64.0.7"), nil, []string{"100.64.0.7:41000"}},
++		{"TheSSHTransportIsTheFarmsLoopbackPort", overSSH("0.0.0.0:41000"), interfaceAddrs("192.168.1.5"), nil, []string{"127.0.0.1:41000"}},
++		{"TheSSHTransportOfOneHostBoundIsTheFarmsLoopbackPort", overSSH("100.64.0.7:41000"), interfaceAddrs("100.64.0.7"), nil, []string{"127.0.0.1:41000"}},
+ 	}
+ 	for _, tt := range tests {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			t.Parallel()
+-			got, err := farmCandidates(tt.listen,
++			got, err := farmCandidates(tt.farm,
+ 				func() (string, error) { return "neve", nil },
+ 				func() ([]net.Addr, error) { return tt.addrs, tt.listErr })
+ 			if !errors.Is(err, tt.listErr) {
+@@ -802,6 +828,38 @@ func TestFarmCandidates(t *testing.T) {
+ 	}
+ }
+ 
++// The command is only built, never started.
++func TestFarmForwardCommand(t *testing.T) {
++	tiergate.Require(t, 0)
++	t.Parallel()
++	tests := []struct {
++		name   string
++		listen string
++		// wantForward is the value of the command's -R option.
++		wantForward string
++	}{
++		{"AWildcardListenerIsReachedAtThisMachinesLoopback", "0.0.0.0:41000", "127.0.0.1:41000:127.0.0.1:41000"},
++		{"AnIPv6WildcardListenerIsReachedAtThisMachinesLoopback", "[::]:41000", "127.0.0.1:41000:127.0.0.1:41000"},
++		{"AListenerOnOneHostIsReachedThere", "100.64.0.7:41000", "127.0.0.1:41000:100.64.0.7:41000"},
++		{"AListenerOnOneIPv6HostIsReachedThereInBrackets", "[fd00::2]:41000", "127.0.0.1:41000:[fd00::2]:41000"},
++	}
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			t.Parallel()
++			args := farmForwardCommand(t.Context(), "ssh://lymfarm@farm.lan:2222", tt.listen).Args
++
++			option := slices.Index(args, "-R")
++			if option < 0 || option+1 >= len(args) || args[option+1] != tt.wantForward {
++				t.Errorf("farmForwardCommand(%q) args = %q; want -R %s", tt.listen, args, tt.wantForward)
++			}
++			want := []string{"--", "ssh://lymfarm@farm.lan:2222", "echo " + farmlisten.ForwardReadyLine + "; exec cat >/dev/null"}
++			if !slices.Equal(args[len(args)-len(want):], want) || !slices.Contains(args, "ExitOnForwardFailure=yes") {
++				t.Errorf("farmForwardCommand(%q) args = %q; want ExitOnForwardFailure and to end in %q", tt.listen, args, want)
++			}
++		})
++	}
++}
++
+ func TestPruneFarmServersKeepsOnlyTheBuildsInUse(t *testing.T) {
+ 	tiergate.Require(t, 0)
+ 	t.Parallel()
+diff --git a/internal/gatecli/farmdoc.go b/internal/gatecli/farmdoc.go
+index c4650a268..88617d384 100644
+--- a/internal/gatecli/farmdoc.go
++++ b/internal/gatecli/farmdoc.go
+@@ -17,6 +17,7 @@
+ // It creates the hub's token once, and keeps that `lymfarm` in the hub's farm directory under its SHA-256.
+ // It keeps the host `--listen` names, or else the host of a written `gate.farm.listen`.
+ // It uses the wildcard host only when neither names one.
++// Under `gate.farm.transport` ssh it uses this machine's loopback instead, which the listener's SSH session forwards to.
+ // It keeps a written address on that host when its own listener holds it or its port is free.
+ // On a taken port it writes that host with a free port to the machine layer.
+ // It starts the listener detached, replacing a listener on another address or one serving another token.
+@@ -39,6 +40,8 @@
+ // It creates the farm user, its install directory and toolchain parent, and its RAM root as a tmpfs `/etc/fstab` mounts.
+ // It stops a farm server still running as root and hands that server's install directory to the farm user.
+ // It gives each recorded public key restricted SSH access as the farm user alone, on the destination's port.
++// The restriction allows port forwarding, and the key's line replaces any line an earlier setup wrote for it.
++// It has sshd bind a remote forward on the loopback alone and end a session whose client stops answering within a minute.
+ // It turns sshd's root login off and removes the key an earlier setup authorized for root.
+ // It keeps WSL running under NAT networking while its keeper window is open.
+ // It points the port at WSL's current address.
+@@ -81,6 +84,8 @@
+ // and the running server drains for it.
+ // It refuses outside every hub, with `gate.farm.enabled` false and while `gate.farm.listen` or `gate.farm.ssh` is empty.
+ // It starts the hub's listener first when none runs.
++// Under `gate.farm.transport` ssh it then waits, within a bound, for the listener's SSH forward to hold.
++// A forward that does not hold is a refusal naming the cause its last session ended with.
+ // It holds the farm directory's start lock, registered as the hub's farm starter.
+ // It keeps the hub's farm server build and removes every other kept build but those the connected farms run.
+ // A start that finds the lock held answers that another start runs and starts nothing.
+@@ -98,7 +103,8 @@
+ // It refuses before it binds anything in each of these cases:
+ // it runs outside every hub;
+ // `gate.farm.enabled` is false;
+-// `gate.farm.listen` is empty, or the token file is missing or holds no farm token.
++// `gate.farm.listen` is empty, or the token file is missing or holds no farm token;
++// `gate.farm.transport` is ssh and `gate.farm.ssh` is empty.
+ // It registers itself as the hub's farm listener process and runs until SIGINT or SIGTERM.
+ // It reads `go env GOVERSION GOROOT` once at start.
+ // It sends each held farm that lacks that Go version its Go distribution, and the packages of `gate.farm.packages`.
+@@ -106,6 +112,11 @@
+ // It also has the farm dial every non-loopback address of its up interfaces.
+ // A listener on one address gives the farm that address as its one candidate.
+ // Each address carries the port.
++// Under `gate.farm.transport` ssh it keeps an SSH session to `gate.farm.ssh` instead.
++// The session's reverse forward takes the listener's port on the farm machine's loopback to the listener,
++// and that loopback port is the farm's one candidate, so this machine takes no inbound connection.
++// The session runs ssh in batch mode with keepalive probes, and exits once its forward fails.
++// A session that ends is followed by another, after a wait that doubles while none holds its forward.
+ // The hidden `--candidate` flag replaces that list.
+ // Bound: the flag only changes where a farm dials next, and each address still has to pass the token proof.
+ // Bound: every connection but a bootstrap request must pass that proof before it is told anything.
+@@ -115,6 +126,8 @@
+ // It drains before it exits: it refuses new leases and ends once its active runs have.
+ // A replaced binary starts the drain, as does `gate.farm.enabled` turning false.
+ // So does `gate.farm.listen` naming another address, or a change of the hub's farm token.
++// So does `gate.farm.transport` or `gate.farm.ssh` naming another SSH session than the one the listener keeps.
++// So does a forward given up after a capped count of sessions in a row that held none.
+ // So does the hub's anchor worktree's toolchain resolving to another version than the one the listener provisions.
+ // A gate config that is absent, empty, whitespace-only or does not load keeps the config the listener last read.
+ //
+@@ -122,10 +135,12 @@
+ // Each farm has its `machine`, `slots` and `build_id`.
+ // A listener that could not bind adds `bind_cause`, which names `lym gate farm pair`.
+ // One that could not listen on its unix socket adds `socket_cause`, which names its way forward.
++// A live listener that keeps an SSH forward adds `forward`, with its `destination`, whether it is `up`,
++// and the `cause` its last session ended with while it does not hold.
+ // The object's `up` says whether the farm takes runs.
+ // A farm that is not up adds `reason`, which names the way forward.
+ // The reason is the bind or socket cause when there is one.
+-// Otherwise it is no live listener, no connected farm, a farm of another protocol version,
++// Otherwise it is no live listener, a forward that does not hold, no connected farm, a farm of another protocol version,
+ // or a farm that takes no run of this hub, with the cause the farm gave.
+ // A draining listener is a reason too, given with its cause.
+ // A live listener that turned a second farm away adds `refused`, with that farm's `machine`, `at` and `way_forward`.
+diff --git a/internal/gatecli/farmssh.go b/internal/gatecli/farmssh.go
+index 826d5ddb8..963a837bb 100644
+--- a/internal/gatecli/farmssh.go
++++ b/internal/gatecli/farmssh.go
+@@ -55,6 +55,22 @@ const sshStartBound = 2 * time.Minute
+ // sshUnreachableExit is ssh's exit code when it reaches no shell on the destination.
+ const sshUnreachableExit = 255
+ 
++// The keepalive of the SSH session that carries a farm's connection: a probe every sshAliveSeconds,
++// and the session ends once sshAliveCount probes in a row go unanswered.
++// The farm machine's sshd probes its clients alike, so a dropped session frees the forward's port there within a minute.
++const (
++	sshAliveSeconds = 15
++	sshAliveCount   = 3
++)
++
++// loopbackHost is the IPv4 loopback address.
++// Under the SSH transport the farm dials the forward's port at it on the farm machine,
++// and a first pairing's listener serves it on this machine.
++const loopbackHost = "127.0.0.1"
++
++// forwardUpBound bounds a start's wait for the listener's SSH forward to hold.
++const forwardUpBound = 2 * sshConnectSeconds * time.Second
++
+ // farmStartLogCap is the size in bytes past which a background start empties the start log before it writes to it.
+ const farmStartLogCap int64 = 1 << 20
+ 
+@@ -185,6 +201,8 @@ const farmSetupTitle = "lymfarm SSH"
+ // farmSetupScript is the Windows batch script for the farm machine's WSL distribution.
+ // It gives this machine SSH access to that distribution as the unprivileged farm user, and never as root.
+ // {port} stands for the SSH port, {authorize} for the commands that authorize each key, and {title} for farmSetupTitle.
++// {aliveinterval} and {alivecount} stand for sshd's client keepalive.
++// {alive} stands for the seconds within which that keepalive ends a session.
+ // {script} stands for the script's own file name.
+ // {user}, {install} and {toolchains} stand for the farm user, its install directory and its toolchain parent.
+ // {ramroot} and {ramsize} stand for its RAM root and that root's size, and {packages} for the OS packages it installs.
+@@ -197,9 +215,13 @@ const farmSetupTitle = "lymfarm SSH"
+ // It does as root, on the farm machine, every step of the farm that needs root.
+ // It installs sshd and the packages, and creates the farm user and its directories.
+ // It has the RAM root mounted for that user at every start of the distribution.
+-// It authorizes this machine's keys for the farm user alone, restricted to a command with no forwarding.
++// It authorizes this machine's keys for the farm user alone, with no terminal and no agent but with port forwarding.
++// The forwarding serves a hub that reaches the farm over SSH alone: the farm dials a port the hub's session forwards.
++// An earlier setup's line for a key is replaced, so a key authorized before forwarding was allowed gains it.
+ // It removes the key a root-paired setup authorized for root, and stops the farm server that ran as root.
+ // It runs sshd on the port with no root login and keeps the distribution running in a minimized window.
++// sshd binds a remote forward on the loopback alone.
++// sshd ends a session whose client stops answering within a minute, so a dropped session's forward frees its port.
+ // It points the port at WSL's current address, and removes the proxy and firewall rule an earlier port left.
+ // It also turns hibernation off, so Windows never writes the VM's memory to disk.
+ // A step that fails leaves the later steps running, and the script then ends saying the setup failed instead of Ready.
+@@ -236,10 +258,11 @@ rem    and its files are handed to {user}.
+ wsl -u root -e sh -c "set -e; id -u {user} >/dev/null 2>&1 || useradd --create-home --shell /bin/bash {user}; pkill -u root -f '^{install}/' && sleep 2 || true; if mountpoint -q {ramroot} && ! findmnt -no OPTIONS {ramroot} | grep -qw uid=$(id -u {user}); then umount -l {ramroot}; fi; mkdir -p {ramroot}; install -d -o {user} -g {user} -m 0700 {install}; chown -R {user}:{user} {install}; install -d -o {user} -g {user} -m 0755 {toolchains}; grep -q ' {ramroot} ' /etc/fstab || echo tmpfs {ramroot} tmpfs size={ramsize},mode=0700,uid=$(id -u {user}),gid=$(id -g {user}),nosuid,nodev 0 0 >>/etc/fstab; mountpoint -q {ramroot} || mount {ramroot}"
+ if %errorlevel% neq 0 set failed=1
+ 
+-rem 5. sshd on port {port} with no root login, taking the hub machine's keys for {user} alone.
++rem 5. sshd on port {port} with no root login, taking the hub machine's keys for {user} alone, each allowed port forwarding.
++rem    A remote forward binds the loopback alone, and a session whose client stops answering ends within {alive} seconds.
+ rem    The key a root-paired setup authorized for root is removed.
+ rem    A socket-activated sshd reads the port only after a daemon-reload and a restart of its socket.
+-wsl -u root -e sh -c "set -e; mkdir -p /etc/ssh/sshd_config.d; printf 'Port {port}\nPermitRootLogin no\n' >/etc/ssh/sshd_config.d/10-lymfarm.conf; [ ! -f /root/.ssh/authorized_keys ] || sed -i '/ lymfarm$/d' /root/.ssh/authorized_keys; h=$(getent passwd {user} | cut -d: -f6); install -d -o {user} -g {user} -m 0700 $h/.ssh; {authorize}chown {user}:{user} $h/.ssh/authorized_keys; chmod 600 $h/.ssh/authorized_keys; systemctl daemon-reload; if systemctl is-enabled --quiet ssh.socket; then systemctl stop ssh && systemctl restart ssh.socket; fi; systemctl enable --now ssh; systemctl restart ssh; ss -ltn | grep -q ':{port} '"
++wsl -u root -e sh -c "set -e; mkdir -p /etc/ssh/sshd_config.d; printf 'Port {port}\nPermitRootLogin no\nGatewayPorts no\nClientAliveInterval {aliveinterval}\nClientAliveCountMax {alivecount}\n' >/etc/ssh/sshd_config.d/10-lymfarm.conf; [ ! -f /root/.ssh/authorized_keys ] || sed -i '/ lymfarm$/d' /root/.ssh/authorized_keys; h=$(getent passwd {user} | cut -d: -f6); install -d -o {user} -g {user} -m 0700 $h/.ssh; {authorize}chown {user}:{user} $h/.ssh/authorized_keys; chmod 600 $h/.ssh/authorized_keys; systemctl daemon-reload; if systemctl is-enabled --quiet ssh.socket; then systemctl stop ssh && systemctl restart ssh.socket; fi; systemctl enable --now ssh; systemctl restart ssh; ss -ltn | grep -q ':{port} '"
+ if %errorlevel% neq 0 set failed=1
+ 
+ rem 6. Keep the distribution running in a minimized window titled "{title}", so sshd lives on when this window closes.
+@@ -267,12 +290,15 @@ pause
+ 
+ // renderFarmSetupScript returns the setup script for an sshd on port that takes each of publicKeys for the farm user,
+ // and that installs packages, with Windows line endings.
++// Each key's line replaces any line an earlier setup wrote for it.
+ func renderFarmSetupScript(port string, publicKeys, packages []string) string {
+ 	var authorize strings.Builder
+ 	for _, key := range publicKeys {
+-		fmt.Fprintf(&authorize, "grep -qF '%s' $h/.ssh/authorized_keys 2>/dev/null || echo 'restrict %s lymfarm' >>$h/.ssh/authorized_keys; ", key, key)
++		fmt.Fprintf(&authorize, "{ grep -vF '%s' $h/.ssh/authorized_keys 2>/dev/null || true; echo 'restrict,port-forwarding %s lymfarm'; } >$h/.ssh/authorized_keys.new; "+
++			"mv $h/.ssh/authorized_keys.new $h/.ssh/authorized_keys; ", key, key)
+ 	}
+ 	filled := strings.NewReplacer(
++		"{aliveinterval}", strconv.Itoa(sshAliveSeconds), "{alivecount}", strconv.Itoa(sshAliveCount), "{alive}", strconv.Itoa(sshAliveSeconds*sshAliveCount),
+ 		"{port}", port, "{authorize}", authorize.String(), "{title}", farmSetupTitle, "{script}", lymdirs.FarmSetupScriptName, "{user}", lymdirs.FarmUserName,
+ 		"{install}", lymdirs.FarmInstallDir, "{toolchains}", lymdirs.FarmToolchainParent,
+ 		"{ramroot}", lymdirs.FarmRAMRootDir, "{ramsize}", lymdirs.FarmRAMRootSize, "{packages}", strings.Join(packages, " "),
+@@ -290,10 +316,10 @@ func renderFarmStartProgram(pairing farmwire.Pairing, slots int) string {
+ }
+ 
+ // newFarmPairing returns the pairing a start sends the farm: the hub's token and farm server digest,
+-// and the candidate addresses the farm dials, each with the port of listen.
++// and the candidate addresses the farm dials to reach the listener farm names.
+ // hostname and addrs read this machine's name and interface addresses.
+-func newFarmPairing(hubName string, token []byte, digest, listen string, hostname func() (string, error), addrs func() ([]net.Addr, error)) (farmwire.Pairing, error) {
+-	candidates, err := farmCandidates(listen, hostname, addrs)
++func newFarmPairing(hubName string, token []byte, digest string, farm gateslot.FarmConfig, hostname func() (string, error), addrs func() ([]net.Addr, error)) (farmwire.Pairing, error) {
++	candidates, err := farmCandidates(farm, hostname, addrs)
+ 	if err != nil {
+ 		return farmwire.Pairing{}, err
+ 	}
+@@ -311,6 +337,56 @@ func farmSSHCommand(ctx context.Context, destination string) *exec.Cmd {
+ 		"--", destination, "bash")
+ }
+ 
++// farmForwardCommand returns the ssh command of the session that carries a farm's connection to the listener on listen.
++// Its reverse forward takes the listener's port on the farm machine's loopback to the listener.
++// ssh exits once that forward fails.
++// It runs in batch mode with a connect bound and accepts a host key it has not seen before.
++// It ends once the farm machine leaves sshAliveCount keepalive probes in a row unanswered.
++// Its command prints farmlisten.ForwardReadyLine and then holds while the session's stdin stays open.
++// sshd answers the forward's request before it starts that command, so the line follows a forward that holds.
++func farmForwardCommand(ctx context.Context, destination, listen string) *exec.Cmd {
++	// The config load has checked that listen is host:port.
++	host, port, _ := net.SplitHostPort(listen)
++	if bindsEveryInterface(host) {
++		host = loopbackHost
++	}
++	forward := net.JoinHostPort(loopbackHost, port) + ":" + net.JoinHostPort(host, port)
++	return exec.CommandContext(ctx, sshProgram,
++		"-o", "BatchMode=yes", "-o", "ConnectTimeout="+strconv.Itoa(sshConnectSeconds), "-o", "StrictHostKeyChecking=accept-new",
++		"-o", "ExitOnForwardFailure=yes", "-o", "ServerAliveInterval="+strconv.Itoa(sshAliveSeconds), "-o", "ServerAliveCountMax="+strconv.Itoa(sshAliveCount),
++		"-R", forward, "--", destination, "echo "+farmlisten.ForwardReadyLine+"; exec cat >/dev/null")
++}
++
++// awaitFarmForward waits until the live listener of paths records that its SSH forward to destination holds.
++// The farm's start script fetches the farm's server through that forward.
++// So a start under the SSH transport waits for it.
++// It fails once forwardUpBound passes, with the forward's last cause and its way forward.
++// It fails at once for a listener that keeps no forward to destination, which drains for the config it no longer serves.
++func awaitFarmForward(ctx context.Context, paths farmlisten.Paths, destination string) error {
++	deadline := time.Now().Add(forwardUpBound)
++	for {
++		record, live, err := readListener(paths)
++		switch {
++		case err != nil:
++			return fmt.Errorf("read the farm listener's state: %w; way forward: re-run the same command", err)
++		case !live:
++			return errors.New("no farm listener is live to keep the SSH forward that carries the farm's connection; way forward: re-run the same command")
++		case record.ForwardDestination() != destination:
++			return fmt.Errorf("the farm listener keeps no SSH forward to %s, since it started under another %s or %s, and it drains for that; way forward: re-run the same command once it has ended",
++				destination, keyName(gateslot.FarmTransportKey), keyName(gateslot.FarmSSHKey))
++		case record.Forward.Up:
++			return nil
++		case time.Now().After(deadline):
++			return fmt.Errorf("the SSH forward to %s did not hold within %s: %s", destination, forwardUpBound, record.DownReason(live))
++		}
++		select {
++		case <-ctx.Done():
++			return fmt.Errorf("wait for the SSH forward to %s: %w; way forward: re-run the same command", destination, ctx.Err())
++		case <-time.After(time.Second):
++		}
++	}
++}
++
+ // sshRefusal returns the error of a login on destination whose ssh reached no shell there, printed being ssh's stderr.
+ // A changed host key and a refused key each name their own way forward.
+ // A refused key's error wraps errFarmKeyRefused.
+@@ -342,6 +418,7 @@ func sshRefusal(destination string, target sshTarget, printed string) error {
+ // A farm server already running there takes the pairing instead, and the started script ends.
+ // It removes the hub's kept farm server builds that neither the start nor a connected farm uses.
+ // It starts the hub's listener first when none runs.
++// Under the SSH transport it then waits for the listener's SSH forward to hold, through which the script fetches.
+ // Unless evenIfConnected is set, it starts nothing while a connected farm offers cfg's slot count or more;
+ // set, it hands a connected farm's server the pairing again.
+ // A connected farm that offers fewer slots than cfg names gets a start, so its server drains for the one started.
+@@ -390,10 +467,15 @@ func startFarmOverSSH(ctx context.Context, location *lymcwd.Location, cfg gatesl
+ 	if err != nil {
+ 		return "", err
+ 	}
+-	pairing, err := newFarmPairing(hubName, token, digest, cfg.Farm.Listen, machinename.Hostname, upInterfaceAddrs)
++	pairing, err := newFarmPairing(hubName, token, digest, cfg.Farm, machinename.Hostname, upInterfaceAddrs)
+ 	if err != nil {
+ 		return "", fmt.Errorf("%w; way forward: re-run the same command", err)
+ 	}
++	if cfg.Farm.OverSSH() {
++		if err := awaitFarmForward(ctx, farmPaths(location), cfg.Farm.SSH); err != nil {
++			return "", err
++		}
++	}
+ 
+ 	// The pairing travels on the encrypted connection's stdin alone, never in a command line.
+ 	cmd := farmSSHCommand(ctx, cfg.Farm.SSH)
+@@ -438,6 +520,8 @@ when the installed one is another build the farm did not refuse, and runs it onc
+ Otherwise it runs the installed lymfarm once its probe passes, and otherwise fetches this hub's.
+ start keeps this hub's lymfarm build, and removes the kept builds that no connected farm runs.
+ A farm server already running there takes the pairing beside the ones it serves.
++Under ` + keyName(gateslot.FarmTransportKey) + ` ssh, start first waits for the listener's SSH forward to hold,
++since the farm dials and fetches through it; a forward that does not hold is a refusal naming its cause.
+ start first starts the hub's listener when none runs, and starts nothing while a farm is connected,
+ unless that farm offers fewer slots than ` + keyName(gateslot.FarmSlotsKey) + ` names:
+ its server then drains, ending once its active runs have, and the server started serves with the new count.
+diff --git a/internal/gatecli/pair.go b/internal/gatecli/pair.go
+index 3e46ff096..6ac6248d1 100644
+--- a/internal/gatecli/pair.go
++++ b/internal/gatecli/pair.go
+@@ -90,6 +90,7 @@ It refuses a destination that logs in as any other user, root above all.
+ --listen names the address of this machine the hub's listener serves, such as its address on a private network.
+ The farm is told to dial that address alone.
+ Without --listen the host ` + keyName(gateslot.FarmListenKey) + ` holds is kept, and a first pairing serves every address of this machine.
++Under ` + keyName(gateslot.FarmTransportKey) + ` ssh a first pairing serves this machine's loopback alone, which the SSH forward reaches.
+ It creates the hub's farm token when there is none, keeps the lymfarm installed beside lym, writes ` + keyName(gateslot.FarmListenKey) + ` and starts the hub's listener.
+ It writes the farm machine's setup script, one per farm machine for every hub on this machine, into the per-user lym state directory and names it.
+ The script does every step there that needs root.
+@@ -259,7 +260,11 @@ func runFarmPair(ctx context.Context, out io.Writer, destination, listenHost str
+ 			return refuse("read the farm listener's state: %v; way forward: re-run the same command", err)
+ 		}
+ 	}
+-	address, changed, err := pickListenAddress(cfg.Farm.Listen, listenHost, held, seams.bind)
++	fallbackHost := wildcardHost
++	if cfg.Farm.OverSSH() {
++		fallbackHost = loopbackHost
++	}
++	address, changed, err := pickListenAddress(cfg.Farm.Listen, listenHost, fallbackHost, held, seams.bind)
+ 	if err != nil {
+ 		return refuse("pick a listen address: %v; way forward: bring up the network that holds the address, "+
+ 			"or pass --%s naming another address of this machine, then re-run the same command", err, listenFlag)
+@@ -470,13 +475,16 @@ func pruneFarmServers(binDir string, inUse []string) error {
+ 	return errors.Join(failed...)
+ }
+ 
++// wildcardHost is the IPv4 host a listener binds to answer on every interface.
++const wildcardHost = "0.0.0.0"
++
+ // pickListenAddress returns the address the listener is to serve, and whether it differs from written.
+-// Its host is asked, or else written's host, or else the wildcard host, which names no one network.
++// Its host is asked, or else written's host, or else fallback.
+ // A written address on that host is kept when the hub's own listener holds it, or when bind can open it.
+ // Otherwise the address is that host with a port the kernel gave.
+-func pickListenAddress(written, asked string, held bool, bind func(address string) (net.Listener, error)) (address string, changed bool, err error) {
++func pickListenAddress(written, asked, fallback string, held bool, bind func(address string) (net.Listener, error)) (address string, changed bool, err error) {
+ 	writtenHost, _, splitErr := net.SplitHostPort(written)
+-	host := cmp.Or(asked, writtenHost, "0.0.0.0")
++	host := cmp.Or(asked, writtenHost, fallback)
+ 	if splitErr == nil && writtenHost == host {
+ 		if held {
+ 			return written, false, nil
+@@ -504,8 +512,8 @@ func writeMachineKey(dirs configengine.Dirs, key, value string) error {
+ 
+ // startFarmListener starts the farm listener of the hub of location as a detached process and returns once it is bound.
+ // Concurrent calls start one listener.
+-// It starts none when one is live on the written address with the hub's token.
+-// A listener live on another address or token is ended first when it records no active run.
++// It starts none when one is live on the written address with the hub's token and the SSH forward the config names.
++// A listener live on another address, token or forward is ended first when it records no active run.
+ // One with an active run is instead waited for until it has drained, so no run in flight is cut.
+ // It fails when the started listener cannot bind, exits or records nothing within bound.
+ // It refuses in an area session narrowed to one pair, from whose domain the listener could serve no other pair.
+@@ -538,7 +546,8 @@ func startFarmListener(location *lymcwd.Location, bound time.Duration) error {
+ 		if err != nil {
+ 			return err
+ 		}
+-		if record.Address == cfg.Farm.Listen && record.TokenSHA256 == farmlisten.TokenDigest(token) {
++		if record.Address == cfg.Farm.Listen && record.TokenSHA256 == farmlisten.TokenDigest(token) &&
++			record.ForwardDestination() == farmForwardDestination(cfg.Farm) {
+ 			return nil
+ 		}
+ 		if record.ActiveRuns > 0 {
+diff --git a/internal/gatecli/status.go b/internal/gatecli/status.go
+index 8dff040e8..dd0f8c49c 100644
+--- a/internal/gatecli/status.go
++++ b/internal/gatecli/status.go
+@@ -29,6 +29,7 @@ func statusCmd() *cobra.Command {
+ 		Long: `status shows the hub's gate-slot pool: its slot count, whether a run that needs several slots holds the drain, which makes new single-slot runs wait even while a slot is free, and one entry per held slot with its slot number, the host it is on, the holding worktree, site and tier, its pid and when it took the slot.
+ Its waits list holds this worktree's runs that wait for slots, each with its site, pid, start and host, the farm's machine for a run queued on the farm.
+ Its farm object holds the farm listener's address, whether a listener is live, bind_cause when it could not bind, socket_cause when gate calls cannot reach it, and each connected farm's machine, slots and build_id.
++A live listener that keeps an SSH forward adds forward, with its destination, whether it is up, and the cause its last session ended with while it does not hold.
+ It also holds up, and when the farm is not up its reason with the way forward, and refused when a second farm was turned away.
+ A farm that is up adds its slots, its holders with host, worktree, tier, started and expected_seconds, and queue, the count of queued requests.
+ It takes no slot and changes nothing.
+diff --git a/internal/gateslot/config.go b/internal/gateslot/config.go
+index 80ee82e9f..46ebf276f 100644
+--- a/internal/gateslot/config.go
++++ b/internal/gateslot/config.go
+@@ -110,6 +110,8 @@ type FarmConfig struct {
+ 	Listen string `yaml:"listen"`
+ 	// SSH is the SSH destination this machine installs and starts the farm's server at, empty when none is set.
+ 	SSH string `yaml:"ssh"`
++	// Transport is how a farm reaches this machine's listener: FarmTransportDirect or FarmTransportSSH.
++	Transport string `yaml:"transport"`
+ 	// Packages are the OS packages a tier run of the hub needs on the farm, which the farm machine's setup script installs.
+ 	Packages []string `yaml:"packages"`
+ 	// Toolchains are the languages, besides the hub's own, whose toolchains a tier run of the hub needs on PATH on the farm.
+@@ -122,12 +124,28 @@ type FarmConfig struct {
+ 	Slots int `yaml:"slots"`
+ }
+ 
++// The values of gate.farm.transport.
++const (
++	// FarmTransportDirect has the farm dial the listener's address, which takes an inbound connection on its port.
++	FarmTransportDirect = "direct"
++	// FarmTransportSSH has the listener keep an SSH session to the farm machine.
++	// The session's reverse forward carries the farm's connection from a port on the farm machine's loopback.
++	// It serves a machine that takes no inbound connection but reaches the farm machine over SSH.
++	FarmTransportSSH = "ssh"
++)
++
++// OverSSH reports whether the farm reaches this machine's listener through an SSH session this machine keeps.
++func (f FarmConfig) OverSSH() bool {
++	return f.Transport == FarmTransportSSH
++}
++
+ // farmFile is the gate.yaml farm mapping as it is spelled, before validation.
+ // A gate.farm.tier_parallel entry is a node, decoded per farm machine, because a scalar --set writes a count as a string.
+ type farmFile struct {
+ 	Enabled      bool                 `yaml:"enabled"`
+ 	Listen       string               `yaml:"listen"`
+ 	SSH          string               `yaml:"ssh"`
++	Transport    string               `yaml:"transport"`
+ 	Packages     []string             `yaml:"packages"`
+ 	Toolchains   []string             `yaml:"toolchains"`
+ 	TierParallel map[string]yaml.Node `yaml:"tier_parallel"`
+@@ -224,7 +242,7 @@ func ConfigPerNameMaps() []string {
+ 
+ // ConfigSpec returns gate's layered-load spec.
+ // These keys take a machine override:
+-// `gate.slots`, `gate.tier_parallel`, `gate.farm.listen` and `gate.farm.ssh`.
++// `gate.slots`, `gate.tier_parallel`, `gate.farm.listen`, `gate.farm.ssh` and `gate.farm.transport`.
+ // So do `gate.farm.tier_parallel` and `gate.farm.slots`.
+ // Every key stays closed to the local layer.
+ // `gate.farm.enabled` and `gate.farm.packages` are guard keys, so only the hub file sets them.
+@@ -272,6 +290,7 @@ func ConfigSpec() configengine.Spec {
+ 			FarmEnabledKey:          configengine.CategoryGuard,
+ 			FarmListenKey:           configengine.CategoryMachine,
+ 			FarmSSHKey:              configengine.CategoryMachine,
++			FarmTransportKey:        configengine.CategoryMachine,
+ 			FarmPackagesKey:         configengine.CategoryGuard,
+ 			FarmToolchainsKey:       configengine.CategoryGuard,
+ 			FarmTierParallelKey:     configengine.CategoryMachine,
+@@ -489,6 +508,10 @@ func decodeConfig(data []byte, machineLayerApplies bool, languages langtable.Tab
+ 	if err := CheckFarmSSH(file.Farm.SSH); err != nil {
+ 		return Config{}, err
+ 	}
++	if file.Farm.Transport != FarmTransportDirect && file.Farm.Transport != FarmTransportSSH {
++		return Config{}, fmt.Errorf("config key %q: %q; want %s, where the farm dials this machine's listener, or %s, where the listener reaches the farm machine over SSH",
++			keyName(FarmTransportKey), file.Farm.Transport, FarmTransportDirect, FarmTransportSSH)
++	}
+ 	for i, name := range file.Farm.Toolchains {
+ 		if slices.Contains(file.Farm.Toolchains[:i], name) {
+ 			return Config{}, fmt.Errorf("config key %q: %q is listed twice; want each language once", keyName(FarmToolchainsKey), name)
+@@ -503,7 +526,7 @@ func decodeConfig(data []byte, machineLayerApplies bool, languages langtable.Tab
+ 	}
+ 	return Config{
+ 		Farm: FarmConfig{
+-			Enabled: file.Farm.Enabled, Listen: file.Farm.Listen, SSH: file.Farm.SSH, Packages: file.Farm.Packages,
++			Enabled: file.Farm.Enabled, Listen: file.Farm.Listen, SSH: file.Farm.SSH, Transport: file.Farm.Transport, Packages: file.Farm.Packages,
+ 			Toolchains: file.Farm.Toolchains, TierParallel: farmParallel, Slots: file.Farm.Slots,
+ 		},
+ 		Slots:               file.Slots,
+diff --git a/internal/gateslot/config_test.go b/internal/gateslot/config_test.go
+index 079af963a..d87bd4176 100644
+--- a/internal/gateslot/config_test.go
++++ b/internal/gateslot/config_test.go
+@@ -92,7 +92,7 @@ var templateDefaults = Config{
+ 		"harden-burler-fix": {Tiers: []int{0}, Scope: "diff"},
+ 	},
+ 	Scoper: "none",
+-	Farm:   FarmConfig{Packages: []string{"gcc", "git", "tmux", "jq"}},
++	Farm:   FarmConfig{Transport: FarmTransportDirect, Packages: []string{"gcc", "git", "tmux", "jq"}},
+ }
+ 
+ // equateEmpty makes a nil and an empty map or slice equal:
+@@ -745,6 +745,16 @@ inert_paths: ["*.md", "docs/*"]
+ 			name: "a machine farm.ssh holding a space is refused", hub: baseKeys, machine: "farm:\n  ssh: \"root@farm.lan true\"\n",
+ 			wantContains: func(string, string) []string { return []string{`config key "gate.farm.ssh": "root@farm.lan true"`} },
+ 		},
++		{
++			name: "a machine farm.transport is decoded as written", hub: baseKeys, machine: "farm:\n  transport: ssh\n",
++			want: hubWith(func(c *Config) { c.Farm.Transport = FarmTransportSSH }),
++		},
++		{
++			name: "a machine farm.transport of neither value is refused", hub: baseKeys, machine: "farm:\n  transport: tunnel\n",
++			wantContains: func(string, string) []string {
++				return []string{`config key "gate.farm.transport": "tunnel"; want direct, where the farm dials this machine's listener, or ssh`}
++			},
++		},
+ 		{
+ 			name: "a machine farm.slots is decoded as written", hub: baseKeys, machine: "farm:\n  slots: 4\n",
+ 			want: hubWith(func(c *Config) { c.Farm.Slots = 4 }),
+diff --git a/internal/gateslot/doc.go b/internal/gateslot/doc.go
+index 43ec0b815..de23c9fab 100644
+--- a/internal/gateslot/doc.go
++++ b/internal/gateslot/doc.go
+@@ -118,7 +118,7 @@
+ //
+ // The hub-wide `gate` config module lives at `<BoardDir>/_lym/config/gate.yaml`, seeded from template.yaml by reconcile.
+ // These keys take a machine-local override:
+-// `gate.slots`, `gate.tier_parallel`, `gate.farm.listen` and `gate.farm.ssh`.
++// `gate.slots`, `gate.tier_parallel`, `gate.farm.listen`, `gate.farm.ssh` and `gate.farm.transport`.
+ // So do `gate.farm.tier_parallel` and `gate.farm.slots`.
+ // The override's file is `<BoardDir>/.lym/config/gate.machine.yaml`.
+ // The override is never reconciled and is read at every acquire; every other key stays hub-file only.
+@@ -132,6 +132,11 @@
+ // `gate.farm.ssh` is the SSH destination this machine starts the farm's server at, empty in the template.
+ // LoadConfig refuses one that ssh would read as an option or that holds a space or control character,
+ // and its way forward unsets the key.
++// `gate.farm.transport` is how a farm reaches this machine's listener, `direct` in the template.
++// `direct` has the farm dial the listener's address.
++// `ssh` has the listener keep an SSH session to `gate.farm.ssh` whose reverse forward carries the farm's connection.
++// It serves a machine that takes no inbound connection.
++// LoadConfig refuses any other value.
+ // `gate.farm.packages` is a guard key naming the OS packages a tier run needs on the farm.
+ // It is `[gcc, git, tmux, jq]` in the template.
+ // The farm machine's setup script, which `lym gate farm pair` writes, installs them,
+diff --git a/internal/gateslot/keynames.go b/internal/gateslot/keynames.go
+index 20e9c8de5..599493d60 100644
+--- a/internal/gateslot/keynames.go
++++ b/internal/gateslot/keynames.go
+@@ -34,6 +34,9 @@ const FarmListenKey = "farm.listen"
+ // FarmSSHKey is the gate.yaml key of the SSH destination this machine starts the farm's server at.
+ const FarmSSHKey = "farm.ssh"
+ 
++// FarmTransportKey is the gate.yaml key of how a farm reaches this machine's farm listener.
++const FarmTransportKey = "farm.transport"
++
+ // FarmPackagesKey is the gate.yaml key of the OS packages a tier run of the hub needs on the farm.
+ const FarmPackagesKey = "farm.packages"
+ 
+diff --git a/internal/gateslot/template.yaml b/internal/gateslot/template.yaml
+index 066cf39ae..d954530bc 100644
+--- a/internal/gateslot/template.yaml
++++ b/internal/gateslot/template.yaml
+@@ -86,6 +86,7 @@ farm:
+   enabled: false  # true lets the hub send tier runs to a farm
+   listen: ""  # this machine's farm listener address, host:port; lym gate farm pair writes it, and it takes a machine override
+   ssh: ""  # the SSH destination of the farm machine's Linux distribution as the farm user, never root, such as ssh://lymfarm@farm.lan:2222; lym gate farm pair --ssh writes it, lym installs and starts the farm's server there, and it takes a machine override
++  transport: direct  # how the farm reaches this machine's farm listener: direct, where the farm dials the listener's address, which takes an inbound connection on its port; or ssh, where the listener keeps an SSH session to gate.farm.ssh whose reverse forward carries the farm's connection from a port on the farm machine's loopback, so this machine needs only outbound SSH; it takes a machine override
+   packages: [gcc, git, tmux, jq]  # the OS packages a tier run needs on the farm, which the farm machine's setup script that lym gate farm pair writes installs from its distribution
+   toolchains: []  # the farm languages besides the hub's own, such as go, dotnet or python, whose toolchains a tier run needs on PATH on the farm, such as [dotnet] for a Go hub whose tests run dotnet; the farm gets this machine's version of each, after the hub's own on PATH, and a run is sent the dependencies the worktree's lock files name in each, but a python entry sends its CPython alone, with no wheels
+   tier_parallel: {}  # each farm's parallel for a tier, farm machine name to tier name to a count of at least 1, such as farm.tier_parallel.<farm machine>.tier1=8; it renders the tier's {parallel} and replaces a GOMAXPROCS the tier's env sets on that farm; a tier with no entry for its farm takes the farm machine's thread count; it takes a machine override, whose entry for a farm replaces that farm's whole mapping, so it sets every tier it wants for that farm
+diff --git a/pattern/PATTERN-daemon-wakeups.md b/pattern/PATTERN-daemon-wakeups.md
+index 39aff7214..627df3262 100644
+--- a/pattern/PATTERN-daemon-wakeups.md
++++ b/pattern/PATTERN-daemon-wakeups.md
+@@ -159,6 +159,10 @@ An unbounded wait is a loop that lives as long as a run or a session and has no
+   an `internal/fswatch` event on the gate config or the farm token file also wakes it,
+   never within a second of the previous read;
+   it spawns nothing,
++- the farm listener's SSH forward in `internal/farmlisten/forward.go`:
++  it starts the next SSH session a second after one whose forward held,
++  and from one second doubling to 30 seconds while no session's forward holds;
++  it gives up after a capped count of such sessions in a row, and it does not wake while a session holds,
+ - the farm server's handoff in `internal/farmserve/handoff.go`:
+   its accept loop blocks on accept with no timed wake and spawns nothing;
+   a handing start's wait for a draining server wakes from one second, doubling to eight seconds while that server drains,
+diff --git a/pattern/PATTERN-gate-farm.md b/pattern/PATTERN-gate-farm.md
+index c5214fc2c..3cb97da6d 100644
+--- a/pattern/PATTERN-gate-farm.md
++++ b/pattern/PATTERN-gate-farm.md
+@@ -25,3 +25,5 @@ Each clause below names what holds it.
+ - Root steps only in the setup script: what needs root, such as installing OS packages, creating the farm user and mounting its RAM root,
+   is a step of the script `lym gate farm pair` writes, which the operator runs on the farm machine; held by review alone.
+ - Dialling out, and which of the caller's files travel: held by review alone; no test enforces them.
++  Under the SSH transport the farm still dials out, to a port on its own loopback,
++  which the reverse forward of the SSH session the hub's listener keeps carries to the listener.
