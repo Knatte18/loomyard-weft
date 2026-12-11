@@ -45,3 +45,7 @@ The autonomy module then forwards a draft offer for each filed task, and the orc
 - Ruled by arbiter on 2026-12-11, on finding F3, at round 1 at Code-Bouncer of run raddle-files-released: Option (a). Accept the gap: a part under a park is filed draft, because the board refuses to release a parked task. After the park lifts it stays draft until someone releases it by hand, and the autonomy module never offers it. The code and the docs that already state this stay as they are.
   Follow-up work outside the run, filed as the board note raddle-files-rel-followup-772b50 (Release raddle-filed parts once their park lifts).
 <!-- /lym:ruling arbiter-r1-772b50 -->
+
+<!-- lym:ruling arbiter-r2-e370a8 -->
+- Ruled by arbiter on 2026-12-11, on finding F2, at round 2 at Code-Bouncer of run raddle-files-released: Option (a), as ruling arbiter-r1-772b50 already holds. A part under a park is filed draft, because the board refuses to release a parked task. It stays draft until someone releases it by hand, and the autonomy module never offers it. There is no fixer work, and the release after the park lifts stays with board note raddle-files-rel-followup-772b50.
+<!-- /lym:ruling arbiter-r2-e370a8 -->
