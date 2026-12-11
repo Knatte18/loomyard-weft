@@ -1,7 +1,15 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:48:55Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:48:57Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T11 language-format-lint
+
+- 12-11 14:48 board-write by ly:orch: changed T11 language-format-lint: body, brief, labels, profile none → solid, recipe motif → darn, title
+- 12-11 14:45 board-write by ly:orch: changed T11 language-format-lint: body
+- 12-11 14:35 board-write by ly:orch: changed T11 language-format-lint: body
+- 12-11 14:35 board-write by ly:orch: changed T11 language-format-lint: released, status draft → none
+- 12-11 14:34 board-write by ly:orch: created T11 language-format-lint (task)
 
 ## E1 tented-codex-route
 
@@ -29,13 +37,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 12:50 settle by ly:AUTONOMY: mailed ly:orch the draft-offer item with its orch instruction, because the orch verdict of the item's row
 - 12-11 12:40 board-write by ly:triage: changed T3 reed-status-bar-two-rows: body, handle E7 → T3, kind note → task, profile none → solid, recipe none → darn, status none → draft; merged E6 autonomy-buttons-per-level into reed-status-bar-two-rows, because E7 and E6: both change reed status bar, one group of two notes makes one darn task
 - 12-11 12:01 board-write by ly:orch: created E7 reed-status-bar-two-rows (note)
-
-## T11 language-format-lint
-
-- 12-11 14:45 board-write by ly:orch: changed T11 language-format-lint: body
-- 12-11 14:35 board-write by ly:orch: changed T11 language-format-lint: body
-- 12-11 14:35 board-write by ly:orch: changed T11 language-format-lint: released, status draft → none
-- 12-11 14:34 board-write by ly:orch: created T11 language-format-lint (task)
 
 ## creel-cross-hub-followup-213ce0
 
