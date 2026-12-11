@@ -1,7 +1,14 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:36:15Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:36:24Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## strand-identity-tent-check
+
+- 12-11 18:36 landing by ly:DOBBY: strand-identity-tent-check: landed as 5093b2a3fc2f
+- 12-11 17:29 run-start by ly:DOBBY: started the run's first pass
+- 12-11 14:11 board-write by ly:orch: changed T1 strand-identity-tent-check: depends_on
+- 12-11 14:10 board-write by ly:orch: changed T1 strand-identity-tent-check: released, status draft → none
 
 ## writer-gate-runs-guards
 
@@ -239,12 +246,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 17:05 run-start by ly:DOBBY: started the run's first pass
 - 12-11 17:05 board-write by ly:orch: changed T4 run-time-savings-study: released, status draft → none
 - 12-11 17:05 board-write by ly:orch: created T4 run-time-savings-study (task)
-
-## strand-identity-tent-check
-
-- 12-11 17:29 run-start by ly:DOBBY: started the run's first pass
-- 12-11 14:11 board-write by ly:orch: changed T1 strand-identity-tent-check: depends_on
-- 12-11 14:10 board-write by ly:orch: changed T1 strand-identity-tent-check: released, status draft → none
 
 ## raddle-files-rel-followup-772b50
 
