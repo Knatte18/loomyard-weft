@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:34:59Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:35:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T11 language-format-lint
 
+- 12-11 14:35 board-write by ly:orch: changed T11 language-format-lint: released, status draft → none
 - 12-11 14:34 board-write by ly:orch: created T11 language-format-lint (task)
 
 ## ts-language-skills-missing
