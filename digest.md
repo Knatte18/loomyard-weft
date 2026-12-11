@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T13:39:02Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T13:39:03Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T29 running-project-body-uneditable
+## running-project-body-uneditable
 
+- 12-11 13:39 landing by ly:DOBBY: running-project-body-uneditable: landed as 28fe64966cdd
 - 12-11 13:39 board-write by operator: removed T29 running-project-body-uneditable
 - 12-11 13:29 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-11 13:16 run-start by ly:DOBBY: started the run's first pass
