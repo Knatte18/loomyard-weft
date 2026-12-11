@@ -1,7 +1,12 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T18:06:58Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T18:07:00Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T12 raddle-files-rel-followup-51b9b4
+
+- 12-11 18:07 board-write by ly:orch: changed T12 raddle-files-rel-followup-51b9b4: handle E3 → T12, kind note → task, status none → draft
+- 12-11 17:09 board-write by operator: created E3 raddle-files-rel-followup-51b9b4 (note)
 
 ## T11 drop-friction-reflect-row
 
@@ -153,10 +158,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-11 17:15 board-write by ly:orch: changed F1 creel-sender-spoof-check: depends_on
 - 12-11 17:15 board-write by ly:orch: created F1 creel-sender-spoof-check (note)
-
-## E3 raddle-files-rel-followup-51b9b4
-
-- 12-11 17:09 board-write by operator: created E3 raddle-files-rel-followup-51b9b4 (note)
 
 ## tent-github-writ-followup-63b137
 
