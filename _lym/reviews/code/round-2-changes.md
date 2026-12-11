@@ -1,0 +1,16 @@
+internal/shuttleengine/claudeengine/accountconfig.go
+internal/shuttleengine/claudeengine/accountenv.go
+internal/shuttleengine/claudeengine/accountregistry.go
+internal/shuttleengine/claudeengine/accountrow.go
+internal/shuttleengine/claudeengine/accountverbs.go
+internal/shuttleengine/claudeengine/doc.go
+internal/shuttleengine/claudeengine/resume.go
+internal/shuttleengine/claudeengine/tentaccount.go
+internal/shuttleengine/doc.go
+internal/shuttleengine/open.go
+internal/shuttleengine/rundir.go
+internal/shuttleengine/tentaccount.go
+internal/shuttleengine/tenter.go
+internal/shuttleengine/tenter_test.go
+internal/shuttleengine/tentingrestart.go
+internal/tenting/tenting.go
