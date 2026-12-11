@@ -1,7 +1,17 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T08:48:39Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T08:49:02Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## T9 sync-field-never-clears
+
+- 12-11 08:49 board-write by operator: removed T9 sync-field-never-clears
+- 12-11 08:06 run-start by ly:DOBBY: started the run's first pass
+- 12-11 08:02 board-write by ly:orch: changed T9 sync-field-never-clears: released
+- 12-11 08:01 board-write by ly:orch: changed T9 sync-field-never-clears: released, status draft → none
+- 12-11 08:00 board-write by ly:orch: changed T9 sync-field-never-clears: profile none → solid, recipe none → darn
+- 12-11 08:00 board-write by ly:orch: changed T9 sync-field-never-clears: handle B5 → T9, kind note → task, status none → draft
+- 12-11 07:22 board-write by ly:orch: created B5 sync-field-never-clears (note)
 
 ## fresh-hub-reconcile-notice
 
@@ -125,15 +135,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-11 07:40 board-write by ly:orch: changed T1 window-home-follows-move: handle F1 → T1, kind note → task, status none → draft
 - 12-11 07:22 board-write by ly:orch: changed F1 window-home-follows-move: body
 - 12-11 07:19 board-write by ly:orch: created F1 window-home-follows-move (note)
-
-## sync-field-never-clears
-
-- 12-11 08:06 run-start by ly:DOBBY: started the run's first pass
-- 12-11 08:02 board-write by ly:orch: changed T9 sync-field-never-clears: released
-- 12-11 08:01 board-write by ly:orch: changed T9 sync-field-never-clears: released, status draft → none
-- 12-11 08:00 board-write by ly:orch: changed T9 sync-field-never-clears: profile none → solid, recipe none → darn
-- 12-11 08:00 board-write by ly:orch: changed T9 sync-field-never-clears: handle B5 → T9, kind note → task, status none → draft
-- 12-11 07:22 board-write by ly:orch: created B5 sync-field-never-clears (note)
 
 ## daemon-in-tent
 
