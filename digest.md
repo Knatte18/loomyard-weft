@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T09:30:23Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T09:30:38Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## tenter-config-di-followup-606710
 
+- 12-11 09:30 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
 - 12-11 09:30 settle by ly:AUTONOMY: started an answerer for question #7279 from ly:tenter-config-di-followup-606710:darn, because the answerer-start row gives lym the start at the run's level
 - 12-11 09:26 run-start by ly:DOBBY: started the run's first pass
 - 12-11 08:50 board-write by ly:orch: changed T1 tenter-config-di-followup-606710: released, status draft → none, because autonomy draft offer #7274: no operator hold found in the entry or closed-area body
