@@ -5793,3 +5793,4 @@
 {"time":"2026-12-11T19:59:00.665975601Z","id":"e87a01b47350d7b3","machine":"neve","actor":"ly:orch","handle":"T1","slug":"pane-scope-delegate","kind":"board-write","what":"changed T1 pane-scope-delegate: profile none → light, recipe none → darn","why":""}
 {"time":"2026-12-11T19:59:01.934818548Z","id":"9a305ab021657cc3","machine":"neve","actor":"ly:orch","handle":"T1","slug":"pane-scope-delegate","kind":"board-write","what":"changed T1 pane-scope-delegate: released, status draft → none","why":""}
 {"time":"2026-12-11T19:59:03.491908658Z","id":"04ccefcc35ffac15","machine":"neve","actor":"ly:DOBBY","slug":"pane-scope-delegate","kind":"run-start","what":"started the run's first pass","why":""}
+{"time":"2026-12-11T19:59:08.79511883Z","id":"6bfed3a365cea68c","machine":"neve","actor":"ly:orch","handle":"E4","slug":"git-under-tent-freeze","kind":"board-write","what":"created E4 git-under-tent-freeze (note)","why":""}
