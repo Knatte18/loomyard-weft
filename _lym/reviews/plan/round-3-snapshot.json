@@ -1,0 +1,33 @@
+{
+  "fix_scope": "overlay",
+  "target_paths": [
+    "_lym/plan"
+  ],
+  "target_id": "fac2cd340fdd5c41fdd6ee72326d9f3ff811a0aca4d26658a81a0094d63cdb4d",
+  "added_decisions": [
+    {
+      "title": "Tented list, status and remove go through the broker",
+      "digest": "61d7c81a0fefc4e88217f0401adb7f06b2bb9cb46dbc6904d0ff120005cc03c6"
+    },
+    {
+      "title": "Brokered attach joins only running runs",
+      "digest": "c62772f3a55638c5c19d4d3a16233944f1e60fe14ece13880b8699ce8116e4b2"
+    },
+    {
+      "title": "Card 3 writes the run strand where the landed runner starts and lists runs",
+      "digest": "bf129d282a6bbc364ab7790a7015b9410ae06e75dc6694d935b0e89a62f85d80"
+    },
+    {
+      "title": "Card 7 decodes the webster answer's snake_case keys",
+      "digest": "02320ffd1290b9f0af268ab4b947f1a7afb0076bedc9a8159e3b968ada553436"
+    },
+    {
+      "title": "Card 8's tented start answers a live driver as joined",
+      "digest": "f574c80264b27070628f0cd0432ec8a00cac4c90b4cd633b546f40e5d20b1203"
+    },
+    {
+      "title": "Card 8's tented arbiter settles no rulings again",
+      "digest": "033ea424cf129a0fa59bd8208be6e6d2b55c0318499575d6207a4fbb7596372e"
+    }
+  ]
+}
