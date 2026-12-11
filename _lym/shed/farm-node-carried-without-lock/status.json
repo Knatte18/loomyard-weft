@@ -1,11 +1,11 @@
 {
-  "current_producer": "Darn-Write",
+  "current_producer": "Drift-Verify",
   "state": "running",
   "error": "",
   "pause_requested": false,
   "activity": {
-    "now": "Darn-Write",
-    "last": "Drift-Expect → skipped",
+    "now": "Drift-Verify",
+    "last": "Darn-Write → done",
     "wait": ""
   },
   "history": [
@@ -43,6 +43,46 @@
       "output": "",
       "at": "2026-12-11T14:11:39Z",
       "reason": "drift.enabled = false"
+    },
+    {
+      "producer": "Darn-Write",
+      "outcome": "done",
+      "output": "/home/knatte/Code/loomyard-LYMHUB/farm-node-carried-without-lock/_lym/landing/summary.md",
+      "at": "2026-12-11T14:15:58Z",
+      "started_at": "2026-12-11T14:11:39Z",
+      "gate_attempts": 0,
+      "gate_spans": [
+        {
+          "gate": "clean",
+          "kind": "gate",
+          "start": "2026-12-11T14:15:09.848591803Z",
+          "end": "2026-12-11T14:15:09.887895926Z"
+        },
+        {
+          "gate": "verify",
+          "kind": "gate",
+          "start": "2026-12-11T14:15:10.041273961Z",
+          "end": "2026-12-11T14:15:56.428985006Z"
+        },
+        {
+          "gate": "red-first",
+          "kind": "gate",
+          "start": "2026-12-11T14:15:56.492126654Z",
+          "end": "2026-12-11T14:15:57.340940525Z"
+        },
+        {
+          "gate": "drift",
+          "kind": "gate",
+          "start": "2026-12-11T14:15:57.395038128Z",
+          "end": "2026-12-11T14:15:57.535322433Z"
+        },
+        {
+          "gate": "description",
+          "kind": "gate",
+          "start": "2026-12-11T14:15:57.588486149Z",
+          "end": "2026-12-11T14:15:57.588639065Z"
+        }
+      ]
     }
   ],
   "product": {
