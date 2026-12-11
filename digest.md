@@ -1,7 +1,16 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T07:49:38Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T07:56:25Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
+
+## tent-policy-probe
+
+- 12-11 07:56 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling on F5: accept the gap; a directory stays probed at its own path, and the next round's fixer states in the study's outcome (docs/research/llm-code-run-unconfined.md), its docs/research/README.md entry, the internal/shuttleengine package doc and the tenting Check/probeScript doc that a write grant on a subdirectory or file beneath a guarded directory is not detected. Building the walk is filed as follow-up work, since its cost on a real account's plugin tree must be measured against checkTimeout. BLOCKING F1 and F2 are verified closed; round 2 re-reviews the F3, F4, F6, F7 and F8 fixes.
+- 12-11 07:13 run-start by ly:DOBBY: started the run's first pass
+- 12-10 20:16 board-write by ly:orch: changed T6 tent-policy-probe: body
+- 12-10 19:27 board-write by ly:orch: changed T6 tent-policy-probe: released, status draft → none
+- 12-10 19:27 board-write by ly:orch: changed T6 tent-policy-probe: depends_on
+- 12-10 19:27 board-write by ly:orch: created T6 tent-policy-probe (task)
 
 ## typescript-hub-trial
 
@@ -65,14 +74,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 20:16 run-start by ly:DOBBY: started the run's first pass
 - 12-10 19:27 board-write by ly:orch: changed T5 worktree-config-no-exec: released, status draft → none
 - 12-10 19:27 board-write by ly:orch: created T5 worktree-config-no-exec (task)
-
-## tent-policy-probe
-
-- 12-11 07:13 run-start by ly:DOBBY: started the run's first pass
-- 12-10 20:16 board-write by ly:orch: changed T6 tent-policy-probe: body
-- 12-10 19:27 board-write by ly:orch: changed T6 tent-policy-probe: released, status draft → none
-- 12-10 19:27 board-write by ly:orch: changed T6 tent-policy-probe: depends_on
-- 12-10 19:27 board-write by ly:orch: created T6 tent-policy-probe (task)
 
 ## gitexec-hardening
 
@@ -412,7 +413,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 10:13 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
 - 12-10 10:11 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body
 - 12-10 10:11 board-write by ly:orch: changed E4 heddle-shared-operator-layer: body, title
-- 12-10 07:50 board-write by ly:orch: created E4 heddle-shared-operator-layer (note)
 
 ## B2 relaunch-gets-no-prompt
 
@@ -626,7 +626,6 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 08:25 board-write by ly:orch: changed T1 heddle-files-per-target: released, status draft → none
 - 12-10 08:25 board-write by ly:orch: changed T1 heddle-files-per-target: profile none → light
 - 12-10 08:25 board-write by ly:orch: changed T1 heddle-files-per-target: handle E7 → T1, kind note → task, status none → draft
-- 12-10 07:50 board-write by ly:orch: changed E7 heddle-files-per-target: body
 
 ## raddle-store-prune
 
@@ -641,15 +640,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 08:34 settle by arbiter: circling continue: Code-Bouncer round 1, because Arbiter ruling F4: keep offBoard's wider removal trigger (no slug the store names left on the board), since the goal's own ground is that the done marker and slug guard then guard nothing, and narrowing it needs rename history the board does not keep. F4 leaves no fixer work. Continue rather than accept because the judge's CONTINUE stands on F1, whose fix (fixed differently: a store's runs end at the next store's created stamp) plus the F2, F3 and F5 fixes are unreviewed; round 2's focus already covers them.
 - 12-10 08:31 settle by ly:AUTONOMY: mailed ly:orch the run-post item with its orch instruction, because the orch verdict of the item's row
 - 12-10 08:13 run-start by ly:DOBBY: started the run's first pass
-- 12-10 07:51 board-write by ly:orch: changed T2 raddle-store-prune: released, status draft → none
-- 12-10 07:51 board-write by ly:orch: changed T2 raddle-store-prune: profile none → light
-- 12-10 07:51 board-write by ly:orch: changed T2 raddle-store-prune: handle E8 → T2, kind note → task, status none → draft
-- 12-10 07:51 board-write by ly:orch: created E8 raddle-store-prune (note)
 
 ## orch-role-trim
 
 - 12-10 09:01 landing by ly:DOBBY: orch-role-trim: landed as 829d169ff843
-- 12-10 07:56 run-start by ly:DOBBY: started the run's first pass
 - 12-10 07:56 run-start by ly:DOBBY: started the run's first pass
 
 ## test-speed-deep-analysis
@@ -661,21 +655,10 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 - 12-10 08:14 landing by ly:DOBBY: purity-guard-matches-runget: landed as 2fc26115ce2f
 - 12-10 08:14 board-write by operator: removed T5 purity-guard-matches-runget
-- 12-10 07:56 settle by ly:AUTONOMY: relayed ly:orch's answer to question #7013 to ly:purity-guard-matches-runget:darn, because the orch answered the forward of the question
-- 12-10 07:56 settle by ly:orch: decision add: No test seam: the defect is in test-only guard code, because The tier-0 purity guard, its matcher firstBannedToken and its token list live in cmd/lym/tierpurity_test.go, a _test.go file, so the merge base's run of the new tests runs the fixed matcher too. Moving the matcher into production code breaks PATTERN-test-only-code, and splitting it into a second test file only to fail the base build would game the check.
-- 12-10 07:56 settle by ly:AUTONOMY: handed question #7013 on to ly:orch, because the answerer escalated: The question asks for a recorded "No test seam" decision that waives the red-first gate. The run's records do not state one: the decision record's Scope, Decisions, Constraints and Acceptance criteria sections are empty, the run has no plan, and the board entry's body names only the fix (whole-identifier or AST match). Whether to waive red-first, or to restructure the guard so the base build can fail, is a design choice the record leaves open, and recording a decision is outside the answerer's powers.
-- 12-10 07:56 settle by ly:AUTONOMY: mailed ly:orch the question item with its orch instruction, because the orch verdict of the item's row
-- 12-10 07:55 settle by ly:AUTONOMY: started an answerer for question #7013 from ly:purity-guard-matches-runget:darn, because the answerer-start row gives lym the start at the run's level
 
 ## orch-prompt-in-bolt
 
 - 12-10 07:56 landing by ly:DOBBY: orch-prompt-in-bolt: landed as 0a5334036c89
-- 12-10 07:49 settle by arbiter: driver restep at awaiting of Code-Bouncer: arbiter resume
-- 12-10 07:49 settle by arbiter: driver spawn at awaiting of Code-Bouncer: arbiter spawned, to attempt-2
-
-## setup-context-cuts
-
-- 12-10 07:49 landing by ly:DOBBY: setup-context-cuts: landed as 7606aaea27ea
 
 ## Events with no entry
 
@@ -751,5 +734,4 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 - 12-10 07:59 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-10 07:58 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-10 07:56 board-write by operator: changed T3 orch-role-trim: depends_on; changed E7 heddle-files-per-target: depends_on; removed T1 orch-prompt-in-bolt
-- 12-10 07:49 board-write by operator: removed T2 setup-context-cuts; removed E4 setup-context-cu-followup-3e965b
 
