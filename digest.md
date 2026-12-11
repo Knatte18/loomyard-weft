@@ -1,6 +1,6 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T14:40:27Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T14:40:32Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
 ## T12 tented-token-renew-ahead
@@ -1223,6 +1223,7 @@ It is rendered from `_lym/events/hub-events.jsonl` on every change of the record
 
 ## Events with no entry
 
+- 12-11 14:40 settle by ly:triage: the triage agent settled its line: tasks made: `tented-token-renew-ahead` (`tented-token-renew-ahead`, `tented-renew-host-route`); notes skipped: `tented-codex-route`; notes waiting: `tenter-config-di-followup-9cd3e7`, `close-window-after-run-shed`, `deploy-needs-operator-approval`, `autonomy-levels-matrix`, `autonomy-follows-presence`, `tented-tmpdir-per-session`, `dag-batcher-run-followup-963d71`, `farm-node-carrie-followup-8a4e8d`, `board-raddle-wai-followup-38217f`, `tent-github-writ-followup-63b137`; notes gone: none, because Bundled E6 and E12, which both change tented login renewal in internal/shuttleengine, into draft darn task tented-token-renew-ahead (T12, profile solid); skipped E1 for the operator's Codex hold. Every other note is alone in its group and none is due, so each waits; the task kept the title of E6, since the board refuses a title change in a create write.
 - 12-11 14:39 settle by ly:AUTONOMY: mailed ly:orch the report item with its info instruction, because the info verdict of the item's row
 - 12-11 14:36 settle by ly:AUTONOMY: mailed ly:orch the notice item with its info instruction, because the info verdict of the item's row
 - 12-11 14:29 board-write by operator: changed T16 ts-farm-node-too-followup-f07ee1: depends_on; removed T12 teardown-readonly-scratch; removed T11 farm-node-carried-without-lock
