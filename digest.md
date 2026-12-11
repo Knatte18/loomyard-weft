@@ -1,10 +1,11 @@
 # Hub digest
 
-The important events of the 24 hours up to 2026-12-11T16:47:56Z UTC, newest first, grouped by entry.
+The important events of the 24 hours up to 2026-12-11T16:48:01Z UTC, newest first, grouped by entry.
 It is rendered from `_lym/events/hub-events.jsonl` on every change of the record and is overwritten.
 
-## T22 farm-over-ssh-only
+## farm-over-ssh-only
 
+- 12-11 16:48 landing by ly:DOBBY: farm-over-ssh-only: landed as 817786c1eade
 - 12-11 16:47 board-write by operator: removed T22 farm-over-ssh-only
 - 12-11 15:59 run-start by ly:DOBBY: started the run's first pass
 - 12-11 15:14 board-write by ly:orch: changed T22 farm-over-ssh-only: released, status draft → none
